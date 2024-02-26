@@ -1,0 +1,232 @@
+<template>
+  <div class="app-container">
+    <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" label-width="68px">
+      <el-form-item label="关键字" prop="key">
+        <el-input
+          v-model="queryParams.key"
+          placeholder="请输入代码/名称"
+          clearable
+          size="small"
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+      </el-form-item>
+    </el-form>
+    <el-row :gutter="10" class="mb8">
+      <el-col :span="2">
+        <el-button
+          type="text"
+          icon="el-icon-refresh"
+          size="mini"
+          @click="handleSync"
+        >更新服务商基础信息</el-button>
+      </el-col>
+      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+    </el-row>
+    <el-table v-loading="loading" :data="noticeList" :row-class-name="rowActive">
+      <el-table-column label="序号" fixed="left" type="index" show-overflow-tooltip width="50"/>
+      <el-table-column label="服务商名称" align="center" prop="spName"/>
+      <el-table-column label="服务商代码" align="center" prop="spCode"/>
+      <el-table-column fixed="right" label="操作" align="center" width="100" class-name="small-padding fixed-width">
+        <template slot-scope="scope">
+          <el-button
+            size="mini" 
+            type="text"
+            icon="el-icon-search"
+            @click="detail(scope.row)"
+          >详情</el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+
+    <pagination
+      v-show="total>0"
+      :total="total"
+      :page.sync="queryParams.current"
+      :limit.sync="queryParams.size"
+      @pagination="getList"
+    />
+    <el-dialog :title="title" :visible.sync="open" append-to-body>
+      <el-table v-loading="loading" :data="secondList" :row-class-name="rowActive">
+        <el-table-column label="序号" fixed="left" type="index" show-overflow-tooltip width="50"/>
+        <!-- <el-table-column label="运输方式英文名" align="center" prop="smName" width="200"/> -->
+        <!-- <el-table-column label="运输方式中文名" align="center" prop="smNameCn" width="200"/> -->
+        <el-table-column label="渠道代码" align="center" prop="scCode" width="200"/>
+        <!-- <el-table-column label="AP服务代码" align="center" prop="asCode" width="100"/> -->
+        <!-- <el-table-column label="承运商英文名" align="center" prop="smCarrierName" width="100"/> -->
+        <!-- <el-table-column label="承运商中文名" align="center" prop="smCarrierNameCn" width="100"/> -->
+        <el-table-column label="轨迹地址" align="center" prop="url"/>
+        <el-table-column fixed="right" label="操作" align="center" width="100" class-name="small-padding fixed-width">
+          <template slot-scope="scope">
+            <el-button
+              size="mini" 
+              type="text"
+              icon="el-icon-edit"
+              @click="edit(scope.row)"
+            >编辑</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </el-dialog>
+    <el-dialog :title="titleForm" :visible.sync="openForm" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+        <el-row>
+          <el-col :span="24">
+            <el-form-item label="渠道代码" label-width="200">
+              <span>{{form.scCode}}</span>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="24">
+            <el-form-item label="自定义轨迹地址" label-width="200">
+              <!-- <span>{{form.url}}</span> -->
+              <el-input v-model="form.url" @input="onInput($event)" clearable maxlength="150" placeholder="地址必需包括“http://”,并且不可以添加“?”、“%”等特殊字符  例如：http://www.17track.net/"/>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitForm">确 定</el-button>
+        <el-button @click="cancel">取 消</el-button>
+      </div>
+    </el-dialog>
+  </div>
+</template>
+
+<script>
+import { listShippingMethod, detailShippingMethod, updateShippingMethod, syncShippingMethod } from "@/api/business/shippingMethod";
+
+export default {
+  name: "ShippingMethod",
+  components: {
+  },
+  data() {
+    return {
+      // 遮罩层
+      loading: true,
+      // 选中数组
+      ids: [],
+      // 非单个禁用
+      single: true,
+      // 非多个禁用
+      multiple: true,
+      // 显示搜索条件
+      showSearch: true,
+      // 总条数
+      total: 0,
+      // 表格数据
+      noticeList: [],
+      secondList: [],
+      // 弹出层标题
+      title: "",
+      titleForm: "",
+      // 是否显示弹出层
+      open: false,
+      openForm: false,
+      // 查询参数
+      queryParams: {
+        current: 1,
+        size: 10,
+        key: undefined
+      },
+      // 表单参数
+      form: {},
+      rules: {
+        url: [
+          { required: true, message: "自定义轨迹地址不能为空", trigger: "blur" }
+        ]
+      }
+    };
+  },
+  created() {
+    this.getList();
+  },
+  methods: {
+    onInput(e){
+     this.$forceUpdate();
+    },
+    /** 查询列表 */
+    getList() {
+      this.loading = true;
+      listShippingMethod(this.queryParams).then(response => {
+        this.noticeList = response.data;
+        // this.total = parseInt(response.data.total);
+        this.loading = false;
+      });
+    },
+    handleSync(){
+      this.$confirm('确认同步服务商基础信息吗?', '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }).then(() => {
+          syncShippingMethod().then(()=>{
+            this.$message({
+            type: 'success',
+            message: '同步操作执行中!'
+          });
+          this.getList();
+          })
+        })
+    },
+    submitForm(){
+      this.$refs["form"].validate(valid => {
+        if (valid) {
+          updateShippingMethod(this.form).then(response=>{
+            this.msgSuccess("修改成功");
+            this.openForm = false;
+            detailShippingMethod(this.form.spCode).then(dt=>{
+              this.secondList = dt.data
+            })
+          })
+        }
+      });
+    },
+    // 取消按钮
+    cancel() {
+      this.openForm = false;
+      this.reset();
+    },
+    // 表单重置
+    reset() {
+      this.resetForm("form");
+    },
+    /** 搜索按钮操作 */
+    handleQuery() {
+      this.queryParams.current = 1;
+      this.getList();
+    },
+    /** 重置按钮操作 */
+    resetQuery() {
+      this.resetForm("queryForm");
+      this.handleQuery();
+    },
+    detail(row){
+      this.open = true;
+      this.title = `运输方式-${row.spName}`;
+      this.secondList = []
+      detailShippingMethod(row.spCode).then(dt=>{
+        this.secondList = dt.data
+      })
+    },
+    edit(row){
+      this.openForm = true;
+      this.titleForm = row.spName;
+      this.form.id = row.id;
+      this.form.spCode = row.spCode;
+      this.form.scCode = row.scCode;
+      this.form.url = row.url;
+    },
+    rowActive({row, rowIndex}) {
+        if (!row.active) {
+          return 'warning-row';
+        }
+        return '';
+      }
+  }
+};
+</script>
