@@ -4,6 +4,7 @@
             ref="merchantDialogRef"
             :visible.sync="merchantDialogVisible"
             :before-close="handleClose"
+            width="950px"
             @opened="openDialog">
       <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" label-width="68px">
         <el-form-item label="商户邮箱" prop="email">
@@ -15,17 +16,20 @@
             @keyup.enter.native="handleQuery"
           />
         </el-form-item>
+        <el-form-item style="margin-bottom:0;display:none;">
+           <el-input></el-input>
+        </el-form-item>
         <el-form-item>
           <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
           <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
         </el-form-item>
       </el-form>
 
-      <el-table v-loading="loading" :data="noticeList" @selection-change="handleSelectionChange"  ref="tb" @select-all="onSelectAll">
-        <el-table-column
+      <el-table v-loading="loading" :data="noticeList"  ref="tb" @row-click="handleSelectionChange">
+        <!-- <el-table-column
           type="selection"
           width="55">
-        </el-table-column>
+        </el-table-column> -->
         <el-table-column
           label="邮箱(账户)"
           align="center"
@@ -40,9 +44,9 @@
           width="200"
           :show-overflow-tooltip="true"
         />
-        <el-table-column label="电话" align="center" prop="phone" width="100" />
-        <el-table-column label="WhatsApp" align="center" prop="whatsapp" width="100" />
-        <el-table-column label="联系邮箱" align="center" prop="contactEmail" width="100" />
+        <el-table-column label="电话" align="center" prop="phone" width="150" />
+        <el-table-column label="WhatsApp" align="center" prop="whatsapp" width="150" />
+        <el-table-column label="联系邮箱" align="center" prop="contactEmail" min-width="100" />
       </el-table>
 
       <pagination
@@ -52,10 +56,10 @@
         :limit.sync="queryParams.size"
         @pagination="getList"
       />
-      <div slot="footer" class="dialog-footer">
+      <!-- <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="getSel">确 定</el-button>
         <el-button @click="handleClose">取 消</el-button>
-      </div>
+      </div> -->
 
     </el-dialog>
   </div>
@@ -69,7 +73,8 @@ export default {
   name: "MerchantDialog",
   props:{
     merchantDialogVisible:{
-      type: Boolean
+      type: Boolean,
+      default: false
     }
   },
   components: {
@@ -118,12 +123,16 @@ export default {
   },
   methods: {
     handleSelectionChange(val){
-      if(val.length > 1){
-        this.$refs.tb.clearSelection()
-        this.$refs.tb.toggleRowSelection(val.pop())
-      }else{
-        this.chek = val;
-      }  
+      // if(val.length > 1){
+      //   this.$refs.tb.clearSelection()
+      //   this.$refs.tb.toggleRowSelection(val.pop())
+      // }else{
+      //   this.chek = val;
+      // }  
+      this.$emit('listenMerchantDialog',val)
+      this.handleClose()
+
+
     },
     onSelectAll () {
       this.$refs.tb.clearSelection()
@@ -137,7 +146,7 @@ export default {
       }
       //todo:ddd
       this.$emit('listenMerchantDialog',_selectData[0])
-      this.handleClose()
+      // this.handleClose()
     },
     openDialog(){
       this.getList()
@@ -173,6 +182,7 @@ export default {
     },
     /** 搜索按钮操作 */
     handleQuery() {
+      console.log(123)
       this.queryParams.current = 1;
       this.getList();
     },
@@ -182,11 +192,11 @@ export default {
       this.handleQuery();
     },
     // 多选框选中数据
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.noticeId)
-      this.single = selection.length!=1
-      this.multiple = !selection.length
-    },
+    // handleSelectionChange(selection) {
+    //   this.ids = selection.map(item => item.noticeId)
+    //   this.single = selection.length!=1
+    //   this.multiple = !selection.length
+    // },
     /** 激活按钮操作 */
     handleActive(row) {
       const id = row.id
@@ -245,6 +255,14 @@ export default {
 </script>
 
 <style scoped="scoped">
+ ::v-deep .el-table tbody tr:hover > td {
+    background-color: #eef3fd !important;
+    /* color: #FFFFFF; */
+    cursor: pointer;
+ }
+  .more_btn thead .el-table-column--selection .cell{
+    display: none;
+  }
   .el-table .warning-row {
     background: oldlace;
   }

@@ -42,6 +42,12 @@
         width="200"
         :show-overflow-tooltip="true"
       />
+      <el-table-column
+        label="货币单位"
+        align="center"
+        prop="currencyCode"
+        width="100"
+      />
       <el-table-column label="电话" align="center" prop="phone" width="100" />
       <el-table-column label="WhatsApp" align="center" prop="whatsapp" width="100" />
       <el-table-column label="联系邮箱" align="center" prop="contactEmail" width="100" />

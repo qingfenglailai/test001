@@ -2,28 +2,31 @@ import request from '@/utils/request'
 
 // 今日订单
 export function getTodayOrder(query) {
-  return request({
-    url: '/admin/chart/todayOrder',
-    method: 'get',
-    params: query
-  })
+  // return request({
+  //   url: '/admin/chart/todayOrder',
+  //   method: 'get',
+  //   params: query
+  // })
+  return Promise.reject()
 }
 
 // 今日销售
 export function getTodaySales(query) {
-  return request({
-    url: '/admin/chart/todaySales',
-    method: 'get',
-    params: query
-  })
+  // return request({
+  //   url: '/admin/chart/todaySales',
+  //   method: 'get',
+  //   params: query
+  // })
+  return Promise.reject()
 }
 
 // 今日sku数据
 export function getHotSale() {
-  return request({
-    url: '/admin/chart/hotSale',
-    method: 'get'
-  })
+  // return request({
+  //   url: '/admin/chart/hotSale',
+  //   method: 'get'
+  // })
+  return Promise.reject()
 }
 
 // app安装数据

@@ -16,6 +16,14 @@ export function getProduct(id) {
     method: 'get'
   })
 }
+// 查询平台商品详细
+export function getProductPreview(data) {
+  return request({
+    url: '/system/product/preview/detail',
+    method: 'post',
+    data
+  })
+}
 
 // 新增平台商品
 export function addProduct(data) {
@@ -50,6 +58,30 @@ export function showProduct(id, isShow) {
     method: 'get'
   })
 }
+// 批量上架
+export function showProductArrayOn(data) {
+  return request({
+    url: '/system/product/batch/on',
+    method: 'post',
+    data
+  })
+}
+// 批量下架
+export function showProductArrayOff(data) {
+  return request({
+    url: '/system/product/batch/off',
+    method: 'post',
+    data
+  })
+}
+// 批量下架
+export function delProductArray(data) {
+  return request({
+    url: '/system/product/batch/delete',
+    method: 'post',
+    data
+  })
+}
 
 export function getAli(key) {
   return request({
@@ -65,3 +97,47 @@ export function getDesc(data) {
     data: data
   })
 }
+export function tagList(data) {
+  return request({
+    url: '/system/product/tag/list',
+    method: 'post',
+    headers: {
+      "Content-Type": "application/json" // 设置请求头
+    },
+    data
+  })
+}
+export function tagAdd(data) {
+  return request({
+    url: '/system/product/tag/add',
+    method: 'post',
+    data
+  })
+}
+export function shipProfitGet(data) {
+  return request({
+    url: '/system/product/ship/profit/value',
+    method: 'post',
+    data
+  })
+}
+export function shipProfitEdit(data) {
+  return request({
+    url: '/system/product/ship/profit/update',
+    method: 'post',
+    data
+  })
+}
+export function tagDel(params) {
+  return request({
+    url: '/system/product/tag/delete',
+    method: 'get',
+    params
+  })
+}
+// export function tagEdit() {
+//   return request({
+//     url: '/system/product/tag/update',
+//     method: 'post'
+//   })
+// }

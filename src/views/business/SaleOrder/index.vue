@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="单号" prop="keyword">
+    <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch">
+      <el-form-item label="单号：" prop="keyword">
         <el-input
           v-model="queryParams.keyword"
           placeholder="请输入单号"
@@ -10,7 +10,7 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="商户" prop="merchantName">
+      <el-form-item label="商户：" prop="merchantName">
         <el-input
           v-model="queryParams.merchantName"
           placeholder="请选择商户"
@@ -19,6 +19,23 @@
           @focus="clkShowM"
           @clear="clearMerchant"
         />
+      </el-form-item>
+      <el-form-item label="订单状态：" prop="status">
+        <el-select
+          size="small"
+          v-model="queryParams.status"
+          value-key="id"
+          clearable
+          placeholder="请选择状态"
+        >
+          <el-option
+            v-for="item in statusList"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          >
+          </el-option>
+        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -35,7 +52,7 @@
       <el-table-column label="卖家" align="center" prop="sellerName"  />
       <el-table-column label="总价" align="center" prop="totalPrice"  />
       <el-table-column label="货币" align="center" prop="currency"  />
-      <el-table-column label="国家" align="center" prop="country"  />
+      <el-table-column label="国家" align="center" min-width="120" prop="country"  />
       <!-- <el-table-column label="海运仓库" align="center" prop="shippingWarehouse"  /> -->
       <el-table-column label="追踪号码" align="center" prop="trackNo"  />
       <!-- <el-table-column label="销售助理" align="center" prop="assistantSalesperson"  /> -->
@@ -44,6 +61,11 @@
           <span>{{ parseTime(scope.row.transactionTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
         </template>
       </el-table-column>
+      <el-table-column label="订单状态" align="center" prop="status"
+        ><template slot-scope="scope">
+          {{ scope.row.status | statusFilter }}
+        </template></el-table-column
+      >
       <el-table-column label="操作" fixed="right" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
@@ -93,7 +115,7 @@
 
 <script>
 import { listSaleOrder } from "@/api/business/saleOrder";
-import OrderDetailDialog from './detail';
+import OrderDetailDialog from '../order/OrderDetailDialog.vue';
 import MerchantDialog from '@/views/business/order/MerchantDialog';
 
 export default {
@@ -101,6 +123,16 @@ export default {
   components: {
     OrderDetailDialog,
     MerchantDialog
+  },
+  filters: {
+    statusFilter(status) {
+      const statusMap = {
+        TO_BE_SUBMITTED: "待确认",
+        SUBMITTED: "已确认",
+        COMPLETED: "已完成"
+      };
+      return statusMap[status];
+    }
   },
   data() {
     return {
@@ -129,8 +161,15 @@ export default {
         keyword: undefined,
         merchantId: '',
         merchantName: '',
-        source: 'CUSTOMER_1688'
+        source: 'CUSTOMER_1688',
+        status: ""
       },
+      statusList: [
+        { label: "全部", value: "" },
+        { label: "待确认", value: "TO_BE_SUBMITTED" },
+        { label: "已确认", value: "SUBMITTED" },
+        { label: "已完成", value: "COMPLETED" }
+      ],
       // 表单参数
       form: {},
       //店铺列表

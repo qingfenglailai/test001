@@ -61,7 +61,7 @@ export function unPublishNotice(noticeId) {
 
 export function uploadImage(file) {
   return request({
-      url: '/system/notice/img',
+      url: '/system/images/saveImg',
       method: 'post',
       data: file
   })

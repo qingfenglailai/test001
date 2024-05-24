@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="单号" prop="keyword">
+      <el-form-item label="易仓单号" prop="keyword">
         <el-input
           v-model="queryParams.keyword"
           placeholder="请输入单号"
@@ -141,7 +141,7 @@ export default {
   data() {
     return {
       // 遮罩层
-      loading: true,
+      loading: false,
       // 选中数组
       ids: [],
       // 非单个禁用
@@ -166,10 +166,11 @@ export default {
         status: '',
         pushSetFlag: true,
         shipMethod: -1,
-        merchantId: '',
-        merchantName: '',
+        merchantId: this.$store.getters.merchantId || '',
+        merchantName: this.$store.getters.merchantName || '',
         storeId: '',
-        storeName: ''
+        storeName: '',
+        source:'SHOPIFY'
       },
       // 表单参数
       form: {},
@@ -182,7 +183,9 @@ export default {
     };
   },
   created() {
-    this.getList();
+    if (this.$store.getters.merchantId) {
+      this.getList();
+    }
   },
   methods: {
     /** 查询列表 */
@@ -191,7 +194,7 @@ export default {
       if (this.queryParams.merchantName=='') {
         this.queryParams.merchantId = ''
       }
-      listOrder(this.queryParams).then(response => {
+      listOrder({...this.queryParams,...{merchantName:undefined}}).then(response => {
         var ls = response.data.records
         if (ls.length>0) {
           ls.forEach(el => {
@@ -295,10 +298,12 @@ export default {
     },
     receiveFromMerchantDialog(query){
       // console.log('query', query)
+      this.$store.dispatch('merchant/settingMerchant', query)
       this.queryParams.merchantId = query.id
       this.queryParams.merchantName = query.name
     },
     clearMerchant(){
+      this.$store.dispatch('merchant/settingMerchant', {id:'',name:''})
       this.queryParams.merchantId=''
       this.queryParams.merchantName=''
     },

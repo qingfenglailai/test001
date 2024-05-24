@@ -26,3 +26,5 @@ npm run build:stage
 # 构建生产环境1
 npm run build:prod
 ```
+node 12.10.0
+npm install quill@2.0.0-dev.4

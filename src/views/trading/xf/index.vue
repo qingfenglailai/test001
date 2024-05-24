@@ -16,8 +16,8 @@
           @clear="clearMerchant"
         />
       </el-form-item>
-      <!-- <el-form-item label="类型" prop="type">
-        <el-select v-model="queryParams.type" placeholder="请选择">
+      <el-form-item label="类型" prop="type">
+        <el-select v-model="queryParams.type" clearable placeholder="请选择">
             <el-option
               v-for="item in typeOptions"
               :key="item.value"
@@ -25,7 +25,7 @@
               :value="item.value">
             </el-option>
         </el-select>
-      </el-form-item> -->
+      </el-form-item>
       <el-form-item label="日期" prop="date">
          <el-date-picker
           v-model="queryParams.date"
@@ -59,6 +59,7 @@
 
     <el-table
       v-loading="loading"
+      ref="xfTable"
       :data="cateList"
       row-key="id"
       default-expand-all
@@ -90,7 +91,7 @@
         prop="type"
       >
         <template slot-scope="scope">
-          <span>{{ transType(scope.row.type) }}</span>
+          <el-tag>{{ scope.row.type | statusFilter }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column
@@ -114,14 +115,38 @@
        <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
+            v-if="scope.row.type === 1 || scope.row.type === 7 || scope.row.type === 9"
             size="mini"
             type="text"
             icon="el-icon-view"
             @click="orderDetail(scope.row)"
-          >详情</el-button>
+          >关联订单</el-button>
+            <el-button
+            v-if="scope.row.type === 8"
+            size="mini"
+            type="text"
+            icon="el-icon-view"
+            @click="orderSettlement(scope.row,'preview')"
+          >订单详情</el-button>
+            <el-button
+            v-if="scope.row.type === 10"
+            size="mini"
+            type="text"
+            icon="el-icon-view"
+            @click="orderSettlement(scope.row,'refundpreview')"
+          >订单详情</el-button>
         </template>
       </el-table-column>
     </el-table>
+
+    <!-- 分页 -->
+    <pagination
+        v-show="total > 0"
+        :total="total"
+        :page.sync="queryParams.current"
+        :limit.sync="queryParams.size"
+        @pagination="getList"
+      />
 
     <!-- 添加或修改基础规格对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="600px" append-to-body>
@@ -174,7 +199,10 @@
       </div>
     </el-dialog>
     <merchant-dialog :merchantDialogVisible="isShowM" v-on:listenMerchantDialog="receiveFromMerchantDialog" @closeDialog="closeMerchant"/>
-    <order-detail-dialog :orderDetailDialogVisible="isShow" :pid="pid" :detailType ="type" @closeDialog="close"/>
+    <order-detail-dialog :orderDetailDialogVisible="isShow" :pid="pid" :detailType ="type" @closeDialog="closeOrderDetail"/>
+    <PurchaseOrderDetail ref="PurchaseOrderDetail" />
+    <OrderSettlement @init='handleQuery' ref="OrderSettlement"/>
+
   </div>
 </template>
 
@@ -182,11 +210,34 @@
 import { listTrading } from "@/api/product/trading";
 import MerchantDialog from '../../business/order/MerchantDialog';
 import OrderDetailDialog from '@/views/business/order/OrderDetailDialog';
+import PurchaseOrderDetail from "@/views/purchaseOrder/order/detail/index";
+import OrderSettlement from "@/views/business/order/components/OrderSettlementDialog";
+
 export default {
   name: "Rule",
   components: {
     MerchantDialog,
-    OrderDetailDialog
+    OrderDetailDialog,
+    PurchaseOrderDetail,
+    OrderSettlement
+  },
+  filters: {
+    statusFilter(status) {
+      const statusMap = {
+        0: "充值",
+        1: "支付商户平台商品订单",
+        2: "退款",
+        3: "余额提现",
+        4: "佣金提现",
+        5: "增加余额",
+        6: "扣减余额",
+        7: "支付寄存商品订单",
+        8: "商户结算shopify订单费用",
+        9: "商户采购订单费用",
+        10: "商户shopify订单退款"
+      };
+      return statusMap[status];
+    }
   },
   data() {
     return {
@@ -196,6 +247,8 @@ export default {
       showSearch: true,
       // 表格树数据
       cateList: [],
+      total: 0,
+
       // 基础规格树选项
       cateOptions: [],
       // 弹出层标题
@@ -210,8 +263,10 @@ export default {
         merchantName: undefined,
         status: undefined,
         date: [],
-        type: 1,
-        status: undefined
+        type: '',
+        current: 1,
+        size: 10,
+        productName: undefined
       },
       dynamicTags: [],
       inputVisible: false,
@@ -232,12 +287,17 @@ export default {
       type: false,
       pid: 0,
       typeOptions: [{
+          value: '',
+          label: '全部'
+        },{
           value: '0',
           label: '充值'
-        }, {
-          value: '1',
-          label: '下单购买'
-        }, {
+        },
+        // {
+        //   value: '1',
+        //   label: '支付商户平台商品订单'
+        // },
+         {
           value: '2',
           label: '退款'
         }, {
@@ -246,7 +306,27 @@ export default {
         }, {
           value: '4',
           label: '佣金提现'
-        }],
+        }, {
+          value: '5',
+          label: '增加余额'
+        }, {
+          value: '6',
+          label: '扣减余额'
+        },
+        // {
+        //   value: '7',
+        //   label: '支付寄存商品订单'
+        // },
+        {
+          value: '8',
+          label: '商户结算shopify订单费用'
+        }, {
+          value: '9',
+          label: '商户采购订单费用'
+        },{
+          value: '10',
+          label: '商户shopify订单退款'
+        },],
     };
   },
   created() {
@@ -256,10 +336,23 @@ export default {
     });
   },
   methods: {
+    orderSettlement(item,type){
+      const { refOrderId , merchantId , merchantName} = item
+      this.$refs.OrderSettlement.open({ id: refOrderId,merchantId,merchantName },type)
+    },
+    closeOrderDetail(){
+      this.isShow = false
+    },
     orderDetail(data) {
-        this.pid = data.id
+      console.log(data)
+      if (data.type === 9) {
+        const { refOrderId } = data
+        this.$refs.PurchaseOrderDetail.open({ id: refOrderId })
+      } else {
+        this.pid = data.refOrderId
         this.isShow = true
         this.type = true
+      }
     },
     transType(type){
       var rest = ''
@@ -296,8 +389,13 @@ export default {
       listTrading(this.queryParams).then((response) => {
         this.cateList = response.data.records;
         this.total = parseInt(response.data.total);
+         // 去除抖动
+        this.$nextTick(() => {
+          this.$refs.xfTable.doLayout()
+        })
         this.loading = false;
       });
+
     },
     /** 转换基础规格数据结构 */
     normalizer(node) {
@@ -371,7 +469,7 @@ export default {
         var rl = response.data.rule.split(',')
         rl.forEach(el => {
           if (el!=null && el!='') {
-            this.dynamicTags.push(el)            
+            this.dynamicTags.push(el)
           }
         });
         this.open = true;
@@ -458,3 +556,9 @@ export default {
     vertical-align: bottom;
   }
 </style>
+
+
+
+
+
+

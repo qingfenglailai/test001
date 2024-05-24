@@ -42,8 +42,16 @@
     </el-row>
 
     <el-table v-loading="loading" :data="tplList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
+      <!-- <el-table-column type="selection" width="55" align="center" /> -->
+       <el-table-column
+        label="序号"
+        type="index"
+        show-overflow-tooltip
+        width="50"
+        align="center"
+      />
       <el-table-column label="模板名称" align="center" prop="name" />
+      <el-table-column label="承运商" align="center" prop="carrierName" />
       <el-table-column label="计费类型" align="center" prop="tplType">
         <template slot-scope="scope">
           <span>{{ scope.row.tplType==0?'重量':'尺寸' }}</span>
@@ -79,7 +87,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -89,11 +97,17 @@
     />
 
     <!-- 添加或修改运费模板对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="80%" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" width="70%" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="模板名称" prop="name">
-          <el-input v-model="form.name" placeholder="请输入模板名称" />
+          <el-input class="input" v-model="form.name" placeholder="请输入模板名称" />
         </el-form-item>
+        <el-form-item label="承运商" prop="carrierName">
+          <el-input class="input" v-model="form.carrierName" placeholder="请输入承运商" />
+        </el-form-item>
+        <!-- <el-form-item label="毛利率" prop="rate">
+          <el-input class="rate" v-model="form.rate" placeholder="请输入毛利率" />
+        </el-form-item> -->
         <el-form-item label="计费类型" prop="tplType">
         <el-radio-group v-model="form.tplType" @change="changeTpl">
           <el-radio :label="0">重量</el-radio>
@@ -104,76 +118,84 @@
           <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
         </el-form-item>
         <el-divider content-position="left">运费明细</el-divider>
-       
+
         <div v-for="(item, index) in list" :key="index">
-          <el-table :data="item.it" :row-class-name="tableRowClassName">
-          <el-table-column label="国家" prop="country" min-width="100">
-            <template>
-              <el-select v-model="item.country" :disabled="index==0" filterable clearable placeholder="请选择国家" @change="countryChange(item.country, index,item)">
+          <el-table  class="mb8" :data="item.it" :row-class-name="tableRowClassName">
+            <el-table-column label="国家" prop="country" min-width="100">
+              <template slot-scope="scope">
+                <el-select v-show='showSelect(scope)' v-model="item.country"  filterable clearable placeholder="请选择国家" @change="countryChange(item.country, index,item)">
                 <el-option
-                  v-for="item in countryList"
-                  :key="item.countryCode"
-                  :label="item.countryCode"
-                  :value="item.countryCode">
-                  <!-- <span style="float: left">{{ item.countryCode }}</span> -->
-                  <!-- <span style="float: right; color: #8492a6; font-size: 13px">{{ item.countryNameCN }}</span> -->
-                </el-option>
-              </el-select>
-            </template>
-          </el-table-column>
-          <el-table-column label="重量(KG)" align="center" prop="index" width="240">
+                    v-for="item in countryList"
+                    :key="item.countryCode"
+                    :label="item.countryCode"
+                    :value="item.countryCode"
+                  >
+                    <span style="float: right; color: #8492a6; font-size: 13px">{{
+                      item.countryNameCN
+                    }}</span>
+                    <span style="float: left">{{ item.countryCode }}</span>
+                  </el-option>
+                </el-select>
+                  <div class="colBtn" v-if=" scope.row.index!=0 && scope.row.index===item.it.length-1 ">
+                    <el-row :gutter="10" class="mb8">
+                      <el-col :span="1.5">
+                        <el-button  type="danger" icon="el-icon-delete" size="mini" @click="handleDelRegion(index)">删除</el-button>
+                      </el-col>
+                    </el-row>
+                  </div>
+              </template>
+            </el-table-column>
+            <el-table-column label="重量(KG)" align="center" prop="index" width="240">
+                <template slot-scope="scope">
+                <div style="float: left;width: 80px;">
+                  <el-input v-model="scope.row.start" placeholder="" style="width: 80px;display: inline;"/>
+                </div>
+                <div style="float: left;width: 50px;text-align:center;line-height: 40px;">{{scope.row.index != item.it.length - 1 ? tpl_info : tpl_info_last }}</div>
+                <div style="float: left;width: 80px;">
+                  <!-- v-show="scope.row.index != item.it.length - 1" -->
+                <el-input v-show="scope.row.index != item.it.length - 1" v-model="scope.row.end" placeholder="" style="width: 80px;display: inline;"/>
+                </div>
+              </template>
+            </el-table-column>
+            <!-- <el-table-column :label="listTitle.end" align="center" prop="index" width="150">
               <template slot-scope="scope">
-              <div style="float: left;width: 80px;">
-                <el-input v-model="scope.row.start" placeholder="" style="width: 80px;display: inline;"/>
-              </div>
-              <div style="float: left;width: 50px;text-align:center;line-height: 40px;">{{ tpl_info }}</div>
-               <div style="float: left;width: 80px;">
-               <el-input v-model="scope.row.end" placeholder="" style="width: 80px;display: inline;"/>
-              </div>
-            </template>
-          </el-table-column>
-          <!-- <el-table-column :label="listTitle.end" align="center" prop="index" width="150">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.end" placeholder="" />
-            </template>
-          </el-table-column> -->
-          <el-table-column :label="listTitle.price" align="center" prop="index" width="150">
+                <el-input v-model="scope.row.end" placeholder="" />
+              </template>
+            </el-table-column> -->
+            <el-table-column :label="listTitle.price" align="center" prop="index" width="150">
+                <template slot-scope="scope">
+                <el-input v-model="scope.row.price" placeholder="" />
+              </template>
+            </el-table-column>
+            <el-table-column :label="listTitle.dealPrice" align="center" prop="index" width="150">
+                <template slot-scope="scope">
+                <el-input v-model="scope.row.dealPrice" placeholder="" />
+              </template>
+            </el-table-column>
+            <!-- <el-table-column :label="listTitle.overStart" align="center" prop="index" width="150">
+                <template slot-scope="scope">
+                <el-input v-model="scope.row.overStart" placeholder="" />
+              </template>
+            </el-table-column> -->
+            <el-table-column label="操作" align="center" prop="index" width="250">
               <template slot-scope="scope">
-              <el-input v-model="scope.row.price" placeholder="" />
-            </template>
-          </el-table-column>
-          <el-table-column :label="listTitle.dealPrice" align="center" prop="index" width="150">
-              <template slot-scope="scope">
-              <el-input v-model="scope.row.dealPrice" placeholder="" />
-            </template>
-          </el-table-column>
-          <!-- <el-table-column :label="listTitle.overStart" align="center" prop="index" width="150">
-              <template slot-scope="scope">
-              <el-input v-model="scope.row.overStart" placeholder="" />
-            </template>
-          </el-table-column> -->
-          <el-table-column label="操作" align="center" prop="index" width="250">
-            <template slot-scope="scope">
-              <el-row :gutter="10" class="mb8">
-              <el-col :span="1.5">
-                <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddDetail(index)">添加</el-button>
-              </el-col>
-              <el-col :span="1.5">
-                  <el-button v-show="scope.row.index>0" type="danger" icon="el-icon-delete" size="mini" @click="handleDelDetail(index, scope.row.index)">删除</el-button>
-              </el-col>
-            </el-row>
-            </template>
-          </el-table-column>
-        </el-table>
-        <el-row :gutter="10" class="mb8">
+                <el-row :gutter="10">
+                <el-col :span="1.5">
+                  <el-button v-show='!(scope.row.index === item.it.length-1)' type="primary" icon="el-icon-plus" size="mini" @click="handleAddDetail(index,scope)">添加</el-button>
+                </el-col>
+                <el-col :span="1.5">
+                    <el-button v-show="!((scope.row.index === 0&&item.it.length===2)||scope.row.index === item.it.length-1)" type="danger" icon="el-icon-delete" size="mini" @click="handleDelDetail(index, scope.row.index)">删除</el-button>
+                </el-col>
+              </el-row>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+        <el-row :gutter="30" class="mb8">
           <el-col :span="1.5">
-            <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddRegion">添加国家/地区</el-button>
-          </el-col>
-          <el-col :span="1.5">
-            <el-button v-show="index>0" type="danger" icon="el-icon-delete" size="mini" @click="handleDelRegion">删除</el-button>
+            <el-button style='margin-left:8px' type="primary" icon="el-icon-plus" size="mini" @click="handleAddRegion">添加国家/地区</el-button>
           </el-col>
         </el-row>
-        </div>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -193,6 +215,7 @@ export default {
   data() {
     return {
       tpl_info: '< W ≤',
+      tpl_info_last: '< W \u2002',
       // 遮罩层
       loading: true,
       // 选中数组
@@ -226,8 +249,8 @@ export default {
       weight: {
         start:'起始重量(KG)',
         end: '最大重量(KG)',
-        price: 'USD/KG',
-        dealPrice: '挂号费USD/单',
+        price: 'RMB/KG',
+        dealPrice: '渠道费RMB/单',
         overStart: '起重量'
       },
       size: {
@@ -257,6 +280,9 @@ export default {
         name: [
           { required: true, message: "模板名称不能为空", trigger: "blur" }
         ],
+        // rate: [
+        //   { required: true, message: "毛利率不能为空", trigger: "blur" }
+        // ],
       },
       submitMsg: '',
     };
@@ -266,6 +292,9 @@ export default {
     this.getList();
   },
   methods: {
+    showSelect({row,column}){
+      return row.index===0 && column.colSpan===1
+    },
     countryChange(val, index, item){
       //没有办法的办法进行处理--下拉框选中无法更新
       this.$set(this.list, index, item);
@@ -276,10 +305,10 @@ export default {
     getCountry(){
       listCountry().then(resp=>{
         this.countryList = resp.data;
-        this.countryList.push({
-          countryCode: 'ALL',
-          countryNameCN: '默认剩余国家'
-        })
+        // this.countryList.push({
+        //   countryCode: 'ALL',
+        //   countryNameCN: '默认剩余国家'
+        // })
       })
     },
     tableRowClassName({ row, rowIndex }) {
@@ -294,22 +323,51 @@ export default {
         this.loading = false;
       });
     },
-    handleAddDetail(index){
-      this.list[index].it.push({
-          start:0,
-          end: 0,
-          price: 0,
-          dealPrice: 0,
-          overStart: 0
+    handleAddDetail(countryIndex,{row}){
+      const {index,end:endNum}=row
+      // this.list[countryIndex].it.splice(index+1,0,{
+      //     start:end,
+      //     end: 0,
+      //     price: 0,
+      //     dealPrice: 0,
+      //     overStart: 0
+      // });
+      this.list[countryIndex].it.push({
+        start:0,
+        end: 0,
+        price: 0,
+        dealPrice: 0,
+        overStart: 0
       });
+      if (this.list[countryIndex].it.length === 2) {
+        return;
+      }
+      for (let i = this.list[countryIndex].it.length - 1; i > index; i--) {
+        const { start, end,dealPrice,price } = this.list[countryIndex].it[i-1];
+        this.list[countryIndex].it[i].start = start
+        this.list[countryIndex].it[i].end = end
+        this.list[countryIndex].it[i].dealPrice = dealPrice
+        this.list[countryIndex].it[i].price = price
+      }
+      this.list[countryIndex].it[index+1].start = endNum
+      this.list[countryIndex].it[index+1].end = "0"
+      this.list[countryIndex].it[index+1].dealPrice = "0"
+      this.list[countryIndex].it[index+1].price = "0"
     },
     handleDelDetail(index,j){
       this.list[index].it.splice(j, 1);
     },
     handleAddRegion(){
-      this.list.push({
+      this.list.splice(this.list.length,0,{
         country: '',
         it:[{
+          start:0,
+          end: 0,
+          price: 0,
+          dealPrice: 0,
+          overStart: 0
+        },
+        {
           start:0,
           end: 0,
           price: 0,
@@ -378,9 +436,16 @@ export default {
           price: 0,
           dealPrice: 0,
           overStart: 0
+        },{
+          start:0,
+          end: 0,
+          price: 0,
+          dealPrice: 0,
+          overStart: 0
         }]
       });
     },
+    // 将数据转化成树状结构
     buildUpdate(data){
       var ls = [];
       data.forEach(m=>{
@@ -401,6 +466,12 @@ export default {
           it: it
         });
       });
+      // 将all放到最后
+      const allIndex = rest.findIndex(item => item.country === 'ALL');
+      if (allIndex !== -1) {
+        const allItem = rest.splice(allIndex, 1)[0];
+        rest.push(allItem);
+      }
       return rest;
     },
     /** 修改按钮操作 */
@@ -429,12 +500,14 @@ export default {
           this.submitMsg = '国家不能为空';
           return;
         }
-        m.it.forEach(n=>{
+        m.it.forEach((n,index)=>{
+          // 假如为最后一行 重量end设为0
+          const end = index == m.it.length-1 ? '1000000' : n.end
           dts.push({
             id: n.id,
             regionCode: m.country,
             start: n.start,
-            end: n.end,
+            end,
             price: n.price,
             dealPrice: n.dealPrice,
             overStart: n.overStart
@@ -454,6 +527,18 @@ export default {
             this.msgError(this.submitMsg);
             return;
           }
+          const arr = this.form.items.map((item)=>{
+            return item.id
+          })
+          this.form.list?.forEach((item)=>{
+            if (!arr.includes(item.id)) {
+              this.form.items.push({
+                id:item.id,
+                deleted:true
+              })
+            }
+          })
+          console.log(this.form)
           if (this.form.id != null) {
             updateTpl(this.form).then(response => {
               this.msgSuccess("修改成功");
@@ -500,3 +585,16 @@ export default {
   }
 };
 </script>
+<style scoped>
+.colBtn{
+  display: flex;
+  justify-content: space-between;
+  align-content: center;
+}
+.input{
+  width: 300px;
+}
+.rate{
+  width: 300px;
+}
+</style>

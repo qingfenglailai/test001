@@ -8,6 +8,13 @@ export function listOrder(query) {
     params: query
   })
 }
+export function newlistOrder(data) {
+  return request({
+    url: '/admin/order/pay/page',
+    method: 'post',
+    data
+  })
+}
 
 export function detail(id) {
   return request({
@@ -15,6 +22,69 @@ export function detail(id) {
     method: 'get'
   })
 }
+export function payDetail(id) {
+  return request({
+    url: `/admin/order/pay/${id}`,
+    method: "get"
+  });
+}
+export function updateShipTpl(data) {
+  return request({
+    url: "/admin/order/updateShipTpl",
+    method: "post",
+    data
+  });
+}
+export function isFreeTax(data) {
+  return request({
+    url: "/admin/order/updateFreeTax",
+    method: "post",
+    data
+  });
+}
+export function updateTaxPrice(data) {
+  return request({
+    url: "/admin/order/updateTaxPrice",
+    method: "post",
+    data
+  });
+}
+export function payOrder(data) {
+  return request({
+    url: "/admin/order/payOrder",
+    method: "post",
+    data
+  });
+}
+export function updateCalcOpts(data) {
+  return request({
+    url: "/admin/order/updateCalcOpts",
+    method: "post",
+    data
+  });
+}
+export function updateOrder(id) {
+  return request({
+    url: "/admin/order/refresh/fromEc/" + id,
+    method: "get",
+  });
+}
+export function refundCalc(data) {
+  return request({
+    url: "/admin/order/refund/calc",
+    method: "post",
+    data
+  });
+}
+export function refundOrder(data) {
+  return request({
+    url: "/admin/order/refund",
+    method: "post",
+    data
+  });
+}
+
+
 
 export function saveTrackNoEnd(cmd) {
   return request({

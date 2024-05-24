@@ -4,6 +4,7 @@ import Cookies from 'js-cookie'
 
 import Element from 'element-ui'
 import './assets/styles/element-variables.scss'
+import "element-ui/lib/theme-chalk/index.css";
 
 import '@/assets/styles/index.scss' // global css
 import '@/assets/styles/rice.scss' // rice css
@@ -12,6 +13,7 @@ import store from './store'
 import router from './router'
 import permission from './directive/permission'
 import * as filters from './utils/filter'
+import plugins from './plugins' // plugins
 
 import './assets/icons' // icon
 import './permission' // permission control
@@ -55,6 +57,7 @@ Vue.component('Pagination', Pagination)
 Vue.component('RightToolbar', RightToolbar)
 
 Vue.use(permission)
+Vue.use(plugins)
 
 /**
  * If you don't want to use mock-server

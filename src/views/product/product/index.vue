@@ -16,8 +16,18 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="上架" prop="isShow">
+      <el-form-item label="SPU" prop="name">
+        <el-input
+          v-model="queryParams.sku"
+          placeholder="请输入商品SPU"
+          clearable
+          size="small"
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="商品状态" prop="isShow">
         <el-select v-model="queryParams.isShow" placeholder="" clearable>
+          <el-option label="全部" value=""></el-option>
           <el-option label="未上架" value="0"></el-option>
           <el-option label="已上架" value="1"></el-option>
         </el-select>
@@ -34,9 +44,19 @@
           >重置</el-button
         >
       </el-form-item>
+
     </el-form>
 
     <el-row :gutter="10" class="mb8">
+      <el-col :span="1.5">
+        <el-button type="success" :disabled='multiple' plain icon="el-icon-edit" size="mini" @click="clickmustStatus(1)">批量上架</el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button type="warning" :disabled='multiple' plain icon="el-icon-edit" size="mini" @click="clickmustStatus(2)">批量下架</el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button type="danger" :disabled='multiple' plain icon="el-icon-delete" size="mini" @click="clickmustStatus(3)">批量删除</el-button>
+      </el-col>
       <el-col :span="1.5">
         <el-button
           type="primary"
@@ -59,6 +79,17 @@
           >速卖通商品解析</el-button
         >
       </el-col>
+      <div class="ship_value">
+        <div class="label">
+          运费毛利率：{{shipValue}}%
+        </div>
+        <el-button
+          type="primary"
+          plain
+          size="mini"
+          @click="openEditShipDialog"
+          >修改</el-button>
+      </div>
       <right-toolbar
         :showSearch.sync="showSearch"
         @queryTable="getList"
@@ -73,14 +104,17 @@
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="首图" align="center" prop="image">
         <template slot-scope="scope">
-          <el-image :src="scope.row.image" :style="`width:120px;height:120px;`"></el-image>
+          <el-image :src="scope.row.image +'?x-oss-process=image/resize,m_pad,w_400,h_400'" fit="contain" :style="`width:120px;height:120px;`"></el-image>
         </template>
       </el-table-column>
       <el-table-column label="商品名称" align="center" prop="name" />
-      <el-table-column label="sku" align="center" prop="sku" />
+      <el-table-column label="SPU" align="center" prop="sku" />
       <el-table-column label="是否上架" align="center" prop="isShow">
         <template slot-scope="scope">
-          <span>{{ scope.row.isShow == 0 ? "未上架" : "已上架" }}</span>
+          <el-tag
+            :type="scope.row.isShow ? 'success':'warning'"
+          >{{ scope.row.isShow == 0 ? "未上架" : "已上架" }}</el-tag>
+          <!-- <span>{{ scope.row.isShow == 0 ? "未上架" : "已上架" }}</span> -->
         </template>
       </el-table-column>
       <el-table-column label="来源" align="center" prop="addMethod">
@@ -106,16 +140,18 @@
       >
         <template slot-scope="scope">
           <el-link type="success" v-show="scope.row.sourceUrl!=''" :href="scope.row.sourceUrl" target="_blank">原链</el-link>
-          <el-button
-            v-show="scope.row.isShow"
+          <!-- <el-button
+            style="margin-left:10px"
             size="mini"
             type="text"
             icon="el-icon-detail"
+            v-show="scope.row.isShow"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['system:tpl:edit']"
             >查看</el-button
-          >
+          > -->
           <el-button
+            style="margin-left:10px"
             v-show="!scope.row.isShow"
             size="mini"
             type="text"
@@ -133,7 +169,7 @@
             v-hasPermi="['system:tpl:edit']"
             >上架</el-button>
 
-            <el-button
+          <el-button
             v-show="scope.row.isShow"
             size="mini"
             type="text"
@@ -141,6 +177,23 @@
             @click="handleShow(scope.row, false)"
             v-hasPermi="['system:tpl:edit']"
             >下架</el-button>
+              <!-- v-show="scope.row.isShow" -->
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-detail"
+            @click="handlePreview(scope.row)"
+            v-hasPermi="['system:tpl:edit']"
+            >预览</el-button
+          >
+          <el-button
+            v-show="!scope.row.isShow"
+            size="mini"
+            type="text"
+            icon="el-icon-delete"
+            @click="handelDel(scope.row)"
+            >删除</el-button>
+
         </template>
       </el-table-column>
     </el-table>
@@ -149,16 +202,21 @@
       v-show="total > 0"
       :total="total"
       :page.sync="queryParams.current"
-      :limit.sync="queryParams.pageSize"
+      :limit.sync="queryParams.size"
       @pagination="getList"
     />
 
     <!-- 添加或修改运费商品对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="90%" append-to-body>
+    <el-dialog
+     :close-on-click-modal="false"
+     :title="title"
+     :visible.sync="open"
+     width="60%"
+     append-to-body>
       <el-form ref="aliForm" v-show="isAli" :model="aliForm" :rules="aliRules" label-width="100px">
         <el-form-item label="速卖通URL" prop="url">
         <el-input
-          v-model="aliForm.url"
+          v-model.trim="aliForm.url"
           placeholder="请输入速卖通商品URL"
           clearable
           size="small"
@@ -166,13 +224,15 @@
         />
       </el-form-item>
       <el-form-item>
-        <el-button
-          type="primary"
-          icon="el-icon-search"
-          size="mini"
-          @click="handleQueryExpress"
-          >解析</el-button>
-          <div style="margin:0 auto;width: 70%;">请确保当前浏览器为chrome，并已经成功安装 <a href="DropshopChina.zip?v=20231011" style="color:blue;">DropshipChina</a> 浏览器插件，插件会自动抓取完数据并展示到数据框中，如有基础验证码验证，请协助手工完成验证码，以完成后续抓取任务</div>
+        <div class="url_content">
+          <el-button
+            type="primary"
+            icon="el-icon-search"
+            size="mini"
+            @click="handleQueryExpress"
+            >解析</el-button>
+            <div style="margin:0 auto;width: 80%;">请确保当前浏览器为chrome，并已经成功安装 <a href="https://app.dropshipchinapro.com/admin/DropshopChina.zip?v=20231011" style="color:blue;">DropshipChina</a> 浏览器插件，插件会自动抓取完数据并展示到数据框中，如有基础验证码验证，请协助手工完成验证码，以完成后续抓取任务</div>
+        </div>
       </el-form-item>
       <el-form-item label="供应商" prop="provider">
         <el-input v-model="form.provider" placeholder="供应商" />
@@ -180,7 +240,10 @@
       <el-divider></el-divider>
       </el-form>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
-        <el-row>
+        <el-form-item v-show="!isAli" label="来源" prop="sourceUrl">
+          <el-input v-model="form.sourceUrl" placeholder="请输入来源链接" />
+        </el-form-item>
+        <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="分类" prop="cateId">
               <treeselect
@@ -193,12 +256,12 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="商品SKU" prop="sku">
-              <el-input v-model="form.sku" placeholder="请输入商品SKU" />
+            <el-form-item label="商品SPU" prop="sku">
+              <el-input v-model="form.sku" placeholder="请输入商品SPU" />
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row>
+        <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="商品名称" prop="name">
               <el-input v-model="form.name" placeholder="请输入商品名称" />
@@ -222,8 +285,59 @@
               </el-select>
             </el-form-item>
           </el-col>
+
         </el-row>
-        <el-row>
+        <!-- 带电 tag -->
+        <el-row :gutter="20">
+          <el-col :span="24">
+            <el-form-item label="是否带电" prop="containsBattery">
+              <el-checkbox size="large" v-model="containsBattery"></el-checkbox>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="标签" prop="containsBattery">
+              <el-select v-model="selectTags" style="width:500px" multiple placeholder="请选择" clearable>
+                <el-option
+                  v-for="item in tagOption"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value">
+                </el-option>
+              </el-select>
+              <!-- <el-tag
+                v-for="item in tagList"
+                :key="item.id"
+                class="custom_tag"
+                :type="item.isSelect ? '' : 'info'"
+                :effect="item.isSelect ? 'dark' : 'plain'"
+                size="medium"
+                @click="handleSelect(item.id)"
+              >
+                {{ item.tagName }}
+              </el-tag>
+
+              <el-input
+                class="input-new-tag-product"
+                v-if="tagEdit"
+                v-model="tagEditName"
+                size="mini"
+                ref="tagInput"
+                @keyup.enter.native="openAddTag"
+                @blur="openAddTag"
+              />
+              <el-button
+                v-else
+                style="height: 28px;"
+                class="button-new-tag"
+                size="mini"
+                @click="showAddTag"
+                >+ New Tag</el-button
+              > -->
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <!-- 描述 -->
+        <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item label="商品描述">
               <editor v-model="form.remark" :min-height="192" :height="350"/>
@@ -237,33 +351,40 @@
             </el-form-item> -->
           </el-col>
         </el-row>
-        <el-row>
+        <!-- 主图 -->
+        <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item label="主图" prop="image">
               <el-upload
+                :name="'myFileName'"
                 :action="upload.postImgUrl"
                 :headers="upload.headers"
                 list-type="picture-card"
                 :show-file-list="false"
-                :on-success="imgMainSuccess">
-                <img v-if="dialogVisible" :src="form.image" class="avatar" width="160" height="160">
+                :http-request="handleUploadMain"
+                accept=".jpg,.jpeg,.png,.webp,gif,JPG,JPEG,PNG,GIF">
+                <img v-if="dialogVisible" :src="form.image+'?x-oss-process=image/resize,m_pad,w_400,h_400'" class="avatar" width="150" height="150">
                 <i v-else class="el-icon-plus avatar-uploader-icon"></i>
               </el-upload>
             </el-form-item>
           </el-col>
         </el-row>
-         <el-row>
+        <!-- 轮播 -->
+         <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item label="轮播图" prop="slideImageList">
               <el-upload
+                :name="'myFileName'"
                 :action="upload.postImgUrl"
                 :headers="upload.headers"
                 list-type="picture-card"
                 :file-list="form.slideImageList"
-                :on-success="imgSlideSuccess"
+                :http-request="handleUploadSlide"
                 :show-file-list="true"
-                :limit=5
-                :on-remove="handleRemove" accept=".jpg,.jpeg,.png,gif,JPG,JPEG,PNG,GIF">
+                multiple
+                :limit='10'
+                :on-remove="handleRemove"
+                accept=".jpg,.jpeg,.png,.webp,gif,JPG,JPEG,PNG,GIF">
                 <!-- <div v-if="form.slideImageList.length>0">
                   <img v-for="(item, index) in form.slideImageList" :key="index" :src="item" class="avatar"/>
                 </div> -->
@@ -272,7 +393,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-         <el-row>
+         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="重量(kg)" prop="weight">
               <el-input v-model="form.weight" placeholder="请输入商品重量" />
@@ -283,8 +404,50 @@
               <el-input v-model="form.size" placeholder="请输入商品尺寸" />
             </el-form-item>
           </el-col>
+          <el-col :span="12">
+            <el-form-item label="包装尺寸">
+              <el-row :gutter="0">
+                <el-col :span='6'>
+                  <el-input v-model="form.sizeLength" placeholder="长" >
+                  </el-input>
+                </el-col>
+                <el-col :span='2'>
+                 <div class="unit">(cm) * </div>
+                </el-col>
+                <el-col :span='6'>
+                  <el-input v-model="form.sizeWidth" placeholder="宽" >
+                  </el-input>
+                </el-col>
+                <el-col :span='2'>
+                  <div class="unit">(cm) * </div>
+                </el-col>
+                <el-col :span='6'>
+                  <el-input v-model="form.sizeHeight" placeholder="高" >
+                  </el-input>
+                </el-col>
+                <el-col :span='2'>
+                  <div class="unit">(cm)</div>
+                </el-col>
+              </el-row>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="包装方式" prop="packingMethod">
+              <el-input v-model="form.packingMethod" placeholder="请输入包装方式" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="包装信息" prop="packaging">
+              <el-input v-model="form.packaging" placeholder="请输入包装信息" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="包装重量" prop="pkgWeight">
+              <el-input v-model="form.pkgWeight" placeholder="请输入包装重量" />
+            </el-form-item>
+          </el-col>
         </el-row>
-        <el-row>
+        <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="价格" prop="price">
               <el-input v-model="form.price" placeholder="请输入商品价格" />
@@ -296,14 +459,14 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row>
+        <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item label="" prop="isPriceMulti">
               <el-checkbox v-model="form.isPriceMulti" @change="changePrice">启用多价格</el-checkbox>
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row>
+        <el-row :gutter="20">
           <!-- 多价格begin -->
           <el-col :span="24">
             <el-table :data="mulPrice" :row-class-name="tableRowClassName" v-show="mulPriceVisible">
@@ -314,7 +477,7 @@
               width="150"
             >
               <template slot-scope="scope">
-                <el-input :inline="true" v-model="scope.row.discount" placeholder="例如:0.85"/> 
+                <el-input :inline="true" v-model="scope.row.discount" placeholder="例如:0.85"/>
               </template>
             </el-table-column>
             <el-table-column
@@ -354,7 +517,7 @@
         </el-row>
 
         <div style="margin-top:30px;">
-          <el-row>
+          <el-row :gutter="20">
             <el-col :span=12>
               <el-form-item label="商品规格" prop="">
               <el-select
@@ -362,6 +525,7 @@
                 filterable
                 clearable
                 placeholder="请选择商品规格"
+                size="mini"
               >
                 <el-option
                   v-for="item in selrules"
@@ -372,15 +536,17 @@
                 </el-option>
               </el-select>
                <el-button
+                  style="margin-left:10px"
                   type="primary"
                   icon="el-icon-plus"
                   size="mini"
                   @click="handleAddRule"
-                  >选择</el-button>
+                  >添加所选规格</el-button>
             </el-form-item>
             </el-col>
             <el-col :span=12>
               <el-button
+                  style="margin-top:4px"
                   icon="el-icon-plus"
                   size="mini"
                   @click="handleAddDetail"
@@ -388,32 +554,55 @@
             </el-col>
           </el-row>
         </div>
-        <div v-for="(item, index) in proRules" :key="index">
-          <el-divider content-position="left">{{ item.name }}</el-divider>
-          <div>
+        <!-- 规格 -->
+        <div style="margin-bottom:20px" v-for="(item, index) in proRules" :key="index">
+          <el-divider content-position="left">
+            <div class="tag_name">
+              <div>{{ item.name }}</div>
+              <el-radio v-model="mainTag" :label="item.name">设为主规格</el-radio>
+            </div>
+          </el-divider>
+          <div :class="{'main_tag_panel':item.name == mainTag}">
             <el-tag
+              :class="{'main_tag':item.name == mainTag}"
+              v-for="(tag,i) in item.dynamicTags"
               :key="tag"
-              v-for="tag in item.dynamicTags"
+              :disable-transitions="true"
               closable
-              :disable-transitions="false"
-              @close="handleClose(index, tag)"
+              @close="handleClose(index, i)"
             >
-              {{ tag }}
+                {{ tag }}
+                <!-- :on-success="imgTagSuccess.bind(null, {'index': i})" -->
+                <el-upload
+                v-if="item.name == mainTag"
+                class="main_tag_img"
+                :name="'myFileName'"
+                :action="upload.postImgUrl"
+                :headers="upload.headers"
+                list-type="picture-card"
+                :show-file-list="false"
+                :http-request="handleUploadTagImage.bind(null, {'index': i})"
+                accept=".jpg,.jpeg,.png,.webp,gif,JPG,JPEG,PNG,GIF">
+                  <img v-if="mainTagImgs[i]" class=" main_tag_img-img" :src="mainTagImgs[i]+'?x-oss-process=image/resize,m_pad,w_400,h_400'">
+                  <i v-else class="el-icon-plus main_tag_img-icon"></i>
+                </el-upload>
             </el-tag>
             <el-input
-              class="input-new-tag"
+              class="input-new-tag-product"
               v-if="item.inputVisible"
               v-model="item.inputValue"
-              ref="saveTagInput_{{index}}"
-              size="small"
+              :ref="`saveTagInput_${index}`"
+              size="mini"
               @keyup.enter.native="handleInputConfirm(item, index)"
               @blur="handleInputConfirm(item, index)"
             >
             </el-input>
             <el-button
               v-else
+              style="height: 28px;
+              vertical-align: baseline;"
               class="button-new-tag"
-              size="small"
+              size="mini"
               @click="showInput(item, index)"
               >+ New Tag</el-button
             >
@@ -436,12 +625,23 @@
               prop="index"
               width="250"
             >
+             <!-- <template #header>
+                <div class="header_label">
+                  <span>SKU</span>
+                  <el-button @click="changeSKUS(0)" size="mini" plain type="primary">使用SPU名称前缀</el-button>
+                </div>
+              </template> -->
               <template slot-scope="scope">
-                <el-input
-                  :inline="true"
-                  v-model="scope.row.sku"
-                  placeholder=""
-                />
+                <div class="skus_sku">
+                  <div>
+                    {{form.sku}}_{{scope.row.sku}}
+                  </div>
+                  <!-- <el-input
+                    :inline="true"
+                    v-model="scope.row.sku"
+                    placeholder=""
+                  /> -->
+                </div>
               </template>
             </el-table-column>
             <el-table-column
@@ -450,6 +650,12 @@
               prop="index"
               width="150"
             >
+              <template #header>
+                <div class="header_label">
+                  <span>价格</span>
+                  <el-button @click="changeSKUS(1)" size="mini" plain type="primary">使用SPU价格</el-button>
+                </div>
+              </template>
               <template slot-scope="scope">
                 <el-input type="number" :min="0" v-model="scope.row.price" placeholder="" />
               </template>
@@ -460,6 +666,12 @@
               prop="index"
               width="150"
             >
+              <template #header>
+                <div class="header_label">
+                  <span>重量</span>
+                  <el-button @click="changeSKUS(2)" size="mini" plain type="primary">使用SPU重量</el-button>
+                </div>
+              </template>
               <template slot-scope="scope">
                 <el-input type="number" :min="1" v-model="scope.row.weight" placeholder="" />
               </template>
@@ -470,6 +682,12 @@
               prop="index"
               width="150"
             >
+              <template #header>
+                <div class="header_label">
+                  <span>尺寸</span>
+                  <el-button @click="changeSKUS(3)" size="mini" plain type="primary">使用SPU尺寸</el-button>
+                </div>
+              </template>
               <template slot-scope="scope">
                 <el-input type="number" :min="1" v-model="scope.row.size" placeholder="" />
               </template>
@@ -478,18 +696,24 @@
         </div>
       </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button v-show="!form.isShow" type="primary" @click="submitForm">确 定</el-button>
+        <el-button v-show="(!form.isShow)&&ShowSubValue" type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+    <SkuDetail ref="SkuDetail" :tagList="tagList" ></SkuDetail>
+    <EditShipDialog ref="EditShipDialog" @initShipValue="initShipValue"></EditShipDialog>
   </div>
 </template>
 
 <script>
+import EditShipDialog from './EditShipDialog'
+import SkuDetail from './SkuPreview.vue'
 import { errorFieldFind } from '@/utils/errorFieldFind';
 import Editor from '@/components/Editor';
 import { listTpl, allTpl } from "@/api/product/shiptpl";
-import { listProduct, getProduct, addProduct,updateProduct, showProduct,getAli, getDesc } from "@/api/product/cusproduct";
+import { listProduct, getProduct, addProduct,updateProduct
+ ,showProduct,getAli, getDesc,tagList,tagAdd , shipProfitGet
+ ,tagDel,delProduct,delProductArray,showProductArrayOff,showProductArrayOn} from "@/api/product/cusproduct";
 import { listMerchant } from "@/api/business/merchant";
 import { listCate } from "@/api/system/cate";
 import { allRule } from "@/api/product/rule";
@@ -498,9 +722,15 @@ import { getToken } from "@/utils/auth";
 import Treeselect from "@riophae/vue-treeselect";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 
+import { getPolicy } from "@/api/system/image.js";
+import axios from "axios";
+
 export default {
   name: "Product",
-  components: { Editor, Treeselect },
+  components: {
+    EditShipDialog,
+    SkuDetail, Editor, Treeselect
+  },
   computed: {
     skus() {
       var list = [];
@@ -521,7 +751,8 @@ export default {
             sku: m,
             price: sku.price,
             weight: sku.weight,
-            size: sku.size
+            size: sku.size,
+            image: sku.image
           })
         } else {
           rest.push({
@@ -529,6 +760,7 @@ export default {
             price: 0,
             weight: 0,
             size: 0,
+            image: ''
           });
         }
       });
@@ -537,11 +769,26 @@ export default {
   },
   data() {
     return {
+      ShowSubValue:true,
+      mainTag:'Color',
+      mainTagImgs:[],
+      // 电
+      containsBattery:false,
+      // 运费毛利率
+      shipValue:'',
+      // tags
+      tagOption:'',
+      skusDetail:[],
+      selectTags:[],
+      tagEdit:false,
+      tagEditName:'',
+      tagList: [],
+      // 上传
       upload: {
         headers: {
-          Token: getToken(),
+          Token: getToken()
         },
-        postImgUrl: process.env.VUE_APP_BASE_API + '/system/product/img'
+        postImgUrl: process.env.VUE_APP_BASE_API + '/system/images/saveImg'
       },
       mulPrice: [],
       mulPriceVisible: false,
@@ -572,8 +819,9 @@ export default {
       // 查询参数
       queryParams: {
         pageNum: 1,
-        pageSize: 10,
+        size: 10,
         name: null,
+        isShow:'',
       },
       // 表单参数
       form: {
@@ -584,6 +832,7 @@ export default {
           { required: true, message: "商品名称不能为空", trigger: "blur" },
         ],
         sku: [{ required: true, message: "sku不能为空", trigger: "blur" }],
+        weight: [{ required: true, message: "重量不能为空", trigger: "blur" }],
         cateId: [
           { required: true, message: "商品分类不能为空", trigger: "blur" },
         ],
@@ -604,7 +853,7 @@ export default {
       aliSkuList: [],
       aliRules: {
         url: [
-          { required: true, message: "1688url不能为空", trigger: "blur" },
+          { required: true, message: "url不能为空", trigger: "blur" },
         ],
       },
       isAli: false,
@@ -614,11 +863,281 @@ export default {
   },
   created() {
     this.getList();
+    this.getTagsList()
+    this.getTagsOptions()
+    this.initShipValue()
     window['$Update1688Data'] = (data)=>{
       return (this.update1688Data(data));
     };
   },
   methods: {
+    random_string(len) {
+      len = len || 32;
+      var chars = "ABCDEFGHJKMNPQRSTWXYZabcdefhijkmnprstwxyz2345678";
+      var maxPos = chars.length;
+      var pwd = "";
+      for (let i = 0; i < len; i++) {
+        pwd += chars.charAt(Math.floor(Math.random() * maxPos));
+      }
+      return pwd;
+    },
+    async handleUploadMain(file) {
+      const data = await getPolicy();
+      data.data.key = data.data.dir + this.random_string(16) + ".jpg";
+      data.data.file = file.file;
+      const url = data.data.host + "/" + data.data.key;
+      const param = new FormData();
+      for (var k in data.data) {
+        param.append(k, data.data[k]);
+      }
+      await axios.post(data.data.host, param).then(() => {
+        this.form.image = url
+        this.dialogVisible = true
+      });
+    },
+    async handleUploadSlide(file) {
+      const data = await getPolicy();
+      const key = this.random_string(16)
+      data.data.key = data.data.dir + key + ".jpg";
+      data.data.file = file.file;
+      const url = data.data.host + "/" + data.data.key;
+      const param = new FormData();
+      for (var k in data.data) {
+        param.append(k, data.data[k]);
+      }
+      await axios.post(data.data.host, param).then(() => {
+        this.form.slideImageList.push({
+          key: key,
+          uid: key,
+          url: url,
+          value: url,
+        });
+      });
+    },
+    async handleUploadTagImage ({index},file) {
+      const data = await getPolicy();
+      data.data.key = data.data.dir + this.random_string(16) + ".jpg";
+      data.data.file = file.file;
+      const url = data.data.host + "/" + data.data.key;
+      const param = new FormData();
+      for (var k in data.data) {
+        param.append(k, data.data[k]);
+      }
+
+      await axios.post(data.data.host, param).then(() => {
+        this.mainTagImgs[index] = url
+        this.$forceUpdate()
+      });
+    },
+    clickmustStatus(status) {
+      let showname = "",
+        arr = [];
+        // console.log()
+
+      this.ids.forEach((item) => {
+          showname += `"${item.sku}",`;
+          arr.push(item.id);
+      });
+      if (status === 3) {
+          this.$confirm(
+            `删除SPU<span style="color: red;">${showname.substring(
+              0,
+              showname.length - 1
+            )}</span>的商品是否继续?`,
+            "提示",
+            {
+              confirmButtonText: "确定",
+              dangerouslyUseHTMLString: true,
+              cancelButtonText: "取消",
+              type: "warning",
+            }
+          ).then(async() => {
+            await delProductArray(arr);
+            this.$message({
+              type: 'success',
+              message: '删除成功!'
+            });
+            this.getList()
+          });
+      } else {
+          //批量上下架
+        this.$confirm(
+          `${
+            status == 1 ? "上架" : "下架"
+          }SPU<span style="color: red;">${showname.substring(
+            0,
+            showname.length - 1
+          )}</span>的商品是否继续?`,
+          "提示",
+          {
+            confirmButtonText: "确定",
+            dangerouslyUseHTMLString: true,
+            cancelButtonText: "取消",
+            type: "warning",
+          }
+        ).then(async() => {
+            if (status === 1) {
+            await showProductArrayOn(arr);
+              this.$message({
+                type: 'success',
+                message: '上架成功!'
+              });
+            } else {
+              await showProductArrayOff(arr);
+              this.$message({
+                  type: 'success',
+                  message: '下架成功!'
+                });
+            }
+            this.getList()
+          });
+      }
+    },
+    // ship
+    async initShipValue () {
+      const data = await shipProfitGet()
+      this.shipValue = data.data
+    },
+    openEditShipDialog(){
+      this.$refs.EditShipDialog.open(this.shipValue)
+    },
+    async getTagsOptions () {
+      const data = await tagList({})
+      this.tagOption = data.data.map((item)=>{
+        return {
+            value: item.id,
+            label: item.tagName
+          }
+      })
+      console.log(this.tagOption)
+
+    },
+    // tag
+    // handleSelect(id) {
+    //   const currentTag = this.tagList.find(item => item.id === id)
+    //   currentTag.isSelect = !currentTag.isSelect
+    //   this.getSelectTagArr()
+    // },
+    // showAddTag(){
+    //   this.tagEdit = true
+    //   this.$nextTick(() => {
+    //     this.$refs.tagInput.focus();
+    //   });
+    // },
+    // openAddTag () {
+    //   // const data = await tagAdd({tagName:name})
+    //   // console.log(data)
+    //   // this.tagList.push({
+
+    //   // })
+    //   let str = this.tagEditName
+    //   let tagNameTrim = str.replace(/^\s+|\s+$/g, '');
+    //   if (tagNameTrim === '') {
+    //     this.tagEditName = ''
+    //     this.tagEdit = false
+    //     return
+    //   }
+    //   if (tagNameTrim.length>=32) {
+    //     this.msgError("tag名过长,请删减");
+    //     return
+    //   }
+    //   this.$confirm(`是否添加此标签（${tagNameTrim}）?`, '提示', {
+    //       confirmButtonText: '确定',
+    //       cancelButtonText: '取消',
+    //       type: 'warning'
+    //     }).then(async () => {
+    //         const data = await tagAdd({tagName:tagNameTrim})
+    //         // console.log(data)
+    //         this.$message({
+    //           type: 'success',
+    //           message: '添加成功!'
+    //         });
+    //         await this.getTagsList()
+
+    //     }).catch(() => {
+    //       this.$message({
+    //         type: 'info',
+    //         message: '已取消'
+    //       });
+
+    //     }).finally(()=>{
+    //         this.tagEditName = ''
+    //         this.tagEdit = false
+    //     })
+    // },
+    async getTagsList () {
+      const data = await tagList({"isShow": true})
+      this.tagList = data.data.map((item)=>{
+        return {...item,isSelect:this.selectTags.includes(item.id)}
+      })
+    },
+    // getSelectTagArr(){
+    //   const arr = []
+    //   this.tagList.forEach((item)=>{
+    //     if (item.isSelect) {
+    //       arr.push(item.id)
+    //     }
+    //   })
+    //   this.selectTags = arr
+    // },
+    // setSelectTagArr(){
+    //   this.tagList.forEach((item)=>{
+    //     if (this.selectTags.includes(item.id)) {
+    //       item.isSelect = true
+    //     }else{
+    //       item.isSelect = false
+    //     }
+    //   })
+    // },
+    // async closeTag({id,tagName}){
+    //   // const data = await tagDel()
+
+    //   this.$confirm(`是否删除此标签（${tagName}）?`, '提示', {
+    //       confirmButtonText: '确定',
+    //       cancelButtonText: '取消',
+    //       type: 'warning'
+    //     }).then(async () => {
+    //         const data = await tagDel({id:id})
+    //         // console.log(data)
+    //         this.$message({
+    //           type: 'success',
+    //           message: '删除成功!'
+    //         });
+    //         await this.getTagsList()
+    //     }).catch(() => {
+    //       this.$message({
+    //         type: 'info',
+    //         message: '已取消'
+    //       });
+    //     });
+    // },
+    // tag end
+    changeSKUS(type){
+      switch (type) {
+        // case 0:
+        //   this.skus.forEach(item => {
+        //     item.sku = this.form.sku + '_' + item.sku
+        //   });
+        //   break;
+        case 1:
+          this.skus.forEach(item => {
+            item.price = this.form.price
+          });
+          break;
+        case 2:
+          this.skus.forEach(item => {
+            item.weight = this.form.weight
+          });
+          break;
+        case 3:
+          this.skus.forEach(item => {
+            item.size = this.form.size
+          });
+          break;
+        default:
+          break;
+      }
+    },
     update1688Data(dt){
       console.log('1688-enter');
       var f = {sku: dt.sku, name: dt.name, remark: dt.html};
@@ -668,25 +1187,63 @@ export default {
       this.mulPrice.splice(index,1)
      },
     handleRemove(file, fileList) {
+
       for (const i in this.form.slideImageList) {
         // debugger;
+
         if (this.form.slideImageList[i].uid === file.uid) {
           this.form.slideImageList.splice(i, 1)
         }
       }
     },
-    imgMainSuccess(response, file){
-      // console.log(response)
-      this.form.image = response.imgUrl;
-      this.dialogVisible = true;
+    // imgSlideSuccess(response, file ,fileList){
+    //   // this.fileList.push({ name: res.fileName, url: res.url });  //old
+
+    //   if(fileList.every(it => it.status == 'success')) { //等待所有文件都上传完成，这里注意fileList是所有的文件（包含已上传的）
+    //     fileList.map(item => {
+    //       item.response && this.form.slideImageList.push({
+    //           key: item.uid,
+    //           uid: item.uid,
+    //           url: item.response.data[0],
+    //           value: item.response.data[0],
+    //        }); //只push新上传的 （带有response）
+    //     })
+    //     console.log('res',this.form.slideImageList)
+    //   }
+    //   // this.form.slideImageList.push({
+    //   //   key: file.uid,
+    //   //   uid: file.uid,
+    //   //   url: response.data[0],
+    //   //   value: response.data[0],
+    //   // })
+    // },
+    // 获取对应下标 上传sku对应图片
+    imgTagSuccess({index},response){
+      // console.log(index,response)
+      this.mainTagImgs[index] = response.data[0]
+      this.$forceUpdate()
     },
-    imgSlideSuccess(responese, file){
-      this.form.slideImageList.push({key: file.uid, value: responese.imgUrl})
-      console.log(this.form.slideImageList)
+    handleClose(index, i) {
+      this.proRules[index].dynamicTags.splice(i, 1);
+      if (this.proRules[index].name == this.mainTag) {
+        this.mainTagImgs.splice(i, 1)
+      }
     },
-    handleClose(index, tag) {
-      this.proRules[index].dynamicTags.splice(
-        this.proRules[index].dynamicTags.indexOf(tag), 1);
+    handelDel(row){
+      // delProduct(id)
+      this.$confirm('确认删除此商品吗?', '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }).then(() => {
+          delProduct(row.id).then(()=>{
+            this.$message({
+            type: 'success',
+            message: '删除成功!'
+          });
+          this.getList();
+          })
+        })
     },
     handleShow(row, show){
       var msg = show?'上架':'下架';
@@ -728,7 +1285,12 @@ export default {
         const e1 = a1[i];
         for (let j = 0; j < a2.length; j++) {
           const e2 = a2[j];
-          rest.push({id:e1.id + "," + e2.id,name: e1.name + "_" + e2.name});
+          // id 拼接对应 skuPropIds
+          rest.push({
+            id:e1.id + "," + e2.id,
+            name: e1.name + "_" + e2.name,
+            image:e1.image || e2.image
+          });
         }
       }
       return rest;
@@ -736,10 +1298,11 @@ export default {
 
     showInput(item, index) {
       item.inputVisible = true;
-      // var ipt = 'saveTagInput_' + index;
-      // this.$nextTick((_) => {
-      //   this.$refs.ipt.$refs.input.focus();
-      // });
+
+      this.$nextTick(() => {
+        const ipt = 'saveTagInput_' + index;
+        this.$refs[ipt][0].focus();
+      });
     },
 
     handleInputConfirm(item, index) {
@@ -748,6 +1311,14 @@ export default {
         if (this.proRules[index].dynamicTags.indexOf(inputValue) > -1) {
           this.msgError("当前规格项已存在");
           return;
+        }
+        if (inputValue.includes('_')) {
+          this.msgError("规格名不能带'_'");
+          return
+        }
+        if (inputValue.length>=32) {
+          this.msgError("规格名过长,请删减");
+          return
         }
         this.proRules[index].dynamicTags.push(inputValue);
       }
@@ -782,7 +1353,7 @@ export default {
         this.cateOptions = [];
         const data = { id: "0", name: "顶级节点", children: [] };
         data.children = this.handleTree(response.data, "id");
-        console.log(data)
+        // console.log(data)
         this.cateOptions.push(data);
       });
     },
@@ -827,7 +1398,7 @@ export default {
           return;
         }
       }
-      
+
       this.proRules.push({
         name: current.name,
         dynamicTags: current.rule.split(','),
@@ -889,8 +1460,8 @@ export default {
         image: '',
         price: '',
         slideImageList: [],
-        weight: 0.00,
-        size: 0.00,
+        weight: '',
+        size: '',
       };
       this.proRules = [];
       this.mulPrice = [];
@@ -899,6 +1470,10 @@ export default {
       this.lastSkus = []
       this.selrules = []
       this.selRuleIds = ''
+      this.selectTags = []
+      this.mainTag = 'Color'
+      this.mainTagImgs = []
+      // this.setSelectTagArr()
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
@@ -906,140 +1481,136 @@ export default {
       this.queryParams.current = 1;
       this.getList();
     },
-    handleQuery1688() {
-      // this.queryParams.current = 1;
-      // this.getList();
-      this.$refs["aliForm"].validate((valid) => {
-        if (valid) {
-          var url = this.aliForm.url;
-          if(url.indexOf('1688.com') == -1){
-            this.msgError('请确保是1688的网址');
-            return;
-          }
-          // var flag = document.getElementById("aliInstallFlag")
-          // if (flag.value == "") {
-          //   this.msgError('当前检测到插件未安装成功，请重新安装插件！');
-          //   return;
-          // }
-          if(url.indexOf('?')){
-            url = url + '&close=1';
-          }else{
-            url = url + '?close=1';
-          }
-          // this.msgSuccess('接口功能开发中');
-          // window.open(url, '_blank', '1688抓取页面', "height=580, width=auto, top=100, left=150, resizable=no, location=no", false);
-          document.getElementById('aliTxtResp').value = '';
-          document.getElementById('aliBeginPull').value = '1';
-          window.open(url, '_blank');
-          var target = this;
-          var count = 0;
-          var st = setInterval(function(){
-            count++;
-            if (count>11) {
-              clearInterval(st);
-              document.getElementById('aliBeginPull').value = '0';
-            }
-            var val = document.getElementById('aliTxtResp').value;
-            if(val == null || val == ''){
-              console.log(val)
-              // return;
-            }else{
-              var dt = JSON.parse(val);
-              console.log(dt);
-              var sc = eval(dt.sc)
-              console.log(sc)
-              target.form.name = dt.title;
-              debugger;
-              if(dt.desc!=''){
-                dt.desc = dt.desc.replaceAll('src="//cbu01.alicdn.com/cms/upload/other/lazyload.png" data-lazyload-src=', 'src=')
-              }
-              target.form.remark = dt.desc;
-              // debugger;
-              var skus = [];
-              dt.skuList.forEach(m=>{
-                skus.push({
-                  sku: m.name,
-                  price: m.price
-                })
-              })
-              target.lastSkus = skus;
-              if (window.__INIT_DATA) {
-                // debugger;
-                try {
-                  var dt_global = window.__INIT_DATA.globalData;
-                  var companyName = dt_global.tempModel.companyName;
-                  target.form.provider = companyName;
-                  target.offerId = dt_global.tempModel.offerId;
-                  target.winportUrl = dt_global.offerBaseInfo.sellerWinportUrl;
-                  // alert(target.winportUrl)
-                  var imgs = [];
-                  var imgTemp = [];
-                  var i = 0;
-                  var ofId = target.offerId;
-                  for (let i = 0; i < dt.imgList.length; i++) {
-                    const m = dt.imgList[i];
-                    if (imgTemp.indexOf(m)>-1) {
-                      continue;
-                    }
-                    imgTemp.push(m)
-                    imgs.push({
-                      key: ofId + i,
-                      value: m,
-                      url: m,
-                      uid: i,
-                      status: "success"
-                    })
-                  }
-                  if(imgs.length > 0) {
-                    target.form.image = imgs[0].value;
-                    target.dialogVisible = true;
-                  }
-                  target.form.slideImage = imgs;
-                  target.form.slideImageList = imgs;
-                  //
-                  var props = dt_global.skuModel.skuProps;
-                  var selAttr = [];
-                  for (let i = 0; i < props.length; i++) {
-                    const el = props[i];
-                    var val = [];
-                    el.value.forEach(m => {
-                      val.push(m.name)
-                    });
-                    selAttr.push({
-                      inputVisible: false,
-                      name: el.prop,
-                      inputValue: '',
-                      dynamicTags: val
-                    })
-                  }
-                  var skuMap = dt_global.skuModel.skuInfoMap;
-                  if (skuMap == null || skuMap==undefined) {
-                    skuMap = []
-                  }
-                  var skus2 = [];
-                  for (const key in skuMap) {
-                    skus2.push({
-                      sku: skuMap[key].specAttrs,
-                      price: skuMap[key].price != undefined ? parseFloat(skuMap[key].price) : parseFloat(skus[0].price)
-                    })
-                  }
-                  target.lastSkus = skus2;
-                  target.proRules = selAttr;
-                } catch (error) {
-                  target.msgError('当前页面解析有误，请联系开发人员进行解析优化')
-                  clearInterval(st);
-                  document.getElementById('aliBeginPull').value = '0';
-                  console.log(error)
-                }
-              }
-              clearInterval(st);
-              document.getElementById('aliTxtResp').value = '';
-              document.getElementById('aliBeginPull').value = '0';
-            }
-          }, 2000);
-        }
-      });
-    },
+    // handleQuery1688() {
+    //   // this.queryParams.current = 1;
+    //   // this.getList();
+    //   this.$refs["aliForm"].validate((valid) => {
+    //     if (valid) {
+    //       var url = this.aliForm.url;
+    //       if(url.indexOf('1688.com') == -1){
+    //         this.msgError('请确保是1688的网址');
+    //         return;
+    //       }
+    //       // var flag = document.getElementById("aliInstallFlag")
+    //       // if (flag.value == "") {
+    //       //   this.msgError('当前检测到插件未安装成功，请重新安装插件！');
+    //       //   return;
+    //       // }
+    //       url.indexOf("?")!==-1 ? url += "&close=1" : url += "?close=1"
+    //       // this.msgSuccess('接口功能开发中');
+    //       // window.open(url, '_blank', '1688抓取页面', "height=580, width=auto, top=100, left=150, resizable=no, location=no", false);
+    //       document.getElementById('aliTxtResp').value = '';
+    //       document.getElementById('aliBeginPull').value = '1';
+    //       window.open(url, '_blank');
+    //       var target = this;
+    //       var count = 0;
+    //       var st = setInterval(function(){
+    //         count++;
+    //         if (count>11) {
+    //           clearInterval(st);
+    //           document.getElementById('aliBeginPull').value = '0';
+    //         }
+    //         var val = document.getElementById('aliTxtResp').value;
+    //         if(val == null || val == ''){
+    //           console.log(val)
+    //           // return;
+    //         }else{
+    //           var dt = JSON.parse(val);
+    //           var sc = eval(dt.sc)
+    //           console.log(sc)
+    //           target.form.name = dt.title;
+    //           debugger;
+    //           if(dt.desc!=''){
+    //             dt.desc = dt.desc.replaceAll('src="//cbu01.alicdn.com/cms/upload/other/lazyload.png" data-lazyload-src=', 'src=')
+    //           }
+    //           target.form.remark = dt.desc;
+    //           // debugger;
+    //           var skus = [];
+    //           dt.skuList.forEach(m=>{
+    //             skus.push({
+    //               sku: m.name,
+    //               price: m.price
+    //             })
+    //           })
+    //           target.lastSkus = skus;
+    //           if (window.__INIT_DATA) {
+    //             // debugger;
+    //             try {
+    //               var dt_global = window.__INIT_DATA.globalData;
+    //               var companyName = dt_global.tempModel.companyName;
+    //               target.form.provider = companyName;
+    //               target.offerId = dt_global.tempModel.offerId;
+    //               target.winportUrl = dt_global.offerBaseInfo.sellerWinportUrl;
+    //               // alert(target.winportUrl)
+    //               var imgs = [];
+    //               var imgTemp = [];
+    //               var i = 0;
+    //               var ofId = target.offerId;
+    //               for (let i = 0; i < dt.imgList.length; i++) {
+    //                 const m = dt.imgList[i];
+    //                 if (imgTemp.indexOf(m)>-1) {
+    //                   continue;
+    //                 }
+    //                 imgTemp.push(m)
+    //                 imgs.push({
+    //                   key: ofId + i,
+    //                   value: m,
+    //                   url: m,
+    //                   uid: i,
+    //                   status: "success"
+    //                 })
+    //               }
+    //               if(imgs.length > 0) {
+    //                 target.form.image = imgs[0].value;
+    //                 target.dialogVisible = true;
+    //               }
+    //               target.form.slideImage = imgs;
+    //               target.form.slideImageList = imgs;
+    //               //
+    //               var props = dt_global.skuModel.skuProps;
+    //               var selAttr = [];
+    //               for (let i = 0; i < props.length; i++) {
+    //                 const el = props[i];
+    //                 var val = [];
+    //                 el.value.forEach(m => {
+    //                   val.push(m.name)
+    //                 });
+    //                 selAttr.push({
+    //                   inputVisible: false,
+    //                   name: el.prop,
+    //                   inputValue: '',
+    //                   dynamicTags: val
+    //                 })
+    //               }
+    //               var skuMap = dt_global.skuModel.skuInfoMap;
+    //               if (skuMap == null || skuMap==undefined) {
+    //                 skuMap = []
+    //               }
+    //               var skus2 = [];
+    //               for (const key in skuMap) {
+    //                 skus2.push({
+    //                   sku: skuMap[key].specAttrs,
+    //                   price: skuMap[key].price != undefined ? parseFloat(skuMap[key].price) : parseFloat(skus[0].price)
+    //                 })
+    //               }
+    //               target.lastSkus = skus2;
+    //               target.proRules = selAttr;
+    //             } catch (error) {
+    //               target.msgError('当前页面解析有误，请联系开发人员进行解析优化')
+    //               clearInterval(st);
+    //               document.getElementById('aliBeginPull').value = '0';
+    //               console.log(error)
+    //             }
+    //           }
+    //           clearInterval(st);
+    //           document.getElementById('aliTxtResp').value = '';
+    //           document.getElementById('aliBeginPull').value = '0';
+    //         }
+    //       }, 2000);
+    //     }
+    //   });
+    // },
+    // 抓取
     handleQueryExpress() {
       this.$refs["aliForm"].validate((valid) => {
         if (valid) {
@@ -1048,14 +1619,11 @@ export default {
             this.msgError('请确保是速卖通网址');
             return;
           }
-          if(url.indexOf('?')){
-            url = url + '&close=1';
-          }else{
-            url = url + '?close=1';
-          }
+          url.indexOf("?")!==-1 ? url += "&close=1" : url += "?close=1"
           document.getElementById('aliTxtResp').value = '';
           document.getElementById('aliBeginPull').value = '1';
-          window.open(url, '_blank');
+          const newUrl = url.replace(/\/item/, '//item')
+          window.open(newUrl, '_blank');
           var target = this;
           var count = 0;
           var st = setInterval(function(){
@@ -1066,27 +1634,39 @@ export default {
             }
             var val = document.getElementById('aliTxtResp').value;
             if(val == null || val == ''){
-              console.log(val)
+              // console.log(val)
               // return;
             }else{
               var dt = JSON.parse(val);
-              var sc = eval(dt.sc)
-              console.log(sc)
+              var sc = eval(dt.sc);
+              console.dir(sc)
               if (window.runParams) {
                 sc = window.runParams;
+                // console.log('win runparams',sc)
                 // debugger;
                 try {
                   var descUrl = sc.data.productDescComponent.descriptionUrl
                   getDesc(descUrl).then(resp=>{
-                    console.log('descUrlResp:', resp)
-                    target.form.remark = resp.data
+                      const regex = /<script>[^<]*<\/script>\s*$/
+                      const data = resp.data
+                      const htmlElement = data.replace(regex, '')
+                      // console.log('descUrlResp:', htmlElement)
+                      target.form.remark = htmlElement
                   })
                   target.form.name = sc.data.productInfoComponent.subject;
                   // target.form.remark = dt.desc;
                   // debugger;
                   var skus = [];
                   // var skuList = sc.data.skuComponent.productSKUPropertyList;
-                  target.form.provider = sc.data.sellerComponent.storeName;
+                  // 获取商品供应商 等信息
+                  const { packageComponent,sellerComponent } = sc.data
+                  // 抓取重量
+                  target.form.provider = sellerComponent.storeName;
+                  target.form.sizeLength = packageComponent.length;
+                  target.form.sizeWidth = packageComponent.width;
+                  target.form.sizeHeight = packageComponent.height;
+                  target.form.pkgWeight = packageComponent.weight;
+                  target.form.packingMethod = packageComponent.packageType;
                   target.offerId = sc.data.productInfoComponent.id;
                   target.winportUrl = sc.data.sellerComponent.storeURL;
                   var imgs = [];
@@ -1113,7 +1693,7 @@ export default {
                   }
                   target.form.slideImage = imgs;
                   target.form.slideImageList = imgs;
-                  //
+                  // 产品规格目录 比如 颜色和尺寸
                   var props = sc.data.skuComponent.productSKUPropertyList;
                   var selAttr = [];
                   var tempSkuMap = [];
@@ -1121,16 +1701,29 @@ export default {
                     const el = props[i];
                     var val = [];
                     var valObj = []
+                    // 规格大类 skuPropertyValues
+                    // console.log(el.skuPropertyValues)
+
                     el.skuPropertyValues.forEach(m => {
-                      val.push(m.propertyValueName)
-                      valObj.push({id: m.propertyValueId,name:m.propertyValueName})
+                      // val.push(m.propertyValueName.replace("_", ""))
+                      val.push(m.skuPropertyTips.replace("_", ""))
+                      valObj.push({
+                        id: m.propertyValueId,
+                        // name:m.propertyValueName,
+                        name:m.skuPropertyTips,
+                        // tip:m.skuPropertyTips,
+                        tip:m.propertyValueName,
+                        image:m.skuPropertyImagePath || ''
+                      })
                     });
+                    // 只有名字的规格数组
                     selAttr.push({
                       inputVisible: false,
                       name: el.skuPropertyName,
                       inputValue: '',
                       dynamicTags: val
                     })
+                    // 带很多属性的规格数组
                     tempSkuMap.push({
                       id: el.skuPropertyId,
                       name: el.skuPropertyName,
@@ -1138,12 +1731,26 @@ export default {
                       props: valObj
                     })
                   }
+                  // sel的attrids json
                   target.proRules = selAttr;
-                  console.log(tempSkuMap)
+                  // 获取主标签以及对应sku图片
+                  tempSkuMap.forEach((item)=>{
+                    if (item.props[0].image) {
+                      target.mainTag = item.name
+                      target.mainTagImgs = item.props.map((item)=>{
+                        return item.image
+                      })
+
+                    }
+                  })
+                  // console.log('proRules',selAttr)
+                  // console.log('tempSkuMap',tempSkuMap)
                   var tempResult = [];
+                  //
                   if (tempSkuMap.length > 0) {
                     tempResult = tempSkuMap[0].props;
                   }
+                  // 将sku摊开
                   if (tempSkuMap.length >= 1) {
                     for (let i = 1; i < tempSkuMap.length; i++) {
                       tempResult = target.multiExpressArr(tempResult, tempSkuMap[i].props);
@@ -1153,21 +1760,24 @@ export default {
                   var priceMap = sc.data.priceComponent.skuPriceList;
                   tempResult.forEach(m=>{
                     priceMap.forEach(n=>{
+                      // 相等的话
                       if(n.skuPropIds == m.id){
                         if (n.skuVal!=null && n.skuVal.skuActivityAmount!=null) {
                           m.price = n.skuVal.skuActivityAmount.value;
                         }else{
+                          // 直接免费
                           m.price = 0;
                         }
                       }
                     })
                   })
-                  console.log(tempResult)
+                  // console.log('tempResult',tempResult)
                   var skus2 = [];
                   tempResult.forEach(m=>{
                     skus2.push({
                       sku: m.name,
-                      price: m.price
+                      price: m.price,
+                      image:m.image
                     })
                   })
                   target.lastSkus = skus2;
@@ -1193,7 +1803,13 @@ export default {
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
-      this.ids = selection.map((item) => item.id);
+      this.ids = selection.map((item) => {
+        return {
+          id:item.id,
+          isShow:item.isShow,
+          sku:item.sku
+        }
+      });
       this.single = selection.length !== 1;
       this.multiple = !selection.length;
     },
@@ -1206,6 +1822,8 @@ export default {
       this.getTreeselect();
       this.getallTpl();
       this.getallRule();
+      this.form.slideImageList = []
+      this.containsBattery = false
     },
     handleAdd1688() {
       this.isAli = true;
@@ -1217,8 +1835,17 @@ export default {
       this.getallTpl();
       this.getallRule();
     },
+    handlePreview(row){
+      const id = row.id || this.ids;
+      this.$refs.SkuDetail.open(id)
+    },
     /** 修改按钮操作 */
-    handleUpdate(row) {
+    handleUpdate(row,type) {
+      // if (type) {
+      //   this.ShowSubValue = false
+      // }else{
+      //   this.ShowSubValue = true
+      // }
       this.isAli = false;
       this.reset();
       this.getTreeselect();
@@ -1226,7 +1853,11 @@ export default {
       this.getallRule();
       const id = row.id || this.ids;
       getProduct(id).then((response) => {
+        this.skusDetail = response.data.skus
         this.form = response.data.product;
+        this.selectTags = response.data.tagIds
+        this.containsBattery = response.data.product.containsBattery
+        // this.setSelectTagArr()
         if (this.form.image.length > 0) {
           this.dialogVisible = true;
         }
@@ -1239,7 +1870,21 @@ export default {
         }
         // debugger;
         this.lastSkus = response.data.skus;
-        this.proRules = JSON.parse(response.data.sel.attrIds);
+        // this.proRules = JSON.parse(response.data.sel.attrIds);
+        this.proRules = response.data.clientRuleList.map(({name,dynamicTags})=>{
+          return {
+            inputVisible:false,
+            inputValue:'',
+            name,
+            dynamicTags
+          }
+        });
+        response.data.clientRuleList.forEach((item)=>{
+          if (item.isMain) {
+            this.mainTag = item.name
+            this.mainTagImgs = item.imgs
+          }
+        })
         var mul = [];
         response.data.mulPrice.forEach(m=>{
           this.updateMerchants[m.merchantName] = {
@@ -1276,7 +1921,14 @@ export default {
           this.mulPriceVisible = true;
           this.form.isPriceMulti = true;
         }
-        this.open = true;
+        if (!type) {
+          this.open = true;
+        }else{
+          // 打开预览
+          // this.$refs.SkuDetail.open()
+          // console.log(this.form)
+
+        }
         this.title = "修改商品信息";
       });
     },
@@ -1331,6 +1983,10 @@ export default {
             this.msgError('主图不能为空')
             return;
           }
+          if(this.skus.length == 0){
+            this.msgError('至少选择一个规格!')
+            return;
+          }
           const loading = this.$loading({
             lock: true,
             text: 'Loading',
@@ -1346,7 +2002,9 @@ export default {
           }
           var dt = {};
           this.form.slideImage = JSON.stringify(this.form.slideImageList);
+
           dt.product = this.form;
+          // 速卖通抓取
           if (this.isAli && dt.product.id == undefined) {
             dt.product.sourceUrl = this.aliForm.url;
             dt.product.addMethod = 1;
@@ -1355,7 +2013,22 @@ export default {
             dt.provider = this.form.provider;
           }
           dt.skus = this.skus;
-          dt.sel = {attrIds: this.proRules};
+          // dt.sel = {attrIds: this.proRules};
+          dt.clientRuleList = this.proRules.map((item)=>{
+            const flag = this.mainTag === item.name
+            return {
+              dynamicTags: item.dynamicTags,
+              imgs: flag ? item.dynamicTags.map((iitem2,index2)=>{
+                if (this.mainTagImgs[index2]) {
+                  return this.mainTagImgs[index2]
+                }else{
+                  return ''
+                }
+              }) : null,
+              isMain: flag,
+              name: item.name
+            }
+          })
           if (this.form.isPriceMulti) {
             if (this.mulPrice.length == 0) {
               this.msgError('启用多价格至少需要一条多价格明细记录')
@@ -1389,6 +2062,10 @@ export default {
             this.msgError(this.submitMsg);
             return;
           }
+          delete dt.product.slideImageList
+          // this.getSelectTagArr()
+          dt.tagIds = this.selectTags
+          dt.product.containsBattery = this.containsBattery
           if (this.form.id != null) {
             updateProduct(dt).then((response) => {
               loading.close();
@@ -1437,20 +2114,106 @@ export default {
   },
 };
 </script>
-<style>
+
+<style lang='scss'>
+.main_tag_panel{
+  margin: 0 0 40px 0;
+
+}
+.main_tag{
+  position: relative;
+  margin-bottom:70px;
+}
+.main_tag_img{
+  border-radius: 6px;
+  cursor: pointer;
+  overflow: hidden;
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  top: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.main_tag_img .el-upload {
+  border-radius: 6px;
+  cursor: pointer;
+  overflow: hidden;
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  top: 0;
+  left: 0;
+}
+.main_tag_img-icon{
+  font-size: 24px;
+  color: #8c939d;
+  width: 60px;
+  height: 60px;
+  line-height: 60px;
+  text-align: center;
+  position: absolute;
+  left: 0;
+}
+.main_tag_img-img{
+  width: 60px;
+  height: 60px;
+  position: absolute;
+  left: 0;
+}
+.tag_name{
+  display: flex;
+  justify-content: space-between;
+  width: 180px;
+}
+.ship_value{
+  display: flex;
+  float: right;
+  width: 250px;
+  justify-content: space-between;
+}
+.ship_value .label{
+  color: #666;
+  line-height: 32px;
+  font-weight: 700;
+  margin: 0 10px 0 30px;
+  white-space: nowrap;
+}
+.skus_sku{
+  display: flex;
+  white-space:nowrap;
+  line-height: 36px;
+}
+.header_label{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.url_content{
+  display: flex;
+  align-items: center;
+
+}
+.unit{
+  text-align: center;
+  white-space:nowrap
+}
 .el-tag + .el-tag {
   margin-left: 10px;
 }
 .button-new-tag {
   margin-left: 10px;
-  height: 32px;
-  line-height: 30px;
+  height: 28px;
+  line-height: 28px;
   padding-top: 0;
   padding-bottom: 0;
 }
-.input-new-tag {
+.input-new-tag-product {
   width: 90px;
   margin-left: 10px;
-  vertical-align: bottom;
+  vertical-align: baseline;
+}
+.custom_tag{
+  cursor: pointer;
 }
 </style>

@@ -75,7 +75,7 @@
         </template>
       </el-table-column>
     </el-table>
-    
+
     <pagination
       v-show="total>0"
       :total="total"
@@ -92,6 +92,7 @@
         </el-form-item>
         <el-form-item label="图片" prop="image">
           <el-upload
+                :name="'myFileName'"
                 :action="upload.postImgUrl"
                 :headers="upload.headers"
                 list-type="picture-card"
@@ -180,7 +181,7 @@ export default {
         headers: {
           Token: getToken(),
         },
-        postImgUrl: process.env.VUE_APP_BASE_API + '/system/product/img'
+        postImgUrl: process.env.VUE_APP_BASE_API + '/system/images/saveImg'
       },
       dialogVisible: false,
       // 遮罩层
@@ -215,7 +216,7 @@ export default {
         gmtCreate: null,
         gmtModified: null
       },
-      
+
       listTitle: {},
       // 表单参数
       form: {
@@ -249,7 +250,7 @@ export default {
   },
   methods: {
     imgMainSuccess(response, file){
-      this.form.image = response.imgUrl;
+      this.form.image = response.data[0];
       this.dialogVisible = true;
     },
     tableRowClassName({ row, rowIndex }) {

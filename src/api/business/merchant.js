@@ -10,6 +10,13 @@ export function listMerchant(query) {
 }
 
 // 查询详细
+export function getMerchantDetail(merchantId) {
+  return request({
+    url: '/admin/merchant/' + merchantId,
+    method: 'get'
+  })
+}
+// 查询详细
 export function getMerchant(merchantId) {
   return request({
     url: '/admin/merchant/detail' + merchantId,

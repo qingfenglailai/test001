@@ -31,3 +31,10 @@ export function listWareHouse() {
     method: 'get'
   })
 }
+export function syncWareHouse(data) {
+  return request({
+    url: "/admin/inventory/sync",
+    method: "post",
+    data
+  });
+}

@@ -4,14 +4,14 @@
             title="提示"
             ref="orderDetailDialogRef"
             :visible.sync="orderDetailDialogVisible"
-            :fullscreen=true
-            :before-close="handleClose"
-            @opened="openDialog">
+            :before-close="handleClose"       
+            width="1200px"
+            >
             <div slot="title" style="font-size:16px;">
                 <p> 单号：{{detailform.orderNo}} </p>
             </div>
-            <div class="detailCon">
-                <el-form ref="form" :model="detailform" label-width="130px">
+            <div v-loading='loading' class="detailCon">
+                <el-form ref="form" :model="detailform" label-width="90px">
                     <div class="part1">
                         <span class="wenzi">基本信息</span>
                             <el-row>
@@ -54,7 +54,7 @@
                                 </el-col>
                                 <el-col :span="6">
                                     <el-form-item label="单据状态:">
-                                        <span>{{detailform.status}}</span>
+                                        <span>{{detailform.status | statusFilter}}</span>
                                     </el-form-item>
                                 </el-col>
                             </el-row>
@@ -94,13 +94,13 @@
                                     </el-form-item>
                                 </el-col>
                                 <el-col :span="8">
-                                    <el-form-item label="交易额/运费:">
+                                    <el-form-item label="交易额/运费:" label-width="108px">
                                         <span>{{detailform.subTotalPrice}}/{{detailform.shippingPrice}}</span>
                                         <!-- <el-input size="mini" v-model="detailform.name"></el-input> -->
                                     </el-form-item>
                                 </el-col>
                                 <el-col :span="8">
-                                    <el-form-item label="手续费/交易费:">
+                                    <el-form-item label="手续费/交易费:" label-width="133px">
                                         <span>{{detailform.serviceFee}}/{{detailform.transactionFee}}</span>
                                         <!-- <el-input size="mini" v-model="detailform.name"></el-input> -->
                                     </el-form-item>
@@ -148,7 +148,7 @@
                                     </el-form-item>
                                 </el-col>
                                 <el-col :span="8">
-                                    <el-form-item label="手机号码/电话:">
+                                    <el-form-item label="手机/电话:" >
                                         <span>{{detailform.phone}}</span>
                                     </el-form-item>
                                 </el-col>
@@ -208,8 +208,11 @@
                         <el-table-column label="序号" fixed="left" type="index" show-overflow-tooltip width="50"/>
                         <el-table-column label="图片" min-width="150" fixed class="imgClass">
                         <template slot-scope="scope">
-                            <img style="width: 80%" v-if="scope.row.imageSrc" :src="scope.row.imageSrc" alt="no img found">
-                            <img style="width: 80%" v-else src="../../../assets/images/noImage.jpg" alt="no img found">
+                            <div style="height: 100px">
+                                 <el-image :src="scope.row.imageSrc" :style="`width:100px;height:100px;`"></el-image>
+                                <!-- <img style="width: 100px" v-if="scope.row.imageSrc" :src="scope.row.imageSrc" alt="no img found">
+                                <img style="width: 100px" v-else src="../../../assets/images/noImage.jpg" alt="no img found"> -->
+                            </div>
                         </template>
                         </el-table-column>
                         <!-- <el-table-column label="图片" fixed="left" width="200">
@@ -217,9 +220,9 @@
                                 <a target="_blank" :href="scope.row.imageSrc"><img :src="scope.row.imageSrc" style="width:200px;height:200px; clip:rect(0px,200px,200px,0px);" alt="no img found"></a>
                             </template>
                         </el-table-column> -->
-                        <el-table-column label="来源 SKU" fixed="left" prop="sku" width="200" show-overflow-tooltip></el-table-column>
-                        <el-table-column label="易仓 SKU" fixed="left" prop="realSku" width="200" show-overflow-tooltip></el-table-column>
-                        <el-table-column label="产品名称" prop="title" width="200" :show-overflow-tooltip="true"></el-table-column>
+                        <el-table-column label="来源 SKU"  prop="sku" width="200" ></el-table-column>
+                        <el-table-column label="易仓 SKU"  prop="realSku" width="200" ></el-table-column>
+                        <el-table-column label="产品名称" prop="title" width="200" ></el-table-column>
                         <el-table-column label="数量" prop="quantity"></el-table-column>
                         <el-table-column label="单价" prop="price"></el-table-column>
                         <el-table-column label="grams" prop="grams"></el-table-column>
@@ -261,6 +264,7 @@ export default {
     props:['orderDetailDialogVisible','detailType','pid'],
     data() {
         return {
+            loading:true,
             // orderDetailDialogVisible: true,
             detailform: {
                 
@@ -268,13 +272,23 @@ export default {
             tableDataDetail: []
         }
     },
+    filters: {
+        statusFilter(status) {
+        const statusMap = {
+            TO_BE_SUBMITTED: "待确认",
+            SUBMITTED: "已确认",
+            COMPLETED: "已完成"
+        };
+        return statusMap[status];
+        }
+    },
     watch: {
-        // pid: {
-        // handler (n, o) {
-        //     this.init()
-        // },
-        // deep: true // 深度监听父组件传过来对象变化
-        // }
+        orderDetailDialogVisible: {
+            handler (n) {
+                this.loading = true
+                if (n){ this.init() }
+            },
+        }
     },
     methods: {
         openDialog(){
@@ -284,6 +298,7 @@ export default {
             detail(this.pid).then(dt=>{
                 this.detailform = dt.data.data
                 this.tableDataDetail = dt.data.items
+                this.loading = false
             })
         },
         handleClose(){

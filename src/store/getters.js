@@ -11,6 +11,8 @@ const getters = {
   roles: state => state.user.roles,
   permissions: state => state.user.permissions,
   permission_routes: state => state.permission.routes,
-  sidebarRouters:state => state.permission.sidebarRouters,
-}
-export default getters
+  sidebarRouters: state => state.permission.sidebarRouters,
+  merchantId: state => state.merchant.merchantId,
+  merchantName: state => state.merchant.merchantName
+};
+export default getters;

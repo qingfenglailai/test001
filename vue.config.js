@@ -8,7 +8,7 @@ function resolve(dir) {
 var webpack = require('webpack')
 const name = defaultSettings.title || '民光管理系统' // 标题
 
-const port = process.env.port || process.env.npm_config_port || 80 // 端口
+const port = process.env.port || process.env.npm_config_port || 1024 // 端口
 
 // vue.config.js 配置说明
 //官方vue.config.js 参考文档 https://cli.vuejs.org/zh/config/#css-loaderoptions
@@ -34,9 +34,8 @@ module.exports = {
     proxy: {
       // detail: https://cli.vuejs.org/config/#devserver-proxy
       [process.env.VUE_APP_BASE_API]: {
-        // target: `http://localhost:8082`,
-        target: `http://dscp.online/api`,
-        // target: `https://app.dropshipchinapro.com/api`,
+        // target: `http://localhost:8081`,
+        target: `https://app.dropshipchinapro.com/api`,
         // target: `http://1.116.185.223:8091`,
         // target: `http://ms.chenlinbaby.com`,
         changeOrigin: true,

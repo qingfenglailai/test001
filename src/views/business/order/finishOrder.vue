@@ -1,7 +1,17 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="单号" prop="keyword">
+    <el-form :rules="rules" :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" >
+      <el-form-item label="订单号类型" prop="status">
+        <el-select style="width:150px" clearable size="small" v-model="queryParams.keywordIdx" placeholder="请选择">
+            <el-option
+              v-for="item in typeOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value">
+            </el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="易仓单号" prop="keyword">
         <el-input
           v-model="queryParams.keyword"
           placeholder="请输入单号"
@@ -44,7 +54,13 @@
           <span>{{ parseTime(scope.row.transactionTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" fixed="right" align="center" class-name="small-padding fixed-width">
+       <!-- <el-table-column  label="结算状态" align="center" prop='payStatus'>
+        <template slot-scope="scope">
+          :type="scope.row.payStatus ? 'success':'primary'"
+          <el-tag >{{scope.row.payStatus ? '已结算':'未结算'}}</el-tag>
+        </template>
+      </el-table-column> -->
+      <el-table-column label="操作" width="200" fixed="right" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -52,6 +68,36 @@
             icon="el-icon-view"
             @click="orderDetail(scope.row)"
           >详情</el-button>
+          <!-- <el-button
+            v-if="scope.row.payStatus===0"
+            size="mini"
+            type="text"
+            icon="el-icon-document-checked"
+            @click="orderSettlement(scope.row,'submit')"
+          >订单结算</el-button>
+          <el-button
+            v-if="scope.row.payStatus===1 || scope.row.payStatus===2"
+            size="mini"
+            type="text"
+            icon="el-icon-view"
+            @click="orderSettlement(scope.row,'preview')"
+          >结算详情</el-button>
+          <el-button
+            v-if="scope.row.payStatus===1"
+            class="deductBtn"
+            size="mini"
+            type="text"
+            icon="el-icon-remove-outline"
+            @click="orderSettlement(scope.row,'refund')"
+          >退款</el-button>
+          <el-button
+            v-if="scope.row.payStatus===2"
+            class="deductBtn"
+            size="mini"
+            type="text"
+            icon="el-icon-view"
+            @click="orderSettlement(scope.row,'refundpreview')"
+          >退款详情</el-button> -->
         </template>
       </el-table-column>
     </el-table>
@@ -87,28 +133,31 @@
       </div>
     </el-dialog>
     <order-detail-dialog :orderDetailDialogVisible="isShow" :pid="pid" :detailType ="type" @closeDialog="close"/>
+    <OrderSettlement @init='handleQuery' ref="OrderSettlement"/>
     <merchant-dialog :merchantDialogVisible="isShowM" v-on:listenMerchantDialog="receiveFromMerchantDialog" @closeDialog="closeMerchant"/>
+     <!-- <DeductDialog @init="getList" ref="DeductDialog"></DeductDialog> -->
   </div>
 </template>
 
 <script>
 import { listOrder } from "@/api/business/order";
 
-import Editor from '@/components/Editor';
+// import Editor from '@/components/Editor';
 import OrderDetailDialog from './OrderDetailDialog';
 import MerchantDialog from './MerchantDialog';
-
+import OrderSettlement from "./components/OrderSettlementDialog.vue";
 export default {
   name: "tobeSubmitOrder",
   components: {
-    Editor,
+    // Editor,
     OrderDetailDialog,
-    MerchantDialog
+    MerchantDialog,
+    OrderSettlement
   },
   data() {
     return {
       // 遮罩层
-      loading: true,
+      loading: false,
       // 选中数组
       ids: [],
       // 非单个禁用
@@ -129,13 +178,30 @@ export default {
       queryParams: {
         current: 1,
         size: 10,
+        keywordIdx:undefined,
         keyword: undefined,
         status: 'COMPLETED',
-        merchantId: '',
-        merchantName: ''
+        merchantId: this.$store.getters.merchantId || '',
+        merchantName: this.$store.getters.merchantName || '',
+        source:'SHOPIFY'
       },
+      typeOptions: [{
+        value: '0',
+        label: 'shopify订单'
+      }, {
+        value: '1',
+        label: '易仓订单'
+      }, {
+        value: '2',
+        label: '平台订单'
+      }],
       // 表单参数
       form: {},
+      rules: {
+        merchantName: [
+          { required: true, message: "请选择商户", trigger: "change" }
+        ],
+      },
       //店铺列表
       storeList: [],
       isShow: false,
@@ -145,16 +211,31 @@ export default {
     };
   },
   created() {
-    this.getList();
+    if (this.$store.getters.merchantId) {
+      this.getList();
+    }
   },
   methods: {
+    orderSettlement(item,type){
+      this.$refs.OrderSettlement.open(item,type)
+    },
+    // orderDeduct(item) {
+    //   this.$refs.DeductDialog.open(item);
+    // },
     /** 查询列表 */
-    getList() {
-      this.loading = true;
+    async getList() {
       if (this.queryParams.merchantName=='') {
         this.queryParams.merchantId = ''
+        this.$nextTick(()=>{})
+        await this.$refs.queryForm.validate();
+        return
+      }else{
+        this.$nextTick(()=>{
+          this.$refs.queryForm.clearValidate();
+        })
       }
-      listOrder(this.queryParams).then(response => {
+      this.loading = true;
+      listOrder({...this.queryParams,...{merchantName:undefined}}).then(response => {
         this.noticeList = response.data.records;
         this.total = parseInt(response.data.total);
         this.loading = false;
@@ -250,12 +331,17 @@ export default {
     },
     receiveFromMerchantDialog(query){
       // console.log('query', query)
+      this.$store.dispatch('merchant/settingMerchant', query)
       this.queryParams.merchantId = query.id
       this.queryParams.merchantName = query.name
     },
     clearMerchant(){
+      this.$store.dispatch('merchant/settingMerchant', {id:'',name:''})
       this.queryParams.merchantId=''
       this.queryParams.merchantName=''
+      this.$nextTick(()=>{
+        this.$refs.queryForm.clearValidate();
+      })
     },
     rowActive({row, rowIndex}) {
         if (!row.active) {
@@ -266,3 +352,8 @@ export default {
   }
 };
 </script>
+<style lang="scss" scoped>
+.deductBtn {
+  color: #19a875 !important;
+}
+</style>

@@ -5,7 +5,9 @@ import user from './modules/user'
 import tagsView from './modules/tagsView'
 import permission from './modules/permission'
 import settings from './modules/settings'
+import merchant from './modules/merchant'
 import getters from './getters'
+
 
 Vue.use(Vuex)
 
@@ -15,9 +17,10 @@ const store = new Vuex.Store({
     user,
     tagsView,
     permission,
-    settings
+    settings,
+    merchant
   },
   getters
-})
+});
 
 export default store

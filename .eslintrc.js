@@ -1,18 +1,12 @@
-module.export  = {
-    rout: true,
-    env: {
-        browser: true,
-        node: true
-    },
-    parserOptions: {
-        parser: 'babel-eslint'
-    },
-    extends: [
-        'plugin:vue/recommended'
-    ],
-    plugins: [
-        'vue'
-    ],
-    // 添加自定义规则
-    rules: {}
-}
+module.exports = {
+  root: false,
+  env: {
+    node: true
+  },
+  extends: ["plugin:vue/essential", "eslint:recommended"],
+  rules: {
+  },
+  parserOptions: {
+    parser: "babel-eslint"
+  }
+};

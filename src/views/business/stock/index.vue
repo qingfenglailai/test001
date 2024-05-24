@@ -64,14 +64,21 @@
           <span>{{ parseTime(scope.row.syncTime, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column fixed="right" label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column fixed="right" label="操作" align="center" width="120" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button v-if="parseInt(scope.row.productId)<=0"
-            size="mini" 
+          <!-- <el-button v-if="parseInt(scope.row.productId)<=0"
+            size="mini"
             type="text"
             icon="el-icon-edit"
             @click="detail(scope.row)"
-          >关联店铺</el-button>
+          >关联店铺</el-button> -->
+          <!-- v-if="parseInt(scope.row.productId)<=0" -->
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-refresh"
+            @click="skuSync(scope.row)"
+          >同步易仓库存</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -143,7 +150,7 @@
 </template>
 
 <script>
-import { listStock, listWareHouse, detailStock, saveRelation } from "@/api/business/stock";
+import { listStock, listWareHouse, detailStock, saveRelation,syncWareHouse } from "@/api/business/stock";
 import { listStore } from "@/api/business/store";
 
 export default {
@@ -202,6 +209,12 @@ export default {
     this.getList();
   },
   methods: {
+    async skuSync(item){
+      this.loading = true;
+      const {productSku} = item
+      await syncWareHouse({ecPrdSkuList:[productSku]})
+      this.getList();
+    },
     init(){
       listWareHouse().then(dt=>{
         this.wareHouse = dt.data
@@ -225,7 +238,7 @@ export default {
         this.$refs.tb.toggleRowSelection(val.pop())
       }else{
         this.chek = val;
-      }  
+      }
     },
     onSelectAll () {
       this.$refs.tb.clearSelection()
@@ -282,7 +295,7 @@ export default {
     },
     // 表单重置
     reset() {
-      
+
       this.resetForm("form");
     },
     /** 搜索按钮操作 */
