@@ -79,7 +79,7 @@
           icon="el-icon-plus"
           size="mini"
           @click="$refs.UpdateExcelDialog.open()"
-          >批量修改sku毛利率</el-button
+          >批量保存sku毛利率</el-button
         >
       </el-col>
       <right-toolbar

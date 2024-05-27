@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
-    <el-form :rules="rules" :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" >
-      <el-form-item label="订单号类型" prop="status">
+    <el-form  :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" >
+      <el-form-item label="订单号类型" prop="status" v-show="false">
         <el-select style="width:150px" clearable size="small" v-model="queryParams.keywordIdx" placeholder="请选择">
             <el-option
               v-for="item in typeOptions"
@@ -11,7 +11,7 @@
             </el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="易仓单号" prop="keyword">
+      <el-form-item label="单号" prop="keyword">
         <el-input
           v-model="queryParams.keyword"
           placeholder="请输入单号"
@@ -197,11 +197,11 @@ export default {
       }],
       // 表单参数
       form: {},
-      rules: {
-        merchantName: [
-          { required: true, message: "请选择商户", trigger: "change" }
-        ],
-      },
+      // rules: {
+      //   merchantName: [
+      //     { required: true, message: "请选择商户", trigger: "change" }
+      //   ],
+      // },
       //店铺列表
       storeList: [],
       isShow: false,
@@ -224,22 +224,39 @@ export default {
     // },
     /** 查询列表 */
     async getList() {
-      if (this.queryParams.merchantName=='') {
-        this.queryParams.merchantId = ''
-        this.$nextTick(()=>{})
-        await this.$refs.queryForm.validate();
-        return
-      }else{
-        this.$nextTick(()=>{
-          this.$refs.queryForm.clearValidate();
-        })
-      }
+
+
+      // if (this.queryParams.merchantName=='') {
+      //   this.queryParams.merchantId = ''
+      //   this.$nextTick(()=>{})
+      //   await this.$refs.queryForm.validate();
+      //   return
+      // }else{
+      //   this.$nextTick(()=>{
+
+      //     this.$refs.queryForm.clearValidate();
+      //   })
+      // }
+
       this.loading = true;
+      if(this.queryParams.keyword){
+        this.queryParams.keywordIdx = 0
+          if(this.queryParams.keyword.length == 16){
+              this.queryParams.keywordIdx = 1
+          }else if(this.queryParams.keyword.length == 19){
+             this.queryParams.keywordIdx = 2
+          }
+
+      }
+
+
       listOrder({...this.queryParams,...{merchantName:undefined}}).then(response => {
-        this.noticeList = response.data.records;
+
+       this.noticeList = response.data.records;
         this.total = parseInt(response.data.total);
         this.loading = false;
       });
+
     },
     // 取消按钮
     cancel() {
@@ -276,6 +293,7 @@ export default {
     /** 搜索按钮操作 */
     handleQuery() {
       this.queryParams.current = 1;
+
       this.getList();
     },
     /** 重置按钮操作 */

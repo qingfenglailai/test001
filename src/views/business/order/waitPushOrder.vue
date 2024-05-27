@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="易仓单号" prop="keyword">
+      <el-form-item label="单号" prop="keyword">
         <el-input
           v-model="queryParams.keyword"
           placeholder="请输入单号"
@@ -193,6 +193,15 @@ export default {
       this.loading = true;
       if (this.queryParams.merchantName=='') {
         this.queryParams.merchantId = ''
+      }
+      if(this.queryParams.keyword){
+        this.queryParams.keywordIdx = 0
+          if(this.queryParams.keyword.length == 16){
+              this.queryParams.keywordIdx = 1
+          }else if(this.queryParams.keyword.length == 19){
+             this.queryParams.keywordIdx = 2
+          }
+
       }
       listOrder({...this.queryParams,...{merchantName:undefined}}).then(response => {
         var ls = response.data.records
