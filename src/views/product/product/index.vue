@@ -79,6 +79,17 @@
           >速卖通商品解析</el-button
         >
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="primary"
+          plain
+          icon="el-icon-plus"
+          size="mini"
+          @click="toTop"
+          v-hasPermi="['system:tpl:add']"
+          >置顶</el-button
+        >
+      </el-col>
       <div class="ship_value">
         <div class="label">
           运费毛利率：{{shipValue}}%
@@ -137,6 +148,7 @@
         label="操作"
         align="center"
         class-name="small-padding fixed-width"
+        width="280px"
       >
         <template slot-scope="scope">
           <el-link type="success" v-show="scope.row.sourceUrl!=''" :href="scope.row.sourceUrl" target="_blank">原链</el-link>
@@ -193,6 +205,13 @@
             icon="el-icon-delete"
             @click="handelDel(scope.row)"
             >删除</el-button>
+            <el-button
+            v-show="!scope.row.isShow"
+            size="mini"
+            type="text"
+            icon="el-icon-delete"
+            @click="handelTop(scope.row)"
+            >置顶</el-button>
 
         </template>
       </el-table-column>
@@ -1834,6 +1853,14 @@ export default {
       this.getTreeselect();
       this.getallTpl();
       this.getallRule();
+    },
+    // 置顶
+    toTop(){
+      console.log('置顶还未开始')
+    },
+    // 单个置顶
+    handelTop() {
+      console.log('单个置顶')
     },
     handlePreview(row){
       const id = row.id || this.ids;
