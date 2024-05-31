@@ -83,7 +83,7 @@
         <el-button
           type="primary"
           plain
-          icon="el-icon-plus"
+          icon="el-icon-top"
           size="mini"
           @click="toTop"
           v-hasPermi="['system:tpl:add']"
@@ -209,7 +209,7 @@
             v-show="!scope.row.isShow"
             size="mini"
             type="text"
-            icon="el-icon-delete"
+            icon="el-icon-top"
             @click="handelTop(scope.row)"
             >置顶</el-button>
 
@@ -732,7 +732,7 @@ import Editor from '@/components/Editor';
 import { listTpl, allTpl } from "@/api/product/shiptpl";
 import { listProduct, getProduct, addProduct,updateProduct
  ,showProduct,getAli, getDesc,tagList,tagAdd , shipProfitGet
- ,tagDel,delProduct,delProductArray,showProductArrayOff,showProductArrayOn} from "@/api/product/cusproduct";
+ ,tagDel,delProduct,delProductArray,showProductArrayOff,showProductArrayOn,toTopApi} from "@/api/product/cusproduct";
 import { listMerchant } from "@/api/business/merchant";
 import { listCate } from "@/api/system/cate";
 import { allRule } from "@/api/product/rule";
@@ -816,6 +816,7 @@ export default {
       loading: true,
       // 选中数组
       ids: [],
+      topIds: [], //置顶数据id集合
       //国家列表
       shipList: [],
       // 商品分类树选项
@@ -1829,6 +1830,8 @@ export default {
           sku:item.sku
         }
       });
+      this.topIds =  selection.map(item => item.id).join(',');
+      console.log('给点反应',this.topIds)
       this.single = selection.length !== 1;
       this.multiple = !selection.length;
     },
@@ -1856,11 +1859,20 @@ export default {
     },
     // 置顶
     toTop(){
-      console.log('置顶还未开始')
+      console.log('多个置顶')
+      // toTopApi(this.topIds).then(()=>{
+      //   this.getList();
+      //   this.msgSuccess("置顶成功");
+      // })
     },
     // 单个置顶
-    handelTop() {
-      console.log('单个置顶')
+    handelTop(row) {
+      console.log('单个置顶',row.id)
+      // toTopApi(row.id).then(()=>{
+      //   this.getList();
+      //   this.msgSuccess("置顶成功");
+      // })
+
     },
     handlePreview(row){
       const id = row.id || this.ids;

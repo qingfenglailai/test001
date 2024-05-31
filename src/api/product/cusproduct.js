@@ -141,3 +141,12 @@ export function tagDel(params) {
 //     method: 'post'
 //   })
 // }
+
+// 置顶
+export function toTopApi(data) {
+  return request({
+    url: '/system/product/暂定',
+    method: 'post',
+    data: data
+  })
+}
