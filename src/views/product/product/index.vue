@@ -7,15 +7,19 @@
       v-show="showSearch"
       label-width="68px"
     >
+    <el-tooltip  popper-class="changetooltip" effect="light" content="Ctrl+v粘贴图片，可快速传图到搜索" placement="bottom-end">
       <el-form-item label="商品名称" prop="name">
         <el-input
           v-model="queryParams.name"
           placeholder="请输入商品名称"
           clearable
           size="small"
+          suffix-icon="el-icon-camera-solid"
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+    </el-tooltip>
+    
       <el-form-item label="SPU" prop="name">
         <el-input
           v-model="queryParams.sku"
@@ -2254,5 +2258,16 @@ export default {
 }
 .custom_tag{
   cursor: pointer;
+}
+.changetooltip{
+  padding: 6px;
+  border-color:  #DCDFE6!important;
+}
+.el-tooltip__popper[x-placement^=bottom-end] .popper__arrow{
+  border-bottom-color:  #DCDFE6!important;
+  left: 178px!important;
+}
+.el-tooltip__popper[x-placement^=bottom-end] .popper__arrow:after{
+  border-top-color: #DCDFE6!important;
 }
 </style>
