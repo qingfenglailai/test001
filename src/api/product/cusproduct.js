@@ -150,3 +150,12 @@ export function toTopApi(data) {
     data: data
   })
 }
+
+// 搜图
+export function searchImg(data) {
+  return request({
+    url : '/system/product/imgSearch',
+    method : 'post',
+    data : data
+  })
+}

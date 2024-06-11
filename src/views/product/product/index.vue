@@ -1,33 +1,38 @@
 <template>
-  <div class="app-container">
-    <el-form
-      :model="queryParams"
-      ref="queryForm"
-      :inline="true"
-      v-show="showSearch"
-      label-width="68px"
-    >
-    <el-tooltip  popper-class="changetooltip" effect="light" content="Ctrl+v粘贴图片，可快速传图到搜索" placement="bottom-end">
-      <el-form-item label="商品名称" prop="name">
-        <el-input
-          v-model="queryParams.name"
-          placeholder="请输入商品名称"
-          clearable
-          size="small"
-          suffix-icon="el-icon-camera-solid"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-    </el-tooltip>
-    
+  <div class="app-container" @paste="handlePaste">
+    <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" label-width="68px">
+      <div style="position:relative;float:left;">
+        
+        <el-form-item label="商品名称" prop="name">
+          <el-input v-model="queryParams.name" placeholder="请输入商品名称" clearable size="small" style="width:300px;"
+             @keyup.enter.native="handleQuery">
+             <template slot="append">
+              <el-tooltip 
+                popper-class="changetooltip" 
+                effect="light" 
+                content="Ctrl+V 粘贴图片，可快速传图到搜索"
+                placement="bottom-end">
+              <i class="el-icon-camera-solid" @click="handleSuffixClick" style="font-size:20px;"></i>
+            </el-tooltip>
+             </template>
+          </el-input>
+        </el-form-item>
+        <div class="picShow" ref="picShow" :style="{left: picLeft, top : picTop + 'px'}" v-show="showPicDiv">
+          <div class="up-arrow"></div>
+          <div class="up-arrow  up-arrow1"></div>
+          <div class="picInner">
+            <div style="width: 200px; float:left;margin-left:36px;margin-bottom: 10px;">
+              <el-image style="width: 170px; height: auto;margin-top:10px;" :src="imageUrl" :fit="fit"></el-image>
+            </div>
+            <i class="el-icon-circle-close" ref="searchImgIcon" style="font-size:24px;cursor:pointer;color:#409eff;"
+              @click="btnClosImg()"></i>
+            <el-button type="primary" style="width:182px" size="small" @click="btnSearchImg()">Search By Image</el-button>
+          </div>
+        </div>
+      </div>
       <el-form-item label="SPU" prop="name">
-        <el-input
-          v-model="queryParams.sku"
-          placeholder="请输入商品SPU"
-          clearable
-          size="small"
-          @keyup.enter.native="handleQuery"
-        />
+        <el-input v-model="queryParams.sku" placeholder="请输入商品SPU" clearable size="small"
+          @keyup.enter.native="handleQuery" />
       </el-form-item>
       <el-form-item label="商品状态" prop="isShow">
         <el-select v-model="queryParams.isShow" placeholder="" clearable>
@@ -37,98 +42,60 @@
         </el-select>
       </el-form-item>
       <el-form-item>
-        <el-button
-          type="primary"
-          icon="el-icon-search"
-          size="mini"
-          @click="handleQuery"
-          >搜索</el-button
-        >
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
-          >重置</el-button
-        >
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
-
     </el-form>
-
+    <el-row :gutter="10" class="mb8">
+      <el-image v-show="picSearchResultShow" style="width: 100px;height:auto;border-radius: 4px;margin: 6px;" :src="imageUrl" :fit="fit"></el-image>
+    </el-row>
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button type="success" :disabled='multiple' plain icon="el-icon-edit" size="mini" @click="clickmustStatus(1)">批量上架</el-button>
+        <el-button type="success" :disabled='multiple' plain icon="el-icon-edit" size="mini"
+          @click="clickmustStatus(1)">批量上架</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button type="warning" :disabled='multiple' plain icon="el-icon-edit" size="mini" @click="clickmustStatus(2)">批量下架</el-button>
+        <el-button type="warning" :disabled='multiple' plain icon="el-icon-edit" size="mini"
+          @click="clickmustStatus(2)">批量下架</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button type="danger" :disabled='multiple' plain icon="el-icon-delete" size="mini" @click="clickmustStatus(3)">批量删除</el-button>
+        <el-button type="danger" :disabled='multiple' plain icon="el-icon-delete" size="mini"
+          @click="clickmustStatus(3)">批量删除</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          icon="el-icon-plus"
-          size="mini"
-          @click="handleAdd"
-          v-hasPermi="['system:tpl:add']"
-          >新增商品</el-button
-        >
+        <el-button type="primary" plain icon="el-icon-plus" size="mini" @click="handleAdd"
+          v-hasPermi="['system:tpl:add']">新增商品</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          icon="el-icon-plus"
-          size="mini"
-          @click="handleAdd1688"
-          v-hasPermi="['system:tpl:add']"
-          >速卖通商品解析</el-button
-        >
+        <el-button type="primary" plain icon="el-icon-plus" size="mini" @click="handleAdd1688"
+          v-hasPermi="['system:tpl:add']">速卖通商品解析</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          icon="el-icon-top"
-          size="mini"
-          @click="toTop"
-          v-hasPermi="['system:tpl:add']"
-          >置顶</el-button
-        >
+        <el-button type="primary" plain icon="el-icon-top" size="mini" @click="toTop"
+          v-hasPermi="['system:tpl:add']">置顶</el-button>
       </el-col>
       <div class="ship_value">
         <div class="label">
           运费毛利率：{{shipValue}}%
         </div>
-        <el-button
-          type="primary"
-          plain
-          size="mini"
-          @click="openEditShipDialog"
-          >修改</el-button>
+        <el-button type="primary" plain size="mini" @click="openEditShipDialog">修改</el-button>
       </div>
-      <right-toolbar
-        :showSearch.sync="showSearch"
-        @queryTable="getList"
-      ></right-toolbar>
+      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table
-      v-loading="loading"
-      :data="productList"
-      @selection-change="handleSelectionChange"
-    >
+    <el-table v-loading="loading" :data="productList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="首图" align="center" prop="image">
         <template slot-scope="scope">
-          <el-image :src="scope.row.image +'?x-oss-process=image/resize,m_pad,w_400,h_400'" fit="contain" :style="`width:120px;height:120px;`"></el-image>
+          <el-image :src="scope.row.image +'?x-oss-process=image/resize,m_pad,w_400,h_400'" fit="contain"
+            :style="`width:120px;height:120px;`"></el-image>
         </template>
       </el-table-column>
       <el-table-column label="商品名称" align="center" prop="name" />
       <el-table-column label="SPU" align="center" prop="sku" />
       <el-table-column label="是否上架" align="center" prop="isShow">
         <template slot-scope="scope">
-          <el-tag
-            :type="scope.row.isShow ? 'success':'warning'"
-          >{{ scope.row.isShow == 0 ? "未上架" : "已上架" }}</el-tag>
+          <el-tag :type="scope.row.isShow ? 'success':'warning'">{{ scope.row.isShow == 0 ? "未上架" : "已上架" }}</el-tag>
           <!-- <span>{{ scope.row.isShow == 0 ? "未上架" : "已上架" }}</span> -->
         </template>
       </el-table-column>
@@ -138,24 +105,15 @@
         </template>
       </el-table-column>
       <!-- <el-table-column label="供应商" align="center" prop="remark" /> -->
-      <el-table-column
-        label="创建时间"
-        align="center"
-        prop="gmtCreate"
-        width="180"
-      >
+      <el-table-column label="创建时间" align="center" prop="gmtCreate" width="180">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.gmtCreate, "{y}-{m}-{d}") }}</span>
         </template>
       </el-table-column>
-      <el-table-column
-        label="操作"
-        align="center"
-        class-name="small-padding fixed-width"
-        width="280px"
-      >
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="280px">
         <template slot-scope="scope">
-          <el-link type="success" v-show="scope.row.sourceUrl!=''" :href="scope.row.sourceUrl" target="_blank">原链</el-link>
+          <el-link type="success" v-show="scope.row.sourceUrl!=''" :href="scope.row.sourceUrl"
+            target="_blank">原链</el-link>
           <!-- <el-button
             style="margin-left:10px"
             size="mini"
@@ -166,101 +124,47 @@
             v-hasPermi="['system:tpl:edit']"
             >查看</el-button
           > -->
-          <el-button
-            style="margin-left:10px"
-            v-show="!scope.row.isShow"
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['system:tpl:edit']"
-            >修改</el-button
-          >
-          <el-button
-            v-show="!scope.row.isShow"
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleShow(scope.row, true)"
-            v-hasPermi="['system:tpl:edit']"
-            >上架</el-button>
+          <el-button style="margin-left:10px" v-show="!scope.row.isShow" size="mini" type="text" icon="el-icon-edit"
+            @click="handleUpdate(scope.row)" v-hasPermi="['system:tpl:edit']">修改</el-button>
+          <el-button v-show="!scope.row.isShow" size="mini" type="text" icon="el-icon-edit"
+            @click="handleShow(scope.row, true)" v-hasPermi="['system:tpl:edit']">上架</el-button>
 
-          <el-button
-            v-show="scope.row.isShow"
-            size="mini"
-            type="text"
-            icon="el-icon-edit"
-            @click="handleShow(scope.row, false)"
-            v-hasPermi="['system:tpl:edit']"
-            >下架</el-button>
-              <!-- v-show="scope.row.isShow" -->
-          <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-detail"
-            @click="handlePreview(scope.row)"
-            v-hasPermi="['system:tpl:edit']"
-            >预览</el-button
-          >
-          <el-button
-            v-show="!scope.row.isShow"
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handelDel(scope.row)"
-            >删除</el-button>
-            <el-button
-            v-show="!scope.row.isShow"
-            size="mini"
-            type="text"
-            icon="el-icon-top"
-            @click="handelTop(scope.row)"
-            >置顶</el-button>
+          <el-button v-show="scope.row.isShow" size="mini" type="text" icon="el-icon-edit"
+            @click="handleShow(scope.row, false)" v-hasPermi="['system:tpl:edit']">下架</el-button>
+          <!-- v-show="scope.row.isShow" -->
+          <el-button size="mini" type="text" icon="el-icon-detail" @click="handlePreview(scope.row)"
+            v-hasPermi="['system:tpl:edit']">预览</el-button>
+          <el-button v-show="!scope.row.isShow" size="mini" type="text" icon="el-icon-delete"
+            @click="handelDel(scope.row)">删除</el-button>
+          <el-button v-show="!scope.row.isShow" size="mini" type="text" icon="el-icon-top"
+            @click="handelTop(scope.row)">置顶</el-button>
 
         </template>
       </el-table-column>
     </el-table>
 
-    <pagination
-      v-show="total > 0"
-      :total="total"
-      :page.sync="queryParams.current"
-      :limit.sync="queryParams.size"
-      @pagination="getList"
-    />
+    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.current" :limit.sync="queryParams.size"
+      @pagination="getList" />
 
     <!-- 添加或修改运费商品对话框 -->
-    <el-dialog
-     :close-on-click-modal="false"
-     :title="title"
-     :visible.sync="open"
-     width="60%"
-     append-to-body>
+    <el-dialog :close-on-click-modal="false" :title="title" :visible.sync="open" width="60%" append-to-body>
       <el-form ref="aliForm" v-show="isAli" :model="aliForm" :rules="aliRules" label-width="100px">
         <el-form-item label="速卖通URL" prop="url">
-        <el-input
-          v-model.trim="aliForm.url"
-          placeholder="请输入速卖通商品URL"
-          clearable
-          size="small"
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item>
-        <div class="url_content">
-          <el-button
-            type="primary"
-            icon="el-icon-search"
-            size="mini"
-            @click="handleQueryExpress"
-            >解析</el-button>
-            <div style="margin:0 auto;width: 80%;">请确保当前浏览器为chrome，并已经成功安装 <a href="https://app.dropshipchinapro.com/admin/DropshopChina.zip?v=20231011" style="color:blue;">DropshipChina</a> 浏览器插件，插件会自动抓取完数据并展示到数据框中，如有基础验证码验证，请协助手工完成验证码，以完成后续抓取任务</div>
-        </div>
-      </el-form-item>
-      <el-form-item label="供应商" prop="provider">
-        <el-input v-model="form.provider" placeholder="供应商" />
-      </el-form-item>
-      <el-divider></el-divider>
+          <el-input v-model.trim="aliForm.url" placeholder="请输入速卖通商品URL" clearable size="small"
+            @keyup.enter.native="handleQuery" />
+        </el-form-item>
+        <el-form-item>
+          <div class="url_content">
+            <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQueryExpress">解析</el-button>
+            <div style="margin:0 auto;width: 80%;">请确保当前浏览器为chrome，并已经成功安装 <a
+                href="https://app.dropshipchinapro.com/admin/DropshopChina.zip?v=20231011"
+                style="color:blue;">DropshipChina</a> 浏览器插件，插件会自动抓取完数据并展示到数据框中，如有基础验证码验证，请协助手工完成验证码，以完成后续抓取任务</div>
+          </div>
+        </el-form-item>
+        <el-form-item label="供应商" prop="provider">
+          <el-input v-model="form.provider" placeholder="供应商" />
+        </el-form-item>
+        <el-divider></el-divider>
       </el-form>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-form-item v-show="!isAli" label="来源" prop="sourceUrl">
@@ -269,13 +173,8 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="分类" prop="cateId">
-              <treeselect
-                v-model="form.cateId"
-                :options="cateOptions"
-                :normalizer="normalizer"
-                placeholder="选择商品分类"
-                width="120"
-              />
+              <treeselect v-model="form.cateId" :options="cateOptions" :normalizer="normalizer" placeholder="选择商品分类"
+                width="120" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -292,18 +191,8 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="运费模板" prop="shipId">
-              <el-select
-                v-model="form.shipId"
-                filterable
-                clearable
-                placeholder="请选择运费模板"
-              >
-                <el-option
-                  v-for="item in shipList"
-                  :key="item.id"
-                  :label="item.name"
-                  :value="item.id"
-                >
+              <el-select v-model="form.shipId" filterable clearable placeholder="请选择运费模板">
+                <el-option v-for="item in shipList" :key="item.id" :label="item.name" :value="item.id">
                 </el-option>
               </el-select>
             </el-form-item>
@@ -320,11 +209,7 @@
           <el-col :span="24">
             <el-form-item label="标签" prop="containsBattery">
               <el-select v-model="selectTags" style="width:500px" multiple placeholder="请选择" clearable>
-                <el-option
-                  v-for="item in tagOption"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value">
+                <el-option v-for="item in tagOption" :key="item.value" :label="item.label" :value="item.value">
                 </el-option>
               </el-select>
               <!-- <el-tag
@@ -363,7 +248,7 @@
         <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item label="商品描述">
-              <editor v-model="form.remark" :min-height="192" :height="350"/>
+              <editor v-model="form.remark" :min-height="192" :height="350" />
             </el-form-item>
             <!-- <el-form-item label="商品描述" prop="remark">
               <el-input
@@ -378,35 +263,23 @@
         <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item label="主图" prop="image">
-              <el-upload
-                :name="'myFileName'"
-                :action="upload.postImgUrl"
-                :headers="upload.headers"
-                list-type="picture-card"
-                :show-file-list="false"
-                :http-request="handleUploadMain"
+              <el-upload :name="'myFileName'" :action="upload.postImgUrl" :headers="upload.headers"
+                list-type="picture-card" :show-file-list="false" :http-request="handleUploadMain"
                 accept=".jpg,.jpeg,.png,.webp,gif,JPG,JPEG,PNG,GIF">
-                <img v-if="dialogVisible" :src="form.image+'?x-oss-process=image/resize,m_pad,w_400,h_400'" class="avatar" width="150" height="150">
+                <img v-if="dialogVisible" :src="form.image+'?x-oss-process=image/resize,m_pad,w_400,h_400'"
+                  class="avatar" width="150" height="150">
                 <i v-else class="el-icon-plus avatar-uploader-icon"></i>
               </el-upload>
             </el-form-item>
           </el-col>
         </el-row>
         <!-- 轮播 -->
-         <el-row :gutter="20">
+        <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item label="轮播图" prop="slideImageList">
-              <el-upload
-                :name="'myFileName'"
-                :action="upload.postImgUrl"
-                :headers="upload.headers"
-                list-type="picture-card"
-                :file-list="form.slideImageList"
-                :http-request="handleUploadSlide"
-                :show-file-list="true"
-                multiple
-                :limit='10'
-                :on-remove="handleRemove"
+              <el-upload :name="'myFileName'" :action="upload.postImgUrl" :headers="upload.headers"
+                list-type="picture-card" :file-list="form.slideImageList" :http-request="handleUploadSlide"
+                :show-file-list="true" multiple :limit='10' :on-remove="handleRemove"
                 accept=".jpg,.jpeg,.png,.webp,gif,JPG,JPEG,PNG,GIF">
                 <!-- <div v-if="form.slideImageList.length>0">
                   <img v-for="(item, index) in form.slideImageList" :key="index" :src="item" class="avatar"/>
@@ -416,7 +289,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-         <el-row :gutter="20">
+        <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="重量(kg)" prop="weight">
               <el-input v-model="form.weight" placeholder="请输入商品重量" />
@@ -431,21 +304,21 @@
             <el-form-item label="包装尺寸">
               <el-row :gutter="0">
                 <el-col :span='6'>
-                  <el-input v-model="form.sizeLength" placeholder="长" >
-                  </el-input>
-                </el-col>
-                <el-col :span='2'>
-                 <div class="unit">(cm) * </div>
-                </el-col>
-                <el-col :span='6'>
-                  <el-input v-model="form.sizeWidth" placeholder="宽" >
+                  <el-input v-model="form.sizeLength" placeholder="长">
                   </el-input>
                 </el-col>
                 <el-col :span='2'>
                   <div class="unit">(cm) * </div>
                 </el-col>
                 <el-col :span='6'>
-                  <el-input v-model="form.sizeHeight" placeholder="高" >
+                  <el-input v-model="form.sizeWidth" placeholder="宽">
+                  </el-input>
+                </el-col>
+                <el-col :span='2'>
+                  <div class="unit">(cm) * </div>
+                </el-col>
+                <el-col :span='6'>
+                  <el-input v-model="form.sizeHeight" placeholder="高">
                   </el-input>
                 </el-col>
                 <el-col :span='2'>
@@ -493,48 +366,32 @@
           <!-- 多价格begin -->
           <el-col :span="24">
             <el-table :data="mulPrice" :row-class-name="tableRowClassName" v-show="mulPriceVisible">
-            <el-table-column
-              label="折扣(小数形式)"
-              align="center"
-              prop="index"
-              width="150"
-            >
-              <template slot-scope="scope">
-                <el-input :inline="true" v-model="scope.row.discount" placeholder="例如:0.85"/>
-              </template>
-            </el-table-column>
-            <el-table-column
-              label="商户"
-              align="center"
-              prop="index"
-            >
-              <template slot-scope="scope">
-                 <el-select v-model="scope.row.merchants" filterable multiple remote
-                  reserve-keyword
-                  :remote-method="(query)=>{remoteMethod(query,scope.row.index)}" placeholder="请输入邮箱检索商户">
-                  <el-option
-                    v-for="item in scope.row.options"
-                    :key="item.id"
-                    :label="item.email"
-                    :value="item.id+'####'+item.email">
-                  </el-option>
-                </el-select>
-              </template>
-            </el-table-column>
-            <el-table-column
-              label="操作"
-              align="center"
-              prop="index"
-              width="220"
-            >
-              <template slot-scope="scope">
-                <el-col :span="1.5">
-                  <el-button type="primary" icon="el-icon-plus" size="mini" @click="handleAddMulPrice(scope.row.index)">添加</el-button>
-                  <el-button v-show="scope.row.index>0" type="danger" icon="el-icon-delete" size="mini" @click="handleDelMulPrice">删除</el-button>
-                </el-col>
-              </template>
-            </el-table-column>
-          </el-table>
+              <el-table-column label="折扣(小数形式)" align="center" prop="index" width="150">
+                <template slot-scope="scope">
+                  <el-input :inline="true" v-model="scope.row.discount" placeholder="例如:0.85" />
+                </template>
+              </el-table-column>
+              <el-table-column label="商户" align="center" prop="index">
+                <template slot-scope="scope">
+                  <el-select v-model="scope.row.merchants" filterable multiple remote reserve-keyword
+                    :remote-method="(query)=>{remoteMethod(query,scope.row.index)}" placeholder="请输入邮箱检索商户">
+                    <el-option v-for="item in scope.row.options" :key="item.id" :label="item.email"
+                      :value="item.id+'####'+item.email">
+                    </el-option>
+                  </el-select>
+                </template>
+              </el-table-column>
+              <el-table-column label="操作" align="center" prop="index" width="220">
+                <template slot-scope="scope">
+                  <el-col :span="1.5">
+                    <el-button type="primary" icon="el-icon-plus" size="mini"
+                      @click="handleAddMulPrice(scope.row.index)">添加</el-button>
+                    <el-button v-show="scope.row.index>0" type="danger" icon="el-icon-delete" size="mini"
+                      @click="handleDelMulPrice">删除</el-button>
+                  </el-col>
+                </template>
+              </el-table-column>
+            </el-table>
           </el-col>
           <!-- 多价格end -->
         </el-row>
@@ -543,37 +400,17 @@
           <el-row :gutter="20">
             <el-col :span=12>
               <el-form-item label="商品规格" prop="">
-              <el-select
-                v-model="selRuleIds"
-                filterable
-                clearable
-                placeholder="请选择商品规格"
-                size="mini"
-              >
-                <el-option
-                  v-for="item in selrules"
-                  :key="item.id"
-                  :label="item.name"
-                  :value="item.id"
-                >
-                </el-option>
-              </el-select>
-               <el-button
-                  style="margin-left:10px"
-                  type="primary"
-                  icon="el-icon-plus"
-                  size="mini"
-                  @click="handleAddRule"
-                  >添加所选规格</el-button>
-            </el-form-item>
+                <el-select v-model="selRuleIds" filterable clearable placeholder="请选择商品规格" size="mini">
+                  <el-option v-for="item in selrules" :key="item.id" :label="item.name" :value="item.id">
+                  </el-option>
+                </el-select>
+                <el-button style="margin-left:10px" type="primary" icon="el-icon-plus" size="mini"
+                  @click="handleAddRule">添加所选规格</el-button>
+              </el-form-item>
             </el-col>
             <el-col :span=12>
-              <el-button
-                  style="margin-top:4px"
-                  icon="el-icon-plus"
-                  size="mini"
-                  @click="handleAddDetail"
-                  >添加自定义规格</el-button>
+              <el-button style="margin-top:4px" icon="el-icon-plus" size="mini"
+                @click="handleAddDetail">添加自定义规格</el-button>
             </el-col>
           </el-row>
         </div>
@@ -586,69 +423,35 @@
             </div>
           </el-divider>
           <div :class="{'main_tag_panel':item.name == mainTag}">
-            <el-tag
-              :class="{'main_tag':item.name == mainTag}"
-              v-for="(tag,i) in item.dynamicTags"
-              :key="tag"
-              :disable-transitions="true"
-              closable
-              @close="handleClose(index, i)"
-            >
-                {{ tag }}
-                <!-- :on-success="imgTagSuccess.bind(null, {'index': i})" -->
-                <el-upload
-                v-if="item.name == mainTag"
-                class="main_tag_img"
-                :name="'myFileName'"
-                :action="upload.postImgUrl"
-                :headers="upload.headers"
-                list-type="picture-card"
-                :show-file-list="false"
+            <el-tag :class="{'main_tag':item.name == mainTag}" v-for="(tag,i) in item.dynamicTags" :key="tag"
+              :disable-transitions="true" closable @close="handleClose(index, i)">
+              {{ tag }}
+              <!-- :on-success="imgTagSuccess.bind(null, {'index': i})" -->
+              <el-upload v-if="item.name == mainTag" class="main_tag_img" :name="'myFileName'"
+                :action="upload.postImgUrl" :headers="upload.headers" list-type="picture-card" :show-file-list="false"
                 :http-request="handleUploadTagImage.bind(null, {'index': i})"
                 accept=".jpg,.jpeg,.png,.webp,gif,JPG,JPEG,PNG,GIF">
-                  <img v-if="mainTagImgs[i]" class=" main_tag_img-img" :src="mainTagImgs[i]+'?x-oss-process=image/resize,m_pad,w_400,h_400'">
-                  <i v-else class="el-icon-plus main_tag_img-icon"></i>
-                </el-upload>
+                <img v-if="mainTagImgs[i]" class=" main_tag_img-img"
+                  :src="mainTagImgs[i]+'?x-oss-process=image/resize,m_pad,w_400,h_400'">
+                <i v-else class="el-icon-plus main_tag_img-icon"></i>
+              </el-upload>
             </el-tag>
-            <el-input
-              class="input-new-tag-product"
-              v-if="item.inputVisible"
-              v-model="item.inputValue"
-              :ref="`saveTagInput_${index}`"
-              size="mini"
-              @keyup.enter.native="handleInputConfirm(item, index)"
-              @blur="handleInputConfirm(item, index)"
-            >
+            <el-input class="input-new-tag-product" v-if="item.inputVisible" v-model="item.inputValue"
+              :ref="`saveTagInput_${index}`" size="mini" @keyup.enter.native="handleInputConfirm(item, index)"
+              @blur="handleInputConfirm(item, index)">
             </el-input>
-            <el-button
-              v-else
-              style="height: 28px;
-              vertical-align: baseline;"
-              class="button-new-tag"
-              size="mini"
-              @click="showInput(item, index)"
-              >+ New Tag</el-button
-            >
-            <el-button
-              style="float: right"
-              type="danger"
-              icon="el-icon-delete"
-              size="mini"
-              @click="handleDelDetail(index)"
-              >删除规格</el-button
-            >
+            <el-button v-else style="height: 28px;
+              vertical-align: baseline;" class="button-new-tag" size="mini" @click="showInput(item, index)">+ New
+              Tag</el-button>
+            <el-button style="float: right" type="danger" icon="el-icon-delete" size="mini"
+              @click="handleDelDetail(index)">删除规格</el-button>
           </div>
         </div>
         <el-divider content-position="left">规格明细</el-divider>
         <div>
           <el-table :data="skus" :row-class-name="tableRowClassName">
-            <el-table-column
-              label="SKU"
-              align="center"
-              prop="index"
-              width="250"
-            >
-             <!-- <template #header>
+            <el-table-column label="SKU" align="center" prop="index" width="250">
+              <!-- <template #header>
                 <div class="header_label">
                   <span>SKU</span>
                   <el-button @click="changeSKUS(0)" size="mini" plain type="primary">使用SPU名称前缀</el-button>
@@ -667,12 +470,7 @@
                 </div>
               </template>
             </el-table-column>
-            <el-table-column
-              label="价格"
-              align="center"
-              prop="index"
-              width="150"
-            >
+            <el-table-column label="价格" align="center" prop="index" width="150">
               <template #header>
                 <div class="header_label">
                   <span>价格</span>
@@ -683,12 +481,7 @@
                 <el-input type="number" :min="0" v-model="scope.row.price" placeholder="" />
               </template>
             </el-table-column>
-            <el-table-column
-              label="重量(kg)"
-              align="center"
-              prop="index"
-              width="150"
-            >
+            <el-table-column label="重量(kg)" align="center" prop="index" width="150">
               <template #header>
                 <div class="header_label">
                   <span>重量</span>
@@ -699,12 +492,7 @@
                 <el-input type="number" :min="1" v-model="scope.row.weight" placeholder="" />
               </template>
             </el-table-column>
-            <el-table-column
-              label="尺寸"
-              align="center"
-              prop="index"
-              width="150"
-            >
+            <el-table-column label="尺寸" align="center" prop="index" width="150">
               <template #header>
                 <div class="header_label">
                   <span>尺寸</span>
@@ -723,7 +511,7 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
-    <SkuDetail ref="SkuDetail" :tagList="tagList" ></SkuDetail>
+    <SkuDetail ref="SkuDetail" :tagList="tagList"></SkuDetail>
     <EditShipDialog ref="EditShipDialog" @initShipValue="initShipValue"></EditShipDialog>
   </div>
 </template>
@@ -736,7 +524,7 @@ import Editor from '@/components/Editor';
 import { listTpl, allTpl } from "@/api/product/shiptpl";
 import { listProduct, getProduct, addProduct,updateProduct
  ,showProduct,getAli, getDesc,tagList,tagAdd , shipProfitGet
- ,tagDel,delProduct,delProductArray,showProductArrayOff,showProductArrayOn,toTopApi} from "@/api/product/cusproduct";
+ ,tagDel,delProduct,delProductArray,showProductArrayOff,showProductArrayOn,toTopApi, searchImg} from "@/api/product/cusproduct";
 import { listMerchant } from "@/api/business/merchant";
 import { listCate } from "@/api/system/cate";
 import { allRule } from "@/api/product/rule";
@@ -792,6 +580,11 @@ export default {
   },
   data() {
     return {
+      picSearchResultShow: false,
+      picLeft:'',
+      picTop: '',
+      showPicDiv: false,
+      imageUrl: '',
       ShowSubValue:true,
       mainTag:'Color',
       mainTagImgs:[],
@@ -895,6 +688,72 @@ export default {
     };
   },
   methods: {
+    handleSuffixClick(){
+      var that = this;
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*';
+      input.addEventListener('change', (event) => {
+        const file = event.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            this.imageUrl = e.target.result;
+            // this.showPicDiv = true;
+            // var el = that.$refs.searchImgIcon;
+            // this.picLeft = '174px'
+            // this.picTop = 45;
+            this.btnSearchImg()
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+      input.click();
+    },
+    btnClosImg(){
+      this.showPicDiv = false;
+    },
+    btnSearchImg(){
+      this.loading = true;
+      this.showPicDiv = false;
+      this.picSearchResultShow = true;
+      searchImg({file:this.imageUrl}).then(res=>{
+        if (res.data == null) {
+                // this.list = []
+                this.productList = [];
+                this.total = 0;
+            }else{
+              this.productList = res.data.records;
+              this.total = parseInt(res.data.total);
+            }
+            this.showPicDiv = false;
+            this.loading = false;
+      })
+    },
+    handlePaste(event) {
+      // 获取剪贴板数据
+      const items = event.clipboardData.items;
+      if (items && items.length > 0) {
+        for (let i = 0; i < items.length; i++) {
+          const item = items[i];
+          if (item.type && item.type.startsWith('image/')) {
+            // 处理图片粘贴
+            console.log('图片粘贴事件触发');
+            // this.processPastedImage(item.getAsFile());
+            const file = item.getAsFile();
+            const reader = new FileReader();
+            reader.onload = (e) => {
+              this.imageUrl = e.target.result;
+              this.showPicDiv = true
+              this.picLeft = '194px'
+              this.picTop = 45;
+            };
+            reader.readAsDataURL(file);
+            break; // 处理完第一张图片后停止循环
+          }
+        }
+      }
+    },
     random_string(len) {
       len = len || 32;
       var chars = "ABCDEFGHJKMNPQRSTWXYZabcdefhijkmnprstwxyz2345678";
@@ -1503,6 +1362,7 @@ export default {
     /** 搜索按钮操作 */
     handleQuery() {
       this.queryParams.current = 1;
+      this.picSearchResultShow = false;
       this.getList();
     },
     // handleQuery1688() {
@@ -1824,6 +1684,7 @@ export default {
     resetQuery() {
       this.resetForm("queryForm");
       this.handleQuery();
+      this.picSearchResultShow = false;
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
@@ -2159,6 +2020,42 @@ export default {
 </script>
 
 <style lang='scss'>
+.el-input-group__append{
+  background-color: #fff;
+}
+.picShow{
+  position: absolute;
+    // left: 35%;
+    // top: 157px;
+    z-index: 100000;
+    width: 280px;
+    height: 300px;
+    text-align:center;
+    // background-color: #fff;
+
+}
+.picInner{
+  background-color: #fff;
+  padding: 10px 5px 14px 0;
+  border: 1px solid #409eff;
+  border-radius: 8px;
+}
+.up-arrow {
+    position: absolute;
+    top: -9px;
+    left: 35px;
+    width: 0;
+    height: 0;
+    margin-left: 100px;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-bottom: 10px solid #409eff;
+}
+.up-arrow1{
+ top: -7px;
+ border-bottom: 10px solid #fff; /* 箭头颜色 */
+}
+
 .main_tag_panel{
   margin: 0 0 40px 0;
 
@@ -2265,7 +2162,7 @@ export default {
 }
 .el-tooltip__popper[x-placement^=bottom-end] .popper__arrow{
   border-bottom-color:  #DCDFE6!important;
-  left: 178px!important;
+  left: 190px!important;
 }
 .el-tooltip__popper[x-placement^=bottom-end] .popper__arrow:after{
   border-top-color: #DCDFE6!important;
