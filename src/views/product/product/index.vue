@@ -7,11 +7,8 @@
           <el-input v-model="queryParams.name" placeholder="请输入商品名称" clearable size="small" style="width:300px;"
              @keyup.enter.native="handleQuery">
              <template slot="append">
-              <el-tooltip 
-                popper-class="changetooltip" 
-                effect="light" 
-                content="Ctrl+V 粘贴图片，可快速传图到搜索"
-                placement="bottom-end">
+              <el-tooltip popper-class="changetooltip" effect="light" content="Ctrl+V 粘贴图片，可快速传图到搜索"
+          placement="bottom-end">
               <i class="el-icon-camera-solid" @click="handleSuffixClick" style="font-size:20px;"></i>
             </el-tooltip>
              </template>
@@ -26,10 +23,12 @@
             </div>
             <i class="el-icon-circle-close" ref="searchImgIcon" style="font-size:24px;cursor:pointer;color:#409eff;"
               @click="btnClosImg()"></i>
-            <el-button type="primary" style="width:182px" size="small" @click="btnSearchImg()">Search By Image</el-button>
+            <el-button type="primary" style="width:182px" size="small" @click="btnSearchImg()">Search By
+              Image</el-button>
           </div>
         </div>
       </div>
+
       <el-form-item label="SPU" prop="name">
         <el-input v-model="queryParams.sku" placeholder="请输入商品SPU" clearable size="small"
           @keyup.enter.native="handleQuery" />
@@ -45,6 +44,7 @@
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
+
     </el-form>
     <el-row :gutter="10" class="mb8">
       <el-image v-show="picSearchResultShow" style="width: 100px;height:auto;border-radius: 4px;margin: 6px;" :src="imageUrl" :fit="fit"></el-image>
