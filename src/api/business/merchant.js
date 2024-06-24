@@ -25,10 +25,15 @@ export function getMerchant(merchantId) {
 }
 
 // 启用
-export function activeMerchant(merchantId) {
+export function activeMerchant(formData) {
   return request({
-    url: `/admin/merchant/active?merchantId=${merchantId}`,
-    method: 'post'
+    // url: `/admin/merchant/active?merchantId=${merchantId}`,
+    url: '/admin/merchant/active',
+    method: 'post',
+    data:formData,
+    Headers: {
+      'Content-Type': 'application/x-www-form-urlencoded'
+    }
   })
 }
 
