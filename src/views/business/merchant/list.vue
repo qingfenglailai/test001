@@ -94,6 +94,26 @@
         </template>
       </el-table-column>
     </el-table>
+    <!-- 启动确认框 -->
+    <el-dialog 
+    :visible.sync="confirmEnabel" 
+    class="custom-dialog"
+    @closed="handleClose"
+    >
+      <template v-slot:title>
+        <i class="el-icon-warning" style="color: #E6A23C;font-size: 24px;vertical-align: middle;margin-right: 18xp;"></i> 确认激活当前账户么
+      </template>
+      <el-form :model="customEnabelForm" :rules="customEnabelFormRules" ref="customEnabelFormRef">
+        <el-form-item prop="merchantCode">
+          <el-input size="small" v-model="customEnabelForm.merchantCode" placeholder="请填写客户代码：" autocomplete="off" clearable></el-input>
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button size="small" @click="confirmEnabel = false">取 消</el-button>
+        <el-button size="small" type="primary" @click="confirmEnabelHandle('customEnabelFormRef')">确 定</el-button>
+      </div>
+    </el-dialog>
+    
 
     <pagination
       v-show="total>0"
@@ -198,7 +218,17 @@ export default {
       // 表单参数
       form: {},
       //店铺列表
-      storeList: []
+      storeList: [],
+      confirmEnabel: false, //启用客户代码弹窗
+      customEnabelForm: {
+        merchantCode: '',
+        enableId:''// 启用当前id
+      },
+      customEnabelFormRules: {
+        merchantCode: [
+            { required: true, message: '请填写客户代码', trigger: 'change' }
+          ],
+      },
     };
   },
   created() {
@@ -255,21 +285,47 @@ export default {
     },
     /** 激活按钮操作 */
     handleActive(row) {
-      const id = row.id
-      this.$confirm('确认激活当前商户账户吗?', '提示', {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
-          type: 'warning'
-        }).then(() => {
-          activeMerchant(id).then(()=>{
-            this.$message({
-            type: 'success',
-            message: '激活成功!'
-          });
-          this.getList();
-          })
-        })
+      // const id = row.id
+      // this.$confirm('确认激活当前商户账户吗?', '提示', {
+      //     confirmButtonText: '确定',
+      //     cancelButtonText: '取消',
+      //     type: 'warning'
+      //   }).then(() => {
+      //     activeMerchant(id).then(()=>{
+      //       this.$message({
+      //       type: 'success',
+      //       message: '激活成功!'
+      //     });
+      //     this.getList();
+      //     })
+      //   })
+      this.confirmEnabel = true
+      this.customEnabelForm.enableId = row.id
     },
+    // 商户激活操作更新增加客户代码
+    confirmEnabelHandle(customEnabelFormRef) {
+      this.$refs[customEnabelFormRef].validate((valid) => {
+          if (valid) {
+            activeMerchant(this.customEnabelForm).then(()=>{
+              this.$message({
+              type: 'success',
+              message: '激活成功!'
+            })
+            this.getList()
+            this.confirmEnabel = false
+            })
+          } else {
+            console.log('error submit!!');
+            return false;
+          }
+        })
+      },
+      handleClose(){
+        this.confirmEnabel = false
+        this.$refs.customEnabelFormRef.resetFields()
+        this.customEnabelForm.merchantCode = ''
+      },
+
     /**
      * 禁用
      */
@@ -396,5 +452,25 @@ export default {
 
   .el-table .success-row {
     background: #f0f9eb;
+  }
+  .custom-dialog {
+    width: 800px;
+    font-size: 14px;
+    margin: 0 auto;
+    border-radius: 10px;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center; /* 垂直居中 */
+  }
+  /deep/ .custom-dialog .el-dialog__body{
+    padding: 4px 20px;
+  }
+  /deep/ .custom-dialog .el-form-item{
+    margin-bottom: 0;
   }
 </style>

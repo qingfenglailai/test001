@@ -268,9 +268,7 @@ export default {
               message: '激活成功!'
             })
             this.getList()
-            // this.$refs[customEnabelFormRef].resetFields()
             this.confirmEnabel = false
-            //  this.customEnabelForm.merchantCode = ''
             })
           } else {
             console.log('error submit!!');
