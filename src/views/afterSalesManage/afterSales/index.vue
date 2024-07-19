@@ -1,5 +1,6 @@
 <template>
   <div class="app-container">
+    <!-- 搜索区域 -->
     <el-form :model="queryParams" ref="queryForm" :inline="true" label-width="88px">
       <el-form-item label="客户" prop="test1">
         <el-select v-model="queryParams.test1" placeholder="请选择客户" clearable multiple filterable size="small" >
@@ -63,7 +64,7 @@
         <el-input v-model="queryParams.test5" placeholder="请输入审核备注" clearable size="small" @keyup.enter.native="handleQuery"/>
       </el-form-item>
       <el-form-item label="售后原因" prop="test6">
-        <el-select v-model="queryParams.test6" placeholder="请选择售后原因" clearable size="small" filterable>
+        <el-select v-model="queryParams.test6" placeholder="请选择售后原因" clearable size="small" filterable multiple>
           <el-option
             v-for="item in reasonOptions"
             :key="item.value"
@@ -122,24 +123,16 @@
      </div>
      <!--切换表格区 -->
      <el-tabs v-model="activeName" @tab-click="handleClick">
-      <el-tab-pane label="全部" name="first"></el-tab-pane>
-      <el-tab-pane label="待确认" name="second"></el-tab-pane>
-      <el-tab-pane label="待审核" name="third"></el-tab-pane>
-      <el-tab-pane label="已完成" name="fourth"> </el-tab-pane>
-      <el-tab-pane label="已作废" name="five"></el-tab-pane>
+      <el-tab-pane label="全部" name=""></el-tab-pane>
+      <el-tab-pane label="待确认" name="1"></el-tab-pane>
+      <el-tab-pane label="待审核" name="2"></el-tab-pane>
+      <el-tab-pane label="已完成" name="3"> </el-tab-pane>
+      <el-tab-pane label="已作废" name="4"></el-tab-pane>
     </el-tabs>
     <!-- 列表区域 -->
     <el-table v-loading="loading" :data="afterSalesList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55"></el-table-column>
       <el-table-column label="序号" type="index" show-overflow-tooltip width="50"/>
-      <el-table-column fixed="right" label="操作" align="center" width="200" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
-          <el-button size="mini" type="text">详情</el-button>
-          <el-button size="mini" type="text">作废</el-button>
-          <el-button size="mini" type="text">确认</el-button>
-          <el-button size="mini" type="text">审核</el-button>
-        </template>
-      </el-table-column>
       <el-table-column label="售后单号" align="center" prop="email" width="220" :show-overflow-tooltip="true"/>
       <el-table-column label="订单号 | 平台交易号" align="center" prop="phone" width="220" :show-overflow-tooltip="true">
         <template slot-scope="scope">
@@ -147,7 +140,7 @@
           <span>{{ scope.row.email }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="客户 | 店铺" align="center" prop="whatsapp" width="100" >
+      <el-table-column label="客户 | 店铺" align="center" prop="whatsapp" width="160" >
         <template slot-scope="scope">
           <span>{{ scope.row.id }}</span><br/>
           <span style="color: #409EFF;" @click="">{{ scope.row.email }}</span>
@@ -157,38 +150,109 @@
       <el-table-column label="原始物流信息" align="center" prop="address" width="150" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <span>{{ scope.row.id }}</span><br/>
-          <span style="color: #409EFF;">{{ scope.row.email }}</span>
+          <span style="color: #409EFF;cursor: pointer;text-decoration: underline;" @click="toTrack(scope.row.email)">{{ scope.row.email }}</span>
         </template>
       </el-table-column>
       <el-table-column label="售后原因" align="center" prop="zipCode" width="100" />
       <el-table-column label="责任部门" align="center" prop="zipCode" width="100" />
       <el-table-column label="售后备注" align="center" prop="zipCode" width="200" />
-      <el-table-column label="财务审核备注" align="center" prop="zipCode" width="100" />
-      <el-table-column label="状态" align="center" prop="zipCode" width="100" />
-      <el-table-column label="登记人|登记时间" align="center" prop="zipCode" width="120" />
-      <el-table-column label="修改人|修改时间" align="center" prop="zipCode" width="120" />
-      <el-table-column label="补发重发订单|物流信息" align="center" prop="zipCode" width="160">
+      <el-table-column label="财务审核备注" align="center" prop="zipCode" width="120" />
+      <el-table-column label="状态" align="center" prop="zipCode" width="100" >
+        <template slot-scope="scope">
+          <span v-if="scope.row.statue == '1'" style="color: #409EFF;">待确认</span>
+          <span v-if="scope.row.statue == '2'" style="color: #67c23a;">待审核</span>
+          <span v-if="scope.row.statue == '3'" >已完成</span>
+          <span v-if="scope.row.statue == '4'" style="color: #f56c6c;">已作废</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="登记人|登记时间" align="center" width="160" >
+        <template  slot-scope="scope">
+          <span>{{ scope.row.id }}</span><br/>
+          <span>{{ scope.row.email }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="修改人|修改时间" align="center" width="160" >
+        <template  slot-scope="scope">
+          <span>{{ scope.row.id }}</span><br/>
+          <span>{{ scope.row.email }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="补发重发订单|物流信息" align="center"  width="160">
         <template slot-scope="scope">
           <span>{{ scope.row.id }}</span><br/>
-          <span style="color: #409EFF;cursor: pointer;">{{ scope.row.email }}</span>
-          <!-- <a href="###">{{ scope.row.email }}</a> -->
+          <span style="color: #409EFF;cursor: pointer;text-decoration: underline;" @click="toTrack(scope.row.email)">{{ scope.row.email }}</span>
         </template>
       </el-table-column>
       <el-table-column label="来源" align="center" prop="zipCode" width="160" />
+      <el-table-column fixed="right" label="操作" align="center" width="200" class-name="small-padding fixed-width">
+        <template slot-scope="scope">
+          <el-button size="mini" type="text" @click="toDetail(scope.row)">详情</el-button>
+          <el-button v-show="scope.row.statue == '1'" size="mini" type="text" @click="singleCancel(scope.row)">作废</el-button>
+          <el-button v-show="scope.row.statue == '1'" size="mini" type="text"  @click="singleConfirm(scope.row)">确认</el-button>
+          <el-button v-show="scope.row.statue == '2'" size="mini" type="text" @click="singleExamine(scope.row)">审核</el-button>
+        </template>
+      </el-table-column>
     </el-table>
-    <!-- 批量作废弹窗 -->
+    <!-- 分页 -->
+    <pagination
+      v-show="total>0"
+      :total="total"
+      :page.sync="queryParams.pageNum"
+      :limit.sync="queryParams.pageSize"
+      @pagination="getList"
+    />
+    <!-- 批量确认弹窗 -->
     <el-dialog
-      :visible.sync="mulCancelVisible"
-      width="25%">
+      :visible.sync="mulConfirmVisible"
+      width="60%">
       <template slot="title">
-        <span style="font-size: 16px;">退款单-作废确认</span>
+        <span style="font-size: 16px;">批量确认</span>
       </template>
-      <span style="font-size: 16px;text-align: center;"><i style="margin-right: 10px;color: #E6A23C;font-size: 26px;vertical-align: middle;" class="el-icon-warning"></i>确认要作废么</span>
+      <div>
+        <el-table
+          :data="mulConfirmTableData"
+          style="width: 100%">
+          <el-table-column prop="date" label="平台交易号" width="280"></el-table-column>
+          <el-table-column prop="date" label="日期"  ></el-table-column>
+        </el-table>
+      </div>
       <span slot="footer" class="dialog-footer">
-        <el-button @click="mulCancelVisible = false" size="small">取 消</el-button>
-        <el-button type="primary" @click="mulCancelConfirm" size="small">确 定</el-button>
+        <el-button @click="mulConfirmVisible = false" size="small">取 消</el-button>
+        <el-button type="primary" @click="mulConfirmConfirm" size="small">确 定</el-button>
       </span>
     </el-dialog>
+    <!-- 单个确认弹窗 -->
+    <el-dialog
+      :visible.sync="singleConfirmVisible"
+      width="30%">
+      <template slot="title">
+        <span style="font-size: 16px;">退款单-确认</span>
+      </template>
+      <span style="font-size: 14px;text-align: center;">
+        <i style="margin-right: 10px;color: #E6A23C;font-size: 24px;vertical-align: middle;" class="el-icon-warning"></i>
+        确认后会自动创建补发订单，请确认是否需要继续操作
+      </span>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="singleConfirmVisible = false" size="small">取 消</el-button>
+        <el-button type="primary" @click="singleCancelConfirm" size="small">确 定</el-button>
+      </span>
+    </el-dialog>
+    <!-- 批量作废弹窗 -->
+    <el-dialog
+    :visible.sync="mulCancelVisible"
+    width="25%">
+    <template slot="title">
+      <span style="font-size: 16px;">退款单-作废</span>
+    </template>
+    <span style="font-size: 14px;text-align: center;">
+      <i style="margin-right: 10px;color: #E6A23C;font-size: 24px;vertical-align: middle;" class="el-icon-warning"></i>
+      确认要作废么
+    </span>
+    <span slot="footer" class="dialog-footer">
+      <el-button @click="mulCancelVisible = false" size="small">取 消</el-button>
+      <el-button type="primary" @click="mulCancelConfirm" size="small">确 定</el-button>
+    </span>
+  </el-dialog>
     <!-- 批量审核弹窗 -->
     <el-dialog
       :visible.sync="mulExamineVisible"
@@ -219,6 +283,7 @@ export default {
     data () {
       return {
         loading: false, // 加载
+        total: 0, // 总条数
         queryParams: { // 查询参数
           pageNum: 1,
           pageSize: 10,
@@ -268,19 +333,23 @@ export default {
         ], // 售后原因列表下拉数据
         dateRange1: [], // 登记时间
         dateRange2: [], // 确认时间
-        activeName:'first', // tab切换
+        activeName:'', // tab切换
         afterSalesList: [
-          {id: '1',email: 'v1'},
-          {id: '2',email: 'v2'},
-          {id: '3',email: 'v3'},
-          {id: '4',email: 'v4'},
+          {id: '1',email: 'ytdter454365464',statue: '1'},
+          {id: '2',email: 'ytdter454365464',statue: '2'},
+          {id: '3',email: 'ytdter454365464',statue: '4'},
+          {id: '4',email: 'ytdter454365464',statue: '3'},
         ], // 售后列表数据
         multipleSelection: [], // 多选数据
         mulCancelVisible: false, // 批量作废弹窗
         mulExamineVisible: false, // 批量审核弹窗
+        mulConfirmVisible: false, // 批量确认弹窗
+        singleConfirmVisible: false, // 单确认弹窗
+        mulConfirmTableData: [], // 批量确认弹窗表格数据
         examineConForm: {
           desc: ''
-        }
+        },
+        
       }
     },
     methods: {
@@ -313,7 +382,7 @@ export default {
         this.queryParams.pageNum = 1;
         this.getList();
       },
-      // 
+      // 重置
       resetQuery() {
         this.resetForm("queryForm");
         this.handleQuery();
@@ -333,8 +402,18 @@ export default {
       },
       //批量确认
       mulConfirm(){
-
+        if (this.multipleSelection.length == 0) {
+          this.$message({
+            message: '请选择要确认的售后单',
+            type: 'warning'
+          });
+        } else {
+          this.mulConfirmVisible = true
+        }
       },
+      // 批量确认确认
+      mulConfirmConfirm(){},
+      // 单个审核
       //批量审核
       mulExamine(){
         if (this.multipleSelection.length == 0) {
@@ -348,7 +427,6 @@ export default {
       },
       // 批量审核确认
       mulExamineConfirm(){
-        
       },
       //批量作废
       mulCancel(){
@@ -369,6 +447,33 @@ export default {
       //导出
       exportExcel(){
 
+      },
+      // 单个审核
+      singleExamine(id){
+        console.log(id,'审核的id')
+        this.mulExamineVisible = true
+      },
+      // 单个作废
+      singleCancel(id){
+        console.log(id,'作废的id')
+        this.mulCancelVisible = true
+      },
+      // 单个确认
+      singleConfirm(id){
+        console.log(id,'确认id')
+        this.singleConfirmVisible = true
+      },
+      // 单个确认确认
+      singleCancelConfirm(){
+        this.singleConfirmVisible = false
+      },
+      // 详情
+      toDetail(){
+        console.log('详情')
+      },
+      // 列表单号跳转到17track
+      toTrack(trackNum) {
+        window.open(`https://www.17track.net/zh-cn/track?nums=${trackNum}`);
       },
     },
     mounted () {
