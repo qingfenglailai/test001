@@ -358,7 +358,7 @@
                   />
                 </el-select>
               </el-form-item>
-              <i style="line-height: 40px;cursor: pointer;" class="el-icon-setting"></i>
+              <i style="line-height: 40px;cursor: pointer;" class="el-icon-setting" @click="afterSalesReaSetting"></i>
             </el-col>
             <el-col :span="10">
               <el-form-item label="责任部门" prop="test7">
@@ -483,6 +483,21 @@
       <el-button type="primary"  size="small">确 定</el-button>
     </span>
   </el-dialog>
+  <!-- 售后原因设置弹窗 -->
+  <el-dialog
+    :visible.sync="afterSalesReaVisible"
+    width="30%">
+    <template slot="title">
+      <span style="font-size: 16px;">售后原因设置</span>
+    </template>
+    <div>
+      <el-input type="textarea" placeholder="请输入售后原因"  :rows="4"  v-model="reasonCon"></el-input>
+    </div>
+    <span slot="footer" class="dialog-footer">
+      <el-button @click="afterSalesReaVisible = false" size="small">取 消</el-button>
+      <el-button type="primary" @click="" size="small">确 定</el-button>
+    </span>
+  </el-dialog>
   </div>
 </template>
 
@@ -557,6 +572,7 @@ export default {
         singleConfirmVisible: false, // 单确认弹窗
         addAfterSalesVisible: true, // 新增 详情 弹窗
         selectProVisible: false, // 选择产品弹窗
+        afterSalesReaVisible: true, // 售后原因设置
         mulConfirmTableData: [], // 批量确认弹窗表格数据
         examineConForm: {
           desc: ''
@@ -588,6 +604,7 @@ export default {
         checked1: true,
         checked2: true,
         checked3: false,
+        reasonCon: '你好，还好，售后原因1，不想加班2',
       }
     },
     methods: {
@@ -712,6 +729,10 @@ export default {
       // 列表单号跳转到17track
       toTrack(trackNum) {
         window.open(`https://www.17track.net/zh-cn/track?nums=${trackNum}`);
+      },
+      // 售后原因设置
+      afterSalesReaSetting(){
+        this.afterSalesReaVisible = true
       },
       // redo 操作
       handleCancelNowPro() {
