@@ -273,6 +273,216 @@
       <el-button type="primary" @click="mulExamineConfirm" size="small">确认</el-button>
     </span>
   </el-dialog>
+  <!-- 新增 详情 弹窗 -->
+  <el-dialog 
+    :visible.sync="addAfterSalesVisible"
+    width="70%">
+    <template slot="title">
+      <span style="font-size: 16px;">新建售后</span>
+    </template>
+    <el-steps :active="active" finish-status="success" style="width: 80%;margin: 0 auto;">
+      <el-step title="新建售后"></el-step>
+      <el-step title="确认售后"></el-step>
+      <el-step title="财务审核"></el-step>
+    </el-steps>
+    <!-- 内容区 -->
+    <div  class="formCon">
+      <!-- 基础信息 -->
+      <div class="baseDataCon">
+        <p class="dividerTitClass">
+          <span class="blueIcon"></span>
+          基础信息
+        </p>
+        <el-form :inline="true" :model="addBaseForm" label-width="86px" :rules="baseInfoRules" ref="baseInfoRuleFormRef">
+          <el-row>
+            <el-col :span="10">
+              <el-form-item label="售后类型" prop="test2">
+                <el-select v-model="queryParams.test2" placeholder="请选择售后类型" clearable size="small" filterable style="width: 230px;">
+                  <el-option
+                    v-for="item in typeOptions"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.label"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="10">
+              <el-form-item label="店铺" prop="name">
+                <el-select v-model="addBaseForm.name" placeholder="请选择店铺" clearable size="small" filterable style="width: 230px;">
+                  <el-option
+                    v-for="item in merchantOptions"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.label"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row>
+            <el-col :span="10">
+              <el-form-item label="客户" prop="name">
+                <el-input v-model="addBaseForm.name" placeholder="请输入客户名"  size="small" style="width: 230px;"></el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="14">
+              <el-form-item label="平台交易号" prop="name">
+                <el-input v-model="addBaseForm.name"  size="small"  placeholder="请输入平台交易号" style="width: 230px;"></el-input>
+              </el-form-item>
+              <span style="line-height: 40px;">该订单已有售后单，点击可<a href="###" style="cursor: pointer;color: #409EFF;">查看</a> </span>
+            </el-col>
+          </el-row>
+          <el-row>
+            <el-col :span="10">
+              <el-form-item label="订单号" prop="name">
+                <el-input v-model="addBaseForm.name" size="small" placeholder="请输入订单号" style="width: 230px;"></el-input>
+              </el-form-item>
+              <span style="line-height: 40px;">状态：已发货</span>
+            </el-col>
+            <el-col :span="10">
+              <el-form-item label="物流单号" prop="name">
+                <el-input v-model="addBaseForm.name"  size="small" placeholder="请输入物流单号" style="width: 230px;"></el-input>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row>
+            <el-col :span="10">
+              <el-form-item label="售后原因" prop="test6">
+                <el-select v-model="addBaseForm.test6" placeholder="请选择售后原因" clearable size="small" filterable style="width: 230px;">
+                  <el-option
+                    v-for="item in reasonOptions"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.label"
+                  />
+                </el-select>
+              </el-form-item>
+              <i style="line-height: 40px;cursor: pointer;" class="el-icon-setting"></i>
+            </el-col>
+            <el-col :span="10">
+              <el-form-item label="责任部门" prop="test7">
+                <el-select v-model="addBaseForm.test7" placeholder="请选择责任部门" clearable size="small" filterable style="width: 230px;">
+                  <el-option
+                    v-for="item in departmentOptions"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.label"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row>
+            <el-col :span="24">
+              <el-form-item label="售后备注" prop="desc" >
+                <el-input type="textarea" v-model="addBaseForm.desc"  :rows="3" placeholder="请输入退款原因"> </el-input>
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-form>
+      </div>
+      <!-- 产品信息 -->
+      <div class="proInfoCon">
+        <p class="dividerTitClass">
+          <span class="blueIcon"></span>
+          产品信息
+        </p>
+        <el-table :data="proInfoTableData"  style="width: 100%" show-summary>
+          <el-table-column label="序号" align="center"   prop="id"  min-width="100" />
+          <el-table-column label="库存SKU" align="center"   prop="sku"  min-width="100" />
+          <el-table-column label="平台sku编码(虚拟SKU)" align="center"   prop="hh" width="220px" />
+          <el-table-column label="产品名称" align="center"   prop="hh"  min-width="100" />
+          <el-table-column label="数量" align="center"   prop="amount"  min-width="100" />
+        </el-table>
+
+      </div>
+      <!-- 订单信息变更 -->
+      <div>
+        <p class="dividerTitClass">
+          <span class="blueIcon"></span>
+          订单信息变更
+        </p>
+        <div style="padding:4px 20px 20px 50px;">
+          <p><el-checkbox v-model="checked1">更新商品</el-checkbox></p>
+          <el-button type="primary" plain size="mini" style="margin:0 0 15px 0;" @click="addPro">添加商品</el-button>
+          <el-table :data="updateProTableData"  style="width: 100%">
+            <el-table-column label="序号" align="center"   prop="id"  min-width="100" />
+            <el-table-column label="库存SKU" align="center"   prop="sku"  min-width="100" />
+            <el-table-column label="平台sku编码(虚拟SKU)" align="center"   prop="hh" width="220px" />
+            <el-table-column label="产品名称" align="center" prop="hh"/>
+            <el-table-column label="数量" align="center" prop="amount"/>
+            <el-table-column label="操作" align="center" min-width="100">
+              <template slot-scope="scope">
+                <el-button type="text" size="mini" @click="handleCancelNowPro">删除</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+          <p><el-checkbox v-model="checked2">更新地址信息</el-checkbox></p>
+          <p style="display: flex; align-items: center; margin:20px 0 30px 40px;">
+            <span style="width: 60px;margin-right: 10px;">地址信息</span>
+            <el-input size="small" placeholder="填写需要更换的地址"></el-input>
+          </p>
+          <p><el-checkbox v-model="checked3">换渠道</el-checkbox></p>
+          <p style="display: flex; align-items: center; margin:20px 0 30px 40px;">
+            <span style="width: 60px;margin-right: 10px;">渠道提示</span>
+            <el-input size="small" placeholder="填写需要更换的渠道"></el-input>
+          </p>
+        </div>
+      </div>
+     
+    </div>
+    <!-- 操作区 -->
+    <span slot="footer" class="dialog-footer">
+      <el-button type="primary" >创建并确认</el-button>
+      <el-button>返回列表</el-button>
+      <el-button type="primary">创建</el-button>
+    </span>
+  </el-dialog>
+  <!-- 选择产品弹窗 -->
+  <el-dialog
+    :visible.sync="selectProVisible"
+    width="60%">
+    <template slot="title">
+      <span style="font-size: 16px;">选择产品</span>
+    </template>
+    <div>
+      <el-form :inline="true"  label-width="98px" ref="selectProFormRef" :model="selectProForm">
+        <el-form-item label="产品名称" prop="test5">
+          <el-input v-model="selectProForm.test5" placeholder="请输入产品名称" clearable size="small" @keyup.enter.native="selectProQuery"/>
+        </el-form-item>
+        <el-form-item label="虚拟SKU编码" prop="test5">
+          <el-input v-model="selectProForm.test5"  placeholder="请输入虚拟SKU编码" clearable size="small" @keyup.enter.native="selectProQuery"/>
+        </el-form-item>
+        <el-form-item label="库存SKU" prop="test5">
+          <el-input v-model="selectProForm.test5" placeholder="请输入库存SKU" clearable size="small" @keyup.enter.native="selectProQuery"/>
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" icon="el-icon-search" size="mini" @click="selectProQuery">搜索</el-button>
+        </el-form-item>
+      </el-form>
+      <el-table :data="selectProTableData"  style="width: 100%">
+        <el-table-column type="selection" width="55"></el-table-column>
+        <el-table-column label="sku编码" align="center"   prop="id"/>
+        <el-table-column label="产品名称" align="center"   prop="sku"/>
+        <el-table-column label="跟进人" align="center"   prop="hh"/>
+        <el-table-column label="开发人" align="center" prop="hh"/>
+        <el-table-column label="上架时间" align="center" prop="amount"/>
+      </el-table>
+      <!-- 分页 -->
+      <pagination
+        v-show="selectProTotal>0"
+        :total="selectProTotal"
+        :page.sync="selectProForm.pageNum"
+        :limit.sync="selectProForm.pageSize"
+        @pagination="getSelectProList"
+      />
+    </div>
+    <span slot="footer" class="dialog-footer">
+      <el-button size="small" @click="selectProVisible = false">取 消</el-button>
+      <el-button type="primary"  size="small">确 定</el-button>
+    </span>
+  </el-dialog>
   </div>
 </template>
 
@@ -345,11 +555,39 @@ export default {
         mulExamineVisible: false, // 批量审核弹窗
         mulConfirmVisible: false, // 批量确认弹窗
         singleConfirmVisible: false, // 单确认弹窗
+        addAfterSalesVisible: true, // 新增 详情 弹窗
+        selectProVisible: false, // 选择产品弹窗
         mulConfirmTableData: [], // 批量确认弹窗表格数据
         examineConForm: {
           desc: ''
         },
-        
+        active: 1,
+        addBaseForm: {}, // 新增基础信息表单数据
+        baseInfoRules: {}, // 新增基础信息表单验证规则
+        proInfoTableData: [
+          {id: '1', amount: '22.56',sku: '#5457'},
+          {id: '2', amount: '22.66',sku: '#5457'},
+          {id: '3', amount: '23.16',sku: '#5457'},
+          {id: '4', amount: '22.00',sku: '#5457'},
+        ], // 产品信息表格数据
+        updateProTableData:[
+          {id: '1', amount: '22.56',sku: '#5457'},
+          {id: '2', amount: '22.66',sku: '#5457'},
+          {id: '3', amount: '23.16',sku: '#5457'},
+        ], // 更新产品信息表格数据
+        selectProForm: {
+          pageNum: 1,
+          pageSize: 10,
+        }, // 选择产品表单数据
+        selectProTotal: 2, // 选择产品表格数据总条数
+        selectProTableData:[
+          {id: '1', amount: '22.56',sku: '#5457'},
+          {id: '2', amount: '22.66',sku: '#5457'},
+          {id: '3', amount: '23.16',sku: '#5457'},
+        ], // 选择产品表格数据
+        checked1: true,
+        checked2: true,
+        checked3: false,
       }
     },
     methods: {
@@ -475,6 +713,17 @@ export default {
       toTrack(trackNum) {
         window.open(`https://www.17track.net/zh-cn/track?nums=${trackNum}`);
       },
+      // redo 操作
+      handleCancelNowPro() {
+        console.log('redo 操作')
+      },
+      selectProQuery(){
+        console.log('选择产品')
+      },
+      addPro(){
+        this.selectProVisible = true
+      },
+      getSelectProList(){},
     },
     mounted () {
     },
@@ -498,5 +747,23 @@ export default {
 }
 .mulExamineDialog ::v-deep .el-color-picker__icon, .el-input, .el-textarea{
   width: 95%;
+}
+.dividerTitClass{
+  padding: 20px 15px 15px 15px;
+  border-bottom: 1px solid #e5e6eb;
+  font-size: 16px;
+}
+.blueIcon{
+  display: inline-block;
+  background-color: #409EFF;
+  width: 4px;height: 18px;
+  vertical-align: bottom;
+  margin-right: 10px;
+}
+.formCon .el-col-24 ::v-deep .el-form-item{
+  width: 100%;
+}
+.formCon ::v-deep .el-form-item__content{
+  width: 68%;
 }
 </style>
