@@ -298,7 +298,7 @@
           <el-row>
             <el-col :span="10">
               <el-form-item label="售后类型" prop="test2">
-                <el-select v-model="queryParams.test2" placeholder="请选择售后类型" clearable size="small" filterable style="width: 230px;">
+                <el-select v-model="addBaseForm.test2" placeholder="请选择售后类型" clearable size="small" filterable style="width: 230px;">
                   <el-option
                     v-for="item in typeOptions"
                     :key="item.value"
@@ -405,7 +405,7 @@
         </el-table>
       </div>
       <!-- 订单信息变更 -->
-      <div>
+      <div v-if="addBaseForm.test2 == 'Redo'">
         <p class="dividerTitClass">
           <span class="blueIcon"></span>
           订单信息变更
@@ -552,6 +552,31 @@
       <el-button type="primary" @click="" size="small">确 定</el-button>
     </span>
   </el-dialog>
+  <!-- 订单号确认弹窗 -->
+  <el-dialog
+    :visible.sync="orderConfirmVisible"
+    width="26%">
+    <template slot="title">
+      <span style="font-size: 16px;">售后订单确认</span>
+    </template>
+    <div style="margin-left: 20px;">
+      <p>该平台交易号关联多个订单号，请选择对应的售后订单</p>
+      <el-radio-group v-model="selectedOrder">
+        <el-radio
+        v-for="item in orderOptions"
+        :key="item"
+        :label="item"
+        class="vertical-radio"
+        >
+        {{item}}
+        </el-radio>
+      </el-radio-group>
+    </div>
+    <span slot="footer" class="dialog-footer">
+      <el-button @click="orderConfirmVisible = false" size="small">取 消</el-button>
+      <el-button type="primary"  size="small">确 定</el-button>
+    </span>
+  </el-dialog>
   </div>
 </template>
 
@@ -625,6 +650,7 @@ export default {
         mulConfirmVisible: false, // 批量确认弹窗
         singleConfirmVisible: false, // 单确认弹窗
         addAfterSalesVisible: true, // 新增 详情 弹窗
+        orderConfirmVisible: true, // 订单确认弹窗
         selectProVisible: false, // 选择产品弹窗
         afterSalesReaVisible: false, // 售后原因设置
         mulConfirmTableData: [], // 批量确认弹窗表格数据
@@ -665,6 +691,8 @@ export default {
         moveLCondition: false,
         moveRCondition: false,
         tabId: 1,// 操作日志和相关单据的自定义ID
+        selectedOrder: '',// 平台交易号关联的多订单中选中的订单
+        orderOptions: [121212,1212121,12323], // 通过平台交易号获取的多订单下拉选择数据
       }
     },
     methods: {
@@ -859,7 +887,7 @@ export default {
   margin-right: 10px;
 }
 .dividerTitClass1{
-  padding: 0 15px ;
+  padding: 20px 15px 0 15px ;
   border-bottom: 1px solid #e5e6eb;
   font-size: 16px;
 }
@@ -891,5 +919,9 @@ export default {
 }
 .formCon ::v-deep .el-form-item__content{
   width: 68%;
+}
+.vertical-radio{
+  display: block;
+  margin: 10px 0;
 }
 </style>
