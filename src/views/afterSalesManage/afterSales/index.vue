@@ -116,7 +116,7 @@
     <!-- 操作按钮 -->
      <div style="margin: 10px 0 30px 0;">
        <el-button type="primary" plain  size="mini" @click="addAfterSalesOrders()">新增售后单</el-button>
-       <el-button type="primary" plain  size="mini" @click="mulConfirm()">批量确认</el-button>
+       <!-- <el-button type="primary" plain  size="mini" @click="mulConfirm()">批量确认</el-button> -->
        <el-button type="primary" plain  size="mini" @click="mulExamine()">批量审核</el-button>
        <el-button type="primary" plain  size="mini" @click="mulCancel()">批量作废</el-button>
        <el-button type="primary" plain  size="mini" @click="exportExcel()">导出</el-button>
@@ -282,6 +282,7 @@
     </template>
     <el-steps :active="active" finish-status="success" style="width: 80%;margin: 0 auto;">
       <el-step title="新建售后"></el-step>
+      <!-- <el-step title="确认售后" :status="active === 1 ? 'wait' : ''"></el-step> -->
       <el-step title="确认售后"></el-step>
       <el-step title="财务审核"></el-step>
     </el-steps>
@@ -376,7 +377,14 @@
           <el-row>
             <el-col :span="24">
               <el-form-item label="售后备注" prop="desc" >
-                <el-input type="textarea" v-model="addBaseForm.desc"  :rows="3" placeholder="请输入退款原因"> </el-input>
+                <el-input type="textarea" v-model="addBaseForm.desc"  :rows="3" placeholder="请输入售后备注"> </el-input>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row>
+            <el-col :span="24">
+              <el-form-item label="审核备注" prop="desc" >
+                <el-input type="textarea" v-model="addBaseForm.desc"  :rows="3" placeholder="请输入审核备注"> </el-input>
               </el-form-item>
             </el-col>
           </el-row>
@@ -395,7 +403,6 @@
           <el-table-column label="产品名称" align="center"   prop="hh"  min-width="100" />
           <el-table-column label="数量" align="center"   prop="amount"  min-width="100" />
         </el-table>
-
       </div>
       <!-- 订单信息变更 -->
       <div>
@@ -430,11 +437,58 @@
           </p>
         </div>
       </div>
-     
+      <!-- 操作日志/相关单据 -->
+     <div>
+      <p class="dividerTitClass1" style="position: relative;">
+        <span class="blueIcon" style="margin-bottom: 15px;"></span>
+        <span class="tabspan" @click="changeTab(1)">操作日志</span>
+        <span class="tabspan" @click="changeTab(2)">相关单据</span>
+        <span class="blueBottom" :class="{'moveL':moveLCondition,'moveR':moveRCondition}"></span>
+      </p>
+      <el-table  :data="operationLogList" v-if="tabId == 1">
+        <el-table-column label="序号" align="center"/>
+        <el-table-column label="操作账号" align="center"/>
+        <el-table-column label="操作人" align="center"/>
+        <el-table-column label="操作内容" align="center"/>
+        <el-table-column label="操作时间" align="center"/>
+      </el-table>
+      <el-table  :data="relatedDocumentsList" v-if="tabId == 2">
+        <el-table-column label="序号" align="center"/>
+        <el-table-column label="单据类型" align="center"/>
+        <el-table-column label="单据号" align="center"/>
+        <el-table-column label="单据信息" align="center"/>
+        <el-table-column label="状态" align="center"/>
+      </el-table>
+      <!-- <el-tabs v-model="activeName1" @tab-click="switchTab">
+        <el-tab-pane label="操作日志" name="1">
+          <el-table  :data="operationLogList">
+            <el-table-column label="序号" align="center"/>
+            <el-table-column label="操作账号" align="center"/>
+            <el-table-column label="操作人" align="center"/>
+            <el-table-column label="操作内容" align="center"/>
+            <el-table-column label="操作时间" align="center"/>
+          </el-table>
+        </el-tab-pane>
+        <el-tab-pane label="相关单据" name="2">
+          <el-table  :data="relatedDocumentsList">
+            <el-table-column label="序号" align="center"/>
+            <el-table-column label="单据类型" align="center"/>
+            <el-table-column label="单据号" align="center"/>
+            <el-table-column label="单据信息" align="center">
+              <template slot-scope="scope">
+                <span>{{scope.row}}</span>
+                <span>{{scope.row}}</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="状态" align="center"/>
+          </el-table>
+        </el-tab-pane>
+      </el-tabs> -->
+     </div>
     </div>
     <!-- 操作区 -->
     <span slot="footer" class="dialog-footer">
-      <el-button type="primary" >创建并确认</el-button>
+      <el-button type="primary">创建并确认</el-button>
       <el-button>返回列表</el-button>
       <el-button type="primary">创建</el-button>
     </span>
@@ -526,22 +580,22 @@ export default {
           { label: '新物流单号', command: '5'},
         ], // 搜索选择单号类型下拉数据
         typeOptions: [
-          { value: '1',label: 'Refund'},
-          { value: '2',label: 'Redelivery'},
-          { value: '3',label: 'Return'},
-          { value: '4',label: 'Resend'},
-          { value: '5',label: 'Redo'},
+          { value: 'Refund',label: 'Refund'},
+          { value: 'Redelivery',label: 'Redelivery'},
+          { value: 'Return',label: 'Return'},
+          { value: 'Resend',label: 'Resend'},
+          { value: 'Redo',label: 'Redo'},
         ], // 售后类型
         storeOptions:[], // 店铺列表下拉数据
         departmentOptions:[
-          { value: '1',label: '采购'},
-          { value: '2',label: '业务助理'},
-          { value: '3',label: '业务'},
-          { value: '4',label: '订单'},
-          { value: '5',label: '杭州仓-质检'},
-          { value: '6',label: '杭州仓-打包'},
-          { value: '7',label: '东莞仓-质检'},
-          { value: '8',label: '东莞仓-打包'},
+          { value: '采购',label: '采购'},
+          { value: '业务助理',label: '业务助理'},
+          { value: '业务',label: '业务'},
+          { value: '订单',label: '订单'},
+          { value: '杭州仓-质检',label: '杭州仓-质检'},
+          { value: '杭州仓-打包',label: '杭州仓-打包'},
+          { value: '东莞仓-质检',label: '东莞仓-质检'},
+          { value: '东莞仓-打包',label: '东莞仓-打包'},
         ], // 责任部门列表下拉数据
         reasonOptions: [
           { value: '质量问题',label: '质量问题'},
@@ -572,7 +626,7 @@ export default {
         singleConfirmVisible: false, // 单确认弹窗
         addAfterSalesVisible: true, // 新增 详情 弹窗
         selectProVisible: false, // 选择产品弹窗
-        afterSalesReaVisible: true, // 售后原因设置
+        afterSalesReaVisible: false, // 售后原因设置
         mulConfirmTableData: [], // 批量确认弹窗表格数据
         examineConForm: {
           desc: ''
@@ -605,6 +659,12 @@ export default {
         checked2: true,
         checked3: false,
         reasonCon: '你好，还好，售后原因1，不想加班2',
+        activeName1: '1',
+        operationLogList:[],// 操作日志列表
+        relatedDocumentsList: [], // 相关单据列表
+        moveLCondition: false,
+        moveRCondition: false,
+        tabId: 1,// 操作日志和相关单据的自定义ID
       }
     },
     methods: {
@@ -654,6 +714,7 @@ export default {
       // 新增售后单
       addAfterSalesOrders(){
         console.log('新增售后单')
+        this.addAfterSalesVisible = true
       },
       //批量确认
       mulConfirm(){
@@ -745,6 +806,22 @@ export default {
         this.selectProVisible = true
       },
       getSelectProList(){},
+      // 切换单据/日志
+      switchTab(tab){
+        console.log(tab);
+      },
+      changeTab(id){
+        console.log(id)
+        this.tabId = id
+        if(id == 2){
+          this.moveRCondition = true
+          this.moveLCondition = false
+        }
+        if(id == 1){
+          this.moveLCondition = true
+          this.moveRCondition = false
+        }
+      },
     },
     mounted () {
     },
@@ -781,6 +858,34 @@ export default {
   vertical-align: bottom;
   margin-right: 10px;
 }
+.dividerTitClass1{
+  padding: 0 15px ;
+  border-bottom: 1px solid #e5e6eb;
+  font-size: 16px;
+}
+.tabspan{
+    display: inline-block;
+    margin:0 26px 0 10px;
+    line-height: 46px;
+    cursor: pointer;
+  }
+.blueBottom{
+  display: inline-block;
+  height: 2px;
+  width: 80px;
+  background-color: #409EFF;
+  position: absolute;
+  bottom: 0;
+  left: 32px;
+  transition: transform 0.2s ease;
+}
+.moveR{
+  transform: translateX(100px);
+}
+.moveL{
+  transform: translateX(0);
+}
+
 .formCon .el-col-24 ::v-deep .el-form-item{
   width: 100%;
 }
