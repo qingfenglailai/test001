@@ -23,8 +23,7 @@
                 <el-dropdown-item 
                   v-for="item in selectNumTypes" 
                   :key="item.command" 
-                  :command="item.command"
-                  @click="handleSelect">
+                  :command="item.command">
                   {{ item.label }}
                 </el-dropdown-item>
               </el-dropdown-menu>
@@ -32,7 +31,7 @@
           </el-col>
           <el-col :span="14">
             <el-input
-              v-model="queryParams.inpValByOrderType"
+              v-model="queryParams.codeValue"
               placeholder="请输入对应单号"
               clearable
               size="small"
@@ -134,7 +133,6 @@
     <!-- 列表区域 -->
     <el-table v-loading="loading" :data="afterSalesList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55"></el-table-column>
-      <el-table-column label="序号" type="index" prop="id" show-overflow-tooltip width="50"/>
       <el-table-column label="售后单号" align="center" prop="afterSaleOrderNo" width="220" :show-overflow-tooltip="true"/>
       <el-table-column label="订单号 | 平台交易号" align="center" width="220" :show-overflow-tooltip="true">
         <template slot-scope="scope">
@@ -151,7 +149,7 @@
       <el-table-column label="售后类型" align="center" prop="type" width="100" />
       <el-table-column label="原始物流信息" align="center" prop="address" width="150" :show-overflow-tooltip="true">
         <template slot-scope="scope">
-          <span>{{ scope.row.id }}</span><br/>
+          <span>{{ scope.row.originalShippingMethod }}</span><br/>
           <span style="color: #409EFF;cursor: pointer;text-decoration: underline;" @click="toTrack(scope.row.origionalTrackNo)">{{ scope.row.origionalTrackNo }}</span>
         </template>
       </el-table-column>
@@ -181,8 +179,8 @@
       </el-table-column>
       <el-table-column label="补发重发订单|物流信息" align="center"  width="160">
         <template slot-scope="scope">
-          <span>{{ scope.row.id }}</span><br/>
-          <span style="color: #409EFF;cursor: pointer;text-decoration: underline;" @click="toTrack(scope.row.email)">{{ scope.row.email }}</span>
+          <span>{{ scope.row.shippingMethod }}</span><br/>
+          <span style="color: #409EFF;cursor: pointer;text-decoration: underline;" @click="toTrack(scope.row.email)">{{ scope.row.trackNo }}</span>
         </template>
       </el-table-column>
       <el-table-column label="来源" align="center" prop="from" width="160" />
@@ -199,8 +197,8 @@
     <pagination
       v-show="total>0"
       :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
+      :page.sync="queryParams.current"
+      :limit.sync="queryParams.size"
       @pagination="getList"
     />
     <!-- 批量确认弹窗 -->
@@ -339,8 +337,8 @@
           </el-row>
           <el-row>
             <el-col :span="10">
-              <el-form-item label="售后原因" prop="test6">
-                <el-select v-model="addBaseForm.test6" placeholder="请选择售后原因" clearable size="small" filterable style="width: 230px;">
+              <el-form-item label="售后原因" prop="reason">
+                <el-select v-model="addBaseForm.reason" placeholder="请选择售后原因" clearable size="small" filterable style="width: 230px;">
                   <el-option
                     v-for="item in reasonOptions"
                     :key="item.value"
@@ -517,8 +515,8 @@
       <pagination
         v-show="selectProTotal>0"
         :total="selectProTotal"
-        :page.sync="selectProForm.pageNum"
-        :limit.sync="selectProForm.pageSize"
+        :page.sync="selectProForm.current"
+        :limit.sync="selectProForm.size"
         @pagination="getSelectProList"
       />
     </div>
@@ -629,10 +627,10 @@ export default {
     data () {
       return {
         loading: false, // 加载
-        total: 0, // 总条数
+        total: 10, // 总条数
         queryParams: { // 查询参数
-          pageNum: 1,
-          pageSize: 10,
+          current: 1,
+          size: 10,
           merechantCode: '',
           deptTo: '',
           gmtCreateAfter: '',
@@ -643,13 +641,9 @@ export default {
           reviewNote: '',
           storeCodeName: '',
           type: '',
-          inpValByOrderType: '',
-          selectNumLabel: '平台交易单号',// 搜索选择单号类型
-          afterSaleOrderNo: '', // 售后单号
-          orderNo: '', // 订单号
-          origionalTrackNo: '', // 原始物流单号
-          trackNo: '', // 补发重发物流单号
-          outerOrderNo: '', // 平台交易单号
+          selectNumLabel: '平台交易单号',// 搜索选择单号label值
+          codeType: '',// 搜索选择单号类型传值字段
+          codeValue: '',
         },
         // 搜索选择客户下拉数据
         merchantOptions: [],
@@ -729,8 +723,8 @@ export default {
           {id: '3', amount: '23.16',sku: '#5457'},
         ], // 更新产品信息表格数据
         selectProForm: {
-          pageNum: 1,
-          pageSize: 10,
+          current: 1,
+          size: 10,
         }, // 选择产品表单数据
         selectProTotal: 2, // 选择产品表格数据总条数
         selectProTableData:[
@@ -769,34 +763,13 @@ export default {
         this.queryParams.gmtCreateAfter = this.dateRange1[1]
         this.queryParams.reviewAtBefore = this.dateRange2[0]
         this.queryParams.reviewAtAfter = this.dateRange2[1]
-        debugger
-        switch (this.queryParams.selectNumLabel) {
-          case '平台交易号':
-            this.queryParams.outerOrderNo = this.queryParams.inpValByOrderType
-            break;
-          case '订单号':
-            this.queryParams.orderNo = this.queryParams.inpValByOrderType
-            break;
-          case '售后单号':
-            this.queryParams.afterSaleOrderNo = this.queryParams.inpValByOrderType
-            break;
-          case '原始物流单号':
-            this.queryParams.origionalTrackNo = this.queryParams.inpValByOrderType
-            break;
-          case '补发重发物流单号':
-            this.queryParams.trackNo = this.queryParams.inpValByOrderType
-        }
         console.log(this.queryParams, '2')
         // this.loading = true;
         // listAfterSales(this.queryParams).then(response => {
-        //   this.afterSalesList = response.rows;
+        //   this.afterSalesList = response.records;
         //   this.total = parseInt(response.total);
         //   this.loading = false;
         // });
-      },
-      // 搜索区选择单号类型
-      handleSelect(command){
-        console.log('Selected:', command)
       },
       // 搜索选择单号类型
       handleCommand(command){
@@ -805,10 +778,11 @@ export default {
           this.queryParams.selectNumLabel = selectedItem.label;
         }
         console.log(this.queryParams.selectNumLabel)
+        this.queryParams.codeType = command
       },
       // 搜索按钮操作
       handleQuery() {
-        this.queryParams.pageNum = 1;
+        this.queryParams.current = 1;
         this.getList();
       },
       // 重置
