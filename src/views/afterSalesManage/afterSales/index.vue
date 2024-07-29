@@ -6,13 +6,13 @@
         <el-select v-model="queryParams.merechantCode" placeholder="请选择客户" clearable multiple filterable size="small" >
           <el-option
             v-for="item in merchantOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.label"
+            :key="item.id"
+            :label="item.merchantCode"
+            :value="item.id"
           />
         </el-select>
       </el-form-item>
-      <el-form-item prop="test8" >
+      <el-form-item >
         <el-row>
           <el-col :span="10">
             <el-dropdown @command="handleCommand">
@@ -44,9 +44,9 @@
         <el-select v-model="queryParams.storeCodeName" placeholder="请选择店铺" clearable size="small" filterable multiple>
           <el-option
             v-for="item in storeOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.label"
+            :key="item.id"
+            :label="item.codeName"
+            :value="item.id"
           />
         </el-select>
       </el-form-item>
@@ -67,9 +67,9 @@
         <el-select v-model="queryParams.reason" placeholder="请选择售后原因" clearable size="small" filterable multiple>
           <el-option
             v-for="item in reasonOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.label"
+            :key="item.id"
+            :label="item.reason"
+            :value="item.id"
           />
         </el-select>
         <i style="line-height: 40px;cursor: pointer;padding-left: 6px;" class="el-icon-setting" @click="afterSalesReaSetting"></i>
@@ -341,9 +341,9 @@
                 <el-select v-model="addBaseForm.reason" placeholder="请选择售后原因" clearable size="small" filterable style="width: 230px;">
                   <el-option
                     v-for="item in reasonOptions"
-                    :key="item.value"
-                    :label="item.label"
-                    :value="item.label"
+                    :key="item.id"
+                    :label="item.reason"
+                    :value="item.id"
                   />
                 </el-select>
               </el-form-item>
@@ -621,7 +621,8 @@
 </template>
 
 <script>
-import { listAfterSales } from "@/api/afterSalesManage/afterSales";
+import { listAfterSalesApi,listAfterSalesReasonApi } from "@/api/afterSalesManage/afterSales";
+import { listMerchantApi, listStoreApi } from "@/api/pub/pubApi";
 
 export default {
     data () {
@@ -765,11 +766,29 @@ export default {
         this.queryParams.reviewAtAfter = this.dateRange2[1]
         console.log(this.queryParams, '2')
         // this.loading = true;
-        // listAfterSales(this.queryParams).then(response => {
+        // listAfterSalesApi(this.queryParams).then(response => {
         //   this.afterSalesList = response.records;
         //   this.total = parseInt(response.total);
         //   this.loading = false;
         // });
+      },
+      // 获取店铺列表
+      getStoreOptions(){
+        listStoreApi().then(res => {
+          this.storeOptions = res.data
+        })
+      },
+      // 获取商户列表
+      getMerchantOptions(){
+        listMerchantApi().then(res => {
+          this.merchantOptions = res.data
+        })
+      },
+      // 获取售后原因列表
+      getReasonOptions(){
+        listAfterSalesReasonApi().then(res => {
+          this.reasonOptions = res.data
+        })
       },
       // 搜索选择单号类型
       handleCommand(command){
@@ -905,6 +924,9 @@ export default {
     mounted () {
     },
     created () {
+      this.getMerchantOptions()
+      this.getStoreOptions()
+      this.getReasonOptions()
     },
 }
 </script>
