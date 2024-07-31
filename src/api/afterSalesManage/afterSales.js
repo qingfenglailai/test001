@@ -52,3 +52,72 @@ export function reviewAfterSalesApi(formData) {
     Headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
   })
 }
+
+// 导出售后单
+export function exportAfterSalesApi(query) {
+  return request({
+    url: '/admin/afterSale/outputExcel',
+    method: 'get',
+    params: query
+  })
+}
+
+// 创建或者更新售后单
+export function createOrUpdateAfterSalesApi(data) {
+  return request({
+    url: '/admin/afterSale/createOrUpdate',
+    method: 'post',
+    data: data
+  })
+}
+
+// 根据所给单号（平台交易号或者订单号）信息查询对应的订单号列表或者交易单号或者物流号
+export function getOrderListByTradeNoApi(data) {
+  return request({
+    url: '/admin/afterSale/listOrder',
+    method: 'post',
+    data: data
+  })
+}
+
+// 根据订单iD查询商品明细
+export function getOrderDetailApi(orderId) {
+  return request({
+    url: `/admin/afterSale/listOrderItems/${orderId}`,
+    method: 'get'
+  })
+}
+
+// 确认售后单    /admin/afterSale/confirm/{id}
+export function confirmAfterSalesApi(id) {
+  return request({
+    url: `/admin/afterSale/confirm/${id}`,
+    method: 'post'
+  })
+}
+
+// 获取售后单的弹窗类型
+export function getModalTypeApi(id) {
+  return request({
+    url: `/admin/afterSale/getModalType/${id}`,
+    method: 'post'
+  })
+}
+
+// 售后单详情  
+export function getAfterSalesDetailApi(id) {
+  return request({
+    url: `/admin/afterSale/detail/${id}`,
+    method: 'get'
+  })
+}
+
+
+// 售后单分页查询 库存列表  redo弹窗 添加商品弹窗查询那块
+export function getInventoryApi(query) {
+  return request({
+    url: '/admin/afterSale/inventory/page',
+    method: 'get',
+    params: query
+  })
+}

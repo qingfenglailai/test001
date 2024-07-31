@@ -17,7 +17,7 @@
           <el-col :span="10">
             <el-dropdown @command="handleCommand">
               <span class="el-dropdown-link">
-               {{ queryParams.selectNumLabel }}<i class="el-icon-arrow-down el-icon--right"></i>
+               {{ selectNumLabel }}<i class="el-icon-arrow-down el-icon--right"></i>
               </span>
               <el-dropdown-menu slot="dropdown">
                 <el-dropdown-item 
@@ -188,7 +188,7 @@
         <template slot-scope="scope">
           <el-button size="mini" type="text" @click="toDetail(scope.row)">详情</el-button>
           <el-button v-show="scope.row.status == '1'" size="mini" type="text" @click="singleCancel(scope.row.id)">作废</el-button>
-          <el-button v-show="scope.row.status == '1'" size="mini" type="text">确认</el-button>
+          <el-button v-show="scope.row.status == '1'" size="mini" type="text" @click="singleConfirm(scope.row.id)">确认</el-button>
           <el-button v-show="scope.row.status == '2'" size="mini" type="text" @click="singleExamine(scope.row.id)">审核</el-button>
         </template>
       </el-table-column>
@@ -222,23 +222,24 @@
         <el-button type="primary" @click="mulConfirmConfirm" size="small">确 定</el-button>
       </span>
     </el-dialog> -->
+ 
     <!-- 作废弹窗 -->
     <el-dialog
-    :visible.sync="mulCancelVisible"
-    width="25%"
-    :close-on-click-modal="false">
-    <template slot="title">
-      <span style="font-size: 16px;">退款单-作废</span>
-    </template>
-    <span style="font-size: 14px;text-align: center;">
-      <i style="margin-right: 10px;color: #E6A23C;font-size: 24px;vertical-align: middle;" class="el-icon-warning"></i>
-      确认要作废么
-    </span>
-    <span slot="footer" class="dialog-footer">
-      <el-button @click="mulCancelVisible = false" size="small">取 消</el-button>
-      <el-button type="primary" @click="cancelConfirm()" size="small">确 定</el-button>
-    </span>
-  </el-dialog>
+      :visible.sync="mulCancelVisible"
+      width="25%"
+      :close-on-click-modal="false">
+      <template slot="title">
+        <span style="font-size: 16px;">退款单-作废</span>
+      </template>
+      <span style="font-size: 14px;text-align: center;">
+        <i style="margin-right: 10px;color: #E6A23C;font-size: 24px;vertical-align: middle;" class="el-icon-warning"></i>
+        确认要作废么
+      </span>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="mulCancelVisible = false" size="small">取 消</el-button>
+        <el-button type="primary" @click="cancelConfirm()" size="small">确 定</el-button>
+      </span>
+    </el-dialog>
     <!-- 批量审核弹窗 -->
     <el-dialog
       :visible.sync="examineVisible"
@@ -285,8 +286,8 @@
         <el-form :inline="true" :model="addBaseForm" label-width="86px" :rules="baseInfoRules" ref="baseInfoRuleFormRef">
           <el-row>
             <el-col :span="10">
-              <el-form-item label="售后类型" prop="test2">
-                <el-select v-model="addBaseForm.test2" placeholder="请选择售后类型" clearable size="small" filterable style="width: 230px;">
+              <el-form-item label="售后类型" prop="type">
+                <el-select v-model="addBaseForm.type" placeholder="请选择售后类型" clearable size="small" filterable style="width: 230px;">
                   <el-option
                     v-for="item in typeOptions"
                     :key="item.value"
@@ -297,12 +298,12 @@
               </el-form-item>
             </el-col>
             <el-col :span="10">
-              <el-form-item label="店铺" prop="name">
-                <el-select v-model="addBaseForm.name" placeholder="请选择店铺" clearable size="small" filterable style="width: 230px;">
+              <el-form-item label="店铺" prop="codeName">
+                <el-select v-model="addBaseForm.id" placeholder="请选择店铺" clearable size="small" filterable style="width: 230px;">
                   <el-option
-                    v-for="item in merchantOptions"
+                    v-for="item in storeOptions"
                     :key="item.id"
-                    :label="item.merchantCode"
+                    :label="item.codeName"
                     :value="item.id"
                   />
                 </el-select>
@@ -312,7 +313,7 @@
           <el-row>
             <el-col :span="10">
               <el-form-item label="客户" prop="name">
-                <el-input v-model="addBaseForm.name" placeholder="请输入客户名"  size="small" style="width: 230px;"></el-input>
+                <el-input v-model="addBaseForm.name" disabled placeholder="请输入客户名"  size="small" style="width: 230px;"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="14">
@@ -331,7 +332,7 @@
             </el-col>
             <el-col :span="10">
               <el-form-item label="物流单号" prop="name">
-                <el-input v-model="addBaseForm.name"  size="small" placeholder="请输入物流单号" style="width: 230px;"></el-input>
+                <el-input v-model="addBaseForm.name" disabled size="small" placeholder="请输入物流单号" style="width: 230px;"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
@@ -393,15 +394,14 @@
         </el-table>
       </div>
       <!-- 订单信息变更 -->
-      <div v-if="addBaseForm.test2 == 'Redo'">
+      <div >
         <p class="dividerTitClass">
           <span class="blueIcon"></span>
           订单信息变更
         </p>
         <div style="padding:4px 20px 20px 50px;">
-          <p><el-checkbox v-model="checked1">更新商品</el-checkbox></p>
           <el-button type="primary" plain size="mini" style="margin:0 0 15px 0;" @click="addPro">添加商品</el-button>
-          <el-table :data="updateProTableData"  style="width: 100%">
+          <el-table :data="updateProTableData"  style="width: 100%;margin-bottom: 30px;">
             <el-table-column label="序号" align="center"   prop="id"  min-width="100" />
             <el-table-column label="库存SKU" align="center"   prop="sku"  min-width="100" />
             <el-table-column label="平台sku编码(虚拟SKU)" align="center"   prop="hh" width="220px" />
@@ -413,13 +413,11 @@
               </template>
             </el-table-column>
           </el-table>
-          <p><el-checkbox v-model="checked2">更新地址信息</el-checkbox></p>
-          <p style="display: flex; align-items: center; margin:20px 0 30px 40px;">
+          <p style="display: flex; align-items: center; margin:20px 0 30px 0;">
             <span style="width: 60px;margin-right: 10px;">地址信息</span>
             <el-input size="small" placeholder="填写需要更换的地址"></el-input>
           </p>
-          <p><el-checkbox v-model="checked3">换渠道</el-checkbox></p>
-          <p style="display: flex; align-items: center; margin:20px 0 30px 40px;">
+          <p style="display: flex; align-items: center; margin:20px 0 30px 0;">
             <span style="width: 60px;margin-right: 10px;">渠道提示</span>
             <el-input size="small" placeholder="填写需要更换的渠道"></el-input>
           </p>
@@ -475,9 +473,12 @@
      </div>
     </div>
     <span slot="footer" class="dialog-footer">
-      <el-button type="primary">确认售后单</el-button>
       <el-button>返回列表</el-button>
-      <el-button type="primary">创建</el-button>
+      <el-button type="primary" v-show="this.visibleType == 'toBeConfirmed'">作废</el-button>
+      <el-button type="primary" v-show="this.visibleType == 'add'">创建售后单</el-button>
+      <el-button type="primary" v-show="this.visibleType == 'toBeConfirmed' || this.visibleType == 'add'">确认售后单</el-button>
+      <el-button type="primary" v-show="this.visibleType == 'review'">财务审核</el-button>
+      
     </span>
   </el-dialog>
   <!-- 选择产品弹窗 -->
@@ -622,7 +623,7 @@
 
 <script>
 import { listAfterSalesApi,listAfterSalesReasonApi,updateAfterSalesReasonApi,afterSalesReasonConApi,cancelAfterSalesApi,
-        reviewAfterSalesApi } from "@/api/afterSalesManage/afterSales";
+        reviewAfterSalesApi,exportAfterSalesApi,createOrUpdateAfterSalesApi } from "@/api/afterSalesManage/afterSales";
 import { listMerchantApi, listStoreApi } from "@/api/pub/pubApi";
 
 export default {
@@ -643,11 +644,11 @@ export default {
           reviewNote: '',
           storeCodeName: '',
           type: '',
-          selectNumLabel: '平台交易单号',// 搜索选择单号label值
           codeType: '',// 搜索选择单号类型传值字段
           codeValue: '',
           status: '', // 列表状态
         },
+        selectNumLabel: '平台交易单号',// 搜索选择单号label值
         // 搜索选择客户下拉数据
         merchantOptions: [],
         selectNumTypes:[
@@ -691,8 +692,26 @@ export default {
         operateOrderVisible:false, // 操作订单提示弹窗
         afterSalesReaVisible: false, // 售后原因设置
         mulConfirmTableData: [], // 批量确认弹窗表格数据
-        active: 0,
-        addBaseForm: {}, // 新增基础信息表单数据
+        active: 0, // 步骤条当前步骤
+        addBaseForm: {
+          address: '', // 地址备注
+          afterSaleOrderNo: '', // 售后单号
+          deptTo: '',
+          id: '', //售后单id
+          items: [], //产品明细
+          merchantCode: '', 
+          merchantId: '',
+          note: '',
+          orderNo: '',
+          outerOrderNo: '', // 平台交易号
+          reason: '',
+          shippingMethod: '', // 物流渠道
+          storeCodeName: '',
+          storeId: '',
+          trackNo: '',
+          type: '', // 售后类型
+
+        }, // 新增基础信息表单数据
         baseInfoRules: {}, // 新增基础信息表单验证规则
         proInfoTableData: [
           {id: '1', amount: '22.56',sku: '#5457'},
@@ -715,11 +734,7 @@ export default {
           {id: '2', amount: '22.66',sku: '#5457'},
           {id: '3', amount: '23.16',sku: '#5457'},
         ], // 选择产品表格数据
-        checked1: true,
-        checked2: true,
-        checked3: false,
         reasons: '', // 售后原因更新字段
-        activeName1: '1',
         operationLogList:[],// 操作日志列表
         relatedDocumentsList: [], // 相关单据列表
         moveLCondition: false,
@@ -742,30 +757,32 @@ export default {
           ids: '',
           reviewNote: ''
         },
+        visibleType: 'add', // 弹窗类型add/toBeConfirmed/review
       }
     },
     methods: {
-      arraysToStrings(obj) {
-        debugger
-          const result = {}
-          Object.keys(obj).forEach(key => {
-            if (Array.isArray(obj[key])) {
-              result[key] = obj[key].join(',')
-            } else {
-              result[key] = obj[key]
-            }
-          })
-          return result
-        },
+      // arraysToStrings(obj) {
+      //   debugger
+      //     const result = {}
+      //     Object.keys(obj).forEach(key => {
+      //       if (Array.isArray(obj[key])) {
+      //         result[key] = obj[key].join(',')
+      //       } else {
+      //         result[key] = obj[key]
+      //       }
+      //     })
+      //     return result
+      //   },
       // 查询售后列表
       getList() {
         this.queryParams.gmtCreateBefore = this.dateRange1[0]
         this.queryParams.gmtCreateAfter = this.dateRange1[1]
         this.queryParams.reviewAtBefore = this.dateRange2[0]
         this.queryParams.reviewAtAfter = this.dateRange2[1]
-        console.log(this.queryParams, '前')
-        this.arraysToStrings(this.queryParams)
-        console.log(this.queryParams, '后')
+        // console.log(this.queryParams, '前')
+        // this.arraysToStrings(this.queryParams)
+        // console.log(this.queryParams, '后')
+        console.log(this.queryParams, '查询参数')
         this.loading = true;
         listAfterSalesApi(this.queryParams).then(res => {
           this.afterSalesList = res.data.records
@@ -816,9 +833,9 @@ export default {
       handleCommand(command){
         const selectedItem = this.selectNumTypes.find(item => item.command === command);
         if (selectedItem) {
-          this.queryParams.selectNumLabel = selectedItem.label;
+          this.selectNumLabel = selectedItem.label;
         }
-        console.log(this.queryParams.selectNumLabel)
+        console.log(this.selectNumLabel)
         this.queryParams.codeType = command
       },
       // 搜索按钮操作
@@ -828,8 +845,14 @@ export default {
       },
       // 重置
       resetQuery() {
-        this.resetForm("queryForm");
-        this.handleQuery();
+        this.resetForm("queryForm")
+        this.dateRange1 = []
+        this.dateRange2 = []
+        this.queryParams.gmtCreateBefore = ''
+        this.queryParams.gmtCreateAfter = ''
+        this.queryParams.reviewAtBefore = ''
+        this.queryParams.reviewAtAfter = ''
+        this.handleQuery()
       },
       // tab切换表格
       handleClick(tab) {
@@ -843,6 +866,7 @@ export default {
       // 新增售后单
       addAfterSalesOrders(){
         console.log('新增售后单')
+        this.visibleType = 'add'
         this.addAfterSalesVisible = true
       },
       //批量确认
@@ -858,6 +882,10 @@ export default {
       // },
       // 批量确认确认
       // mulConfirmConfirm(){},
+      // 单个确认售后单
+      singleConfirm(id){
+        console.log(id,'单个确认的id')
+      },
       // 单个审核
       singleExamine(id){
         console.log(id,'审核的id')
@@ -919,11 +947,32 @@ export default {
       },
       //导出
       exportExcel(){
-
+        var that = this
+        that.queryParams.gmtCreateBefore = this.dateRange1[0]
+        that.queryParams.gmtCreateAfter = this.dateRange1[1]
+        that.queryParams.reviewAtBefore = this.dateRange2[0]
+        that.queryParams.reviewAtAfter = this.dateRange2[1]
+        this.$confirm('是否确认导出相关售后单?', {
+          confirmButtonText: "确定",
+          cancelButtonText: "取消",
+          type: "warning"
+        }) .then(function() {
+          exportAfterSalesApi(that.queryParams).then(res => {
+            that.download(res.msg)
+            this.$message({
+              message: '导出成功',
+              type: 'success'
+            })
+          })
+        })
+        
+        
+       
       },
       // 详情
       toDetail(){
         console.log('详情')
+        this.addAfterSalesVisible = true
       },
       // 列表单号跳转到17track
       toTrack(trackNum) {
@@ -958,6 +1007,7 @@ export default {
    
     },
     mounted () {
+
     },
     created () {
       this.getMerchantOptions()
