@@ -72,11 +72,19 @@ export function createOrUpdateAfterSalesApi(data) {
 }
 
 // 根据所给单号（平台交易号或者订单号）信息查询对应的订单号列表或者交易单号或者物流号
-export function getOrderListByTradeNoApi(data) {
+export function getOrderListByTradeNoApi(query) {
   return request({
     url: '/admin/afterSale/listOrder',
-    method: 'post',
-    data: data
+    method: 'get',
+    params: query
+  })
+}
+
+// 根据店铺iD查询客户信息
+export function getCustomerListByShopIdApi(storeId) {
+  return request({
+    url: `/admin/merchantByStoreId/${storeId}`,
+    method: 'get'
   })
 }
 
@@ -111,7 +119,6 @@ export function getAfterSalesDetailApi(id) {
     method: 'get'
   })
 }
-
 
 // 售后单分页查询 库存列表  redo弹窗 添加商品弹窗查询那块
 export function getInventoryApi(query) {
