@@ -284,10 +284,23 @@
           基础信息
         </p>
         <el-form :inline="true" :model="addBaseForm" label-width="86px" :rules="baseInfoRules" ref="baseInfoRuleFormRef">
+          <el-row v-show="visibleType !== 'add'">
+            <el-col :span="10">
+              <el-form-item label="售后单号" prop="type">
+                {{createAndUpdate.afterSaleOrderNo}}
+              </el-form-item>
+            </el-col>
+            <el-col :span="10">
+              <el-form-item label="状态" prop="type">
+                <span>{{statusText}}</span>
+              </el-form-item>
+            </el-col>
+          </el-row>
           <el-row>
             <el-col :span="10">
               <el-form-item label="售后类型" prop="type">
-                <el-select v-model="addBaseForm.type" placeholder="请选择售后类型" clearable size="small" filterable style="width: 230px;">
+                <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{createAndUpdate.type}} </span>
+                <el-select  v-else v-model="addBaseForm.type" placeholder="请选择售后类型" clearable size="small" filterable style="width: 230px;">
                   <el-option
                     v-for="item in typeOptions"
                     :key="item.value"
@@ -295,11 +308,13 @@
                     :value="item.label"
                   />
                 </el-select>
+                
               </el-form-item>
             </el-col>
             <el-col :span="10">
               <el-form-item label="店铺" prop="storeId">
-                <el-select v-model="addBaseForm.storeId" placeholder="请选择店铺" clearable size="small" filterable style="width: 250px;" @change="storeSelect">
+                <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{createAndUpdate.storeName}}--{{createAndUpdate.storeCodeName}} </span>
+                <el-select v-else v-model="addBaseForm.storeId" placeholder="请选择店铺" clearable size="small" filterable style="width: 250px;" @change="storeSelect">
                   <el-option
                     v-for="item in storeOptions"
                     :key="item.id"
@@ -313,12 +328,15 @@
           <el-row>
             <el-col :span="10">
               <el-form-item label="客户" prop="merchantCode">
-                <el-input v-model="addBaseForm.merchantCode" disabled placeholder="请输入客户名"  size="small" style="width: 230px;"></el-input>
+                <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{createAndUpdate.merchantCode}} </span>
+                <el-input v-else v-model="addBaseForm.merchantCode" disabled placeholder="请输入客户名"  size="small" style="width: 230px;"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="14">
               <el-form-item label="平台交易号" prop="outerOrderNo">
+                <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{createAndUpdate.outerOrderNo}}</span>
                 <el-input 
+                  v-else
                   v-model="addBaseForm.outerOrderNo"  
                   size="small"  
                   placeholder="请输入平台交易号" 
@@ -326,26 +344,29 @@
                   @blur="outerOrderNoBlur"
                   ></el-input>
               </el-form-item>
-              <span v-show="hasAfterSaleDoc" style="line-height: 40px;">该订单已有售后单，点击可<a href="###" style="cursor: pointer;color: #409EFF;">查看</a> </span>
+              <span  v-show="hasAfterSaleDoc && visibleType == 'add'" style="line-height: 40px;">该订单已有售后单，点击可<a href="###" style="cursor: pointer;color: #409EFF;">查看</a> </span>
             </el-col>
           </el-row>
           <el-row>
             <el-col :span="10">
               <el-form-item label="订单号" prop="orderNo">
-                <el-input v-model="addBaseForm.orderNo" size="small" placeholder="请输入订单号" style="width: 230px;"></el-input>
+                <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{createAndUpdate.orderNo}}</span>
+                <el-input v-else v-model="addBaseForm.orderNo" size="small" clearable  placeholder="请输入订单号" style="width: 230px;"></el-input>
               </el-form-item>
               <span style="line-height: 40px;" v-show="addBaseForm.orderNo">状态：{{orderStatus}}</span>
             </el-col>
             <el-col :span="10">
               <el-form-item label="物流单号" prop="trackNo">
-                <el-input v-model="addBaseForm.trackNo" disabled size="small" placeholder="请输入物流单号" style="width: 250px;"></el-input>
+                <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{createAndUpdate.trackNo}}</span>
+                <el-input v-else v-model="addBaseForm.trackNo" disabled size="small" placeholder="请输入物流单号" style="width: 250px;"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
           <el-row>
             <el-col :span="10">
               <el-form-item label="售后原因" prop="reason">
-                <el-select v-model="addBaseForm.reason" placeholder="请选择售后原因" clearable size="small" filterable style="width: 230px;">
+                <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{createAndUpdate.reason}}</span>
+                <el-select v-else v-model="addBaseForm.reason" placeholder="请选择售后原因" clearable size="small" filterable style="width: 230px;">
                   <el-option
                     v-for="item in reasonOptions"
                     :key="item.id"
@@ -358,7 +379,8 @@
             </el-col>
             <el-col :span="10">
               <el-form-item label="责任部门" prop="deptTo">
-                <el-select v-model="addBaseForm.deptTo" placeholder="请选择责任部门" clearable size="small" filterable style="width: 250px;">
+                <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{createAndUpdate.deptTo}}</span>
+                <el-select v-else v-model="addBaseForm.deptTo" placeholder="请选择责任部门" clearable size="small" filterable style="width: 250px;">
                   <el-option
                     v-for="item in departmentOptions"
                     :key="item.value"
@@ -369,17 +391,19 @@
               </el-form-item>
             </el-col>
           </el-row>
-          <el-row>
+          <el-row class="noteStyle">
             <el-col :span="24">
               <el-form-item label="售后备注" prop="desc" >
-                <el-input type="textarea" v-model="addBaseForm.note"  :rows="3" placeholder="请输入售后备注"> </el-input>
+                <span v-if="visibleType == 'review' || visibleType == 'completed'">{{createAndUpdate.note}}</span>
+                <el-input v-else type="textarea" v-model="addBaseForm.note"  :rows="3" placeholder="请输入售后备注"> </el-input>
               </el-form-item>
             </el-col>
           </el-row>
-          <el-row v-show="visibleType == 'review'">
+          <el-row class="noteStyle" v-show="visibleType == 'review' || visibleType == 'completed'">
             <el-col :span="24">
               <el-form-item label="审核备注" prop="desc" >
-                <el-input type="textarea" v-model="addBaseForm.desc"  :rows="3" placeholder="请输入审核备注"> </el-input>
+                <span v-if="visibleType == 'completed'">{{createAndUpdate.reviewNote}}</span>
+                <el-input v-else type="textarea" v-model="addBaseForm.desc"  :rows="3" placeholder="请输入审核备注"> </el-input>
               </el-form-item>
             </el-col>
           </el-row>
@@ -407,11 +431,10 @@
         <div style="padding:4px 20px 20px 50px;">
           <el-button type="primary" plain size="mini" style="margin:0 0 15px 0;" @click="addPro">添加商品</el-button>
           <el-table :data="updateProTableData"  style="width: 100%;margin-bottom: 30px;">
-            <el-table-column label="序号" align="center"   prop="id"  min-width="100" />
-            <el-table-column label="库存SKU" align="center"   prop="sku"  min-width="100" />
-            <el-table-column label="平台sku编码(虚拟SKU)" align="center"   prop="hh" width="220px" />
-            <el-table-column label="产品名称" align="center" prop="hh"/>
-            <el-table-column label="数量" align="center" prop="amount"/>
+            <el-table-column label="库存SKU" align="center" prop="stockSku"  min-width="100" />
+            <el-table-column label="平台sku编码(虚拟SKU)" align="center"   prop="platformSku" width="220px" />
+            <el-table-column label="产品名称" align="center" prop="productName"/>
+            <el-table-column label="数量" align="center" prop="qty"/>
             <el-table-column label="操作" align="center" min-width="100">
               <template slot-scope="scope">
                 <el-button type="text" size="mini" @click="handleCancelNowPro">删除</el-button>
@@ -433,22 +456,19 @@
       <p class="dividerTitClass1" style="position: relative;">
         <span class="blueIcon" style="margin-bottom: 13px;"></span>
         <span class="tabspan" @click="changeTab(1)">操作日志</span>
-        <span class="tabspan" @click="changeTab(2)" v-show="visibleType == 'review' || visibleType == 'completed' " >相关单据</span>
+        <span class="tabspan" @click="changeTab(2)" v-show="visibleType == 'review' || visibleType == 'completed' ">相关单据</span>
         <span class="blueBottom" :class="{'moveL':moveLCondition,'moveR':moveRCondition}"></span>
       </p>
       <el-table  :data="operationLogList" v-if="tabId == 1">
-        <el-table-column label="序号" align="center"/>
-        <el-table-column label="操作账号" align="center"/>
-        <el-table-column label="操作人" align="center"/>
-        <el-table-column label="操作内容" align="center"/>
-        <el-table-column label="操作时间" align="center"/>
+        <el-table-column label="操作人" prop="operateBy" align="center"/>
+        <el-table-column label="操作内容" prop="content" align="center"/>
+        <el-table-column label="操作时间" prop="gmtCreate" align="center"/>
       </el-table>
       <el-table  :data="relatedDocumentsList" v-if="tabId == 2" >
-        <el-table-column label="序号" align="center"/>
-        <el-table-column label="单据类型" align="center"/>
-        <el-table-column label="单据号" align="center"/>
-        <el-table-column label="单据信息" align="center"/>
-        <el-table-column label="状态" align="center"/>
+        <el-table-column label="单据类型" prop="type" align="center"/>
+        <el-table-column label="单据号" prop="number" align="center"/>
+        <el-table-column label="单据信息" prop="detail" align="center"/>
+        <el-table-column label="状态" prop="statusDesc" align="center"/>
       </el-table>
      </div>
     </div>
@@ -741,6 +761,25 @@ export default {
         },// 根据交易单号或者订单号查询订单号物流单号或者交易单号物流单号
         orderStatus: '', // 订单状态
         hasAfterSaleDoc: false, // 是否有售后单
+        createAndUpdate: {
+          afterSaleOrderNo: '',
+          status: '',
+          address: '',
+          deptTo: '',
+          id: '',
+          items: [], 
+          merchantCode: '',
+          merchantId: '',
+          note: '',
+          orderNo: '',
+          outerOrderNo: '',
+          reason:'',
+          shippingMethod: '',
+          storeCodeName: '',
+          storeId: '',
+          trackNo: '',
+          type: '',
+        }, // 创建更新售后单提交对象
       }
     },
     methods: {
@@ -1024,7 +1063,7 @@ export default {
               this.$message.warning('订单号不存在，请检查交易号是否填错')
             } else if(res.data.length == 1) {
               this.orderStatus = res.data[0].status
-              this.hasAfterSaleDoc = res.data[0].hasAfterSaleReason
+              this.hasAfterSaleDoc = res.data[0].hasAfterSale
               this.addBaseForm.trackNo = res.data[0].trackNo
               this.addBaseForm.orderNo = res.data[0].orderNo
             } else {
@@ -1059,6 +1098,20 @@ export default {
       creatAfterSales(){
         console.log(this.addBaseForm,'售后单表单数据')
       },
+    },
+    computed: {
+      statusText(){
+       switch(this.addBaseForm.status){
+         case 1:
+           return '待确认'
+         case 2:
+           return '待审核'
+         case 3:
+           return '已完成'
+         case 4:
+           return '已作废'
+       }
+      }
     },
     mounted () {
 
@@ -1131,7 +1184,7 @@ export default {
 .formCon .el-col-24 ::v-deep .el-form-item{
   width: 100%;
 }
-.formCon ::v-deep .el-form-item__content{
+.noteStyle ::v-deep .el-form-item__content{
   width: 68%;
 }
 .vertical-radio{
