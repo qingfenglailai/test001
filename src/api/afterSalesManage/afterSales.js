@@ -58,7 +58,8 @@ export function exportAfterSalesApi(query) {
   return request({
     url: '/admin/afterSale/outputExcel',
     method: 'get',
-    params: query
+    params: query,
+    responseType: 'blob'
   })
 }
 
