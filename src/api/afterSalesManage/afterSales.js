@@ -98,10 +98,11 @@ export function getOrderDetailApi(orderId) {
 }
 
 // 确认售后单    /admin/afterSale/confirm/{id}
-export function confirmAfterSalesApi(id) {
+export function confirmAfterSalesApi(data) {
   return request({
-    url: `/admin/afterSale/confirm/${id}`,
-    method: 'post'
+    url: '/admin/afterSale/confirm',
+    method: 'post',
+    data: data
   })
 }
 
@@ -109,7 +110,7 @@ export function confirmAfterSalesApi(id) {
 export function getModalTypeApi(id) {
   return request({
     url: `/admin/afterSale/getModalType/${id}`,
-    method: 'post'
+    method: 'get'
   })
 }
 

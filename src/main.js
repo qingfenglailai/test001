@@ -1,4 +1,5 @@
 import Vue from 'vue'
+import Lodash from 'lodash'
 
 import Cookies from 'js-cookie'
 
@@ -35,6 +36,7 @@ Vue.prototype.selectDictLabels = selectDictLabels
 Vue.prototype.download = download
 Vue.prototype.downloadNew = downloadNew
 Vue.prototype.handleTree = handleTree
+Vue.prototype._ = Lodash // Lodash 全局
 
 // 挂载 filters
 Object.keys(filters).forEach(key =>{
