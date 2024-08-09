@@ -2,8 +2,8 @@
   <div class="app-container">
     <!-- 搜索区域 -->
     <el-form :model="queryParams" ref="queryForm" :inline="true" label-width="88px">
-      <el-form-item label="客户" prop="merechantCode">
-        <el-select v-model="queryParams.merechantCode" placeholder="请选择客户" clearable multiple filterable size="small" >
+      <el-form-item label="客户" prop="merchantCode">
+        <el-select v-model="queryParams.merchantCode" placeholder="请选择客户" clearable multiple filterable size="small" >
           <el-option
             v-for="item in merchantOptions"
             :key="item.id"
@@ -142,7 +142,7 @@
       </el-table-column>
       <el-table-column label="客户 | 店铺" align="center" prop="whatsapp" width="160" >
         <template slot-scope="scope">
-          <span>{{ scope.row.merechantCode }}</span><br/>
+          <span>{{ scope.row.merchantCode }}</span><br/>
           <span style="color: #409EFF;" @click="">{{ scope.row.storeCodeName }}</span>
         </template>
       </el-table-column>
@@ -415,7 +415,11 @@
             <el-col :span="12">
               <el-form-item label="重派费:" prop="redeliveryFee" >
                 <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{addBaseForm.redeliveryFee}} USD</span>
-                <el-input v-else v-model="addBaseForm.redeliveryFee" size="small" placeholder="请输入重派费" style="width: 230px;"></el-input>USD
+                <div  v-else>
+                  <el-input v-model="addBaseForm.redeliveryFee" size="small" placeholder="请输入重派费" style="width: 230px;"></el-input>
+                  <span>USD</span>
+                </div>
+               
               </el-form-item>
             </el-col>
           </el-row>
@@ -618,7 +622,7 @@
       <span style="font-size: 16px;">自动创建单据提示</span>
     </template>
     <div>
-      <p v-show="modalTypeSelect == '入库单'">{{afterSaleType}}类型售后单可在马帮TMS自动创建入库任务，请确认是否要创建？</p>
+      <p v-show="modalTypeSelect == '入库任务'">{{afterSaleType}}类型售后单可在马帮TMS自动创建入库任务，请确认是否要创建？</p>
       <div v-show="modalTypeSelect == '退货单'">
         <p>{{afterSaleType}}类型售后单可在马帮TMS自动创建退货单, 请确认是否要创建？</p>
         <div style="margin:20px 0  15px 0;">
@@ -678,7 +682,7 @@ export default {
         queryParams: { // 查询参数
           current: 1,
           size: 10,
-          merechantCode: '',
+          merchantCode: '',
           deptTo: '',
           gmtCreateAfter: '',
           gmtCreateBefore: '',
@@ -688,7 +692,7 @@ export default {
           reviewNote: '',
           storeCodeName: '',
           type: '',
-          codeType: '',// 搜索选择单号类型传值字段
+          codeType: 'outerOrderNo',// 搜索选择单号类型传值字段
           codeValue: '',
           status: '', // 列表状态
         },
@@ -812,7 +816,7 @@ export default {
         modalText: '', // 提示内容
         afterSaleType: '', // 提示弹窗类型字段
         modalType: '', // 弹窗类型  选择还是提示
-        modalTypeSelect: '', // 退货单还是入库单
+        modalTypeSelect: '', // 退货单还是入库任务
         ids: '', // 作废id
         reviewRemarkForm: {
           ids: '',
@@ -948,6 +952,8 @@ export default {
         this.queryParams.gmtCreateAfter = ''
         this.queryParams.reviewAtBefore = ''
         this.queryParams.reviewAtAfter = ''
+        this.queryParams.codeType = 'outerOrderNo'
+        this.queryParams.codeValue = ''
         this.handleQuery()
       },
       // tab切换表格
@@ -990,7 +996,9 @@ export default {
       // 获取售后单的弹窗类型
       getModalType(id){
         getModalTypeApi(id).then(res => {
-          if(res.data.length == 0 || !res.data) return
+          if(res.data.length == 0 || !res.data){
+            this.confirmAfterSalesHandle(this.confirmParams)
+          }
           if(res.data.length == 1){
             this.madolNum = 1
             this.modalType = res.data[0].modalType
@@ -1008,6 +1016,8 @@ export default {
             this.madolNum = 2
             this.operateOrderVisible = true
             this.modalText = res.data[0].modalText
+            this.afterSaleType = res.data[1].afterSaleType
+            this.modalTypeSelect = res.data[1].modalTypeSelect
           }
         })
       },
@@ -1035,21 +1045,31 @@ export default {
       },
       confirmCreateSelect(){
         this.confirmParams.needToCreateDoc = true
-        console.log(this.confirmParams)
-        if(this.confirmParams.itemStatus == '' || this.confirmParams.returnTypeId == ''){
-          this.$message.warning('请选择退包类型，处理建议')
-        } else {
+        if(this.modalTypeSelect == '入库任务') {
           this.confirmAfterSalesHandle(this.confirmParams)
           this.createDocVisible = false 
         }
+        if(this.modalTypeSelect == '退货单'){
+          if(this.confirmParams.itemStatus == '' || this.confirmParams.returnTypeId == ''){
+            this.$message.warning('请选择退包类型，处理建议')
+          } else {
+            this.confirmAfterSalesHandle(this.confirmParams)
+            this.createDocVisible = false 
+          }
+        }
+        
       },
       // 调用确认接口
       confirmAfterSalesHandle(data){
-        confirmAfterSalesApi(data).then(res => {
-            this.$message.success('售后单确认成功')
-            this.handleQuery()
-            this.addAfterSalesVisible = false
-          })
+        // this.$refs['baseInfoRuleFormRef'].validate((valid) => {
+        //   if(valid){
+            confirmAfterSalesApi(data).then(res => {
+              this.$message.success('售后单确认成功')
+              this.handleQuery()
+              this.addAfterSalesVisible = false
+            })
+        //   }
+        // })
       },
       // 列表中确认售后单
       singleConfirm(row){
@@ -1070,15 +1090,16 @@ export default {
         this.confirmParams.needToCreateDoc = ''
         if(!this.addBaseForm.id) {
           console.log('这是创建进来的')
-          if(this.addBaseForm.type = 'Redelivery'){
-            this.creatAfterSales()
+          if(this.addBaseForm.type == 'Redelivery'){
+            this.creatAfterSales('baseInfoRuleFormRef')
             this.confirmAfterSalesHandle(this.confirmParams)
           } else{
-            this.creatAfterSales()
+            this.creatAfterSales('baseInfoRuleFormRef')
             this.getModalType(this.confirmParams.id)
           }
         } else {
           console.log('这是详情进来的')
+          this.confirmParams.id = this.addBaseForm.id
           if(this.addBaseForm.type = 'Redelivery'){
             this.confirmAfterSalesHandle(this.confirmParams)
           }else {
@@ -1193,6 +1214,9 @@ export default {
       },
       // 售后单详情
       toDetail(row){
+        console.log(row.id)
+        // console.log(this.$refs.baseInfoRuleFormRef)
+        // this.$refs.baseInfoRuleFormRef.clearValidate()
         this.changeTab(1)
         if(row.status  == 1){
           this.visibleType = 'toBeConfirmed'
@@ -1209,7 +1233,6 @@ export default {
         if(row.status  == 4) {
           this.visibleType = 'canceled'
         }
-        console.log(row.id)
         getAfterSalesDetailApi(row.id).then(res => {
           this.mergeObjects(this.addBaseForm,res.data)
           this.addBaseForm.items = res.data.orderAfterSaleItemDTOS
@@ -1219,7 +1242,7 @@ export default {
           console.log(this.addBaseForm,'获取详情this.addBaseForm')
         })
         this.addAfterSalesVisible = true
-        console.log(row.status,this.visibleType,'弹窗类型')
+        // console.log(row.status,this.visibleType,'弹窗类型')
         
       },
       // 
@@ -1395,15 +1418,16 @@ export default {
       creatAfterSales(formName){
         this.$refs[formName].validate((valid) => {
           if(valid){
-            console.log(this.addBaseForm,'创建参数')
             if(this.addBaseForm.type == 'Redo') {
               this.addBaseForm.items = this.updateProTableData
             }
+            // console.log(this.addBaseForm,'创建参数')
             createOrUpdateAfterSalesApi(this.addBaseForm).then(res => {
               this.$message.success("创建售后单成功")
               this.addAfterSalesVisible = false
               this.handleQuery()
               this.confirmParams.id = res.data.id
+              console.log(this.confirmParams.id,'创建有没有获取到这个打印一下这个id')
               this.$refs[formName].resetFields()
             })
           }
