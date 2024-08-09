@@ -1112,7 +1112,7 @@ export default {
         } else {
           console.log('这是详情进来的')
           this.confirmParams.id = this.addBaseForm.id
-          if(this.addBaseForm.type = 'Redelivery'){
+          if(this.addBaseForm.type == 'Redelivery'){
             this.confirmAfterSalesHandle(this.confirmParams)
           }else {
             this.getModalType(this.confirmParams.id)
