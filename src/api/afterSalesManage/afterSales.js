@@ -49,7 +49,7 @@ export function reviewAfterSalesApi(formData) {
     url: `/admin/afterSale/review/${formData.ids}`,
     method: 'post',
     data: formData,
-    Headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+    Headers: { 'Content-Type': 'application/x-www-form-urlencoded'}
   })
 }
 
