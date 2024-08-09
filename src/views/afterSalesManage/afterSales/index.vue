@@ -979,6 +979,8 @@ export default {
         this.addBaseForm.note = ''
         this.orderStatus = ''
         this.addBaseForm.merchantId = ''
+        this.addBaseForm.afterSaleOrderNo = ''
+        this.addBaseForm.id = ''
         this.addBaseForm.items = []
         this.updateProTableData = [] // 清空redo类型商品信息列表
         this.selectProTableData = [] // 清空redo类型商品库存列表
@@ -1098,7 +1100,9 @@ export default {
         this.confirmParams.needToCreateDoc = ''
         if(!this.addBaseForm.id) {
           console.log('这是创建进来的')
-          if(this.addBaseForm.type == 'Redelivery'){
+          if(this.addBaseForm.type == ''){
+            this.$message.warning('请选择填写相关信息')
+          }else if(this.addBaseForm.type == 'Redelivery'){
             this.creatAfterSales('baseInfoRuleFormRef')
             this.confirmAfterSalesHandle(this.confirmParams)
           } else{
@@ -1206,25 +1210,28 @@ export default {
             console.log(res)
             let blob = new Blob([res], {
               type: 'application/vnd.ms-excel'
-            }); // 构造一个blob对象来处理数据，并设置文件类型
+            });
             console.log(blob)
-            let a = document.createElement('a'); // 生成一个a标签
-            let href = window.URL.createObjectURL(blob); //创建下载的链接
-            a.href = href; //指定下载链接
-            a.download = '售后单导出.xlsx'//指定下载文件名
+            let a = document.createElement('a');
+            let href = window.URL.createObjectURL(blob);
+            a.href = href;
+            a.download = '售后单导出.xlsx'
             // a.setAttribute('download', 'fileName')
-            document.body.appendChild(a); //把a标签加到页面中
-            a.click(); //触发a标签下载
-            document.body.removeChild(a); //下载完成移除元素
-            window.URL.revokeObjectURL(href); //释放掉blob对象
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a); 
+            window.URL.revokeObjectURL(href);
           })
         })
       },
       // 售后单详情
       toDetail(row){
-        console.log(row.id)
-        // console.log(this.$refs.baseInfoRuleFormRef)
-        // this.$refs.baseInfoRuleFormRef.clearValidate()
+        // this.$nextTick(() => {
+        //   console.log('弹窗已打开，获取 refs:', this.$refs.baseInfoRuleFormRef)
+        // })
+        setTimeout(() => {
+          this.$refs.baseInfoRuleFormRef.clearValidate()
+        }, 0)
         this.changeTab(1)
         if(row.status  == 1){
           this.visibleType = 'toBeConfirmed'
@@ -1429,13 +1436,12 @@ export default {
             if(this.addBaseForm.type == 'Redo') {
               this.addBaseForm.items = this.updateProTableData
             }
-            // console.log(this.addBaseForm,'创建参数')
+            console.log(this.addBaseForm,'创建参数')
             createOrUpdateAfterSalesApi(this.addBaseForm).then(res => {
               this.$message.success("创建售后单成功")
               this.addAfterSalesVisible = false
               this.handleQuery()
               this.confirmParams.id = res.data.id
-              console.log(this.confirmParams.id,'创建有没有获取到这个打印一下这个id')
               this.$refs[formName].resetFields()
             })
           }
@@ -1469,14 +1475,10 @@ export default {
         return sums
       },
       handleTypeChange(val){
-        console.log(val == 'Redelivery')
         if(val == 'Redelivery'){
-          // this.updateRedeliveryFeeRule(true)
           this.baseInfoRules.redeliveryFee[0].required = true
         } else {
-          // this.updateRedeliveryFeeRule(false)
           this.baseInfoRules.redeliveryFee[0].required = false
-
         }
       },
       // 单独验证重派费
