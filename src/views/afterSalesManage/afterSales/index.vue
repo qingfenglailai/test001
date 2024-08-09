@@ -31,7 +31,7 @@
           </el-col>
           <el-col :span="14">
             <el-input
-              v-model="queryParams.codeValue"
+              v-model.trim="queryParams.codeValue"
               placeholder="请输入对应单号"
               clearable
               size="small"
@@ -61,7 +61,7 @@
         </el-select>
       </el-form-item>
       <el-form-item label="审核备注" prop="reviewNote">
-        <el-input v-model="queryParams.reviewNote" placeholder="请输入审核备注" clearable size="small" @keyup.enter.native="handleQuery"/>
+        <el-input v-model.trim="queryParams.reviewNote" placeholder="请输入审核备注" clearable size="small" @keyup.enter.native="handleQuery"/>
       </el-form-item>
       <el-form-item label="售后原因" prop="reason">
         <el-select v-model="queryParams.reason" placeholder="请选择售后原因" clearable size="small" filterable multiple>
@@ -875,15 +875,23 @@ export default {
       //   },
       // 查询售后列表
       getList() {
-        this.queryParams.gmtCreateBefore = this.dateRange1[0]
-        this.queryParams.gmtCreateAfter = this.dateRange1[1]
-        this.queryParams.reviewAtBefore = this.dateRange2[0]
-        this.queryParams.reviewAtAfter = this.dateRange2[1]
+        if(!this.dateRange1){
+          this.queryParams.gmtCreateBefore = ''
+          this.queryParams.gmtCreateAfter = ''
+        } else if(!this.dateRange2) {
+          this.queryParams.reviewAtBefore = ''
+          this.queryParams.reviewAtAfter = ''
+        } else {
+          this.queryParams.gmtCreateBefore = this.dateRange1[0]
+          this.queryParams.gmtCreateAfter = this.dateRange1[1]
+          this.queryParams.reviewAtBefore = this.dateRange2[0]
+          this.queryParams.reviewAtAfter = this.dateRange2[1]
+        }
         // console.log(this.queryParams, '前')
         // this.arraysToStrings(this.queryParams)
         // console.log(this.queryParams, '后')
         // console.log(this.queryParams, '查询参数')
-        this.loading = true;
+        this.loading = true
         listAfterSalesApi(this.queryParams).then(res => {
           this.afterSalesList = res.data.records
           this.total = parseInt(res.data.total)
