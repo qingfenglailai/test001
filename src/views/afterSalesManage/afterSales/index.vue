@@ -858,6 +858,7 @@ export default {
           needToCreateDoc: '' // 是否创建单据
         }, // 确认售后单参数
         madolNum: '', // 类型弹窗个数
+        isVerify: '', // 是否需要验证
       }
     },
     methods: {
@@ -981,6 +982,7 @@ export default {
         this.addBaseForm.merchantId = ''
         this.addBaseForm.afterSaleOrderNo = ''
         this.addBaseForm.id = ''
+        this.isVerify = ''
         this.addBaseForm.items = []
         this.updateProTableData = [] // 清空redo类型商品信息列表
         this.selectProTableData = [] // 清空redo类型商品库存列表
@@ -1007,7 +1009,11 @@ export default {
       getModalType(id){
         getModalTypeApi(id).then(res => {
           if(res.data.length == 0 || !res.data){
-            this.confirmAfterSalesHandle(this.confirmParams)
+            if(this.isVerify == 1){
+              this.confirmAfterSalesHandle1(this.confirmParams)
+            } else {
+              this.confirmAfterSalesHandle(this.confirmParams)
+            }
           }
           if(res.data.length == 1){
             this.madolNum = 1
@@ -1040,7 +1046,11 @@ export default {
       confirmInfoType(){
         if(this.madolNum == 1){
           this.operateOrderVisible =false
-          this.confirmAfterSalesHandle(this.confirmParams)
+          if(this.isVerify == 1){
+            this.confirmAfterSalesHandle1(this.confirmParams)
+          } else {
+            this.confirmAfterSalesHandle(this.confirmParams)
+          }
         } 
         if(this.madolNum == 2) {
           this.operateOrderVisible =false
@@ -1051,45 +1061,67 @@ export default {
       cancelCreateSelect(){
         this.createDocVisible = false
         this.confirmParams.needToCreateDoc = false
-        this.confirmAfterSalesHandle(this.confirmParams)
+        if(this.isVerify == 1){
+          this.confirmAfterSalesHandle1(this.confirmParams)
+        } else {
+          this.confirmAfterSalesHandle(this.confirmParams)
+        }
+        
       },
       confirmCreateSelect(){
         this.confirmParams.needToCreateDoc = true
         if(this.modalTypeSelect == '入库任务') {
-          this.confirmAfterSalesHandle(this.confirmParams)
+          if(this.isVerify == 1){
+            this.confirmAfterSalesHandle1(this.confirmParams)
+          } else {
+            this.confirmAfterSalesHandle(this.confirmParams)
+          }
           this.createDocVisible = false 
         }
         if(this.modalTypeSelect == '退货单'){
           if(this.confirmParams.itemStatus == '' || this.confirmParams.returnTypeId == ''){
             this.$message.warning('请选择退包类型，处理建议')
           } else {
-            this.confirmAfterSalesHandle(this.confirmParams)
+            if(this.isVerify == 1){
+              this.confirmAfterSalesHandle1(this.confirmParams)
+            } else {
+              this.confirmAfterSalesHandle(this.confirmParams)
+            }
             this.createDocVisible = false 
           }
         }
-        
       },
-      // 调用确认接口
+      // 调用确认接口(验证版)
       confirmAfterSalesHandle(data){
-        // this.$refs['baseInfoRuleFormRef'].validate((valid) => {
-        //   if(valid){
+        this.$refs['baseInfoRuleFormRef'].validate((valid) => {
+          if(valid){
             confirmAfterSalesApi(data).then(res => {
               this.$message.success('售后单确认成功')
               this.handleQuery()
               this.addAfterSalesVisible = false
             })
-        //   }
-        // })
+          }
+        })
+      },
+      // 调用确认接口（不验证版本）
+      confirmAfterSalesHandle1(data){
+        confirmAfterSalesApi(data).then(res => {
+          this.$message.success('售后单确认成功')
+          this.handleQuery()
+          this.addAfterSalesVisible = false
+        })
       },
       // 列表中确认售后单
       singleConfirm(row){
+        this.isVerify = ''
         this.confirmParams.itemStatus = ''
         this.confirmParams.returnTypeId = ''
         this.confirmParams.needToCreateDoc = ''
         this.confirmParams.id = row.id
         if(row.type == 'Redelivery'){
-          this.confirmAfterSalesHandle(this.confirmParams)
+          this.confirmAfterSalesHandle1(this.confirmParams)
         } else {
+          this.isVerify = 1
           this.getModalType(this.confirmParams.id)
         }
       },
@@ -1103,11 +1135,11 @@ export default {
           if(this.addBaseForm.type == ''){
             this.$message.warning('请选择填写相关信息')
           }else if(this.addBaseForm.type == 'Redelivery'){
-            this.creatAfterSales('baseInfoRuleFormRef')
-            this.confirmAfterSalesHandle(this.confirmParams)
+            this.creatAfterSales('baseInfoRuleFormRef', this.confirmAfterSalesHandle)
+            //this.confirmAfterSalesHandle(this.confirmParams)
           } else{
-            this.creatAfterSales('baseInfoRuleFormRef')
-            this.getModalType(this.confirmParams.id)
+            this.creatAfterSales('baseInfoRuleFormRef', this.getModalType, 1)
+            //this.getModalType(this.confirmParams.id)
           }
         } else {
           console.log('这是详情进来的')
@@ -1115,7 +1147,10 @@ export default {
           if(this.addBaseForm.type == 'Redelivery'){
             this.confirmAfterSalesHandle(this.confirmParams)
           }else {
-            this.getModalType(this.confirmParams.id)
+            this.$refs['baseInfoRuleFormRef'].validate((valid) => {
+              if(valid){
+                this.getModalType(this.confirmParams.id)
+              }})
           }
         }
       },
@@ -1233,6 +1268,7 @@ export default {
           this.$refs.baseInfoRuleFormRef.clearValidate()
         }, 0)
         this.changeTab(1)
+        this.isVerify = ''
         if(row.status  == 1){
           this.visibleType = 'toBeConfirmed'
           this.active = 1
@@ -1430,7 +1466,7 @@ export default {
         this.queryParams.orderNo = ''
       },
       // 创建售后单
-      creatAfterSales(formName){
+      creatAfterSales(formName,func, flg){
         this.$refs[formName].validate((valid) => {
           if(valid){
             if(this.addBaseForm.type == 'Redo') {
@@ -1443,6 +1479,13 @@ export default {
               this.handleQuery()
               this.confirmParams.id = res.data.id
               this.$refs[formName].resetFields()
+              if(!func){
+                if(!flg){
+                  func(this.confirmParams.id)
+                }else{
+                  func(this.confirmParams)
+                }
+              }
             })
           }
         })
