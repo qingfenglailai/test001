@@ -35,10 +35,10 @@
         width="30%">
         <div style="margin: -10px 20px 0 20px;">
           <p style="color:darkgoldenrod;">启用后，同一客户，同一店铺，同一地址满足条件的订单将自动合并后再推送到马帮TMS，合单规则的条件为“或”的关系。</p>
-          <el-checkbox v-model="autoMergeParams.checkedAuto">启用</el-checkbox>
+          <el-checkbox v-model="autoMergeParams.enabledFlag">启用</el-checkbox>
           <p>默认所有客户在手动推送和自动推送时会按照合单条件自动合单</p>
           <p>排除客户</p>
-          <el-select v-model="autoMergeParams.val1" multiple clearable filterable  style="width: 100%;">
+          <el-select v-model="autoMergeParams.mergeExceptMerchantIds" multiple clearable filterable  style="width: 100%;">
             <el-option
               v-for="item in merchantOptions"
               :key="item.id"
@@ -47,7 +47,7 @@
             </el-option>
           </el-select>
           <p>排除店铺</p>
-          <el-select v-model="autoMergeParams.val2" multiple clearable filterable style="width: 100%;">
+          <el-select v-model="autoMergeParams.mergeExceptStoretIds" multiple clearable filterable style="width: 100%;">
             <el-option
               v-for="item in storeOptions"
               :key="item.id"
@@ -59,13 +59,13 @@
           <el-input 
             type="textarea" 
             rows="6"
-            v-model="autoMergeParams.excludeSkus">
+            v-model="autoMergeParams.exceptSku">
           </el-input>
         </div>
         
         <span slot="footer" class="dialog-footer">
           <el-button size="small" @click="autoMergeVisible = false">取 消</el-button>
-          <el-button type="primary"  size="small" @click="autoMergeConfirm">确 定</el-button>
+          <el-button type="primary"  size="small" @click="autoMergeConfirm()">确 定</el-button>
         </span>
       </el-dialog>
     </div>
@@ -135,8 +135,9 @@
 </template>
 
 <script>
-import { listOrder } from "@/api/business/order";
+import { listOrder,autoMergeInfoApi,updateAutoMergeInfoApi } from "@/api/business/order";
 import { listMerchant } from '@/api/business/merchant';
+import { listMerchantApi, listStoreApi } from "@/api/pub/pubApi";
 import Editor from '@/components/Editor';
 import OrderDetailDialog from './OrderDetailDialog';
 import MerchantDialog from './MerchantDialog';
@@ -188,49 +189,13 @@ export default {
       pid: 0,
       autoMergeVisible: false, // 自动合单规则弹窗
       autoMergeParams:{
-        checkedAuto: false, // 是否启用自动合单
-        val1: [], // 选择的排除商户
-        val2: [], // 选择的排除店铺
-        excludeSkus: '', // 排除sku
+        enabledFlag: false, // 是否启用自动合单
+        mergeExceptStoretIds: [], // 选择的排除商户
+        mergeExceptMerchantIds: [], // 选择的排除店铺
+        exceptSku: '', // 排除sku
       },
-      merchantOptions: [
-        {id: 1,name: '商户1'},
-        {id: 2,name: '商户2'},
-        {id: 3,name: '商户3'},
-        {id: 4,name: '商户4'},
-        {id: 5,name: '商户5'},
-        {id: 6,name: '商户6'},
-        {id: 7,name: '商户7'},
-        {id: 8,name: '商户8'},
-        {id: 9,name: '商户9'},
-        {id: 10,name: '商户10'},
-        {id: 11,name: '商户11'},
-        {id: 12,name: '商户12'},
-        {id: 13,name: '商户13'},
-        {id: 14,name: '商户14'},
-        {id: 15,name: '商户15'},
-        {id: 16,name: '商户16'},
-        {id: 17,name: '商户17'},
-        {id: 18,name: '商户18'},
-        {id: 19,name: '商户19'},
-        {id: 20,name: '商户20'},
-        {id: 21,name: '商户21'},
-        {id: 22,name: '商户22'},
-        {id: 23,name: '商户23'},
-        {id: 24,name: '商户24'},
-      ], // 商户下拉列表
-      storeOptions: [
-        {id: 1,name: '商户1'},
-        {id: 2,name: '商户2'},
-        {id: 3,name: '商户3'},
-        {id: 4,name: '商户4'},
-        {id: 5,name: '商户5'},
-        {id: 6,name: '商户6'},
-        {id: 7,name: '商户7'},
-        {id: 8,name: '商户8'},
-        {id: 9,name: '商户9'},
-
-      ], // 店铺下拉列表
+      merchantOptions: [], // 商户下拉列表
+      storeOptions: [], // 店铺下拉列表
      
     };
   },
@@ -365,25 +330,41 @@ export default {
       }
       return '';
     },
+    // 获取店铺列表
+    getStoreOptions(){
+      listStoreApi().then(res => {
+        this.storeOptions = res.data
+      })
+    },
+    // 获取商户列表
+    getMerchantOptions(){
+      listMerchantApi().then(res => {
+        this.merchantOptions = res.data
+      })
+    },
     // 打开自动合并订单规则弹窗按钮
     autoMergeHandle(){
       this.autoMergeVisible = true
-      // getMergeInfoApi().then((res)=>{
-      //   this.autoMergeParams = res.data
-      // })
+      autoMergeInfoApi().then((res)=>{
+        this.autoMergeParams = res.data
+      })
     },
     // 确认自动合并
     autoMergeConfirm(){
-      console.log(this.autoMergeParams,'合并参数')
-      // autoMergeApi().then(()=>{
-      //   this.$message({
-      //     type: 'success',
-      //     message: '自动合并成功!'
-      //   });
-      //   this.autoMergeVisible = false
-      // })
+      // console.log(this.autoMergeParams,'合并参数')
+      updateAutoMergeInfoApi(this.autoMergeParams).then(()=>{
+        this.$message({
+          type: 'success',
+          message: '自动合并成功!'
+        });
+        this.autoMergeVisible = false
+      })
     },
-  }
+  },
+  created() {
+    this.getStoreOptions()
+    this.getMerchantOptions()
+  },
 };
 </script>
 <style lang="scss" scoped>
