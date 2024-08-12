@@ -486,11 +486,11 @@
           </el-table>
           <p style="display: flex; align-items: center; margin:20px 0 30px 0;">
             <span style="width: 60px;margin-right: 10px;">地址信息</span>
-            <el-input size="small" v-model="addBaseForm.address" placeholder="填写需要更换的地址"></el-input>
+            <el-input :disabled="visibleType == 'review' || visibleType == 'canceled' || visibleType == 'completed'" size="small" v-model="addBaseForm.address" placeholder="填写需要更换的地址"></el-input>
           </p>
           <p style="display: flex; align-items: center; margin:20px 0 30px 0;">
             <span style="width: 60px;margin-right: 10px;">渠道提示</span>
-            <el-input size="small" v-model="addBaseForm.shippingMethod" placeholder="填写需要更换的渠道"></el-input>
+            <el-input :disabled="visibleType == 'review' || visibleType == 'canceled' || visibleType == 'completed'" size="small" v-model="addBaseForm.shippingMethod" placeholder="填写需要更换的渠道"></el-input>
           </p>
         </div>
       </div>
@@ -978,6 +978,8 @@ export default {
       addAfterSalesOrders(){
         this.resetForm('baseInfoRuleFormRef')
         this.addBaseForm.note = ''
+        this.addBaseForm.address = ''
+        this.addBaseForm.shippingMethod = ''
         this.orderStatus = ''
         this.addBaseForm.merchantId = ''
         this.addBaseForm.afterSaleOrderNo = ''
@@ -990,6 +992,10 @@ export default {
         this.visibleType = 'add'
         this.active = 0
         this.addAfterSalesVisible = true
+        this.$nextTick(()=>{
+          this.resetForm('baseInfoRuleFormRef')
+          this.$refs['baseInfoRuleFormRef'].resetFields()
+        })
       },
       //批量确认
       // mulConfirm(){
@@ -1008,7 +1014,7 @@ export default {
       // 获取售后单的弹窗类型
       getModalType(id){
         getModalTypeApi(id).then(res => {
-          if(res.data.length == 0 || !res.data){
+          if(res.data.length == 0){
             if(this.isVerify == 1){
               this.confirmAfterSalesHandle1(this.confirmParams)
             } else {
@@ -1135,10 +1141,10 @@ export default {
           if(this.addBaseForm.type == ''){
             this.$message.warning('请选择填写相关信息')
           }else if(this.addBaseForm.type == 'Redelivery'){
-            this.creatAfterSales('baseInfoRuleFormRef', this.confirmAfterSalesHandle)
+            this.creatAfterSales('baseInfoRuleFormRef', 'confirmAfterSalesFunc')
             //this.confirmAfterSalesHandle(this.confirmParams)
           } else{
-            this.creatAfterSales('baseInfoRuleFormRef', this.getModalType, 1)
+            this.creatAfterSales('baseInfoRuleFormRef', 'getModalTypeFunc')
             //this.getModalType(this.confirmParams.id)
           }
         } else {
@@ -1269,6 +1275,8 @@ export default {
         }, 0)
         this.changeTab(1)
         this.isVerify = ''
+        this.addBaseForm.address = ''
+        this.addBaseForm.shippingMethod = ''
         if(row.status  == 1){
           this.visibleType = 'toBeConfirmed'
           this.active = 1
@@ -1466,7 +1474,7 @@ export default {
         this.queryParams.orderNo = ''
       },
       // 创建售后单
-      creatAfterSales(formName,func, flg){
+      creatAfterSales(formName,funcName){
         this.$refs[formName].validate((valid) => {
           if(valid){
             if(this.addBaseForm.type == 'Redo') {
@@ -1478,14 +1486,13 @@ export default {
               this.addAfterSalesVisible = false
               this.handleQuery()
               this.confirmParams.id = res.data.id
-              this.$refs[formName].resetFields()
-              if(!func){
-                if(!flg){
-                  func(this.confirmParams.id)
-                }else{
-                  func(this.confirmParams)
-                }
+              if(funcName == 'getModalTypeFunc'){
+                this.getModalType(this.confirmParams.id)
               }
+              if(funcName == 'confirmAfterSalesFunc'){
+                this.confirmAfterSalesHandle(this.confirmParams)
+              }
+              
             })
           }
         })
