@@ -100,6 +100,22 @@ export function selectDictLabels(datas, value, separator) {
 export function download(fileName) {
 	window.location.href = baseURL + "/common/download?fileName=" + encodeURI(fileName) + "&delete=" + true;
 }
+function jsonToQueryString(jsonObj) {
+  const params = new URLSearchParams()
+  for (const key in jsonObj) {
+    if (jsonObj.hasOwnProperty(key)) {
+      if(jsonObj[key]!=undefined){
+        params.append(key, jsonObj[key])
+      }
+    }
+  }
+  const queryString = params.toString()
+  return queryString;
+}
+export function downloadNew(apiUrl, ps) {
+  var t = jsonToQueryString(ps)
+	window.location.href = baseURL + apiUrl + '?' + t
+}
 
 // 字符串格式化(%s )
 export function sprintf(str) {

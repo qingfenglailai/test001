@@ -25,7 +25,50 @@
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
-
+    <!-- 自动合单规则 -->
+    <div class="autoMergeStyle">
+      <el-button size="small" type="text" style="float: right;margin-bottom: 10px;" @click="autoMergeHandle()">自动合单规则</el-button>
+      <el-dialog 
+        :visible.sync="autoMergeVisible" 
+        title="自动合单规则"
+        :close-on-click-modal="false"
+        width="30%">
+        <div style="margin: -10px 20px 0 20px;">
+          <p style="color:darkgoldenrod;">启用后，同一客户，同一店铺，同一地址满足条件的订单将自动合并后再推送到马帮TMS，合单规则的条件为“或”的关系。</p>
+          <el-checkbox v-model="autoMergeParams.enabledFlag">启用</el-checkbox>
+          <p>默认所有客户在手动推送和自动推送时会按照合单条件自动合单</p>
+          <p>排除客户</p>
+          <el-select v-model="autoMergeParams.mergeExceptMerchantIds" multiple clearable filterable  style="width: 100%;">
+            <el-option
+              v-for="item in merchantOptions"
+              :key="item.id"
+              :label="item.name"
+              :value="item.id">
+            </el-option>
+          </el-select>
+          <p>排除店铺</p>
+          <el-select v-model="autoMergeParams.mergeExceptStoretIds" multiple clearable filterable style="width: 100%;">
+            <el-option
+              v-for="item in storeOptions"
+              :key="item.id"
+              :label="item.name"
+              :value="item.id">
+            </el-option>
+          </el-select>
+          <p>排除包含商品（库存SKU）</p>
+          <el-input 
+            type="textarea" 
+            rows="6"
+            v-model="autoMergeParams.exceptSku">
+          </el-input>
+        </div>
+        
+        <span slot="footer" class="dialog-footer">
+          <el-button size="small" @click="autoMergeVisible = false">取 消</el-button>
+          <el-button type="primary"  size="small" @click="autoMergeConfirm()">确 定</el-button>
+        </span>
+      </el-dialog>
+    </div>
     <el-table v-loading="loading" :data="noticeList" @selection-change="handleSelectionChange" :row-class-name="rowActive">
       <el-table-column label="序号" type="index" show-overflow-tooltip width="50"/>
       <el-table-column label="商户名" align="center" prop="merchantName"  />
@@ -92,8 +135,9 @@
 </template>
 
 <script>
-import { listOrder } from "@/api/business/order";
+import { listOrder,autoMergeInfoApi,updateAutoMergeInfoApi } from "@/api/business/order";
 import { listMerchant } from '@/api/business/merchant';
+import { listMerchantApi, listStoreApi } from "@/api/pub/pubApi";
 import Editor from '@/components/Editor';
 import OrderDetailDialog from './OrderDetailDialog';
 import MerchantDialog from './MerchantDialog';
@@ -142,7 +186,17 @@ export default {
       isShow: false,
       isShowM: false,
       type: false,
-      pid: 0
+      pid: 0,
+      autoMergeVisible: false, // 自动合单规则弹窗
+      autoMergeParams:{
+        enabledFlag: false, // 是否启用自动合单
+        mergeExceptStoretIds: [], // 选择的排除商户
+        mergeExceptMerchantIds: [], // 选择的排除店铺
+        exceptSku: '', // 排除sku
+      },
+      merchantOptions: [], // 商户下拉列表
+      storeOptions: [], // 店铺下拉列表
+     
     };
   },
   created() {
@@ -191,7 +245,6 @@ export default {
     },
     clkShowM(){
       this.isShowM = true
-      console.log(11)
     },
     // 表单重置
     reset() {
@@ -272,11 +325,73 @@ export default {
       this.queryParams.merchantName=''
     },
     rowActive({row, rowIndex}) {
-        if (!row.active) {
-          return 'warning-row';
-        }
-        return '';
+      if (!row.active) {
+        return 'warning-row';
       }
-  }
+      return '';
+    },
+    // 获取店铺列表
+    getStoreOptions(){
+      listStoreApi().then(res => {
+        this.storeOptions = res.data
+      })
+    },
+    // 获取商户列表
+    getMerchantOptions(){
+      listMerchantApi().then(res => {
+        this.merchantOptions = res.data
+      })
+    },
+    // 打开自动合并订单规则弹窗按钮
+    autoMergeHandle(){
+      this.autoMergeVisible = true
+      autoMergeInfoApi().then((res)=>{
+        this.autoMergeParams = res.data
+      })
+    },
+    // 确认自动合并
+    autoMergeConfirm(){
+      // console.log(this.autoMergeParams,'合并参数')
+      updateAutoMergeInfoApi(this.autoMergeParams).then(()=>{
+        this.$message({
+          type: 'success',
+          message: '自动合并成功!'
+        });
+        this.autoMergeVisible = false
+      })
+    },
+  },
+  created() {
+    this.getStoreOptions()
+    this.getMerchantOptions()
+  },
 };
 </script>
+<style lang="scss" scoped>
+.autoMergeStyle {
+  ::v-deep .el-select__tags {
+    max-height: 100px!important;
+    overflow-y: auto;
+  }
+  ::v-deep .el-tag {
+    margin-right: 5px;
+    margin-bottom: 5px;
+  }
+  ::v-deep .el-select__tags::-webkit-scrollbar {
+    width: 4px;
+  }
+  ::v-deep .el-select__tags::-webkit-scrollbar-track {
+    background-color: #f1f1f1;
+  }
+  ::v-deep .el-select__tags::-webkit-scrollbar-thumb {
+    background-color: #888;
+  }
+  ::v-deep .el-select__tags::-webkit-scrollbar-thumb:hover {
+    background-color: #555;
+  }
+
+}
+  
+
+
+</style>

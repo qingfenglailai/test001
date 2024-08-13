@@ -119,3 +119,21 @@ export function pushFulfillmentAll(cmd) {
     data: cmd
   })
 }
+
+// 自动合单-获取合单配置
+export function autoMergeInfoApi(query) {
+  return request({
+    url: '/admin/combineOrder/getConfig',
+    method: 'get',
+    params: query
+  })
+}
+
+// 自动合单-更新合单配置
+export function updateAutoMergeInfoApi(data) {
+  return request({
+    url: '/admin/combineOrder/updateConfig',
+    method: 'post',
+    data: data
+  })
+}
