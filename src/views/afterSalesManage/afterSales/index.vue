@@ -152,10 +152,10 @@
         </template>
       </el-table-column>
       <el-table-column label="售后类型" align="center" prop="type" width="100" />
-      <el-table-column label="原始物流信息" align="center" prop="address" width="150" :show-overflow-tooltip="true">
+      <el-table-column label="原始物流信息" align="center" prop="address" width="200" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <span>{{ scope.row.originalShippingMethod }}</span><br/>
-          <span style="color: #409EFF;cursor: pointer;text-decoration: underline;" @click="toTrack(scope.row.origionalTrackNo)">{{ scope.row.origionalTrackNo }}</span>
+          <span style="color: #409EFF;cursor: pointer;text-decoration: underline;" @click="toTrack(scope.row.originalTrackNo)">{{ scope.row.originalTrackNo }}</span>
         </template>
       </el-table-column>
       <el-table-column label="售后原因" align="center" prop="reason" width="120" show-overflow-tooltip/>
@@ -485,7 +485,11 @@
             <el-table-column label="库存SKU" align="center" prop="stockSku"  min-width="200" :show-overflow-tooltip="true"/>
             <el-table-column label="平台SKU编码(虚拟SKU)" align="center"   prop="platformSku" width="220px" :show-overflow-tooltip="true"/>
             <el-table-column label="产品名称" align="center" prop="productName" min-width="220" :show-overflow-tooltip="true"/>
-            <el-table-column label="数量" align="center" prop="quantity"/>
+            <el-table-column label="数量" align="center" prop="quantity">
+              <template slot-scope="scope">
+                <el-input size="small" v-model="scope.row.quantity"></el-input>
+              </template>
+            </el-table-column>
             <el-table-column label="操作" align="center" min-width="100" v-if="visibleType == 'add' || visibleType == 'toBeConfirmed'">
               <template slot-scope="scope">
                 <el-button  type="text" size="mini" @click="handleCancelNowPro(scope.$index, scope.row)">删除</el-button>
@@ -883,6 +887,18 @@ export default {
       //     })
       //     return result
       //   },
+      // arraysToStrings(obj) {
+      //   debugger
+      //     const result = {}
+      //     Object.keys(obj).forEach(key => {
+      //       if (Array.isArray(obj[key])) {
+      //         result[key] = obj[key].join(',')
+      //       } else {
+      //         result[key] = obj[key]
+      //       }
+      //     })
+      //     return result
+      //   },
       // 查询售后列表
       getList() {
         if(!this.dateRange1){
@@ -970,7 +986,6 @@ export default {
         if (selectedItem) {
           this.selectNumLabel = selectedItem.label;
         }
-        console.log(this.selectNumLabel)
         this.queryParams.codeType = command
       },
       // 搜索按钮操作
@@ -989,6 +1004,7 @@ export default {
         this.queryParams.reviewAtAfter = ''
         this.queryParams.codeType = 'outerOrderNo'
         this.queryParams.codeValue = ''
+        this.selectNumLabel = '平台交易单号'
         this.handleQuery()
       },
       // tab切换表格
