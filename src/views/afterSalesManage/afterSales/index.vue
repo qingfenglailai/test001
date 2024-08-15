@@ -486,9 +486,9 @@
             <el-table-column label="平台SKU编码(虚拟SKU)" align="center"   prop="platformSku" width="220px" :show-overflow-tooltip="true"/>
             <el-table-column label="产品名称" align="center" prop="productName" min-width="220" :show-overflow-tooltip="true"/>
             <el-table-column label="数量" align="center" prop="quantity">
-              <template slot-scope="scope">
+              <!-- <template slot-scope="scope">
                 <el-input size="small" v-model="scope.row.quantity"></el-input>
-              </template>
+              </template> -->
             </el-table-column>
             <el-table-column label="操作" align="center" min-width="100" v-if="visibleType == 'add' || visibleType == 'toBeConfirmed'">
               <template slot-scope="scope">
@@ -1061,7 +1061,7 @@ export default {
               this.confirmAfterSalesHandle1(this.confirmParams)
             } else {
               this.creatAfterSales('baseInfoRuleFormRef', 'update')
-              this.confirmAfterSalesHandle(this.confirmParams)
+              // this.confirmAfterSalesHandle(this.confirmParams)
             }
           }
           if(res.data.length == 1){
@@ -1099,7 +1099,7 @@ export default {
             this.confirmAfterSalesHandle1(this.confirmParams)
           } else {
             this.creatAfterSales('baseInfoRuleFormRef', 'update')
-            this.confirmAfterSalesHandle(this.confirmParams)
+            // this.confirmAfterSalesHandle(this.confirmParams)
           }
         }
         if(this.madolNum == 2) {
@@ -1115,7 +1115,7 @@ export default {
           this.confirmAfterSalesHandle1(this.confirmParams)
         } else {
           this.creatAfterSales('baseInfoRuleFormRef', 'update')
-          this.confirmAfterSalesHandle(this.confirmParams)
+          // this.confirmAfterSalesHandle(this.confirmParams)
         }
         
       },
@@ -1126,7 +1126,7 @@ export default {
             this.confirmAfterSalesHandle1(this.confirmParams)
           } else {
             this.creatAfterSales('baseInfoRuleFormRef', 'update')
-            this.confirmAfterSalesHandle(this.confirmParams)
+            // this.confirmAfterSalesHandle(this.confirmParams)
           }
           this.createDocVisible = false 
         }
@@ -1138,7 +1138,7 @@ export default {
               this.confirmAfterSalesHandle1(this.confirmParams)
             } else {
               this.creatAfterSales('baseInfoRuleFormRef', 'update')
-              this.confirmAfterSalesHandle(this.confirmParams)
+              // this.confirmAfterSalesHandle(this.confirmParams)
             }
             this.createDocVisible = false 
           }
@@ -1195,11 +1195,11 @@ export default {
             //this.getModalType(this.confirmParams.id)
           }
         } else {
-          console.log('这是详情进来的')
           this.confirmParams.id = this.addBaseForm.id
+          console.log( this.confirmParams.id,'这是详情进来的')
           if(this.addBaseForm.type == 'Redelivery'){
             this.creatAfterSales('baseInfoRuleFormRef', 'update')
-            this.confirmAfterSalesHandle(this.confirmParams)
+            // this.confirmAfterSalesHandle(this.confirmParams)
           }else {
             this.$refs['baseInfoRuleFormRef'].validate((valid) => {
               if(valid){
@@ -1532,14 +1532,17 @@ export default {
             createOrUpdateAfterSalesApi(this.addBaseForm).then(res => {
               if(funcName != 'update'){
                 this.$message.success("创建售后单成功")
+                this.confirmParams.id = res.data.id
               }
-              this.confirmParams.id = res.data.id
               this.addAfterSalesVisible = false
               this.handleQuery()
               if(funcName == 'getModalTypeFunc'){
                 this.getModalType(this.confirmParams.id)
               }
               if(funcName == 'confirmAfterSalesFunc'){
+                this.confirmAfterSalesHandle(this.confirmParams)
+              }
+              if(funcName == 'update'){
                 this.confirmAfterSalesHandle(this.confirmParams)
               }
               
