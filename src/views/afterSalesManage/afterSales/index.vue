@@ -131,7 +131,12 @@
       <el-tab-pane label="已作废" name="4"></el-tab-pane>
     </el-tabs>
     <!-- 列表区域 -->
-    <el-table v-loading="loading" :data="afterSalesList" @selection-change="handleSelectionChange">
+    <el-table 
+      v-loading="loading" 
+      :data="afterSalesList" 
+      ref="mainTableRef"
+      @selection-change="handleSelectionChange"
+      >
       <el-table-column type="selection"  fixed="left" width="55"></el-table-column>
       <el-table-column label="售后单号"  fixed="left" align="center" prop="afterSaleOrderNo" width="220" :show-overflow-tooltip="true"/>
       <el-table-column label="订单号 | 平台交易号"  fixed="left" align="center" width="220" :show-overflow-tooltip="true">
@@ -147,10 +152,10 @@
         </template>
       </el-table-column>
       <el-table-column label="售后类型" align="center" prop="type" width="100" />
-      <el-table-column label="原始物流信息" align="center" prop="address" width="150" :show-overflow-tooltip="true">
+      <el-table-column label="原始物流信息" align="center" prop="address" width="200" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <span>{{ scope.row.originalShippingMethod }}</span><br/>
-          <span style="color: #409EFF;cursor: pointer;text-decoration: underline;" @click="toTrack(scope.row.origionalTrackNo)">{{ scope.row.origionalTrackNo }}</span>
+          <span style="color: #409EFF;cursor: pointer;text-decoration: underline;" @click="toTrack(scope.row.originalTrackNo)">{{ scope.row.originalTrackNo }}</span>
         </template>
       </el-table-column>
       <el-table-column label="售后原因" align="center" prop="reason" width="120" show-overflow-tooltip/>
@@ -194,13 +199,16 @@
       </el-table-column>
     </el-table>
     <!-- 分页 -->
+    <!-- <div style="background-color: #fff;width:100%;height:80px;position: fixed;bottom: -16px;right: 0; margin: 10px;z-index: 1000;"> -->
     <pagination
       v-show="total>0"
       :total="total"
       :page.sync="queryParams.current"
       :limit.sync="queryParams.size"
-      @pagination="getList"
+      @pagination="getList1"
     />
+     <!-- </div> -->
+    
     <!-- 批量确认弹窗 -->
     <!-- <el-dialog
       :visible.sync="mulConfirmVisible"
@@ -477,7 +485,11 @@
             <el-table-column label="库存SKU" align="center" prop="stockSku"  min-width="200" :show-overflow-tooltip="true"/>
             <el-table-column label="平台SKU编码(虚拟SKU)" align="center"   prop="platformSku" width="220px" :show-overflow-tooltip="true"/>
             <el-table-column label="产品名称" align="center" prop="productName" min-width="220" :show-overflow-tooltip="true"/>
-            <el-table-column label="数量" align="center" prop="quantity"/>
+            <el-table-column label="数量" align="center" prop="quantity">
+              <!-- <template slot-scope="scope">
+                <el-input size="small" v-model="scope.row.quantity"></el-input>
+              </template> -->
+            </el-table-column>
             <el-table-column label="操作" align="center" min-width="100" v-if="visibleType == 'add' || visibleType == 'toBeConfirmed'">
               <template slot-scope="scope">
                 <el-button  type="text" size="mini" @click="handleCancelNowPro(scope.$index, scope.row)">删除</el-button>
@@ -859,9 +871,22 @@ export default {
         }, // 确认售后单参数
         madolNum: '', // 类型弹窗个数
         isVerify: '', // 是否需要验证
+        scrollPosition: 0,
       }
     },
     methods: {
+      // arraysToStrings(obj) {
+      //   debugger
+      //     const result = {}
+      //     Object.keys(obj).forEach(key => {
+      //       if (Array.isArray(obj[key])) {
+      //         result[key] = obj[key].join(',')
+      //       } else {
+      //         result[key] = obj[key]
+      //       }
+      //     })
+      //     return result
+      //   },
       // arraysToStrings(obj) {
       //   debugger
       //     const result = {}
@@ -888,16 +913,33 @@ export default {
           this.queryParams.reviewAtBefore = this.dateRange2[0]
           this.queryParams.reviewAtAfter = this.dateRange2[1]
         }
-        // console.log(this.queryParams, '前')
-        // this.arraysToStrings(this.queryParams)
-        // console.log(this.queryParams, '后')
-        // console.log(this.queryParams, '查询参数')
         this.loading = true
         listAfterSalesApi(this.queryParams).then(res => {
           this.afterSalesList = res.data.records
           this.total = parseInt(res.data.total)
           this.loading = false
         });
+      },
+      getList1() {
+        if(!this.dateRange1){
+          this.queryParams.gmtCreateBefore = ''
+          this.queryParams.gmtCreateAfter = ''
+        } else if(!this.dateRange2) {
+          this.queryParams.reviewAtBefore = ''
+          this.queryParams.reviewAtAfter = ''
+        } else {
+          this.queryParams.gmtCreateBefore = this.dateRange1[0]
+          this.queryParams.gmtCreateAfter = this.dateRange1[1]
+          this.queryParams.reviewAtBefore = this.dateRange2[0]
+          this.queryParams.reviewAtAfter = this.dateRange2[1]
+        }
+        this.loading = true
+        listAfterSalesApi(this.queryParams).then(res => {
+          this.afterSalesList = res.data.records
+          this.total = parseInt(res.data.total)
+          this.loading = false
+        })
+        // this.scrollToPosition()
       },
       // 获取店铺列表
       getStoreOptions(){
@@ -944,7 +986,6 @@ export default {
         if (selectedItem) {
           this.selectNumLabel = selectedItem.label;
         }
-        console.log(this.selectNumLabel)
         this.queryParams.codeType = command
       },
       // 搜索按钮操作
@@ -963,6 +1004,7 @@ export default {
         this.queryParams.reviewAtAfter = ''
         this.queryParams.codeType = 'outerOrderNo'
         this.queryParams.codeValue = ''
+        this.selectNumLabel = '平台交易单号'
         this.handleQuery()
       },
       // tab切换表格
@@ -1018,7 +1060,8 @@ export default {
             if(this.isVerify == 1){
               this.confirmAfterSalesHandle1(this.confirmParams)
             } else {
-              this.confirmAfterSalesHandle(this.confirmParams)
+              this.creatAfterSales('baseInfoRuleFormRef', 'update')
+              // this.confirmAfterSalesHandle(this.confirmParams)
             }
           }
           if(res.data.length == 1){
@@ -1055,9 +1098,10 @@ export default {
           if(this.isVerify == 1){
             this.confirmAfterSalesHandle1(this.confirmParams)
           } else {
-            this.confirmAfterSalesHandle(this.confirmParams)
+            this.creatAfterSales('baseInfoRuleFormRef', 'update')
+            // this.confirmAfterSalesHandle(this.confirmParams)
           }
-        } 
+        }
         if(this.madolNum == 2) {
           this.operateOrderVisible =false
           this.createDocVisible = true
@@ -1070,7 +1114,8 @@ export default {
         if(this.isVerify == 1){
           this.confirmAfterSalesHandle1(this.confirmParams)
         } else {
-          this.confirmAfterSalesHandle(this.confirmParams)
+          this.creatAfterSales('baseInfoRuleFormRef', 'update')
+          // this.confirmAfterSalesHandle(this.confirmParams)
         }
         
       },
@@ -1080,7 +1125,8 @@ export default {
           if(this.isVerify == 1){
             this.confirmAfterSalesHandle1(this.confirmParams)
           } else {
-            this.confirmAfterSalesHandle(this.confirmParams)
+            this.creatAfterSales('baseInfoRuleFormRef', 'update')
+            // this.confirmAfterSalesHandle(this.confirmParams)
           }
           this.createDocVisible = false 
         }
@@ -1091,7 +1137,8 @@ export default {
             if(this.isVerify == 1){
               this.confirmAfterSalesHandle1(this.confirmParams)
             } else {
-              this.confirmAfterSalesHandle(this.confirmParams)
+              this.creatAfterSales('baseInfoRuleFormRef', 'update')
+              // this.confirmAfterSalesHandle(this.confirmParams)
             }
             this.createDocVisible = false 
           }
@@ -1148,10 +1195,11 @@ export default {
             //this.getModalType(this.confirmParams.id)
           }
         } else {
-          console.log('这是详情进来的')
           this.confirmParams.id = this.addBaseForm.id
+          console.log( this.confirmParams.id,'这是详情进来的')
           if(this.addBaseForm.type == 'Redelivery'){
-            this.confirmAfterSalesHandle(this.confirmParams)
+            this.creatAfterSales('baseInfoRuleFormRef', 'update')
+            // this.confirmAfterSalesHandle(this.confirmParams)
           }else {
             this.$refs['baseInfoRuleFormRef'].validate((valid) => {
               if(valid){
@@ -1482,14 +1530,19 @@ export default {
             }
             console.log(this.addBaseForm,'创建参数')
             createOrUpdateAfterSalesApi(this.addBaseForm).then(res => {
-              this.$message.success("创建售后单成功")
+              if(funcName != 'update'){
+                this.$message.success("创建售后单成功")
+                this.confirmParams.id = res.data.id
+              }
               this.addAfterSalesVisible = false
               this.handleQuery()
-              this.confirmParams.id = res.data.id
               if(funcName == 'getModalTypeFunc'){
                 this.getModalType(this.confirmParams.id)
               }
               if(funcName == 'confirmAfterSalesFunc'){
+                this.confirmAfterSalesHandle(this.confirmParams)
+              }
+              if(funcName == 'update'){
                 this.confirmAfterSalesHandle(this.confirmParams)
               }
               
@@ -1531,10 +1584,18 @@ export default {
           this.baseInfoRules.redeliveryFee[0].required = false
         }
       },
-      // 单独验证重派费
-      // updateRedeliveryFeeRule(required) {
-      //   this.baseInfoRules.redeliveryFee[0].required = required
-      // }
+      // 记录当前滚动位置
+      // handleScroll() {
+      //   this.scrollPosition = window.pageYOffset || document.documentElement.scrollTop;
+      //   console.log(this.scrollPosition,'表格当前的位置信息')
+      // },
+      // 在数据加载完成后恢复滚动位置
+      // scrollToPosition() {
+      //   this.$nextTick(() => {
+      //     console.log(window.scrollTo, '浏览器')
+      //     window.scrollTo(0, this.scrollPosition)
+      //   })
+      // },
     },
     computed: {
       statusText(){
@@ -1551,7 +1612,7 @@ export default {
       }
     },
     mounted () {
-
+      // window.addEventListener('scroll', this.handleScroll)
     },
     created () {
       this.getMerchantOptions()
@@ -1559,6 +1620,9 @@ export default {
       this.getReasonOptions()
       this.getList()
     },
+    // beforeDestroy() {
+    //   window.removeEventListener('scroll', this.handleScroll);
+    // },
 }
 </script>
 
