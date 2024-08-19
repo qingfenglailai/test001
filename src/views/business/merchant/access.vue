@@ -180,11 +180,11 @@ export default {
         merchantCode: '',
         enableId:''// 启用当前id
       },
-      customEnabelFormRules: {
-        merchantCode: [
-            { required: true, message: '请填写客户代码', trigger: 'change' }
-          ],
-      },
+      // customEnabelFormRules: {
+      //   merchantCode: [
+      //       { required: true, message: '请填写客户代码', trigger: 'change' }
+      //     ],
+      // },
     };
   },
   created() {
