@@ -28,7 +28,7 @@ export function getMerchant(merchantId) {
 export function activeMerchant(merchantId) {
   return request({
     url: `/admin/merchant/active?merchantId=${merchantId}`,
-    method: 'post',
+    method: 'post'
   })
 }
 

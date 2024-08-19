@@ -182,9 +182,9 @@
           <span>{{ scope.row.gmtModified }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="补发重发订单|物流信息" align="center"  width="230" :show-overflow-tooltip="true">
+      <el-table-column label="补发重发物流信息" align="center"  width="230" :show-overflow-tooltip="true">
         <template slot-scope="scope">
-          <span>{{ scope.row.shippingMethod }}</span><br/>
+          <!-- <span>{{ scope.row.shippingMethod }}</span><br/> -->
           <span style="color: #409EFF;cursor: pointer;text-decoration: underline;" @click="toTrack(scope.row.trackNo)">{{ scope.row.trackNo }}</span>
         </template>
       </el-table-column>
@@ -347,7 +347,7 @@
             <el-col :span="10">
               <el-form-item label="客户:" prop="merchantCode">
                 <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{addBaseForm.merchantCode}} </span>
-                <el-input v-else v-model="addBaseForm.merchantCode" disabled placeholder="请输入客户名"  size="small" style="width: 230px;"></el-input>
+                <el-input v-else v-model.trim="addBaseForm.merchantCode" disabled placeholder="请输入客户名"  size="small" style="width: 230px;"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="14">
@@ -355,7 +355,7 @@
                 <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{addBaseForm.outerOrderNo}}</span>
                 <el-input 
                   v-else
-                  v-model="addBaseForm.outerOrderNo"  
+                  v-model.trim="addBaseForm.outerOrderNo"  
                   size="small"  
                   placeholder="请输入平台交易号" 
                   style="width: 250px;"
@@ -375,7 +375,7 @@
               <el-form-item label="订单号:" prop="orderNo">
                 <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{addBaseForm.orderNo}}</span>
                 <el-input v-else 
-                v-model="addBaseForm.orderNo" 
+                v-model.trim="addBaseForm.orderNo" 
                 size="small" clearable
                 placeholder="请输入订单号" 
                 style="width: 230px;"
@@ -464,7 +464,11 @@
           <el-table-column label="库存SKU" align="center" prop="stockSku" width="200" :show-overflow-tooltip="true" />
           <el-table-column label="平台sku编码(虚拟SKU)" align="center" prop="platformSku" min-width="220" :show-overflow-tooltip="true" />
           <el-table-column label="产品名称" align="center" prop="title" min-width="220" :show-overflow-tooltip="true"/>
-          <el-table-column label="数量" align="center" prop="quantity"  width="150" />
+          <el-table-column label="数量" align="center" prop="quantity"  width="150" >
+            <template slot-scope="scope">
+              <el-input :disabled="visibleType == 'review' || visibleType == 'canceled' || visibleType == 'completed'" size="small" v-model="scope.row.quantity"></el-input>
+            </template>
+          </el-table-column>
         </el-table>
       </div>
       <!-- 订单信息变更 -->
@@ -486,9 +490,9 @@
             <el-table-column label="平台SKU编码(虚拟SKU)" align="center"   prop="platformSku" width="220px" :show-overflow-tooltip="true"/>
             <el-table-column label="产品名称" align="center" prop="productName" min-width="220" :show-overflow-tooltip="true"/>
             <el-table-column label="数量" align="center" prop="quantity">
-              <!-- <template slot-scope="scope">
-                <el-input size="small" v-model="scope.row.quantity"></el-input>
-              </template> -->
+              <template slot-scope="scope">
+                <el-input :disabled="visibleType == 'review' || visibleType == 'canceled' || visibleType == 'completed'" size="small" v-model="scope.row.quantity"></el-input>
+              </template>
             </el-table-column>
             <el-table-column label="操作" align="center" min-width="100" v-if="visibleType == 'add' || visibleType == 'toBeConfirmed'">
               <template slot-scope="scope">
@@ -1533,6 +1537,7 @@ export default {
               if(funcName != 'update'){
                 this.$message.success("创建售后单成功")
                 this.confirmParams.id = res.data.id
+                this.addBaseForm.id = res.data.id;// 测试
               }
               this.addAfterSalesVisible = false
               this.handleQuery()

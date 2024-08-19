@@ -276,11 +276,11 @@ export default {
     //       }
     //     })
     //   },
-      // handleClose(){
-      //   this.confirmEnabel = false
-      //   this.$refs.customEnabelFormRef.resetFields()
-      //   this.customEnabelForm.merchantCode = ''
-      // },
+    // handleClose(){
+    //   this.confirmEnabel = false
+    //   this.$refs.customEnabelFormRef.resetFields()
+    //   this.customEnabelForm.merchantCode = ''
+    // },
   
     /**
      * 禁用
