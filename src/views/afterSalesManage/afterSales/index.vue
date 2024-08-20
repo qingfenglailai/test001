@@ -1567,6 +1567,9 @@ export default {
             if(this.addBaseForm.type == 'Redo') {
               this.addBaseForm.items = this.updateProTableData
             }
+            this.addBaseForm.items.map(item => {
+              item.refundQuantity = Number(item.refundQuantity)
+            })
             console.log(this.addBaseForm,'创建参数')
             createOrUpdateAfterSalesApi(this.addBaseForm).then(res => {
               if(funcName != 'update'){
