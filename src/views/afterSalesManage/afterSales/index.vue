@@ -427,7 +427,20 @@
                   <el-input v-model="addBaseForm.redeliveryFee" size="small" placeholder="请输入重派费" style="width: 230px;"></el-input>
                   <span>USD</span>
                 </div>
-               
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row v-show="addBaseForm.type == 'Refund'">
+            <el-col :span="20">
+              <el-form-item label="退款类型:" prop="refundType" >
+                <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{addBaseForm.refundType}}</span>
+                <div  v-else>
+                  <el-radio v-model="addBaseForm.refundType" :label="1">退全部产品费</el-radio>
+                  <el-radio v-model="addBaseForm.refundType" :label="2">退全部产品费和运费</el-radio>
+                  <el-radio v-model="addBaseForm.refundType" :label="3">退全部运费</el-radio>
+                  <el-radio v-model="addBaseForm.refundType" :label="4">全部退款（所有费用）</el-radio>
+                  <el-radio v-model="addBaseForm.refundType" :label="5">部分退款</el-radio>
+                </div>
               </el-form-item>
             </el-col>
           </el-row>
@@ -461,12 +474,27 @@
           style="width: 100%" 
           show-summary
           :summary-method="getSummaries">
-          <el-table-column label="库存SKU" align="center" prop="stockSku" width="200" :show-overflow-tooltip="true" />
-          <el-table-column label="平台sku编码(虚拟SKU)" align="center" prop="platformSku" min-width="220" :show-overflow-tooltip="true" />
+          <el-table-column label="库存SKU" align="center" prop="stockSku" width="180" :show-overflow-tooltip="true" />
+          <el-table-column label="平台sku编码(虚拟SKU)" align="center" prop="platformSku" min-width="200" :show-overflow-tooltip="true" />
           <el-table-column label="产品名称" align="center" prop="title" min-width="220" :show-overflow-tooltip="true"/>
-          <el-table-column label="数量" align="center" prop="quantity"  width="150" >
+          <el-table-column label="数量" align="center" prop="quantity"  width="120" >
             <template slot-scope="scope">
-              <el-input :disabled="visibleType == 'review' || visibleType == 'canceled' || visibleType == 'completed'" size="small" v-model="scope.row.quantity"></el-input>
+              <el-input 
+              :disabled="visibleType == 'review' || visibleType == 'canceled' || visibleType == 'completed'" 
+              size="small" 
+              v-model="scope.row.quantity"></el-input>
+            </template>
+          </el-table-column>
+          <el-table-column label="退款数量" v-if="addBaseForm.type == 'Refund' &&  addBaseForm.refundType== 5" align="center" prop="refundQuantity"  width="120">
+            <template slot-scope="scope">
+              <el-input :disabled=" visibleType == 'review' || visibleType == 'canceled' || visibleType == 'completed'" 
+              size="small" 
+              v-model="scope.row.refundQuantity"></el-input>
+            </template>
+          </el-table-column>
+          <el-table-column label="是否退运费" v-if="addBaseForm.type == 'Refund' &&  addBaseForm.refundType== 5" align="center" prop="needRefundFreight"  width="100">
+            <template slot-scope="scope">
+              <el-checkbox v-model="scope.row.needRefundFreight"></el-checkbox>
             </template>
           </el-table-column>
         </el-table>
@@ -777,7 +805,9 @@ export default {
           type: '', // 售后类型
           status: '',
           reviewNote: '',
-          redeliveryFee: 7.5
+          redeliveryFee: 7.5,
+          refundType: 1, //退款类型
+          needRefundFreight: '', // 是否需要退款运费
         }, // 新增基础信息表单数据
         baseInfoRules: {
           type: [
@@ -800,6 +830,9 @@ export default {
           ],
           redeliveryFee: [
             { required: false, message: '请输入重派费', trigger: 'blur' }
+          ],
+          refundType: [
+            { required: false, message: '请选择退款类型', trigger: 'blur' }
           ]
         }, // 新增基础信息表单验证规则
         proInfoTableData: [], // 产品信息表格数据
@@ -876,6 +909,8 @@ export default {
         madolNum: '', // 类型弹窗个数
         isVerify: '', // 是否需要验证
         scrollPosition: 0,
+        // needRefundFreight: false, // 是否需要退运费
+        // refundQuantity: 0, // 退款数量
       }
     },
     methods: {
@@ -1587,6 +1622,11 @@ export default {
           this.baseInfoRules.redeliveryFee[0].required = true
         } else {
           this.baseInfoRules.redeliveryFee[0].required = false
+        }
+        if(val == 'Refund'){
+          this.baseInfoRules.refundType[0].required = true
+        } else {
+          this.baseInfoRules.refundType[0].required = false
         }
       },
       // 记录当前滚动位置
