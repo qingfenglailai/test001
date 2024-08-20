@@ -430,10 +430,38 @@
               </el-form-item>
             </el-col>
           </el-row>
+          <el-row v-show="addBaseForm.type == 'Resend'">
+            <el-col :span="20">
+              <el-form-item label="补发类型:" prop="resendType" >
+                <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{addBaseForm.resendType}}</span>
+                <div  v-else>
+                  <el-radio v-model="addBaseForm.resendType" :label="1">免费补发（不扣客户库存）</el-radio>
+                  <el-radio v-model="addBaseForm.resendType" :label="2">收费补发（全部费用）</el-radio>
+                  <el-radio v-model="addBaseForm.resendType" :label="3">客户自购产品免费补发（扣客户库存）</el-radio>
+                  <el-radio v-model="addBaseForm.resendType" :label="4">收费补发</el-radio>
+                </div>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row v-show="addBaseForm.type == 'Resend' && addBaseForm.resendType== 4">
+            <el-col :span="20">
+              <el-form-item label="补发费用:" prop="resendFeeType" >
+                <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{addBaseForm.resendFeeType}}</span>
+                <div  v-else>
+                  <el-radio v-model="addBaseForm.resendFeeType" :label="1">只收产品费</el-radio>
+                  <el-radio v-model="addBaseForm.resendFeeType" :label="2">产品费+运费</el-radio>
+                  <el-radio v-model="addBaseForm.resendFeeType" :label="3">只收运费</el-radio>
+                  <el-radio v-model="addBaseForm.resendFeeType" :label="4">自定义费用</el-radio>
+                  <el-input v-show="addBaseForm.resendFeeType == 4" v-model="addBaseForm.resendFee" size="small" clearable placeholder="请输入补发费用" style="width: 130px;"></el-input>
+                  <span v-show="addBaseForm.resendFeeType == 4">USD</span>  
+                </div>
+              </el-form-item>
+            </el-col>
+          </el-row>
           <el-row v-show="addBaseForm.type == 'Refund'">
             <el-col :span="20">
               <el-form-item label="退款类型:" prop="refundType" >
-                <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{addBaseForm.refundType}}</span>
+                <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{refundTypeTxt}}</span>
                 <div  v-else>
                   <el-radio v-model="addBaseForm.refundType" :label="1">退全部产品费</el-radio>
                   <el-radio v-model="addBaseForm.refundType" :label="2">退全部产品费和运费</el-radio>
@@ -463,7 +491,7 @@
         </el-form>
       </div>
       <!-- 产品信息 -->
-      <div class="proInfoCon" v-show="addBaseForm.type !== 'Redo'">
+      <div class="proInfoCon" v-show="addBaseForm.type !== 'Redo' && addBaseForm.type !== 'Resend'">
         <p class="dividerTitClass">
           <span class="blueIcon"></span>
           产品信息
@@ -494,13 +522,13 @@
           </el-table-column>
           <el-table-column label="是否退运费" v-if="addBaseForm.type == 'Refund' &&  addBaseForm.refundType== 5" align="center" prop="needRefundFreight"  width="100">
             <template slot-scope="scope">
-              <el-checkbox v-model="scope.row.needRefundFreight"></el-checkbox>
+              <el-checkbox :disabled=" visibleType == 'review' || visibleType == 'canceled' || visibleType == 'completed'"  v-model="scope.row.needRefundFreight"></el-checkbox>
             </template>
           </el-table-column>
         </el-table>
       </div>
       <!-- 订单信息变更 -->
-      <div v-show="addBaseForm.type == 'Redo'">
+      <div v-show="addBaseForm.type == 'Redo' || addBaseForm.type == 'Resend'">
         <p class="dividerTitClass">
           <span class="blueIcon"></span>
           订单信息变更
@@ -528,11 +556,11 @@
               </template>
             </el-table-column>
           </el-table>
-          <p style="display: flex; align-items: center; margin:20px 0 30px 0;">
+          <p style="display: flex; align-items: center; margin:20px 0 30px 0;" v-show="addBaseForm.type == 'Redo'">
             <span style="width: 60px;margin-right: 10px;">地址信息</span>
             <el-input :disabled="visibleType == 'review' || visibleType == 'canceled' || visibleType == 'completed'" size="small" v-model="addBaseForm.address" placeholder="填写需要更换的地址"></el-input>
           </p>
-          <p style="display: flex; align-items: center; margin:20px 0 30px 0;">
+          <p style="display: flex; align-items: center; margin:20px 0 30px 0;" v-show="addBaseForm.type == 'Redo'">
             <span style="width: 60px;margin-right: 10px;">渠道提示</span>
             <el-input :disabled="visibleType == 'review' || visibleType == 'canceled' || visibleType == 'completed'" size="small" v-model="addBaseForm.shippingMethod" placeholder="填写需要更换的渠道"></el-input>
           </p>
@@ -808,6 +836,9 @@ export default {
           redeliveryFee: 7.5,
           refundType: 1, //退款类型
           needRefundFreight: '', // 是否需要退款运费
+          resendFeeType:  1, // 补发费用类型
+          resendType: 1, // 补发类型
+          resendFee: '',// 补发费用
         }, // 新增基础信息表单数据
         baseInfoRules: {
           type: [
@@ -1657,6 +1688,20 @@ export default {
          case '4':
            return '已作废'
        }
+      },
+      refundTypeTxt(){
+        switch(this.addBaseForm.refundType){
+          case 1:
+           return '退全部产品费'
+          case 2:
+            return '退全部产品费和运费'
+          case 3:
+            return '退全部运费'
+          case 4:
+            return '全部退款(所有费用)'
+          case 5:
+            return '部分退款'
+        }
       }
     },
     mounted () {
