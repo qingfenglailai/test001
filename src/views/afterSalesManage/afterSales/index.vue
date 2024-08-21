@@ -205,7 +205,7 @@
       :total="total"
       :page.sync="queryParams.current"
       :limit.sync="queryParams.size"
-      @pagination="getList1"
+      @pagination="getList"
     />
      <!-- </div> -->
     
@@ -295,7 +295,7 @@
           <span class="blueIcon"></span>
           基础信息
         </p>
-        <el-form :inline="true" :model="addBaseForm" label-width="100px" :rules="baseInfoRules" ref="baseInfoRuleFormRef">
+        <el-form :inline="true" :model="addBaseForm" label-width="110px" :rules="baseInfoRules" ref="baseInfoRuleFormRef">
           <el-row v-show="visibleType !== 'add'">
             <el-col :span="10">
               <el-form-item label="售后单号:" prop="type">
@@ -430,31 +430,45 @@
               </el-form-item>
             </el-col>
           </el-row>
-          <el-row v-show="addBaseForm.type == 'Resend'">
+          <el-row v-show="addBaseForm.type == 'Resend' && (visibleType == 'add'|| visibleType == 'toBeConfirmed') ">
             <el-col :span="20">
               <el-form-item label="补发类型:" prop="resendType" >
-                <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{addBaseForm.resendType}}</span>
-                <div  v-else>
                   <el-radio v-model="addBaseForm.resendType" :label="1">免费补发（不扣客户库存）</el-radio>
                   <el-radio v-model="addBaseForm.resendType" :label="2">收费补发（全部费用）</el-radio>
                   <el-radio v-model="addBaseForm.resendType" :label="3">客户自购产品免费补发（扣客户库存）</el-radio>
                   <el-radio v-model="addBaseForm.resendType" :label="4">收费补发</el-radio>
-                </div>
               </el-form-item>
             </el-col>
           </el-row>
-          <el-row v-show="addBaseForm.type == 'Resend' && addBaseForm.resendType== 4">
+          <el-row v-show="addBaseForm.type == 'Resend' && addBaseForm.resendType== 4 && (visibleType == 'add'|| visibleType == 'toBeConfirmed')">
             <el-col :span="20">
               <el-form-item label="补发费用:" prop="resendFeeType" >
-                <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{addBaseForm.resendFeeType}}</span>
-                <div  v-else>
                   <el-radio v-model="addBaseForm.resendFeeType" :label="1">只收产品费</el-radio>
                   <el-radio v-model="addBaseForm.resendFeeType" :label="2">产品费+运费</el-radio>
                   <el-radio v-model="addBaseForm.resendFeeType" :label="3">只收运费</el-radio>
                   <el-radio v-model="addBaseForm.resendFeeType" :label="4">自定义费用</el-radio>
-                  <el-input v-show="addBaseForm.resendFeeType == 4" v-model="addBaseForm.resendFee" size="small" clearable placeholder="请输入补发费用" style="width: 130px;"></el-input>
-                  <span v-show="addBaseForm.resendFeeType == 4">USD</span>  
-                </div>
+                  <el-input v-show="addBaseForm.resendFeeType == 4" v-model="addBaseForm.resendFee" size="small" clearable placeholder="请输入补发费用" style="width: 140px;"></el-input>
+                  <span v-show="addBaseForm.resendFeeType == 4">{{addBaseForm.resendFeeCurrency}}</span>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row  v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed' && addBaseForm.resendType == 4">
+            <el-col :span="10">
+              <el-form-item label="补发费用类型:" prop="resendType" >
+                <span style="margin-right: 20px;">{{resendFeeTypeText}}</span>
+              </el-form-item>
+            </el-col>
+            <el-col :span="10">
+              <el-form-item label="补发费用:" prop="resendType">
+                <el-input style="display: inline-block;width:100px;margin-right: 4px;" size="small" :disabled="true" v-model="addBaseForm.resendFee"></el-input>
+                <span>{{addBaseForm.resendFeeCurrency}}</span>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row  v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">
+            <el-col :span="20">
+              <el-form-item label="补发类型:" prop="resendType" >
+                <span>{{resendTypeText}}</span>
               </el-form-item>
             </el-col>
           </el-row>
@@ -838,7 +852,8 @@ export default {
           needRefundFreight: '', // 是否需要退款运费
           resendFeeType:  1, // 补发费用类型
           resendType: 1, // 补发类型
-          resendFee: '',// 补发费用
+          resendFee: 0,// 补发费用
+          resendFeeCurrency: 'USD', // 补发费用币种
         }, // 新增基础信息表单数据
         baseInfoRules: {
           type: [
@@ -864,6 +879,12 @@ export default {
           ],
           refundType: [
             { required: false, message: '请选择退款类型', trigger: 'blur' }
+          ],
+          resendFeeType: [
+            { required: false, message: '请选择补发费用类型', trigger: 'blur' }
+          ],
+          resendType: [
+            { required: false, message: '请选择补发类型', trigger: 'blur' }
           ]
         }, // 新增基础信息表单验证规则
         proInfoTableData: [], // 产品信息表格数据
@@ -990,27 +1011,6 @@ export default {
           this.loading = false
         });
       },
-      getList1() {
-        if(!this.dateRange1){
-          this.queryParams.gmtCreateBefore = ''
-          this.queryParams.gmtCreateAfter = ''
-        } else if(!this.dateRange2) {
-          this.queryParams.reviewAtBefore = ''
-          this.queryParams.reviewAtAfter = ''
-        } else {
-          this.queryParams.gmtCreateBefore = this.dateRange1[0]
-          this.queryParams.gmtCreateAfter = this.dateRange1[1]
-          this.queryParams.reviewAtBefore = this.dateRange2[0]
-          this.queryParams.reviewAtAfter = this.dateRange2[1]
-        }
-        this.loading = true
-        listAfterSalesApi(this.queryParams).then(res => {
-          this.afterSalesList = res.data.records
-          this.total = parseInt(res.data.total)
-          this.loading = false
-        })
-        // this.scrollToPosition()
-      },
       // 获取店铺列表
       getStoreOptions(){
         listStoreApi().then(res => {
@@ -1097,6 +1097,7 @@ export default {
         this.addBaseForm.afterSaleOrderNo = ''
         this.addBaseForm.id = ''
         this.isVerify = ''
+        this.addBaseForm.resendFee = ''
         this.addBaseForm.items = []
         this.updateProTableData = [] // 清空redo类型商品信息列表
         this.selectProTableData = [] // 清空redo类型商品库存列表
@@ -1652,6 +1653,7 @@ export default {
         return sums
       },
       handleTypeChange(val){
+        debugger
         if(val == 'Redelivery'){
           this.baseInfoRules.redeliveryFee[0].required = true
         } else {
@@ -1662,19 +1664,12 @@ export default {
         } else {
           this.baseInfoRules.refundType[0].required = false
         }
+        if(val == 'Resend'){
+          this.baseInfoRules.resendType[0].required = true
+        }  else {
+          this.baseInfoRules.resendType[0].required = false
+        }
       },
-      // 记录当前滚动位置
-      // handleScroll() {
-      //   this.scrollPosition = window.pageYOffset || document.documentElement.scrollTop;
-      //   console.log(this.scrollPosition,'表格当前的位置信息')
-      // },
-      // 在数据加载完成后恢复滚动位置
-      // scrollToPosition() {
-      //   this.$nextTick(() => {
-      //     console.log(window.scrollTo, '浏览器')
-      //     window.scrollTo(0, this.scrollPosition)
-      //   })
-      // },
     },
     computed: {
       statusText(){
@@ -1702,10 +1697,44 @@ export default {
           case 5:
             return '部分退款'
         }
+      },
+      // 补发类型
+      resendTypeText(){
+        switch(this.addBaseForm.resendType){
+          case 1:
+           return '免费补发（不扣客户库存）'
+          case 2:
+            return '收费补发（全部费用）'
+          case 3:
+            return '客户自购产品免费补发（扣客户库存）'
+          case 4:
+            return '收费补发'
+        }
+      },
+      resendFeeTypeText(){
+        switch(this.addBaseForm.resendFeeType){
+          case 1:
+           return '只收产品费'
+          case 2:
+            return '产品费+运费'
+          case 3:
+            return '只收运费'
+          case 4:
+            return '自定义费用'
+        }
       }
     },
     mounted () {
       // window.addEventListener('scroll', this.handleScroll)
+    },
+    watch: {
+    'addBaseForm.resendType': function (newVal) {
+        if(newVal == 4){
+          this.baseInfoRules.resendFeeType[0].required = true
+        } else {
+          this.baseInfoRules.resendFeeType[0].required = false
+        }
+      }
     },
     created () {
       this.getMerchantOptions()
