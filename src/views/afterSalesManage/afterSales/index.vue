@@ -121,6 +121,7 @@
        <el-button type="primary" plain  size="mini" @click="mulExamine()">批量审核</el-button>
        <el-button type="primary" plain  size="mini" @click="mulCancel()">批量作废</el-button>
        <el-button type="primary" plain  size="mini" @click="exportExcel()">导出</el-button>
+       <el-button type="primary" plain  size="mini" @click="importExcel()">导入</el-button>
      </div>
      <!--切换表格区 -->
      <el-tabs v-model="activeName" @tab-click="handleClick">
@@ -1350,8 +1351,6 @@ export default {
           this.addAfterSalesVisible = false
           this.handleQuery()
         })
-        
-        
       },
       //导出
       exportExcel(){
@@ -1365,24 +1364,28 @@ export default {
           cancelButtonText: "取消",
           type: "warning"
         }) .then(function() {
-          //that.downloadNew('/admin/afterSale/outputExcel', that.queryParams)
           exportAfterSalesApi(that.queryParams).then(res => {
-            console.log(res)
-            let blob = new Blob([res], {
-              type: 'application/vnd.ms-excel'
-            });
-            console.log(blob)
-            let a = document.createElement('a');
-            let href = window.URL.createObjectURL(blob);
-            a.href = href;
-            a.download = '售后单导出.xlsx'
-            // a.setAttribute('download', 'fileName')
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a); 
-            window.URL.revokeObjectURL(href);
+            // console.log(res)
+            // let blob = new Blob([res], {
+            //   type: 'application/vnd.ms-excel'
+            // });
+            // console.log(blob)
+            // let a = document.createElement('a');
+            // let href = window.URL.createObjectURL(blob);
+            // a.href = href;
+            // a.download = '售后单导出.xlsx'
+            // // a.setAttribute('download', 'fileName')
+            // document.body.appendChild(a);
+            // a.click();
+            // document.body.removeChild(a); 
+            // window.URL.revokeObjectURL(href);
+            that.exportFile(res, '售后单导出.xlsx', 'application/vnd.ms-excel')
           })
         })
+      },
+      // 导入
+      importExcel(){
+
       },
       // 售后单详情
       toDetail(row){
@@ -1653,7 +1656,6 @@ export default {
         return sums
       },
       handleTypeChange(val){
-        debugger
         if(val == 'Redelivery'){
           this.baseInfoRules.redeliveryFee[0].required = true
         } else {
