@@ -130,3 +130,25 @@ export function getInventoryApi(query) {
     params: query
   })
 }
+
+// 导入
+export function importExcelApi(formData) {
+  return request({
+    url: '/admin/afterSale/import',
+    method: 'post',
+    data: formData,
+    responseType: 'blob',
+    headers: {
+      'Content-Type': 'multipart/form-data' // 设置请求头
+    },
+  })
+}
+// 下载导入模板
+export function downloadExcelApi() {
+  return request({
+    url: '/admin/afterSale/tempDownload',
+    method: 'get'
+  })
+}
+
+// 获取费用币种
