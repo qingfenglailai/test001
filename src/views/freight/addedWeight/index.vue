@@ -21,7 +21,7 @@
         width="50"
         align="center"
       />
-      <el-table-column label="商品重量区间 (kg)" align="center" width="300">
+      <el-table-column label="商品重量区间 (kg)" align="center" width="400">
         <template slot-scope="scope">
           <div class="flex">
             <div style="float: left;width: 80px;">
@@ -45,7 +45,7 @@
       <el-table-column
         label="附加重量 (kg)"
         align="center"
-        width="200"
+        width="240"
         prop="dealPrice"
       />
     </el-table>
@@ -54,7 +54,7 @@
     <el-dialog
       title="修改附加重量"
       :visible.sync="open"
-      width="700px"
+      width="800px"
       append-to-body
       :close-on-click-modal="false"
     >
@@ -64,15 +64,17 @@
             label="重量区间 (kg)"
             align="center"
             prop="index"
-            min-width="240"
+            min-width="340"
           >
             <template slot-scope="scope">
               <div class="flex">
-                <div style="float: left;width: 80px;">
+                <div style="float: left;width: 120px;">
                   <el-input
+                    type="number"
+                    step="0.01"
                     v-model="scope.row.start"
                     placeholder=""
-                    style="width: 80px;display: inline;"
+                    style="width: 120px;display: inline;"
                   />
                 </div>
                 <div
@@ -84,12 +86,14 @@
                       : tpl_info_last
                   }}
                 </div>
-                <div style="float: left;width: 80px;">
+                <div style="float: left;width: 120px;">
                   <el-input
+                    type="number"
+                    step="0.01"
                     v-show="scope.$index != editTplList.length - 1"
                     v-model="scope.row.end"
                     placeholder=""
-                    style="width: 80px;display: inline;"
+                    style="width: 120px;display: inline;"
                   />
                 </div>
               </div>
@@ -103,7 +107,7 @@
             width="150"
           >
             <template slot-scope="scope">
-              <el-input v-model="scope.row.dealPrice" placeholder="" />
+              <el-input type="number" step="0.01" v-model="scope.row.dealPrice" placeholder="" />
             </template>
           </el-table-column>
 
@@ -112,7 +116,7 @@
               <el-row :gutter="10">
                 <el-col :span="1.5">
                   <el-button
-                    v-show='!(scope.$index === editTplList.length-1)'
+                    v-show='(scope.$index < editTplList.length-1) || (editTplList.length == 1)'
                     type="primary"
                     icon="el-icon-plus"
                     size="mini"
@@ -141,7 +145,7 @@
         </el-table>
       </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="saveForm">保 存</el-button>
+        <el-button type="primary" @click="saveForm" :loading="loadingBtn">保 存</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
@@ -160,6 +164,7 @@ export default {
       tpl_info_last: "< W \u2002",
       // 遮罩层
       loading: true,
+      loadingBtn: false,
       // 显示搜索条件
       showSearch: true,
       // 总条数
@@ -219,35 +224,83 @@ export default {
     },
     // 编辑
     async saveForm() {
-      const arr = this.editTplList.map(item => {
-        item.regionCode = "ALL";
-        return item.id;
-      });
-      this.tplList.forEach(item => {
-        if (!arr.includes(item.id)) {
-          this.editTplList.push({
-            id: item.id,
-            deleted: true
-          });
-        }
-      });
+      try {
+        this.loadingBtn = true;
+        const arr = this.editTplList.map(item => {
+          item.regionCode = "ALL";
+          return item.id;
+        });
+        var sub = deepClone(this.editTplList);
+        this.tplList.forEach(item => {
+          if (!arr.includes(item.id)) {
+            sub.push({
+              id: item.id,
+              deleted: true
+            });
+          }
+        });
       console.log(this.form);
-      this.editTplList[this.editTplList.length - 1].end = "1000000";
+      sub[sub.length - 1].end = "1000000";
       const obj = {
         id: this.tplid,
-        items: this.editTplList,
+        items: sub,
         tplType: "3"
       };
+      var flg = this.validate();
+      console.log(flg);
+      if(!flg){
+        this.loadingBtn = false;
+        return;
+      }
       await addedweightUpdate(obj);
+      this.loadingBtn = false;
       this.msgSuccess("修改成功");
       this.open = false;
       this.getList();
+      } catch (error) {
+        this.loadingBtn = false;
+      }
     },
     cancel() {
       this.open = false;
     },
+    validate(){
+      var ls = this.editTplList;
+      for (let i = 0; i < ls.length; i++) {
+        const m = ls[i];
+        if(i != ls.length-1 && parseFloat(m.start) > parseFloat(m.end)) {
+          this.msgError("起始值不能大于结束值");
+          return false;
+        }
+        if (parseFloat(m.start)<0) {
+          this.msgError("起始值不能小于0");
+          return false;
+        }
+        if (parseFloat(m.end)<0) {
+          this.msgError("结束值不能小于0");
+          return false;
+        }
+        if (parseFloat(m.dealPrice)<0) {
+          this.msgError("附加重量不能小于0");
+          return false;
+        }
+      }
+      for (let i = 0; i < ls.length-1; i++) {
+        const m1 = ls[i];
+        const m2 = ls[i + 1];
+        if (parseFloat(m1.end) > parseFloat(m2.start)) {
+          this.msgError("区间不能重叠:" + m1.end + "~" + m2.start);
+          return false;
+        }
+      }
+      return true;
+    },
     // 删除
     handleDelDetail(index) {
+      if (this.editTplList.length === 2) {
+        this.msgError("区间不能少于两个");
+        return;
+      }
       this.editTplList.splice(index, 1);
     },
     // 新增

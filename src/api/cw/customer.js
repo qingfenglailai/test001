@@ -1,0 +1,69 @@
+import request from "@/utils/request";
+
+// 列表
+export function customerGetList(params) {
+  return request({
+    url: "/system/customer/page",
+    method: "get",
+    params
+  });
+}
+export function customerMerchantGetList(params) {
+  return request({
+    url: "/system/customer/merchantPage",
+    method: "get",
+    params
+  });
+}
+export function getCustomer(id) {
+  return request({
+    url: '/system/customer/' + id,
+    method: 'get'
+  })
+}
+
+export function getBelong(id) {
+  return request({
+    url: '/system/customer/getBelong/' + id,
+    method: 'get'
+  })
+}
+
+export function bindMerchant(id, merchantId) {
+  return request({
+    url: '/system/customer/bind?id=' + id + '&merchantId=' + merchantId,
+    method: 'get'
+  })
+}
+
+export function cancelBindMerchant(id,merchantId) {
+  return request({
+    url: '/system/customer/cancelBind?id=' + id + '&merchantId=' + merchantId,
+    method: 'get'
+  })
+}
+
+// 新增
+export function customerAdd(data) {
+  return request({
+    url: "/system/customer",
+    method: "post",
+    data
+  });
+}
+// 编辑
+export function customerEdit(data) {
+  return request({
+    url: "/system/customer",
+    method: "put",
+    data
+  });
+}
+// 删除
+export function customerDelete(data) {
+  return request({
+    url: "/system/customer/delete",
+    method: "post",
+    data
+  });
+}
