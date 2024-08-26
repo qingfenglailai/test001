@@ -296,7 +296,7 @@
           <span class="blueIcon"></span>
           基础信息
         </p>
-        <el-form :inline="true" :model="addBaseForm" label-width="110px" :rules="baseInfoRules" ref="baseInfoRuleFormRef">
+        <el-form :inline="true" :model="addBaseForm" label-width="115px" :rules="baseInfoRules" ref="baseInfoRuleFormRef">
           <el-row v-show="visibleType !== 'add'">
             <el-col :span="10">
               <el-form-item label="售后单号:" prop="type">
@@ -449,7 +449,8 @@
                   <el-radio v-model="addBaseForm.resendFeeType" :label="3">只收运费</el-radio>
                   <el-radio v-model="addBaseForm.resendFeeType" :label="4">自定义费用</el-radio>
                   <el-input v-show="addBaseForm.resendFeeType == 4" v-model="addBaseForm.resendFee" size="small" clearable placeholder="请输入补发费用" style="width: 140px;"></el-input>
-                  <span v-show="addBaseForm.resendFeeType == 4">{{addBaseForm.resendFeeCurrency}}</span>
+                  <span v-show="addBaseForm.resendFeeType == 4">USD</span>
+                  <!-- <span v-show="addBaseForm.resendFeeType == 4">{{addBaseForm.resendFeeCurrency}}</span> -->
               </el-form-item>
             </el-col>
           </el-row>
@@ -462,7 +463,8 @@
             <el-col :span="10">
               <el-form-item label="补发费用:" prop="resendType">
                 <el-input style="display: inline-block;width:100px;margin-right: 4px;" size="small" :disabled="true" v-model="addBaseForm.resendFee"></el-input>
-                <span>{{addBaseForm.resendFeeCurrency}}</span>
+                <span>USD</span>
+                <!-- <span>{{addBaseForm.resendFeeCurrency}}</span> -->
               </el-form-item>
             </el-col>
           </el-row>
@@ -751,6 +753,72 @@
       <el-button type="primary" size="small" @click="confirmInfoType()">确 定</el-button>
     </span>
   </el-dialog>
+  <!-- 导入售后弹窗 -->
+  <el-dialog 
+    title="导入售后" 
+    :visible.sync="importAfterSalesVisible" 
+    width="36%"
+    custom-class="import-dialog">
+    <div>
+      <el-form label-width="86px" :model="importForm">
+        <el-form-item label="注意：">
+          请下载指定excel模板  
+          <span style="color: #409EFF;cursor: pointer;margin-left: 12px;font-size: 14px;" @click="downloadTemplate">《下载导入模板》</span>
+          导入
+        </el-form-item>
+        <el-form-item label="客户：" prop="merchantCode">
+          <el-select v-model="importForm.merchantId" placeholder="请选择客户" clearable  filterable size="small" >
+            <el-option
+              v-for="item in merchantOptions"
+              :key="item.id"
+              :label="item.merchantCode"
+              :value="item.id"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item  label="上传文件：">
+          <el-upload 
+            :auto-upload="false" 
+            :limit="1"
+            accept=".xls, .xlsx"
+            ref="uploadRef"
+            :headers="headers"
+            :file-list="fileList"
+            :on-change="handleChange"
+            :http-request="uploadFileRequest"
+            :show-file-list = "false"
+            :action="uploadFileUrl" 
+            :multiple="false">
+            <i class="el-icon-upload"></i>
+            <div class="el-upload__text"><em>点击上传</em></div>
+            <!-- <div class="el-upload__tip" slot="tip">只能上传xls/xlsx文件</div> -->
+          </el-upload>
+        </el-form-item>
+        <div v-show="importAns.successNum >= 0">
+          <span class="blueIcon" style="margin-bottom: 13px;"></span>
+          <p style="display: inline-block; vertical-align: top;">
+            <span style="display: inline-block;font-weight: 700;">上传结果：</span> 
+            ( 成功导入：
+            <strong style="color: #67c23a;"> {{importAns.successNum}}</strong> 条;
+            失败导入：
+            <strong style="color: #f56c6c;"> {{importAns.failedNum}}</strong> 条 
+            )
+          </p>
+        </div>
+        <div v-show="importAns.failedNum > 0">
+          <span class="blueIcon" style="margin-bottom: 13px;"></span>
+          <p style="display: inline-block;font-weight: 700; vertical-align: top;">失败明细：</p>
+          <div style="padding-top: -20px;"  v-for="item in importAns.failedDetails">
+            <p style="color: #f56c6c;padding-left: 20px;">{{item}}</p>
+          </div>
+        </div>
+      </el-form>
+    </div>
+    <span slot="footer" class="dialog-footer">
+      <el-button size="small" @click="importAfterSalesVisible = false">关闭</el-button>
+      <el-button type="primary" size="small" @click="confirmImport">确认导入</el-button>
+    </span>
+  </el-dialog>
   </div>
 </template>
 
@@ -758,8 +826,9 @@
 import { listAfterSalesApi,listAfterSalesReasonApi,updateAfterSalesReasonApi,afterSalesReasonConApi,cancelAfterSalesApi,
         reviewAfterSalesApi,exportAfterSalesApi,createOrUpdateAfterSalesApi,getCustomerListByShopIdApi,
         getOrderListByTradeNoApi,getOrderDetailApi,getInventoryApi,getAfterSalesDetailApi,getModalTypeApi,
-        confirmAfterSalesApi} from "@/api/afterSalesManage/afterSales";
+        confirmAfterSalesApi,importExcelApi,downloadExcelApi} from "@/api/afterSalesManage/afterSales";
 import { listMerchantApi, listStoreApi } from "@/api/pub/pubApi";
+import { getToken } from "@/utils/auth";
 
 export default {
     data () {
@@ -826,6 +895,7 @@ export default {
         selectProVisible: false, // 选择产品弹窗
         createDocVisible: false, // 自动创建单据提示弹窗
         operateOrderVisible:false, // 操作订单提示弹窗
+        importAfterSalesVisible: false, // 导入售后单弹窗
         afterSalesReaVisible: false, // 售后原因设置
         mulConfirmTableData: [], // 批量确认弹窗表格数据
         active: 0, // 步骤条当前步骤
@@ -964,6 +1034,24 @@ export default {
         scrollPosition: 0,
         // needRefundFreight: false, // 是否需要退运费
         // refundQuantity: 0, // 退款数量
+        uploadFileUrl: process.env.VUE_APP_BASE_API + "/admin/afterSale/import", // 上传服务器地址
+        headers: {
+          Token: getToken(),
+        },
+        importForm:{
+          merchantId: '',
+        },
+        importAns:{
+          "successNum": -1,
+          "failedNum": -1,
+          "failedDetails": [
+              "第2行失败：shopify店铺不能为空",
+              "第3行失败：shopify店铺不能为空",
+              "第3行失败：shopify店铺不能为空",
+              "第3行失败：shopify店铺不能为空",
+          ]
+        },
+        fileList:[]
       }
     },
     methods: {
@@ -1385,7 +1473,64 @@ export default {
       },
       // 导入
       importExcel(){
-
+        this.importForm.merchantId = ''
+        this.fileList = []
+        this.importAns = {
+            "successNum": -1,
+            "failedNum": -1,
+            "failedDetails": []
+        } 
+        this.importAfterSalesVisible = true
+      },
+      // 文件上传自定义
+      uploadFileRequest(param){
+        if(param.file == null){
+          this.$message.error("请选择文件")
+          return
+        }
+        const formData = new FormData()
+        formData.append('file', param.file)
+        importExcelApi(formData,this.importForm.merchantId).then(res => {
+          res.data = {
+              "successNum": 2,
+              "failedNum": 12,
+              "failedDetails": [
+                  "第2行失败：shopify店铺不能为空"
+              ]
+          };
+          ({ ...res.data }) && Object.assign(this.importAns, res.data)
+          if(this.importAns.successNum > 0){
+            this.handleQuery()
+          }
+          console.log(this.importAns,'失败详情')
+        })
+      },
+      handleChange(file, fileList){
+        this.fileList = fileList
+      },
+      // 确认导出
+      confirmImport(){
+        if (this.importForm.merchantId == '') {
+          this.$message.error("请选择客户")
+          return
+        }
+        if(this.fileList.length == 0){
+          this.$message.error('请选择文件')
+        }
+        this.$refs.uploadRef.submit()
+      },
+      // 下载导出模板
+      downloadTemplate(){
+        // downloadExcelApi().then(res => {
+        //   this.exportFile(res, '售后单导入模板.xlsx', 'application/vnd.ms-excel;charset=utf-8')
+        // })
+        // window.open(process.env.VUE_APP_BASE_API + '/admin/afterSale/tempDownload','_blank')
+        const a = document.createElement('a')
+        a.href = process.env.VUE_APP_BASE_API + '/admin/afterSale/tempDownload'
+        a.download = '售后单导入模板.xlsx'
+        document.body.appendChild(a)
+        a.click()
+        document.body.removeChild(a)
       },
       // 售后单详情
       toDetail(row){
@@ -1815,5 +1960,8 @@ export default {
 .vertical-radio{
   display: block;
   margin: 10px 0;
+}
+.import-dialog ::v-deep .el-dialog__body{
+  padding-bottom: 0!important;
 }
 </style>

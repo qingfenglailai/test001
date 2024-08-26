@@ -132,12 +132,11 @@ export function getInventoryApi(query) {
 }
 
 // 导入
-export function importExcelApi(formData) {
+export function importExcelApi(formData,merchantId) {
   return request({
-    url: '/admin/afterSale/import',
+    url: `/admin/afterSale/import/${merchantId}`,
     method: 'post',
     data: formData,
-    responseType: 'blob',
     headers: {
       'Content-Type': 'multipart/form-data' // 设置请求头
     },
