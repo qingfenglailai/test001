@@ -1125,7 +1125,7 @@ export default {
       this.importDate.name = '';
     },
     customUploadRequest(param) {
-      if(param.file == null){
+      if(param.file == null) {
         this.$message.error("请选择文件");
         return;
       }

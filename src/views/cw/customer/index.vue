@@ -52,10 +52,10 @@
       <el-table-column label="状态" align="center" prop="status" min-width="200">
         <template slot-scope="scope">
           <!-- <span>{{ parseDict(statusList, scope.row.status) }}</span> -->
-          <span style="color:orange;" v-if="scope.row.status == 0">
+          <span style="color:green;" v-if="scope.row.status == 0">
             跟进中
           </span>
-          <span style="color:green;" v-if="scope.row.status == 1">
+          <span style="color:orange;" v-if="scope.row.status == 1">
             合作中
           </span>
           <span style="color:gray;" v-if="scope.row.status == 2">
@@ -196,7 +196,7 @@
         <el-row :gutter="20">
           <el-col :span="8">
             <el-form-item label="业务" class="custom-form-item" prop="manBusId">
-              <el-select style="" v-model="formDate.manBusId" placeholder="请选择" size="small" clearable>
+              <el-select style="" v-model="formDate.manBusId" placeholder="请选择" size="small" filterable clearable>
                 <el-option v-for="item in allUserList" :key="item.userId" :label="item.userName" :value="item.userId">
                 </el-option>
               </el-select>
@@ -204,7 +204,7 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="业务助理" class="custom-form-item" prop="manBusAssistantId">
-              <el-select style="" v-model="formDate.manBusAssistantId" placeholder="请选择" size="small" clearable>
+              <el-select style="" v-model="formDate.manBusAssistantId" placeholder="请选择" size="small" filterable clearable>
                 <el-option v-for="item in allUserList" :key="item.userId" :label="item.userName" :value="item.userId">
                 </el-option>
               </el-select>
@@ -212,7 +212,7 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="采购" class="custom-form-item" prop="manBuyerId">
-              <el-select style="" v-model="formDate.manBuyerId" placeholder="请选择" size="small" clearable>
+              <el-select style="" v-model="formDate.manBuyerId" placeholder="请选择" size="small" filterable clearable>
                 <el-option v-for="item in allUserList" :key="item.userId" :label="item.userName" :value="item.userId">
                 </el-option>
               </el-select>
@@ -222,7 +222,7 @@
         <el-row :gutter="20">
           <el-col :span="8">
             <el-form-item label="订单"class="custom-form-item" prop="manOrderId">
-              <el-select style="" v-model="formDate.manOrderId" placeholder="请选择" size="small" clearable>
+              <el-select style="" v-model="formDate.manOrderId" placeholder="请选择" size="small" filterable clearable>
                 <el-option v-for="item in allUserList" :key="item.userId" :label="item.userName" :value="item.userId">
                 </el-option>
               </el-select>
@@ -230,7 +230,7 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="财务" class="custom-form-item" prop="manCwId">
-              <el-select style="" v-model="formDate.manCwId" placeholder="请选择" size="small" clearable>
+              <el-select style="" v-model="formDate.manCwId" placeholder="请选择" size="small" filterable clearable>
                 <el-option v-for="item in allUserList" :key="item.userId" :label="item.userName" :value="item.userId">
                 </el-option>
               </el-select>
@@ -238,7 +238,7 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="质检" class="custom-form-item" prop="manQualityId">
-              <el-select style="" v-model="formDate.manQualityId" placeholder="请选择" size="small" clearable>
+              <el-select style="" v-model="formDate.manQualityId" placeholder="请选择" size="small" filterable clearable>
                 <el-option v-for="item in allUserList" :key="item.userId" :label="item.userName" :value="item.userId">
                 </el-option>
               </el-select>
@@ -639,13 +639,13 @@ export default {
       });
     },
     getUserList() {
-      listUser({deptId:60, pageNum: 100000}).then(response => {
+      listUser({deptId:60, pageSize: 100000}).then(response => {
           this.userList = response.rows;
         }
       );
     },
     getAllUserList() {
-      listUser({pageNum: 10000000}).then(response => {
+      listUser({pageSize: 10000000}).then(response => {
           this.allUserList = response.rows;
         }
       );
