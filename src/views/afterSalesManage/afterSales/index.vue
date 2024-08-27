@@ -121,6 +121,7 @@
        <el-button type="primary" plain  size="mini" @click="mulExamine()">批量审核</el-button>
        <el-button type="primary" plain  size="mini" @click="mulCancel()">批量作废</el-button>
        <el-button type="primary" plain  size="mini" @click="exportExcel()">导出</el-button>
+       <el-button type="primary" plain  size="mini" @click="importExcel()">导入</el-button>
      </div>
      <!--切换表格区 -->
      <el-tabs v-model="activeName" @tab-click="handleClick">
@@ -205,7 +206,7 @@
       :total="total"
       :page.sync="queryParams.current"
       :limit.sync="queryParams.size"
-      @pagination="getList1"
+      @pagination="getList"
     />
      <!-- </div> -->
     
@@ -295,7 +296,7 @@
           <span class="blueIcon"></span>
           基础信息
         </p>
-        <el-form :inline="true" :model="addBaseForm" label-width="100px" :rules="baseInfoRules" ref="baseInfoRuleFormRef">
+        <el-form :inline="true" :model="addBaseForm" label-width="115px" :rules="baseInfoRules" ref="baseInfoRuleFormRef">
           <el-row v-show="visibleType !== 'add'">
             <el-col :span="10">
               <el-form-item label="售后单号:" prop="type">
@@ -427,7 +428,64 @@
                   <el-input v-model="addBaseForm.redeliveryFee" size="small" placeholder="请输入重派费" style="width: 230px;"></el-input>
                   <span>USD</span>
                 </div>
-               
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row v-show="addBaseForm.type == 'Resend' && (visibleType == 'add'|| visibleType == 'toBeConfirmed') ">
+            <el-col :span="20">
+              <el-form-item label="补发类型:" prop="resendType" >
+                  <el-radio v-model="addBaseForm.resendType" :label="1">免费补发（不扣客户库存）</el-radio>
+                  <el-radio v-model="addBaseForm.resendType" :label="2">收费补发（全部费用）</el-radio>
+                  <el-radio v-model="addBaseForm.resendType" :label="3">客户自购产品免费补发（扣客户库存）</el-radio>
+                  <el-radio v-model="addBaseForm.resendType" :label="4">收费补发</el-radio>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row v-show="addBaseForm.type == 'Resend' && addBaseForm.resendType== 4 && (visibleType == 'add'|| visibleType == 'toBeConfirmed')">
+            <el-col :span="20">
+              <el-form-item label="补发费用:" prop="resendFeeType" >
+                  <el-radio v-model="addBaseForm.resendFeeType" :label="1">只收产品费</el-radio>
+                  <el-radio v-model="addBaseForm.resendFeeType" :label="2">产品费+运费</el-radio>
+                  <el-radio v-model="addBaseForm.resendFeeType" :label="3">只收运费</el-radio>
+                  <el-radio v-model="addBaseForm.resendFeeType" :label="4">自定义费用</el-radio>
+                  <el-input v-show="addBaseForm.resendFeeType == 4" v-model="addBaseForm.resendFee" size="small" clearable placeholder="请输入补发费用" style="width: 140px;"></el-input>
+                  <span v-show="addBaseForm.resendFeeType == 4">USD</span>
+                  <!-- <span v-show="addBaseForm.resendFeeType == 4">{{addBaseForm.resendFeeCurrency}}</span> -->
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row  v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed' && addBaseForm.resendType == 4">
+            <el-col :span="10">
+              <el-form-item label="补发费用类型:" prop="resendType" >
+                <span style="margin-right: 20px;">{{resendFeeTypeText}}</span>
+              </el-form-item>
+            </el-col>
+            <el-col :span="10">
+              <el-form-item label="补发费用:" prop="resendType">
+                <el-input style="display: inline-block;width:100px;margin-right: 4px;" size="small" :disabled="true" v-model="addBaseForm.resendFee"></el-input>
+                <span>USD</span>
+                <!-- <span>{{addBaseForm.resendFeeCurrency}}</span> -->
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row  v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">
+            <el-col :span="20">
+              <el-form-item label="补发类型:" prop="resendType" >
+                <span>{{resendTypeText}}</span>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row v-show="addBaseForm.type == 'Refund'">
+            <el-col :span="20">
+              <el-form-item label="退款类型:" prop="refundType" >
+                <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{refundTypeTxt}}</span>
+                <div  v-else>
+                  <el-radio v-model="addBaseForm.refundType" :label="1">退全部产品费</el-radio>
+                  <el-radio v-model="addBaseForm.refundType" :label="2">退全部产品费和运费</el-radio>
+                  <el-radio v-model="addBaseForm.refundType" :label="3">退全部运费</el-radio>
+                  <el-radio v-model="addBaseForm.refundType" :label="4">全部退款（所有费用）</el-radio>
+                  <el-radio v-model="addBaseForm.refundType" :label="5">部分退款</el-radio>
+                </div>
               </el-form-item>
             </el-col>
           </el-row>
@@ -450,7 +508,7 @@
         </el-form>
       </div>
       <!-- 产品信息 -->
-      <div class="proInfoCon" v-show="addBaseForm.type !== 'Redo'">
+      <div class="proInfoCon" v-show="addBaseForm.type !== 'Redo' && addBaseForm.type !== 'Resend'">
         <p class="dividerTitClass">
           <span class="blueIcon"></span>
           产品信息
@@ -461,18 +519,33 @@
           style="width: 100%" 
           show-summary
           :summary-method="getSummaries">
-          <el-table-column label="库存SKU" align="center" prop="stockSku" width="200" :show-overflow-tooltip="true" />
-          <el-table-column label="平台sku编码(虚拟SKU)" align="center" prop="platformSku" min-width="220" :show-overflow-tooltip="true" />
+          <el-table-column label="库存SKU" align="center" prop="stockSku" width="180" :show-overflow-tooltip="true" />
+          <el-table-column label="平台sku编码(虚拟SKU)" align="center" prop="platformSku" min-width="200" :show-overflow-tooltip="true" />
           <el-table-column label="产品名称" align="center" prop="title" min-width="220" :show-overflow-tooltip="true"/>
-          <el-table-column label="数量" align="center" prop="quantity"  width="150" >
+          <el-table-column label="数量" align="center" prop="quantity"  width="120" >
             <template slot-scope="scope">
-              <el-input :disabled="visibleType == 'review' || visibleType == 'canceled' || visibleType == 'completed'" size="small" v-model="scope.row.quantity"></el-input>
+              <el-input 
+              :disabled="visibleType == 'review' || visibleType == 'canceled' || visibleType == 'completed'" 
+              size="small" 
+              v-model="scope.row.quantity"></el-input>
+            </template>
+          </el-table-column>
+          <el-table-column label="退款数量" v-if="addBaseForm.type == 'Refund' &&  addBaseForm.refundType== 5" align="center" prop="refundQuantity"  width="120">
+            <template slot-scope="scope">
+              <el-input :disabled=" visibleType == 'review' || visibleType == 'canceled' || visibleType == 'completed'" 
+              size="small" 
+              v-model="scope.row.refundQuantity"></el-input>
+            </template>
+          </el-table-column>
+          <el-table-column label="是否退运费" v-if="addBaseForm.type == 'Refund' &&  addBaseForm.refundType== 5" align="center" prop="needRefundFreight"  width="100">
+            <template slot-scope="scope">
+              <el-checkbox :disabled=" visibleType == 'review' || visibleType == 'canceled' || visibleType == 'completed'"  v-model="scope.row.needRefundFreight"></el-checkbox>
             </template>
           </el-table-column>
         </el-table>
       </div>
       <!-- 订单信息变更 -->
-      <div v-show="addBaseForm.type == 'Redo'">
+      <div v-show="addBaseForm.type == 'Redo' || addBaseForm.type == 'Resend'">
         <p class="dividerTitClass">
           <span class="blueIcon"></span>
           订单信息变更
@@ -500,11 +573,11 @@
               </template>
             </el-table-column>
           </el-table>
-          <p style="display: flex; align-items: center; margin:20px 0 30px 0;">
+          <p style="display: flex; align-items: center; margin:20px 0 30px 0;" v-show="addBaseForm.type == 'Redo'">
             <span style="width: 60px;margin-right: 10px;">地址信息</span>
             <el-input :disabled="visibleType == 'review' || visibleType == 'canceled' || visibleType == 'completed'" size="small" v-model="addBaseForm.address" placeholder="填写需要更换的地址"></el-input>
           </p>
-          <p style="display: flex; align-items: center; margin:20px 0 30px 0;">
+          <p style="display: flex; align-items: center; margin:20px 0 30px 0;" v-show="addBaseForm.type == 'Redo'">
             <span style="width: 60px;margin-right: 10px;">渠道提示</span>
             <el-input :disabled="visibleType == 'review' || visibleType == 'canceled' || visibleType == 'completed'" size="small" v-model="addBaseForm.shippingMethod" placeholder="填写需要更换的渠道"></el-input>
           </p>
@@ -680,6 +753,75 @@
       <el-button type="primary" size="small" @click="confirmInfoType()">确 定</el-button>
     </span>
   </el-dialog>
+  <!-- 导入售后弹窗 -->
+  <el-dialog 
+    title="导入售后" 
+    :visible.sync="importAfterSalesVisible" 
+    width="40%"
+    custom-class="import-dialog">
+    <div>
+      <el-form label-width="86px" :model="importForm">
+        <el-form-item label="注意：">
+          请下载指定excel模板  
+          <span style="color: #409EFF;cursor: pointer;margin-left: 12px;font-size: 14px;" @click="downloadTemplate">《下载导入模板》</span>
+          导入
+        </el-form-item>
+        <el-form-item label="客户：" prop="merchantCode">
+          <el-select v-model="importForm.merchantId" placeholder="请选择客户" clearable  filterable size="small" >
+            <el-option
+              v-for="item in merchantOptions"
+              :key="item.id"
+              :label="item.merchantCode"
+              :value="item.id"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item  label="上传文件：">
+          <el-upload 
+            :auto-upload="false" 
+            :limit="1"
+            accept=".xls, .xlsx"
+            ref="uploadRef"
+            :headers="headers"
+            :file-list="fileList"
+            :on-change="handleChange"
+            :http-request="uploadFileRequest"
+            :show-file-list = "false"
+            :action="uploadFileUrl" 
+            :multiple="false">
+            <i class="el-icon-upload"></i>
+            <div class="el-upload__text"><em>点击上传</em></div>
+            <!-- <div class="el-upload__tip" slot="tip">只能上传xls/xlsx文件</div> -->
+          </el-upload>
+        </el-form-item>
+        <div v-show="importAns.successNum >= 0">
+          <span class="blueIcon" style="margin-bottom: 13px;"></span>
+          <p style="display: inline-block; vertical-align: top;">
+            <span style="display: inline-block;font-weight: 700;">上传结果：</span> 
+            ( 成功导入：
+            <strong style="color: #67c23a;"> {{importAns.successNum}}</strong> 条;
+            失败导入：
+            <strong style="color: #f56c6c;"> {{importAns.failedNum}}</strong> 条 
+            )
+          </p>
+        </div>
+        <div v-show="importAns.failedNum > 0">
+          <span class="blueIcon" style="margin-bottom: 13px;"></span>
+          <p style="display: inline-block;font-weight: 700; vertical-align: top;">失败明细：</p>
+          <div class="failedDetail">
+            <div  v-for="item in importAns.failedDetails">
+              <p style="color: #f56c6c;padding-left: 20px;">{{item}}</p>
+            </div>
+          </div>
+          
+        </div>
+      </el-form>
+    </div>
+    <span slot="footer" class="dialog-footer">
+      <el-button size="small" @click="importAfterSalesVisible = false">关闭</el-button>
+      <el-button type="primary" size="small" @click="confirmImport">确认导入</el-button>
+    </span>
+  </el-dialog>
   </div>
 </template>
 
@@ -687,8 +829,9 @@
 import { listAfterSalesApi,listAfterSalesReasonApi,updateAfterSalesReasonApi,afterSalesReasonConApi,cancelAfterSalesApi,
         reviewAfterSalesApi,exportAfterSalesApi,createOrUpdateAfterSalesApi,getCustomerListByShopIdApi,
         getOrderListByTradeNoApi,getOrderDetailApi,getInventoryApi,getAfterSalesDetailApi,getModalTypeApi,
-        confirmAfterSalesApi} from "@/api/afterSalesManage/afterSales";
+        confirmAfterSalesApi,importExcelApi,downloadExcelApi} from "@/api/afterSalesManage/afterSales";
 import { listMerchantApi, listStoreApi } from "@/api/pub/pubApi";
+import { getToken } from "@/utils/auth";
 
 export default {
     data () {
@@ -755,6 +898,7 @@ export default {
         selectProVisible: false, // 选择产品弹窗
         createDocVisible: false, // 自动创建单据提示弹窗
         operateOrderVisible:false, // 操作订单提示弹窗
+        importAfterSalesVisible: false, // 导入售后单弹窗
         afterSalesReaVisible: false, // 售后原因设置
         mulConfirmTableData: [], // 批量确认弹窗表格数据
         active: 0, // 步骤条当前步骤
@@ -777,7 +921,13 @@ export default {
           type: '', // 售后类型
           status: '',
           reviewNote: '',
-          redeliveryFee: 7.5
+          redeliveryFee: 7.5,
+          refundType: 1, //退款类型
+          needRefundFreight: '', // 是否需要退款运费
+          resendFeeType:  1, // 补发费用类型
+          resendType: 1, // 补发类型
+          resendFee: 0,// 补发费用
+          resendFeeCurrency: 'USD', // 补发费用币种
         }, // 新增基础信息表单数据
         baseInfoRules: {
           type: [
@@ -800,6 +950,15 @@ export default {
           ],
           redeliveryFee: [
             { required: false, message: '请输入重派费', trigger: 'blur' }
+          ],
+          refundType: [
+            { required: false, message: '请选择退款类型', trigger: 'blur' }
+          ],
+          resendFeeType: [
+            { required: false, message: '请选择补发费用类型', trigger: 'blur' }
+          ],
+          resendType: [
+            { required: false, message: '请选择补发类型', trigger: 'blur' }
           ]
         }, // 新增基础信息表单验证规则
         proInfoTableData: [], // 产品信息表格数据
@@ -876,6 +1035,21 @@ export default {
         madolNum: '', // 类型弹窗个数
         isVerify: '', // 是否需要验证
         scrollPosition: 0,
+        // needRefundFreight: false, // 是否需要退运费
+        // refundQuantity: 0, // 退款数量
+        uploadFileUrl: process.env.VUE_APP_BASE_API + "/admin/afterSale/import", // 上传服务器地址
+        headers: {
+          Token: getToken(),
+        },
+        importForm:{
+          merchantId: '',
+        },
+        importAns:{
+          "successNum": -1,
+          "failedNum": -1,
+          "failedDetails": []
+        },
+        fileList:[]
       }
     },
     methods: {
@@ -923,27 +1097,6 @@ export default {
           this.total = parseInt(res.data.total)
           this.loading = false
         });
-      },
-      getList1() {
-        if(!this.dateRange1){
-          this.queryParams.gmtCreateBefore = ''
-          this.queryParams.gmtCreateAfter = ''
-        } else if(!this.dateRange2) {
-          this.queryParams.reviewAtBefore = ''
-          this.queryParams.reviewAtAfter = ''
-        } else {
-          this.queryParams.gmtCreateBefore = this.dateRange1[0]
-          this.queryParams.gmtCreateAfter = this.dateRange1[1]
-          this.queryParams.reviewAtBefore = this.dateRange2[0]
-          this.queryParams.reviewAtAfter = this.dateRange2[1]
-        }
-        this.loading = true
-        listAfterSalesApi(this.queryParams).then(res => {
-          this.afterSalesList = res.data.records
-          this.total = parseInt(res.data.total)
-          this.loading = false
-        })
-        // this.scrollToPosition()
       },
       // 获取店铺列表
       getStoreOptions(){
@@ -1031,6 +1184,7 @@ export default {
         this.addBaseForm.afterSaleOrderNo = ''
         this.addBaseForm.id = ''
         this.isVerify = ''
+        this.addBaseForm.resendFee = ''
         this.addBaseForm.items = []
         this.updateProTableData = [] // 清空redo类型商品信息列表
         this.selectProTableData = [] // 清空redo类型商品库存列表
@@ -1283,8 +1437,6 @@ export default {
           this.addAfterSalesVisible = false
           this.handleQuery()
         })
-        
-        
       },
       //导出
       exportExcel(){
@@ -1298,24 +1450,77 @@ export default {
           cancelButtonText: "取消",
           type: "warning"
         }) .then(function() {
-          //that.downloadNew('/admin/afterSale/outputExcel', that.queryParams)
           exportAfterSalesApi(that.queryParams).then(res => {
-            console.log(res)
-            let blob = new Blob([res], {
-              type: 'application/vnd.ms-excel'
-            });
-            console.log(blob)
-            let a = document.createElement('a');
-            let href = window.URL.createObjectURL(blob);
-            a.href = href;
-            a.download = '售后单导出.xlsx'
-            // a.setAttribute('download', 'fileName')
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a); 
-            window.URL.revokeObjectURL(href);
+            // console.log(res)
+            // let blob = new Blob([res], {
+            //   type: 'application/vnd.ms-excel'
+            // });
+            // console.log(blob)
+            // let a = document.createElement('a');
+            // let href = window.URL.createObjectURL(blob);
+            // a.href = href;
+            // a.download = '售后单导出.xlsx'
+            // // a.setAttribute('download', 'fileName')
+            // document.body.appendChild(a);
+            // a.click();
+            // document.body.removeChild(a); 
+            // window.URL.revokeObjectURL(href);
+            that.exportFile(res, '售后单导出.xlsx', 'application/vnd.ms-excel')
           })
         })
+      },
+      // 导入
+      importExcel(){
+        this.importForm.merchantId = ''
+        this.fileList = []
+        this.importAns = {
+            "successNum": -1,
+            "failedNum": -1,
+            "failedDetails": []
+        } 
+        this.importAfterSalesVisible = true
+      },
+      // 文件上传自定义
+      uploadFileRequest(param){
+        if(param.file == null){
+          this.$message.error("请选择文件")
+          return
+        }
+        const formData = new FormData()
+        formData.append('file', param.file)
+        importExcelApi(formData,this.importForm.merchantId).then(res => {
+          ({ ...res.data }) && Object.assign(this.importAns, res.data)
+          if(this.importAns.successNum > 0){
+            this.handleQuery()
+          }
+        })
+      },
+      handleChange(file, fileList){
+        this.fileList = fileList
+      },
+      // 确认导出
+      confirmImport(){
+        if (this.importForm.merchantId == '') {
+          this.$message.error("请选择客户")
+          return
+        }
+        if(this.fileList.length == 0){
+          this.$message.error('请选择文件')
+        }
+        this.$refs.uploadRef.submit()
+      },
+      // 下载导出模板
+      downloadTemplate(){
+        // downloadExcelApi().then(res => {
+        //   this.exportFile(res, '售后单导入模板.xlsx', 'application/vnd.ms-excel;charset=utf-8')
+        // })
+        // window.open(process.env.VUE_APP_BASE_API + '/admin/afterSale/tempDownload','_blank')
+        const a = document.createElement('a')
+        a.href = process.env.VUE_APP_BASE_API + '/admin/afterSale/tempDownload'
+        a.download = '售后单导入模板.xlsx'
+        document.body.appendChild(a)
+        a.click()
+        document.body.removeChild(a)
       },
       // 售后单详情
       toDetail(row){
@@ -1532,6 +1737,9 @@ export default {
             if(this.addBaseForm.type == 'Redo') {
               this.addBaseForm.items = this.updateProTableData
             }
+            this.addBaseForm.items.map(item => {
+              item.refundQuantity = Number(item.refundQuantity)
+            })
             console.log(this.addBaseForm,'创建参数')
             createOrUpdateAfterSalesApi(this.addBaseForm).then(res => {
               if(funcName != 'update'){
@@ -1588,19 +1796,17 @@ export default {
         } else {
           this.baseInfoRules.redeliveryFee[0].required = false
         }
+        if(val == 'Refund'){
+          this.baseInfoRules.refundType[0].required = true
+        } else {
+          this.baseInfoRules.refundType[0].required = false
+        }
+        if(val == 'Resend'){
+          this.baseInfoRules.resendType[0].required = true
+        }  else {
+          this.baseInfoRules.resendType[0].required = false
+        }
       },
-      // 记录当前滚动位置
-      // handleScroll() {
-      //   this.scrollPosition = window.pageYOffset || document.documentElement.scrollTop;
-      //   console.log(this.scrollPosition,'表格当前的位置信息')
-      // },
-      // 在数据加载完成后恢复滚动位置
-      // scrollToPosition() {
-      //   this.$nextTick(() => {
-      //     console.log(window.scrollTo, '浏览器')
-      //     window.scrollTo(0, this.scrollPosition)
-      //   })
-      // },
     },
     computed: {
       statusText(){
@@ -1614,10 +1820,58 @@ export default {
          case '4':
            return '已作废'
        }
+      },
+      refundTypeTxt(){
+        switch(this.addBaseForm.refundType){
+          case 1:
+           return '退全部产品费'
+          case 2:
+            return '退全部产品费和运费'
+          case 3:
+            return '退全部运费'
+          case 4:
+            return '全部退款(所有费用)'
+          case 5:
+            return '部分退款'
+        }
+      },
+      // 补发类型
+      resendTypeText(){
+        switch(this.addBaseForm.resendType){
+          case 1:
+           return '免费补发（不扣客户库存）'
+          case 2:
+            return '收费补发（全部费用）'
+          case 3:
+            return '客户自购产品免费补发（扣客户库存）'
+          case 4:
+            return '收费补发'
+        }
+      },
+      resendFeeTypeText(){
+        switch(this.addBaseForm.resendFeeType){
+          case 1:
+           return '只收产品费'
+          case 2:
+            return '产品费+运费'
+          case 3:
+            return '只收运费'
+          case 4:
+            return '自定义费用'
+        }
       }
     },
     mounted () {
       // window.addEventListener('scroll', this.handleScroll)
+    },
+    watch: {
+    'addBaseForm.resendType': function (newVal) {
+        if(newVal == 4){
+          this.baseInfoRules.resendFeeType[0].required = true
+        } else {
+          this.baseInfoRules.resendFeeType[0].required = false
+        }
+      }
     },
     created () {
       this.getMerchantOptions()
@@ -1696,5 +1950,27 @@ export default {
 .vertical-radio{
   display: block;
   margin: 10px 0;
+}
+.import-dialog ::v-deep .el-dialog__body{
+  padding-bottom: 0!important;
+}
+.failedDetail{
+  /* border: 1px solid  #DCDFE6; */
+  max-height: 300px;
+  overflow-y: scroll;
+}
+.failedDetail::-webkit-scrollbar {
+  width: 4px;
+  height: 5px; 
+}
+/* 定义滚动条轨道的颜色和背景 */
+.failedDetail::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+/* 定义滚动条滑块的颜色和背景 */
+.failedDetail::-webkit-scrollbar-thumb {
+  background-color: #888;
+  border-radius: 4px;
 }
 </style>
