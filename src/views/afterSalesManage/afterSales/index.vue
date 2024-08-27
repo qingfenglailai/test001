@@ -468,7 +468,7 @@
               </el-form-item>
             </el-col>
           </el-row>
-          <el-row  v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">
+          <el-row  v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed' && addBaseForm.type == 'Resend'">
             <el-col :span="20">
               <el-form-item label="补发类型:" prop="resendType" >
                 <span>{{resendTypeText}}</span>
