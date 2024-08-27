@@ -819,7 +819,7 @@
     </div>
     <span slot="footer" class="dialog-footer">
       <el-button size="small" @click="importAfterSalesVisible = false">关闭</el-button>
-      <el-button type="primary" size="small" @click="confirmImport">确认导入</el-button>
+      <el-button v-show="isShowImportBtn" type="primary" size="small" @click="confirmImport">确认导入</el-button>
     </span>
   </el-dialog>
   </div>
@@ -1049,7 +1049,8 @@ export default {
           "failedNum": -1,
           "failedDetails": []
         },
-        fileList:[]
+        fileList:[],
+        isShowImportBtn: true, //导入按钮是否显示
       }
     },
     methods: {
@@ -1478,6 +1479,7 @@ export default {
             "failedNum": -1,
             "failedDetails": []
         } 
+        this.isShowImportBtn = true
         this.importAfterSalesVisible = true
       },
       // 文件上传自定义
@@ -1490,8 +1492,12 @@ export default {
         formData.append('file', param.file)
         importExcelApi(formData,this.importForm.merchantId).then(res => {
           ({ ...res.data }) && Object.assign(this.importAns, res.data)
-          if(this.importAns.successNum > 0){
+          if(this.importAns.successNum > 0 && this.importAns.failedNum == 0){
+            this.$message.success('导入成功')
+            this.importAfterSalesVisible = false
             this.handleQuery()
+          } else {
+            this.isShowImportBtn = false
           }
         })
       },
