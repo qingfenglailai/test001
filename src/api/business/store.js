@@ -32,3 +32,19 @@ export function forbidStore(storeId) {
     method: 'post'
   })
 }
+
+export function currencySet(cmd){
+  return request({
+    url:`/admin/store/currencySet`,
+    method: 'post',
+    data: cmd
+  })
+}
+
+export function listByMerchantIds(data) {
+  return request({
+    url: '/admin/store/listByMerchantIds',
+    method: 'post',
+    data: data
+  })
+}

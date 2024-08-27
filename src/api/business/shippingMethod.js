@@ -1,6 +1,13 @@
 import request from '@/utils/request'
 
 // 查询库存列表分页
+export function pageShippingMethod(query) {
+  return request({
+    url: '/admin/shippingMethod/page',
+    method: 'get',
+    params: query
+  })
+}
 export function listShippingMethod(query) {
   return request({
     url: '/admin/shippingMethod/list',
