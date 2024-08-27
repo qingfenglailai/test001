@@ -20,7 +20,7 @@ import './assets/icons' // icon
 import './permission' // permission control
 import { getDicts } from "@/api/system/dict/data";
 import { getConfigKey } from "@/api/system/config";
-import { parseTime, resetForm, addDateRange, selectDictLabel, selectDictLabels, download,downloadNew, handleTree } from "@/utils/rice";
+import { parseTime, resetForm, addDateRange, selectDictLabel, selectDictLabels, download,downloadNew,exportFile, handleTree } from "@/utils/rice";
 import Pagination from "@/components/Pagination";
 // 自定义表格工具扩展
 import RightToolbar from "@/components/RightToolbar"
@@ -35,6 +35,7 @@ Vue.prototype.selectDictLabel = selectDictLabel
 Vue.prototype.selectDictLabels = selectDictLabels
 Vue.prototype.download = download
 Vue.prototype.downloadNew = downloadNew
+Vue.prototype.exportFile = exportFile
 Vue.prototype.handleTree = handleTree
 Vue.prototype._ = Lodash // Lodash 全局
 

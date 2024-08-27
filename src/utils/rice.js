@@ -117,6 +117,19 @@ export function downloadNew(apiUrl, ps) {
 	window.location.href = baseURL + apiUrl + '?' + t
 }
 
+// 导出文件
+export function exportFile(data, fileName, mimeType) {
+  const blob = new Blob([data], { type: mimeType })
+  const a = document.createElement('a')
+  const href = window.URL.createObjectURL(blob)
+  a.href = href
+  a.download = fileName
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  window.URL.revokeObjectURL(href)
+}
+
 // 字符串格式化(%s )
 export function sprintf(str) {
 	var args = arguments, flag = true, i = 1;
