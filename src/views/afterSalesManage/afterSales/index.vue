@@ -757,7 +757,7 @@
   <el-dialog 
     title="导入售后" 
     :visible.sync="importAfterSalesVisible" 
-    width="36%"
+    width="40%"
     custom-class="import-dialog">
     <div>
       <el-form label-width="86px" :model="importForm">
@@ -808,9 +808,12 @@
         <div v-show="importAns.failedNum > 0">
           <span class="blueIcon" style="margin-bottom: 13px;"></span>
           <p style="display: inline-block;font-weight: 700; vertical-align: top;">失败明细：</p>
-          <div style="padding-top: -20px;"  v-for="item in importAns.failedDetails">
-            <p style="color: #f56c6c;padding-left: 20px;">{{item}}</p>
+          <div class="failedDetail">
+            <div  v-for="item in importAns.failedDetails">
+              <p style="color: #f56c6c;padding-left: 20px;">{{item}}</p>
+            </div>
           </div>
+          
         </div>
       </el-form>
     </div>
@@ -1044,12 +1047,7 @@ export default {
         importAns:{
           "successNum": -1,
           "failedNum": -1,
-          "failedDetails": [
-              "第2行失败：shopify店铺不能为空",
-              "第3行失败：shopify店铺不能为空",
-              "第3行失败：shopify店铺不能为空",
-              "第3行失败：shopify店铺不能为空",
-          ]
+          "failedDetails": []
         },
         fileList:[]
       }
@@ -1491,18 +1489,10 @@ export default {
         const formData = new FormData()
         formData.append('file', param.file)
         importExcelApi(formData,this.importForm.merchantId).then(res => {
-          res.data = {
-              "successNum": 2,
-              "failedNum": 12,
-              "failedDetails": [
-                  "第2行失败：shopify店铺不能为空"
-              ]
-          };
           ({ ...res.data }) && Object.assign(this.importAns, res.data)
           if(this.importAns.successNum > 0){
             this.handleQuery()
           }
-          console.log(this.importAns,'失败详情')
         })
       },
       handleChange(file, fileList){
@@ -1963,5 +1953,24 @@ export default {
 }
 .import-dialog ::v-deep .el-dialog__body{
   padding-bottom: 0!important;
+}
+.failedDetail{
+  /* border: 1px solid  #DCDFE6; */
+  max-height: 300px;
+  overflow-y: scroll;
+}
+.failedDetail::-webkit-scrollbar {
+  width: 4px;
+  height: 5px; 
+}
+/* 定义滚动条轨道的颜色和背景 */
+.failedDetail::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+/* 定义滚动条滑块的颜色和背景 */
+.failedDetail::-webkit-scrollbar-thumb {
+  background-color: #888;
+  border-radius: 4px;
 }
 </style>
