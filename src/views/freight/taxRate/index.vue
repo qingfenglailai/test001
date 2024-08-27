@@ -7,14 +7,6 @@
       v-show="showSearch"
     >
       <el-form-item label="国家：" prop="countryCode">
-        <!-- <el-input
-          v-model="queryParams.countryCode"
-          placeholder="请输入国家编码"
-          clearable
-          size="small"
-          @keyup.enter.native="handleQuery"
-        /> -->
-
         <el-select
           style="width: 230px"
           v-model="queryParams.countryCode"
@@ -68,10 +60,10 @@
           >初始化汇率表</el-button
         >
       </el-col> -->
-      <right-toolbar
+      <!-- <right-toolbar
         :showSearch.sync="showSearch"
         @queryTable="getList"
-      ></right-toolbar>
+      ></right-toolbar> -->
     </el-row>
 
     <el-table v-loading="loading" :data="rateList" :row-class-name="rowActive">
@@ -167,9 +159,10 @@
       />
       <el-table-column
         label="操作"
+        fixed="right"
         align="center"
         class-name="small-padding fixed-width"
-        min-width="200"
+        min-width="120"
       >
         <template slot-scope="scope">
           <el-button
@@ -218,7 +211,7 @@
       <el-form
         :rules="addRules"
         :model="formDate"
-        ref="form"
+        ref="addForm"
         label-width="100px"
       >
         <el-form-item label="国家:" prop="countryCode">
@@ -243,18 +236,6 @@
             </el-option>
           </el-select>
         </el-form-item>
-        <!-- <el-form-item label="地区:" prop="region">
-          <div class="itemValue balance">
-            <el-select
-              style="width:230px"
-              v-model="formDate.region"
-              placeholder="请选择地区"
-              clearable
-            >
-              <el-option label="/" value="/"></el-option>
-            </el-select>
-          </div>
-        </el-form-item> -->
         <el-form-item label="增值税税率:" prop="vat">
           <div class="itemValue">
             <el-input
@@ -299,7 +280,7 @@
       </el-form>
       <span slot="footer" class="dialog-footer">
         <el-button @click="handleClose">取 消</el-button>
-        <el-button type="primary" @click="submitForm">确认</el-button>
+        <el-button type="primary" @click="submitForm" :loading="loadingBtn">确认</el-button>
       </span>
     </el-dialog>
   </div>
@@ -322,6 +303,7 @@ export default {
       title: "",
       // 遮罩层
       loading: true,
+      loadingBtn: false,
       // 显示搜索条件
       showSearch: true,
       // 总条数
@@ -408,7 +390,7 @@ export default {
     // 新增
     async submitForm() {
       try {
-        await this.$refs.queryForm.validate();
+        await this.$refs.addForm.validate();
         const { id, countryCode, remark, tax, vat, extraTax } = this.formDate;
         if (!id) {
           const obj = {
@@ -418,18 +400,23 @@ export default {
             vat,
             extraTax
           };
+          this.loadingBtn = true;
           await taxRateAdd(obj);
           this.$message.success("添加成功");
+          this.loadingBtn = false;
         } else {
+          this.loadingBtn = true;
           const obj = { tax, id, remark, countryCode, vat, extraTax };
           await taxRateEdit(obj);
           this.$message.success("编辑成功");
+          this.loadingBtn = false;
         }
 
         this.getList();
         this.handleClose();
       } catch (error) {
         console.log(error);
+        this.loadingBtn = false;
       }
     },
     // 捕获关闭弹窗
@@ -437,7 +424,7 @@ export default {
       this.open = false;
       this.$nextTick(() => {
         this.reset();
-        this.$refs.queryForm.clearValidate();
+        this.$refs.addForm.clearValidate();
       });
     },
     // 删除汇率
@@ -450,36 +437,6 @@ export default {
         console.log(error);
       }
     },
-    // 点击编辑
-    // async handleInputBlur(scope) {
-    //   const index = scope.$index;
-    //   if (this.editInput === scope.row.tax || scope.row.tax === "") {
-    //     this.$set(scope.row, "tax", this.editInput);
-    //     this.rateList[index].edit = false;
-    //     return;
-    //   } else {
-    //     const { tax, id, remark, countryCode } = scope.row;
-    //     await taxRateEdit({
-    //       tax,
-    //       id,
-    //       remark,
-    //       countryCode
-    //     });
-    //     this.$message.success("编辑成功");
-    //     this.getList();
-    //     this.rateList[index].edit = false;
-    //   }
-    // },
-    // 获取焦点
-    // editRate(scope) {
-    //   this.editInput = scope.row.tax;
-    //   const index = scope.$index;
-    //   const ipt = "editInput_" + index;
-    //   this.rateList[index].edit = true;
-    //   this.$nextTick(() => {
-    //     this.$refs[ipt].focus();
-    //   });
-    // },
     // 编辑弹窗
     editRate(scope) {
       const { tax, id, remark, countryCode, vat, extraTax } = scope.row;
