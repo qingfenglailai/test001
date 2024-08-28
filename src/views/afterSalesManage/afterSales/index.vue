@@ -923,7 +923,7 @@ export default {
           reviewNote: '',
           redeliveryFee: 7.5,
           refundType: 1, //退款类型
-          needRefundFreight: '', // 是否需要退款运费
+          // needRefundFreight: '', // 是否需要退款运费
           resendFeeType:  1, // 补发费用类型
           resendType: 1, // 补发类型
           resendFee: 0,// 补发费用
@@ -1035,8 +1035,6 @@ export default {
         madolNum: '', // 类型弹窗个数
         isVerify: '', // 是否需要验证
         scrollPosition: 0,
-        // needRefundFreight: false, // 是否需要退运费
-        // refundQuantity: 0, // 退款数量
         uploadFileUrl: process.env.VUE_APP_BASE_API + "/admin/afterSale/import", // 上传服务器地址
         headers: {
           Token: getToken(),
