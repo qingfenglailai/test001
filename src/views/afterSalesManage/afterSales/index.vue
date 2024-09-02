@@ -449,8 +449,7 @@
                   <el-radio v-model="addBaseForm.resendFeeType" :label="3">只收运费</el-radio>
                   <el-radio v-model="addBaseForm.resendFeeType" :label="4">自定义费用</el-radio>
                   <el-input v-show="addBaseForm.resendFeeType == 4" v-model="addBaseForm.resendFee" size="small" clearable placeholder="请输入补发费用" style="width: 140px;"></el-input>
-                  <span v-show="addBaseForm.resendFeeType == 4">USD</span>
-                  <!-- <span v-show="addBaseForm.resendFeeType == 4">{{addBaseForm.resendFeeCurrency}}</span> -->
+                 <span v-show="addBaseForm.resendFeeType == 4">{{addBaseForm.resendFeeCurrency}}</span>
               </el-form-item>
             </el-col>
           </el-row>
@@ -463,8 +462,7 @@
             <el-col :span="10">
               <el-form-item label="补发费用:" prop="resendType">
                 <el-input style="display: inline-block;width:100px;margin-right: 4px;" size="small" :disabled="true" v-model="addBaseForm.resendFee"></el-input>
-                <span>USD</span>
-                <!-- <span>{{addBaseForm.resendFeeCurrency}}</span> -->
+               <span>{{addBaseForm.resendFeeCurrency}}</span>
               </el-form-item>
             </el-col>
           </el-row>
@@ -830,7 +828,7 @@ import { listAfterSalesApi,listAfterSalesReasonApi,updateAfterSalesReasonApi,aft
         reviewAfterSalesApi,exportAfterSalesApi,createOrUpdateAfterSalesApi,getCustomerListByShopIdApi,
         getOrderListByTradeNoApi,getOrderDetailApi,getInventoryApi,getAfterSalesDetailApi,getModalTypeApi,
         confirmAfterSalesApi,importExcelApi,downloadExcelApi} from "@/api/afterSalesManage/afterSales";
-import { listMerchantApi, listStoreApi } from "@/api/pub/pubApi";
+import { listMerchantApi, listStoreApi, listCurrencyApi } from "@/api/pub/pubApi";
 import { getToken } from "@/utils/auth";
 
 export default {
@@ -1107,6 +1105,12 @@ export default {
       getMerchantOptions(){
         listMerchantApi().then(res => {
           this.merchantOptions = res.data
+        })
+      },
+      // 获取币种
+      getCurrencyOptions(id){
+        listCurrencyApi(id).then(res => {
+          this.addBaseForm.resendFeeCurrency = res.data
         })
       },
       // 获取售后原因下拉列表
@@ -1639,6 +1643,7 @@ export default {
           this.addBaseForm.merchantCode = res.data.merchantCode
           this.addBaseForm.merchantId = res.data.id
         })
+        this.getCurrencyOptions(storeId)
       },
       // 平台交易号和订单号联动
       outerOrderNoBlur(){
