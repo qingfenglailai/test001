@@ -130,6 +130,42 @@ export function exportFile(data, fileName, mimeType) {
   window.URL.revokeObjectURL(href)
 }
 
+// 排除对象某些属性不为空验证
+export function checkRequiredFields(obj, excludeFields) {
+  const keys = Object.keys(obj)
+  const requiredKeys = keys.filter(key => !excludeFields.includes(key))
+  const result = requiredKeys.some(key => {
+    if (typeof obj[key] === 'string') {
+      return obj[key] !== ''
+    } else if (Array.isArray(obj[key])) {
+      return obj[key].length > 0
+    }
+    return false
+  })
+  return result
+}
+
+// 规范化查询参数
+export function convertArraysToStrings(obj) {
+  Object.keys(obj).forEach(key => {
+    if (Array.isArray(obj[key])) {
+      obj[key] = obj[key].length > 0 ? obj[key].join(',') : ''
+      // obj[key] = obj[key].join(',')
+    }
+  })
+}
+
+// 格式化日期
+export function updateDateRange(startDateKey, endDateKey) {
+  if (!this.dateRange || this.dateRange.length === 0) {
+    this.queryParams[startDateKey] = ''
+    this.queryParams[endDateKey] = ''
+  } else {
+    this.queryParams[startDateKey] = this.dateRange[0]
+    this.queryParams[endDateKey] = this.dateRange[1]
+  }
+}
+
 // 字符串格式化(%s )
 export function sprintf(str) {
 	var args = arguments, flag = true, i = 1;

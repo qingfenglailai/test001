@@ -23,3 +23,11 @@ export function listCurrencyApi(storeId) {
     method: 'get',
   })
 }
+
+// 运费模板
+export function listShipTplApi() {
+  return request({
+    url: '/system/shipTplV3/all',
+    method: 'get',
+  })
+}
