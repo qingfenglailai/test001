@@ -15,3 +15,11 @@ export function listStoreApi() {
     method: 'get',
   })
 }
+
+// 获取币种
+export function listCurrencyApi(storeId) {
+  return request({
+    url: `/system/customer/getDefaultCurrencyByStoreId?storeId=${storeId}`,
+    method: 'get',
+  })
+}
