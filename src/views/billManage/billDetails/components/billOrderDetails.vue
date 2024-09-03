@@ -13,7 +13,7 @@
       </el-form-item>
       <el-form-item >
         <el-row>
-          <el-col :span="10">
+          <el-col :span="8">
             <el-dropdown  
             @command="(cmd,...args) => this.handleCommand(cmd,'skuType' )">
               <span class="el-dropdown-link">
@@ -29,7 +29,7 @@
               </el-dropdown-menu>
             </el-dropdown>
           </el-col>
-          <el-col :span="14">
+          <el-col :span="16">
             <el-input
               v-model.trim="queryParams.sku"
               placeholder="请输入对应SKU"
@@ -52,7 +52,7 @@
       </el-form-item>
       <el-form-item >
         <el-row>
-          <el-col :span="10">
+          <el-col :span="8">
             <el-dropdown @command="(cmd,...args) => this.handleCommand(cmd,'orderNoType' )">
               <span class="el-dropdown-link">
                {{labelObj.orderNoType }}<i class="el-icon-arrow-down el-icon--right"></i>
@@ -67,7 +67,7 @@
               </el-dropdown-menu>
             </el-dropdown>
           </el-col>
-          <el-col :span="14">
+          <el-col :span="16">
             <el-input
               v-model.trim="queryParams.number"
               placeholder="请输入对应SKU"
@@ -89,7 +89,7 @@
           <el-option
             v-for="item in shipTplOptions"
             :key="item.id"
-            :label="item.shipTplId"
+            :label="item.name"
             :value="item.id"
           />
         </el-select>
@@ -104,8 +104,39 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label-width="120px" label="结算情况" prop="isFirstAppear">
-        <el-select v-model="queryParams.isFirstAppear" placeholder="请选择结算情况" clearable size="small">
+      <el-form-item >
+        <el-row>
+          <el-col :span="8">
+            <el-dropdown @command="(cmd,...args) => this.handleCommand(cmd,'timeType' )">
+              <span class="el-dropdown-link">
+               {{labelObj.timeType }}<i class="el-icon-arrow-down el-icon--right"></i>
+              </span>
+              <el-dropdown-menu slot="dropdown">
+                <el-dropdown-item 
+                  v-for="item in selectTimeTypes" 
+                  :key="item.command" 
+                  :command="item">
+                  {{ item.label }}
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </el-dropdown>
+          </el-col>
+          <el-col :span="16">
+            <el-date-picker
+              v-model="dateRange"
+              size="small"
+              style="width: 230px"
+              value-format="yyyy-MM-dd"
+              type="daterange"
+              range-separator="-"
+              start-placeholder="开始日期"
+              end-placeholder="结束日期"
+            ></el-date-picker>
+          </el-col>
+        </el-row>
+      </el-form-item>
+      <el-form-item label-width="120px" label="结算情况" prop="billAbnormal">
+        <el-select v-model="queryParams.billAbnormal" placeholder="请选择结算情况" clearable size="small">
           <el-option label="结算正常" value="1"></el-option>
           <el-option label="结算异常" value="0"></el-option>
         </el-select>
@@ -123,7 +154,7 @@
     </el-form>
     <!--  功能按钮区 -->
     <div style="margin: 10px 0 30px 0;">
-      <el-button type="primary" plain  size="mini">生成账单</el-button>
+      <el-button type="primary" plain  size="mini" @click="generateBill">生成账单</el-button>
       <el-button type="primary" plain  size="mini">手动重算账单</el-button>
       <el-button type="primary" plain  size="mini">手动同步订单</el-button>
       <el-button type="primary" plain  size="mini">标记无效</el-button>
@@ -193,7 +224,7 @@
           <span v-else>{{scope.row.weightFinal}}</span>
         </template>
       </el-table-column>
-      <el-table-column label="发货方式|单号"  align="center" width="220">
+      <el-table-column label="发货方式"  align="center" width="220">
         <template slot-scope="scope">
           <el-select v-if="scope.row.isEditing" v-model="scope.row.shippingMethod" placeholder="请选择渠道">
             <el-option
@@ -204,9 +235,9 @@
             </el-option>
           </el-select>
           <span v-else>{{scope.row.shippingMethod}}</span><br/>
-          <span style="display: inline-block;margin-top: 10px;">{{scope.row.trackNo}}</span>
         </template>
       </el-table-column>
+      <el-table-column label="物流单号"  align="center" prop="trackNo" width="180" :show-overflow-tooltip="true"/>
       <el-table-column label="运费模板"  align="center" width="220">
         <template slot-scope="scope">
           <el-select v-if="scope.row.isEditing" v-model="scope.row.shipTpl" placeholder="请选择运费模板">
@@ -274,11 +305,8 @@
         </template>
       </el-table-column>
       <el-table-column label="总费用"  align="center" prop="totalCost">
-        <template slot-scope="scope">
-          <div>
-            <!-- {{scope.row.productCost + scope.row.packingCost}} -->
-          </div>
-        </template>
+        <!-- <template slot-scope="scope">
+        </template> -->
       </el-table-column>
       <el-table-column label="采购利润|利润率"  align="center" width="220"  :show-overflow-tooltip="true">
         <template slot-scope="scope">
@@ -302,8 +330,8 @@
         <template slot-scope="scope">
           <el-button size="mini" type="text" @click="edit(scope.row)">{{scope.row.isEditing ? '保存' : '编辑'}}</el-button>
           <el-button size="mini" type="text">生成一口价模板</el-button>
-          <el-button size="mini" type="text">标记无效</el-button>
-        </template>
+          <el-button size="mini" type="text" @click="markInvalidHandle(scope.row)">标记无效</el-button>
+        </template> 
       </el-table-column>
     </el-table>
     <!-- 分页 -->
@@ -320,7 +348,7 @@
 <script>
 
 import { billOrderApi } from '@/api/billManage/billDetails'
-import { listMerchantApi, listStoreApi } from "@/api/pub/pubApi";
+import { listMerchantApi, listStoreApi,listShipTplApi } from "@/api/pub/pubApi";
 
 export default {
     data () {
@@ -333,11 +361,11 @@ export default {
           cusId: '',
           skuType: '1', // 1:库存sku 2.平台sku
           storeId: '',
-          orderNoType: '', // 1:订单号，2物流单号，3 平台单号
+          orderNoType: '1', // 1:订单号，2物流单号，3 平台单号
           isFirstAppear: '',
           shipTplId: '',
           shippingMethod: '',
-          timeType: '', // 时间类型 1审核时间 2 付款时间
+          timeType: '1', // 时间类型 1审核时间 2 付款时间
           billAbnormal: '',
           hasGoods: '',
           sku: '', // sku值
@@ -350,14 +378,23 @@ export default {
         shipMethodOptions:[], // 发货方式
         tableData:[
           {cusCode: 'tom',
-          weight: 200,
-          trackNo: 12334,
-          shippingMethod: 'G6666',
-          declarePrice:999,
-          tax: 4,
-          taxProfit: 8,
-          taxExchangeRage: 9,
-        }
+            weight: 200,
+            trackNo: 12334,
+            shippingMethod: 'G6666',
+            declarePrice:999,
+            tax: 4,
+            taxProfit: 8,
+            taxExchangeRage: 9,
+          },
+          {cusCode: 'tom33',
+            weight: 700,
+            trackNo: 12334,
+            shippingMethod: 'G6886',
+            declarePrice:999,
+            tax: 4,
+            taxProfit: 8,
+            taxExchangeRage: 9,
+          }
         ], // 列表数据
         shippingMethodList:[
           {id: 1,name: '顺丰'},
@@ -373,23 +410,29 @@ export default {
           { label: '物流单号', command: '2'},
           { label: '平台单号', command: '3'},
         ],
+        selectTimeTypes:[
+          { label: '审核时间', command: '1'},
+          { label: '付款时间', command: '2'},
+        ],
         labelObj:{
           skuType: '库存SKU',
           orderNoType: '订单号',
+          timeType: '审核时间',
         },
+        dateRange:[], // 审核、付款时间数据
         activeName:'', // tab切换
+        multipleSelection:[],
       }
     },
     methods: {
       getList(){
+        this.updateDateRange('occurdateTimeStart','occurdateTimeEnd')
         console.log(this.queryParams)
         // billOrderApi().then(res => {
         //   console.log(res)
         //   this.tableData = res.data.records.map(obj =>({...obj, isEditing:false}))
         // })
         this.tableData = this.tableData.map(obj =>({...obj, isEditing:false}))
-        console.log(this.tableData)
-
       },
       handleQuery() {
         this.queryParams.current = 1
@@ -397,6 +440,8 @@ export default {
       },
       resetQuery() {
         this.resetForm("queryForm")
+        this.queryParams.occurdateTimeStart = ''
+        this.queryParams.occurdateTimeEnd = ''
         this.handleQuery()
       },
       // 获取商户列表
@@ -413,29 +458,56 @@ export default {
       },
       // 获取运费模板列表
       getShipTplOptions(){
+        listShipTplApi().then(res => {
+          this.shipTplOptions = res.data
+        })
       },
       handleClick(){
-        // this.queryParams.status = tab._props.name
-        // this.handleQuery()
+        this.queryParams.status = tab._props.name
+        this.handleQuery()
       },
       handleCommand(command,p1){
         this.labelObj[p1] = command.label
         this.queryParams[p1] = command.command
       },
-      handleSelectionChange(){
-
+      handleSelectionChange(data){
+        console.log(data, '多选')
+        this.multipleSelection = data
+      },
+      // 生成账单
+      generateBill(){
+        this.updateDateRange('occurdateTimeStart','occurdateTimeEnd')
+        this.convertArraysToStrings(this.queryParams)
+        for (const key in this.queryParams) {
+        if (this.queryParams[key] == '') {
+            delete this.queryParams[key]
+          }
+        }
+        const excludeFields = ['current', 'size', 'skuType', 'orderNoType', 'timeType']
+        const result = this.checkRequiredFields(this.queryParams, excludeFields)
+        if(this.multipleSelection.length == 0){
+          if(result){
+            console.log('传this.queryParams掉接口')
+          }else{
+            this.$message.warning('请选择要生成账单的订单')
+          }
+        } else {
+          console.log('传selsection掉接口')
+        }
       },
       // 列表数据编辑  true save    false edit
       edit(row){
-         console.log(row.isEditing)
+        // console.log(row.isEditing)
         if(row.isEditing){
           console.log('掉借口保存')
           this.$set(row,'isEditing',false)
         }else{
           this.$set(row,'isEditing',true)
-          console.log(row,row.isEditing,'666')
-
         }
+      },
+      // 标记无效
+      markInvalidHandle(data){
+        console.log(data,'标记无效')
       },
     },
     mounted () {
@@ -445,6 +517,7 @@ export default {
       this.getMerchantOptions()
       this.getStoreOptions()
       this.getList()
+      this.getShipTplOptions()
     },
 }
 </script>
@@ -455,7 +528,7 @@ export default {
   font-size: 14px;
   color: #606266;
   font-weight: 700;
-  width: 131px;
+  width: 100px;
   display: inline-block;
   text-align: right;
 }
