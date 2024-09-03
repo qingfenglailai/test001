@@ -1151,7 +1151,14 @@ export default {
             this.isShowImport = false;
             this.getList();
           }else{
-            this.$alert(response.data.msg);
+            var mt = ''
+            var msg = response.data.msg;
+            msg.split('##').forEach(el => {
+              mt += el + '</br>';
+            });
+            this.$alert('<div style="color:red;max-height: 500px;overflow-y:auto;">' + mt + '</div>', '上传失败,请修正后重新上传', {
+              dangerouslyUseHTMLString: true
+            });
             this.fileList1 = [];
             this.fileList2 = [];
           }
