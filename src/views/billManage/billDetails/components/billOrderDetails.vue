@@ -501,6 +501,7 @@ export default {
       },
       resetQuery() {
         this.resetForm("queryForm")
+        this.dateRange = []
         this.queryParams.occurdateTimeStart = ''
         this.queryParams.occurdateTimeEnd = ''
         this.handleQuery()
@@ -569,6 +570,13 @@ export default {
       // 标记无效
       markInvalidHandle(data){
         console.log(data,'标记无效')
+        this.$confirm('是否确认将这些结算订单标记无效?', {
+          confirmButtonText: "确定",
+          cancelButtonText: "取消",
+          type: "warning"
+        }) .then(function() {
+          this.$message.success('订单标记无效成功！')
+        })
       },
       // 税费计算
       updateTax(row) {

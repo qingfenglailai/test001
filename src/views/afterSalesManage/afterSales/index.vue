@@ -153,10 +153,16 @@
         </template>
       </el-table-column>
       <el-table-column label="售后类型" align="center" prop="type" width="100" />
-      <el-table-column label="原始物流信息" align="center" prop="address" width="200" :show-overflow-tooltip="true">
+      <el-table-column label="老物流单号" align="center" prop="address" width="200" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <span>{{ scope.row.originalShippingMethod }}</span><br/>
           <span style="color: #409EFF;cursor: pointer;text-decoration: underline;" @click="toTrack(scope.row.originalTrackNo)">{{ scope.row.originalTrackNo }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="新物流单号" align="center"  width="230" :show-overflow-tooltip="true">
+        <template slot-scope="scope">
+          <!-- <span>{{ scope.row.shippingMethod }}</span><br/> -->
+          <span style="color: #409EFF;cursor: pointer;text-decoration: underline;" @click="toTrack(scope.row.trackNo)">{{ scope.row.trackNo }}</span>
         </template>
       </el-table-column>
       <el-table-column label="售后原因" align="center" prop="reason" width="120" show-overflow-tooltip/>
@@ -183,17 +189,11 @@
           <span>{{ scope.row.gmtModified }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="补发重发物流信息" align="center"  width="230" :show-overflow-tooltip="true">
-        <template slot-scope="scope">
-          <!-- <span>{{ scope.row.shippingMethod }}</span><br/> -->
-          <span style="color: #409EFF;cursor: pointer;text-decoration: underline;" @click="toTrack(scope.row.trackNo)">{{ scope.row.trackNo }}</span>
-        </template>
-      </el-table-column>
       <el-table-column label="来源" align="center" prop="from" width="160" />
       <el-table-column fixed="right" label="操作" align="center" width="200" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button size="mini" type="text" @click="toDetail(scope.row)">详情</el-button>
-          <el-button v-show="scope.row.status == '1'" size="mini" type="text" @click="singleCancel(scope.row.id)">作废</el-button>
+          <el-button v-show="scope.row.status == '1' || scope.row.status == '2'" size="mini" type="text" @click="singleCancel(scope.row.id)">作废</el-button>
           <el-button v-show="scope.row.status == '1'" size="mini" type="text" @click="singleConfirm(scope.row)">确认</el-button>
           <el-button v-show="scope.row.status == '2'" size="mini" type="text" @click="singleExamine(scope.row.id)">审核</el-button>
         </template>
@@ -860,8 +860,8 @@ export default {
           { label: '平台交易单号', command: 'outerOrderNo'},
           { label: '订单号', command: 'orderNo' },
           { label: '售后单号', command: 'afterSaleOrderNo' },
-          { label: '原始物流单号', command: 'origionalTrackNo'},
-          { label: '补发重发物流单号', command: 'trackNo'},
+          { label: '老物流单号', command: 'origionalTrackNo'},
+          { label: '新物流单号', command: 'trackNo'},
         ], // 搜索选择单号类型下拉数据
         typeOptions: [
           { value: 'Refund',label: 'Refund'},
