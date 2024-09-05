@@ -20,7 +20,7 @@
                {{ labelObj.skuType }}<i class="el-icon-arrow-down el-icon--right"></i>
               </span>
               <el-dropdown-menu slot="dropdown">
-                <el-dropdown-item 
+                <el-dropdown-item
                   v-for="item in selectSkuTypes" 
                   :key="item.command" 
                   :command="item">
@@ -137,8 +137,8 @@
       </el-form-item>
       <el-form-item label-width="120px" label="结算情况" prop="billAbnormal">
         <el-select v-model="queryParams.billAbnormal" placeholder="请选择结算情况" clearable size="small">
-          <el-option label="结算正常" value="1"></el-option>
-          <el-option label="结算异常" value="0"></el-option>
+          <el-option label="结算成功" value="1"></el-option>
+          <el-option label="结算失败" value="0"></el-option>
         </el-select>
       </el-form-item>
       <el-form-item label-width="120px" label="是否有货" prop="hasGoods">
@@ -164,9 +164,8 @@
     <el-tabs v-model="activeName" @tab-click="handleClick">
       <el-tab-pane label="全部" name=""></el-tab-pane>
       <el-tab-pane label="已结算" name="1"></el-tab-pane>
-      <el-tab-pane label="结算中" name="2"></el-tab-pane>
-      <el-tab-pane label="已完结" name="3"> </el-tab-pane>
-      <el-tab-pane label="无效" name="4"></el-tab-pane>
+      <el-tab-pane label="已完结" name="2"> </el-tab-pane>
+      <el-tab-pane label="无效" name="3"></el-tab-pane>
     </el-tabs>
     <!-- 列表 -->
     <el-table 
@@ -192,15 +191,16 @@
       <el-table-column label="类型"  align="center" prop="type" width="100" :show-overflow-tooltip="true"/>
       <el-table-column label="库存SKU"  align="center" width="200" :show-overflow-tooltip="true">
         <template slot-scope="scope">
-          <span>{{scope.row.hhh}}</span><br/>
+          <span>{{scope.row.stockSkutotal}}</span><br/>
           <p v-for="item in scope.row.stockSkuItems">
             <span>{{item}}</span><br/>
           </p>
+          <div v-if="scope.row.isFirstAppear" class="first_order_badge">首次出单</div>
         </template>
       </el-table-column>
       <el-table-column label="平台SKU"  align="center" width="200" :show-overflow-tooltip="true">
         <template slot-scope="scope">
-          <span>{{scope.row.hhh}}</span><br/>
+          <span>{{scope.row.plateSkuTotal}}</span><br/>
           <p v-for="item in scope.row.plateSkuItems">
             <span>{{item}}</span><br/>
           </p>
@@ -214,19 +214,19 @@
       </el-table-column>
       <el-table-column label="订单重量(kg)"  align="center"  width="120">
         <template slot-scope="scope">
-          <el-input v-if="scope.row.isEditing" v-model="scope.row.weight"></el-input>
+          <el-input style="width: 80px;" size="mini" v-if="scope.row.isEditing" v-model="scope.row.weight"></el-input>
           <span v-else>{{scope.row.weight}}</span>
         </template>
       </el-table-column>
       <el-table-column label="最终重量(kg)"  align="center"  width="120" >
         <template slot-scope="scope">
-          <el-input v-if="scope.row.isEditing" v-model="scope.row.weightFinal"></el-input>
+          <el-input style="width: 80px;" size="mini" v-if="scope.row.isEditing" v-model="scope.row.weightFinal"></el-input>
           <span v-else>{{scope.row.weightFinal}}</span>
         </template>
       </el-table-column>
       <el-table-column label="发货方式"  align="center" width="220">
         <template slot-scope="scope">
-          <el-select v-if="scope.row.isEditing" v-model="scope.row.shippingMethod" placeholder="请选择渠道">
+          <el-select size="mini" v-if="scope.row.isEditing" v-model="scope.row.shippingMethod" placeholder="请选择渠道">
             <el-option
               v-for="item in shippingMethodList"
               :key="item.id"
@@ -240,12 +240,12 @@
       <el-table-column label="物流单号"  align="center" prop="trackNo" width="180" :show-overflow-tooltip="true"/>
       <el-table-column label="运费模板"  align="center" width="220">
         <template slot-scope="scope">
-          <el-select v-if="scope.row.isEditing" v-model="scope.row.shipTpl" placeholder="请选择运费模板">
+          <el-select size="mini" v-if="scope.row.isEditing" v-model="scope.row.shipTpl" placeholder="请选择运费模板">
             <el-option
               v-for="item in shipTplOptions"
               :key="item.id"
               :label="item.name"
-              :value="item.id">
+              :value="item.name">
             </el-option>
           </el-select>
           <span v-else>{{scope.row.shipTpl}}</span>
@@ -254,7 +254,12 @@
       <el-table-column label="订单申报金额"  align="center" width="180">
         <template slot-scope="scope">
           <div style="display: flex;align-items: center;justify-content: center;">
-            <el-input v-if="scope.row.isEditing" v-model="scope.row.declarePrice" style="width: 120px;"></el-input>
+            <el-input
+            v-if="scope.row.isEditing" 
+            v-model="scope.row.declarePrice" 
+            style="width: 80px;"
+            size="mini"
+            @input="updateTax(scope.row)"></el-input>
             <span v-else>{{scope.row.declarePrice}}</span>
             <span>USD</span>
           </div>
@@ -265,48 +270,86 @@
       <el-table-column label="币种"  align="center" prop="currency" width="120" :show-overflow-tooltip="true"/>
       <el-table-column label="产品费"  align="center" width="120">
         <template slot-scope="scope">
-          <el-input v-if="scope.row.isEditing" size="mini">{{scope.row.productCost}}</el-input>
+          <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model.number="scope.row.productCost"></el-input>
           <span v-else>{{scope.row.productCost}}</span>
         </template>
       </el-table-column>
       <el-table-column label="打包费"  align="center" width="120">
         <template slot-scope="scope">
-          <el-input v-if="scope.row.isEditing" size="mini" >{{scope.row.packingCost}}</el-input>
+          <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model.number="scope.row.packingCost"></el-input>
           <span v-else>{{scope.row.packingCost}}</span>
         </template>
       </el-table-column>
       <el-table-column label="定制费"  align="center" width="120">
         <template slot-scope="scope">
-          <el-input v-if="scope.row.isEditing" size="mini">{{scope.row.customizedCost}}</el-input>
+          <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model.number="scope.row.customizedCost"></el-input>
           <span v-else>{{scope.row.customizedCost}}</span>
         </template>
       </el-table-column>
       <el-table-column label="税费"  align="center" width="220">
         <template slot-scope="scope">
-          <el-input v-if="scope.row.isEditing" size="mini" style="width: 110px;">{{scope.row.tax}}</el-input>
+          <el-input 
+          v-if="scope.row.isEditing" 
+          size="mini" 
+          style="width: 80px;"
+          v-model="scope.row.tax" @input="updateTaxRate(scope.row)" @blur="updateTaxRate(scope.row)"></el-input>
           <span v-else>{{scope.row.tax}}</span>
           <p>税率：
-            <el-input v-if="scope.row.isEditing" size="mini" style="width: 110px;">{{scope.row.taxProfit}}</el-input>
+            <el-input v-if="scope.row.isEditing" 
+            size="mini" 
+            style="width: 80px;"
+            v-model="scope.row.taxProfit" @input="updateTax(scope.row)" @blur="updateTax(scope.row)"></el-input>
             <span v-else>{{scope.row.taxProfit}}</span>
+            <span>%</span>
           </p>
           <p>汇率：
-            <el-input v-if="scope.row.isEditing" size="mini" style="width: 110px;">{{scope.row.taxExchangeRage}}</el-input>
+            <el-input 
+            v-if="scope.row.isEditing" 
+            size="mini" 
+            style="width: 80px;"
+            v-model="scope.row.taxExchangeRate" @input="updateTax(scope.row)" @blur="updateTax(scope.row)"></el-input>
             <span v-else>{{scope.row.taxExchangeRage}}</span>
           </p>
         </template>
       </el-table-column>
       <el-table-column label="运费"  align="center" width="220">
         <template slot-scope="scope">
-          <el-input v-if="scope.row.isEditing" size="mini" style="width: 110px;">{{scope.row.shippingCost}}</el-input>
+          <el-input 
+          v-if="scope.row.isEditing" 
+          size="mini" 
+          style="width: 80px;"
+          v-model="scope.row.shippingCost"
+          @input="updateShippingCostProfitPercent(scope.row)"></el-input>
           <p v-else>{{scope.row.shippingCost}}</p>
-          <p>hhhhhhh公式</p>
-          <p v-if="scope.row.isEditing">利润率：<el-input size="mini" style="width: 110px;">{{scope.row.shippingCostProfitPercent}}</el-input></p>
-          <p v-if="scope.row.isEditing">汇率：<el-input size="mini" style="width: 110px;">{{scope.row.shippingExchangeRate}}</el-input></p>
+          <p>{{scope.row.shippingCostCalc}} * (1 + {{scope.row.shippingCostProfitPercent}} %) * {{scope.row.shippingExchangeRate}}</p>
+          <p>
+            利润率：
+            <el-input
+            v-if="scope.row.isEditing" 
+            size="mini" 
+            style="width: 80px;text-align: center!important;" 
+            v-model="scope.row.shippingCostProfitPercent"
+            @input="updateShippingCost(scope.row)" @blur="updateShippingCost(scope.row)"
+            ></el-input>
+            <span v-else>{{scope.row.shippingCostProfitPercent}}</span>
+            <span>%</span>
+          </p>
+          <p >
+            汇率：
+            <el-input
+            v-if="scope.row.isEditing"
+            size="mini" 
+            style="width: 80px;" 
+            v-model="scope.row.shippingExchangeRate"
+            @input="updateShippingCost(scope.row)" @blur="updateShippingCost(scope.row)"></el-input>
+            <span v-else>{{scope.row.shippingExchangeRate}}</span>
+          </p>
         </template>
       </el-table-column>
       <el-table-column label="总费用"  align="center" prop="totalCost">
-        <!-- <template slot-scope="scope">
-        </template> -->
+        <template slot-scope="scope">
+          {{totalCost[scope.$index]}}
+        </template>
       </el-table-column>
       <el-table-column label="采购利润|利润率"  align="center" width="220"  :show-overflow-tooltip="true">
         <template slot-scope="scope">
@@ -317,7 +360,7 @@
       <el-table-column label="运费利润|利润率"  align="center" width="220"  :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <p>{{scope.row.shippingCostProfit}}</p>
-          <p>{{scope.row.shippingCostProfitPercent}}</p>
+          <p>{{scope.row.shippingCostProfitPercentResult}}</p>
         </template>
       </el-table-column>
       <el-table-column label="状态"  align="center" prop="status"/>
@@ -326,11 +369,12 @@
       <el-table-column label="账单批次号"  align="center" prop="billGroupNo" width="180"  :show-overflow-tooltip="true"/>
       <el-table-column label="对账财务"  align="center" prop="billBy"/>
       <el-table-column label="账单生成时间"  align="center" prop="billAt" width="180"/>
-      <el-table-column fixed="right" label="操作" align="center" width="200" class-name="small-padding fixed-width">
+      <el-table-column fixed="right" label="操作" align="center" width="220" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button size="mini" type="text" @click="edit(scope.row)">{{scope.row.isEditing ? '保存' : '编辑'}}</el-button>
           <el-button size="mini" type="text">生成一口价模板</el-button>
-          <el-button size="mini" type="text" @click="markInvalidHandle(scope.row)">标记无效</el-button>
+          <el-button v-show="!scope.row.billGroupNo && scope.row.status == 1" size="mini" type="text" @click="markInvalidHandle(scope.row)">标记无效</el-button>
+          <el-button v-show="scope.row.status == 3" size="mini" type="text" @click="activateSettlementHandle(scope.row)">激活结算</el-button>
         </template> 
       </el-table-column>
     </el-table>
@@ -385,6 +429,16 @@ export default {
             tax: 4,
             taxProfit: 8,
             taxExchangeRage: 9,
+            shippingCostCalc: 10,
+            shippingCostProfitPercent: 12,
+            shippingExchangeRate:0.98,
+            shippingCost: 9,
+            totalCost: 0,
+            productCost: 0,
+            packingCost: 0,
+            customizedCost: 0,
+            status: 3,
+            isFirstAppear: true,
           },
           {cusCode: 'tom33',
             weight: 700,
@@ -394,6 +448,13 @@ export default {
             tax: 4,
             taxProfit: 8,
             taxExchangeRage: 9,
+            shippingCostCalc: 11,
+            shippingCostProfitPercent: 1,
+            shippingExchangeRate:10,
+            shippingCost: 9,
+            totalCost: 0,
+            status: 1,
+            isFirstAppear: false
           }
         ], // 列表数据
         shippingMethodList:[
@@ -462,7 +523,7 @@ export default {
           this.shipTplOptions = res.data
         })
       },
-      handleClick(){
+      handleClick(tab){
         this.queryParams.status = tab._props.name
         this.handleQuery()
       },
@@ -499,7 +560,7 @@ export default {
       edit(row){
         // console.log(row.isEditing)
         if(row.isEditing){
-          console.log('掉借口保存')
+          console.log('掉借口保存',row)
           this.$set(row,'isEditing',false)
         }else{
           this.$set(row,'isEditing',true)
@@ -509,10 +570,47 @@ export default {
       markInvalidHandle(data){
         console.log(data,'标记无效')
       },
+      // 税费计算
+      updateTax(row) {
+        if (!row.declarePrice || !row.taxProfit || !row.taxExchangeRate) return
+        row.tax = parseFloat(row.declarePrice * row.taxProfit * row.taxExchangeRate*0.01).toFixed(2)
+      },
+      updateTaxRate(row) {
+        if (!row.declarePrice || !row.tax || !row.taxExchangeRate) return
+        row.taxProfit = parseFloat(row.tax / (row.declarePrice * row.taxExchangeRate*0.01)).toFixed(2)
+      },
+      // 运费计算
+      updateShippingCost(row) {
+        if (!row.shippingCostCalc || !row.shippingExchangeRate) return
+        row.shippingCost = parseFloat(row.shippingCostCalc * (1 + row.shippingCostProfitPercent*0.01) * row.shippingExchangeRate).toFixed(2)
+      },
+      updateShippingCostProfitPercent(row){
+        if (!row.shippingCostCalc || !row.shippingCost || !row.shippingExchangeRate) return
+        row.shippingCostProfitPercent = (((parseFloat(row.shippingCost) / (row.shippingCostCalc * row.shippingExchangeRate)) - 1) * 100).toFixed(2)
+      },
     },
     mounted () {
 
     },
+    computed: {
+      totalCost() {
+        return this.tableData.map(row => {
+          const total =  Number(row.productCost) + Number(row.packingCost)  + Number(row.customizedCost) + Number(row.tax) + Number(row.shippingCost)
+          return parseFloat(total.toFixed(2))
+        })
+      },
+    },
+    // watch: {
+    //   // 监听费用项的变化，实时更新总费用
+    //   'tableData': {
+    //     handler: function (newVal, oldVal) {
+    //       newVal.forEach((row, index) => {
+    //         row.totalCost = this.totalCosts[index]
+    //       })
+    //     },
+    //     deep: true
+    //   }
+    // },
     created () {
       this.getMerchantOptions()
       this.getStoreOptions()
@@ -531,5 +629,16 @@ export default {
   width: 100px;
   display: inline-block;
   text-align: right;
+}
+.first_order_badge{
+  position: absolute;
+  top: 8%;
+  right: 40px;
+  transform: translateY(50%) rotate(45deg);
+  background-color: orange;
+  color: white;
+  padding: 0 4px;
+  font-size: 12px;
+  border-radius: 2px;
 }
 </style>
