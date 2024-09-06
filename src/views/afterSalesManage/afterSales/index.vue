@@ -40,6 +40,13 @@
           </el-col>
         </el-row>
       </el-form-item>
+      <el-form-item label-width="160px" label="新物流单号是否存在" prop="hasNewTrack">
+        <el-select v-model="queryParams.hasNewTrack" placeholder="请选择" clearable size="small">
+          <el-option label="全部" value=""></el-option>
+          <el-option label="是" value="1"></el-option>
+          <el-option label="否" value="0"></el-option>
+        </el-select>
+      </el-form-item>
       <el-form-item label="店铺" prop="storeCodeName">
         <el-select v-model="queryParams.storeCodeName" placeholder="请选择店铺" clearable size="small" filterable multiple>
           <el-option
@@ -153,16 +160,6 @@
         </template>
       </el-table-column>
       <el-table-column label="售后类型" align="center" prop="type" width="100" />
-      <el-table-column label="原始物流信息" align="center" prop="address" width="200" :show-overflow-tooltip="true">
-        <template slot-scope="scope">
-          <span>{{ scope.row.originalShippingMethod }}</span><br/>
-          <span style="color: #409EFF;cursor: pointer;text-decoration: underline;" @click="toTrack(scope.row.originalTrackNo)">{{ scope.row.originalTrackNo }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="售后原因" align="center" prop="reason" width="120" show-overflow-tooltip/>
-      <el-table-column label="责任部门" align="center" prop="deptTo" width="150" />
-      <el-table-column label="售后备注" align="center" prop="note" width="180" show-overflow-tooltip />
-      <el-table-column label="财务审核备注" align="center" prop="reviewNote" show-overflow-tooltip width="180" />
       <el-table-column label="状态" align="center" prop="status" width="100" >
         <template slot-scope="scope">
           <span v-if="scope.row.status == '1'" style="color: #409EFF;">待确认</span>
@@ -171,6 +168,35 @@
           <span v-if="scope.row.status == '4'" style="color: #f56c6c;">已作废</span>
         </template>
       </el-table-column>
+      <el-table-column label="旧物流单号" align="center" prop="address" width="200" :show-overflow-tooltip="true">
+        <template slot-scope="scope">
+          <span style="color: #409EFF;cursor: pointer;text-decoration: underline;" @click="toTrack(scope.row.originalTrackNo)">{{ scope.row.originalTrackNo }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="新物流单号" align="center"  width="230" :show-overflow-tooltip="true">
+        <template slot-scope="scope">
+          <div v-if="!scope.row.isEditing" style="color: #409EFF;cursor: pointer;">
+            <span style="text-decoration: underline;" @click="toTrack(scope.row.trackNo)">{{ scope.row.trackNo }}</span>
+            <i
+            v-show="scope.row.status == '1' || scope.row.status == '2'"
+            style="margin-left: 6px;"
+            class="el-icon-edit-outline"
+            @click="toggleEditMode(scope.row)"></i> 
+          </div>
+          <el-input
+            v-else
+            size="mini"
+            clearable
+            v-model="scope.row.trackNo"
+            @blur="saveTrackNo(scope.row)"
+            @keyup.enter="saveTrackNo(scope.row)"
+          ></el-input>
+        </template>
+      </el-table-column>
+      <el-table-column label="售后原因" align="center" prop="reason" width="120" show-overflow-tooltip/>
+      <el-table-column label="责任部门" align="center" prop="deptTo" width="150" />
+      <el-table-column label="售后备注" align="center" prop="note" width="180" show-overflow-tooltip />
+      <el-table-column label="财务审核备注" align="center" prop="reviewNote" show-overflow-tooltip width="180" />
       <el-table-column label="登记人|登记时间" align="center" width="180" >
         <template  slot-scope="scope">
           <span>{{ scope.row.createBy }}</span><br/>
@@ -183,17 +209,11 @@
           <span>{{ scope.row.gmtModified }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="补发重发物流信息" align="center"  width="230" :show-overflow-tooltip="true">
-        <template slot-scope="scope">
-          <!-- <span>{{ scope.row.shippingMethod }}</span><br/> -->
-          <span style="color: #409EFF;cursor: pointer;text-decoration: underline;" @click="toTrack(scope.row.trackNo)">{{ scope.row.trackNo }}</span>
-        </template>
-      </el-table-column>
       <el-table-column label="来源" align="center" prop="from" width="160" />
       <el-table-column fixed="right" label="操作" align="center" width="200" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button size="mini" type="text" @click="toDetail(scope.row)">详情</el-button>
-          <el-button v-show="scope.row.status == '1'" size="mini" type="text" @click="singleCancel(scope.row.id)">作废</el-button>
+          <el-button v-show="scope.row.status == '1' || scope.row.status == '2'" size="mini" type="text" @click="singleCancel(scope.row.id)">作废</el-button>
           <el-button v-show="scope.row.status == '1'" size="mini" type="text" @click="singleConfirm(scope.row)">确认</el-button>
           <el-button v-show="scope.row.status == '2'" size="mini" type="text" @click="singleExamine(scope.row.id)">审核</el-button>
         </template>
@@ -332,7 +352,7 @@
             </el-col>
             <el-col :span="10">
               <el-form-item label="店铺:" prop="storeId">
-                <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{addBaseForm.storeName}}--{{addBaseForm.storeCodeName}} </span>
+                <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{addBaseForm.storeCodeName}} </span>
                 <el-select v-else v-model="addBaseForm.storeId" placeholder="请选择店铺" clearable size="small" filterable style="width: 250px;" @change="storeSelect">
                   <el-option
                     v-for="item in storeOptions"
@@ -385,9 +405,9 @@
               <span style="line-height: 37px;" v-show="(visibleType == 'add' || visibleType == 'toBeConfirmed') && addBaseForm.orderNo"><a style="font-weight: 700;" >状态：</a>{{orderStatus}}</span>
             </el-col>
             <el-col :span="10">
-              <el-form-item label="物流单号:" prop="trackNo">
-                <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{addBaseForm.trackNo}}</span>
-                <el-input v-else v-model="addBaseForm.trackNo" disabled size="small" placeholder="请输入物流单号" style="width: 250px;"></el-input>
+              <el-form-item label="物流单号:" prop="originalTrackNo">
+                <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{addBaseForm.originalTrackNo}}</span>
+                <el-input v-else v-model="addBaseForm.originalTrackNo" disabled size="small" placeholder="请输入物流单号" style="width: 250px;"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
@@ -827,8 +847,8 @@
 import { listAfterSalesApi,listAfterSalesReasonApi,updateAfterSalesReasonApi,afterSalesReasonConApi,cancelAfterSalesApi,
         reviewAfterSalesApi,exportAfterSalesApi,createOrUpdateAfterSalesApi,getCustomerListByShopIdApi,
         getOrderListByTradeNoApi,getOrderDetailApi,getInventoryApi,getAfterSalesDetailApi,getModalTypeApi,
-        confirmAfterSalesApi,importExcelApi,downloadExcelApi} from "@/api/afterSalesManage/afterSales";
-import { listMerchantApi, listStoreApi,listCurrencyApi } from "@/api/pub/pubApi";
+        confirmAfterSalesApi,importExcelApi,downloadExcelApi,updateTrackNoApi} from "@/api/afterSalesManage/afterSales";
+import { listMerchantApi, listStoreApi,listCurrencyApi} from "@/api/pub/pubApi";
 import { getToken } from "@/utils/auth";
 
 export default {
@@ -860,8 +880,8 @@ export default {
           { label: '平台交易单号', command: 'outerOrderNo'},
           { label: '订单号', command: 'orderNo' },
           { label: '售后单号', command: 'afterSaleOrderNo' },
-          { label: '原始物流单号', command: 'origionalTrackNo'},
-          { label: '补发重发物流单号', command: 'trackNo'},
+          { label: '旧物流单号', command: 'origionalTrackNo'},
+          { label: '新物流单号', command: 'trackNo'},
         ], // 搜索选择单号类型下拉数据
         typeOptions: [
           { value: 'Refund',label: 'Refund'},
@@ -874,8 +894,8 @@ export default {
         departmentOptions:[
           { value: '无',label: '无'},
           { value: '采购',label: '采购'},
-          { value: '业务助理',label: '业务助理'},
-          { value: '业务',label: '业务'},
+          { value: '业务维护',label: '业务维护'},
+          { value: '业务开发',label: '业务开发'},
           { value: '订单',label: '订单'},
           { value: '杭州仓-质检',label: '杭州仓-质检'},
           { value: '杭州仓-打包',label: '杭州仓-打包'},
@@ -926,6 +946,8 @@ export default {
           resendType: 1, // 补发类型
           resendFee: 0,// 补发费用
           resendFeeCurrency: 'USD', // 补发费用币种
+          hasOriginalTrack: false,
+          originalTrackNo: ''
         }, // 新增基础信息表单数据
         baseInfoRules: {
           type: [
@@ -1091,6 +1113,9 @@ export default {
         this.loading = true
         listAfterSalesApi(this.queryParams).then(res => {
           this.afterSalesList = res.data.records
+          this.afterSalesList.forEach(item =>{
+            this.$set(item, 'isEditing', false)
+          })
           this.total = parseInt(res.data.total)
           this.loading = false
         });
@@ -1162,6 +1187,7 @@ export default {
         this.queryParams.gmtCreateAfter = ''
         this.queryParams.reviewAtBefore = ''
         this.queryParams.reviewAtAfter = ''
+        this.queryParams.hasNewTrack = ''
         this.queryParams.codeType = 'outerOrderNo'
         this.queryParams.codeValue = ''
         this.selectNumLabel = '平台交易单号'
@@ -1182,6 +1208,8 @@ export default {
         this.addBaseForm.note = ''
         this.addBaseForm.address = ''
         this.addBaseForm.shippingMethod = ''
+        this.addBaseForm.originalTrackNo = ''
+        this.addBaseForm.trackNo = ''
         this.orderStatus = ''
         this.addBaseForm.merchantId = ''
         this.addBaseForm.afterSaleOrderNo = ''
@@ -1653,6 +1681,7 @@ export default {
         }
         this.addBaseForm.orderNo = ''
         this.addBaseForm.trackNo = ''
+        this.addBaseForm.originalTrackNo = ''
         this.selectedOrderId = ''
         this.orderStatus = ''
         this.hasAfterSaleDoc = ''
@@ -1660,13 +1689,15 @@ export default {
         this.numberParams.outerOrderNo = this.addBaseForm.outerOrderNo.trim()
         this.numberParams.storeId = this.addBaseForm.storeId
         this.numberParams.trackNo = this.addBaseForm.trackNo
+        this.numberParams.originalTrackNo = this.addBaseForm.originalTrackNo
         getOrderListByTradeNoApi(this.numberParams).then(res => {
           if(res.data.length == 0){
             this.$message.warning('订单号不存在')
           } else if(res.data.length == 1) {
             this.orderStatus = res.data[0].status
             this.hasAfterSaleDoc = res.data[0].hasAfterSale
-            this.addBaseForm.trackNo = res.data[0].trackNo
+            // this.addBaseForm.trackNo = res.data[0].trackNo
+            this.addBaseForm.originalTrackNo = res.data[0].originalTrackNo
             this.addBaseForm.orderNo = res.data[0].orderNo
             const orderId = res.data[0].id
             getOrderDetailApi(orderId).then(res => {
@@ -1692,20 +1723,23 @@ export default {
         }
         this.addBaseForm.outerOrderNo = ''
         this.addBaseForm.trackNo = ''
+        this.addBaseForm.originalTrackNo = ''
         this.selectedOrderId = ''
         this.orderStatus = ''
         this.hasAfterSaleDoc = ''
         this.numberParams.orderNo = this.addBaseForm.orderNo.trim()
         this.numberParams.outerOrderNo = this.addBaseForm.outerOrderNo.trim()
         this.numberParams.storeId = this.addBaseForm.storeId
-        this.numberParams.trackNo = this.addBaseForm.trackNo.trim()
+        // this.numberParams.trackNo = this.addBaseForm.trackNo.trim()
+        this.numberParams.originalTrackNo = this.addBaseForm.originalTrackNo.trim()
         getOrderListByTradeNoApi(this.numberParams).then(res => {
           if(res.data.length == 0) {
             this.$message.warning('订单号不存在')
           } else {
             this.orderStatus = res.data[0].status
             this.hasAfterSaleDoc = res.data[0].hasAfterSale
-            this.addBaseForm.trackNo = res.data[0].trackNo
+            // this.addBaseForm.trackNo = res.data[0].trackNo
+            this.addBaseForm.originalTrackNo = res.data[0].originalTrackNo
             this.addBaseForm.outerOrderNo = res.data[0].outerOrderNo
             const orderId = res.data[0].id
             getOrderDetailApi(orderId).then(res => {
@@ -1817,6 +1851,22 @@ export default {
           this.baseInfoRules.resendType[0].required = false
         }
       },
+      // 新物流单号编辑
+      toggleEditMode(row) {
+        row.isEditing = !row.isEditing
+      },
+      saveTrackNo(row) {
+        row.isEditing = false
+        const updateTrackNoParams = {
+          id: row.id,
+          trackNo: row.trackNo
+        }
+        console.log(updateTrackNoParams,'18sui')
+        updateTrackNoApi(updateTrackNoParams).then(res => {
+          this.$message.success('新物流单号修改成功')
+        })
+      },
+   
     },
     computed: {
       statusText(){
