@@ -405,9 +405,9 @@
               <span style="line-height: 37px;" v-show="(visibleType == 'add' || visibleType == 'toBeConfirmed') && addBaseForm.orderNo"><a style="font-weight: 700;" >状态：</a>{{orderStatus}}</span>
             </el-col>
             <el-col :span="10">
-              <el-form-item label="物流单号:" prop="trackNo">
-                <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{addBaseForm.trackNo}}</span>
-                <el-input v-else v-model="addBaseForm.trackNo" disabled size="small" placeholder="请输入物流单号" style="width: 250px;"></el-input>
+              <el-form-item label="物流单号:" prop="originalTrackNo">
+                <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{addBaseForm.originalTrackNo}}</span>
+                <el-input v-else v-model="addBaseForm.originalTrackNo" disabled size="small" placeholder="请输入物流单号" style="width: 250px;"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
@@ -1681,6 +1681,7 @@ export default {
         }
         this.addBaseForm.orderNo = ''
         this.addBaseForm.trackNo = ''
+        this.addBaseForm.originalTrackNo = ''
         this.selectedOrderId = ''
         this.orderStatus = ''
         this.hasAfterSaleDoc = ''
@@ -1688,13 +1689,15 @@ export default {
         this.numberParams.outerOrderNo = this.addBaseForm.outerOrderNo.trim()
         this.numberParams.storeId = this.addBaseForm.storeId
         this.numberParams.trackNo = this.addBaseForm.trackNo
+        this.numberParams.originalTrackNo = this.addBaseForm.originalTrackNo
         getOrderListByTradeNoApi(this.numberParams).then(res => {
           if(res.data.length == 0){
             this.$message.warning('订单号不存在')
           } else if(res.data.length == 1) {
             this.orderStatus = res.data[0].status
             this.hasAfterSaleDoc = res.data[0].hasAfterSale
-            this.addBaseForm.trackNo = res.data[0].trackNo
+            // this.addBaseForm.trackNo = res.data[0].trackNo
+            this.addBaseForm.originalTrackNo = res.data[0].originalTrackNo
             this.addBaseForm.orderNo = res.data[0].orderNo
             const orderId = res.data[0].id
             getOrderDetailApi(orderId).then(res => {
@@ -1720,20 +1723,23 @@ export default {
         }
         this.addBaseForm.outerOrderNo = ''
         this.addBaseForm.trackNo = ''
+        this.addBaseForm.originalTrackNo = ''
         this.selectedOrderId = ''
         this.orderStatus = ''
         this.hasAfterSaleDoc = ''
         this.numberParams.orderNo = this.addBaseForm.orderNo.trim()
         this.numberParams.outerOrderNo = this.addBaseForm.outerOrderNo.trim()
         this.numberParams.storeId = this.addBaseForm.storeId
-        this.numberParams.trackNo = this.addBaseForm.trackNo.trim()
+        // this.numberParams.trackNo = this.addBaseForm.trackNo.trim()
+        this.numberParams.originalTrackNo = this.addBaseForm.originalTrackNo.trim()
         getOrderListByTradeNoApi(this.numberParams).then(res => {
           if(res.data.length == 0) {
             this.$message.warning('订单号不存在')
           } else {
             this.orderStatus = res.data[0].status
             this.hasAfterSaleDoc = res.data[0].hasAfterSale
-            this.addBaseForm.trackNo = res.data[0].trackNo
+            // this.addBaseForm.trackNo = res.data[0].trackNo
+            this.addBaseForm.originalTrackNo = res.data[0].originalTrackNo
             this.addBaseForm.outerOrderNo = res.data[0].outerOrderNo
             const orderId = res.data[0].id
             getOrderDetailApi(orderId).then(res => {
