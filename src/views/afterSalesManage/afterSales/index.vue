@@ -40,7 +40,7 @@
           </el-col>
         </el-row>
       </el-form-item>
-      <el-form-item label-width="160px" label="新物流单号是否存在" prop="hasOriginalTrack">
+      <el-form-item label-width="160px" label="新物流单号是否存在" prop="hasNewTrack">
         <el-select v-model="queryParams.hasNewTrack" placeholder="请选择" clearable size="small">
           <el-option label="全部" value=""></el-option>
           <el-option label="是" value="1"></el-option>
@@ -352,7 +352,7 @@
             </el-col>
             <el-col :span="10">
               <el-form-item label="店铺:" prop="storeId">
-                <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{addBaseForm.storeName}}--{{addBaseForm.storeCodeName}} </span>
+                <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{addBaseForm.storeCodeName}} </span>
                 <el-select v-else v-model="addBaseForm.storeId" placeholder="请选择店铺" clearable size="small" filterable style="width: 250px;" @change="storeSelect">
                   <el-option
                     v-for="item in storeOptions"
@@ -946,7 +946,8 @@ export default {
           resendType: 1, // 补发类型
           resendFee: 0,// 补发费用
           resendFeeCurrency: 'USD', // 补发费用币种
-          hasOriginalTrack: false
+          hasOriginalTrack: false,
+          originalTrackNo: ''
         }, // 新增基础信息表单数据
         baseInfoRules: {
           type: [
@@ -1186,6 +1187,7 @@ export default {
         this.queryParams.gmtCreateAfter = ''
         this.queryParams.reviewAtBefore = ''
         this.queryParams.reviewAtAfter = ''
+        this.queryParams.hasNewTrack = ''
         this.queryParams.codeType = 'outerOrderNo'
         this.queryParams.codeValue = ''
         this.selectNumLabel = '平台交易单号'
@@ -1206,6 +1208,8 @@ export default {
         this.addBaseForm.note = ''
         this.addBaseForm.address = ''
         this.addBaseForm.shippingMethod = ''
+        this.addBaseForm.originalTrackNo = ''
+        this.addBaseForm.trackNo = ''
         this.orderStatus = ''
         this.addBaseForm.merchantId = ''
         this.addBaseForm.afterSaleOrderNo = ''
