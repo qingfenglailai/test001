@@ -153,7 +153,7 @@
         </template>
       </el-table-column>
       <el-table-column label="售后类型" align="center" prop="type" width="100" />
-      <el-table-column label="老物流单号" align="center" prop="address" width="200" :show-overflow-tooltip="true">
+      <el-table-column label="旧物流单号" align="center" prop="address" width="200" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <span>{{ scope.row.originalShippingMethod }}</span><br/>
           <span style="color: #409EFF;cursor: pointer;text-decoration: underline;" @click="toTrack(scope.row.originalTrackNo)">{{ scope.row.originalTrackNo }}</span>
@@ -860,7 +860,7 @@ export default {
           { label: '平台交易单号', command: 'outerOrderNo'},
           { label: '订单号', command: 'orderNo' },
           { label: '售后单号', command: 'afterSaleOrderNo' },
-          { label: '老物流单号', command: 'origionalTrackNo'},
+          { label: '旧物流单号', command: 'origionalTrackNo'},
           { label: '新物流单号', command: 'trackNo'},
         ], // 搜索选择单号类型下拉数据
         typeOptions: [

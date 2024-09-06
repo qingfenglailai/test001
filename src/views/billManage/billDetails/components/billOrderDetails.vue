@@ -206,9 +206,9 @@
           </p>
         </template>
       </el-table-column>
-      <el-table-column label="国家|代码"  align="center" width="200" :show-overflow-tooltip="true">
+      <el-table-column label="国家"  align="center" width="200" :show-overflow-tooltip="true">
         <template slot-scope="scope">
-          <span>{{scope.row.countryCn}}--{{scope.row.countryCode}}</span><br/>
+          <span>{{scope.row.countryCode}}</span><br/>
           <span>{{scope.row.countryEn}}</span>
         </template>
       </el-table-column>
@@ -371,10 +371,11 @@
       <el-table-column label="账单生成时间"  align="center" prop="billAt" width="180"/>
       <el-table-column fixed="right" label="操作" align="center" width="220" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button size="mini" type="text" @click="edit(scope.row)">{{scope.row.isEditing ? '保存' : '编辑'}}</el-button>
-          <el-button size="mini" type="text">生成一口价模板</el-button>
-          <el-button v-show="!scope.row.billGroupNo && scope.row.status == 1" size="mini" type="text" @click="markInvalidHandle(scope.row)">标记无效</el-button>
-          <el-button v-show="scope.row.status == 3" size="mini" type="text" @click="activateSettlementHandle(scope.row)">激活结算</el-button>
+          <el-button v-show="!scope.row.isAbandon" size="mini" type="text" @click="edit(scope.row)">{{scope.row.isEditing ? '保存' : '编辑'}}</el-button>
+          <el-button v-show="!scope.row.isAbandon" size="mini" type="text">生成一口价模板</el-button>
+          <el-button v-show="!scope.row.isAbandon" size="mini" type="text" @click="markInvalidHandle(scope.row)">标记无效</el-button>
+          <el-button v-show="scope.row.isAbandon" size="mini" type="text" @click="activateSettlementHandle(scope.row)">激活结算</el-button>
+          {{isAbandon}}
         </template> 
       </el-table-column>
     </el-table>
@@ -439,6 +440,7 @@ export default {
             customizedCost: 0,
             status: 3,
             isFirstAppear: true,
+            isAbandon:false
           },
           {cusCode: 'tom33',
             weight: 700,
@@ -454,7 +456,8 @@ export default {
             shippingCost: 9,
             totalCost: 0,
             status: 1,
-            isFirstAppear: false
+            isFirstAppear: false,
+            isAbandon:true
           }
         ], // 列表数据
         shippingMethodList:[
