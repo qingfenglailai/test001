@@ -160,6 +160,14 @@
         </template>
       </el-table-column>
       <el-table-column label="售后类型" align="center" prop="type" width="100" />
+      <el-table-column label="状态" align="center" prop="status" width="100" >
+        <template slot-scope="scope">
+          <span v-if="scope.row.status == '1'" style="color: #409EFF;">待确认</span>
+          <span v-if="scope.row.status == '2'" style="color: #67c23a;">待审核</span>
+          <span v-if="scope.row.status == '3'" >已完成</span>
+          <span v-if="scope.row.status == '4'" style="color: #f56c6c;">已作废</span>
+        </template>
+      </el-table-column>
       <el-table-column label="旧物流单号" align="center" prop="address" width="200" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <span style="color: #409EFF;cursor: pointer;text-decoration: underline;" @click="toTrack(scope.row.originalTrackNo)">{{ scope.row.originalTrackNo }}</span>
@@ -189,14 +197,6 @@
       <el-table-column label="责任部门" align="center" prop="deptTo" width="150" />
       <el-table-column label="售后备注" align="center" prop="note" width="180" show-overflow-tooltip />
       <el-table-column label="财务审核备注" align="center" prop="reviewNote" show-overflow-tooltip width="180" />
-      <el-table-column label="状态" align="center" prop="status" width="100" >
-        <template slot-scope="scope">
-          <span v-if="scope.row.status == '1'" style="color: #409EFF;">待确认</span>
-          <span v-if="scope.row.status == '2'" style="color: #67c23a;">待审核</span>
-          <span v-if="scope.row.status == '3'" >已完成</span>
-          <span v-if="scope.row.status == '4'" style="color: #f56c6c;">已作废</span>
-        </template>
-      </el-table-column>
       <el-table-column label="登记人|登记时间" align="center" width="180" >
         <template  slot-scope="scope">
           <span>{{ scope.row.createBy }}</span><br/>
