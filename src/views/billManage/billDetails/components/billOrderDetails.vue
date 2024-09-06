@@ -99,7 +99,7 @@
           <el-option
             v-for="item in shipMethodOptions"
             :key="item.id"
-            :label="item.hhh"
+            :label="`${item.smCode} - ${item.smNameCn}`"
             :value="item.id"
           />
         </el-select>
@@ -392,7 +392,7 @@
 <script>
 
 import { billOrderApi } from '@/api/billManage/billDetails'
-import { listMerchantApi, listStoreApi,listShipTplApi } from "@/api/pub/pubApi";
+import { listMerchantApi, listStoreApi,listShipTplApi,listShippingMethodApi } from "@/api/pub/pubApi";
 
 export default {
     data () {
@@ -419,7 +419,13 @@ export default {
         merchantOptions: [],
         storeOptions: [],
         shipTplOptions: [], // 运费模板
-        shipMethodOptions:[], // 发货方式
+        shipMethodOptions:[
+          {
+              "id": "111",
+              "smCode": "渠道代码",
+              "smNameCn": "渠道名称"
+          }
+        ], // 发货方式
         tableData:[
           {cusCode: 'tom',
             weight: 200,
@@ -490,6 +496,12 @@ export default {
     methods: {
       getList(){
         this.updateDateRange('occurdateTimeStart','occurdateTimeEnd')
+        this.convertArraysToStrings(this.queryParams)
+        for (const key in this.queryParams) {
+        if (this.queryParams[key] == '') {
+            delete this.queryParams[key]
+          }
+        }
         console.log(this.queryParams)
         // billOrderApi().then(res => {
         //   console.log(res)
@@ -524,6 +536,12 @@ export default {
       getShipTplOptions(){
         listShipTplApi().then(res => {
           this.shipTplOptions = res.data
+        })
+      },
+      // 获取渠道列表
+      getShipMethodOptions(){
+        listShippingMethodApi().then(res => {
+          this.shipMethodOptions = res.data
         })
       },
       handleClick(tab){
@@ -626,6 +644,7 @@ export default {
       this.getStoreOptions()
       this.getList()
       this.getShipTplOptions()
+      this.getShipMethodOptions()
     },
 }
 </script>

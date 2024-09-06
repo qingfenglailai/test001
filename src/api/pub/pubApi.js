@@ -31,3 +31,11 @@ export function listShipTplApi() {
     method: 'get',
   })
 }
+
+// 查询运输方式下拉接口  
+export function listShippingMethodApi() {
+  return request({
+    url: '/admin/shippingMethod/listAll',
+    method: 'get',
+  })
+}
