@@ -375,7 +375,6 @@
           <el-button v-show="!scope.row.isAbandon" size="mini" type="text">生成一口价模板</el-button>
           <el-button v-show="!scope.row.isAbandon" size="mini" type="text" @click="markInvalidHandle(scope.row)">标记无效</el-button>
           <el-button v-show="scope.row.isAbandon" size="mini" type="text" @click="activateSettlementHandle(scope.row)">激活结算</el-button>
-          {{isAbandon}}
         </template> 
       </el-table-column>
     </el-table>
@@ -461,9 +460,9 @@ export default {
           }
         ], // 列表数据
         shippingMethodList:[
-          {id: 1,name: '顺丰'},
-          {id: 2,name: '申通'},
-          {id: 3,name: '圆通'},
+          {id: 1,name: '云途12月服装专线-(2024-01-01 00:00:00-2025-01-01 00:00:00)-YUNWAYV2-THPHR'},
+          {id: 2,name: '云途16月服装专线-(2024-01-01 00:00:00-2025-01-01 00:00:00)-YUNWhhhh_THPHR'},
+          {id: 3,name: '云途13月服装专线-(2024-01-01 00:00:00-2025-01-01 00:00:00)-YUNWAggg2_THPHR'},
         ], // 渠道列表
         selectSkuTypes:[
           { label: '库存SKU', command: '1'},
