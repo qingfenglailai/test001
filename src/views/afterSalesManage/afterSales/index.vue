@@ -40,6 +40,13 @@
           </el-col>
         </el-row>
       </el-form-item>
+      <el-form-item label-width="160px" label="新物流单号是否存在" prop="hasOriginalTrack">
+        <el-select v-model="queryParams.hasNewTrack" placeholder="请选择" clearable size="small">
+          <el-option label="全部" value=""></el-option>
+          <el-option label="是" value="1"></el-option>
+          <el-option label="否" value="0"></el-option>
+        </el-select>
+      </el-form-item>
       <el-form-item label="店铺" prop="storeCodeName">
         <el-select v-model="queryParams.storeCodeName" placeholder="请选择店铺" clearable size="small" filterable multiple>
           <el-option
@@ -153,10 +160,29 @@
         </template>
       </el-table-column>
       <el-table-column label="售后类型" align="center" prop="type" width="100" />
-      <el-table-column label="原始物流信息" align="center" prop="address" width="200" :show-overflow-tooltip="true">
+      <el-table-column label="旧物流单号" align="center" prop="address" width="200" :show-overflow-tooltip="true">
         <template slot-scope="scope">
-          <span>{{ scope.row.originalShippingMethod }}</span><br/>
           <span style="color: #409EFF;cursor: pointer;text-decoration: underline;" @click="toTrack(scope.row.originalTrackNo)">{{ scope.row.originalTrackNo }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="新物流单号" align="center"  width="230" :show-overflow-tooltip="true">
+        <template slot-scope="scope">
+          <div v-if="!scope.row.isEditing" style="color: #409EFF;cursor: pointer;">
+            <span style="text-decoration: underline;" @click="toTrack(scope.row.trackNo)">{{ scope.row.trackNo }}</span>
+            <i
+            v-show="scope.row.status == '1' || scope.row.status == '2'"
+            style="margin-left: 6px;"
+            class="el-icon-edit-outline"
+            @click="toggleEditMode(scope.row)"></i> 
+          </div>
+          <el-input
+            v-else
+            size="mini"
+            clearable
+            v-model="scope.row.trackNo"
+            @blur="saveTrackNo(scope.row)"
+            @keyup.enter="saveTrackNo(scope.row)"
+          ></el-input>
         </template>
       </el-table-column>
       <el-table-column label="售后原因" align="center" prop="reason" width="120" show-overflow-tooltip/>
@@ -183,17 +209,11 @@
           <span>{{ scope.row.gmtModified }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="补发重发物流信息" align="center"  width="230" :show-overflow-tooltip="true">
-        <template slot-scope="scope">
-          <!-- <span>{{ scope.row.shippingMethod }}</span><br/> -->
-          <span style="color: #409EFF;cursor: pointer;text-decoration: underline;" @click="toTrack(scope.row.trackNo)">{{ scope.row.trackNo }}</span>
-        </template>
-      </el-table-column>
       <el-table-column label="来源" align="center" prop="from" width="160" />
       <el-table-column fixed="right" label="操作" align="center" width="200" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button size="mini" type="text" @click="toDetail(scope.row)">详情</el-button>
-          <el-button v-show="scope.row.status == '1'" size="mini" type="text" @click="singleCancel(scope.row.id)">作废</el-button>
+          <el-button v-show="scope.row.status == '1' || scope.row.status == '2'" size="mini" type="text" @click="singleCancel(scope.row.id)">作废</el-button>
           <el-button v-show="scope.row.status == '1'" size="mini" type="text" @click="singleConfirm(scope.row)">确认</el-button>
           <el-button v-show="scope.row.status == '2'" size="mini" type="text" @click="singleExamine(scope.row.id)">审核</el-button>
         </template>
@@ -827,8 +847,8 @@
 import { listAfterSalesApi,listAfterSalesReasonApi,updateAfterSalesReasonApi,afterSalesReasonConApi,cancelAfterSalesApi,
         reviewAfterSalesApi,exportAfterSalesApi,createOrUpdateAfterSalesApi,getCustomerListByShopIdApi,
         getOrderListByTradeNoApi,getOrderDetailApi,getInventoryApi,getAfterSalesDetailApi,getModalTypeApi,
-        confirmAfterSalesApi,importExcelApi,downloadExcelApi} from "@/api/afterSalesManage/afterSales";
-import { listMerchantApi, listStoreApi,listCurrencyApi } from "@/api/pub/pubApi";
+        confirmAfterSalesApi,importExcelApi,downloadExcelApi,updateTrackNoApi} from "@/api/afterSalesManage/afterSales";
+import { listMerchantApi, listStoreApi,listCurrencyApi} from "@/api/pub/pubApi";
 import { getToken } from "@/utils/auth";
 
 export default {
@@ -860,8 +880,8 @@ export default {
           { label: '平台交易单号', command: 'outerOrderNo'},
           { label: '订单号', command: 'orderNo' },
           { label: '售后单号', command: 'afterSaleOrderNo' },
-          { label: '原始物流单号', command: 'origionalTrackNo'},
-          { label: '补发重发物流单号', command: 'trackNo'},
+          { label: '旧物流单号', command: 'origionalTrackNo'},
+          { label: '新物流单号', command: 'trackNo'},
         ], // 搜索选择单号类型下拉数据
         typeOptions: [
           { value: 'Refund',label: 'Refund'},
@@ -874,8 +894,8 @@ export default {
         departmentOptions:[
           { value: '无',label: '无'},
           { value: '采购',label: '采购'},
-          { value: '业务助理',label: '业务助理'},
-          { value: '业务',label: '业务'},
+          { value: '业务维护',label: '业务维护'},
+          { value: '业务开发',label: '业务开发'},
           { value: '订单',label: '订单'},
           { value: '杭州仓-质检',label: '杭州仓-质检'},
           { value: '杭州仓-打包',label: '杭州仓-打包'},
@@ -926,6 +946,7 @@ export default {
           resendType: 1, // 补发类型
           resendFee: 0,// 补发费用
           resendFeeCurrency: 'USD', // 补发费用币种
+          hasOriginalTrack: false
         }, // 新增基础信息表单数据
         baseInfoRules: {
           type: [
@@ -1091,6 +1112,9 @@ export default {
         this.loading = true
         listAfterSalesApi(this.queryParams).then(res => {
           this.afterSalesList = res.data.records
+          this.afterSalesList.forEach(item =>{
+            this.$set(item, 'isEditing', false)
+          })
           this.total = parseInt(res.data.total)
           this.loading = false
         });
@@ -1817,6 +1841,22 @@ export default {
           this.baseInfoRules.resendType[0].required = false
         }
       },
+      // 新物流单号编辑
+      toggleEditMode(row) {
+        row.isEditing = !row.isEditing
+      },
+      saveTrackNo(row) {
+        row.isEditing = false
+        const updateTrackNoParams = {
+          id: row.id,
+          trackNo: row.trackNo
+        }
+        console.log(updateTrackNoParams,'18sui')
+        updateTrackNoApi(updateTrackNoParams).then(res => {
+          this.$message.success('新物流单号修改成功')
+        })
+      },
+   
     },
     computed: {
       statusText(){
