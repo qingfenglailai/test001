@@ -99,8 +99,8 @@
           <el-option
             v-for="item in shipMethodOptions"
             :key="item.id"
-            :label="`${item.smCode} - ${item.smNameCn}`"
-            :value="item.id"
+            :label="item.smNameCn"
+            :value="item.smCode"
           />
         </el-select>
       </el-form-item>
@@ -256,11 +256,11 @@
           <div style="display: flex;align-items: center;justify-content: center;">
             <el-input
             v-if="scope.row.isEditing" 
-            v-model="scope.row.declarePrice" 
+            v-model="scope.row.declaredPrice" 
             style="width: 80px;"
             size="mini"
             @input="updateTax(scope.row)"></el-input>
-            <span v-else>{{scope.row.declarePrice}}</span>
+            <span v-else>{{scope.row.declaredPrice}}</span>
             <span>USD</span>
           </div>
         </template>
@@ -319,19 +319,19 @@
           size="mini" 
           style="width: 80px;"
           v-model="scope.row.shippingCost"
-          @input="updateShippingCostProfitPercent(scope.row)"></el-input>
+          @input="updateShippingCostProfitRate(scope.row)"></el-input>
           <p v-else>{{scope.row.shippingCost}}</p>
-          <p>{{scope.row.shippingCostCalc}} * (1 + {{scope.row.shippingCostProfitPercent}} %) * {{scope.row.shippingExchangeRate}}</p>
+          <p>{{scope.row.shippingCostCalc}} * (1 + {{scope.row.shippingCostProfitRate}} %) * {{scope.row.shippingExchangeRate}}</p>
           <p>
             利润率：
             <el-input
             v-if="scope.row.isEditing" 
             size="mini" 
             style="width: 80px;text-align: center!important;" 
-            v-model="scope.row.shippingCostProfitPercent"
+            v-model="scope.row.shippingCostProfitRate"
             @input="updateShippingCost(scope.row)" @blur="updateShippingCost(scope.row)"
             ></el-input>
-            <span v-else>{{scope.row.shippingCostProfitPercent}}</span>
+            <span v-else>{{scope.row.shippingCostProfitRate}}</span>
             <span>%</span>
           </p>
           <p >
@@ -354,13 +354,13 @@
       <el-table-column label="采购利润|利润率"  align="center" width="220"  :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <p>{{scope.row.purchaseProfit}}</p>
-          <p>{{scope.row.purchaseProfitPercent}}</p>
+          <p>{{scope.row.purchaseProfitRate}}</p>
         </template>
       </el-table-column>
       <el-table-column label="运费利润|利润率"  align="center" width="220"  :show-overflow-tooltip="true">
         <template slot-scope="scope">
-          <p>{{scope.row.shippingCostProfit}}</p>
-          <p>{{scope.row.shippingCostProfitPercentResult}}</p>
+          <p>{{scope.row.shippingCostRate}}</p>
+          <p>{{scope.row.shippingCostProfitRateResult}}</p>
         </template>
       </el-table-column>
       <el-table-column label="状态"  align="center" prop="status"/>
@@ -421,7 +421,6 @@ export default {
         shipTplOptions: [], // 运费模板
         shipMethodOptions:[
           {
-              "id": "111",
               "smCode": "渠道代码",
               "smNameCn": "渠道名称"
           }
@@ -431,12 +430,12 @@ export default {
             weight: 200,
             trackNo: 12334,
             shippingMethod: 'G6666',
-            declarePrice:999,
+            declaredPrice:999,
             tax: 4,
             taxProfit: 8,
             taxExchangeRage: 9,
             shippingCostCalc: 10,
-            shippingCostProfitPercent: 12,
+            shippingCostProfitRate: 12,
             shippingExchangeRate:0.98,
             shippingCost: 9,
             totalCost: 0,
@@ -451,12 +450,12 @@ export default {
             weight: 700,
             trackNo: 12334,
             shippingMethod: 'G6886',
-            declarePrice:999,
+            declaredPrice:999,
             tax: 4,
             taxProfit: 8,
             taxExchangeRage: 9,
             shippingCostCalc: 11,
-            shippingCostProfitPercent: 1,
+            shippingCostProfitRate: 1,
             shippingExchangeRate:10,
             shippingCost: 9,
             totalCost: 0,
@@ -600,21 +599,21 @@ export default {
       },
       // 税费计算
       updateTax(row) {
-        if (!row.declarePrice || !row.taxProfit || !row.taxExchangeRate) return
-        row.tax = parseFloat(row.declarePrice * row.taxProfit * row.taxExchangeRate*0.01).toFixed(2)
+        if (!row.declaredPrice || !row.taxProfit || !row.taxExchangeRate) return
+        row.tax = parseFloat(row.declaredPrice * row.taxProfit * row.taxExchangeRate*0.01).toFixed(2)
       },
       updateTaxRate(row) {
-        if (!row.declarePrice || !row.tax || !row.taxExchangeRate) return
-        row.taxProfit = parseFloat(row.tax / (row.declarePrice * row.taxExchangeRate*0.01)).toFixed(2)
+        if (!row.declaredPrice || !row.tax || !row.taxExchangeRate) return
+        row.taxProfit = parseFloat(row.tax / (row.declaredPrice * row.taxExchangeRate*0.01)).toFixed(2)
       },
       // 运费计算
       updateShippingCost(row) {
         if (!row.shippingCostCalc || !row.shippingExchangeRate) return
-        row.shippingCost = parseFloat(row.shippingCostCalc * (1 + row.shippingCostProfitPercent*0.01) * row.shippingExchangeRate).toFixed(2)
+        row.shippingCost = parseFloat(row.shippingCostCalc * (1 + row.shippingCostProfitRate*0.01) * row.shippingExchangeRate).toFixed(2)
       },
-      updateShippingCostProfitPercent(row){
+      updateShippingCostProfitRate(row){
         if (!row.shippingCostCalc || !row.shippingCost || !row.shippingExchangeRate) return
-        row.shippingCostProfitPercent = (((parseFloat(row.shippingCost) / (row.shippingCostCalc * row.shippingExchangeRate)) - 1) * 100).toFixed(2)
+        row.shippingCostProfitRate = (((parseFloat(row.shippingCost) / (row.shippingCostCalc * row.shippingExchangeRate)) - 1) * 100).toFixed(2)
       },
     },
     mounted () {
@@ -644,7 +643,7 @@ export default {
       this.getStoreOptions()
       this.getList()
       this.getShipTplOptions()
-      this.getShipMethodOptions()
+      // this.getShipMethodOptions()
     },
 }
 </script>
