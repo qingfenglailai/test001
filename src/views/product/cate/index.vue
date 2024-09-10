@@ -1,6 +1,15 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch">
+    <el-tabs v-model="queryParams.isMerchant" @tab-click="resetQuery">
+      <el-tab-pane label="商城产品库" name="true"></el-tab-pane>
+      <el-tab-pane label="本地产品库" name="false"></el-tab-pane>
+    </el-tabs>
+    <el-form
+      :model="queryParams"
+      ref="queryForm"
+      :inline="true"
+      v-show="showSearch"
+    >
       <el-form-item label="商品分类名称" prop="name">
         <el-input
           v-model="queryParams.name"
@@ -21,8 +30,16 @@
         </el-select>
       </el-form-item> -->
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        <el-button
+          type="primary"
+          icon="el-icon-search"
+          size="mini"
+          @click="handleQuery"
+          >搜索</el-button
+        >
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
+          >重置</el-button
+        >
       </el-form-item>
     </el-form>
 
@@ -35,9 +52,13 @@
           size="mini"
           @click="handleAdd"
           v-hasPermi="['system:ca te:add']"
-        >新增</el-button>
+          >新增</el-button
+        >
       </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+      <right-toolbar
+        :showSearch.sync="showSearch"
+        @queryTable="getList"
+      ></right-toolbar>
     </el-row>
 
     <el-table
@@ -45,17 +66,35 @@
       :data="cateList"
       row-key="id"
       default-expand-all
-      :tree-props="{children: 'children', hasChildren: 'hasChildren'}"
+      :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
     >
-      <el-table-column prop="name" label="商品分类名称" width="260"></el-table-column>
-      <el-table-column prop="orderNum" label="排序" width="200"></el-table-column>
+      <el-table-column
+        prop="name"
+        label="商品分类名称"
+        :min-width="260"
+      ></el-table-column>
+      <el-table-column
+        prop="orderNum"
+        label="排序"
+        :min-width="200"
+      ></el-table-column>
       <!-- <el-table-column prop="status" label="状态" :formatter="statusFormat" width="100"></el-table-column> -->
-      <el-table-column label="创建时间" align="center" prop="createTime" width="200">
-        <template slot-scope="scope">
+      <el-table-column label="创建时间" prop="gmtCreate" :min-width="200">
+        <!-- <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createTime) }}</span>
+        </template> -->
+      </el-table-column>
+      <el-table-column prop="isMerchant" label="归属" :min-width="200"
+        ><template slot-scope="scope">
+          <span>{{ scope.row.isMerchant ? "商城产品库" : "本地产品库" }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column
+        label="操作"
+        align="center"
+        class-name="small-padding fixed-width"
+        :width="150"
+      >
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -63,14 +102,16 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['system:cate:edit']"
-          >修改</el-button>
+            >修改</el-button
+          >
           <el-button
             size="mini"
             type="text"
             icon="el-icon-plus"
             @click="handleAdd(scope.row)"
             v-hasPermi="['system:cate:add']"
-          >新增</el-button>
+            >新增</el-button
+          >
           <el-button
             v-if="scope.row.parentId != 0"
             size="mini"
@@ -78,7 +119,8 @@
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['system:cate:remove']"
-          >删除</el-button>
+            >删除</el-button
+          >
         </template>
       </el-table-column>
     </el-table>
@@ -89,7 +131,12 @@
         <el-row>
           <el-col :span="24" v-if="form.parentId !== 0">
             <el-form-item label="上级分类" prop="parentId">
-              <treeselect v-model="form.parentId" :options="cateOptions" :normalizer="normalizer" placeholder="选择上级商品分类" />
+              <treeselect
+                v-model="form.parentId"
+                :options="cateOptions"
+                :normalizer="normalizer"
+                placeholder="选择上级商品分类"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -99,7 +146,19 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="显示排序" prop="orderNum">
-              <el-input-number v-model="form.orderNum" controls-position="right" :min="0" />
+              <el-input-number
+                v-model="form.orderNum"
+                controls-position="right"
+                :min="0"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="归属" prop="isMerchant">
+              <el-select v-model="form.isMerchant">
+                <el-option :value="true" label="商城产品库"></el-option>
+                <el-option :value="false" label="本地产品库"></el-option>
+              </el-select>
             </el-form-item>
           </el-col>
         </el-row>
@@ -113,7 +172,14 @@
 </template>
 
 <script>
-import { listCate, getCate, delCate, addCate, updateCate, listCateExcludeChild } from "@/api/system/cate";
+import {
+  listCate,
+  getCate,
+  delCate,
+  addCate,
+  updateCate,
+  listCateExcludeChild
+} from "@/api/system/cate";
 import Treeselect from "@riophae/vue-treeselect";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 
@@ -139,10 +205,11 @@ export default {
       // 查询参数
       queryParams: {
         name: undefined,
-        status: undefined
+        status: undefined,
+        isMerchant: "true"
       },
       // 表单参数
-      form: {},
+      form: { isMerchant: true },
       // 表单校验
       rules: {
         parentId: [
@@ -153,6 +220,9 @@ export default {
         ],
         orderNum: [
           { required: true, message: "显示排序不能为空", trigger: "blur" }
+        ],
+        isMerchant: [
+          { required: true, message: "归属不能为空", trigger: "change" }
         ]
       }
     };
@@ -176,10 +246,10 @@ export default {
       });
     },
     getTreeselect() {
-      listCate().then(response => {
+      listCate({ isMerchant: this.queryParams.isMerchant }).then(response => {
         this.cateOptions = [];
         // debugger;
-        const data = { id: '0', name: '顶级节点', children: [] };
+        const data = { id: "0", name: "顶级节点", children: [] };
         data.children = this.handleTree(response.data, "id");
         this.cateOptions.push(data);
       });
@@ -235,7 +305,7 @@ export default {
       this.open = true;
       this.title = "添加商品分类";
       // listCate().then(response => {
-	    //     this.cateOptions = this.handleTree(response.data, "id");
+      //     this.cateOptions = this.handleTree(response.data, "id");
       // });
     },
     /** 修改按钮操作 */
@@ -248,11 +318,11 @@ export default {
         this.title = "修改商品分类";
       });
       listCateExcludeChild(row.id).then(response => {
-	        this.cateOptions = this.handleTree(response.data, "id");
+        this.cateOptions = this.handleTree(response.data, "id");
       });
     },
     /** 提交按钮 */
-    submitForm: function() {
+    submitForm: function () {
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (this.form.id != undefined) {
@@ -274,15 +344,17 @@ export default {
     /** 删除按钮操作 */
     handleDelete(row) {
       this.$confirm('是否确认删除名称为"' + row.name + '"的数据项?', "警告", {
-          confirmButtonText: "确定",
-          cancelButtonText: "取消",
-          type: "warning"
-        }).then(function() {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      })
+        .then(function () {
           return delCate(row.id);
-        }).then(() => {
+        })
+        .then(() => {
           this.getList();
           this.msgSuccess("删除成功");
-        })
+        });
     }
   }
 };

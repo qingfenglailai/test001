@@ -1,0 +1,352 @@
+<template>
+  <div v-loading="loading">
+    <div class="action-bar">
+      <el-button type="primary" size="mini" @click="edit('add')"
+        >新增</el-button
+      >
+      <el-button type="primary" size="mini" @click="settingProductsGroup"
+        >设置产品组</el-button
+      >
+      <el-button type="primary" size="mini" @click="pushMB()"
+        >一键推送到马帮</el-button
+      >
+      <el-button type="primary" plain size="mini" @click="importProducts"
+        >导入</el-button
+      >
+      <el-button type="primary" plain size="mini" @click="exportProducts"
+        >导出</el-button
+      >
+    </div>
+    <el-table
+      v-loading="tableLoading"
+      :data="tableData"
+      :max-height="maxHeight"
+      @selection-change="handleSelectionChange"
+    >
+      <el-table-column type="selection" width="50" />
+      <template v-for="column in columns">
+        <el-table-column
+          :label="column.label"
+          :prop="column.prop"
+          :min-width="column.width || '120px'"
+          :key="column.prop"
+          v-if="column.show && column.slot"
+        >
+          <template slot-scope="{ row }" v-if="column.prop === 'image'">
+            <el-image
+              class="product-img"
+              :src="row.image"
+              fit="cover"
+              :preview-src-list="[row.image]"
+            >
+            </el-image
+          ></template>
+        </el-table-column>
+        <el-table-column
+          :label="column.label"
+          :prop="column.prop"
+          :min-width="column.width || '120px'"
+          :key="column.prop + ''"
+          v-else-if="column.show"
+        ></el-table-column>
+      </template>
+
+      <el-table-column
+        fixed="right"
+        width="250px"
+        align="center"
+        class-name="small-padding fixed-width"
+      >
+        <template slot="header">
+          <span>操作</span>
+
+          <el-popover placement="bottom" width="240">
+            <SettingTableHeader
+              :columns="columns"
+              @columnsChange="columnsChange"
+            ></SettingTableHeader>
+            <i class="el-icon-setting setting" slot="reference"></i>
+          </el-popover>
+        </template>
+        <template slot-scope="{ row }">
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
+            @click="edit('edit', row.id)"
+            >详情</el-button
+          >
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-s-data"
+            @click="historyCostShow(row.id)"
+            >历史成本价</el-button
+          >
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-s-promotion"
+            @click="pushMB(row)"
+            >推送到马帮</el-button
+          >
+        </template>
+      </el-table-column>
+    </el-table>
+    <pagination
+      v-if="paginationData.total > 0"
+      :total="paginationData.total"
+      :page.sync="paginationData.current"
+      :limit.sync="paginationData.size"
+      @pagination="paginationChange"
+    />
+
+    <PushMBDialog
+      :show.sync="pushMBDialogData.show"
+      :data="pushMBDialogData.data"
+    ></PushMBDialog>
+    <ImportProductDialog
+      :show.sync="importProductDialogData.show"
+      @save="search"
+    ></ImportProductDialog>
+    <HistoricalCostDialog
+      :show.sync="historicalCostDialogData.show"
+      :id="historicalCostDialogData.id"
+    ></HistoricalCostDialog>
+  </div>
+</template>
+<script>
+import SettingTableHeader from "./settingTableHeader.vue";
+import PushMBDialog from "./pushMBDialog.vue";
+import ImportProductDialog from "./importProductDialog.vue";
+import HistoricalCostDialog from "./historicalCostDialog";
+import {
+  productLocalPage,
+  productLocalSyncToMabang
+} from "@/api/productLib/index";
+import _ from "lodash";
+export default {
+  name: "Table",
+  components: {
+    SettingTableHeader,
+    PushMBDialog,
+    ImportProductDialog,
+    HistoricalCostDialog
+  },
+  data() {
+    return {
+      paginationData: {
+        page: 1,
+        size: 20,
+        total: 0
+      },
+      maxHeight: window.innerHeight - 320,
+      searchParams: {},
+      tableLoading: false,
+      tableData: [],
+      statusOptions: [],
+
+      columns: [
+        {
+          label: "主图",
+          prop: "image",
+          width: "120",
+          show: true,
+          slot: true
+        },
+        {
+          label: "sku编码",
+          prop: "localSku",
+          width: "180",
+          show: true
+        },
+        {
+          label: "款式编码",
+          prop: "styleCode",
+          width: "120",
+          show: true
+        },
+        {
+          label: "客户",
+          prop: "bindMerchantName",
+          width: "120",
+          show: true
+        },
+        {
+          label: "产品名称",
+          prop: "localProductName",
+          width: "120",
+          show: true
+        },
+        {
+          label: "产品分类",
+          prop: "productCategoryName",
+          width: "120",
+          show: true
+        },
+        {
+          label: "商品标签",
+          prop: "labelName",
+          width: "120",
+          show: true
+        },
+        {
+          label: "业务维护",
+          prop: "businessRelationAssistantName",
+          width: "120",
+          show: true
+        },
+        {
+          label: "采购",
+          prop: "businessRelationBuyerName",
+          width: "120",
+          show: true
+        },
+        {
+          label: "产品组",
+          prop: "groupName",
+          width: "120",
+          show: true
+        },
+        {
+          label: "状态",
+          prop: "cooperationStatus",
+          width: "120",
+          show: true
+        },
+        {
+          label: "采购属性",
+          prop: "a12",
+          width: "120",
+          show: true
+        },
+        {
+          label: "仓库",
+          prop: "warehouseName",
+          width: "120",
+          show: true
+        },
+        {
+          label: "备注",
+          prop: "productComment",
+          width: "120",
+          show: true
+        },
+        {
+          label: "创建时间",
+          prop: "createTime",
+          width: "120",
+          show: true
+        }
+      ],
+      settingTableHeaderVisible: false,
+      pushMBDialogData: {
+        show: false,
+        data: null
+      },
+      selected: [],
+      importProductDialogData: {
+        show: false
+      },
+      historicalCostDialogData: {
+        show: false,
+        id: ""
+      },
+      loading: false
+    };
+  },
+  methods: {
+    historyCostShow(id) {
+      this.historicalCostDialogData = {
+        show: true,
+        id
+      };
+    },
+    columnsChange(list) {
+      this.settingTableHeaderVisible = false;
+      this.columns = _.cloneDeep(list);
+    },
+    search(params) {
+      if (params) {
+        this.searchParams = params;
+      }
+      const { page, size } = this.paginationData;
+      this.tableLoading = true;
+      productLocalPage({
+        ...this.searchParams,
+        count: page,
+        size
+      })
+        .then(res => {
+          this.tableData = (res.data.records || []).map(item => {
+            try {
+              if (item.localSku.indexOf("[") === 0) {
+                item.localSku = JSON.parse(item.localSku).join("、");
+              }
+            } catch (err) {}
+
+            return item;
+          });
+          this.paginationData.total = res.data.total * 1;
+        })
+        .finally(() => {
+          this.tableLoading = false;
+        });
+    },
+    handleSelectionChange(selection) {
+      this.selected = selection;
+    },
+    edit(type = "edit", id) {
+      this.$router.push(
+        type === "edit"
+          ? "/productsLib/local/edit?id=" + id
+          : "/productsLib/local/edit"
+      );
+    },
+    pushMB(row) {
+      let data = row ? [row] : this.selected;
+      if (!data.length) {
+        this.$message.warning("至少选择一项");
+        return false;
+      }
+      this.loading = true;
+      productLocalSyncToMabang({ ids: data.map(v => v.id) })
+        .then(res => {
+          console.log(res);
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+      // this.pushMBDialogData = {
+      //   show: true,
+      //   data
+      // };
+    },
+    importProducts() {
+      this.importProductDialogData = {
+        show: true
+      };
+    },
+    exportProducts() {},
+    settingProductsGroup() {
+      this.$router.push("/productsLib/group");
+    },
+    paginationChange() {
+      this.search();
+    }
+  }
+};
+</script>
+<style lang="scss" scoped>
+.action-bar {
+  margin-bottom: 10px;
+}
+.setting {
+  margin-left: 10px;
+}
+.product-img {
+  width: 70px;
+  height: 70px;
+  border-radius: 4px;
+}
+</style>

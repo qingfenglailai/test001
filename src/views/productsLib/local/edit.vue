@@ -1,0 +1,492 @@
+<template>
+  <div class="edit-page">
+    <div class="anchor-points">
+      <template v-for="item in components">
+        <div
+          class="point"
+          :class="{ actived: currentPoint === item.compName }"
+          v-if="item.anchorPoint"
+          :key="item.compName"
+          @click="jumpAnchorPoint(item.compName)"
+        >
+          {{ item.name }}
+        </div>
+      </template>
+    </div>
+    <div class="main">
+      <component
+        :is="item.compName"
+        :type="type"
+        :ref="item.compName"
+        :formData.sync="formData[item.key]"
+        v-for="item in components"
+        :key="item.compName"
+      ></component>
+      <OperationLog v-if="type === 'edit'" :data="logs"></OperationLog>
+    </div>
+
+    <div class="footer">
+      <el-button type="default" @click="back">返回列表</el-button>
+      <el-button type="primary" @click="save" :loading="saveLoading"
+        >保存</el-button
+      >
+    </div>
+  </div>
+</template>
+<script>
+import ProductBaseInfo from "./components/productBaseInfo.vue";
+import ProductSize from "./components/productSize.vue";
+import ProductDeclarationInfo from "./components/productDeclarationInfo.vue";
+import PersonInfo from "./components/personInfo.vue";
+import SupplierInfo from "./components/supplierInfo.vue";
+import WarehouseInfo from "./components/warehouseInfo.vue";
+import CostInfo from "./components/costInfo.vue";
+import QuotationInfo from "./components/quotationInfo.vue";
+import PackagingParams from "./components/packagingParams.vue";
+import QualityInspectionInfo from "./components/qualityInspectionInfo.vue";
+import ProductDescription from "./components/productDescription.vue";
+
+import OperationLog from "./components/operationLog.vue";
+import {
+  productLocalDetail,
+  productLocalSave,
+  productLocalLog
+} from "@/api/productLib/index.js";
+import { data } from "./data.js";
+export default {
+  name: "Edit",
+  components: {
+    ProductBaseInfo,
+    ProductSize,
+    ProductDeclarationInfo,
+    PersonInfo,
+    SupplierInfo,
+    WarehouseInfo,
+    CostInfo,
+    QuotationInfo,
+    PackagingParams,
+    QualityInspectionInfo,
+    ProductDescription,
+    OperationLog
+  },
+  data() {
+    return {
+      type: "add",
+      id: "",
+      formData: {
+        // 基础信息
+        basic: {
+          localProductName: "", //产品名称
+          localProductNameEn: "", //产品英文名
+          platformProductSku: "", //sku编码
+          styleCode: "", //款式编码
+          bindMerchantId: "", //客户id
+          productType: null, //产品分类
+          cooperationStatus: "", //合作状态
+          properties: "", //产品属性
+          image: "", //产品主图
+          localSku: "", //虚拟sku
+          productIntroduction: "", //产品简介
+          productComment: "", //备注
+          labelRelation: [], //产品标签
+
+          qualityCheckInfo: "", //质检信息
+          productExpression: "", //商品描述
+          warehouseId: "" //仓库id
+        },
+
+        //产品尺寸
+        dimensions: {
+          height: "", //高
+          length: "", //长
+          width: "", //宽
+          volume: "", //体积
+          weight: "" //重量
+        },
+        //申报信息
+        submitInfo: {
+          customsTariffCode: "", //海关编码
+          submitMoney: "", //申报金额
+          submitNameCn: "", //申报产品中文名
+          submitNameEn: "", //申报产品英文名
+          submitWeight: "", //申报重量
+          optionList: []
+        },
+        //人员信息
+        userInfo: {
+          businessRelationAssistantId: "", //业助
+          businessRelationBuyerId: "", //采购
+          businessRelationFinanceId: "", //财务成员
+          businessRelationOrderPeopleId: "", //订单组成员
+          businessRelationQualityCheckerId: "", //质检
+          businessRelationUserId: "" //业务员
+        },
+        // 供应商信息
+        supplier: [
+          {
+            comment: "", //备注
+            supplierId: "", //供应商ID
+            supplierName: "", //供应商名称
+            isDefault: "", //是否默认
+            purchaseUrl: "" //采购链接
+          }
+        ],
+        // 成本信息
+        costInfo: {
+          costPrice: "", //成本价
+          purchaseAverage: "", //采购均价
+          purchaseLastest: "", //最新采购价
+          purchaseLowest: "" //最低采购价
+        },
+        // 报价信息
+        offerInfo: {
+          customizingFee: "", //定制费
+          packageFee: "", //打包费
+          productFee: "", //产品费
+          purchaseType: "P", //采购属性
+          //shippingMethod: "" //单次采购量
+
+          offerProductFeeRelation: [
+            {
+              productFee: "", //产品费
+              purchaseQuantity: "" //采购量
+            }
+          ],
+          transFeeRate: [
+            {
+              country: "", //国家
+              rate: "" //利润率
+            }
+          ],
+          // 发货方式
+          shippingMethodRelation: [
+            {
+              smCode: "", //发货渠道编码
+              smNameCn: "", //发货渠道名称
+              toCountry: [] //发货国家
+            }
+          ]
+        },
+
+        // 包装参数
+        packageInfo: {
+          packageCost: "", //包材成本
+          packageHeight: "", //包材高度
+          packageLength: "", //包材长度
+          packageWidth: "", //包材宽度
+          packageQuantity: "", //包材数量
+          packageVolume: "", //包材体积
+          packageWeight: "" //包材重量
+        }
+      },
+      rules: {},
+      components: [
+        {
+          compName: "ProductBaseInfo",
+          key: "basic",
+          name: "基础信息",
+          anchorPoint: true
+        },
+        {
+          compName: "ProductSize",
+          key: "dimensions",
+          name: "产品尺寸",
+          anchorPoint: false
+        },
+        {
+          compName: "ProductDeclarationInfo",
+          key: "submitInfo",
+          name: "申报信息",
+          anchorPoint: false
+        },
+        {
+          compName: "PersonInfo",
+          key: "userInfo",
+          name: "人员信息",
+          anchorPoint: true
+        },
+        {
+          compName: "SupplierInfo",
+          key: "supplier",
+          name: "供应商信息",
+          anchorPoint: true
+        },
+        {
+          compName: "WarehouseInfo",
+          key: "basic",
+          name: "仓库信息",
+          anchorPoint: false
+        },
+        {
+          compName: "CostInfo",
+          key: "costInfo",
+          name: "成本信息",
+          anchorPoint: true
+        },
+        {
+          compName: "QuotationInfo",
+          key: "offerInfo",
+          name: "报价信息",
+          anchorPoint: true
+        },
+        {
+          compName: "PackagingParams",
+          key: "packageInfo",
+          name: "包装参数",
+          anchorPoint: true
+        },
+        {
+          compName: "QualityInspectionInfo",
+          key: "basic",
+          name: "质检信息",
+          anchorPoint: true
+        },
+        {
+          compName: "ProductDescription",
+          key: "basic",
+          name: "商品描述",
+          anchorPoint: true
+        }
+      ],
+      currentPoint: "ProductBaseInfo",
+      saveLoading: false,
+      logs: []
+    };
+  },
+  created() {
+    const id = this.$route.query.id;
+    if (id) {
+      this.id = id;
+      this.type = "edit";
+      // this.getDetail();
+      this.productLocalLog();
+    } else {
+      this.type = "add";
+    }
+    this.formData = this.remoteDataToLocal(data);
+  },
+  mounted() {
+    window.scrollTo(0, 0);
+  },
+  methods: {
+    getDetail() {
+      productLocalDetail(this.id).then(res => {
+        this.formData = this.remoteDataToLocal(res.data);
+      });
+    },
+    productLocalLog() {
+      productLocalLog(this.id).then(res => {
+        this.logs = res.data;
+      });
+    },
+    // 本地数据格式化成接口数据
+    localDataToRemote(data) {
+      let result = _.cloneDeep(data);
+      // 图片数组转成字符串
+      if (Array.isArray(result?.basic?.image)) {
+        result.basic.image = result.basic.image.join(",");
+      }
+      // 内嵌模块迁出
+      let {
+        offerInfo: {
+          transFeeRate,
+          offerProductFeeRelation,
+          shippingMethodRelation
+        },
+        basic: { labelRelation, bindMerchantId }
+      } = result;
+      result.transFeeRate = transFeeRate;
+      result.offerProductFeeRelation = offerProductFeeRelation;
+      result.shippingMethodRelation = shippingMethodRelation;
+      result.labelRelation = labelRelation.map(v => {
+        return {
+          ...v,
+          productId: bindMerchantId
+        };
+      });
+      // 删除内嵌字段
+
+      delete result.offerInfo.transFeeRate;
+      delete result.offerInfo.offerProductFeeRelation;
+      delete result.offerInfo.shippingMethodRelation;
+      delete result.basic.labelRelation;
+
+      // 加id
+      const id = this.id;
+      Object.keys(result).forEach(key => {
+        if (Array.isArray(result[key])) {
+          result[key].forEach(item => {
+            typeof item === "object" && (item.id = id);
+          });
+        } else {
+          result[key].id = id;
+        }
+      });
+      return result;
+    },
+    //接口数据格式化成本地数据
+    remoteDataToLocal(data) {
+      const keys = Object.keys(this.formData);
+      let formData = {};
+
+      keys.forEach(key => {
+        formData[key] = Array.isArray(this.formData[key])
+          ? data[key]
+          : { ...this.formData[key], ...data[key] };
+      });
+      // 内嵌模块
+      let {
+        transFeeRate,
+        offerProductFeeRelation,
+        shippingMethodRelation,
+        labelRelation
+      } = data;
+      if (transFeeRate && transFeeRate.length) {
+        formData.offerInfo.transFeeRate = transFeeRate;
+      }
+      if (offerProductFeeRelation && offerProductFeeRelation.length) {
+        formData.offerInfo.offerProductFeeRelation = offerProductFeeRelation;
+      }
+      if (shippingMethodRelation && shippingMethodRelation.length) {
+        formData.offerInfo.shippingMethodRelation = shippingMethodRelation;
+      }
+
+      if (labelRelation && labelRelation.length) {
+        formData.basic.labelRelation = labelRelation;
+      }
+      console.log("formData", formData);
+      return formData;
+    },
+    save() {
+      let components = this.components;
+      const result = components.every(v => {
+        console.log(v.compName);
+
+        return this.$refs[v.compName][0].vaildForm();
+      });
+      // 校验没通过
+      if (!result) {
+        return;
+      }
+      this.saveLoading = true;
+      productLocalSave(this.localDataToRemote(this.formData))
+        .then(res => {
+          console.log(res);
+          this.$message.success("已保存！");
+          this.back();
+        })
+        .finally(() => {
+          this.saveLoading = false;
+        });
+      console.log("最终结果：", result);
+    },
+    back() {
+      this.$router.replace("/productsLib/local");
+    },
+    jumpAnchorPoint(point) {
+      const target = this.$refs[point][0];
+      console.log(target);
+      if (!target) {
+        return;
+      }
+      target.$el.scrollIntoView({ behavior: "smooth" });
+    }
+  }
+};
+</script>
+<style lang="scss">
+.edit-page {
+  padding: 32px 200px 112px 32px;
+
+  background: #efefef;
+  min-height: calc(100vh - 84px);
+  .anchor-points {
+    position: fixed;
+    right: 40px;
+    top: 40%;
+    transform: translateY(-50%);
+    .point {
+      font-size: 14px;
+      line-height: 50px;
+      border-bottom: 1px solid #ddd;
+      text-align: center;
+      cursor: pointer;
+      color: #333;
+      &.actived,
+      &:hover {
+        color: #409eff;
+        border-color: #409eff;
+      }
+      &:last-of-type {
+        border-bottom: none;
+      }
+    }
+  }
+  .main {
+    max-width: 1000px;
+    background: #fff;
+    margin: 0 auto;
+    padding: 10px 32px;
+  }
+  .section {
+    margin-bottom: 40px;
+
+    .section-title {
+      font-size: 16px;
+      line-height: 50px;
+
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+      border-bottom: 1px solid #eee;
+      letter-spacing: 1px;
+      &::before {
+        content: "";
+        display: block;
+        width: 4px;
+        height: 16px;
+        background: #409eff;
+        border-radius: 1px;
+        margin-right: 10px;
+        margin-top: -2px;
+      }
+    }
+    .section-content {
+      .select {
+        width: 100%;
+      }
+      .tag {
+        margin-right: 8px;
+      }
+      .flex-wrap {
+        display: flex;
+        align-items: center;
+        height: 37px;
+        gap: 20px;
+        .btns {
+          display: flex;
+          align-items: center;
+        }
+      }
+    }
+    .btns-bar {
+      margin-bottom: 10px;
+    }
+  }
+
+  .footer {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 80px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    border-top: 1px solid #ddd;
+    background: #fff;
+    padding-right: 20px;
+    z-index: 0;
+  }
+}
+</style>
