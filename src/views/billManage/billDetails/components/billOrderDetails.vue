@@ -224,28 +224,38 @@
           <span v-else>{{scope.row.weightFinal}}</span>
         </template>
       </el-table-column>
-      <el-table-column label="发货方式"  align="center" width="220">
+      <el-table-column label="发货方式"  align="center" width="220" :show-overflow-tooltip="true">
         <template slot-scope="scope">
-          <el-select size="mini" v-if="scope.row.isEditing" v-model="scope.row.shippingMethod" placeholder="请选择渠道">
+          <!-- <el-select 
+            size="mini"
+            v-if="scope.row.isEditing" 
+            v-model="scope.row.shippingMethod" 
+            placeholder="请选择渠道"
+            @change="changeShippingMethod">
             <el-option
               v-for="item in shippingMethodList"
               :key="item.id"
               :label="item.name"
               :value="item.id">
             </el-option>
-          </el-select>
-          <span v-else>{{scope.row.shippingMethod}}</span><br/>
+          </el-select> -->
+          <span>{{getShippingMethodName}}</span>
         </template>
       </el-table-column>
       <el-table-column label="物流单号"  align="center" prop="trackNo" width="180" :show-overflow-tooltip="true"/>
       <el-table-column label="运费模板"  align="center" width="220">
         <template slot-scope="scope">
-          <el-select size="mini" v-if="scope.row.isEditing" v-model="scope.row.shipTpl" placeholder="请选择运费模板">
+          <el-select 
+          size="mini" 
+          v-if="scope.row.isEditing" 
+          v-model="scope.row.shipTplId" 
+          placeholder="请选择运费模板"
+          @change="changeShippingTpl">
             <el-option
-              v-for="item in shipTplOptions"
+              v-for="item in shipTplList"
               :key="item.id"
-              :label="item.name"
-              :value="item.name">
+              :label="formatLabel(item)"
+              :value="item.id">
             </el-option>
           </el-select>
           <span v-else>{{scope.row.shipTpl}}</span>
@@ -444,7 +454,8 @@ export default {
             customizedCost: 0,
             status: 3,
             isFirstAppear: true,
-            isAbandon:false
+            isAbandon:false,
+            shipTpl: 1
           },
           {cusCode: 'tom33',
             weight: 700,
@@ -461,10 +472,17 @@ export default {
             totalCost: 0,
             status: 1,
             isFirstAppear: false,
-            isAbandon:true
+            isAbandon:true,
+            shipTpl: 2
+
           }
         ], // 列表数据
-        shippingMethodList:[
+        shipTplList:[
+          {id: 1,name: '云途12月服装专线',dtBegin:'2024-01-01 00:00:00',dtEnd:'2025-01-01 00:00:00',shippingMethod:'YUNWAYV2-THPHR'},
+          {id: 2,name: '云途10月服装专线',dtBegin:'2024-01-01 00:00:00',dtEnd:null,shippingMethod:'YUjjjj-THPHR'},
+          {id: 3,name: '云途1月服装专线',dtBegin:null,dtEnd:null,shippingMethod:'YUNnnnn-THPHR'},
+        ],
+        shipTplList1:[
           {id: 1,name: '云途12月服装专线-(2024-01-01 00:00:00-2025-01-01 00:00:00)-YUNWAYV2-THPHR'},
           {id: 2,name: '云途16月服装专线-(2024-01-01 00:00:00-2025-01-01 00:00:00)-YUNWhhhh_THPHR'},
           {id: 3,name: '云途13月服装专线-(2024-01-01 00:00:00-2025-01-01 00:00:00)-YUNWAggg2_THPHR'},
@@ -614,6 +632,33 @@ export default {
       updateShippingCostProfitRate(row){
         if (!row.shippingCostCalc || !row.shippingCost || !row.shippingExchangeRate) return
         row.shippingCostProfitRate = (((parseFloat(row.shippingCost) / (row.shippingCostCalc * row.shippingExchangeRate)) - 1) * 100).toFixed(2)
+      },
+      // 运费模板切换
+      changeShippingTpl(data){
+        // console.log(data)
+      },
+      // getShipTplName(id){
+      //   const item = this.shipTplList.find(item => item.id === id)
+      //   return item ? item.name : ''
+      // },
+      getShippingMethodName(){
+
+      },
+      // 拼接运费模板
+      formatLabel(item) {
+        return `${item.name} - (${item.dtBegin} - ${item.dtEnd}) - ${item.shippingMethod}`
+        // let label = item.name
+        // if (item.dtBegin) {
+        //   label += ` - (${item.dtBegin}`
+        //   if (item.dtEnd) {
+        //     label += ` - ${item.dtEnd}`
+        //   }
+        //   label += `)`
+        // }
+        // if (item.shippingMethod) {
+        //   label += ` - ${item.shippingMethod}`
+        // }
+        // return label
       },
     },
     mounted () {
