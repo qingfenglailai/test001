@@ -1078,12 +1078,14 @@ export default {
     },
     existChannelGroup(el) {
       for (let i = 0; i < this.channelList.length; i++) {
-        if (this.channelList[i].value == el.spCode) {
+        if (this.channelList[i].value == el.spCode && el.spCode != '') {
           this.channelList[i].children.push({ value: el.smCode, label: el.smCode });
           return;
         }
       }
-      this.channelList.push({ value: el.spCode, label: el.spName, children: [] });
+      if(el.spCode != ''){
+        this.channelList.push({ value: el.spCode, label: el.spName, children: [] });
+      }
     },
     async initChannelList() {
       if (this.channelList.length > 0) {
