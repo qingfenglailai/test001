@@ -1,0 +1,393 @@
+<template>
+  <el-dialog
+    :title="type === 'edit' ? '编辑不开单费用' : '新增不开单费用'"
+    :visible="show"
+    append-to-body
+    :before-close="close"
+    width="900px"
+  >
+    <el-form ref="form" :model="formData" :rules="rules" label-width="100px">
+      <div class="section baseinfo">
+        <div class="section-title">基础信息</div>
+        <div class="section-content">
+          <el-form-item label="客户" prop="cusId">
+            <el-select
+              class="select"
+              size="small"
+              v-model="formData.cusId"
+              placeholder="请选择客户"
+              filterable
+            >
+              <el-option
+                :label="item.cusCode"
+                :value="item.id"
+                v-for="item in customerList"
+                :key="item.id"
+              ></el-option>
+            </el-select>
+          </el-form-item>
+          <el-form-item label="费用类型" prop="costType">
+            <el-radio-group v-model="formData.costType">
+              <el-radio :label="0">其他费用</el-radio>
+              <el-radio :label="1">样品</el-radio>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item label="费用名称" prop="costName">
+            <el-input
+              v-model="formData.costName"
+              size="small"
+              placeholder="请输入英文费用名称"
+            ></el-input>
+          </el-form-item>
+          <el-form-item label="收款金额" prop="costFee">
+            <div class="flex-wrap">
+              <InputNumber
+                v-model="formData.costFee"
+                size="small"
+                placeholder="请输入收款金额"
+                :disabled="formData.costType === 1"
+              ></InputNumber>
+              <el-select size="small" v-model="formData.costCurrency">
+                <el-option
+                  v-for="item in currencyList"
+                  :value="item"
+                  :label="item"
+                  :key="item"
+                ></el-option>
+              </el-select>
+            </div>
+          </el-form-item>
+          <el-form-item label="备注" prop="remark">
+            <el-input
+              v-model="formData.remark"
+              placeholder="请输入内容"
+              type="textarea"
+              :rows="5"
+            ></el-input>
+          </el-form-item>
+        </div>
+      </div>
+      <div class="section" v-if="formData.costType === 1">
+        <div class="section-title">样品明细</div>
+        <div class="section-content">
+          <div class="btns-bar">
+            <el-button type="primary" size="mini" @click="add" plain
+              >添加样品</el-button
+            >
+          </div>
+          <el-table
+            :data="formData.detail"
+            show-summary
+            :summary-method="getSummaries"
+          >
+            <el-table-column
+              label="序号"
+              type="index"
+              show-overflow-tooltip
+              width="50"
+            />
+
+            <el-table-column
+              label="样品名称"
+              prop="demoName"
+              min-width="120"
+              :show-overflow-tooltip="true"
+            >
+              <template slot-scope="{ row }">
+                <el-input
+                  size="small"
+                  placeholder="请输入"
+                  v-model="row.demoName"
+                ></el-input>
+              </template>
+            </el-table-column>
+
+            <el-table-column
+              label="单价"
+              align="center"
+              prop="demoPrice"
+              min-width="120"
+              :show-overflow-tooltip="true"
+            >
+              <template slot-scope="{ row }">
+                <InputNumber v-model="row.demoPrice"></InputNumber>
+              </template>
+            </el-table-column>
+            <el-table-column
+              label="数量"
+              prop="demoNum"
+              min-width="120"
+              :show-overflow-tooltip="true"
+            >
+              <template slot-scope="{ row }">
+                <InputNumber v-model="row.demoNum"></InputNumber>
+              </template>
+            </el-table-column>
+            <el-table-column
+              label="总金额"
+              prop="amount"
+              min-width="120"
+              :show-overflow-tooltip="true"
+            >
+              <template slot-scope="{ row }">
+                {{ (row.demoNum * row.demoPrice).toFixed(2) }}
+              </template>
+            </el-table-column>
+
+            <el-table-column
+              fixed="right"
+              label="操作"
+              align="center"
+              width="120px"
+              class-name="small-padding fixed-width"
+            >
+              <template slot-scope="scope">
+                <el-button
+                  size="mini"
+                  type="text"
+                  icon="el-icon-delete"
+                  @click="remove(scope.$index)"
+                  >删除</el-button
+                >
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+      </div>
+    </el-form>
+    <div slot="footer">
+      <el-button type="default" size="mini" @click="close">取消</el-button>
+      <el-button type="primary" size="mini" @click="save" :loading="saveLoading"
+        >确认</el-button
+      >
+    </div>
+  </el-dialog>
+</template>
+<script>
+import { listDistinctCode } from "@/api/system/customer";
+import { systemBkdUpdate, systemBkdAdd } from "@/api/billManage/noBillingFee";
+import InputNumber from "@/components/InputNumber";
+import _ from "lodash";
+
+export default {
+  name: "EditDialog",
+  components: { InputNumber },
+  props: {
+    show: Boolean,
+    data: Object,
+    customerList: Array,
+    type: {
+      type: String,
+      default: "add"
+    }
+  },
+  data() {
+    return {
+      formData: {
+        costCurrency: "",
+        costFee: "",
+        costName: "",
+        costType: 0,
+        cusId: "",
+        detail: [
+          {
+            demoName: "",
+            demoNum: "",
+            demoPrice: ""
+          }
+        ],
+        remark: ""
+      },
+      cloneFormData: null,
+      rules: {
+        cusId: [{ required: true, message: "请选择客户", trigger: "change" }],
+        costName: [
+          { required: true, message: "请填写费用名称", trigger: "blur" },
+          { max: 500, message: "最大字符限制：500", trigger: "blur" }
+        ],
+        costFee: [
+          { required: true, message: "请填写金额", trigger: "blur" },
+          { validator: this.validatePassCostFee, trigger: "change" }
+        ]
+      },
+      saveLoading: false,
+
+      currencyList: [],
+      maxHeight: 400
+    };
+  },
+  watch: {
+    show(val) {
+      if (val) {
+        this.$refs.form.resetFields();
+        if (this.type === "edit") {
+          this.formData = {
+            ...this.formData,
+            ...this.data
+          };
+        }
+      } else {
+        this.reset();
+      }
+    }
+  },
+  created() {
+    this.listDistinctCode();
+    this.cloneFormData = _.cloneDeep(this.formData);
+  },
+  mounted() {},
+  methods: {
+    reset() {
+      this.formData = _.cloneDeep(this.cloneFormData);
+    },
+    getSummaries(param) {
+      const { columns, data } = param;
+      console.log(columns, data);
+      const sums = [];
+      let nums = 0;
+      let totals = 0;
+      data.forEach(v => {
+        nums += v.demoNum * 1;
+        totals += v.demoNum * v.demoPrice;
+      });
+      sums[0] = "总计";
+      sums[3] = nums;
+      sums[4] = totals.toFixed(2);
+      this.formData.costFee = totals.toFixed(2);
+      return sums;
+    },
+    validatePassCostFee(rule, value, callback) {
+      if (value === "") {
+        callback(new Error("请输入收款金额"));
+      } else if (!this.formData.costCurrency) {
+        callback(new Error("请选择币种!"));
+      } else {
+        callback();
+      }
+    },
+    add() {
+      this.formData.detail.push({
+        demoName: "",
+        demoNum: "",
+        demoPrice: ""
+      });
+    },
+    listDistinctCode() {
+      listDistinctCode().then(res => {
+        this.currencyList = res.data;
+      });
+    },
+    remove(index) {
+      if (this.formData.detail.length === 1) {
+        this.$message.error("至少保留一项信息");
+        return;
+      }
+      this.formData.detail.splice(index, 1);
+    },
+    verify() {
+      const data = this.tableData;
+      return data.every(v => {
+        return v.localSku && v.localProductName;
+      });
+    },
+    save() {
+      this.$refs["form"].validate(valid => {
+        if (!valid) {
+          return;
+        }
+        const {
+          id,
+          costCurrency,
+          costFee,
+          costName,
+          costType,
+          cusId,
+          detail,
+          remark
+        } = this.formData;
+
+        let params = {
+          costCurrency,
+          costFee,
+          costName,
+          costType,
+          cusId,
+          remark
+        };
+        if (costType === 1) {
+          // 验证detail
+          const result = detail.every(v => {
+            return v.demoName && v.demoNum && v.demoPrice;
+          });
+          if (!result) {
+            this.$message.error("请完善表单信息");
+            return;
+          }
+          params.detail = detail;
+        }
+        let handler = this.type === "add" ? systemBkdAdd : systemBkdUpdate;
+        if (this.type === "edit") {
+          params.id = id;
+        }
+
+        // 发送请求
+        this.saveLoading = true;
+        handler(params)
+          .then(() => {
+            this.$message.success("保存成功！");
+            this.close();
+            this.$emit("save");
+          })
+          .finally(() => {
+            this.saveLoading = false;
+          });
+      });
+    },
+    close() {
+      this.$emit("update:show", false);
+    }
+  }
+};
+</script>
+<style lang="scss" scoped>
+.section {
+  margin-bottom: 40px;
+  &.baseinfo {
+    width: 600px;
+  }
+  .section-title {
+    font-size: 16px;
+    line-height: 40px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    &::before {
+      content: "";
+      display: block;
+      width: 4px;
+      height: 16px;
+      background: #409eff;
+      border-radius: 1px;
+      margin-right: 10px;
+      margin-top: -2px;
+    }
+  }
+  .btns-bar {
+    margin-bottom: 10px;
+  }
+}
+
+.product-img {
+  width: 110px;
+  height: 100px;
+}
+.flex-wrap {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.select {
+  width: 100%;
+}
+</style>
