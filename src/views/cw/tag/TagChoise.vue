@@ -16,7 +16,7 @@
         </el-form-item>
         <br/>
         <el-form-item v-if="List.length>0">
-          <div v-loading="loading" style="max-height:300px;min-height:100px;overflow-y:auto;">
+          <div v-loading="loading" style="margin-left:68px;max-height:300px;min-height:100px;overflow-y:auto;">
             <span v-for="(item, index) in List" :key="index" class="chk">
               <el-checkbox v-model="item.checked">
               </el-checkbox>
@@ -32,7 +32,7 @@
         </el-form-item>
       </el-form>
 
-      <div style="margin-top: 10px;">
+      <div style="margin-top: 10px;margin-left:34px;">
         <el-row :gutter="10" class="mb8">
           <el-col :span="1.5">
             <el-input type="text" clearable size="small" maxlength="10" show-word-limit
