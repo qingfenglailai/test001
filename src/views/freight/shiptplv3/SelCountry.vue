@@ -49,7 +49,7 @@
             </el-input>
           </template>
         </el-table-column>
-        <el-table-column key="1" label="结束重量[不含](kg)" align="center" prop="weightEnd" min-width="140">
+        <el-table-column key="1" label="结束重量(kg)" align="center" prop="weightEnd" min-width="140">
           <template slot-scope="scope">
             <el-input type="number" placeholder="请输入内容" v-model="scope.row.weightEnd">
             </el-input>
@@ -242,7 +242,7 @@ export default {
       })
       if (this.weightList.length > 1) {
         for (let i = 0; i < this.weightList.length - 1; i++) {
-          this.weightList[i + 1].weightBegin = this.weightList[i].weightEnd
+          this.weightList[i + 1].weightBegin = (parseFloat(this.weightList[i].weightEnd) + 0.001).toFixed(3)
         }
       }
     },
@@ -285,16 +285,16 @@ export default {
             countryCn: this.parseDict(this.selCountryList, el.countryCode, ''),
             regionArea: el.regionArea.trim(),
             zipArea: el.zipArea.trim(),
-            weightBegin: elm.weightBegin,
-            weightEnd: elm.weightEnd,
-            firstWeight: elm.firstWeight,
-            firstWeightFee: elm.firstWeightFee,
-            stepWeight: elm.stepWeight,
-            stepWeightFee: elm.stepWeightFee,
-            discount: elm.discount,
-            otherFee: elm.otherFee,
-            totalAreaFee: elm.totalAreaFee,
-            registerFee: elm.registerFee
+            weightBegin: elm.weightBegin == ''? '0': elm.weightBegin,
+            weightEnd: elm.weightEnd == ''? '0': elm.weightEnd,
+            firstWeight: elm.firstWeight == ''? '0': elm.firstWeight,
+            firstWeightFee: elm.firstWeightFee == ''? '0': elm.firstWeightFee,
+            stepWeight: elm.stepWeight == ''? '0': elm.stepWeight,
+            stepWeightFee: elm.stepWeightFee == ''? '0': elm.stepWeightFee,
+            discount: elm.discount == ''? '0': elm.discount,
+            otherFee: elm.otherFee == ''? '0': elm.otherFee,
+            totalAreaFee: elm.totalAreaFee == ''? '0': elm.totalAreaFee,
+            registerFee: elm.registerFee == ''? '0': elm.registerFee
           })
         })
       });
@@ -424,7 +424,7 @@ export default {
       for (let i = 0; i < ls.length - 1; i++) {
         const m1 = ls[i];
         const m2 = ls[i + 1];
-        if (parseFloat(m1.weightEnd) > parseFloat(m2.weightBegin)) {
+        if (parseFloat(m1.weightEnd) >= parseFloat(m2.weightBegin)) {
           this.msgError("区间不能重叠:" + m1.weightEnd + "~" + m2.weightBegin);
           return false;
         }
