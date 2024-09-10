@@ -111,13 +111,13 @@
     <pagination v-show="total > 0" :total="total" :page.sync="queryParams.current" :limit.sync="queryParams.size"
       @pagination="getList" />
 
-    <el-dialog :title="title" :visible.sync="open" width="70%" append-to-body @close="handleClose"
+    <el-dialog :title="title" :visible.sync="open" width="80%" append-to-body @close="handleClose"
       :close-on-click-modal="false">
       <p class="dividerTitClass">
         <span class="blueIcon"></span>
         基础信息
       </p>
-      <el-form :rules="addRules" :model="formDate" ref="addForm" label-width="120px">
+      <el-form :rules="addRules" :model="formDate" ref="addForm" label-width="100px">
         <el-row :gutter="0">
           <el-col :span="12">
             <el-form-item class="custom-form-item" label="客户昵称" prop="cusNickName">
@@ -197,7 +197,7 @@
           <el-col :span="8">
             <el-form-item label="业务开发" class="custom-form-item" prop="manBusId">
               <el-select style="" v-model="manBusId" placeholder="请选择" size="small" clearable filterable multiple collapse-tags>
-                <el-option v-for="item in allUserList" :key="item.userId" :label="item.userName" :value="item.userId">
+                <el-option v-for="item in allUserList" :key="item.userId" :label="item.nickName" :value="item.userId">
                 </el-option>
               </el-select>
             </el-form-item>
@@ -205,7 +205,7 @@
           <el-col :span="8">
             <el-form-item label="业务维护" class="custom-form-item" prop="manBusAssistantId">
               <el-select style="" v-model="manBusAssistantId" placeholder="请选择" size="small" clearable filterable multiple collapse-tags>
-                <el-option v-for="item in allUserList" :key="item.userId" :label="item.userName" :value="item.userId">
+                <el-option v-for="item in allUserList" :key="item.userId" :label="item.nickName" :value="item.userId">
                 </el-option>
               </el-select>
             </el-form-item>
@@ -213,7 +213,7 @@
           <el-col :span="8">
             <el-form-item label="采购" class="custom-form-item" prop="manBuyerId">
               <el-select style="" v-model="manBuyerId" placeholder="请选择" size="small" clearable filterable multiple collapse-tags>
-                <el-option v-for="item in allUserList" :key="item.userId" :label="item.userName" :value="item.userId">
+                <el-option v-for="item in allUserList" :key="item.userId" :label="item.nickName" :value="item.userId">
                 </el-option>
               </el-select>
             </el-form-item>
@@ -223,7 +223,7 @@
           <el-col :span="8">
             <el-form-item label="订单"class="custom-form-item" prop="manOrderId">
               <el-select style="" v-model="manOrderId" placeholder="请选择" size="small" clearable filterable multiple collapse-tags>
-                <el-option v-for="item in allUserList" :key="item.userId" :label="item.userName" :value="item.userId">
+                <el-option v-for="item in allUserList" :key="item.userId" :label="item.nickName" :value="item.userId">
                 </el-option>
               </el-select>
             </el-form-item>
@@ -231,7 +231,7 @@
           <el-col :span="8">
             <el-form-item label="财务" class="custom-form-item" prop="manCwId">
               <el-select style="" v-model="manCwId" placeholder="请选择" size="small" clearable filterable multiple collapse-tags>
-                <el-option v-for="item in allUserList" :key="item.userId" :label="item.userName" :value="item.userId">
+                <el-option v-for="item in allUserList" :key="item.userId" :label="item.nickName" :value="item.userId">
                 </el-option>
               </el-select>
             </el-form-item>
@@ -239,7 +239,7 @@
           <el-col :span="8">
             <el-form-item label="质检" class="custom-form-item" prop="manQualityId">
               <el-select style="" v-model="manQualityId" placeholder="请选择" size="small" clearable filterable multiple collapse-tags>
-                <el-option v-for="item in allUserList" :key="item.userId" :label="item.userName" :value="item.userId">
+                <el-option v-for="item in allUserList" :key="item.userId" :label="item.nickName" :value="item.userId">
                 </el-option>
               </el-select>
             </el-form-item>
