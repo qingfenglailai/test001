@@ -34,7 +34,7 @@
           </el-form-item>
           <el-form-item label="费用名称" prop="costName">
             <el-input
-              v-model="formData.costName"
+              v-model.trim="formData.costName"
               size="small"
               placeholder="请输入英文费用名称"
             ></el-input>
@@ -45,6 +45,7 @@
                 v-model="formData.costFee"
                 size="small"
                 placeholder="请输入收款金额"
+                :min="0"
                 :disabled="formData.costType === 1"
               ></InputNumber>
               <el-select size="small" v-model="formData.costCurrency">
@@ -59,7 +60,7 @@
           </el-form-item>
           <el-form-item label="备注" prop="remark">
             <el-input
-              v-model="formData.remark"
+              v-model.trim="formData.remark"
               placeholder="请输入内容"
               type="textarea"
               :rows="5"
@@ -97,7 +98,7 @@
                 <el-input
                   size="small"
                   placeholder="请输入"
-                  v-model="row.demoName"
+                  v-model.trim="row.demoName"
                 ></el-input>
               </template>
             </el-table-column>
@@ -110,7 +111,7 @@
               :show-overflow-tooltip="true"
             >
               <template slot-scope="{ row }">
-                <InputNumber v-model="row.demoPrice"></InputNumber>
+                <InputNumber :min="0" v-model="row.demoPrice"></InputNumber>
               </template>
             </el-table-column>
             <el-table-column
@@ -120,7 +121,7 @@
               :show-overflow-tooltip="true"
             >
               <template slot-scope="{ row }">
-                <InputNumber v-model="row.demoNum"></InputNumber>
+                <InputNumber :min="0" v-model="row.demoNum"></InputNumber>
               </template>
             </el-table-column>
             <el-table-column
@@ -203,10 +204,11 @@ export default {
         cusId: [{ required: true, message: "请选择客户", trigger: "change" }],
         costName: [
           { required: true, message: "请填写费用名称", trigger: "blur" },
-          { max: 500, message: "最大字符限制：500", trigger: "blur" }
+          { max: 100, message: "最大字符限制：100", trigger: "blur" }
         ],
         costFee: [
           { required: true, message: "请填写金额", trigger: "blur" },
+          { min: 0.01, message: "金额必须大于0", trigger: "blur" },
           { validator: this.validatePassCostFee, trigger: "change" }
         ]
       },
@@ -284,12 +286,7 @@ export default {
       }
       this.formData.detail.splice(index, 1);
     },
-    verify() {
-      const data = this.tableData;
-      return data.every(v => {
-        return v.localSku && v.localProductName;
-      });
-    },
+
     save() {
       this.$refs["form"].validate(valid => {
         if (!valid) {
@@ -317,10 +314,16 @@ export default {
         if (costType === 1) {
           // 验证detail
           const result = detail.every(v => {
-            return v.demoName && v.demoNum && v.demoPrice;
+            if (!(v.demoName && v.demoNum && v.demoPrice)) {
+              this.$message.error("请完善表单信息");
+              return false;
+            } else if (v.demoNum < 0 || v.demoPrice < 0) {
+              this.$message.error("金额或数据不能为负数");
+              return false;
+            }
+            return true;
           });
           if (!result) {
-            this.$message.error("请完善表单信息");
             return;
           }
           params.detail = detail;
