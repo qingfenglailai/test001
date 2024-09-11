@@ -160,7 +160,7 @@
     <pagination
       v-if="paginationData.total > 0"
       :total="paginationData.total"
-      :page.sync="paginationData.current"
+      :page.sync="paginationData.page"
       :limit.sync="paginationData.size"
       @pagination="paginationChange"
     />
