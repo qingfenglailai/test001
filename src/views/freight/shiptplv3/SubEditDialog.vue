@@ -83,7 +83,7 @@
                   {{ scope.row.firstWeight }} / {{ scope.row.firstWeightFee }}
                 </template>
               </el-table-column>
-              <el-table-column  key="5" v-if="formDate.tplType == 0" label="续重/续重费用" align="center" prop="stepWeight" min-width="100">
+              <el-table-column  key="5" v-if="formDate.tplType == 0" label="续重/续重单位费用" align="center" prop="stepWeight" min-width="100">
                 <template slot-scope="scope">
                   {{ scope.row.stepWeight }} / {{ scope.row.stepWeightFee }}
                 </template>
