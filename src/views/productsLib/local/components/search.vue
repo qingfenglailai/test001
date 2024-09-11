@@ -28,6 +28,7 @@
           v-model="searchParams.bindMerchantId"
           filterable
           multiple
+          reserve-keyword
         >
           <el-option
             :value="item.id"

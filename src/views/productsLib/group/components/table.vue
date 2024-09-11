@@ -98,7 +98,7 @@ export default {
   data() {
     return {
       paginationData: {
-        page: 1,
+        current: 1,
         size: 10,
         total: 0
       },
@@ -140,11 +140,11 @@ export default {
       if (params) {
         this.searchParams = params;
       }
-      const { page, size } = this.paginationData;
+      const { current, size } = this.paginationData;
       this.tableLoading = true;
       productLocalGroupPage({
         ...this.searchParams,
-        current: page,
+        current,
         size
       })
         .then(res => {

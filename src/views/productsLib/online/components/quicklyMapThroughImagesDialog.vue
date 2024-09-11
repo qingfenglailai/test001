@@ -149,7 +149,8 @@ export default {
     },
     productPlatformQuickAdaptPage() {
       this.tableLoading = true;
-      productPlatformQuickAdaptPage({ platformIds: this.data.map(v => v.id) })
+      console.log(this.data);
+      productPlatformQuickAdaptPage({ platformIds: this.data })
         .then(res => {
           this.tableData = res.data;
         })

@@ -6,10 +6,10 @@
     :before-close="close"
     width="1000px"
   >
-    <el-tabs v-model="activeName" class="tabs">
-      <el-tab-pane label="历史成本" name="history">
+    <el-tabs v-model="type" class="tabs">
+      <el-tab-pane label="历史成本" name="A">
         <el-button size="mini" type="primary" class="btn">新增一行</el-button>
-        <el-table :data="data">
+        <el-table :data="tableData.A">
           <el-table-column
             label="序号"
             type="index"
@@ -80,8 +80,8 @@
           </el-table-column>
         </el-table>
       </el-tab-pane>
-      <el-tab-pane label="按月加权成本" name="month"
-        ><el-table :data="data">
+      <el-tab-pane label="按月加权成本" name="M"
+        ><el-table :data="tableData.M">
           <el-table-column
             label="序号"
             type="index"
@@ -142,12 +142,18 @@
 </template>
 <script>
 import _ from "lodash";
-
+import {
+  productLocalCostHistoryDelete,
+  productLocalCostHistoryList,
+  productLocalCostHistoryRecount,
+  productLocalCostHistorySave
+} from "@/api/productLib/index";
 export default {
   name: "HistoricalCostDialog",
   components: {},
   props: {
-    show: Boolean
+    show: Boolean,
+    id: String
   },
   data() {
     return {
@@ -178,14 +184,24 @@ export default {
       },
       selectProductShow: true,
       selectedProducts: [],
-      activeName: "history",
-      data: [{}]
+      type: "A",
+      tableData: {
+        A: [],
+        M: []
+      }
     };
   },
   watch: {
     show(val) {
       if (val) {
+        this.getTableData();
       } else {
+        this.reset();
+      }
+    },
+    type(val) {
+      if (!this.tableData[val].length) {
+        this.getTableData();
       }
     }
   },
@@ -193,8 +209,13 @@ export default {
     this.cloneFormData = _.cloneDeep(this.formData);
   },
   methods: {
-    selectProducts(products) {
-      this.selectedProducts = products;
+    getTableData() {
+      productLocalCostHistoryList({
+        type: this.type,
+        peoductId: this.id
+      }).then(res => {
+        this.tableData[this.type] = res.data;
+      });
     },
 
     save() {
@@ -207,6 +228,7 @@ export default {
         this.$emit("save");
       });
     },
+    reset() {},
     close() {
       this.$emit("update:show", false);
     }

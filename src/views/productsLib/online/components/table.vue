@@ -191,7 +191,6 @@
       :confirm="true"
       @save="search"
     ></SelectProductsDialog>
-  </el-dialog>
   </div>
 </template>
 <script>
@@ -212,7 +211,7 @@ export default {
   data() {
     return {
       paginationData: {
-        page: 1,
+        current: 1,
         size: 20,
         total: 0
       },
@@ -243,7 +242,6 @@ export default {
     storeOptions: Array
   },
   methods: {
-
     selectLocalSkuDialogShow(row) {
       this.selectProductsDialogData = {
         show: true,
@@ -287,11 +285,11 @@ export default {
       if (params) {
         this.searchParams = params;
       }
-      const { page, size } = this.paginationData;
+      const { current, size } = this.paginationData;
       this.tableLoading = true;
       productPlatformPage({
         ...this.searchParams,
-        current: page,
+        current,
         size
       })
         .then(res => {

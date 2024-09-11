@@ -131,19 +131,19 @@ export default {
       searchParams: { categoryId: null },
       keywordsType: "localProductName",
       tableLoading: false,
-      tableData: []
+      tableData: [],
+      setDefaultSelected: false
     };
   },
   watch: {
     show(val) {
       if (val) {
-        if (this.data && this.data.localSku) {
-          this.selected = this.data ? [this.data] : [];
+        if (this.data && this.data.localProductId) {
+          this.setDefaultSelected = true;
         }
-
         this.search();
       } else {
-        // this.reset();
+        this.reset();
       }
     }
   },
@@ -206,20 +206,18 @@ export default {
             return item;
           });
           this.paginationData.total = res.data.total * 1;
-          this.rowSelection();
-
-          // this.$refs.multipleTable.toggleRowSelection(row);
+          this.setDefaultSelected && this.rowSelection();
         })
         .finally(() => {
           this.tableLoading = false;
         });
     },
     rowSelection() {
-      let selected = this.selected.map(v => v.id);
+      let selected = this.data.localProductId;
       let tableData = this.tableData;
       const table = this.$refs.table;
       tableData.forEach(v => {
-        selected.includes(v.id) && table.toggleRowSelection(v);
+        selected === v.id && table.toggleRowSelection(v);
       });
     },
     paginationChange() {
@@ -229,8 +227,8 @@ export default {
       this.selected = selected;
     },
     reset() {
-      this.$refs.form.resetFields();
-      this.formData = _.cloneDeep(this.cloneFormData);
+      this.$refs.table.clearSelection();
+      this.selected = [];
     },
     save() {
       if (!this.selected.length) {
@@ -246,7 +244,7 @@ export default {
           confirmCommands: [
             {
               localId: this.selected[0].id,
-              platformId: this.data.productId
+              platformId: this.data.id
             }
           ]
         };

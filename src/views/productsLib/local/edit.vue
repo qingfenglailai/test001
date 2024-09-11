@@ -258,12 +258,12 @@ export default {
     if (id) {
       this.id = id;
       this.type = "edit";
-      // this.getDetail();
+      this.getDetail();
       this.productLocalLog();
     } else {
       this.type = "add";
+      this.formData = this.remoteDataToLocal(data);
     }
-    this.formData = this.remoteDataToLocal(data);
   },
   mounted() {
     window.scrollTo(0, 0);
@@ -341,6 +341,9 @@ export default {
         shippingMethodRelation,
         labelRelation
       } = data;
+      if (formData?.basic?.warehouseId) {
+        formData.basic.warehouseId = formData.basic.warehouseId * 1;
+      }
       if (transFeeRate && transFeeRate.length) {
         formData.offerInfo.transFeeRate = transFeeRate;
       }

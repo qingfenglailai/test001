@@ -6,12 +6,14 @@
           placeholder="请输入内容"
           v-model="searchParams.keywords"
           size="small"
+          clearable
+          style="width: 400px"
         >
           <el-select
             v-model="searchParams.type"
             slot="prepend"
             placeholder="请选择"
-            style="width: 130px"
+            style="width: 140px"
           >
             <el-option label="产品组sku编码" value="groupCode"></el-option>
             <el-option label="产品组名称" value="groupName"></el-option>

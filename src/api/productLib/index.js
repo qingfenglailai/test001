@@ -100,11 +100,11 @@ export function productLocalSave(data) {
   });
 }
 // 本地产品库-分页查询
-export function productLocalPage(data) {
+export function productLocalPage(params) {
   return request({
     url: "/admin/product/local/page",
-    method: "post",
-    data
+    method: "get",
+    params
   });
 }
 // 平台产品库-同步产品"
@@ -162,5 +162,64 @@ export function productLocalGetSupplierInfo(url) {
   return request({
     url: "/admin/product/local/getSupplierInfo/" + url,
     method: "get"
+  });
+}
+
+// 历史成本价-单条记录删除，传id即可
+export function productLocalCostHistoryDelete(data) {
+  return request({
+    url: "/admin/product/local/costHistory/delete",
+    method: "post",
+    data
+  });
+}
+
+// 历史成本价-按照tab搜索列表，传递productId和type type=M代表按月加权成本，=A代表历史成本
+export function productLocalCostHistoryList(params) {
+  return request({
+    url: "/admin/product/local/costHistory/list",
+    method: "get",
+    params
+  });
+}
+// 历史成本价-重算成本，传开始时间，结束时间和产品id
+export function productLocalCostHistoryRecount(data) {
+  return request({
+    url: "/admin/product/local/costHistory/recount",
+    method: "post",
+    data
+  });
+}
+// 历史成本价-按照tab搜索列表，传递productId和type type=M代表按月加权成本，=A代表历史成本
+export function productLocalCostHistorySave(data) {
+  return request({
+    url: "/admin/product/local/costHistory/save",
+    method: "post",
+    data
+  });
+}
+
+// 产品组-查看产品组详情
+export function productLocalGroupDetail(id) {
+  return request({
+    url: "/admin/product/local/group/detail/" + id,
+    method: "get"
+  });
+}
+
+// 本地产品库导入
+export function productLocalProductInput(data) {
+  return request({
+    url: "/admin/product/local/product/input",
+    method: "post",
+    data
+  });
+}
+// 本地产品库导出
+export function productLocalProductOutput(params) {
+  return request({
+    url: "/admin/product/local/product/output",
+    method: "get",
+    params
   });
 }
