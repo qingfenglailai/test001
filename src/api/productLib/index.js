@@ -223,3 +223,20 @@ export function productLocalProductOutput(params) {
     params
   });
 }
+
+// 依据客户id获取人员列表
+export function customerGetBelongBusMan(params) {
+  return request({
+    url: "/system/customer/getBelongBusMan",
+    method: "get",
+    params
+  });
+}
+// 依据客户id获取币种
+export function customerGetDefaultCurrencyByCustomerId(params) {
+  return request({
+    url: "/system/customer/getDefaultCurrencyByCustomerId",
+    method: "get",
+    params
+  });
+}

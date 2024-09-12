@@ -71,6 +71,7 @@ export default {
       show: false
     };
   },
+
   mixins: [editMixins],
   created() {
     this.productId = this.$route.query.id;

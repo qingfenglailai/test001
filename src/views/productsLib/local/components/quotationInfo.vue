@@ -18,7 +18,7 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="打包费(USD)" prop="packageFee">
+          <el-form-item :label="`打包费(${currency})`" prop="packageFee">
             <InputNumber
               size="small"
               v-model="formData.packageFee"
@@ -27,7 +27,7 @@
         </el-col>
 
         <el-col :span="24">
-          <el-form-item label="产品费(USD)" prop="productFee">
+          <el-form-item :label="`产品费(${currency})`" prop="productFee">
             <InputNumber
               size="small"
               v-model="formData.productFee"
@@ -47,7 +47,7 @@
                   placeholder="产品费"
                   v-model="item.productFee"
                 >
-                  <template slot="append"> USD </template>
+                  <template slot="append"> {{ currency }} </template>
                 </InputNumber>
                 <el-select size="small" class="char" :value="0">
                   <el-option :value="0" label="<="></el-option>
@@ -79,7 +79,7 @@
           </el-form-item>
         </el-col>
         <el-col :span="24">
-          <el-form-item label="定制费(USD)" prop="customizingFee">
+          <el-form-item :label="`定制费(${currency})`" prop="customizingFee">
             <InputNumber
               size="small"
               v-model="formData.customizingFee"
@@ -214,6 +214,12 @@ export default {
       shippingMethodList: [],
       countrys: []
     };
+  },
+  props: {
+    currency: {
+      type: String,
+      default: "USD"
+    }
   },
   mixins: [editMixins],
   created() {

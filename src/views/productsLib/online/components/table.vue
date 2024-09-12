@@ -179,7 +179,7 @@
       @save="search"
     ></QuicklyMapThroughImagesDialog>
     <SyncProductsDialog
-      :merchantList="merchantList"
+      :customerList="customerList"
       :storeOptions="storeOptions"
       :show.sync="syncProductsDialogData.show"
       @save="search"
@@ -238,7 +238,7 @@ export default {
     };
   },
   props: {
-    merchantList: Array,
+    customerList: Array,
     storeOptions: Array
   },
   methods: {

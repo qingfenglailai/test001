@@ -21,6 +21,8 @@
         :formData.sync="formData[item.key]"
         v-for="item in components"
         :key="item.compName"
+        :userInfoList="userInfoList"
+        :currency="currency"
       ></component>
       <OperationLog v-if="type === 'edit'" :data="logs"></OperationLog>
     </div>
@@ -50,9 +52,12 @@ import OperationLog from "./components/operationLog.vue";
 import {
   productLocalDetail,
   productLocalSave,
-  productLocalLog
+  productLocalLog,
+  customerGetDefaultCurrencyByCustomerId,
+  customerGetBelongBusMan
 } from "@/api/productLib/index.js";
 import { data } from "./data.js";
+
 export default {
   name: "Edit",
   components: {
@@ -123,13 +128,13 @@ export default {
         },
         // 供应商信息
         supplier: [
-          {
-            comment: "", //备注
-            supplierId: "", //供应商ID
-            supplierName: "", //供应商名称
-            isDefault: "", //是否默认
-            purchaseUrl: "" //采购链接
-          }
+          // {
+          //   comment: "", //备注
+          //   supplierId: "", //供应商ID
+          //   supplierName: "", //供应商名称
+          //   isDefault: "", //是否默认
+          //   purchaseUrl: "" //采购链接
+          // }
         ],
         // 成本信息
         costInfo: {
@@ -250,8 +255,22 @@ export default {
       ],
       currentPoint: "ProductBaseInfo",
       saveLoading: false,
-      logs: []
+      logs: [],
+      currency: "USD",
+      userInfoList: []
     };
+  },
+  watch: {
+    "formData.basic.bindMerchantId"(val) {
+      if (!val) {
+        return;
+      }
+      Object.keys(this.formData.userInfo).forEach(key => {
+        this.formData.userInfo[key] = "";
+      });
+
+      this.getCustomerLinkInfo(val);
+    }
   },
   created() {
     const id = this.$route.query.id;
@@ -269,6 +288,18 @@ export default {
     window.scrollTo(0, 0);
   },
   methods: {
+    getCustomerLinkInfo(id) {
+      customerGetBelongBusMan({
+        cusId: id
+      }).then(res => {
+        this.userInfoList = res.data;
+      });
+      customerGetDefaultCurrencyByCustomerId({
+        customerId: id
+      }).then(res => {
+        this.currency = res.data;
+      });
+    },
     getDetail() {
       productLocalDetail(this.id).then(res => {
         this.formData = this.remoteDataToLocal(res.data);
