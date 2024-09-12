@@ -253,9 +253,16 @@ export default {
         this.$message.error("请至少选择一项数据");
         return;
       }
+      let data = this.selected.reduce((total, v) => {
+        total.push(
+          ...v.platformVariantDTO.filter(v => !v.hasRelation).map(v => v.id)
+        );
+        return total;
+      }, []);
+
       this.quicklyMapThroughImagesDialogData = {
         show: true,
-        data: this.selected.map(v => v.id)
+        data
       };
     },
     joinLocalSku(data) {

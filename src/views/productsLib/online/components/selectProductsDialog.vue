@@ -243,7 +243,7 @@ export default {
         let params = {
           confirmCommands: [
             {
-              localId: this.selected[0].id,
+              localProductId: this.selected[0].id,
               platformId: this.data.id
             }
           ]

@@ -6,62 +6,61 @@
     :before-close="close"
     width="1200px"
   >
-    <el-table :data="tableData" :max-height="maxHeight" :loading="tableLoading">
+    <el-table
+      :data="tableData"
+      :max-height="maxHeight"
+      :loading="tableLoading"
+      @selection-change="handleSelectionChange"
+    >
       <el-table-column type="selection" width="50" />
 
       <el-table-column
         label="平台图片"
-        prop="image"
+        prop="platformIamge"
         min-width="100"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
-          <el-image :src="row.iamge" class="img"></el-image>
+          <el-image :src="row.platformIamge" class="img"></el-image>
         </template>
       </el-table-column>
       <el-table-column
         label="平台商品名称"
-        prop="productSku"
+        prop="platformProductName"
         min-width="120"
         :show-overflow-tooltip="true"
       />
       <el-table-column
         label="平台SKU编码"
-        prop="properties"
+        prop="platformSku"
         min-width="120"
         :show-overflow-tooltip="true"
       />
       <el-table-column
         label="平台产品ID"
-        prop="properties"
+        prop="platformId"
         min-width="120"
         :show-overflow-tooltip="true"
       />
       <el-table-column
         label="本地图片"
-        prop="image"
+        prop="localImage"
         min-width="100"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
-          <el-image :src="row.iamge" class="img"></el-image>
+          <el-image :src="row.localImage" class="img"></el-image>
         </template>
       </el-table-column>
       <el-table-column
         label="本地产品名称"
-        prop="productSku"
+        prop="localProductName"
         min-width="120"
         :show-overflow-tooltip="true"
       />
       <el-table-column
         label="本地库存SKU"
-        prop="properties"
-        min-width="120"
-        :show-overflow-tooltip="true"
-      />
-      <el-table-column
-        label="创建时间"
-        prop="properties"
+        prop="localSku"
         min-width="120"
         :show-overflow-tooltip="true"
       />
@@ -120,13 +119,14 @@ export default {
   data() {
     return {
       saveLoading: false,
-      tableData: [{}],
+      tableData: [],
       tableLoading: false,
       maxHeight: window.innerHeight - 400,
       selectProductsDialogData: {
         show: false,
         data: null
-      }
+      },
+      selected: []
     };
   },
   watch: {
@@ -140,7 +140,16 @@ export default {
   },
   mounted() {},
   methods: {
-    selectedLocalSku() {},
+    handleSelectionChange(selection) {
+      this.selected = selection;
+    },
+    selectedLocalSku(res) {
+      let [{ id, image, localSku, localProductName }] = res;
+      this.selectProductsDialogData.data.localSku = localSku;
+      this.selectProductsDialogData.data.localProductName = localProductName;
+      this.selectProductsDialogData.data.localImage = image;
+      this.selectProductsDialogData.data.localProductId = id;
+    },
     selectLocalSkuDialogShow(row) {
       this.selectProductsDialogData = {
         show: true,
@@ -149,7 +158,7 @@ export default {
     },
     productPlatformQuickAdaptPage() {
       this.tableLoading = true;
-      console.log(this.data);
+
       productPlatformQuickAdaptPage({ platformIds: this.data })
         .then(res => {
           this.tableData = res.data;
@@ -172,18 +181,14 @@ export default {
       });
     },
     save() {
-      const verifyResult = this.verify();
-      if (!verifyResult) {
-        this.$message.error("请完善库存SKU和商品名称！");
-        return;
-      }
-      if (this.tableData.length === 0) {
-        this.$message.error("暂无数据！");
+      let selected = this.selected.filter(v => v.localProductId);
+      if (selected.length === 0) {
+        this.$message.error("请至少勾选一项已关联本地产品的数据！");
         return;
       }
       // 发送请求
       const data = {
-        platFormLocalRelationCommands: this.tableData
+        confirmCommands: selected
       };
       productPlatformQuickAdaptConfirm(data).then(res => {
         this.$message.success("保存成功！");

@@ -20,10 +20,15 @@
           <el-table-column
             label="开始时间"
             align="center"
-            prop="email1"
+            prop="beginTime"
             min-width="120"
             :show-overflow-tooltip="true"
           >
+            <template slot-scope="{ row }">
+              <div>
+                {{ row.beginTime || row.beginTimeShowWord }}
+              </div>
+            </template>
           </el-table-column>
           <el-table-column
             label="截止时间"
@@ -211,8 +216,8 @@ export default {
   methods: {
     getTableData() {
       productLocalCostHistoryList({
-        type: this.type,
-        peoductId: this.id
+        costType: this.type,
+        productId: this.id
       }).then(res => {
         this.tableData[this.type] = res.data;
       });
