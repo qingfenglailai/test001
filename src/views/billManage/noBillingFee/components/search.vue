@@ -7,6 +7,7 @@
           v-model="searchParams.cusIds"
           filterable
           multiple
+          clearable
         >
           <el-option
             :value="item.id"

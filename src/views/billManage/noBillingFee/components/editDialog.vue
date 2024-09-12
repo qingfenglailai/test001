@@ -208,7 +208,7 @@ export default {
         ],
         costFee: [
           { required: true, message: "请填写金额", trigger: "blur" },
-          { min: 0.01, message: "金额必须大于0", trigger: "blur" },
+
           { validator: this.validatePassCostFee, trigger: "change" }
         ]
       },
@@ -261,6 +261,8 @@ export default {
     validatePassCostFee(rule, value, callback) {
       if (value === "") {
         callback(new Error("请输入收款金额"));
+      } else if (value <= 0) {
+        callback(new Error("金额需大于0!"));
       } else if (!this.formData.costCurrency) {
         callback(new Error("请选择币种!"));
       } else {
