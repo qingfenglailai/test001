@@ -156,13 +156,13 @@ export function convertArraysToStrings(obj) {
 }
 
 // 格式化日期
-export function updateDateRange(startDateKey, endDateKey) {
+export function updateDateRange(obj,startDateKey, endDateKey) {
   if (!this.dateRange || this.dateRange.length === 0) {
-    this.queryParams[startDateKey] = ''
-    this.queryParams[endDateKey] = ''
+    obj[startDateKey] = ''
+    obj[endDateKey] = ''
   } else {
-    this.queryParams[startDateKey] = this.dateRange[0]
-    this.queryParams[endDateKey] = this.dateRange[1]
+    obj[startDateKey] = this.dateRange[0]
+    obj[endDateKey] = this.dateRange[1]
   }
 }
 

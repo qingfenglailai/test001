@@ -1,8 +1,8 @@
 <template>
   <div style="margin-top: 6px;">
     <el-form :model="queryParams" ref="queryForm" :inline="true" label-width="80px">
-      <el-form-item label="客户" prop="cusId">
-        <el-select v-model="queryParams.cusId" placeholder="请选择客户" clearable multiple filterable size="small" >
+      <el-form-item label="客户" prop="cusIds">
+        <el-select v-model="queryParams.cusIds" placeholder="请选择客户" clearable multiple filterable size="small" >
           <el-option
             v-for="item in merchantOptions"
             :key="item.id"
@@ -40,8 +40,8 @@
           </el-col>
         </el-row>
       </el-form-item>
-      <el-form-item label="店铺" prop="storeId">
-        <el-select v-model="queryParams.storeId" placeholder="请选择店铺" clearable size="small" filterable multiple>
+      <el-form-item label="店铺" prop="storeIds">
+        <el-select v-model="queryParams.storeIds" placeholder="请选择店铺" clearable size="small" filterable multiple>
           <el-option
             v-for="item in storeOptions"
             :key="item.id"
@@ -84,8 +84,8 @@
           <el-option label="否" value="0"></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="运费模板" prop="shipTplId">
-        <el-select v-model="queryParams.shipTplId" placeholder="请选择运费模板" clearable multiple filterable size="small" >
+      <el-form-item label="运费模板" prop="shipTplIds">
+        <el-select v-model="queryParams.shipTplIds" placeholder="请选择运费模板" clearable multiple filterable size="small" >
           <el-option
             v-for="item in shipTplOptions"
             :key="item.id"
@@ -95,7 +95,7 @@
         </el-select>
       </el-form-item>
       <el-form-item label="发货方式" prop="shippingMethod">
-        <el-select v-model="queryParams.shippingMethod" placeholder="请选择发货方式" clearable multiple filterable size="small" >
+        <el-select v-model="queryParams.shippingMethods" placeholder="请选择发货方式" clearable multiple filterable size="small" >
           <el-option
             v-for="item in shipMethodOptions"
             :key="item.id"
@@ -172,6 +172,7 @@
       v-loading="loading" 
       :data="tableData" 
       ref="mainTableRef"
+      max-height="360px"
       @selection-change="handleSelectionChange"
       >
       <el-table-column type="selection"  fixed="left" width="55"></el-table-column>
@@ -191,7 +192,7 @@
       <el-table-column label="类型"  align="center" prop="type" width="100" :show-overflow-tooltip="true"/>
       <el-table-column label="库存SKU"  align="center" width="200" :show-overflow-tooltip="true">
         <template slot-scope="scope">
-          <span>{{scope.row.stockSkutotal}}</span><br/>
+          <span>{{scope.row.stockSkuTotal}}</span><br/>
           <p v-for="item in scope.row.stockSkuItems">
             <span>{{item}}</span><br/>
           </p>
@@ -200,8 +201,8 @@
       </el-table-column>
       <el-table-column label="平台SKU"  align="center" width="200" :show-overflow-tooltip="true">
         <template slot-scope="scope">
-          <span>{{scope.row.plateSkuTotal}}</span><br/>
-          <p v-for="item in scope.row.plateSkuItems">
+          <span>{{scope.row.platSkuTotal}}</span><br/>
+          <p v-for="item in scope.row.platSkuItems">
             <span>{{item}}</span><br/>
           </p>
         </template>
@@ -224,22 +225,22 @@
           <span v-else>{{scope.row.weightFinal}}</span>
         </template>
       </el-table-column>
-      <el-table-column label="发货方式"  align="center" width="220" :show-overflow-tooltip="true">
+      <el-table-column label="发货方式"  align="center" width="240" :show-overflow-tooltip="true">
         <template slot-scope="scope">
-          <!-- <el-select 
+          <el-select 
             size="mini"
             v-if="scope.row.isEditing" 
-            v-model="scope.row.shippingMethod" 
+            v-model="scope.row.shippingMethod"
             placeholder="请选择渠道"
-            @change="changeShippingMethod">
+            clearable>
             <el-option
-              v-for="item in shippingMethodList"
+              v-for="item in shipMethodOptions"
               :key="item.id"
-              :label="item.name"
-              :value="item.id">
+              :label="item.smNameCn"
+              :value="item.smCode">
             </el-option>
-          </el-select> -->
-          <span>{{getShippingMethodName}}</span>
+          </el-select>
+          <span v-else>{{scope.row.shippingMethod}}</span>
         </template>
       </el-table-column>
       <el-table-column label="物流单号"  align="center" prop="trackNo" width="180" :show-overflow-tooltip="true"/>
@@ -252,13 +253,13 @@
           placeholder="请选择运费模板"
           @change="changeShippingTpl">
             <el-option
-              v-for="item in shipTplList"
+              v-for="item in shipTplOptions"
               :key="item.id"
-              :label="formatLabel(item)"
-              :value="item.id">
+              :label="item.smNameCn"
+              :value="item.smCode">
             </el-option>
           </el-select>
-          <span v-else>{{scope.row.shipTpl}}</span>
+          <span v-else>{{scope.row.shipTplName}}</span>
         </template>
       </el-table-column>
       <el-table-column label="订单申报金额"  align="center" width="180">
@@ -412,13 +413,13 @@ export default {
         queryParams:{
           current: 1,
           size: 10,
-          cusId: '',
+          cusIds: '',
           skuType: '1', // 1:库存sku 2.平台sku
-          storeId: '',
+          storeIds: '',
           orderNoType: '1', // 1:订单号，2物流单号，3 平台单号
           isFirstAppear: '',
-          shipTplId: '',
-          shippingMethod: '',
+          shipTplIds: '',
+          shippingMethods: '',
           timeType: '1', // 时间类型 1审核时间 2 付款时间
           billAbnormal: '',
           hasGoods: '',
@@ -429,64 +430,8 @@ export default {
         merchantOptions: [],
         storeOptions: [],
         shipTplOptions: [], // 运费模板
-        shipMethodOptions:[
-          {
-              "smCode": "渠道代码",
-              "smNameCn": "渠道名称"
-          }
-        ], // 发货方式
-        tableData:[
-          {cusCode: 'tom',
-            weight: 200,
-            trackNo: 12334,
-            shippingMethod: 'G6666',
-            declaredPrice:999,
-            tax: 4,
-            taxProfit: 8,
-            taxExchangeRage: 9,
-            shippingCostCalc: 10,
-            shippingCostProfitRate: 12,
-            shippingExchangeRate:0.98,
-            shippingCost: 9,
-            totalCost: 0,
-            productCost: 0,
-            packingCost: 0,
-            customizedCost: 0,
-            status: 3,
-            isFirstAppear: true,
-            isAbandon:false,
-            shipTpl: 1
-          },
-          {cusCode: 'tom33',
-            weight: 700,
-            trackNo: 12334,
-            shippingMethod: 'G6886',
-            declaredPrice:999,
-            tax: 4,
-            taxProfit: 8,
-            taxExchangeRage: 9,
-            shippingCostCalc: 11,
-            shippingCostProfitRate: 1,
-            shippingExchangeRate:10,
-            shippingCost: 9,
-            totalCost: 0,
-            status: 1,
-            isFirstAppear: false,
-            isAbandon:true,
-            shipTpl: 2
-
-          }
-        ], // 列表数据
-        shipTplList:[
-          {id: 1,name: '云途12月服装专线',dtBegin:'2024-01-01 00:00:00',dtEnd:'2025-01-01 00:00:00',shippingMethod:'YUNWAYV2-THPHR'},
-          {id: 2,name: '云途10月服装专线',dtBegin:'2024-01-01 00:00:00',dtEnd:null,shippingMethod:'YUjjjj-THPHR'},
-          {id: 3,name: '云途1月服装专线',dtBegin:null,dtEnd:null,shippingMethod:'YUNnnnn-THPHR'},
-        ],
-        shipTplList1:[
-          {id: 1,name: '云途12月服装专线-(2024-01-01 00:00:00-2025-01-01 00:00:00)-YUNWAYV2-THPHR'},
-          {id: 2,name: '云途16月服装专线-(2024-01-01 00:00:00-2025-01-01 00:00:00)-YUNWhhhh_THPHR'},
-          {id: 3,name: '云途13月服装专线-(2024-01-01 00:00:00-2025-01-01 00:00:00)-YUNWAggg2_THPHR'},
-        ], // 渠道列表
+        shipMethodOptions:[], // 发货方式
+        tableData:[], // 列表数据
         selectSkuTypes:[
           { label: '库存SKU', command: '1'},
           { label: '平台SKU', command: '2' }
@@ -512,18 +457,17 @@ export default {
     },
     methods: {
       getList(){
-        this.updateDateRange('occurdateTimeStart','occurdateTimeEnd')
-        this.convertArraysToStrings(this.queryParams)
-        for (const key in this.queryParams) {
-        if (this.queryParams[key] == '') {
-            delete this.queryParams[key]
+        const params = Object.assign({}, this.queryParams)
+        this.updateDateRange(params,'occurDateTimeStart','occurDateTimeEnd')
+        // this.convertArraysToStrings(params)
+        for (const key in params) {
+          if (params[key] == '') {
+            delete params[key]
           }
         }
-        console.log(this.queryParams)
-        // billOrderApi().then(res => {
-        //   console.log(res)
-        //   this.tableData = res.data.records.map(obj =>({...obj, isEditing:false}))
-        // })
+        billOrderApi(params).then(res => {
+          this.tableData = res.data.records
+        })
         this.tableData = this.tableData.map(obj =>({...obj, isEditing:false}))
       },
       handleQuery() {
@@ -533,8 +477,16 @@ export default {
       resetQuery() {
         this.resetForm("queryForm")
         this.dateRange = []
-        this.queryParams.occurdateTimeStart = ''
-        this.queryParams.occurdateTimeEnd = ''
+        this.queryParams.occurDateTimeStart = ''
+        this.queryParams.occurDateTimeEnd = ''
+        this.queryParams.shipTplIds = ''
+        this.queryParams.shippingMethods = ''
+        this.queryParams.occurDateTimeStart = ''
+        this.queryParams.orderNoType = '1'
+        this.queryParams.timeType = '1'
+        this.queryParams.skuType = '1'
+        this.queryParams.sku = ''
+        this.queryParams.number = ''
         this.handleQuery()
       },
       // 获取商户列表
@@ -575,8 +527,8 @@ export default {
       },
       // 生成账单
       generateBill(){
-        this.updateDateRange('occurdateTimeStart','occurdateTimeEnd')
-        this.convertArraysToStrings(this.queryParams)
+        this.updateDateRange(params,'occurDateTimeStart','occurDateTimeEnd')
+        // this.convertArraysToStrings(this.queryParams)
         for (const key in this.queryParams) {
         if (this.queryParams[key] == '') {
             delete this.queryParams[key]
@@ -637,29 +589,6 @@ export default {
       changeShippingTpl(data){
         // console.log(data)
       },
-      // getShipTplName(id){
-      //   const item = this.shipTplList.find(item => item.id === id)
-      //   return item ? item.name : ''
-      // },
-      getShippingMethodName(){
-
-      },
-      // 拼接运费模板
-      formatLabel(item) {
-        return `${item.name} - (${item.dtBegin} - ${item.dtEnd}) - ${item.shippingMethod}`
-        // let label = item.name
-        // if (item.dtBegin) {
-        //   label += ` - (${item.dtBegin}`
-        //   if (item.dtEnd) {
-        //     label += ` - ${item.dtEnd}`
-        //   }
-        //   label += `)`
-        // }
-        // if (item.shippingMethod) {
-        //   label += ` - ${item.shippingMethod}`
-        // }
-        // return label
-      },
     },
     mounted () {
 
@@ -688,7 +617,7 @@ export default {
       this.getStoreOptions()
       this.getList()
       this.getShipTplOptions()
-      // this.getShipMethodOptions()
+      this.getShipMethodOptions()
     },
 }
 </script>

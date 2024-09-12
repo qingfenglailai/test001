@@ -3,7 +3,7 @@ import request from '@/utils/request'
 // 查询结算订单明细列表分页
 export function billOrderApi(query) {
   return request({
-    url: '/admin/order/bill/page',
+    url: '/admin/billOrder/page',
     method: 'get',
     params: query
   })
