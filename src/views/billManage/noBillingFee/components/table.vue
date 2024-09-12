@@ -193,7 +193,7 @@ export default {
       searchParams: {},
       costStatus: "-1",
       tableLoading: false,
-      maxHeight: window.innerHeight - 200,
+      maxHeight: window.innerHeight - 330,
       tableData: [{}],
 
       editDialogData: {

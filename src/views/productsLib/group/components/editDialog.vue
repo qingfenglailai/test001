@@ -111,7 +111,10 @@
 <script>
 import _ from "lodash";
 import selectProductsDialog from "./selectProductsDialog.vue";
-import { productLocalGroupSave } from "@/api/productLib/index";
+import {
+  productLocalGroupSave,
+  productLocalGroupDetail
+} from "@/api/productLib/index";
 export default {
   name: "EditDialog",
   components: { selectProductsDialog },
@@ -144,8 +147,8 @@ export default {
         groupName: [
           { required: true, message: "产品组名称不能为空", trigger: "blur" },
           {
-            max: 500,
-            message: "产品组名称最大字符数限制500个字符",
+            max: 100,
+            message: "产品组名称最大字符数限制100个字符",
             trigger: "blur"
           }
         ]
@@ -157,8 +160,10 @@ export default {
   watch: {
     show(val) {
       if (val) {
-        this.type === "edit" &&
-          (this.formData = { ...this.formData, ...this.data });
+        if (this.type === "edit") {
+          this.formData = { ...this.formData, ...this.data };
+          this.productLocalGroupDetail(this.data.id);
+        }
       } else {
         this.reset();
       }
@@ -168,9 +173,12 @@ export default {
     this.cloneFormData = _.cloneDeep(this.formData);
   },
   methods: {
-    remove(res) {
-      console.log(res);
+    productLocalGroupDetail(id) {
+      productLocalGroupDetail(id).then(res => {
+        this.formData.groupRelationCommand = res.data.groupRelationDTO;
+      });
     },
+
     selectedProducts(products) {
       this.formData.groupRelationCommand = products;
     },
@@ -194,8 +202,8 @@ export default {
           groupRelationCommand: this.formData.groupRelationCommand.map(v => {
             return {
               id: v.id,
-              groupName: v.groupName,
-              groupId: v.groupId,
+              groupName: this.formData.groupName,
+              groupId: this.formData.id,
               productId: v.id,
               productSku: v.localSku
             };

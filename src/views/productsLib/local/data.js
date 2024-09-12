@@ -4,7 +4,7 @@ export const data = {
     localProductNameEn: "kkkg",
     platformProductSku: "S_White",
     styleCode: "red0001",
-    bindMerchantId: "1435505875430281216",
+    bindMerchantId: "1831947114897346560",
     productType: "45",
     cooperationStatus: "合作中",
     properties: "xxL/红色的",

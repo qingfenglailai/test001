@@ -103,13 +103,12 @@
   </el-dialog>
 </template>
 <script>
-import _ from "lodash";
 import { productLocalPage } from "@/api/productLib/index";
 import { listCate } from "@/api/system/cate";
 import Treeselect from "@riophae/vue-treeselect";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 export default {
-  name: "EditDialog",
+  name: "SelectProductsDialog",
   components: { Treeselect },
   props: {
     show: Boolean,
@@ -128,21 +127,22 @@ export default {
       searchParams: { categoryId: null },
       keywordsType: "localProductName",
       tableLoading: false,
-      tableData: []
+      tableData: [],
+      setDefaultSelected: false
     };
   },
   watch: {
     show(val) {
       if (val) {
-        this.selected = this.products || [];
+        this.setDefaultSelected = true;
+        console.log(this.selected);
         this.search();
       } else {
-        // this.reset();
+        this.reset();
       }
     }
   },
   mounted() {
-    this.cloneFormData = _.cloneDeep(this.formData);
     this.listCate();
   },
   methods: {
@@ -162,7 +162,6 @@ export default {
         console.log(res);
 
         this.cateOptions = this.handleTree(res.data, "id");
-        console.log("this.cateOptions:", this.cateOptions);
       });
     },
     filterSearchParams(searchParams) {
@@ -200,20 +199,21 @@ export default {
             return item;
           });
           this.paginationData.total = res.data.total * 1;
-          this.rowSelection();
-
-          // this.$refs.multipleTable.toggleRowSelection(row);
+          this.setDefaultSelected && this.rowSelection();
+          this.setDefaultSelected = false;
         })
         .finally(() => {
           this.tableLoading = false;
         });
     },
     rowSelection() {
-      let selected = this.selected.map(v => v.id);
+      let selected = this.products.map(v => v.id);
       let tableData = this.tableData;
       const table = this.$refs.table;
+
       tableData.forEach(v => {
-        selected.includes(v.id) && table.toggleRowSelection(v);
+        selected.includes(v.id) &&
+          (table.toggleRowSelection(v), console.log(3, v));
       });
     },
     paginationChange() {
@@ -223,11 +223,11 @@ export default {
       this.selected = selected;
     },
     reset() {
-      this.$refs.form.resetFields();
-      this.formData = _.cloneDeep(this.cloneFormData);
+      this.$refs.table.clearSelection();
+      this.selected = [];
     },
     save() {
-      console.log(this.selected);
+      console.log("123", this.selected);
       this.$emit("selectedProducts", this.selected);
       this.close();
     },

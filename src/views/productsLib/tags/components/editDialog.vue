@@ -10,7 +10,7 @@
       <el-row>
         <el-col :span="24">
           <el-form-item label="标签名称" prop="labelType">
-            <el-input v-model="formData.labelType"></el-input>
+            <el-input v-model.trim="formData.labelType"></el-input>
           </el-form-item>
         </el-col>
         <el-col :span="24">
@@ -18,7 +18,7 @@
             <el-input
               type="textarea"
               :rows="5"
-              v-model="formData.labelName"
+              v-model.trim="formData.labelName"
             ></el-input>
             <el-link type="warning" :underline="false"
               >提示：多个标签用英文“,”分隔</el-link

@@ -78,7 +78,7 @@ export default {
       const params = {
         confirmCommands: [
           {
-            localId: 0,
+            localProductId: 0,
             platformId: 0
           }
         ]

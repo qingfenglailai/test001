@@ -8,8 +8,7 @@
   >
     <div class="tips">
       注意：请下载指定excel模板《<el-link
-        href="https://element.eleme.io"
-        target="_blank"
+        href="https://dropshipchinapro.oss-us-east-1.aliyuncs.com/2024/09/11/f6ffa0a0-89d2-4688-b5dd-525ac0586b2e.xls"
         :underline="false"
         type="primary"
       >
@@ -24,22 +23,47 @@
       class="form"
     >
       <el-form-item label="上传文件" prop="title">
-        <el-input v-model="formData.title"></el-input>
+        <el-upload
+          ref="upload"
+          action=""
+          :file-list="fileList"
+          :auto-upload="true"
+          :http-request="upload"
+          :before-upload="handleBeforeUpload"
+          :on-error="handleUploadError"
+        >
+          <el-button
+            slot="trigger"
+            :loading="loading"
+            size="small"
+            type="primary"
+            >选取文件</el-button
+          >
+        </el-upload>
       </el-form-item>
     </el-form>
-    <template v-if="true">
+    <template v-if="resultInfo">
       <div class="section">
         <div class="section-title">
-          上传结果（成功导入：<span class="success-text">12</span
-          >条，失败导入：<span class="error-text">12</span>条）
+          上传结果（成功导入：<span class="success-text">{{
+            resultInfo.successNum || 0
+          }}</span
+          >条，失败导入：<span class="error-text">{{
+            resultInfo.errorNum || 0
+          }}</span
+          >条）
         </div>
         <div class="section-content">
-          <div class="fail-info">
-            1、第2行：sku编码不能为空，产品名称不能为空
+          <div
+            class="fail-info"
+            v-for="(item, i) in resultInfo.errorDTOList || []"
+            :key="i"
+          >
+            {{ i + 1 + "、" + item.errorMessage }}
           </div>
         </div>
       </div>
-      <div class="section">
+      <!-- <div class="section">
         <div class="section-title">导入明细</div>
         <el-table :data="data">
           <el-table-column
@@ -86,11 +110,11 @@
           :limit.sync="paginationData.size"
           @pagination="paginationChange"
         />
-      </div>
+      </div> -->
     </template>
 
-    <div slot="footer">
-      <el-button type="default" size="mini" @click="close">关闭</el-button>
+    <!-- <div slot="footer">
+      <el-button type="default" size="mini" @click="close">放弃导入</el-button>
       <el-button
         type="primary"
         size="mini"
@@ -99,11 +123,12 @@
       >
         确认提交
       </el-button>
-    </div>
+    </div> -->
   </el-dialog>
 </template>
 <script>
 import _ from "lodash";
+import { productLocalProductInput } from "@/api/productLib/index";
 export default {
   name: "EditDialog",
   props: {
@@ -116,23 +141,57 @@ export default {
   },
   data() {
     return {
-      saveLoading: false,
+      loading: false,
       formData: {},
       rules: {},
       paginationData: {
         page: 1,
         size: 20,
         total: 0
-      }
+      },
+      fileList: [],
+      resultInfo: null,
+      maxSize: 10
     };
   },
   watch: {
-    show(val) {}
+    show(val) {
+      if (!val) {
+        this.fileList = [];
+        this.resultInfo = null;
+      }
+    }
   },
   mounted() {},
   methods: {
-    paginationChange() {},
+    handleBeforeUpload(file) {
+      if (file.size > this.maxSize * 1024 * 1024) {
+        this.$message.error(`文件超过最大限制：${this.maxSize}M`);
+        return false;
+      }
+    },
+    handleUploadError() {
+      this.$message({
+        type: "error",
+        message: "上传失败"
+      });
+    },
+    upload(file) {
+      let formData = new FormData();
+      formData.append("file", file.file);
+      this.loading = true;
+      productLocalProductInput(formData)
+        .then(res => {
+          console.log(res);
+          this.resultInfo = res.data;
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
+
     save() {
+      this.$refs.upload.submit();
       this.close();
       this.$emit("save");
     },

@@ -13,6 +13,7 @@
       name="file"
       :file-list="innerFileList"
       :headers="headers"
+      :show-file-list="false"
       :on-exceed="onExceed"
     >
       <!-- <div v-if="!value">
@@ -38,22 +39,22 @@
         </div>
       </div>-->
       <i class="el-icon-plus"></i>
-      <div slot="file" slot-scope="{ file }">
-        <img class="el-upload-list__item-thumbnail" :src="file.url" alt="" />
-        <span class="el-upload-list__item-actions">
-          <span
-            class="el-upload-list__item-preview"
-            @click="handlePictureCardPreview(file)"
-          >
-            <i class="el-icon-zoom-in"></i>
-          </span>
-
-          <span class="el-upload-list__item-delete" @click="handleRemove(file)">
-            <i class="el-icon-delete"></i>
-          </span>
-        </span>
-      </div>
     </el-upload>
+    <div
+      v-for="file in innerFileList"
+      :key="file.url"
+      class="el-upload--picture-card"
+    >
+      <img class="thumb" :src="file.url" alt="" />
+      <div class="actions">
+        <i
+          class="el-icon-zoom-in icon"
+          @click="handlePictureCardPreview(file)"
+        ></i>
+
+        <i class="el-icon-delete icon" @click="handleRemove(file)"></i>
+      </div>
+    </div>
     <el-dialog
       :visible.sync="dialogVisible"
       title="预览"
@@ -153,7 +154,14 @@ export default {
     handleUploadSuccess(res, file, fileList) {
       this.$emit(
         "change",
-        fileList.map(v => v.response.data)
+        fileList.map(v => {
+          console.log(v);
+          if (v.response) {
+            return v.response.data;
+          } else {
+            return v.url;
+          }
+        })
       );
 
       this.loading.close();
@@ -188,6 +196,47 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.component-upload-image {
+  display: flex;
+  flex-flow: wrap;
+  gap: 10px;
+  .el-upload--picture-card {
+    position: relative;
+    flex-shrink: 0;
+    overflow: hidden;
+    .thumb {
+      width: 100%;
+      height: 100%;
+    }
+    .actions {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: none;
+      background: rgba(0, 0, 0, 0.5);
+
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+
+      z-index: 10;
+      .icon {
+        margin: 0 4px;
+        font-size: 20px;
+        color: #eee;
+        padding: 5px;
+        &:hover {
+          color: #fff;
+          font-size: 24px;
+        }
+      }
+    }
+    &:hover .actions {
+      display: flex;
+    }
+  }
+}
 .image {
   position: relative;
   .mask {

@@ -28,11 +28,12 @@
           v-model="searchParams.bindMerchantId"
           filterable
           multiple
+          reserve-keyword
         >
           <el-option
             :value="item.id"
-            :label="item.merchantCode"
-            v-for="item in merchantList"
+            :label="item.cusCode"
+            v-for="item in customerList"
             :key="item.id"
           ></el-option>
         </el-select>
@@ -124,7 +125,8 @@ import _ from "lodash";
 import Treeselect from "@riophae/vue-treeselect";
 import { listCate } from "@/api/system/cate";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
-import { listMerchantApi } from "@/api/pub/pubApi";
+
+import { getCustomerList } from "@/api/system/customer";
 import { listWareHouse } from "@/api/business/stock";
 import { productLocalLabelList } from "@/api/productLib/index";
 export default {
@@ -145,7 +147,7 @@ export default {
       },
       cloneSearchParams: {},
       keywordsType: "localProductName",
-      merchantList: [],
+      customerList: [],
       cateOptions: [],
       warehouseList: [],
       tags: []
@@ -189,8 +191,8 @@ export default {
       });
     },
     getMerchantList() {
-      listMerchantApi().then(res => {
-        this.merchantList = res.data;
+      getCustomerList().then(res => {
+        this.customerList = res.data;
       });
     },
     filterSearchParams(searchParams) {

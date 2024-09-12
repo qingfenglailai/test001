@@ -56,9 +56,9 @@
               size="small"
             >
               <el-option
-                v-for="item in merchantOptions"
+                v-for="item in customerList"
                 :key="item.id"
-                :label="item.merchantCode"
+                :label="item.cusCode"
                 :value="item.id"
               />
             </el-select>
@@ -120,7 +120,10 @@
         </el-col>
         <el-col :span="24">
           <el-form-item label="产品主图" prop="image">
-            <ImgUpload v-model="formData.image" />
+            <ImgUpload v-model="formData.image" :limit="1" />
+            <!-- <el-button type="text" @click="urlUploadShow = true"
+              >url上传</el-button
+            > -->
           </el-form-item>
         </el-col>
         <el-col :span="24">
@@ -223,7 +226,9 @@
 </template>
 <script>
 import ImgUpload from "@/components/ImgUpload";
-import { listMerchantApi } from "@/api/pub/pubApi";
+
+import { getCustomerList } from "@/api/system/customer";
+
 import { listCate } from "@/api/system/cate";
 import Treeselect from "@riophae/vue-treeselect";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
@@ -255,7 +260,7 @@ export default {
         ]
       },
       localSku: "",
-      merchantOptions: [],
+      customerList: [],
       cateOptions: [],
       listCateLoading: false,
       tagsDialogData: {
@@ -329,8 +334,8 @@ export default {
     },
     // 获取商户列表
     getMerchantOptions() {
-      listMerchantApi().then(res => {
-        this.merchantOptions = res.data;
+      getCustomerList().then(res => {
+        this.customerList = res.data;
       });
     }
   }

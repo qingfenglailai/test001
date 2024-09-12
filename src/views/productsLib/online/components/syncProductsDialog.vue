@@ -16,8 +16,8 @@
         >
           <el-option
             :value="item.id"
-            :label="item.merchantCode"
-            v-for="item in merchantList"
+            :label="item.cusCode"
+            v-for="item in customerList"
             :key="item.id"
           ></el-option>
         </el-select>
@@ -55,7 +55,7 @@ export default {
   name: "SyncProductsDialog",
   props: {
     show: Boolean,
-    merchantList: Array,
+    customerList: Array,
     storeOptions: Array
   },
   data() {

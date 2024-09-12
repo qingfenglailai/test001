@@ -17,7 +17,9 @@
                 type="number"
                 v-model="formData.costPrice"
               ></InputNumber>
-              <el-button type="text">历史成本价</el-button>
+              <el-button type="text" v-if="productId" @click="show = true"
+                >历史成本价</el-button
+              >
             </div>
           </el-form-item>
         </el-col>
@@ -50,18 +52,30 @@
         </el-col>
       </el-row>
     </div>
+    <HistoricalCostDialog
+      :show.sync="show"
+      :id="productId"
+    ></HistoricalCostDialog>
   </el-form>
 </template>
 <script>
 import editMixins from "../editMixins";
+import HistoricalCostDialog from "./historicalCostDialog";
 export default {
   name: "CostInfo",
+  components: { HistoricalCostDialog },
   data() {
     return {
-      rules: {}
+      rules: {},
+      productId: "",
+      show: false
     };
   },
+
   mixins: [editMixins],
+  created() {
+    this.productId = this.$route.query.id;
+  },
   methods: {}
 };
 </script>

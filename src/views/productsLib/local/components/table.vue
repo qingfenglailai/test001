@@ -13,7 +13,12 @@
       <el-button type="primary" plain size="mini" @click="importProducts"
         >导入</el-button
       >
-      <el-button type="primary" plain size="mini" @click="exportProducts"
+      <el-button
+        type="primary"
+        plain
+        size="mini"
+        :loading="exportLoading"
+        @click="exportProducts"
         >导出</el-button
       >
     </div>
@@ -46,7 +51,7 @@
           :label="column.label"
           :prop="column.prop"
           :min-width="column.width || '120px'"
-          :key="column.prop + ''"
+          :key="column.prop"
           v-else-if="column.show"
         ></el-table-column>
       </template>
@@ -122,7 +127,8 @@ import ImportProductDialog from "./importProductDialog.vue";
 import HistoricalCostDialog from "./historicalCostDialog";
 import {
   productLocalPage,
-  productLocalSyncToMabang
+  productLocalSyncToMabang,
+  productLocalProductOutput
 } from "@/api/productLib/index";
 import _ from "lodash";
 export default {
@@ -136,7 +142,7 @@ export default {
   data() {
     return {
       paginationData: {
-        page: 1,
+        current: 1,
         size: 20,
         total: 0
       },
@@ -252,7 +258,8 @@ export default {
         show: false,
         id: ""
       },
-      loading: false
+      loading: false,
+      exportLoading: false
     };
   },
   methods: {
@@ -270,11 +277,11 @@ export default {
       if (params) {
         this.searchParams = params;
       }
-      const { page, size } = this.paginationData;
+      const { current, size } = this.paginationData;
       this.tableLoading = true;
       productLocalPage({
         ...this.searchParams,
-        count: page,
+        current,
         size
       })
         .then(res => {
@@ -312,7 +319,7 @@ export default {
       this.loading = true;
       productLocalSyncToMabang({ ids: data.map(v => v.id) })
         .then(res => {
-          console.log(res);
+          this.$message.success("推送成功！");
         })
         .finally(() => {
           this.loading = false;
@@ -327,7 +334,21 @@ export default {
         show: true
       };
     },
-    exportProducts() {},
+    exportProducts() {
+      const { current, size } = this.paginationData;
+      this.exportLoading = true;
+      productLocalProductOutput({
+        ...this.searchParams,
+        current,
+        size
+      })
+        .then(res => {
+          console.log(res);
+        })
+        .finally(() => {
+          this.exportLoading = false;
+        });
+    },
     settingProductsGroup() {
       this.$router.push("/productsLib/group");
     },

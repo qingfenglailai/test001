@@ -7,11 +7,12 @@
           v-model="searchParams.merchantId"
           filterable
           multiple
+          reserve-keyword
         >
           <el-option
             :value="item.id"
-            :label="item.merchantCode"
-            v-for="item in merchantList"
+            :label="item.cusCode"
+            v-for="item in customerList"
             :key="item.id"
           ></el-option>
         </el-select>
@@ -45,6 +46,8 @@
           v-model="searchParams.storeId"
           placeholder="请选择店铺"
           filterable
+          multiple
+          reserve-keyword
         >
           <el-option
             v-for="item in storeOptions"
@@ -102,7 +105,7 @@ export default {
   data() {
     return {
       searchParams: {
-        merchantId: "",
+        merchantId: [],
         platformSku: "",
         localSku: "",
         productName: "",
@@ -128,7 +131,7 @@ export default {
     };
   },
   props: {
-    merchantList: Array,
+    customerList: Array,
     storeOptions: Array
   },
   created() {
@@ -153,7 +156,13 @@ export default {
       Object.keys(searchParams).forEach(key => {
         let value = searchParams[key];
         // 过滤值为空或null的参数
-        if (!(value === "" || value === null)) {
+        if (
+          !(
+            value === "" ||
+            value === null ||
+            (Array.isArray(value) && value.length === 0)
+          )
+        ) {
           result[key] = value;
         }
       });

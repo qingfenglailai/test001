@@ -179,7 +179,7 @@
       @save="search"
     ></QuicklyMapThroughImagesDialog>
     <SyncProductsDialog
-      :merchantList="merchantList"
+      :customerList="customerList"
       :storeOptions="storeOptions"
       :show.sync="syncProductsDialogData.show"
       @save="search"
@@ -191,7 +191,6 @@
       :confirm="true"
       @save="search"
     ></SelectProductsDialog>
-  </el-dialog>
   </div>
 </template>
 <script>
@@ -212,7 +211,7 @@ export default {
   data() {
     return {
       paginationData: {
-        page: 1,
+        current: 1,
         size: 20,
         total: 0
       },
@@ -239,11 +238,10 @@ export default {
     };
   },
   props: {
-    merchantList: Array,
+    customerList: Array,
     storeOptions: Array
   },
   methods: {
-
     selectLocalSkuDialogShow(row) {
       this.selectProductsDialogData = {
         show: true,
@@ -255,9 +253,16 @@ export default {
         this.$message.error("请至少选择一项数据");
         return;
       }
+      let data = this.selected.reduce((total, v) => {
+        total.push(
+          ...v.platformVariantDTO.filter(v => !v.hasRelation).map(v => v.id)
+        );
+        return total;
+      }, []);
+
       this.quicklyMapThroughImagesDialogData = {
         show: true,
-        data: this.selected.map(v => v.id)
+        data
       };
     },
     joinLocalSku(data) {
@@ -287,11 +292,11 @@ export default {
       if (params) {
         this.searchParams = params;
       }
-      const { page, size } = this.paginationData;
+      const { current, size } = this.paginationData;
       this.tableLoading = true;
       productPlatformPage({
         ...this.searchParams,
-        current: page,
+        current,
         size
       })
         .then(res => {

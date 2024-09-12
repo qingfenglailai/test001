@@ -2,12 +2,12 @@
   <div class="app-container">
     <Search
       @search="search"
-      :merchantList="merchantList"
+      :customerList="customerList"
       :storeOptions="storeOptions"
     />
     <Table
       ref="table"
-      :merchantList="merchantList"
+      :customerList="customerList"
       :storeOptions="storeOptions"
     ></Table>
   </div>
@@ -16,7 +16,8 @@
 <script>
 import Search from "./components/search";
 import Table from "./components/table";
-import { listMerchantApi, listStoreApi } from "@/api/pub/pubApi";
+import { listStoreApi } from "@/api/pub/pubApi";
+import { getCustomerList } from "@/api/system/customer";
 export default {
   name: "Online",
   components: {
@@ -25,7 +26,7 @@ export default {
   },
   data() {
     return {
-      merchantList: [],
+      customerList: [],
       storeOptions: [] // 店铺列表下拉数据
     };
   },
@@ -44,8 +45,8 @@ export default {
       });
     },
     getMerchantList() {
-      listMerchantApi().then(res => {
-        this.merchantList = res.data;
+      getCustomerList().then(res => {
+        this.customerList = res.data;
       });
     },
     search(searchParams = {}) {
