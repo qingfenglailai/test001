@@ -8,3 +8,49 @@ export function billOrderApi(query) {
     params: query
   })
 }
+
+// 标记无效
+export function abandonBillApi(ids) {
+  return request({
+    url: `/admin/billOrder/abandon/${ids}`,
+    method: 'post'
+  })
+}
+// 激活结算
+export function activeBillApi(ids) {
+  return request({
+    url: `/admin/billOrder/active/${ids}`,
+    method: 'post'
+  })
+}
+// 生成账单
+export function createBillApi(data) {
+  return request({
+    url: '/admin/billOrder/createBill',
+    method: 'post',
+    data:data
+  })
+}
+// 导出
+// 生成一口价模版
+export function fixedPriceGenerateApi(ids) {
+  return request({
+    url: `/admin/billOrder/fixedPriceGenerate/${ids}`,
+    method: 'post'
+  })
+}
+// 手动重算
+export function reCalcApi(ids) {
+  return request({
+    url: `/admin/billOrder/reCalc/${ids}`,
+    method: 'post'
+  })
+}
+// 手动同步订单
+export function syncBillApi(data) {
+  return request({
+    url: '/admin/billOrder/sync',
+    method: 'post',
+    data:data
+  })
+}

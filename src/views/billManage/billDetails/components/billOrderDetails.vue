@@ -6,7 +6,7 @@
           <el-option
             v-for="item in merchantOptions"
             :key="item.id"
-            :label="item.merchantCode"
+            :label="item.cusCode"
             :value="item.id"
           />
         </el-select>
@@ -155,9 +155,9 @@
     <!--  功能按钮区 -->
     <div style="margin: 10px 0 30px 0;">
       <el-button type="primary" plain  size="mini" @click="generateBill">生成账单</el-button>
-      <el-button type="primary" plain  size="mini">手动重算账单</el-button>
+      <el-button type="primary" plain  size="mini">手动重算费用</el-button>
       <el-button type="primary" plain  size="mini">手动同步订单</el-button>
-      <el-button type="primary" plain  size="mini">标记无效</el-button>
+      <el-button type="primary" plain  size="mini" @click="markInvalidHandle(multipleSelection)">标记无效</el-button>
       <el-button type="primary" plain  size="mini">导出</el-button>
     </div>
     <!-- 列表切换 -->
@@ -319,7 +319,7 @@
             size="mini" 
             style="width: 80px;"
             v-model="scope.row.taxExchangeRate" @input="updateTax(scope.row)" @blur="updateTax(scope.row)"></el-input>
-            <span v-else>{{scope.row.taxExchangeRage}}</span>
+            <span v-else>{{scope.row.taxExchangeRate}}</span>
           </p>
         </template>
       </el-table-column>
@@ -427,6 +427,7 @@ export default {
           occurdateTime: '',
           number: '', // 单号
         },
+        cloneQueryParams:{},
         merchantOptions: [],
         storeOptions: [],
         shipTplOptions: [], // 运费模板
@@ -479,14 +480,7 @@ export default {
         this.dateRange = []
         this.queryParams.occurDateTimeStart = ''
         this.queryParams.occurDateTimeEnd = ''
-        this.queryParams.shipTplIds = ''
-        this.queryParams.shippingMethods = ''
-        this.queryParams.occurDateTimeStart = ''
-        this.queryParams.orderNoType = '1'
-        this.queryParams.timeType = '1'
-        this.queryParams.skuType = '1'
-        this.queryParams.sku = ''
-        this.queryParams.number = ''
+        this.queryParams =this._.cloneDeep(this.cloneQueryParams)
         this.handleQuery()
       },
       // 获取商户列表
@@ -522,8 +516,8 @@ export default {
         this.queryParams[p1] = command.command
       },
       handleSelectionChange(data){
-        console.log(data, '多选')
-        this.multipleSelection = data
+        this.multipleSelection = data.map(item => item.id).join(',')
+        // console.log(this.multipleSelection,'多选')
       },
       // 生成账单
       generateBill(){
@@ -559,12 +553,16 @@ export default {
       // 标记无效
       markInvalidHandle(data){
         console.log(data,'标记无效')
-        this.$confirm('是否确认将这些结算订单标记无效?', {
+        if(data.length == 0 || !data){
+          this.$message.warning('请选择要标记无效的订单')
+          return
+        }
+        this.$confirm('是否确认将所选结算订单标记无效?', {
           confirmButtonText: "确定",
           cancelButtonText: "取消",
           type: "warning"
         }) .then(function() {
-          this.$message.success('订单标记无效成功！')
+          // this.$message.success('订单标记无效成功！')
         })
       },
       // 税费计算
@@ -583,7 +581,7 @@ export default {
       },
       updateShippingCostProfitRate(row){
         if (!row.shippingCostCalc || !row.shippingCost || !row.shippingExchangeRate) return
-        row.shippingCostProfitRate = (((parseFloat(row.shippingCost) / (row.shippingCostCalc * row.shippingExchangeRate)) - 1) * 100).toFixed(2)
+        row.shippingCostProfitRate = (((parseFloat(row.shippingCost) / (row.shippingCostCalc * row.shippingExchangeRate)) - 1) * 100).toFixed(1)
       },
       // 运费模板切换
       changeShippingTpl(data){
@@ -618,6 +616,7 @@ export default {
       this.getList()
       this.getShipTplOptions()
       this.getShipMethodOptions()
+      this.cloneQueryParams = this._.cloneDeep(this.queryParams)
     },
 }
 </script>

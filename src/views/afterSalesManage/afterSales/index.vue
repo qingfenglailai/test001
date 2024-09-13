@@ -7,7 +7,7 @@
           <el-option
             v-for="item in merchantOptions"
             :key="item.id"
-            :label="item.merchantCode"
+            :label="item.cusCode"
             :value="item.id"
           />
         </el-select>

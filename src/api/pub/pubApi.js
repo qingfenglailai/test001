@@ -3,7 +3,7 @@ import request from '@/utils/request'
 // 获取商户列表数据
 export function listMerchantApi() {
   return request({
-    url: '/admin/merchant/listActive',
+    url: '/system/customer/getCustomerList',
     method: 'get',
   })
 }
