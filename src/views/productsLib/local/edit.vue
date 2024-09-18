@@ -266,7 +266,9 @@ export default {
         return;
       }
       Object.keys(this.formData.userInfo).forEach(key => {
-        this.formData.userInfo[key] = "";
+        if (key !== "id" && key !== "productId") {
+          this.formData.userInfo[key] = "";
+        }
       });
 
       this.getCustomerLinkInfo(val);
@@ -398,14 +400,12 @@ export default {
       if (labelRelation && labelRelation.length) {
         formData.basic.labelRelation = labelRelation;
       }
-      console.log("formData", formData);
+
       return formData;
     },
     save() {
       let components = this.components;
       const result = components.every(v => {
-        console.log(v.compName);
-
         return this.$refs[v.compName][0].vaildForm();
       });
       // 校验没通过
@@ -415,21 +415,19 @@ export default {
       this.saveLoading = true;
       productLocalSave(this.localDataToRemote(this.formData))
         .then(res => {
-          console.log(res);
           this.$message.success("已保存！");
           this.back();
         })
         .finally(() => {
           this.saveLoading = false;
         });
-      console.log("最终结果：", result);
     },
     back() {
       this.$router.replace("/productsLib/local");
     },
     jumpAnchorPoint(point) {
       const target = this.$refs[point][0];
-      console.log(target);
+
       if (!target) {
         return;
       }

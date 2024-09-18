@@ -18,8 +18,8 @@
             >
               <el-option
                 :label="option.nickName"
-                :value="option.id"
-                :key="option.id"
+                :value="option.userId"
+                :key="option.userId"
                 v-for="option in item.list"
               ></el-option>
             </el-select>
@@ -81,11 +81,12 @@ export default {
       userInfoList.forEach(v => {
         if (map[v.manType]) {
           if (map[v.manType].list.length === 0) {
-            this.formData[map[v.manType].key] = v.id;
+            this.formData[map[v.manType].key] = v.userId;
           }
           map[v.manType].list.push(v);
         }
       });
+
       return map;
     }
   },
