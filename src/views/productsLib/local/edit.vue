@@ -345,6 +345,15 @@ export default {
       // 加id
       const id = this.id;
       Object.keys(result).forEach(key => {
+        if (
+          [
+            "shippingMethodRelation",
+            "offerProductFeeRelation",
+            "transFeeRate"
+          ].includes(key)
+        ) {
+          return;
+        }
         if (Array.isArray(result[key])) {
           result[key].forEach(item => {
             typeof item === "object" && (item.id = id);
