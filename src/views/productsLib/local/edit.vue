@@ -329,12 +329,13 @@ export default {
       result.transFeeRate = transFeeRate;
       result.offerProductFeeRelation = offerProductFeeRelation;
       result.shippingMethodRelation = shippingMethodRelation;
-      result.labelRelation = labelRelation.map(v => {
-        return {
-          ...v,
-          productId: bindMerchantId
-        };
-      });
+      result.labelRelation = labelRelation;
+      // result.labelRelation = labelRelation.map(v => {
+      //   return {
+      //     ...v,
+      //     productId: bindMerchantId
+      //   };
+      // });
       // 删除内嵌字段
 
       delete result.offerInfo.transFeeRate;
@@ -343,25 +344,25 @@ export default {
       delete result.basic.labelRelation;
 
       // 加id
-      const id = this.id;
-      Object.keys(result).forEach(key => {
-        if (
-          [
-            "shippingMethodRelation",
-            "offerProductFeeRelation",
-            "transFeeRate"
-          ].includes(key)
-        ) {
-          return;
-        }
-        if (Array.isArray(result[key])) {
-          result[key].forEach(item => {
-            typeof item === "object" && (item.id = id);
-          });
-        } else {
-          result[key].id = id;
-        }
-      });
+      // const id = this.id;
+      // Object.keys(result).forEach(key => {
+      //   if (
+      //     [
+      //       "shippingMethodRelation",
+      //       "offerProductFeeRelation",
+      //       "transFeeRate"
+      //     ].includes(key)
+      //   ) {
+      //     return;
+      //   }
+      //   if (Array.isArray(result[key])) {
+      //     result[key].forEach(item => {
+      //       typeof item === "object" && (item.id = id);
+      //     });
+      //   } else {
+      //     result[key].id = id;
+      //   }
+      // });
       return result;
     },
     //接口数据格式化成本地数据
