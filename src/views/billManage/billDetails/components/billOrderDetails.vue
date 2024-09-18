@@ -255,8 +255,8 @@
             <el-option
               v-for="item in shipTplOptions"
               :key="item.id"
-              :label="item.smNameCn"
-              :value="item.smCode">
+              :label="item.name"
+              :value="item.id">
             </el-option>
           </el-select>
           <span v-else>{{scope.row.shipTplName}}</span>
@@ -384,7 +384,7 @@
         <template slot-scope="scope">
           <el-button v-show="!scope.row.isAbandon" size="mini" type="text" @click="edit(scope.row)">{{scope.row.isEditing ? '保存' : '编辑'}}</el-button>
           <el-button v-show="!scope.row.isAbandon" size="mini" type="text">生成一口价模板</el-button>
-          <el-button v-show="!scope.row.isAbandon" size="mini" type="text" @click="markInvalidHandle(scope.row)">标记无效</el-button>
+          <el-button v-show="!scope.row.isAbandon" size="mini" type="text" @click="markInvalidHandle(scope.row.id)">标记无效</el-button>
           <el-button v-show="scope.row.isAbandon" size="mini" type="text" @click="activateSettlementHandle(scope.row)">激活结算</el-button>
         </template> 
       </el-table-column>
@@ -402,7 +402,7 @@
 
 <script>
 
-import { billOrderApi } from '@/api/billManage/billDetails'
+import { billOrderApi,abandonBillApi } from '@/api/billManage/billDetails'
 import { listMerchantApi, listStoreApi,listShipTplApi,listShippingMethodApi } from "@/api/pub/pubApi";
 
 export default {
@@ -432,7 +432,16 @@ export default {
         storeOptions: [],
         shipTplOptions: [], // 运费模板
         shipMethodOptions:[], // 发货方式
-        tableData:[], // 列表数据
+        tableData:[
+          {
+            id:1,
+            cusCode: '你好客户'
+          },
+          {
+            id:2,
+            cusCode: '你好客户2'
+          },
+        ], // 列表数据
         selectSkuTypes:[
           { label: '库存SKU', command: '1'},
           { label: '平台SKU', command: '2' }
@@ -466,9 +475,9 @@ export default {
             delete params[key]
           }
         }
-        billOrderApi(params).then(res => {
-          this.tableData = res.data.records
-        })
+        // billOrderApi(params).then(res => {
+        //   this.tableData = res.data.records
+        // })
         this.tableData = this.tableData.map(obj =>({...obj, isEditing:false}))
       },
       handleQuery() {
@@ -562,6 +571,9 @@ export default {
           cancelButtonText: "取消",
           type: "warning"
         }) .then(function() {
+          abandonBillApi(data).then(res => {
+            console.log(res)
+          })
           // this.$message.success('订单标记无效成功！')
         })
       },
