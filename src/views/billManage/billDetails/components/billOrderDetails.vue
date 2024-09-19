@@ -155,8 +155,9 @@
     <!--  功能按钮区 -->
     <div style="margin: 10px 0 30px 0;">
       <el-button type="primary" plain  size="mini" @click="generateBill">生成账单</el-button>
-      <el-button type="primary" plain  size="mini">手动重算费用</el-button>
+      <el-button type="primary" plain  size="mini" @click="recalculateSelectedOrders">手动重算费用</el-button>
       <el-button type="primary" plain  size="mini">手动同步订单</el-button>
+      <el-button type="primary" plain  size="mini" @click="fixedPriceGenerate(multipleSelection)">批量生成一口价</el-button>
       <el-button type="primary" plain  size="mini" @click="markInvalidHandle(multipleSelection)">标记无效</el-button>
       <el-button type="primary" plain  size="mini">导出</el-button>
     </div>
@@ -210,7 +211,7 @@
       <el-table-column label="国家"  align="center" width="200" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <span>{{scope.row.countryCode}}</span><br/>
-          <span>{{scope.row.countryEn}}</span>
+          <span>{{scope.row.country}}</span>
         </template>
       </el-table-column>
       <el-table-column label="订单重量(kg)"  align="center"  width="120">
@@ -383,8 +384,10 @@
       <el-table-column fixed="right" label="操作" align="center" width="220" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button v-show="!scope.row.isAbandon" size="mini" type="text" @click="edit(scope.row)">{{scope.row.isEditing ? '保存' : '编辑'}}</el-button>
-          <el-button v-show="!scope.row.isAbandon" size="mini" type="text">生成一口价模板</el-button>
-          <el-button v-show="!scope.row.isAbandon" size="mini" type="text" @click="markInvalidHandle(scope.row.id)">标记无效</el-button>
+          <el-button v-show="!scope.row.isAbandon && scope.row.isFirstAppear" 
+          size="mini" type="text"
+          @click="fixedPriceGenerate(scope.row.id)">生成一口价模板</el-button>
+          <el-button v-show="!scope.row.isAbandon && !scope.row.billed" size="mini" type="text" @click="markInvalidHandle(scope.row.id)">标记无效</el-button>
           <el-button v-show="scope.row.isAbandon" size="mini" type="text" @click="activateSettlementHandle(scope.row.id)">激活结算</el-button>
         </template> 
       </el-table-column>
@@ -402,7 +405,7 @@
 
 <script>
 
-import { billOrderApi,abandonBillApi,activeBillApi } from '@/api/billManage/billDetails'
+import { billOrderApi,abandonBillApi,activeBillApi,reCalcApi,fixedPriceGenerateApi} from '@/api/billManage/billDetails'
 import { listMerchantApi, listStoreApi,listShipTplApi,listShippingMethodApi } from "@/api/pub/pubApi";
 
 export default {
@@ -412,7 +415,7 @@ export default {
         total: 1,
         queryParams:{
           current: 1,
-          size: 10,
+          size: 50,
           cusIds: '',
           skuType: '1', // 1:库存sku 2.平台sku
           storeIds: '',
@@ -574,8 +577,9 @@ export default {
         }) .then(function() {
           abandonBillApi(data).then(res => {
             that.$message.success('订单标记无效成功！')
-            that.$refs.mainTableRef.clearSelection()
-            that.multipleSelection = ''
+            that.handleQuery()
+            // that.$refs.mainTableRef.clearSelection()
+            // that.multipleSelection = ''
           })
         })
       },
@@ -589,7 +593,31 @@ export default {
         }) .then(function() {
           activeBillApi(data).then(res => {
             that.$message.success('结算订单激活成功！')
+            that.handleQuery()
           })
+        })
+      },
+      // 手动重算
+      recalculateSelectedOrders(){
+        if(this.multipleSelection.length == 0 || !this.multipleSelection){
+          this.$message.warning('请选择要重算的订单')
+          return
+        } else {
+          this.$message.success('订单重算中,请稍后刷新查看')
+        }
+        reCalcApi(this.multipleSelection).then(res => {
+        })
+        this.$refs.mainTableRef.clearSelection()
+      },
+      // 生成一口价
+      fixedPriceGenerate(data){
+        if(data.length == 0 || !data){
+          this.$message.warning('请选择要生成一口价的订单')
+          return
+        }
+        fixedPriceGenerateApi(data).then(res => {
+          this.$message.success('生成一口价成功')
+          this.handleQuery()
         })
       },
       // 税费计算
