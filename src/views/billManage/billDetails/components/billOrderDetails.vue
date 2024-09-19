@@ -156,10 +156,10 @@
     <div style="margin: 10px 0 30px 0;">
       <el-button type="primary" plain  size="mini" @click="generateBill">生成账单</el-button>
       <el-button type="primary" plain  size="mini" @click="recalculateSelectedOrders">手动重算费用</el-button>
-      <el-button type="primary" plain  size="mini">手动同步订单</el-button>
+      <el-button type="primary" plain  size="mini"  @click="syncOrdersDialogData.show = true">手动同步订单</el-button>
       <el-button type="primary" plain  size="mini" @click="fixedPriceGenerate(multipleSelection)">批量生成一口价</el-button>
       <el-button type="primary" plain  size="mini" @click="markInvalidHandle(multipleSelection)">标记无效</el-button>
-      <el-button type="primary" plain  size="mini">导出</el-button>
+      <el-button type="primary" plain  size="mini" @click="exportBill">导出</el-button>
     </div>
     <!-- 列表切换 -->
     <el-tabs v-model="activeName" @tab-click="handleClick">
@@ -400,15 +400,35 @@
       :limit.sync="queryParams.size"
       @pagination="getList"
     />
+    <!-- 手动同步订单弹窗 -->
+    <SyncOrdersDialog
+      :customerList="merchantOptions"
+      :show.sync="syncOrdersDialogData.show"
+      @save="handleQuery"
+    ></SyncOrdersDialog>
+
+    <!-- 生成账单提示 -->
+    <CreateBillDialog
+      :show.sync="createBillDialogData.show"
+      :billAns="createBillDialogData.billAns"
+      @close="closeCreatBillDialog"
+      ></CreateBillDialog>
   </div>
 </template>
 
 <script>
 
-import { billOrderApi,abandonBillApi,activeBillApi,reCalcApi,fixedPriceGenerateApi} from '@/api/billManage/billDetails'
-import { listMerchantApi, listStoreApi,listShipTplApi,listShippingMethodApi } from "@/api/pub/pubApi";
+import { billOrderApi,abandonBillApi,activeBillApi,reCalcApi,fixedPriceGenerateApi,createBillApi,exportBillApi} from '@/api/billManage/billDetails'
+import { listMerchantApi, listStoreApi,listShipTplApi,listShippingMethodApi } from "@/api/pub/pubApi"
+import SyncOrdersDialog from './syncOrdersDialog'
+import CreateBillDialog from './createBillDialog'
+
 
 export default {
+    components: {
+      SyncOrdersDialog,
+      CreateBillDialog
+    },
     data () {
       return {
         loading: false, // 加载
@@ -435,16 +455,7 @@ export default {
         storeOptions: [],
         shipTplOptions: [], // 运费模板
         shipMethodOptions:[], // 发货方式
-        tableData:[
-          {
-            id:1,
-            cusCode: '你好客户'
-          },
-          {
-            id:2,
-            cusCode: '你好客户2'
-          },
-        ], // 列表数据
+        tableData:[], // 列表数据
         selectSkuTypes:[
           { label: '库存SKU', command: '1'},
           { label: '平台SKU', command: '2' }
@@ -466,6 +477,13 @@ export default {
         dateRange:[], // 审核、付款时间数据
         activeName:'', // tab切换
         multipleSelection:[],
+        syncOrdersDialogData: {
+          show: false
+        },
+        createBillDialogData:{
+          show: false,
+          billAns: {}
+        }
       }
     },
     methods: {
@@ -530,28 +548,67 @@ export default {
       },
       handleSelectionChange(data){
         this.multipleSelection = data.map(item => item.id).join(',')
-        // console.log(this.multipleSelection,'多选')
       },
       // 生成账单
       generateBill(){
+        const params = Object.assign({}, this.queryParams)
         this.updateDateRange(params,'occurDateTimeStart','occurDateTimeEnd')
-        // this.convertArraysToStrings(this.queryParams)
-        for (const key in this.queryParams) {
-        if (this.queryParams[key] == '') {
-            delete this.queryParams[key]
+        for (const key in params) {
+          if (params[key] == '') {
+            delete params[key]
           }
         }
         const excludeFields = ['current', 'size', 'skuType', 'orderNoType', 'timeType']
-        const result = this.checkRequiredFields(this.queryParams, excludeFields)
-        if(this.multipleSelection.length == 0){
-          if(result){
-            console.log('传this.queryParams掉接口')
-          }else{
-            this.$message.warning('请选择要生成账单的订单')
-          }
+        const result = this.checkRequiredFields(params, excludeFields)
+        if(this.multipleSelection.length == 0 && !result){
+          this.$message.warning('请选择要生成账单的订单')
         } else {
-          console.log('传selsection掉接口')
+          const billParams = this.multipleSelection == '' ? params : {ids: this.multipleSelection.split(',')}
+          createBillApi(billParams).then(res => {
+            console.log(res.data)
+            res.data = {
+              successNum:4,
+              failedNum: 2,
+              failedDetails: [111,222,333]
+            }
+            this.createBillDialogData.billAns = res.data
+            this.createBillDialogData.show = true
+          })
         }
+      },
+      // 导出
+      exportBill(){
+        const params = Object.assign({}, this.queryParams)
+        this.updateDateRange(params,'occurDateTimeStart','occurDateTimeEnd')
+        for (const key in params) {
+          if (params[key] == '') {
+            delete params[key]
+          }
+        }
+        const excludeFields = ['current', 'size', 'skuType', 'orderNoType', 'timeType']
+        const result = this.checkRequiredFields(params, excludeFields)
+        if(this.multipleSelection.length == 0 && !result){
+          this.$message.warning('请选择要导出的账单')
+        } else {
+          const exportParams = this.multipleSelection == '' ? params : {ids: this.multipleSelection.split(',')}
+          const that = this
+          that.$confirm('是否确认导出所选账单?', {
+            confirmButtonText: "确定",
+            cancelButtonText: "取消",
+            type: "warning"
+          }) .then(function() {
+            exportBillApi(exportParams).then(res => {
+              that.exportFile(res, '账单.xlsx', 'application/vnd.ms-excel')
+            })
+          })
+          
+        }
+      
+      },
+      closeCreatBillDialog(){
+        this.createBillDialogData.show = false
+        this.createBillDialogData.billAns = {}
+        this.$refs.mainTableRef.clearSelection()
       },
       // 列表数据编辑  true save    false edit
       edit(row){

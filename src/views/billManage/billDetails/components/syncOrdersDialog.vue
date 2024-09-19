@@ -12,7 +12,7 @@
           size="small"
           v-model="formData.cusId"
           filterable
-          class="select"
+          style="width: 300px;"
         >
           <el-option
             :value="item.id"
@@ -23,8 +23,17 @@
         </el-select>
       </el-form-item>
 
-      <el-form-item label="" prop="storeId">
-        
+      <el-form-item label="创建时间" prop="storeId">
+        <el-date-picker
+          v-model="dateRange"
+          size="small"
+          style="width: 300px"
+          value-format="yyyy-MM-dd"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+        ></el-date-picker>
       </el-form-item>
     </el-form>
     <div slot="footer">
@@ -49,6 +58,7 @@ export default {
           timeStart: ''
         },
         cloneFormData: {},
+        dateRange: []
       }
     },
     props: {
@@ -61,6 +71,16 @@ export default {
         this.formData = this._.cloneDeep(this.cloneFormData)
       },
       save() {
+        this.updateDateRange(this.formData,'timeStart','timeEnd')
+        // Object.keys(this.formData).forEach(key => {
+        //   if (!this.formData[key]) {
+        //     return this.$message.error('请填写好完成信息')
+        //   }
+        // })
+        if(this.formData.cusId == '')
+        return this.$message.warning('请选择客户')
+        if(this.dateRange.length == 0)
+        return this.$message.warning('请选择时间范围')
         // 发送请求
         this.saveLoading = true
         syncBillApi(this.formData).then(res => {
@@ -80,6 +100,7 @@ export default {
         console.log(val,'监听手动同步弹窗')
         if (val) {
           this.reset()
+          this.dateRange = []
         }
       },
     },
@@ -92,7 +113,4 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-  .select {
-    width: 100%;
-  }
   </style>

@@ -32,6 +32,14 @@ export function createBillApi(data) {
   })
 }
 // 导出
+export function exportBillApi(query) {
+  return request({
+    url: '/admin/billOrder/export',
+    method: 'get',
+    params: query
+  })
+}
+
 // 生成一口价模版
 export function fixedPriceGenerateApi(ids) {
   return request({
