@@ -37,21 +37,30 @@
           :key="column.prop"
           v-if="column.show && column.slot"
         >
-          <template slot-scope="{ row }" v-if="column.prop === 'image'">
+          <template slot-scope="{ row }">
             <el-image
               class="product-img"
               :src="row.image"
               fit="cover"
               :preview-src-list="[row.image]"
+              v-if="column.prop === 'image'"
             >
-            </el-image
-          ></template>
+            </el-image>
+
+            <el-tag
+              size="small"
+              v-else-if="column.prop === 'labelList'"
+              v-for="(item, i) in row.labelList"
+              :key="i"
+              >{{ item }}</el-tag
+            >
+          </template>
         </el-table-column>
         <el-table-column
           :label="column.label"
           :prop="column.prop"
           :min-width="column.width || '120px'"
-          :key="column.prop"
+          :key="column.prop + ''"
           v-else-if="column.show"
         ></el-table-column>
       </template>
@@ -192,9 +201,10 @@ export default {
         },
         {
           label: "商品标签",
-          prop: "labelName",
+          prop: "labelList",
           width: "120",
-          show: true
+          show: true,
+          slot: true
         },
         {
           label: "业务维护",
@@ -361,6 +371,7 @@ export default {
 <style lang="scss" scoped>
 .action-bar {
   margin-bottom: 10px;
+  text-align: left;
 }
 .setting {
   margin-left: 10px;

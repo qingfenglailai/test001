@@ -16,6 +16,7 @@
                 size="small"
                 type="number"
                 v-model="formData.costPrice"
+                disabled
               ></InputNumber>
               <el-button type="text" v-if="productId" @click="show = true"
                 >历史成本价</el-button
@@ -29,6 +30,7 @@
               size="small"
               type="number"
               v-model="formData.purchaseAverage"
+              disabled
             ></InputNumber>
           </el-form-item>
         </el-col>
@@ -38,6 +40,7 @@
               size="small"
               type="number"
               v-model="formData.purchaseLastest"
+              disabled
             ></InputNumber>
           </el-form-item>
         </el-col>
@@ -47,6 +50,7 @@
               size="small"
               type="number"
               v-model="formData.purchaseLowest"
+              disabled
             ></InputNumber>
           </el-form-item>
         </el-col>

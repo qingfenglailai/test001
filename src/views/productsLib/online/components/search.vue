@@ -187,6 +187,7 @@ export default {
     },
     reset() {
       this.searchParams = _.cloneDeep(this.cloneSearchParams);
+      this.rangDate = [];
       this.search();
     }
   }

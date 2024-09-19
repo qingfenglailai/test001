@@ -354,6 +354,7 @@ export default {
 <style lang="scss" scoped>
 .action-bar {
   margin-bottom: 10px;
+  text-align: left;
 }
 .item {
   display: flex;

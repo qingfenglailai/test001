@@ -4,11 +4,13 @@
     :visible="show"
     append-to-body
     :before-close="close"
-    width="1000px"
+    width="1100px"
   >
-    <el-tabs v-model="type" class="tabs">
+    <el-tabs v-model="type" class="tabs" v-loading="loading">
       <el-tab-pane label="历史成本" name="A">
-        <el-button size="mini" type="primary" class="btn">新增一行</el-button>
+        <el-button size="mini" type="primary" class="btn" @click="add"
+          >新增一行</el-button
+        >
         <el-table :data="tableData.A">
           <el-table-column
             label="序号"
@@ -33,28 +35,47 @@
           <el-table-column
             label="截止时间"
             align="center"
-            prop="email2"
-            min-width="120"
+            prop="endTime"
+            min-width="150"
             :show-overflow-tooltip="true"
-          />
+          >
+            <template slot-scope="{ row, $index }">
+              <el-date-picker
+                style="width: 140px"
+                v-model="row.endTime"
+                type="date"
+                placeholder="选择日期"
+                v-if="$index === 0"
+                size="mini"
+                @change="endTimeChange(row)"
+                format="yyyy-MM-dd"
+                value-format="yyyy-MM-dd"
+                :picker-options="options"
+              >
+              </el-date-picker>
+              <div v-else>
+                {{ row.endTime }}
+              </div>
+            </template>
+          </el-table-column>
           <el-table-column
             label="加权成本价(自动计算)"
             align="center"
-            prop="email3"
+            prop="costPrice"
             min-width="120"
             :show-overflow-tooltip="true"
           />
           <el-table-column
             label="创建时间"
             align="center"
-            prop="email3"
+            prop="gmtCreate"
             min-width="120"
             :show-overflow-tooltip="true"
           />
           <el-table-column
             label="更新时间"
             align="center"
-            prop="email3"
+            prop="gmtModified"
             min-width="120"
             :show-overflow-tooltip="true"
           />
@@ -63,24 +84,34 @@
             fixed="right"
             label="操作"
             align="center"
-            width="120px"
+            width="160px"
             class-name="small-padding fixed-width"
           >
-            <template slot-scope="scope">
+            <template slot-scope="{ row, $index }">
               <el-button
                 size="mini"
                 type="text"
-                @click="edit('edit', scope.row)"
-                v-hasPermi="['system:notice:edit']"
-                >删除</el-button
+                v-if="$index === 0"
+                @click="remove(row, $index)"
               >
+                删除
+              </el-button>
               <el-button
                 size="mini"
                 type="text"
-                @click="edit('edit', scope.row)"
-                v-hasPermi="['system:notice:edit']"
-                >重算成本</el-button
+                v-if="row.id"
+                @click="recount(row)"
               >
+                {{ row.costPrice ? "重算成本" : "计算成本" }}
+              </el-button>
+              <el-button
+                size="mini"
+                type="text"
+                v-if="row.change"
+                @click="save(row)"
+              >
+                确认保存
+              </el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -97,25 +128,29 @@
           <el-table-column
             label="时间"
             align="center"
-            prop="email1"
+            prop="monthDate"
             min-width="120"
             :show-overflow-tooltip="true"
           >
+            <template slot-scope="{ row }">
+              {{ row.monthDate || row.monthDateShowWord }}
+            </template>
           </el-table-column>
           <el-table-column
             label="加权成本价(自动计算)"
             align="center"
-            prop="email2"
+            prop="costPrice"
             min-width="120"
             :show-overflow-tooltip="true"
           />
           <el-table-column
             label="创建时间"
             align="center"
-            prop="email3"
+            prop="gmtCreate"
             min-width="120"
             :show-overflow-tooltip="true"
-          />
+          >
+          </el-table-column>
 
           <el-table-column
             fixed="right"
@@ -124,12 +159,12 @@
             width="120px"
             class-name="small-padding fixed-width"
           >
-            <template slot-scope="scope">
+            <template slot-scope="{ row }">
               <el-button
                 size="mini"
                 type="text"
-                @click="edit('edit', scope.row)"
-                v-hasPermi="['system:notice:edit']"
+                v-if="row.monthDateShowWord !== '开始'"
+                @click="recount(row)"
                 >重算成本</el-button
               >
             </template>
@@ -137,16 +172,11 @@
         </el-table></el-tab-pane
       >
     </el-tabs>
-    <div slot="footer">
-      <el-button type="default" size="mini" @click="close">取消</el-button>
-      <el-button type="primary" size="mini" @click="save" :loading="saveLoading"
-        >确认</el-button
-      >
-    </div>
   </el-dialog>
 </template>
 <script>
 import _ from "lodash";
+import moment from "moment";
 import {
   productLocalCostHistoryDelete,
   productLocalCostHistoryList,
@@ -193,6 +223,18 @@ export default {
       tableData: {
         A: [],
         M: []
+      },
+      loading: false,
+      options: {
+        disabledDate: time => {
+          let beginTime = this.tableData[this.type][0]?.beginTime;
+          console.log("beginTime:", beginTime);
+          if (beginTime) {
+            return time.getTime() < new Date(beginTime);
+          } else {
+            return false;
+          }
+        }
       }
     };
   },
@@ -214,24 +256,96 @@ export default {
     this.cloneFormData = _.cloneDeep(this.formData);
   },
   methods: {
+    recount(row) {
+      if (this.type === "A" && !row.endTime) {
+        this.$message.error("请选择截止时间");
+        return;
+      }
+      productLocalCostHistoryRecount(row).then(res => {
+        row.costPrice = res.data;
+      });
+    },
+    endTimeChange(res) {
+      res.change = true;
+    },
+    add() {
+      let first = this.tableData[this.type][0];
+      if (!first.endTime) {
+        this.$message.error("请先选择截止时间");
+        return;
+      }
+      this.tableData[this.type].unshift({
+        beginTime: moment(+new Date(first.endTime) + 24 * 3600000).format(
+          "YYYY-MM-DD"
+        ),
+
+        costPrice: null,
+        endTime: null,
+        change: true,
+        productId: this.id,
+        gmtModified: "",
+        gmtCreated: ""
+      });
+    },
+    remove(row, index) {
+      if (!row.id) {
+        this.tableData[this.type].splice(index, 1);
+        return;
+      }
+
+      if (this.loading === true) {
+        return;
+      }
+      this.$confirm("是否确认删除此条记录?", "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      }).then(() => {
+        this.loading = true;
+        productLocalCostHistoryDelete({ id: row.id })
+          .then(() => {
+            this.tableData[this.type].splice(index, 1);
+            this.$message({
+              type: "success",
+              message: "删除成功!"
+            });
+          })
+          .finally(() => {
+            this.loading = false;
+          });
+      });
+    },
     getTableData() {
       productLocalCostHistoryList({
         costType: this.type,
         productId: this.id
       }).then(res => {
-        this.tableData[this.type] = res.data;
+        this.tableData[this.type] = res.data.map(v => {
+          v.change = false;
+          return v;
+        });
       });
     },
 
-    save() {
-      this.$refs["form"].validate(valid => {
-        if (!valid) {
-          return;
-        }
-        // 发送请求
-        this.close();
-        this.$emit("save");
-      });
+    save(row) {
+      if (!row.endTime) {
+        this.$message.error("请填写截止时间");
+        return;
+      }
+      if (this.loading) {
+        return;
+      }
+      this.loading = true;
+      productLocalCostHistorySave(row)
+        .then(res => {
+          row.change = false;
+          row.id = res.data.id;
+          row.gmtModified = res.data.gmtModified;
+          row.gmtCreated = res.data.gmtCreated;
+        })
+        .finally(() => {
+          this.loading = false;
+        });
     },
     reset() {},
     close() {

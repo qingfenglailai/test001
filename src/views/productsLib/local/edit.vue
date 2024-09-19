@@ -420,7 +420,7 @@ export default {
         });
     },
     back() {
-      this.$router.replace("/productsLib/local");
+      this.$router.back();
     },
     jumpAnchorPoint(point) {
       const target = this.$refs[point][0];

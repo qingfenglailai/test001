@@ -46,7 +46,14 @@
           filterable
           multiple
           clearable
-        ></el-select>
+        >
+          <el-option
+            v-for="item in userOptions"
+            :key="item.userId"
+            :value="item.userId"
+            >{{ item.userName }}</el-option
+          >
+        </el-select>
       </el-form-item>
       <el-form-item label="采购" prop="businessRelationBuyerId">
         <el-select
@@ -55,7 +62,14 @@
           filterable
           multiple
           clearable
-        ></el-select>
+        >
+          <el-option
+            v-for="item in userOptions"
+            :key="item.userId"
+            :value="item.userId"
+            >{{ item.userName }}</el-option
+          ></el-select
+        >
       </el-form-item>
       <el-form-item label="供应商" prop="supplierId">
         <el-select
@@ -64,7 +78,14 @@
           filterable
           multiple
           clearable
-        ></el-select>
+        >
+          <el-option
+            v-for="item in userOptions"
+            :key="item.userId"
+            :value="item.userId"
+            >{{ item.userName }}</el-option
+          ></el-select
+        >
       </el-form-item>
       <el-form-item label="产品标签" prop="labelId">
         <el-select
@@ -130,6 +151,7 @@
 import _ from "lodash";
 import Treeselect from "@riophae/vue-treeselect";
 import { listCate } from "@/api/system/cate";
+import { listUser } from "@/api/system/user";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 
 import { getCustomerList } from "@/api/system/customer";
@@ -156,7 +178,8 @@ export default {
       customerList: [],
       cateOptions: [],
       warehouseList: [],
-      tags: []
+      tags: [],
+      userOptions: []
     };
   },
   created() {
@@ -165,11 +188,18 @@ export default {
     this.listCate();
     this.listWareHouse();
     this.productLocalLabelList();
+    this.listUser();
   },
   mounted() {
     // this.search();
   },
   methods: {
+    listUser() {
+      listUser().then(res => {
+        this.userOptions = res.rows;
+        console.log("userOptions:", this.userOptions);
+      });
+    },
     productLocalLabelList() {
       productLocalLabelList().then(res => {
         this.tags = res.data || [];

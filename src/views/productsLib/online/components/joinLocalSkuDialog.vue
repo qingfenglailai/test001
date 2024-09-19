@@ -36,7 +36,7 @@
         min-width="120"
         :show-overflow-tooltip="true"
       />
-      <el-table-column label="库存SKU" prop="localSku" min-width="150">
+      <el-table-column label="SKU编码" prop="localSku" min-width="150">
         <template slot-scope="{ row }">
           <el-input v-model="row.localSku" size="small"></el-input>
         </template>

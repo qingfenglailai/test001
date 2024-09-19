@@ -30,7 +30,7 @@
         <el-checkbox-group v-model="selected" class="tag-list">
           <el-checkbox
             :label="tag.id"
-            v-for="tag in tagList"
+            v-for="tag in tagListComputed"
             :key="tag.id"
             class="tag"
             v-show="tag.show"
@@ -86,6 +86,14 @@ export default {
     },
     isIndeterminate() {
       return this.selected.length && !this.checkedAll ? true : false;
+    },
+    tagListComputed() {
+      const keywords = this.keywords;
+
+      return this.tagList.map(v => {
+        v.show = v.labelName.indexOf(keywords) > -1;
+        return v;
+      });
     }
   },
   watch: {
@@ -95,36 +103,6 @@ export default {
       } else {
         this.reset();
       }
-    },
-    keywords(val) {
-      let result = {};
-      let countryMap = this.countryMap;
-      Object.keys(countryMap).forEach(key => {
-        let group = key[0];
-        let v = countryMap[key];
-        let str = (
-          v.countryCode +
-          v.countryNameCN +
-          v.countryNameEn
-        ).toLowerCase();
-        let show = false;
-        if (str.indexOf(val.toLowerCase()) > -1) {
-          show = true;
-        }
-        if (result[group]) {
-          if (show && !result[group].show) {
-            result[group].show = true;
-          }
-          result[group].list.push({ ...v, show });
-        } else {
-          result[group] = {
-            groupName: group,
-            show,
-            list: [{ ...v, show }]
-          };
-        }
-      });
-      this.countryList = result;
     }
   },
   mounted() {
@@ -136,7 +114,7 @@ export default {
     },
     selectInvert() {
       let selected = this.selected;
-      let all = Object.keys(this.countryMap);
+      let all = Object.keys(this.tagMap);
       this.selected = _.difference(all, selected);
     },
     clearSelected() {
