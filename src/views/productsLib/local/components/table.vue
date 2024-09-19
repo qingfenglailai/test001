@@ -52,6 +52,7 @@
               v-else-if="column.prop === 'labelList'"
               v-for="(item, i) in row.labelList"
               :key="i"
+              style="margin: 2px"
               >{{ item }}</el-tag
             >
           </template>
@@ -202,7 +203,7 @@ export default {
         {
           label: "商品标签",
           prop: "labelList",
-          width: "120",
+          width: "180",
           show: true,
           slot: true
         },
