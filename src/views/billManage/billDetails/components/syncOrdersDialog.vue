@@ -1,6 +1,6 @@
 <template>
   <el-dialog
-    title="手动同步订单产品"
+    title="手动同步订单"
     :visible="show"
     append-to-body
     :before-close="close"
@@ -13,6 +13,7 @@
           v-model="formData.cusId"
           filterable
           style="width: 300px;"
+          placeholder="请选择客户"
         >
           <el-option
             :value="item.id"
