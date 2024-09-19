@@ -385,7 +385,7 @@
           <el-button v-show="!scope.row.isAbandon" size="mini" type="text" @click="edit(scope.row)">{{scope.row.isEditing ? '保存' : '编辑'}}</el-button>
           <el-button v-show="!scope.row.isAbandon" size="mini" type="text">生成一口价模板</el-button>
           <el-button v-show="!scope.row.isAbandon" size="mini" type="text" @click="markInvalidHandle(scope.row.id)">标记无效</el-button>
-          <el-button v-show="scope.row.isAbandon" size="mini" type="text" @click="activateSettlementHandle(scope.row)">激活结算</el-button>
+          <el-button v-show="scope.row.isAbandon" size="mini" type="text" @click="activateSettlementHandle(scope.row.id)">激活结算</el-button>
         </template> 
       </el-table-column>
     </el-table>
@@ -402,7 +402,7 @@
 
 <script>
 
-import { billOrderApi,abandonBillApi } from '@/api/billManage/billDetails'
+import { billOrderApi,abandonBillApi,activeBillApi } from '@/api/billManage/billDetails'
 import { listMerchantApi, listStoreApi,listShipTplApi,listShippingMethodApi } from "@/api/pub/pubApi";
 
 export default {
@@ -475,9 +475,10 @@ export default {
             delete params[key]
           }
         }
-        // billOrderApi(params).then(res => {
-        //   this.tableData = res.data.records
-        // })
+        billOrderApi(params).then(res => {
+          this.tableData = res.data.records
+          this.total = parseInt(res.data.total)
+        })
         this.tableData = this.tableData.map(obj =>({...obj, isEditing:false}))
       },
       handleQuery() {
@@ -561,20 +562,34 @@ export default {
       },
       // 标记无效
       markInvalidHandle(data){
-        console.log(data,'标记无效')
         if(data.length == 0 || !data){
           this.$message.warning('请选择要标记无效的订单')
           return
         }
-        this.$confirm('是否确认将所选结算订单标记无效?', {
+        const that = this
+        that.$confirm('是否确认将所选结算订单标记无效?', {
           confirmButtonText: "确定",
           cancelButtonText: "取消",
           type: "warning"
         }) .then(function() {
           abandonBillApi(data).then(res => {
-            console.log(res)
+            that.$message.success('订单标记无效成功！')
+            that.$refs.mainTableRef.clearSelection()
+            that.multipleSelection = ''
           })
-          // this.$message.success('订单标记无效成功！')
+        })
+      },
+      // 激活计算
+      activateSettlementHandle(data){
+        const that = this
+        that.$confirm('是否确认将所选结算订单激活结算?', {
+          confirmButtonText: "确定",
+          cancelButtonText: "取消",
+          type: "warning"
+        }) .then(function() {
+          activeBillApi(data).then(res => {
+            that.$message.success('结算订单激活成功！')
+          })
         })
       },
       // 税费计算
@@ -606,8 +621,8 @@ export default {
     computed: {
       totalCost() {
         return this.tableData.map(row => {
-          const total =  Number(row.productCost) + Number(row.packingCost)  + Number(row.customizedCost) + Number(row.tax) + Number(row.shippingCost)
-          return parseFloat(total.toFixed(2))
+          const totalFee =  Number(row.productCost) + Number(row.packingCost)  + Number(row.customizedCost) + Number(row.tax) + Number(row.shippingCost)
+          return parseFloat(totalFee.toFixed(2))
         })
       },
     },

@@ -12,7 +12,7 @@ export function billOrderApi(query) {
 // 标记无效
 export function abandonBillApi(ids) {
   return request({
-    url: `/admin/billOrder/abandon/ids=${ids}`,
+    url: `/admin/billOrder/abandon/${ids}`,
     method: 'post'
   })
 }
