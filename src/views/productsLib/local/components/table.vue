@@ -233,7 +233,7 @@ export default {
         },
         {
           label: "采购属性",
-          prop: "purchaseType",
+          prop: "purchaseTypeText",
           width: "120",
           show: true
         },
@@ -296,6 +296,10 @@ export default {
         size
       })
         .then(res => {
+          const map = {
+            P: "备货",
+            O: "按单采购"
+          };
           this.tableData = (res.data.records || []).map(item => {
             try {
               if (item.localSku.indexOf("[") === 0) {
@@ -303,6 +307,7 @@ export default {
               }
             } catch (err) {}
 
+            item.purchaseTypeText = map[item.purchaseType];
             return item;
           });
           this.paginationData.total = res.data.total * 1;
