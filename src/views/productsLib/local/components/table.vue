@@ -222,7 +222,7 @@ export default {
         },
         {
           label: "采购属性",
-          prop: "a12",
+          prop: "purchaseType",
           width: "120",
           show: true
         },
@@ -240,8 +240,8 @@ export default {
         },
         {
           label: "创建时间",
-          prop: "createTime",
-          width: "120",
+          prop: "gmtCreate",
+          width: "150",
           show: true
         }
       ],
@@ -343,7 +343,7 @@ export default {
         size
       })
         .then(res => {
-          console.log(res);
+          this.exportFile(res, "本地产品库.xlsx", "application/vnd.ms-excel");
         })
         .finally(() => {
           this.exportLoading = false;

@@ -65,10 +65,10 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="产品分类" prop="productType">
+          <el-form-item label="产品分类" prop="categoryId">
             <div class="flex-wrap">
               <Treeselect
-                v-model="formData.productType"
+                v-model="formData.categoryId"
                 :options="cateOptions"
                 :normalizer="normalizer"
                 :show-count="true"

@@ -8,6 +8,7 @@
           filterable
           multiple
           reserve-keyword
+          clearable
         >
           <el-option
             :value="item.id"
@@ -48,6 +49,7 @@
           filterable
           multiple
           reserve-keyword
+          clearable
         >
           <el-option
             v-for="item in storeOptions"
@@ -58,7 +60,11 @@
         </el-select>
       </el-form-item>
       <el-form-item label="是否配对">
-        <el-select size="small" v-model="searchParams.hasRelationFlag">
+        <el-select
+          size="small"
+          v-model="searchParams.hasRelationFlag"
+          clearable
+        >
           <el-option
             v-for="item in boolOptions"
             :label="item.label"
@@ -77,6 +83,7 @@
           end-placeholder="结束日期"
           size="small"
           @change="dateRangeChange"
+          clearable
         >
         </el-date-picker>
       </el-form-item>

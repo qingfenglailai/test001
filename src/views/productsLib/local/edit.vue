@@ -86,7 +86,7 @@ export default {
           platformProductSku: "", //sku编码
           styleCode: "", //款式编码
           bindMerchantId: "", //客户id
-          productType: null, //产品分类
+          categoryId: null, //产品分类
           cooperationStatus: "", //合作状态
           properties: "", //产品属性
           image: "", //产品主图
@@ -283,13 +283,35 @@ export default {
       this.productLocalLog();
     } else {
       this.type = "add";
-      this.formData = this.remoteDataToLocal(data);
+      // this.formData = this.remoteDataToLocal(data);
     }
   },
   mounted() {
     window.scrollTo(0, 0);
+
+    this.doms = this.components
+      .filter(v => v.anchorPoint)
+      .map(v => {
+        return this.$refs[v.compName][0].$el;
+      });
+    document.addEventListener("scroll", this.observer);
   },
   methods: {
+    observer: _.debounce(function () {
+      const height = window.innerHeight / 2;
+      let doms = this.doms;
+      for (let i = 0, len = doms.length; i < len; i++) {
+        const rect = doms[i].getBoundingClientRect();
+
+        if (rect.y > 0 && rect.y < height) {
+          this.currentPoint = this.components.filter(v => v.anchorPoint)[
+            i
+          ].compName;
+
+          break;
+        }
+      }
+    }, 20),
     getCustomerLinkInfo(id) {
       customerGetBelongBusMan({
         cusId: id
@@ -326,18 +348,13 @@ export default {
           offerProductFeeRelation,
           shippingMethodRelation
         },
-        basic: { labelRelation, bindMerchantId }
+        basic: { labelRelation }
       } = result;
       result.transFeeRate = transFeeRate;
       result.offerProductFeeRelation = offerProductFeeRelation;
       result.shippingMethodRelation = shippingMethodRelation;
       result.labelRelation = labelRelation;
-      // result.labelRelation = labelRelation.map(v => {
-      //   return {
-      //     ...v,
-      //     productId: bindMerchantId
-      //   };
-      // });
+
       // 删除内嵌字段
 
       delete result.offerInfo.transFeeRate;
@@ -345,26 +362,6 @@ export default {
       delete result.offerInfo.shippingMethodRelation;
       delete result.basic.labelRelation;
 
-      // 加id
-      // const id = this.id;
-      // Object.keys(result).forEach(key => {
-      //   if (
-      //     [
-      //       "shippingMethodRelation",
-      //       "offerProductFeeRelation",
-      //       "transFeeRate"
-      //     ].includes(key)
-      //   ) {
-      //     return;
-      //   }
-      //   if (Array.isArray(result[key])) {
-      //     result[key].forEach(item => {
-      //       typeof item === "object" && (item.id = id);
-      //     });
-      //   } else {
-      //     result[key].id = id;
-      //   }
-      // });
       return result;
     },
     //接口数据格式化成本地数据
@@ -431,6 +428,7 @@ export default {
       if (!target) {
         return;
       }
+      this.currentPoint = point;
       target.$el.scrollIntoView({ behavior: "smooth" });
     }
   }

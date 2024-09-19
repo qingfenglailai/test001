@@ -1,5 +1,11 @@
 <template>
-  <el-input type="number" :value="value" @input="input" v-bind="$attrs">
+  <el-input
+    type="number"
+    :value="value"
+    @input="input"
+    v-bind="$attrs"
+    :min="min"
+  >
     <template v-for="slotName in Object.keys($slots)" #[slotName]>
       <slot :name="slotName"></slot>
     </template>
@@ -15,6 +21,10 @@ export default {
     decimalLength: {
       type: Number,
       default: 2
+    },
+    min: {
+      type: Number,
+      default: 0
     }
   },
   methods: {

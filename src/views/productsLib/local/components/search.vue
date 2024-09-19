@@ -29,6 +29,7 @@
           filterable
           multiple
           reserve-keyword
+          clearable
         >
           <el-option
             :value="item.id"
@@ -44,6 +45,7 @@
           v-model="searchParams.businessRelationAssistantId"
           filterable
           multiple
+          clearable
         ></el-select>
       </el-form-item>
       <el-form-item label="采购" prop="businessRelationBuyerId">
@@ -52,6 +54,7 @@
           v-model="searchParams.businessRelationBuyerId"
           filterable
           multiple
+          clearable
         ></el-select>
       </el-form-item>
       <el-form-item label="供应商" prop="supplierId">
@@ -60,6 +63,7 @@
           v-model="searchParams.supplierId"
           filterable
           multiple
+          clearable
         ></el-select>
       </el-form-item>
       <el-form-item label="产品标签" prop="labelId">
@@ -68,6 +72,7 @@
           v-model="searchParams.labelId"
           filterable
           multiple
+          clearable
         >
           <el-option
             :label="item.labelName"
@@ -95,6 +100,7 @@
           filterable
           multiple
           reserve-keyword
+          clearable
         >
           <el-option
             v-for="item in warehouseList"

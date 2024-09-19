@@ -220,7 +220,8 @@ export function productLocalProductOutput(params) {
   return request({
     url: "/admin/product/local/product/output",
     method: "get",
-    params
+    params,
+    responseType: "blob"
   });
 }
 
