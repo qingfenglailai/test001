@@ -565,12 +565,6 @@ export default {
         } else {
           const billParams = this.multipleSelection == '' ? params : {ids: this.multipleSelection.split(',')}
           createBillApi(billParams).then(res => {
-            console.log(res.data)
-            res.data = {
-              successNum:4,
-              failedNum: 2,
-              failedDetails: [111,222,333]
-            }
             this.createBillDialogData.billAns = res.data
             this.createBillDialogData.show = true
           })
