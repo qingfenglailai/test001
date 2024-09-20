@@ -316,15 +316,20 @@ export default {
       });
     },
     getTableData() {
+      this.loading = true;
       productLocalCostHistoryList({
         costType: this.type,
         productId: this.id
-      }).then(res => {
-        this.tableData[this.type] = res.data.map(v => {
-          v.change = false;
-          return v;
+      })
+        .then(res => {
+          this.tableData[this.type] = res.data.map(v => {
+            v.change = false;
+            return v;
+          });
+        })
+        .finally(() => {
+          this.loading = false;
         });
-      });
     },
 
     save(row) {
