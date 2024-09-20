@@ -35,7 +35,7 @@
             <el-option label="平台SKU" value="platformSku"></el-option>
             <el-option label="本地SKU" value="localSku"></el-option>
             <el-option
-              label="产品名称"
+              label="产品标题"
               value="productName"
             ></el-option> </el-select
         ></el-input>

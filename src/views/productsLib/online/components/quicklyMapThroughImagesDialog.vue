@@ -16,12 +16,12 @@
 
       <el-table-column
         label="平台图片"
-        prop="platformIamge"
+        prop="platformImage"
         min-width="100"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
-          <el-image :src="row.platformIamge" class="img"></el-image>
+          <el-image :src="row.platformImage" class="img"></el-image>
         </template>
       </el-table-column>
       <el-table-column
@@ -49,7 +49,11 @@
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
-          <el-image :src="row.localImage" class="img"></el-image>
+          <el-image
+            :src="row.localImage"
+            class="img"
+            v-if="row.localImage"
+          ></el-image>
         </template>
       </el-table-column>
       <el-table-column

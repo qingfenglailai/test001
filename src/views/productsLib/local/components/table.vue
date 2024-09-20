@@ -8,7 +8,7 @@
         >设置产品组</el-button
       >
       <el-button type="primary" size="mini" @click="pushMB()"
-        >一键推送到马帮</el-button
+        >一键推送到易仓</el-button
       >
       <el-button type="primary" plain size="mini" @click="importProducts"
         >导入</el-button
@@ -103,7 +103,7 @@
             type="text"
             icon="el-icon-s-promotion"
             @click="pushMB(row)"
-            >推送到马帮</el-button
+            >推送到易仓</el-button
           >
         </template>
       </el-table-column>

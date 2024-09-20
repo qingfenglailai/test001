@@ -51,8 +51,8 @@
             v-for="item in userOptions"
             :key="item.userId"
             :value="item.userId"
-            >{{ item.userName }}</el-option
-          >
+            :label="item.userName"
+          ></el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="采购" prop="businessRelationBuyerId">
@@ -67,9 +67,9 @@
             v-for="item in userOptions"
             :key="item.userId"
             :value="item.userId"
-            >{{ item.userName }}</el-option
-          ></el-select
-        >
+            :label="item.userName"
+          ></el-option
+        ></el-select>
       </el-form-item>
       <el-form-item label="供应商" prop="supplierId">
         <el-select
@@ -83,9 +83,9 @@
             v-for="item in userOptions"
             :key="item.userId"
             :value="item.userId"
-            >{{ item.userName }}</el-option
-          ></el-select
-        >
+            :label="item.userName"
+          ></el-option
+        ></el-select>
       </el-form-item>
       <el-form-item label="产品标签" prop="labelId">
         <el-select

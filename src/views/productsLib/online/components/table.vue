@@ -249,17 +249,16 @@ export default {
       };
     },
     quicklyMapThroughImagesDialogShow() {
-      if (!this.selected.length) {
-        this.$message.error("请至少选择一项数据");
-        return;
-      }
       let data = this.selected.reduce((total, v) => {
         total.push(
           ...v.platformVariantDTO.filter(v => !v.hasRelation).map(v => v.id)
         );
         return total;
       }, []);
-
+      if (!data.length) {
+        this.$message.error("请至少选择一项数据包含未关联SKU");
+        return;
+      }
       this.quicklyMapThroughImagesDialogData = {
         show: true,
         data
