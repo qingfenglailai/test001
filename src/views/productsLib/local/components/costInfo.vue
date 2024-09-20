@@ -11,7 +11,7 @@
       <el-row :gutter="24">
         <el-col :span="12">
           <el-form-item label="成本价(RMB)" prop="costPrice">
-            <div class="flex-wrap">
+            <div class="flex-wrap" style="height: 36px">
               <InputNumber
                 size="small"
                 type="number"
