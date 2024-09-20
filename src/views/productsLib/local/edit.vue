@@ -442,9 +442,14 @@ export default {
   min-height: calc(100vh - 84px);
   .anchor-points {
     position: fixed;
-    right: 40px;
-    top: 40%;
-    transform: translateY(-50%);
+    left: calc(50% + 560px);
+    top: 112px;
+    @media screen and (max-width: 1300px) {
+      & {
+        left: auto;
+        right: 60px;
+      }
+    }
     .point {
       font-size: 14px;
       line-height: 50px;
@@ -452,6 +457,7 @@ export default {
       text-align: center;
       cursor: pointer;
       color: #333;
+      width: 75px;
       &.actived,
       &:hover {
         color: #409eff;

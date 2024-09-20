@@ -4,12 +4,12 @@
     class="section"
     :model="formData"
     :rules="rules"
-    label-width="100px"
+    label-width="140px"
   >
     <div class="section-title">仓库信息</div>
     <div class="section-content">
-      <el-row>
-        <el-col :span="9">
+      <el-row :gutter="24">
+        <el-col :span="12">
           <el-form-item label="仓库">
             <el-select v-model="formData.warehouseId" filterable class="select">
               <el-option

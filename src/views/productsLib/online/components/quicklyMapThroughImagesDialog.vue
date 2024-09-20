@@ -9,7 +9,7 @@
     <el-table
       :data="tableData"
       :max-height="maxHeight"
-      :loading="tableLoading"
+      v-loading="tableLoading"
       @selection-change="handleSelectionChange"
     >
       <el-table-column type="selection" width="50" />

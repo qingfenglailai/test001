@@ -51,7 +51,7 @@
             v-for="item in userOptions"
             :key="item.userId"
             :value="item.userId"
-            :label="item.userName"
+            :label="item.nickName"
           ></el-option>
         </el-select>
       </el-form-item>
@@ -67,7 +67,7 @@
             v-for="item in userOptions"
             :key="item.userId"
             :value="item.userId"
-            :label="item.userName"
+            :label="item.nickName"
           ></el-option
         ></el-select>
       </el-form-item>
@@ -83,7 +83,7 @@
             v-for="item in userOptions"
             :key="item.userId"
             :value="item.userId"
-            :label="item.userName"
+            :label="item.nickName"
           ></el-option
         ></el-select>
       </el-form-item>

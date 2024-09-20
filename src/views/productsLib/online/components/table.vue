@@ -26,20 +26,20 @@
         <template slot-scope="{ row }">
           <div class="item">
             <div class="label">平台:</div>
-            <div class="value">{{ row.source }}</div>
+            <div class="value">{{ row.source || "--" }}</div>
           </div>
           <div class="item">
             <div class="label">店铺:</div>
-            <div class="value">{{ row.storeName }}</div>
+            <div class="value">{{ row.storeName || "--" }}</div>
           </div>
-          <!-- <div class="item">
+          <div class="item">
             <div class="label">创建时间:</div>
-            <div class="value">2023-10-10 10:20</div>
+            <div class="value">{{ row.gmtCreate || "--" }}</div>
           </div>
           <div class="item">
             <div class="label">更新时间:</div>
-            <div class="value">2023-10-10 10:20</div>
-          </div> -->
+            <div class="value">{{ row.gmtModified || "--" }}</div>
+          </div>
           <div class="item">
             <div class="label">状态:</div>
             <div class="value status" :class="{ success: row.isShow }">
@@ -78,6 +78,9 @@
           >
             <div class="sku-img">
               <el-image class="img" :src="item.image"></el-image>
+              <el-link :href="item.superUrl" type="primary" :underline="false"
+                >查看</el-link
+              >
             </div>
             <div class="platform-sku-info">
               <div class="item">
@@ -377,10 +380,12 @@ export default {
   margin: 20px 0;
   .sku-img {
     margin-right: 10px;
+    text-align: center;
     .img {
       display: block;
       width: 100px;
       height: 100px;
+      margin-bottom: 5px;
     }
   }
   .platform-sku-info {
