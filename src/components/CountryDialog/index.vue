@@ -357,6 +357,7 @@ export default {
   .groups {
     height: calc(100% - 40px);
     overflow: auto;
+    width: 100%;
     .group {
       margin-bottom: 20px;
       font-size: 14px;
