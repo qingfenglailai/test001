@@ -1,6 +1,6 @@
 <template>
   <el-dialog
-    title="手动同步订单产品"
+    title="生成账单提示"
     :visible="show"
     :before-close="close"
     width="500px"
