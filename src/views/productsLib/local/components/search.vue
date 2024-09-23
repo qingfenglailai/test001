@@ -71,22 +71,7 @@
           ></el-option
         ></el-select>
       </el-form-item>
-      <el-form-item label="供应商" prop="supplierId">
-        <el-select
-          size="small"
-          v-model="searchParams.supplierId"
-          filterable
-          multiple
-          clearable
-        >
-          <el-option
-            v-for="item in userOptions"
-            :key="item.userId"
-            :value="item.userId"
-            :label="item.nickName"
-          ></el-option
-        ></el-select>
-      </el-form-item>
+
       <el-form-item label="产品标签" prop="labelId">
         <el-select
           size="small"
@@ -168,7 +153,7 @@ export default {
         bindMerchantId: [],
         businessRelationAssistantId: [],
         businessRelationBuyerId: [],
-        supplierId: [],
+
         labelId: [],
         categoryId: [],
         warehouseId: []

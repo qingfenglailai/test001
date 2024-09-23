@@ -15,6 +15,8 @@
               size="small"
               placeholder="请选择"
               v-model="formData[item.key]"
+              multiple
+              clearable
             >
               <el-option
                 :label="option.nickName"
@@ -81,7 +83,7 @@ export default {
       userInfoList.forEach(v => {
         if (map[v.manType]) {
           if (map[v.manType].list.length === 0) {
-            this.formData[map[v.manType].key] = v.userId;
+            this.formData[map[v.manType].key] = [v.userId];
           }
           map[v.manType].list.push(v);
         }

@@ -18,7 +18,7 @@
         </el-select>
       </el-form-item>
       <el-form-item label="费用类型">
-        <el-select size="small" v-model="searchParams.costType">
+        <el-select size="small" v-model="searchParams.costType" clearable>
           <el-option
             :value="item.value"
             :label="item.label"
@@ -45,6 +45,7 @@
           size="small"
           v-model="rangeDate"
           @change="dateRangeChange"
+          clearable
         >
         </el-date-picker>
       </el-form-item>

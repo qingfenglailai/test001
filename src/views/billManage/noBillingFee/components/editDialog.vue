@@ -221,7 +221,7 @@ export default {
   watch: {
     show(val) {
       if (val) {
-        this.$refs.form.resetFields();
+        this.$refs.form && this.$refs.form.resetFields();
         if (this.type === "edit") {
           this.formData = {
             ...this.formData,
@@ -359,6 +359,7 @@ export default {
   margin-bottom: 40px;
   &.baseinfo {
     width: 600px;
+    margin-top: -20px;
   }
   .section-title {
     font-size: 16px;

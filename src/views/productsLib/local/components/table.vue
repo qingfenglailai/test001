@@ -1,6 +1,6 @@
 <template>
   <div v-loading="loading">
-    <div class="action-bar">
+    <div class="actions">
       <el-button type="primary" size="mini" @click="edit('add')"
         >新增</el-button
       >
@@ -375,7 +375,7 @@ export default {
 };
 </script>
 <style lang="scss" scoped>
-.action-bar {
+.actions {
   margin-bottom: 10px;
   text-align: left;
 }

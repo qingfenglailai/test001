@@ -25,31 +25,31 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="采购均价(RMB)" prop="purchaseAverage">
+          <el-form-item label="采购均价(RMB)" prop="avgCostPrice">
             <InputNumber
               size="small"
               type="number"
-              v-model="formData.purchaseAverage"
+              v-model="formData.avgCostPrice"
               disabled
             ></InputNumber>
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="最新采购价(RMB)" prop="purchaseLastest">
+          <el-form-item label="最新采购价(RMB)" prop="newestCostPrice">
             <InputNumber
               size="small"
               type="number"
-              v-model="formData.purchaseLastest"
+              v-model="formData.newestCostPrice"
               disabled
             ></InputNumber>
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="最低采购价(RMB)" prop="purchaseLowest">
+          <el-form-item label="最低采购价(RMB)" prop="lowertCostPrice">
             <InputNumber
               size="small"
               type="number"
-              v-model="formData.purchaseLowest"
+              v-model="formData.lowertCostPrice"
               disabled
             ></InputNumber>
           </el-form-item>

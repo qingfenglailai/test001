@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="action-bar">
+    <div class="actions">
       <el-button type="primary" size="mini" @click="edit('add')"
         >新增不开单费用</el-button
       >
@@ -15,6 +15,7 @@
       :data="tableData"
       :max-height="maxHeight"
       @selection-change="handleSelectionChange"
+      row-key="id"
     >
       <el-table-column type="selection" width="50" />
 
@@ -28,14 +29,14 @@
       <el-table-column
         label="客户"
         prop="cusName"
-        min-width="140px"
+        min-width="120px"
         show-overflow-tooltip
       >
       </el-table-column>
       <el-table-column
         label="费用类型"
         prop="costTypeText"
-        min-width="140px"
+        min-width="120px"
         show-overflow-tooltip
       >
       </el-table-column>
@@ -49,7 +50,7 @@
       <el-table-column
         label="币种"
         prop="costCurrency"
-        min-width="140px"
+        min-width="120px"
         show-overflow-tooltip
       >
       </el-table-column>
@@ -113,40 +114,40 @@
       <el-table-column
         label="创建人"
         prop="gmtCreateName"
-        min-width="140px"
+        min-width="120px"
         show-overflow-tooltip
       >
       </el-table-column>
       <el-table-column
         label="创建时间"
         prop="gmtCreate"
-        min-width="140px"
+        min-width="160px"
         show-overflow-tooltip
       >
       </el-table-column>
       <el-table-column
         label="状态"
         prop="costStatusText"
-        min-width="140px"
+        min-width="120px"
         show-overflow-tooltip
       >
       </el-table-column>
       <el-table-column
         label="对账财务"
         prop="gmtBalanceName"
-        min-width="140px"
+        min-width="120px"
         show-overflow-tooltip
       >
       </el-table-column>
       <el-table-column
         label="账单时间"
         prop="gmtBalance"
-        min-width="140px"
+        min-width="160px"
         show-overflow-tooltip
       >
       </el-table-column>
 
-      <el-table-column label="操作" prop="title" width="140px" fixed="right">
+      <el-table-column label="操作" align="center" width="160px" fixed="right">
         <template slot-scope="{ row }">
           <template v-if="row.costStatus === 0">
             <div>
@@ -174,7 +175,7 @@
   </div>
 </template>
 <script>
-import EditDialog from "./editDialog.vue";
+import EditDialog from "./editDialog";
 
 import { systemBkdPage, systemBkdDelete } from "@/api/billManage/noBillingFee";
 import _ from "lodash";
@@ -194,35 +195,13 @@ export default {
       costStatus: "-1",
       tableLoading: false,
       maxHeight: window.innerHeight - 330,
-      tableData: [{}],
+      tableData: [],
 
       editDialogData: {
         show: false,
         data: null
       },
-      selected: [],
-      gridData: [
-        {
-          date: "2016-05-02",
-          name: "王小虎",
-          address: "上海市普陀区金沙江路 1518 弄"
-        },
-        {
-          date: "2016-05-04",
-          name: "王小虎",
-          address: "上海市普陀区金沙江路 1518 弄"
-        },
-        {
-          date: "2016-05-01",
-          name: "王小虎",
-          address: "上海市普陀区金沙江路 1518 弄"
-        },
-        {
-          date: "2016-05-03",
-          name: "王小虎",
-          address: "上海市普陀区金沙江路 1518 弄"
-        }
-      ]
+      selected: []
     };
   },
   props: {
@@ -303,7 +282,11 @@ export default {
 };
 </script>
 <style lang="scss" scoped>
-.action-bar {
+::v-deep .el-table__body tr.hover-row > td.el-table__cell {
+  background: #fff;
+}
+
+.actions {
   margin-bottom: 10px;
 }
 .item {

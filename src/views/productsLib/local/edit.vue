@@ -119,12 +119,12 @@ export default {
         },
         //人员信息
         userInfo: {
-          businessRelationAssistantId: "", //业助
-          businessRelationBuyerId: "", //采购
-          businessRelationFinanceId: "", //财务成员
-          businessRelationOrderPeopleId: "", //订单组成员
-          businessRelationQualityCheckerId: "", //质检
-          businessRelationUserId: "" //业务员
+          businessRelationAssistantId: [], //业助
+          businessRelationBuyerId: [], //采购
+          businessRelationFinanceId: [], //财务成员
+          businessRelationOrderPeopleId: [], //订单组成员
+          businessRelationQualityCheckerId: [], //质检
+          businessRelationUserId: [] //业务员
         },
         // 供应商信息
         supplier: [
@@ -139,16 +139,17 @@ export default {
         // 成本信息
         costInfo: {
           costPrice: "", //成本价
-          purchaseAverage: "", //采购均价
-          purchaseLastest: "", //最新采购价
-          purchaseLowest: "" //最低采购价
+          avgCostPrice: "", //采购均价
+          newestCostPrice: "", //最新采购价
+          lowertCostPrice: "" //最低采购价
         },
+
         // 报价信息
         offerInfo: {
           customizingFee: "", //定制费
           packageFee: "", //打包费
           productFee: "", //产品费
-          purchaseType: "P", //采购属性
+          purchaseType: "O", //采购属性
           //shippingMethod: "" //单次采购量
 
           offerProductFeeRelation: [
@@ -279,6 +280,7 @@ export default {
     if (id) {
       this.id = id;
       this.type = "edit";
+
       this.getDetail();
       this.productLocalLog();
     } else {

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="action-bar">
+    <div class="actions">
       <el-button
         type="primary"
         size="mini"
@@ -78,7 +78,11 @@
           >
             <div class="sku-img">
               <el-image class="img" :src="item.image"></el-image>
-              <el-link :href="item.superUrl" type="primary" :underline="false"
+              <el-link
+                :href="item.superUrl"
+                type="primary"
+                :underline="false"
+                target="_blank"
                 >查看</el-link
               >
             </div>
@@ -354,7 +358,7 @@ export default {
 };
 </script>
 <style lang="scss" scoped>
-.action-bar {
+.actions {
   margin-bottom: 10px;
   text-align: left;
 }

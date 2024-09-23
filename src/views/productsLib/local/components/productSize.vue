@@ -10,7 +10,7 @@
     <div class="section-content">
       <el-row :gutter="24">
         <el-col :span="24">
-          <el-form-item label="产品尺寸">
+          <el-form-item label="产品尺寸(cm)">
             <div class="flex-wrap">
               <InputNumber
                 size="small"
@@ -31,10 +31,10 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="体积(m³)">
+          <el-form-item label="体积(cm³)">
             <InputNumber
               size="small"
-              placeholder="体积(m³)"
+              placeholder="体积(cm³)"
               v-model="formData.volume"
             ></InputNumber>
           </el-form-item>
