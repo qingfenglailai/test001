@@ -63,3 +63,12 @@ export function syncBillApi(data) {
     data:data
   })
 }
+
+// 更新列表编辑数据
+export function updateBillListApi(data) {
+  return request({
+    url: '/admin/billOrder/update',
+    method: 'post',
+    data:data
+  })
+}

@@ -277,8 +277,8 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="付款时间"  align="center" prop="paidAt" width="120" :show-overflow-tooltip="true"/>
-      <el-table-column label="审核时间"  align="center" prop="reviewAt" width="120" :show-overflow-tooltip="true"/>
+      <el-table-column label="付款时间"  align="center" prop="paidAt" width="160" :show-overflow-tooltip="true"/>
+      <el-table-column label="审核时间"  align="center" prop="reviewAt" width="160" :show-overflow-tooltip="true"/>
       <el-table-column label="币种"  align="center" prop="currency" width="120" :show-overflow-tooltip="true"/>
       <el-table-column label="产品费"  align="center" width="120">
         <template slot-scope="scope">
@@ -310,8 +310,8 @@
             <el-input v-if="scope.row.isEditing" 
             size="mini" 
             style="width: 80px;"
-            v-model="scope.row.taxProfit" @input="updateTax(scope.row)" @blur="updateTax(scope.row)"></el-input>
-            <span v-else>{{scope.row.taxProfit}}</span>
+            v-model="scope.row.taxRate" @input="updateTax(scope.row)" @blur="updateTax(scope.row)"></el-input>
+            <span v-else>{{scope.row.taxRate}}</span>
             <span>%</span>
           </p>
           <p>汇率：
@@ -418,7 +418,7 @@
 
 <script>
 
-import { billOrderApi,abandonBillApi,activeBillApi,reCalcApi,fixedPriceGenerateApi,createBillApi,exportBillApi} from '@/api/billManage/billDetails'
+import { billOrderApi,abandonBillApi,activeBillApi,reCalcApi,fixedPriceGenerateApi,createBillApi,exportBillApi,updateBillListApi} from '@/api/billManage/billDetails'
 import { listMerchantApi, listStoreApi,listShipTplApi,listShippingMethodApi } from "@/api/pub/pubApi"
 import SyncOrdersDialog from './syncOrdersDialog'
 import CreateBillDialog from './createBillDialog'
@@ -593,7 +593,7 @@ export default {
           }) .then(function() {
             exportBillApi(exportParams).then(res => {
               that.exportFile(res, '账单.xlsx', 'application/vnd.ms-excel')
-              that.handleQuery()
+              that.resetQuery()
             })
           })
         }
@@ -601,14 +601,17 @@ export default {
       closeCreatBillDialog(){
         this.createBillDialogData.show = false
         this.createBillDialogData.billAns = {}
-        this.$refs.mainTableRef.clearSelection()
         this.resetQuery()
       },
       // 列表数据编辑  true save    false edit
       edit(row){
         // console.log(row.isEditing)
         if(row.isEditing){
-          console.log('掉借口保存',row)
+          // console.log('掉借口保存',row)
+          updateBillListApi(row).then(res => {
+            this.$message.success('更新成功')
+            this.handleQuery()
+          })
           this.$set(row,'isEditing',false)
         }else{
           this.$set(row,'isEditing',true)
@@ -673,12 +676,12 @@ export default {
       },
       // 税费计算
       updateTax(row) {
-        if (!row.declaredPrice || !row.taxProfit || !row.taxExchangeRate) return
-        row.tax = parseFloat(row.declaredPrice * row.taxProfit * row.taxExchangeRate*0.01).toFixed(2)
+        if (!row.declaredPrice || !row.taxRate || !row.taxExchangeRate) return
+        row.tax = parseFloat(row.declaredPrice * row.taxRate * row.taxExchangeRate*0.01).toFixed(2)
       },
       updateTaxRate(row) {
         if (!row.declaredPrice || !row.tax || !row.taxExchangeRate) return
-        row.taxProfit = parseFloat(row.tax / (row.declaredPrice * row.taxExchangeRate*0.01)).toFixed(2)
+        row.taxRate = parseFloat(row.tax / (row.declaredPrice * row.taxExchangeRate*0.01)).toFixed(2)
       },
       // 运费计算
       updateShippingCost(row) {
@@ -687,7 +690,13 @@ export default {
       },
       updateShippingCostProfitRate(row){
         if (!row.shippingCostCalc || !row.shippingCost || !row.shippingExchangeRate) return
-        row.shippingCostProfitRate = (((parseFloat(row.shippingCost) / (row.shippingCostCalc * row.shippingExchangeRate)) - 1) * 100).toFixed(1)
+        if(row.shippingCostCalc == 0 || row.shippingExchangeRate == 0){
+          console.log('试算运费是0的情况')
+          row.shippingCostProfitRate = 0.00
+        } else {
+          row.shippingCostProfitRate = (((parseFloat(row.shippingCost) / (row.shippingCostCalc * row.shippingExchangeRate)) - 1) * 100).toFixed(1)
+        }
+        
       },
       // 运费模板切换
       changeShippingTpl(data){
