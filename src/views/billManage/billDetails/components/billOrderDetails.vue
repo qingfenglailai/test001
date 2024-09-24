@@ -233,7 +233,8 @@
             v-if="scope.row.isEditing" 
             v-model="scope.row.shippingMethod"
             placeholder="请选择渠道"
-            clearable>
+            clearable
+            filterable>
             <el-option
               v-for="item in shipMethodOptions"
               :key="item.id"
@@ -250,7 +251,9 @@
           <el-select 
           size="mini" 
           v-if="scope.row.isEditing" 
-          v-model="scope.row.shipTplId" 
+          v-model="scope.row.shipTplId"
+          filterable
+          clearable
           placeholder="请选择运费模板"
           @change="changeShippingTpl">
             <el-option
@@ -691,12 +694,10 @@ export default {
       updateShippingCostProfitRate(row){
         if (!row.shippingCostCalc || !row.shippingCost || !row.shippingExchangeRate) return
         if(row.shippingCostCalc == 0 || row.shippingExchangeRate == 0){
-          console.log('试算运费是0的情况')
-          row.shippingCostProfitRate = 0.00
+          row.shippingCostProfitRate = 0
         } else {
           row.shippingCostProfitRate = (((parseFloat(row.shippingCost) / (row.shippingCostCalc * row.shippingExchangeRate)) - 1) * 100).toFixed(1)
         }
-        
       },
       // 运费模板切换
       changeShippingTpl(data){
