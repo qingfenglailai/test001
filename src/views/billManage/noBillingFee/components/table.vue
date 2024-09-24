@@ -54,7 +54,12 @@
         show-overflow-tooltip
       >
       </el-table-column>
-      <el-table-column label="收款金额" prop="costFee" min-width="140px">
+      <el-table-column
+        label="收款金额"
+        prop="costFee"
+        min-width="140px"
+        show-overflow-tooltip
+      >
         <template slot-scope="{ row }">
           <div>{{ row.costFee }}</div>
           <el-popover
@@ -63,7 +68,7 @@
             trigger="click"
             v-if="row.costType === 1"
           >
-            <el-table :data="row.detail" size="mini">
+            <!-- <el-table :data="row.detail" size="mini">
               <el-table-column
                 label="样品名称"
                 prop="demoName"
@@ -97,7 +102,21 @@
                   {{ (row.demoNum * row.demoPrice).toFixed(2) }}
                 </template>
               </el-table-column>
-            </el-table>
+            </el-table> -->
+            <table class="detail-table">
+              <tr>
+                <th width="200">样品名称</th>
+                <th width="100">单价</th>
+                <th width="100">数量</th>
+                <th width="100">总金额</th>
+              </tr>
+              <tr v-for="(item, i) in row.detail" :key="i">
+                <td>{{ item.demoName }}</td>
+                <td>{{ item.demoPrice }}</td>
+                <td>{{ item.demoNum }}</td>
+                <td>{{ (item.demoNum * item.demoPrice).toFixed(2) }}</td>
+              </tr>
+            </table>
             <el-button slot="reference" type="text" size="mini"
               >查看明细</el-button
             >
@@ -147,7 +166,13 @@
       >
       </el-table-column>
 
-      <el-table-column label="操作" align="center" width="160px" fixed="right">
+      <el-table-column
+        label="操作"
+        align="center"
+        width="160px"
+        fixed="right"
+        show-overflow-tooltip
+      >
         <template slot-scope="{ row }">
           <template v-if="row.costStatus === 0">
             <div>
@@ -282,10 +307,22 @@ export default {
 };
 </script>
 <style lang="scss" scoped>
-::v-deep .el-table__body tr.hover-row > td.el-table__cell {
-  background: #fff;
+.detail-table {
+  width: 100%;
+  border-collapse: collapse;
+  th,
+  td {
+    word-break: break-word;
+    color: #515a6e;
+    height: 40px;
+    font-size: 13px;
+    text-align: center;
+    border-bottom: 1px solid #ebeef5;
+  }
+  th {
+    background-color: #f8f8f9;
+  }
 }
-
 .actions {
   margin-bottom: 10px;
 }

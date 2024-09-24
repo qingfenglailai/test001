@@ -22,7 +22,7 @@
                 :label="option.nickName"
                 :value="option.userId"
                 :key="option.userId"
-                v-for="option in item.list"
+                v-for="option in userInfoOptions"
               ></el-option>
             </el-select>
           </el-form-item>
@@ -37,61 +37,39 @@ export default {
   name: "PersonInfo",
   data() {
     return {
-      rules: {}
+      rules: {},
+      list: [
+        {
+          label: "业务开发",
+          key: "businessRelationUserId"
+        },
+        {
+          label: "业务维护",
+          key: "businessRelationAssistantId"
+        },
+        {
+          label: "采购",
+          key: "businessRelationBuyerId"
+        },
+        {
+          label: "订单",
+          key: "businessRelationOrderPeopleId"
+        },
+        {
+          label: "财务",
+          key: "businessRelationFinanceId"
+        },
+        {
+          label: "质检",
+          key: "businessRelationQualityCheckerId"
+        }
+      ]
     };
   },
   props: {
-    userInfoList: Array
+    userInfoOptions: Array
   },
-  computed: {
-    list() {
-      const map = {
-        0: {
-          label: "业务开发",
-          key: "businessRelationUserId",
-          list: []
-        },
-        1: {
-          label: "业务维护",
-          key: "businessRelationAssistantId",
-          list: []
-        },
-        2: {
-          label: "采购",
-          key: "businessRelationBuyerId",
-          list: []
-        },
-        3: {
-          label: "订单",
-          key: "businessRelationOrderPeopleId",
-          list: []
-        },
-        4: {
-          label: "财务",
-          key: "businessRelationFinanceId",
-          list: []
-        },
-        5: {
-          label: "质检",
-          key: "businessRelationQualityCheckerId",
-          list: []
-        }
-      };
 
-      const userInfoList = this.userInfoList || [];
-
-      userInfoList.forEach(v => {
-        if (map[v.manType]) {
-          if (map[v.manType].list.length === 0) {
-            this.formData[map[v.manType].key] = [v.userId];
-          }
-          map[v.manType].list.push(v);
-        }
-      });
-
-      return map;
-    }
-  },
   mixins: [editMixins],
   methods: {}
 };

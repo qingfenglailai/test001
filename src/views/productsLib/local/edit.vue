@@ -21,7 +21,7 @@
         :formData.sync="formData[item.key]"
         v-for="item in components"
         :key="item.compName"
-        :userInfoList="userInfoList"
+        :userInfoOptions="userInfoOptions"
         :currency="currency"
       ></component>
       <OperationLog v-if="type === 'edit'" :data="logs"></OperationLog>
@@ -57,6 +57,7 @@ import {
   customerGetBelongBusMan
 } from "@/api/productLib/index.js";
 import { data } from "./data.js";
+import { listUser } from "@/api/system/user";
 
 export default {
   name: "Edit",
@@ -258,7 +259,7 @@ export default {
       saveLoading: false,
       logs: [],
       currency: "USD",
-      userInfoList: []
+      userInfoOptions: []
     };
   },
   watch: {
@@ -266,13 +267,17 @@ export default {
       if (!val) {
         return;
       }
-      Object.keys(this.formData.userInfo).forEach(key => {
-        if (key !== "id" && key !== "productId") {
-          this.formData.userInfo[key] = "";
-        }
-      });
 
-      this.getCustomerLinkInfo(val);
+      // 只在新增时做联动
+      if (this.type === "add") {
+        Object.keys(this.formData.userInfo).forEach(key => {
+          if (key !== "id" && key !== "productId") {
+            this.formData.userInfo[key] = "";
+          }
+        });
+
+        this.getCustomerLinkInfo(val);
+      }
     }
   },
   created() {
@@ -287,6 +292,7 @@ export default {
       this.type = "add";
       // this.formData = this.remoteDataToLocal(data);
     }
+    this.listUser();
   },
   mounted() {
     window.scrollTo(0, 0);
@@ -299,6 +305,12 @@ export default {
     document.addEventListener("scroll", this.observer);
   },
   methods: {
+    listUser() {
+      listUser().then(res => {
+        console.log("listuser:", res.rows);
+        this.userInfoOptions = res.rows;
+      });
+    },
     observer: _.debounce(function () {
       const height = window.innerHeight / 2;
       let doms = this.doms;
@@ -318,7 +330,23 @@ export default {
       customerGetBelongBusMan({
         cusId: id
       }).then(res => {
-        this.userInfoList = res.data;
+        //  人员信息赋值
+        let map = {
+          0: "businessRelationUserId",
+          1: "businessRelationAssistantId",
+          2: "businessRelationBuyerId",
+          3: "businessRelationOrderPeopleId",
+          4: "businessRelationFinanceId",
+          5: "businessRelationQualityCheckerId"
+        };
+        const userInfo = {};
+        res.data.forEach(v => {
+          if (map[v.manType]) {
+            userInfo[map[v.manType]] || (userInfo[map[v.manType]] = []);
+            userInfo[map[v.manType]].push(v.userId);
+          }
+        });
+        this.formData.userInfo = { ...this.formData.userInfo, ...userInfo };
       });
       customerGetDefaultCurrencyByCustomerId({
         customerId: id
@@ -409,6 +437,7 @@ export default {
       });
       // 校验没通过
       if (!result) {
+        this.$message.error("请完善表单！");
         return;
       }
       this.saveLoading = true;

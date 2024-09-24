@@ -245,6 +245,14 @@ export default {
           { required: true, message: "请填写产品名称", trigger: "blur" },
           { max: 1000, message: "产品名称最大字符数：1000", trigger: "blur" }
         ],
+        localProductNameEn: [
+          { required: true, message: "请填写产品英文名称", trigger: "blur" },
+          {
+            max: 1000,
+            message: "产品英文名称最大字符数：1000",
+            trigger: "blur"
+          }
+        ],
         platformProductSku: [
           { required: true, message: "请填写sku编码", trigger: "blur" },
           { max: 1000, message: "sku编码最大字符数：1000", trigger: "blur" }

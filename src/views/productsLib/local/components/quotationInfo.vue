@@ -107,7 +107,7 @@
                   class="select-country"
                   @click="selectCountry(item)"
                 >
-                  {{ item.country || "默认" }}
+                  {{ item.country || (index === 0 ? "默认" : "选择国家") }}
                 </div>
                 <div slot="append">%</div>
               </InputNumber>
@@ -263,6 +263,10 @@ export default {
       };
     },
     saveCountry(res) {
+      const countrys = this.formData.transFeeRate.map(v => v.country);
+      if (countrys.includes(res.countryNameCN)) {
+        return this.$message.error("已选择此国家，请勿重复！");
+      }
       this.currentTransFeeRate.country = res.countryNameCN;
     }
   }
