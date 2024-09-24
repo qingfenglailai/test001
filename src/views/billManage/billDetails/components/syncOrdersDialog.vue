@@ -84,10 +84,11 @@ export default {
         return this.$message.warning('请选择时间范围')
         // 发送请求
         this.saveLoading = true
+        this.$message.success("同步订单预计需要几分钟,请耐心等待！！")
         syncBillApi(this.formData).then(res => {
-          this.$message.success("同步订单预计需要几分钟,请耐心等待！！")
           this.close()
           this.$emit("save")
+          this.$message.success("同步成功")
         }).finally(() => {
           this.saveLoading = false
         })
@@ -102,6 +103,7 @@ export default {
         if (val) {
           this.reset()
           this.dateRange = []
+          // this.saveLoading = false
         }
       },
     },

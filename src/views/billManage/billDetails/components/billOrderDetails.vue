@@ -156,7 +156,7 @@
     <div style="margin: 10px 0 30px 0;">
       <el-button type="primary" plain  size="mini" @click="generateBill">生成账单</el-button>
       <el-button type="primary" plain  size="mini" @click="recalculateSelectedOrders">手动重算费用</el-button>
-      <el-button type="primary" plain  size="mini"  @click="syncOrdersDialogData.show = true">手动同步订单</el-button>
+      <el-button type="primary" plain  size="mini" @click="syncOrdersDialogData.show = true">手动同步订单</el-button>
       <el-button type="primary" plain  size="mini" @click="fixedPriceGenerate(multipleSelection)">批量生成一口价</el-button>
       <el-button type="primary" plain  size="mini" @click="markInvalidHandle(multipleSelection)">标记无效</el-button>
       <el-button type="primary" plain  size="mini" @click="exportBill">导出</el-button>
@@ -593,16 +593,16 @@ export default {
           }) .then(function() {
             exportBillApi(exportParams).then(res => {
               that.exportFile(res, '账单.xlsx', 'application/vnd.ms-excel')
+              that.handleQuery()
             })
           })
-          
         }
-      
       },
       closeCreatBillDialog(){
         this.createBillDialogData.show = false
         this.createBillDialogData.billAns = {}
         this.$refs.mainTableRef.clearSelection()
+        this.resetQuery()
       },
       // 列表数据编辑  true save    false edit
       edit(row){

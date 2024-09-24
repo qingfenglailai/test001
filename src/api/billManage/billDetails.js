@@ -36,7 +36,8 @@ export function exportBillApi(query) {
   return request({
     url: '/admin/billOrder/export',
     method: 'get',
-    params: query
+    params: query,
+    responseType: 'blob'
   })
 }
 
