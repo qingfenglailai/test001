@@ -246,7 +246,7 @@
         </template>
       </el-table-column>
       <el-table-column label="物流单号"  align="center" prop="trackNo" width="180" :show-overflow-tooltip="true"/>
-      <el-table-column label="运费模板"  align="center" width="220">
+      <el-table-column label="运费模板"  align="center" width="220" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <el-select 
           size="mini" 
@@ -255,7 +255,7 @@
           filterable
           clearable
           placeholder="请选择运费模板"
-          @change="changeShippingTpl(scope)">
+          @change="changeShippingTpl(scope.row, scope.$index)">
             <el-option
               v-for="item in shipTplOptions"
               :key="item.id"
@@ -438,7 +438,7 @@ export default {
         total: 1,
         queryParams:{
           current: 1,
-          size: 50,
+          size: 20,
           cusIds: '',
           skuType: '1', // 1:库存sku 2.平台sku
           storeIds: '',
@@ -682,7 +682,9 @@ export default {
       },
       updateTaxRate(row) {
         if (!row.declaredPrice || !row.tax || !row.taxExchangeRate) return
-        row.taxRate = parseFloat(row.tax / (row.declaredPrice * row.taxExchangeRate*0.01)).toFixed(2)
+        row.taxRate = parseFloat(row.tax / (row.declaredPrice * row.taxExchangeRate*0.01)).toFixed(1)
+        // row.taxRate = 77777
+        console.log(row.taxRate, '----')
       },
       // 运费计算
       updateShippingCost(row) {
@@ -700,21 +702,19 @@ export default {
       },
       // 更新列表中下拉切换
       updateOptionsName(scope,options,valueKey,nameKey){
-        const selectedOption = options.find(option => option[valueKey] === scope.row[`${nameKey}Id`])
-        if(selectedOption){
-          scope.row[`${nameKey}Name`] = selectedOption[`${nameKey}Name`]
-        }
       },
       // 运费模板切换
-      changeShippingTpl(scope){
-        const selectedOption = this.shipTplOptions.find(option => option.id === scope.row.shipTplId)
+      changeShippingTpl(row, index){
+        const selectedOption = this.shipTplOptions.find(option => option.id === row.shipTplId)
         if (selectedOption) {
-          scope.row.shipTplName = selectedOption.name
+          console.log(selectedOption,'121212')
+          // row.shipTplName = selectedOption.name
+          this.tableData[index].shipTplName = selectedOption.name
         }
         // this.updateOptionsName(scope, this.shipTplOptions, 'id', 'shipTpl')
       },
       changeShippingMethod(scope){
-      }
+      },
     },
     mounted () {
 
