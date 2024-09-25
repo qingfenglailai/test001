@@ -377,6 +377,7 @@ export default {
   margin: 2px 0;
   .label {
     margin-right: 6px;
+    word-break: keep-all;
   }
   .value {
     &.status {

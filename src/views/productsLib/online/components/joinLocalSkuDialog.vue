@@ -21,7 +21,7 @@
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
-          <el-image :src="row.iamge" class="img"></el-image>
+          <el-image :src="row.image" class="img"></el-image>
         </template>
       </el-table-column>
       <el-table-column
