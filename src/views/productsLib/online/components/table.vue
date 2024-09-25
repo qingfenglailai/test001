@@ -49,6 +49,15 @@
         </template>
       </el-table-column>
       <el-table-column label="产品标题" prop="title" min-width="200px">
+        <template slot-scope="{ row }">
+          <el-link
+            :href="row.superUrl"
+            type="primary"
+            :underline="false"
+            target="_blank"
+            >{{ row.title }}</el-link
+          >
+        </template>
       </el-table-column>
       <el-table-column label="来源/分组" prop="source" min-width="150px">
         <template slot-scope="{ row }">
@@ -78,13 +87,13 @@
           >
             <div class="sku-img">
               <el-image class="img" :src="item.image"></el-image>
-              <el-link
+              <!-- <el-link
                 :href="item.superUrl"
                 type="primary"
                 :underline="false"
                 target="_blank"
                 >查看</el-link
-              >
+              > -->
             </div>
             <div class="platform-sku-info">
               <div class="item">

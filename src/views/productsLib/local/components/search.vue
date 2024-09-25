@@ -18,9 +18,10 @@
             <el-option label="搜索产品名" value="localProductName"></el-option>
             <el-option label="搜索sku编码" value="localSku"></el-option
             ><el-option label="搜索款式编码" value="styleCode"></el-option
-            ><el-option
-              label="产品组编码"
-              value="groupCode"
+            ><el-option label="产品组编码" value="groupCode"></el-option>
+            <el-option
+              label="产品组名称"
+              value="groupName"
             ></el-option> </el-select
         ></el-input>
       </el-form-item>
@@ -154,6 +155,7 @@ export default {
         localSku: "",
         styleCode: "",
         groupCode: "",
+        groupName: "",
         bindMerchantId: [],
         businessRelationAssistantId: [],
         businessRelationBuyerId: [],
@@ -233,7 +235,7 @@ export default {
     },
     search() {
       let searchParams = this.filterSearchParams(this.searchParams);
-      ["localProductName", "localSku", "styleCode", "groupCode"]
+      ["localProductName", "localSku", "styleCode", "groupCode", "groupName"]
         .filter(v => v !== this.keywordsType)
         .forEach(v => {
           delete searchParams[v];

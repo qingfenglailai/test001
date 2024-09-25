@@ -105,7 +105,7 @@
                 <div
                   slot="prepend"
                   class="select-country"
-                  @click="selectCountry(item)"
+                  @click="selectCountry(item, index)"
                 >
                   {{ item.country || (index === 0 ? "默认" : "选择国家") }}
                 </div>
@@ -255,7 +255,11 @@ export default {
         purchaseQuantity: ""
       });
     },
-    selectCountry(res) {
+    selectCountry(res, index) {
+      if (index === 0) {
+        this.$message.warning("不可修改默认项");
+        return;
+      }
       this.currentTransFeeRate = res;
       this.countryDialogData = {
         show: true,
