@@ -692,9 +692,10 @@ export default {
       updateShippingCostProfitRate(row){
         if (!row.shippingCostCalc || !row.shippingCost || !row.shippingExchangeRate) return
         if(row.shippingCostCalc == 0 || row.shippingExchangeRate == 0){
-          row.shippingCostProfitRate = 0
+          row.shippingCostProfitRate = '0.0'
         } else {
-          row.shippingCostProfitRate = (((parseFloat(row.shippingCost) / (row.shippingCostCalc * row.shippingExchangeRate)) - 1) * 100).toFixed(1)
+          row.shippingCostProfitRate = (
+            ((parseFloat(row.shippingCost) / parseFloat(row.shippingCostCalc * row.shippingExchangeRate)) - 1) * 100).toFixed(1)
         }
       },
       // 更新列表中下拉切换
