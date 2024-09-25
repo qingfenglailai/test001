@@ -255,7 +255,7 @@
           filterable
           clearable
           placeholder="请选择运费模板"
-          @change="changeShippingTpl">
+          @change="changeShippingTpl(scope)">
             <el-option
               v-for="item in shipTplOptions"
               :key="item.id"
@@ -608,9 +608,7 @@ export default {
       },
       // 列表数据编辑  true save    false edit
       edit(row){
-        // console.log(row.isEditing)
         if(row.isEditing){
-          // console.log('掉借口保存',row)
           updateBillListApi(row).then(res => {
             this.$message.success('更新成功')
             this.handleQuery()
@@ -699,10 +697,23 @@ export default {
           row.shippingCostProfitRate = (((parseFloat(row.shippingCost) / (row.shippingCostCalc * row.shippingExchangeRate)) - 1) * 100).toFixed(1)
         }
       },
-      // 运费模板切换
-      changeShippingTpl(data){
-        // console.log(data)
+      // 更新列表中下拉切换
+      updateOptionsName(scope,options,valueKey,nameKey){
+        const selectedOption = options.find(option => option[valueKey] === scope.row[`${nameKey}Id`])
+        if(selectedOption){
+          scope.row[`${nameKey}Name`] = selectedOption[`${nameKey}Name`]
+        }
       },
+      // 运费模板切换
+      changeShippingTpl(scope){
+        const selectedOption = this.shipTplOptions.find(option => option.id === scope.row.shipTplId)
+        if (selectedOption) {
+          scope.row.shipTplName = selectedOption.name
+        }
+        // this.updateOptionsName(scope, this.shipTplOptions, 'id', 'shipTpl')
+      },
+      changeShippingMethod(scope){
+      }
     },
     mounted () {
 
