@@ -216,13 +216,13 @@
       </el-table-column>
       <el-table-column label="订单重量(kg)"  align="center"  width="120">
         <template slot-scope="scope">
-          <el-input style="width: 80px;" size="mini" v-if="scope.row.isEditing" v-model="scope.row.weight"></el-input>
+          <el-input style="width: 80px;" type="number" class="no-spinner" size="mini" v-if="scope.row.isEditing" v-model="scope.row.weight"></el-input>
           <span v-else>{{scope.row.weight}}</span>
         </template>
       </el-table-column>
       <el-table-column label="最终重量(kg)"  align="center"  width="120" >
         <template slot-scope="scope">
-          <el-input style="width: 80px;" size="mini" v-if="scope.row.isEditing" v-model="scope.row.weightFinal"></el-input>
+          <el-input style="width: 80px;" type="number" class="no-spinner" size="mini" v-if="scope.row.isEditing" v-model="scope.row.weightFinal"></el-input>
           <span v-else>{{scope.row.weightFinal}}</span>
         </template>
       </el-table-column>
@@ -273,6 +273,8 @@
             v-if="scope.row.isEditing" 
             v-model="scope.row.declaredPrice" 
             style="width: 80px;"
+            type="number"
+            class="no-spinner"
             size="mini"
             @input="updateTax(scope.row)"></el-input>
             <span v-else>{{scope.row.declaredPrice}}</span>
@@ -285,19 +287,19 @@
       <el-table-column label="币种"  align="center" prop="currency" width="120" :show-overflow-tooltip="true"/>
       <el-table-column label="产品费"  align="center" width="120">
         <template slot-scope="scope">
-          <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model.number="scope.row.productCost"></el-input>
+          <el-input style="width: 80px;" type="number" class="no-spinner" v-if="scope.row.isEditing" size="mini" v-model.number="scope.row.productCost"></el-input>
           <span v-else>{{scope.row.productCost}}</span>
         </template>
       </el-table-column>
       <el-table-column label="打包费"  align="center" width="120">
         <template slot-scope="scope">
-          <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model.number="scope.row.packingCost"></el-input>
+          <el-input style="width: 80px;" type="number" class="no-spinner" v-if="scope.row.isEditing" size="mini" v-model.number="scope.row.packingCost"></el-input>
           <span v-else>{{scope.row.packingCost}}</span>
         </template>
       </el-table-column>
       <el-table-column label="定制费"  align="center" width="120">
         <template slot-scope="scope">
-          <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model.number="scope.row.customizedCost"></el-input>
+          <el-input style="width: 80px;" type="number" class="no-spinner" v-if="scope.row.isEditing" size="mini" v-model.number="scope.row.customizedCost"></el-input>
           <span v-else>{{scope.row.customizedCost}}</span>
         </template>
       </el-table-column>
@@ -307,12 +309,16 @@
           v-if="scope.row.isEditing" 
           size="mini" 
           style="width: 80px;"
+          type="number"
+          class="no-spinner"
           v-model="scope.row.tax" @input="updateTaxRate(scope.row)" @blur="updateTaxRate(scope.row)"></el-input>
           <span v-else>{{scope.row.tax}}</span>
           <p>税率：
             <el-input v-if="scope.row.isEditing" 
             size="mini" 
             style="width: 80px;"
+            type="number"
+            class="no-spinner"
             v-model="scope.row.taxRate" @input="updateTax(scope.row)" @blur="updateTax(scope.row)"></el-input>
             <span v-else>{{scope.row.taxRate}}</span>
             <span>%</span>
@@ -322,6 +328,8 @@
             v-if="scope.row.isEditing" 
             size="mini" 
             style="width: 80px;"
+            type="number"
+            class="no-spinner"
             v-model="scope.row.taxExchangeRate" @input="updateTax(scope.row)" @blur="updateTax(scope.row)"></el-input>
             <span v-else>{{scope.row.taxExchangeRate}}</span>
           </p>
@@ -333,6 +341,8 @@
           v-if="scope.row.isEditing" 
           size="mini" 
           style="width: 80px;"
+          type="number"
+          class="no-spinner"
           v-model="scope.row.shippingCost"
           @input="updateShippingCostProfitRate(scope.row)"></el-input>
           <p v-else>{{scope.row.shippingCost}}</p>
@@ -343,6 +353,8 @@
             v-if="scope.row.isEditing" 
             size="mini" 
             style="width: 80px;text-align: center!important;" 
+            type="number"
+            class="no-spinner"
             v-model="scope.row.shippingCostProfitRate"
             @input="updateShippingCost(scope.row)" @blur="updateShippingCost(scope.row)"
             ></el-input>
@@ -355,6 +367,8 @@
             v-if="scope.row.isEditing"
             size="mini" 
             style="width: 80px;" 
+            type="number"
+            class="no-spinner"
             v-model="scope.row.shippingExchangeRate"
             @input="updateShippingCost(scope.row)" @blur="updateShippingCost(scope.row)"></el-input>
             <span v-else>{{scope.row.shippingExchangeRate}}</span>
@@ -769,5 +783,10 @@ export default {
   padding: 0 4px;
   font-size: 12px;
   border-radius: 2px;
+}
+.no-spinner ::v-deep.el-input__inner::-webkit-inner-spin-button,
+.no-spinner ::v-deep.el-input__inner::-webkit-outer-spin-button {
+  -webkit-appearance: none!important;
+  margin: 0!important;
 }
 </style>
