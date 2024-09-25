@@ -150,4 +150,11 @@ export function downloadExcelApi() {
   })
 }
 
-// 获取费用币种
+// 更新售后新物流单号
+export function updateTrackNoApi(data) {
+  return request({
+    url: '/admin/afterSale/updateTrackNo',
+    method: 'post',
+    data: data
+  })
+}

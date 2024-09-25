@@ -161,7 +161,7 @@
                       {{ scope.row.firstWeight }} / {{ scope.row.firstWeightFee }}
                     </template>
                   </el-table-column>
-                  <el-table-column key="5" v-if="formDate.tplType == 0" label="续重/续重费用" align="center" prop="stepWeight"
+                  <el-table-column key="5" v-if="formDate.tplType == 0" label="续重/续重单位费用" align="center" prop="stepWeight"
                     min-width="200">
                     <template slot-scope="scope">
                       {{ scope.row.stepWeight }} / {{ scope.row.stepWeightFee }}
@@ -1078,12 +1078,14 @@ export default {
     },
     existChannelGroup(el) {
       for (let i = 0; i < this.channelList.length; i++) {
-        if (this.channelList[i].value == el.spCode) {
+        if (this.channelList[i].value == el.spCode && el.spCode != '') {
           this.channelList[i].children.push({ value: el.smCode, label: el.smCode });
           return;
         }
       }
-      this.channelList.push({ value: el.spCode, label: el.spName, children: [] });
+      if(el.spCode != ''){
+        this.channelList.push({ value: el.spCode, label: el.spName, children: [] });
+      }
     },
     async initChannelList() {
       if (this.channelList.length > 0) {
@@ -1151,7 +1153,14 @@ export default {
             this.isShowImport = false;
             this.getList();
           }else{
-            this.$alert(response.data.msg);
+            var mt = ''
+            var msg = response.data.msg;
+            msg.split('##').forEach(el => {
+              mt += el + '</br>';
+            });
+            this.$alert('<div style="color:red;max-height: 500px;overflow-y:auto;">' + mt + '</div>', '上传失败,请修正后重新上传', {
+              dangerouslyUseHTMLString: true
+            });
             this.fileList1 = [];
             this.fileList2 = [];
           }
