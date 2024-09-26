@@ -194,9 +194,21 @@
       <el-table-column label="库存SKU"  align="center" width="200" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <span>{{scope.row.stockSkuTotal}}</span><br/>
-          <p v-for="item in scope.row.stockSkuItems">
+          <p v-for="item in scope.row.stockSkuItems.slice(0,scope.row.isExpand ? scope.row.stockSkuItems.length : 4)">
             <span>{{item}}</span><br/>
           </p>
+          <el-button 
+            type="text"
+            v-if="scope.row.stockSkuItems.length > 4"
+            @click="scope.row.isExpand = !scope.row.isExpand"
+          >
+          <template v-if="!scope.row.isExpand">
+            展开<i class="el-icon-caret-bottom"></i>
+          </template>
+          <template v-else>
+            收起<i class="el-icon-caret-top"></i>
+          </template>
+          </el-button>
           <div v-if="scope.row.isFirstAppear" class="first_order_badge">首次出单</div>
         </template>
       </el-table-column>
@@ -516,8 +528,11 @@ export default {
         billOrderApi(params).then(res => {
           this.tableData = res.data.records
           this.total = parseInt(res.data.total)
+          this.tableData = this.tableData.map(obj =>({...obj, isEditing:false,isExpand:false}))
         })
-        this.tableData = this.tableData.map(obj =>({...obj, isEditing:false}))
+        // this.tableData = this.tableData.map(obj =>({...obj, isEditing:false,isExpand:false}))
+
+        
       },
       handleQuery() {
         this.queryParams.current = 1
