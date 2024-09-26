@@ -173,7 +173,7 @@
       v-loading="loading" 
       :data="tableData" 
       ref="mainTableRef"
-      max-height="360px"
+      max-height="370px"
       @selection-change="handleSelectionChange"
       >
       <el-table-column type="selection"  fixed="left" width="55"></el-table-column>

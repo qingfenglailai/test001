@@ -70,4 +70,22 @@ export default {
   vertical-align: bottom;
   margin-right: 10px;
 }
+.failedDetail{
+  max-height: 300px;
+  overflow-y: scroll;
+}
+.failedDetail::-webkit-scrollbar {
+  width: 4px;
+  height: 5px; 
+}
+/* 定义滚动条轨道的颜色和背景 */
+.failedDetail::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+/* 定义滚动条滑块的颜色和背景 */
+.failedDetail::-webkit-scrollbar-thumb {
+  background-color: #888;
+  border-radius: 4px;
+}
 </style>
