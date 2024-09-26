@@ -1,0 +1,254 @@
+<template>
+  <div class="component-upload-image">
+    <el-upload
+      :action="uploadImgUrl"
+      list-type="picture-card"
+      :limit="limit"
+      :disabled="disabled"
+      :accept="accept"
+      :on-success="handleUploadSuccess"
+      :before-upload="handleBeforeUpload"
+      :on-error="handleUploadError"
+      :on-change="onChange"
+      name="file"
+      :file-list="innerFileList"
+      :headers="headers"
+      :show-file-list="false"
+      :on-exceed="onExceed"
+    >
+      <!-- <div v-if="!value">
+        <div slot="error" class="image-slot">
+          <i class="el-icon-plus" />
+        </div>
+      </div>
+      <div v-else class="image">
+        <el-image
+          :src="value"
+          :style="`width:150px;height:150px;`"
+          fit="fill"
+        />
+        <div class="mask">
+          <div class="actions">
+            <span title="预览" @click.stop="dialogVisible = true">
+              <i class="el-icon-zoom-in" />
+            </span>
+            <span title="移除" @click.stop="removeImage">
+              <i class="el-icon-delete" />
+            </span>
+          </div>
+        </div>
+      </div>-->
+      <i class="el-icon-plus"></i>
+    </el-upload>
+    <div
+      v-for="file in innerFileList"
+      :key="file.url"
+      class="el-upload--picture-card"
+    >
+      <img class="thumb" :src="file.url" alt="" />
+      <div class="actions">
+        <i
+          class="el-icon-zoom-in icon"
+          @click="handlePictureCardPreview(file)"
+        ></i>
+
+        <i class="el-icon-delete icon" @click="handleRemove(file)"></i>
+      </div>
+    </div>
+    <el-dialog
+      :visible.sync="dialogVisible"
+      title="预览"
+      width="800"
+      append-to-body
+    >
+      <img
+        :src="previewUrl"
+        style="display: block; max-width: 100%; margin: 0 auto"
+      />
+    </el-dialog>
+  </div>
+</template>
+
+<script>
+import { getToken } from "@/utils/auth";
+
+export default {
+  data() {
+    return {
+      dialogVisible: false,
+      uploadImgUrl: process.env.VUE_APP_BASE_API + "/system/images/upload",
+      headers: {
+        Token: getToken()
+      },
+      previewUrl: "",
+      originFileList: []
+    };
+  },
+  model: {
+    prop: "fileList",
+    event: "change"
+  },
+  props: {
+    fileList: {
+      type: [String, Array]
+    },
+    limit: {
+      type: Number,
+      default: 9
+    },
+    disabled: {
+      type: Boolean,
+      default: false
+    },
+    maxSize: {
+      type: Number,
+      default: 30 //最大限制30M
+    },
+    accept: {
+      type: String,
+      default: "image/*"
+    }
+  },
+  computed: {
+    innerFileList() {
+      let fileList = this.fileList;
+
+      if (typeof fileList === "string") {
+        return fileList ? [{ name: fileList, url: fileList }] : [];
+      } else if (Array.isArray(fileList)) {
+        return fileList.map(v => ({
+          name: v,
+          url: v
+        }));
+      }
+      console.error("fileList数据格式错误", fileList);
+      return [];
+    }
+  },
+
+  mounted() {},
+  methods: {
+    onChange(file, fileList) {
+      if (file.status !== "success") {
+        return;
+      }
+      this.originFileList = fileList;
+    },
+    handleRemove(file) {
+      let index = this.originFileList.findIndex(v => {
+        return v === file;
+      });
+
+      if (typeof this.fileList === "string") {
+        this.$emit("change", "");
+      } else {
+        this.fileList.splice(index, 1);
+        this.$emit("change", this.fileList);
+      }
+    },
+    handlePictureCardPreview(file) {
+      this.previewUrl = file.url;
+      this.dialogVisible = true;
+    },
+
+    handleUploadSuccess(res, file, fileList) {
+      this.$emit(
+        "change",
+        fileList.map(v => {
+          console.log(v);
+          if (v.response) {
+            return v.response.data;
+          } else {
+            return v.url;
+          }
+        })
+      );
+
+      this.loading.close();
+    },
+    handleBeforeUpload(file) {
+      if (file.size > this.maxSize * 1024 * 1024) {
+        this.$message.error(`图片文件超过最大限制：${this.maxSize}M`);
+        return false;
+      }
+      this.loading = this.$loading({
+        lock: true,
+        text: "上传中",
+        background: "rgba(0, 0, 0, 0.7)"
+      });
+    },
+    handleUploadError() {
+      this.$message({
+        type: "error",
+        message: "上传失败"
+      });
+      this.loading.close();
+    },
+    onExceed() {
+      this.$message({
+        type: "error",
+        message: `最多上传${this.limit}张图片`
+      });
+    }
+  },
+  watch: {}
+};
+</script>
+
+<style scoped lang="scss">
+.component-upload-image {
+  display: flex;
+  flex-flow: wrap;
+  gap: 10px;
+  .el-upload--picture-card {
+    position: relative;
+    flex-shrink: 0;
+    overflow: hidden;
+    .thumb {
+      width: 100%;
+      height: 100%;
+    }
+    .actions {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: none;
+      background: rgba(0, 0, 0, 0.5);
+
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+
+      z-index: 10;
+      .icon {
+        margin: 0 4px;
+        font-size: 20px;
+        color: #eee;
+        padding: 5px;
+        &:hover {
+          color: #fff;
+          font-size: 24px;
+        }
+      }
+    }
+    &:hover .actions {
+      display: flex;
+    }
+  }
+}
+.image {
+  position: relative;
+  .mask {
+    opacity: 0;
+    position: absolute;
+    top: 0;
+    width: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    transition: all 0.3s;
+  }
+  &:hover .mask {
+    opacity: 1;
+  }
+}
+</style>
