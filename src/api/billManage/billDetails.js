@@ -60,7 +60,8 @@ export function syncBillApi(data) {
   return request({
     url: '/admin/billOrder/sync',
     method: 'post',
-    data:data
+    data:data,
+    timeout: 600000
   })
 }
 
