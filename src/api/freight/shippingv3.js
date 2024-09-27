@@ -163,3 +163,10 @@ export function exportTemplateTpl(type) {
     responseType: "blob", //必须要加 不加的话会出问题 转化失败或者请求乱码 下面的代码都无效
   });
 }
+
+export function getShipTplV3BySmCode(smCode) {
+  return request({
+    url: "/system/shipTplV3/getTpl?smCode="+smCode,
+    method: "get"
+  });
+}

@@ -164,7 +164,7 @@
           </el-col>
         </el-row>
         <el-row :gutter="0">
-          <el-col :span="24">
+          <el-col :span="21">
             <el-form-item class="custom-form-item" label="备注:" prop="remark" :rows="5" :autosize="{ minRows: 5, maxRows: 10}">
               <div class="itemValue">
                 <el-input v-model="formDate.remark" style="" type="textarea" placeholder="请输入内容" />
@@ -196,7 +196,7 @@
         <el-row :gutter="20">
           <el-col :span="8">
             <el-form-item label="业务开发" class="custom-form-item" prop="manBusId">
-              <el-select style="" v-model="manBusId" placeholder="请选择" size="small" clearable filterable multiple collapse-tags>
+              <el-select style="" v-model="manBusId" placeholder="请选择" size="small" clearable filterable multiple>
                 <el-option v-for="item in allUserList" :key="item.userId" :label="item.nickName" :value="item.userId">
                 </el-option>
               </el-select>
@@ -204,7 +204,7 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="业务维护" class="custom-form-item" prop="manBusAssistantId">
-              <el-select style="" v-model="manBusAssistantId" placeholder="请选择" size="small" clearable filterable multiple collapse-tags>
+              <el-select style="" v-model="manBusAssistantId" placeholder="请选择" size="small" clearable filterable multiple>
                 <el-option v-for="item in allUserList" :key="item.userId" :label="item.nickName" :value="item.userId">
                 </el-option>
               </el-select>
@@ -212,7 +212,7 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="采购" class="custom-form-item" prop="manBuyerId">
-              <el-select style="" v-model="manBuyerId" placeholder="请选择" size="small" clearable filterable multiple collapse-tags>
+              <el-select style="" v-model="manBuyerId" placeholder="请选择" size="small" clearable filterable multiple>
                 <el-option v-for="item in allUserList" :key="item.userId" :label="item.nickName" :value="item.userId">
                 </el-option>
               </el-select>
@@ -222,7 +222,7 @@
         <el-row :gutter="20">
           <el-col :span="8">
             <el-form-item label="订单"class="custom-form-item" prop="manOrderId">
-              <el-select style="" v-model="manOrderId" placeholder="请选择" size="small" clearable filterable multiple collapse-tags>
+              <el-select style="" v-model="manOrderId" placeholder="请选择" size="small" clearable filterable multiple>
                 <el-option v-for="item in allUserList" :key="item.userId" :label="item.nickName" :value="item.userId">
                 </el-option>
               </el-select>
@@ -230,7 +230,7 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="财务" class="custom-form-item" prop="manCwId">
-              <el-select style="" v-model="manCwId" placeholder="请选择" size="small" clearable filterable multiple collapse-tags>
+              <el-select style="" v-model="manCwId" placeholder="请选择" size="small" clearable filterable multiple>
                 <el-option v-for="item in allUserList" :key="item.userId" :label="item.nickName" :value="item.userId">
                 </el-option>
               </el-select>
@@ -238,7 +238,7 @@
           </el-col>
           <el-col :span="8">
             <el-form-item label="质检" class="custom-form-item" prop="manQualityId">
-              <el-select style="" v-model="manQualityId" placeholder="请选择" size="small" clearable filterable multiple collapse-tags>
+              <el-select style="" v-model="manQualityId" placeholder="请选择" size="small" clearable filterable multiple>
                 <el-option v-for="item in allUserList" :key="item.userId" :label="item.nickName" :value="item.userId">
                 </el-option>
               </el-select>
