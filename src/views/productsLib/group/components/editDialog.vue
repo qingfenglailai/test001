@@ -201,7 +201,6 @@ export default {
           ...this.formData,
           groupRelationCommand: this.formData.groupRelationCommand.map(v => {
             return {
-              id: v.id,
               groupName: this.formData.groupName,
               groupId: this.formData.id,
               productId: v.id,
