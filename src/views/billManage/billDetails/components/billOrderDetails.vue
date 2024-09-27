@@ -215,9 +215,21 @@
       <el-table-column label="平台SKU"  align="center" width="200" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <span>{{scope.row.platSkuTotal}}</span><br/>
-          <p v-for="item in scope.row.platSkuItems">
+          <p v-for="item in scope.row.platSkuItems.slice(0,scope.row.isExpand1 ? scope.row.platSkuItems.length : 4)">
             <span>{{item}}</span><br/>
           </p>
+          <el-button 
+            type="text"
+            v-if="scope.row.platSkuItems.length > 4"
+            @click="scope.row.isExpand1 = !scope.row.isExpand1"
+          >
+            <template v-if="!scope.row.isExpand1">
+              展开<i class="el-icon-caret-bottom"></i>
+            </template>
+            <template v-else>
+              收起<i class="el-icon-caret-top"></i>
+            </template>
+          </el-button>
         </template>
       </el-table-column>
       <el-table-column label="国家"  align="center" width="200" :show-overflow-tooltip="true">
@@ -528,7 +540,7 @@ export default {
         billOrderApi(params).then(res => {
           this.tableData = res.data.records
           this.total = parseInt(res.data.total)
-          this.tableData = this.tableData.map(obj =>({...obj, isEditing:false,isExpand:false}))
+          this.tableData = this.tableData.map(obj =>({...obj, isEditing:false,isExpand:false,isExpand1:false}))
         })
         // this.tableData = this.tableData.map(obj =>({...obj, isEditing:false,isExpand:false}))
 
