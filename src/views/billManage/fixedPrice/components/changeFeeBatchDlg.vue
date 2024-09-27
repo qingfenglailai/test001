@@ -1,0 +1,199 @@
+<template>
+  <el-dialog :title="'批量修改报价信息'" :visible="show" append-to-body :before-close="close" width="900px">
+    <el-form ref="form" :model="formData" :rules="rules" label-width="100px">
+      <el-form-item label="产品费" prop="productCost">
+        <el-input v-model.trim="formData.productCost" type="number" size="small" placeholder="请输入产品费"></el-input>
+      </el-form-item>
+      <el-form-item label="打包费" prop="packingCost">
+        <el-input v-model.trim="formData.packingCost"  type="number" size="small" placeholder="请输入打包费"></el-input>
+      </el-form-item>
+      <el-form-item label="定制费" prop="customizedCost">
+        <el-input v-model.trim="formData.customizedCost"  type="number" size="small" placeholder="请输入定制费"></el-input>
+      </el-form-item>
+      <el-form-item label="运费利率" prop="shippingCostProfit">
+        <el-input v-model.trim="formData.shippingCostProfit" type="number" size="small" placeholder="请输入运费利率">
+          <template slot="append">%</template>
+        </el-input>
+      </el-form-item>
+    </el-form>
+    <div slot="footer">
+      <el-button type="default" size="mini" @click="close">取消</el-button>
+      <el-button type="primary" size="mini" @click="save" :loading="saveLoading">确认</el-button>
+    </div>
+  </el-dialog>
+</template>
+<script>
+import { systemFixedPriceBatchUpdate } from "@/api/billManage/fixedPrice";
+import InputNumber from "@/components/InputNumber";
+import _ from "lodash";
+
+export default {
+  name: "ChangeFeeBatchDlg",
+  components: { InputNumber },
+  props: {
+    show: Boolean,
+    data: Object,
+    idList: Array,
+    type: {
+      type: String,
+      default: "add"
+    }
+  },
+  data() {
+    return {
+      formData: {
+        productCost: "",
+        packingCost: "",
+        customizedCost: "",
+        shippingCostProfit: "",
+      },
+      cloneFormData: null,
+      rules: {
+        // productCost: [
+        //   { required: true, message: "请填写金额", trigger: "blur" },
+        //   { validator: this.validatePassCostFee, trigger: "change" }
+        // ],
+        // packingCost: [
+        //   { required: true, message: "请填写金额", trigger: "blur" },
+        //   { validator: this.validatePassCostFee, trigger: "change" }
+        // ],
+        // customizedCost: [
+        //   { required: true, message: "请填写金额", trigger: "blur" },
+        //   { validator: this.validatePassCostFee, trigger: "change" }
+        // ],
+        // shippingCostProfit: [
+        //   { required: true, message: "请填写利率", trigger: "blur" },
+        //   { validator: this.validatePassCostFee, trigger: "change" }
+        // ]
+      },
+      saveLoading: false,
+      currencyList: [],
+      maxHeight: 400
+    };
+  },
+  watch: {
+    show(val) {
+      if (val) {
+        this.$refs['form'].resetFields();
+        if (this.type === "edit") {
+          this.formData = {
+            ...this.formData,
+            ...this.data
+          };
+        }
+      } else {
+        this.reset();
+      }
+    }
+  },
+  created() {
+    this.cloneFormData = _.cloneDeep(this.formData);
+  },
+  mounted() { },
+  methods: {
+    reset() {
+      this.formData = _.cloneDeep(this.cloneFormData);
+    },
+    validatePassCostFee(rule, value, callback) {
+      if (value === "") {
+        callback(new Error("请输入金额"));
+      } else if (value <= 0) {
+        callback(new Error("金额需大于0!"));
+      } else {
+        callback();
+      }
+    },
+
+    save() {
+      // console.log(this.idList)
+      this.$refs["form"].validate(valid => {
+        if (!valid) {
+          return;
+        }
+        const {
+          id,
+          productCost,
+          packingCost,
+          customizedCost,
+          shippingCostProfit
+        } = this.formData;
+        if(productCost === "" && packingCost === "" && customizedCost === "" && shippingCostProfit === ""){
+          this.$message.error("请至少输入一项修改信息！");
+          return;
+        }
+
+        let params = {
+          productCost,
+          packingCost,
+          customizedCost,
+          shippingCostProfit,
+          ids: this.idList
+        };
+
+        // 发送请求
+        this.saveLoading = true;
+        systemFixedPriceBatchUpdate(params)
+          .then(() => {
+            this.$message.success("保存成功！");
+            this.close();
+            this.$emit("save");
+          })
+          .finally(() => {
+            this.saveLoading = false;
+          });
+      });
+    },
+    close() {
+      this.$emit("update:show", false);
+    }
+  }
+};
+</script>
+<style lang="scss" scoped>
+.section {
+  margin-bottom: 40px;
+
+  &.baseinfo {
+    width: 600px;
+  }
+
+  .section-title {
+    font-size: 16px;
+    line-height: 40px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+
+    &::before {
+      content: "";
+      display: block;
+      width: 4px;
+      height: 16px;
+      background: #409eff;
+      border-radius: 1px;
+      margin-right: 10px;
+      margin-top: -2px;
+    }
+  }
+
+  .btns-bar {
+    margin-bottom: 10px;
+  }
+}
+
+.product-img {
+  width: 110px;
+  height: 100px;
+}
+
+.flex-wrap {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.select {
+  width: 100%;
+}
+</style>
