@@ -54,7 +54,7 @@
             条件设置 运费=(首重费用+ (包裹重量-首重) / 续重单位重量 * 单价 + 挂号费) * 折扣 + 其他费用
           </span>
           <span v-else>
-            条件设置 运费= (总费用 + 挂号费) * 折扣 + 其他费用
+            条件设置 运费= (费用(RMB/KG)*包裹重量 + 挂号费) * 折扣 + 其他费用
           </span>
           <div>
             <el-table v-loading="subLoading" :data="myWeightList" height="300px">
@@ -88,7 +88,7 @@
                   {{ scope.row.stepWeight }} / {{ scope.row.stepWeightFee }}
                 </template>
               </el-table-column>
-              <el-table-column  key="6" v-if="formDate.tplType == 1" label="总费用" align="center" prop="totalAreaFee"
+              <el-table-column  key="6" v-if="formDate.tplType == 1" label="费用(RMB/KG)" align="center" prop="totalAreaFee"
                 min-width="100">
                 <template slot-scope="scope">
                   {{ scope.row.totalAreaFee }}

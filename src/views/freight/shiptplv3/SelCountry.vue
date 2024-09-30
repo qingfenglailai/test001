@@ -79,9 +79,9 @@
             </el-input>
           </template>
         </el-table-column>
-        <el-table-column key="6" label="总费用" v-if="tplType == 1" align="center" prop="totalAreaFee" min-width="100">
+        <el-table-column key="6" label="费用(RMB/KG)" v-if="tplType == 1" align="center" prop="totalAreaFee" min-width="100">
           <template slot-scope="scope">
-            <el-input type="number" placeholder="总费用" v-model="scope.row.totalAreaFee">
+            <el-input type="number" placeholder="费用(RMB/KG)" v-model="scope.row.totalAreaFee">
             </el-input>
           </template>
         </el-table-column>
@@ -357,7 +357,7 @@ export default {
           }
         } else {
           if (!m.totalAreaFee) {
-            this.msgError("总费用不能为空");
+            this.msgError("费用(RMB/KG)不能为空");
             return false;
           }
         }
@@ -404,7 +404,7 @@ export default {
           }
         } else {
           if (parseFloat(m.totalAreaFee) < 0) {
-            this.msgError("总费用不能小于0");
+            this.msgError("费用(RMB/KG)不能小于0");
             return false;
           }
         }
