@@ -11,7 +11,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item >
+      <!-- <el-form-item >
         <el-row>
           <el-col :span="8">
             <el-dropdown  
@@ -39,7 +39,7 @@
             />
           </el-col>
         </el-row>
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="店铺" prop="storeIds">
         <el-select v-model="queryParams.storeIds" placeholder="请选择店铺" clearable size="small" filterable multiple>
           <el-option
@@ -70,7 +70,7 @@
           <el-col :span="16">
             <el-input
               v-model.trim="queryParams.number"
-              placeholder="请输入对应SKU"
+              placeholder="请输入搜索内容"
               clearable
               size="small"
               @keyup.enter.native="handleQuery"
@@ -153,7 +153,7 @@
       </el-form-item>
     </el-form>
     <!--  功能按钮区 -->
-    <div style="margin: 10px 0 30px 0;">
+    <div style="margin: 0 0 10px 0;">
       <el-button type="primary" plain  size="mini" @click="generateBill">生成账单</el-button>
       <el-button type="primary" plain  size="mini" @click="recalculateSelectedOrders">手动重算费用</el-button>
       <el-button type="primary" plain  size="mini" @click="syncOrdersDialogData.show = true">手动同步订单</el-button>
@@ -173,7 +173,7 @@
       v-loading="loading" 
       :data="tableData" 
       ref="mainTableRef"
-      max-height="370px"
+      max-height="465px"
       @selection-change="handleSelectionChange"
       >
       <el-table-column type="selection"  fixed="left" width="55"></el-table-column>
@@ -194,12 +194,12 @@
       <el-table-column label="库存SKU"  align="center" width="200" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <span>{{scope.row.stockSkuTotal}}</span><br/>
-          <p v-for="item in scope.row.stockSkuItems.slice(0,scope.row.isExpand ? scope.row.stockSkuItems.length : 4)">
+          <p v-for="item in scope.row.stockSkuItems.slice(0,scope.row.isExpand ? scope.row.stockSkuItems.length : 1)">
             <span>{{item}}</span><br/>
           </p>
           <el-button 
             type="text"
-            v-if="scope.row.stockSkuItems.length > 4"
+            v-if="scope.row.stockSkuItems.length > 1"
             @click="scope.row.isExpand = !scope.row.isExpand"
           >
           <template v-if="!scope.row.isExpand">
@@ -215,12 +215,12 @@
       <el-table-column label="平台SKU"  align="center" width="200" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <span>{{scope.row.platSkuTotal}}</span><br/>
-          <p v-for="item in scope.row.platSkuItems.slice(0,scope.row.isExpand1 ? scope.row.platSkuItems.length : 4)">
+          <p v-for="item in scope.row.platSkuItems.slice(0,scope.row.isExpand1 ? scope.row.platSkuItems.length : 1)">
             <span>{{item}}</span><br/>
           </p>
           <el-button 
             type="text"
-            v-if="scope.row.platSkuItems.length > 4"
+            v-if="scope.row.platSkuItems.length > 1"
             @click="scope.row.isExpand1 = !scope.row.isExpand1"
           >
             <template v-if="!scope.row.isExpand1">
@@ -407,17 +407,21 @@
       <el-table-column label="采购利润|利润率"  align="center" width="220"  :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <p>{{scope.row.purchaseProfit}}</p>
-          <p>{{scope.row.purchaseProfitRate}}</p>
+          <p>{{scope.row.purchaseProfitRate}} %</p>
         </template>
       </el-table-column>
       <el-table-column label="运费利润|利润率"  align="center" width="220"  :show-overflow-tooltip="true">
         <template slot-scope="scope">
-          <p>{{scope.row.shippingCostRate}}</p>
-          <p>{{scope.row.shippingCostProfitRateResult}}</p>
+          <p>{{scope.row.shippingCostProfit}}</p>
+          <p>{{scope.row.shippingCostProfitRate}} %</p>
         </template>
       </el-table-column>
       <el-table-column label="状态"  align="center" prop="status"/>
-      <el-table-column label="是否缺货"  align="center" prop="hasGoods" width="120"/>
+      <el-table-column label="是否有货"  align="center" prop="hasGoods" width="120">
+        <template slot-scope="scope">
+          {{scope.row.hasGoods ? '有货' : '无货'}}
+        </template>
+      </el-table-column>
       <el-table-column label="异常信息"  align="center" prop="abnormalNote" width="180"  :show-overflow-tooltip="true"/>
       <el-table-column label="账单批次号"  align="center" prop="billGroupNo" width="180"  :show-overflow-tooltip="true"/>
       <el-table-column label="对账财务"  align="center" prop="billBy"/>
@@ -478,9 +482,9 @@ export default {
           current: 1,
           size: 20,
           cusIds: '',
-          skuType: '1', // 1:库存sku 2.平台sku
+          // skuType: '1', // 1:库存sku 2.平台sku
           storeIds: '',
-          orderNoType: '1', // 1:订单号，2物流单号，3 平台单号
+          orderNoType: '1', // 1:订单号，2物流单号，3 平台单号，4库存sku，5平台sku
           isFirstAppear: '',
           shipTplIds: '',
           shippingMethods: '',
@@ -497,21 +501,23 @@ export default {
         shipTplOptions: [], // 运费模板
         shipMethodOptions:[], // 发货方式
         tableData:[], // 列表数据
-        selectSkuTypes:[
-          { label: '库存SKU', command: '1'},
-          { label: '平台SKU', command: '2' }
-        ],
+        // selectSkuTypes:[
+        //   { label: '库存SKU', command: '1'},
+        //   { label: '平台SKU', command: '2' }
+        // ],
         selectNumTypes:[
           { label: '订单号', command: '1'},
           { label: '物流单号', command: '2'},
           { label: '平台单号', command: '3'},
+          { label: '库存SKU', command: '4'},
+          { label: '平台SKU', command: '5' }
         ],
         selectTimeTypes:[
           { label: '审核时间', command: '1'},
           { label: '付款时间', command: '2'},
         ],
         labelObj:{
-          skuType: '库存SKU',
+          // skuType: '库存SKU',
           orderNoType: '订单号',
           timeType: '审核时间',
         },
@@ -556,6 +562,8 @@ export default {
         this.queryParams.occurDateTimeStart = ''
         this.queryParams.occurDateTimeEnd = ''
         this.queryParams =this._.cloneDeep(this.cloneQueryParams)
+        this.labelObj.timeType = '审核时间'
+        this.labelObj.orderNoType = '订单号'
         this.handleQuery()
       },
       // 获取商户列表
@@ -602,7 +610,7 @@ export default {
             delete params[key]
           }
         }
-        const excludeFields = ['current', 'size', 'skuType', 'orderNoType', 'timeType']
+        const excludeFields = ['current', 'size', 'orderNoType', 'timeType']
         const result = this.checkRequiredFields(params, excludeFields)
         if(this.multipleSelection.length == 0 && !result){
           this.$message.warning('请选择要生成账单的订单')
@@ -623,7 +631,7 @@ export default {
             delete params[key]
           }
         }
-        const excludeFields = ['current', 'size', 'skuType', 'orderNoType', 'timeType']
+        const excludeFields = ['current', 'size', 'orderNoType', 'timeType']
         const result = this.checkRequiredFields(params, excludeFields)
         if(this.multipleSelection.length == 0 && !result){
           this.$message.warning('请选择要导出的账单')

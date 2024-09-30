@@ -25,7 +25,9 @@
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
-
+    <div style="margin: 0 0  16px 0;">
+      <el-button type="primary" size="mini" @click="addMerchant">新增商户</el-button>
+    </div>
     <el-table v-loading="loading" :data="noticeList" @selection-change="handleSelectionChange" :row-class-name="rowActive">
       <el-table-column label="序号" type="index" show-overflow-tooltip width="50"/>
       <el-table-column
@@ -169,19 +171,27 @@
         </el-table>
       </div>
     </el-dialog>
+    <!-- 新建商户弹窗 -->
+    <newMerchantDialog
+      :show.sync="newMerchantDialogData.show"
+      @updateList="getList"
+    >
+    </newMerchantDialog>
   </div>
 </template>
 
 <script>
 import { listMerchant, getMerchant, activeMerchant, forbidMerchant, pushSet, emailSet,fulfillApi,downOrderApi,subOrderApi } from "@/api/business/merchant";
 import { listByMerchantId } from "@/api/business/store";
+import newMerchantDialog from "./components/newMerchantDialog";
 
 import Editor from '@/components/Editor';
 
 export default {
   name: "MerchantAccess",
   components: {
-    Editor
+    Editor,
+    newMerchantDialog
   },
   data() {
     return {
@@ -228,6 +238,9 @@ export default {
         merchantCode: [
             { required: true, message: '请填写客户代码', trigger: 'change' }
           ],
+      },
+      newMerchantDialogData:{
+        show: false
       },
     };
   },
@@ -301,6 +314,9 @@ export default {
         })
       // this.confirmEnabel = true
       // this.customEnabelForm.enableId = row.id
+    },
+    addMerchant(){
+      this.newMerchantDialogData.show = true
     },
     // 商户激活操作更新增加客户代码
     // confirmEnabelHandle(customEnabelFormRef) {
