@@ -49,6 +49,7 @@
     "mathjs": "^13.1.1",
     "moment": "^2.30.1",
     "nprogress": "0.2.0",
+    "null-loader": "^4.0.1",
     "quill": "^2.0.0-dev.4",
     "quill-image-drop-module": "^1.0.3",
     "quill-image-extend-module": "^1.1.2",
@@ -80,7 +81,8 @@
     "sass-loader": "10.1.0",
     "script-ext-html-webpack-plugin": "2.1.5",
     "svg-sprite-loader": "5.1.1",
-    "vue-template-compiler": "2.6.12"
+    "vue-template-compiler": "2.6.12",
+    "workbox-webpack-plugin": "^7.1.0"
   },
   "engines": {
     "node": ">=8.9",

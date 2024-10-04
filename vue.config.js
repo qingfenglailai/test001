@@ -1,6 +1,7 @@
 'use strict'
 const path = require('path')
 const defaultSettings = require('./src/settings.js')
+const WorkboxPlugin = require('workbox-webpack-plugin')
 
 function resolve(dir) {
   return path.join(__dirname, dir)
@@ -58,11 +59,55 @@ module.exports = {
         'window.Quill': 'quill/dist/quill.js',
         'Quill': 'quill/dist/quill.js'
       }),
+      // 添加 Workbox 插件
+      new WorkboxPlugin.GenerateSW({
+          clientsClaim: true,
+          skipWaiting: true,
+          runtimeCaching: [
+            {
+              urlPattern: /^https:\/\/fonts\.googleapis\.com/,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'google-fonts-stylesheets',
+                expiration: {
+                  maxEntries: 30,
+                  maxAgeSeconds: 30 * 24 * 60 * 60 // 30 Days
+                }
+              }
+            },
+            {
+              urlPattern: /^https:\/\/fonts\.gstatic\.com/,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'google-fonts-webfonts',
+                expiration: {
+                  maxEntries: 30,
+                  maxAgeSeconds: 30 * 24 * 60 * 60 // 30 Days
+                }
+              }
+            },
+            {
+              urlPattern: /^https:\/\/cdnjs\.cloudflare\.com/,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'cdn-assets',
+                expiration: {
+                  maxEntries: 30,
+                  maxAgeSeconds: 30 * 24 * 60 * 60 // 30 Days
+                }
+              }
+            }
+          ]
+      })
     ]
   },
   chainWebpack(config) {
     config.plugins.delete('preload') // TODO: need test
     config.plugins.delete('prefetch') // TODO: need test
+
+     // 确保 service-worker.js 不被打包
+     config.entry('service-worker').add('./service-worker.js').end()
+     config.module.rule('service-worker').test(/service-worker\.js$/).use('null-loader').loader('null-loader')
 
     // set svg-sprite-loader
     config.module
@@ -117,6 +162,23 @@ module.exports = {
               }
             })
           config.optimization.runtimeChunk('single'),
+
+          // 添加版本号配置
+          config.output.filename('[name].[contenthash].js');
+          config.output.chunkFilename('[name].[contenthash].js');
+          config.output.assetModuleFilename('[name].[contenthash][ext]');
+     
+          // 更新 HTML 文件中的引用
+          config.plugin('html').tap(args => {
+            return [{
+              ...args[0],
+              templateParameters: {
+                ...args[0].templateParameters,
+                version: process.env.VUE_APP_VERSION || Date.now()
+              }
+            }]
+          }),
+
           {
              from: path.resolve(__dirname, './public/robots.txt'), //防爬虫文件
              to: './', //到根目录下

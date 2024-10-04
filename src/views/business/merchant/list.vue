@@ -25,9 +25,9 @@
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
-    <div style="margin: 0 0  16px 0;">
+    <!-- <div style="margin: 0 0  16px 0;">
       <el-button type="primary" size="mini" @click="addMerchant">新增商户</el-button>
-    </div>
+    </div> -->
     <el-table v-loading="loading" :data="noticeList" @selection-change="handleSelectionChange" :row-class-name="rowActive">
       <el-table-column label="序号" type="index" show-overflow-tooltip width="50"/>
       <el-table-column
