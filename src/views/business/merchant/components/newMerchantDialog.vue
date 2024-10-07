@@ -48,9 +48,12 @@
         storeOptions:[],
         rules:{
           email:[
-          { required: true, message: '请输入邮箱', trigger: 'blur' },
-          { type: 'email', message: '请输入正确的邮箱格式', trigger: 'blur'}
+            { required: true, message: '请输入邮箱', trigger: 'blur' },
+            { type: 'email', message: '请输入正确的邮箱格式', trigger: 'blur'}
           ],
+          storeIds: [
+            { required: true, message: '请选择店铺', trigger: 'blur'}
+          ]
         },
       }
     },
@@ -74,22 +77,22 @@
         this.$emit('update:show',false)
       },
       sure(){
-        // this.$refs.form.validate(valid => {
-        //   if(valid){
-        //     addMerchantApi(this.formData).then(res=>{
-        //       this.$message.success('新建商户成功')
-        //       this.$emit('updateList')
-        //       this.close()
-        //     })
-        //   }else{
-        //     return false
-        //   }
-        // }) 
+        this.$refs.form.validate(valid => {
+          if(valid){
+            addMerchantApi(this.formData).then(res=>{
+              this.$message.success('新建商户成功')
+              this.$emit('updateList')
+              this.close()
+            })
+          }else{
+            return false
+          }
+        }) 
       },
       getStoreList(){
-        // listNotBindApi().then(res=>{
-        //   this.storeOptions = res.data
-        // })
+        listNotBindApi().then(res=>{
+          this.storeOptions = res.data
+        })
       }
     },
     mounted() {

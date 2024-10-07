@@ -592,6 +592,10 @@ export default {
       },
       handleClick(tab){
         this.queryParams.status = tab._props.name
+        // if(this.queryParams.status == 3){
+        //   this.queryParams.status = ''
+        //   this.queryParams.isAbandon = true
+        // }
         this.handleQuery()
       },
       handleCommand(command,p1){
@@ -653,7 +657,7 @@ export default {
       closeCreatBillDialog(){
         this.createBillDialogData.show = false
         this.createBillDialogData.billAns = {}
-        this.resetQuery()
+        // this.resetQuery()
       },
       // 列表数据编辑  true save    false edit
       edit(row){
