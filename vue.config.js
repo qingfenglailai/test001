@@ -1,14 +1,14 @@
 'use strict'
 const path = require('path')
 const defaultSettings = require('./src/settings.js')
-const WorkboxPlugin = require('workbox-webpack-plugin')
+// const WorkboxPlugin = require('workbox-webpack-plugin')
 
 function resolve(dir) {
   return path.join(__dirname, dir)
 }
 var webpack = require('webpack')
 const name = defaultSettings.title || '民光管理系统' // 标题
-
+const timeStamp= new Date().getTime() // 给打包文件增加的时间戳
 const port = process.env.port || process.env.npm_config_port || 1024 // 端口
 
 // vue.config.js 配置说明
@@ -47,6 +47,13 @@ module.exports = {
     },
     disableHostCheck: true
   },
+  // 输出 添加时间戳到打包编译后的css文件名称
+  css: {
+    extract: {
+      filename: `assert/css/[name].${timeStamp}.css`,
+      chunkFilename: `assert/css/css[name].${timeStamp}.css`
+    },
+  },
   configureWebpack: {
     name: name,
     resolve: {
@@ -54,51 +61,55 @@ module.exports = {
         '@': resolve('src')
       }
     },
+    output: { // 输出 添加时间戳到打包编译后的js文件名称
+      filename: `assert/js/js[name].${timeStamp}.js`,
+      chunkFilename: `assert/js/js[name].${timeStamp}.js`,
+    },
     plugins: [
       new webpack.ProvidePlugin({
         'window.Quill': 'quill/dist/quill.js',
         'Quill': 'quill/dist/quill.js'
       }),
-      // 添加 Workbox 插件
-      new WorkboxPlugin.GenerateSW({
-          clientsClaim: true,
-          skipWaiting: true,
-          runtimeCaching: [
-            {
-              urlPattern: /^https:\/\/fonts\.googleapis\.com/,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'google-fonts-stylesheets',
-                expiration: {
-                  maxEntries: 30,
-                  maxAgeSeconds: 30 * 24 * 60 * 60 // 30 Days
-                }
-              }
-            },
-            {
-              urlPattern: /^https:\/\/fonts\.gstatic\.com/,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'google-fonts-webfonts',
-                expiration: {
-                  maxEntries: 30,
-                  maxAgeSeconds: 30 * 24 * 60 * 60 // 30 Days
-                }
-              }
-            },
-            {
-              urlPattern: /^https:\/\/cdnjs\.cloudflare\.com/,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'cdn-assets',
-                expiration: {
-                  maxEntries: 30,
-                  maxAgeSeconds: 30 * 24 * 60 * 60 // 30 Days
-                }
-              }
-            }
-          ]
-      })
+      // // 添加 Workbox 插件
+      // new WorkboxPlugin.GenerateSW({
+      //     clientsClaim: true,
+      //     skipWaiting: true,
+      //     runtimeCaching: [
+      //       {
+      //         urlPattern: /^https:\/\/fonts\.googleapis\.com/,
+      //         handler: 'CacheFirst',
+      //         options: {
+      //           cacheName: 'google-fonts-stylesheets',
+      //           expiration: {
+      //             maxEntries: 30,
+      //             maxAgeSeconds: 30 * 24 * 60 * 60 // 30 Days
+      //           }
+      //         }
+      //       },
+      //       {
+      //         urlPattern: /^https:\/\/fonts\.gstatic\.com/,
+      //         handler: 'CacheFirst',
+      //         options: {
+      //           cacheName: 'google-fonts-webfonts',
+      //           expiration: {
+      //             maxEntries: 30,
+      //             maxAgeSeconds: 30 * 24 * 60 * 60 // 30 Days
+      //           }
+      //         }
+      //       },
+      //       {
+      //         urlPattern: /^https:\/\/cdnjs\.cloudflare\.com/,
+      //         handler: 'CacheFirst',
+      //         options: {
+      //           cacheName: 'cdn-assets',
+      //           expiration: {
+      //             maxEntries: 30,
+      //             maxAgeSeconds: 30 * 24 * 60 * 60 // 30 Days
+      //           }
+      //         }
+      //       }
+      //     ]
+      // })
     ]
   },
   chainWebpack(config) {
@@ -106,8 +117,8 @@ module.exports = {
     config.plugins.delete('prefetch') // TODO: need test
 
      // 确保 service-worker.js 不被打包
-     config.entry('service-worker').add('./service-worker.js').end()
-     config.module.rule('service-worker').test(/service-worker\.js$/).use('null-loader').loader('null-loader')
+    //  config.entry('service-worker').add('./service-worker.js').end()
+    //  config.module.rule('service-worker').test(/service-worker\.js$/).use('null-loader').loader('null-loader')
 
     // set svg-sprite-loader
     config.module
@@ -164,20 +175,20 @@ module.exports = {
           config.optimization.runtimeChunk('single'),
 
           // 添加版本号配置
-          config.output.filename('[name].[contenthash].js');
-          config.output.chunkFilename('[name].[contenthash].js');
-          config.output.assetModuleFilename('[name].[contenthash][ext]');
+          // config.output.filename('[name].[contenthash].js');
+          // config.output.chunkFilename('[name].[contenthash].js');
+          // config.output.assetModuleFilename('[name].[contenthash][ext]');
      
           // 更新 HTML 文件中的引用
-          config.plugin('html').tap(args => {
-            return [{
-              ...args[0],
-              templateParameters: {
-                ...args[0].templateParameters,
-                version: process.env.VUE_APP_VERSION || Date.now()
-              }
-            }]
-          }),
+          // config.plugin('html').tap(args => {
+          //   return [{
+          //     ...args[0],
+          //     templateParameters: {
+          //       ...args[0].templateParameters,
+          //       version: process.env.VUE_APP_VERSION || Date.now()
+          //     }
+          //   }]
+          // }),
 
           {
              from: path.resolve(__dirname, './public/robots.txt'), //防爬虫文件

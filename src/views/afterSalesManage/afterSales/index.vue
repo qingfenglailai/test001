@@ -2,8 +2,8 @@
   <div class="app-container">
     <!-- 搜索区域 -->
     <el-form :model="queryParams" ref="queryForm" :inline="true" label-width="88px">
-      <el-form-item label="客户" prop="merchantCode">
-        <el-select v-model="queryParams.merchantCode" placeholder="请选择客户" clearable multiple filterable size="small" >
+      <el-form-item label="客户" prop="cusIds">
+        <el-select v-model="queryParams.cusIds" placeholder="请选择客户" clearable multiple filterable size="small" >
           <el-option
             v-for="item in merchantOptions"
             :key="item.id"
@@ -859,7 +859,7 @@ export default {
         queryParams: { // 查询参数
           current: 1,
           size: 10,
-          merchantCode: '',
+          cusIds: '',
           deptTo: '',
           gmtCreateAfter: '',
           gmtCreateBefore: '',

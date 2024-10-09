@@ -2,17 +2,17 @@ import Vue from 'vue'
 import Lodash from 'lodash'
 
 import Cookies from 'js-cookie'
-import '/service-worker' // 注册 Service Worker
+// import '/service-worker' // 注册 Service Worker
 
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/service-worker.js').then(registration => {
-      console.log('Service Worker registered:', registration);
-    }).catch(error => {
-      console.error('Service Worker registration failed:', error);
-    });
-  });
-}
+// if ('serviceWorker' in navigator) {
+//   window.addEventListener('load', () => {
+//     navigator.serviceWorker.register('/service-worker.js').then(registration => {
+//       console.log('Service Worker registered:', registration);
+//     }).catch(error => {
+//       console.error('Service Worker registration failed:', error);
+//     });
+//   });
+// }
 
 import Element from 'element-ui'
 import './assets/styles/element-variables.scss'
