@@ -191,7 +191,7 @@
         </template>
       </el-table-column>
       <el-table-column label="类型"  align="center" prop="type" width="100" :show-overflow-tooltip="true"/>
-      <el-table-column label="库存SKU"  align="center" width="200" :show-overflow-tooltip="true">
+      <el-table-column label="仓库SKU"  align="center" width="200" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <span>{{scope.row.stockSkuTotal}}</span><br/>
           <p v-for="item in scope.row.stockSkuItems.slice(0,scope.row.isExpand ? scope.row.stockSkuItems.length : 1)">
@@ -502,14 +502,14 @@ export default {
         shipMethodOptions:[], // 发货方式
         tableData:[], // 列表数据
         // selectSkuTypes:[
-        //   { label: '库存SKU', command: '1'},
+        //   { label: '仓库SKU', command: '1'},
         //   { label: '平台SKU', command: '2' }
         // ],
         selectNumTypes:[
           { label: '订单号', command: '1'},
           { label: '物流单号', command: '2'},
           { label: '平台单号', command: '3'},
-          { label: '库存SKU', command: '4'},
+          { label: '仓库SKU', command: '4'},
           { label: '平台SKU', command: '5' }
         ],
         selectTimeTypes:[
@@ -517,7 +517,7 @@ export default {
           { label: '付款时间', command: '2'},
         ],
         labelObj:{
-          // skuType: '库存SKU',
+          // skuType: '仓库SKU',
           orderNoType: '订单号',
           timeType: '审核时间',
         },
