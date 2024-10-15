@@ -46,7 +46,11 @@
               v-if="column.prop === 'image'"
             >
             </el-image>
-
+            <div
+              v-if="column.prop === 'purchaseType'"
+            >
+            {{ purchaseTypeMap[row.purchaseType] }}
+            </div>
             <el-tag
               size="small"
               v-else-if="column.prop === 'labelList'"
@@ -138,7 +142,9 @@ import HistoricalCostDialog from "./historicalCostDialog";
 import {
   productLocalPage,
   productLocalSyncToMabang,
-  productLocalProductOutput
+  productLocalProductOutput,
+  productLocalUserConfig,
+  productLocalUserUpdateConfig
 } from "@/api/productLib/index";
 import _ from "lodash";
 export default {
@@ -233,7 +239,7 @@ export default {
         },
         {
           label: "采购属性",
-          prop: "purchaseTypeText",
+          prop: "purchaseType",
           width: "120",
           show: true
         },
@@ -256,6 +262,10 @@ export default {
           show: true
         }
       ],
+      purchaseTypeMap:{
+        P: "备货",
+        O: "按单采购"
+      },
       settingTableHeaderVisible: false,
       pushMBDialogData: {
         show: false,
@@ -270,10 +280,31 @@ export default {
         id: ""
       },
       loading: false,
-      exportLoading: false
+      exportLoading: false,
+      saveUserConfigLoading:false,
+      columnsConfig:{
+      "bindMerchantId": true,
+      "labelName": true,
+      "localSkuList": true,
+}
     };
   },
+  created(){
+    this.productLocalUserConfig()
+  },
   methods: {
+    productLocalUserConfig(){
+      productLocalUserConfig().then(res=>{
+
+        const config = res.data;
+        let columns = this.columns
+        this.columns = columns.map(v=>{
+          v.show = config[v.prop]
+          return v
+        })
+
+      })
+    },
     historyCostShow(id) {
       this.historicalCostDialogData = {
         show: true,
@@ -281,8 +312,20 @@ export default {
       };
     },
     columnsChange(list) {
+
       this.settingTableHeaderVisible = false;
       this.columns = _.cloneDeep(list);
+      let config = {}
+      list.forEach(item=>{
+        config[item.prop] = item.show
+      })
+      this.saveUserConfigLoading  =true
+      productLocalUserUpdateConfig(config).then(res=>{
+        this.$message.success('配置已保存！')
+      }).finally(()=>{
+        this.saveUserConfigLoading  =false
+      })
+
     },
     search(params) {
       if (params) {
@@ -296,10 +339,7 @@ export default {
         size
       })
         .then(res => {
-          const map = {
-            P: "备货",
-            O: "按单采购"
-          };
+
           this.tableData = (res.data.records || []).map(item => {
             try {
               if (item.localSku.indexOf("[") === 0) {
@@ -307,7 +347,7 @@ export default {
               }
             } catch (err) {}
 
-            item.purchaseTypeText = map[item.purchaseType];
+
             return item;
           });
           this.paginationData.total = res.data.total * 1;
