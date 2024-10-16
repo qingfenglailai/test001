@@ -13,6 +13,7 @@ export default {
   name: 'AppMain',
   computed: {
     cachedViews() {
+      console.log(this.$store.state.tagsView.cachedViews, '路由名')
       return this.$store.state.tagsView.cachedViews
     },
     key() {

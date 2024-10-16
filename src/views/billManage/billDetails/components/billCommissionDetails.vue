@@ -84,7 +84,7 @@
         
         </template> 
       </el-table-column>
-      <el-table-column label="账单批次号"  align="center" prop="hhh" width="160" :show-overflow-tooltip="true"/>
+      <el-table-column label="账单批次号"  align="center" prop="hhh" width="180" :show-overflow-tooltip="true"/>
       <el-table-column label="对账财务"  align="center" prop="hhh" width="120" :show-overflow-tooltip="true"/>
       <el-table-column label="账单生成时间" align="center" prop="hhh" width="220" :show-overflow-tooltip="true"/>
       <el-table-column fixed="right" label="操作" align="center" width="200" class-name="small-padding fixed-width">
@@ -101,7 +101,7 @@
       :limit.sync="queryParams.size"
       @pagination="getList"
     />
-  </div> -->
+  </div>
 </template>
 
 <script>
@@ -163,7 +163,9 @@ export default {
       generateBill(){},
       markInvalidHandle(){},
       activateSettlementHandle(){},
-      exportBill(){},
+      exportBill(){
+        
+      },
      
     },
     mounted () {

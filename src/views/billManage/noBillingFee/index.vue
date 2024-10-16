@@ -11,7 +11,7 @@ import Table from "./components/table";
 
 import { getCustomerList } from "@/api/system/customer";
 export default {
-  name: "Online",
+  name: "NoBillingFee",
   components: {
     Search,
     Table

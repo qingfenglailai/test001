@@ -16,6 +16,7 @@ import Other from '../billDetails/components/billOtherDetails';
 import Commission from '../billDetails/components/billCommissionDetails';
 
 export default {
+  name: 'BillDetails',
   components: {
     Order,
     Other,

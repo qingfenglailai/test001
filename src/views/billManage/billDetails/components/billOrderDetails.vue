@@ -457,7 +457,7 @@
       :show.sync="createBillDialogData.show"
       :billAns="createBillDialogData.billAns"
       @close="closeCreatBillDialog"
-      ></CreateBillDialog>
+    ></CreateBillDialog>
   </div>
 </template>
 
