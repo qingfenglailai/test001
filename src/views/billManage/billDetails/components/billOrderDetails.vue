@@ -157,6 +157,7 @@
       <el-button type="primary" plain  size="mini" @click="generateBill">生成账单</el-button>
       <el-button type="primary" plain  size="mini" @click="recalculateSelectedOrders">手动重算费用</el-button>
       <el-button type="primary" plain  size="mini" @click="syncOrdersDialogData.show = true">手动同步订单</el-button>
+      <el-button type="primary" plain  size="mini" @click="updateOrder">更新订单</el-button>
       <el-button type="primary" plain  size="mini" @click="fixedPriceGenerate(multipleSelection)">批量生成一口价</el-button>
       <el-button type="primary" plain  size="mini" @click="markInvalidHandle(multipleSelection)">标记无效</el-button>
       <el-button type="primary" plain  size="mini" @click="exportBill">导出</el-button>
@@ -463,7 +464,7 @@
 
 <script>
 
-import { billOrderApi,abandonBillApi,activeBillApi,reCalcApi,fixedPriceGenerateApi,createBillApi,exportBillApi,updateBillListApi} from '@/api/billManage/billDetails'
+import { billOrderApi,abandonBillApi,activeBillApi,reCalcApi,fixedPriceGenerateApi,createBillApi,exportBillApi,updateBillListApi,updateOrderApi} from '@/api/billManage/billDetails'
 import { listMerchantApi, listStoreApi,listShipTplApi,listShippingMethodApi } from "@/api/pub/pubApi"
 import SyncOrdersDialog from './syncOrdersDialog'
 import CreateBillDialog from './createBillDialog'
@@ -714,6 +715,16 @@ export default {
           this.$message.success('订单重算中,请稍后刷新查看')
         }
         reCalcApi(this.multipleSelection).then(res => {
+        })
+        this.$refs.mainTableRef.clearSelection()
+      },
+      updateOrder(){
+        if(this.multipleSelection.length == 0 || !this.multipleSelection){
+          this.$message.warning('请选择要更新的订单')
+          return
+        }
+        updateOrderApi(this.multipleSelection).then(res => {
+          this.$message.success('订单更新成功')
         })
         this.$refs.mainTableRef.clearSelection()
       },

@@ -65,6 +65,14 @@ export function syncBillApi(data) {
   })
 }
 
+// 更新订单
+export function updateOrderApi(ids) {
+  return request({
+    url: `/admin/billOrder/updateOrder/${ids}`,
+    method: 'post'
+  })
+}
+
 // 更新列表编辑数据
 export function updateBillListApi(data) {
   return request({
