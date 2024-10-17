@@ -79,11 +79,7 @@
         </template> 
       </el-table-column>
       <el-table-column label="创建时间" align="center" prop="hhh" width="220" :show-overflow-tooltip="true"/>
-      <el-table-column label="状态" align="center" width="100">
-        <template slot-scope="{ row }">
-        
-        </template> 
-      </el-table-column>
+      <el-table-column label="状态"  align="center" prop="status"/>
       <el-table-column label="账单批次号"  align="center" prop="hhh" width="180" :show-overflow-tooltip="true"/>
       <el-table-column label="对账财务"  align="center" prop="hhh" width="120" :show-overflow-tooltip="true"/>
       <el-table-column label="账单生成时间" align="center" prop="hhh" width="220" :show-overflow-tooltip="true"/>
@@ -101,7 +97,7 @@
       :limit.sync="queryParams.size"
       @pagination="getList"
     />
-  </div>
+  </div> -->
 </template>
 
 <script>
@@ -122,7 +118,11 @@ export default {
           multipleSelection:[],
           dateRange: [],
           merchantOptions: [],
-          tableData:[],
+          tableData:[
+            {cusCode: '1号选手', id: 1},
+            {cusCode: '2号选手', id: 2},
+            {cusCode: '2号选手', id: 3},
+          ],
         }
     },
     methods: {
@@ -134,7 +134,7 @@ export default {
             delete params[key]
           }
         }
-        console.log('调用分页接口')
+        console.log(params,'调用分页接口')
       },
       handleQuery() {
         this.queryParams.current = 1
@@ -158,13 +158,80 @@ export default {
         this.handleQuery()
       },
       handleSelectionChange(data){
-        // this.multipleSelection = data.map(item => item.id).join(',')
+        this.multipleSelection = data.map(item => item.id).join(',')
       },
-      generateBill(){},
-      markInvalidHandle(){},
-      activateSettlementHandle(){},
+      generateBill(){
+        const params = { ...this.queryParams }
+        this.updateDateRange(params,'hhhTime','hhhTime1')
+        for (const key in params) {
+          if (params[key] == '') {
+            delete params[key]
+          }
+        }
+        if(this.multipleSelection.length == 0){
+          this.$message.warning('请选择要生成账单的佣金')
+        } else {
+          const billParams = this.multipleSelection == '' ? params : {ids: this.multipleSelection.split(',')}
+          // createBillApi(billParams).then(res => {
+          //   this.createBillDialogData.billAns = res.data
+          //   this.createBillDialogData.show = true
+          // })
+        }
+      },
+      markInvalidHandle(data){
+        if(data.length == 0 || !data){
+          this.$message.warning('请选择要标记无效的佣金')
+          return
+        }
+        const that = this
+        that.$confirm('请确认要把这些佣金结算标记为无效吗?', {
+          confirmButtonText: "确定",
+          cancelButtonText: "取消",
+          type: "warning"
+        }) .then(function() {
+          // abandonBillApi(data).then(res => {
+          //   that.$message.success('标记无效成功！')
+          //   that.handleQuery()
+          // })
+        })
+      },
+      activateSettlementHandle(data){
+        const that = this
+        that.$confirm('是否确认将所选佣金激活结算?', {
+          confirmButtonText: "确定",
+          cancelButtonText: "取消",
+          type: "warning"
+        }) .then(function() {
+          // activeBillApi(data).then(res => {
+          //   that.$message.success('激活成功！')
+          //   that.handleQuery()
+          // })
+        })
+      },
       exportBill(){
-        
+        const params = { ...this.queryParams }
+        this.updateDateRange(params,'hhhTime','hhhTime1')
+        for (const key in params) {
+          if (params[key] == '') {
+            delete params[key]
+          }
+        }
+        if(this.multipleSelection.length == 0){
+          this.$message.warning('请选择要导出的账单')
+        } else {
+          const exportParams = this.multipleSelection == '' ? params : {ids: this.multipleSelection.split(',')}
+          const that = this
+          that.$confirm('是否确认导出所选账单?', {
+            confirmButtonText: "确定",
+            cancelButtonText: "取消",
+            type: "warning"
+          }) .then(function() {
+            // exportBillApi(exportParams).then(res => {
+            //   that.exportFile(res, '账单.xlsx', 'application/vnd.ms-excel')
+            //   that.resetQuery()
+            // })
+          })
+        }
       },
      
     },
