@@ -241,7 +241,8 @@ export default {
           label: "采购属性",
           prop: "purchaseType",
           width: "120",
-          show: true
+          show: true,
+          slot: true
         },
         {
           label: "仓库",
