@@ -52,7 +52,7 @@
 <script>
 import _ from "lodash";
 import { productPlatformSync } from "@/api/productLib/index";
-import {listByMerchantId} from '@/api/business/store'
+import {listByCustomerId} from '@/api/business/store'
 export default {
   name: "SyncProductsDialog",
   props: {
@@ -90,7 +90,7 @@ export default {
     merchantIdChange(val){
 
       this.formData.storeId = ''
-      listByMerchantId(val).then(res=>{
+      listByCustomerId({merchantId:val}).then(res=>{
 
         this.storeOptions = res.data
       })
