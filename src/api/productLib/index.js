@@ -136,7 +136,8 @@ export function productPlatformQuickAdaptPage(data) {
   return request({
     url: "/admin/product/platform/quickAdapt/page",
     method: "post",
-    data
+    data: data,
+    timeout: 0
   });
 }
 
