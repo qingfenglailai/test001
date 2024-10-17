@@ -92,7 +92,7 @@ export default {
       this.formData.storeId = ''
       listByCustomerId({merchantId:val}).then(res=>{
 
-        this.storeOptions = res.data
+        this.storeOptions = res.data || []
       })
     },
     reset() {
