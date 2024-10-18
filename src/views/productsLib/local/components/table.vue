@@ -331,6 +331,7 @@ export default {
     search(params) {
       if (params) {
         this.searchParams = params;
+        this.paginationData.current  =1
       }
       const { current, size } = this.paginationData;
       this.tableLoading = true;
