@@ -83,6 +83,7 @@
               this.$message.success('新建商户成功')
               this.$emit('updateList')
               this.close()
+              this.getStoreList()
             })
           }else{
             return false
