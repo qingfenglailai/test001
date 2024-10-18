@@ -722,11 +722,14 @@ export default {
         if(this.multipleSelection.length == 0 || !this.multipleSelection){
           this.$message.warning('请选择要更新的订单')
           return
+        } else {
+          this.$message.success('订单更新需要些时间，耐心等待')
         }
         updateOrderApi(this.multipleSelection).then(res => {
           this.$message.success('订单更新成功')
+          this.$refs.mainTableRef.clearSelection()
         })
-        this.$refs.mainTableRef.clearSelection()
+        
       },
       // 生成一口价
       fixedPriceGenerate(data){
