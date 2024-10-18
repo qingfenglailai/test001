@@ -21,6 +21,7 @@
         <el-input
           placeholder="请输入关键词搜索"
           v-model="searchParams[keywordsType]"
+          clearable
         >
           <el-select
             v-model="keywordsType"
