@@ -13,6 +13,7 @@
           v-model="formData.merchantId"
           filterable
           class="select"
+          @change="merchantIdChange"
         >
           <el-option
             :value="item.id"
@@ -51,12 +52,13 @@
 <script>
 import _ from "lodash";
 import { productPlatformSync } from "@/api/productLib/index";
+import {listByCustomerId} from '@/api/business/store'
 export default {
   name: "SyncProductsDialog",
   props: {
     show: Boolean,
     customerList: Array,
-    storeOptions: Array
+
   },
   data() {
     return {
@@ -66,6 +68,7 @@ export default {
         storeId: ""
       },
       cloneFormData: {},
+      storeOptions:[],
       rules: {
         merchantId: [{ required: true, message: "请选择", trigger: "change" }],
         storeId: [{ required: true, message: "请选择", trigger: "change" }]
@@ -84,6 +87,14 @@ export default {
     this.cloneFormData = _.cloneDeep(this.formData);
   },
   methods: {
+    merchantIdChange(val){
+
+      this.formData.storeId = ''
+      listByCustomerId({merchantId:val}).then(res=>{
+
+        this.storeOptions = res.data || []
+      })
+    },
     reset() {
       this.$refs.form.resetFields();
       this.formData = _.cloneDeep(this.cloneFormData);

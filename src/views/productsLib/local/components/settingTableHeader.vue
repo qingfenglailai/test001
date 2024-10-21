@@ -14,7 +14,7 @@
     </div>
     <div class="btns">
       <el-button type="default" size="small" @click="reset">重置</el-button>
-      <el-button type="primary" size="small" @click="save">应用</el-button>
+      <el-button type="primary" size="small" @click.capture="save">应用</el-button>
     </div>
   </div>
 </template>
@@ -35,6 +35,7 @@ export default {
   watch: {
     columns: {
       handler(val) {
+
         this.list = _.cloneDeep(val);
       },
       immediate: true

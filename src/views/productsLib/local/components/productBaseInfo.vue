@@ -157,7 +157,7 @@
               :key="tag"
               closable
               class="tag"
-              @close="formData.localSkuList.splice(index, 1)"
+              @close="close(index)"
             >
               {{ tag }}
             </el-tag>
@@ -287,6 +287,10 @@ export default {
     this.listCate();
   },
   methods: {
+    close(index){
+      console.log(index,this.formData)
+      this.formData.localSkuList.splice(index, 1)
+    },
     selectTags() {
       this.tagsDialogData.show = true;
     },

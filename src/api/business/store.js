@@ -48,3 +48,11 @@ export function listByMerchantIds(data) {
     data: data
   })
 }
+
+export function listByCustomerId(params) {
+  return request({
+    url: '/admin/store/listByCustomerId',
+    method: 'get',
+    params
+  })
+}

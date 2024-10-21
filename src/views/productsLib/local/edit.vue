@@ -91,7 +91,8 @@ export default {
           cooperationStatus: "", //合作状态
           properties: "", //产品属性
           image: "", //产品主图
-          localSku: "", //虚拟sku
+
+          localSkuList:[],//虚拟sku
           productIntroduction: "", //产品简介
           productComment: "", //备注
           labelRelation: [], //产品标签
