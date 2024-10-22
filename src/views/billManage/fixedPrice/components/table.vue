@@ -176,14 +176,14 @@
       <el-table-column label="采购利润|利润率" align="center" width="220" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <p>{{ scope.row.buyProfit }}</p>
-          <p>{{ scope.row.buyProfitPercent }}</p>
+          <p>{{ scope.row.buyProfitPercent }} %</p>
         </template>
       </el-table-column>
       <el-table-column label="运费利润|利润率" align="center" width="220" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <!-- <p>{{ scope.row.buyProfit }}</p> -->
           <p>{{scope.row.shipProfit}}</p>
-          <p>{{scope.row.shipProfitPercent}}</p>
+          <p>{{scope.row.shipProfitPercent}} %</p>
           <!-- <p>{{ scope.row.buyProfitPercent }}</p> -->
         </template>
       </el-table-column>
