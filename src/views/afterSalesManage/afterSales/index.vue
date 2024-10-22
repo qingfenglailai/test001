@@ -643,9 +643,9 @@
         <el-form-item label="产品名称" prop="productName">
           <el-input v-model="selectProForm.productName" placeholder="请输入产品名称" clearable size="small" @keyup.enter.native="selectProQuery"/>
         </el-form-item>
-        <el-form-item label="虚拟SKU" prop="platformSku">
+        <!-- <el-form-item label="虚拟SKU" prop="platformSku">
           <el-input v-model="selectProForm.platformSku" placeholder="请输入虚拟SKU编码" clearable size="small" @keyup.enter.native="selectProQuery"/>
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item label="库存SKU" prop="stockSku">
           <el-input v-model="selectProForm.stockSku" placeholder="请输入库存SKU" clearable size="small" @keyup.enter.native="selectProQuery"/>
         </el-form-item>
@@ -659,10 +659,10 @@
         @selection-change="handleSelectionPro"
         ref="tableRef">
         <el-table-column type="selection" width="55"></el-table-column>
-        <el-table-column label="库存SKU" align="center" prop="stockSku" min-width="150" :show-overflow-tooltip="true"/>
-        <el-table-column label="虚拟SKU/平台SKU" align="center" prop="platformSku" min-width="150" :show-overflow-tooltip="true"/>
-        <el-table-column label="产品名称" align="center" prop="productName" min-width="150" :show-overflow-tooltip="true"/>
-        <el-table-column label="数量" align="center" prop="quantity"/>
+        <el-table-column label="库存SKU" align="left" prop="stockSku" width="300" :show-overflow-tooltip="true"/>
+        <!-- <el-table-column label="虚拟SKU/平台SKU" align="center" prop="platformSku" min-width="150" :show-overflow-tooltip="true"/> -->
+        <el-table-column label="产品名称" align="left" prop="productName" min-width="150" :show-overflow-tooltip="true"/>
+        <!-- <el-table-column label="数量" align="center" prop="quantity"/> -->
       </el-table>
       <!-- 分页 -->
       <pagination
