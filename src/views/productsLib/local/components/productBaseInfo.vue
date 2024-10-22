@@ -126,7 +126,7 @@
             > -->
           </el-form-item>
         </el-col>
-        <el-col :span="24">
+<!--        <el-col :span="24">
           <el-form-item label="虚拟SKU" prop="localSkuList">
             <div class="flex-wrap">
               <el-input
@@ -162,7 +162,7 @@
               {{ tag }}
             </el-tag>
           </el-form-item>
-        </el-col>
+        </el-col>-->
         <el-col :span="24">
           <el-form-item label="产品简介" prop="productIntroduction">
             <el-input
