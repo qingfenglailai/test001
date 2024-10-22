@@ -49,7 +49,6 @@ export function listByMerchantIds(data) {
   })
 }
 
-<<<<<<< HEAD
 // 查询未关联商户的店铺
 export function listNotBindApi() {
   return request({
@@ -57,7 +56,6 @@ export function listNotBindApi() {
     method: 'get'
   })
 }
-=======
 export function listByCustomerId(params) {
   return request({
     url: '/admin/store/listByCustomerId',
@@ -65,4 +63,3 @@ export function listByCustomerId(params) {
     params
   })
 }
->>>>>>> 2400cba6ed8cd1e3c13a792ce9475dd2e9d06daa
