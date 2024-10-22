@@ -116,7 +116,7 @@
     <el-dialog
       :title="title"
       :visible.sync="open"
-      width="50%"
+      width="60%"
       append-to-body
       @close="handleClose"
       :close-on-click-modal="false"

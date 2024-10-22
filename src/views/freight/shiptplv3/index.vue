@@ -999,6 +999,25 @@ export default {
       this.title = "修改运费模板";
       // this.currentId = scope.row.id;
       await getshipTplV3(id).then(response => {
+        this.subTplList = response.data.subTpl;
+        var t = this.subTplList.filter(m=>m.useStatus==1);
+        if (t.length>0) {
+          this.activeSubEdit(t[0].id)
+        }else{
+          this.formDate = response.data;
+          if (!!this.formDate.dtBegin) {
+            this.formDate.dtBegin = moment(this.formDate.dtBegin, 'YYYY-MM-DD');
+          }
+          if (!!this.formDate.dtEnd) {
+            this.formDate.dtEnd =  moment(this.formDate.dtEnd, 'YYYY-MM-DD');
+          }
+          this.myWeightList = this.formDate.details;
+        }
+      });
+      this.open = true;
+    },
+    async activeSubEdit(id){
+      await getshipTplV3(id).then(response => {
         this.formDate = response.data;
         if (!!this.formDate.dtBegin) {
           this.formDate.dtBegin = moment(this.formDate.dtBegin, 'YYYY-MM-DD');
@@ -1007,9 +1026,8 @@ export default {
           this.formDate.dtEnd =  moment(this.formDate.dtEnd, 'YYYY-MM-DD');
         }
         this.myWeightList = this.formDate.details;
-        this.subTplList = this.formDate.subTpl;
+        // this.subTplList = this.formDate.subTpl;
       });
-      this.open = true;
     },
     /** 查询列表 */
     async getList() {
