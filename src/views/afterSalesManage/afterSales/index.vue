@@ -20,9 +20,9 @@
                {{ selectNumLabel }}<i class="el-icon-arrow-down el-icon--right"></i>
               </span>
               <el-dropdown-menu slot="dropdown">
-                <el-dropdown-item 
-                  v-for="item in selectNumTypes" 
-                  :key="item.command" 
+                <el-dropdown-item
+                  v-for="item in selectNumTypes"
+                  :key="item.command"
                   :command="item.command">
                   {{ item.label }}
                 </el-dropdown-item>
@@ -139,9 +139,9 @@
       <el-tab-pane label="已作废" name="4"></el-tab-pane>
     </el-tabs>
     <!-- 列表区域 -->
-    <el-table 
-      v-loading="loading" 
-      :data="afterSalesList" 
+    <el-table
+      v-loading="loading"
+      :data="afterSalesList"
       ref="mainTableRef"
       @selection-change="handleSelectionChange"
       >
@@ -181,7 +181,7 @@
             v-show="scope.row.status == '1' || scope.row.status == '2'"
             style="margin-left: 6px;"
             class="el-icon-edit-outline"
-            @click="toggleEditMode(scope.row)"></i> 
+            @click="toggleEditMode(scope.row)"></i>
           </div>
           <el-input
             v-else
@@ -229,7 +229,7 @@
       @pagination="getList"
     />
      <!-- </div> -->
-    
+
     <!-- 批量确认弹窗 -->
     <!-- <el-dialog
       :visible.sync="mulConfirmVisible"
@@ -251,7 +251,7 @@
         <el-button type="primary" @click="mulConfirmConfirm" size="small">确 定</el-button>
       </span>
     </el-dialog> -->
- 
+
     <!-- 作废弹窗 -->
     <el-dialog
       :visible.sync="mulCancelVisible"
@@ -291,7 +291,7 @@
     </span>
   </el-dialog>
   <!-- 新增 详情 弹窗 -->
-  <el-dialog 
+  <el-dialog
     :visible.sync="addAfterSalesVisible"
     width="70%"
     :close-on-click-modal="false">
@@ -333,11 +333,11 @@
             <el-col :span="10">
               <el-form-item label="售后类型:" prop="type">
                 <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{addBaseForm.type}} </span>
-                <el-select 
-                  v-else v-model="addBaseForm.type" 
-                  placeholder="请选择售后类型" 
-                  clearable size="small" 
-                  filterable 
+                <el-select
+                  v-else v-model="addBaseForm.type"
+                  placeholder="请选择售后类型"
+                  clearable size="small"
+                  filterable
                   style="width: 230px;"
                   @change="handleTypeChange">
                   <el-option
@@ -347,7 +347,7 @@
                     :value="item.label"
                   />
                 </el-select>
-                
+
               </el-form-item>
             </el-col>
             <el-col :span="10">
@@ -374,17 +374,17 @@
             <el-col :span="14">
               <el-form-item label="平台交易号:" prop="outerOrderNo">
                 <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{addBaseForm.outerOrderNo}}</span>
-                <el-input 
+                <el-input
                   v-else
-                  v-model.trim="addBaseForm.outerOrderNo"  
-                  size="small"  
-                  placeholder="请输入平台交易号" 
+                  v-model.trim="addBaseForm.outerOrderNo"
+                  size="small"
+                  placeholder="请输入平台交易号"
                   style="width: 250px;"
-                  clearable 
+                  clearable
                   @blur="outerOrderNoBlur"
                   ></el-input>
               </el-form-item>
-              <span 
+              <span
                 v-show="hasAfterSaleDoc && visibleType == 'add'"
                 style="line-height: 40px;">
                 该订单已有售后单，点击可
@@ -395,10 +395,10 @@
             <el-col :span="10">
               <el-form-item label="订单号:" prop="orderNo">
                 <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{addBaseForm.orderNo}}</span>
-                <el-input v-else 
-                v-model.trim="addBaseForm.orderNo" 
+                <el-input v-else
+                v-model.trim="addBaseForm.orderNo"
                 size="small" clearable
-                placeholder="请输入订单号" 
+                placeholder="请输入订单号"
                 style="width: 230px;"
                 @blur="orderNoBlur"></el-input>
               </el-form-item>
@@ -532,9 +532,9 @@
           产品信息
         </p>
         <!-- <el-table :data="proInfoTableData"  style="width: 100%" show-summary> -->
-        <el-table 
-          :data="addBaseForm.items" 
-          style="width: 100%" 
+        <el-table
+          :data="addBaseForm.items"
+          style="width: 100%"
           show-summary
           :summary-method="getSummaries">
           <el-table-column label="库存SKU" align="center" prop="stockSku" width="180" :show-overflow-tooltip="true" />
@@ -542,16 +542,16 @@
           <el-table-column label="产品名称" align="center" prop="title" min-width="220" :show-overflow-tooltip="true"/>
           <el-table-column label="数量" align="center" prop="quantity"  width="120" >
             <template slot-scope="scope">
-              <el-input 
-              :disabled="visibleType == 'review' || visibleType == 'canceled' || visibleType == 'completed'" 
-              size="small" 
+              <el-input
+              :disabled="visibleType == 'review' || visibleType == 'canceled' || visibleType == 'completed'"
+              size="small"
               v-model="scope.row.quantity"></el-input>
             </template>
           </el-table-column>
           <el-table-column label="退款数量" v-if="addBaseForm.type == 'Refund' &&  addBaseForm.refundType== 5" align="center" prop="refundQuantity"  width="120">
             <template slot-scope="scope">
-              <el-input :disabled=" visibleType == 'review' || visibleType == 'canceled' || visibleType == 'completed'" 
-              size="small" 
+              <el-input :disabled=" visibleType == 'review' || visibleType == 'canceled' || visibleType == 'completed'"
+              size="small"
               v-model="scope.row.refundQuantity"></el-input>
             </template>
           </el-table-column>
@@ -570,8 +570,8 @@
         </p>
         <div style="padding:4px 20px 20px 50px;">
           <el-button v-show="visibleType == 'add' || visibleType == 'toBeConfirmed'" type="primary" plain size="mini" style="margin:0 0 15px 0;" @click="addPro">添加商品</el-button>
-          <el-table 
-            :data="updateProTableData"  
+          <el-table
+            :data="updateProTableData"
             style="width: 100%;
             margin-bottom: 30px;"
              show-summary
@@ -653,8 +653,8 @@
           <el-button type="primary" icon="el-icon-search" size="mini" @click="selectProQuery">搜索</el-button>
         </el-form-item>
       </el-form>
-      <el-table 
-        :data="selectProTableData"  
+      <el-table
+        :data="selectProTableData"
         style="width: 100%"
         @selection-change="handleSelectionPro"
         ref="tableRef">
@@ -772,15 +772,15 @@
     </span>
   </el-dialog>
   <!-- 导入售后弹窗 -->
-  <el-dialog 
-    title="导入售后" 
-    :visible.sync="importAfterSalesVisible" 
+  <el-dialog
+    title="导入售后"
+    :visible.sync="importAfterSalesVisible"
     width="40%"
     custom-class="import-dialog">
     <div>
       <el-form label-width="86px" :model="importForm">
         <el-form-item label="注意：">
-          请下载指定excel模板  
+          请下载指定excel模板
           <span style="color: #409EFF;cursor: pointer;margin-left: 12px;font-size: 14px;" @click="downloadTemplate">《下载导入模板》</span>
           导入
         </el-form-item>
@@ -795,8 +795,8 @@
           </el-select>
         </el-form-item>
         <el-form-item  label="上传文件：">
-          <el-upload 
-            :auto-upload="false" 
+          <el-upload
+            :auto-upload="false"
             :limit="1"
             accept=".xls, .xlsx"
             ref="uploadRef"
@@ -805,7 +805,7 @@
             :on-change="handleChange"
             :http-request="uploadFileRequest"
             :show-file-list = "false"
-            :action="uploadFileUrl" 
+            :action="uploadFileUrl"
             :multiple="false">
             <i class="el-icon-upload"></i>
             <div class="el-upload__text"><em>点击上传</em></div>
@@ -815,11 +815,11 @@
         <div v-show="importAns.successNum >= 0">
           <span class="blueIcon" style="margin-bottom: 13px;"></span>
           <p style="display: inline-block; vertical-align: top;">
-            <span style="display: inline-block;font-weight: 700;">上传结果：</span> 
+            <span style="display: inline-block;font-weight: 700;">上传结果：</span>
             ( 成功导入：
             <strong style="color: #67c23a;"> {{importAns.successNum}}</strong> 条;
             失败导入：
-            <strong style="color: #f56c6c;"> {{importAns.failedNum}}</strong> 条 
+            <strong style="color: #f56c6c;"> {{importAns.failedNum}}</strong> 条
             )
           </p>
         </div>
@@ -831,7 +831,7 @@
               <p style="color: #f56c6c;padding-left: 20px;">{{item}}</p>
             </div>
           </div>
-          
+
         </div>
       </el-form>
     </div>
@@ -926,7 +926,7 @@ export default {
           deptTo: '',
           id: '', //售后单id
           items: [], //产品明细
-          merchantCode: '', 
+          merchantCode: '',
           merchantId: '',
           note: '',
           orderNo: '',
@@ -1032,7 +1032,7 @@ export default {
           address: '',
           deptTo: '',
           id: '',
-          items: [], 
+          items: [],
           merchantCode: '',
           merchantId: '',
           note: '',
@@ -1307,7 +1307,7 @@ export default {
           this.creatAfterSales('baseInfoRuleFormRef', 'update')
           // this.confirmAfterSalesHandle(this.confirmParams)
         }
-        
+
       },
       confirmCreateSelect(){
         this.confirmParams.needToCreateDoc = true
@@ -1318,7 +1318,7 @@ export default {
             this.creatAfterSales('baseInfoRuleFormRef', 'update')
             // this.confirmAfterSalesHandle(this.confirmParams)
           }
-          this.createDocVisible = false 
+          this.createDocVisible = false
         }
         if(this.modalTypeSelect == '退货单'){
           if(this.confirmParams.itemStatus == '' || this.confirmParams.returnTypeId == ''){
@@ -1330,7 +1330,7 @@ export default {
               this.creatAfterSales('baseInfoRuleFormRef', 'update')
               // this.confirmAfterSalesHandle(this.confirmParams)
             }
-            this.createDocVisible = false 
+            this.createDocVisible = false
           }
         }
       },
@@ -1495,7 +1495,7 @@ export default {
             // // a.setAttribute('download', 'fileName')
             // document.body.appendChild(a);
             // a.click();
-            // document.body.removeChild(a); 
+            // document.body.removeChild(a);
             // window.URL.revokeObjectURL(href);
             that.exportFile(res, '售后单导出.xlsx', 'application/vnd.ms-excel')
           })
@@ -1509,7 +1509,7 @@ export default {
             "successNum": -1,
             "failedNum": -1,
             "failedDetails": []
-        } 
+        }
         this.isShowImportBtn = true
         this.importAfterSalesVisible = true
       },
@@ -1574,15 +1574,15 @@ export default {
         if(row.status  == 1){
           this.visibleType = 'toBeConfirmed'
           this.active = 1
-        } 
+        }
         if(row.status  == 2) {
           this.active = 2
           this.visibleType = 'review'
-        } 
+        }
         if(row.status  == 3){
           this.active = 3
           this.visibleType = 'completed'
-        } 
+        }
         if(row.status  == 4) {
           this.visibleType = 'canceled'
         }
@@ -1596,9 +1596,9 @@ export default {
         })
         this.addAfterSalesVisible = true
         // console.log(row.status,this.visibleType,'弹窗类型')
-        
+
       },
-      // 
+      //
       mergeObjects(targetObj, sourceObj) {
         _.mergeWith(targetObj, sourceObj, (objValue, srcValue) => {
           if (_.isArray(objValue)) {
@@ -1750,7 +1750,7 @@ export default {
           }
         })
       },
-      // 
+      //
       orderIdSelectedChange(val){
         this.addBaseForm.orderNo = this.orderOptions.find(item => item.id === val).orderNo
         this.orderStatus = this.orderOptions.find(item => item.id === val).status
@@ -1802,7 +1802,7 @@ export default {
               if(funcName == 'update'){
                 this.confirmAfterSalesHandle(this.confirmParams)
               }
-              
+
             })
           }
         })
@@ -1866,7 +1866,7 @@ export default {
           this.$message.success('新物流单号修改成功')
         })
       },
-   
+
     },
     computed: {
       statusText(){
@@ -2021,7 +2021,7 @@ export default {
 }
 .failedDetail::-webkit-scrollbar {
   width: 4px;
-  height: 5px; 
+  height: 5px;
 }
 /* 定义滚动条轨道的颜色和背景 */
 .failedDetail::-webkit-scrollbar-track {
