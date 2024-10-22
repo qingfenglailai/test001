@@ -1646,7 +1646,7 @@ export default {
         this.selectProForm.merchantId = this.addBaseForm.merchantId
         getInventoryApi(this.selectProForm).then(res => {
           this.selectProTableData = res.data.records
-          this.total = parseInt(res.data.total)
+          this.selectProTotal = parseInt(res.data.total)
           this.loading = false
         })
       },
