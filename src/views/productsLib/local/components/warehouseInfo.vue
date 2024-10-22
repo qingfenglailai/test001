@@ -4,7 +4,7 @@
     class="section"
     :model="formData"
     :rules="rules"
-    label-width="140px"
+    label-width="100px"
   >
     <div class="section-title">仓库信息</div>
     <div class="section-content">

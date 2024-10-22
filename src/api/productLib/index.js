@@ -136,7 +136,8 @@ export function productPlatformQuickAdaptPage(data) {
   return request({
     url: "/admin/product/platform/quickAdapt/page",
     method: "post",
-    data
+    data: data,
+    timeout: 0
   });
 }
 
@@ -237,6 +238,25 @@ export function customerGetBelongBusMan(params) {
 export function customerGetDefaultCurrencyByCustomerId(params) {
   return request({
     url: "/system/customer/getDefaultCurrencyByCustomerId",
+    method: "get",
+    params
+  });
+}
+
+
+
+// 依据客户id获取币种
+export function productLocalUserUpdateConfig(data) {
+  return request({
+    url: "/admin/product/local/user/updateConfig",
+    method: "post",
+    data
+  });
+}
+// 获取用户表头配置
+export function productLocalUserConfig(params) {
+  return request({
+    url: "/admin/product/local/user/config",
     method: "get",
     params
   });

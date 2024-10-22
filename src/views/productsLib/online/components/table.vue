@@ -305,6 +305,7 @@ export default {
     },
     search(params) {
       if (params) {
+        this.paginationData.current  =1
         this.searchParams = params;
       }
       const { current, size } = this.paginationData;

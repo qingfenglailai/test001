@@ -128,7 +128,7 @@ export default {
         size: 10,
         total: 0
       },
-      searchParams: { categoryId: null },
+      searchParams: { categoryId: null,platformProductSku:'' ,localProductName:''},
       keywordsType: "localProductName",
       tableLoading: false,
       tableData: [],
@@ -145,6 +145,12 @@ export default {
       } else {
         this.reset();
       }
+    },
+    searchParams:{
+      handler(){
+        this.paginationData.page  =1
+      },
+      deep:true
     }
   },
   mounted() {
