@@ -52,7 +52,8 @@ export function fixedPriceGenerateApi(ids) {
 export function reCalcApi(ids) {
   return request({
     url: `/admin/billOrder/reCalc/${ids}`,
-    method: 'post'
+    method: 'post',
+    timeout: 0
   })
 }
 // 手动同步订单
