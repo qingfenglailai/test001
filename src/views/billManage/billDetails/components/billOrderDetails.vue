@@ -764,7 +764,8 @@ export default {
           row.shippingCostProfitRate = '0.0'
         } else {
           row.shippingCostProfitRate = (
-            ((parseFloat(row.shippingCost) / parseFloat(row.shippingCostCalc / row.shippingExchangeRate)) - 1) * 100).toFixed(2)
+            // ((parseFloat(row.shippingCost) / parseFloat(row.shippingCostCalc / row.shippingExchangeRate)) - 1) * 100).toFixed(2)
+           ((parseFloat(row.shippingCost) * parseFloat(row.shippingExchangeRate)) / parseFloat(row.shippingCostCalc) - 1) * 100).toFixed(2)
         }
       },
       // 更新列表中下拉切换
