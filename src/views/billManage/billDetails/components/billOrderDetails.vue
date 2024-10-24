@@ -371,7 +371,7 @@
           v-model="scope.row.shippingCost"
           @input="updateShippingCostProfitRate(scope.row)"></el-input>
           <p v-else>{{scope.row.shippingCost}}</p>
-          <p>{{scope.row.shippingCostCalc}} * (1 + {{scope.row.shippingCostProfitRate}} %) * {{scope.row.shippingExchangeRate}}</p>
+          <p>{{scope.row.shippingCostCalc}} * (1 + {{scope.row.shippingCostProfitRate}} %) / {{scope.row.shippingExchangeRate}}</p>
           <p>
             利润率：
             <el-input
@@ -744,27 +744,27 @@ export default {
       },
       // 税费计算
       updateTax(row) {
-        if (!row.declaredPrice || !row.taxRate || !row.taxExchangeRate) return
-        row.tax = parseFloat(row.declaredPrice * row.taxRate * row.taxExchangeRate*0.01).toFixed(2)
+        if (!Number(row.declaredPrice) || !Number(row.taxRate) || !Number(row.taxExchangeRate)) return
+        row.tax = parseFloat(row.declaredPrice * row.taxRate / (row.taxExchangeRate*0.01)).toFixed(2)
       },
       updateTaxRate(row) {
-        if (!row.declaredPrice || !row.tax || !row.taxExchangeRate) return
-        row.taxRate = parseFloat(row.tax / (row.declaredPrice * row.taxExchangeRate*0.01)).toFixed(1)
-        // row.taxRate = 77777
+        if (!Number(row.declaredPrice) || !Number(row.tax) || !Number(row.taxExchangeRate)) return
+        // row.taxRate = parseFloat(row.tax / (row.declaredPrice / row.taxExchangeRate*0.01)).toFixed(2)
+        row.taxRate = parseFloat(row.tax * (row.taxExchangeRate*0.01) / row.declaredPrice ).toFixed(2)
         console.log(row.taxRate, '----')
       },
       // 运费计算
       updateShippingCost(row) {
-        if (!row.shippingCostCalc || !row.shippingExchangeRate) return
-        row.shippingCost = parseFloat(row.shippingCostCalc * (1 + row.shippingCostProfitRate*0.01) * row.shippingExchangeRate).toFixed(2)
+        if (!Number(row.shippingCostCalc) || !Number(row.shippingExchangeRate)) return
+        row.shippingCost = parseFloat(row.shippingCostCalc * (1 + row.shippingCostProfitRate*0.01) / row.shippingExchangeRate).toFixed(2)
       },
       updateShippingCostProfitRate(row){
-        if (!row.shippingCostCalc || !row.shippingCost || !row.shippingExchangeRate) return
+        if (!Number(row.shippingCostCalc) || !Number(row.shippingCost) || !Number(row.shippingExchangeRate)) return
         if(row.shippingCostCalc == 0 || row.shippingExchangeRate == 0){
           row.shippingCostProfitRate = '0.0'
         } else {
           row.shippingCostProfitRate = (
-            ((parseFloat(row.shippingCost) / parseFloat(row.shippingCostCalc * row.shippingExchangeRate)) - 1) * 100).toFixed(1)
+            ((parseFloat(row.shippingCost) / parseFloat(row.shippingCostCalc / row.shippingExchangeRate)) - 1) * 100).toFixed(2)
         }
       },
       // 更新列表中下拉切换
@@ -774,11 +774,8 @@ export default {
       changeShippingTpl(row, index){
         const selectedOption = this.shipTplOptions.find(option => option.id === row.shipTplId)
         if (selectedOption) {
-          console.log(selectedOption,'121212')
-          // row.shipTplName = selectedOption.name
           this.tableData[index].shipTplName = selectedOption.name
         }
-        // this.updateOptionsName(scope, this.shipTplOptions, 'id', 'shipTpl')
       },
       changeShippingMethod(scope){
       },
