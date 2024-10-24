@@ -670,7 +670,7 @@
         :total="selectProTotal"
         :page.sync="selectProForm.current"
         :limit.sync="selectProForm.size"
-        @pagination="getSelectProList"
+        @pagination="selectProQuery"
       />
     </div>
     <span slot="footer" class="dialog-footer">
