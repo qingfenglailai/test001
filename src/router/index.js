@@ -118,7 +118,16 @@ export const constantRoutes = [
         meta: { title: '修改生成配置' }
       }
     ]
+  },
+
+  //fengji
+  {
+    path: '/titsearch-demo',
+    component: (resolve) => require(['@/views/fjtest/index'], resolve),
+    hidden: true,
   }
+
+
 ]
 
 export default new Router({
