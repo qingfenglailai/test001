@@ -135,6 +135,15 @@
           </el-col>
         </el-row>
       </el-form-item>
+      <el-form-item label-width="120px" label="结算类型" prop="type">
+        <el-select v-model="queryParams.type" placeholder="请选择结算类型" clearable size="small">
+          <el-option label="AfterSales-Refund" value="AfterSales-Refund"></el-option>
+          <el-option label="AfterSales-Redo" value="AfterSales-Redo"></el-option>
+          <el-option label="AfterSales-Return" value="AfterSales-Return"></el-option>
+          <el-option label="Redelivery" value="Redelivery"></el-option>
+          <el-option label="Send" value="Send"></el-option>
+        </el-select>
+      </el-form-item>
       <el-form-item label-width="120px" label="结算情况" prop="billAbnormal">
         <el-select v-model="queryParams.billAbnormal" placeholder="请选择结算情况" clearable size="small">
           <el-option label="结算成功" value="1"></el-option>
@@ -267,7 +276,10 @@
               :value="item.smCode">
             </el-option>
           </el-select>
-          <span v-else>{{scope.row.shippingMethod}}</span>
+          <div v-else>
+            <!-- <span>{{scope.row.shippingMethodCn}}</span><br/> -->
+            <span>{{scope.row.shippingMethod}}</span>
+          </div>
         </template>
       </el-table-column>
       <el-table-column label="物流单号"  align="center" prop="trackNo" width="180" :show-overflow-tooltip="true"/>
@@ -308,6 +320,7 @@
         </template>
       </el-table-column>
       <el-table-column label="付款时间"  align="center" prop="paidAt" width="160" :show-overflow-tooltip="true"/>
+      <el-table-column label="创建时间"  align="center" prop="createAt" width="160" :show-overflow-tooltip="true"/>
       <el-table-column label="审核时间"  align="center" prop="reviewAt" width="160" :show-overflow-tooltip="true"/>
       <el-table-column label="币种"  align="center" prop="currency" width="120" :show-overflow-tooltip="true"/>
       <el-table-column label="产品费"  align="center" width="120">
@@ -483,6 +496,7 @@ export default {
           current: 1,
           size: 20,
           cusIds: '',
+          type: '', // 结算类型
           // skuType: '1', // 1:库存sku 2.平台sku
           storeIds: '',
           orderNoType: '1', // 1:订单号，2物流单号，3 平台单号，4库存sku，5平台sku
@@ -516,6 +530,7 @@ export default {
         selectTimeTypes:[
           { label: '审核时间', command: '1'},
           { label: '付款时间', command: '2'},
+          { label: '创建时间', command: '3'}
         ],
         labelObj:{
           // skuType: '仓库SKU',
@@ -663,6 +678,7 @@ export default {
       // 列表数据编辑  true save    false edit
       edit(row){
         if(row.isEditing){
+          // row.shippingMethodCn = row.map.find(item => item.shippingMethod == row.shippingMethod)
           updateBillListApi(row).then(res => {
             this.$message.success('更新成功')
             this.handleQuery()
