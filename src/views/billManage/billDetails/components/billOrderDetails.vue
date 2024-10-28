@@ -277,7 +277,7 @@
             </el-option>
           </el-select>
           <div v-else>
-            <!-- <span>{{scope.row.shippingMethodCn}}</span><br/> -->
+            <span>{{scope.row.shippingMethodCn}}</span><br/>
             <span>{{scope.row.shippingMethod}}</span>
           </div>
         </template>
@@ -481,6 +481,7 @@ import { billOrderApi,abandonBillApi,activeBillApi,reCalcApi,fixedPriceGenerateA
 import { listMerchantApi, listStoreApi,listShipTplApi,listShippingMethodApi } from "@/api/pub/pubApi"
 import SyncOrdersDialog from './syncOrdersDialog'
 import CreateBillDialog from './createBillDialog'
+import { log } from 'mathjs';
 
 
 export default {
@@ -603,7 +604,7 @@ export default {
       // 获取渠道列表
       getShipMethodOptions(){
         listShippingMethodApi().then(res => {
-          this.shipMethodOptions = res.data
+          this.shipMethodOptions = res.data;
         })
       },
       handleClick(tab){
@@ -678,7 +679,9 @@ export default {
       // 列表数据编辑  true save    false edit
       edit(row){
         if(row.isEditing){
-          // row.shippingMethodCn = row.map.find(item => item.shippingMethod == row.shippingMethod)
+          const targetObject = this.shipMethodOptions.find(item => item.smCode == row.shippingMethod)
+          row.shippingMethodCn = targetObject ? targetObject.smNameCn :  ''
+          
           updateBillListApi(row).then(res => {
             this.$message.success('更新成功')
             this.handleQuery()
