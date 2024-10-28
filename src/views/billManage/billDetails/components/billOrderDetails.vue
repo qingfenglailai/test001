@@ -136,7 +136,7 @@
         </el-row>
       </el-form-item>
       <el-form-item label-width="120px" label="结算类型" prop="type">
-        <el-select v-model="queryParams.type" placeholder="请选择结算类型" clearable size="small">
+        <el-select v-model="queryParams.types" placeholder="请选择结算类型" multiple clearable size="small">
           <el-option label="AfterSales-Refund" value="AfterSales-Refund"></el-option>
           <el-option label="AfterSales-Redo" value="AfterSales-Redo"></el-option>
           <el-option label="AfterSales-Return" value="AfterSales-Return"></el-option>
@@ -496,7 +496,7 @@ export default {
           current: 1,
           size: 20,
           cusIds: '',
-          type: '', // 结算类型
+          types: '', // 结算类型
           // skuType: '1', // 1:库存sku 2.平台sku
           storeIds: '',
           orderNoType: '1', // 1:订单号，2物流单号，3 平台单号，4库存sku，5平台sku
