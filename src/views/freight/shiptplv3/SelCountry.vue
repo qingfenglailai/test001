@@ -29,7 +29,7 @@
         </el-table-column>
         <el-table-column label="邮编" align="center" prop="zipArea" min-width="100">
           <template slot-scope="scope">
-            <el-input type="textarea" :rows="2" placeholder="多个邮政编码或多个邮政编码区间用“,”分隔" v-model="scope.row.zipArea">
+            <el-input type="textarea" :rows="2" placeholder="多个邮政编码或多个邮政编码区间用“,”分隔，区间使用“-”分隔 " v-model="scope.row.zipArea">
               <!-- ，邮政编码区间用“-”分隔，如：123，125，126-128，129-133，邮编开头用“数字+*”表示，如邮编12开头：12* -->
             </el-input>
           </template>
