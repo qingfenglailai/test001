@@ -136,7 +136,7 @@
         </el-row>
       </el-form-item>
       <el-form-item label-width="120px" label="结算类型" prop="type">
-        <el-select v-model="queryParams.types" placeholder="请选择结算类型" multiple clearable size="small">
+        <el-select v-model="queryParams.types" placeholder="请选择结算类型" multiple clearable filterable size="small">
           <el-option label="AfterSales-Refund" value="AfterSales-Refund"></el-option>
           <el-option label="AfterSales-Redo" value="AfterSales-Redo"></el-option>
           <el-option label="AfterSales-Return" value="AfterSales-Return"></el-option>
@@ -681,7 +681,7 @@ export default {
         if(row.isEditing){
           const targetObject = this.shipMethodOptions.find(item => item.smCode == row.shippingMethod)
           row.shippingMethodCn = targetObject ? targetObject.smNameCn :  ''
-          
+
           updateBillListApi(row).then(res => {
             this.$message.success('更新成功')
             this.handleQuery()
