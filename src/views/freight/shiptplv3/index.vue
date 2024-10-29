@@ -7,7 +7,7 @@
 
       <el-form-item label="渠道" prop="channel">
         <div class="block">
-          <el-cascader size="small" v-model="queryParams.channelCodes" style="width:300px;" ref="searchChannelRef"  :show-all-levels="false" 
+          <el-cascader size="small" v-model="queryParams.channelCodes" style="width:300px;" ref="searchChannelRef"  :show-all-levels="false"
             :options="channelList" :props="props" filterable  collapse-tags clearable></el-cascader>
       </div>
         <!-- <el-input v-model="queryParams.channels" @click="connMerchant(null, true)" placeholder="请输入渠道编码" clearable size="small" /> -->
@@ -30,12 +30,12 @@
       <el-table-column label="序号" type="index" show-overflow-tooltip width="50" />
       <el-table-column label="运费模板名称" align="center" prop="name" min-width="100" :show-overflow-tooltip="true">
       </el-table-column>
-      <el-table-column label="计费方式" align="center" prop="tplType" min-width="100">
+      <el-table-column label="计费方式" align="center" prop="tplType" width="200">
         <template slot-scope="scope">
           <span>{{ parseDict(typeList, scope.row.tplType) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="物流商渠道" align="center" prop="channels" width="240">
+      <el-table-column label="物流商渠道" align="center" prop="channels" width="260">
         <template slot-scope="scope">
           <span @click="showTagDetail(scope.row)"
             :style="{ cursor: 'pointer', width: '100%', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }">
@@ -53,7 +53,7 @@
           <span>{{ parseTime(scope.row.gmtModified, "{y}-{m}-{d} {h}:{i}:{s}") }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" fixed="right" align="center" class-name="small-padding fixed-width" min-width="320">
+      <el-table-column label="操作" fixed="right" align="center" class-name="small-padding fixed-width" width="350">
         <template slot-scope="scope">
           <el-button class="confirmBtn" size="mini" type="text" @click="clkEditRate(scope.row.id)">编辑</el-button>
           <el-button class="confirmBtn" size="mini" type="text" @click="connMerchant(scope, false)">选择物流商渠道</el-button>
@@ -649,13 +649,13 @@ export default {
           }
           if (!exist) {
             if (el.region != '') {
-              this.calcList[i].regionList.push({ region: el.region, zip: el.zip });              
+              this.calcList[i].regionList.push({ region: el.region, zip: el.zip });
             }
           }
           return;
         }
       }
-      this.calcList.push({ countryCode: el.countryCode, regionType: el.regionType, countryCn: el.countryCn, 
+      this.calcList.push({ countryCode: el.countryCode, regionType: el.regionType, countryCn: el.countryCn,
         regionList: [{ region: el.region, zip: el.zip }] });
     },
     calcChangeCountry(val){

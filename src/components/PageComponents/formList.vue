@@ -189,7 +189,7 @@
             :span="obj.span || 24"
           >
             <el-form-item :label="obj.label" :prop="obj.name">
-              <image-upload
+              <imgUpload
                 :disabled="isEdit || obj.editAble"
                 :is-show-tip="false"
                 :limit="obj.limit || 1"
@@ -413,12 +413,12 @@
         </template>
       </el-row>
     </el-form>
-    <get-location
-      :getPositionFlag="getLocationFlag"
-      :mapLocaPoint="mapLocaPoint"
-      @close="closePosition"
-      @getLocation="getLocation"
-    />
+<!--    <getLocation-->
+<!--      :getPositionFlag="getLocationFlag"-->
+<!--      :mapLocaPoint="mapLocaPoint"-->
+<!--      @close="closePosition"-->
+<!--      @getLocation="getLocation"-->
+<!--    />-->
     <!-- <get-location
       :getPositionFlag="getLocationNameFlag"
       @close="closePosition"
@@ -428,21 +428,23 @@
 </template>
 
 <script>
-import newUpload from "@/components/FileUpload/newUpload";
+import newUpload from "./newUpload.vue";
+import imgUpload from "@/components/ImgUpload/index.vue";
 import Treeselect from "@riophae/vue-treeselect";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 import request from "@/utils/request";
-import { rulesType } from "@/utils/rulesType";
-import { rulesInputType } from "@/utils/rulesInputType";
-import getLocation from "@/views/components/getLocation/index";
-import editor from '@/components/Editor/index'
+import { rulesType } from "./rulesType";
+import { rulesInputType } from "./rulesInputType";
+// import getLocation from "./getLocation/index";
+import Editor from '@/components/Editor/index'
 export default {
   name: "FormSubmit",
   components: {
     Treeselect,
     newUpload,
-    getLocation,
-    editor
+    imgUpload,
+    // getLocation,
+    Editor
   },
   filters: {},
   props: {
@@ -563,6 +565,9 @@ export default {
             max: obj.max,
             min: obj.min,
           });
+          if(obj.labelType == 8 && !obj.hidden) {
+            formData[key] = obj.default || null;
+          }
           if (obj.labelType == 2) {
             this.$nextTick(() => {
               this.getSelectData(obj);
@@ -743,6 +748,11 @@ export default {
       });
       return data;
     },
+    // 表单重置
+    resetFormList(){
+      this.$refs.formEl.resetFields()
+    },
+
     validateField(val) {
       val && this.$refs.formEl.validateField([val]);
     },

@@ -125,6 +125,11 @@ export const constantRoutes = [
     path: '/titsearch-demo',
     component: (resolve) => require(['@/views/fjtest/index'], resolve),
     hidden: true,
+  },
+  {
+    path: '/form-demo',
+    component: (resolve) => require(['@/views/fjtest/form-demo.vue'], resolve),
+    hidden: true,
   }
 
 
