@@ -14,7 +14,7 @@
         <el-input size="small" style="width: 280px;" v-model="formData.merchantCode" clearable placeholder="请输入用户名"></el-input>
       </el-form-item>
       <el-form-item label="店铺" prop="storeIds">
-        <el-select size="small" style="width: 280px;" v-model="formData.storeIds" clearable fllterable multiple placeholder="请选择店铺">
+        <el-select size="small" style="width: 280px;" v-model="formData.storeIds" clearable filterable multiple placeholder="请选择店铺">
           <el-option
             v-for="item in storeOptions"
             :key="item.id"

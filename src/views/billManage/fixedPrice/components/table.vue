@@ -130,7 +130,7 @@
             <div v-if="scope.row.isEditing">
               <el-input size="mini" style="width: 80px;" v-model="editInfo.shippingCost"
               type="number" @input="updateShippingCostProfitRate(scope.row)"></el-input>
-              <p>{{ scope.row.shippingCostCalc }} * (1 + {{ editInfo.shippingCostProfit }} %) *
+              <p>{{ scope.row.shippingCostCalc }} * (1 + {{ editInfo.shippingCostProfit }} %) /
               {{ scope.row.rate }}</p>
               <p>
                 利润率：
@@ -147,7 +147,7 @@
             <div v-else>
               <p>{{ scope.row.shippingCost }}
                 <span class="afterChange" v-if="scope.row.shippingCostChange!=null">改为：{{ scope.row.shippingCostChange }}</span></p>
-              <p>{{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfit }} %) *
+              <p>{{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfit }} %) /
                 {{ scope.row.rate }}</p>
               <p>
                 利润率：

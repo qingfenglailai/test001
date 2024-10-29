@@ -258,8 +258,18 @@
 
     <el-dialog title="选择物流商渠道" :visible.sync="isShowChannel">
       <div class="block"  style="height:400px;">
-        <el-cascader-panel v-model="channelValue" ref="channelRef"  style="width: 100%;height:400px;"
-        :options="channelList" :props="props" filterable :filter-method="channelFilterMethod" clearable></el-cascader-panel>
+        <!-- <el-input
+      placeholder="请输入搜索内容"
+      v-model="channelSearchText"
+      clearable
+      @clear="handleClear"
+      @input="handleInput"
+    >
+    </el-input> -->
+        <!-- <el-cascader-panel v-model="channelValue" ref="channelRef"  style="width: 100%;height:400px;"
+        :options="channelList" :props="props" filterable :filter-method="channelFilterMethod" clearable></el-cascader-panel> -->
+        <el-cascader v-model="channelValue" ref="channelRef"  style="width: 100%;"
+        :options="channelList" :props="props" filterable :filter-method="channelFilterMethod" collapse-tags clearable></el-cascader>
       </div>
       <span slot="footer" class="dialog-footer">
         <el-button @click="handleCloseChannel">取 消</el-button>
@@ -504,6 +514,7 @@ export default {
       calc: { region: '', zip: '', tplId: '', weight: '', countryCode: '', result: '' },
       editRow: null,
       channelValue: [],
+      channelSearchText: '',
       subFormDate: {dtEnd: ''},
       //当前点击的未来模板数据
       subCopyRow: null,
@@ -569,9 +580,17 @@ export default {
       document.body.removeChild(a); //下载完成移除元素
       window.URL.revokeObjectURL(href); //释放掉blob对象
     },
-    channelFilterMethod(value, option) {
-      // 过滤方法
-      return option.label.indexOf(value) !== -1;
+    handleClear() {
+      this.channelValue = [];
+      this.$refs.channelRef.dropDownVisible = false;
+    },
+    handleInput(value) {
+      if (!value) {
+        this.handleClear();
+      }
+    },
+    channelFilterMethod(node, keyword) {
+      return node.text.toLowerCase().indexOf(keyword.toLowerCase()) !== -1;
     },
     changeTpl() {
       if (this.formDate.id > 0) {
@@ -636,13 +655,16 @@ export default {
         this.channelValue = [];
       }
       this.isShowChannel = true;
+      if(this.$refs.channelRef !=null && this.$refs.channelRef != undefined){
+        this.$refs.channelRef.dropDownVisible = true;
+      }
     },
     reduceCalc(el) {
       for (let i = 0; i < this.calcList.length; i++) {
         if (this.calcList[i].countryCode == el.countryCode) {
           var exist = false;
           for (let j = 0; j < this.calcList[i].regionList.length; j++) {
-            if (this.calcList[i].regionList[j].region == el.region) {
+            if (this.calcList[i].regionList[j].region == el.region) { 
               exist = true;
               continue;
             }
@@ -1259,5 +1281,8 @@ export default {
 }
 ::v-deep .el-cascader-menu__list{
   width: 400px;
+}
+::v-deep .el-cascader-menu__wrap{
+  height: 380px;
 }
 </style>
