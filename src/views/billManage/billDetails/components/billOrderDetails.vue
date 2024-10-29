@@ -485,7 +485,6 @@ import { billOrderApi,abandonBillApi,activeBillApi,reCalcApi,fixedPriceGenerateA
 import { listMerchantApi, listStoreApi,listShipTplApi,listShippingMethodApi } from "@/api/pub/pubApi"
 import SyncOrdersDialog from './syncOrdersDialog'
 import CreateBillDialog from './createBillDialog'
-import { log } from 'mathjs';
 
 export default {
     components: {
