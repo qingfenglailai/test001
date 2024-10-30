@@ -189,10 +189,11 @@
 
         <el-table-column type="selection"  fixed="left" width="55"></el-table-column>
         <el-table-column label="客户"  align="center" prop="cusCode" width="120" :show-overflow-tooltip="true"/>
-        <el-table-column label="订单|平台单号"  align="center" width="200" :show-overflow-tooltip="true">
+        <el-table-column label="订单|平台单号|售后"  align="center" width="200" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <span>{{scope.row.orderNo}}</span><br/>
-            <span>{{scope.row.outerOrderNo}}</span>
+            <span>{{scope.row.outerOrderNo}}</span><br/>
+            <span>{{scope.row.afterSaleOrderNo}}</span>
           </template>
         </el-table-column>
         <el-table-column label="店铺|别名"  align="center" width="200" :show-overflow-tooltip="true">
@@ -504,7 +505,7 @@ export default {
           types: '', // 结算类型
           // skuType: '1', // 1:库存sku 2.平台sku
           storeIds: '',
-          orderNoType: '1', // 1:订单号，2物流单号，3 平台单号，4库存sku，5平台sku
+          orderNoType: '1', // 1:订单号，2物流单号，3 平台单号，4库存sku，5平台sku 6.售后单号
           isFirstAppear: '',
           shipTplIds: '',
           shippingMethods: '',
@@ -530,7 +531,8 @@ export default {
           { label: '物流单号', command: '2'},
           { label: '平台单号', command: '3'},
           { label: '仓库SKU', command: '4'},
-          { label: '平台SKU', command: '5' }
+          { label: '平台SKU', command: '5' },
+          // { label: '售后单号', command: '6' },
         ],
         selectTimeTypes:[
           { label: '审核时间', command: '1'},

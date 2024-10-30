@@ -5,7 +5,7 @@
   <!-- <div style="margin-top: 6px;">
     <el-form :model="queryParams" ref="queryForm" :inline="true" label-width="80px">
       <el-form-item label="客户" prop="cusIds">
-        <el-select v-model="queryParams.cusIds" placeholder="请选择客户" clearable multiple filterable size="small" >
+        <el-select v-model="queryParams.cusId" placeholder="请选择客户" clearable multiple filterable size="small" >
           <el-option
             v-for="item in merchantOptions"
             :key="item.id"
@@ -14,8 +14,8 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="转介绍客户" prop="hhh" label-width="90px">
-        <el-select v-model="queryParams.hhh" placeholder="请选择客户" clearable multiple filterable size="small" >
+      <el-form-item label="转介绍客户" prop="cusIdFroms" label-width="90px">
+        <el-select v-model="queryParams.cusIdFrom" placeholder="请选择客户" clearable multiple filterable size="small" >
           <el-option
             v-for="item in merchantOptions"
             :key="item.id"
@@ -24,18 +24,37 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="创建时间" prop="hhh">
-        <el-date-picker
-          v-model="dateRange"
-          type="daterange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          value-format="yyyy-MM-dd"
-          size="small"
-          style="width: 240px"
-        />
-      </el-form-item>
+      <el-form-item >
+          <el-row>
+            <el-col :span="8">
+              <el-dropdown @command="(cmd,...args) => this.handleCommand(cmd,'dateTimeType' )">
+              <span class="el-dropdown-link">
+               {{labelObj.dateTimeType }}<i class="el-icon-arrow-down el-icon--right"></i>
+              </span>
+                <el-dropdown-menu slot="dropdown">
+                  <el-dropdown-item
+                    v-for="item in selectTimeTypes"
+                    :key="item.command"
+                    :command="item">
+                    {{ item.label }}
+                  </el-dropdown-item>
+                </el-dropdown-menu>
+              </el-dropdown>
+            </el-col>
+            <el-col :span="16">
+              <el-date-picker
+                v-model="dateRange"
+                size="small"
+                style="width: 230px"
+                value-format="yyyy-MM-dd"
+                type="daterange"
+                range-separator="-"
+                start-placeholder="开始日期"
+                end-placeholder="结束日期"
+              ></el-date-picker>
+            </el-col>
+          </el-row>
+        </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -61,28 +80,28 @@
       >
       <el-table-column type="selection"  fixed="left" width="55"></el-table-column>
       <el-table-column label="客户"  align="center" prop="cusCode" width="120" :show-overflow-tooltip="true"/>
-      <el-table-column label="转介绍客户"  align="center" prop="hhh" width="120" :show-overflow-tooltip="true"/>
-      <el-table-column label="币种"  align="center" prop="hhh" width="120" :show-overflow-tooltip="true"/>
-      <el-table-column label="消费金额" align="center" width="220">
+      <el-table-column label="转介绍客户"  align="center" prop="cusCodeFrom" width="120" :show-overflow-tooltip="true"/>
+      <el-table-column label="币种"  align="center" prop="currency" width="120" :show-overflow-tooltip="true"/>
+      <el-table-column label="消费金额" align="center" width="220" prop="consumptionAmount">
+        <template slot-scope="{ row }">
+          
+        </template> 
+      </el-table-column>
+      <el-table-column label="佣金算法" align="center" width="220" prop="belongMethod">
         <template slot-scope="{ row }">
         
         </template> 
       </el-table-column>
-      <el-table-column label="佣金算法" align="center" width="220">
+      <el-table-column label="佣金" align="center" width="220" prop=commissionAmount>
         <template slot-scope="{ row }">
-        
-        </template> 
-      </el-table-column>
-      <el-table-column label="佣金" align="center" width="220">
-        <template slot-scope="{ row }">
-        
+          {{row.commissionAmount}}
         </template> 
       </el-table-column>
       <el-table-column label="创建时间" align="center" prop="hhh" width="220" :show-overflow-tooltip="true"/>
       <el-table-column label="状态"  align="center" prop="status"/>
-      <el-table-column label="账单批次号"  align="center" prop="hhh" width="180" :show-overflow-tooltip="true"/>
-      <el-table-column label="对账财务"  align="center" prop="hhh" width="120" :show-overflow-tooltip="true"/>
-      <el-table-column label="账单生成时间" align="center" prop="hhh" width="220" :show-overflow-tooltip="true"/>
+      <el-table-column label="账单批次号"  align="center" prop="commissionGroupNo" width="180" :show-overflow-tooltip="true"/>
+      <el-table-column label="对账财务"  align="center" prop="billBy" width="120" :show-overflow-tooltip="true"/>
+      <el-table-column label="账单生成时间" align="center" prop="billAt" width="220" :show-overflow-tooltip="true"/>
       <el-table-column fixed="right" label="操作" align="center" width="200" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button v-show="!scope.row.isAbandon && !scope.row.billed" size="mini" type="text" @click="markInvalidHandle(scope.row.id)">标记无效</el-button>
@@ -102,6 +121,7 @@
 
 <script>
 import { listMerchantApi } from "@/api/pub/pubApi"
+import { billCommissionApi,abandonCommissionApi,activeCommissionApi,exportCommissionApi } from "@/api/billManage/billCommission"
 
 export default {
     data () {
@@ -111,7 +131,10 @@ export default {
           queryParams: {
             current: 1,
             size: 10,
-            status: ''
+            status: '',
+            cusIds: '',
+            cusIdFroms: '',
+            dateTimeType: '', // 1:创建时间 2账单时间，3 账单生成时间
           },
           activeName: '',
           cloneQueryParams: {},
@@ -119,32 +142,42 @@ export default {
           dateRange: [],
           merchantOptions: [],
           tableData:[
-            {cusCode: '1号选手', id: 1},
-            {cusCode: '2号选手', id: 2},
-            {cusCode: '2号选手', id: 3},
+            {cusCode: '1号选手', id: 1,commissionAmount: 888, cusCodeFrom: '1号推荐人'},
+            {cusCode: '2号选手', id: 2,commissionAmount: 999, cusCodeFrom: '2号推荐人'},
+            {cusCode: '2号选手', id: 3,commissionAmount: 666, cusCodeFrom: '3号推荐人'},
           ],
+          selectTimeTypes:[
+            { label: '创建时间', command: '1'},
+            { label: '账单时间', command: '2'},
+            { label: '账单生成时间', command: '3'}
+          ],
+        labelObj:{
+          dateTimeType: '创建时间',
+        },
         }
     },
     methods: {
       getList(){
         const params = { ...this.queryParams }
-        this.updateDateRange(params,'hhhTime','hhhTime1')
+        this.updateDateRange(params,'dateStart','dateEnd')
         for (const key in params) {
           if (params[key] == '') {
             delete params[key]
           }
         }
-        console.log(params,'调用分页接口')
+        // billCommissionApi(params).then(res => {
+        //   this.tableData = res.data
+        // })
       },
       handleQuery() {
         this.queryParams.current = 1
         this.getList()
       },
       resetQuery() {
-        this.resetForm("queryForm")
         this.dateRange = []
-        this.queryParams.hhhTime = ''
-        this.queryParams.hhhTime1 = ''
+        this.queryParams.dateStart = ''
+        this.queryParams.dateEnd = ''
+        this.labelObj.dateTimeType = '创建时间'
         this.queryParams =this._.cloneDeep(this.cloneQueryParams)
         this.handleQuery()
       },
@@ -157,12 +190,16 @@ export default {
         this.queryParams.status = tab._props.name
         this.handleQuery()
       },
+      handleCommand(command,p1){
+        this.labelObj[p1] = command.label
+        this.queryParams[p1] = command.command
+      },
       handleSelectionChange(data){
         this.multipleSelection = data.map(item => item.id).join(',')
       },
       generateBill(){
         const params = { ...this.queryParams }
-        this.updateDateRange(params,'hhhTime','hhhTime1')
+        this.updateDateRange(params,'dateStart','dateEnd')
         for (const key in params) {
           if (params[key] == '') {
             delete params[key]
@@ -210,7 +247,7 @@ export default {
       },
       exportBill(){
         const params = { ...this.queryParams }
-        this.updateDateRange(params,'hhhTime','hhhTime1')
+        this.updateDateRange(params,'dateStart','dateEnd')
         for (const key in params) {
           if (params[key] == '') {
             delete params[key]
@@ -245,6 +282,14 @@ export default {
 }
 </script>
 
-<style lang="less" scoped>
-
+<style lang="scss" scoped>
+.el-dropdown-link{
+  cursor: pointer;
+  font-size: 14px;
+  color: #606266;
+  font-weight: 700;
+  width: 110px;
+  display: inline-block;
+  text-align: right;
+}
 </style>
