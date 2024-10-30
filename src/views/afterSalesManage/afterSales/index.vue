@@ -122,7 +122,7 @@
       </el-form-item>
     </el-form>
     <!-- 操作按钮 -->
-     <div style="margin: 10px 0 30px 0;">
+     <div style="margin: 10px 0 30px 0;" ref="FunButtonConter">
        <el-button type="primary" plain  size="mini" @click="addAfterSalesOrders()">新增售后单</el-button>
        <!-- <el-button type="primary" plain  size="mini" @click="mulConfirm()">批量确认</el-button> -->
        <el-button type="primary" plain  size="mini" @click="mulExamine()">批量审核</el-button>
@@ -143,6 +143,7 @@
       v-loading="loading"
       :data="afterSalesList"
       ref="mainTableRef"
+      class="pagination-margin-bottom"
       @selection-change="handleSelectionChange"
       >
       <el-table-column type="selection"  fixed="left" width="55"></el-table-column>
@@ -221,13 +222,15 @@
     </el-table>
     <!-- 分页 -->
     <!-- <div style="background-color: #fff;width:100%;height:80px;position: fixed;bottom: -16px;right: 0; margin: 10px;z-index: 1000;"> -->
-    <pagination
-      v-show="total>0"
-      :total="total"
-      :page.sync="queryParams.current"
-      :limit.sync="queryParams.size"
-      @pagination="getList"
-    />
+    <div class="width100 fixpagenation">
+      <pagination
+        v-show="total>0"
+        :total="total"
+        :page.sync="queryParams.current"
+        :limit.sync="queryParams.size"
+        @pagination="getList"
+      />
+    </div>
      <!-- </div> -->
 
     <!-- 批量确认弹窗 -->
@@ -850,15 +853,16 @@ import { listAfterSalesApi,listAfterSalesReasonApi,updateAfterSalesReasonApi,aft
         confirmAfterSalesApi,importExcelApi,downloadExcelApi,updateTrackNoApi} from "@/api/afterSalesManage/afterSales";
 import { listMerchantApi, listStoreApi,listCurrencyApi} from "@/api/pub/pubApi";
 import { getToken } from "@/utils/auth";
+import {handleTableLRMove} from '@/utils/index'
 
 export default {
     data () {
       return {
         loading: false, // 加载
-        total: 10, // 总条数
+        total: 0, // 总条数
         queryParams: { // 查询参数
           current: 1,
-          size: 10,
+          size: 30,
           cusIds: '',
           deptTo: '',
           gmtCreateAfter: '',
@@ -1867,6 +1871,18 @@ export default {
         })
       },
 
+      // 页面监听滚动事件
+      handleBoxScroll() {
+        let boxMenuWidth = document.querySelector('.sidemenu-box').scrollWidth; // 吸顶元素高度
+        let boxOffsetTop = this.$refs.mainTableRef.$el.getBoundingClientRect().top; //实时距离顶部距离
+        this.$refs.FunButtonConter.style.left = (boxMenuWidth) + 'px';
+        if (boxOffsetTop <= 100) {
+          this.$refs.FunButtonConter.classList.add('button-fixed');
+        } else {
+          this.$refs.FunButtonConter.classList.remove('button-fixed');
+        }
+      },
+
     },
     computed: {
       statusText(){
@@ -1923,6 +1939,8 @@ export default {
     },
     mounted () {
       // window.addEventListener('scroll', this.handleScroll)
+      handleTableLRMove(this.$refs.mainTableRef);
+      window.addEventListener('scroll', this.handleBoxScroll);
     },
     watch: {
     'addBaseForm.resendType': function (newVal) {
@@ -1939,9 +1957,10 @@ export default {
       this.getReasonOptions()
       this.getList()
     },
-    // beforeDestroy() {
-    //   window.removeEventListener('scroll', this.handleScroll);
-    // },
+    destroyed() {
+      // window.removeEventListener('scroll', this.handleScroll);
+      window.removeEventListener('scroll', this.handleBoxScroll);
+    },
 }
 </script>
 
