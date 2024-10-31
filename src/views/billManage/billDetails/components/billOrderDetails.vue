@@ -532,7 +532,7 @@ export default {
           { label: '平台单号', command: '3'},
           { label: '仓库SKU', command: '4'},
           { label: '平台SKU', command: '5' },
-          // { label: '售后单号', command: '6' },
+          { label: '售后单号', command: '6' },
         ],
         selectTimeTypes:[
           { label: '审核时间', command: '1'},
