@@ -173,20 +173,18 @@
           <p v-if="scope.row.costStatus == 0 && !scope.row.isEditing" class="afterChange">改为：{{ scope.row.totalCostChange }}</p>
         </template>
       </el-table-column>
-      <el-table-column label="采购利润|利润率" align="center" width="220" :show-overflow-tooltip="true">
+      <!-- <el-table-column label="采购利润|利润率" align="center" width="220" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <p>{{ scope.row.buyProfit }}</p>
           <p>{{ scope.row.buyProfitPercent }} %</p>
         </template>
-      </el-table-column>
-      <el-table-column label="运费利润|利润率" align="center" width="220" :show-overflow-tooltip="true">
+      </el-table-column> -->
+      <!-- <el-table-column label="运费利润|利润率" align="center" width="220" :show-overflow-tooltip="true">
         <template slot-scope="scope">
-          <!-- <p>{{ scope.row.buyProfit }}</p> -->
           <p>{{scope.row.shipProfit}}</p>
           <p>{{scope.row.shipProfitPercent}} %</p>
-          <!-- <p>{{ scope.row.buyProfitPercent }}</p> -->
         </template>
-      </el-table-column>
+      </el-table-column> -->
       <el-table-column label="状态" prop="costStatusText" min-width="70px" show-overflow-tooltip>
       </el-table-column>
       <el-table-column label="修改人|修改时间" prop="gmtCreate" min-width="150px" show-overflow-tooltip>
