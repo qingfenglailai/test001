@@ -84,14 +84,14 @@
       <el-table-column label="币种"  align="center" prop="currency" width="120" :show-overflow-tooltip="true"/>
       <el-table-column label="消费金额" align="center" width="220" prop="consumptionAmount">
         <template slot-scope="{ row }">
-          <span>{{row.consumptionAmount}}</span>EUR<br/>
-          <span>笔数: {{row.orderCount}}</span>
+          <span>{{row.consumptionAmount}} </span>EUR<br/>
+          <span>笔数: {{row.orderCount}} </span>
         </template> 
       </el-table-column>
       <el-table-column label="佣金算法" align="center" width="220" prop="belongMethod">
         <template slot-scope="{ row }">
-          <span>账单消费金额 {{belongMethod}} %</span>
-          <span>每单固定金额 {{belongMethod}} USD </span>
+          <span v-if="row.hhhh == '1'">账单消费金额 {{row.belongMethod}} %</span>
+          <span v-else>每单固定金额 {{row.belongMethod}} USD </span>
         </template> 
       </el-table-column>
       <el-table-column label="佣金" align="center" width="220" prop=commissionAmount>
@@ -145,9 +145,9 @@ export default {
           dateRange: [],
           merchantOptions: [],
           tableData:[
-            {cusCode: '1号选手', id: 1,commissionAmount: 888, cusCodeFrom: '1号推荐人',orderCount: 100,consumptionAmount: 120, belongMethod: 2, belongType:'1'},
-            {cusCode: '2号选手', id: 2,commissionAmount: 999, cusCodeFrom: '2号推荐人',orderCount: 99,consumptionAmount: 80, belongMethod: 2, belongType:'2'},
-            {cusCode: '2号选手', id: 3,commissionAmount: 666, cusCodeFrom: '3号推荐人',orderCount: 88,consumptionAmount: 50, belongMethod: 2, belongType:'1'},
+            {cusCode: '1号选手', id: 1,commissionAmount: 888, cusCodeFrom: '1号推荐人',orderCount: 100,consumptionAmount: 120, belongMethod: 2, hhhh: 1},
+            {cusCode: '2号选手', id: 2,commissionAmount: 999, cusCodeFrom: '2号推荐人',orderCount: 99,consumptionAmount: 80, belongMethod: 2, hhhh: 2},
+            {cusCode: '2号选手', id: 3,commissionAmount: 666, cusCodeFrom: '3号推荐人',orderCount: 88,consumptionAmount: 50, belongMethod: 2,hhhh:1},
           ],
           selectTimeTypes:[
             { label: '创建时间', command: '1'},
