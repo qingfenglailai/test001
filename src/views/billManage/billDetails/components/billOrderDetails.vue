@@ -351,7 +351,7 @@
               style="width: 80px;"
               type="number"
               class="no-spinner"
-              v-model="scope.row.tax" @input="updateTaxRate(scope.row)" @blur="updateTaxRate(scope.row)"></el-input>
+              v-model="scope.row.tax" @input="updateTaxRate(scope.row)" @change="edit(scope.row)"></el-input>
             <span v-else>{{scope.row.tax}}</span>
             <p>税率：
               <el-input v-if="scope.row.isEditing"
@@ -359,7 +359,7 @@
                         style="width: 80px;"
                         type="number"
                         class="no-spinner"
-                        v-model="scope.row.taxRate" @input="updateTax(scope.row)" @blur="updateTax(scope.row)"></el-input>
+                        v-model="scope.row.taxRate" @input="updateTax(scope.row)" @change="edit(scope.row)"></el-input>
               <span v-else>{{scope.row.taxRate}}</span>
               <span>%</span>
             </p>
@@ -778,22 +778,20 @@ export default {
       // 税费计算
       updateTax(row) {
         if (!Number(row.declaredPrice) || !Number(row.taxRate) || !Number(row.taxExchangeRate)) return
-        row.tax = parseFloat(row.declaredPrice * row.taxRate / (row.taxExchangeRate*0.01)).toFixed(2)
+        row.tax =(parseFloat(row.declaredPrice) * parseFloat(row.taxRate) * 0.01/ parseFloat(row.taxExchangeRate)).toFixed(2)
       },
       updateTaxRate(row) {
         if (!Number(row.declaredPrice) || !Number(row.tax) || !Number(row.taxExchangeRate)) return
-        // row.taxRate = parseFloat(row.tax / (row.declaredPrice / row.taxExchangeRate*0.01)).toFixed(2)
-        row.taxRate = parseFloat(row.tax * (row.taxExchangeRate*0.01) / row.declaredPrice ).toFixed(2)
-        console.log(row.taxRate, '----')
+        row.taxRate  =(parseFloat(row.tax) * parseFloat(row.taxExchangeRate) *100 / parseFloat(row.declaredPrice)).toFixed(2)
       },
       // 运费计算
       updateShippingCost(row) {
         if (!Number(row.shippingCostCalc) || !Number(row.shippingExchangeRate)) return
-        row.shippingCost = parseFloat(row.shippingCostCalc * (1 + row.shippingCostProfitRate*0.01) / row.shippingExchangeRate).toFixed(2)
+        row.shippingCost = (parseFloat(row.shippingCostCalc) * (1 + parseFloat(row.shippingCostProfitRate) *0.01) / parseFloat(row.shippingExchangeRate)).toFixed(2)
       },
       updateShippingCostProfitRate(row){
         if (!Number(row.shippingCostCalc) || !Number(row.shippingCost) || !Number(row.shippingExchangeRate)) return
-        if(row.shippingCostCalc == 0 || row.shippingExchangeRate == 0){
+        if(Number(row.shippingCostCalc )== 0 || Number(row.shippingExchangeRate) == 0){
           row.shippingCostProfitRate = '0.0'
         } else {
           row.shippingCostProfitRate = (
