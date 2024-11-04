@@ -403,6 +403,9 @@ export function handleTableLRMove(refDom){
   let isDown = false;
   let startX, scrollLeft;
   tableBodyWrapper.addEventListener('mousedown', (e) => {
+    // 添加获取光标类型 当为编辑光标时禁止拖拽
+    let cType = e.target.tagName;
+    if(['INPUT'].includes(cType)) return;
     isDown = true;
     startX = e.pageX - tableBodyWrapper.offsetLeft;
     scrollLeft = tableBodyWrapper.scrollLeft;
@@ -418,6 +421,9 @@ export function handleTableLRMove(refDom){
   });
   tableBodyWrapper.addEventListener('mousemove', (e) => {
     if (!isDown) return;
+    // 添加获取光标类型 当为编辑光标时禁止拖拽
+    let cType = e.target.tagName;
+    if(['INPUT'].includes(cType)) return;
     e.preventDefault();
     const x = e.pageX - tableBodyWrapper.offsetLeft;
     const walk = (x - startX) * 1; // 控制滑动速度

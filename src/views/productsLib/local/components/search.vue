@@ -188,7 +188,6 @@ export default {
     listUser() {
       listUser().then(res => {
         this.userOptions = res.rows;
-        console.log("userOptions:", this.userOptions);
       });
     },
     productLocalLabelList() {

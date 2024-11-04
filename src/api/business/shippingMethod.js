@@ -37,3 +37,11 @@ export function syncShippingMethod() {
     method: 'post'
   })
 }
+
+// 获取发货渠道列表 tree
+export function getListByScCode() {
+  return request({
+    url: `/admin/shippingMethod/ListByScCode`,
+    method: 'get'
+  })
+}

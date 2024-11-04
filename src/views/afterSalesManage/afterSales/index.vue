@@ -48,7 +48,12 @@
         </el-select>
       </el-form-item>
       <el-form-item label="店铺" prop="storeCodeName">
-        <el-select v-model="queryParams.storeCodeName" placeholder="请选择店铺" clearable size="small" filterable multiple>
+        <el-select v-model="queryParams.storeCodeName" placeholder="请选择店铺" clearable size="small" filterable multiple
+                   remote
+                   reserve-keyword
+                   :remote-method="remoteMethod"
+                   :loading="storeLoading"
+        >
           <el-option
             v-for="item in storeOptions"
             :key="item.id"
@@ -319,7 +324,7 @@
           <span class="blueIcon"></span>
           基础信息
         </p>
-        <el-form :inline="true" :model="addBaseForm" label-width="115px" :rules="baseInfoRules" ref="baseInfoRuleFormRef">
+        <el-form :inline="true" :model="addBaseForm" label-width="115px" :rules="baseInfoRules" ref="baseInfoRuleFormRef" v-loading="formLoading">
           <el-row v-show="visibleType !== 'add'">
             <el-col :span="10">
               <el-form-item label="售后单号:" prop="type">
@@ -354,9 +359,14 @@
               </el-form-item>
             </el-col>
             <el-col :span="10">
-              <el-form-item label="店铺:" prop="storeId">
+              <el-form-item label="店铺222:" prop="storeId">
                 <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{addBaseForm.storeCodeName}} </span>
-                <el-select v-else v-model="addBaseForm.storeId" placeholder="请选择店铺" clearable size="small" filterable style="width: 250px;" @change="storeSelect">
+                <el-select v-else v-model="addBaseForm.storeId" placeholder="请选择店铺" clearable size="small" filterable style="width: 250px;"
+                           remote
+                           reserve-keyword
+                           :remote-method="remoteMethod"
+                           :loading="storeLoading"
+                           @change="storeSelect">
                   <el-option
                     v-for="item in storeOptions"
                     :key="item.id"
@@ -540,8 +550,8 @@
           style="width: 100%"
           show-summary
           :summary-method="getSummaries">
-          <el-table-column label="库存SKU" align="center" prop="stockSku" width="180" :show-overflow-tooltip="true" />
-          <el-table-column label="平台sku编码(虚拟SKU)" align="center" prop="platformSku" min-width="200" :show-overflow-tooltip="true" />
+          <el-table-column label="仓库SKU" align="center" prop="stockSku" width="180" :show-overflow-tooltip="true" />
+          <el-table-column label="平台SKU" align="center" prop="platformSku" min-width="200" :show-overflow-tooltip="true" />
           <el-table-column label="产品名称" align="center" prop="title" min-width="220" :show-overflow-tooltip="true"/>
           <el-table-column label="数量" align="center" prop="quantity"  width="120" >
             <template slot-scope="scope">
@@ -569,7 +579,7 @@
       <div v-show="addBaseForm.type == 'Redo' || addBaseForm.type == 'Resend'">
         <p class="dividerTitClass">
           <span class="blueIcon"></span>
-          订单信息变更
+          产品信息
         </p>
         <div style="padding:4px 20px 20px 50px;">
           <el-button v-show="visibleType == 'add' || visibleType == 'toBeConfirmed'" type="primary" plain size="mini" style="margin:0 0 15px 0;" @click="addPro">添加商品</el-button>
@@ -580,8 +590,8 @@
              show-summary
              :summary-method="getSummaries"
             >
-            <el-table-column label="库存SKU" align="center" prop="stockSku"  min-width="200" :show-overflow-tooltip="true"/>
-            <el-table-column label="平台SKU编码(虚拟SKU)" align="center"   prop="platformSku" width="220px" :show-overflow-tooltip="true"/>
+            <el-table-column label="仓库SKU" align="center" prop="stockSku"  min-width="200" :show-overflow-tooltip="true"/>
+            <el-table-column label="平台SKU" align="center"   prop="platformSku" width="220px" :show-overflow-tooltip="true"/>
             <el-table-column label="产品名称" align="center" prop="productName" min-width="220" :show-overflow-tooltip="true"/>
             <el-table-column label="数量" align="center" prop="quantity">
               <template slot-scope="scope">
@@ -649,7 +659,7 @@
         <!-- <el-form-item label="虚拟SKU" prop="platformSku">
           <el-input v-model="selectProForm.platformSku" placeholder="请输入虚拟SKU编码" clearable size="small" @keyup.enter.native="selectProQuery"/>
         </el-form-item> -->
-        <el-form-item label="库存SKU" prop="stockSku">
+        <el-form-item label="仓库SKU" prop="stockSku">
           <el-input v-model="selectProForm.stockSku" placeholder="请输入库存SKU" clearable size="small" @keyup.enter.native="selectProQuery"/>
         </el-form-item>
         <el-form-item>
@@ -662,7 +672,7 @@
         @selection-change="handleSelectionPro"
         ref="tableRef">
         <el-table-column type="selection" width="55"></el-table-column>
-        <el-table-column label="库存SKU" align="left" prop="stockSku" width="300" :show-overflow-tooltip="true"/>
+        <el-table-column label="仓库SKU" align="left" prop="stockSku" width="300" :show-overflow-tooltip="true"/>
         <!-- <el-table-column label="虚拟SKU/平台SKU" align="center" prop="platformSku" min-width="150" :show-overflow-tooltip="true"/> -->
         <el-table-column label="产品名称" align="left" prop="productName" min-width="150" :show-overflow-tooltip="true"/>
         <!-- <el-table-column label="数量" align="center" prop="quantity"/> -->
@@ -851,13 +861,15 @@ import { listAfterSalesApi,listAfterSalesReasonApi,updateAfterSalesReasonApi,aft
         reviewAfterSalesApi,exportAfterSalesApi,createOrUpdateAfterSalesApi,getCustomerListByShopIdApi,
         getOrderListByTradeNoApi,getOrderDetailApi,getInventoryApi,getAfterSalesDetailApi,getModalTypeApi,
         confirmAfterSalesApi,importExcelApi,downloadExcelApi,updateTrackNoApi} from "@/api/afterSalesManage/afterSales";
-import { listMerchantApi, listStoreApi,listCurrencyApi} from "@/api/pub/pubApi";
+import { listMerchantApi, listStoreApi, getListStoreApiByKey,listCurrencyApi} from "@/api/pub/pubApi";
 import { getToken } from "@/utils/auth";
 import {handleTableLRMove} from '@/utils/index'
 
 export default {
     data () {
       return {
+        formLoading: false, // 表单加载
+        storeLoading: false, // 店铺下拉加载
         loading: false, // 加载
         total: 0, // 总条数
         queryParams: { // 查询参数
@@ -1123,6 +1135,18 @@ export default {
           this.total = parseInt(res.data.total)
           this.loading = false
         });
+      },
+      // 店铺远程检索
+      remoteMethod(query) {
+        if (query !== '') {
+          this.storeLoading = true;
+        getListStoreApiByKey({key: query}).then(res => {
+          this.storeOptions = res.data
+          this.storeLoading = false
+        })
+        } else {
+          this.storeOptions = [];
+        }
       },
       // 获取店铺列表
       getStoreOptions(){
@@ -1683,6 +1707,7 @@ export default {
         if(this.addBaseForm.outerOrderNo.trim() == '') {
           return;
         }
+        this.formLoading = true;
         this.addBaseForm.orderNo = ''
         this.addBaseForm.trackNo = ''
         this.addBaseForm.originalTrackNo = ''
@@ -1695,6 +1720,7 @@ export default {
         this.numberParams.trackNo = this.addBaseForm.trackNo
         this.numberParams.originalTrackNo = this.addBaseForm.originalTrackNo
         getOrderListByTradeNoApi(this.numberParams).then(res => {
+          this.formLoading = false;
           if(res.data.length == 0){
             this.$message.warning('订单号不存在')
           } else if(res.data.length == 1) {
@@ -1719,12 +1745,15 @@ export default {
             }))
             this.orderConfirmVisible = true
           }
+        }).catch(err=>{
+          this.formLoading = false;
         })
       },
       orderNoBlur(){
         if(this.addBaseForm.orderNo.trim() == '') {
           return;
         }
+        this.formLoading = true;
         this.addBaseForm.outerOrderNo = ''
         this.addBaseForm.trackNo = ''
         this.addBaseForm.originalTrackNo = ''
@@ -1737,6 +1766,7 @@ export default {
         // this.numberParams.trackNo = this.addBaseForm.trackNo.trim()
         this.numberParams.originalTrackNo = this.addBaseForm.originalTrackNo.trim()
         getOrderListByTradeNoApi(this.numberParams).then(res => {
+          this.formLoading = false;
           if(res.data.length == 0) {
             this.$message.warning('订单号不存在')
           } else {
@@ -1752,6 +1782,8 @@ export default {
               this.orderConfirmVisible = false
             })
           }
+        }).catch(err=>{
+          this.formLoading = false;
         })
       },
       //
@@ -1953,7 +1985,7 @@ export default {
     },
     created () {
       this.getMerchantOptions()
-      this.getStoreOptions()
+      // this.getStoreOptions()
       this.getReasonOptions()
       this.getList()
     },

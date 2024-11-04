@@ -153,19 +153,25 @@
                   ></el-option>
                 </el-select>
                 <div class="sm-label">发货渠道</div>
-                <el-select
-                  class="sm-select"
-                  v-model="item.smCode"
-                  filterable
-                  size="small"
-                >
-                  <el-option
-                    :value="item.spCode"
-                    :label="item.spName"
-                    v-for="item in shippingMethodList"
-                    :key="item.spCode"
-                  ></el-option>
-                </el-select>
+                <el-cascader class="sm-select"
+                             v-model="item.smCode"
+                  placeholder="请选择发货渠道" :props="shippProps"
+                  :options="shippingMethodList"
+                  filterable></el-cascader>
+
+<!--                <el-select-->
+<!--                  class="sm-select"-->
+<!--                  v-model="item.smCode"-->
+<!--                  filterable-->
+<!--                  size="small"-->
+<!--                >-->
+<!--                  <el-option-->
+<!--                    :value="item.spCode"-->
+<!--                    :label="item.spName"-->
+<!--                    v-for="item in shippingMethodList"-->
+<!--                    :key="item.spCode"-->
+<!--                  ></el-option>-->
+<!--                </el-select>-->
                 <el-button
                   type="primary"
                   icon="el-icon-plus"
@@ -199,7 +205,9 @@
 <script>
 import CountryDialog from "@/components/CountryDialog/index.vue";
 import editMixins from "../editMixins";
-import { listShippingMethod } from "@/api/business/shippingMethod";
+import {
+  getListByScCode
+} from "@/api/business/shippingMethod";
 import { listCountry } from "@/api/product/country";
 export default {
   name: "QuotationInfo",
@@ -210,6 +218,11 @@ export default {
       countryDialogData: {
         show: false,
         data: []
+      },
+      shippProps:{
+        value:'smCode',
+        label:'smNameCn',
+        children:'shippingMethodDOList'
       },
       shippingMethodList: [],
       countrys: []
@@ -232,11 +245,21 @@ export default {
         this.countrys = res.data;
       });
     },
+
+    // 获取发货渠道列表 并组合为tree
     listShippingMethod() {
-      listShippingMethod().then(res => {
-        this.shippingMethodList = res.data || [];
-      });
+      // listShippingMethod().then(res => {
+      //   this.shippingMethodList = res.data || [];
+      // });
+      getListByScCode().then(response => {
+        // smCode，cmNameCn
+        this.shippingMethodList = response.data || [];
+      })
+
+
     },
+
+
     addShippingMethodRelation() {
       this.formData.shippingMethodRelation.push({
         smCode: "", //发货渠道编码
