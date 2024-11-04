@@ -748,6 +748,7 @@ export default {
           this.$message.success('订单重算中,请稍后刷新查看')
         }
         reCalcApi(this.multipleSelection).then(res => {
+          this.$message.success('订单重算成功')
         })
         this.$refs.mainTableRef.clearSelection()
       },
