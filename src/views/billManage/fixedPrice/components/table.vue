@@ -130,7 +130,8 @@
             <div v-if="scope.row.isEditing">
               <el-input size="mini" style="width: 80px;" v-model="editInfo.shippingCost"
               type="number" @input="updateShippingCostProfitRate(scope.row)"></el-input>
-              <p>{{ scope.row.shippingCostCalc }} * (1 + {{ editInfo.shippingCostProfit }} %) /
+              <!-- 运费试算 * (1 + 利润率 %) / 汇率 ) -->
+              <p>{{ editInfo.shipCalc }} * (100 + {{ editInfo.shippingCostProfit }} %) /
               {{ scope.row.rate }}</p>
               <p>
                 利润率：
@@ -147,7 +148,7 @@
             <div v-else>
               <p>{{ scope.row.shippingCost }}
                 <span class="afterChange" v-if="scope.row.shippingCostChange!=null">改为：{{ scope.row.shippingCostChange }}</span></p>
-              <p>{{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfit }} %) /
+              <p>{{ scope.row.shippingCostCalc }} * (100 + {{ scope.row.shippingCostProfit }} %) /
                 {{ scope.row.rate }}</p>
               <p>
                 利润率：
@@ -270,7 +271,8 @@ export default {
         customizedCost: null,
         tax: null,
         shippingCost: null,
-        shippingCostProfit: null
+        shippingCostProfit: null,
+        shipCalc: null
       },
       searchParams: {},
       costStatus: "-1",
@@ -335,12 +337,13 @@ export default {
       });
     },
     updateShippingCostProfitRate(row) {
-      if (row.shippingCostCalc == 0) {
+      var calc = this.editInfo.shipCalc;
+      if (calc <= 0) {
         this.$message.error("运费试算为0，不合法，请选择合适的运费模板");
         return;
       }
-      let shippingCostProfit = calculate.divide(parseFloat(this.editInfo.shippingCost), parseFloat(row.shippingCostCalc));
-      shippingCostProfit = calculate.divide(shippingCostProfit, parseFloat(row.rate));
+      let shippingCostProfit = calculate.divide(parseFloat(this.editInfo.shippingCost), parseFloat(calc));
+      shippingCostProfit = calculate.multiply(shippingCostProfit, parseFloat(row.rate));
       shippingCostProfit = calculate.multiply(shippingCostProfit, 100);
       shippingCostProfit = calculate.subtract(shippingCostProfit, 100);
       row.shippingCostProfit = shippingCostProfit.toFixed(2)
@@ -348,12 +351,16 @@ export default {
       console.log(this.editInfo.shippingCostProfit)
     },
     updateShippingCost(row) {
+      var calc = this.editInfo.shipCalc;
+      // debugger;
       // let shippingCost = parseFloat(row.shippingCostCalc) * (parseFloat(row.shippingCostProfit) + 100) * parseFloat(row.rate) / 100;
-      let shippingCost = calculate.multiply(parseFloat(row.shippingCostCalc), (parseFloat(this.editInfo.shippingCostProfit) + 100));
-      shippingCost = calculate.multiply(shippingCost, parseFloat(row.rate));
+      let shippingCost = calculate.multiply(parseFloat(calc), (parseFloat(this.editInfo.shippingCostProfit) + 100));
+      shippingCost = calculate.divide(shippingCost, parseFloat(row.rate));
       shippingCost = calculate.divide(shippingCost, 100);
       row.shippingCost = shippingCost.toFixed(2);
       this.editInfo.shippingCost = shippingCost.toFixed(2);
+      var r = calc * (100 + parseFloat(this.editInfo.shippingCostProfit)) / (100 * row.rate)
+      console.log(this.editInfo.shippingCost ,r)
     },
     convertDt(date, isEnd) {
       if (date == null || date == '') {
@@ -513,6 +520,8 @@ export default {
         this.editInfo.tax = row.taxChange != null? row.taxChange: row.tax;
         this.editInfo.shippingCost = row.shippingCostChange != null? row.shippingCostChange: row.shippingCost;
         this.editInfo.shippingCostProfit = row.shippingCostProfitChange != null? row.shippingCostProfitChange: row.shippingCostProfit;
+        debugger;
+        this.editInfo.shipCalc = row.costStatus == 0? row.shippingCostCalcChange: row.shippingCostCalc;
     },
     importRefreshSearch(flag){
       console.log('importRefreshSearch', flag)
