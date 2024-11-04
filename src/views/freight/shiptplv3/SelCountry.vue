@@ -55,6 +55,19 @@
             </el-input>
           </template>
         </el-table-column>
+        <el-table-column key="20" label="进位制(kg)" align="center" prop="carryBit" min-width="100">
+          <template slot-scope="scope">
+            <el-input type="number" placeholder="请输入内容" v-model="scope.row.carryBit">
+            </el-input>
+          </template>
+        </el-table-column>
+        <el-table-column key="21" label="最低计费重(kg)" align="center" prop="minWeight" min-width="120">
+          <template slot-scope="scope">
+            <el-input type="number" placeholder="请输入内容" v-model="scope.row.minWeight">
+            </el-input>
+          </template>
+        </el-table-column>
+        
         <el-table-column key="2" label="首重(kg)" v-if="tplType == 0" align="center" prop="firstWeight" min-width="100">
           <template slot-scope="scope">
             <el-input type="number" placeholder="请输入内容" v-model="scope.row.firstWeight">
@@ -238,7 +251,9 @@ export default {
         totalAreaFee: '',
         discount: '',
         registerFee: '',
-        otherFee: ''
+        otherFee: '',
+        carryBit: '',
+        minWeight: ''
       })
       if (this.weightList.length > 1) {
         for (let i = 0; i < this.weightList.length - 1; i++) {
@@ -287,6 +302,8 @@ export default {
             zipArea: el.zipArea.trim(),
             weightBegin: elm.weightBegin == ''? '0': elm.weightBegin,
             weightEnd: elm.weightEnd == ''? '0': elm.weightEnd,
+            carryBit: elm.carryBit == ''? '0': elm.carryBit,
+            minWeight: elm.minWeight == ''? '0': elm.minWeight,
             firstWeight: elm.firstWeight == ''? '0': elm.firstWeight,
             firstWeightFee: elm.firstWeightFee == ''? '0': elm.firstWeightFee,
             stepWeight: elm.stepWeight == ''? '0': elm.stepWeight,

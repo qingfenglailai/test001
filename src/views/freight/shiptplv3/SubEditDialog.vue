@@ -78,6 +78,8 @@
                   {{ scope.row.weightBegin }} - {{ scope.row.weightEnd }}
                 </template>
               </el-table-column>
+              <el-table-column key="20" label="进位制(KG)" align="center" prop="carryBit" min-width="100" />
+              <el-table-column key="21" label="最低计费重(KG)" align="center" prop="minWeight" min-width="120" />
               <el-table-column  key="4" v-if="formDate.tplType == 0" label="首重/首重费用" align="center" prop="firstWeight" min-width="100">
                 <template slot-scope="scope">
                   {{ scope.row.firstWeight }} / {{ scope.row.firstWeightFee }}

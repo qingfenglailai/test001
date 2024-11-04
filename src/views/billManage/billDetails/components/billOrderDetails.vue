@@ -189,10 +189,11 @@
 
         <el-table-column type="selection"  fixed="left" width="55"></el-table-column>
         <el-table-column label="客户"  align="center" prop="cusCode" width="120" :show-overflow-tooltip="true"/>
-        <el-table-column label="订单|平台单号"  align="center" width="200" :show-overflow-tooltip="true">
+        <el-table-column label="订单|平台单号|售后"  align="center" width="200" :show-overflow-tooltip="true">
           <template slot-scope="scope">
             <span>{{scope.row.orderNo}}</span><br/>
-            <span>{{scope.row.outerOrderNo}}</span>
+            <span>{{scope.row.outerOrderNo}}</span><br/>
+            <span>{{scope.row.afterSaleOrderNo}}</span>
           </template>
         </el-table-column>
         <el-table-column label="店铺|别名"  align="center" width="200" :show-overflow-tooltip="true">
@@ -350,7 +351,7 @@
               style="width: 80px;"
               type="number"
               class="no-spinner"
-              v-model="scope.row.tax" @input="updateTaxRate(scope.row)" @blur="updateTaxRate(scope.row)"></el-input>
+              v-model="scope.row.tax" @input="updateTaxRate(scope.row)" @change="edit(scope.row)"></el-input>
             <span v-else>{{scope.row.tax}}</span>
             <p>税率：
               <el-input v-if="scope.row.isEditing"
@@ -358,7 +359,7 @@
                         style="width: 80px;"
                         type="number"
                         class="no-spinner"
-                        v-model="scope.row.taxRate" @input="updateTax(scope.row)" @blur="updateTax(scope.row)"></el-input>
+                        v-model="scope.row.taxRate" @input="updateTax(scope.row)" @change="edit(scope.row)"></el-input>
               <span v-else>{{scope.row.taxRate}}</span>
               <span>%</span>
             </p>
@@ -504,7 +505,7 @@ export default {
           types: '', // 结算类型
           // skuType: '1', // 1:库存sku 2.平台sku
           storeIds: '',
-          orderNoType: '1', // 1:订单号，2物流单号，3 平台单号，4库存sku，5平台sku
+          orderNoType: '1', // 1:订单号，2物流单号，3 平台单号，4库存sku，5平台sku 6.售后单号
           isFirstAppear: '',
           shipTplIds: '',
           shippingMethods: '',
@@ -530,7 +531,8 @@ export default {
           { label: '物流单号', command: '2'},
           { label: '平台单号', command: '3'},
           { label: '仓库SKU', command: '4'},
-          { label: '平台SKU', command: '5' }
+          { label: '平台SKU', command: '5' },
+          { label: '售后单号', command: '6' },
         ],
         selectTimeTypes:[
           { label: '审核时间', command: '1'},
@@ -776,22 +778,20 @@ export default {
       // 税费计算
       updateTax(row) {
         if (!Number(row.declaredPrice) || !Number(row.taxRate) || !Number(row.taxExchangeRate)) return
-        row.tax = parseFloat(row.declaredPrice * row.taxRate / (row.taxExchangeRate*0.01)).toFixed(2)
+        row.tax =(parseFloat(row.declaredPrice) * parseFloat(row.taxRate) * 0.01/ parseFloat(row.taxExchangeRate)).toFixed(2)
       },
       updateTaxRate(row) {
         if (!Number(row.declaredPrice) || !Number(row.tax) || !Number(row.taxExchangeRate)) return
-        // row.taxRate = parseFloat(row.tax / (row.declaredPrice / row.taxExchangeRate*0.01)).toFixed(2)
-        row.taxRate = parseFloat(row.tax * (row.taxExchangeRate*0.01) / row.declaredPrice ).toFixed(2)
-        console.log(row.taxRate, '----')
+        row.taxRate  =(parseFloat(row.tax) * parseFloat(row.taxExchangeRate) *100 / parseFloat(row.declaredPrice)).toFixed(2)
       },
       // 运费计算
       updateShippingCost(row) {
         if (!Number(row.shippingCostCalc) || !Number(row.shippingExchangeRate)) return
-        row.shippingCost = parseFloat(row.shippingCostCalc * (1 + row.shippingCostProfitRate*0.01) / row.shippingExchangeRate).toFixed(2)
+        row.shippingCost = (parseFloat(row.shippingCostCalc) * (1 + parseFloat(row.shippingCostProfitRate) *0.01) / parseFloat(row.shippingExchangeRate)).toFixed(2)
       },
       updateShippingCostProfitRate(row){
         if (!Number(row.shippingCostCalc) || !Number(row.shippingCost) || !Number(row.shippingExchangeRate)) return
-        if(row.shippingCostCalc == 0 || row.shippingExchangeRate == 0){
+        if(Number(row.shippingCostCalc )== 0 || Number(row.shippingExchangeRate) == 0){
           row.shippingCostProfitRate = '0.0'
         } else {
           row.shippingCostProfitRate = (
