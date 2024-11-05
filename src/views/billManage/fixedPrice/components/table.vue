@@ -16,7 +16,7 @@
     </el-tabs>
     <el-table v-loading="tableLoading" ref="table" :data="tableData" :max-height="maxHeight"
       @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="50">
+      <el-table-column type="selection" width="50" fixed="left">
       </el-table-column>
       <el-table-column label="客户" prop="cusName" min-width="140px" show-overflow-tooltip>
       </el-table-column>
