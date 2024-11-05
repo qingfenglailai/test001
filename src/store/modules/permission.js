@@ -24,6 +24,12 @@ const permission = {
       return new Promise(resolve => {
         // 向后端请求路由数据
         getRouters().then(res => {
+          res.data.forEach(item => {
+            item.children.forEach(item2 => {
+              if (item2.name == 'Local/edit') item2.meta.activeMenu = '/productsLib/local'
+            })
+          })
+          // console.log(res.data,'路由2')
           const sdata = JSON.parse(JSON.stringify(res.data))
           const rdata = JSON.parse(JSON.stringify(res.data))
           const sidebarRoutes = filterAsyncRouter(sdata)
