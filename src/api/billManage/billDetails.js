@@ -1,0 +1,84 @@
+import request from '@/utils/request'
+
+// 查询结算订单明细列表分页
+export function billOrderApi(query) {
+  return request({
+    url: '/admin/billOrder/page',
+    method: 'get',
+    params: query
+  })
+}
+
+// 标记无效
+export function abandonBillApi(ids) {
+  return request({
+    url: `/admin/billOrder/abandon/${ids}`,
+    method: 'post'
+  })
+}
+// 激活结算
+export function activeBillApi(ids) {
+  return request({
+    url: `/admin/billOrder/active/${ids}`,
+    method: 'post'
+  })
+}
+// 生成账单
+export function createBillApi(data) {
+  return request({
+    url: '/admin/billOrder/createBill',
+    method: 'post',
+    data:data
+  })
+}
+// 导出
+export function exportBillApi(query) {
+  return request({
+    url: '/admin/billOrder/export',
+    method: 'get',
+    params: query,
+    responseType: 'blob'
+  })
+}
+
+// 生成一口价模版
+export function fixedPriceGenerateApi(ids) {
+  return request({
+    url: `/admin/billOrder/fixedPriceGenerate/${ids}`,
+    method: 'post'
+  })
+}
+// 手动重算
+export function reCalcApi(ids) {
+  return request({
+    url: `/admin/billOrder/reCalc/${ids}`,
+    method: 'post',
+    timeout: 0
+  })
+}
+// 手动同步订单
+export function syncBillApi(data) {
+  return request({
+    url: '/admin/billOrder/sync',
+    method: 'post',
+    data:data,
+    timeout: 600000
+  })
+}
+
+// 更新订单
+export function updateOrderApi(ids) {
+  return request({
+    url: `/admin/billOrder/updateOrder/${ids}`,
+    method: 'post'
+  })
+}
+
+// 更新列表编辑数据
+export function updateBillListApi(data) {
+  return request({
+    url: '/admin/billOrder/update',
+    method: 'post',
+    data:data
+  })
+}

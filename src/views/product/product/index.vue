@@ -2,9 +2,8 @@
   <div class="app-container" @paste="handlePaste">
     <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" label-width="68px">
       <div style="position:relative;float:left;">
-        
         <el-form-item label="商品名称" prop="name">
-          <el-input v-model="queryParams.name" placeholder="请输入商品名称" clearable size="small" style="width:300px;"
+          <el-input v-model="queryParams.name" placeholder="请输入商品名称" clearable size="small" style="width:280px;vertical-align: baseline;"
              @keyup.enter.native="handleQuery">
              <template slot="append">
               <el-tooltip popper-class="changetooltip" effect="light" content="Ctrl+V 粘贴图片，可快速传图到搜索"
@@ -19,7 +18,7 @@
           <div class="up-arrow  up-arrow1"></div>
           <div class="picInner">
             <div style="width: 200px; float:left;margin-left:36px;margin-bottom: 10px;">
-              <el-image style="width: 170px; height: auto;margin-top:10px;" :src="imageUrl" :fit="fit"></el-image>
+              <el-image style="width: 170px; height: auto;margin-top:10px;" :src="imageUrl" :fit="contain"></el-image>
             </div>
             <i class="el-icon-circle-close" ref="searchImgIcon" style="font-size:24px;cursor:pointer;color:#409eff;"
               @click="btnClosImg()"></i>
@@ -34,11 +33,22 @@
           @keyup.enter.native="handleQuery" />
       </el-form-item>
       <el-form-item label="商品状态" prop="isShow">
-        <el-select v-model="queryParams.isShow" placeholder="" clearable>
+        <el-select v-model="queryParams.isShow" placeholder="" clearable size="small">
           <el-option label="全部" value=""></el-option>
           <el-option label="未上架" value="0"></el-option>
           <el-option label="已上架" value="1"></el-option>
         </el-select>
+      </el-form-item>
+      <el-form-item label="1688链接" prop="urlExpiredFlag" label-width="78px" >
+        <el-select v-model="queryParams.urlExpiredFlag" placeholder="" clearable size="small">
+          <el-option label="全部" value=""></el-option>
+          <el-option label="未失效" value="0"></el-option>
+          <el-option label="已失效" value="1"></el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label=""  prop="sourceUrl">
+        <el-input v-model="queryParams.sourceUrl" placeholder="请输入1688产品链接" clearable size="small"
+          @keyup.enter.native="handleQuery" />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -47,7 +57,7 @@
 
     </el-form>
     <el-row :gutter="10" class="mb8">
-      <el-image v-show="picSearchResultShow" style="width: 100px;height:auto;border-radius: 4px;margin: 6px;" :src="imageUrl" :fit="fit"></el-image>
+      <el-image v-show="picSearchResultShow" style="width: 100px;height:auto;border-radius: 4px;margin: 6px;" :src="imageUrl" :fit="contain"></el-image>
     </el-row>
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
@@ -114,6 +124,7 @@
         <template slot-scope="scope">
           <el-link type="success" v-show="scope.row.sourceUrl!=''" :href="scope.row.sourceUrl"
             target="_blank">原链</el-link>
+          <span v-show="scope.row.urlExpiredFlag" style="color: rgb(245, 108, 108);"> (链接已失效) </span>
           <!-- <el-button
             style="margin-left:10px"
             size="mini"
@@ -639,6 +650,7 @@ export default {
         size: 10,
         name: null,
         isShow:'',
+        urlExpiredFlag:''
       },
       // 表单参数
       form: {

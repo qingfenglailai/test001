@@ -89,7 +89,7 @@ export const constantRoutes = [
         path: 'type/data/:dictId(\\d+)',
         component: (resolve) => require(['@/views/system/dict/data'], resolve),
         name: 'Data',
-        meta: { title: '字典数据', icon: '' }
+        meta: { title: '字典数据', icon: '', activeMenu: '/system/dict' }
       }
     ]
   },
@@ -118,7 +118,21 @@ export const constantRoutes = [
         meta: { title: '修改生成配置' }
       }
     ]
+  },
+
+  //fengji
+  {
+    path: '/titsearch-demo',
+    component: (resolve) => require(['@/views/fjtest/index'], resolve),
+    hidden: true,
+  },
+  {
+    path: '/form-demo',
+    component: (resolve) => require(['@/views/fjtest/form-demo.vue'], resolve),
+    hidden: true,
   }
+
+
 ]
 
 export default new Router({

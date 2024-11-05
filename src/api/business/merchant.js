@@ -86,3 +86,13 @@ export function subOrderApi(id) {
     method: 'post'
   })
 }
+
+// 新增商户信息接口
+
+export function addMerchantApi(data) {
+  return request({
+    url: '/admin/merchant/add ',
+    method: 'post',
+    data: data
+  })
+}

@@ -1,13 +1,14 @@
 'use strict'
 const path = require('path')
 const defaultSettings = require('./src/settings.js')
+// const WorkboxPlugin = require('workbox-webpack-plugin')
 
 function resolve(dir) {
   return path.join(__dirname, dir)
 }
 var webpack = require('webpack')
 const name = defaultSettings.title || '民光管理系统' // 标题
-
+const timeStamp= new Date().getTime() // 给打包文件增加的时间戳
 const port = process.env.port || process.env.npm_config_port || 1024 // 端口
 
 // vue.config.js 配置说明
@@ -23,7 +24,8 @@ module.exports = {
   // 用于放置生成的静态资源 (js、css、img、fonts) 的；（项目打包之后，静态资源会放在这个文件夹下）
   assetsDir: 'static',
   // 是否开启eslint保存检测，有效值：ture | false | 'error'
-  lintOnSave: process.env.NODE_ENV === 'development',
+  // lintOnSave: process.env.NODE_ENV === 'development',
+  lintOnSave: false,
   // 如果你不需要生产环境的 source map，可以将其设置为 false 以加速生产环境构建。
   productionSourceMap: false,
   // webpack-dev-server 相关配置
@@ -46,6 +48,13 @@ module.exports = {
     },
     disableHostCheck: true
   },
+  // 输出 添加时间戳到打包编译后的css文件名称
+  css: {
+    extract: {
+      filename: `assert/css/[name].${timeStamp}.css`,
+      chunkFilename: `assert/css/css[name].${timeStamp}.css`
+    },
+  },
   configureWebpack: {
     name: name,
     resolve: {
@@ -53,16 +62,64 @@ module.exports = {
         '@': resolve('src')
       }
     },
+    output: { // 输出 添加时间戳到打包编译后的js文件名称
+      filename: `assert/js/js[name].${timeStamp}.js`,
+      chunkFilename: `assert/js/js[name].${timeStamp}.js`,
+    },
     plugins: [
       new webpack.ProvidePlugin({
         'window.Quill': 'quill/dist/quill.js',
         'Quill': 'quill/dist/quill.js'
       }),
+      // // 添加 Workbox 插件
+      // new WorkboxPlugin.GenerateSW({
+      //     clientsClaim: true,
+      //     skipWaiting: true,
+      //     runtimeCaching: [
+      //       {
+      //         urlPattern: /^https:\/\/fonts\.googleapis\.com/,
+      //         handler: 'CacheFirst',
+      //         options: {
+      //           cacheName: 'google-fonts-stylesheets',
+      //           expiration: {
+      //             maxEntries: 30,
+      //             maxAgeSeconds: 30 * 24 * 60 * 60 // 30 Days
+      //           }
+      //         }
+      //       },
+      //       {
+      //         urlPattern: /^https:\/\/fonts\.gstatic\.com/,
+      //         handler: 'CacheFirst',
+      //         options: {
+      //           cacheName: 'google-fonts-webfonts',
+      //           expiration: {
+      //             maxEntries: 30,
+      //             maxAgeSeconds: 30 * 24 * 60 * 60 // 30 Days
+      //           }
+      //         }
+      //       },
+      //       {
+      //         urlPattern: /^https:\/\/cdnjs\.cloudflare\.com/,
+      //         handler: 'CacheFirst',
+      //         options: {
+      //           cacheName: 'cdn-assets',
+      //           expiration: {
+      //             maxEntries: 30,
+      //             maxAgeSeconds: 30 * 24 * 60 * 60 // 30 Days
+      //           }
+      //         }
+      //       }
+      //     ]
+      // })
     ]
   },
   chainWebpack(config) {
     config.plugins.delete('preload') // TODO: need test
     config.plugins.delete('prefetch') // TODO: need test
+
+     // 确保 service-worker.js 不被打包
+    //  config.entry('service-worker').add('./service-worker.js').end()
+    //  config.module.rule('service-worker').test(/service-worker\.js$/).use('null-loader').loader('null-loader')
 
     // set svg-sprite-loader
     config.module
@@ -117,6 +174,23 @@ module.exports = {
               }
             })
           config.optimization.runtimeChunk('single'),
+
+          // 添加版本号配置
+          // config.output.filename('[name].[contenthash].js');
+          // config.output.chunkFilename('[name].[contenthash].js');
+          // config.output.assetModuleFilename('[name].[contenthash][ext]');
+
+          // 更新 HTML 文件中的引用
+          // config.plugin('html').tap(args => {
+          //   return [{
+          //     ...args[0],
+          //     templateParameters: {
+          //       ...args[0].templateParameters,
+          //       version: process.env.VUE_APP_VERSION || Date.now()
+          //     }
+          //   }]
+          // }),
+
           {
              from: path.resolve(__dirname, './public/robots.txt'), //防爬虫文件
              to: './', //到根目录下

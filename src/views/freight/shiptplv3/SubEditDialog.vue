@@ -54,7 +54,7 @@
             条件设置 运费=(首重费用+ (包裹重量-首重) / 续重单位重量 * 单价 + 挂号费) * 折扣 + 其他费用
           </span>
           <span v-else>
-            条件设置 运费= (总费用 + 挂号费) * 折扣 + 其他费用
+            条件设置 运费= (费用(RMB/KG)*包裹重量 + 挂号费) * 折扣 + 其他费用
           </span>
           <div>
             <el-table v-loading="subLoading" :data="myWeightList" height="300px">
@@ -78,6 +78,8 @@
                   {{ scope.row.weightBegin }} - {{ scope.row.weightEnd }}
                 </template>
               </el-table-column>
+              <el-table-column key="20" label="进位制(KG)" align="center" prop="carryBit" min-width="100" />
+              <el-table-column key="21" label="最低计费重(KG)" align="center" prop="minWeight" min-width="120" />
               <el-table-column  key="4" v-if="formDate.tplType == 0" label="首重/首重费用" align="center" prop="firstWeight" min-width="100">
                 <template slot-scope="scope">
                   {{ scope.row.firstWeight }} / {{ scope.row.firstWeightFee }}
@@ -88,7 +90,7 @@
                   {{ scope.row.stepWeight }} / {{ scope.row.stepWeightFee }}
                 </template>
               </el-table-column>
-              <el-table-column  key="6" v-if="formDate.tplType == 1" label="总费用" align="center" prop="totalAreaFee"
+              <el-table-column  key="6" v-if="formDate.tplType == 1" label="费用(RMB/KG)" align="center" prop="totalAreaFee"
                 min-width="100">
                 <template slot-scope="scope">
                   {{ scope.row.totalAreaFee }}

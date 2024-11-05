@@ -2,6 +2,17 @@ import Vue from 'vue'
 import Lodash from 'lodash'
 
 import Cookies from 'js-cookie'
+// import '/service-worker' // 注册 Service Worker
+
+// if ('serviceWorker' in navigator) {
+//   window.addEventListener('load', () => {
+//     navigator.serviceWorker.register('/service-worker.js').then(registration => {
+//       console.log('Service Worker registered:', registration);
+//     }).catch(error => {
+//       console.error('Service Worker registration failed:', error);
+//     });
+//   });
+// }
 
 import Element from 'element-ui'
 import './assets/styles/element-variables.scss'
@@ -20,7 +31,8 @@ import './assets/icons' // icon
 import './permission' // permission control
 import { getDicts } from "@/api/system/dict/data";
 import { getConfigKey } from "@/api/system/config";
-import { parseTime, resetForm, addDateRange, selectDictLabel, selectDictLabels, download,downloadNew,exportFile, handleTree } from "@/utils/rice";
+import { parseTime, resetForm, addDateRange, selectDictLabel, selectDictLabels, download,downloadNew,
+  exportFile,checkRequiredFields,convertArraysToStrings,updateDateRange, handleTree } from "@/utils/rice";
 import Pagination from "@/components/Pagination";
 // 自定义表格工具扩展
 import RightToolbar from "@/components/RightToolbar"
@@ -36,6 +48,9 @@ Vue.prototype.selectDictLabels = selectDictLabels
 Vue.prototype.download = download
 Vue.prototype.downloadNew = downloadNew
 Vue.prototype.exportFile = exportFile
+Vue.prototype.checkRequiredFields = checkRequiredFields
+Vue.prototype.convertArraysToStrings = convertArraysToStrings
+Vue.prototype.updateDateRange = updateDateRange
 Vue.prototype.handleTree = handleTree
 Vue.prototype._ = Lodash // Lodash 全局
 

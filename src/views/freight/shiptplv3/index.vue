@@ -7,7 +7,7 @@
 
       <el-form-item label="渠道" prop="channel">
         <div class="block">
-          <el-cascader size="small" v-model="queryParams.channelCodes" style="width:300px;" ref="searchChannelRef"  :show-all-levels="false" 
+          <el-cascader size="small" v-model="queryParams.channelCodes" style="width:300px;" ref="searchChannelRef"  :show-all-levels="false"
             :options="channelList" :props="props" filterable  collapse-tags clearable></el-cascader>
       </div>
         <!-- <el-input v-model="queryParams.channels" @click="connMerchant(null, true)" placeholder="请输入渠道编码" clearable size="small" /> -->
@@ -30,12 +30,12 @@
       <el-table-column label="序号" type="index" show-overflow-tooltip width="50" />
       <el-table-column label="运费模板名称" align="center" prop="name" min-width="100" :show-overflow-tooltip="true">
       </el-table-column>
-      <el-table-column label="计费方式" align="center" prop="tplType" min-width="100">
+      <el-table-column label="计费方式" align="center" prop="tplType" width="200">
         <template slot-scope="scope">
           <span>{{ parseDict(typeList, scope.row.tplType) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="物流商渠道" align="center" prop="channels" width="240">
+      <el-table-column label="物流商渠道" align="center" prop="channels" width="260">
         <template slot-scope="scope">
           <span @click="showTagDetail(scope.row)"
             :style="{ cursor: 'pointer', width: '100%', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }">
@@ -53,7 +53,7 @@
           <span>{{ parseTime(scope.row.gmtModified, "{y}-{m}-{d} {h}:{i}:{s}") }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" fixed="right" align="center" class-name="small-padding fixed-width" min-width="320">
+      <el-table-column label="操作" fixed="right" align="center" class-name="small-padding fixed-width" width="350">
         <template slot-scope="scope">
           <el-button class="confirmBtn" size="mini" type="text" @click="clkEditRate(scope.row.id)">编辑</el-button>
           <el-button class="confirmBtn" size="mini" type="text" @click="connMerchant(scope, false)">选择物流商渠道</el-button>
@@ -128,7 +128,7 @@
                 条件设置 运费=(首重费用+ (包裹重量-首重) / 续重单位重量 * 单价 + 挂号费) * 折扣 + 其他费用
               </span>
               <span v-else>
-                条件设置 运费= (总费用 + 挂号费) * 折扣 + 其他费用
+                条件设置 运费= (费用(RMB/KG)*重量 + 挂号费) * 折扣 + 其他费用
               </span>
               </div>
               <el-button type="primary" plain icon="el-icon-plus" size="mini" style="margin-bottom:10px;"
@@ -155,6 +155,8 @@
                       {{ scope.row.weightBegin }} - {{ scope.row.weightEnd }}
                     </template>
                   </el-table-column>
+                  <el-table-column key="carryBit" label="进位制(KG)" align="center" prop="carryBit" min-width="100" />
+                  <el-table-column key="minWeight" label="最低计费重(KG)" align="center" prop="minWeight" min-width="120" />
                   <el-table-column key="4" v-if="formDate.tplType == 0" label="首重/首重费用" align="center"
                     prop="firstWeight" min-width="200">
                     <template slot-scope="scope">
@@ -167,7 +169,7 @@
                       {{ scope.row.stepWeight }} / {{ scope.row.stepWeightFee }}
                     </template>
                   </el-table-column>
-                  <el-table-column key="6" v-if="formDate.tplType == 1" label="总费用" align="center" prop="totalAreaFee"
+                  <el-table-column key="6" v-if="formDate.tplType == 1" label="费用(RMB/KG)" align="center" prop="totalAreaFee"
                     min-width="100">
                     <template slot-scope="scope">
                       {{ scope.row.totalAreaFee }}
@@ -258,8 +260,18 @@
 
     <el-dialog title="选择物流商渠道" :visible.sync="isShowChannel">
       <div class="block"  style="height:400px;">
-        <el-cascader-panel v-model="channelValue" ref="channelRef"  style="width: 100%;height:400px;"
-        :options="channelList" :props="props" filterable :filter-method="channelFilterMethod" clearable></el-cascader-panel>
+        <!-- <el-input
+      placeholder="请输入搜索内容"
+      v-model="channelSearchText"
+      clearable
+      @clear="handleClear"
+      @input="handleInput"
+    >
+    </el-input> -->
+        <!-- <el-cascader-panel v-model="channelValue" ref="channelRef"  style="width: 100%;height:400px;"
+        :options="channelList" :props="props" filterable :filter-method="channelFilterMethod" clearable></el-cascader-panel> -->
+        <el-cascader v-model="channelValue" ref="channelRef"  style="width: 100%;"
+        :options="channelList" :props="props" filterable :filter-method="channelFilterMethod" collapse-tags clearable></el-cascader>
       </div>
       <span slot="footer" class="dialog-footer">
         <el-button @click="handleCloseChannel">取 消</el-button>
@@ -504,6 +516,7 @@ export default {
       calc: { region: '', zip: '', tplId: '', weight: '', countryCode: '', result: '' },
       editRow: null,
       channelValue: [],
+      channelSearchText: '',
       subFormDate: {dtEnd: ''},
       //当前点击的未来模板数据
       subCopyRow: null,
@@ -569,9 +582,17 @@ export default {
       document.body.removeChild(a); //下载完成移除元素
       window.URL.revokeObjectURL(href); //释放掉blob对象
     },
-    channelFilterMethod(value, option) {
-      // 过滤方法
-      return option.label.indexOf(value) !== -1;
+    handleClear() {
+      this.channelValue = [];
+      this.$refs.channelRef.dropDownVisible = false;
+    },
+    handleInput(value) {
+      if (!value) {
+        this.handleClear();
+      }
+    },
+    channelFilterMethod(node, keyword) {
+      return node.text.toLowerCase().indexOf(keyword.toLowerCase()) !== -1;
     },
     changeTpl() {
       if (this.formDate.id > 0) {
@@ -636,26 +657,29 @@ export default {
         this.channelValue = [];
       }
       this.isShowChannel = true;
+      if(this.$refs.channelRef !=null && this.$refs.channelRef != undefined){
+        this.$refs.channelRef.dropDownVisible = true;
+      }
     },
     reduceCalc(el) {
       for (let i = 0; i < this.calcList.length; i++) {
         if (this.calcList[i].countryCode == el.countryCode) {
           var exist = false;
           for (let j = 0; j < this.calcList[i].regionList.length; j++) {
-            if (this.calcList[i].regionList[j].region == el.region) {
+            if (this.calcList[i].regionList[j].region == el.region) { 
               exist = true;
               continue;
             }
           }
           if (!exist) {
             if (el.region != '') {
-              this.calcList[i].regionList.push({ region: el.region, zip: el.zip });              
+              this.calcList[i].regionList.push({ region: el.region, zip: el.zip });
             }
           }
           return;
         }
       }
-      this.calcList.push({ countryCode: el.countryCode, regionType: el.regionType, countryCn: el.countryCn, 
+      this.calcList.push({ countryCode: el.countryCode, regionType: el.regionType, countryCn: el.countryCn,
         regionList: [{ region: el.region, zip: el.zip }] });
     },
     calcChangeCountry(val){
@@ -999,6 +1023,25 @@ export default {
       this.title = "修改运费模板";
       // this.currentId = scope.row.id;
       await getshipTplV3(id).then(response => {
+        this.subTplList = response.data.subTpl;
+        var t = this.subTplList.filter(m=>m.useStatus==1);
+        if (t.length>0) {
+          this.activeSubEdit(t[0].id)
+        }else{
+          this.formDate = response.data;
+          if (!!this.formDate.dtBegin) {
+            this.formDate.dtBegin = moment(this.formDate.dtBegin, 'YYYY-MM-DD');
+          }
+          if (!!this.formDate.dtEnd) {
+            this.formDate.dtEnd =  moment(this.formDate.dtEnd, 'YYYY-MM-DD');
+          }
+          this.myWeightList = this.formDate.details;
+        }
+      });
+      this.open = true;
+    },
+    async activeSubEdit(id){
+      await getshipTplV3(id).then(response => {
         this.formDate = response.data;
         if (!!this.formDate.dtBegin) {
           this.formDate.dtBegin = moment(this.formDate.dtBegin, 'YYYY-MM-DD');
@@ -1007,9 +1050,8 @@ export default {
           this.formDate.dtEnd =  moment(this.formDate.dtEnd, 'YYYY-MM-DD');
         }
         this.myWeightList = this.formDate.details;
-        this.subTplList = this.formDate.subTpl;
+        // this.subTplList = this.formDate.subTpl;
       });
-      this.open = true;
     },
     /** 查询列表 */
     async getList() {
@@ -1241,5 +1283,8 @@ export default {
 }
 ::v-deep .el-cascader-menu__list{
   width: 400px;
+}
+::v-deep .el-cascader-menu__wrap{
+  height: 380px;
 }
 </style>

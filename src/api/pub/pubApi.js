@@ -3,7 +3,7 @@ import request from '@/utils/request'
 // 获取商户列表数据
 export function listMerchantApi() {
   return request({
-    url: '/admin/merchant/listActive',
+    url: '/system/customer/getCustomerList',
     method: 'get',
   })
 }
@@ -20,6 +20,22 @@ export function listStoreApi() {
 export function listCurrencyApi(storeId) {
   return request({
     url: `/system/customer/getDefaultCurrencyByStoreId?storeId=${storeId}`,
+    method: 'get',
+  })
+}
+
+// 运费模板
+export function listShipTplApi() {
+  return request({
+    url: '/system/shipTplV3/all',
+    method: 'get',
+  })
+}
+
+// 查询运输方式下拉接口  
+export function listShippingMethodApi() {
+  return request({
+    url: '/admin/shippingMethod/listAll',
     method: 'get',
   })
 }

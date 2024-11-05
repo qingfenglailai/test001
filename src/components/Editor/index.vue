@@ -13,7 +13,7 @@
 </template>
 
 <script>
-import { uploadImage } from "@/api/system/notice";
+// import { uploadImage } from "@/api/system/notice";
 import Quill from "quill";
 import "quill/dist/quill.core.css";
 import "quill/dist/quill.snow.css";
@@ -22,7 +22,8 @@ import { ImageDrop } from "quill-image-drop-module";
 import ImageResize from "quill-image-resize-module";
 Quill.register("modules/imageDrop", ImageDrop);
 Quill.register("modules/imageResize", ImageResize);
-import { container, ImageExtend, QuillWatch } from "quill-image-extend-module";
+// import { container, ImageExtend, QuillWatch } from "quill-image-extend-module";
+import { ImageExtend } from "quill-image-extend-module";
 
 import { getPolicy } from "@/api/system/image.js";
 import axios from "axios";

@@ -1,0 +1,93 @@
+import request from "@/utils/request";
+
+///更新
+export function systemFixedPriceUpdate(data) {
+  return request({
+    url: "system/fixedPrice",
+    method: "put",
+    data
+  });
+}
+
+///删除
+export function systemFixedPriceDelete(query) {
+  return request({
+    url: "system/fixedPrice/delete",
+    method: "get",
+    params: query
+  });
+}
+
+///不开单分页
+export function systemFixedPricePage(data) {
+  return request({
+    url: "system/fixedPrice/page",
+    method: "post",
+    data
+  });
+}
+
+///当行修改费用
+export function systemFixedPriceChangeFee(data) {
+  return request({
+    url: "system/fixedPrice/changeFee",
+    method: "post",
+    data
+  });
+}
+
+///确认
+export function systemFixedPriceConfirmOrder(id) {
+  return request({
+    url: "system/fixedPrice/confirmOrder/" + id,
+    method: "get"
+  });
+}
+///标记取消
+export function systemFixedPriceCancelOrder(id) {
+  return request({
+    url: "system/fixedPrice/cancelOrder/" + id,
+    method: "get"
+  });
+}
+///取消改价
+export function systemFixedPriceCancelChangeFee(id) {
+  return request({
+    url: "system/fixedPrice/cancelChangeFee/" + id,
+    method: "get"
+  });
+}
+
+// batchUpdate 批量修改报价
+export function systemFixedPriceBatchUpdate(data) {
+  return request({
+    url: "system/fixedPrice/batchUpdate",
+    method: "post",
+    data
+  });
+}
+
+export function systemFixedPriceBatchUpdateTpl(data) {
+  return request({
+    url: "system/fixedPrice/batchUpdateTpl",
+    method: "post",
+    data
+  });
+}
+
+export function exportTemplateTpl() {
+  return request({
+    url: "/system/fixedPrice/templateExport" ,
+    method: "get",
+    responseType: "blob", //必须要加 不加的话会出问题 转化失败或者请求乱码 下面的代码都无效
+  });
+}
+
+export function exportTpl(data) {
+  return request({
+    url: "/system/fixedPrice/export" ,
+    method: "post",
+    data,
+    responseType: "blob", //必须要加 不加的话会出问题 转化失败或者请求乱码 下面的代码都无效
+  });
+}

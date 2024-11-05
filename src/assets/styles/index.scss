@@ -189,3 +189,48 @@ aside {
 .multiselect--active {
   z-index: 1000 !important;
 }
+
+/**************************************   fengj ***************************************************/
+.width100{
+  width: 100% !important;
+}
+.height100{
+  height: 100% !important;
+}
+.display-inline-block{
+  display: inline-block;
+}
+//table距离底部高度(用于分页悬浮时,底部占位)
+.pagination-margin-bottom{
+  margin-bottom: 65px;
+}
+// 分页悬浮
+.fixpagenation{
+  position: fixed !important;
+  height: 60px;
+  bottom: 0;
+  right: 10px;
+  z-index: 999;
+  background: #f0f1f5;
+  box-sizing: border-box;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .12), 0 0 6px rgba(0, 0, 0, .04);
+  .pagination-container{
+    height: 100%;
+    margin-top: 0;
+  }
+}
+// 操作按钮吸顶悬浮
+.button-fixed{
+  position: fixed;
+  //left: 200px;
+  top: 0;
+  z-index: 999;
+  background: #FFFFFF;
+  box-sizing: border-box;
+  padding-top: 10px;
+  padding-left: 8px;
+  height: 50px;
+  width: 100%;
+  margin: 0 !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .12), 0 0 6px rgba(0, 0, 0, .04);
+}

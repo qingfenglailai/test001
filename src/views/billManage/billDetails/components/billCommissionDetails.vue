@@ -1,0 +1,298 @@
+<template>
+  <div>
+    佣金结算明细
+  </div>
+  <!-- <div style="margin-top: 6px;">
+    <el-form :model="queryParams" ref="queryForm" :inline="true" label-width="80px">
+      <el-form-item label="客户" prop="cusIds">
+        <el-select v-model="queryParams.cusId" placeholder="请选择客户" clearable multiple filterable size="small" >
+          <el-option
+            v-for="item in merchantOptions"
+            :key="item.id"
+            :label="item.cusCode"
+            :value="item.id"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="转介绍客户" prop="cusIdFroms" label-width="90px">
+        <el-select v-model="queryParams.cusIdFrom" placeholder="请选择客户" clearable multiple filterable size="small" >
+          <el-option
+            v-for="item in merchantOptions"
+            :key="item.id"
+            :label="item.cusCode"
+            :value="item.id"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item >
+          <el-row>
+            <el-col :span="8">
+              <el-dropdown @command="(cmd,...args) => this.handleCommand(cmd,'dateTimeType' )">
+              <span class="el-dropdown-link">
+               {{labelObj.dateTimeType }}<i class="el-icon-arrow-down el-icon--right"></i>
+              </span>
+                <el-dropdown-menu slot="dropdown">
+                  <el-dropdown-item
+                    v-for="item in selectTimeTypes"
+                    :key="item.command"
+                    :command="item">
+                    {{ item.label }}
+                  </el-dropdown-item>
+                </el-dropdown-menu>
+              </el-dropdown>
+            </el-col>
+            <el-col :span="16">
+              <el-date-picker
+                v-model="dateRange"
+                size="small"
+                style="width: 230px"
+                value-format="yyyy-MM-dd"
+                type="daterange"
+                range-separator="-"
+                start-placeholder="开始日期"
+                end-placeholder="结束日期"
+              ></el-date-picker>
+            </el-col>
+          </el-row>
+        </el-form-item>
+      <el-form-item>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+      </el-form-item>
+    </el-form>
+    <div style="margin: 0 0 10px 0;">
+      <el-button type="primary" plain  size="mini" @click="generateBill">生成账单</el-button>
+      <el-button type="primary" plain  size="mini" @click="markInvalidHandle(multipleSelection)">标记无效</el-button>
+      <el-button type="primary" plain  size="mini" @click="exportBill">导出</el-button>
+    </div>
+    <el-tabs v-model="activeName" @tab-click="handleClick">
+      <el-tab-pane label="全部" name=""></el-tab-pane>
+      <el-tab-pane label="已结算" name="1"></el-tab-pane>
+      <el-tab-pane label="已完结" name="2"> </el-tab-pane>
+      <el-tab-pane label="无效" name="3"></el-tab-pane>
+    </el-tabs>
+    <el-table 
+      v-loading="loading" 
+      :data="tableData" 
+      ref="mainTableRef"
+      max-height="700px"
+      @selection-change="handleSelectionChange"
+      >
+      <el-table-column type="selection"  fixed="left" width="55"></el-table-column>
+      <el-table-column label="客户"  align="center" prop="cusCode" width="120" :show-overflow-tooltip="true"/>
+      <el-table-column label="转介绍客户"  align="center" prop="cusCodeFrom" width="120" :show-overflow-tooltip="true"/>
+      <el-table-column label="币种"  align="center" prop="currency" width="120" :show-overflow-tooltip="true"/>
+      <el-table-column label="消费金额" align="center" width="220" prop="consumptionAmount">
+        <template slot-scope="{ row }">
+          <span>{{row.consumptionAmount}} </span>EUR<br/>
+          <span>笔数: {{row.orderCount}} </span>
+        </template> 
+      </el-table-column>
+      <el-table-column label="佣金算法" align="center" width="220" prop="belongMethod">
+        <template slot-scope="{ row }">
+          <span v-if="row.hhhh == '1'">账单消费金额 {{row.belongMethod}} %</span>
+          <span v-else>每单固定金额 {{row.belongMethod}} USD </span>
+        </template> 
+      </el-table-column>
+      <el-table-column label="佣金" align="center" width="220" prop=commissionAmount>
+        <template slot-scope="{ row }">
+         <span>{{row.commissionAmount}}</span><br/>
+         <span>{{row.exchangeRate}}</span>
+        </template> 
+      </el-table-column>
+      <el-table-column label="创建时间" align="center" prop="hhh" width="220" :show-overflow-tooltip="true"/>
+      <el-table-column label="状态"  align="center" prop="status"/>
+      <el-table-column label="账单批次号"  align="center" prop="commissionGroupNo" width="180" :show-overflow-tooltip="true"/>
+      <el-table-column label="对账财务"  align="center" prop="billBy" width="120" :show-overflow-tooltip="true"/>
+      <el-table-column label="账单生成时间" align="center" prop="billAt" width="220" :show-overflow-tooltip="true"/>
+      <el-table-column fixed="right" label="操作" align="center" width="200" class-name="small-padding fixed-width">
+        <template slot-scope="scope">
+          <el-button v-show="!scope.row.isAbandon && !scope.row.billed" size="mini" type="text" @click="markInvalidHandle(scope.row.id)">标记无效</el-button>
+          <el-button v-show="scope.row.isAbandon" size="mini" type="text" @click="activateSettlementHandle(scope.row.id)">激活结算</el-button>
+        </template> 
+      </el-table-column>
+    </el-table>
+    <pagination
+      v-show="total>0"
+      :total="total"
+      :page.sync="queryParams.current"
+      :limit.sync="queryParams.size"
+      @pagination="getList"
+    />
+  </div> -->
+</template>
+
+<script>
+import { listMerchantApi } from "@/api/pub/pubApi"
+import { billCommissionApi,abandonCommissionApi,activeCommissionApi,exportCommissionApi } from "@/api/billManage/billCommission"
+
+export default {
+    data () {
+        return {
+          loading: false,
+          total: 1,
+          queryParams: {
+            current: 1,
+            size: 10,
+            status: '',
+            cusIds: '',
+            cusIdFroms: '',
+            dateTimeType: '', // 1:创建时间 2账单时间，3 账单生成时间
+          },
+          activeName: '',
+          cloneQueryParams: {},
+          multipleSelection:[],
+          dateRange: [],
+          merchantOptions: [],
+          tableData:[
+            {cusCode: '1号选手', id: 1,commissionAmount: 888, cusCodeFrom: '1号推荐人',orderCount: 100,consumptionAmount: 120, belongMethod: 2, hhhh: 1},
+            {cusCode: '2号选手', id: 2,commissionAmount: 999, cusCodeFrom: '2号推荐人',orderCount: 99,consumptionAmount: 80, belongMethod: 2, hhhh: 2},
+            {cusCode: '2号选手', id: 3,commissionAmount: 666, cusCodeFrom: '3号推荐人',orderCount: 88,consumptionAmount: 50, belongMethod: 2,hhhh:1},
+          ],
+          selectTimeTypes:[
+            { label: '创建时间', command: '1'},
+            { label: '账单时间', command: '2'},
+            { label: '账单生成时间', command: '3'}
+          ],
+        labelObj:{
+          dateTimeType: '创建时间',
+        },
+        }
+    },
+    methods: {
+      getList(){
+        const params = { ...this.queryParams }
+        this.updateDateRange(params,'dateStart','dateEnd')
+        for (const key in params) {
+          if (params[key] == '') {
+            delete params[key]
+          }
+        }
+        // billCommissionApi(params).then(res => {
+        //   this.tableData = res.data
+        // })
+      },
+      handleQuery() {
+        this.queryParams.current = 1
+        this.getList()
+      },
+      resetQuery() {
+        this.dateRange = []
+        this.queryParams.dateStart = ''
+        this.queryParams.dateEnd = ''
+        this.labelObj.dateTimeType = '创建时间'
+        this.queryParams =this._.cloneDeep(this.cloneQueryParams)
+        this.handleQuery()
+      },
+      getMerchantOptions(){
+        listMerchantApi().then(res => {
+          this.merchantOptions = res.data
+        })
+      },
+      handleClick(tab){
+        this.queryParams.status = tab._props.name
+        this.handleQuery()
+      },
+      handleCommand(command,p1){
+        this.labelObj[p1] = command.label
+        this.queryParams[p1] = command.command
+      },
+      handleSelectionChange(data){
+        this.multipleSelection = data.map(item => item.id).join(',')
+      },
+      generateBill(){
+        const params = { ...this.queryParams }
+        this.updateDateRange(params,'dateStart','dateEnd')
+        for (const key in params) {
+          if (params[key] == '') {
+            delete params[key]
+          }
+        }
+        if(this.multipleSelection.length == 0){
+          this.$message.warning('请选择要生成账单的佣金')
+        } else {
+          const billParams = this.multipleSelection == '' ? params : {ids: this.multipleSelection.split(',')}
+          // createBillApi(billParams).then(res => {
+          //   this.createBillDialogData.billAns = res.data
+          //   this.createBillDialogData.show = true
+          // })
+        }
+      },
+      markInvalidHandle(data){
+        if(data.length == 0 || !data){
+          this.$message.warning('请选择要标记无效的佣金')
+          return
+        }
+        const that = this
+        that.$confirm('请确认要把这些佣金结算标记为无效吗?', {
+          confirmButtonText: "确定",
+          cancelButtonText: "取消",
+          type: "warning"
+        }) .then(function() {
+          // abandonBillApi(data).then(res => {
+          //   that.$message.success('标记无效成功！')
+          //   that.handleQuery()
+          // })
+        })
+      },
+      activateSettlementHandle(data){
+        const that = this
+        that.$confirm('是否确认将所选佣金激活结算?', {
+          confirmButtonText: "确定",
+          cancelButtonText: "取消",
+          type: "warning"
+        }) .then(function() {
+          // activeBillApi(data).then(res => {
+          //   that.$message.success('激活成功！')
+          //   that.handleQuery()
+          // })
+        })
+      },
+      exportBill(){
+        const params = { ...this.queryParams }
+        this.updateDateRange(params,'dateStart','dateEnd')
+        for (const key in params) {
+          if (params[key] == '') {
+            delete params[key]
+          }
+        }
+        if(this.multipleSelection.length == 0){
+          this.$message.warning('请选择要导出的账单')
+        } else {
+          const exportParams = this.multipleSelection == '' ? params : {ids: this.multipleSelection.split(',')}
+          const that = this
+          that.$confirm('是否确认导出所选账单?', {
+            confirmButtonText: "确定",
+            cancelButtonText: "取消",
+            type: "warning"
+          }) .then(function() {
+            // exportBillApi(exportParams).then(res => {
+            //   that.exportFile(res, '账单.xlsx', 'application/vnd.ms-excel')
+            //   that.resetQuery()
+            // })
+          })
+        }
+      },
+     
+    },
+    mounted () {
+      // this.getList()
+      this.getMerchantOptions()
+      this.cloneQueryParams = this._.cloneDeep(this.queryParams)
+    },
+    created () {
+    },
+}
+</script>
+
+<style lang="scss" scoped>
+.el-dropdown-link{
+  cursor: pointer;
+  font-size: 14px;
+  color: #606266;
+  font-weight: 700;
+  width: 110px;
+  display: inline-block;
+  text-align: right;
+}
+</style>

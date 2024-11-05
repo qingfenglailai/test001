@@ -29,7 +29,7 @@
         </el-table-column>
         <el-table-column label="邮编" align="center" prop="zipArea" min-width="100">
           <template slot-scope="scope">
-            <el-input type="textarea" :rows="2" placeholder="多个邮政编码或多个邮政编码区间用“，”分隔" v-model="scope.row.zipArea">
+            <el-input type="textarea" :rows="2" placeholder="多个邮政编码或多个邮政编码区间用“,”分隔，区间使用“-”分隔 " v-model="scope.row.zipArea">
               <!-- ，邮政编码区间用“-”分隔，如：123，125，126-128，129-133，邮编开头用“数字+*”表示，如邮编12开头：12* -->
             </el-input>
           </template>
@@ -55,6 +55,19 @@
             </el-input>
           </template>
         </el-table-column>
+        <el-table-column key="20" label="进位制(kg)" align="center" prop="carryBit" min-width="100">
+          <template slot-scope="scope">
+            <el-input type="number" placeholder="请输入内容" v-model="scope.row.carryBit">
+            </el-input>
+          </template>
+        </el-table-column>
+        <el-table-column key="21" label="最低计费重(kg)" align="center" prop="minWeight" min-width="120">
+          <template slot-scope="scope">
+            <el-input type="number" placeholder="请输入内容" v-model="scope.row.minWeight">
+            </el-input>
+          </template>
+        </el-table-column>
+        
         <el-table-column key="2" label="首重(kg)" v-if="tplType == 0" align="center" prop="firstWeight" min-width="100">
           <template slot-scope="scope">
             <el-input type="number" placeholder="请输入内容" v-model="scope.row.firstWeight">
@@ -79,9 +92,9 @@
             </el-input>
           </template>
         </el-table-column>
-        <el-table-column key="6" label="总费用" v-if="tplType == 1" align="center" prop="totalAreaFee" min-width="100">
+        <el-table-column key="6" label="费用(RMB/KG)" v-if="tplType == 1" align="center" prop="totalAreaFee" min-width="100">
           <template slot-scope="scope">
-            <el-input type="number" placeholder="总费用" v-model="scope.row.totalAreaFee">
+            <el-input type="number" placeholder="费用(RMB/KG)" v-model="scope.row.totalAreaFee">
             </el-input>
           </template>
         </el-table-column>
@@ -238,7 +251,9 @@ export default {
         totalAreaFee: '',
         discount: '',
         registerFee: '',
-        otherFee: ''
+        otherFee: '',
+        carryBit: '',
+        minWeight: ''
       })
       if (this.weightList.length > 1) {
         for (let i = 0; i < this.weightList.length - 1; i++) {
@@ -287,6 +302,8 @@ export default {
             zipArea: el.zipArea.trim(),
             weightBegin: elm.weightBegin == ''? '0': elm.weightBegin,
             weightEnd: elm.weightEnd == ''? '0': elm.weightEnd,
+            carryBit: elm.carryBit == ''? '0': elm.carryBit,
+            minWeight: elm.minWeight == ''? '0': elm.minWeight,
             firstWeight: elm.firstWeight == ''? '0': elm.firstWeight,
             firstWeightFee: elm.firstWeightFee == ''? '0': elm.firstWeightFee,
             stepWeight: elm.stepWeight == ''? '0': elm.stepWeight,
@@ -357,7 +374,7 @@ export default {
           }
         } else {
           if (!m.totalAreaFee) {
-            this.msgError("总费用不能为空");
+            this.msgError("费用(RMB/KG)不能为空");
             return false;
           }
         }
@@ -404,7 +421,7 @@ export default {
           }
         } else {
           if (parseFloat(m.totalAreaFee) < 0) {
-            this.msgError("总费用不能小于0");
+            this.msgError("费用(RMB/KG)不能小于0");
             return false;
           }
         }
