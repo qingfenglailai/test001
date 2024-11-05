@@ -131,11 +131,6 @@ export const constantRoutes = [
     component: (resolve) => require(['@/views/fjtest/form-demo.vue'], resolve),
     hidden: true,
   },
-  {
-    path: '/tttt',
-    component: (resolve) => require(['@/views/fjtest/tttttt.vue'], resolve),
-    hidden: true,
-  }
 
 
 

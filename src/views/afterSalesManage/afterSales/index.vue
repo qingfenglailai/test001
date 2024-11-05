@@ -126,8 +126,9 @@
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
+    <div ref="boxCeilingRef">
     <!-- 操作按钮 -->
-     <div style="margin: 10px 0 30px 0;" ref="FunButtonConter">
+     <div style="margin: 10px 0 10px 0;" ref="FunButtonConter">
        <el-button type="primary" plain  size="mini" @click="addAfterSalesOrders()">新增售后单</el-button>
        <!-- <el-button type="primary" plain  size="mini" @click="mulConfirm()">批量确认</el-button> -->
        <el-button type="primary" plain  size="mini" @click="mulExamine()">批量审核</el-button>
@@ -143,12 +144,13 @@
       <el-tab-pane label="已完成" name="3"> </el-tab-pane>
       <el-tab-pane label="已作废" name="4"></el-tab-pane>
     </el-tabs>
+    </div>
     <!-- 列表区域 -->
     <el-table
       v-loading="loading"
       :data="afterSalesList"
       ref="mainTableRef"
-      class="pagination-margin-bottom"
+      class="pagination-margin-bottom columnhead-self"
       @selection-change="handleSelectionChange"
       >
       <el-table-column type="selection"  fixed="left" width="55"></el-table-column>
@@ -359,7 +361,7 @@
               </el-form-item>
             </el-col>
             <el-col :span="10">
-              <el-form-item label="店铺222:" prop="storeId">
+              <el-form-item label="店铺:" prop="storeId">
                 <span v-if="visibleType !== 'add'&& visibleType !== 'toBeConfirmed'">{{addBaseForm.storeCodeName}} </span>
                 <el-select v-else v-model="addBaseForm.storeId" placeholder="请选择店铺" clearable size="small" filterable style="width: 250px;"
                            remote
@@ -1905,13 +1907,55 @@ export default {
 
       // 页面监听滚动事件
       handleBoxScroll() {
-        let boxMenuWidth = document.querySelector('.sidemenu-box').scrollWidth; // 吸顶元素高度
+        let boxMenuWidth = document.querySelector('.sidemenu-box').scrollWidth; // 右侧菜单宽度
         let boxOffsetTop = this.$refs.mainTableRef.$el.getBoundingClientRect().top; //实时距离顶部距离
-        this.$refs.FunButtonConter.style.left = (boxMenuWidth) + 'px';
-        if (boxOffsetTop <= 100) {
-          this.$refs.FunButtonConter.classList.add('button-fixed');
-        } else {
-          this.$refs.FunButtonConter.classList.remove('button-fixed');
+        let dmsTableHeadColumn = document.querySelector('.columnhead-self .el-table__header-wrapper'); // 获取基础表格head内容
+        let table_width =  dmsTableHeadColumn.offsetWidth; // 获取表格width 宽度
+        let dmsTableHeadColumn2 = document.querySelector('.columnhead-self .el-table__fixed .el-table__fixed-header-wrapper'); // 获取左侧三个fixed表格头部
+        let dmsTableBody2 = document.querySelector('.columnhead-self .el-table__fixed .el-table__fixed-body-wrapper'); // 获取左侧三个fixed表格主体
+        let dmsTableHeadColumn2Cell = document.querySelector('.columnhead-self .el-table__fixed .el-table__fixed-header-wrapper tr'); // 获取左侧三个fixed表格头部 tr
+
+        let dmsTableHeadColumn2Right = document.querySelector('.columnhead-self .el-table__fixed-right .el-table__fixed-header-wrapper'); // 获取左侧三个fixed表格头部
+        let dmsTableBody2Right = document.querySelector('.columnhead-self .el-table__fixed-right .el-table__fixed-body-wrapper'); // 获取左侧三个fixed表格主体
+        let dmsTableHeadColumn2CellRight = document.querySelector('.columnhead-self .el-table__fixed-right .el-table__fixed-header-wrapper tr'); // 获取左侧三个fixed表格头部
+
+        if (boxOffsetTop <= 100){
+          this.$refs.boxCeilingRef.style.left = (boxMenuWidth + 20) + 'px';
+          this.$refs.boxCeilingRef.classList.add('boxCeiling-fixed');
+          dmsTableHeadColumn && dmsTableHeadColumn.classList.add('tableHeadColumn-fixed');
+          dmsTableHeadColumn.style.width = table_width + 'px';
+          //左侧定位元素
+          dmsTableBody2 && dmsTableBody2.classList.add('dmsTableBody2-fiexd');
+          dmsTableHeadColumn2 && dmsTableHeadColumn2.classList.add('tableHeadColumn-fixed2');
+          dmsTableHeadColumn2.style.left = (boxMenuWidth + 20) + 'px';
+          dmsTableHeadColumn2Cell.childNodes.forEach(item => {
+            item.classList.forEach((items) => {
+              if (items === 'is-hidden') {
+                item.style.visibility = 'hidden';
+              }
+            })
+          })
+
+          // 右侧定位元素
+          dmsTableBody2Right && dmsTableBody2Right.classList.add('dmsTableBody2-fiexd');
+          dmsTableHeadColumn2Right && dmsTableHeadColumn2Right.classList.add('tableHeadColumn-fixed2');
+          dmsTableHeadColumn2Right.style.right = (20) + 'px';
+          dmsTableHeadColumn2CellRight.childNodes.forEach(item => {
+            item.classList.forEach((items) => {
+              if (items === 'is-hidden') {
+                item.style.visibility = 'hidden';
+              }
+            })
+          })
+
+
+        }else {
+          this.$refs.boxCeilingRef.classList.remove('boxCeiling-fixed');
+          dmsTableHeadColumn && dmsTableHeadColumn.classList.remove('tableHeadColumn-fixed');
+          dmsTableHeadColumn2 && dmsTableHeadColumn2.classList.remove('tableHeadColumn-fixed2');
+          dmsTableBody2 && dmsTableBody2.classList.remove('dmsTableBody2-fiexd');
+          dmsTableHeadColumn2Right && dmsTableHeadColumn2Right.classList.remove('tableHeadColumn-fixed2');
+          dmsTableBody2Right && dmsTableBody2Right.classList.remove('dmsTableBody2-fiexd');
         }
       },
 
