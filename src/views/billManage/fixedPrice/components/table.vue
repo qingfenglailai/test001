@@ -131,7 +131,7 @@
               <el-input size="mini" style="width: 80px;" v-model="editInfo.shippingCost"
               type="number" @input="updateShippingCostProfitRate(scope.row)"></el-input>
               <!-- 运费试算 * (1 + 利润率 %) / 汇率 ) -->
-              <p>{{ editInfo.shipCalc }} * (100 + {{ editInfo.shippingCostProfit }} %) /
+              <p>{{ editInfo.shipCalc }} * (1 + {{ editInfo.shippingCostProfit }} %) /
               {{ scope.row.rate }}</p>
               <p>
                 利润率：
@@ -148,8 +148,8 @@
             <div v-else>
               <p>{{ scope.row.shippingCost }}
                 <span class="afterChange" v-if="scope.row.shippingCostChange!=null">改为：{{ scope.row.shippingCostChange }}</span></p>
-              <p>{{ scope.row.shippingCostCalc }} * (100 + {{ scope.row.shippingCostProfit }} %) /
-                {{ scope.row.rate }}</p>
+              <p v-if="scope.row.shippingCostChange==null">{{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfit }} %) / {{ scope.row.rate }}</p>
+              <p v-if="scope.row.shippingCostChange!=null">{{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfitChange }} %) / {{ scope.row.rate }}</p>
               <p>
                 利润率：
                 <span>{{ scope.row.shippingCostProfit }} %
@@ -342,9 +342,11 @@ export default {
         this.$message.error("运费试算为0，不合法，请选择合适的运费模板");
         return;
       }
-      let shippingCostProfit = calculate.divide(parseFloat(this.editInfo.shippingCost), parseFloat(calc));
+      let shippingCostProfit = parseFloat(this.editInfo.shippingCost);
       shippingCostProfit = calculate.multiply(shippingCostProfit, parseFloat(row.rate));
       shippingCostProfit = calculate.multiply(shippingCostProfit, 100);
+      shippingCostProfit = calculate.divide(shippingCostProfit, parseFloat(calc));
+
       shippingCostProfit = calculate.subtract(shippingCostProfit, 100);
       row.shippingCostProfit = shippingCostProfit.toFixed(2)
       this.editInfo.shippingCostProfit = shippingCostProfit.toFixed(2);
@@ -359,8 +361,8 @@ export default {
       shippingCost = calculate.divide(shippingCost, 100);
       row.shippingCost = shippingCost.toFixed(2);
       this.editInfo.shippingCost = shippingCost.toFixed(2);
-      var r = calc * (100 + parseFloat(this.editInfo.shippingCostProfit)) / (100 * row.rate)
-      console.log(this.editInfo.shippingCost ,r)
+      // var r = calc * (100 + parseFloat(this.editInfo.shippingCostProfit)) / (100 * row.rate)
+      // console.log(this.editInfo.shippingCost ,r)
     },
     convertDt(date, isEnd) {
       if (date == null || date == '') {
@@ -465,7 +467,7 @@ export default {
       });
     },
     productShow(row) {
-      console.log(row)
+      // console.log(row)
       if (row != null && row.row != null) {
         var ps = row.row.productInfo.split(',');
         var info = '';
