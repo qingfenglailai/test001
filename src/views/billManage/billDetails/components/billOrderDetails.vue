@@ -332,8 +332,8 @@
         <el-table-column label="币种"  align="center" prop="currency" width="120" :show-overflow-tooltip="true"/>
         <el-table-column label="产品费"  align="center" width="120">
           <template slot-scope="scope">
-            <el-input style="width: 80px;" type="number" class="no-spinner" 
-            v-if="scope.row.isEditing" size="mini" 
+            <el-input style="width: 80px;" type="number" class="no-spinner"
+            v-if="scope.row.isEditing" size="mini"
             v-model.number="scope.row.productCost"
             @change="edit(scope.row)"></el-input>
             <span v-else>{{scope.row.productCost}}</span>
@@ -823,10 +823,9 @@ export default {
       },
 
       // 页面监听滚动事件
-      // 页面监听滚动事件
       handleBoxScroll() {
         let boxMenuWidth = document.querySelector('.sidemenu-box').scrollWidth; // 右侧菜单宽度
-        let boxOffsetTop = this.$refs.mainTableRef.$el.getBoundingClientRect().top; //实时距离顶部距离
+        let boxOffsetTop = this.$refs.mainTableRef?this.$refs.mainTableRef.$el.getBoundingClientRect().top:0; //实时距离顶部距离
         let dmsTableHeadColumn = document.querySelector('.billcolumnhead-self .el-table__header-wrapper'); // 获取基础表格head内容
         let table_width =  dmsTableHeadColumn?dmsTableHeadColumn.offsetWidth:0; // 获取表格width 宽度
         let dmsTableHeadColumn2 = document.querySelector('.billcolumnhead-self .el-table__fixed .el-table__fixed-header-wrapper'); // 获取左侧三个fixed表格头部
@@ -837,7 +836,7 @@ export default {
         let dmsTableBody2Right = document.querySelector('.billcolumnhead-self .el-table__fixed-right .el-table__fixed-body-wrapper'); // 获取左侧三个fixed表格主体
         let dmsTableHeadColumn2CellRight = document.querySelector('.billcolumnhead-self .el-table__fixed-right .el-table__fixed-header-wrapper tr'); // 获取左侧三个fixed表格头部
 
-        if (boxOffsetTop <= 100){
+        if (boxOffsetTop <= 100 && dmsTableHeadColumn){
           this.$refs.boxCeilingRef.style.left = (boxMenuWidth + 20) + 'px';
           this.$refs.boxCeilingRef.classList.add('boxCeiling-fixed');
           dmsTableHeadColumn && dmsTableHeadColumn.classList.add('tableHeadColumn-fixed');
@@ -880,17 +879,10 @@ export default {
     },
 
   mounted () {
+    this.handleBoxScroll();
       window.addEventListener('scroll', this.handleBoxScroll);
       handleTableLRMove(this.$refs.mainTableRef);
     },
-
-watch:{
-  "$route"(to, from) {
-    if(from.name === 'BillDetails'){
-      window.removeEventListener('scroll', this.handleBoxScroll);
-    }
-  }
-},
 
   computed: {
       totalCost() {

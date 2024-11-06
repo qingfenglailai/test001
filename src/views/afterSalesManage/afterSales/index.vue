@@ -1899,7 +1899,6 @@ export default {
           id: row.id,
           trackNo: row.trackNo
         }
-        console.log(updateTrackNoParams,'18sui')
         updateTrackNoApi(updateTrackNoParams).then(res => {
           this.$message.success('新物流单号修改成功')
         })
@@ -1918,11 +1917,10 @@ export default {
         let dmsTableHeadColumn2Right = document.querySelector('.columnhead-self .el-table__fixed-right .el-table__fixed-header-wrapper'); // 获取左侧三个fixed表格头部
         let dmsTableBody2Right = document.querySelector('.columnhead-self .el-table__fixed-right .el-table__fixed-body-wrapper'); // 获取左侧三个fixed表格主体
         let dmsTableHeadColumn2CellRight = document.querySelector('.columnhead-self .el-table__fixed-right .el-table__fixed-header-wrapper tr'); // 获取左侧三个fixed表格头部
-
-        if (boxOffsetTop <= 100){
+        if (boxOffsetTop <= 100 && dmsTableHeadColumn){
           this.$refs.boxCeilingRef.style.left = (boxMenuWidth + 20) + 'px';
           this.$refs.boxCeilingRef.classList.add('boxCeiling-fixed');
-          dmsTableHeadColumn && dmsTableHeadColumn.classList.add('tableHeadColumn-fixed');
+          dmsTableHeadColumn.classList.add('tableHeadColumn-fixed');
           dmsTableHeadColumn.style.width = table_width + 'px';
           //左侧定位元素
           dmsTableBody2 && dmsTableBody2.classList.add('dmsTableBody2-fiexd');
@@ -2003,17 +2001,20 @@ export default {
       resendFeeTypeText(){
         switch(this.addBaseForm.resendFeeType){
           case 1:
-           return '只收产品费'
+           return '只收产品费';
           case 2:
-            return '产品费+运费'
+            return '产品费+运费';
           case 3:
-            return '只收运费'
+            return '只收运费';
           case 4:
-            return '自定义费用'
+            return '自定义费用';
+          default:
+            return
         }
       }
     },
     mounted () {
+      this.handleBoxScroll();
       // window.addEventListener('scroll', this.handleScroll)
       handleTableLRMove(this.$refs.mainTableRef);
       window.addEventListener('scroll', this.handleBoxScroll);
