@@ -103,6 +103,13 @@ export function shipTplV3Calc(data) {
   });
 }
 
+export function shipTplV3GetWorkCalcId(id) {
+  return request({
+    url: "/system/shipTplV3/getCalcId/" + id,
+    method: "get"
+  });
+}
+
 // 删除
 export function shipTplV3Delete(id) {
   return request({

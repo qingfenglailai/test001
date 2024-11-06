@@ -256,13 +256,13 @@
         </el-table-column>
         <el-table-column label="订单重量(kg)"  align="center"  width="120">
           <template slot-scope="scope">
-            <el-input style="width: 80px;" type="number" class="no-spinner" size="mini" v-if="scope.row.isEditing" v-model="scope.row.weight"></el-input>
+            <el-input style="width: 80px;" type="number" class="no-spinner" size="mini" v-if="scope.row.isEditing" v-model="scope.row.weight" @change="edit(scope.row)"></el-input>
             <span v-else>{{scope.row.weight}}</span>
           </template>
         </el-table-column>
         <el-table-column label="最终重量(kg)"  align="center"  width="120" >
           <template slot-scope="scope">
-            <el-input style="width: 80px;" type="number" class="no-spinner" size="mini" v-if="scope.row.isEditing" v-model="scope.row.weightFinal"></el-input>
+            <el-input style="width: 80px;" type="number" class="no-spinner" size="mini" v-if="scope.row.isEditing" v-model="scope.row.weightFinal" @change="edit(scope.row)"></el-input>
             <span v-else>{{scope.row.weightFinal}}</span>
           </template>
         </el-table-column>
@@ -319,7 +319,8 @@
                 type="number"
                 class="no-spinner"
                 size="mini"
-                @input="updateTax(scope.row)"></el-input>
+                @input="updateTax(scope.row)"
+                @change="edit(scope.row)"></el-input>
               <span v-else>{{scope.row.declaredPrice}}</span>
               <span>USD</span>
             </div>
@@ -331,19 +332,22 @@
         <el-table-column label="币种"  align="center" prop="currency" width="120" :show-overflow-tooltip="true"/>
         <el-table-column label="产品费"  align="center" width="120">
           <template slot-scope="scope">
-            <el-input style="width: 80px;" type="number" class="no-spinner" v-if="scope.row.isEditing" size="mini" v-model.number="scope.row.productCost"></el-input>
+            <el-input style="width: 80px;" type="number" class="no-spinner" 
+            v-if="scope.row.isEditing" size="mini" 
+            v-model.number="scope.row.productCost"
+            @change="edit(scope.row)"></el-input>
             <span v-else>{{scope.row.productCost}}</span>
           </template>
         </el-table-column>
         <el-table-column label="打包费"  align="center" width="120">
           <template slot-scope="scope">
-            <el-input style="width: 80px;" type="number" class="no-spinner" v-if="scope.row.isEditing" size="mini" v-model.number="scope.row.packingCost"></el-input>
+            <el-input style="width: 80px;" type="number" class="no-spinner" v-if="scope.row.isEditing" size="mini" v-model.number="scope.row.packingCost" @change="edit(scope.row)"></el-input>
             <span v-else>{{scope.row.packingCost}}</span>
           </template>
         </el-table-column>
         <el-table-column label="定制费"  align="center" width="120">
           <template slot-scope="scope">
-            <el-input style="width: 80px;" type="number" class="no-spinner" v-if="scope.row.isEditing" size="mini" v-model.number="scope.row.customizedCost"></el-input>
+            <el-input style="width: 80px;" type="number" class="no-spinner" v-if="scope.row.isEditing" size="mini" v-model.number="scope.row.customizedCost" @change="edit(scope.row)"></el-input>
             <span v-else>{{scope.row.customizedCost}}</span>
           </template>
         </el-table-column>
@@ -355,7 +359,7 @@
               style="width: 80px;"
               type="number"
               class="no-spinner"
-              v-model="scope.row.tax" @input="updateTaxRate(scope.row)" @change="edit(scope.row)"></el-input>
+              v-model="scope.row.tax" @input="updateTaxRate(scope.row)"></el-input>
             <span v-else>{{scope.row.tax}}</span>
             <p>税率：
               <el-input v-if="scope.row.isEditing"
@@ -363,7 +367,7 @@
                         style="width: 80px;"
                         type="number"
                         class="no-spinner"
-                        v-model="scope.row.taxRate" @input="updateTax(scope.row)" @change="edit(scope.row)"></el-input>
+                        v-model="scope.row.taxRate" @input="updateTax(scope.row)"></el-input>
               <span v-else>{{scope.row.taxRate}}</span>
               <span>%</span>
             </p>
@@ -753,6 +757,7 @@ export default {
           this.$message.success('订单重算中,请稍后刷新查看')
         }
         reCalcApi(this.multipleSelection).then(res => {
+          this.$message.success('订单重算成功')
         })
         this.$refs.mainTableRef.clearSelection()
       },
