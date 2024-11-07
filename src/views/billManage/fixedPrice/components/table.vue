@@ -6,13 +6,18 @@
       <el-button type="primary" size="mini" @click="batchUpdate()">批量修改</el-button>
       <el-button type="primary" size="mini" @click="importExcel()">导入</el-button>
       <el-button type="primary" size="mini" @click="exportExcel()">导出</el-button>
+
+      <el-badge :value="expireTotal" :max="99" class="margin-left15">
+        <el-button type="text" @click="handleGetCostStatus">即将过期报价</el-button>
+      </el-badge>
+
     </div>
     <el-tabs v-model="costStatus" @tab-click="costStatusChange">
       <el-tab-pane label="全部" name="-1"></el-tab-pane>
       <el-tab-pane label="已确认" name="1"></el-tab-pane>
       <el-tab-pane label="待确认" name="0"></el-tab-pane>
       <el-tab-pane label="已失效" name="2"></el-tab-pane>
-      <el-tab-pane label="即将过期报价" name="3"></el-tab-pane>
+
     </el-tabs>
     <el-table v-loading="tableLoading" ref="table" :data="tableData" :max-height="maxHeight"
       @selection-change="handleSelectionChange">
@@ -227,7 +232,7 @@
       </el-table-column>
     </el-table>
     <pagination v-if="paginationData.total > 0" :total="paginationData.total" :page.sync="paginationData.page"
-      :limit.sync="paginationData.size" @pagination="paginationChange" :page-sizes="[100, 500]"/>
+      :limit.sync="paginationData.size" @pagination="paginationChange" :page-sizes="[10,20,30,50]"/>
 
     <ChangeFeeBatchDlg :show.sync="batchUpdateShow" :idList="ids" @save="search"></ChangeFeeBatchDlg>
     <ImportExcelDlg :show.sync="importExcelShow" :customerList="customerList" @save="search" v-on:importRefreshSearch="importRefreshSearch"></ImportExcelDlg>
@@ -255,6 +260,7 @@ export default {
   },
   data() {
     return {
+      expireTotal: 0,
       batchUpdateTplLoading: false,
       batchUpdateShow: false,
       importExcelShow: false,
@@ -293,6 +299,9 @@ export default {
     customerList: Array
   },
   watch: {
+  },
+  mounted() {
+    this.getCostExpire();
   },
   methods: {
     tplUseStatus(now, begin, end){
@@ -469,14 +478,12 @@ export default {
     productShow(row) {
       // console.log(row)
       if (row != null && row.row != null) {
-        var ps = row.row.productInfo.split(',');
+        var ps = row.row.productInfo?row.row.productInfo.split(','):[];
         var info = '';
         ps.forEach(m => {
           info += m + '<br/>';
         });
         return info;
-      } else {
-
       }
     },
     costStatusChange() {
@@ -522,7 +529,6 @@ export default {
         this.editInfo.tax = row.taxChange != null? row.taxChange: row.tax;
         this.editInfo.shippingCost = row.shippingCostChange != null? row.shippingCostChange: row.shippingCost;
         this.editInfo.shippingCostProfit = row.shippingCostProfitChange != null? row.shippingCostProfitChange: row.shippingCostProfit;
-        debugger;
         this.editInfo.shipCalc = row.costStatus == 0? row.shippingCostCalcChange: row.shippingCostCalc;
     },
     importRefreshSearch(flag){
@@ -613,6 +619,52 @@ export default {
         });
       })
     },
+
+    // 点击获取即将过期报价list
+    handleGetCostStatus(){
+      this.costStatus = '3';
+      const { page, size } = this.paginationData;
+      const data = {
+        ...this.searchParams,
+        current: page,
+        size
+      };
+      if (this.costStatus !== "-1") {
+        data.Status = this.costStatus;
+      }
+      this.tableLoading = true;
+      systemFixedPricePage(data)
+        .then(res => {
+          const costStatusMap = { 0: "待确认", 1: "已确认", 2: "已失效" };
+          // const costTypeMap = { 0: "其他费用", 1: "样品" };
+          this.tableData = res.data.records.map(v => {
+            return {
+              ...v,
+              isEditing: false,
+              tplStatus: 0,
+              costStatusText: costStatusMap[v.costStatus] || "",
+              // costTypeText: costTypeMap[v.costType] || ""
+            };
+          });
+          this.expireTotal = res.data.total * 1;
+          this.paginationData.total = res.data.total * 1;
+        })
+        .finally(() => {
+          this.tableLoading = false;
+        });
+    },
+    // 获取过期报价total
+    getCostExpire(){
+      let params = {
+        Status: "3",
+        current: 1,
+        size: 1
+      };
+      systemFixedPricePage(params).then(res=>{
+        this.expireTotal = res.data.total ;
+      })
+    },
+
   }
 };
 </script>
@@ -687,5 +739,8 @@ export default {
 }
 .timeCls{
   font-size: 12px;
+}
+.margin-left15{
+  margin-left: 15px;
 }
 </style>

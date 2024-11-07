@@ -34,10 +34,7 @@
           >
             <el-option label="平台SKU" value="platformSku"></el-option>
             <el-option label="本地SKU" value="localSku"></el-option>
-            <el-option
-              label="产品标题"
-              value="productName"
-            ></el-option> </el-select
+            <el-option label="产品标题" value="productName"></el-option> </el-select
         ></el-input>
       </el-form-item>
 
@@ -178,11 +175,14 @@ export default {
     search() {
       const searchParams = this.filterSearchParams(this.searchParams);
       const keywordsType = this.keywordsType;
-      [("platformSku", "localSku", "productName")].forEach(key => {
+      ["platformSku", "localSku", "productName"].forEach(key => {
         if (key !== keywordsType && searchParams[key]) {
           delete searchParams[key];
         }
       });
+      if(searchParams[this.keywordsType]){
+        searchParams[this.keywordsType] = searchParams[this.keywordsType].replace(/\s+/g, ",")
+      }
       this.$emit("search", searchParams);
     },
     reset() {
