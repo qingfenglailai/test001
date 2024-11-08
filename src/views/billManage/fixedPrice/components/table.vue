@@ -41,6 +41,8 @@
           <span>{{ scope.row.countryCode }}</span> | <span>{{ scope.row.zipArea }}</span>
         </template>
       </el-table-column>
+      <el-table-column label="最终重量(kg)" prop="weight" min-width="120px" show-overflow-tooltip>
+      </el-table-column>
       <el-table-column label="发货方式" prop="smCode" min-width="140px" show-overflow-tooltip>
       </el-table-column>
       <el-table-column label="运费模板 | 有效期" prop="cn_1" min-width="220px" show-overflow-tooltip>
@@ -266,7 +268,7 @@ export default {
       importExcelShow: false,
       paginationData: {
         page: 1,
-        size: 20,
+        size: 100,
         total: 0
       },
       editRow: null,

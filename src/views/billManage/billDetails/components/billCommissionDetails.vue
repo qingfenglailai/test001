@@ -88,19 +88,14 @@
           <span>笔数: {{row.orderCount}} </span>
         </template> 
       </el-table-column>
-      <el-table-column label="佣金算法" align="center" width="220" prop="belongMethod">
-        <template slot-scope="{ row }">
-          <span v-if="row.hhhh == '1'">账单消费金额 {{row.belongMethod}} %</span>
-          <span v-else>每单固定金额 {{row.belongMethod}} USD </span>
-        </template> 
-      </el-table-column>
+      <el-table-column label="佣金算法" align="center" width="220" prop="belongMethodDes"> </el-table-column>
       <el-table-column label="佣金" align="center" width="220" prop=commissionAmount>
         <template slot-scope="{ row }">
          <span>{{row.commissionAmount}}</span><br/>
          <span>{{row.exchangeRate}}</span>
         </template> 
       </el-table-column>
-      <el-table-column label="创建时间" align="center" prop="hhh" width="220" :show-overflow-tooltip="true"/>
+      <el-table-column label="创建时间" align="center" prop="createAt" width="220" :show-overflow-tooltip="true"/>
       <el-table-column label="状态"  align="center" prop="status"/>
       <el-table-column label="账单批次号"  align="center" prop="commissionGroupNo" width="180" :show-overflow-tooltip="true"/>
       <el-table-column label="对账财务"  align="center" prop="billBy" width="120" :show-overflow-tooltip="true"/>
@@ -145,9 +140,9 @@ export default {
           dateRange: [],
           merchantOptions: [],
           tableData:[
-            {cusCode: '1号选手', id: 1,commissionAmount: 888, cusCodeFrom: '1号推荐人',orderCount: 100,consumptionAmount: 120, belongMethod: 2, hhhh: 1},
-            {cusCode: '2号选手', id: 2,commissionAmount: 999, cusCodeFrom: '2号推荐人',orderCount: 99,consumptionAmount: 80, belongMethod: 2, hhhh: 2},
-            {cusCode: '2号选手', id: 3,commissionAmount: 666, cusCodeFrom: '3号推荐人',orderCount: 88,consumptionAmount: 50, belongMethod: 2,hhhh:1},
+            {cusCode: '1号选手', id: 1,commissionAmount: 888, cusCodeFrom: '1号推荐人',orderCount: 100,consumptionAmount: 120, belongMethod: 0,},
+            {cusCode: '2号选手', id: 2,commissionAmount: 999, cusCodeFrom: '2号推荐人',orderCount: 99,consumptionAmount: 80, belongMethod: 1,},
+            {cusCode: '2号选手', id: 3,commissionAmount: 666, cusCodeFrom: '3号推荐人',orderCount: 88,consumptionAmount: 50, belongMethod: 0,},
           ],
           selectTimeTypes:[
             { label: '创建时间', command: '1'},
