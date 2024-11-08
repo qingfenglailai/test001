@@ -861,10 +861,15 @@ export default {
         }else {
           this.$refs.boxCeilingRef.classList.remove('boxCeiling-fixed');
           dmsTableHeadColumn && dmsTableHeadColumn.classList.remove('tableHeadColumn-fixed');
-          dmsTableHeadColumn2 && dmsTableHeadColumn2.classList.remove('tableHeadColumn-fixed2');
+          dmsTableHeadColumn2 && dmsTableHeadColumn2.classList.remove('tableHeadColumn-fixed2-zdex10000');
           dmsTableBody2 && dmsTableBody2.classList.remove('dmsTableBody2-fiexd');
           dmsTableHeadColumn2Right && dmsTableHeadColumn2Right.classList.remove('tableHeadColumn-fixed2');
           dmsTableBody2Right && dmsTableBody2Right.classList.remove('dmsTableBody2-fiexd');
+          if(dmsTableHeadColumn2 || dmsTableHeadColumn2Right){
+            dmsTableHeadColumn2.style.left = 0;
+            dmsTableHeadColumn2Right.style.right = 0;
+          }
+
         }
       },
 
