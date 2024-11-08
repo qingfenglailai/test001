@@ -79,20 +79,25 @@
       @selection-change="handleSelectionChange"
       >
       <el-table-column type="selection"  fixed="left" width="55"></el-table-column>
-      <el-table-column label="客户"  align="center" prop="cusCode" width="120" :show-overflow-tooltip="true"/>
-      <el-table-column label="转介绍客户"  align="center" prop="cusCodeFrom" width="120" :show-overflow-tooltip="true"/>
+      <el-table-column label="客户"  align="center" prop="cusCode" width="150" :show-overflow-tooltip="true"/>
+      <el-table-column label="转介绍客户"  align="center" prop="cusCodeFrom" width="150" :show-overflow-tooltip="true"/>
       <el-table-column label="币种"  align="center" prop="currency" width="120" :show-overflow-tooltip="true"/>
-      <el-table-column label="消费金额" align="center" width="220" prop="consumptionAmount">
+      <el-table-column label="消费金额" align="center" width="160" prop="consumptionAmount">
         <template slot-scope="{ row }">
-          <span>{{row.consumptionAmount}} </span>EUR<br/>
+          <span>{{row.consumptionAmount}} </span>
+          <span>{{row.currency}} </span>
+        </template> 
+      </el-table-column>
+      <el-table-column label="消费笔数" align="center" width="160" prop="consumptionAmount">
+        <template slot-scope="{ row }">
           <span>笔数: {{row.orderCount}} </span>
         </template> 
       </el-table-column>
-      <el-table-column label="佣金算法" align="center" width="220" prop="belongMethodDes"> </el-table-column>
-      <el-table-column label="佣金" align="center" width="220" prop=commissionAmount>
+      <el-table-column label="佣金算法" align="center" width="180" prop="belongMethodDes"> </el-table-column>
+      <el-table-column label="佣金" align="center" width="160" prop=commissionAmount>
         <template slot-scope="{ row }">
          <span>{{row.commissionAmount}}</span><br/>
-         <span>{{row.exchangeRate}}</span>
+         <span>汇率: {{row.exchangeRate}}</span>
         </template> 
       </el-table-column>
       <el-table-column label="创建时间" align="center" prop="createAt" width="220" :show-overflow-tooltip="true"/>
@@ -101,9 +106,10 @@
       <el-table-column label="对账财务"  align="center" prop="billBy" width="120" :show-overflow-tooltip="true"/>
       <el-table-column label="账单生成时间" align="center" prop="billAt" width="220" :show-overflow-tooltip="true"/>
       <el-table-column fixed="right" label="操作" align="center" width="200" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
-          <el-button v-show="!scope.row.isAbandon && !scope.row.billed" size="mini" type="text" @click="markInvalidHandle(scope.row.id)">标记无效</el-button>
-          <el-button v-show="scope.row.isAbandon" size="mini" type="text" @click="activateSettlementHandle(scope.row.id)">激活结算</el-button>
+        <template slot-scope="{row}">
+          <el-button v-show="!row.isAbandon" size="mini" type="text" @click="edit(row)">{{row.isEditing ? '保存' : '编辑'}}</el-button>
+          <el-button v-show="!row.isAbandon && !row.billed" size="mini" type="text" @click="markInvalidHandle(row.id)">标记无效</el-button>
+          <el-button v-show="row.isAbandon" size="mini" type="text" @click="activateSettlementHandle(row.id)">激活结算</el-button>
         </template> 
       </el-table-column>
     </el-table>
@@ -164,7 +170,9 @@ export default {
           }
         }
         // billCommissionApi(params).then(res => {
-        //   this.tableData = res.data
+        //   this.tableData = res.data.records
+        //   this.total = parseInt(res.data.total)
+        //   this.tableData = this.tableData.map(obj =>({...obj, isEditing:false}))  
         // })
       },
       handleQuery() {
