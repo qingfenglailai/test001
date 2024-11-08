@@ -9,7 +9,7 @@ export default {
     name: 'InventoryReconciliation',
     data () {
         return {
-            
+
         }
     },
     methods: {

@@ -164,7 +164,7 @@
       <el-table-column label="客户 | 店铺" align="center" prop="whatsapp" width="160" >
         <template slot-scope="scope">
           <span>{{ scope.row.merchantCode }}</span><br/>
-          <span style="color: #409EFF;" @click="">{{ scope.row.storeCodeName }}</span>
+          <span style="color: #409EFF;" >{{ scope.row.storeCodeName }}</span>
         </template>
       </el-table-column>
       <el-table-column label="售后类型" align="center" prop="type" width="100" />
@@ -1698,6 +1698,7 @@ export default {
       },
       // 选择店铺获取对应的客户名
       storeSelect(storeId){
+        if(!storeId) return;
         getCustomerListByShopIdApi(storeId).then(res => {
           this.addBaseForm.merchantCode = res.data.merchantCode
           this.addBaseForm.merchantId = res.data.id

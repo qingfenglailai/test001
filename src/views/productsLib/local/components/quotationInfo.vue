@@ -142,7 +142,7 @@
                   class="country-select"
                   v-model="item.toCountry"
                   size="small"
-                  filterable
+                  filterable clearable
                   multiple
                 >
                   <el-option
@@ -156,7 +156,7 @@
                 <el-cascader class="sm-select"
                              v-model="item.smCode"
                   placeholder="请选择发货渠道" :props="shippProps"
-                  :options="shippingMethodList"
+                  :options="shippingMethodList" clearable
                   filterable></el-cascader>
 
 <!--                <el-select-->
