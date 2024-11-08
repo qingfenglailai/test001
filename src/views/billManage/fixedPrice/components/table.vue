@@ -59,7 +59,7 @@
             <span v-if="scope.row.costStatus == 0">
               <span>{{ scope.row.shipTplName }}</span> <br />
               <span class="timeCls">{{ convertDt(scope.row.dtBegin) }}~{{ convertDt(scope.row.dtEnd, true) }} ({{ tplUseStatus(scope.row.currentDt, scope.row.dtBegin, scope.row.dtEnd) }})</span>
-              <span class="afterChange" v-if="scope.row.shipTplChangeId != null && scope.row.shipTplChangeId != 0">
+              <span class="afterChange" v-if="scope.row.shipTplChangeId != null && scope.row.shipTplChangeId != 0 && scope.row.shipTplId != scope.row.shipTplChangeId">
                 <br /> 改为: {{ scope.row.shipTplChangeName }}<br/>
                 <span class="timeCls">
                 {{ convertDt(scope.row.changeDtBegin) }}~{{ convertDt(scope.row.changeDtEnd, true) }} ({{ tplUseStatus(scope.row.currentDt, scope.row.changeDtBegin, scope.row.changeDtEnd) }})
