@@ -566,14 +566,6 @@ export default {
       }
     },
     methods: {
-      // 税费编辑输入
-      handleRowEditBlur(obj, row){
-        row.cusCode = obj.item.cusCode;
-        row.cusCode = obj.item.cusCode + obj.value;
-      },
-
-
-
       getList(){
         const params = Object.assign({}, this.queryParams)
         this.updateDateRange(params,'occurDateTimeStart','occurDateTimeEnd')

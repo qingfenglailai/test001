@@ -224,7 +224,7 @@ export default {
           cancelButtonText: "取消",
           type: "warning"
         }) .then(function() {
-          // abandonBillApi(data).then(res => {
+          // abandonCommissionApi(data).then(res => {
           //   that.$message.success('标记无效成功！')
           //   that.handleQuery()
           // })
@@ -237,7 +237,7 @@ export default {
           cancelButtonText: "取消",
           type: "warning"
         }) .then(function() {
-          // activeBillApi(data).then(res => {
+          // activeCommissionApi(data).then(res => {
           //   that.$message.success('激活成功！')
           //   that.handleQuery()
           // })
@@ -261,7 +261,7 @@ export default {
             cancelButtonText: "取消",
             type: "warning"
           }) .then(function() {
-            // exportBillApi(exportParams).then(res => {
+            // exportCommissionApi(exportParams).then(res => {
             //   that.exportFile(res, '账单.xlsx', 'application/vnd.ms-excel')
             //   that.resetQuery()
             // })
