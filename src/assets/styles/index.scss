@@ -258,7 +258,15 @@ aside {
   position: fixed;
   top: 100px;
   z-index: 999;
+  right: 0;
 }
+.tableHeadColumn-fixed2-zdex10000{
+  position: fixed;
+  top: 100px;
+  z-index: 10000;
+  right: 0;
+}
+
 // 表格fixed定位列悬浮body清除顶部浮动
 .dmsTableBody2-fiexd{
   top: 0 !important;

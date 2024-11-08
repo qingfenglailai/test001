@@ -1925,7 +1925,7 @@ export default {
           dmsTableHeadColumn.style.width = table_width + 'px';
           //左侧定位元素
           dmsTableBody2 && dmsTableBody2.classList.add('dmsTableBody2-fiexd');
-          dmsTableHeadColumn2 && dmsTableHeadColumn2.classList.add('tableHeadColumn-fixed2');
+          dmsTableHeadColumn2 && dmsTableHeadColumn2.classList.add('tableHeadColumn-fixed2-zdex10000');
           dmsTableHeadColumn2.style.left = (boxMenuWidth + 20) + 'px';
           dmsTableHeadColumn2Cell.childNodes.forEach(item => {
             item.classList.forEach((items) => {
