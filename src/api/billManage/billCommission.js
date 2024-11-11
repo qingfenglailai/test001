@@ -33,3 +33,20 @@ export function exportCommissionApi(query) {
       responseType: 'blob'
     })
 }
+// 生成账单
+export function createCommissionApi(data) {
+  return request({
+    url: '/admin/commission/createBill',
+    method: 'post',
+    data: data
+  })
+}
+
+// 佣金编辑
+export function modifyCommissionApi(data) {
+  return request({
+    url: '/admin/commission/modify',
+    method: 'post',
+    data: data
+  })
+}
