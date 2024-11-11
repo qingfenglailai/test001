@@ -44,7 +44,7 @@
             <el-option
               v-for="item in shipMethodOptions"
               :key="item.id"
-              :label="item.smNameCn"
+              :label="item.smNameCn + '(' + item.smCode + ')'"
               :value="item.smCode"
             />
           </el-select>
