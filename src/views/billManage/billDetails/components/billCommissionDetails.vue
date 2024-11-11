@@ -516,16 +516,96 @@ export default {
     },
     // 页面监听滚动事件
     handleBoxScroll() {
-      // console.log(this.$refs.boxCeilingRef, "boxOffsetTop");
+      let boxMenuWidth = document.querySelector(".sidemenu-box").scrollWidth; // 右侧菜单宽度
+      let boxOffsetTop = this.$refs.mainTableRef
+        ? this.$refs.mainTableRef.$el.getBoundingClientRect().top
+        : 0; //实时距离顶部距离
+      let dmsTableHeadColumn = document.querySelector(
+        ".billcolumnhead-self .el-table__header-wrapper"
+      ); // 获取基础表格head内容
+      let table_width = dmsTableHeadColumn ? dmsTableHeadColumn.offsetWidth : 0; // 获取表格width 宽度
+      let dmsTableHeadColumn2 = document.querySelector(
+        ".billcolumnhead-self .el-table__fixed .el-table__fixed-header-wrapper"
+      ); // 获取左侧三个fixed表格头部
+      let dmsTableBody2 = document.querySelector(
+        ".billcolumnhead-self .el-table__fixed .el-table__fixed-body-wrapper"
+      ); // 获取左侧三个fixed表格主体
+      let dmsTableHeadColumn2Cell = document.querySelector(
+        ".billcolumnhead-self .el-table__fixed .el-table__fixed-header-wrapper tr"
+      ); // 获取左侧三个fixed表格头部 tr
+
+      let dmsTableHeadColumn2Right = document.querySelector(
+        ".billcolumnhead-self .el-table__fixed-right .el-table__fixed-header-wrapper"
+      ); // 获取左侧三个fixed表格头部
+      let dmsTableBody2Right = document.querySelector(
+        ".billcolumnhead-self .el-table__fixed-right .el-table__fixed-body-wrapper"
+      ); // 获取左侧三个fixed表格主体
+      let dmsTableHeadColumn2CellRight = document.querySelector(
+        ".billcolumnhead-self .el-table__fixed-right .el-table__fixed-header-wrapper tr"
+      ); // 获取左侧三个fixed表格头部
+
+      if (boxOffsetTop <= 100 && dmsTableHeadColumn) {
+        this.$refs.boxCeilingRef.style.left = boxMenuWidth + 20 + "px";
+        this.$refs.boxCeilingRef.classList.add("boxCeiling-fixed");
+        dmsTableHeadColumn &&
+        dmsTableHeadColumn.classList.add("tableHeadColumn-fixed");
+        dmsTableHeadColumn.style.width = table_width + "px";
+        //左侧定位元素
+        dmsTableBody2 && dmsTableBody2.classList.add("dmsTableBody2-fiexd");
+        dmsTableHeadColumn2 &&
+        dmsTableHeadColumn2.classList.add("tableHeadColumn-fixed2-zdex10000");
+        dmsTableHeadColumn2.style.left = boxMenuWidth + 20 + "px";
+        dmsTableHeadColumn2Cell.childNodes.forEach(item => {
+          item.classList.forEach(items => {
+            if (items === "is-hidden") {
+              item.style.visibility = "hidden";
+            }
+          });
+        });
+
+        // 右侧定位元素
+        dmsTableBody2Right &&
+        dmsTableBody2Right.classList.add("dmsTableBody2-fiexd");
+        dmsTableHeadColumn2Right &&
+        dmsTableHeadColumn2Right.classList.add("tableHeadColumn-fixed2");
+        dmsTableHeadColumn2Right.style.right = 20 + "px";
+        dmsTableHeadColumn2CellRight.childNodes.forEach(item => {
+          item.classList.forEach(items => {
+            if (items === "is-hidden") {
+              item.style.visibility = "hidden";
+            }
+          });
+        });
+      } else {
+        this.$refs.boxCeilingRef.classList.remove("boxCeiling-fixed");
+        dmsTableHeadColumn &&
+        dmsTableHeadColumn.classList.remove("tableHeadColumn-fixed");
+        dmsTableHeadColumn2 &&
+        dmsTableHeadColumn2.classList.remove(
+          "tableHeadColumn-fixed2-zdex10000"
+        );
+        dmsTableBody2 && dmsTableBody2.classList.remove("dmsTableBody2-fiexd");
+        dmsTableHeadColumn2Right &&
+        dmsTableHeadColumn2Right.classList.remove("tableHeadColumn-fixed2");
+        dmsTableBody2Right &&
+        dmsTableBody2Right.classList.remove("dmsTableBody2-fiexd");
+        if (dmsTableHeadColumn2 || dmsTableHeadColumn2Right) {
+          dmsTableHeadColumn2.style.left = 0;
+          dmsTableHeadColumn2Right.style.right = 0;
+        }
+      }
     }
   },
   mounted() {
     this.getList();
     this.getMerchantOptions();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
-    // this.handleBoxScroll();
+    this.handleBoxScroll();
     window.addEventListener("scroll", this.handleBoxScroll);
     handleTableLRMove(this.$refs.mainTableRef);
+  },
+  destroyed() {
+    window.removeEventListener("scroll", this.handleBoxScroll);
   },
   created() {}
 };

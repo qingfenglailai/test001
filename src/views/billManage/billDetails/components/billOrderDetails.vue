@@ -1299,6 +1299,9 @@ export default {
     window.addEventListener("scroll", this.handleBoxScroll);
     handleTableLRMove(this.$refs.mainTableRef);
   },
+  destroyed() {
+     window.removeEventListener("scroll", this.handleBoxScroll);
+  },
 
   computed: {
     totalCost() {
