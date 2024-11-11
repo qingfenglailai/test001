@@ -216,6 +216,25 @@ export function productLocalProductInput(data) {
     data
   });
 }
+// 本地产品库报价模板导入
+export function productLocalProductInputBillInfo(data) {
+  return request({
+    url: "/admin/product/inputBillInfo",
+    method: "post",
+    data
+  });
+}
+// 本地产品库报价模板下载
+export function productLocalDownBillInfoTemplate(data) {
+  return request({
+    url: "/admin/product/downBillInfoTemplate",
+    method: "get",
+    data,
+    responseType: "blob"
+  });
+}
+
+
 // 本地产品库导出
 export function productLocalProductOutput(params) {
   return request({

@@ -10,6 +10,7 @@
       <el-button type="primary" size="mini" @click="pushMB()"
         >一键推送到易仓</el-button
       >
+      <el-button type="primary" size="mini" @click="updateQuotationInformation">更新报价信息</el-button>
       <el-button type="primary" plain size="mini" @click="importProducts"
         >导入</el-button
       >
@@ -132,6 +133,9 @@
       :show.sync="historicalCostDialogData.show"
       :id="historicalCostDialogData.id"
     ></HistoricalCostDialog>
+
+    <!-- 导入报价模板 -->
+    <updateQuotationInformation :show.sync="upQuationInfoObj.show"></updateQuotationInformation>
   </div>
 </template>
 <script>
@@ -139,6 +143,7 @@ import SettingTableHeader from "./settingTableHeader.vue";
 import PushMBDialog from "./pushMBDialog.vue";
 import ImportProductDialog from "./importProductDialog.vue";
 import HistoricalCostDialog from "./historicalCostDialog";
+import updateQuotationInformation from "./updateQuotationInformation.vue";
 import {
   productLocalPage,
   productLocalSyncToMabang,
@@ -153,7 +158,8 @@ export default {
     SettingTableHeader,
     PushMBDialog,
     ImportProductDialog,
-    HistoricalCostDialog
+    HistoricalCostDialog,
+    updateQuotationInformation
   },
   data() {
     return {
@@ -273,6 +279,9 @@ export default {
         data: null
       },
       selected: [],
+      upQuationInfoObj:{
+        show: false
+      }, // 报价模板弹框信息
       importProductDialogData: {
         show: false
       },
@@ -294,6 +303,11 @@ export default {
     this.productLocalUserConfig()
   },
   methods: {
+    // 一键更新报价信息
+    updateQuotationInformation(){
+      this.upQuationInfoObj.show = true;
+    },
+
     productLocalUserConfig(){
       productLocalUserConfig().then(res=>{
 
