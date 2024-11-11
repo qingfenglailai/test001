@@ -39,6 +39,17 @@
         </el-select>
       </el-form-item>
 
+      <el-form-item label="发货方式" prop="shippingMethod">
+          <el-select v-model="searchParams.shippingMethods" placeholder="请选择发货方式" clearable multiple filterable size="small" >
+            <el-option
+              v-for="item in shipMethodOptions"
+              :key="item.id"
+              :label="item.smNameCn"
+              :value="item.smCode"
+            />
+          </el-select>
+        </el-form-item>
+
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="search">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="reset">重置</el-button>
@@ -51,6 +62,7 @@ import _ from "lodash";
 
 import dayjs from "dayjs";
 import { listCountry } from "@/api/product/country";
+import { listShippingMethodApi } from "@/api/pub/pubApi"
 import {
   shipTplV3GetAll
 } from "@/api/freight/shippingv3.js";
@@ -64,8 +76,10 @@ export default {
         countryCodes: [],
         tplExpired: null,
         dtEnd: "",
-        dtBegin: ""
+        dtBegin: "",
+        shippingMethods: '',
       },
+      shipMethodOptions:[], // 发货方式
       countryList: [],
       bindCountryList: [],
       costTypeOptions: [
@@ -110,8 +124,15 @@ export default {
     this.cloneSearchParams = _.cloneDeep(this.searchParams);
     this.getCountry();
     this.getAllTpl();
+    this.getShipMethodOptions();
   },
   methods: {
+    // 获取渠道列表
+    getShipMethodOptions(){
+        listShippingMethodApi().then(res => {
+          this.shipMethodOptions = res.data;
+        })
+      },
     countryDataFilter(val) {
         this.value = val;
         if (val) { //val存在
