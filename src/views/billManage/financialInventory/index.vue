@@ -125,7 +125,7 @@ export default {
     };
   },
   created() {
-
+    this.$message.warning('当前页面正在开发中...')
   },
   methods: {
     /** 查询列表 */
@@ -135,8 +135,8 @@ export default {
 
     // 取消按钮
     cancel() {
-      this.open = false;
-      this.reset();
+      // this.open = false;
+      // this.reset();
     },
     // 表单重置
     reset() {
@@ -144,20 +144,20 @@ export default {
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
+      // this.queryParams.pageNum = 1;
+      // this.getList();
     },
     /** 重置按钮操作 */
     resetQuery() {
-      this.dateRange = [];
-      this.resetForm("queryForm");
-      this.handleQuery();
+      // this.dateRange = [];
+      // this.resetForm("queryForm");
+      // this.handleQuery();
     },
     /** 新增按钮操作 */
     handleAdd() {
-      this.reset();
-      this.open = true;
-      this.title = "添加字典类型";
+      // this.reset();
+      // this.open = true;
+      // this.title = "添加字典类型";
     },
     /** 导出按钮操作 */
     handleExport() {
