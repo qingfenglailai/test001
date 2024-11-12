@@ -548,12 +548,12 @@ export default {
         this.$refs.boxCeilingRef.style.left = boxMenuWidth + 20 + "px";
         this.$refs.boxCeilingRef.classList.add("boxCeiling-fixed");
         dmsTableHeadColumn &&
-        dmsTableHeadColumn.classList.add("tableHeadColumn-fixed");
+          dmsTableHeadColumn.classList.add("tableHeadColumn-fixed");
         dmsTableHeadColumn.style.width = table_width + "px";
         //左侧定位元素
         dmsTableBody2 && dmsTableBody2.classList.add("dmsTableBody2-fiexd");
         dmsTableHeadColumn2 &&
-        dmsTableHeadColumn2.classList.add("tableHeadColumn-fixed2-zdex10000");
+          dmsTableHeadColumn2.classList.add("tableHeadColumn-fixed2-zdex10000");
         dmsTableHeadColumn2.style.left = boxMenuWidth + 20 + "px";
         dmsTableHeadColumn2Cell.childNodes.forEach(item => {
           item.classList.forEach(items => {
@@ -565,9 +565,9 @@ export default {
 
         // 右侧定位元素
         dmsTableBody2Right &&
-        dmsTableBody2Right.classList.add("dmsTableBody2-fiexd");
+          dmsTableBody2Right.classList.add("dmsTableBody2-fiexd");
         dmsTableHeadColumn2Right &&
-        dmsTableHeadColumn2Right.classList.add("tableHeadColumn-fixed2");
+          dmsTableHeadColumn2Right.classList.add("tableHeadColumn-fixed2");
         dmsTableHeadColumn2Right.style.right = 20 + "px";
         dmsTableHeadColumn2CellRight.childNodes.forEach(item => {
           item.classList.forEach(items => {
@@ -579,16 +579,16 @@ export default {
       } else {
         this.$refs.boxCeilingRef.classList.remove("boxCeiling-fixed");
         dmsTableHeadColumn &&
-        dmsTableHeadColumn.classList.remove("tableHeadColumn-fixed");
+          dmsTableHeadColumn.classList.remove("tableHeadColumn-fixed");
         dmsTableHeadColumn2 &&
-        dmsTableHeadColumn2.classList.remove(
-          "tableHeadColumn-fixed2-zdex10000"
-        );
+          dmsTableHeadColumn2.classList.remove(
+            "tableHeadColumn-fixed2-zdex10000"
+          );
         dmsTableBody2 && dmsTableBody2.classList.remove("dmsTableBody2-fiexd");
         dmsTableHeadColumn2Right &&
-        dmsTableHeadColumn2Right.classList.remove("tableHeadColumn-fixed2");
+          dmsTableHeadColumn2Right.classList.remove("tableHeadColumn-fixed2");
         dmsTableBody2Right &&
-        dmsTableBody2Right.classList.remove("dmsTableBody2-fiexd");
+          dmsTableBody2Right.classList.remove("dmsTableBody2-fiexd");
         if (dmsTableHeadColumn2 || dmsTableHeadColumn2Right) {
           dmsTableHeadColumn2.style.left = 0;
           dmsTableHeadColumn2Right.style.right = 0;
