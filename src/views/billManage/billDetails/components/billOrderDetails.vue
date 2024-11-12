@@ -1038,7 +1038,7 @@ export default {
           .then(function () {
             exportBillApi(exportParams).then(res => {
               that.exportFile(res, "账单.xlsx", "application/vnd.ms-excel");
-              that.resetQuery();
+              // that.resetQuery();
             });
           });
       }
@@ -1081,7 +1081,7 @@ export default {
         .then(function () {
           abandonBillApi(data).then(res => {
             that.$message.success("订单标记无效成功！");
-            // that.handleQuery();
+            that.handleQuery();
             // that.$refs.mainTableRef.clearSelection()
             // that.multipleSelection = ''
           });
