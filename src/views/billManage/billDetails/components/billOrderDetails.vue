@@ -178,11 +178,11 @@
               v-model="dateRange"
               size="small"
               style="width: 230px"
-              value-format="yyyy-MM-dd"
-              type="daterange"
+              value-format="yyyy-MM-dd HH:mm:ss"
+              type="datetimerange"
               range-separator="-"
-              start-placeholder="开始日期"
-              end-placeholder="结束日期"
+              start-placeholder="开始时间"
+              end-placeholder="结束时间"
             ></el-date-picker>
           </el-col>
         </el-row>
