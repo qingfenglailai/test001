@@ -1,8 +1,8 @@
 <template>
-  <div>
+  <!-- <div>
     佣金结算明细
-  </div>
-  <!-- <div style="margin-top: 6px">
+  </div> -->
+  <div style="margin-top: 6px">
     <el-form
       :model="queryParams"
       ref="queryForm"
@@ -296,7 +296,7 @@
         @pagination="getList"
       />
     </div>
-  </div> -->
+  </div>
 </template>
 
 <script>
