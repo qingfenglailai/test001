@@ -418,16 +418,35 @@ export function handleTableLRMove(refDom){
   tableBodyWrapper.addEventListener('mouseup', () => {
     isDown = false;
     tableBodyWrapper.style.cursor = 'unset';
+    enableTextSelection();
   });
   tableBodyWrapper.addEventListener('mousemove', (e) => {
     if (!isDown) return;
     // 添加获取光标类型 当为编辑光标时禁止拖拽
     let cType = e.target.tagName;
+    if(['TD', 'TR'].includes(cType)){
+      disableTextSelection();
+    }else {
+      enableTextSelection();
+    }
     if(['INPUT'].includes(cType)) return;
     e.preventDefault();
     const x = e.pageX - tableBodyWrapper.offsetLeft;
     const walk = (x - startX) * 1; // 控制滑动速度
     tableBodyWrapper.scrollLeft = scrollLeft - walk;
   });
+}
+// 禁用文本选择
+function disableTextSelection() {
+  document.body.style.userSelect = 'none';
+  document.body.style.webkitUserSelect = 'none'; // 兼容Safari
+  document.body.style.msUserSelect = 'none'; // 兼容IE/Edge
+}
+
+// 启用文本选择
+function enableTextSelection() {
+  document.body.style.userSelect = '';
+  document.body.style.webkitUserSelect = '';
+  document.body.style.msUserSelect = '';
 }
 
