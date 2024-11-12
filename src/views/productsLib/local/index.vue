@@ -9,7 +9,7 @@
 import Search from "./components/search";
 import Table from "./components/table";
 export default {
-  name: "Tags",
+  name: "Local",
   components: {
     Search,
     Table
