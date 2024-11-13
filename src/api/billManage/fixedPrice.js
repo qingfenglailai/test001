@@ -75,6 +75,14 @@ export function systemFixedPriceBatchUpdateTpl(data) {
   });
 }
 
+export function systemFixedPriceBatchConfirm(data) {
+  return request({
+    url: "system/fixedPrice/batchConfirm",
+    method: "post",
+    data
+  });
+}
+
 export function exportTemplateTpl() {
   return request({
     url: "/system/fixedPrice/templateExport" ,
