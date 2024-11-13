@@ -1,8 +1,8 @@
 <template>
-  <div>
+  <!-- <div>
     佣金结算明细
-  </div>
-  <!-- <div style="margin-top: 6px">
+  </div> -->
+  <div style="margin-top: 6px">
     <el-form
       :model="queryParams"
       ref="queryForm"
@@ -161,6 +161,8 @@
             <el-input
               style="width: 80px"
               size="mini"
+              type="number"
+              class="no-spinner"
               v-if="row.isEditing && row.belongMethod == '0'"
               v-model="row.consumptionAmount"
               @change="edit(row)"
@@ -179,15 +181,16 @@
         <template slot-scope="{ row }">
           <div style="display: flex; justify-content: center">
             <span v-if="row.isEditing && row.belongMethod == '1'">
-              笔数:
               <el-input
                 style="width: 80px"
                 size="mini"
+                type="number"
+                class="no-spinner"
                 v-model="row.orderCount"
                 @change="edit(row)"
               ></el-input>
             </span>
-            <span v-else> 笔数:{{ row.orderCount }} </span>
+            <span v-else> {{ row.orderCount }} </span>
           </div>
         </template>
       </el-table-column>
@@ -209,6 +212,8 @@
             <el-input
               style="width: 80px; margin-bottom: 6px"
               size="mini"
+              type="number"
+              class="no-spinner"
               v-model="row.commissionAmount"
             ></el-input
             ><br />
@@ -216,6 +221,8 @@
             <el-input
               style="width: 80px"
               size="mini"
+              type="number"
+              class="no-spinner"
               v-model="row.exchangeRate"
             ></el-input>
           </div>
@@ -296,7 +303,7 @@
         @pagination="getList"
       />
     </div>
-  </div> -->
+  </div>
 </template>
 
 <script>
@@ -329,35 +336,7 @@ export default {
       multipleSelection: [],
       dateRange: [],
       merchantOptions: [],
-      tableData: [
-        {
-          cusCode: "1号选手",
-          id: 1,
-          commissionAmount: 888,
-          cusCodeFrom: "1号推荐人",
-          orderCount: 100,
-          consumptionAmount: 120,
-          belongMethod: 0
-        },
-        {
-          cusCode: "2号选手",
-          id: 2,
-          commissionAmount: 999,
-          cusCodeFrom: "2号推荐人",
-          orderCount: 99,
-          consumptionAmount: 80,
-          belongMethod: 1
-        },
-        {
-          cusCode: "2号选手",
-          id: 3,
-          commissionAmount: 666,
-          cusCodeFrom: "3号推荐人",
-          orderCount: 88,
-          consumptionAmount: 50,
-          belongMethod: 0
-        }
-      ],
+      tableData: [],
       selectTimeTypes: [
         { label: "创建时间", command: "1" },
         { label: "账单时间", command: "2" },
@@ -505,6 +484,13 @@ export default {
     },
     edit(row) {
       if (row.isEditing) {
+        // const propertiesToCheck = ['commissionAmount', 'consumptionAmount', 'exchangeRate'];
+        // for (const prop of propertiesToCheck) {
+        //   if (!row[prop] || row[prop].trim() === '') {
+        //     this.$message.warning(`编辑内容不能为空`);
+        //     return;
+        //   }
+        // };
         modifyCommissionApi(row).then(res => {
           this.$message.success("更新成功");
           this.handleQuery();
@@ -620,5 +606,10 @@ export default {
   width: 110px;
   display: inline-block;
   text-align: right;
+}
+.no-spinner ::v-deep.el-input__inner::-webkit-inner-spin-button,
+.no-spinner ::v-deep.el-input__inner::-webkit-outer-spin-button {
+  -webkit-appearance: none !important;
+  margin: 0 !important;
 }
 </style>
