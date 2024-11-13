@@ -453,13 +453,13 @@
         </template>
       </el-table-column>
       <el-table-column
-        label="发货方式"
+        label="订单发货渠道"
         align="center"
         width="240"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="scope">
-          <el-select
+          <!-- <el-select
             size="mini"
             v-if="scope.row.isEditing"
             v-model="scope.row.shippingMethod"
@@ -474,12 +474,25 @@
               :value="item.smCode"
             >
             </el-option>
-          </el-select>
-          <div v-else>
-            <span>{{ scope.row.shippingMethodCn }}</span
-            ><br />
-            <span>{{ scope.row.shippingMethod }}</span>
-          </div>
+          </el-select> -->
+          <!-- <div v-else> -->
+          <span>{{ scope.row.shippingMethodCn }}</span
+          ><br />
+          <span>{{ scope.row.shippingMethod }}</span>
+          <!-- </div> -->
+        </template>
+      </el-table-column>
+      <el-table-column
+        label="计费渠道"
+        align="center"
+        width="240"
+        :show-overflow-tooltip="true"
+      >
+        <template slot-scope="scope">
+          <span>{{ scope.row.shippingMethodCnCalc }}</span
+          ><br />
+          <span>{{ scope.row.shippingMethodCalc }}</span>
+          <!-- </div> -->
         </template>
       </el-table-column>
       <el-table-column
@@ -696,12 +709,17 @@
           </p>
         </template>
       </el-table-column>
-      <el-table-column label="总费用" align="center" prop="totalCost">
+      <el-table-column
+        label="总费用"
+        align="center"
+        width="120"
+        prop="totalCost"
+      >
         <template slot-scope="scope">
           {{ totalCost[scope.$index] }}
         </template>
       </el-table-column>
-      <el-table-column
+      <!-- <el-table-column
         label="采购利润|利润率"
         align="center"
         width="220"
@@ -722,8 +740,8 @@
           <p>{{ scope.row.shippingCostProfit }}</p>
           <p>{{ scope.row.shippingCostProfitRate }} %</p>
         </template>
-      </el-table-column>
-      <el-table-column label="状态" align="center" prop="status" />
+      </el-table-column> -->
+      <el-table-column label="状态" width="120" align="center" prop="status" />
       <el-table-column
         label="是否有货"
         align="center"
@@ -1300,7 +1318,7 @@ export default {
     handleTableLRMove(this.$refs.mainTableRef);
   },
   destroyed() {
-     window.removeEventListener("scroll", this.handleBoxScroll);
+    window.removeEventListener("scroll", this.handleBoxScroll);
   },
 
   computed: {
