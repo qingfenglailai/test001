@@ -67,3 +67,18 @@ export function customerDelete(data) {
     data
   });
 }
+
+
+/**
+ * 财务计费渠道 查询
+ * data: 国家/发货渠道等json
+ * id： 客户ID
+ * **/
+export function listShippingMethodConfig(data, id) {
+  return request({
+    url: "/system/customer/listShippingMethodConfig/"+ id,
+    method: "get",
+    data
+  });
+}
+

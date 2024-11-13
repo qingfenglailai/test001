@@ -667,7 +667,7 @@ export default {
         if (this.calcList[i].countryCode == el.countryCode) {
           var exist = false;
           for (let j = 0; j < this.calcList[i].regionList.length; j++) {
-            if (this.calcList[i].regionList[j].region == el.region) { 
+            if (this.calcList[i].regionList[j].region == el.region) {
               exist = true;
               continue;
             }

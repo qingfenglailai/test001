@@ -303,6 +303,57 @@
             </el-form-item>
           </el-col>
         </el-row>
+        <el-row :gutter="20">
+          <el-col :span="22">
+            <el-form-item class="custom-form-item" label="财务计费渠道">
+              <el-table ref="elTable"
+                highlight-current-row
+                :data="formDate.shippingConfigs">
+                <el-table-column label="国家" align="center" width="230">
+                  <template slot-scope="scope">
+                    <el-select style="" v-model="scope.row.countries" filterable multiple collapse-tags class="width100"
+                               placeholder="请选择国家"
+                               value-key="countryCode"
+                               size="small" clearable>
+                      <el-option v-for="(item, index) in countryList" :key="index"
+                                 :label="item.countryNameCN"
+                                 :value="item">
+                      </el-option>
+                    </el-select>
+                  </template>
+                </el-table-column>
+                <el-table-column label="订单发货渠道" align="center" >
+                  <template slot-scope="scope">
+                    <el-cascader v-model="scope.row.smCodesSource" class="width100"  :options="channelOptions" :props="channelProps"
+                                 filterable clearable collapse-tags></el-cascader>
+                  </template>
+                </el-table-column>
+                <el-table-column label="财务计费渠道" align="center" >
+                  <template slot-scope="scope">
+                    <el-cascader v-model="scope.row.smCodeTarget" class="width100" :options="financialBillingOptions"
+                                 :props="financialBillingProps" clearable
+                                 filterable></el-cascader>
+                  </template>
+                </el-table-column>
+                <el-table-column width="100"
+                  label="操作 " align="center" show-overflow-tooltip>
+                  <template slot-scope="scope">
+                    <el-button
+                      type="danger"
+                      icon="el-icon-delete"
+                      circle
+                      size="mini"
+                      @click="removeFinancialBillingList(scope.row, scope.$index)"
+                    ></el-button>
+                  </template>
+                </el-table-column>
+              </el-table>
+              <div class="imgplus-icon" @click="addFinancialBillingList">
+                <i class="el-icon-plus"></i>
+              </div>
+            </el-form-item>
+          </el-col>
+        </el-row>
         <p class="dividerTitClass">
           <span class="blueIcon"></span>
           转介绍客户
@@ -443,11 +494,34 @@ import {
   shipTplV3GetAll
 } from "@/api/freight/shippingv3.js";
 import { deepClone } from "@/utils/index.js";
+import {
+  listCountry
+} from "@/api/product/country";
+import {
+  getListByScCode
+} from "@/api/business/shippingMethod";
 export default {
   name: "customer",
   components: {MerchantDialog, TagChoise, SelCustomerDialog},
   data() {
     return {
+      countryList:[], //国家列表
+      channelOptions: [], // 渠道列表
+      channelProps: {
+        multiple: true,
+        emitPath: false,
+        value:'smCode',
+        label:'smNameCn',
+        children:'shippingMethodDOList'
+      }, //渠道属性
+      financialBillingOptions:[], // 财务计费渠道列表
+      financialBillingProps: {
+        emitPath: false,
+        value:'smCode',
+        label:'smNameCn',
+        children:'shippingMethodDOList'
+      }, // 财务计费渠道属性
+
       tagDialogVisible: false,
       isShowTag: false,
       isShowM: false,
@@ -490,7 +564,8 @@ export default {
       formDate: {
         weightRegion: '1',
         lessAddBill: '1',
-        packMethod: '0'
+        packMethod: '0',
+        shippingConfigs: [], // 财务计费渠道list
       },
       levelList: [
         { 'id': 0, 'name': '新客户' },
@@ -546,8 +621,29 @@ export default {
   },
   created() {
     this.getList();
+
+    this.getListCountry(); // 获取国家列表
+    this.listShippingMethod(); // 获取国家列表
   },
   methods: {
+    // 财务计费渠道表格行的新增/删除
+    addFinancialBillingList(){
+      this.formDate.shippingConfigs.push({
+        countries: [],
+        smCodesSource: [],
+        smCodeTarget: '',
+      });
+      this.formDate.shippingConfigs.forEach((e, ids) => {
+        e.index = ids;
+      })
+    },
+    removeFinancialBillingList(item, index){
+      this.formDate.shippingConfigs.splice(index, 1);
+      this.formDate.shippingConfigs.forEach((e, ids) => {
+        e.index = ids;
+      })
+    },
+
     showTagDetail(row){
       this.tagDetailList = row.tags;
       this.tagDialogVisible = true;
@@ -770,7 +866,7 @@ export default {
         if (!this.chkSubCus()) {
           return false;
         }
-        debugger;
+
         subForm.mans = [];
         this.buildMans(subForm.mans,this.manBusId, 0);
         this.buildMans(subForm.mans,this.manBusAssistantId, 1);
@@ -780,7 +876,6 @@ export default {
         this.buildMans(subForm.mans,this.manQualityId, 5);
         subForm.customers = this.buildSubCus();
         const id = this.formDate.id;
-        console.log(this.formDate, this.userList);
         if (this.formDate.busUserId>0){
           this.userList.forEach(item => {
             if (item.userId == subForm.busUserId){
@@ -872,6 +967,7 @@ export default {
         this.formDate.weightRegion = this.formDate.weightRegion + '';
         this.formDate.lessAddBill = this.formDate.lessAddBill + '';
         this.formDate.packMethod = this.formDate.packMethod + '';
+        this.formDate.shippingConfigs = this.formDate.shippingConfigs || [];
         if (this.formDate.level == 0) {
           this.formDate.level = ''
         }
@@ -881,7 +977,6 @@ export default {
         this.manOrderId = this.getManByType(this.formDate.mans, 3);
         this.manCwId = this.getManByType(this.formDate.mans, 4);
         this.manQualityId = this.getManByType(this.formDate.mans, 5);
-        console.log(this.formDate)
         this.myTagList = response.data.tags;
       });
       await this.getCurrencyList();
@@ -916,7 +1011,8 @@ export default {
         id: "",
         weightRegion: '1',
         lessAddBill: '1',
-        packMethod: '0'
+        packMethod: '0',
+        shippingConfigs: []
       };
       this.manBusId = [];
       this.manBusAssistantId = [];
@@ -931,13 +1027,17 @@ export default {
       this.getUserList();
       this.getAllUserList();
       this.open = true;
+
+
     },
     // 表单重置
     reset() {
       this.formDate = {
         weightRegion: '1',
         lessAddBill: '1',
-        packMethod: '0'};
+        packMethod: '0',
+        shippingConfigs: []
+      };
       this.resetForm("addForm");
     },
     /** 搜索按钮操作 */
@@ -956,7 +1056,27 @@ export default {
         return "warning-row";
       }
       return "";
-    }
+    },
+    /**
+     * 获取国家列表
+     * **/
+    getListCountry() {
+      listCountry().then(res => {
+        this.countryList = res.data;
+      });
+    },
+    /**
+     * 获取发货渠道列表
+     * **/
+    // 获取发货渠道列表 并组合为tree
+    listShippingMethod() {
+      getListByScCode().then(response => {
+        this.channelOptions = response.data || [];
+        this.financialBillingOptions = response.data || [];
+      })
+
+
+    },
   }
 };
 </script>
@@ -999,4 +1119,18 @@ export default {
   .custom-form-item .el-select {
     width: 240px;
   }
+.imgplus-icon{
+  width: 100%;
+  height: 35px;
+  text-align: center;
+  box-sizing: border-box;
+  border-bottom: 1px solid #EBEEF5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  //border-left: 1px solid #EBEEF5;
+  //border-right: 1px solid #EBEEF5;
+}
 </style>
