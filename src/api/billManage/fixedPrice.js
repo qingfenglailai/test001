@@ -63,7 +63,8 @@ export function systemFixedPriceBatchUpdate(data) {
   return request({
     url: "system/fixedPrice/batchUpdate",
     method: "post",
-    data
+    data,
+    timeout: 600000
   });
 }
 
@@ -71,7 +72,8 @@ export function systemFixedPriceBatchUpdateTpl(data) {
   return request({
     url: "system/fixedPrice/batchUpdateTpl",
     method: "post",
-    data
+    data,
+    timeout: 600000
   });
 }
 
@@ -79,7 +81,8 @@ export function systemFixedPriceBatchConfirm(data) {
   return request({
     url: "system/fixedPrice/batchConfirm",
     method: "post",
-    data
+    data,
+    timeout: 600000
   });
 }
 
@@ -96,6 +99,7 @@ export function exportTpl(data) {
     url: "/system/fixedPrice/export" ,
     method: "post",
     data,
+    timeout: 600000,
     responseType: "blob", //必须要加 不加的话会出问题 转化失败或者请求乱码 下面的代码都无效
   });
 }
