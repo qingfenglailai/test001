@@ -804,7 +804,7 @@
             <el-option
               v-for="item in merchantOptions"
               :key="item.id"
-              :label="item.merchantCode"
+              :label="item.cusCode"
               :value="item.id"
             />
           </el-select>
@@ -1700,7 +1700,7 @@ export default {
       storeSelect(storeId){
         if(!storeId) return;
         getCustomerListByShopIdApi(storeId).then(res => {
-          this.addBaseForm.merchantCode = res.data.merchantCode
+          this.addBaseForm.merchantCode = res.data.cusCode
           this.addBaseForm.merchantId = res.data.id
         })
         this.getCurrencyOptions(storeId)
