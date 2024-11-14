@@ -1132,7 +1132,7 @@ export default {
         }
       }
       if(el.spCode != ''){
-        this.channelList.push({ value: el.spCode, label: el.spName, children: [] });
+        this.channelList.push({ value: el.spCode, label: el.spName, children: [{ value: el.smCode, label: el.smCode }] });
       }
     },
     async initChannelList() {
