@@ -355,7 +355,7 @@
       <el-table-column
         label="仓库SKU数量"
         align="center"
-        width="150"
+         width="100"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="scope">
@@ -397,7 +397,7 @@
       <el-table-column
         label="平台SKU数量"
         align="center"
-        width="150"
+        width="100"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="scope">
