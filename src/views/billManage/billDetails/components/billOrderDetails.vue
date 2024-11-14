@@ -5,7 +5,7 @@
       ref="queryForm"
       :inline="true"
       class="formbox-sty"
-      label-width="100px"
+      label-width="80px"
     >
       <el-form-item label="客户"  prop="cusIds">
         <el-select
@@ -71,8 +71,8 @@
         </el-select>
       </el-form-item>
       <el-form-item>
-        <el-row>
-          <el-col :span="8">
+        <div class="display-flex">
+          <div style="width: 100px; text-align: right">
             <el-dropdown
               @command="
                 (cmd, ...args) => this.handleCommand(cmd, 'orderNoType')
@@ -92,8 +92,8 @@
                 </el-dropdown-item>
               </el-dropdown-menu>
             </el-dropdown>
-          </el-col>
-          <el-col :span="16">
+          </div>
+          <div :span="16" style="margin-left: 3px;">
             <el-input
               v-model.trim="queryParams.number"
               placeholder="请输入搜索内容"
@@ -101,12 +101,12 @@
               size="small"
               @keyup.enter.native="handleQuery"
             />
-          </el-col>
-        </el-row>
+          </div>
+        </div>
       </el-form-item>
       <el-form-item>
         <div class="display-flex">
-          <div style="width: 100px; text-align: right">
+          <div style="width: 108px; text-align: right">
             <el-dropdown
               @command="(cmd, ...args) => this.handleCommand(cmd, 'timeType')"
             >
@@ -125,16 +125,16 @@
               </el-dropdown-menu>
             </el-dropdown>
           </div>
-          <div class="display-flex">
+          <div class="display-flex" style="margin-left: 3px;">
             <el-date-picker
-              v-model="dateRange" style="width: 180px;"
+              v-model="queryParams.occurDateTimeStart" style="width: 180px;"
               size="small" placeholder="开始时间"
               value-format="yyyy-MM-dd HH:mm:ss"
               type="datetime"
             ></el-date-picker>
             <span style="box-sizing: border-box;margin: 0 6px;">-</span>
             <el-date-picker
-              v-model="dateRange" style="width: 180px;"
+              v-model="queryParams.occurDateTimeEnd" style="width: 180px;"
               size="small" placeholder="结束时间"
               value-format="yyyy-MM-dd HH:mm:ss"
               type="datetime"
@@ -250,7 +250,7 @@
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
           >重置</el-button
         >
-        <el-button type="primary" size="mini" @click="isSeniorFlg = !isSeniorFlg;">{{ isSeniorFlg?'收起高级检索':'展开高级搜索' }}</el-button>
+        <el-button type="primary" size="mini" @click="handleToggleSenior">{{ isSeniorFlg?'收起高级检索':'展开高级搜索' }}</el-button>
       </el-form-item>
     </el-form>
     <div ref="boxCeilingRef" style="margin-top: 5px;">
@@ -308,7 +308,7 @@
       v-loading="loading"
       :data="tableData"
       ref="mainTableRef"
-      height="540"
+      :height="tableHeight"
       class=" billcolumnhead-self tbls-box"
       @selection-change="handleSelectionChange"
     >
@@ -897,7 +897,8 @@ export default {
   },
   data() {
     return {
-      isSeniorFlg: false, // 是否展开高级搜索
+      tableHeight: 100,
+      isSeniorFlg: true, // 是否展开高级搜索
       loading: false, // 加载
       total: 1,
       queryParams: {
@@ -916,7 +917,10 @@ export default {
         hasGoods: "",
         sku: "", // sku值
         occurdateTime: "",
-        number: "" // 单号
+        number: "", // 单号
+
+        occurDateTimeStart: '', // 审核开始时间
+        occurDateTimeEnd: '', // 审核结束时间
       },
       cloneQueryParams: {},
       merchantOptions: [],
@@ -961,7 +965,6 @@ export default {
   methods: {
     getList() {
       const params = Object.assign({}, this.queryParams);
-      this.updateDateRange(params, "occurDateTimeStart", "occurDateTimeEnd");
       // this.convertArraysToStrings(params)
       for (const key in params) {
         if (params[key] == "") {
@@ -986,7 +989,6 @@ export default {
     },
     resetQuery() {
       this.resetForm("queryForm");
-      this.dateRange = [];
       this.queryParams.occurDateTimeStart = "";
       this.queryParams.occurDateTimeEnd = "";
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
@@ -1258,97 +1260,20 @@ export default {
     },
     changeShippingMethod(scope) {},
 
-    // 页面监听滚动事件
-    handleBoxScroll() {
-      let boxMenuWidth = document.querySelector(".sidemenu-box").scrollWidth; // 右侧菜单宽度
-      let boxOffsetTop = this.$refs.mainTableRef
-        ? this.$refs.mainTableRef.$el.getBoundingClientRect().top
-        : 0; //实时距离顶部距离
-      let dmsTableHeadColumn = document.querySelector(
-        ".billcolumnhead-self .el-table__header-wrapper"
-      ); // 获取基础表格head内容
-      let table_width = dmsTableHeadColumn ? dmsTableHeadColumn.offsetWidth : 0; // 获取表格width 宽度
-      let dmsTableHeadColumn2 = document.querySelector(
-        ".billcolumnhead-self .el-table__fixed .el-table__fixed-header-wrapper"
-      ); // 获取左侧三个fixed表格头部
-      let dmsTableBody2 = document.querySelector(
-        ".billcolumnhead-self .el-table__fixed .el-table__fixed-body-wrapper"
-      ); // 获取左侧三个fixed表格主体
-      let dmsTableHeadColumn2Cell = document.querySelector(
-        ".billcolumnhead-self .el-table__fixed .el-table__fixed-header-wrapper tr"
-      ); // 获取左侧三个fixed表格头部 tr
-
-      let dmsTableHeadColumn2Right = document.querySelector(
-        ".billcolumnhead-self .el-table__fixed-right .el-table__fixed-header-wrapper"
-      ); // 获取左侧三个fixed表格头部
-      let dmsTableBody2Right = document.querySelector(
-        ".billcolumnhead-self .el-table__fixed-right .el-table__fixed-body-wrapper"
-      ); // 获取左侧三个fixed表格主体
-      let dmsTableHeadColumn2CellRight = document.querySelector(
-        ".billcolumnhead-self .el-table__fixed-right .el-table__fixed-header-wrapper tr"
-      ); // 获取左侧三个fixed表格头部
-
-      if (boxOffsetTop <= 100 && dmsTableHeadColumn) {
-        this.$refs.boxCeilingRef.style.left = boxMenuWidth + 20 + "px";
-        this.$refs.boxCeilingRef.classList.add("boxCeiling-fixed");
-        dmsTableHeadColumn &&
-          dmsTableHeadColumn.classList.add("tableHeadColumn-fixed");
-        dmsTableHeadColumn.style.width = table_width + "px";
-        //左侧定位元素
-        dmsTableBody2 && dmsTableBody2.classList.add("dmsTableBody2-fiexd");
-        dmsTableHeadColumn2 &&
-          dmsTableHeadColumn2.classList.add("tableHeadColumn-fixed2-zdex10000");
-        dmsTableHeadColumn2.style.left = boxMenuWidth + 20 + "px";
-        dmsTableHeadColumn2Cell.childNodes.forEach(item => {
-          item.classList.forEach(items => {
-            if (items === "is-hidden") {
-              item.style.visibility = "hidden";
-            }
-          });
-        });
-
-        // 右侧定位元素
-        dmsTableBody2Right &&
-          dmsTableBody2Right.classList.add("dmsTableBody2-fiexd");
-        dmsTableHeadColumn2Right &&
-          dmsTableHeadColumn2Right.classList.add("tableHeadColumn-fixed2");
-        dmsTableHeadColumn2Right.style.right = 20 + "px";
-        dmsTableHeadColumn2CellRight.childNodes.forEach(item => {
-          item.classList.forEach(items => {
-            if (items === "is-hidden") {
-              item.style.visibility = "hidden";
-            }
-          });
-        });
-      } else {
-        this.$refs.boxCeilingRef.classList.remove("boxCeiling-fixed");
-        dmsTableHeadColumn &&
-          dmsTableHeadColumn.classList.remove("tableHeadColumn-fixed");
-        dmsTableHeadColumn2 &&
-          dmsTableHeadColumn2.classList.remove(
-            "tableHeadColumn-fixed2-zdex10000"
-          );
-        dmsTableBody2 && dmsTableBody2.classList.remove("dmsTableBody2-fiexd");
-        dmsTableHeadColumn2Right &&
-          dmsTableHeadColumn2Right.classList.remove("tableHeadColumn-fixed2");
-        dmsTableBody2Right &&
-          dmsTableBody2Right.classList.remove("dmsTableBody2-fiexd");
-        if (dmsTableHeadColumn2 || dmsTableHeadColumn2Right) {
-          dmsTableHeadColumn2.style.left = 0;
-          dmsTableHeadColumn2Right.style.right = 0;
-        }
-      }
+    // 高级检索按钮展开/收起
+    handleToggleSenior(){
+      this.isSeniorFlg = !this.isSeniorFlg;
+      this.$nextTick(()=>{
+        let hnum = this.$refs.queryForm.$el.offsetHeight;
+        this.tableHeight = `calc(100vh - ${323 + hnum}px)`;
+        this.$refs.mainTableRef.doLayout();
+      })
     }
+
+
   },
 
-  mounted() {
-    this.handleBoxScroll();
-    window.addEventListener("scroll", this.handleBoxScroll);
-    handleTableLRMove(this.$refs.mainTableRef);
-  },
-  destroyed() {
-    window.removeEventListener("scroll", this.handleBoxScroll);
-  },
+
 
   computed: {
     totalCost() {
@@ -1362,21 +1287,8 @@ export default {
         return parseFloat(totalFee.toFixed(2));
       });
     },
-    visibleData(){
-      return this.tableData.slice(0,5)
-    },
   },
-  // watch: {
-  //   // 监听费用项的变化，实时更新总费用
-  //   'tableData': {
-  //     handler: function (newVal, oldVal) {
-  //       newVal.forEach((row, index) => {
-  //         row.totalCost = this.totalCosts[index]
-  //       })
-  //     },
-  //     deep: true
-  //   }
-  // },
+
   created() {
     this.getMerchantOptions();
     this.getStoreOptions();
@@ -1384,6 +1296,7 @@ export default {
     this.getShipTplOptions();
     this.getShipMethodOptions();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
+    this.handleToggleSenior();
   }
 };
 </script>
