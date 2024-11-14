@@ -53,7 +53,101 @@
         >导出</el-button
       >
     </div>
-    
+    <el-table
+      v-loading="loading"
+      :data="tableData"
+      ref="mainTableRef"
+      @selection-change="handleSelectionChange"
+    >
+      <el-table-column
+        type="selection"
+        fixed="left"
+        width="55"
+      ></el-table-column>
+      <el-table-column
+        label="账单时间"
+        align="center"
+        prop="hhh"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="客户"
+        align="center"
+        prop="cusCode"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="币种"
+        align="center"
+        prop="hhh"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="期初余额"
+        align="center"
+        prop="hhh"
+        :show-overflow-tooltip="true"
+      >
+        <template  slot-scope="{ row }"> 
+
+        </template>
+      </el-table-column>
+      <el-table-column
+        label="发货金额"
+        align="center"
+        prop="hhh"
+        :show-overflow-tooltip="true"
+      >
+        <template  slot-scope="{ row }">
+        -{{row.hhh}}
+        </template>
+      </el-table-column>
+      <el-table-column
+        label="其他金额"
+        align="center"
+        prop="hhh"
+        :show-overflow-tooltip="true"
+       >
+        <template  slot-scope="{ row }"> -{{row.hhh}} </template>
+      </el-table-column>
+      <el-table-column
+        label="退款余额"
+        align="center"
+        prop="hhh"
+        :show-overflow-tooltip="true"
+      >
+        <template  slot-scope="{ row }">
+            <span style="color: rgb(103, 194, 58);">+</span>{{row.hhh}}
+        </template>
+      </el-table-column>
+      <el-table-column
+        label="佣金"
+        align="center"
+        prop="hhh"
+        :show-overflow-tooltip="true"
+      >
+        <template  slot-scope="{ row }">
+            <span style="color: rgb(103, 194, 58);">+</span>{{row.hhh}}
+        </template>
+      </el-table-column>
+      <el-table-column
+        label="期末余额"
+        align="center"
+        prop="hhh"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        fixed="right"
+        label="操作"
+        align="center"
+        width="200"
+        class-name="small-padding fixed-width"
+      >
+        <template slot-scope="row">
+          <el-button size="mini" type="text" @click="storeDetail(row)">店铺明细</el-button>
+        </template>
+      </el-table-column>
+    </el-table>
     <div class="width100 fixpagenation">
       <pagination
         v-show="total > 0"
@@ -68,12 +162,16 @@
 
 <script>
 import { listMerchantApi } from "@/api/pub/pubApi";
-import { listSummaryApi, exportSummaryApi
+import {
+  listSummaryApi,
+  exportSummaryApi
 } from "@/api/billManage/customerBilling";
+import EditableCell from "@/components/PageComponents/editableCell";
 
 export default {
   name: "",
   props: {},
+  components: { EditableCell },
   data() {
     return {
       loading: false,
@@ -83,11 +181,18 @@ export default {
         size: 10,
         cusIds: ""
       },
+      tableData: [
+        {
+          hhh: 1111
+        }
+      ],
       dateRange: [],
       merchantOptions: [], // 商户列表
-      cloneQueryParams: {}
+      cloneQueryParams: {},
+      multipleSelection: []
     };
   },
+
   methods: {
     getList() {
       const params = { ...this.queryParams };
@@ -98,10 +203,10 @@ export default {
         }
       }
       console.log(params, "查询参数");
-    //   listSummaryApi(params).then((res) => {
-    //     this.tableData = res.data.records;
-    //     this.total = parseInt(res.data.total);
-    //   })
+      //   listSummaryApi(params).then((res) => {
+      //     this.tableData = res.data.records;
+      //     this.total = parseInt(res.data.total);
+      //   })
     },
     handleQuery() {
       this.queryParams.current = 1;
@@ -118,6 +223,9 @@ export default {
       listMerchantApi().then(res => {
         this.merchantOptions = res.data;
       });
+    },
+    handleSelectionChange(data) {
+      this.multipleSelection = data.map(item => item.id).join(",");
     },
     exportBill() {
       const params = { ...this.queryParams };
@@ -150,7 +258,7 @@ export default {
             });
           });
       }
-    },
+    }
   },
   mounted() {
     this.getMerchantOptions();
