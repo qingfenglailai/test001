@@ -7,11 +7,12 @@
     width="500px"
   >
     <el-form ref="form" :model="formData" label-width="80px">
-      <el-form-item label="客户" prop="cusId">
+      <el-form-item label="客户" prop="cusIds">
         <el-select
           size="small"
-          v-model="formData.cusId"
+          v-model="formData.cusIds"
           filterable
+          multiple
           style="width: 300px;"
           placeholder="请选择客户"
         >
