@@ -3,6 +3,8 @@
     <div class="action-bar">
       <el-button type="primary" size="mini" @click="batchUpdateTpl()"
         :loading="batchUpdateTplLoading">一键更新为最新运费模板</el-button>
+        <el-button type="primary" size="mini" @click="batchUpdateConfirm()"
+        :loading="batchConfirmLoading">一键确认</el-button>
       <el-button type="primary" size="mini" @click="batchUpdate()">批量修改</el-button>
       <el-button type="primary" size="mini" @click="importExcel()">导入</el-button>
       <el-button type="primary" size="mini" @click="exportExcel()">导出</el-button>
@@ -250,7 +252,7 @@ import {
   systemFixedPricePage,
   systemFixedPriceChangeFee, systemFixedPriceConfirmOrder,
   systemFixedPriceCancelOrder, systemFixedPriceCancelChangeFee,
-  systemFixedPriceBatchUpdateTpl, exportTpl
+  systemFixedPriceBatchUpdateTpl, exportTpl,systemFixedPriceBatchConfirm
 } from "@/api/billManage/fixedPrice";
 import { getShipTplV3BySmCode, shipTplV3Calc } from "@/api/freight/shippingv3.js";
 import _ from "lodash";
@@ -264,6 +266,7 @@ export default {
     return {
       expireTotal: 0,
       batchUpdateTplLoading: false,
+      batchConfirmLoading: false,
       batchUpdateShow: false,
       importExcelShow: false,
       paginationData: {
@@ -403,6 +406,30 @@ export default {
               this.search();
             }).finally(() => {
               this.batchUpdateTplLoading = false;
+            });
+        });
+    },
+    batchUpdateConfirm() {
+      var ts = this.$refs['table'].selection;
+      this.ids = [];
+      ts.forEach(m => {
+        this.ids.push(m.id);
+      })
+      if (this.ids.length == 0) {
+        return this.$message.warning('请先选择行');
+      }
+      this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      })
+        .then(() => {
+          this.batchConfirmLoading = true;
+          systemFixedPriceBatchConfirm(this.ids).then(resp => {
+              this.$message.success("确认成功！");
+              this.search();
+            }).finally(() => {
+              this.batchConfirmLoading = false;
             });
         });
     },

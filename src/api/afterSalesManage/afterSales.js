@@ -82,9 +82,9 @@ export function getOrderListByTradeNoApi(query) {
 }
 
 // 根据店铺iD查询客户信息
-export function getCustomerListByShopIdApi(storeId) {
+export function getCustomerByStoreId(storeId) {
   return request({
-    url: `/admin/merchantByStoreId/${storeId}`,
+    url: `/admin/customerByStoreId/${storeId}`,
     method: 'get'
   })
 }

@@ -361,7 +361,7 @@
       <el-table-column
         label="仓库SKU数量"
         align="center"
-        width="150"
+         width="100"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="scope">
@@ -403,7 +403,7 @@
       <el-table-column
         label="平台SKU数量"
         align="center"
-        width="150"
+        width="100"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="scope">
@@ -1400,13 +1400,14 @@ export default {
 }
 .first_order_badge {
   position: absolute;
-  top: 8%;
-  right: 40px;
-  transform: translateY(50%) rotate(45deg);
+  top: 6%;
+  right: 20px;
+  transform: translateY(50%) rotate(25deg);
   background-color: orange;
+  opacity: 0.6;
   color: white;
   padding: 0 4px;
-  font-size: 12px;
+  font-size: 10px;
   border-radius: 2px;
 }
 .no-spinner ::v-deep.el-input__inner::-webkit-inner-spin-button,

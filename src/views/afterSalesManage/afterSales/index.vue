@@ -804,7 +804,7 @@
             <el-option
               v-for="item in merchantOptions"
               :key="item.id"
-              :label="item.merchantCode"
+              :label="item.cusCode"
               :value="item.id"
             />
           </el-select>
@@ -860,7 +860,7 @@
 
 <script>
 import { listAfterSalesApi,listAfterSalesReasonApi,updateAfterSalesReasonApi,afterSalesReasonConApi,cancelAfterSalesApi,
-        reviewAfterSalesApi,exportAfterSalesApi,createOrUpdateAfterSalesApi,getCustomerListByShopIdApi,
+        reviewAfterSalesApi,exportAfterSalesApi,createOrUpdateAfterSalesApi,getCustomerByStoreId,
         getOrderListByTradeNoApi,getOrderDetailApi,getInventoryApi,getAfterSalesDetailApi,getModalTypeApi,
         confirmAfterSalesApi,importExcelApi,downloadExcelApi,updateTrackNoApi} from "@/api/afterSalesManage/afterSales";
 import { listMerchantApi, listStoreApi, getListStoreApiByKey,listCurrencyApi} from "@/api/pub/pubApi";
@@ -1699,8 +1699,8 @@ export default {
       // 选择店铺获取对应的客户名
       storeSelect(storeId){
         if(!storeId) return;
-        getCustomerListByShopIdApi(storeId).then(res => {
-          this.addBaseForm.merchantCode = res.data.merchantCode
+        getCustomerByStoreId(storeId).then(res => {
+          this.addBaseForm.merchantCode = res.data.cusCode
           this.addBaseForm.merchantId = res.data.id
         })
         this.getCurrencyOptions(storeId)
