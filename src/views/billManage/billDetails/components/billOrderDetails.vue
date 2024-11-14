@@ -5,7 +5,7 @@
       ref="queryForm"
       :inline="true"
       class="formbox-sty"
-      label-width="80px"
+      label-width="100px"
     >
       <el-form-item label="客户"  prop="cusIds">
         <el-select
@@ -104,58 +104,9 @@
           </el-col>
         </el-row>
       </el-form-item>
-      <el-form-item
-        label-width="120px"
-        label="是否首次出单"
-        prop="isFirstAppear"
-      >
-        <el-select
-          v-model="queryParams.isFirstAppear"
-          placeholder="请选择"
-          clearable
-          size="small"
-        >
-          <el-option label="是" value="1"></el-option>
-          <el-option label="否" value="0"></el-option>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="运费模板" prop="shipTplIds">
-        <el-select
-          v-model="queryParams.shipTplIds"
-          placeholder="请选择运费模板"
-          clearable
-          multiple
-          filterable
-          size="small"
-        >
-          <el-option
-            v-for="item in shipTplOptions"
-            :key="item.id"
-            :label="item.name"
-            :value="item.id"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="发货方式" prop="shippingMethod">
-        <el-select
-          v-model="queryParams.shippingMethods"
-          placeholder="请选择发货方式"
-          clearable
-          multiple
-          filterable
-          size="small"
-        >
-          <el-option
-            v-for="item in shipMethodOptions"
-            :key="item.id"
-            :label="item.smNameCn + '(' + item.smCode + ')'"
-            :value="item.smCode"
-          />
-        </el-select>
-      </el-form-item>
       <el-form-item>
-        <el-row>
-          <el-col :span="8">
+        <div class="display-flex">
+          <div style="width: 100px; text-align: right">
             <el-dropdown
               @command="(cmd, ...args) => this.handleCommand(cmd, 'timeType')"
             >
@@ -173,22 +124,75 @@
                 </el-dropdown-item>
               </el-dropdown-menu>
             </el-dropdown>
-          </el-col>
-          <el-col :span="16">
+          </div>
+          <div class="display-flex">
             <el-date-picker
-              v-model="dateRange"
-              size="small"
-              style="width: 230px"
+              v-model="dateRange" style="width: 180px;"
+              size="small" placeholder="开始时间"
               value-format="yyyy-MM-dd HH:mm:ss"
-              type="datetimerange"
-              range-separator="-"
-              start-placeholder="开始时间"
-              end-placeholder="结束时间"
+              type="datetime"
             ></el-date-picker>
-          </el-col>
-        </el-row>
+            <span style="box-sizing: border-box;margin: 0 6px;">-</span>
+            <el-date-picker
+              v-model="dateRange" style="width: 180px;"
+              size="small" placeholder="结束时间"
+              value-format="yyyy-MM-dd HH:mm:ss"
+              type="datetime"
+            ></el-date-picker>
+          </div>
+        </div>
       </el-form-item>
-      <el-form-item label-width="120px" label="结算类型" prop="type">
+      <el-form-item v-if="isSeniorFlg"
+        label-width="100px"
+        label="是否首次出单"
+        prop="isFirstAppear"
+      >
+        <el-select
+          v-model="queryParams.isFirstAppear"
+          placeholder="请选择"
+          clearable
+          size="small"
+        >
+          <el-option label="是" value="1"></el-option>
+          <el-option label="否" value="0"></el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="运费模板" prop="shipTplIds" v-if="isSeniorFlg">
+        <el-select
+          v-model="queryParams.shipTplIds"
+          placeholder="请选择运费模板"
+          clearable
+          multiple
+          filterable
+          size="small"
+        >
+          <el-option
+            v-for="item in shipTplOptions"
+            :key="item.id"
+            :label="item.name"
+            :value="item.id"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="发货方式" prop="shippingMethod" v-if="isSeniorFlg">
+        <el-select
+          v-model="queryParams.shippingMethods"
+          placeholder="请选择发货方式"
+          clearable
+          multiple
+          filterable
+          size="small"
+        >
+          <el-option
+            v-for="item in shipMethodOptions"
+            :key="item.id"
+            :label="item.smNameCn + '(' + item.smCode + ')'"
+            :value="item.smCode"
+          />
+        </el-select>
+      </el-form-item>
+
+      <el-form-item label-width="100px" label="结算类型" prop="type" v-if="isSeniorFlg">
         <el-select
           v-model="queryParams.types"
           placeholder="请选择结算类型"
@@ -213,7 +217,7 @@
           <el-option label="Send" value="Send"></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label-width="120px" label="结算情况" prop="billAbnormal">
+      <el-form-item label-width="100px" label="结算情况" prop="billAbnormal" v-if="isSeniorFlg">
         <el-select
           v-model="queryParams.billAbnormal"
           placeholder="请选择结算情况"
@@ -224,7 +228,7 @@
           <el-option label="结算失败" value="0"></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label-width="120px" label="是否有货" prop="hasGoods">
+      <el-form-item label-width="100px" label="是否有货" prop="hasGoods" v-if="isSeniorFlg">
         <el-select
           v-model="queryParams.hasGoods"
           placeholder="请选择"
@@ -235,7 +239,7 @@
           <el-option label="否" value="0"></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item>
+      <el-form-item style="margin-right: 0;">
         <el-button
           type="primary"
           icon="el-icon-search"
@@ -246,9 +250,10 @@
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
           >重置</el-button
         >
+        <el-button type="primary" size="mini" @click="isSeniorFlg = !isSeniorFlg;">{{ isSeniorFlg?'收起高级检索':'展开高级搜索' }}</el-button>
       </el-form-item>
     </el-form>
-    <div ref="boxCeilingRef">
+    <div ref="boxCeilingRef" style="margin-top: 5px;">
       <!--  功能按钮区 -->
       <div style="margin: 0 0 10px 0" ref="FunButtonConter">
         <el-button type="primary" plain size="mini" @click="generateBill"
@@ -303,7 +308,8 @@
       v-loading="loading"
       :data="tableData"
       ref="mainTableRef"
-      class="pagination-margin-bottom billcolumnhead-self tbls-box"
+      height="540"
+      class=" billcolumnhead-self tbls-box"
       @selection-change="handleSelectionChange"
     >
       <el-table-column
@@ -891,6 +897,7 @@ export default {
   },
   data() {
     return {
+      isSeniorFlg: false, // 是否展开高级搜索
       loading: false, // 加载
       total: 1,
       queryParams: {
