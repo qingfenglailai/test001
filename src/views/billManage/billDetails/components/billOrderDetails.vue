@@ -1038,7 +1038,7 @@ export default {
     // 生成账单
     generateBill() {
       const params = Object.assign({}, this.queryParams);
-      this.updateDateRange(params, "occurDateTimeStart", "occurDateTimeEnd");
+      // this.updateDateRange(params, "occurDateTimeStart", "occurDateTimeEnd");
       for (const key in params) {
         if (params[key] == "") {
           delete params[key];
@@ -1062,7 +1062,7 @@ export default {
     // 导出
     exportBill() {
       const params = Object.assign({}, this.queryParams);
-      this.updateDateRange(params, "occurDateTimeStart", "occurDateTimeEnd");
+      // this.updateDateRange(params, "occurDateTimeStart", "occurDateTimeEnd");
       for (const key in params) {
         if (params[key] == "") {
           delete params[key];
@@ -1154,17 +1154,31 @@ export default {
     },
     // 手动重算
     recalculateSelectedOrders() {
-      if (this.multipleSelection.length == 0 || !this.multipleSelection) {
+      const params = Object.assign({}, this.queryParams);
+      // this.updateDateRange(params, "occurDateTimeStart", "occurDateTimeEnd");
+      for (const key in params) {
+        if (params[key] == "") {
+          delete params[key];
+        }
+      }
+      const excludeFields = ["current", "size", "orderNoType", "timeType"];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (this.multipleSelection.length == 0 && !result) {
         this.$message.warning("请选择要重算的订单");
         return;
       } else {
         this.$message.success("订单重算中,请稍后刷新查看");
+        const reCalcParams =
+          this.multipleSelection == ""
+            ? params
+            : { ids: this.multipleSelection.split(",") };
+            reCalcApi(reCalcParams).then(res => {
+              this.$message.success("订单重算成功");
+            });
+            this.$refs.mainTableRef.clearSelection();
+
       }
-      reCalcApi(this.multipleSelection).then(res => {
-        this.$message.success("订单重算成功");
-      });
-      this.$refs.mainTableRef.clearSelection();
-    },
+          },
     updateOrder() {
       if (this.multipleSelection.length == 0 || !this.multipleSelection) {
         this.$message.warning("请选择要更新的订单");
