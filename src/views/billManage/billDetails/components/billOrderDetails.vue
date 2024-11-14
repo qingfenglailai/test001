@@ -4,9 +4,10 @@
       :model="queryParams"
       ref="queryForm"
       :inline="true"
+      class="formbox-sty"
       label-width="80px"
     >
-      <el-form-item label="客户" prop="cusIds">
+      <el-form-item label="客户"  prop="cusIds">
         <el-select
           v-model="queryParams.cusIds"
           placeholder="请选择客户"
@@ -297,11 +298,12 @@
       </el-tabs>
     </div>
     <!-- 列表 max-height="465px" -->
+<!--    <virtual-list :size="40" :remain="10" :bench="10">-->
     <el-table
       v-loading="loading"
       :data="tableData"
       ref="mainTableRef"
-      class="pagination-margin-bottom billcolumnhead-self"
+      class="pagination-margin-bottom billcolumnhead-self tbls-box"
       @selection-change="handleSelectionChange"
     >
       <el-table-column
@@ -349,6 +351,18 @@
         width="100"
         :show-overflow-tooltip="true"
       />
+
+      <el-table-column
+        label="仓库SKU数量"
+        align="center"
+        width="150"
+        :show-overflow-tooltip="true"
+      >
+        <template slot-scope="scope">
+          <span>{{ scope.row.stockSkuTotal }}</span
+          >
+        </template>
+      </el-table-column>
       <el-table-column
         label="仓库SKU"
         align="center"
@@ -356,8 +370,6 @@
         :show-overflow-tooltip="true"
       >
         <template slot-scope="scope">
-          <span>{{ scope.row.stockSkuTotal }}</span
-          ><br />
           <p
             v-for="item in scope.row.stockSkuItems.slice(
               0,
@@ -383,14 +395,23 @@
         </template>
       </el-table-column>
       <el-table-column
+        label="平台SKU数量"
+        align="center"
+        width="150"
+        :show-overflow-tooltip="true"
+      >
+        <template slot-scope="scope">
+          <span>{{ scope.row.platSkuTotal }}</span
+          >
+        </template>
+      </el-table-column>
+      <el-table-column
         label="平台SKU"
         align="center"
         width="200"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="scope">
-          <span>{{ scope.row.platSkuTotal }}</span
-          ><br />
           <p
             v-for="item in scope.row.platSkuItems.slice(
               0,
@@ -619,7 +640,7 @@
           <span v-else>{{ scope.row.customizedCost }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="税费" align="center" width="220">
+      <el-table-column label="税费" align="center" width="180">
         <template slot-scope="scope">
           <el-input
             v-if="scope.row.isEditing"
@@ -631,7 +652,7 @@
             @input="updateTaxRate(scope.row)"
           ></el-input>
           <span v-else>{{ scope.row.tax }}</span>
-          <p>
+          <p v-if="scope.row.isEditing">
             税率：
             <el-input
               v-if="scope.row.isEditing"
@@ -645,7 +666,7 @@
             <span v-else>{{ scope.row.taxRate }}</span>
             <span>%</span>
           </p>
-          <p>
+          <p v-if="scope.row.isEditing">
             汇率：
             <el-input
               v-if="scope.row.isEditing"
@@ -678,7 +699,7 @@
             {{ scope.row.shippingCostProfitRate }} %) /
             {{ scope.row.shippingExchangeRate }}
           </p>
-          <p>
+          <p v-if="scope.row.isEditing">
             利润率：
             <el-input
               v-if="scope.row.isEditing"
@@ -693,7 +714,7 @@
             <span v-else>{{ scope.row.shippingCostProfitRate }}</span>
             <span>%</span>
           </p>
-          <p>
+          <p v-if="scope.row.isEditing">
             汇率：
             <el-input
               v-if="scope.row.isEditing"
@@ -812,7 +833,7 @@
         </template>
       </el-table-column>
     </el-table>
-
+<!--    </virtual-list>-->
     <!-- 分页 -->
     <div class="width100 fixpagenation">
       <pagination
@@ -861,11 +882,12 @@ import {
 import SyncOrdersDialog from "./syncOrdersDialog";
 import CreateBillDialog from "./createBillDialog";
 import { handleTableLRMove } from "@/utils/index";
-
+// import VirtualList from 'vue-virtual-scroll-list';
 export default {
   components: {
     SyncOrdersDialog,
-    CreateBillDialog
+    CreateBillDialog,
+    // VirtualList
   },
   data() {
     return {
@@ -1332,7 +1354,10 @@ export default {
           Number(row.shippingCost);
         return parseFloat(totalFee.toFixed(2));
       });
-    }
+    },
+    visibleData(){
+      return this.tableData.slice(0,5)
+    },
   },
   // watch: {
   //   // 监听费用项的变化，实时更新总费用
@@ -1381,5 +1406,22 @@ export default {
 .no-spinner ::v-deep.el-input__inner::-webkit-outer-spin-button {
   -webkit-appearance: none !important;
   margin: 0 !important;
+}
+</style>
+<style lang="scss">
+.tbls-box {
+  p{
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .el-table__cell{
+    padding: 3px 0 !important;
+  }
+
+}
+.formbox-sty{
+  .el-form-item{
+    margin-bottom: 5px !important;
+  }
 }
 </style>
