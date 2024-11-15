@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <!-- 搜索区域 -->
-    <el-form :model="queryParams" ref="queryForm" :inline="true" label-width="88px">
+    <el-form :model="queryParams" ref="queryForm" :inline="true"   class="formbox-sty" label-width="80px">
       <el-form-item label="客户" prop="cusIds">
         <el-select v-model="queryParams.cusIds" placeholder="请选择客户" clearable multiple filterable size="small" >
           <el-option
@@ -10,41 +10,6 @@
             :label="item.cusCode"
             :value="item.id"
           />
-        </el-select>
-      </el-form-item>
-      <el-form-item >
-        <el-row>
-          <el-col :span="10">
-            <el-dropdown @command="handleCommand">
-              <span class="el-dropdown-link">
-               {{ selectNumLabel }}<i class="el-icon-arrow-down el-icon--right"></i>
-              </span>
-              <el-dropdown-menu slot="dropdown">
-                <el-dropdown-item
-                  v-for="item in selectNumTypes"
-                  :key="item.command"
-                  :command="item.command">
-                  {{ item.label }}
-                </el-dropdown-item>
-              </el-dropdown-menu>
-            </el-dropdown>
-          </el-col>
-          <el-col :span="14">
-            <el-input
-              v-model.trim="queryParams.codeValue"
-              placeholder="请输入对应单号"
-              clearable
-              size="small"
-              @keyup.enter.native="handleQuery"
-            />
-          </el-col>
-        </el-row>
-      </el-form-item>
-      <el-form-item label-width="160px" label="新物流单号是否存在" prop="hasNewTrack">
-        <el-select v-model="queryParams.hasNewTrack" placeholder="请选择" clearable size="small">
-          <el-option label="全部" value=""></el-option>
-          <el-option label="是" value="1"></el-option>
-          <el-option label="否" value="0"></el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="店铺" prop="storeCodeName">
@@ -62,7 +27,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="售后类型" prop="type">
+      <el-form-item label="售后类型" prop="type" label-width="100px">
         <el-select v-model="queryParams.type" placeholder="请选择售后类型" clearable size="small" filterable multiple>
           <el-option
             v-for="item in typeOptions"
@@ -72,43 +37,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="审核备注" prop="reviewNote">
-        <el-input v-model.trim="queryParams.reviewNote" placeholder="请输入审核备注" clearable size="small" @keyup.enter.native="handleQuery"/>
-      </el-form-item>
-      <el-form-item label="售后原因" prop="reason">
-        <el-select v-model="queryParams.reason" placeholder="请选择售后原因" clearable size="small" filterable multiple>
-          <el-option
-            v-for="item in reasonOptions"
-            :key="item.id"
-            :label="item.reason"
-            :value="item.reason"
-          />
-        </el-select>
-        <i style="line-height: 40px;cursor: pointer;padding-left: 6px;" class="el-icon-setting" @click="afterSalesReaSetting"></i>
-      </el-form-item>
-      <el-form-item label="责任部门" prop="deptTo">
-        <el-select v-model="queryParams.deptTo" placeholder="请选择责任部门" clearable size="small" multiple  filterable>
-          <el-option
-            v-for="item in departmentOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.label"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="登记时间">
-        <el-date-picker
-          v-model="dateRange1"
-          size="small"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        ></el-date-picker>
-      </el-form-item>
-      <el-form-item label="审核时间">
+      <el-form-item label="审核时间" label-width="100px">
         <el-date-picker
           v-model="dateRange2"
           size="small"
@@ -120,10 +49,83 @@
           end-placeholder="结束日期"
         ></el-date-picker>
       </el-form-item>
+      <el-form-item v-if="isSeniorFlg">
+        <div class="display-flex">
+          <div style="width: 130px; text-align: right">
+            <el-dropdown @command="handleCommand">
+              <span class="el-dropdown-link">
+               {{ selectNumLabel }}<i class="el-icon-arrow-down el-icon--right"></i>
+              </span>
+              <el-dropdown-menu slot="dropdown">
+                <el-dropdown-item
+                  v-for="item in selectNumTypes"
+                  :key="item.command"
+                  :command="item.command">
+                  {{ item.label }}
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </el-dropdown>
+          </div>
+          <div style="margin-left: 3px;">
+            <el-input
+              v-model.trim="queryParams.codeValue"
+              placeholder="请输入对应单号"
+              clearable
+              size="small"
+              @keyup.enter.native="handleQuery"
+            />
+          </div>
+        </div>
+      </el-form-item>
+      <el-form-item label-width="160px" label="新物流单号是否存在" prop="hasNewTrack" v-if="isSeniorFlg">
+        <el-select v-model="queryParams.hasNewTrack" placeholder="请选择" clearable size="small">
+          <el-option label="全部" value=""></el-option>
+          <el-option label="是" value="1"></el-option>
+          <el-option label="否" value="0"></el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="审核备注" prop="reviewNote" v-if="isSeniorFlg">
+        <el-input v-model.trim="queryParams.reviewNote" placeholder="请输入审核备注" clearable size="small" @keyup.enter.native="handleQuery"/>
+      </el-form-item>
+      <el-form-item label="售后原因" prop="reason" v-if="isSeniorFlg">
+        <el-select v-model="queryParams.reason" placeholder="请选择售后原因" clearable size="small" filterable multiple>
+          <el-option
+            v-for="item in reasonOptions"
+            :key="item.id"
+            :label="item.reason"
+            :value="item.reason"
+          />
+        </el-select>
+        <i style="line-height: 40px;cursor: pointer;padding-left: 6px;" class="el-icon-setting" @click="afterSalesReaSetting"></i>
+      </el-form-item>
+      <el-form-item label="责任部门" prop="deptTo" v-if="isSeniorFlg">
+        <el-select v-model="queryParams.deptTo" placeholder="请选择责任部门" clearable size="small" multiple  filterable>
+          <el-option
+            v-for="item in departmentOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.label"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="登记时间" v-if="isSeniorFlg">
+        <el-date-picker
+          v-model="dateRange1"
+          size="small"
+          style="width: 240px"
+          value-format="yyyy-MM-dd"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+        ></el-date-picker>
+      </el-form-item>
 
-      <el-form-item>
+
+      <el-form-item style="float: right;">
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        <el-button type="primary" size="mini" @click="handleToggleSenior">{{ isSeniorFlg?'收起高级检索':'展开高级搜索' }}</el-button>
       </el-form-item>
     </el-form>
     <div ref="boxCeilingRef">
@@ -150,7 +152,8 @@
       v-loading="loading"
       :data="afterSalesList"
       ref="mainTableRef"
-      class="pagination-margin-bottom columnhead-self"
+      :height="tableHeight"
+      class=" billcolumnhead-self tbls-box"
       @selection-change="handleSelectionChange"
       >
       <el-table-column type="selection"  fixed="left" width="55"></el-table-column>
@@ -870,6 +873,8 @@ import {handleTableLRMove} from '@/utils/index'
 export default {
     data () {
       return {
+        tableHeight:100,
+        isSeniorFlg: true, // 是否展开高级搜索
         formLoading: false, // 表单加载
         storeLoading: false, // 店铺下拉加载
         loading: false, // 加载
@@ -1904,63 +1909,15 @@ export default {
           this.$message.success('新物流单号修改成功')
         })
       },
-
-      // 页面监听滚动事件
-      handleBoxScroll() {
-        let boxMenuWidth = document.querySelector('.sidemenu-box').scrollWidth; // 右侧菜单宽度
-        let boxOffsetTop = this.$refs.mainTableRef.$el.getBoundingClientRect().top; //实时距离顶部距离
-        let dmsTableHeadColumn = document.querySelector('.columnhead-self .el-table__header-wrapper'); // 获取基础表格head内容
-        let table_width =  dmsTableHeadColumn.offsetWidth; // 获取表格width 宽度
-        let dmsTableHeadColumn2 = document.querySelector('.columnhead-self .el-table__fixed .el-table__fixed-header-wrapper'); // 获取左侧三个fixed表格头部
-        let dmsTableBody2 = document.querySelector('.columnhead-self .el-table__fixed .el-table__fixed-body-wrapper'); // 获取左侧三个fixed表格主体
-        let dmsTableHeadColumn2Cell = document.querySelector('.columnhead-self .el-table__fixed .el-table__fixed-header-wrapper tr'); // 获取左侧三个fixed表格头部 tr
-
-        let dmsTableHeadColumn2Right = document.querySelector('.columnhead-self .el-table__fixed-right .el-table__fixed-header-wrapper'); // 获取左侧三个fixed表格头部
-        let dmsTableBody2Right = document.querySelector('.columnhead-self .el-table__fixed-right .el-table__fixed-body-wrapper'); // 获取左侧三个fixed表格主体
-        let dmsTableHeadColumn2CellRight = document.querySelector('.columnhead-self .el-table__fixed-right .el-table__fixed-header-wrapper tr'); // 获取左侧三个fixed表格头部
-        if (boxOffsetTop <= 100 && dmsTableHeadColumn){
-          this.$refs.boxCeilingRef.style.left = (boxMenuWidth + 20) + 'px';
-          this.$refs.boxCeilingRef.classList.add('boxCeiling-fixed');
-          dmsTableHeadColumn.classList.add('tableHeadColumn-fixed');
-          dmsTableHeadColumn.style.width = table_width + 'px';
-          //左侧定位元素
-          dmsTableBody2 && dmsTableBody2.classList.add('dmsTableBody2-fiexd');
-          dmsTableHeadColumn2 && dmsTableHeadColumn2.classList.add('tableHeadColumn-fixed2-zdex10000');
-          dmsTableHeadColumn2.style.left = (boxMenuWidth + 20) + 'px';
-          dmsTableHeadColumn2Cell.childNodes.forEach(item => {
-            item.classList.forEach((items) => {
-              if (items === 'is-hidden') {
-                item.style.visibility = 'hidden';
-              }
-            })
-          })
-
-          // 右侧定位元素
-          dmsTableBody2Right && dmsTableBody2Right.classList.add('dmsTableBody2-fiexd');
-          dmsTableHeadColumn2Right && dmsTableHeadColumn2Right.classList.add('tableHeadColumn-fixed2');
-          dmsTableHeadColumn2Right.style.right = (20) + 'px';
-          dmsTableHeadColumn2CellRight.childNodes.forEach(item => {
-            item.classList.forEach((items) => {
-              if (items === 'is-hidden') {
-                item.style.visibility = 'hidden';
-              }
-            })
-          })
-
-
-        }else {
-          this.$refs.boxCeilingRef.classList.remove('boxCeiling-fixed');
-          dmsTableHeadColumn && dmsTableHeadColumn.classList.remove('tableHeadColumn-fixed');
-          dmsTableHeadColumn2 && dmsTableHeadColumn2.classList.remove('tableHeadColumn-fixed2-zdex10000');
-          dmsTableBody2 && dmsTableBody2.classList.remove('dmsTableBody2-fiexd');
-          dmsTableHeadColumn2Right && dmsTableHeadColumn2Right.classList.remove('tableHeadColumn-fixed2');
-          dmsTableBody2Right && dmsTableBody2Right.classList.remove('dmsTableBody2-fiexd');
-          if(dmsTableHeadColumn2 || dmsTableHeadColumn2Right){
-            dmsTableHeadColumn2.style.left = 0;
-            dmsTableHeadColumn2Right.style.right = 0;
-          }
-        }
-      },
+      // 高级检索按钮展开/收起
+      handleToggleSenior(){
+        this.isSeniorFlg = !this.isSeniorFlg;
+        this.$nextTick(()=>{
+          let hnum = this.$refs.queryForm.$el.offsetHeight;
+          this.tableHeight = `calc(100vh - ${266 + hnum}px)`;
+          this.$refs.mainTableRef.doLayout();
+        })
+      }
 
     },
     computed: {
@@ -2016,14 +1973,10 @@ export default {
           default:
             return
         }
-      }
+      },
+
     },
-    mounted () {
-      this.handleBoxScroll();
-      // window.addEventListener('scroll', this.handleScroll)
-      handleTableLRMove(this.$refs.mainTableRef);
-      window.addEventListener('scroll', this.handleBoxScroll);
-    },
+
     watch: {
     'addBaseForm.resendType': function (newVal) {
         if(newVal == 4){
@@ -2037,11 +1990,8 @@ export default {
       this.getMerchantOptions()
       // this.getStoreOptions()
       this.getReasonOptions()
-      this.getList()
-    },
-    destroyed() {
-      // window.removeEventListener('scroll', this.handleScroll);
-      window.removeEventListener('scroll', this.handleBoxScroll);
+      this.getList();
+      this.handleToggleSenior();
     },
 }
 </script>
@@ -2133,5 +2083,22 @@ export default {
 .failedDetail::-webkit-scrollbar-thumb {
   background-color: #888;
   border-radius: 4px;
+}
+</style>
+<style lang="scss">
+.tbls-box {
+  p{
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .el-table__cell{
+    padding: 3px 0 !important;
+  }
+
+}
+.formbox-sty{
+  .el-form-item{
+    margin-bottom: 5px !important;
+  }
 }
 </style>

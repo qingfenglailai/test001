@@ -93,7 +93,7 @@
               </el-dropdown-menu>
             </el-dropdown>
           </div>
-          <div :span="16" style="margin-left: 3px;">
+          <div style="margin-left: 3px;">
             <el-input
               v-model.trim="queryParams.number"
               placeholder="请输入搜索内容"
