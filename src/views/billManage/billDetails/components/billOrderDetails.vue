@@ -904,7 +904,7 @@ export default {
       queryParams: {
         current: 1,
         size: 30,
-        cusIds: "",
+        cusIds: [],
         types: "", // 结算类型
         // skuType: '1', // 1:库存sku 2.平台sku
         storeIds: "",

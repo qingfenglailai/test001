@@ -13,6 +13,7 @@
           v-model="formData.cusIds"
           filterable
           multiple
+          clearable
           style="width: 300px;"
           placeholder="请选择客户"
         >
@@ -55,7 +56,7 @@ export default {
       return {
         saveLoading: false,
         formData: {
-          cusId: '',
+          cusIds: '',
           timeEnd: '',
           timeStart: ''
         },
@@ -79,9 +80,9 @@ export default {
         //     return this.$message.error('请填写好完成信息')
         //   }
         // })
-        if(this.formData.cusId == '')
+        if(this.formData.cusIds.length === 0)
         return this.$message.warning('请选择客户')
-        if(this.dateRange.length == 0)
+        if(this.dateRange.length === 0)
         return this.$message.warning('请选择时间范围')
         // 发送请求
         this.saveLoading = true
