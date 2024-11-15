@@ -49,10 +49,11 @@ export function fixedPriceGenerateApi(ids) {
   })
 }
 // 手动重算
-export function reCalcApi(ids) {
+export function reCalcApi(data) {
   return request({
-    url: `/admin/billOrder/reCalc/${ids}`,
+    url: '/admin/billOrder/reCalc',
     method: 'post',
+    data:data,
     timeout: 0
   })
 }

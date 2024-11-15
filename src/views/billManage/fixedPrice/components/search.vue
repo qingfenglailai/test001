@@ -1,6 +1,9 @@
 <template>
   <div>
     <el-form :model="searchParams" ref="queryForm" :inline="true">
+      <el-form-item label="id">
+        <el-input v-model="searchParams.id" placeholder="请输入id" size="small"></el-input>
+      </el-form-item>
       <el-form-item label="客户">
         <el-select size="small" v-model="searchParams.cusIds" filterable multiple clearable>
           <el-option :value="item.id" :label="item.cusCode" v-for="item in customerList" :key="item.id"></el-option>
@@ -71,6 +74,7 @@ export default {
   data() {
     return {
       searchParams: {
+        id:null,
         cusIds: [],
         sku: '',
         countryCodes: [],

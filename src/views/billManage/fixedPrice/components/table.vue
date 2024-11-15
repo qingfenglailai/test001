@@ -25,6 +25,8 @@
       @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="50" fixed="left">
       </el-table-column>
+      <el-table-column label="id" prop="id" min-width="200px" show-overflow-tooltip>
+      </el-table-column>
       <el-table-column label="客户" prop="cusName" min-width="140px" show-overflow-tooltip>
       </el-table-column>
       <el-table-column label="商品信息" prop="productInfo" min-width="140px" show-overflow-tooltip>
@@ -412,8 +414,12 @@ export default {
     batchUpdateConfirm() {
       var ts = this.$refs['table'].selection;
       this.ids = [];
+      var cusIds = [];
       ts.forEach(m => {
         this.ids.push(m.id);
+        if (cusIds.indexOf(m.cusId) < 0) {
+          cusIds.push(m.cusId);
+        }
       })
       if (this.ids.length == 0) {
         return this.$message.warning('请先选择行');
@@ -425,7 +431,7 @@ export default {
       })
         .then(() => {
           this.batchConfirmLoading = true;
-          systemFixedPriceBatchConfirm(this.ids).then(resp => {
+          systemFixedPriceBatchConfirm({ids:this.ids, cusIds: cusIds}).then(resp => {
               this.$message.success("确认成功！");
               this.search();
             }).finally(() => {
