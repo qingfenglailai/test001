@@ -1611,6 +1611,11 @@ import {
 import { getToken } from "@/utils/auth";
 import { handleTableLRMove } from "@/utils/index";
 
+// import NProgress from 'nprogress'
+// import 'nprogress/nprogress.css'
+
+// NProgress.configure({ showSpinner: false })
+
 export default {
   data() {
     return {
@@ -2249,36 +2254,27 @@ export default {
     //导出
     exportExcel() {
       var that = this;
-      that.queryParams.gmtCreateBefore = this.dateRange1[0];
-      that.queryParams.gmtCreateAfter = this.dateRange1[1];
-      that.queryParams.reviewAtBefore = this.dateRange2[0];
-      that.queryParams.reviewAtAfter = this.dateRange2[1];
-      const params = Object.assign({}, this.queryParams);
-      params.size = this.total;
+      that.queryParams.gmtCreateBefore = that.dateRange1[0];
+      that.queryParams.gmtCreateAfter = that.dateRange1[1];
+      that.queryParams.reviewAtBefore = that.dateRange2[0];
+      that.queryParams.reviewAtAfter = that.dateRange2[1];
+      const params = Object.assign({}, that.queryParams);
+      params.size = that.total;
       params.current = 1;
-      this.$confirm("是否确认导出相关售后单?", {
+      that.$confirm("是否确认导出相关售后单?", {
         confirmButtonText: "确定",
         cancelButtonText: "取消",
         type: "warning"
       }).then(function () {
-        exportAfterSalesApi(params).then(res => {
-          // console.log(res)
-          // let blob = new Blob([res], {
-          //   type: 'application/vnd.ms-excel'
-          // });
-          // console.log(blob)
-          // let a = document.createElement('a');
-          // let href = window.URL.createObjectURL(blob);
-          // a.href = href;
-          // a.download = '售后单导出.xlsx'
-          // // a.setAttribute('download', 'fileName')
-          // document.body.appendChild(a);
-          // a.click();
-          // document.body.removeChild(a);
-          // window.URL.revokeObjectURL(href);
+          // NProgress.start()
+        // setTimeout(function () {
+          exportAfterSalesApi(params).then(res => {
           that.exportFile(res, "售后单导出.xlsx", "application/vnd.ms-excel");
+          // NProgress.done()
         });
+        // } , 500);
       });
+      
     },
     // 导入
     importExcel() {
