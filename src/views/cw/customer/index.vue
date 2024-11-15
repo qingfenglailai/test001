@@ -111,8 +111,8 @@
     <pagination v-show="total > 0" :total="total" :page.sync="queryParams.current" :limit.sync="queryParams.size"
       @pagination="getList" />
 
-    <el-dialog :title="title" :visible.sync="open" width="80%" append-to-body @close="handleClose"
-      :close-on-click-modal="false">
+    <el-dialog :title="title" :visible.sync="open" width="65%" append-to-body @close="handleClose"
+      :close-on-click-modal="false" class="dilogmodel-box">
       <p class="dividerTitClass">
         <span class="blueIcon"></span>
         基础信息
@@ -164,7 +164,7 @@
           </el-col>
         </el-row>
         <el-row :gutter="0">
-          <el-col :span="21">
+          <el-col :span="24">
             <el-form-item class="custom-form-item" label="备注:" prop="remark" :rows="5" :autosize="{ minRows: 5, maxRows: 10}">
               <div class="itemValue">
                 <el-input v-model="formDate.remark" style="" type="textarea" placeholder="请输入内容" />
@@ -304,9 +304,11 @@
           </el-col>
         </el-row>
         <el-row :gutter="20">
-          <el-col :span="22">
+          <el-col :span="24">
             <el-form-item class="custom-form-item" label="财务计费渠道">
               <el-table ref="elTable"
+                        :header-cell-style="headerCellClassName"
+                        :cell-class-style="cellClassName"
                 highlight-current-row
                 :data="formDate.shippingConfigs">
                 <el-table-column label="国家" align="center" width="230">
@@ -339,12 +341,15 @@
                   label="操作 " align="center" show-overflow-tooltip>
                   <template slot-scope="scope">
                     <el-button
-                      type="danger"
-                      icon="el-icon-delete"
-                      circle
+                      type="text"
+                      size="mini"
+                      @click="addFinancialBillingList(scope.row, scope.$index)"
+                    >添加</el-button>
+                    <el-button class="danger-color"
+                      type="text"
                       size="mini"
                       @click="removeFinancialBillingList(scope.row, scope.$index)"
-                    ></el-button>
+                    >删除</el-button>
                   </template>
                 </el-table-column>
               </el-table>
@@ -885,6 +890,22 @@ export default {
         }
         subForm.tags = this.myTagList;
         subForm.tplIds = this.formDate.tplIds;
+
+        // 当formDate.shippingConfigs 财务计费渠道新增渠道但是未选值时提示并中止
+        if(this.formDate.shippingConfigs.length > 0){
+            try {
+              this.formDate.shippingConfigs.forEach((item)=>{
+                if(item.countries.length === 0 || item.smCodesSource.length === 0 || !item.smCodeTarget){
+                   throw new Error('国家/渠道不可为空');
+                }
+              })
+            }
+            catch (e) {
+              this.$message.warning('财务计费渠道中国家/渠道不可为空...');
+              return
+            }
+        }
+
         if (!id) {
           this.loadingBtn = true;
           await customerAdd(subForm);
@@ -1077,6 +1098,13 @@ export default {
 
 
     },
+    // 表格头部和单元格样式
+    headerCellClassName({row, column, rowIndex, columnIndex}){
+      return {padding: '0'}
+    },
+    cellClassName({row, column, rowIndex, columnIndex}){
+      return {padding: '0'}
+    }
   }
 };
 </script>
@@ -1117,7 +1145,7 @@ export default {
 }
 .custom-form-item .el-input,
   .custom-form-item .el-select {
-    width: 240px;
+    width: 100%;
   }
 .imgplus-icon{
   width: 100%;
@@ -1132,5 +1160,11 @@ export default {
   font-size: 16px;
   //border-left: 1px solid #EBEEF5;
   //border-right: 1px solid #EBEEF5;
+}
+.dilogmodel-box{
+ ::v-deep   .el-dialog__body{
+   padding:20px 40px;
+   box-sizing: border-box;
+ }
 }
 </style>

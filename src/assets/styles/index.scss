@@ -274,3 +274,15 @@ aside {
 .dmsTableBody2-fiexd{
   top: 0 !important;
 }
+.el-dialog{
+  box-shadow: none;
+  .el-dialog__body{
+      max-height: 80vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+  }
+}
+.danger-color{
+  color: #f56c6c;
+}
+

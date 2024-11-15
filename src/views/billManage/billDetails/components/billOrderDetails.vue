@@ -971,16 +971,23 @@ export default {
           delete params[key];
         }
       }
-      billOrderApi(params).then(res => {
-        this.tableData = res.data.records;
-        this.total = parseInt(res.data.total);
-        this.tableData = this.tableData.map(obj => ({
-          ...obj,
-          isEditing: false,
-          isExpand: false,
-          isExpand1: false
-        }));
-      });
+      this.loading = true;
+      this.$nextTick(()=>{
+        billOrderApi(params).then(res => {
+          this.loading = false;
+          this.tableData = res.data.records;
+          this.total = parseInt(res.data.total);
+          this.tableData = this.tableData.map(obj => ({
+            ...obj,
+            isEditing: false,
+            isExpand: false,
+            isExpand1: false
+          }));
+        }).catch(err=>{
+          this.loading = false;
+        });
+      })
+
       // this.tableData = this.tableData.map(obj =>({...obj, isEditing:false,isExpand:false}))
     },
     handleQuery() {
