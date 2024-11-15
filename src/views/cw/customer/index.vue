@@ -890,6 +890,22 @@ export default {
         }
         subForm.tags = this.myTagList;
         subForm.tplIds = this.formDate.tplIds;
+
+        // 当formDate.shippingConfigs 财务计费渠道新增渠道但是未选值时提示并中止
+        if(this.formDate.shippingConfigs.length > 0){
+            try {
+              this.formDate.shippingConfigs.forEach((item)=>{
+                if(item.countries.length === 0 || item.smCodesSource.length === 0 || !item.smCodeTarget){
+                   throw new Error('国家/渠道不可为空');
+                }
+              })
+            }
+            catch (e) {
+              this.$message.warning('财务计费渠道中国家/渠道不可为空...');
+              return
+            }
+        }
+
         if (!id) {
           this.loadingBtn = true;
           await customerAdd(subForm);
