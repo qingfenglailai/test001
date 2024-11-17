@@ -5,6 +5,10 @@
         :loading="batchUpdateTplLoading">一键更新为最新运费模板</el-button>
         <el-button type="primary" size="mini" @click="batchUpdateConfirm()"
         :loading="batchConfirmLoading">一键确认</el-button>
+        <el-button type="primary" size="mini" @click="batchUpdateCacnel()"
+        :loading="batchCancelLoading">一键失效</el-button>
+        <el-button type="primary" size="mini" @click="batchUpdateCancelFee()"
+        :loading="batchCancelFeeLoading">一键取消</el-button>
       <el-button type="primary" size="mini" @click="batchUpdate()">批量修改</el-button>
       <el-button type="primary" size="mini" @click="importExcel()">导入</el-button>
       <el-button type="primary" size="mini" @click="exportExcel()">导出</el-button>
@@ -254,7 +258,7 @@ import {
   systemFixedPricePage,
   systemFixedPriceChangeFee, systemFixedPriceConfirmOrder,
   systemFixedPriceCancelOrder, systemFixedPriceCancelChangeFee,
-  systemFixedPriceBatchUpdateTpl, exportTpl,systemFixedPriceBatchConfirm
+  systemFixedPriceBatchUpdateTpl, exportTpl,systemFixedPriceBatchConfirm,systemFixedPriceBatchCancelFee,systemFixedPriceBatchCancel
 } from "@/api/billManage/fixedPrice";
 import { getShipTplV3BySmCode, shipTplV3Calc } from "@/api/freight/shippingv3.js";
 import _ from "lodash";
@@ -269,6 +273,8 @@ export default {
       expireTotal: 0,
       batchUpdateTplLoading: false,
       batchConfirmLoading: false,
+      batchCancelFeeLoading: false, 
+      batchCancelLoading: false,
       batchUpdateShow: false,
       importExcelShow: false,
       paginationData: {
@@ -436,6 +442,54 @@ export default {
               this.search();
             }).finally(() => {
               this.batchConfirmLoading = false;
+            });
+        });
+    },
+    batchUpdateCacnel() {
+      var ts = this.$refs['table'].selection;
+      this.ids = [];
+      ts.forEach(m => {
+        this.ids.push(m.id);
+      })
+      if (this.ids.length == 0) {
+        return this.$message.warning('请先选择行');
+      }
+      this.$confirm("当前操作会失效选中的数据，是否继续?", "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      })
+        .then(() => {
+          this.batchCancelLoading = true;
+          systemFixedPriceBatchCancel(this.ids).then(resp => {
+              this.$message.success("确认成功！");
+              this.search();
+            }).finally(() => {
+              this.batchCancelLoading = false;
+            });
+        });
+    },
+    batchUpdateCancelFee() {
+      var ts = this.$refs['table'].selection;
+      this.ids = [];
+      ts.forEach(m => {
+        this.ids.push(m.id);
+      })
+      if (this.ids.length == 0) {
+        return this.$message.warning('请先选择行');
+      }
+      this.$confirm("当前操作会取消选中的数据，是否继续?", "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      })
+        .then(() => {
+          this.batchCancelFeeLoading = true;
+          systemFixedPriceBatchCancelFee(this.ids).then(resp => {
+              this.$message.success("确认成功！");
+              this.search();
+            }).finally(() => {
+              this.batchCancelFeeLoading = false;
             });
         });
     },
