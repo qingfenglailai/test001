@@ -319,7 +319,7 @@
         width="55"
       ></el-table-column>
       <el-table-column
-        label="客户111"
+        label="客户"
         align="center"
         prop="cusCode"
         width="120"
