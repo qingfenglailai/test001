@@ -309,6 +309,7 @@
       :data="tableData"
       ref="mainTableRef"
       :height="tableHeight"
+      highlight-selection-row
       class=" billcolumnhead-self tbls-box"
       @selection-change="handleSelectionChange"
     >
@@ -318,7 +319,7 @@
         width="55"
       ></el-table-column>
       <el-table-column
-        label="客户"
+        label="客户111"
         align="center"
         prop="cusCode"
         width="120"
@@ -1289,8 +1290,7 @@ export default {
         this.tableHeight = `calc(100vh - ${323 + hnum}px)`;
         this.$refs.mainTableRef.doLayout();
       })
-    }
-
+    },
 
   },
 
