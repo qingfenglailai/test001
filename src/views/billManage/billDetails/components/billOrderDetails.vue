@@ -99,7 +99,7 @@
               placeholder="请输入搜索内容"
               clearable
               size="small"
-              @keyup.enter.native="handleQuery"
+              @keyup.enter.native="mulHandleQuery(queryParams.number)"
             />
           </div>
         </div>
@@ -865,6 +865,12 @@
       :billAns="createBillDialogData.billAns"
       @close="closeCreatBillDialog"
     ></CreateBillDialog>
+
+    <!-- 订单号，物流单号，售后单号多选弹窗 -->
+    <MulSearchDialog
+      :show.sync="mulSearchDialogData.show"
+      @save="saveMulSearch"
+    ></MulSearchDialog>
   </div>
 </template>
 
@@ -888,12 +894,14 @@ import {
 } from "@/api/pub/pubApi";
 import SyncOrdersDialog from "./syncOrdersDialog";
 import CreateBillDialog from "./createBillDialog";
+import MulSearchDialog from "./mulSearchDialog";
 import { handleTableLRMove } from "@/utils/index";
 // import VirtualList from 'vue-virtual-scroll-list';
 export default {
   components: {
     SyncOrdersDialog,
     CreateBillDialog,
+    MulSearchDialog
     // VirtualList
   },
   data() {
@@ -957,6 +965,9 @@ export default {
       syncOrdersDialogData: {
         show: false
       },
+      mulSearchDialogData: {
+        show: false
+      },
       createBillDialogData: {
         show: false,
         billAns: {}
@@ -988,12 +999,24 @@ export default {
           this.loading = false;
         });
       })
-
       // this.tableData = this.tableData.map(obj =>({...obj, isEditing:false,isExpand:false}))
     },
     handleQuery() {
       this.queryParams.current = 1;
       this.getList();
+    },
+    // 回车批量（订单号，物流单号，售后单号支持多选） 
+    mulHandleQuery(val){
+      if(val == '' && ['1', '2', '6'].includes(this.queryParams.orderNoType)){
+        this.mulSearchDialogData.show = true
+      } else {
+        this.handleQuery();
+      }
+    },
+    saveMulSearch(data){
+      this.queryParams.number = data.textareaVal
+      this.handleQuery()
+      this.mulSearchDialogData.show = false
     },
     resetQuery() {
       this.resetForm("queryForm");
