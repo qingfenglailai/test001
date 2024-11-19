@@ -239,7 +239,7 @@ export default {
   components: { ImgUpload, Treeselect, TagsDialog },
   data() {
     return {
-      productAttrs: ["成品", "半成品", "定制商品", "赠品"],
+      productAttrs: ["成品", "包材", "定制商品", "赠品"],
       rules: {
         localProductName: [
           { required: true, message: "请填写产品名称", trigger: "blur" },

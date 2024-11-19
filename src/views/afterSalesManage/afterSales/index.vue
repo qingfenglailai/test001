@@ -2367,7 +2367,12 @@ export default {
         this.updateProTableData = res.data.orderAfterSaleItemDTOS;
         this.operationLogList = res.data.orderAfterSaleLogDTOS;
         this.relatedDocumentsList = res.data.orderAfterSaleAboutDTOS;
-        console.log(this.addBaseForm, "获取详情this.addBaseForm");
+
+        if(res.data.storeId){
+          if(!this.storeOptions.some(obj => obj.id === res.data.storeId)){
+            this.storeOptions.push({id: res.data.storeId, codeName: res.data.storeCodeName});
+          }
+        }
       });
       this.addAfterSalesVisible = true;
       // console.log(row.status,this.visibleType,'弹窗类型')
