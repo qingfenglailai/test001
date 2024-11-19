@@ -2451,8 +2451,14 @@ export default {
     storeSelect(storeId) {
       if (!storeId) return;
       getCustomerByStoreId(storeId).then(res => {
-        this.addBaseForm.merchantCode = res.data.cusCode;
-        this.addBaseForm.merchantId = res.data.id;
+        if(res.data == null){
+          this.addBaseForm.merchantCode = '';
+          this.addBaseForm.merchantId = ''
+        } else {
+          this.addBaseForm.merchantCode = res.data.cusCode;
+          this.addBaseForm.merchantId = res.data.id;
+        }
+      
       });
       this.getCurrencyOptions(storeId);
     },
