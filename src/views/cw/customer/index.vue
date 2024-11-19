@@ -1124,6 +1124,7 @@ export default {
         weightRegion: "1",
         lessAddBill: "1",
         packMethod: "0",
+        declaredPriceCalcMethod: 1,
         shippingConfigs: [] // 财务计费渠道list
       },
       levelList: [
@@ -1594,6 +1595,7 @@ export default {
         weightRegion: "1",
         lessAddBill: "1",
         packMethod: "0",
+        declaredPriceCalcMethod: 1,
         shippingConfigs: []
       };
       this.manBusId = [];
