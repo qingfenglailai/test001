@@ -625,7 +625,7 @@
                     reserve-keyword
                     :remote-method="remoteMethod"
                     :loading="storeLoading"
-                    @change="storeSelect"
+                    @change="storeSelect($event, storeOptions)"
                   >
                     <el-option
                       v-for="item in storeOptions"
@@ -2448,8 +2448,13 @@ export default {
       }
     },
     // 选择店铺获取对应的客户名
-    storeSelect(storeId) {
+    storeSelect(storeId, dataList) {
       if (!storeId) return;
+      dataList.forEach(item => {
+        if (item.id == storeId) {
+          this.addBaseForm.storeCodeName = item.codeName;
+        }
+      });
       getCustomerByStoreId(storeId).then(res => {
         if(res.data == null){
           this.addBaseForm.merchantCode = '';
