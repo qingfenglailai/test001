@@ -183,7 +183,7 @@
         ></el-date-picker>
       </el-form-item>
 
-      <el-form-item style="float: right">
+      <el-form-item >
         <el-button
           type="primary"
           icon="el-icon-search"
@@ -2274,7 +2274,7 @@ export default {
         });
         // } , 500);
       });
-      
+
     },
     // 导入
     importExcel() {
@@ -2737,6 +2737,16 @@ export default {
     this.getReasonOptions();
     this.getList();
     this.handleToggleSenior();
+  },
+  mounted(){
+    // 动态根据当前屏幕大小计算表格
+    window.onresize = ()=>{
+      this.$nextTick(() => {
+        let hnum = this.$refs.queryForm.$el.offsetHeight;
+        this.tableHeight = `calc(100vh - ${266 + hnum}px)`;
+        this.$refs.mainTableRef.doLayout();
+      });
+    }
   }
 };
 </script>

@@ -1294,7 +1294,16 @@ export default {
 
   },
 
-
+mounted(){
+    // 动态根据当前屏幕大小计算表格
+    window.onresize = ()=>{
+      this.$nextTick(()=>{
+        let hnum = this.$refs.queryForm.$el.offsetHeight;
+        this.tableHeight = `calc(100vh - ${323 + hnum}px)`;
+        this.$refs.mainTableRef.doLayout();
+      })
+    }
+},
 
   computed: {
     totalCost() {
