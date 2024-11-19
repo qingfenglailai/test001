@@ -826,7 +826,7 @@
               <el-col :span="20">
                 <el-form-item label="补发类型:" prop="resendType">
                   <el-radio v-model="addBaseForm.resendType" :label="1"
-                    >免费补发（不扣客户库存）</el-radio
+                    >免费补发（扣客户库存）</el-radio
                   >
                   <el-radio v-model="addBaseForm.resendType" :label="2"
                     >收费补发（全部费用）</el-radio
@@ -2697,7 +2697,7 @@ export default {
     resendTypeText() {
       switch (this.addBaseForm.resendType) {
         case 1:
-          return "免费补发（不扣客户库存）";
+          return "免费补发（扣客户库存）";
         case 2:
           return "收费补发（全部费用）";
         case 3:

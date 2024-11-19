@@ -101,7 +101,7 @@ export default {
     },
     watch: {
       show (val) {
-        console.log(val,'监听手动同步弹窗')
+        // console.log(val,'监听手动同步弹窗')
         if (val) {
           this.reset()
           this.dateRange = []
