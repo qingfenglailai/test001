@@ -1983,22 +1983,54 @@ export default {
     // 新增售后单
     addAfterSalesOrders() {
       this.resetForm("baseInfoRuleFormRef");
-      this.addBaseForm.note = "";
-      this.addBaseForm.address = "";
-      this.addBaseForm.shippingMethod = "";
-      this.addBaseForm.originalTrackNo = "";
-      this.addBaseForm.trackNo = "";
+      Object.assign(this.addBaseForm,   {
+        address: "",
+        afterSaleOrderNo: "",
+        deptTo: "",
+        id: "",
+        items: [],
+        merchantCode: "",
+        merchantId: "",
+        note: "",
+        orderNo: "",
+        outerOrderNo: "",
+        reason: "",
+        shippingMethod: "",
+        storeCodeName: "",
+        storeId: "",
+        trackNo: "",
+        type: "",
+        status: "",
+        reviewNote: "",
+        redeliveryFee: 7.5,
+        refundType: 1,
+        // needRefundFreight: '', // 是否需要退款运费
+        resendFeeType: 1, 
+        resendType: 1,
+        resendFee: 0,
+        resendFeeCurrency: "USD",
+        hasOriginalTrack: false,
+        originalTrackNo: ""
+      })
+
+      // this.addBaseForm.note = "";
+      // this.addBaseForm.address = "";
+      // this.addBaseForm.shippingMethod = "";
+      // this.addBaseForm.originalTrackNo = "";
+      // this.addBaseForm.trackNo = "";
+      // this.addBaseForm.merchantId = "";
+      // this.addBaseForm.afterSaleOrderNo = "";
+      // this.addBaseForm.id = "";
+      // this.addBaseForm.storeCodeName = "";
+      // this.addBaseForm.merchantCode = "";
+      // this.addBaseForm.resendFee = "";
+      // this.addBaseForm.items = [];
+      // this.addBaseForm.status = "";
       this.orderStatus = "";
-      this.addBaseForm.merchantId = "";
-      this.addBaseForm.afterSaleOrderNo = "";
-      this.addBaseForm.id = "";
       this.isVerify = "";
-      this.addBaseForm.resendFee = "";
-      this.addBaseForm.items = [];
       this.updateProTableData = []; // 清空redo类型商品信息列表
       this.selectProTableData = []; // 清空redo类型商品库存列表
       this.hasAfterSaleDoc = "";
-      this.addBaseForm.status = "";
       this.visibleType = "add";
       this.active = 0;
       this.addAfterSalesVisible = true;
