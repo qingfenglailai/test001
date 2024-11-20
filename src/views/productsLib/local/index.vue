@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <Search @search="search" />
-    <Table ref="table"></Table>
+    <Table ref="table" :quereParams="quereParams"></Table>
   </div>
 </template>
 
@@ -15,7 +15,9 @@ export default {
     Table
   },
   data() {
-    return {};
+    return {
+      quereParams: {}
+    };
   },
   mounted() {
     this.search();
@@ -23,6 +25,7 @@ export default {
   methods: {
     search(searchParams = {}) {
       this.$refs.table.search(searchParams);
+      this.quereParams = searchParams;
     }
   }
 };
