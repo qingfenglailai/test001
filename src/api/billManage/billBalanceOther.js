@@ -21,7 +21,8 @@ export function generalNewBillDataApi(data) {
   return request({
     url: "system/billBalanceOther/generalNewBillData",
     method: "post",
-    data
+    data,
+    timeout: 600000
   });
 }
 
