@@ -96,7 +96,7 @@
           <div style="margin-left: 3px;">
             <el-input
               v-model.trim="queryParams.number"
-              placeholder="请输入搜索内容"
+              :placeholder="placeholderVal"
               clearable
               size="small"
               @keyup.enter.native="mulHandleQuery(queryParams.number)"
@@ -971,7 +971,8 @@ export default {
       createBillDialogData: {
         show: false,
         billAns: {}
-      }
+      },
+      placeholderVal: "回车Enter批量搜索",
     };
   },
   methods: {
@@ -1062,6 +1063,11 @@ export default {
     handleCommand(command, p1) {
       this.labelObj[p1] = command.label;
       this.queryParams[p1] = command.command;
+      if( ['1', '2', '6'].includes(command.command)){
+        this.placeholderVal = '回车Enter批量搜索'
+      } else {
+        this.placeholderVal = '请输入相应单号'
+      }
     },
     handleSelectionChange(data) {
       this.multipleSelection = data.map(item => item.id).join(",");
