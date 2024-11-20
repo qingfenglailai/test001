@@ -160,12 +160,12 @@
         </template>
       </el-table-column>
       <el-table-column label="创建时间" align="center" prop="gmtCreate" width="160" :show-overflow-tooltip="true" />
-      <el-table-column label="利润|利润率" align="center" prop="rate" width="200" :show-overflow-tooltip="true">
+      <!-- <el-table-column label="利润|利润率" align="center" prop="rate" width="200" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <span v-if="scope.row.otType == 0">{{ scope.row.orderProfit }} | {{  scope.row.orderProfitPercent }}</span>
           <span v-else>-</span>
         </template>
-      </el-table-column>
+      </el-table-column> -->
 
       <el-table-column label="状态" align="center" prop="otStatusCn" width="180" :show-overflow-tooltip="true" />
       <el-table-column label="账单批次号" align="center" prop="batchNo" width="220" :show-overflow-tooltip="true" />
