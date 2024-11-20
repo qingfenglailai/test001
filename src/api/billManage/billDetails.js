@@ -1,11 +1,11 @@
 import request from '@/utils/request'
 
 // 查询结算订单明细列表分页
-export function billOrderApi(query) {
+export function billOrderApi(data) {
   return request({
     url: '/admin/billOrder/page',
-    method: 'get',
-    params: query
+    method: 'post',
+    data
   })
 }
 
@@ -32,11 +32,11 @@ export function createBillApi(data) {
   })
 }
 // 导出
-export function exportBillApi(query) {
+export function exportBillApi(data) {
   return request({
     url: '/admin/billOrder/export',
-    method: 'get',
-    params: query,
+    method: 'post',
+    data,
     responseType: 'blob'
   })
 }
