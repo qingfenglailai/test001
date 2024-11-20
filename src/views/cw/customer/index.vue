@@ -1,64 +1,167 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch">
+    <el-form
+      :model="queryParams"
+      ref="queryForm"
+      :inline="true"
+      v-show="showSearch"
+    >
       <el-form-item label="客户昵称" class="custom-form-item" prop="nickName">
-        <el-input v-model="queryParams.nickName" placeholder="请输入客户昵称" clearable size="small"/>
+        <el-input
+          v-model="queryParams.nickName"
+          placeholder="请输入客户昵称"
+          clearable
+          size="small"
+        />
       </el-form-item>
       <el-form-item label="客户代码" class="custom-form-item" prop="cusCode">
-        <el-input v-model="queryParams.cusCode" class="custom-form-item" placeholder="请输入客户代码" clearable size="small" />
+        <el-input
+          v-model="queryParams.cusCode"
+          class="custom-form-item"
+          placeholder="请输入客户代码"
+          clearable
+          size="small"
+        />
       </el-form-item>
       <el-form-item label="来源" class="custom-form-item" prop="source">
-        <el-input v-model="queryParams.source" placeholder="请输入来源" clearable size="small"/>
+        <el-input
+          v-model="queryParams.source"
+          placeholder="请输入来源"
+          clearable
+          size="small"
+        />
       </el-form-item>
       <el-form-item label="等级" class="custom-form-item" prop="level">
-        <el-select style="width: 230px" v-model="queryParams.level" placeholder="请选择等级" size="small" clearable>
-          <el-option v-for="item in levelList" :key="item.id" :label="item.name" :value="item.id">
+        <el-select
+          style="width: 230px"
+          v-model="queryParams.level"
+          placeholder="请选择等级"
+          size="small"
+          clearable
+        >
+          <el-option
+            v-for="item in levelList"
+            :key="item.id"
+            :label="item.name"
+            :value="item.id"
+          >
           </el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="状态" class="custom-form-item" prop="status">
-        <el-select style="width: 230px" v-model="queryParams.status" placeholder="请选择状态" size="small" clearable>
-          <el-option v-for="item in statusList" :key="item.id" :label="item.name" :value="item.id">
+        <el-select
+          style="width: 230px"
+          v-model="queryParams.status"
+          placeholder="请选择状态"
+          size="small"
+          clearable
+        >
+          <el-option
+            v-for="item in statusList"
+            :key="item.id"
+            :label="item.name"
+            :value="item.id"
+          >
           </el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="标签" class="custom-form-item" prop="tagName">
-        <el-input v-model="queryParams.tagName" placeholder="请输入标签" clearable size="small"/>
+        <el-input
+          v-model="queryParams.tagName"
+          placeholder="请输入标签"
+          clearable
+          size="small"
+        />
       </el-form-item>
-      <el-form-item label="关联商户状态" class="custom-form-item" prop="merchantActive">
-        <el-select style="width: 230px" v-model="queryParams.merchantActive" placeholder="请选择关联商户状态" size="small"
-          clearable>
-          <el-option v-for="item in activeList" :key="item.id" :label="item.name" :value="item.id">
+      <el-form-item
+        label="关联商户状态"
+        class="custom-form-item"
+        prop="merchantActive"
+      >
+        <el-select
+          style="width: 230px"
+          v-model="queryParams.merchantActive"
+          placeholder="请选择关联商户状态"
+          size="small"
+          clearable
+        >
+          <el-option
+            v-for="item in activeList"
+            :key="item.id"
+            :label="item.name"
+            :value="item.id"
+          >
           </el-option>
         </el-select>
       </el-form-item>
 
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        <el-button
+          type="primary"
+          icon="el-icon-search"
+          size="mini"
+          @click="handleQuery"
+          >搜索</el-button
+        >
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
+          >重置</el-button
+        >
       </el-form-item>
     </el-form>
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button type="primary" plain icon="el-icon-plus" size="mini" @click="addRate">新增客户</el-button>
+        <el-button
+          type="primary"
+          plain
+          icon="el-icon-plus"
+          size="mini"
+          @click="addRate"
+          >新增客户</el-button
+        >
       </el-col>
     </el-row>
 
-    <el-table v-loading="loading" :data="customerList" show-overflow-tooltip :row-class-name="rowActive">
-      <el-table-column label="序号" type="index" show-overflow-tooltip width="50" />
-      <el-table-column label="客户昵称" align="center" prop="cusNickName" :show-overflow-tooltip="true" min-width="100" />
-      <el-table-column label="客户代码" align="center" prop="cusCode" min-width="200" />
-      <el-table-column label="状态" align="center" prop="status" min-width="200">
+    <el-table
+      v-loading="loading"
+      :data="customerList"
+      show-overflow-tooltip
+      :row-class-name="rowActive"
+    >
+      <el-table-column
+        label="序号"
+        type="index"
+        show-overflow-tooltip
+        width="50"
+      />
+      <el-table-column
+        label="客户昵称"
+        align="center"
+        prop="cusNickName"
+        :show-overflow-tooltip="true"
+        min-width="100"
+      />
+      <el-table-column
+        label="客户代码"
+        align="center"
+        prop="cusCode"
+        min-width="200"
+      />
+      <el-table-column
+        label="状态"
+        align="center"
+        prop="status"
+        min-width="200"
+      >
         <template slot-scope="scope">
           <!-- <span>{{ parseDict(statusList, scope.row.status) }}</span> -->
-          <span style="color:green;" v-if="scope.row.status == 0">
+          <span style="color: green" v-if="scope.row.status == 0">
             跟进中
           </span>
-          <span style="color:orange;" v-if="scope.row.status == 1">
+          <span style="color: orange" v-if="scope.row.status == 1">
             合作中
           </span>
-          <span style="color:gray;" v-if="scope.row.status == 2">
+          <span style="color: gray" v-if="scope.row.status == 2">
             合作终止
           </span>
         </template>
@@ -66,80 +169,172 @@
       <el-table-column label="客户等级" align="center" prop="level" width="150">
         <template slot-scope="scope">
           <!-- <span>{{ parseDict(levelList, scope.row.level) }}</span> -->
-          <span v-if="scope.row.level == 0">
-            新客户
-          </span>
+          <span v-if="scope.row.level == 0"> 新客户 </span>
           <span v-if="scope.row.level == 1">
-            <i style="color:#f39a35;" class="el-icon-star-on"></i>
+            <i style="color: #f39a35" class="el-icon-star-on"></i>
           </span>
           <span v-if="scope.row.level == 2">
-            <i style="color:#f39a35;" class="el-icon-star-on"></i>
-            <i style="color:#f39a35;" class="el-icon-star-on"></i>
+            <i style="color: #f39a35" class="el-icon-star-on"></i>
+            <i style="color: #f39a35" class="el-icon-star-on"></i>
           </span>
           <span v-if="scope.row.level == 3">
-            <i style="color:#f39a35;" class="el-icon-star-on"></i>
-            <i style="color:#f39a35;" class="el-icon-star-on"></i>
-            <i style="color:#f39a35;" class="el-icon-star-on"></i>
+            <i style="color: #f39a35" class="el-icon-star-on"></i>
+            <i style="color: #f39a35" class="el-icon-star-on"></i>
+            <i style="color: #f39a35" class="el-icon-star-on"></i>
           </span>
         </template>
       </el-table-column>
       <el-table-column label="来源" align="center" prop="source" width="150" />
       <el-table-column label="标签" align="center" prop="tag" width="240">
         <template slot-scope="scope">
-          <span @click="showTagDetail(scope.row)" :style="{ cursor:'pointer', width: '100%', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }">
-            <el-tag v-for="item in scope.row.tags" :key="item.id" type="primary" size="mini">{{ item.tagName }}</el-tag>
+          <span
+            @click="showTagDetail(scope.row)"
+            :style="{
+              cursor: 'pointer',
+              width: '100%',
+              display: 'block',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap'
+            }"
+          >
+            <el-tag
+              v-for="item in scope.row.tags"
+              :key="item.id"
+              type="primary"
+              size="mini"
+              >{{ item.tagName }}</el-tag
+            >
           </span>
         </template>
       </el-table-column>
       <!-- <el-table-column label="业务员" align="center" prop="busUserName" min-width="200" /> -->
-      <el-table-column label="关联商户状态" align="center" prop="merchantActive" min-width="200">
+      <el-table-column
+        label="关联商户状态"
+        align="center"
+        prop="merchantActive"
+        min-width="200"
+      >
         <template slot-scope="scope">
           <span v-if="scope.row.merchantIds.length > 0">已关联</span>
           <span v-else>未关联</span>
         </template>
       </el-table-column>
       <!-- <el-table-column label="商户邮箱" align="center" prop="merchantEmail" width="150" /> -->
-      <el-table-column label="操作" fixed="right" align="center" class-name="small-padding fixed-width" min-width="320">
+      <el-table-column
+        label="操作"
+        fixed="right"
+        align="center"
+        class-name="small-padding fixed-width"
+        min-width="320"
+      >
         <template slot-scope="scope">
-          <el-button class="confirmBtn" size="mini" type="text" @click="editRate(scope)">编辑</el-button>
-          <el-button class="confirmBtn" size="mini" type="text" @click="connMerchant(scope)">关联商户</el-button>
-          <el-button v-if='scope.row.merchantIds.length > 0' class="confirmBtn" size="mini" type="text" @click="choiseStore(scope.row)">商铺列表</el-button>
+          <el-button
+            class="confirmBtn"
+            size="mini"
+            type="text"
+            @click="editRate(scope)"
+            >编辑</el-button
+          >
+          <el-button
+            class="confirmBtn"
+            size="mini"
+            type="text"
+            @click="connMerchant(scope)"
+            >关联商户</el-button
+          >
+          <el-button
+            v-if="scope.row.merchantIds.length > 0"
+            class="confirmBtn"
+            size="mini"
+            type="text"
+            @click="choiseStore(scope.row)"
+            >商铺列表</el-button
+          >
         </template>
       </el-table-column>
     </el-table>
 
-    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.current" :limit.sync="queryParams.size"
-      @pagination="getList" />
+    <pagination
+      v-show="total > 0"
+      :total="total"
+      :page.sync="queryParams.current"
+      :limit.sync="queryParams.size"
+      @pagination="getList"
+    />
 
-    <el-dialog :title="title" :visible.sync="open" width="65%" append-to-body @close="handleClose"
-      :close-on-click-modal="false" class="dilogmodel-box">
+    <el-dialog
+      :title="title"
+      :visible.sync="open"
+      width="65%"
+      append-to-body
+      @close="handleClose"
+      :close-on-click-modal="false"
+      class="dilogmodel-box"
+    >
       <p class="dividerTitClass">
         <span class="blueIcon"></span>
         基础信息
       </p>
-      <el-form :rules="addRules" :model="formDate" ref="addForm" label-width="100px">
+      <el-form
+        :rules="addRules"
+        :model="formDate"
+        ref="addForm"
+        label-width="100px"
+      >
         <el-row :gutter="0">
           <el-col :span="12">
-            <el-form-item class="custom-form-item" label="客户昵称" prop="cusNickName">
-              <el-input v-model="formDate.cusNickName" maxlength="50" placeholder="请输入客户昵称" />
+            <el-form-item
+              class="custom-form-item"
+              label="客户昵称"
+              prop="cusNickName"
+            >
+              <el-input
+                v-model="formDate.cusNickName"
+                maxlength="50"
+                placeholder="请输入客户昵称"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item class="custom-form-item" label="客户代码" prop="cusCode">
-              <el-input v-model="formDate.cusCode" maxlength="50" placeholder="请输入客户代码" />
+            <el-form-item
+              class="custom-form-item"
+              label="客户代码"
+              prop="cusCode"
+            >
+              <el-input
+                v-model="formDate.cusCode"
+                maxlength="50"
+                placeholder="请输入客户代码"
+              />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="0">
           <el-col :span="12">
             <el-form-item class="custom-form-item" label="来源" prop="source">
-              <el-input v-model="formDate.source" maxlength="50" placeholder="请输入来源" />
+              <el-input
+                v-model="formDate.source"
+                maxlength="50"
+                placeholder="请输入来源"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item class="custom-form-item" label="状态" prop="status">
-              <el-select style="" v-model="formDate.status" placeholder="请选择状态" size="small" clearable>
-                <el-option v-for="item in statusList" :key="item.id" :label="item.name" :value="item.id">
+              <el-select
+                style=""
+                v-model="formDate.status"
+                placeholder="请选择状态"
+                size="small"
+                clearable
+              >
+                <el-option
+                  v-for="item in statusList"
+                  :key="item.id"
+                  :label="item.name"
+                  :value="item.id"
+                >
                 </el-option>
               </el-select>
             </el-form-item>
@@ -148,8 +343,19 @@
         <el-row :gutter="0">
           <el-col :span="12">
             <el-form-item class="custom-form-item" label="等级" prop="level">
-              <el-select style="" v-model="formDate.level" placeholder="请选择等级" size="small" clearable>
-                <el-option v-for="item in editLevelList" :key="item.id" :label="item.name" :value="item.id">
+              <el-select
+                style=""
+                v-model="formDate.level"
+                placeholder="请选择等级"
+                size="small"
+                clearable
+              >
+                <el-option
+                  v-for="item in editLevelList"
+                  :key="item.id"
+                  :label="item.name"
+                  :value="item.id"
+                >
                 </el-option>
               </el-select>
             </el-form-item>
@@ -165,9 +371,20 @@
         </el-row>
         <el-row :gutter="0">
           <el-col :span="24">
-            <el-form-item class="custom-form-item" label="备注:" prop="remark" :rows="5" :autosize="{ minRows: 5, maxRows: 10}">
+            <el-form-item
+              class="custom-form-item"
+              label="备注:"
+              prop="remark"
+              :rows="5"
+              :autosize="{ minRows: 5, maxRows: 10 }"
+            >
               <div class="itemValue">
-                <el-input v-model="formDate.remark" style="" type="textarea" placeholder="请输入内容" />
+                <el-input
+                  v-model="formDate.remark"
+                  style=""
+                  type="textarea"
+                  placeholder="请输入内容"
+                />
               </div>
             </el-form-item>
           </el-col>
@@ -181,10 +398,16 @@
                   v-for="tag in myTagList"
                   closable
                   :disable-transitions="false"
-                  @close="handleRemove(tag)">
-                  {{tag.tagName}}
+                  @close="handleRemove(tag)"
+                >
+                  {{ tag.tagName }}
                 </el-tag>
-                <el-button class="button-new-tag" size="small" @click="showTagDialog">+ 新增标签</el-button>
+                <el-button
+                  class="button-new-tag"
+                  size="small"
+                  @click="showTagDialog"
+                  >+ 新增标签</el-button
+                >
               </div>
             </el-form-item>
           </el-col>
@@ -195,25 +418,76 @@
         </p>
         <el-row :gutter="20">
           <el-col :span="8">
-            <el-form-item label="业务开发" class="custom-form-item" prop="manBusId">
-              <el-select style="" v-model="manBusId" placeholder="请选择" size="small" clearable filterable multiple>
-                <el-option v-for="item in allUserList" :key="item.userId" :label="item.nickName" :value="item.userId">
+            <el-form-item
+              label="业务开发"
+              class="custom-form-item"
+              prop="manBusId"
+            >
+              <el-select
+                style=""
+                v-model="manBusId"
+                placeholder="请选择"
+                size="small"
+                clearable
+                filterable
+                multiple
+              >
+                <el-option
+                  v-for="item in allUserList"
+                  :key="item.userId"
+                  :label="item.nickName"
+                  :value="item.userId"
+                >
                 </el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="业务维护" class="custom-form-item" prop="manBusAssistantId">
-              <el-select style="" v-model="manBusAssistantId" placeholder="请选择" size="small" clearable filterable multiple>
-                <el-option v-for="item in allUserList" :key="item.userId" :label="item.nickName" :value="item.userId">
+            <el-form-item
+              label="业务维护"
+              class="custom-form-item"
+              prop="manBusAssistantId"
+            >
+              <el-select
+                style=""
+                v-model="manBusAssistantId"
+                placeholder="请选择"
+                size="small"
+                clearable
+                filterable
+                multiple
+              >
+                <el-option
+                  v-for="item in allUserList"
+                  :key="item.userId"
+                  :label="item.nickName"
+                  :value="item.userId"
+                >
                 </el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="采购" class="custom-form-item" prop="manBuyerId">
-              <el-select style="" v-model="manBuyerId" placeholder="请选择" size="small" clearable filterable multiple>
-                <el-option v-for="item in allUserList" :key="item.userId" :label="item.nickName" :value="item.userId">
+            <el-form-item
+              label="采购"
+              class="custom-form-item"
+              prop="manBuyerId"
+            >
+              <el-select
+                style=""
+                v-model="manBuyerId"
+                placeholder="请选择"
+                size="small"
+                clearable
+                filterable
+                multiple
+              >
+                <el-option
+                  v-for="item in allUserList"
+                  :key="item.userId"
+                  :label="item.nickName"
+                  :value="item.userId"
+                >
                 </el-option>
               </el-select>
             </el-form-item>
@@ -221,25 +495,72 @@
         </el-row>
         <el-row :gutter="20">
           <el-col :span="8">
-            <el-form-item label="订单"class="custom-form-item" prop="manOrderId">
-              <el-select style="" v-model="manOrderId" placeholder="请选择" size="small" clearable filterable multiple>
-                <el-option v-for="item in allUserList" :key="item.userId" :label="item.nickName" :value="item.userId">
+            <el-form-item
+              label="订单"
+              class="custom-form-item"
+              prop="manOrderId"
+            >
+              <el-select
+                style=""
+                v-model="manOrderId"
+                placeholder="请选择"
+                size="small"
+                clearable
+                filterable
+                multiple
+              >
+                <el-option
+                  v-for="item in allUserList"
+                  :key="item.userId"
+                  :label="item.nickName"
+                  :value="item.userId"
+                >
                 </el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="财务" class="custom-form-item" prop="manCwId">
-              <el-select style="" v-model="manCwId" placeholder="请选择" size="small" clearable filterable multiple>
-                <el-option v-for="item in allUserList" :key="item.userId" :label="item.nickName" :value="item.userId">
+              <el-select
+                style=""
+                v-model="manCwId"
+                placeholder="请选择"
+                size="small"
+                clearable
+                filterable
+                multiple
+              >
+                <el-option
+                  v-for="item in allUserList"
+                  :key="item.userId"
+                  :label="item.nickName"
+                  :value="item.userId"
+                >
                 </el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="质检" class="custom-form-item" prop="manQualityId">
-              <el-select style="" v-model="manQualityId" placeholder="请选择" size="small" clearable filterable multiple>
-                <el-option v-for="item in allUserList" :key="item.userId" :label="item.nickName" :value="item.userId">
+            <el-form-item
+              label="质检"
+              class="custom-form-item"
+              prop="manQualityId"
+            >
+              <el-select
+                style=""
+                v-model="manQualityId"
+                placeholder="请选择"
+                size="small"
+                clearable
+                filterable
+                multiple
+              >
+                <el-option
+                  v-for="item in allUserList"
+                  :key="item.userId"
+                  :label="item.nickName"
+                  :value="item.userId"
+                >
                 </el-option>
               </el-select>
             </el-form-item>
@@ -252,15 +573,31 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item class="custom-form-item" label="币种" prop="currency">
-              <el-select style="" v-model="formDate.currency" @change="selectCurrencySetModel(formDate.currency)" placeholder="请选择币种" size="small" clearable>
-                <el-option v-for="item in currencyList" :key="item" :label="item" :value="item">
+              <el-select
+                style=""
+                v-model="formDate.currency"
+                @change="selectCurrencySetModel(formDate.currency)"
+                placeholder="请选择币种"
+                size="small"
+                clearable
+              >
+                <el-option
+                  v-for="item in currencyList"
+                  :key="item"
+                  :label="item"
+                  :value="item"
+                >
                 </el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item class="custom-form-item" label="运费利率" prop="rate">
-              <el-input type="number" v-model="formDate.rate" placeholder="请输入利率">
+              <el-input
+                type="number"
+                v-model="formDate.rate"
+                placeholder="请输入利率"
+              >
                 <template slot="append">%</template>
               </el-input>
             </el-form-item>
@@ -268,22 +605,48 @@
         </el-row>
         <el-row :gutter="20">
           <el-col :span="12">
-            <el-form-item class="custom-form-item" label="运费模板" prop="tplIds">
-                <el-select v-model="formDate.tplIds" clearable filterable multiple collapse-tags placeholder="请选择模板">
-                  <el-option v-for="item in importTplList" :key="item.id"
-                    :label="item.name" :value="item.id">
-                  </el-option>
-                </el-select>
-              </el-form-item>
+            <el-form-item
+              class="custom-form-item"
+              label="运费模板"
+              prop="tplIds"
+            >
+              <el-select
+                v-model="formDate.tplIds"
+                clearable
+                filterable
+                multiple
+                collapse-tags
+                placeholder="请选择模板"
+              >
+                <el-option
+                  v-for="item in importTplList"
+                  :key="item.id"
+                  :label="item.name"
+                  :value="item.id"
+                >
+                </el-option>
+              </el-select>
+            </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item class="custom-form-item" label="订单申报金额算法" label-width="150px" prop="declaredPriceCalcMethod ">
-                <el-select v-model="formDate.declaredPriceCalcMethod" clearable filterable collapse-tags placeholder="订单申报金额算法">
-                  <el-option value="1" label="易仓申报金额"></el-option>
-                  <el-option value="2" label="按照商品数量申报"></el-option>
-                  <el-option value="3" label="按照商品重量申报"></el-option>
-                </el-select>
-              </el-form-item>
+            <el-form-item
+              class="custom-form-item"
+              label="订单申报金额算法"
+              label-width="150px"
+              prop="declaredPriceCalcMethod "
+            >
+              <el-select
+                v-model="formDate.declaredPriceCalcMethod"
+                clearable
+                filterable
+                collapse-tags
+                placeholder="订单申报金额算法"
+              >
+                <el-option :value="1" label="易仓申报金额"></el-option>
+                <el-option :value="2" label="按照商品数量申报"></el-option>
+                <el-option :value="3" label="按照商品重量申报"></el-option>
+              </el-select>
+            </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="20">
@@ -296,11 +659,15 @@
             </el-form-item>
           </el-col>
           <el-col :span="9">
-            <el-form-item label="缺货订单是否加入账单" prop="lessAddBill"  label-width="200px">
-             <el-radio-group v-model="formDate.lessAddBill">
-              <el-radio label="1">是</el-radio>
-              <el-radio label="0">否</el-radio>
-            </el-radio-group>
+            <el-form-item
+              label="缺货订单是否加入账单"
+              prop="lessAddBill"
+              label-width="200px"
+            >
+              <el-radio-group v-model="formDate.lessAddBill">
+                <el-radio label="1">是</el-radio>
+                <el-radio label="0">否</el-radio>
+              </el-radio-group>
             </el-form-item>
           </el-col>
           <el-col :span="9">
@@ -315,50 +682,84 @@
         <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item class="custom-form-item" label="财务计费渠道">
-              <el-table ref="elTable"
-                        :header-cell-style="headerCellClassName"
-                        :cell-class-style="cellClassName"
+              <el-table
+                ref="elTable"
+                :header-cell-style="headerCellClassName"
+                :cell-class-style="cellClassName"
                 highlight-current-row
-                :data="formDate.shippingConfigs">
+                :data="formDate.shippingConfigs"
+              >
                 <el-table-column label="国家" align="center" width="230">
                   <template slot-scope="scope">
-                    <el-select style="" v-model="scope.row.countries" filterable multiple collapse-tags class="width100"
-                               placeholder="请选择国家"
-                               value-key="countryCode"
-                               size="small" clearable>
-                      <el-option v-for="(item, index) in countryList" :key="index"
-                                 :label="item.countryNameCN"
-                                 :value="item">
+                    <el-select
+                      style=""
+                      v-model="scope.row.countries"
+                      filterable
+                      multiple
+                      collapse-tags
+                      class="width100"
+                      placeholder="请选择国家"
+                      value-key="countryCode"
+                      size="small"
+                      clearable
+                    >
+                      <el-option
+                        v-for="(item, index) in countryList"
+                        :key="index"
+                        :label="item.countryNameCN"
+                        :value="item"
+                      >
                       </el-option>
                     </el-select>
                   </template>
                 </el-table-column>
-                <el-table-column label="订单发货渠道" align="center" >
+                <el-table-column label="订单发货渠道" align="center">
                   <template slot-scope="scope">
-                    <el-cascader v-model="scope.row.smCodesSource" class="width100"  :options="channelOptions" :props="channelProps"
-                                 filterable clearable collapse-tags></el-cascader>
+                    <el-cascader
+                      v-model="scope.row.smCodesSource"
+                      class="width100"
+                      :options="channelOptions"
+                      :props="channelProps"
+                      filterable
+                      clearable
+                      collapse-tags
+                    ></el-cascader>
                   </template>
                 </el-table-column>
-                <el-table-column label="财务计费渠道" align="center" >
+                <el-table-column label="财务计费渠道" align="center">
                   <template slot-scope="scope">
-                    <el-cascader v-model="scope.row.smCodeTarget" class="width100" :options="financialBillingOptions"
-                                 :props="financialBillingProps" clearable
-                                 filterable></el-cascader>
+                    <el-cascader
+                      v-model="scope.row.smCodeTarget"
+                      class="width100"
+                      :options="financialBillingOptions"
+                      :props="financialBillingProps"
+                      clearable
+                      filterable
+                    ></el-cascader>
                   </template>
                 </el-table-column>
-                <el-table-column width="100"
-                  label="操作 " align="center" show-overflow-tooltip>
+                <el-table-column
+                  width="100"
+                  label="操作 "
+                  align="center"
+                  show-overflow-tooltip
+                >
                   <template slot-scope="scope">
                     <el-button
                       type="text"
                       size="mini"
                       @click="addFinancialBillingList(scope.row, scope.$index)"
-                    >添加</el-button>
-                    <el-button class="danger-color"
+                      >添加</el-button
+                    >
+                    <el-button
+                      class="danger-color"
                       type="text"
                       size="mini"
-                      @click="removeFinancialBillingList(scope.row, scope.$index)"
-                    >删除</el-button>
+                      @click="
+                        removeFinancialBillingList(scope.row, scope.$index)
+                      "
+                      >删除</el-button
+                    >
                   </template>
                 </el-table-column>
               </el-table>
@@ -373,23 +774,66 @@
           转介绍客户
         </p>
         <div>
-          <el-button type="primary" plain icon="el-icon-plus" size="mini" style="margin-bottom: 10px;" @click="choiseCus">选择客户</el-button>
+          <el-button
+            type="primary"
+            plain
+            icon="el-icon-plus"
+            size="mini"
+            style="margin-bottom: 10px"
+            @click="choiseCus"
+            >选择客户</el-button
+          >
           <div>
             <el-table v-loading="loading" :data="myCusList">
-              <el-table-column label="客户昵称" align="center" prop="cusNickName" min-width="100" />
-              <el-table-column label="客户代码" align="center" prop="cusCode" min-width="100" />
+              <el-table-column
+                label="客户昵称"
+                align="center"
+                prop="cusNickName"
+                min-width="100"
+              />
+              <el-table-column
+                label="客户代码"
+                align="center"
+                prop="cusCode"
+                min-width="100"
+              />
               <!-- <el-table-column label="商户邮箱" align="center" prop="merchantEmail" min-width="100" /> -->
-              <el-table-column label="佣金算法" align="center" prop="belongMethod" min-width="100">
+              <el-table-column
+                label="佣金算法"
+                align="center"
+                prop="belongMethod"
+                min-width="100"
+              >
                 <template slot-scope="scope">
-                  <el-select style="" v-model="scope.row.belongMethod" placeholder="请选择佣金算法" size="small">
-                    <el-option v-for="item in belongMethodList" :key="item.id" :label="item.name" :value="item.id">
+                  <el-select
+                    style=""
+                    v-model="scope.row.belongMethod"
+                    placeholder="请选择佣金算法"
+                    size="small"
+                  >
+                    <el-option
+                      v-for="item in belongMethodList"
+                      :key="item.id"
+                      :label="item.name"
+                      :value="item.id"
+                    >
                     </el-option>
                   </el-select>
                 </template>
               </el-table-column>
-              <el-table-column label="佣金比例" align="center" prop="belongRate" min-width="200">
+              <el-table-column
+                label="佣金比例"
+                align="center"
+                prop="belongRate"
+                min-width="200"
+              >
                 <template slot-scope="scope">
-                  <el-input type="number" v-model="scope.row.belongRate" size="small" placeholder="请输入比例">
+                  <el-input
+                    type="number"
+                    v-model="scope.row.belongRate"
+                    size="small"
+                    placeholder="请输入比例"
+                  >
                     <template slot="append">
                       <span v-if="scope.row.belongMethod == 0">%</span>
                       <span v-else>{{ scope.row.belongCurrency }}</span>
@@ -397,9 +841,21 @@
                   </el-input>
                 </template>
               </el-table-column>
-              <el-table-column label="操作" fixed="right" align="center" class-name="small-padding fixed-width" min-width="120">
+              <el-table-column
+                label="操作"
+                fixed="right"
+                align="center"
+                class-name="small-padding fixed-width"
+                min-width="120"
+              >
                 <template slot-scope="scope">
-                  <el-button class="confirmBtn" size="mini" type="text" @click="delCusRow(scope)">删除</el-button>
+                  <el-button
+                    class="confirmBtn"
+                    size="mini"
+                    type="text"
+                    @click="delCusRow(scope)"
+                    >删除</el-button
+                  >
                 </template>
               </el-table-column>
             </el-table>
@@ -409,54 +865,130 @@
       </el-form>
       <span slot="footer" class="dialog-footer">
         <el-button @click="handleClose">取 消</el-button>
-        <el-button type="primary" @click="submitForm" :loading="loadingBtn">确认</el-button>
+        <el-button type="primary" @click="submitForm" :loading="loadingBtn"
+          >确认</el-button
+        >
       </span>
     </el-dialog>
-    <el-dialog :title="titleStore" :visible.sync="openStoreDialog" append-to-body width="80%" :close-on-click-modal="false">
+    <el-dialog
+      :title="titleStore"
+      :visible.sync="openStoreDialog"
+      append-to-body
+      width="80%"
+      :close-on-click-modal="false"
+    >
       <div>
-        <el-table  height="450" v-loading="loading" :data="storeList">
+        <el-table height="450" v-loading="loading" :data="storeList">
           <el-table-column label="邮箱" align="center" prop="email" />
-          <el-table-column label="店铺名称" align="center" prop="name" width="130" />
-          <el-table-column label="店铺地址" align="center" prop="url" :show-overflow-tooltip="true">
+          <el-table-column
+            label="店铺名称"
+            align="center"
+            prop="name"
+            width="130"
+          />
+          <el-table-column
+            label="店铺地址"
+            align="center"
+            prop="url"
+            :show-overflow-tooltip="true"
+          >
             <template slot-scope="scope">
-              <el-link :href="scope.row.url" target="_blank">{{scope.row.url}}</el-link>
+              <el-link :href="scope.row.url" target="_blank">{{
+                scope.row.url
+              }}</el-link>
             </template>
           </el-table-column>
-          <el-table-column label="来源" align="center" prop="source" width="100" />
+          <el-table-column
+            label="来源"
+            align="center"
+            prop="source"
+            width="100"
+          />
           <el-table-column label="运单推送设置" align="center" prop="pushSet">
             <template slot-scope="scope">
-              <el-select ref="pushSet" size="mini" v-model='scope.row.pushSet' @change="selectOne(scope.$index, scope.row)">
-                <el-option key="0" :value="0" label="自动标记头程单号"></el-option>
-                <el-option key="1" :value="1" label="自动标记尾程单号"></el-option>
+              <el-select
+                ref="pushSet"
+                size="mini"
+                v-model="scope.row.pushSet"
+                @change="selectOne(scope.$index, scope.row)"
+              >
+                <el-option
+                  key="0"
+                  :value="0"
+                  label="自动标记头程单号"
+                ></el-option>
+                <el-option
+                  key="1"
+                  :value="1"
+                  label="自动标记尾程单号"
+                ></el-option>
                 <el-option key="2" :value="2" label="不标记发货"></el-option>
               </el-select>
             </template>
           </el-table-column>
           <el-table-column label="标发邮件设置" align="center" prop="emailSet">
             <template slot-scope="scope">
-              <el-select ref="emailSet" size="mini" v-model="scope.row.emailSet" clearable @change="selectEmailSet(scope.row)">
-                <el-option key="0" :value="0" label="标发订单时不发送邮件"></el-option>
-                <el-option key="1" :value="1" label="标发订单时发送邮件"></el-option>
+              <el-select
+                ref="emailSet"
+                size="mini"
+                v-model="scope.row.emailSet"
+                clearable
+                @change="selectEmailSet(scope.row)"
+              >
+                <el-option
+                  key="0"
+                  :value="0"
+                  label="标发订单时不发送邮件"
+                ></el-option>
+                <el-option
+                  key="1"
+                  :value="1"
+                  label="标发订单时发送邮件"
+                ></el-option>
               </el-select>
             </template>
           </el-table-column>
-          <el-table-column label="币种" align="center" prop="currency" width="150">
+          <el-table-column
+            label="币种"
+            align="center"
+            prop="currency"
+            width="150"
+          >
             <template slot-scope="scope">
-              <el-select v-model="scope.row.currency" @change="selectCurrencySet(scope.row)" placeholder="请选择币种" size="small" clearable>
-                <el-option v-for="item in currencyList" :key="item" :label="item" :value="item">
+              <el-select
+                v-model="scope.row.currency"
+                @change="selectCurrencySet(scope.row)"
+                placeholder="请选择币种"
+                size="small"
+                clearable
+              >
+                <el-option
+                  v-for="item in currencyList"
+                  :key="item"
+                  :label="item"
+                  :value="item"
+                >
                 </el-option>
               </el-select>
             </template>
           </el-table-column>
-          <el-table-column label="入驻时间" align="center" prop="activeTime" width="200">
+          <el-table-column
+            label="入驻时间"
+            align="center"
+            prop="activeTime"
+            width="200"
+          >
             <template slot-scope="scope">
-              <span>{{ parseTime(scope.row.gmtCreate, '{y}-{m}-{d} {h}:{i}:{s}') }}</span>
+              <span>{{
+                parseTime(scope.row.gmtCreate, "{y}-{m}-{d} {h}:{i}:{s}")
+              }}</span>
             </template>
           </el-table-column>
         </el-table>
       </div>
     </el-dialog>
-    <merchant-dialog v-if="isShowM"
+    <merchant-dialog
+      v-if="isShowM"
       :merchantDialogVisible="isShowM"
       :merchantId="merchantId"
       :customerId="currentId"
@@ -464,13 +996,15 @@
       @closeDialog="isShowM = false"
     />
     <tag-choise
-      :visible="isShowTag" v-if="isShowTag"
+      :visible="isShowTag"
+      v-if="isShowTag"
       :type="0"
       :sels="myTagList"
       v-on:listenTagChoise="receiveFromTagChoise"
       @closeDialog="isShowTag = false"
     />
-    <sel-customer-dialog v-if="isShowCus"
+    <sel-customer-dialog
+      v-if="isShowCus"
       :visible="isShowCus"
       :type="0"
       :currentId="currentId"
@@ -478,8 +1012,18 @@
       v-on:listenCustomerChoise="receiveFromSelCustomerDialog"
       @closeDialog="isShowCus = false"
     />
-    <el-dialog title="当前所有标签" :visible.sync="tagDialogVisible" width="200px;">
-      <el-tag v-for="item in tagDetailList" :key="item.id" type="primary" size="mini">{{ item.tagName }}</el-tag>
+    <el-dialog
+      title="当前所有标签"
+      :visible.sync="tagDialogVisible"
+      width="200px;"
+    >
+      <el-tag
+        v-for="item in tagDetailList"
+        :key="item.id"
+        type="primary"
+        size="mini"
+        >{{ item.tagName }}</el-tag
+      >
     </el-dialog>
   </div>
 </template>
@@ -498,42 +1042,43 @@ import {
   getBelong
 } from "@/api/cw/customer.js";
 import {
-  exchangeRateList,listDistinctCode
+  exchangeRateList,
+  listDistinctCode
 } from "@/api/freight/exchangeRate.js";
 
 import { listUser } from "@/api/system/user";
-import { getMerchantDetail, activeMerchantNew, forbidMerchant , pushSet, emailSet} from "@/api/business/merchant";
-import { listByMerchantIds,currencySet } from "@/api/business/store";
 import {
-  shipTplV3GetAll
-} from "@/api/freight/shippingv3.js";
+  getMerchantDetail,
+  activeMerchantNew,
+  forbidMerchant,
+  pushSet,
+  emailSet
+} from "@/api/business/merchant";
+import { listByMerchantIds, currencySet } from "@/api/business/store";
+import { shipTplV3GetAll } from "@/api/freight/shippingv3.js";
 import { deepClone } from "@/utils/index.js";
-import {
-  listCountry
-} from "@/api/product/country";
-import {
-  getListByScCode
-} from "@/api/business/shippingMethod";
+import { listCountry } from "@/api/product/country";
+import { getListByScCode } from "@/api/business/shippingMethod";
 export default {
   name: "customer",
-  components: {MerchantDialog, TagChoise, SelCustomerDialog},
+  components: { MerchantDialog, TagChoise, SelCustomerDialog },
   data() {
     return {
-      countryList:[], //国家列表
+      countryList: [], //国家列表
       channelOptions: [], // 渠道列表
       channelProps: {
         multiple: true,
         emitPath: false,
-        value:'smCode',
-        label:'smNameCn',
-        children:'shippingMethodDOList'
+        value: "smCode",
+        label: "smNameCn",
+        children: "shippingMethodDOList"
       }, //渠道属性
-      financialBillingOptions:[], // 财务计费渠道列表
+      financialBillingOptions: [], // 财务计费渠道列表
       financialBillingProps: {
         emitPath: false,
-        value:'smCode',
-        label:'smNameCn',
-        children:'shippingMethodDOList'
+        value: "smCode",
+        label: "smNameCn",
+        children: "shippingMethodDOList"
       }, // 财务计费渠道属性
 
       tagDialogVisible: false,
@@ -541,7 +1086,7 @@ export default {
       isShowM: false,
       isShowCus: false,
       title: "",
-      titleStore: '',
+      titleStore: "",
       // 遮罩层
       loading: true,
       loadingBtn: false,
@@ -552,20 +1097,20 @@ export default {
       addRules: {
         cusNickName: [
           { required: true, message: "昵称不能为空", trigger: "blur" },
-          { min: 1, max: 50, message: '长度在 1 到 50 个字符', trigger: 'blur' }
+          { min: 1, max: 50, message: "长度在 1 到 50 个字符", trigger: "blur" }
         ],
         cusCode: [
           { required: true, message: "代码不能为空", trigger: "blur" },
-          { min: 1, max: 50, message: '长度在 1 到 50 个字符', trigger: 'blur' }
+          { min: 1, max: 50, message: "长度在 1 到 50 个字符", trigger: "blur" }
         ],
         // source: [
         //   { required: true, message: "来源不能为空", trigger: "blur" },
         //   { min: 1, max: 50, message: '长度在 1 到 50 个字符', trigger: 'blur' }
         // ],
         rate: [
-        { required: true, message: "利率不能为空", trigger: "blur" },
-        { min: 1, max: 5, message: '长度在 1 到 7 个字符', trigger: 'blur' },
-        { validator: this.validateNumber, trigger: 'blur' }
+          { required: true, message: "利率不能为空", trigger: "blur" },
+          { min: 1, max: 5, message: "长度在 1 到 7 个字符", trigger: "blur" },
+          { validator: this.validateNumber, trigger: "blur" }
         ]
       },
       // 表格数据
@@ -576,34 +1121,35 @@ export default {
         size: 10
       },
       formDate: {
-        weightRegion: '1',
-        lessAddBill: '1',
-        packMethod: '0',
-        shippingConfigs: [], // 财务计费渠道list
+        weightRegion: "1",
+        lessAddBill: "1",
+        packMethod: "0",
+        declaredPriceCalcMethod: 1,
+        shippingConfigs: [] // 财务计费渠道list
       },
       levelList: [
-        { 'id': 0, 'name': '新客户' },
-        { 'id': 1, 'name': '一星' },
-        { 'id': 2, 'name': '二星' },
-        { 'id': 3, 'name': '三星' }
+        { id: 0, name: "新客户" },
+        { id: 1, name: "一星" },
+        { id: 2, name: "二星" },
+        { id: 3, name: "三星" }
       ],
-      belongMethodList:[
-      { 'id': 0, 'name': '账单消费金额' },
-      { 'id': 1, 'name': '每单固定金额' },
+      belongMethodList: [
+        { id: 0, name: "账单消费金额" },
+        { id: 1, name: "每单固定金额" }
       ],
       editLevelList: [
-        { 'id': 1, 'name': '一星' },
-        { 'id': 2, 'name': '二星' },
-        { 'id': 3, 'name': '三星' }
+        { id: 1, name: "一星" },
+        { id: 2, name: "二星" },
+        { id: 3, name: "三星" }
       ],
       statusList: [
-        { 'id': 0, 'name': '跟进中' },
-        { 'id': 1, 'name': '合作中' },
-        { 'id': 2, 'name': '合作终止' },
+        { id: 0, name: "跟进中" },
+        { id: 1, name: "合作中" },
+        { id: 2, name: "合作终止" }
       ],
       activeList: [
-        { 'id': 0, 'name': '未关联' },
-        { 'id': 1, 'name': '已关联' },
+        { id: 0, name: "未关联" },
+        { id: 1, name: "已关联" }
       ],
       // 表单参数
       form: {},
@@ -615,13 +1161,13 @@ export default {
       allUserList: [],
       myTagList: [],
       sel: {
-        id: '',
-        mId: ''
+        id: "",
+        mId: ""
       },
       merchantInfo: {},
       storeList: [],
       myCusList: [],
-      currentId: '0',
+      currentId: "0",
       tagDetailList: [],
       merchantId: 0,
       importTplList: [],
@@ -630,7 +1176,7 @@ export default {
       manBuyerId: [],
       manOrderId: [],
       manCwId: [],
-      manQualityId: [],
+      manQualityId: []
     };
   },
   created() {
@@ -641,117 +1187,117 @@ export default {
   },
   methods: {
     // 财务计费渠道表格行的新增/删除
-    addFinancialBillingList(){
+    addFinancialBillingList() {
       this.formDate.shippingConfigs.push({
         countries: [],
         smCodesSource: [],
-        smCodeTarget: '',
+        smCodeTarget: ""
       });
       this.formDate.shippingConfigs.forEach((e, ids) => {
         e.index = ids;
-      })
+      });
     },
-    removeFinancialBillingList(item, index){
+    removeFinancialBillingList(item, index) {
       this.formDate.shippingConfigs.splice(index, 1);
       this.formDate.shippingConfigs.forEach((e, ids) => {
         e.index = ids;
-      })
+      });
     },
 
-    showTagDetail(row){
+    showTagDetail(row) {
       this.tagDetailList = row.tags;
       this.tagDialogVisible = true;
     },
-    choiseCus(){
+    choiseCus() {
       this.isShowCus = true;
     },
-    selectCurrencySetModel(currency){
+    selectCurrencySetModel(currency) {
       for (let i = 0; i < this.myCusList.length; i++) {
-          // var m = this.myCusList[i];
-          this.myCusList[i].belongCurrency = currency;
-          // this.$set(this.myCusList, i, m);
+        // var m = this.myCusList[i];
+        this.myCusList[i].belongCurrency = currency;
+        // this.$set(this.myCusList, i, m);
       }
       this.myCusList = JSON.parse(JSON.stringify(this.myCusList));
       // this.myCusList.forEach(m=>{
       //   m.belongCurrency = currency;
       // })
     },
-    selectOne(index, row){
-      pushSet({id:row.id,pushSet: row.pushSet}).then(dt=>{
+    selectOne(index, row) {
+      pushSet({ id: row.id, pushSet: row.pushSet }).then(dt => {
         if (dt.code === 200) {
           this.$message({
-            type: 'success',
-            message: '设置成功!'
-          })
-        }else {
+            type: "success",
+            message: "设置成功!"
+          });
+        } else {
           this.$message({
-            type: 'error',
+            type: "error",
             message: dt.msg
-          })
+          });
         }
-      })
+      });
     },
-    selectEmailSet(row){
-      emailSet({emailSet: row.emailSet,id: row.id}).then(res=>{
-        if(res.code === 200){
+    selectEmailSet(row) {
+      emailSet({ emailSet: row.emailSet, id: row.id }).then(res => {
+        if (res.code === 200) {
           this.$message({
-            type: 'success',
-            message: '设置成功!'
-          })
-        }else {
+            type: "success",
+            message: "设置成功!"
+          });
+        } else {
           this.$message({
-            type: 'error',
+            type: "error",
             message: res.msg
-          })
+          });
         }
-      })
+      });
     },
-    selectCurrencySet(row){
-      console.log(row)
-      currencySet({currency: row.currency,id: row.id}).then(res=>{
-        if(res.code === 200){
+    selectCurrencySet(row) {
+      console.log(row);
+      currencySet({ currency: row.currency, id: row.id }).then(res => {
+        if (res.code === 200) {
           this.$message({
-            type: 'success',
-            message: '设置成功!'
-          })
-        }else {
+            type: "success",
+            message: "设置成功!"
+          });
+        } else {
           this.$message({
-            type: 'error',
+            type: "error",
             message: res.msg
-          })
+          });
         }
-      })
+      });
     },
-    async choiseStore(row){
+    async choiseStore(row) {
       this.openStoreDialog = true;
       this.titleStore = `所有店铺`;
-      this.storeList = []
+      this.storeList = [];
       await this.getCurrencyList();
-      listByMerchantIds(row.merchantIds).then((dt)=>{
-        this.storeList = dt.data
-      })
+      listByMerchantIds(row.merchantIds).then(dt => {
+        this.storeList = dt.data;
+      });
     },
-    handleRemove(tag){
-      this.myTagList = this.myTagList.filter(m=>m.tagName != tag.tagName);
+    handleRemove(tag) {
+      this.myTagList = this.myTagList.filter(m => m.tagName != tag.tagName);
     },
-    connMerchant(scope){
+    connMerchant(scope) {
       this.isShowM = true;
       this.currentId = scope.row.id;
-      console.log(this.currentId)
+      console.log(this.currentId);
       this.merchantId = scope.row.merchantId;
       this.sel.id = scope.row.id;
     },
-    cancelMerchant(scope){
+    cancelMerchant(scope) {
       cancelBindMerchant(scope.row.id).then(response => {
         this.$message.success("取消绑定成功");
         this.getList();
       });
     },
     receiveFromMerchantDialog(query) {
-      if (query == 'cancel') {
+      if (query == "cancel") {
         this.isShowM = false;
         this.getList();
-      }else{
+      } else {
         var merchantId = query.id;
         bindMerchant(this.sel.id, merchantId).then(response => {
           this.$message.success("绑定成功");
@@ -771,8 +1317,8 @@ export default {
       this.isShowTag = false;
     },
     receiveFromSelCustomerDialog(query) {
-      query.forEach(m=>{
-        if(!this.myCusList.find(n=>n.cusCode == m.cusCode)){
+      query.forEach(m => {
+        if (!this.myCusList.find(n => n.cusCode == m.cusCode)) {
           m.belongRate = 0;
           m.belongMethod = 0;
           m.belongCurrency = this.formDate.currency;
@@ -781,17 +1327,19 @@ export default {
       });
       this.isShowCus = false;
     },
-    delCusRow(scope){
-      this.myCusList = this.myCusList.filter(m=>m.cusCode != scope.row.cusCode);
+    delCusRow(scope) {
+      this.myCusList = this.myCusList.filter(
+        m => m.cusCode != scope.row.cusCode
+      );
     },
-    showTagDialog(){
-      this.isShowTag = true
+    showTagDialog() {
+      this.isShowTag = true;
     },
     validateNumber(rule, value, callback) {
       if (!value) {
-        callback(new Error('请输入数字'));
-      }else if (value < 0 || value > 100) {
-        callback(new Error('应在0到100个之间'));
+        callback(new Error("请输入数字"));
+      } else if (value < 0 || value > 100) {
+        callback(new Error("应在0到100个之间"));
       } else {
         callback();
       }
@@ -819,60 +1367,62 @@ export default {
       // );
     },
     getAllUserList() {
-      listUser({pageSize: 10000000}).then(response => {
-          this.allUserList = response.rows;
-        }
-      );
+      listUser({ pageSize: 10000000 }).then(response => {
+        this.allUserList = response.rows;
+      });
     },
-    chkSubCus(){
+    chkSubCus() {
       for (let i = 0; i < this.myCusList.length; i++) {
         const el = this.myCusList[i];
         if (el.belongMethod == 0) {
-          if (parseFloat(el.belongRate) > 100 || parseFloat(el.belongRate) < 0) {
-            this.$message.error('请输入客户正确的比例');
+          if (
+            parseFloat(el.belongRate) > 100 ||
+            parseFloat(el.belongRate) < 0
+          ) {
+            this.$message.error("请输入客户正确的比例");
             return false;
           }
         }
       }
       return true;
     },
-    buildSubCus(){
+    buildSubCus() {
       var arr = [];
       this.myCusList.forEach(el => {
-        if (parseFloat(el.belongRate)>=0) {
+        if (parseFloat(el.belongRate) >= 0) {
           arr.push({
             id: el.id,
             belongRate: el.belongRate,
             belongMethod: el.belongMethod,
             belongCurrency: el.belongCurrency
-          })
+          });
         }
       });
       return arr;
     },
-    buildMans(target, arr, type){
+    buildMans(target, arr, type) {
       arr.forEach(el => {
-        if (el != '') {
+        if (el != "") {
           target.push({
             manBusId: el,
             manType: type
-          })
+          });
         }
       });
     },
     // 新增
-     async submitForm() {
+    async submitForm() {
       try {
         var subForm = deepClone(this.formDate);
-        if(this.formDate.cusNickName!=null){
+        if (this.formDate.cusNickName != null) {
           this.formDate.cusNickName = this.formDate.cusNickName.trim();
           subForm.cusNickName = this.formDate.cusNickName;
         }
-        if(this.formDate.cusCode!=null){
+        if (this.formDate.cusCode != null) {
           this.formDate.cusCode = this.formDate.cusCode.trim();
           subForm.cusCode = this.formDate.cusCode;
         }
-        if(this.formDate.source!=null){
+        if (this.formDate.source != null) {
           this.formDate.source = this.formDate.source.trim();
           subForm.source = this.formDate.source;
         }
@@ -882,17 +1432,17 @@ export default {
         }
 
         subForm.mans = [];
-        this.buildMans(subForm.mans,this.manBusId, 0);
-        this.buildMans(subForm.mans,this.manBusAssistantId, 1);
-        this.buildMans(subForm.mans,this.manBuyerId, 2);
-        this.buildMans(subForm.mans,this.manOrderId, 3);
-        this.buildMans(subForm.mans,this.manCwId, 4);
-        this.buildMans(subForm.mans,this.manQualityId, 5);
+        this.buildMans(subForm.mans, this.manBusId, 0);
+        this.buildMans(subForm.mans, this.manBusAssistantId, 1);
+        this.buildMans(subForm.mans, this.manBuyerId, 2);
+        this.buildMans(subForm.mans, this.manOrderId, 3);
+        this.buildMans(subForm.mans, this.manCwId, 4);
+        this.buildMans(subForm.mans, this.manQualityId, 5);
         subForm.customers = this.buildSubCus();
         const id = this.formDate.id;
-        if (this.formDate.busUserId>0){
+        if (this.formDate.busUserId > 0) {
           this.userList.forEach(item => {
-            if (item.userId == subForm.busUserId){
+            if (item.userId == subForm.busUserId) {
               subForm.busUserName = item.userName;
             }
           });
@@ -901,18 +1451,21 @@ export default {
         subForm.tplIds = this.formDate.tplIds;
 
         // 当formDate.shippingConfigs 财务计费渠道新增渠道但是未选值时提示并中止
-        if(this.formDate.shippingConfigs.length > 0){
-            try {
-              this.formDate.shippingConfigs.forEach((item)=>{
-                if(item.countries.length === 0 || item.smCodesSource.length === 0 || !item.smCodeTarget){
-                   throw new Error('国家/渠道不可为空');
-                }
-              })
-            }
-            catch (e) {
-              this.$message.warning('财务计费渠道中国家/渠道不可为空...');
-              return
-            }
+        if (this.formDate.shippingConfigs.length > 0) {
+          try {
+            this.formDate.shippingConfigs.forEach(item => {
+              if (
+                item.countries.length === 0 ||
+                item.smCodesSource.length === 0 ||
+                !item.smCodeTarget
+              ) {
+                throw new Error("国家/渠道不可为空");
+              }
+            });
+          } catch (e) {
+            this.$message.warning("财务计费渠道中国家/渠道不可为空...");
+            return;
+          }
         }
 
         if (!id) {
@@ -945,42 +1498,42 @@ export default {
     // 启用、禁用客户
     async activeRate({ row }) {
       try {
-        activeMerchantNew(row.merchantId).then(()=>{
-              this.$message({
-              type: 'success',
-              message: '激活成功!'
-            })
-            this.getList()
-            this.confirmEnabel = false
-            })
+        activeMerchantNew(row.merchantId).then(() => {
+          this.$message({
+            type: "success",
+            message: "激活成功!"
+          });
+          this.getList();
+          this.confirmEnabel = false;
+        });
       } catch (error) {
         console.log(error);
       }
     },
     async forbidRate({ row }) {
       try {
-        forbidMerchant(row.merchantId).then(()=>{
-              this.$message({
-              type: 'success',
-              message: '禁用成功!'
-            })
-            this.getList()
-            this.confirmEnabel = false
-            })
+        forbidMerchant(row.merchantId).then(() => {
+          this.$message({
+            type: "success",
+            message: "禁用成功!"
+          });
+          this.getList();
+          this.confirmEnabel = false;
+        });
       } catch (error) {
         console.log(error);
       }
     },
-    async getAllTpl(){
+    async getAllTpl() {
       shipTplV3GetAll().then(response => {
         this.importTplList = response.data;
       });
     },
-    getManByType(mans, type){
+    getManByType(mans, type) {
       var target = [];
       for (let i = 0; i < mans.length; i++) {
         const el = mans[i];
-        if(el.manType == type){
+        if (el.manType == type) {
           target.push(el.manBusId);
         }
       }
@@ -994,12 +1547,12 @@ export default {
       await this.getAllTpl();
       await getCustomer(scope.row.id).then(response => {
         this.formDate = response.data;
-        this.formDate.weightRegion = this.formDate.weightRegion + '';
-        this.formDate.lessAddBill = this.formDate.lessAddBill + '';
-        this.formDate.packMethod = this.formDate.packMethod + '';
+        this.formDate.weightRegion = this.formDate.weightRegion + "";
+        this.formDate.lessAddBill = this.formDate.lessAddBill + "";
+        this.formDate.packMethod = this.formDate.packMethod + "";
         this.formDate.shippingConfigs = this.formDate.shippingConfigs || [];
         if (this.formDate.level == 0) {
-          this.formDate.level = ''
+          this.formDate.level = "";
         }
         this.manBusId = this.getManByType(this.formDate.mans, 0);
         this.manBusAssistantId = this.getManByType(this.formDate.mans, 1);
@@ -1012,21 +1565,21 @@ export default {
       await this.getCurrencyList();
       this.getUserList();
       this.getAllUserList();
-      if (this.formDate.merchantId>0){
+      if (this.formDate.merchantId > 0) {
         await getMerchantDetail(this.formDate.merchantId).then(response => {
           this.merchantInfo = response.data;
-        })
+        });
       }
-      getBelong(scope.row.id).then(response=>{
+      getBelong(scope.row.id).then(response => {
         this.myCusList = response.data;
-      })
+      });
       this.open = true;
     },
     /** 查询列表 */
     async getList() {
       this.loading = true;
       const { data } = await customerGetList(this.queryParams);
-      this.customerList = data.records.map((item) => {
+      this.customerList = data.records.map(item => {
         item.edit = false;
         return item;
       });
@@ -1039,9 +1592,10 @@ export default {
       this.title = "添加客户";
       this.formDate = {
         id: "",
-        weightRegion: '1',
-        lessAddBill: '1',
-        packMethod: '0',
+        weightRegion: "1",
+        lessAddBill: "1",
+        packMethod: "0",
+        declaredPriceCalcMethod: 1,
         shippingConfigs: []
       };
       this.manBusId = [];
@@ -1057,15 +1611,13 @@ export default {
       this.getUserList();
       this.getAllUserList();
       this.open = true;
-
-
     },
     // 表单重置
     reset() {
       this.formDate = {
-        weightRegion: '1',
-        lessAddBill: '1',
-        packMethod: '0',
+        weightRegion: "1",
+        lessAddBill: "1",
+        packMethod: "0",
         shippingConfigs: []
       };
       this.resetForm("addForm");
@@ -1103,16 +1655,14 @@ export default {
       getListByScCode().then(response => {
         this.channelOptions = response.data || [];
         this.financialBillingOptions = response.data || [];
-      })
-
-
+      });
     },
     // 表格头部和单元格样式
-    headerCellClassName({row, column, rowIndex, columnIndex}){
-      return {padding: '0'}
+    headerCellClassName({ row, column, rowIndex, columnIndex }) {
+      return { padding: "0" };
     },
-    cellClassName({row, column, rowIndex, columnIndex}){
-      return {padding: '0'}
+    cellClassName({ row, column, rowIndex, columnIndex }) {
+      return { padding: "0" };
     }
   }
 };
@@ -1126,42 +1676,43 @@ export default {
   margin-left: 10px;
 }
 .el-tag + .el-tag {
-    margin-left: 10px;
-  }
-  .button-new-tag {
-    margin-left: 10px;
-    height: 32px;
-    line-height: 30px;
-    padding-top: 0;
-    padding-bottom: 0;
-  }
-  .input-new-tag {
-    width: 90px;
-    margin-left: 10px;
-    vertical-align: bottom;
-  }
-  .dividerTitClass{
+  margin-left: 10px;
+}
+.button-new-tag {
+  margin-left: 10px;
+  height: 32px;
+  line-height: 30px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.input-new-tag {
+  width: 90px;
+  margin-left: 10px;
+  vertical-align: bottom;
+}
+.dividerTitClass {
   padding: 2px 15px 15px 15px;
   border-bottom: 1px solid #e5e6eb;
   font-size: 16px;
 }
-.blueIcon{
+.blueIcon {
   display: inline-block;
-  background-color: #409EFF;
-  width: 4px;height: 18px;
+  background-color: #409eff;
+  width: 4px;
+  height: 18px;
   vertical-align: bottom;
   margin-right: 10px;
 }
 .custom-form-item .el-input,
-  .custom-form-item .el-select {
-    width: 100%;
-  }
-.imgplus-icon{
+.custom-form-item .el-select {
+  width: 100%;
+}
+.imgplus-icon {
   width: 100%;
   height: 35px;
   text-align: center;
   box-sizing: border-box;
-  border-bottom: 1px solid #EBEEF5;
+  border-bottom: 1px solid #ebeef5;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1170,13 +1721,13 @@ export default {
   //border-left: 1px solid #EBEEF5;
   //border-right: 1px solid #EBEEF5;
 }
-.dilogmodel-box{
- ::v-deep   .el-dialog__body{
-   padding:20px 40px;
-   box-sizing: border-box;
- }
+.dilogmodel-box {
+  ::v-deep .el-dialog__body {
+    padding: 20px 40px;
+    box-sizing: border-box;
+  }
 }
-::v-deep .el-radio{
+::v-deep .el-radio {
   margin-right: 20px;
 }
 </style>

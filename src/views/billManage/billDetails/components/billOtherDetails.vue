@@ -124,13 +124,14 @@
             width="520"
             trigger="click"
           >
-            <table class="detail-table">
+            <div style="max-height: 400px;overflow-y: scroll;">
+              <table class="detail-table">
               <tr>
                 <th width="200" v-if="row.otType!=2">sku编码</th>
                 <th width="200" v-if="row.otType!=2">平台sku编码</th>
                 <th width="200" v-if="row.otType==2">样品名称</th>
                 <th width="100">数量</th>
-                <th width="100">总金额</th>
+                <th width="150">总金额</th>
               </tr>
               <tr v-for="(item, i) in row.detail" :key="i">
                 <td v-if="row.otType!=2">{{ item.sku }}</td>
@@ -151,6 +152,7 @@
                 </td>
               </tr>
             </table>
+            </div>
             <el-button slot="reference" type="text" size="mini"
               >查看明细</el-button
             >
@@ -309,7 +311,7 @@ export default {
             sum += parseFloat(element.otFee)
           });
           row.changePrice = sum;
-          return sum;
+          return sum.toFixed(2);
         }else{
           var t = (row.otFeeOriginal * row.rate).toFixed(2)
           row.changePrice = t
@@ -641,6 +643,7 @@ export default {
 }
 .detail-table {
   width: 100%;
+  max-height: 400px;
   border-collapse: collapse;
   th,
   td {

@@ -625,7 +625,7 @@
                     :remote-method="remoteMethod"
                     style="width: 250px"
                     :loading="storeLoading"
-                    @change="storeSelect"
+                    @change="storeSelect($event, storeOptions)"
                   >
                     <el-option
                       v-for="item in storeOptions"
@@ -1629,6 +1629,7 @@ export default {
         // 查询参数
         current: 1,
         size: 30,
+        ids: "",
         cusIds: "",
         deptTo: "",
         gmtCreateAfter: "",
@@ -1643,6 +1644,7 @@ export default {
         codeValue: "",
         status: "" // 列表状态
       },
+      cloneQueryParams: {},
       selectNumLabel: "平台交易单号", // 搜索选择单号label值
       // 搜索选择客户下拉数据
       merchantOptions: [],
@@ -1971,6 +1973,7 @@ export default {
       this.queryParams.codeType = "outerOrderNo";
       this.queryParams.codeValue = "";
       this.selectNumLabel = "平台交易单号";
+      this.queryParams = this._.cloneDeep(this.cloneQueryParams);
       this.handleQuery();
     },
     // tab切换表格
@@ -1985,22 +1988,54 @@ export default {
     // 新增售后单
     addAfterSalesOrders() {
       this.resetForm("baseInfoRuleFormRef");
-      this.addBaseForm.note = "";
-      this.addBaseForm.address = "";
-      this.addBaseForm.shippingMethod = "";
-      this.addBaseForm.originalTrackNo = "";
-      this.addBaseForm.trackNo = "";
+      Object.assign(this.addBaseForm,   {
+        address: "",
+        afterSaleOrderNo: "",
+        deptTo: "",
+        id: "",
+        items: [],
+        merchantCode: "",
+        merchantId: "",
+        note: "",
+        orderNo: "",
+        outerOrderNo: "",
+        reason: "",
+        shippingMethod: "",
+        storeCodeName: "",
+        storeId: "",
+        trackNo: "",
+        type: "",
+        status: "",
+        reviewNote: "",
+        redeliveryFee: 7.5,
+        refundType: 1,
+        // needRefundFreight: '', // 是否需要退款运费
+        resendFeeType: 1, 
+        resendType: 1,
+        resendFee: 0,
+        resendFeeCurrency: "USD",
+        hasOriginalTrack: false,
+        originalTrackNo: ""
+      })
+
+      // this.addBaseForm.note = "";
+      // this.addBaseForm.address = "";
+      // this.addBaseForm.shippingMethod = "";
+      // this.addBaseForm.originalTrackNo = "";
+      // this.addBaseForm.trackNo = "";
+      // this.addBaseForm.merchantId = "";
+      // this.addBaseForm.afterSaleOrderNo = "";
+      // this.addBaseForm.id = "";
+      // this.addBaseForm.storeCodeName = "";
+      // this.addBaseForm.merchantCode = "";
+      // this.addBaseForm.resendFee = "";
+      // this.addBaseForm.items = [];
+      // this.addBaseForm.status = "";
       this.orderStatus = "";
-      this.addBaseForm.merchantId = "";
-      this.addBaseForm.afterSaleOrderNo = "";
-      this.addBaseForm.id = "";
       this.isVerify = "";
-      this.addBaseForm.resendFee = "";
-      this.addBaseForm.items = [];
       this.updateProTableData = []; // 清空redo类型商品信息列表
       this.selectProTableData = []; // 清空redo类型商品库存列表
       this.hasAfterSaleDoc = "";
-      this.addBaseForm.status = "";
       this.visibleType = "add";
       this.active = 0;
       this.addAfterSalesVisible = true;
@@ -2260,6 +2295,8 @@ export default {
       that.queryParams.gmtCreateAfter = that.dateRange1[1];
       that.queryParams.reviewAtBefore = that.dateRange2[0];
       that.queryParams.reviewAtAfter = that.dateRange2[1];
+      that.queryParams.ids = that.multipleSelection;
+      console.log(that.queryParams.ids,'导出ids');
       const params = Object.assign({}, that.queryParams);
       params.size = that.total;
       params.current = 1;
@@ -2450,11 +2487,22 @@ export default {
       }
     },
     // 选择店铺获取对应的客户名
-    storeSelect(storeId) {
+    storeSelect(storeId, dataList) {
       if (!storeId) return;
+      dataList.forEach(item => {
+        if (item.id == storeId) {
+          this.addBaseForm.storeCodeName = item.codeName;
+        }
+      });
       getCustomerByStoreId(storeId).then(res => {
-        this.addBaseForm.merchantCode = res.data.cusCode;
-        this.addBaseForm.merchantId = res.data.id;
+        if(res.data == null){
+          this.addBaseForm.merchantCode = '';
+          this.addBaseForm.merchantId = ''
+        } else {
+          this.addBaseForm.merchantCode = res.data.cusCode;
+          this.addBaseForm.merchantId = res.data.id;
+        }
+      
       });
       this.getCurrencyOptions(storeId);
     },
@@ -2746,6 +2794,7 @@ export default {
     this.handleToggleSenior();
   },
   mounted(){
+    this.cloneQueryParams = this._.cloneDeep(this.queryParams);
     // 动态根据当前屏幕大小计算表格
     window.onresize = ()=>{
       this.$nextTick(() => {
