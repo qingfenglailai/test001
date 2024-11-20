@@ -25,14 +25,21 @@
       </el-form-item>
       <el-form-item label="账单时间">
         <el-date-picker
-          v-model="dateRange"
+          v-model="queryParams.hhh"
+          style="width: 180px"
           size="small"
-          style="width: 230px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
+          placeholder="开始时间"
+          value-format="yyyy-MM-dd HH:mm:ss"
+          type="datetime"
+        ></el-date-picker>
+        <span style="box-sizing: border-box; margin: 0 6px">-</span>
+        <el-date-picker
+          v-model="queryParams.hhh1"
+          style="width: 180px"
+          size="small"
+          placeholder="结束时间"
+          value-format="yyyy-MM-dd HH:mm:ss"
+          type="datetime"
         ></el-date-picker>
       </el-form-item>
       <el-form-item>

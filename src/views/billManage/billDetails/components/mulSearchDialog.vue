@@ -14,7 +14,7 @@
             ref="textareaRef"
         ></el-input>
         <el-link type="warning" :underline="false"
-            >提示：每行一个SKU编码,换行输入或者逗号分隔多个SKU编码</el-link
+            >提示：每行一个单号,换行输入或者逗号分隔多个单号</el-link
         >
         </el-form-item>
     </el-form>
