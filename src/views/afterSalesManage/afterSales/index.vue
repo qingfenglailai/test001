@@ -1629,6 +1629,7 @@ export default {
         // 查询参数
         current: 1,
         size: 30,
+        ids: "",
         cusIds: "",
         deptTo: "",
         gmtCreateAfter: "",
@@ -2290,6 +2291,8 @@ export default {
       that.queryParams.gmtCreateAfter = that.dateRange1[1];
       that.queryParams.reviewAtBefore = that.dateRange2[0];
       that.queryParams.reviewAtAfter = that.dateRange2[1];
+      that.queryParams.ids = that.multipleSelection;
+      console.log(that.queryParams.ids,'导出ids');
       const params = Object.assign({}, that.queryParams);
       params.size = that.total;
       params.current = 1;
