@@ -620,10 +620,10 @@
                     clearable
                     size="small"
                     filterable
-                    style="width: 250px"
                     remote
                     reserve-keyword
                     :remote-method="remoteMethod"
+                    style="width: 250px"
                     :loading="storeLoading"
                     @change="storeSelect($event, storeOptions)"
                   >
@@ -1663,6 +1663,7 @@ export default {
         { value: "Redo", label: "Redo" }
       ], // 售后类型
       storeOptions: [], // 店铺列表下拉数据
+      storeOptionsByOrigin: [], // 店铺列表源
       departmentOptions: [
         { value: "无", label: "无" },
         { value: "采购", label: "采购" },
@@ -1889,11 +1890,12 @@ export default {
     // 店铺远程检索
     remoteMethod(query) {
       if (query !== "") {
-        this.storeLoading = true;
-        getListStoreApiByKey({ key: query }).then(res => {
-          this.storeOptions = res.data;
-          this.storeLoading = false;
-        });
+        if(this.storeOptionsByOrigin.length > 0){
+          this.storeOptions =  this.storeOptionsByOrigin.filter(item => item.codeName.toLowerCase().includes(query.toLowerCase()))
+        }else {
+          this.storeOptions = [];
+        }
+
       } else {
         this.storeOptions = [];
       }
@@ -1901,7 +1903,7 @@ export default {
     // 获取店铺列表
     getStoreOptions() {
       listStoreApi().then(res => {
-        this.storeOptions = res.data;
+        this.storeOptionsByOrigin = res.data;
       });
     },
     // 获取商户列表
@@ -2789,7 +2791,7 @@ export default {
   },
   created() {
     this.getMerchantOptions();
-    // this.getStoreOptions()
+    this.getStoreOptions()
     this.getReasonOptions();
     this.getList();
     this.handleToggleSenior();

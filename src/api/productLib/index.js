@@ -149,10 +149,10 @@ export function productPlatformJoinLocal(data) {
     data
   });
 }
-// 一键同步到马帮
-export function productLocalSyncToMabang(data) {
+// 一键同步到易仓
+export function productLocalSyncToEcang(data) {
   return request({
-    url: "/admin/product/local/syncToMabang",
+    url: "/admin/product/local/syncToEcang",
     method: "post",
     data
   });
@@ -278,5 +278,14 @@ export function productLocalUserConfig(params) {
     url: "/admin/product/local/user/config",
     method: "get",
     params
+  });
+}
+// 导出报价信息
+export function outputBillInfoByParams(data) {
+  return request({
+    url: "/admin/product/outputBillInfo",
+    method: "post",
+    data,
+    responseType: "blob"
   });
 }
