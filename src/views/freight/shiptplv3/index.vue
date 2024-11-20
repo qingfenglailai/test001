@@ -57,7 +57,7 @@
         <template slot-scope="scope">
           <el-button class="confirmBtn" size="mini" type="text" @click="clkEditRate(scope.row.id)">编辑</el-button>
           <el-button class="confirmBtn" size="mini" type="text" @click="connMerchant(scope, false)">选择物流商渠道</el-button>
-          <el-button class="confirmBtn" size="mini" type="text" @click="showCalc(scope)">运费试算</el-button>
+          <el-button class="confirmBtn" size="mini" type="text" @click="showCalcWork(scope)">运费试算</el-button>
           <el-button class="confirmBtn" size="mini" type="text" @click="copyShip(scope)">复制</el-button>
           <el-button
             size="mini"
@@ -233,7 +233,7 @@
               min-width="200">
               <template slot-scope="scope">
                 <el-button class="confirmBtn" size="mini" type="text" @click="editSubRate(scope)">编辑</el-button>
-                <el-button class="confirmBtn" size="mini" type="text" @click="showCalc(scope)">运费试算</el-button>
+                <el-button class="confirmBtn" size="mini" type="text" @click="showCalc(scope.row.id)">运费试算</el-button>
                 <el-button class="confirmBtn" size="mini" type="text" @click="copyShip(scope, true)">复制</el-button>
                 <el-button
                   size="mini"
@@ -421,7 +421,8 @@ import {
   shipTplV3Add,
   shipTplV3Edit,
   shipTplV3Delete,
-  bind, preBindCheck, copy, getshipRuleTplV3, shipTplV3Calc,copyPreChk,saveEndDt,subCopy,batchSubDelete,exportTpl, exportTemplateTpl
+  bind, preBindCheck, copy, getshipRuleTplV3, shipTplV3Calc,copyPreChk,saveEndDt,subCopy,
+  batchSubDelete,exportTpl, exportTemplateTpl, shipTplV3GetWorkCalcId
 } from "@/api/freight/shippingv3.js";
 import { pageShippingMethod } from "@/api/business/shippingMethod";
 
@@ -666,7 +667,7 @@ export default {
         if (this.calcList[i].countryCode == el.countryCode) {
           var exist = false;
           for (let j = 0; j < this.calcList[i].regionList.length; j++) {
-            if (this.calcList[i].regionList[j].region == el.region) { 
+            if (this.calcList[i].regionList[j].region == el.region) {
               exist = true;
               continue;
             }
@@ -691,12 +692,17 @@ export default {
         }
       }
     },
-    showCalc(scope) {
+    showCalcWork(scope){
+      shipTplV3GetWorkCalcId(scope.row.id).then(response => {
+        this.showCalc(response.data);
+      })
+    },
+    showCalc(id) {
       this.calcList = [];
       this.regionList = [];
       this.calc = { region: '', zip: '', tplId: '', weight: '', countryCode: '' };
-      this.currentId = scope.row.id;
-      getshipRuleTplV3(scope.row.id).then(response => {
+      this.currentId = id;
+      getshipRuleTplV3(id).then(response => {
         var ls = response.data;
         for (let i = 0; i < ls.length; i++) {
           const el = ls[i];
@@ -1126,7 +1132,7 @@ export default {
         }
       }
       if(el.spCode != ''){
-        this.channelList.push({ value: el.spCode, label: el.spName, children: [] });
+        this.channelList.push({ value: el.spCode, label: el.spName, children: [{ value: el.smCode, label: el.smCode }] });
       }
     },
     async initChannelList() {

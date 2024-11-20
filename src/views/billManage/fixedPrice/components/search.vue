@@ -1,6 +1,9 @@
 <template>
   <div>
     <el-form :model="searchParams" ref="queryForm" :inline="true">
+      <el-form-item label="id">
+        <el-input v-model="searchParams.id" placeholder="请输入id" size="small"></el-input>
+      </el-form-item>
       <el-form-item label="客户">
         <el-select size="small" v-model="searchParams.cusIds" filterable multiple clearable>
           <el-option :value="item.id" :label="item.cusCode" v-for="item in customerList" :key="item.id"></el-option>
@@ -39,6 +42,17 @@
         </el-select>
       </el-form-item>
 
+      <el-form-item label="发货方式" prop="shippingMethod">
+          <el-select v-model="searchParams.shippingMethods" placeholder="请选择发货方式" clearable multiple filterable size="small" >
+            <el-option
+              v-for="item in shipMethodOptions"
+              :key="item.id"
+              :label="item.smNameCn + '(' + item.smCode + ')'"
+              :value="item.smCode"
+            />
+          </el-select>
+        </el-form-item>
+
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="search">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="reset">重置</el-button>
@@ -51,6 +65,7 @@ import _ from "lodash";
 
 import dayjs from "dayjs";
 import { listCountry } from "@/api/product/country";
+import { listShippingMethodApi } from "@/api/pub/pubApi"
 import {
   shipTplV3GetAll
 } from "@/api/freight/shippingv3.js";
@@ -59,13 +74,16 @@ export default {
   data() {
     return {
       searchParams: {
+        id:null,
         cusIds: [],
         sku: '',
         countryCodes: [],
         tplExpired: null,
         dtEnd: "",
-        dtBegin: ""
+        dtBegin: "",
+        shippingMethods: '',
       },
+      shipMethodOptions:[], // 发货方式
       countryList: [],
       bindCountryList: [],
       costTypeOptions: [
@@ -110,8 +128,15 @@ export default {
     this.cloneSearchParams = _.cloneDeep(this.searchParams);
     this.getCountry();
     this.getAllTpl();
+    this.getShipMethodOptions();
   },
   methods: {
+    // 获取渠道列表
+    getShipMethodOptions(){
+        listShippingMethodApi().then(res => {
+          this.shipMethodOptions = res.data;
+        })
+      },
     countryDataFilter(val) {
         this.value = val;
         if (val) { //val存在

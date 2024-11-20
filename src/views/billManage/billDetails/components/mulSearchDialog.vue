@@ -1,0 +1,80 @@
+<template>
+  <el-dialog
+    title="批量搜索"
+    :visible="show"
+    :before-close="close"
+    width="500px"
+  >
+    <el-form ref="form" :model="formData" label-width="80px" label-position="top">
+        <el-form-item label="请输入单号:" prop="textareaVal">
+        <el-input
+            type="textarea"
+            :rows="5"
+            v-model.trim="formData.textareaVal"
+            ref="textareaRef"
+        ></el-input>
+        <el-link type="warning" :underline="false"
+            >提示：每行一个单号,换行输入或者逗号分隔多个单号</el-link
+        >
+        </el-form-item>
+    </el-form>
+    <div slot="footer">
+      <el-button type="default" size="mini" @click="close">取消</el-button>
+      <el-button type="primary" size="mini" @click="save"
+        >确认</el-button
+      >
+    </div>
+  </el-dialog>
+</template>
+<script>
+export default {
+  name: "EditDialog",
+  props: {
+    show: Boolean
+  },
+  data() {
+    return {
+      saveLoading: false,
+      cloneFormData: {},
+      formData: {
+        textareaVal: ""
+      },
+    };
+  },
+  mounted() {
+    this.cloneFormData = this._.cloneDeep(this.formData);
+  },
+  watch: {
+    show(val) {
+      if (val) {
+        this.reset();
+        this.$nextTick(()=>{
+          this.$refs.textareaRef.focus();
+        })
+      }
+    }
+  },
+  methods: {
+    reset() {
+      this.formData = this._.cloneDeep(this.cloneFormData);
+    },
+    save() {
+        if(!this.formData.textareaVal){
+            this.$message.warning('请输入查询单号...');
+            return
+        }
+        let str = this.formData.textareaVal.replace(/[，\n]/g, ',');
+        this.formData.textareaVal = str;
+        this.$emit("save", this.formData);
+    },
+    close() {
+      this.$emit("update:show", false);
+    }
+  }
+};
+</script>
+<style lang="scss" scoped>
+::v-deep.el-dialog__body {
+    padding: 10px 20px 0 20px;
+}
+</style>

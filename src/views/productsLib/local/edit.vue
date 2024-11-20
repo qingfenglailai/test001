@@ -169,7 +169,7 @@ export default {
           // 发货方式
           shippingMethodRelation: [
             {
-              smCode: "", //发货渠道编码
+              smCode:  [], //发货渠道编码
               smNameCn: "", //发货渠道名称
               toCountry: [] //发货国家
             }
@@ -308,7 +308,6 @@ export default {
   methods: {
     listUser() {
       listUser().then(res => {
-        console.log("listuser:", res.rows);
         this.userInfoOptions = res.rows;
       });
     },

@@ -7,11 +7,13 @@
     width="500px"
   >
     <el-form ref="form" :model="formData" label-width="80px">
-      <el-form-item label="客户" prop="cusId">
+      <el-form-item label="客户" prop="cusIds">
         <el-select
           size="small"
-          v-model="formData.cusId"
+          v-model="formData.cusIds"
           filterable
+          multiple
+          clearable
           style="width: 300px;"
           placeholder="请选择客户"
         >
@@ -54,7 +56,7 @@ export default {
       return {
         saveLoading: false,
         formData: {
-          cusId: '',
+          cusIds: '',
           timeEnd: '',
           timeStart: ''
         },
@@ -78,9 +80,9 @@ export default {
         //     return this.$message.error('请填写好完成信息')
         //   }
         // })
-        if(this.formData.cusId == '')
+        if(this.formData.cusIds.length === 0)
         return this.$message.warning('请选择客户')
-        if(this.dateRange.length == 0)
+        if(this.dateRange.length === 0)
         return this.$message.warning('请选择时间范围')
         // 发送请求
         this.saveLoading = true
@@ -99,7 +101,7 @@ export default {
     },
     watch: {
       show (val) {
-        console.log(val,'监听手动同步弹窗')
+        // console.log(val,'监听手动同步弹窗')
         if (val) {
           this.reset()
           this.dateRange = []

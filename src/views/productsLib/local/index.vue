@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <Search @search="search" />
-    <Table ref="table"></Table>
+    <Table ref="table" :quereParams="quereParams"></Table>
   </div>
 </template>
 
@@ -9,13 +9,15 @@
 import Search from "./components/search";
 import Table from "./components/table";
 export default {
-  name: "Tags",
+  name: "Local",
   components: {
     Search,
     Table
   },
   data() {
-    return {};
+    return {
+      quereParams: {}
+    };
   },
   mounted() {
     this.search();
@@ -23,6 +25,7 @@ export default {
   methods: {
     search(searchParams = {}) {
       this.$refs.table.search(searchParams);
+      this.quereParams = searchParams;
     }
   }
 };

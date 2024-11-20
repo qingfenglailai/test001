@@ -18,9 +18,9 @@
                {{labelObj.noType }}<i class="el-icon-arrow-down el-icon--right"></i>
               </span>
               <el-dropdown-menu slot="dropdown">
-                <el-dropdown-item 
-                  v-for="item in costTypeOptions" 
-                  :key="item.value" 
+                <el-dropdown-item
+                  v-for="item in costTypeOptions"
+                  :key="item.value"
                   :command="item">
                   {{ item.label }}
                 </el-dropdown-item>
@@ -46,9 +46,9 @@
                {{labelObj.otTimeType }}<i class="el-icon-arrow-down el-icon--right"></i>
               </span>
               <el-dropdown-menu slot="dropdown">
-                <el-dropdown-item 
-                  v-for="item in dtTypeOptions" 
-                  :key="item.value" 
+                <el-dropdown-item
+                  v-for="item in dtTypeOptions"
+                  :key="item.value"
                   :command="item">
                   {{ item.label }}
                 </el-dropdown-item>
@@ -124,13 +124,14 @@
             width="520"
             trigger="click"
           >
-            <table class="detail-table">
+            <div style="max-height: 400px;overflow-y: scroll;">
+              <table class="detail-table">
               <tr>
                 <th width="200" v-if="row.otType!=2">sku编码</th>
                 <th width="200" v-if="row.otType!=2">平台sku编码</th>
                 <th width="200" v-if="row.otType==2">样品名称</th>
                 <th width="100">数量</th>
-                <th width="100">总金额</th>
+                <th width="150">总金额</th>
               </tr>
               <tr v-for="(item, i) in row.detail" :key="i">
                 <td v-if="row.otType!=2">{{ item.sku }}</td>
@@ -151,6 +152,7 @@
                 </td>
               </tr>
             </table>
+            </div>
             <el-button slot="reference" type="text" size="mini"
               >查看明细</el-button
             >
@@ -158,24 +160,24 @@
         </template>
       </el-table-column>
       <el-table-column label="创建时间" align="center" prop="gmtCreate" width="160" :show-overflow-tooltip="true" />
-      <el-table-column label="利润|利润率" align="center" prop="rate" width="200" :show-overflow-tooltip="true">
+      <!-- <el-table-column label="利润|利润率" align="center" prop="rate" width="200" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <span v-if="scope.row.otType == 0">{{ scope.row.orderProfit }} | {{  scope.row.orderProfitPercent }}</span>
           <span v-else>-</span>
         </template>
-      </el-table-column>
-      
+      </el-table-column> -->
+
       <el-table-column label="状态" align="center" prop="otStatusCn" width="180" :show-overflow-tooltip="true" />
       <el-table-column label="账单批次号" align="center" prop="batchNo" width="220" :show-overflow-tooltip="true" />
       <el-table-column label="对账财务" align="center" prop="gmtBalanceName" />
       <el-table-column label="账单生成时间" align="center" prop="gmtBalance" width="180" />
       <el-table-column fixed="right" label="操作" align="center" width="220" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button v-show="(scope.row.batchNo == null || scope.row.batchNo == '') && scope.row.isEditing " size="mini" type="text" 
+          <el-button v-show="(scope.row.batchNo == null || scope.row.batchNo == '') && scope.row.isEditing " size="mini" type="text"
           @click="edit(scope.row)">保存</el-button>
-          <!-- <el-button v-show="(scope.row.batchNo == null || scope.row.batchNo == '') && scope.row.isEditing " size="mini" type="text" 
+          <!-- <el-button v-show="(scope.row.batchNo == null || scope.row.batchNo == '') && scope.row.isEditing " size="mini" type="text"
           @click="cancel(scope.row)">取消</el-button> -->
-          <el-button v-show="(scope.row.batchNo == null || scope.row.batchNo == '') && !scope.row.isEditing " size="mini" type="text" 
+          <el-button v-show="(scope.row.batchNo == null || scope.row.batchNo == '') && !scope.row.isEditing " size="mini" type="text"
           @click="edit(scope.row)">编辑</el-button>
           <el-button v-show="scope.row.otStatus == 1 && (scope.row.batchNo == null || scope.row.batchNo=='')" size="mini" type="text"
             @click="markInvalidHandle(scope.row.id)">标记无效</el-button>
@@ -301,7 +303,7 @@ export default {
         row.changePrice = t
         return t;
       }
-      
+
       if (row.isRateEdit == false) {
         if(row.detail!=null && row.detail.length>0){
           var sum = 0;
@@ -309,7 +311,7 @@ export default {
             sum += parseFloat(element.otFee)
           });
           row.changePrice = sum;
-          return sum;
+          return sum.toFixed(2);
         }else{
           var t = (row.otFeeOriginal * row.rate).toFixed(2)
           row.changePrice = t
@@ -641,6 +643,7 @@ export default {
 }
 .detail-table {
   width: 100%;
+  max-height: 400px;
   border-collapse: collapse;
   th,
   td {

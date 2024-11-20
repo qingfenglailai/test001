@@ -16,6 +16,15 @@ export function listStoreApi() {
   })
 }
 
+// 通过输入店铺名词获取已经启用的店铺列表数据
+export function getListStoreApiByKey(params) {
+  return request({
+    url: '/admin/store/listActiveByKey',
+    method: 'get',
+    params
+  })
+}
+
 // 获取币种
 export function listCurrencyApi(storeId) {
   return request({
@@ -32,7 +41,7 @@ export function listShipTplApi() {
   })
 }
 
-// 查询运输方式下拉接口  
+// 查询运输方式下拉接口
 export function listShippingMethodApi() {
   return request({
     url: '/admin/shippingMethod/listAll',

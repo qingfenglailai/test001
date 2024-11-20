@@ -149,10 +149,10 @@ export function productPlatformJoinLocal(data) {
     data
   });
 }
-// 一键同步到马帮
-export function productLocalSyncToMabang(data) {
+// 一键同步到易仓
+export function productLocalSyncToEcang(data) {
   return request({
-    url: "/admin/product/local/syncToMabang",
+    url: "/admin/product/local/syncToEcang",
     method: "post",
     data
   });
@@ -216,6 +216,25 @@ export function productLocalProductInput(data) {
     data
   });
 }
+// 本地产品库报价模板导入
+export function productLocalProductInputBillInfo(data) {
+  return request({
+    url: "/admin/product/inputBillInfo",
+    method: "post",
+    data
+  });
+}
+// 本地产品库报价模板下载
+export function productLocalDownBillInfoTemplate(data) {
+  return request({
+    url: "/admin/product/downBillInfoTemplate",
+    method: "get",
+    data,
+    responseType: "blob"
+  });
+}
+
+
 // 本地产品库导出
 export function productLocalProductOutput(params) {
   return request({
@@ -259,5 +278,14 @@ export function productLocalUserConfig(params) {
     url: "/admin/product/local/user/config",
     method: "get",
     params
+  });
+}
+// 导出报价信息
+export function outputBillInfoByParams(data) {
+  return request({
+    url: "/admin/product/outputBillInfo",
+    method: "post",
+    data,
+    responseType: "blob"
   });
 }

@@ -197,6 +197,9 @@ aside {
 .height100{
   height: 100% !important;
 }
+.display-flex{
+  display: flex;
+}
 .display-inline-block{
   display: inline-block;
 }
@@ -232,5 +235,54 @@ aside {
   height: 50px;
   width: 100%;
   margin: 0 !important;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, .12), 0 0 6px rgba(0, 0, 0, .04);
+
 }
+// 功能按钮区域悬浮
+.boxCeiling-fixed{
+  position: fixed !important;
+  top: 0;
+  z-index: 999;
+  background: #FFFFFF;
+  width: 100%;
+  padding-top: 10px;
+  box-sizing: border-box;
+}
+// 表格头部悬浮
+.tableHeadColumn-fixed{
+  position: fixed !important;
+  top: 100px;
+  z-index: 999;
+  background: #FFFFFF;
+  box-sizing: border-box;
+  box-shadow: 5px 16px 26px 0 rgba(0,0,0,0.1);
+}
+// 表格fixed定位列悬浮
+.tableHeadColumn-fixed2{
+  position: fixed;
+  top: 100px;
+  z-index: 999;
+  right: 0;
+}
+.tableHeadColumn-fixed2-zdex10000{
+  position: fixed;
+  top: 100px;
+  z-index: 10000;
+  right: 0;
+}
+
+// 表格fixed定位列悬浮body清除顶部浮动
+.dmsTableBody2-fiexd{
+  top: 0 !important;
+}
+.el-dialog{
+  box-shadow: none;
+  .el-dialog__body{
+      max-height: 80vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+  }
+}
+.danger-color{
+  color: #f56c6c;
+}
+

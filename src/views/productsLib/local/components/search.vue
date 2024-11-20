@@ -188,7 +188,6 @@ export default {
     listUser() {
       listUser().then(res => {
         this.userOptions = res.rows;
-        console.log("userOptions:", this.userOptions);
       });
     },
     productLocalLabelList() {
@@ -259,7 +258,7 @@ export default {
   margin-bottom: 15px;
 }
 .treeselect {
-  width: 250px;
+  width: 220px;
   height: 32px;
   line-height: 12px;
   ::v-deep .vue-treeselect__control {

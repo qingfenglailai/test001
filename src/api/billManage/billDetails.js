@@ -1,11 +1,11 @@
 import request from '@/utils/request'
 
 // 查询结算订单明细列表分页
-export function billOrderApi(query) {
+export function billOrderApi(data) {
   return request({
     url: '/admin/billOrder/page',
-    method: 'get',
-    params: query
+    method: 'post',
+    data
   })
 }
 
@@ -32,11 +32,11 @@ export function createBillApi(data) {
   })
 }
 // 导出
-export function exportBillApi(query) {
+export function exportBillApi(data) {
   return request({
     url: '/admin/billOrder/export',
-    method: 'get',
-    params: query,
+    method: 'post',
+    data,
     responseType: 'blob'
   })
 }
@@ -49,10 +49,11 @@ export function fixedPriceGenerateApi(ids) {
   })
 }
 // 手动重算
-export function reCalcApi(ids) {
+export function reCalcApi(data) {
   return request({
-    url: `/admin/billOrder/reCalc/${ids}`,
+    url: '/admin/billOrder/reCalc',
     method: 'post',
+    data:data,
     timeout: 0
   })
 }

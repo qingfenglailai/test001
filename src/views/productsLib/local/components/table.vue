@@ -7,9 +7,10 @@
       <el-button type="primary" size="mini" @click="settingProductsGroup"
         >设置产品组</el-button
       >
-      <el-button type="primary" size="mini" @click="pushMB()"
+      <el-button type="primary" size="mini" @click="pushYC()"
         >一键推送到易仓</el-button
       >
+      <el-button type="primary" size="mini" @click="updateQuotationInformation">更新报价信息</el-button>
       <el-button type="primary" plain size="mini" @click="importProducts"
         >导入</el-button
       >
@@ -21,6 +22,11 @@
         @click="exportProducts"
         >导出</el-button
       >
+      <el-button
+        type="primary"
+        plain @click="handleExportList"
+        size="mini"
+      >导出报价信息</el-button>
     </div>
     <el-table
       v-loading="tableLoading"
@@ -79,13 +85,13 @@
         <template slot="header">
           <span>操作</span>
 
-          <el-popover placement="bottom" width="240">
-            <SettingTableHeader
-              :columns="columns"
-              @columnsChange="columnsChange"
-            ></SettingTableHeader>
-            <i class="el-icon-setting setting" slot="reference"></i>
-          </el-popover>
+<!--          <el-popover placement="bottom" width="240">-->
+<!--            <SettingTableHeader-->
+<!--              :columns="columns"-->
+<!--              @columnsChange="columnsChange"-->
+<!--            ></SettingTableHeader>-->
+<!--            <i class="el-icon-setting setting" slot="reference"></i>-->
+<!--          </el-popover>-->
         </template>
         <template slot-scope="{ row }">
           <el-button
@@ -106,7 +112,7 @@
             size="mini"
             type="text"
             icon="el-icon-s-promotion"
-            @click="pushMB(row)"
+            @click="pushYC(row)"
             >推送到易仓</el-button
           >
         </template>
@@ -132,6 +138,9 @@
       :show.sync="historicalCostDialogData.show"
       :id="historicalCostDialogData.id"
     ></HistoricalCostDialog>
+
+    <!-- 导入报价模板 -->
+    <updateQuotationInformation :show.sync="upQuationInfoObj.show"></updateQuotationInformation>
   </div>
 </template>
 <script>
@@ -139,12 +148,14 @@ import SettingTableHeader from "./settingTableHeader.vue";
 import PushMBDialog from "./pushMBDialog.vue";
 import ImportProductDialog from "./importProductDialog.vue";
 import HistoricalCostDialog from "./historicalCostDialog";
+import updateQuotationInformation from "./updateQuotationInformation.vue";
 import {
   productLocalPage,
-  productLocalSyncToMabang,
+  productLocalSyncToEcang,
   productLocalProductOutput,
   productLocalUserConfig,
-  productLocalUserUpdateConfig
+  productLocalUserUpdateConfig,
+  outputBillInfoByParams
 } from "@/api/productLib/index";
 import _ from "lodash";
 export default {
@@ -153,7 +164,14 @@ export default {
     SettingTableHeader,
     PushMBDialog,
     ImportProductDialog,
-    HistoricalCostDialog
+    HistoricalCostDialog,
+    updateQuotationInformation
+  },
+  props:{
+    quereParams:{
+      type: Object,
+      default: ()=>{}
+    }
   },
   data() {
     return {
@@ -273,6 +291,9 @@ export default {
         data: null
       },
       selected: [],
+      upQuationInfoObj:{
+        show: false
+      }, // 报价模板弹框信息
       importProductDialogData: {
         show: false
       },
@@ -294,6 +315,11 @@ export default {
     this.productLocalUserConfig()
   },
   methods: {
+    // 一键更新报价信息
+    updateQuotationInformation(){
+      this.upQuationInfoObj.show = true;
+    },
+
     productLocalUserConfig(){
       productLocalUserConfig().then(res=>{
 
@@ -368,14 +394,14 @@ export default {
           : "/productsLib/local/edit"
       );
     },
-    pushMB(row) {
+    pushYC(row) {
       let data = row ? [row] : this.selected;
       if (!data.length) {
         this.$message.warning("至少选择一项");
         return false;
       }
       this.loading = true;
-      productLocalSyncToMabang({ ids: data.map(v => v.id) })
+      productLocalSyncToEcang({ ids: data.map(v => v.id) })
         .then(res => {
           this.$message.success("推送成功！");
         })
@@ -412,7 +438,23 @@ export default {
     },
     paginationChange() {
       this.search();
-    }
+    },
+    // 导出报价信息list  如果有勾选项则导出勾选内容；否则导出目前检索条件内容
+    handleExportList(){
+      // outputBillInfoByParams
+      let params = JSON.parse(JSON.stringify(this.searchParams));
+      if(this.selected.length === 0 && Object.getOwnPropertyNames(params).length === 0) return this.$message.warning('请输入搜索条件或勾选需要导出的产品');
+      if(this.selected.length > 0){
+        let ids = this.selected.map(item => item.id);
+        outputBillInfoByParams({ids: ids}).then(res=>{
+          this.exportFile(res, "本地产品库报价信息.xlsx", "application/vnd.ms-excel");
+        })
+      }else {
+        outputBillInfoByParams(params).then(res=>{
+          this.exportFile(res, "本地产品库报价信息.xlsx", "application/vnd.ms-excel");
+        })
+      }
+    },
   }
 };
 </script>

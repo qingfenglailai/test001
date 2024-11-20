@@ -3,20 +3,33 @@
     <div class="action-bar">
       <el-button type="primary" size="mini" @click="batchUpdateTpl()"
         :loading="batchUpdateTplLoading">一键更新为最新运费模板</el-button>
+        <el-button type="primary" size="mini" @click="batchUpdateConfirm()"
+        :loading="batchConfirmLoading">一键确认</el-button>
+        <el-button type="primary" size="mini" @click="batchUpdateCacnel()"
+        :loading="batchCancelLoading">一键失效</el-button>
+        <el-button type="primary" size="mini" @click="batchUpdateCancelFee()"
+        :loading="batchCancelFeeLoading">一键取消</el-button>
       <el-button type="primary" size="mini" @click="batchUpdate()">批量修改</el-button>
       <el-button type="primary" size="mini" @click="importExcel()">导入</el-button>
       <el-button type="primary" size="mini" @click="exportExcel()">导出</el-button>
+
+      <el-badge :value="expireTotal" :max="99" class="margin-left15">
+        <el-button type="text" @click="handleGetCostStatus">即将过期报价</el-button>
+      </el-badge>
+
     </div>
     <el-tabs v-model="costStatus" @tab-click="costStatusChange">
       <el-tab-pane label="全部" name="-1"></el-tab-pane>
       <el-tab-pane label="已确认" name="1"></el-tab-pane>
       <el-tab-pane label="待确认" name="0"></el-tab-pane>
       <el-tab-pane label="已失效" name="2"></el-tab-pane>
-      <el-tab-pane label="即将过期报价" name="3"></el-tab-pane>
+
     </el-tabs>
     <el-table v-loading="tableLoading" ref="table" :data="tableData" :max-height="maxHeight"
       @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="50" fixed="left">
+      </el-table-column>
+      <el-table-column label="id" prop="id" min-width="200px" show-overflow-tooltip>
       </el-table-column>
       <el-table-column label="客户" prop="cusName" min-width="140px" show-overflow-tooltip>
       </el-table-column>
@@ -36,6 +49,8 @@
           <span>{{ scope.row.countryCode }}</span> | <span>{{ scope.row.zipArea }}</span>
         </template>
       </el-table-column>
+      <el-table-column label="最终重量(kg)" prop="weight" min-width="120px" show-overflow-tooltip>
+      </el-table-column>
       <el-table-column label="发货方式" prop="smCode" min-width="140px" show-overflow-tooltip>
       </el-table-column>
       <el-table-column label="运费模板 | 有效期" prop="cn_1" min-width="220px" show-overflow-tooltip>
@@ -52,7 +67,7 @@
             <span v-if="scope.row.costStatus == 0">
               <span>{{ scope.row.shipTplName }}</span> <br />
               <span class="timeCls">{{ convertDt(scope.row.dtBegin) }}~{{ convertDt(scope.row.dtEnd, true) }} ({{ tplUseStatus(scope.row.currentDt, scope.row.dtBegin, scope.row.dtEnd) }})</span>
-              <span class="afterChange" v-if="scope.row.shipTplChangeId != null && scope.row.shipTplChangeId != 0">
+              <span class="afterChange" v-if="scope.row.shipTplChangeId != null && scope.row.shipTplChangeId != 0 && scope.row.shipTplId != scope.row.shipTplChangeId">
                 <br /> 改为: {{ scope.row.shipTplChangeName }}<br/>
                 <span class="timeCls">
                 {{ convertDt(scope.row.changeDtBegin) }}~{{ convertDt(scope.row.changeDtEnd, true) }} ({{ tplUseStatus(scope.row.currentDt, scope.row.changeDtBegin, scope.row.changeDtEnd) }})
@@ -131,7 +146,7 @@
               <el-input size="mini" style="width: 80px;" v-model="editInfo.shippingCost"
               type="number" @input="updateShippingCostProfitRate(scope.row)"></el-input>
               <!-- 运费试算 * (1 + 利润率 %) / 汇率 ) -->
-              <p>{{ editInfo.shipCalc }} * (100 + {{ editInfo.shippingCostProfit }} %) /
+              <p>{{ editInfo.shipCalc }} * (1 + {{ editInfo.shippingCostProfit }} %) /
               {{ scope.row.rate }}</p>
               <p>
                 利润率：
@@ -148,8 +163,8 @@
             <div v-else>
               <p>{{ scope.row.shippingCost }}
                 <span class="afterChange" v-if="scope.row.shippingCostChange!=null">改为：{{ scope.row.shippingCostChange }}</span></p>
-              <p>{{ scope.row.shippingCostCalc }} * (100 + {{ scope.row.shippingCostProfit }} %) /
-                {{ scope.row.rate }}</p>
+              <p v-if="scope.row.shippingCostChange==null">{{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfit }} %) / {{ scope.row.rate }}</p>
+              <p v-if="scope.row.shippingCostChange!=null">{{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfitChange }} %) / {{ scope.row.rate }}</p>
               <p>
                 利润率：
                 <span>{{ scope.row.shippingCostProfit }} %
@@ -243,7 +258,7 @@ import {
   systemFixedPricePage,
   systemFixedPriceChangeFee, systemFixedPriceConfirmOrder,
   systemFixedPriceCancelOrder, systemFixedPriceCancelChangeFee,
-  systemFixedPriceBatchUpdateTpl, exportTpl
+  systemFixedPriceBatchUpdateTpl, exportTpl,systemFixedPriceBatchConfirm,systemFixedPriceBatchCancelFee,systemFixedPriceBatchCancel
 } from "@/api/billManage/fixedPrice";
 import { getShipTplV3BySmCode, shipTplV3Calc } from "@/api/freight/shippingv3.js";
 import _ from "lodash";
@@ -255,12 +270,16 @@ export default {
   },
   data() {
     return {
+      expireTotal: 0,
       batchUpdateTplLoading: false,
+      batchConfirmLoading: false,
+      batchCancelFeeLoading: false, 
+      batchCancelLoading: false,
       batchUpdateShow: false,
       importExcelShow: false,
       paginationData: {
         page: 1,
-        size: 20,
+        size: 100,
         total: 0
       },
       editRow: null,
@@ -293,6 +312,9 @@ export default {
     customerList: Array
   },
   watch: {
+  },
+  mounted() {
+    this.getCostExpire();
   },
   methods: {
     tplUseStatus(now, begin, end){
@@ -342,9 +364,11 @@ export default {
         this.$message.error("运费试算为0，不合法，请选择合适的运费模板");
         return;
       }
-      let shippingCostProfit = calculate.divide(parseFloat(this.editInfo.shippingCost), parseFloat(calc));
+      let shippingCostProfit = parseFloat(this.editInfo.shippingCost);
       shippingCostProfit = calculate.multiply(shippingCostProfit, parseFloat(row.rate));
       shippingCostProfit = calculate.multiply(shippingCostProfit, 100);
+      shippingCostProfit = calculate.divide(shippingCostProfit, parseFloat(calc));
+
       shippingCostProfit = calculate.subtract(shippingCostProfit, 100);
       row.shippingCostProfit = shippingCostProfit.toFixed(2)
       this.editInfo.shippingCostProfit = shippingCostProfit.toFixed(2);
@@ -359,8 +383,8 @@ export default {
       shippingCost = calculate.divide(shippingCost, 100);
       row.shippingCost = shippingCost.toFixed(2);
       this.editInfo.shippingCost = shippingCost.toFixed(2);
-      var r = calc * (100 + parseFloat(this.editInfo.shippingCostProfit)) / (100 * row.rate)
-      console.log(this.editInfo.shippingCost ,r)
+      // var r = calc * (100 + parseFloat(this.editInfo.shippingCostProfit)) / (100 * row.rate)
+      // console.log(this.editInfo.shippingCost ,r)
     },
     convertDt(date, isEnd) {
       if (date == null || date == '') {
@@ -390,6 +414,82 @@ export default {
               this.search();
             }).finally(() => {
               this.batchUpdateTplLoading = false;
+            });
+        });
+    },
+    batchUpdateConfirm() {
+      var ts = this.$refs['table'].selection;
+      this.ids = [];
+      var cusIds = [];
+      ts.forEach(m => {
+        this.ids.push(m.id);
+        if (cusIds.indexOf(m.cusId) < 0) {
+          cusIds.push(m.cusId);
+        }
+      })
+      if (this.ids.length == 0) {
+        return this.$message.warning('请先选择行');
+      }
+      this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      })
+        .then(() => {
+          this.batchConfirmLoading = true;
+          systemFixedPriceBatchConfirm({ids:this.ids, cusIds: cusIds}).then(resp => {
+              this.$message.success("确认成功！");
+              this.search();
+            }).finally(() => {
+              this.batchConfirmLoading = false;
+            });
+        });
+    },
+    batchUpdateCacnel() {
+      var ts = this.$refs['table'].selection;
+      this.ids = [];
+      ts.forEach(m => {
+        this.ids.push(m.id);
+      })
+      if (this.ids.length == 0) {
+        return this.$message.warning('请先选择行');
+      }
+      this.$confirm("当前操作会失效选中的数据，是否继续?", "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      })
+        .then(() => {
+          this.batchCancelLoading = true;
+          systemFixedPriceBatchCancel(this.ids).then(resp => {
+              this.$message.success("确认成功！");
+              this.search();
+            }).finally(() => {
+              this.batchCancelLoading = false;
+            });
+        });
+    },
+    batchUpdateCancelFee() {
+      var ts = this.$refs['table'].selection;
+      this.ids = [];
+      ts.forEach(m => {
+        this.ids.push(m.id);
+      })
+      if (this.ids.length == 0) {
+        return this.$message.warning('请先选择行');
+      }
+      this.$confirm("当前操作会取消选中的数据，是否继续?", "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      })
+        .then(() => {
+          this.batchCancelFeeLoading = true;
+          systemFixedPriceBatchCancelFee(this.ids).then(resp => {
+              this.$message.success("确认成功！");
+              this.search();
+            }).finally(() => {
+              this.batchCancelFeeLoading = false;
             });
         });
     },
@@ -465,16 +565,14 @@ export default {
       });
     },
     productShow(row) {
-      console.log(row)
+      // console.log(row)
       if (row != null && row.row != null) {
-        var ps = row.row.productInfo.split(',');
+        var ps = row.row.productInfo?row.row.productInfo.split(','):[];
         var info = '';
         ps.forEach(m => {
           info += m + '<br/>';
         });
         return info;
-      } else {
-
       }
     },
     costStatusChange() {
@@ -520,7 +618,6 @@ export default {
         this.editInfo.tax = row.taxChange != null? row.taxChange: row.tax;
         this.editInfo.shippingCost = row.shippingCostChange != null? row.shippingCostChange: row.shippingCost;
         this.editInfo.shippingCostProfit = row.shippingCostProfitChange != null? row.shippingCostProfitChange: row.shippingCostProfit;
-        debugger;
         this.editInfo.shipCalc = row.costStatus == 0? row.shippingCostCalcChange: row.shippingCostCalc;
     },
     importRefreshSearch(flag){
@@ -611,6 +708,52 @@ export default {
         });
       })
     },
+
+    // 点击获取即将过期报价list
+    handleGetCostStatus(){
+      this.costStatus = '3';
+      const { page, size } = this.paginationData;
+      const data = {
+        ...this.searchParams,
+        current: page,
+        size
+      };
+      if (this.costStatus !== "-1") {
+        data.Status = this.costStatus;
+      }
+      this.tableLoading = true;
+      systemFixedPricePage(data)
+        .then(res => {
+          const costStatusMap = { 0: "待确认", 1: "已确认", 2: "已失效" };
+          // const costTypeMap = { 0: "其他费用", 1: "样品" };
+          this.tableData = res.data.records.map(v => {
+            return {
+              ...v,
+              isEditing: false,
+              tplStatus: 0,
+              costStatusText: costStatusMap[v.costStatus] || "",
+              // costTypeText: costTypeMap[v.costType] || ""
+            };
+          });
+          this.expireTotal = res.data.total * 1;
+          this.paginationData.total = res.data.total * 1;
+        })
+        .finally(() => {
+          this.tableLoading = false;
+        });
+    },
+    // 获取过期报价total
+    getCostExpire(){
+      let params = {
+        Status: "3",
+        current: 1,
+        size: 1
+      };
+      systemFixedPricePage(params).then(res=>{
+        this.expireTotal = res.data.total ;
+      })
+    },
+
   }
 };
 </script>
@@ -685,5 +828,8 @@ export default {
 }
 .timeCls{
   font-size: 12px;
+}
+.margin-left15{
+  margin-left: 15px;
 }
 </style>
