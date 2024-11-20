@@ -1644,6 +1644,7 @@ export default {
         codeValue: "",
         status: "" // 列表状态
       },
+      cloneQueryParams: {},
       selectNumLabel: "平台交易单号", // 搜索选择单号label值
       // 搜索选择客户下拉数据
       merchantOptions: [],
@@ -1970,6 +1971,7 @@ export default {
       this.queryParams.codeType = "outerOrderNo";
       this.queryParams.codeValue = "";
       this.selectNumLabel = "平台交易单号";
+      this.queryParams = this._.cloneDeep(this.cloneQueryParams);
       this.handleQuery();
     },
     // tab切换表格
@@ -2790,6 +2792,7 @@ export default {
     this.handleToggleSenior();
   },
   mounted(){
+    this.cloneQueryParams = this._.cloneDeep(this.queryParams);
     // 动态根据当前屏幕大小计算表格
     window.onresize = ()=>{
       this.$nextTick(() => {
