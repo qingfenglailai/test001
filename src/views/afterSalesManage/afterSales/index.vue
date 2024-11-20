@@ -2294,23 +2294,26 @@ export default {
       that.queryParams.reviewAtBefore = that.dateRange2[0];
       that.queryParams.reviewAtAfter = that.dateRange2[1];
       that.queryParams.ids = that.multipleSelection;
-      console.log(that.queryParams.ids,'导出ids');
+
       const params = Object.assign({}, that.queryParams);
       params.size = that.total;
       params.current = 1;
-      that.$confirm("是否确认导出相关售后单?", {
+      const excludeFields = ["current", "size", "codeType"];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (params.ids.length == 0 && !result) {
+        this.$message.warning("请选择要导出的售后");
+      } else {
+        that.$confirm("是否确认导出相关售后单?", {
         confirmButtonText: "确定",
         cancelButtonText: "取消",
         type: "warning"
       }).then(function () {
-          // NProgress.start()
-        // setTimeout(function () {
           exportAfterSalesApi(params).then(res => {
           that.exportFile(res, "售后单导出.xlsx", "application/vnd.ms-excel");
-          // NProgress.done()
         });
-        // } , 500);
       });
+      }
+
 
     },
     // 导入
