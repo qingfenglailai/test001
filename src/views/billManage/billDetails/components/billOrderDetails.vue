@@ -255,7 +255,7 @@
             v-for="item in billByOptions"
             :key="item.userId"
             :label="item.nickName"
-            :value="item.userId"
+            :value="item.nickName"
           />
         </el-select>
       </el-form-item>
@@ -985,7 +985,8 @@ export default {
         { label: "平台单号", command: "3" },
         { label: "仓库SKU", command: "4" },
         { label: "平台SKU", command: "5" },
-        { label: "售后单号", command: "6" }
+        { label: "售后单号", command: "6" },
+        { label: "账单批次号", command: "7" },
       ],
       selectTimeTypes: [
         { label: "审核时间", command: "1" },
@@ -1403,7 +1404,10 @@ export default {
     this.getShipMethodOptions();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
     this.handleToggleSenior();
-  }
+  },
+  beforeDestroy() {
+    window.onresize = null;
+  },
 };
 </script>
 
