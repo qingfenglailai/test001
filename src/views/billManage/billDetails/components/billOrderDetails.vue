@@ -396,6 +396,13 @@
         width="100"
         :show-overflow-tooltip="true"
       />
+      <el-table-column
+        label="一口价id"
+        align="center"
+        prop="fixedPriceId"
+        width="120"
+        :show-overflow-tooltip="true"
+      />
 
       <el-table-column
         label="仓库SKU数量"
@@ -438,6 +445,13 @@
           </div>
         </template>
       </el-table-column>
+      <el-table-column
+        label="款式信息"
+        align="center"
+        prop="styleCodes"
+        width="120"
+        :show-overflow-tooltip="true"
+      />
       <el-table-column
         label="平台SKU数量"
         align="center"
@@ -987,6 +1001,8 @@ export default {
         { label: "平台SKU", command: "5" },
         { label: "售后单号", command: "6" },
         { label: "账单批次号", command: "7" },
+        { label: "一口价ID", command: "8" },
+        { label: "款式信息", command: "9" },
       ],
       selectTimeTypes: [
         { label: "审核时间", command: "1" },
