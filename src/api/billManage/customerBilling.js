@@ -42,3 +42,29 @@ export function inventoryBillOutPutPage(data) {
     responseType: 'blob'
   })
 }
+
+// 下载库存对账导入模板
+export function BillDownloadTemplate(data) {
+  return request({
+    url: '/admin/inventoryBill/downloadTemplate',
+    method: 'post',
+    data: data,
+    responseType: 'blob'
+  })
+}
+// 导入库存对账
+export function BillInputRecord(data) {
+  return request({
+    url: '/admin/inventoryBill/inputRecord',
+    method: 'post',
+    data: data,
+  })
+}
+// 修改库存对账
+export function updateBillInputRecord(data) {
+  return request({
+    url: '/admin/inventoryBill/edit',
+    method: 'post',
+    data: data,
+  })
+}

@@ -18,7 +18,7 @@ export default {
   name: "EditableCell",
   props:{
     inputValue: {
-      type: String,
+      type: [String, Number],
       default: ''
     },
     rowItemObj:{
@@ -53,7 +53,10 @@ export default {
       this.editable = true;
       this.$nextTick(()=>{
         this.$refs.inputRef.focus();
-        this.oldResult = JSON.parse(JSON.stringify(this.rowItemObj));
+        if(this.rowItemObj){
+          this.oldResult = JSON.parse(JSON.stringify(this.rowItemObj));
+        }
+
       })
     },
     handleBlur(){

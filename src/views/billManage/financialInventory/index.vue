@@ -67,6 +67,14 @@
       @click="handleExport"
     >导出</el-button>
   </el-col>
+  <el-col :span="1.5">
+    <el-button
+      type="primary"
+      plain
+      size="mini"
+      @click="handleInput"
+    >导入</el-button>
+  </el-col>
 </el-row>
 
 <el-table v-loading="loading" :data="tableDataList"
@@ -81,7 +89,7 @@
   </el-table-column>
   <el-table-column label="期初库存" align="center" show-overflow-tooltip prop="openingSum"  >
     <template slot-scope="scope">
-      <EditableCell :inputValue="scope.row.openingSum"></EditableCell>
+      <EditableCell :inputValue="scope.row.openingSum" @hdBlur="handleChBlur($event,scope.row)"></EditableCell>
     </template>
   </el-table-column>
   <el-table-column label="发货库存" align="center" prop="sendSum" :show-overflow-tooltip="true" />
@@ -123,6 +131,8 @@
           <el-button size="small" @click="handleModelSubmit(true)" type="primary" >确 定</el-button>
         </span>
   </el-dialog>
+
+  <importInventoryReconciliation :show.sync="upQuationInfoObj.show"></importInventoryReconciliation>
 </div>
 </template>
 
@@ -130,16 +140,22 @@
 import {
   listMerchantApi
 } from "@/api/pub/pubApi";
-import {getInventoryBillPage, inventoryBillOutPutPage} from "@/api/billManage/customerBilling";
+import {getInventoryBillPage, inventoryBillOutPutPage, updateBillInputRecord} from "@/api/billManage/customerBilling";
 import EditableCell from "@/components/PageComponents/editableCell.vue";
+import importInventoryReconciliation
+  from "@/views/billManage/financialInventory/components/ImportInventoryReconciliation.vue";
 
 export default {
   name: "Dict",
   components:{
-    EditableCell
+    EditableCell,
+    importInventoryReconciliation
   },
   data() {
     return {
+      upQuationInfoObj:{
+        show: false
+      }, // 导入库存对账模板弹框信息
       tableHeight: 100,
       // 遮罩层
       loading: false,
@@ -193,8 +209,6 @@ export default {
       this.getList();
     },
     getList() {
-      console.log(this.queryParams);
-      return
       getInventoryBillPage(this.queryParams).then(res=>{
         this.total = Number(res.data.total);
         this.tableDataList = res.data.records;
@@ -237,6 +251,33 @@ export default {
         })
       }
     },
+    // 期初库存修改
+    handleChBlur(info, row){
+      let params = {
+        "billDate": row.billDate,
+        "id": row.id,
+        "openingSumAfter": info,
+        "openingSumBefore": row.openingSum,
+      }
+      // 如果 openingSumAfter === openingSumBefore 则不修改
+      if(params.openingSumAfter == params.openingSumBefore) return
+      updateBillInputRecord(params).then(res=>{
+        if(res.success){
+          this.$message.success('修改成功');
+          this.getList();
+        }else {
+          this.$message.error('修改失败');
+        }
+      }).catch(err=>{
+        this.$message.error('修改失败:' + JSON.stringify(err));
+      })
+    },
+
+    // 导入
+    handleInput(){
+      this.upQuationInfoObj.show = true;
+    },
+
     // 批量检索弹框关闭
     handleModelDilogClose(){
       this.handleModelSubmit(false);
