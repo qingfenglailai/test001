@@ -1006,7 +1006,7 @@ export default {
       this.queryParams.current = 1;
       this.getList();
     },
-    // 回车批量（订单号，物流单号，售后单号支持多选） 
+    // 回车批量（订单号，物流单号，售后单号支持多选）
     mulHandleQuery(val){
       if(val == '' && ['1', '2', '6'].includes(this.queryParams.orderNoType)){
         this.mulSearchDialogData.show = true
