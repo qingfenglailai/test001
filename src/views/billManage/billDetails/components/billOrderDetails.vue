@@ -7,7 +7,7 @@
       class="formbox-sty"
       label-width="80px"
     >
-      <el-form-item label="客户"  prop="cusIds">
+      <el-form-item label="客户" prop="cusIds">
         <el-select
           v-model="queryParams.cusIds"
           placeholder="请选择客户"
@@ -132,17 +132,20 @@
               value-format="yyyy-MM-dd HH:mm:ss"
               type="datetime"
             ></el-date-picker>
-            <span style="box-sizing: border-box;margin: 0 6px;">-</span>
+            <span style="box-sizing: border-box; margin: 0 6px">-</span>
             <el-date-picker
-              v-model="queryParams.occurDateTimeEnd" style="width: 180px;"
-              size="small" placeholder="结束时间"
+              v-model="queryParams.occurDateTimeEnd"
+              style="width: 180px"
+              size="small"
+              placeholder="结束时间"
               value-format="yyyy-MM-dd HH:mm:ss"
               type="datetime"
             ></el-date-picker>
           </div>
         </div>
       </el-form-item>
-      <el-form-item v-if="isSeniorFlg"
+      <el-form-item
+        v-if="isSeniorFlg"
         label-width="100px"
         label="是否首次出单"
         prop="isFirstAppear"
@@ -192,7 +195,12 @@
         </el-select>
       </el-form-item>
 
-      <el-form-item label-width="100px" label="结算类型" prop="type" v-if="isSeniorFlg">
+      <el-form-item
+        label-width="100px"
+        label="结算类型"
+        prop="type"
+        v-if="isSeniorFlg"
+      >
         <el-select
           v-model="queryParams.types"
           placeholder="请选择结算类型"
@@ -217,7 +225,12 @@
           <el-option label="Send" value="Send"></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label-width="100px" label="结算情况" prop="billAbnormal" v-if="isSeniorFlg">
+      <el-form-item
+        label-width="100px"
+        label="结算情况"
+        prop="billAbnormal"
+        v-if="isSeniorFlg"
+      >
         <el-select
           v-model="queryParams.billAbnormal"
           placeholder="请选择结算情况"
@@ -228,7 +241,28 @@
           <el-option label="结算失败" value="0"></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label-width="100px" label="是否有货" prop="hasGoods" v-if="isSeniorFlg">
+      <el-form-item label="对账财务" label-width="80px" v-if="isSeniorFlg">
+        <el-select
+          size="small"
+          v-model="queryParams.billBy"
+          filterable
+          multiple
+          clearable
+        >
+          <el-option
+            v-for="item in billByOptions"
+            :key="item.userId"
+            :label="item.nickName"
+            :value="item.nickName"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item
+        label-width="100px"
+        label="是否有货"
+        prop="hasGoods"
+        v-if="isSeniorFlg"
+      >
         <el-select
           v-model="queryParams.hasGoods"
           placeholder="请选择"
@@ -239,7 +273,7 @@
           <el-option label="否" value="0"></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item style="margin-right: 0;">
+      <el-form-item style="margin-right: 0">
         <el-button
           type="primary"
           icon="el-icon-search"
@@ -250,10 +284,12 @@
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
           >重置</el-button
         >
-        <el-button type="primary" size="mini" @click="handleToggleSenior">{{ isSeniorFlg?'收起高级检索':'展开高级搜索' }}</el-button>
+        <el-button type="primary" size="mini" @click="handleToggleSenior">{{
+          isSeniorFlg ? "收起高级检索" : "展开高级搜索"
+        }}</el-button>
       </el-form-item>
     </el-form>
-    <div ref="boxCeilingRef" style="margin-top: 5px;">
+    <div ref="boxCeilingRef" style="margin-top: 5px">
       <!--  功能按钮区 -->
       <div style="margin: 0 0 10px 0" ref="FunButtonConter">
         <el-button type="primary" plain size="mini" @click="generateBill"
@@ -303,14 +339,14 @@
       </el-tabs>
     </div>
     <!-- 列表 max-height="465px" -->
-<!--    <virtual-list :size="40" :remain="10" :bench="10">-->
+    <!--    <virtual-list :size="40" :remain="10" :bench="10">-->
     <el-table
       v-loading="loading"
       :data="tableData"
       ref="mainTableRef"
       :height="tableHeight"
       highlight-selection-row
-      class=" billcolumnhead-self tbls-box"
+      class="billcolumnhead-self tbls-box"
       @selection-change="handleSelectionChange"
     >
       <el-table-column
@@ -362,12 +398,11 @@
       <el-table-column
         label="仓库SKU数量"
         align="center"
-         width="100"
+        width="100"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="scope">
-          <span>{{ scope.row.stockSkuTotal }}</span
-          >
+          <span>{{ scope.row.stockSkuTotal }}</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -408,8 +443,7 @@
         :show-overflow-tooltip="true"
       >
         <template slot-scope="scope">
-          <span>{{ scope.row.platSkuTotal }}</span
-          >
+          <span>{{ scope.row.platSkuTotal }}</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -840,7 +874,7 @@
         </template>
       </el-table-column>
     </el-table>
-<!--    </virtual-list>-->
+    <!--    </virtual-list>-->
     <!-- 分页 -->
     <div class="width100 fixpagenation">
       <pagination
@@ -875,6 +909,7 @@
 </template>
 
 <script>
+import { listUser } from "@/api/system/user";
 import {
   billOrderApi,
   abandonBillApi,
@@ -917,7 +952,7 @@ export default {
         types: "", // 结算类型
         // skuType: '1', // 1:库存sku 2.平台sku
         storeIds: "",
-        orderNoType: "1", // 1:订单号，2物流单号，3 平台单号，4库存sku，5平台sku 6.售后单号
+        orderNoType: "1", // 1:订单号，2物流单号，3 平台单号，4库存sku，5平台sku 6.售后单号 7.账单批次号
         isFirstAppear: "",
         shipTplIds: "",
         shippingMethods: "",
@@ -927,13 +962,14 @@ export default {
         sku: "", // sku值
         occurdateTime: "",
         number: "", // 单号
-
-        occurDateTimeStart: '', // 审核开始时间
-        occurDateTimeEnd: '', // 审核结束时间
+        billBy: "",
+        occurDateTimeStart: "", // 审核开始时间
+        occurDateTimeEnd: "" // 审核结束时间
       },
       cloneQueryParams: {},
       merchantOptions: [],
       storeOptions: [],
+      billByOptions: [],
       shipTplOptions: [], // 运费模板
       shipMethodOptions: [], // 发货方式
       tableData: [], // 列表数据
@@ -947,12 +983,14 @@ export default {
         { label: "平台单号", command: "3" },
         { label: "仓库SKU", command: "4" },
         { label: "平台SKU", command: "5" },
-        { label: "售后单号", command: "6" }
+        { label: "售后单号", command: "6" },
+        { label: "账单批次号", command: "7" },
       ],
       selectTimeTypes: [
         { label: "审核时间", command: "1" },
         { label: "付款时间", command: "2" },
-        { label: "创建时间", command: "3" }
+        { label: "创建时间", command: "3" },
+        { label: "账单生成时间", command: "4" }
       ],
       labelObj: {
         // skuType: '仓库SKU',
@@ -972,7 +1010,7 @@ export default {
         show: false,
         billAns: {}
       },
-      placeholderVal: "回车Enter批量搜索",
+      placeholderVal: "回车Enter批量搜索"
     };
   },
   methods: {
@@ -985,21 +1023,23 @@ export default {
         }
       }
       this.loading = true;
-      this.$nextTick(()=>{
-        billOrderApi(params).then(res => {
-          this.loading = false;
-          this.tableData = res.data.records;
-          this.total = parseInt(res.data.total);
-          this.tableData = this.tableData.map(obj => ({
-            ...obj,
-            isEditing: false,
-            isExpand: false,
-            isExpand1: false
-          }));
-        }).catch(err=>{
-          this.loading = false;
-        });
-      })
+      this.$nextTick(() => {
+        billOrderApi(params)
+          .then(res => {
+            this.loading = false;
+            this.tableData = res.data.records;
+            this.total = parseInt(res.data.total);
+            this.tableData = this.tableData.map(obj => ({
+              ...obj,
+              isEditing: false,
+              isExpand: false,
+              isExpand1: false
+            }));
+          })
+          .catch(err => {
+            this.loading = false;
+          });
+      });
       // this.tableData = this.tableData.map(obj =>({...obj, isEditing:false,isExpand:false}))
     },
     handleQuery() {
@@ -1007,17 +1047,17 @@ export default {
       this.getList();
     },
     // 回车批量（订单号，物流单号，售后单号支持多选）
-    mulHandleQuery(val){
-      if(val == '' && ['1', '2', '6'].includes(this.queryParams.orderNoType)){
-        this.mulSearchDialogData.show = true
+    mulHandleQuery(val) {
+      if (val == "" && ["1", "2", "6"].includes(this.queryParams.orderNoType)) {
+        this.mulSearchDialogData.show = true;
       } else {
         this.handleQuery();
       }
     },
-    saveMulSearch(data){
-      this.queryParams.number = data.textareaVal
-      this.handleQuery()
-      this.mulSearchDialogData.show = false
+    saveMulSearch(data) {
+      this.queryParams.number = data.textareaVal;
+      this.handleQuery();
+      this.mulSearchDialogData.show = false;
     },
     resetQuery() {
       this.resetForm("queryForm");
@@ -1039,6 +1079,13 @@ export default {
       listStoreApi().then(res => {
         this.storeOptions = res.data;
       });
+    },
+    // 获取对账财务列表
+    getBillByOptions() {
+      listUser().then(response => {
+          this.billByOptions = response.rows;
+        }
+      );
     },
     // 获取运费模板列表
     getShipTplOptions() {
@@ -1063,10 +1110,10 @@ export default {
     handleCommand(command, p1) {
       this.labelObj[p1] = command.label;
       this.queryParams[p1] = command.command;
-      if( ['1', '2', '6'].includes(command.command)){
-        this.placeholderVal = '回车Enter批量搜索'
+      if (["1", "2", "6"].includes(command.command)) {
+        this.placeholderVal = "回车Enter批量搜索";
       } else {
-        this.placeholderVal = '请输入相应单号'
+        this.placeholderVal = "请输入相应单号";
       }
     },
     handleSelectionChange(data) {
@@ -1209,13 +1256,12 @@ export default {
           this.multipleSelection == ""
             ? params
             : { ids: this.multipleSelection.split(",") };
-            reCalcApi(reCalcParams).then(res => {
-              this.$message.success("订单重算成功");
-            });
-            this.$refs.mainTableRef.clearSelection();
-
+        reCalcApi(reCalcParams).then(res => {
+          this.$message.success("订单重算成功");
+        });
+        this.$refs.mainTableRef.clearSelection();
       }
-          },
+    },
     updateOrder() {
       if (this.multipleSelection.length == 0 || !this.multipleSelection) {
         this.$message.warning("请选择要更新的订单");
@@ -1312,27 +1358,26 @@ export default {
     changeShippingMethod(scope) {},
 
     // 高级检索按钮展开/收起
-    handleToggleSenior(){
+    handleToggleSenior() {
       this.isSeniorFlg = !this.isSeniorFlg;
-      this.$nextTick(()=>{
+      this.$nextTick(() => {
         let hnum = this.$refs.queryForm.$el.offsetHeight;
         this.tableHeight = `calc(100vh - ${323 + hnum}px)`;
         this.$refs.mainTableRef.doLayout();
-      })
-    },
-
+      });
+    }
   },
 
-mounted(){
+  mounted() {
     // 动态根据当前屏幕大小计算表格
-    window.onresize = ()=>{
-      this.$nextTick(()=>{
+    window.onresize = () => {
+      this.$nextTick(() => {
         let hnum = this.$refs.queryForm.$el.offsetHeight;
         this.tableHeight = `calc(100vh - ${323 + hnum}px)`;
         this.$refs.mainTableRef.doLayout();
-      })
-    }
-},
+      });
+    };
+  },
 
   computed: {
     totalCost() {
@@ -1345,18 +1390,22 @@ mounted(){
           Number(row.shippingCost);
         return parseFloat(totalFee.toFixed(2));
       });
-    },
+    }
   },
 
   created() {
     this.getMerchantOptions();
     this.getStoreOptions();
     this.getList();
+    this.getBillByOptions()
     this.getShipTplOptions();
     this.getShipMethodOptions();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
     this.handleToggleSenior();
-  }
+  },
+  beforeDestroy() {
+    window.onresize = null;
+  },
 };
 </script>
 
@@ -1390,17 +1439,16 @@ mounted(){
 </style>
 <style lang="scss">
 .tbls-box {
-  p{
+  p {
     padding: 0 !important;
     margin: 0 !important;
   }
-  .el-table__cell{
+  .el-table__cell {
     padding: 3px 0 !important;
   }
-
 }
-.formbox-sty{
-  .el-form-item{
+.formbox-sty {
+  .el-form-item {
     margin-bottom: 5px !important;
   }
 }
