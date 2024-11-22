@@ -53,7 +53,7 @@
 </el-form>
 
 <el-row :gutter="10" class="mb8">
-  <el-col :span="1.5">
+  <el-col :span="1.5" style="display: none;">
     <el-button
       type="primary"
       size="mini"
@@ -65,7 +65,7 @@
       plain
       size="mini"
       @click="handleExport"
-    >导出</el-button>
+    >导出数据</el-button>
   </el-col>
   <el-col :span="1.5">
     <el-button
@@ -73,7 +73,7 @@
       plain
       size="mini"
       @click="handleInput"
-    >导入</el-button>
+    >导入数据</el-button>
   </el-col>
 </el-row>
 

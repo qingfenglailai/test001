@@ -114,7 +114,7 @@ export function getModalTypeApi(id) {
   })
 }
 
-// 售后单详情  
+// 售后单详情
 export function getAfterSalesDetailApi(id) {
   return request({
     url: `/admin/afterSale/detail/${id}`,
@@ -156,5 +156,17 @@ export function updateTrackNoApi(data) {
     url: '/admin/afterSale/updateTrackNo',
     method: 'post',
     data: data
+  })
+}
+
+// 导入新单号 inputNewNumber
+export function importNewNumber(formData) {
+  return request({
+    url: `/admin/afterSale/inputNewNumber`,
+    method: 'post',
+    data: formData,
+    // headers: {
+    //   'Content-Type': 'multipart/form-data' // 设置请求头
+    // },
   })
 }

@@ -1,6 +1,6 @@
 <template>
   <el-dialog
-    title="更新报价模板"
+    title="导入库存对账列表"
     :visible="show"
     append-to-body
     :before-close="close"

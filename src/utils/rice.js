@@ -215,3 +215,42 @@ export function handleTree(data, id, parentId, children, rootId) {
 	});
 	return treeData != '' ? treeData : data;
 }
+
+/**
+ * 回显数据字典
+ * val: 字典值;
+ * list: 字典列表;
+ * cals: 自定义cod;
+ * cals2: 自定义字符串key
+ *
+ */
+export function getDictLabel(val, list, cals, cals2, isArray) {
+  let str = ''
+  if (list && list.length > 0 && !cals && !cals2) {
+    list.forEach(e => {
+      if (e.enumCode == val) {
+        str = e.dictLabel
+      }
+    })
+  }
+  if (list && list.length > 0 && cals && cals2) {
+    if(!isArray){
+      list.forEach(e => {
+        if (eval('e.' + cals) == val) {
+          str = eval('e.' + cals2)
+        }
+      })
+    }else {
+      for(let i = 0; i < list.length; i++){
+        let m = list[i];
+        for(let j = 0; j < val.length; j++){
+          let n = val[j];
+          if (eval('m.' + cals) == n) {
+            str += eval('m.' + cals2 ) + ' ';
+          }
+        }
+      }
+    }
+  }
+  return str
+}

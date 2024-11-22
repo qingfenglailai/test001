@@ -1,0 +1,185 @@
+<template>
+  <el-dialog
+    title="导入新单号"
+    :visible="show"
+    append-to-body
+    :before-close="close"
+    width="800px"
+  >
+    <div class="tips">
+      注意：请通过下载指定excel模板《<el-link type="primary" @click="handleExcelOutEx">售后新单号模板</el-link>》导入
+    </div>
+    <el-form
+      ref="form"
+      :model="formData"
+      :rules="rules"
+      label-width="80px"
+      class="form"
+    >
+      <el-form-item label="上传文件" prop="title">
+        <el-upload
+          ref="upload"
+          action=""
+          :file-list="fileList"
+          :auto-upload="true"
+          :http-request="upload"
+          :before-upload="handleBeforeUpload"
+          :on-error="handleUploadError"
+        >
+          <el-button
+            slot="trigger"
+            :loading="loading"
+            size="small"
+            type="primary"
+            >选取文件</el-button
+          >
+        </el-upload>
+      </el-form-item>
+    </el-form>
+    <template v-if="resultInfo">
+      <div class="section">
+        <div class="section-title">
+          上传结果（成功导入：<span class="success-text">{{
+            resultInfo.successNum || 0
+          }}</span
+          >条，失败导入：<span class="error-text">{{
+            resultInfo.errorNum || 0
+          }}</span
+          >条）
+        </div>
+        <div class="section-content">
+          <div
+            class="fail-info"
+            v-for="(item, i) in resultInfo.errorDTOList || []"
+            :key="i"
+          >
+            {{ i + 1 + "、" + item.errorMessage }}
+          </div>
+        </div>
+      </div>
+    </template>
+
+  </el-dialog>
+</template>
+<script>
+import {productLocalDownBillInfoTemplate } from "@/api/productLib/index";
+import { importNewNumber } from "@/api/afterSalesManage/afterSales";
+export default {
+  name: "updateQuotationInformation",
+  props: {
+    show: Boolean,
+    type: {
+      type: String,
+      default: "add"
+    },
+    data: Array
+  },
+  data() {
+    return {
+      loading: false,
+      formData: {},
+      rules: {},
+      paginationData: {
+        page: 1,
+        size: 20,
+        total: 0
+      },
+      fileList: [],
+      resultInfo: null,
+      maxSize: 10
+    };
+  },
+  watch: {
+    show(val) {
+      if (!val) {
+        this.fileList = [];
+        this.resultInfo = null;
+      }
+    }
+  },
+  mounted() {},
+  methods: {
+    // 下载指定模板
+    handleExcelOutEx(){
+      productLocalDownBillInfoTemplate().then(res=>{
+        this.exportFile(res, "本地产品库报价模板.xlsx", "application/vnd.ms-excel");
+      })
+    },
+
+    handleBeforeUpload(file) {
+      if (file.size > this.maxSize * 1024 * 1024) {
+        this.$message.error(`文件超过最大限制：${this.maxSize}M`);
+        return false;
+      }
+    },
+    handleUploadError() {
+      this.$message({
+        type: "error",
+        message: "上传失败"
+      });
+    },
+    upload(file) {
+      let formData = new FormData();
+      formData.append("file", file.file);
+      this.loading = true;
+      importNewNumber(formData)
+        .then(res => {
+          console.log(res);
+          this.resultInfo = res.data;
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    },
+
+    save() {
+      this.$refs.upload.submit();
+      this.close();
+      this.$emit("save");
+    },
+    close() {
+      this.$emit("update:show", false);
+    }
+  }
+};
+</script>
+<style lang="scss" scoped>
+.tips {
+  display: flex;
+  align-items: center;
+}
+.form {
+  padding-top: 26px;
+}
+.section {
+  margin-bottom: 40px;
+  .section-title {
+    font-size: 16px;
+    line-height: 40px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    &::before {
+      content: "";
+      display: block;
+      width: 4px;
+      height: 14px;
+      background: #409eff;
+      border-radius: 1px;
+      margin-right: 10px;
+    }
+  }
+  .btns-bar {
+    margin-bottom: 10px;
+  }
+}
+.success-text {
+  color: #67c23a;
+}
+.error-text {
+  color: #f56c6c;
+}
+.fail-info {
+  color: #f56c6c;
+}
+</style>
