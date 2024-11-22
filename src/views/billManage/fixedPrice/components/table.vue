@@ -32,6 +32,9 @@
       <el-table-column label="id" prop="id" min-width="200px" show-overflow-tooltip>
       </el-table-column>
       <el-table-column label="客户" prop="cusName" min-width="140px" show-overflow-tooltip>
+        <template slot-scope="scope">
+          <el-link type="primary" @click="showProfit(scope.row.cusId)">{{ scope.row.cusName }}</el-link>
+        </template>
       </el-table-column>
       <el-table-column label="商品信息" prop="productInfo" min-width="140px" show-overflow-tooltip>
         <template slot-scope="scope">
@@ -246,6 +249,20 @@
 
     <ChangeFeeBatchDlg :show.sync="batchUpdateShow" :idList="ids" @save="search"></ChangeFeeBatchDlg>
     <ImportExcelDlg :show.sync="importExcelShow" :customerList="customerList" @save="search" v-on:importRefreshSearch="importRefreshSearch"></ImportExcelDlg>
+    <el-dialog title="当前所有国家利润" :visible.sync="tagDialogVisible" width="200px;">
+        <div style="max-height: 400px;overflow-y: scroll;">
+          <table class="detail-table">
+          <tr>
+            <th width="100">国家</th>
+            <th width="150">平均利润率</th>
+          </tr>
+          <tr v-for="(item, i) in countryProfitList" :key="i">
+            <td>{{ item.countryCode }}</td>
+            <td>{{ item.profit }}</td>
+          </tr>
+        </table>
+        </div>
+    </el-dialog>
   </div>
 </template>
 <script>
@@ -258,7 +275,9 @@ import {
   systemFixedPricePage,
   systemFixedPriceChangeFee, systemFixedPriceConfirmOrder,
   systemFixedPriceCancelOrder, systemFixedPriceCancelChangeFee,
-  systemFixedPriceBatchUpdateTpl, exportTpl,systemFixedPriceBatchConfirm,systemFixedPriceBatchCancelFee,systemFixedPriceBatchCancel
+  systemFixedPriceBatchUpdateTpl, exportTpl,systemFixedPriceBatchConfirm,
+  systemFixedPriceBatchCancelFee,systemFixedPriceBatchCancel,
+  systemCustomerCountryProfitList
 } from "@/api/billManage/fixedPrice";
 import { getShipTplV3BySmCode, shipTplV3Calc } from "@/api/freight/shippingv3.js";
 import _ from "lodash";
@@ -270,6 +289,7 @@ export default {
   },
   data() {
     return {
+      tagDialogVisible: false,
       expireTotal: 0,
       batchUpdateTplLoading: false,
       batchConfirmLoading: false,
@@ -305,7 +325,8 @@ export default {
       },
       selected: [],
       importTplList: [],
-      ids: []
+      ids: [],
+      countryProfitList: []
     };
   },
   props: {
@@ -317,6 +338,12 @@ export default {
     this.getCostExpire();
   },
   methods: {
+    showProfit(cusId){
+      systemCustomerCountryProfitList(cusId).then(response => {
+        this.countryProfitList = response.data;
+        this.tagDialogVisible = true;
+      });
+    },
     tplUseStatus(now, begin, end){
       var aNow = moment(now).unix();
       var aBegin = null;
@@ -831,5 +858,22 @@ export default {
 }
 .margin-left15{
   margin-left: 15px;
+}
+.detail-table {
+  width: 100%;
+  max-height: 400px;
+  border-collapse: collapse;
+  th,
+  td {
+    word-break: break-word;
+    color: #515a6e;
+    height: 40px;
+    font-size: 13px;
+    text-align: center;
+    border-bottom: 1px solid #ebeef5;
+  }
+  th {
+    background-color: #f8f8f9;
+  }
 }
 </style>
