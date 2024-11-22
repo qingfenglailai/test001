@@ -29,7 +29,7 @@
             :key="item.id"
             :label="item.cusCode"
             :value="item.id"
-          />
+          ></el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="账单类型" prop="hhh">
@@ -41,8 +41,12 @@
           filterable
           size="small"
         >
-          <el-option lable="类型1" value="1"></el-option>
-          <el-option lable="类型1" value="2"></el-option>
+          <el-option
+            v-for="item in billTypeOptions"
+            :key="item.id"
+            :label="item.name"
+            :value="item.id"
+          />
         </el-select>
       </el-form-item>
       <el-form-item label="账单时间" prop="hhh">
@@ -95,14 +99,94 @@
       :data="tableData"
       ref="tableRef"
       :height="tableHeight"
-    > 
-    <el-table-column
+    >
+      <el-table-column
+        label="账单批次号"
+        align="center"
+        prop="hhh"
+        width="120"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="账单时间"
+        align="center"
+        prop="hhh"
+        width="160"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
         label="客户"
         align="center"
         prop="hhh"
         width="120"
         :show-overflow-tooltip="true"
       />
+      <el-table-column
+        label="账单类型"
+        align="center"
+        prop="hhh"
+        width="150"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="账单明细数"
+        align="center"
+        prop="hhh"
+        width="120"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="账单币种"
+        align="center"
+        prop="hhh"
+        width="120"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="账单总金额"
+        align="center"
+        prop="hhh"
+        width="120"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="产品费"
+        align="center"
+        prop="hhh"
+        width="120"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="运费"
+        align="center"
+        prop="hhh"
+        width="120"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="对账单财务"
+        align="center"
+        prop="hhh"
+        width="120"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="财务生成时间"
+        align="center"
+        prop="hhh"
+        width="160"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column label="操作">
+        <template slot-scope="{ row }">
+          <el-button type="text" size="mini" @click="lookDetail(row)"
+            >查看明细</el-button
+          >
+          <el-button type="text" size="mini" @click="cancel(row)"
+            >取消</el-button
+          >
+        </template>
+      </el-table-column>
     </el-table>
   </div>
 </template>
@@ -117,8 +201,8 @@ export default {
       loading: false,
       total: 1,
       queryParams: {
-        hhh: '',
-        hhh2:'',
+        hhh: "",
+        hhh2: "",
         current: 1,
         size: 10,
         cusIds: []
@@ -127,7 +211,11 @@ export default {
       tableHeight: 100,
       merchantOptions: [],
       cloneQueryParams: {},
-      multipleSelection: []
+      multipleSelection: [],
+      billTypeOptions: [
+        { id: 1, name: "Send" },
+        { id: 2, name: "aftersale-refund" }
+      ]
     };
   },
   methods: {
@@ -139,24 +227,26 @@ export default {
     resetQuery() {
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
     },
+    // 获取客户列表
     getMerchantOptions() {
       listMerchantApi().then(res => {
         this.merchantOptions = res.data;
       });
-    }
+    },
+    lookDetail() {},
+    cancel() {}
   },
   mounted() {
     this.getMerchantOptions();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
-    window.onresize = ()=>{
+    window.onresize = () => {
       // this.$nextTick(()=>{
       //   let hnum = this.$refs.queryForm.$el.offsetHeight;
       //   console.log(hnum,'hnum888');
-        
       //   this.tableHeight = `calc(100vh - ${323 + hnum}px)`;
       //   this.$refs.tableRef.doLayout();
       // })
-    }
+    };
   }
 };
 </script>
