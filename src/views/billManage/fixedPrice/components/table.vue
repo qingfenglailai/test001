@@ -12,6 +12,7 @@
       <el-button type="primary" size="mini" @click="batchUpdate()">批量修改</el-button>
       <el-button type="primary" size="mini" @click="importExcel()">导入</el-button>
       <el-button type="primary" size="mini" @click="exportExcel()">导出</el-button>
+      <el-button type="primary" size="mini" @click="exportCustomerExcel()" :loading="exportCustLoading">导出客户一口价</el-button>
 
       <el-badge :value="expireTotal" :max="99" class="margin-left15">
         <el-button type="text" @click="handleGetCostStatus">即将过期报价</el-button>
@@ -180,6 +181,11 @@
           </div>
         </template>
       </el-table-column>
+      <el-table-column label="运费利润率" align="center" prop="totalCost">
+        <template slot-scope="scope">
+          {{ scope.row.shippingCostProfit }} %
+        </template>
+      </el-table-column>
       <el-table-column label="客户平均利润率" align="center" prop="totalCost">
         <template slot-scope="scope">
           {{ parseFloat(scope.row.perProfit).toFixed(2) }} %
@@ -277,7 +283,7 @@ import {
   systemFixedPriceCancelOrder, systemFixedPriceCancelChangeFee,
   systemFixedPriceBatchUpdateTpl, exportTpl,systemFixedPriceBatchConfirm,
   systemFixedPriceBatchCancelFee,systemFixedPriceBatchCancel,
-  systemCustomerCountryProfitList
+  systemCustomerCountryProfitList,exportCustomerTpl
 } from "@/api/billManage/fixedPrice";
 import { getShipTplV3BySmCode, shipTplV3Calc } from "@/api/freight/shippingv3.js";
 import _ from "lodash";
@@ -294,6 +300,7 @@ export default {
       batchUpdateTplLoading: false,
       batchConfirmLoading: false,
       batchCancelFeeLoading: false, 
+      exportCustLoading: false,
       batchCancelLoading: false,
       batchUpdateShow: false,
       importExcelShow: false,
@@ -561,7 +568,7 @@ export default {
     },
     async dtExport(query) {
       const data = await exportTpl(query);
-      var name = "一口价模板";
+      var name = "一口价";
       let blob = new Blob([data], {
         type: 'application/vnd.ms-excel'
       }); // 构造一个blob对象来处理数据，并设置文件类型
@@ -573,6 +580,48 @@ export default {
       a.click(); //触发a标签下载
       document.body.removeChild(a); //下载完成移除元素
       window.URL.revokeObjectURL(href); //释放掉blob对象
+    },
+    exportCustomerExcel() {
+      var ts = this.$refs['table'].selection;
+      this.ids = [];
+      ts.forEach(m => {
+        this.ids.push(m.id);
+      });
+      var tip = '';
+      if (this.ids.length > 0) {
+        tip = '是否导出当前选中记录？';
+      } else {
+        tip = '是否依据当前查询条件进行数据导出？';
+      }
+      this.$confirm(tip, "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      })
+        .then(() => {
+          const data = {
+            ...this.searchParams,
+            ids: this.ids
+          };
+          this.dtExportCustomer(data);
+        });
+    },
+    async dtExportCustomer(query) {
+      this.exportCustLoading = true;
+      const data = await exportCustomerTpl(query);
+      var name = "一口价客户数据";
+      let blob = new Blob([data], {
+        type: 'application/vnd.ms-excel'
+      }); // 构造一个blob对象来处理数据，并设置文件类型
+      let a = document.createElement('a'); // 生成一个a标签
+      let href = window.URL.createObjectURL(blob); //创建下载的链接
+      a.href = href; //指定下载链接
+      a.download = name + '.xls'//指定下载文件名
+      document.body.appendChild(a); //把a标签加到页面中
+      a.click(); //触发a标签下载
+      document.body.removeChild(a); //下载完成移除元素
+      window.URL.revokeObjectURL(href); //释放掉blob对象
+      this.exportCustLoading = false;
     },
     calcTotal(row) {
       if(row.isEditing){
