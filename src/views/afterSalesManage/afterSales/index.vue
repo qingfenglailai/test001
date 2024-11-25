@@ -2315,6 +2315,7 @@ export default {
       }).then(function () {
           exportAfterSalesApi(params).then(res => {
           that.exportFile(res, "售后单导出.xlsx", "application/vnd.ms-excel");
+          that.queryParams.ids = []
         });
       });
       }
