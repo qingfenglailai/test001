@@ -374,7 +374,11 @@
         prop="reviewNote"
         show-overflow-tooltip
         width="180"
-      />
+      >
+        <template slot-scope="scope">
+          <editableCell :inputValue="scope.row.reviewNote" @hdBlur="handleChBlur($event,scope.row)"></editableCell>
+        </template>
+      </el-table-column>
       <el-table-column label="登记人|登记时间" align="center" width="180">
         <template slot-scope="scope">
           <span>{{ scope.row.createBy }}</span
@@ -502,11 +506,17 @@
       </template>
       <div class="examineCon">
         <el-form :model="reviewRemarkForm" label-width="80px">
+          <el-form-item label="备注内容:" prop="reviewNote">
+            <el-select v-model="reviewRemarkForm.bznr" clearable placeholder="请选择备注内容" class="width100">
+              <el-option v-for="(item, index) in remarksList" :key="index" :label="item.label" :value="item.value"></el-option>
+            </el-select>
+          </el-form-item>
           <el-form-item label="审核备注:" prop="reviewNote">
             <el-input
               type="textarea"
               placeholder="请输入审核备注"
               :autosize="{ minRows: 6 }"
+              class="width100"
               v-model="reviewRemarkForm.reviewNote"
             ></el-input>
           </el-form-item>
@@ -1610,6 +1620,8 @@ import {
   getListStoreApiByKey,
   listCurrencyApi
 } from "@/api/pub/pubApi";
+import editableCell
+  from "@/components/PageComponents/editableCell.vue";
 import { getToken } from "@/utils/auth";
 import { handleTableLRMove } from "@/utils/index";
 
@@ -1621,6 +1633,20 @@ import { handleTableLRMove } from "@/utils/index";
 export default {
   data() {
     return {
+      remarksList: [
+        {label: '已退款退库存', value:'1'},
+        {label: "已退款退库存", value:'2'},
+        {label: "仅退运费", value:'3'},
+        {label: "已收款", value:'4'},
+        {label: "已退库存", value:'5'},
+        {label: "仅退产品费", value:'6'},
+        {label: "新单没收费", value:'7'},
+        {label: "重复登记", value:'8'},
+        {label: "已替换单号", value:'9'},
+        {label: "老单未算账", value:'10'},
+        {label: "库存之前退过", value:'11'},
+
+      ], // 备注列表下拉项
       tableHeight: 100,
       isSeniorFlg: true, // 是否展开高级搜索
       formLoading: false, // 表单加载
@@ -1784,7 +1810,8 @@ export default {
       ids: "", // 作废id
       reviewRemarkForm: {
         ids: "",
-        reviewNote: ""
+        reviewNote: "",
+        bznr: '' // 备注内容
       },
       visibleType: "", // 弹窗类型add/toBeConfirmed/review
       numberParams: {
@@ -1840,6 +1867,9 @@ export default {
       fileList: [],
       isShowImportBtn: true //导入按钮是否显示
     };
+  },
+  components:{
+    editableCell
   },
   methods: {
     // arraysToStrings(obj) {
@@ -2315,9 +2345,15 @@ export default {
       }).then(function () {
           exportAfterSalesApi(params).then(res => {
           that.exportFile(res, "售后单导出.xlsx", "application/vnd.ms-excel");
-          that.queryParams.ids = []
+          that.queryParams.ids = [];
         });
-      });
+      }).catch(() => {
+          this.$message({
+            type: 'info',
+            message: '已取消操作'
+          });
+          that.queryParams.ids = [];
+        });
       }
 
 
@@ -2780,7 +2816,11 @@ export default {
       });
     },
     // 导入新单号
-    importNewPollExcel(){}
+    importNewPollExcel(){},
+    // 财务审核备注修改
+    handleChBlur(info, rowItem){
+      console.log(info, rowItem);
+    },
   },
   computed: {
     statusText() {
@@ -2845,6 +2885,19 @@ export default {
         this.baseInfoRules.resendFeeType[0].required = true;
       } else {
         this.baseInfoRules.resendFeeType[0].required = false;
+      }
+    },
+    "reviewRemarkForm.bznr": function(newVal, oldVal) {
+      let str = '';
+      if(newVal){
+        this.remarksList.forEach(e=>{
+          if(e.value === newVal){
+            str = e.label;
+          }
+        })
+        this.reviewRemarkForm.reviewNote = str;
+      }else {
+        this.reviewRemarkForm.reviewNote = '';
       }
     }
   },
