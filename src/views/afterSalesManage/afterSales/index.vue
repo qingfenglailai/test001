@@ -13,6 +13,7 @@
           v-model="queryParams.cusIds"
           placeholder="请选择客户"
           clearable
+          collapse-tags
           multiple
           filterable
           size="small"
