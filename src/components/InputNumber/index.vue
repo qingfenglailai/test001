@@ -45,8 +45,10 @@ export default {
     hanleInput(info) {
       if(this.value2){
         this.value2 = Number(this.value2).toFixed(this.decimalLength);
+        this.$emit("input", this.value2);
       }else {
-        this.value2 = '';
+        this.value2 = '0';
+        this.$emit("input", this.value2);
       }
 
       // _this.$emit("input", _this.value2);
