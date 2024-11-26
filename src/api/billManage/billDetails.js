@@ -68,10 +68,11 @@ export function syncBillApi(data) {
 }
 
 // 更新订单
-export function updateOrderApi(ids) {
+export function updateOrderApi(data) {
   return request({
-    url: `/admin/billOrder/updateOrder/${ids}`,
-    method: 'post'
+    url: '/admin/billOrder/updateOrder',
+    method: 'post',
+    data
   })
 }
 
