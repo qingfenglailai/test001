@@ -162,6 +162,29 @@
           <el-option label="否" value="0"></el-option>
         </el-select>
       </el-form-item>
+      <el-form-item label="国家" prop="countryCodes">
+        <el-select
+          v-model="queryParams.countryCodes"
+          placeholder="请选择国家"
+          size="small"
+          :filter-method="countryDataFilter"
+          clearable
+          multiple
+          filterable
+        >
+          <el-option
+            v-for="item in bindCountryList"
+            :key="item.countryCode"
+            :label="item.countryCode"
+            :value="item.countryCode"
+          >
+            <span style="float: right; color: #8492a6; font-size: 13px">{{
+              item.countryNameCN
+            }}</span>
+            <span style="float: left">{{ item.countryCode }}</span>
+          </el-option>
+        </el-select>
+      </el-form-item>
       <el-form-item label="运费模板" prop="shipTplIds" v-if="isSeniorFlg">
         <el-select
           v-model="queryParams.shipTplIds"
@@ -312,7 +335,7 @@
           >手动同步订单</el-button
         >
         <el-button type="primary" plain size="mini" @click="updateOrder"
-          >更新订单</el-button
+          >按单号拉取订单</el-button
         >
         <el-button
           type="primary"
@@ -918,14 +941,23 @@
 
     <!-- 订单号，物流单号，售后单号多选弹窗 -->
     <MulSearchDialog
+      mulTitle="批量查询"
       :show.sync="mulSearchDialogData.show"
       @save="saveMulSearch"
+    ></MulSearchDialog>
+
+    <!-- 按单号拉取订单 -->
+    <MulSearchDialog
+      mulTitle="按单号拉取订单"
+      :show.sync="updateOrderDialogData.show"
+      @save="saveUpdateOrder"
     ></MulSearchDialog>
   </div>
 </template>
 
 <script>
 import { listUser } from "@/api/system/user";
+import { listCountry } from "@/api/product/country";
 import {
   billOrderApi,
   abandonBillApi,
@@ -1002,7 +1034,7 @@ export default {
         { label: "售后单号", command: "6" },
         { label: "账单批次号", command: "7" },
         { label: "一口价ID", command: "8" },
-        { label: "款式信息", command: "9" },
+        { label: "款式信息", command: "9" }
       ],
       selectTimeTypes: [
         { label: "审核时间", command: "1" },
@@ -1016,6 +1048,8 @@ export default {
         timeType: "审核时间"
       },
       dateRange: [], // 审核、付款时间数据
+      countryList: [],
+      bindCountryList: [],
       activeName: "", // tab切换
       multipleSelection: [],
       syncOrdersDialogData: {
@@ -1024,11 +1058,16 @@ export default {
       mulSearchDialogData: {
         show: false
       },
+      updateOrderDialogData: {
+        show: false        
+      },
       createBillDialogData: {
         show: false,
         billAns: {}
       },
-      placeholderVal: "回车Enter批量搜索"
+      placeholderVal: "回车Enter批量搜索",
+      orderNos: [],
+      ids:[]
     };
   },
   methods: {
@@ -1063,6 +1102,27 @@ export default {
     handleQuery() {
       this.queryParams.current = 1;
       this.getList();
+    },
+    countryDataFilter(val) {
+      this.value = val;
+      if (val) {
+        this.bindCountryList = this.countryList.filter(item => {
+          if (
+            item.countryNameCN.indexOf(val) > -1 ||
+            item.countryCode.toUpperCase().indexOf(val.toUpperCase()) > -1
+          ) {
+            return true;
+          }
+        });
+      } else {
+        this.bindCountryList = this.countryList;
+      }
+    },
+    // 获取国家
+    async getCountry() {
+      const resp = await listCountry();
+      this.countryList = resp.data;
+      this.bindCountryList = resp.data;
     },
     // 回车批量（订单号，物流单号，售后单号支持多选）
     mulHandleQuery(val) {
@@ -1101,9 +1161,8 @@ export default {
     // 获取对账财务列表
     getBillByOptions() {
       listUser().then(response => {
-          this.billByOptions = response.rows;
-        }
-      );
+        this.billByOptions = response.rows;
+      });
     },
     // 获取运费模板列表
     getShipTplOptions() {
@@ -1282,14 +1341,22 @@ export default {
     },
     updateOrder() {
       if (this.multipleSelection.length == 0 || !this.multipleSelection) {
-        this.$message.warning("请选择要更新的订单");
+        this.updateOrderDialogData.show = true;
         return;
       } else {
         this.$message.success("订单更新需要些时间，耐心等待");
       }
-      updateOrderApi(this.multipleSelection).then(res => {
+      updateOrderApi({ids: this.multipleSelection.split(',')}).then(res => {
         this.$message.success("订单更新成功");
         this.$refs.mainTableRef.clearSelection();
+      });
+    },
+    saveUpdateOrder(data){
+      this.orderNos = data.textareaVal.split(',')
+      updateOrderApi({orderNos:this.orderNos}).then(res => {
+        this.$message.success("订单更新成功");
+        this.updateOrderDialogData.show = false;
+        this.orderNos = ''
       });
     },
     // 生成一口价
@@ -1414,8 +1481,9 @@ export default {
   created() {
     this.getMerchantOptions();
     this.getStoreOptions();
+    this.getCountry();
     this.getList();
-    this.getBillByOptions()
+    this.getBillByOptions();
     this.getShipTplOptions();
     this.getShipMethodOptions();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
@@ -1423,7 +1491,7 @@ export default {
   },
   beforeDestroy() {
     window.onresize = null;
-  },
+  }
 };
 </script>
 
