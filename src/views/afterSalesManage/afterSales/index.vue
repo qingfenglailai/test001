@@ -726,7 +726,7 @@
                   <el-input
                     v-else
                     v-model="addBaseForm.originalTrackNo"
-                    disabled
+                    @blur="originalTrackNoBlur"
                     size="small"
                     placeholder="请输入物流单号"
                     style="width: 250px"
@@ -2594,6 +2594,58 @@ export default {
           this.formLoading = false;
         });
     },
+    // 根据物流单号联动查询订单号
+    originalTrackNoBlur(){
+      if (this.addBaseForm.originalTrackNo.trim() == "") {
+        return;
+      }
+      this.formLoading = true;
+      // this.addBaseForm.outerOrderNo = "";
+      // this.addBaseForm.trackNo = "";
+      // this.addBaseForm.originalTrackNo = "";
+      // this.selectedOrderId = "";
+      // this.orderStatus = "";
+      // this.hasAfterSaleDoc = "";
+      this.numberParams.orderNo = this.addBaseForm.orderNo.trim();
+      this.numberParams.outerOrderNo = this.addBaseForm.outerOrderNo.trim();
+      this.numberParams.storeId = this.addBaseForm.storeId;
+      // this.numberParams.trackNo = this.addBaseForm.trackNo.trim()
+      this.numberParams.originalTrackNo =
+        this.addBaseForm.originalTrackNo.trim();
+      getOrderListByTradeNoApi(this.numberParams)
+        .then(res => {
+          this.formLoading = false;
+          if (res.data.length == 0) {
+            this.$message.warning("订单号不存在");
+            this.addBaseForm.outerOrderNo = "";
+            this.addBaseForm.trackNo = "";
+            this.selectedOrderId = "";
+            this.orderStatus = "";
+            this.hasAfterSaleDoc = "";
+          } else {
+            this.orderStatus = res.data[0].status;
+            this.hasAfterSaleDoc = res.data[0].hasAfterSale;
+            // this.addBaseForm.trackNo = res.data[0].trackNo;
+            this.addBaseForm.originalTrackNo = res.data[0].originalTrackNo;
+            this.addBaseForm.outerOrderNo = res.data[0].outerOrderNo;
+            this.addBaseForm.orderNo = res.data[0].orderNo;
+            const orderId = res.data[0].id;
+            getOrderDetailApi(orderId).then(res => {
+              this.addBaseForm.items = res.data;
+              this.updateProTableData = res.data;
+              this.orderConfirmVisible = false;
+            });
+          }
+        })
+        .catch(err => {
+          this.formLoading = false;
+          this.addBaseForm.outerOrderNo = '';
+          this.addBaseForm.orderNo = '';
+          this.orderStatus = "";
+          this.hasAfterSaleDoc = "";
+        });
+    },
+    // 根据订单号联动查询物流单号等
     orderNoBlur() {
       if (this.addBaseForm.orderNo.trim() == "") {
         return;
