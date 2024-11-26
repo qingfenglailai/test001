@@ -2010,7 +2010,7 @@ export default {
         redeliveryFee: 7.5,
         refundType: 1,
         // needRefundFreight: '', // 是否需要退款运费
-        resendFeeType: 1, 
+        resendFeeType: 1,
         resendType: 1,
         resendFee: 0,
         resendFeeCurrency: "USD",
@@ -2312,8 +2312,14 @@ export default {
       }).then(function () {
           exportAfterSalesApi(params).then(res => {
           that.exportFile(res, "售后单导出.xlsx", "application/vnd.ms-excel");
-          that.queryParams.ids = []
-        });
+          that.queryParams.ids = [];
+        }).catch(() => {
+            this.$message({
+              type: 'info',
+              message: '已取消操作'
+            });
+            that.queryParams.ids = [];
+          });
       });
       }
 
@@ -2506,7 +2512,7 @@ export default {
           this.addBaseForm.merchantCode = res.data.cusCode;
           this.addBaseForm.merchantId = res.data.id;
         }
-      
+
       });
       this.getCurrencyOptions(storeId);
     },
