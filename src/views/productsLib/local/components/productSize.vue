@@ -43,6 +43,7 @@
           <el-form-item label="重量(kg)">
             <InputNumber
               size="small"
+              :decimalLength="3"
               placeholder="重量(kg)"
               v-model="formData.weight"
             ></InputNumber>

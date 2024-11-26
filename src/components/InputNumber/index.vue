@@ -1,9 +1,8 @@
 <template>
   <el-input
     type="number"
-    :value="value"
-    @input="input"
-    v-bind="$attrs"
+    v-model="value2"
+      @blur="hanleInput"
     :min="min"
   >
     <template v-for="slotName in Object.keys($slots)" #[slotName]>
@@ -27,9 +26,32 @@ export default {
       default: 0
     }
   },
+  watch: {
+    value: {
+      handler(val, oleval) {
+         this.value2 = val;
+      },
+      immediate: true,
+      deep: true
+    },
+  },
+  data(){
+    return {
+      value2: '',
+      debounceTimer: null
+    }
+  },
   methods: {
-    input(value) {
-      this.$emit("input", +(+value).toFixed(this.decimalLength));
+    hanleInput(info) {
+      if(this.value2){
+        this.value2 = Number(this.value2).toFixed(this.decimalLength);
+      }else {
+        this.value2 = '';
+      }
+
+      // _this.$emit("input", _this.value2);
+      // this.$emit("input", +(+value).toFixed(this.decimalLength));
+
     }
   }
 };
