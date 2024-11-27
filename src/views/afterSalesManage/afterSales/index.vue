@@ -224,6 +224,8 @@
           >导入</el-button>
         <el-button type="primary" plain size="mini" @click="importNewPollExcel"
         >导入新单号</el-button>
+        <el-button type="primary" plain size="mini" @click="afterSalesImport"
+        >售后导入</el-button>
       </div>
       <!--切换表格区 -->
       <el-tabs v-model="activeName" @tab-click="handleClick">
@@ -509,7 +511,7 @@
         <el-form :model="reviewRemarkForm" label-width="80px">
           <el-form-item label="备注内容:" prop="reviewNote">
             <el-select v-model="reviewRemarkForm.bznr" clearable placeholder="请选择备注内容" class="width100">
-              <el-option v-for="(item, index) in remarksList" :key="index" :label="item.label" :value="item.value"></el-option>
+              <el-option v-for="(item, index) in remarksList" :key="index" :label="item.dictLabel" :value="item.dictValue"></el-option>
             </el-select>
           </el-form-item>
           <el-form-item label="审核备注:" prop="reviewNote">
@@ -1591,6 +1593,10 @@
         >
       </span>
     </el-dialog>
+    <!-- 导入新单号 -->
+    <updateNewFollInfo :show.sync="updateNewFollInfoObj.show"></updateNewFollInfo>
+    <!-- 导入售后-->
+    <uploadAfterSales :show.sync="uploadAfterSalesObj.show"></uploadAfterSales>
   </div>
 </template>
 
@@ -1621,10 +1627,10 @@ import {
   getListStoreApiByKey,
   listCurrencyApi
 } from "@/api/pub/pubApi";
-import editableCell
-  from "@/components/PageComponents/editableCell.vue";
+import editableCell from "@/components/PageComponents/editableCell.vue";
 import { getToken } from "@/utils/auth";
-import { handleTableLRMove } from "@/utils/index";
+import updateNewFollInfo from "@/views/afterSalesManage/components/updateNewFollInfo.vue";
+import uploadAfterSales from "@/views/afterSalesManage/components/uploadAfterSales.vue";
 
 // import NProgress from 'nprogress'
 // import 'nprogress/nprogress.css'
@@ -1634,20 +1640,7 @@ import { handleTableLRMove } from "@/utils/index";
 export default {
   data() {
     return {
-      remarksList: [
-        {label: '已退款退库存', value:'1'},
-        {label: "已退款退库存", value:'2'},
-        {label: "仅退运费", value:'3'},
-        {label: "已收款", value:'4'},
-        {label: "已退库存", value:'5'},
-        {label: "仅退产品费", value:'6'},
-        {label: "新单没收费", value:'7'},
-        {label: "重复登记", value:'8'},
-        {label: "已替换单号", value:'9'},
-        {label: "老单未算账", value:'10'},
-        {label: "库存之前退过", value:'11'},
-
-      ], // 备注列表下拉项
+      remarksList: [], // 备注列表下拉项
       tableHeight: 100,
       isSeniorFlg: true, // 是否展开高级搜索
       formLoading: false, // 表单加载
@@ -1866,11 +1859,17 @@ export default {
         failedDetails: []
       },
       fileList: [],
-      isShowImportBtn: true //导入按钮是否显示
+      isShowImportBtn: true, //导入按钮是否显示
+      updateNewFollInfoObj:{
+        show: false
+      }, // 导入新单号弹框
+      uploadAfterSalesObj: {
+        show: false
+      }, // 售后导入-横板
     };
   },
   components:{
-    editableCell
+    editableCell, updateNewFollInfo, uploadAfterSales
   },
   methods: {
     // arraysToStrings(obj) {
@@ -2817,11 +2816,21 @@ export default {
       });
     },
     // 导入新单号
-    importNewPollExcel(){},
+    importNewPollExcel(){
+      this.updateNewFollInfoObj.show = true;
+    },
+    // 售后导入
+    afterSalesImport(){},
     // 财务审核备注修改
     handleChBlur(info, rowItem){
       console.log(info, rowItem);
     },
+    // 字典数据获取
+    getDictData(){
+      this.getDicts('after_sales_audit').then(res=>{
+        this.remarksList = res.data;
+      })
+    }
   },
   computed: {
     statusText() {
@@ -2892,8 +2901,8 @@ export default {
       let str = '';
       if(newVal){
         this.remarksList.forEach(e=>{
-          if(e.value === newVal){
-            str = e.label;
+          if(e.dictValue === newVal){
+            str = e.dictLabel;
           }
         })
         this.reviewRemarkForm.reviewNote = str;
@@ -2908,6 +2917,7 @@ export default {
     this.getReasonOptions();
     this.getList();
     this.handleToggleSenior();
+    this.getDictData();
   },
   mounted(){
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
