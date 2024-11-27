@@ -1685,7 +1685,7 @@ export default {
       storeOptions: [], // 店铺列表下拉数据
       storeOptionsByOrigin: [], // 店铺列表源
       departmentOptions: [
-        { value: "无", label: "无" },
+        { value: "无", label: "无11111" },
         { value: "系统", label: "系统" },
         { value: "物流", label: "物流" },
         { value: "业务维护", label: "业务维护" },
