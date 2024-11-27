@@ -1686,14 +1686,12 @@ export default {
       storeOptionsByOrigin: [], // 店铺列表源
       departmentOptions: [
         { value: "无", label: "无" },
-        { value: "采购", label: "采购" },
+        { value: "系统", label: "系统" },
+        { value: "物流", label: "物流" },
         { value: "业务维护", label: "业务维护" },
-        { value: "业务开发", label: "业务开发" },
-        { value: "订单", label: "订单" },
-        { value: "杭州仓-质检", label: "杭州仓-质检" },
-        { value: "杭州仓-打包", label: "杭州仓-打包" },
-        { value: "东莞仓-质检", label: "东莞仓-质检" },
-        { value: "东莞仓-打包", label: "东莞仓-打包" }
+        { value: "杭州仓库", label: "杭州仓库" },
+        { value: "东莞仓库", label: "东莞仓库" },
+        { value: "订单", label: "订单" }
       ], // 责任部门列表下拉数据
       reasonOptions: [], // 售后原因列表下拉数据
       dateRange1: [], // 登记时间
