@@ -835,7 +835,7 @@
                     >客户自购产品免费补发（扣客户库存）</el-radio
                   >
                   <el-radio v-model="addBaseForm.resendType" :label="4"
-                    >收费补发</el-radio
+                    >收费补发(部分收费)</el-radio
                   >
                 </el-form-item>
               </el-col>
@@ -2849,7 +2849,7 @@ export default {
         case 3:
           return "客户自购产品免费补发（扣客户库存）";
         case 4:
-          return "收费补发";
+          return "收费补发(部分收费)";
       }
     },
     resendFeeTypeText() {
