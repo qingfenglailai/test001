@@ -679,6 +679,18 @@
             </el-form-item>
           </el-col>
         </el-row>
+        <el-row>
+          <el-col :span="24">
+            <el-form-item label="运费利润率">
+              <div style="display: inline-block;">
+                <el-tag  style="margin:0 15px 0 2px;">综合: {{formDate.perProfit}}%</el-tag>
+                <p v-for="(item, i) in countryRateList" :key="i" style="display: inline-block;margin: 0;">
+                  <el-tag style="margin:0 15px 0 2px;">{{ item.countryCn }}: {{ item.profit }}% </el-tag>
+                </p>
+              </div>
+            </el-form-item>
+          </el-col>
+        </el-row>
         <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item class="custom-form-item" label="财务计费渠道">
@@ -1032,6 +1044,7 @@
 import MerchantDialog from "@/views/cw/customer/MerchantDialog";
 import TagChoise from "@/views/cw/tag/TagChoise";
 import SelCustomerDialog from "@/views/cw/customer/SelCustomerDialog";
+import { systemCustomerCountryProfitList } from "@/api/billManage/fixedPrice";
 import {
   customerGetList,
   getCustomer,
@@ -1125,7 +1138,8 @@ export default {
         lessAddBill: "1",
         packMethod: "0",
         declaredPriceCalcMethod: 1,
-        shippingConfigs: [] // 财务计费渠道list
+        shippingConfigs: [], // 财务计费渠道list
+        perProfit: '', //综合利润率
       },
       levelList: [
         { id: 0, name: "新客户" },
@@ -1176,7 +1190,8 @@ export default {
       manBuyerId: [],
       manOrderId: [],
       manCwId: [],
-      manQualityId: []
+      manQualityId: [],
+      countryRateList: [] // 国家利润率
     };
   },
   created() {
@@ -1545,6 +1560,9 @@ export default {
       this.title = "修改客户";
       this.currentId = scope.row.id;
       await this.getAllTpl();
+      await systemCustomerCountryProfitList(scope.row.id).then(res => {
+        this.countryRateList = res.data;
+      });
       await getCustomer(scope.row.id).then(response => {
         this.formDate = response.data;
         this.formDate.weightRegion = this.formDate.weightRegion + "";
