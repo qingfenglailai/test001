@@ -592,7 +592,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item class="custom-form-item" label="运费利率" prop="rate">
+            <el-form-item class="custom-form-item" label="运费利润率" prop="rate">
               <el-input
                 type="number"
                 v-model="formDate.rate"
@@ -681,7 +681,7 @@
         </el-row>
         <el-row v-if="this.title == '修改客户'">
           <el-col :span="24">
-            <el-form-item label="运费利润率">
+            <el-form-item label="平均利润率">
               <div style="display: inline-block;">
                 <el-tag  style="margin:0 15px 0 2px;">综合: {{formDate.perProfit}}%</el-tag>
                 <p v-for="(item, i) in countryRateList" :key="i" style="display: inline-block;margin: 0;">
