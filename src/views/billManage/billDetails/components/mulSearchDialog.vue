@@ -1,6 +1,6 @@
 <template>
   <el-dialog
-    title="批量搜索"
+    :title="mulTitle"
     :visible="show"
     :before-close="close"
     width="500px"
@@ -30,7 +30,11 @@
 export default {
   name: "EditDialog",
   props: {
-    show: Boolean
+    show: Boolean,
+    mulTitle: {
+      type: String,
+      default: "批量查询"
+    }
   },
   data() {
     return {

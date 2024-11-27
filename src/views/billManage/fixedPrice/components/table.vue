@@ -152,14 +152,14 @@
               <!-- 运费试算 * (1 + 利润率 %) / 汇率 ) -->
               <p>{{ editInfo.shipCalc }} * (1 + {{ editInfo.shippingCostProfit }} %) /
               {{ scope.row.rate }}</p>
-              <p>
+              <!-- <p>
                 利润率：
                 <el-input v-if="scope.row.isEditing" size="mini" style="width: 80px;text-align: center!important;"
                   v-model="editInfo.shippingCostProfit" type="number" @input="updateShippingCost(scope.row)"
                   @blur="updateShippingCost(scope.row)"></el-input>
                 <span v-else>{{ scope.row.shippingCostProfit }}</span>
                 <span>%</span>
-              </p>
+              </p> -->
               <p>
                 汇率：{{ scope.row.rate }}
               </p>
@@ -169,11 +169,11 @@
                 <span class="afterChange" v-if="scope.row.shippingCostChange!=null">改为：{{ scope.row.shippingCostChange }}</span></p>
               <p v-if="scope.row.shippingCostChange==null">{{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfit }} %) / {{ scope.row.rate }}</p>
               <p v-if="scope.row.shippingCostChange!=null">{{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfitChange }} %) / {{ scope.row.rate }}</p>
-              <p>
+              <!-- <p>
                 利润率：
                 <span>{{ scope.row.shippingCostProfit }} %
                   <span class="afterChange" v-if="scope.row.shippingCostProfitChange!=null"> 改为：{{ scope.row.shippingCostProfitChange }} %</span></span>
-              </p>
+              </p> -->
               <p>
                 汇率：{{ scope.row.rate }}
               </p>
@@ -183,7 +183,12 @@
       </el-table-column>
       <el-table-column label="运费利润率" align="center" prop="totalCost">
         <template slot-scope="scope">
-          {{ scope.row.shippingCostProfit }} %
+          <el-input v-if="scope.row.isEditing" size="mini" style="width: 80px;text-align: center!important;"
+                  v-model="editInfo.shippingCostProfit" type="number" @input="updateShippingCost(scope.row)"
+                  @blur="updateShippingCost(scope.row)"></el-input>
+                <span v-else>{{ scope.row.shippingCostProfit }}</span>
+                <span>%</span>
+          <span class="afterChange" v-if="scope.row.shippingCostProfitChange!=null"> 改为：{{ scope.row.shippingCostProfitChange }} %</span></span>
         </template>
       </el-table-column>
       <el-table-column label="客户平均利润率" align="center" prop="totalCost">

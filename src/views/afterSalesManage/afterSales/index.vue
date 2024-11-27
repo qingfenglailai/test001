@@ -184,7 +184,7 @@
         ></el-date-picker>
       </el-form-item>
 
-      <el-form-item >
+      <el-form-item>
         <el-button
           type="primary"
           icon="el-icon-search"
@@ -740,9 +740,9 @@
                   <el-input
                     v-else
                     v-model="addBaseForm.originalTrackNo"
+                    @blur="originalTrackNoBlur"
                     size="small"
                     clearable
-                    @blur="originalTrackNoBlur"
                     placeholder="请输入物流单号"
                     style="width: 250px"
                   ></el-input>
@@ -894,6 +894,39 @@
               v-if="
                 visibleType !== 'add' &&
                 visibleType !== 'toBeConfirmed' &&
+                addBaseForm.type == 'Resend'
+              "
+            >
+              <el-col :span="10">
+                <el-form-item label="补发类型:" prop="resendType">
+                  <span>{{ resendTypeText }}</span>
+                </el-form-item>
+              </el-col>
+              <el-col :span="10">
+                <el-form-item label="补发费用:" prop="resendType">
+                  <span style="margin-right: 20px">{{
+                    resendFeeTypeText
+                  }}</span>
+                </el-form-item>
+                <el-form-item  v-if="addBaseForm.resendType == 4" >
+                  <el-input
+                    style="
+                      display: inline-block;
+                      width: 100px;
+                      margin-right: 4px;
+                    "
+                    size="small"
+                    :disabled="true"
+                    v-model="addBaseForm.resendFee"
+                  ></el-input>
+                  <span>{{ addBaseForm.resendFeeCurrency }}</span>
+                </el-form-item>
+              </el-col>
+            </el-row>
+            <!-- <el-row
+              v-if="
+                visibleType !== 'add' &&
+                visibleType !== 'toBeConfirmed' &&
                 addBaseForm.resendType == 4
               "
             >
@@ -919,20 +952,7 @@
                   <span>{{ addBaseForm.resendFeeCurrency }}</span>
                 </el-form-item>
               </el-col>
-            </el-row>
-            <el-row
-              v-if="
-                visibleType !== 'add' &&
-                visibleType !== 'toBeConfirmed' &&
-                addBaseForm.type == 'Resend'
-              "
-            >
-              <el-col :span="20">
-                <el-form-item label="补发类型:" prop="resendType">
-                  <span>{{ resendTypeText }}</span>
-                </el-form-item>
-              </el-col>
-            </el-row>
+            </el-row> -->
             <el-row v-show="addBaseForm.type == 'Refund'">
               <el-col :span="20">
                 <el-form-item label="退款类型:" prop="refundType">
@@ -1923,12 +1943,13 @@ export default {
     // 店铺远程检索
     remoteMethod(query) {
       if (query !== "") {
-        if(this.storeOptionsByOrigin.length > 0){
-          this.storeOptions =  this.storeOptionsByOrigin.filter(item => item.codeName.toLowerCase().includes(query.toLowerCase()))
-        }else {
+        if (this.storeOptionsByOrigin.length > 0) {
+          this.storeOptions = this.storeOptionsByOrigin.filter(item =>
+            item.codeName.toLowerCase().includes(query.toLowerCase())
+          );
+        } else {
           this.storeOptions = [];
         }
-
       } else {
         this.storeOptions = [];
       }
@@ -2021,7 +2042,7 @@ export default {
     // 新增售后单
     addAfterSalesOrders() {
       this.resetForm("baseInfoRuleFormRef");
-      Object.assign(this.addBaseForm,   {
+      Object.assign(this.addBaseForm, {
         address: "",
         afterSaleOrderNo: "",
         deptTo: "",
@@ -2049,7 +2070,7 @@ export default {
         resendFeeCurrency: "USD",
         hasOriginalTrack: false,
         originalTrackNo: ""
-      })
+      });
 
       // this.addBaseForm.note = "";
       // this.addBaseForm.address = "";
@@ -2338,25 +2359,31 @@ export default {
       if (params.ids.length == 0 && !result) {
         this.$message.warning("请选择要导出的售后");
       } else {
-        that.$confirm("是否确认导出相关售后单?", {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
-        type: "warning"
-      }).then(function () {
-          exportAfterSalesApi(params).then(res => {
-          that.exportFile(res, "售后单导出.xlsx", "application/vnd.ms-excel");
-          that.queryParams.ids = [];
-        });
-      }).catch(() => {
-          this.$message({
-            type: 'info',
-            message: '已取消操作'
+        that
+          .$confirm("是否确认导出相关售后单?", {
+            confirmButtonText: "确定",
+            cancelButtonText: "取消",
+            type: "warning"
+          })
+          .then(function () {
+            exportAfterSalesApi(params)
+              .then(res => {
+                that.exportFile(
+                  res,
+                  "售后单导出.xlsx",
+                  "application/vnd.ms-excel"
+                );
+                that.queryParams.ids = [];
+              })
+              .catch(() => {
+                this.$message({
+                  type: "info",
+                  message: "已取消操作"
+                });
+                that.queryParams.ids = [];
+              });
           });
-          that.queryParams.ids = [];
-        });
       }
-
-
     },
     // 导入
     importExcel() {
@@ -2450,9 +2477,12 @@ export default {
         this.operationLogList = res.data.orderAfterSaleLogDTOS;
         this.relatedDocumentsList = res.data.orderAfterSaleAboutDTOS;
 
-        if(res.data.storeId){
-          if(!this.storeOptions.some(obj => obj.id === res.data.storeId)){
-            this.storeOptions.push({id: res.data.storeId, codeName: res.data.storeCodeName});
+        if (res.data.storeId) {
+          if (!this.storeOptions.some(obj => obj.id === res.data.storeId)) {
+            this.storeOptions.push({
+              id: res.data.storeId,
+              codeName: res.data.storeCodeName
+            });
           }
         }
       });
@@ -2538,14 +2568,13 @@ export default {
         }
       });
       getCustomerByStoreId(storeId).then(res => {
-        if(res.data == null){
-          this.addBaseForm.merchantCode = '';
-          this.addBaseForm.merchantId = ''
+        if (res.data == null) {
+          this.addBaseForm.merchantCode = "";
+          this.addBaseForm.merchantId = "";
         } else {
           this.addBaseForm.merchantCode = res.data.cusCode;
           this.addBaseForm.merchantId = res.data.id;
         }
-
       });
       this.getCurrencyOptions(storeId);
     },
@@ -2913,22 +2942,22 @@ export default {
   },
   created() {
     this.getMerchantOptions();
-    this.getStoreOptions()
+    this.getStoreOptions();
     this.getReasonOptions();
     this.getList();
     this.handleToggleSenior();
     this.getDictData();
   },
-  mounted(){
+  mounted() {
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
     // 动态根据当前屏幕大小计算表格
-    window.onresize = ()=>{
+    window.onresize = () => {
       this.$nextTick(() => {
         let hnum = this.$refs.queryForm.$el.offsetHeight;
         this.tableHeight = `calc(100vh - ${266 + hnum}px)`;
         this.$refs.mainTableRef.doLayout();
       });
-    }
+    };
   }
 };
 </script>
