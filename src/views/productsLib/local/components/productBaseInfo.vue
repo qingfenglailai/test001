@@ -43,7 +43,9 @@
               size="small"
               placeholder="请输入款式编码"
               v-model="formData.styleCode"
-            ></el-input>
+            >
+              <template slot="prepend">{{ getDictLabel(formData.bindMerchantId, customerList, 'id','cusCode' ) }}</template>
+            </el-input>
           </el-form-item>
         </el-col>
         <el-col :span="12">
@@ -52,6 +54,7 @@
               v-model="formData.bindMerchantId"
               placeholder="请选择客户"
               class="select"
+              clearable
               filterable
               size="small"
             >
