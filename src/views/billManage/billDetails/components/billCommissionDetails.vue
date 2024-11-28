@@ -14,6 +14,7 @@
           v-model="queryParams.cusIds"
           placeholder="请选择客户"
           clearable
+          collapse-tags
           multiple
           filterable
           size="small"
@@ -31,6 +32,7 @@
           v-model="queryParams.cusIdFroms"
           placeholder="请选择客户"
           clearable
+          collapse-tags
           multiple
           filterable
           size="small"
@@ -85,6 +87,8 @@
           size="small"
           v-model="queryParams.billBy"
           filterable
+          class="inpsele-search-width"
+          collapse-tags
           multiple
           clearable
         >

@@ -13,6 +13,7 @@
           placeholder="请选择客户"
           clearable
           multiple
+          collapse-tags
           filterable
           size="small"
         >
@@ -61,6 +62,8 @@
           size="small"
           filterable
           multiple
+          class="inpsele-search-width"
+          collapse-tags
         >
           <el-option
             v-for="item in storeOptions"
@@ -144,22 +147,6 @@
           </div>
         </div>
       </el-form-item>
-      <el-form-item
-        v-if="isSeniorFlg"
-        label-width="100px"
-        label="是否首次出单"
-        prop="isFirstAppear"
-      >
-        <el-select
-          v-model="queryParams.isFirstAppear"
-          placeholder="请选择"
-          clearable
-          size="small"
-        >
-          <el-option label="是" value="1"></el-option>
-          <el-option label="否" value="0"></el-option>
-        </el-select>
-      </el-form-item>
       <el-form-item label="国家" prop="countryCodes">
         <el-select
           v-model="queryParams.countryCodes"
@@ -168,6 +155,7 @@
           :filter-method="countryDataFilter"
           clearable
           multiple
+          collapse-tags
           filterable
         >
           <el-option
@@ -183,12 +171,30 @@
           </el-option>
         </el-select>
       </el-form-item>
+      <el-form-item
+        label-width="80px"
+        label="是否有货"
+        prop="hasGoods"
+        v-if="isSeniorFlg"
+      >
+        <el-select
+          v-model="queryParams.hasGoods"
+          placeholder="请选择"
+          clearable
+          size="small"
+        >
+          <el-option label="是" value="1"></el-option>
+          <el-option label="否" value="0"></el-option>
+        </el-select>
+      </el-form-item>
       <el-form-item label="运费模板" prop="shipTplIds" v-if="isSeniorFlg">
         <el-select
           v-model="queryParams.shipTplIds"
           placeholder="请选择运费模板"
           clearable
           multiple
+          collapse-tags
+          class="inpsele-search-width"
           filterable
           size="small"
         >
@@ -206,6 +212,8 @@
           placeholder="请选择发货方式"
           clearable
           multiple
+          class="inpsele-search-width"
+          collapse-tags
           filterable
           size="small"
         >
@@ -228,6 +236,8 @@
           v-model="queryParams.types"
           placeholder="请选择结算类型"
           multiple
+          collapse-tags
+          class="inpsele-search-width"
           clearable
           filterable
           size="small"
@@ -249,7 +259,7 @@
         </el-select>
       </el-form-item>
       <el-form-item
-        label-width="100px"
+        label-width="80px"
         label="结算情况"
         prop="billAbnormal"
         v-if="isSeniorFlg"
@@ -270,6 +280,7 @@
           v-model="queryParams.billBy"
           filterable
           multiple
+          collapse-tags
           clearable
         >
           <el-option
@@ -281,13 +292,13 @@
         </el-select>
       </el-form-item>
       <el-form-item
-        label-width="100px"
-        label="是否有货"
-        prop="hasGoods"
         v-if="isSeniorFlg"
+        label-width="100px"
+        label="是否首次出单"
+        prop="isFirstAppear"
       >
         <el-select
-          v-model="queryParams.hasGoods"
+          v-model="queryParams.isFirstAppear"
           placeholder="请选择"
           clearable
           size="small"
@@ -1057,7 +1068,7 @@ export default {
         show: false
       },
       updateOrderDialogData: {
-        show: false        
+        show: false
       },
       createBillDialogData: {
         show: false,
