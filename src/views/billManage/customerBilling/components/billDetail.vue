@@ -98,20 +98,17 @@
       v-loading="loading"
       :data="tableData"
       ref="tableRef"
-      :height="tableHeight"
     >
       <el-table-column
         label="账单批次号"
         align="center"
         prop="hhh"
-        width="120"
         :show-overflow-tooltip="true"
       />
       <el-table-column
         label="账单时间"
         align="center"
         prop="hhh"
-        width="160"
         :show-overflow-tooltip="true"
       />
       <el-table-column
@@ -125,49 +122,42 @@
         label="账单类型"
         align="center"
         prop="hhh"
-        width="150"
         :show-overflow-tooltip="true"
       />
       <el-table-column
         label="账单明细数"
         align="center"
         prop="hhh"
-        width="120"
         :show-overflow-tooltip="true"
       />
       <el-table-column
         label="账单币种"
         align="center"
         prop="hhh"
-        width="120"
         :show-overflow-tooltip="true"
       />
       <el-table-column
         label="账单总金额"
         align="center"
         prop="hhh"
-        width="120"
         :show-overflow-tooltip="true"
       />
       <el-table-column
         label="产品费"
         align="center"
         prop="hhh"
-        width="120"
         :show-overflow-tooltip="true"
       />
       <el-table-column
         label="运费"
         align="center"
         prop="hhh"
-        width="120"
         :show-overflow-tooltip="true"
       />
       <el-table-column
         label="对账单财务"
         align="center"
         prop="hhh"
-        width="120"
         :show-overflow-tooltip="true"
       />
       <el-table-column
@@ -179,10 +169,10 @@
       />
       <el-table-column label="操作">
         <template slot-scope="{ row }">
-          <el-button type="text" size="mini" @click="lookDetail(row)"
+          <el-button type="text" size="mini" @click="lookDetail(row.billGroupNo)"
             >查看明细</el-button
           >
-          <el-button type="text" size="mini" @click="cancel(row)"
+          <el-button type="text" size="mini" @click="cancel(row.billGroupNo)"
             >取消</el-button
           >
         </template>
@@ -207,8 +197,12 @@ export default {
         size: 10,
         cusIds: []
       },
-      tableData: [],
-      tableHeight: 100,
+      tableData: [
+        {billGroupNo:1, },
+        {billGroupNo:2, },
+        {billGroupNo:3, },
+      ],
+      tableHeight: 120,
       merchantOptions: [],
       cloneQueryParams: {},
       multipleSelection: [],
@@ -233,8 +227,21 @@ export default {
         this.merchantOptions = res.data;
       });
     },
-    lookDetail() {},
-    cancel() {}
+    lookDetail(id) {
+      this.$router.push({
+        path: "/Bill/BillDetails",
+        query: { id }
+      });
+    },
+    cancel(id) {
+      this.$confirm("是否确认取消该账单?", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      }).then(() => {
+        // this.$message.success("取消成功");
+      });
+    }
   },
   mounted() {
     this.getMerchantOptions();
