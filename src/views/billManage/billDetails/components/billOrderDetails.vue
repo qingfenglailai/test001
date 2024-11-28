@@ -5,7 +5,7 @@
       ref="queryForm"
       :inline="true"
       class="formbox-sty"
-      label-width="80px"
+      label-width="70px"
     >
       <el-form-item label="客户" prop="cusIds">
         <el-select
@@ -172,7 +172,6 @@
         </el-select>
       </el-form-item>
       <el-form-item
-        label-width="80px"
         label="是否有货"
         prop="hasGoods"
         v-if="isSeniorFlg"
@@ -274,7 +273,7 @@
           <el-option label="结算失败" value="0"></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="对账财务" label-width="80px" v-if="isSeniorFlg">
+      <el-form-item label="对账财务"  v-if="isSeniorFlg">
         <el-select
           size="small"
           v-model="queryParams.billBy"
