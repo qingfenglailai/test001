@@ -1509,7 +1509,7 @@ export default {
   font-size: 14px;
   color: #606266;
   font-weight: 700;
-  width: 100px;
+  width: 103px;
   display: inline-block;
   text-align: right;
 }
