@@ -159,14 +159,33 @@ export function updateTrackNoApi(data) {
   })
 }
 
+// 下载新单号模板
+export function downloadNewNumberTemplate(formData) {
+  return request({
+    url: `/admin/afterSale/downloadNewNumberTemplate`,
+    method: 'post',
+    data: formData,
+    responseType: "blob"
+  })
+}
+
 // 导入新单号 inputNewNumber
 export function importNewNumber(formData) {
   return request({
-    url: `/admin/afterSale/inputNewNumber`,
+    url: `/admin/afterSale/importNewNumber`,
     method: 'post',
     data: formData,
-    // headers: {
-    //   'Content-Type': 'multipart/form-data' // 设置请求头
-    // },
+    headers: {
+      'Content-Type': 'multipart/form-data' // 设置请求头
+    },
+  })
+}
+
+// 批量更新标发状态
+export function updateFulfillStatus(data) {
+  return request({
+    url: `/admin/afterSale/updateFulfillStatus`,
+    method: 'post',
+    data,
   })
 }

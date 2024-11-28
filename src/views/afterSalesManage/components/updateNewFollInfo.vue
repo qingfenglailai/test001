@@ -62,8 +62,7 @@
   </el-dialog>
 </template>
 <script>
-import {productLocalDownBillInfoTemplate } from "@/api/productLib/index";
-import { importNewNumber } from "@/api/afterSalesManage/afterSales";
+import { importNewNumber, downloadNewNumberTemplate } from "@/api/afterSalesManage/afterSales";
 export default {
   name: "updateQuotationInformation",
   props: {
@@ -101,8 +100,8 @@ export default {
   methods: {
     // 下载指定模板
     handleExcelOutEx(){
-      productLocalDownBillInfoTemplate().then(res=>{
-        this.exportFile(res, "本地产品库报价模板.xlsx", "application/vnd.ms-excel");
+      downloadNewNumberTemplate().then(res=>{
+        this.exportFile(res, "售后新单号模板模板.xlsx", "application/vnd.ms-excel");
       })
     },
 

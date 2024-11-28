@@ -132,6 +132,18 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="标发状态" prop="fulfillStatus" v-if="isSeniorFlg">
+        <el-select
+          v-model="queryParams.fulfillStatus"
+          placeholder="请选择标发状态"
+          clearable
+          size="small"
+        >
+          <el-option v-for="(item, index) in  fulfillStatusOptions" :key="index"
+              :label="item.dictLabel"
+              :value="item.dictValue"></el-option>
+        </el-select>
+      </el-form-item>
       <el-form-item label="售后原因" prop="reason" v-if="isSeniorFlg">
         <el-select
           v-model="queryParams.reason"
@@ -224,7 +236,7 @@
           >导入</el-button>
         <el-button type="primary" plain size="mini" @click="importNewPollExcel"
         >导入新单号</el-button>
-        <el-button type="primary" plain size="mini" @click="afterSalesImport"
+        <el-button type="primary" plain size="mini" style="display: none;" @click="afterSalesImport"
         >售后导入</el-button>
       </div>
       <!--切换表格区 -->
@@ -327,20 +339,20 @@
         <template slot-scope="scope">
           <div
             v-if="!scope.row.isEditing"
-            style="color: #409eff; cursor: pointer"
-          >
+            style="color: #409eff; cursor: pointer;">
             <span
               style="text-decoration: underline"
               @click="toTrack(scope.row.trackNo)"
-              >{{ scope.row.trackNo }}</span
-            >
+              >{{ scope.row.trackNo }}</span>
             <i
               v-show="scope.row.status == '1' || scope.row.status == '2'"
               style="margin-left: 6px"
               class="el-icon-edit-outline"
-              @click="toggleEditMode(scope.row)"
-            ></i>
-          </div>
+              @click="toggleEditMode(scope.row)"></i>
+            <img :src="fulFillImgObj[scope.row.fulfillStatus]" alt="" v-if="['Redo', 'Resend'].includes(scope.row.type) && scope.row.fulfillStatus"
+                 :title="scope.row.fulfillStatus === 'FF'?scope.row.fulfillFailedReason:''" class="imgfulfillbox">
+
+           </div>
           <el-input
             v-else
             size="mini"
@@ -427,8 +439,14 @@
             size="mini"
             type="text"
             @click="singleExamine(scope.row.id)"
-            >审核</el-button
-          >
+            >审核</el-button>
+
+          <el-button
+           v-if="['Redo', 'Resend'].includes(scope.row.type) && ['FF'].includes(scope.row.fulfillStatus)"
+            size="mini"
+            type="text"
+            @click="manualLabeling(scope.row)"
+          >手动标发</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -1617,6 +1635,27 @@
     <updateNewFollInfo :show.sync="updateNewFollInfoObj.show"></updateNewFollInfo>
     <!-- 导入售后-->
     <uploadAfterSales :show.sync="uploadAfterSalesObj.show"></uploadAfterSales>
+    <!--标发状态-->
+    <el-dialog
+      :visible.sync="fulFillModelInfo.show"
+      :width="fulFillModelInfo.width"
+      :title="fulFillModelInfo.title"
+      :close-on-click-modal="false"
+      @close="handleManualLabelingSubmit(false)"
+    >
+      <el-form ref="form" :model="fulFillModelInfo.formData" label-width="80px">
+        <el-form-item>
+          <el-radio-group v-model="fulFillModelInfo.formData.changedFulfillStatus">
+            <el-radio :label="'DF'">暂不处理</el-radio>
+            <el-radio :label="'FS'">标发成功</el-radio>
+          </el-radio-group>
+        </el-form-item>
+      </el-form>
+      <div class="fulfillbox-footer">
+        <el-button type="primary" size="mini" @click="handleManualLabelingSubmit(true)">确 定</el-button>
+        <el-button size="mini" @click="handleManualLabelingSubmit(false)">取 消</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -1639,7 +1678,8 @@ import {
   confirmAfterSalesApi,
   importExcelApi,
   downloadExcelApi,
-  updateTrackNoApi
+  updateTrackNoApi,
+  updateFulfillStatus
 } from "@/api/afterSalesManage/afterSales";
 import {
   listMerchantApi,
@@ -1660,6 +1700,22 @@ import uploadAfterSales from "@/views/afterSalesManage/components/uploadAfterSal
 export default {
   data() {
     return {
+      fulFillModelInfo:{
+        show: false,
+        title: '手动处理标发',
+        width: '30%',
+        formData: {
+          changedFulfillStatus: ''
+        },
+        rowItem: null,
+      }, // 标发处理弹框信息
+      fulfillStatusOptions: [], // 标发状态下拉列表
+      fulFillImgObj:{
+        "WF": require('../../../assets/images/afterSalesManageStatus/afiocn_wait.png'), //等待标发
+        "FS": require('../../../assets/images/afterSalesManageStatus/aficon_success.png'), //标发成功
+        "FF": require('../../../assets/images/afterSalesManageStatus/aficon_err.png'), //标发失败
+        "DF": require('../../../assets/images/afterSalesManageStatus/aficon_nyet.png'), //不处理
+      },
       remarksList: [], // 备注列表下拉项
       tableHeight: 100,
       isSeniorFlg: true, // 是否展开高级搜索
@@ -1684,7 +1740,8 @@ export default {
         type: "",
         codeType: "outerOrderNo", // 搜索选择单号类型传值字段
         codeValue: "",
-        status: "" // 列表状态
+        status: "", // 列表状态
+        fulfillStatus: "" //标发状态
       },
       cloneQueryParams: {},
       selectNumLabel: "平台交易单号", // 搜索选择单号label值
@@ -2274,6 +2331,7 @@ export default {
       this.reviewRemarkForm.reviewNote = "";
       this.reviewRemarkForm.ids = id;
       this.examineVisible = true;
+      this.reviewRemarkForm.bznr = '';
     },
     //批量审核
     mulExamine() {
@@ -2286,6 +2344,7 @@ export default {
       } else {
         this.reviewRemarkForm.ids = this.multipleSelection.join(",");
         this.examineVisible = true;
+        this.reviewRemarkForm.bznr = '';
       }
     },
     // 详情入口财务审核
@@ -2848,15 +2907,51 @@ export default {
       this.updateNewFollInfoObj.show = true;
     },
     // 售后导入
-    afterSalesImport(){},
+    afterSalesImport(){
+      this.uploadAfterSalesObj.show = true;
+    },
     // 财务审核备注修改
     handleChBlur(info, rowItem){
       console.log(info, rowItem);
     },
+    // 手动标发
+    manualLabeling(row){
+      this.fulFillModelInfo.show = true;
+      this.fulFillModelInfo.rowItem = row;
+    },
+    handleManualLabelingSubmit(flag){
+      if(flag){
+        if(!this.fulFillModelInfo.formData.changedFulfillStatus){
+          this.$message.warning("请选择标发状态");
+          return;
+        }
+        let params = {
+          ids: [this.fulFillModelInfo.rowItem.id],
+          ...this.fulFillModelInfo.formData
+        }
+        updateFulfillStatus(params).then(res=>{
+          this.$message.success("手动标发成功");
+          this.handleManualLabelingSubmit(false);
+          this.getList();
+        }).catch(err=>{
+          this.$message.error(JSON.stringify(err));
+          this.handleManualLabelingSubmit(false);
+        })
+      }else {
+        this.fulFillModelInfo.rowItem = null;
+        this.fulFillModelInfo.formData.changedFulfillStatus = '';
+        this.fulFillModelInfo.show = false;
+      }
+    },
     // 字典数据获取
     getDictData(){
+      // 备注内容
       this.getDicts('after_sales_audit').then(res=>{
         this.remarksList = res.data;
+      })
+      // 标发状态
+      this.getDicts('fulfill_status').then(res=>{
+        this.fulfillStatusOptions = res.data;
       })
     }
   },
@@ -3067,5 +3162,17 @@ export default {
   .el-form-item {
     margin-bottom: 5px !important;
   }
+}
+.imgfulfillbox{
+  width: 12px;
+  height: 12px;
+  margin-left: 5px;
+}
+.fulfillbox-footer{
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 10px;
+  float: right;
+  text-align: right;
 }
 </style>
