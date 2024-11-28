@@ -1691,7 +1691,8 @@ export default {
         { value: "业务维护", label: "业务维护" },
         { value: "杭州仓库", label: "杭州仓库" },
         { value: "东莞仓库", label: "东莞仓库" },
-        { value: "订单", label: "订单" }
+        { value: "订单", label: "订单" },
+        { value: "质量原因", label: "质量原因" },
       ], // 责任部门列表下拉数据
       reasonOptions: [], // 售后原因列表下拉数据
       dateRange1: [], // 登记时间
