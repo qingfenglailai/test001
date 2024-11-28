@@ -44,7 +44,6 @@
               placeholder="请输入款式编码"
               v-model="formData.styleCode"
             >
-              <template slot="prepend">{{ getDictLabel(formData.bindMerchantId, customerList, 'id','cusCode' ) }}</template>
             </el-input>
           </el-form-item>
         </el-col>
