@@ -191,7 +191,7 @@
       <el-table-column label="客户平均利润率" align="center" prop="totalCost" width="140">
         <template slot-scope="scope">
           {{ parseFloat(scope.row.perProfit).toFixed(2) }} %<br/>
-          <el-link type="primary" @click="showProfit(scope.row.cusId)">国家平均利润率</el-link>
+          <el-link type="primary" @click="showProfit(scope.row.cusId)">各国平均</el-link>
         </template>
       </el-table-column>
       <el-table-column label="总费用" align="center" width="140" prop="totalCost">
