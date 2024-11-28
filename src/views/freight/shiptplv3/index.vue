@@ -380,7 +380,7 @@
           <el-tab-pane label="更新" name="update">
             <el-form label-width="120px">
               <el-form-item class="custom-form-item" label="选择模板" prop="name">
-                <el-select v-model="importDate.id" placeholder="请选择模板">
+                <el-select v-model="importDate.id" placeholder="请选择模板" filterable clearable>
                   <el-option v-for="item in importTplList" :key="item.id"
                     :label="item.name" :value="item.id">
                   </el-option>
