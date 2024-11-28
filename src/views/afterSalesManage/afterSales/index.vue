@@ -52,6 +52,7 @@
           v-model="queryParams.type"
           placeholder="请选择售后类型"
           clearable
+          collapse-tags
           size="small"
           filterable
           multiple
@@ -173,6 +174,7 @@
           clearable
           size="small"
           multiple
+          collapse-tags
           filterable
         >
           <el-option
