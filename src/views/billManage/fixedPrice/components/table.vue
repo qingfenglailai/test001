@@ -33,9 +33,6 @@
       <el-table-column label="id" prop="id" min-width="200px" show-overflow-tooltip>
       </el-table-column>
       <el-table-column label="客户" prop="cusName" min-width="140px" show-overflow-tooltip>
-        <template slot-scope="scope">
-          <el-link type="primary" @click="showProfit(scope.row.cusId)">{{ scope.row.cusName }}</el-link>
-        </template>
       </el-table-column>
       <el-table-column label="商品信息" prop="productInfo" min-width="140px" show-overflow-tooltip>
         <template slot-scope="scope">
@@ -191,9 +188,10 @@
           <span class="afterChange" v-if="scope.row.shippingCostProfitChange!=null"> 改为：{{ scope.row.shippingCostProfitChange }} %</span></span>
         </template>
       </el-table-column>
-      <el-table-column label="客户平均利润率" align="center" prop="totalCost">
+      <el-table-column label="客户平均利润率" align="center" prop="totalCost" width="140">
         <template slot-scope="scope">
-          {{ parseFloat(scope.row.perProfit).toFixed(2) }} %
+          {{ parseFloat(scope.row.perProfit).toFixed(2) }} %<br/>
+          <el-link type="primary" @click="showProfit(scope.row.cusId)">国家平均利润率</el-link>
         </template>
       </el-table-column>
       <el-table-column label="总费用" align="center" width="140" prop="totalCost">
@@ -268,7 +266,7 @@
             <th width="150">平均利润率</th>
           </tr>
           <tr v-for="(item, i) in countryProfitList" :key="i">
-            <td>{{ item.countryCode }}</td>
+            <td>{{ item.countryCode }}-{{ item.countryCn }}</td>
             <td>{{ item.profit }}</td>
           </tr>
         </table>
