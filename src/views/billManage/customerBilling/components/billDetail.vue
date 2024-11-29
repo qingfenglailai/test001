@@ -227,10 +227,11 @@ export default {
         this.merchantOptions = res.data;
       });
     },
-    lookDetail(id) {
+    lookDetail(No) {
+      console.log(No,'账单批次号 ');
       this.$router.push({
         path: "/Bill/BillDetails",
-        query: { id }
+        query: { No }
       });
     },
     cancel(id) {
@@ -254,7 +255,7 @@ export default {
       //   this.$refs.tableRef.doLayout();
       // })
     };
-  }
+  },
 };
 </script>
 
