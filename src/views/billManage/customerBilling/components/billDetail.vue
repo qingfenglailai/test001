@@ -198,9 +198,9 @@ export default {
         cusIds: []
       },
       tableData: [
-        {billGroupNo:1, },
-        {billGroupNo:2, },
-        {billGroupNo:3, },
+        {billGroupNo:'Send241129174052', },
+        {billGroupNo:'Send241129174141', },
+        {billGroupNo:'Send241129174154', },
       ],
       tableHeight: 120,
       merchantOptions: [],
@@ -228,7 +228,6 @@ export default {
       });
     },
     lookDetail(No) {
-      console.log(No,'账单批次号 ');
       this.$router.push({
         path: "/Bill/BillDetails",
         query: { No }

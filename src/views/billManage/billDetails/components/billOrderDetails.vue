@@ -1458,7 +1458,12 @@ export default {
         this.tableHeight = `calc(100vh - ${323 + hnum}px)`;
         this.$refs.mainTableRef.doLayout();
       });
-    }
+    },
+    getRouteParams(){
+      this.queryParams.orderNoType = '7'
+      this.queryParams.number = this.$route.query.No
+      this.handleQuery()
+    },
   },
 
   mounted() {
@@ -1484,6 +1489,9 @@ export default {
         return parseFloat(totalFee.toFixed(2));
       });
     }
+  },
+  watch:{
+    '$route': 'getRouteParams'
   },
 
   created() {
