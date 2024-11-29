@@ -928,7 +928,7 @@
                     resendFeeTypeText
                   }}</span>
                 </el-form-item>
-                <el-form-item  v-if="addBaseForm.resendType == 4" >
+                <el-form-item  v-if="addBaseForm.resendFeeType == 4" >
                   <el-input
                     style="
                       display: inline-block;
