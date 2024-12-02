@@ -8,13 +8,13 @@
     width="800px"
   >
     <div class="tips">
-      注意：请通过下载指定excel模板《<el-link type="primary" @click="handleExcelOutEx">售后导入模板</el-link>》导入
+      注意：请按照异常订单导出-横板格式导入
     </div>
     <el-form
       ref="form"
       :model="formData"
       :rules="rules"
-      label-width="80px"
+      label-width="86px"
       class="form"
     >
       <el-row :gutter="12">
@@ -22,7 +22,7 @@
           <el-form-item label="售后类型" prop="type">
           <el-select
             v-model="formData.type" class="width100"
-            placeholder="请选择售后类型"
+            placeholder="请选择售后类型" @change="handleTypeChange"
             clearable size="small" filterable>
             <el-option
               v-for="item in typeOptions"
@@ -63,6 +63,54 @@
             </el-select>
           </el-form-item>
         </el-col>
+        <!--Refund 退款类型-->
+        <el-col :span="24" v-if="formData.type === 'Refund'">
+          <el-form-item label="退款类型:" prop="refundType">
+            <el-radio-group v-model="formData.refundType">
+              <el-radio v-for="(item, index) in afterRefundTypeList" :key="index"
+                        style="margin-bottom: 5px;"
+                :label="item.dictValue">{{ item.dictLabel }}</el-radio>
+            </el-radio-group>
+          </el-form-item>
+        </el-col>
+        <!--Redelivery 重派费用-->
+        <el-col :span="12" v-if="formData.type === 'Redelivery'">
+          <el-form-item label="重派费用:" prop="redeliveryFee">
+          <el-input
+            v-model.number="formData.redeliveryFee"
+            size="small"
+            placeholder="请输入重派费">
+            <template slot="append">USD</template>
+          </el-input>
+          </el-form-item>
+        </el-col>
+        <!-- Resend 补发类型 -->
+        <el-col :span="24" v-if="formData.type === 'Resend'">
+          <el-form-item label="补发类型:" prop="resendType">
+            <el-radio-group v-model="formData.resendType" @input="formData.resendFeeType = ''">
+              <el-radio v-for="(item, index) in afterReissueTypeList" :key="index"
+                        style="margin-bottom: 5px;"
+                        :label="item.dictValue">{{ item.dictLabel }}</el-radio>
+            </el-radio-group>
+          </el-form-item>
+        </el-col>
+        <!-- Resend 补发类型 部分补发 -->
+        <el-col :span="24" v-if="formData.type === 'Resend' && formData.resendType == '4'">
+          <el-form-item label="补发费用:" prop="resendFeeType">
+            <el-radio-group v-model="formData.resendFeeType" @input="formData.resendFee = 0">
+              <el-radio v-for="(item, index) in afterReissueFeeTypeList" :key="index"
+                        style="margin-bottom: 5px;"
+                        :label="item.dictValue">{{ item.dictLabel }}</el-radio>
+            </el-radio-group>
+            <el-input v-if="formData.resendFeeType == '4'"
+              v-model.number="formData.resendFee"
+              size="small" style="float: right;width: 200px;"
+              placeholder="请输入补发费用">
+              <template slot="append">USD</template>
+            </el-input>
+          </el-form-item>
+        </el-col>
+
         <el-col :span="24">
           <el-form-item label="售后备注">
             <el-input
@@ -123,9 +171,9 @@
   </el-dialog>
 </template>
 <script>
-import {productLocalDownBillInfoTemplate } from "@/api/productLib/index";
 import {
-  importNewNumber,
+  downloadExcelApi,
+  importCreateOrUpdate,
   listAfterSalesReasonApi
 } from "@/api/afterSalesManage/afterSales";
 export default {
@@ -158,7 +206,12 @@ export default {
         type: '', // 售后类型
         reason: '', // 售后原因
         deptTo: '', // 责任部门
-        note: '', // 售后备注
+        note: '', // 售后备注,
+        refundType: '', // 退款类型
+        resendType: '', // 补发类型
+        resendFeeType: '', // 补发费用类型
+        redeliveryFee: 0, // 重派费用
+        resendFee: 0, // 自定以补发费用
       },
       rules: {
         type: [
@@ -169,16 +222,24 @@ export default {
         ],
         deptTo: [
           { required: true, message: "请选择责任部门", trigger: "change" }
-          ]
-      },
-      paginationData: {
-        page: 1,
-        size: 20,
-        total: 0
+          ],
+        redeliveryFee: [
+          { required: true, message: "请输入重派费用", trigger: "blur" },
+          {type: 'number', message: '重派费用必须为数字值', trigger: 'blur'}
+        ],
+        resendType: [
+          { required: true, message: "请选择补发类型", trigger: "change" }
+        ],
+        resendFeeType: [
+          { required: true, message: "请选择补发费用类型", trigger: "change" }
+        ],
       },
       fileList: [],
       resultInfo: null,
-      maxSize: 10
+      maxSize: 10,
+      afterRefundTypeList: [], // 售后退款类型
+      afterReissueTypeList: [], // 售后补发类型
+      afterReissueFeeTypeList: [], // 售后补发费用类型
     };
   },
   watch: {
@@ -186,6 +247,17 @@ export default {
       if (!val) {
         this.fileList = [];
         this.resultInfo = null;
+      }else {
+       this.$nextTick(()=>{
+         Object.keys(this.formData).forEach(key => {
+           if(['redeliveryFee', 'resendFee'].includes(key)){
+             this.formData[key] = 0;
+           }else{
+             this.formData[key] = '';
+           }
+         })
+         this.$refs.form.resetFields();
+       })
       }
     }
   },
@@ -194,12 +266,6 @@ export default {
     this.getReasonOptions();
   },
   methods: {
-    // 下载指定模板
-    handleExcelOutEx(){
-      productLocalDownBillInfoTemplate().then(res=>{
-        this.exportFile(res, "本地产品库报价模板.xlsx", "application/vnd.ms-excel");
-      })
-    },
 
     handleBeforeUpload(file) {
       if (file.size > this.maxSize * 1024 * 1024) {
@@ -214,17 +280,40 @@ export default {
       });
     },
     upload(file) {
-      let formData = new FormData();
-      formData.append("file", file.file);
-      this.loading = true;
-      importNewNumber(formData)
-        .then(res => {
-          console.log(res);
-          this.resultInfo = res.data;
-        })
-        .finally(() => {
-          this.loading = false;
-        });
+      // 售后类型, 原因等必填项
+      this.$refs["form"].validate(valid => {
+        if (!valid) {
+          this.$message.warning("请完善售后信息");
+          this.$nextTick(()=>{
+            this.loading = false;
+            this.fileList = [];
+          })
+          return false;
+        }else {
+          let formData = new FormData();
+          formData.append("file", file.file);
+          formData.append("type", this.formData.type);
+          formData.append("reason", this.formData.reason);
+          formData.append("deptTo", this.formData.deptTo);
+          formData.append("note", this.formData.note);
+          formData.append("refundType", this.formData.refundType);
+          formData.append("resendType", this.formData.resendType);
+          formData.append("resendFeeType", this.formData.resendFeeType);
+          formData.append("redeliveryFee", this.formData.redeliveryFee);
+          formData.append("resendFee", this.formData.resendFee);
+          this.loading = true;
+          importCreateOrUpdate(formData)
+            .then(res => {
+              this.resultInfo = res.data;
+              this.$message.success("上传成功");
+              this.close();
+            })
+            .finally(() => {
+              this.loading = false;
+            });
+        }
+      })
+
     },
 
     save() {
@@ -235,11 +324,33 @@ export default {
     close() {
       this.$emit("update:show", false);
     },
-    // 获取售后类型
+    // 售后类型change 清空退款/补发字段值
+    handleTypeChange(val){
+      this.formData.refundType = '';
+      this.formData.resendType = '';
+      this.formData.resendFeeType = '';
+      this.formData.redeliveryFee = 0;
+      this.formData.resendFee = 0;
+    },
+    // 获取售后相关字典list
     getAfterTypeData(){
+      // 售后类型
       this.getDicts('after_sales_type').then(res=>{
         this.typeOptions = res.data;
+      });
+      // 售后退款类型
+      this.getDicts('after_refund_type').then(res=>{
+        this.afterRefundTypeList = res.data;
+      });
+      // 售后补发类型
+      this.getDicts('after_reissue_type').then(res=>{
+        this.afterReissueTypeList = res.data;
+      });
+      // 售后补发费用类型
+      this.getDicts('after_reissuefee_type').then(res=>{
+        this.afterReissueFeeTypeList = res.data;
       })
+
     },
     // 获取售后原因下拉列表
     getReasonOptions() {
@@ -290,5 +401,8 @@ export default {
 }
 .fail-info {
   color: #f56c6c;
+}
+.cobox-right{
+  text-align: right;
 }
 </style>
