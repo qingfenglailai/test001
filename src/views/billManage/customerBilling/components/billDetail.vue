@@ -127,9 +127,13 @@
       <el-table-column
         label="账单明细数"
         align="center"
-        prop="hhh"
+        prop="hhh6"
         :show-overflow-tooltip="true"
-      />
+      >
+    <template slot-scope="{ row }">
+      <el-button type= text size="mini" style="text-decoration: underline;" @click="lookDetail(row.billGroupNo)">{{row.hhh6}}</el-button>
+    </template>
+  </el-table-column>
       <el-table-column
         label="账单币种"
         align="center"
@@ -198,9 +202,9 @@ export default {
         cusIds: []
       },
       tableData: [
-        {billGroupNo:1, },
-        {billGroupNo:2, },
-        {billGroupNo:3, },
+        {billGroupNo:'Send241129174052', hhh6: '112'},
+        {billGroupNo:'Send241129174141', hhh6: '99' },
+        {billGroupNo:'Send241129174154',  hhh6: '112'},
       ],
       tableHeight: 120,
       merchantOptions: [],
@@ -227,10 +231,12 @@ export default {
         this.merchantOptions = res.data;
       });
     },
-    lookDetail(id) {
+    lookDetail(No) {
+      console.log(No,'财务批次号');
+      
       this.$router.push({
         path: "/Bill/BillDetails",
-        query: { id }
+        query: { No }
       });
     },
     cancel(id) {
@@ -254,7 +260,7 @@ export default {
       //   this.$refs.tableRef.doLayout();
       // })
     };
-  }
+  },
 };
 </script>
 

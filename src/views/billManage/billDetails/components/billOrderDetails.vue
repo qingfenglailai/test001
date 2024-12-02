@@ -1458,7 +1458,14 @@ export default {
         this.tableHeight = `calc(100vh - ${323 + hnum}px)`;
         this.$refs.mainTableRef.doLayout();
       });
-    }
+    },
+    getRouteParams(){
+      console.log(this.$route.query.No, '明细获取财务批次号');
+      
+      this.queryParams.orderNoType = '7'
+      this.queryParams.number = this.$route.query.No
+      this.handleQuery()
+    },
   },
 
   mounted() {
@@ -1485,8 +1492,12 @@ export default {
       });
     }
   },
+  watch:{
+    '$route': 'getRouteParams'
+  },
 
   created() {
+    this.getRouteParams()
     this.getMerchantOptions();
     this.getStoreOptions();
     this.getCountry();
