@@ -957,6 +957,7 @@
     <!-- 按单号拉取订单 -->
     <MulSearchDialog
       mulTitle="按单号拉取订单"
+      ref="updateOrderDialogRefs"
       :show.sync="updateOrderDialogData.show"
       @save="saveUpdateOrder"
     ></MulSearchDialog>
@@ -1141,7 +1142,7 @@ export default {
       }
     },
     saveMulSearch(data) {
-      this.queryParams.number = data.textareaVal;
+      this.queryParams.number = data.replace(/[，\n]/g, ',');
       this.handleQuery();
       this.mulSearchDialogData.show = false;
     },
@@ -1360,11 +1361,13 @@ export default {
       });
     },
     saveUpdateOrder(data){
-      this.orderNos = data.textareaVal.split(',')
-      updateOrderApi({orderNos:this.orderNos}).then(res => {
+      this.orderNos = data.replace(/[，\n]/g, ',').split(',');
+      this.$message.warning("订单更新需要些时间，耐心等待");
+      updateOrderApi({orderNos:this.orderNos }).then(res => {
         this.$message.success("订单更新成功");
         this.updateOrderDialogData.show = false;
         this.orderNos = ''
+        this.$refs.updateOrderDialogRefs.closeLoading()
       });
     },
     // 生成一口价
