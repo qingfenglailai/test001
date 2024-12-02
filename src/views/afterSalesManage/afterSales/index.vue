@@ -243,14 +243,8 @@
         <el-button type="primary" plain size="mini" @click="importNewPollExcel"
           >导入新单号</el-button
         >
-        <el-button
-          type="primary"
-          plain
-          size="mini"
-          style="display: none"
-          @click="afterSalesImport"
-          >售后导入</el-button
-        >
+        <el-button type="primary" plain size="mini" @click="afterSalesImport"
+        >售后导入</el-button>
       </div>
       <!--切换表格区 -->
       <el-tabs v-model="activeName" @tab-click="handleClick">
@@ -1751,7 +1745,8 @@ import {
   importExcelApi,
   downloadExcelApi,
   updateTrackNoApi,
-  updateFulfillStatus
+  updateFulfillStatus,
+  updateFinancialComment
 } from "@/api/afterSalesManage/afterSales";
 import {
   listMerchantApi,
@@ -2996,7 +2991,17 @@ export default {
       this.uploadAfterSalesObj.show = true;
     },
     // 财务审核备注修改
-    handleChBlur(info, rowItem) {
+    handleChBlur(info, rowItem){
+      let params = {
+        financialComment: info,
+        id: rowItem.id
+      }
+      updateFinancialComment(params).then(res=>{
+        this.$message.success("财务审核备注修改成功");
+        this.getList();
+      }).catch(err=>{
+        this.$message.error(JSON.stringify(err));
+      })
     },
     // 手动标发
     manualLabeling(row) {

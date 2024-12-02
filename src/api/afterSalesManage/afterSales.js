@@ -146,7 +146,8 @@ export function importExcelApi(formData,merchantId) {
 export function downloadExcelApi() {
   return request({
     url: '/admin/afterSale/tempDownload',
-    method: 'get'
+    method: 'get',
+    responseType: "blob"
   })
 }
 
@@ -185,6 +186,27 @@ export function importNewNumber(formData) {
 export function updateFulfillStatus(data) {
   return request({
     url: `/admin/afterSale/updateFulfillStatus`,
+    method: 'post',
+    data,
+  })
+}
+
+// 批量导入售后单
+export function importCreateOrUpdate(formData) {
+  return request({
+    url: `/admin/afterSale/importAfterSale`,
+    method: 'post',
+    data: formData,
+    headers: {
+      'Content-Type': 'multipart/form-data' // 设置请求头
+    },
+  })
+}
+
+// 财务审核备注修改
+export function updateFinancialComment(data) {
+  return request({
+    url: `/admin/afterSale/updateFinancialComment`,
     method: 'post',
     data,
   })
