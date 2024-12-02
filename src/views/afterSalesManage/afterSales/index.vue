@@ -276,14 +276,6 @@
         width="55"
       ></el-table-column>
       <el-table-column
-        label="售后单号"
-        fixed="left"
-        align="center"
-        prop="afterSaleOrderNo"
-        width="220"
-        :show-overflow-tooltip="true"
-      />
-      <el-table-column
         label="订单号 | 平台交易号"
         fixed="left"
         align="center"
@@ -398,19 +390,6 @@
         show-overflow-tooltip
       />
       <el-table-column
-        label="责任部门"
-        align="center"
-        prop="deptTo"
-        width="150"
-      />
-      <el-table-column
-        label="售后备注"
-        align="center"
-        prop="note"
-        width="180"
-        show-overflow-tooltip
-      />
-      <el-table-column
         label="财务审核备注"
         align="center"
         prop="reviewNote"
@@ -423,6 +402,43 @@
             @hdBlur="handleChBlur($event, scope.row)"
           ></editableCell>
         </template>
+      </el-table-column>
+      <el-table-column
+        label="责任部门"
+        align="center"
+        prop="deptTo"
+        width="150"
+      />
+      <el-table-column
+        label="售后单号"
+        align="center"
+        prop="afterSaleOrderNo"
+        width="220"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="售后备注"
+        align="center"
+        prop="note"
+        width="180"
+        show-overflow-tooltip
+      >
+      <template slot-scope="scope">
+        <div style="height: 23px;" v-if="editableRow !== scope.$index" @dblclick="noteDbhandle(scope.$index)">
+          {{scope.row.note}}
+        </div>
+        <el-input
+            v-else
+            type="textarea"
+            autosize
+            ref="noteInput"
+            class="noteInput"
+            autofocus
+            v-model="scope.row.note"
+            @blur="noteInputBlur">
+          </el-input>
+
+      </template>
       </el-table-column>
       <el-table-column label="登记人|登记时间" align="center" width="180">
         <template slot-scope="scope">
@@ -1997,7 +2013,8 @@ export default {
       }, // 导入新单号弹框
       uploadAfterSalesObj: {
         show: false
-      } // 售后导入-横板
+      }, // 售后导入-横板
+      editableRow: null,
     };
   },
   components: {
@@ -2941,6 +2958,16 @@ export default {
     toggleEditMode(row) {
       row.isEditing = !row.isEditing;
     },
+    // 售后备注双击可复制可编辑可展示全部
+    noteDbhandle(i){
+      this.editableRow = i;
+      this.$nextTick(() => {
+        document.querySelector(".noteInput").children[0].select();
+      })
+    },
+    noteInputBlur(){
+      this.editableRow = null;
+    },
     saveTrackNo(row) {
       row.isEditing = false;
       const updateTrackNoParams = {
@@ -2970,7 +2997,6 @@ export default {
     },
     // 财务审核备注修改
     handleChBlur(info, rowItem) {
-      console.log(info, rowItem);
     },
     // 手动标发
     manualLabeling(row) {
