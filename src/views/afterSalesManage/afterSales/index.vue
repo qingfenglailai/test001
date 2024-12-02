@@ -140,9 +140,12 @@
           clearable
           size="small"
         >
-          <el-option v-for="(item, index) in  fulfillStatusOptions" :key="index"
-              :label="item.dictLabel"
-              :value="item.dictValue"></el-option>
+          <el-option
+            v-for="(item, index) in fulfillStatusOptions"
+            :key="index"
+            :label="item.dictLabel"
+            :value="item.dictValue"
+          ></el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="售后原因" prop="reason" v-if="isSeniorFlg">
@@ -235,11 +238,19 @@
           >导出</el-button
         >
         <el-button type="primary" plain size="mini" @click="importExcel()"
-          >导入</el-button>
+          >导入</el-button
+        >
         <el-button type="primary" plain size="mini" @click="importNewPollExcel"
-        >导入新单号</el-button>
-        <el-button type="primary" plain size="mini" style="display: none;" @click="afterSalesImport"
-        >售后导入</el-button>
+          >导入新单号</el-button
+        >
+        <el-button
+          type="primary"
+          plain
+          size="mini"
+          style="display: none"
+          @click="afterSalesImport"
+          >售后导入</el-button
+        >
       </div>
       <!--切换表格区 -->
       <el-tabs v-model="activeName" @tab-click="handleClick">
@@ -341,20 +352,34 @@
         <template slot-scope="scope">
           <div
             v-if="!scope.row.isEditing"
-            style="color: #409eff; cursor: pointer;">
+            style="color: #409eff; cursor: pointer"
+          >
             <span
               style="text-decoration: underline"
               @click="toTrack(scope.row.trackNo)"
-              >{{ scope.row.trackNo }}</span>
+              >{{ scope.row.trackNo }}</span
+            >
             <i
               v-show="scope.row.status == '1' || scope.row.status == '2'"
               style="margin-left: 6px"
               class="el-icon-edit-outline"
-              @click="toggleEditMode(scope.row)"></i>
-            <img :src="fulFillImgObj[scope.row.fulfillStatus]" alt="" v-if="['Redo', 'Resend'].includes(scope.row.type) && scope.row.fulfillStatus"
-                 :title="scope.row.fulfillStatus === 'FF'?scope.row.fulfillFailedReason:''" class="imgfulfillbox">
-
-           </div>
+              @click="toggleEditMode(scope.row)"
+            ></i>
+            <img
+              :src="fulFillImgObj[scope.row.fulfillStatus]"
+              alt=""
+              v-if="
+                ['Redo', 'Resend'].includes(scope.row.type) &&
+                scope.row.fulfillStatus
+              "
+              :title="
+                scope.row.fulfillStatus === 'FF'
+                  ? scope.row.fulfillFailedReason
+                  : ''
+              "
+              class="imgfulfillbox"
+            />
+          </div>
           <el-input
             v-else
             size="mini"
@@ -393,7 +418,10 @@
         width="180"
       >
         <template slot-scope="scope">
-          <editableCell :inputValue="scope.row.reviewNote" @hdBlur="handleChBlur($event,scope.row)"></editableCell>
+          <editableCell
+            :inputValue="scope.row.reviewNote"
+            @hdBlur="handleChBlur($event, scope.row)"
+          ></editableCell>
         </template>
       </el-table-column>
       <el-table-column label="登记人|登记时间" align="center" width="180">
@@ -441,14 +469,19 @@
             size="mini"
             type="text"
             @click="singleExamine(scope.row.id)"
-            >审核</el-button>
+            >审核</el-button
+          >
 
           <el-button
-           v-if="['Redo', 'Resend'].includes(scope.row.type) && ['FF'].includes(scope.row.fulfillStatus)"
+            v-if="
+              ['Redo', 'Resend'].includes(scope.row.type) &&
+              ['FF'].includes(scope.row.fulfillStatus)
+            "
             size="mini"
             type="text"
             @click="manualLabeling(scope.row)"
-          >手动标发</el-button>
+            >手动标发</el-button
+          >
         </template>
       </el-table-column>
     </el-table>
@@ -530,8 +563,18 @@
       <div class="examineCon">
         <el-form :model="reviewRemarkForm" label-width="80px">
           <el-form-item label="备注内容:" prop="reviewNote">
-            <el-select v-model="reviewRemarkForm.bznr" clearable placeholder="请选择备注内容" class="width100">
-              <el-option v-for="(item, index) in remarksList" :key="index" :label="item.dictLabel" :value="item.dictValue"></el-option>
+            <el-select
+              v-model="reviewRemarkForm.bznr"
+              clearable
+              placeholder="请选择备注内容"
+              class="width100"
+            >
+              <el-option
+                v-for="(item, index) in remarksList"
+                :key="index"
+                :label="item.dictLabel"
+                :value="item.dictValue"
+              ></el-option>
             </el-select>
           </el-form-item>
           <el-form-item label="审核备注:" prop="reviewNote">
@@ -928,7 +971,7 @@
                     resendFeeTypeText
                   }}</span>
                 </el-form-item>
-                <el-form-item  v-if="addBaseForm.resendFeeType == 4" >
+                <el-form-item v-if="addBaseForm.resendFeeType == 4">
                   <el-input
                     style="
                       display: inline-block;
@@ -1634,7 +1677,9 @@
       </span>
     </el-dialog>
     <!-- 导入新单号 -->
-    <updateNewFollInfo :show.sync="updateNewFollInfoObj.show"></updateNewFollInfo>
+    <updateNewFollInfo
+      :show.sync="updateNewFollInfoObj.show"
+    ></updateNewFollInfo>
     <!-- 导入售后-->
     <uploadAfterSales :show.sync="uploadAfterSalesObj.show"></uploadAfterSales>
     <!--标发状态-->
@@ -1647,15 +1692,24 @@
     >
       <el-form ref="form" :model="fulFillModelInfo.formData" label-width="80px">
         <el-form-item>
-          <el-radio-group v-model="fulFillModelInfo.formData.changedFulfillStatus">
+          <el-radio-group
+            v-model="fulFillModelInfo.formData.changedFulfillStatus"
+          >
             <el-radio :label="'DF'">暂不处理</el-radio>
             <el-radio :label="'FS'">标发成功</el-radio>
           </el-radio-group>
         </el-form-item>
       </el-form>
       <div class="fulfillbox-footer">
-        <el-button type="primary" size="mini" @click="handleManualLabelingSubmit(true)">确 定</el-button>
-        <el-button size="mini" @click="handleManualLabelingSubmit(false)">取 消</el-button>
+        <el-button
+          type="primary"
+          size="mini"
+          @click="handleManualLabelingSubmit(true)"
+          >确 定</el-button
+        >
+        <el-button size="mini" @click="handleManualLabelingSubmit(false)"
+          >取 消</el-button
+        >
       </div>
     </el-dialog>
   </div>
@@ -1702,21 +1756,21 @@ import uploadAfterSales from "@/views/afterSalesManage/components/uploadAfterSal
 export default {
   data() {
     return {
-      fulFillModelInfo:{
+      fulFillModelInfo: {
         show: false,
-        title: '手动处理标发',
-        width: '30%',
+        title: "手动处理标发",
+        width: "30%",
         formData: {
-          changedFulfillStatus: ''
+          changedFulfillStatus: ""
         },
-        rowItem: null,
+        rowItem: null
       }, // 标发处理弹框信息
       fulfillStatusOptions: [], // 标发状态下拉列表
-      fulFillImgObj:{
-        "WF": require('../../../assets/images/afterSalesManageStatus/afiocn_wait.png'), //等待标发
-        "FS": require('../../../assets/images/afterSalesManageStatus/aficon_success.png'), //标发成功
-        "FF": require('../../../assets/images/afterSalesManageStatus/aficon_err.png'), //标发失败
-        "DF": require('../../../assets/images/afterSalesManageStatus/aficon_nyet.png'), //不处理
+      fulFillImgObj: {
+        WF: require("../../../assets/images/afterSalesManageStatus/afiocn_wait.png"), //等待标发
+        FS: require("../../../assets/images/afterSalesManageStatus/aficon_success.png"), //标发成功
+        FF: require("../../../assets/images/afterSalesManageStatus/aficon_err.png"), //标发失败
+        DF: require("../../../assets/images/afterSalesManageStatus/aficon_nyet.png") //不处理
       },
       remarksList: [], // 备注列表下拉项
       tableHeight: 100,
@@ -1773,7 +1827,7 @@ export default {
         { value: "杭州仓库", label: "杭州仓库" },
         { value: "东莞仓库", label: "东莞仓库" },
         { value: "订单", label: "订单" },
-        { value: "质量原因", label: "质量原因" },
+        { value: "质量原因", label: "质量原因" }
       ], // 责任部门列表下拉数据
       reasonOptions: [], // 售后原因列表下拉数据
       dateRange1: [], // 登记时间
@@ -1883,7 +1937,7 @@ export default {
       reviewRemarkForm: {
         ids: "",
         reviewNote: "",
-        bznr: '' // 备注内容
+        bznr: "" // 备注内容
       },
       visibleType: "", // 弹窗类型add/toBeConfirmed/review
       numberParams: {
@@ -1891,7 +1945,7 @@ export default {
         outerOrderNo: "",
         storeId: "",
         trackNo: "",
-        originalTrackNo: ''
+        originalTrackNo: ""
       }, // 根据交易单号或者订单号查询订单号物流单号或者交易单号物流单号
       orderStatus: "", // 订单状态
       hasAfterSaleDoc: false, // 是否有售后单
@@ -1938,16 +1992,18 @@ export default {
       },
       fileList: [],
       isShowImportBtn: true, //导入按钮是否显示
-      updateNewFollInfoObj:{
+      updateNewFollInfoObj: {
         show: false
       }, // 导入新单号弹框
       uploadAfterSalesObj: {
         show: false
-      }, // 售后导入-横板
+      } // 售后导入-横板
     };
   },
-  components:{
-    editableCell, updateNewFollInfo, uploadAfterSales
+  components: {
+    editableCell,
+    updateNewFollInfo,
+    uploadAfterSales
   },
   methods: {
     // arraysToStrings(obj) {
@@ -2333,7 +2389,7 @@ export default {
       this.reviewRemarkForm.reviewNote = "";
       this.reviewRemarkForm.ids = id;
       this.examineVisible = true;
-      this.reviewRemarkForm.bznr = '';
+      this.reviewRemarkForm.bznr = "";
     },
     //批量审核
     mulExamine() {
@@ -2346,7 +2402,7 @@ export default {
       } else {
         this.reviewRemarkForm.ids = this.multipleSelection.join(",");
         this.examineVisible = true;
-        this.reviewRemarkForm.bznr = '';
+        this.reviewRemarkForm.bznr = "";
       }
     },
     // 详情入口财务审核
@@ -2688,7 +2744,7 @@ export default {
         });
     },
     // 根据物流单号联动查询订单号
-    originalTrackNoBlur(){
+    originalTrackNoBlur() {
       if (this.addBaseForm.originalTrackNo.trim() == "") {
         return;
       }
@@ -2732,8 +2788,8 @@ export default {
         })
         .catch(err => {
           this.formLoading = false;
-          this.addBaseForm.outerOrderNo = '';
-          this.addBaseForm.orderNo = '';
+          this.addBaseForm.outerOrderNo = "";
+          this.addBaseForm.orderNo = "";
           this.orderStatus = "";
           this.hasAfterSaleDoc = "";
         });
@@ -2905,56 +2961,58 @@ export default {
       });
     },
     // 导入新单号
-    importNewPollExcel(){
+    importNewPollExcel() {
       this.updateNewFollInfoObj.show = true;
     },
     // 售后导入
-    afterSalesImport(){
+    afterSalesImport() {
       this.uploadAfterSalesObj.show = true;
     },
     // 财务审核备注修改
-    handleChBlur(info, rowItem){
+    handleChBlur(info, rowItem) {
       console.log(info, rowItem);
     },
     // 手动标发
-    manualLabeling(row){
+    manualLabeling(row) {
       this.fulFillModelInfo.show = true;
       this.fulFillModelInfo.rowItem = row;
     },
-    handleManualLabelingSubmit(flag){
-      if(flag){
-        if(!this.fulFillModelInfo.formData.changedFulfillStatus){
+    handleManualLabelingSubmit(flag) {
+      if (flag) {
+        if (!this.fulFillModelInfo.formData.changedFulfillStatus) {
           this.$message.warning("请选择标发状态");
           return;
         }
         let params = {
           ids: [this.fulFillModelInfo.rowItem.id],
           ...this.fulFillModelInfo.formData
-        }
-        updateFulfillStatus(params).then(res=>{
-          this.$message.success("手动标发成功");
-          this.handleManualLabelingSubmit(false);
-          this.getList();
-        }).catch(err=>{
-          this.$message.error(JSON.stringify(err));
-          this.handleManualLabelingSubmit(false);
-        })
-      }else {
+        };
+        updateFulfillStatus(params)
+          .then(res => {
+            this.$message.success("手动标发成功");
+            this.handleManualLabelingSubmit(false);
+            this.getList();
+          })
+          .catch(err => {
+            this.$message.error(JSON.stringify(err));
+            this.handleManualLabelingSubmit(false);
+          });
+      } else {
         this.fulFillModelInfo.rowItem = null;
-        this.fulFillModelInfo.formData.changedFulfillStatus = '';
+        this.fulFillModelInfo.formData.changedFulfillStatus = "";
         this.fulFillModelInfo.show = false;
       }
     },
     // 字典数据获取
-    getDictData(){
+    getDictData() {
       // 备注内容
-      this.getDicts('after_sales_audit').then(res=>{
+      this.getDicts("after_sales_audit").then(res => {
         this.remarksList = res.data;
-      })
+      });
       // 标发状态
-      this.getDicts('fulfill_status').then(res=>{
+      this.getDicts("fulfill_status").then(res => {
         this.fulfillStatusOptions = res.data;
-      })
+      });
     }
   },
   computed: {
@@ -3010,8 +3068,7 @@ export default {
         default:
           return;
       }
-    },
-
+    }
   },
 
   watch: {
@@ -3022,17 +3079,17 @@ export default {
         this.baseInfoRules.resendFeeType[0].required = false;
       }
     },
-    "reviewRemarkForm.bznr": function(newVal, oldVal) {
-      let str = '';
-      if(newVal){
-        this.remarksList.forEach(e=>{
-          if(e.dictValue === newVal){
+    "reviewRemarkForm.bznr": function (newVal, oldVal) {
+      let str = "";
+      if (newVal) {
+        this.remarksList.forEach(e => {
+          if (e.dictValue === newVal) {
             str = e.dictLabel;
           }
-        })
+        });
         this.reviewRemarkForm.reviewNote = str;
-      }else {
-        this.reviewRemarkForm.reviewNote = '';
+      } else {
+        this.reviewRemarkForm.reviewNote = "";
       }
     }
   },
@@ -3165,12 +3222,12 @@ export default {
     margin-bottom: 5px !important;
   }
 }
-.imgfulfillbox{
+.imgfulfillbox {
   width: 12px;
   height: 12px;
   margin-left: 5px;
 }
-.fulfillbox-footer{
+.fulfillbox-footer {
   width: 100%;
   box-sizing: border-box;
   padding: 0 10px;
