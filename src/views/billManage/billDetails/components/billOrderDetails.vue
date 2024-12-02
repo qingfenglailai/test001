@@ -1460,6 +1460,8 @@ export default {
       });
     },
     getRouteParams(){
+      console.log(this.$route.query.No, '明细获取财务批次号');
+      
       this.queryParams.orderNoType = '7'
       this.queryParams.number = this.$route.query.No
       this.handleQuery()
@@ -1495,6 +1497,7 @@ export default {
   },
 
   created() {
+    this.getRouteParams()
     this.getMerchantOptions();
     this.getStoreOptions();
     this.getCountry();
