@@ -1766,6 +1766,7 @@ import uploadAfterSales from "@/views/afterSalesManage/components/uploadAfterSal
 // NProgress.configure({ showSpinner: false })
 
 export default {
+  name: 'AfterSales',
   data() {
     return {
       fulFillModelInfo: {
