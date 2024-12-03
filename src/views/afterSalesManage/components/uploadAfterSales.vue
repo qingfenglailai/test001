@@ -37,13 +37,13 @@
           <el-form-item label="售后原因" prop="reason">
             <el-select
               v-model="formData.reason" class="width100"
-              placeholder="请选择售后类型"
+              placeholder="请选择售后原因"
               clearable size="small" filterable>
               <el-option
                 v-for="(item, index) in reasonOptions"
                 :key="index"
                 :label="item.reason"
-                :value="item.id"
+                :value="item.reason"
               />
             </el-select>
           </el-form-item>
