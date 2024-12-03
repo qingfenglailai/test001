@@ -384,6 +384,30 @@
         show-overflow-tooltip
       />
       <el-table-column
+        label="售后备注"
+        align="center"
+        prop="note"
+        width="180"
+        show-overflow-tooltip
+      >
+      <template slot-scope="scope">
+        <div style="height: 23px;" v-if="editableRow !== scope.$index" @dblclick="noteDbhandle(scope.$index)">
+          {{scope.row.note}}
+        </div>
+        <el-input
+            v-else
+            type="textarea"
+            autosize
+            ref="noteInput"
+            class="noteInput"
+            autofocus
+            v-model="scope.row.note"
+            @blur="noteInputBlur">
+          </el-input>
+
+      </template>
+      </el-table-column>
+      <el-table-column
         label="财务审核备注"
         align="center"
         prop="reviewNote"
@@ -410,30 +434,7 @@
         width="220"
         :show-overflow-tooltip="true"
       />
-      <el-table-column
-        label="售后备注"
-        align="center"
-        prop="note"
-        width="180"
-        show-overflow-tooltip
-      >
-      <template slot-scope="scope">
-        <div style="height: 23px;" v-if="editableRow !== scope.$index" @dblclick="noteDbhandle(scope.$index)">
-          {{scope.row.note}}
-        </div>
-        <el-input
-            v-else
-            type="textarea"
-            autosize
-            ref="noteInput"
-            class="noteInput"
-            autofocus
-            v-model="scope.row.note"
-            @blur="noteInputBlur">
-          </el-input>
 
-      </template>
-      </el-table-column>
       <el-table-column label="登记人|登记时间" align="center" width="180">
         <template slot-scope="scope">
           <span>{{ scope.row.createBy }}</span
