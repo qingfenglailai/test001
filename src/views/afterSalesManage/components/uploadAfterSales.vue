@@ -77,7 +77,7 @@
         <el-col :span="12" v-if="formData.type === 'Redelivery'">
           <el-form-item label="重派费用:" prop="redeliveryFee">
           <el-input
-            v-model.number="formData.redeliveryFee"
+            v-model="formData.redeliveryFee"
             size="small"
             placeholder="请输入重派费">
             <template slot="append">USD</template>
@@ -103,7 +103,7 @@
                         :label="item.dictValue">{{ item.dictLabel }}</el-radio>
             </el-radio-group>
             <el-input v-if="formData.resendFeeType == '4'"
-              v-model.number="formData.resendFee"
+              v-model="formData.resendFee" @blur="handleResendFeeType(formData.resendFee)"
               size="small" style="float: right;width: 200px;"
               placeholder="请输入补发费用">
               <template slot="append">USD</template>
@@ -152,17 +152,17 @@
             resultInfo.successNum || 0
           }}</span
         >条，失败导入：<span class="error-text">{{
-            resultInfo.errorNum || 0
+            resultInfo.failedNum || 0
           }}</span
         >条）
         </div>
-        <div class="section-content">
+        <div class="section-content" v-if="resultInfo.failedDetails.length > 0">
           <div
             class="fail-info"
-            v-for="(item, i) in resultInfo.errorDTOList || []"
+            v-for="(item, i) in resultInfo.failedDetails || []"
             :key="i"
           >
-            {{ i + 1 + "、" + item.errorMessage }}
+            {{ i + 1 + "、" + item }}
           </div>
         </div>
       </div>
@@ -225,7 +225,7 @@ export default {
           ],
         redeliveryFee: [
           { required: true, message: "请输入重派费用", trigger: "blur" },
-          {type: 'number', message: '重派费用必须为数字值', trigger: 'blur'}
+          {pattern: /^-?\d+(\.\d+)?$/, message: '重派费用必须为数字值', trigger: 'blur'}
         ],
         resendType: [
           { required: true, message: "请选择补发类型", trigger: "change" }
@@ -358,7 +358,16 @@ export default {
         this.reasonOptions = res.data;
       });
     },
-
+// 补发费用数字类型输入校验
+    handleResendFeeType(infoTxt){
+      if(infoTxt){
+        let reg = /^-?\d+(\.\d+)?$/;
+        if(!reg.test(infoTxt)){
+          this.$message.warning('请输入数字值');
+          this.formData.resendFee = '';
+        }
+      }
+    }
 
   }
 };
