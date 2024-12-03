@@ -434,7 +434,7 @@ import { getToken } from "@/utils/auth";
 import moment from 'moment';
 
 export default {
-  name: "shippingv3",
+  name: "Freight",
   components: { SelCountry, SubEditDialog },
   data() {
     return {
