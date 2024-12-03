@@ -9,11 +9,12 @@
       :inline="true"
       label-width="80px"
     >
-      <el-form-item label="客户" prop="cusIds">
+      <el-form-item label="客户" prop="cusIds" label-width="50px">
         <el-select
           v-model="queryParams.cusIds"
           placeholder="请选择客户"
           clearable
+          collapse-tags
           multiple
           filterable
           size="small"
@@ -31,6 +32,7 @@
           v-model="queryParams.cusIdFroms"
           placeholder="请选择客户"
           clearable
+          collapse-tags
           multiple
           filterable
           size="small"
@@ -79,6 +81,27 @@
             ></el-date-picker>
           </el-col>
         </el-row>
+      </el-form-item>
+      <el-form-item label="对账财务" label-width="80px">
+        <el-select
+          size="small"
+          v-model="queryParams.billBy"
+          filterable
+          class="inpsele-search-width"
+          collapse-tags
+          multiple
+          clearable
+        >
+          <el-option
+            v-for="item in billByOptions"
+            :key="item.userId"
+            :label="item.nickName"
+            :value="item.nickName"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="账单批次号" label-width="90px">
+        <el-input sizi="small" v-model="queryParams.billGroupNo" placeholder="请输入账单批次号" />
       </el-form-item>
       <el-form-item>
         <el-button
@@ -244,7 +267,7 @@
       <el-table-column
         label="账单批次号"
         align="center"
-        prop="commissionGroupNo"
+        prop="billGroupNo"
         width="180"
         :show-overflow-tooltip="true"
       />
@@ -308,6 +331,7 @@
 
 <script>
 import { listMerchantApi } from "@/api/pub/pubApi";
+import { listUser } from "@/api/system/user";
 import {
   billCommissionApi,
   abandonCommissionApi,
@@ -329,9 +353,11 @@ export default {
         status: "",
         cusIds: "",
         cusIdFroms: "",
-        dateTimeType: "" // 1:创建时间 2账单时间，3 账单生成时间
+        dateTimeType: "", // 1:创建时间 2账单时间，3 账单生成时间
+        billGroupNo: ''
       },
       activeName: "",
+      billByOptions:[],
       cloneQueryParams: {},
       multipleSelection: [],
       dateRange: [],
@@ -381,6 +407,12 @@ export default {
       listMerchantApi().then(res => {
         this.merchantOptions = res.data;
       });
+    },
+    getBillByOptions() {
+      listUser().then(response => {
+          this.billByOptions = response.rows;
+        }
+      );
     },
     handleClick(tab) {
       this.queryParams.status = tab._props.name;
@@ -501,97 +533,98 @@ export default {
       }
     },
     // 页面监听滚动事件
-    handleBoxScroll() {
-      let boxMenuWidth = document.querySelector(".sidemenu-box").scrollWidth; // 右侧菜单宽度
-      let boxOffsetTop = this.$refs.mainTableRef
-        ? this.$refs.mainTableRef.$el.getBoundingClientRect().top
-        : 0; //实时距离顶部距离
-      let dmsTableHeadColumn = document.querySelector(
-        ".billcolumnhead-self .el-table__header-wrapper"
-      ); // 获取基础表格head内容
-      let table_width = dmsTableHeadColumn ? dmsTableHeadColumn.offsetWidth : 0; // 获取表格width 宽度
-      let dmsTableHeadColumn2 = document.querySelector(
-        ".billcolumnhead-self .el-table__fixed .el-table__fixed-header-wrapper"
-      ); // 获取左侧三个fixed表格头部
-      let dmsTableBody2 = document.querySelector(
-        ".billcolumnhead-self .el-table__fixed .el-table__fixed-body-wrapper"
-      ); // 获取左侧三个fixed表格主体
-      let dmsTableHeadColumn2Cell = document.querySelector(
-        ".billcolumnhead-self .el-table__fixed .el-table__fixed-header-wrapper tr"
-      ); // 获取左侧三个fixed表格头部 tr
+    // handleBoxScroll() {
+    //   let boxMenuWidth = document.querySelector(".sidemenu-box").scrollWidth; // 右侧菜单宽度
+    //   let boxOffsetTop = this.$refs.mainTableRef
+    //     ? this.$refs.mainTableRef.$el.getBoundingClientRect().top
+    //     : 0; //实时距离顶部距离
+    //   let dmsTableHeadColumn = document.querySelector(
+    //     ".billcolumnhead-self .el-table__header-wrapper"
+    //   ); // 获取基础表格head内容
+    //   let table_width = dmsTableHeadColumn ? dmsTableHeadColumn.offsetWidth : 0; // 获取表格width 宽度
+    //   let dmsTableHeadColumn2 = document.querySelector(
+    //     ".billcolumnhead-self .el-table__fixed .el-table__fixed-header-wrapper"
+    //   ); // 获取左侧三个fixed表格头部
+    //   let dmsTableBody2 = document.querySelector(
+    //     ".billcolumnhead-self .el-table__fixed .el-table__fixed-body-wrapper"
+    //   ); // 获取左侧三个fixed表格主体
+    //   let dmsTableHeadColumn2Cell = document.querySelector(
+    //     ".billcolumnhead-self .el-table__fixed .el-table__fixed-header-wrapper tr"
+    //   ); // 获取左侧三个fixed表格头部 tr
 
-      let dmsTableHeadColumn2Right = document.querySelector(
-        ".billcolumnhead-self .el-table__fixed-right .el-table__fixed-header-wrapper"
-      ); // 获取左侧三个fixed表格头部
-      let dmsTableBody2Right = document.querySelector(
-        ".billcolumnhead-self .el-table__fixed-right .el-table__fixed-body-wrapper"
-      ); // 获取左侧三个fixed表格主体
-      let dmsTableHeadColumn2CellRight = document.querySelector(
-        ".billcolumnhead-self .el-table__fixed-right .el-table__fixed-header-wrapper tr"
-      ); // 获取左侧三个fixed表格头部
+    //   let dmsTableHeadColumn2Right = document.querySelector(
+    //     ".billcolumnhead-self .el-table__fixed-right .el-table__fixed-header-wrapper"
+    //   ); // 获取左侧三个fixed表格头部
+    //   let dmsTableBody2Right = document.querySelector(
+    //     ".billcolumnhead-self .el-table__fixed-right .el-table__fixed-body-wrapper"
+    //   ); // 获取左侧三个fixed表格主体
+    //   let dmsTableHeadColumn2CellRight = document.querySelector(
+    //     ".billcolumnhead-self .el-table__fixed-right .el-table__fixed-header-wrapper tr"
+    //   ); // 获取左侧三个fixed表格头部
 
-      if (boxOffsetTop <= 100 && dmsTableHeadColumn) {
-        this.$refs.boxCeilingRef.style.left = boxMenuWidth + 20 + "px";
-        this.$refs.boxCeilingRef.classList.add("boxCeiling-fixed");
-        dmsTableHeadColumn &&
-          dmsTableHeadColumn.classList.add("tableHeadColumn-fixed");
-        dmsTableHeadColumn.style.width = table_width + "px";
-        //左侧定位元素
-        dmsTableBody2 && dmsTableBody2.classList.add("dmsTableBody2-fiexd");
-        dmsTableHeadColumn2 &&
-          dmsTableHeadColumn2.classList.add("tableHeadColumn-fixed2-zdex10000");
-        dmsTableHeadColumn2.style.left = boxMenuWidth + 20 + "px";
-        dmsTableHeadColumn2Cell.childNodes.forEach(item => {
-          item.classList.forEach(items => {
-            if (items === "is-hidden") {
-              item.style.visibility = "hidden";
-            }
-          });
-        });
+    //   if (boxOffsetTop <= 100 && dmsTableHeadColumn) {
+    //     this.$refs.boxCeilingRef.style.left = boxMenuWidth + 20 + "px";
+    //     this.$refs.boxCeilingRef.classList.add("boxCeiling-fixed");
+    //     dmsTableHeadColumn &&
+    //       dmsTableHeadColumn.classList.add("tableHeadColumn-fixed");
+    //     dmsTableHeadColumn.style.width = table_width + "px";
+    //     //左侧定位元素
+    //     dmsTableBody2 && dmsTableBody2.classList.add("dmsTableBody2-fiexd");
+    //     dmsTableHeadColumn2 &&
+    //       dmsTableHeadColumn2.classList.add("tableHeadColumn-fixed2-zdex10000");
+    //     dmsTableHeadColumn2.style.left = boxMenuWidth + 20 + "px";
+    //     dmsTableHeadColumn2Cell.childNodes.forEach(item => {
+    //       item.classList.forEach(items => {
+    //         if (items === "is-hidden") {
+    //           item.style.visibility = "hidden";
+    //         }
+    //       });
+    //     });
 
-        // 右侧定位元素
-        dmsTableBody2Right &&
-          dmsTableBody2Right.classList.add("dmsTableBody2-fiexd");
-        dmsTableHeadColumn2Right &&
-          dmsTableHeadColumn2Right.classList.add("tableHeadColumn-fixed2");
-        dmsTableHeadColumn2Right.style.right = 20 + "px";
-        dmsTableHeadColumn2CellRight.childNodes.forEach(item => {
-          item.classList.forEach(items => {
-            if (items === "is-hidden") {
-              item.style.visibility = "hidden";
-            }
-          });
-        });
-      } else {
-        this.$refs.boxCeilingRef.classList.remove("boxCeiling-fixed");
-        dmsTableHeadColumn &&
-          dmsTableHeadColumn.classList.remove("tableHeadColumn-fixed");
-        dmsTableHeadColumn2 &&
-          dmsTableHeadColumn2.classList.remove(
-            "tableHeadColumn-fixed2-zdex10000"
-          );
-        dmsTableBody2 && dmsTableBody2.classList.remove("dmsTableBody2-fiexd");
-        dmsTableHeadColumn2Right &&
-          dmsTableHeadColumn2Right.classList.remove("tableHeadColumn-fixed2");
-        dmsTableBody2Right &&
-          dmsTableBody2Right.classList.remove("dmsTableBody2-fiexd");
-        if (dmsTableHeadColumn2 || dmsTableHeadColumn2Right) {
-          dmsTableHeadColumn2.style.left = 0;
-          dmsTableHeadColumn2Right.style.right = 0;
-        }
-      }
-    }
+    //     // 右侧定位元素
+    //     dmsTableBody2Right &&
+    //       dmsTableBody2Right.classList.add("dmsTableBody2-fiexd");
+    //     dmsTableHeadColumn2Right &&
+    //       dmsTableHeadColumn2Right.classList.add("tableHeadColumn-fixed2");
+    //     dmsTableHeadColumn2Right.style.right = 20 + "px";
+    //     dmsTableHeadColumn2CellRight.childNodes.forEach(item => {
+    //       item.classList.forEach(items => {
+    //         if (items === "is-hidden") {
+    //           item.style.visibility = "hidden";
+    //         }
+    //       });
+    //     });
+    //   } else {
+    //     this.$refs.boxCeilingRef.classList.remove("boxCeiling-fixed");
+    //     dmsTableHeadColumn &&
+    //       dmsTableHeadColumn.classList.remove("tableHeadColumn-fixed");
+    //     dmsTableHeadColumn2 &&
+    //       dmsTableHeadColumn2.classList.remove(
+    //         "tableHeadColumn-fixed2-zdex10000"
+    //       );
+    //     dmsTableBody2 && dmsTableBody2.classList.remove("dmsTableBody2-fiexd");
+    //     dmsTableHeadColumn2Right &&
+    //       dmsTableHeadColumn2Right.classList.remove("tableHeadColumn-fixed2");
+    //     dmsTableBody2Right &&
+    //       dmsTableBody2Right.classList.remove("dmsTableBody2-fiexd");
+    //     if (dmsTableHeadColumn2 || dmsTableHeadColumn2Right) {
+    //       dmsTableHeadColumn2.style.left = 0;
+    //       dmsTableHeadColumn2Right.style.right = 0;
+    //     }
+    //   }
+    // }
   },
   mounted() {
     this.getList();
+    this.getBillByOptions()
     this.getMerchantOptions();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
-    this.handleBoxScroll();
-    window.addEventListener("scroll", this.handleBoxScroll);
+    // this.handleBoxScroll();
+    // window.addEventListener("scroll", this.handleBoxScroll);
     handleTableLRMove(this.$refs.mainTableRef);
   },
   destroyed() {
-    window.removeEventListener("scroll", this.handleBoxScroll);
+    // window.removeEventListener("scroll", this.handleBoxScroll);
   },
   created() {}
 };

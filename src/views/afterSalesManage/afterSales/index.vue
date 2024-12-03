@@ -13,6 +13,7 @@
           v-model="queryParams.cusIds"
           placeholder="请选择客户"
           clearable
+          collapse-tags
           multiple
           filterable
           size="small"
@@ -51,6 +52,7 @@
           v-model="queryParams.type"
           placeholder="请选择售后类型"
           clearable
+          collapse-tags
           size="small"
           filterable
           multiple
@@ -131,6 +133,21 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="标发状态" prop="fulfillStatus" v-if="isSeniorFlg">
+        <el-select
+          v-model="queryParams.fulfillStatus"
+          placeholder="请选择标发状态"
+          clearable
+          size="small"
+        >
+          <el-option
+            v-for="(item, index) in fulfillStatusOptions"
+            :key="index"
+            :label="item.dictLabel"
+            :value="item.dictValue"
+          ></el-option>
+        </el-select>
+      </el-form-item>
       <el-form-item label="售后原因" prop="reason" v-if="isSeniorFlg">
         <el-select
           v-model="queryParams.reason"
@@ -160,6 +177,7 @@
           clearable
           size="small"
           multiple
+          collapse-tags
           filterable
         >
           <el-option
@@ -183,7 +201,7 @@
         ></el-date-picker>
       </el-form-item>
 
-      <el-form-item >
+      <el-form-item>
         <el-button
           type="primary"
           icon="el-icon-search"
@@ -222,6 +240,11 @@
         <el-button type="primary" plain size="mini" @click="importExcel()"
           >导入</el-button
         >
+        <el-button type="primary" plain size="mini" @click="importNewPollExcel"
+          >导入新单号</el-button
+        >
+        <el-button type="primary" plain size="mini" @click="afterSalesImport"
+        >售后导入</el-button>
       </div>
       <!--切换表格区 -->
       <el-tabs v-model="activeName" @tab-click="handleClick">
@@ -246,14 +269,6 @@
         fixed="left"
         width="55"
       ></el-table-column>
-      <el-table-column
-        label="售后单号"
-        fixed="left"
-        align="center"
-        prop="afterSaleOrderNo"
-        width="220"
-        :show-overflow-tooltip="true"
-      />
       <el-table-column
         label="订单号 | 平台交易号"
         fixed="left"
@@ -336,6 +351,20 @@
               class="el-icon-edit-outline"
               @click="toggleEditMode(scope.row)"
             ></i>
+            <img
+              :src="fulFillImgObj[scope.row.fulfillStatus]"
+              alt=""
+              v-if="
+                ['Redo', 'Resend'].includes(scope.row.type) &&
+                scope.row.fulfillStatus
+              "
+              :title="
+                scope.row.fulfillStatus === 'FF'
+                  ? scope.row.fulfillFailedReason
+                  : ''
+              "
+              class="imgfulfillbox"
+            />
           </div>
           <el-input
             v-else
@@ -355,25 +384,57 @@
         show-overflow-tooltip
       />
       <el-table-column
-        label="责任部门"
-        align="center"
-        prop="deptTo"
-        width="150"
-      />
-      <el-table-column
         label="售后备注"
         align="center"
         prop="note"
         width="180"
         show-overflow-tooltip
-      />
+      >
+      <template slot-scope="scope">
+        <div style="height: 23px;" v-if="editableRow !== scope.$index" @dblclick="noteDbhandle(scope.$index)">
+          {{scope.row.note}}
+        </div>
+        <el-input
+            v-else
+            type="textarea"
+            autosize
+            ref="noteInput"
+            class="noteInput"
+            autofocus
+            v-model="scope.row.note"
+            @blur="noteInputBlur">
+          </el-input>
+
+      </template>
+      </el-table-column>
       <el-table-column
         label="财务审核备注"
         align="center"
         prop="reviewNote"
         show-overflow-tooltip
         width="180"
+      >
+        <template slot-scope="scope">
+          <editableCell
+            :inputValue="scope.row.reviewNote"
+            @hdBlur="handleChBlur($event, scope.row)"
+          ></editableCell>
+        </template>
+      </el-table-column>
+      <el-table-column
+        label="责任部门"
+        align="center"
+        prop="deptTo"
+        width="150"
       />
+      <el-table-column
+        label="售后单号"
+        align="center"
+        prop="afterSaleOrderNo"
+        width="220"
+        :show-overflow-tooltip="true"
+      />
+
       <el-table-column label="登记人|登记时间" align="center" width="180">
         <template slot-scope="scope">
           <span>{{ scope.row.createBy }}</span
@@ -420,6 +481,17 @@
             type="text"
             @click="singleExamine(scope.row.id)"
             >审核</el-button
+          >
+
+          <el-button
+            v-if="
+              ['Redo', 'Resend'].includes(scope.row.type) &&
+              ['FF'].includes(scope.row.fulfillStatus)
+            "
+            size="mini"
+            type="text"
+            @click="manualLabeling(scope.row)"
+            >手动标发</el-button
           >
         </template>
       </el-table-column>
@@ -501,11 +573,27 @@
       </template>
       <div class="examineCon">
         <el-form :model="reviewRemarkForm" label-width="80px">
+          <el-form-item label="备注内容:" prop="reviewNote">
+            <el-select
+              v-model="reviewRemarkForm.bznr"
+              clearable
+              placeholder="请选择备注内容"
+              class="width100"
+            >
+              <el-option
+                v-for="(item, index) in remarksList"
+                :key="index"
+                :label="item.dictLabel"
+                :value="item.dictValue"
+              ></el-option>
+            </el-select>
+          </el-form-item>
           <el-form-item label="审核备注:" prop="reviewNote">
             <el-input
               type="textarea"
               placeholder="请输入审核备注"
               :autosize="{ minRows: 6 }"
+              class="width100"
               v-model="reviewRemarkForm.reviewNote"
             ></el-input>
           </el-form-item>
@@ -726,8 +814,9 @@
                   <el-input
                     v-else
                     v-model="addBaseForm.originalTrackNo"
-                    disabled
+                    @blur="originalTrackNoBlur"
                     size="small"
+                    clearable
                     placeholder="请输入物流单号"
                     style="width: 250px"
                   ></el-input>
@@ -835,7 +924,7 @@
                     >客户自购产品免费补发（扣客户库存）</el-radio
                   >
                   <el-radio v-model="addBaseForm.resendType" :label="4"
-                    >收费补发</el-radio
+                    >收费补发(部分收费)</el-radio
                   >
                 </el-form-item>
               </el-col>
@@ -879,6 +968,39 @@
               v-if="
                 visibleType !== 'add' &&
                 visibleType !== 'toBeConfirmed' &&
+                addBaseForm.type == 'Resend'
+              "
+            >
+              <el-col :span="10">
+                <el-form-item label="补发类型:" prop="resendType">
+                  <span>{{ resendTypeText }}</span>
+                </el-form-item>
+              </el-col>
+              <el-col :span="10">
+                <el-form-item label="补发费用:" prop="resendType">
+                  <span style="margin-right: 20px">{{
+                    resendFeeTypeText
+                  }}</span>
+                </el-form-item>
+                <el-form-item v-if="addBaseForm.resendFeeType == 4">
+                  <el-input
+                    style="
+                      display: inline-block;
+                      width: 100px;
+                      margin-right: 4px;
+                    "
+                    size="small"
+                    :disabled="true"
+                    v-model="addBaseForm.resendFee"
+                  ></el-input>
+                  <span>{{ addBaseForm.resendFeeCurrency }}</span>
+                </el-form-item>
+              </el-col>
+            </el-row>
+            <!-- <el-row
+              v-if="
+                visibleType !== 'add' &&
+                visibleType !== 'toBeConfirmed' &&
                 addBaseForm.resendType == 4
               "
             >
@@ -904,20 +1026,7 @@
                   <span>{{ addBaseForm.resendFeeCurrency }}</span>
                 </el-form-item>
               </el-col>
-            </el-row>
-            <el-row
-              v-if="
-                visibleType !== 'add' &&
-                visibleType !== 'toBeConfirmed' &&
-                addBaseForm.type == 'Resend'
-              "
-            >
-              <el-col :span="20">
-                <el-form-item label="补发类型:" prop="resendType">
-                  <span>{{ resendTypeText }}</span>
-                </el-form-item>
-              </el-col>
-            </el-row>
+            </el-row> -->
             <el-row v-show="addBaseForm.type == 'Refund'">
               <el-col :span="20">
                 <el-form-item label="退款类型:" prop="refundType">
@@ -1578,6 +1687,42 @@
         >
       </span>
     </el-dialog>
+    <!-- 导入新单号 -->
+    <updateNewFollInfo
+      :show.sync="updateNewFollInfoObj.show"
+    ></updateNewFollInfo>
+    <!-- 导入售后-->
+    <uploadAfterSales :show.sync="uploadAfterSalesObj.show"></uploadAfterSales>
+    <!--标发状态-->
+    <el-dialog
+      :visible.sync="fulFillModelInfo.show"
+      :width="fulFillModelInfo.width"
+      :title="fulFillModelInfo.title"
+      :close-on-click-modal="false"
+      @close="handleManualLabelingSubmit(false)"
+    >
+      <el-form ref="form" :model="fulFillModelInfo.formData" label-width="80px">
+        <el-form-item>
+          <el-radio-group
+            v-model="fulFillModelInfo.formData.changedFulfillStatus"
+          >
+            <el-radio :label="'DF'">暂不处理</el-radio>
+            <el-radio :label="'FS'">标发成功</el-radio>
+          </el-radio-group>
+        </el-form-item>
+      </el-form>
+      <div class="fulfillbox-footer">
+        <el-button
+          type="primary"
+          size="mini"
+          @click="handleManualLabelingSubmit(true)"
+          >确 定</el-button
+        >
+        <el-button size="mini" @click="handleManualLabelingSubmit(false)"
+          >取 消</el-button
+        >
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -1600,7 +1745,9 @@ import {
   confirmAfterSalesApi,
   importExcelApi,
   downloadExcelApi,
-  updateTrackNoApi
+  updateTrackNoApi,
+  updateFulfillStatus,
+  updateFinancialComment
 } from "@/api/afterSalesManage/afterSales";
 import {
   listMerchantApi,
@@ -1608,8 +1755,10 @@ import {
   getListStoreApiByKey,
   listCurrencyApi
 } from "@/api/pub/pubApi";
+import editableCell from "@/components/PageComponents/editableCell.vue";
 import { getToken } from "@/utils/auth";
-import { handleTableLRMove } from "@/utils/index";
+import updateNewFollInfo from "@/views/afterSalesManage/components/updateNewFollInfo.vue";
+import uploadAfterSales from "@/views/afterSalesManage/components/uploadAfterSales.vue";
 
 // import NProgress from 'nprogress'
 // import 'nprogress/nprogress.css'
@@ -1617,8 +1766,26 @@ import { handleTableLRMove } from "@/utils/index";
 // NProgress.configure({ showSpinner: false })
 
 export default {
+  name: 'AfterSales',
   data() {
     return {
+      fulFillModelInfo: {
+        show: false,
+        title: "手动处理标发",
+        width: "30%",
+        formData: {
+          changedFulfillStatus: ""
+        },
+        rowItem: null
+      }, // 标发处理弹框信息
+      fulfillStatusOptions: [], // 标发状态下拉列表
+      fulFillImgObj: {
+        WF: require("../../../assets/images/afterSalesManageStatus/afiocn_wait.png"), //等待标发
+        FS: require("../../../assets/images/afterSalesManageStatus/aficon_success.png"), //标发成功
+        FF: require("../../../assets/images/afterSalesManageStatus/aficon_err.png"), //标发失败
+        DF: require("../../../assets/images/afterSalesManageStatus/aficon_nyet.png") //不处理
+      },
+      remarksList: [], // 备注列表下拉项
       tableHeight: 100,
       isSeniorFlg: true, // 是否展开高级搜索
       formLoading: false, // 表单加载
@@ -1642,7 +1809,8 @@ export default {
         type: "",
         codeType: "outerOrderNo", // 搜索选择单号类型传值字段
         codeValue: "",
-        status: "" // 列表状态
+        status: "", // 列表状态
+        fulfillStatus: "" //标发状态
       },
       cloneQueryParams: {},
       selectNumLabel: "平台交易单号", // 搜索选择单号label值
@@ -1666,14 +1834,13 @@ export default {
       storeOptionsByOrigin: [], // 店铺列表源
       departmentOptions: [
         { value: "无", label: "无" },
-        { value: "采购", label: "采购" },
+        { value: "系统", label: "系统" },
+        { value: "物流", label: "物流" },
         { value: "业务维护", label: "业务维护" },
-        { value: "业务开发", label: "业务开发" },
+        { value: "杭州仓库", label: "杭州仓库" },
+        { value: "东莞仓库", label: "东莞仓库" },
         { value: "订单", label: "订单" },
-        { value: "杭州仓-质检", label: "杭州仓-质检" },
-        { value: "杭州仓-打包", label: "杭州仓-打包" },
-        { value: "东莞仓-质检", label: "东莞仓-质检" },
-        { value: "东莞仓-打包", label: "东莞仓-打包" }
+        { value: "质量原因", label: "质量原因" }
       ], // 责任部门列表下拉数据
       reasonOptions: [], // 售后原因列表下拉数据
       dateRange1: [], // 登记时间
@@ -1782,14 +1949,16 @@ export default {
       ids: "", // 作废id
       reviewRemarkForm: {
         ids: "",
-        reviewNote: ""
+        reviewNote: "",
+        bznr: "" // 备注内容
       },
       visibleType: "", // 弹窗类型add/toBeConfirmed/review
       numberParams: {
         orderNo: "",
         outerOrderNo: "",
         storeId: "",
-        trackNo: ""
+        trackNo: "",
+        originalTrackNo: ""
       }, // 根据交易单号或者订单号查询订单号物流单号或者交易单号物流单号
       orderStatus: "", // 订单状态
       hasAfterSaleDoc: false, // 是否有售后单
@@ -1835,8 +2004,20 @@ export default {
         failedDetails: []
       },
       fileList: [],
-      isShowImportBtn: true //导入按钮是否显示
+      isShowImportBtn: true, //导入按钮是否显示
+      updateNewFollInfoObj: {
+        show: false
+      }, // 导入新单号弹框
+      uploadAfterSalesObj: {
+        show: false
+      }, // 售后导入-横板
+      editableRow: null,
     };
+  },
+  components: {
+    editableCell,
+    updateNewFollInfo,
+    uploadAfterSales
   },
   methods: {
     // arraysToStrings(obj) {
@@ -1890,12 +2071,13 @@ export default {
     // 店铺远程检索
     remoteMethod(query) {
       if (query !== "") {
-        if(this.storeOptionsByOrigin.length > 0){
-          this.storeOptions =  this.storeOptionsByOrigin.filter(item => item.codeName.toLowerCase().includes(query.toLowerCase()))
-        }else {
+        if (this.storeOptionsByOrigin.length > 0) {
+          this.storeOptions = this.storeOptionsByOrigin.filter(item =>
+            item.codeName.toLowerCase().includes(query.toLowerCase())
+          );
+        } else {
           this.storeOptions = [];
         }
-
       } else {
         this.storeOptions = [];
       }
@@ -1988,7 +2170,7 @@ export default {
     // 新增售后单
     addAfterSalesOrders() {
       this.resetForm("baseInfoRuleFormRef");
-      Object.assign(this.addBaseForm,   {
+      Object.assign(this.addBaseForm, {
         address: "",
         afterSaleOrderNo: "",
         deptTo: "",
@@ -2010,13 +2192,13 @@ export default {
         redeliveryFee: 7.5,
         refundType: 1,
         // needRefundFreight: '', // 是否需要退款运费
-        resendFeeType: 1, 
+        resendFeeType: 1,
         resendType: 1,
         resendFee: 0,
         resendFeeCurrency: "USD",
         hasOriginalTrack: false,
         originalTrackNo: ""
-      })
+      });
 
       // this.addBaseForm.note = "";
       // this.addBaseForm.address = "";
@@ -2221,6 +2403,7 @@ export default {
       this.reviewRemarkForm.reviewNote = "";
       this.reviewRemarkForm.ids = id;
       this.examineVisible = true;
+      this.reviewRemarkForm.bznr = "";
     },
     //批量审核
     mulExamine() {
@@ -2233,6 +2416,7 @@ export default {
       } else {
         this.reviewRemarkForm.ids = this.multipleSelection.join(",");
         this.examineVisible = true;
+        this.reviewRemarkForm.bznr = "";
       }
     },
     // 详情入口财务审核
@@ -2305,18 +2489,31 @@ export default {
       if (params.ids.length == 0 && !result) {
         this.$message.warning("请选择要导出的售后");
       } else {
-        that.$confirm("是否确认导出相关售后单?", {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
-        type: "warning"
-      }).then(function () {
-          exportAfterSalesApi(params).then(res => {
-          that.exportFile(res, "售后单导出.xlsx", "application/vnd.ms-excel");
-        });
-      });
+        that
+          .$confirm("是否确认导出相关售后单?", {
+            confirmButtonText: "确定",
+            cancelButtonText: "取消",
+            type: "warning"
+          })
+          .then(function () {
+            exportAfterSalesApi(params)
+              .then(res => {
+                that.exportFile(
+                  res,
+                  "售后单导出.xlsx",
+                  "application/vnd.ms-excel"
+                );
+                that.queryParams.ids = [];
+              })
+              .catch(() => {
+                this.$message({
+                  type: "info",
+                  message: "已取消操作"
+                });
+                that.queryParams.ids = [];
+              });
+          });
       }
-
-
     },
     // 导入
     importExcel() {
@@ -2410,9 +2607,12 @@ export default {
         this.operationLogList = res.data.orderAfterSaleLogDTOS;
         this.relatedDocumentsList = res.data.orderAfterSaleAboutDTOS;
 
-        if(res.data.storeId){
-          if(!this.storeOptions.some(obj => obj.id === res.data.storeId)){
-            this.storeOptions.push({id: res.data.storeId, codeName: res.data.storeCodeName});
+        if (res.data.storeId) {
+          if (!this.storeOptions.some(obj => obj.id === res.data.storeId)) {
+            this.storeOptions.push({
+              id: res.data.storeId,
+              codeName: res.data.storeCodeName
+            });
           }
         }
       });
@@ -2498,14 +2698,13 @@ export default {
         }
       });
       getCustomerByStoreId(storeId).then(res => {
-        if(res.data == null){
-          this.addBaseForm.merchantCode = '';
-          this.addBaseForm.merchantId = ''
+        if (res.data == null) {
+          this.addBaseForm.merchantCode = "";
+          this.addBaseForm.merchantId = "";
         } else {
           this.addBaseForm.merchantCode = res.data.cusCode;
           this.addBaseForm.merchantId = res.data.id;
         }
-      
       });
       this.getCurrencyOptions(storeId);
     },
@@ -2558,6 +2757,58 @@ export default {
           this.formLoading = false;
         });
     },
+    // 根据物流单号联动查询订单号
+    originalTrackNoBlur() {
+      if (this.addBaseForm.originalTrackNo.trim() == "") {
+        return;
+      }
+      this.formLoading = true;
+      // this.addBaseForm.outerOrderNo = "";
+      // this.addBaseForm.trackNo = "";
+      // this.addBaseForm.originalTrackNo = "";
+      // this.selectedOrderId = "";
+      // this.orderStatus = "";
+      // this.hasAfterSaleDoc = "";
+      this.numberParams.orderNo = this.addBaseForm.orderNo.trim();
+      this.numberParams.outerOrderNo = this.addBaseForm.outerOrderNo.trim();
+      this.numberParams.storeId = this.addBaseForm.storeId;
+      // this.numberParams.trackNo = this.addBaseForm.trackNo.trim()
+      this.numberParams.originalTrackNo =
+        this.addBaseForm.originalTrackNo.trim();
+      getOrderListByTradeNoApi(this.numberParams)
+        .then(res => {
+          this.formLoading = false;
+          if (res.data.length == 0) {
+            this.$message.warning("订单号不存在");
+            this.addBaseForm.outerOrderNo = "";
+            this.addBaseForm.trackNo = "";
+            this.selectedOrderId = "";
+            this.orderStatus = "";
+            this.hasAfterSaleDoc = "";
+          } else {
+            this.orderStatus = res.data[0].status;
+            this.hasAfterSaleDoc = res.data[0].hasAfterSale;
+            // this.addBaseForm.trackNo = res.data[0].trackNo;
+            this.addBaseForm.originalTrackNo = res.data[0].originalTrackNo;
+            this.addBaseForm.outerOrderNo = res.data[0].outerOrderNo;
+            this.addBaseForm.orderNo = res.data[0].orderNo;
+            const orderId = res.data[0].id;
+            getOrderDetailApi(orderId).then(res => {
+              this.addBaseForm.items = res.data;
+              this.updateProTableData = res.data;
+              this.orderConfirmVisible = false;
+            });
+          }
+        })
+        .catch(err => {
+          this.formLoading = false;
+          this.addBaseForm.outerOrderNo = "";
+          this.addBaseForm.orderNo = "";
+          this.orderStatus = "";
+          this.hasAfterSaleDoc = "";
+        });
+    },
+    // 根据订单号联动查询物流单号等
     orderNoBlur() {
       if (this.addBaseForm.orderNo.trim() == "") {
         return;
@@ -2598,7 +2849,7 @@ export default {
           this.formLoading = false;
         });
     },
-    //
+    // 多订单号弹框确认
     orderIdSelectedChange(val) {
       this.addBaseForm.orderNo = this.orderOptions.find(
         item => item.id === val
@@ -2704,6 +2955,16 @@ export default {
     toggleEditMode(row) {
       row.isEditing = !row.isEditing;
     },
+    // 售后备注双击可复制可编辑可展示全部
+    noteDbhandle(i){
+      this.editableRow = i;
+      this.$nextTick(() => {
+        document.querySelector(".noteInput").children[0].select();
+      })
+    },
+    noteInputBlur(){
+      this.editableRow = null;
+    },
     saveTrackNo(row) {
       row.isEditing = false;
       const updateTrackNoParams = {
@@ -2721,6 +2982,69 @@ export default {
         let hnum = this.$refs.queryForm.$el.offsetHeight;
         this.tableHeight = `calc(100vh - ${266 + hnum}px)`;
         this.$refs.mainTableRef.doLayout();
+      });
+    },
+    // 导入新单号
+    importNewPollExcel() {
+      this.updateNewFollInfoObj.show = true;
+    },
+    // 售后导入
+    afterSalesImport() {
+      this.uploadAfterSalesObj.show = true;
+    },
+    // 财务审核备注修改
+    handleChBlur(info, rowItem){
+      let params = {
+        financialComment: info,
+        id: rowItem.id
+      }
+      updateFinancialComment(params).then(res=>{
+        this.$message.success("财务审核备注修改成功");
+        this.getList();
+      }).catch(err=>{
+        this.$message.error(JSON.stringify(err));
+      })
+    },
+    // 手动标发
+    manualLabeling(row) {
+      this.fulFillModelInfo.show = true;
+      this.fulFillModelInfo.rowItem = row;
+    },
+    handleManualLabelingSubmit(flag) {
+      if (flag) {
+        if (!this.fulFillModelInfo.formData.changedFulfillStatus) {
+          this.$message.warning("请选择标发状态");
+          return;
+        }
+        let params = {
+          ids: [this.fulFillModelInfo.rowItem.id],
+          ...this.fulFillModelInfo.formData
+        };
+        updateFulfillStatus(params)
+          .then(res => {
+            this.$message.success("手动标发成功");
+            this.handleManualLabelingSubmit(false);
+            this.getList();
+          })
+          .catch(err => {
+            this.$message.error(JSON.stringify(err));
+            this.handleManualLabelingSubmit(false);
+          });
+      } else {
+        this.fulFillModelInfo.rowItem = null;
+        this.fulFillModelInfo.formData.changedFulfillStatus = "";
+        this.fulFillModelInfo.show = false;
+      }
+    },
+    // 字典数据获取
+    getDictData() {
+      // 备注内容
+      this.getDicts("after_sales_audit").then(res => {
+        this.remarksList = res.data;
+      });
+      // 标发状态
+      this.getDicts("fulfill_status").then(res => {
+        this.fulfillStatusOptions = res.data;
       });
     }
   },
@@ -2761,7 +3085,7 @@ export default {
         case 3:
           return "客户自购产品免费补发（扣客户库存）";
         case 4:
-          return "收费补发";
+          return "收费补发(部分收费)";
       }
     },
     resendFeeTypeText() {
@@ -2787,25 +3111,39 @@ export default {
       } else {
         this.baseInfoRules.resendFeeType[0].required = false;
       }
+    },
+    "reviewRemarkForm.bznr": function (newVal, oldVal) {
+      let str = "";
+      if (newVal) {
+        this.remarksList.forEach(e => {
+          if (e.dictValue === newVal) {
+            str = e.dictLabel;
+          }
+        });
+        this.reviewRemarkForm.reviewNote = str;
+      } else {
+        this.reviewRemarkForm.reviewNote = "";
+      }
     }
   },
   created() {
     this.getMerchantOptions();
-    this.getStoreOptions()
+    this.getStoreOptions();
     this.getReasonOptions();
     this.getList();
     this.handleToggleSenior();
+    this.getDictData();
   },
-  mounted(){
+  mounted() {
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
     // 动态根据当前屏幕大小计算表格
-    window.onresize = ()=>{
+    window.onresize = () => {
       this.$nextTick(() => {
         let hnum = this.$refs.queryForm.$el.offsetHeight;
         this.tableHeight = `calc(100vh - ${266 + hnum}px)`;
         this.$refs.mainTableRef.doLayout();
       });
-    }
+    };
   }
 };
 </script>
@@ -2916,5 +3254,17 @@ export default {
   .el-form-item {
     margin-bottom: 5px !important;
   }
+}
+.imgfulfillbox {
+  width: 12px;
+  height: 12px;
+  margin-left: 5px;
+}
+.fulfillbox-footer {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 10px;
+  float: right;
+  text-align: right;
 }
 </style>

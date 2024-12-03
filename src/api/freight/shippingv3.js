@@ -57,7 +57,8 @@ export function preBindCheck(id, data) {
 export function copy(id, name) {
   return request({
     url: '/system/shipTplV3/copy/' + id + '?name=' + name,
-    method: 'post'
+    method: 'post',
+    timeout: 600000
   })
 }
 
@@ -91,7 +92,8 @@ export function shipTplV3Edit(data) {
   return request({
     url: "/system/shipTplV3",
     method: "put",
-    data
+    data,
+    timeout: 600000
   });
 }
 
@@ -136,14 +138,16 @@ export function copyPreChk(id, data) {
 export function saveEndDt(id, data) {
   return request({
     url: '/system/shipTplV3/saveEndDt/' + id + '?end=' + data,
-    method: 'post'
+    method: 'post',
+    timeout: 600000
   })
 }
 
 export function subCopy(pid, id, name) {
   return request({
     url: '/system/shipTplV3/subCopy/' + pid + '/' + id + '?name=' + name,
-    method: 'post'
+    method: 'post',
+    timeout: 600000
   })
 }
 
@@ -159,6 +163,7 @@ export function exportTpl(id) {
   return request({
     url: "/system/shipTplV3/export/" + id ,
     method: "get",
+    timeout: 600000,
     responseType: "blob", //必须要加 不加的话会出问题 转化失败或者请求乱码 下面的代码都无效
   });
 }

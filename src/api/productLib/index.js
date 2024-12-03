@@ -241,7 +241,8 @@ export function productLocalProductOutput(params) {
     url: "/admin/product/local/product/output",
     method: "get",
     params,
-    responseType: "blob"
+    responseType: "blob",
+    timeout: 1800000
   });
 }
 

@@ -12,6 +12,7 @@
       <el-button type="primary" size="mini" @click="batchUpdate()">批量修改</el-button>
       <el-button type="primary" size="mini" @click="importExcel()">导入</el-button>
       <el-button type="primary" size="mini" @click="exportExcel()">导出</el-button>
+      <el-button type="primary" size="mini" @click="exportCustomerExcel()" :loading="exportCustLoading">导出客户一口价</el-button>
 
       <el-badge :value="expireTotal" :max="99" class="margin-left15">
         <el-button type="text" @click="handleGetCostStatus">即将过期报价</el-button>
@@ -148,14 +149,14 @@
               <!-- 运费试算 * (1 + 利润率 %) / 汇率 ) -->
               <p>{{ editInfo.shipCalc }} * (1 + {{ editInfo.shippingCostProfit }} %) /
               {{ scope.row.rate }}</p>
-              <p>
+              <!-- <p>
                 利润率：
                 <el-input v-if="scope.row.isEditing" size="mini" style="width: 80px;text-align: center!important;"
                   v-model="editInfo.shippingCostProfit" type="number" @input="updateShippingCost(scope.row)"
                   @blur="updateShippingCost(scope.row)"></el-input>
                 <span v-else>{{ scope.row.shippingCostProfit }}</span>
                 <span>%</span>
-              </p>
+              </p> -->
               <p>
                 汇率：{{ scope.row.rate }}
               </p>
@@ -165,11 +166,11 @@
                 <span class="afterChange" v-if="scope.row.shippingCostChange!=null">改为：{{ scope.row.shippingCostChange }}</span></p>
               <p v-if="scope.row.shippingCostChange==null">{{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfit }} %) / {{ scope.row.rate }}</p>
               <p v-if="scope.row.shippingCostChange!=null">{{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfitChange }} %) / {{ scope.row.rate }}</p>
-              <p>
+              <!-- <p>
                 利润率：
                 <span>{{ scope.row.shippingCostProfit }} %
                   <span class="afterChange" v-if="scope.row.shippingCostProfitChange!=null"> 改为：{{ scope.row.shippingCostProfitChange }} %</span></span>
-              </p>
+              </p> -->
               <p>
                 汇率：{{ scope.row.rate }}
               </p>
@@ -177,9 +178,20 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="客户平均利润率" align="center" prop="totalCost">
+      <el-table-column label="运费利润率" align="center" prop="totalCost">
         <template slot-scope="scope">
-          {{ parseFloat(scope.row.perProfit).toFixed(2) }} %
+          <el-input v-if="scope.row.isEditing" size="mini" style="width: 80px;text-align: center!important;"
+                  v-model="editInfo.shippingCostProfit" type="number" @input="updateShippingCost(scope.row)"
+                  @blur="updateShippingCost(scope.row)"></el-input>
+                <span v-else>{{ scope.row.shippingCostProfit }}</span>
+                <span>%</span>
+          <span class="afterChange" v-if="scope.row.shippingCostProfitChange!=null"> 改为：{{ scope.row.shippingCostProfitChange }} %</span></span>
+        </template>
+      </el-table-column>
+      <el-table-column label="客户平均利润率" align="center" prop="totalCost" width="140">
+        <template slot-scope="scope">
+          {{ parseFloat(scope.row.perProfit).toFixed(2) }} %<br/>
+          <el-link type="primary" @click="showProfit(scope.row.cusId)">各国平均</el-link>
         </template>
       </el-table-column>
       <el-table-column label="总费用" align="center" width="140" prop="totalCost">
@@ -246,6 +258,20 @@
 
     <ChangeFeeBatchDlg :show.sync="batchUpdateShow" :idList="ids" @save="search"></ChangeFeeBatchDlg>
     <ImportExcelDlg :show.sync="importExcelShow" :customerList="customerList" @save="search" v-on:importRefreshSearch="importRefreshSearch"></ImportExcelDlg>
+    <el-dialog title="当前所有国家利润" :visible.sync="tagDialogVisible" width="200px;">
+        <div style="max-height: 400px;overflow-y: scroll;">
+          <table class="detail-table">
+          <tr>
+            <th width="100">国家</th>
+            <th width="150">平均利润率</th>
+          </tr>
+          <tr v-for="(item, i) in countryProfitList" :key="i">
+            <td>{{ item.countryCode }}-{{ item.countryCn }}</td>
+            <td>{{ item.profit }}</td>
+          </tr>
+        </table>
+        </div>
+    </el-dialog>
   </div>
 </template>
 <script>
@@ -258,7 +284,9 @@ import {
   systemFixedPricePage,
   systemFixedPriceChangeFee, systemFixedPriceConfirmOrder,
   systemFixedPriceCancelOrder, systemFixedPriceCancelChangeFee,
-  systemFixedPriceBatchUpdateTpl, exportTpl,systemFixedPriceBatchConfirm,systemFixedPriceBatchCancelFee,systemFixedPriceBatchCancel
+  systemFixedPriceBatchUpdateTpl, exportTpl,systemFixedPriceBatchConfirm,
+  systemFixedPriceBatchCancelFee,systemFixedPriceBatchCancel,
+  systemCustomerCountryProfitList,exportCustomerTpl
 } from "@/api/billManage/fixedPrice";
 import { getShipTplV3BySmCode, shipTplV3Calc } from "@/api/freight/shippingv3.js";
 import _ from "lodash";
@@ -270,10 +298,12 @@ export default {
   },
   data() {
     return {
+      tagDialogVisible: false,
       expireTotal: 0,
       batchUpdateTplLoading: false,
       batchConfirmLoading: false,
       batchCancelFeeLoading: false, 
+      exportCustLoading: false,
       batchCancelLoading: false,
       batchUpdateShow: false,
       importExcelShow: false,
@@ -305,7 +335,8 @@ export default {
       },
       selected: [],
       importTplList: [],
-      ids: []
+      ids: [],
+      countryProfitList: []
     };
   },
   props: {
@@ -317,6 +348,12 @@ export default {
     this.getCostExpire();
   },
   methods: {
+    showProfit(cusId){
+      systemCustomerCountryProfitList(cusId).then(response => {
+        this.countryProfitList = response.data;
+        this.tagDialogVisible = true;
+      });
+    },
     tplUseStatus(now, begin, end){
       var aNow = moment(now).unix();
       var aBegin = null;
@@ -534,7 +571,7 @@ export default {
     },
     async dtExport(query) {
       const data = await exportTpl(query);
-      var name = "一口价模板";
+      var name = "一口价";
       let blob = new Blob([data], {
         type: 'application/vnd.ms-excel'
       }); // 构造一个blob对象来处理数据，并设置文件类型
@@ -546,6 +583,48 @@ export default {
       a.click(); //触发a标签下载
       document.body.removeChild(a); //下载完成移除元素
       window.URL.revokeObjectURL(href); //释放掉blob对象
+    },
+    exportCustomerExcel() {
+      var ts = this.$refs['table'].selection;
+      this.ids = [];
+      ts.forEach(m => {
+        this.ids.push(m.id);
+      });
+      var tip = '';
+      if (this.ids.length > 0) {
+        tip = '是否导出当前选中记录？';
+      } else {
+        tip = '是否依据当前查询条件进行数据导出？';
+      }
+      this.$confirm(tip, "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      })
+        .then(() => {
+          const data = {
+            ...this.searchParams,
+            ids: this.ids
+          };
+          this.dtExportCustomer(data);
+        });
+    },
+    async dtExportCustomer(query) {
+      this.exportCustLoading = true;
+      const data = await exportCustomerTpl(query);
+      var name = "一口价客户数据";
+      let blob = new Blob([data], {
+        type: 'application/vnd.ms-excel'
+      }); // 构造一个blob对象来处理数据，并设置文件类型
+      let a = document.createElement('a'); // 生成一个a标签
+      let href = window.URL.createObjectURL(blob); //创建下载的链接
+      a.href = href; //指定下载链接
+      a.download = name + '.xls'//指定下载文件名
+      document.body.appendChild(a); //把a标签加到页面中
+      a.click(); //触发a标签下载
+      document.body.removeChild(a); //下载完成移除元素
+      window.URL.revokeObjectURL(href); //释放掉blob对象
+      this.exportCustLoading = false;
     },
     calcTotal(row) {
       if(row.isEditing){
@@ -831,5 +910,22 @@ export default {
 }
 .margin-left15{
   margin-left: 15px;
+}
+.detail-table {
+  width: 100%;
+  max-height: 400px;
+  border-collapse: collapse;
+  th,
+  td {
+    word-break: break-word;
+    color: #515a6e;
+    height: 40px;
+    font-size: 13px;
+    text-align: center;
+    border-bottom: 1px solid #ebeef5;
+  }
+  th {
+    background-color: #f8f8f9;
+  }
 }
 </style>

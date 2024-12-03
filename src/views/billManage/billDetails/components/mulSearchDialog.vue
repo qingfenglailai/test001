@@ -1,6 +1,6 @@
 <template>
   <el-dialog
-    title="批量搜索"
+    :title="mulTitle"
     :visible="show"
     :before-close="close"
     width="500px"
@@ -10,6 +10,7 @@
         <el-input
             type="textarea"
             :rows="5"
+            :readonly = "saveLoading"
             v-model.trim="formData.textareaVal"
             ref="textareaRef"
         ></el-input>
@@ -20,7 +21,7 @@
     </el-form>
     <div slot="footer">
       <el-button type="default" size="mini" @click="close">取消</el-button>
-      <el-button type="primary" size="mini" @click="save"
+      <el-button type="primary" size="mini" @click="save" :loading="saveLoading"
         >确认</el-button
       >
     </div>
@@ -30,7 +31,11 @@
 export default {
   name: "EditDialog",
   props: {
-    show: Boolean
+    show: Boolean,
+    mulTitle: {
+      type: String,
+      default: "批量查询"
+    }
   },
   data() {
     return {
@@ -50,9 +55,10 @@ export default {
         this.reset();
         this.$nextTick(()=>{
           this.$refs.textareaRef.focus();
+          this.saveLoading = false;
         })
       }
-    }
+    },
   },
   methods: {
     reset() {
@@ -63,12 +69,17 @@ export default {
             this.$message.warning('请输入查询单号...');
             return
         }
-        let str = this.formData.textareaVal.replace(/[，\n]/g, ',');
-        this.formData.textareaVal = str;
-        this.$emit("save", this.formData);
+        // let str = this.formData.textareaVal.replace(/[，\n]/g, ',');
+        // this.formData.textareaVal = str;
+        this.saveLoading = true
+        this.$emit("save", this.formData.textareaVal);
     },
     close() {
       this.$emit("update:show", false);
+      
+    },
+    closeLoading(){
+      this.saveLoading = false
     }
   }
 };

@@ -2,7 +2,9 @@
   <div style="margin-top: 6px;">
     <el-form :model="searchParams" ref="queryForm" :inline="true"  label-width="60px">
       <el-form-item label="客户">
-        <el-select size="small" v-model="searchParams.cusIds" filterable multiple clearable>
+        <el-select size="small" v-model="searchParams.cusIds"
+                   class="inpsele-search-width"
+                   collapse-tags filterable multiple clearable>
           <el-option :value="item.id" :label="item.cusNickName" v-for="item in customerList" :key="item.id"></el-option>
         </el-select>
       </el-form-item>
@@ -67,7 +69,9 @@
         </el-select> -->
       </el-form-item>
       <el-form-item label="对账财务"  label-width="80px">
-        <el-select size="small" v-model="searchParams.balanceIds" filterable multiple clearable>
+        <el-select size="small" v-model="searchParams.balanceIds" filterable
+                   class="inpsele-search-width"
+                   collapse-tags multiple clearable>
           <el-option v-for="item in allUserList" :key="item.userId" :label="item.nickName" :value="item.userId"/>
         </el-select>
       </el-form-item>

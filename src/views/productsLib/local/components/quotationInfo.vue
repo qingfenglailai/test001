@@ -295,6 +295,7 @@ export default {
         return this.$message.error("已选择此国家，请勿重复！");
       }
       this.currentTransFeeRate.country = res.countryNameCN;
+      this.currentTransFeeRate.countryCode = res.countryCode;
     }
   }
 };

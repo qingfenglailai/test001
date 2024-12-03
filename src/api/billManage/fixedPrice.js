@@ -119,3 +119,20 @@ export function exportTpl(data) {
     responseType: "blob", //必须要加 不加的话会出问题 转化失败或者请求乱码 下面的代码都无效
   });
 }
+
+export function exportCustomerTpl(data) {
+  return request({
+    url: "/system/fixedPrice/exportCustomer" ,
+    method: "post",
+    data,
+    timeout: 600000,
+    responseType: "blob", //必须要加 不加的话会出问题 转化失败或者请求乱码 下面的代码都无效
+  });
+}
+
+export function systemCustomerCountryProfitList(cusId) {
+  return request({
+    url: "system/customerCountryProfit/list?cusId=" + cusId,
+    method: "get"
+  });
+}

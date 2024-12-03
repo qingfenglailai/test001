@@ -114,7 +114,7 @@ export function getModalTypeApi(id) {
   })
 }
 
-// 售后单详情  
+// 售后单详情
 export function getAfterSalesDetailApi(id) {
   return request({
     url: `/admin/afterSale/detail/${id}`,
@@ -146,7 +146,8 @@ export function importExcelApi(formData,merchantId) {
 export function downloadExcelApi() {
   return request({
     url: '/admin/afterSale/tempDownload',
-    method: 'get'
+    method: 'get',
+    responseType: "blob"
   })
 }
 
@@ -156,5 +157,57 @@ export function updateTrackNoApi(data) {
     url: '/admin/afterSale/updateTrackNo',
     method: 'post',
     data: data
+  })
+}
+
+// 下载新单号模板
+export function downloadNewNumberTemplate(formData) {
+  return request({
+    url: `/admin/afterSale/downloadNewNumberTemplate`,
+    method: 'post',
+    data: formData,
+    responseType: "blob"
+  })
+}
+
+// 导入新单号 inputNewNumber
+export function importNewNumber(formData) {
+  return request({
+    url: `/admin/afterSale/importNewNumber`,
+    method: 'post',
+    data: formData,
+    headers: {
+      'Content-Type': 'multipart/form-data' // 设置请求头
+    },
+  })
+}
+
+// 批量更新标发状态
+export function updateFulfillStatus(data) {
+  return request({
+    url: `/admin/afterSale/updateFulfillStatus`,
+    method: 'post',
+    data,
+  })
+}
+
+// 批量导入售后单
+export function importCreateOrUpdate(formData) {
+  return request({
+    url: `/admin/afterSale/importAfterSale`,
+    method: 'post',
+    data: formData,
+    headers: {
+      'Content-Type': 'multipart/form-data' // 设置请求头
+    },
+  })
+}
+
+// 财务审核备注修改
+export function updateFinancialComment(data) {
+  return request({
+    url: `/admin/afterSale/updateFinancialComment`,
+    method: 'post',
+    data,
   })
 }

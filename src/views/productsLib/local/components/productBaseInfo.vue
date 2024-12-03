@@ -43,7 +43,8 @@
               size="small"
               placeholder="请输入款式编码"
               v-model="formData.styleCode"
-            ></el-input>
+            >
+            </el-input>
           </el-form-item>
         </el-col>
         <el-col :span="12">
@@ -52,6 +53,7 @@
               v-model="formData.bindMerchantId"
               placeholder="请选择客户"
               class="select"
+              clearable
               filterable
               size="small"
             >
@@ -226,7 +228,6 @@
 </template>
 <script>
 import ImgUpload from "@/components/ImgUpload";
-
 import { getCustomerList } from "@/api/system/customer";
 
 import { listCate } from "@/api/system/cate";

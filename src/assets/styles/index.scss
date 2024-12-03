@@ -285,4 +285,22 @@ aside {
 .danger-color{
   color: #f56c6c;
 }
+// 输入或者下拉框宽度
+.inpsele-search-width{
+  width: 12vw !important;
+  .el-select__tags-text{
+    max-width: 112px !important;
+  }
+}
+.rangedata-time-inputwidth{
+  width: 10vw !important;
+}
 
+/*** 处理浏览器在el-radio时 报错 Blocked aria-hidden on an element because its descendant retained focus.   ****/
+ .el-radio__original {
+  display: none !important; /* 隐藏原生 radio 输入，但仍然允许交互 */
+}
+
+.el-radio:focus:not(.is-focus):not(:active):not(.is-disabled) .el-radio__inner {
+  box-shadow: none !important;
+}

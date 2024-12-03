@@ -5,6 +5,12 @@
       ref="inputRef"
       v-if="editable"
       v-model="inputValue2"
+      :size="size"
+      :type="type"
+      :readonly="readonly"
+      :disabled="disabled"
+      :autosize="autosize"
+      :autofocus="autofocus"
       @input="handleInput"
       @change="handleChange"
       @blur="handleBlur"
@@ -18,7 +24,7 @@ export default {
   name: "EditableCell",
   props:{
     inputValue: {
-      type: String,
+      type: [String, Number],
       default: ''
     },
     rowItemObj:{
@@ -28,6 +34,30 @@ export default {
     rowKeyName:{
       type: String,
       default: ''
+    },
+    size:{
+      type: String,
+      default: 'medium'
+    },
+    type:{
+      type: String,
+      default: 'text'
+    },
+    autosize:{
+      type: [Object, Boolean],
+      default: false
+    },
+    autofocus: {
+      type: Boolean,
+      default: false
+    },
+    readonly:{
+      type: Boolean,
+      default: false
+    },
+    disabled:{
+      type: Boolean,
+      default: false
     }
   },
 
@@ -53,7 +83,10 @@ export default {
       this.editable = true;
       this.$nextTick(()=>{
         this.$refs.inputRef.focus();
-        this.oldResult = JSON.parse(JSON.stringify(this.rowItemObj));
+        if(this.rowItemObj){
+          this.oldResult = JSON.parse(JSON.stringify(this.rowItemObj));
+        }
+
       })
     },
     handleBlur(){
