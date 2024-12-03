@@ -121,7 +121,7 @@
               :show-overflow-tooltip="true"
             >
               <template slot-scope="{ row }">
-                <InputNumber :min="0" v-model="row.demoNum"></InputNumber>
+                <InputNumber :min="0" :decimalLength="0" v-model="row.demoNum"></InputNumber>
               </template>
             </el-table-column>
             <el-table-column
