@@ -256,12 +256,25 @@
       </el-tabs>
     </div>
     <!-- 列表区域 -->
+    <!-- <el-table
+      v-loading="loading"
+      :data="afterSalesList"
+      highlight-selection-row
+      ref="mainTableRef"
+      @selection-change="handleSelectionChange"
+      @copy.native="handleCopy"
+      @mousedown.native="mousedownTable"
+      @row-click="row_click"
+      @cell-mouse-enter="cell_mouse_enter"
+      @cell-mouse-leave="cell_mouse_leave"
+      @mouseup.native="mouseupTable"
+      @mouseleave.native="mouseupTable"
+    > -->
     <el-table
       v-loading="loading"
       :data="afterSalesList"
+      highlight-selection-row
       ref="mainTableRef"
-      :height="tableHeight"
-      class="billcolumnhead-self tbls-box"
       @selection-change="handleSelectionChange"
     >
       <el-table-column
@@ -401,6 +414,7 @@
             ref="noteInput"
             class="noteInput"
             autofocus
+            readonly
             v-model="scope.row.note"
             @blur="noteInputBlur">
           </el-input>
@@ -1848,6 +1862,12 @@ export default {
       activeName: "", // tab切换
       afterSalesList: [], // 售后列表数据
       multipleSelection: [], // 多选数据
+
+      multipleSelecRows: [], // 多选数据
+      multipleSelecNos: [], // 选中单号
+      isMousedownTable: false, //是否按下表格
+      currentEnterRow: null, //当前移入的行数据
+
       mulCancelVisible: false, // 作废弹窗
       examineVisible: false, // 审核弹窗
       mulConfirmVisible: false, // 批量确认弹窗
@@ -2166,7 +2186,58 @@ export default {
     // 多选
     handleSelectionChange(selection) {
       this.multipleSelection = selection.map(item => item.id);
+      this.multipleSelecRows = selection;
     },
+
+
+    // 表格按下
+    mousedownTable(){
+      // if(this.multipleSelecRows.length > 0){
+      //   this.multipleSelecRows.forEach(row => {
+      //     this.$refs.mainTableRef.toggleRowSelection(row, false)
+      //   })
+      // }
+      this.currentEnterRow && 
+      this.$refs.mainTableRef.toggleRowSelection(this.currentEnterRow);
+      this.isMousedownTable = true;
+    },
+    // 单击表格行
+    row_click(row){
+      this.currentEnterRow || 
+      this.$refs.mainTableRef.toggleRowSelection(row);
+    },
+    // 进入单元格
+    cell_mouse_enter(row, column, cell, event){
+      if(column.label === "订单号 | 平台交易号"){
+        this.isMousedownTable &&
+        this.$refs.mainTableRef.toggleRowSelection(row);
+        this.currentEnterRow = row;
+      } 
+    },
+    // 离开单元格
+    cell_mouse_leave() {
+      this.currentEnterRow = null;
+    },
+    // 鼠标弹起或者离开表格
+    mouseupTable(d) {
+      this.isMousedownTable = false;
+    },
+    // 复制
+    handleCopy(event){
+      // console.log(this.multipleSelecRows ,'dggdg');
+      if (this.multipleSelecRows.length === 0) {
+        return;
+      }
+      // 提取选中的订单号
+      const orderNos = this.multipleSelecRows.map(item => item.orderNo).join('\n');
+      console.log(orderNos,'复制');
+      
+      event.clipboardData.setData('text/plain',orderNos)
+      event.preventDefault();
+    },
+
+
+
     // 新增售后单
     addAfterSalesOrders() {
       this.resetForm("baseInfoRuleFormRef");
@@ -3241,6 +3312,7 @@ export default {
 }
 </style>
 <style lang="scss">
+
 .tbls-box {
   p {
     padding: 0 !important;
