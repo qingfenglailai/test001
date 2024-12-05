@@ -276,7 +276,15 @@ export default {
     },
     handleChBlur(val,item){
       console.log(item,'疯啦疯啦疯啦');
-      
+      let params = {
+        id: item.id,
+        initialBalance: val
+      }
+      // updateinitialBalance(params).then(res=>{
+      //   this.$message.success("期初余额更新成功");
+      //   this.handleQuery();
+      // })
+
     }
   },
   mounted() {
