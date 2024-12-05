@@ -1761,7 +1761,8 @@ import {
   downloadExcelApi,
   updateTrackNoApi,
   updateFulfillStatus,
-  updateFinancialComment
+  updateFinancialComment,
+  getDeptToList
 } from "@/api/afterSalesManage/afterSales";
 import {
   listMerchantApi,
@@ -1846,16 +1847,7 @@ export default {
       ], // 售后类型
       storeOptions: [], // 店铺列表下拉数据
       storeOptionsByOrigin: [], // 店铺列表源
-      departmentOptions: [
-        { value: "无", label: "无" },
-        { value: "系统", label: "系统" },
-        { value: "物流", label: "物流" },
-        { value: "业务维护", label: "业务维护" },
-        { value: "杭州仓库", label: "杭州仓库" },
-        { value: "东莞仓库", label: "东莞仓库" },
-        { value: "订单", label: "订单" },
-        { value: "质量原因", label: "质量原因" }
-      ], // 责任部门列表下拉数据
+      departmentOptions: getDeptToList(), // 责任部门列表下拉数据
       reasonOptions: [], // 售后原因列表下拉数据
       dateRange1: [], // 登记时间
       dateRange2: [], // 确认时间
@@ -2197,13 +2189,13 @@ export default {
       //     this.$refs.mainTableRef.toggleRowSelection(row, false)
       //   })
       // }
-      this.currentEnterRow && 
+      this.currentEnterRow &&
       this.$refs.mainTableRef.toggleRowSelection(this.currentEnterRow);
       this.isMousedownTable = true;
     },
     // 单击表格行
     row_click(row){
-      this.currentEnterRow || 
+      this.currentEnterRow ||
       this.$refs.mainTableRef.toggleRowSelection(row);
     },
     // 进入单元格
@@ -2212,7 +2204,7 @@ export default {
         this.isMousedownTable &&
         this.$refs.mainTableRef.toggleRowSelection(row);
         this.currentEnterRow = row;
-      } 
+      }
     },
     // 离开单元格
     cell_mouse_leave() {
@@ -2231,7 +2223,7 @@ export default {
       // 提取选中的订单号
       const orderNos = this.multipleSelecRows.map(item => item.orderNo).join('\n');
       console.log(orderNos,'复制');
-      
+
       event.clipboardData.setData('text/plain',orderNos)
       event.preventDefault();
     },
