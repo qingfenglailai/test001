@@ -273,6 +273,7 @@
     <el-table
       v-loading="loading"
       :data="afterSalesList"
+      :height="tableHeight"
       highlight-selection-row
       ref="mainTableRef"
       @selection-change="handleSelectionChange"

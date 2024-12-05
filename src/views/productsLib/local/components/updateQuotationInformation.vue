@@ -125,25 +125,16 @@ export default {
       let formData = new FormData();
       formData.append("file", file.file);
       this.loading = true;
-      this.$message.success("报价信息更新中，请稍后查看");
-      this.close();
+      this.$message.warning("报价信息更新中，请稍后查看");
       let t = setTimeout(()=> {
         clearTimeout(t);
         productLocalProductInputBillInfo(formData)
           .then(res => {
             _this.resultInfo = res.data;
-            _this.$notify({
-              title: '成功',
-              message: '报价信息更新成功',
-              type: 'success'
-            });
+            _this.$message.success("报价信息更新成功");
           })
           .catch(err => {
-          _this.$notify({
-            title: '失败',
-            message: '报价信息更新失败',
-            type: 'error'
-          });
+            _this.$message.error("报价信息更新失败");
         })
           .finally(() => {
             _this.loading = false;
