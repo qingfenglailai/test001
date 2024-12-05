@@ -130,10 +130,10 @@
         prop="hhh6"
         :show-overflow-tooltip="true"
       >
-    <template slot-scope="{ row }">
-      <el-button type= text size="mini" style="text-decoration: underline;" @click="lookDetail(row.billGroupNo)">{{row.hhh6}}</el-button>
-    </template>
-  </el-table-column>
+      <template slot-scope="{ row }">
+        <el-button type= text size="mini" style="text-decoration: underline;" @click="lookDetail(row.billGroupNo)">{{row.hhh6}}</el-button>
+      </template>
+    </el-table-column>
       <el-table-column
         label="账单币种"
         align="center"

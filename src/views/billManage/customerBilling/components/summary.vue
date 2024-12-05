@@ -96,7 +96,12 @@
         :show-overflow-tooltip="true"
       >
         <template  slot-scope="{ row }"> 
+          <editableCell
+           :inputValue="row.hhh"
+            @hdBlur="handleChBlur($event, row)"
+          >
 
+          </editableCell>
         </template>
       </el-table-column>
       <el-table-column
@@ -265,6 +270,13 @@ export default {
             });
           });
       }
+    },
+    storeDetail() {
+      
+    },
+    handleChBlur(val,item){
+      console.log(item,'疯啦疯啦疯啦');
+      
     }
   },
   mounted() {
