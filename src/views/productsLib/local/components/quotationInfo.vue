@@ -56,6 +56,7 @@
                   size="small"
                   placeholder="单次采购量"
                   class="num"
+                  :numberType="'integer'"
                   v-model="item.purchaseQuantity"
                 ></InputNumber>
                 <el-button

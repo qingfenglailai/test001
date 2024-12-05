@@ -211,3 +211,16 @@ export function updateFinancialComment(data) {
     data,
   })
 }
+
+export function getDeptToList() {
+  return [
+    { value: "无", label: "无" },
+    { value: "系统", label: "系统" },
+    { value: "物流", label: "物流" },
+    { value: "业务维护", label: "业务维护" },
+    { value: "杭州仓库", label: "杭州仓库" },
+    { value: "东莞仓库", label: "东莞仓库" },
+    { value: "订单", label: "订单" },
+    { value: "质量原因", label: "质量原因" }
+  ]
+}
