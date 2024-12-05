@@ -89,11 +89,14 @@ export default {
     };
   },
   watch: {
-    show(val) {
-      if (!val) {
-        this.fileList = [];
-        this.resultInfo = null;
-      }
+    show:{
+      handler(val){
+        if (val) {
+          this.fileList = [];
+          this.resultInfo = null;
+        }
+      },
+      immediate: true
     }
   },
   mounted() {},
