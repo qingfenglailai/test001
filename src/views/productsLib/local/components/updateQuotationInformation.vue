@@ -118,17 +118,35 @@ export default {
       });
     },
     upload(file) {
+      let _this = this;
       let formData = new FormData();
       formData.append("file", file.file);
       this.loading = true;
-      productLocalProductInputBillInfo(formData)
-        .then(res => {
-          console.log(res);
-          this.resultInfo = res.data;
+      this.$message.success("报价信息更新中，请稍后查看");
+      this.close();
+      let t = setTimeout(()=> {
+        clearTimeout(t);
+        productLocalProductInputBillInfo(formData)
+          .then(res => {
+            _this.resultInfo = res.data;
+            _this.$notify({
+              title: '成功',
+              message: '报价信息更新成功',
+              type: 'success'
+            });
+          })
+          .catch(err => {
+          _this.$notify({
+            title: '失败',
+            message: '报价信息更新失败',
+            type: 'error'
+          });
         })
-        .finally(() => {
-          this.loading = false;
-        });
+          .finally(() => {
+            _this.loading = false;
+          })
+        }, 200)
+
     },
 
     save() {
