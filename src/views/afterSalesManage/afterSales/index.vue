@@ -2925,6 +2925,13 @@ export default {
       if (this.selectedOrderId == "" || this.selectedOrderId == undefined) {
         this.$message.warning("请选择订单号");
       } else {
+        if(this.selectedOrderId){
+          this.numberParams.orderNo = this.selectedOrderId;
+          getOrderListByTradeNoApi(this.numberParams).then(res=>{
+            this.addBaseForm.originalTrackNo = res.data[0].originalTrackNo;
+          })
+        }
+
         getOrderDetailApi(this.selectedOrderId).then(res => {
           this.addBaseForm.items = res.data;
           this.updateProTableData = res.data;
