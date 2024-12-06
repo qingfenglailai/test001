@@ -271,6 +271,7 @@
         >
           <el-option label="结算成功" value="1"></el-option>
           <el-option label="结算失败" value="0"></el-option>
+          <el-option label="无需结算" value="4"></el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="对账财务"  v-if="isSeniorFlg">

@@ -244,7 +244,8 @@
           >导入新单号</el-button
         >
         <el-button type="primary" plain size="mini" @click="afterSalesImport"
-        >售后导入</el-button>
+          >售后导入</el-button
+        >
       </div>
       <!--切换表格区 -->
       <el-tabs v-model="activeName" @tab-click="handleClick">
@@ -308,12 +309,11 @@
           <span style="color: #409eff">{{ scope.row.storeCodeName }}</span>
         </template>
       </el-table-column>
-      <el-table-column
-        label="售后类型"
-        align="center"
-        prop="type"
-        width="100"
-      />
+      <el-table-column label="售后类型" align="center" prop="type" width="100">
+        <template slot-scope="{ row }">
+          <p :style="{backgroundColor: getTypeColor(row.type),borderRadius: '4px'}">{{ row.type }}</p>
+        </template>
+      </el-table-column>
       <el-table-column label="状态" align="center" prop="status" width="100">
         <template slot-scope="scope">
           <span v-if="scope.row.status == '1'" style="color: #409eff"
@@ -404,11 +404,15 @@
         width="180"
         show-overflow-tooltip
       >
-      <template slot-scope="scope">
-        <div style="height: 23px;" v-if="editableRow !== scope.$index" @dblclick="noteDbhandle(scope.$index)">
-          {{scope.row.note}}
-        </div>
-        <el-input
+        <template slot-scope="scope">
+          <div
+            style="height: 23px"
+            v-if="editableRow !== scope.$index"
+            @dblclick="noteDbhandle(scope.$index)"
+          >
+            {{ scope.row.note }}
+          </div>
+          <el-input
             v-else
             type="textarea"
             autosize
@@ -417,10 +421,10 @@
             autofocus
             readonly
             v-model="scope.row.note"
-            @blur="noteInputBlur">
+            @blur="noteInputBlur"
+          >
           </el-input>
-
-      </template>
+        </template>
       </el-table-column>
       <el-table-column
         label="财务审核备注"
@@ -494,7 +498,7 @@
             v-show="scope.row.status == '2'"
             size="mini"
             type="text"
-            @click="singleExamine(scope.row.id)"
+            @click="singleExamine(scope.row)"
             >审核</el-button
           >
 
@@ -1782,7 +1786,7 @@ import uploadAfterSales from "@/views/afterSalesManage/components/uploadAfterSal
 // NProgress.configure({ showSpinner: false })
 
 export default {
-  name: 'AfterSales',
+  name: "AfterSales",
   data() {
     return {
       fulFillModelInfo: {
@@ -2025,6 +2029,13 @@ export default {
         show: false
       }, // 售后导入-横板
       editableRow: null,
+      typeColor: {
+        Refund: "#ff8ba0",
+        Redelivery: "blue",
+        Return: "green",
+        Resend: "green",
+        Redo: "green"
+      }
     };
   },
   components: {
@@ -2182,28 +2193,26 @@ export default {
       this.multipleSelecRows = selection;
     },
 
-
     // 表格按下
-    mousedownTable(){
+    mousedownTable() {
       // if(this.multipleSelecRows.length > 0){
       //   this.multipleSelecRows.forEach(row => {
       //     this.$refs.mainTableRef.toggleRowSelection(row, false)
       //   })
       // }
       this.currentEnterRow &&
-      this.$refs.mainTableRef.toggleRowSelection(this.currentEnterRow);
+        this.$refs.mainTableRef.toggleRowSelection(this.currentEnterRow);
       this.isMousedownTable = true;
     },
     // 单击表格行
-    row_click(row){
-      this.currentEnterRow ||
-      this.$refs.mainTableRef.toggleRowSelection(row);
+    row_click(row) {
+      this.currentEnterRow || this.$refs.mainTableRef.toggleRowSelection(row);
     },
     // 进入单元格
-    cell_mouse_enter(row, column, cell, event){
-      if(column.label === "订单号 | 平台交易号"){
+    cell_mouse_enter(row, column, cell, event) {
+      if (column.label === "订单号 | 平台交易号") {
         this.isMousedownTable &&
-        this.$refs.mainTableRef.toggleRowSelection(row);
+          this.$refs.mainTableRef.toggleRowSelection(row);
         this.currentEnterRow = row;
       }
     },
@@ -2216,20 +2225,20 @@ export default {
       this.isMousedownTable = false;
     },
     // 复制
-    handleCopy(event){
+    handleCopy(event) {
       // console.log(this.multipleSelecRows ,'dggdg');
       if (this.multipleSelecRows.length === 0) {
         return;
       }
       // 提取选中的订单号
-      const orderNos = this.multipleSelecRows.map(item => item.orderNo).join('\n');
-      console.log(orderNos,'复制');
+      const orderNos = this.multipleSelecRows
+        .map(item => item.orderNo)
+        .join("\n");
+      console.log(orderNos, "复制");
 
-      event.clipboardData.setData('text/plain',orderNos)
+      event.clipboardData.setData("text/plain", orderNos);
       event.preventDefault();
     },
-
-
 
     // 新增售后单
     addAfterSalesOrders() {
@@ -2463,11 +2472,17 @@ export default {
       }
     },
     // 单个审核
-    singleExamine(id) {
+    singleExamine(row) {
+      if (!row.trackNo || row.trackNo.trim() == "") {
+        return this.$message.warning("操作组还未处理订单，请稍后审核");
+      }
       this.reviewRemarkForm.reviewNote = "";
-      this.reviewRemarkForm.ids = id;
+      this.reviewRemarkForm.ids = row.id;
       this.examineVisible = true;
       this.reviewRemarkForm.bznr = "";
+    },
+    hasEmptyField(arr, key) {
+      return arr.some(item => !item[key] || item[key].trim() === "");
     },
     //批量审核
     mulExamine() {
@@ -2475,6 +2490,11 @@ export default {
       if (this.multipleSelection.length == 0) {
         this.$message({
           message: "请选择要审核的售后单",
+          type: "warning"
+        });
+      } else if (this.hasEmptyField(this.multipleSelecRows, "trackNo")) {
+        this.$message({
+          message: "操作组还未处理订单，请稍后审核",
           type: "warning"
         });
       } else {
@@ -3020,13 +3040,13 @@ export default {
       row.isEditing = !row.isEditing;
     },
     // 售后备注双击可复制可编辑可展示全部
-    noteDbhandle(i){
+    noteDbhandle(i) {
       this.editableRow = i;
       this.$nextTick(() => {
         document.querySelector(".noteInput").children[0].select();
-      })
+      });
     },
-    noteInputBlur(){
+    noteInputBlur() {
       this.editableRow = null;
     },
     saveTrackNo(row) {
@@ -3057,17 +3077,19 @@ export default {
       this.uploadAfterSalesObj.show = true;
     },
     // 财务审核备注修改
-    handleChBlur(info, rowItem){
+    handleChBlur(info, rowItem) {
       let params = {
         financialComment: info,
         id: rowItem.id
-      }
-      updateFinancialComment(params).then(res=>{
-        this.$message.success("财务审核备注修改成功");
-        this.getList();
-      }).catch(err=>{
-        this.$message.error(JSON.stringify(err));
-      })
+      };
+      updateFinancialComment(params)
+        .then(res => {
+          this.$message.success("财务审核备注修改成功");
+          this.getList();
+        })
+        .catch(err => {
+          this.$message.error(JSON.stringify(err));
+        });
     },
     // 手动标发
     manualLabeling(row) {
@@ -3110,6 +3132,22 @@ export default {
       this.getDicts("fulfill_status").then(res => {
         this.fulfillStatusOptions = res.data;
       });
+    },
+    getTypeColor(type) {
+      switch (type) {
+        case "Refund":
+          return "#ade4ff";
+        case "Redelivery":
+          return "#ffb3dc";
+        case "Return":
+          return "#ffea99";
+        case "Resend":
+          return "#a6c4f6";
+        case "Redo":
+          return "#ace2c5";
+        default:
+          return "red";
+      }
     }
   },
   computed: {
@@ -3165,7 +3203,8 @@ export default {
         default:
           return;
       }
-    }
+    },
+ 
   },
 
   watch: {
@@ -3305,7 +3344,6 @@ export default {
 }
 </style>
 <style lang="scss">
-
 .tbls-box {
   p {
     padding: 0 !important;
