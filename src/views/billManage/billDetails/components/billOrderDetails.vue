@@ -1344,7 +1344,16 @@ export default {
             ? params
             : { ids: this.multipleSelection.split(",") };
         reCalcApi(reCalcParams).then(res => {
-          this.$message.success("订单重算成功");
+          const notMessage =  this.$notify({
+            title: '提示',
+            type: 'success',
+            message: '订单重算成功!',
+            customClass: 'notibox-content',
+            duration: 0,
+            onClick: () => {
+              notMessage.close();
+            }
+          });
         });
         this.$refs.mainTableRef.clearSelection();
       }
@@ -1357,7 +1366,16 @@ export default {
         this.$message.success("订单更新需要些时间，耐心等待");
       }
       updateOrderApi({ids: this.multipleSelection.split(',')}).then(res => {
-        this.$message.success("订单更新成功");
+        const notMessage =  this.$notify({
+          title: '提示',
+          type: 'success',
+          message: '订单更新成功!',
+          customClass: 'notibox-content',
+          duration: 0,
+          onClick: () => {
+            notMessage.close();
+          }
+        });
         this.$refs.mainTableRef.clearSelection();
       });
     },
@@ -1365,7 +1383,16 @@ export default {
       this.orderNos = data.replace(/[，\n]/g, ',').split(',');
       this.$message.warning("订单更新需要些时间，耐心等待");
       updateOrderApi({orderNos:this.orderNos }).then(res => {
-        this.$message.success("订单更新成功");
+        const notMessage =  this.$notify({
+          title: '提示',
+          type: 'success',
+          message: '订单更新成功!',
+          customClass: 'notibox-content',
+          duration: 0,
+          onClick: () => {
+            notMessage.close();
+          }
+        });
         this.updateOrderDialogData.show = false;
         this.orderNos = ''
         this.$refs.updateOrderDialogRefs.closeLoading()

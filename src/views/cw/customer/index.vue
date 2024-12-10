@@ -650,7 +650,7 @@
           </el-col>
         </el-row>
         <el-row :gutter="20">
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="增加重量区间" prop="weightRegion">
               <el-radio-group v-model="formDate.weightRegion">
                 <el-radio label="1">是</el-radio>
@@ -658,7 +658,7 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="9">
+          <el-col :span="12">
             <el-form-item
               label="缺货订单是否加入账单"
               prop="lessAddBill"
@@ -670,11 +670,21 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="9">
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
             <el-form-item label="打包费算法" prop="packMethod">
               <el-radio-group v-model="formDate.packMethod">
                 <el-radio label="0">取最大值</el-radio>
                 <el-radio label="1">累计</el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="备货商品订单结算显示产品费" label-width="300" prop="isProductCostShowInBillOrder">
+              <el-radio-group v-model="formDate.isProductCostShowInBillOrder">
+                <el-radio :label="true">是</el-radio>
+                <el-radio :label="false">否</el-radio>
               </el-radio-group>
             </el-form-item>
           </el-col>
@@ -1140,6 +1150,7 @@ export default {
         declaredPriceCalcMethod: 1,
         shippingConfigs: [], // 财务计费渠道list
         perProfit: '', //综合利润率
+        isProductCostShowInBillOrder: false
       },
       levelList: [
         { id: 0, name: "新客户" },
@@ -1615,7 +1626,8 @@ export default {
         packMethod: "0",
         declaredPriceCalcMethod: 1,
         shippingConfigs: [],
-        perProfit: ''
+        perProfit: '',
+        isProductCostShowInBillOrder: false
       };
       this.manBusId = [];
       this.manBusAssistantId = [];
@@ -1637,7 +1649,8 @@ export default {
         weightRegion: "1",
         lessAddBill: "1",
         packMethod: "0",
-        shippingConfigs: []
+        shippingConfigs: [],
+        isProductCostShowInBillOrder: false
       };
       this.resetForm("addForm");
     },
