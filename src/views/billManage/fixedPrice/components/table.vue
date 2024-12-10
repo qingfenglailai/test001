@@ -98,6 +98,11 @@
           </span>
         </template>
       </el-table-column>
+      <el-table-column label="备货产品费" align="center" width="120">
+        <template slot-scope="scope">
+          <span >{{ scope.row.stockedProductFee }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="打包费" align="center" width="120">
         <template slot-scope="scope">
           <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model="editInfo.packingCost" type="number"></el-input>
@@ -302,7 +307,7 @@ export default {
       expireTotal: 0,
       batchUpdateTplLoading: false,
       batchConfirmLoading: false,
-      batchCancelFeeLoading: false, 
+      batchCancelFeeLoading: false,
       exportCustLoading: false,
       batchCancelLoading: false,
       batchUpdateShow: false,

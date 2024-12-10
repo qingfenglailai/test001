@@ -650,7 +650,7 @@
           </el-col>
         </el-row>
         <el-row :gutter="20">
-          <el-col :span="12">
+          <el-col :span="6">
             <el-form-item label="增加重量区间" prop="weightRegion">
               <el-radio-group v-model="formDate.weightRegion">
                 <el-radio label="1">是</el-radio>
@@ -658,7 +658,7 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="9">
             <el-form-item
               label="缺货订单是否加入账单"
               prop="lessAddBill"
@@ -670,9 +670,7 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
+          <el-col :span="9">
             <el-form-item label="打包费算法" prop="packMethod">
               <el-radio-group v-model="formDate.packMethod">
                 <el-radio label="0">取最大值</el-radio>
@@ -680,15 +678,18 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
-            <el-form-item label="备货商品订单结算显示产品费" label-width="300" prop="isProductCostShowInBillOrder">
-              <el-radio-group v-model="formDate.isProductCostShowInBillOrder">
-                <el-radio :label="true">是</el-radio>
-                <el-radio :label="false">否</el-radio>
-              </el-radio-group>
-            </el-form-item>
-          </el-col>
         </el-row>
+<!--        <el-row :gutter="20">-->
+
+<!--          <el-col :span="12">-->
+<!--            <el-form-item label="备货商品订单结算显示产品费" label-width="300" prop="isProductCostShowInBillOrder">-->
+<!--              <el-radio-group v-model="formDate.isProductCostShowInBillOrder">-->
+<!--                <el-radio :label="true">是</el-radio>-->
+<!--                <el-radio :label="false">否</el-radio>-->
+<!--              </el-radio-group>-->
+<!--            </el-form-item>-->
+<!--          </el-col>-->
+<!--        </el-row>-->
         <el-row v-if="this.title == '修改客户'">
           <el-col :span="24">
             <el-form-item label="平均利润率">

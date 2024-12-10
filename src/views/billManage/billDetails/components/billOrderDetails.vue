@@ -701,6 +701,11 @@
           <span v-else>{{ scope.row.productCost }}</span>
         </template>
       </el-table-column>
+      <el-table-column label="备货产品费" align="center" width="120">
+        <template slot-scope="scope">
+          <span >{{ scope.row.stockedProductFee }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="打包费" align="center" width="120">
         <template slot-scope="scope">
           <el-input
