@@ -2,7 +2,7 @@
   <div>
     <div class="action-bar">
       <el-button type="primary" size="mini" @click="batchUpdateTpl()"
-        :loading="batchUpdateTplLoading">一键更新为最新运费模板</el-button>
+        :loading="batchUpdateTplLoading">更新一口价</el-button>
         <el-button type="primary" size="mini" @click="batchUpdateConfirm()"
         :loading="batchConfirmLoading">一键确认</el-button>
         <el-button type="primary" size="mini" @click="batchUpdateCacnel()"
@@ -439,7 +439,7 @@ export default {
       if (this.ids.length == 0) {
         return this.$message.warning('请先选择行');
       }
-      this.$confirm("当前操作会更新选中的数据的运费模板为最新生效的，是否继续?", "提示", {
+      this.$confirm("当前操作会更新选中的数据的一口价为最新的，是否继续?", "提示", {
         confirmButtonText: "确定",
         cancelButtonText: "取消",
         type: "warning"
