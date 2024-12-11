@@ -244,8 +244,9 @@
           >导入新单号</el-button
         >
         <el-button type="primary" plain size="mini" @click="afterSalesImport"
-          >售后导入</el-button
-        >
+          >售后导入</el-button>
+        <el-button type="primary" plain size="mini" @click="handMovement"
+        >手动标发</el-button>
       </div>
       <!--切换表格区 -->
       <el-tabs v-model="activeName" @tab-click="handleClick">
@@ -1767,7 +1768,8 @@ import {
   updateTrackNoApi,
   updateFulfillStatus,
   updateFinancialComment,
-  getDeptToList
+  getDeptToList,
+  reFulfillByIdsByhandle
 } from "@/api/afterSalesManage/afterSales";
 import {
   listMerchantApi,
@@ -3103,6 +3105,49 @@ export default {
       this.fulFillModelInfo.show = true;
       this.fulFillModelInfo.rowItem = row;
     },
+    // 手动标发按钮批量
+    handMovement(){
+      if(this.multipleSelecRows.length === 0){
+        this.$message.warning("请选择售后单");
+        return;
+      }
+      let ids = this.multipleSelecRows.map(item => {
+        if(['Redo', 'Resend'].includes(item.type)){
+          return item.id;
+        }
+      }).filter(item=> item != undefined);
+      // 只有售后类型为 'Redo', 'Resend'
+      const h = this.$createElement;
+      this.$msgbox({
+        title: '消息',
+        message: h('p', null, [
+          h('i', {class: 'el-icon-warning', style: 'color: #e6a23c;font-size: 22px;margin-right: 5px' }),
+          h('span', null, '手动标发仅支持rodo和resend类型系统已经自动过滤不满足条件的售后单，请确定要手动标发这 '),
+          h('span', {style: 'color: #66b1ff;font-size: 18px'}, `${ids.length}`),
+          h('span', null, ` 单; 是否继续?`),
+        ]),
+        showCancelButton: true,
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+      }).then(action => {
+         if(ids.length === 0){
+           this.$message.warning("没有符合条件的售后单");
+           return
+         }
+          reFulfillByIdsByhandle({ids: ids}).then(res=>{
+            this.$message.success("手动标发成功");
+            this.getList();
+          })
+      }).catch(() => {
+        this.$message({
+          type: 'info',
+          message: '已取消操作'
+        });
+      });
+
+
+
+    },
     handleManualLabelingSubmit(flag) {
       if (flag) {
         if (!this.fulFillModelInfo.formData.changedFulfillStatus) {
@@ -3155,7 +3200,8 @@ export default {
         default:
           return "red";
       }
-    }
+    },
+
   },
   computed: {
     statusText() {
@@ -3211,7 +3257,7 @@ export default {
           return;
       }
     },
- 
+
   },
 
   watch: {
