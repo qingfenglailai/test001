@@ -1521,19 +1521,20 @@ export default {
       });
     }
   },
-  // watch:{
-  //   '$route': {
-  //     handler(newVal,oldVal){
-  //       console.log(newVal, '明细获取财务批次号');
-  //       if(newVal.query.No){
-  //         this.queryParams.orderNoType = '7';
-  //         this.queryParams.number = newVal.query.No;
-  //         this.handleQuery();
-  //       }
-  //     },
-  //     immediated: true
-  //   }
-  // },
+  watch:{
+    '$route': {
+      handler(newVal,oldVal){
+        console.log(newVal, '明细获取财务批次号');
+        if(newVal.query.No){
+          this.queryParams.orderNoType = '7';
+          this.labelObj.orderNoType = "账单批次号";
+          this.queryParams.number = newVal.query.No;
+          this.handleQuery();
+        }
+      },
+      immediated: true
+    }
+  },
 
   created() {
     this.getMerchantOptions();
