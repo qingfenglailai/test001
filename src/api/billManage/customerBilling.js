@@ -19,8 +19,15 @@ export function exportSummaryApi(query) {
       responseType: 'blob'
     })
 }
-// 汇总-店铺明细
-// 更新列表
+// ————账单明细————
+// 明细-列表
+export function listDetailApi(query) {
+  return request({
+    url: 'admin/bill/detail/page',
+    method: 'get',
+    params: query
+  })
+}
 
 
 // ————财务库存————
@@ -30,6 +37,22 @@ export function getInventoryBillPage(query) {
     url: '/admin/inventoryBill/page',
     method: 'get',
     params: query
+  })
+}
+
+// 确认账单明细到汇总
+export function confirmBillDetail(id) {
+  return request({
+    url: `/admin/bill/detail/confirm/${id}`,
+    method: 'post'
+  })
+}
+
+// 取消
+export function cancelBillDetail(id) {
+  return request({
+    url: `/admin/bill/detail/cancel/${id}`,
+    method: 'post'
   })
 }
 
