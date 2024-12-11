@@ -212,6 +212,15 @@ export function updateFinancialComment(data) {
   })
 }
 
+// 手动标发批量 reFulfillByIds
+export function reFulfillByIdsByhandle(data) {
+  return request({
+    url: `/admin/afterSale/reFulfillByIds`,
+    method: 'post',
+    data,
+  })
+}
+
 export function getDeptToList() {
   return [
     { value: "无", label: "无" },
