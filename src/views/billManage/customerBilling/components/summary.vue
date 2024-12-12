@@ -154,9 +154,53 @@
         class-name="small-padding fixed-width"
       >
         <template slot-scope="row">
-          <el-button size="mini" type="text" @click="storeDetail(row)"
-            >店铺明细</el-button
-          >
+          <el-popover trigger="click">
+            <el-table :data="gridTableData" align="center" max-height="300px">
+              <el-table-column
+                width="70"
+                property="date"
+                label="店铺"
+                :show-overflow-tooltip="true"
+              ></el-table-column>
+              <el-table-column
+                align="center"
+                width="100"
+                property="name"
+                label="账单时间"
+              ></el-table-column>
+              <el-table-column
+                property="address"
+                label="客户代码"
+                align="center"
+              ></el-table-column>
+              <el-table-column
+                property="address"
+                label="币种"
+                align="center"
+              ></el-table-column>
+              <el-table-column
+                property="address"
+                label="发货金额"
+                align="center"
+              >
+                <template slot-scope="{ row }"> - {{ row.hhh }} </template>
+              </el-table-column>
+              <el-table-column
+                property="address"
+                label="退款余额"
+                align="center"
+              >
+               <template slot-scope="{ row }"><span style="color: rgb(103, 194, 58)">+</span> {{ row.hhh }} </template>
+              </el-table-column>
+            </el-table>
+            <el-button
+              slot="reference"
+              size="mini"
+              type="text"
+              @click="storeDetail(row)"
+              >店铺明细</el-button
+            >
+          </el-popover>
         </template>
       </el-table-column>
     </el-table>
@@ -176,10 +220,11 @@
 import { listMerchantApi } from "@/api/pub/pubApi";
 import {
   listSummaryApi,
-  exportSummaryApi
+  exportSummaryApi,
+  updateInitialBalanceApi,
+  getStoreDetailApi
 } from "@/api/billManage/customerBilling";
 import EditableCell from "@/components/PageComponents/editableCell";
-import { size } from "lodash";
 
 export default {
   name: "",
@@ -197,6 +242,32 @@ export default {
       tableData: [
         {
           hhh: 1111
+        },
+        {
+          hhh: 1111
+        },
+        {
+          hhh: 1111
+        }
+      ],
+      gridTableData: [
+        {
+          date: "ceshi ",
+          name: "2017-10-07",
+          address: "E119",
+          hhh: 90
+        },
+        {
+          date: "ceshi",
+          name: "2017-10-07",
+          address: "E119",
+          hhh: 90
+        },
+        {
+          date: "ceshi",
+          name: "2017-10-09",
+          address: "E1188",
+          hhh: 100
         }
       ],
       dateRange: [],
@@ -272,14 +343,18 @@ export default {
           });
       }
     },
-    storeDetail() {},
+    storeDetail(data) {
+      // getStoreDetailApi(data.id).then(res => {
+      //   console.log(res, "店铺明细");
+      //   this.gridTableData = res.data;
+      // });
+    },
     handleChBlur(val, item) {
-      console.log(item, "疯啦疯啦疯啦");
       let params = {
         id: item.id,
         initialBalance: val
       };
-      // updateinitialBalance(params).then(res=>{
+      // updateInitialBalanceApi(params).then(res=>{
       //   this.$message.success("期初余额更新成功");
       //   this.handleQuery();
       // })

@@ -19,22 +19,31 @@ export function exportSummaryApi(query) {
       responseType: 'blob'
     })
 }
-// ————账单明细————
-// 明细-列表
-export function listDetailApi(query) {
+
+// 汇总-更细期初余额
+export function updateInitialBalanceApi(data) {
   return request({
-    url: 'admin/bill/detail/page',
-    method: 'get',
+    url: '',
+    method: '',
+    data: data,
+  })
+}
+
+// 汇总-店铺明细列表
+export function getStoreDetailApi(query) {
+  return request({
+    url: '',
+    method: '',
     params: query
   })
 }
 
 
-// ————财务库存————
-// 列表接口
-export function getInventoryBillPage(query) {
+// ————账单明细————
+// 明细-列表
+export function listDetailApi(query) {
   return request({
-    url: '/admin/inventoryBill/page',
+    url: 'admin/bill/detail/page',
     method: 'get',
     params: query
   })
@@ -56,6 +65,16 @@ export function cancelBillDetail(id) {
   })
 }
 
+
+// ————财务库存————
+// 列表接口
+export function getInventoryBillPage(query) {
+  return request({
+    url: '/admin/inventoryBill/page',
+    method: 'get',
+    params: query
+  })
+}
 // 导出
 export function inventoryBillOutPutPage(data) {
   return request({
@@ -65,6 +84,8 @@ export function inventoryBillOutPutPage(data) {
     responseType: 'blob'
   })
 }
+
+
 
 // 下载库存对账导入模板
 export function BillDownloadTemplate(data) {
