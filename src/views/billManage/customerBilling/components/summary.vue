@@ -63,7 +63,8 @@
     <el-table
       v-loading="loading"
       :data="tableData"
-      ref="mainTableRef"
+      ref="tableRef"
+      :height="calcHeight"
       @selection-change="handleSelectionChange"
     >
       <el-table-column
@@ -234,6 +235,7 @@ export default {
     return {
       loading: false,
       total: 1,
+      calcHeight: 400, // 表格高度
       queryParams: {
         current: 1,
         size: 10,
@@ -248,7 +250,55 @@ export default {
         },
         {
           hhh: 1111
-        }
+        },
+        {
+          hhh: 1111
+        },
+        {
+          hhh: 1111
+        },
+        {
+          hhh: 1111
+        },
+        {
+          hhh: 1111
+        },
+        {
+          hhh: 1111
+        },
+        {
+          hhh: 1111
+        },
+        {
+          hhh: 1111
+        },
+        {
+          hhh: 1111
+        },
+        {
+          hhh: 1111
+        },
+        {
+          hhh: 1111
+        },
+        {
+          hhh: 1111
+        },
+        {
+          hhh: 1111
+        },
+        {
+          hhh: 1111
+        },
+        {
+          hhh: 1111
+        },
+        {
+          hhh: 1111
+        },
+        {
+          hhh: 1111
+        },
       ],
       gridTableData: [
         {
@@ -360,11 +410,23 @@ export default {
       //   this.$message.success("期初余额更新成功");
       //   this.handleQuery();
       // })
+    },
+    calcHeightCalc() {
+      this.$nextTick(() => {
+        let formHeight = this.$refs.queryForm.$el.offsetHeight;
+        console.log(formHeight,131221);
+        this.calcHeight = `calc(100vh - ${260 + formHeight}px)`;
+        this.$refs.tableRef.doLayout();
+      });
     }
   },
   mounted() {
     this.getMerchantOptions();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
+    this.calcHeightCalc()
+    window.onresize = () => {
+      this.calcHeightCalc();
+    };
   }
 };
 </script>
