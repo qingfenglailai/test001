@@ -323,7 +323,7 @@ export default {
       }).then(() => {
         confirmBillDetail(id).then(res => {
           this.$message.success("确认成功");
-          this.handleQuery();
+          this.getList();
         });
       });
     },
@@ -335,7 +335,7 @@ export default {
       }).then(() => {
         cancelBillDetail(id).then(res => {
           this.$message.success("取消成功");
-          this.handleQuery();
+          this.getList();
         });
       });
     },
