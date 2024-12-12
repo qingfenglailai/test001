@@ -22,6 +22,7 @@
           clearable
           multiple
           filterable
+          collapse-tags
           size="small"
         >
           <el-option
@@ -39,6 +40,7 @@
           multiple
           clearable
           filterable
+          collapse-tags
           size="small"
         >
           <el-option
@@ -179,24 +181,39 @@
         width="160"
         :show-overflow-tooltip="true"
       />
+      <el-table-column label="状态" align="center" prop="status">
+        <template slot-scope="{ row }">
+          {{ filterStatus(row.status) }}
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" width="200">
         <template slot-scope="{ row }">
-          <div style="text-align: left!important;">
-            <el-button
-              type="text"
-              size="mini"
-              @click="lookDetail(row.billGroupNo)"
-              >查看明细</el-button
+          <el-button
+            type="text"
+            size="mini"
+            @click="lookDetail(row.billGroupNo)"
+            >查看明细</el-button
+          >
+          <el-button
+            v-if="row.status == 0"
+            type="text"
+            size="mini"
+            @click="confirm(row.id)"
+            >确认</el-button
+          >
+          <!-- <el-button v-if="row.status == 1" type="text" size="mini" disabled
+              >已确认</el-button
             >
-            <el-button type="text" size="mini" @click="confirm(row.id)">确认</el-button>
-            <el-button type="text" size="mini">已确认</el-button>
-             <el-button v-if="row.status == 1" type="text" size="mini"
+            <el-button v-if="row.status == 2" type="text" size="mini" disabled
               >已取消
-            </el-button>
-            <el-button  v-else type="text" size="mini" @click="cancel(row.id)"
-              >取消
-            </el-button>
-          </div>
+            </el-button> -->
+          <el-button
+            v-if="row.status == 0"
+            type="text"
+            size="mini"
+            @click="cancel(row.id)"
+            >取消
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -245,6 +262,20 @@ export default {
       ]
     };
   },
+  computed: {
+    // filterStatus(val) {
+    //   switch (val) {
+    //     case 0:
+    //       return "待确认";
+    //     case 1:
+    //       return "已确认";
+    //     case 2:
+    //       return "已取消";
+    //     default:
+    //       break;
+    //   }
+    // }
+  },
   methods: {
     getList() {
       const params = { ...this.queryParams };
@@ -279,8 +310,6 @@ export default {
       });
     },
     lookDetail(No) {
-      console.log(No, "财务批次号");
-
       this.$router.push({
         path: "/Bill/BillDetails",
         query: { No }
@@ -292,7 +321,10 @@ export default {
         cancelButtonText: "取消",
         type: "warning"
       }).then(() => {
-        // this.$message.success("确认成功");
+        confirmBillDetail(id).then(res => {
+          this.$message.success("确认成功");
+          this.handleQuery();
+        });
       });
     },
     cancel(id) {
@@ -303,6 +335,7 @@ export default {
       }).then(() => {
         cancelBillDetail(id).then(res => {
           this.$message.success("取消成功");
+          this.handleQuery();
         });
       });
     },
@@ -311,6 +344,18 @@ export default {
       this.getDicts("bill_type").then(res => {
         this.billTypeOptions = res.data;
       });
+    },
+    filterStatus(val) {
+      switch (val) {
+        case 0:
+          return "待确认";
+        case 1:
+          return "已确认";
+        case 2:
+          return "已取消";
+        default:
+          break;
+      }
     }
   },
   mounted() {
