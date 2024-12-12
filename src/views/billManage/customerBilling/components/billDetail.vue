@@ -101,7 +101,7 @@
         >
       </el-form-item>
     </el-form>
-    <el-table v-loading="loading" :data="tableData" ref="tableRef">
+    <el-table v-loading="loading" :data="tableData" ref="tableRef" :height="calcHeight">
       <el-table-column
         label="账单批次号"
         align="center"
@@ -244,6 +244,7 @@ export default {
     return {
       loading: false,
       total: 1,
+      calcHeight: 400, //表格高度
       queryParams: {
         billTypes: "",
         current: 1,
@@ -284,9 +285,11 @@ export default {
           delete params[key];
         }
       }
+      this.loading = true;
       listDetailApi(params).then(res => {
         this.tableData = res.data.records;
         this.total = parseInt(res.data.total);
+        this.loading = false;
       });
     },
     handleQuery() {
@@ -356,6 +359,13 @@ export default {
         default:
           break;
       }
+    },
+    calcHeightCalc() {
+      this.$nextTick(() => {
+        let formHeight = this.$refs.queryForm.$el.offsetHeight;
+        this.calcHeight = `calc(100vh - ${222 + formHeight}px)`;
+        this.$refs.tableRef.doLayout();
+      });
     }
   },
   mounted() {
@@ -364,13 +374,9 @@ export default {
     this.getBillTypeDicts();
     this.getList();
     this.getBillByOptions();
+    this.calcHeightCalc();
     window.onresize = () => {
-      // this.$nextTick(()=>{
-      //   let hnum = this.$refs.queryForm.$el.offsetHeight;
-      //   console.log(hnum,'hnum888');
-      //   this.tableHeight = `calc(100vh - ${323 + hnum}px)`;
-      //   this.$refs.tableRef.doLayout();
-      // })
+      this.calcHeightCalc();
     };
   }
 };

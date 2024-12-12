@@ -287,9 +287,11 @@ export default {
         }
       }
       console.log(params, "查询参数");
+      // this.loading = true;
       //   listSummaryApi(params).then((res) => {
       //     this.tableData = res.data.records;
       //     this.total = parseInt(res.data.total);
+      // this.loading = false;
       //   })
     },
     handleQuery() {
