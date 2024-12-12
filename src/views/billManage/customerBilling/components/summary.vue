@@ -95,12 +95,12 @@
         prop="hhh"
         :show-overflow-tooltip="true"
       >
-        <template  slot-scope="{ row }"> 
+        <template slot-scope="{ row }">
           <editableCell
-           :inputValue="row.hhh"
+            :size="'mini'"
+            :inputValue="row.hhh"
             @hdBlur="handleChBlur($event, row)"
           >
-
           </editableCell>
         </template>
       </el-table-column>
@@ -110,17 +110,15 @@
         prop="hhh"
         :show-overflow-tooltip="true"
       >
-        <template  slot-scope="{ row }">
-        -{{row.hhh}}
-        </template>
+        <template slot-scope="{ row }"> -{{ row.hhh }} </template>
       </el-table-column>
       <el-table-column
         label="其他金额"
         align="center"
         prop="hhh"
         :show-overflow-tooltip="true"
-       >
-        <template  slot-scope="{ row }"> -{{row.hhh}} </template>
+      >
+        <template slot-scope="{ row }"> -{{ row.hhh }} </template>
       </el-table-column>
       <el-table-column
         label="退款余额"
@@ -128,8 +126,8 @@
         prop="hhh"
         :show-overflow-tooltip="true"
       >
-        <template  slot-scope="{ row }">
-            <span style="color: rgb(103, 194, 58);">+</span>{{row.hhh}}
+        <template slot-scope="{ row }">
+          <span style="color: rgb(103, 194, 58)">+</span>{{ row.hhh }}
         </template>
       </el-table-column>
       <el-table-column
@@ -138,8 +136,8 @@
         prop="hhh"
         :show-overflow-tooltip="true"
       >
-        <template  slot-scope="{ row }">
-            <span style="color: rgb(103, 194, 58);">+</span>{{row.hhh}}
+        <template slot-scope="{ row }">
+          <span style="color: rgb(103, 194, 58)">+</span>{{ row.hhh }}
         </template>
       </el-table-column>
       <el-table-column
@@ -156,7 +154,9 @@
         class-name="small-padding fixed-width"
       >
         <template slot-scope="row">
-          <el-button size="mini" type="text" @click="storeDetail(row)">店铺明细</el-button>
+          <el-button size="mini" type="text" @click="storeDetail(row)"
+            >店铺明细</el-button
+          >
         </template>
       </el-table-column>
     </el-table>
@@ -179,6 +179,7 @@ import {
   exportSummaryApi
 } from "@/api/billManage/customerBilling";
 import EditableCell from "@/components/PageComponents/editableCell";
+import { size } from "lodash";
 
 export default {
   name: "",
@@ -271,20 +272,17 @@ export default {
           });
       }
     },
-    storeDetail() {
-      
-    },
-    handleChBlur(val,item){
-      console.log(item,'疯啦疯啦疯啦');
+    storeDetail() {},
+    handleChBlur(val, item) {
+      console.log(item, "疯啦疯啦疯啦");
       let params = {
         id: item.id,
         initialBalance: val
-      }
+      };
       // updateinitialBalance(params).then(res=>{
       //   this.$message.success("期初余额更新成功");
       //   this.handleQuery();
       // })
-
     }
   },
   mounted() {
