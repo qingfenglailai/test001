@@ -13,6 +13,7 @@
           clearable
           multiple
           filterable
+          collapse-tags
           size="small"
         >
           <el-option
@@ -25,7 +26,7 @@
       </el-form-item>
       <el-form-item label="账单时间">
         <el-date-picker
-          v-model="queryParams.hhh"
+          v-model="queryParams.billDateStart"
           style="width: 180px"
           size="small"
           placeholder="开始时间"
@@ -34,7 +35,7 @@
         ></el-date-picker>
         <span style="box-sizing: border-box; margin: 0 6px">-</span>
         <el-date-picker
-          v-model="queryParams.hhh1"
+          v-model="queryParams.billDateEnd"
           style="width: 180px"
           size="small"
           placeholder="结束时间"
@@ -75,7 +76,7 @@
       <el-table-column
         label="账单时间"
         align="center"
-        prop="hhh"
+        prop="billAt"
         :show-overflow-tooltip="true"
       />
       <el-table-column
@@ -87,19 +88,19 @@
       <el-table-column
         label="币种"
         align="center"
-        prop="hhh"
+        prop="currency"
         :show-overflow-tooltip="true"
       />
       <el-table-column
         label="期初余额"
         align="center"
-        prop="hhh"
+        prop="balanceStart"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
           <editableCell
             :size="'mini'"
-            :inputValue="row.hhh"
+            :inputValue="row.balanceStart"
             @hdBlur="handleChBlur($event, row)"
           >
           </editableCell>
@@ -108,43 +109,44 @@
       <el-table-column
         label="发货金额"
         align="center"
-        prop="hhh"
+        prop="shippingCost"
         :show-overflow-tooltip="true"
       >
-        <template slot-scope="{ row }"> -{{ row.hhh }} </template>
+        <template slot-scope="{ row }"> -{{ row.shippingCost }} </template>
       </el-table-column>
       <el-table-column
         label="其他金额"
         align="center"
-        prop="hhh"
+        prop="otherCost"
         :show-overflow-tooltip="true"
       >
-        <template slot-scope="{ row }"> -{{ row.hhh }} </template>
+        <template slot-scope="{ row }"> -{{ row.otherCost }} </template>
       </el-table-column>
       <el-table-column
         label="退款余额"
         align="center"
-        prop="hhh"
+        prop="refundAmount"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
-          <span style="color: rgb(103, 194, 58)">+</span>{{ row.hhh }}
+          <span style="color: rgb(103, 194, 58)">+</span>{{ row.refundAmount }}
         </template>
       </el-table-column>
       <el-table-column
         label="佣金"
         align="center"
-        prop="hhh"
+        prop="commissionAmount"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
-          <span style="color: rgb(103, 194, 58)">+</span>{{ row.hhh }}
+          <span style="color: rgb(103, 194, 58)">+</span
+          >{{ row.commissionAmount }}
         </template>
       </el-table-column>
       <el-table-column
         label="期末余额"
         align="center"
-        prop="hhh"
+        prop="balanceEnd"
         :show-overflow-tooltip="true"
       />
       <el-table-column
@@ -191,7 +193,9 @@
                 label="退款余额"
                 align="center"
               >
-               <template slot-scope="{ row }"><span style="color: rgb(103, 194, 58)">+</span> {{ row.hhh }} </template>
+                <template slot-scope="{ row }"
+                  ><span style="color: rgb(103, 194, 58)">+</span> {{ row.hhh }}
+                </template>
               </el-table-column>
             </el-table>
             <el-button
@@ -239,19 +243,11 @@ export default {
       queryParams: {
         current: 1,
         size: 10,
-        cusIds: ""
+        cusIds: "",
+        billDateStart: "",
+        billDateEnd: ""
       },
-      tableData: [
-        {
-          hhh: 1111
-        },
-        {
-          hhh: 1111
-        },
-        {
-          hhh: 1111
-        },
-      ],
+      tableData: [],
       gridTableData: [
         {
           date: "ceshi ",
@@ -288,13 +284,12 @@ export default {
           delete params[key];
         }
       }
-      console.log(params, "查询参数");
-      // this.loading = true;
-      //   listSummaryApi(params).then((res) => {
-      //     this.tableData = res.data.records;
-      //     this.total = parseInt(res.data.total);
-      // this.loading = false;
-      //   })
+      this.loading = true;
+      listSummaryApi(params).then(res => {
+        this.tableData = res.data.records;
+        this.total = parseInt(res.data.total);
+        this.loading = false;
+      });
     },
     handleQuery() {
       this.queryParams.current = 1;
@@ -366,7 +361,7 @@ export default {
     calcHeightCalc() {
       this.$nextTick(() => {
         let formHeight = this.$refs.queryForm.$el.offsetHeight;
-        console.log(formHeight,131221);
+        console.log(formHeight, 131221);
         this.calcHeight = `calc(100vh - ${260 + formHeight}px)`;
         this.$refs.tableRef.doLayout();
       });
@@ -375,7 +370,8 @@ export default {
   mounted() {
     this.getMerchantOptions();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
-    this.calcHeightCalc()
+    this.handleQuery();
+    this.calcHeightCalc();
     window.onresize = () => {
       this.calcHeightCalc();
     };

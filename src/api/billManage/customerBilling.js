@@ -4,7 +4,7 @@ import request from "@/utils/request";
 // 汇总-列表
 export function listSummaryApi(query) {
     return request({
-      url: '',
+      url: 'admin/bill/page',
       method: 'get',
       params: query
     })
@@ -13,7 +13,7 @@ export function listSummaryApi(query) {
 // 汇总-导出
 export function exportSummaryApi(query) {
     return request({
-      url: '',
+      url: 'admin/bill/export',
       method: 'get',
       params: query,
       responseType: 'blob'
@@ -21,20 +21,18 @@ export function exportSummaryApi(query) {
 }
 
 // 汇总-更细期初余额
-export function updateInitialBalanceApi(data) {
+export function updateInitialBalanceApi(id) {
   return request({
-    url: '',
-    method: '',
-    data: data,
+    url: `admin/bill/resetBalanceStart/${id}`,
+    method: 'post',
   })
 }
 
 // 汇总-店铺明细列表
-export function getStoreDetailApi(query) {
+export function getStoreDetailApi(id) {
   return request({
-    url: '',
-    method: '',
-    params: query
+    url: `/admin/bill/${id}`,
+    method: 'get',
   })
 }
 
