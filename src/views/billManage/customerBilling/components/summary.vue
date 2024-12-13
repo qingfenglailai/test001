@@ -343,20 +343,15 @@ export default {
       }
     },
     storeDetail(data) {
-      // getStoreDetailApi(data.id).then(res => {
-      //   console.log(res, "店铺明细");
-      //   this.gridTableData = res.data;
-      // });
+      getStoreDetailApi(data.row.id).then(res => {
+        this.gridTableData = res.data;
+      });
     },
     handleChBlur(val, item) {
-      let params = {
-        id: item.id,
-        initialBalance: val
-      };
-      // updateInitialBalanceApi(params).then(res=>{
-      //   this.$message.success("期初余额更新成功");
-      //   this.handleQuery();
-      // })
+      updateInitialBalanceApi({balanceStart:val}, item.id).then(res => {
+        this.$message.success("期初余额更新成功");
+        this.handleQuery();
+      })
     },
     calcHeightCalc() {
       this.$nextTick(() => {

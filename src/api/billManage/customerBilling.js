@@ -21,10 +21,11 @@ export function exportSummaryApi(query) {
 }
 
 // 汇总-更细期初余额
-export function updateInitialBalanceApi(id) {
+export function updateInitialBalanceApi(data,id) {
   return request({
     url: `admin/bill/resetBalanceStart/${id}`,
     method: 'post',
+    data: data
   })
 }
 
