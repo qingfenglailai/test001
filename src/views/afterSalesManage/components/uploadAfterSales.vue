@@ -9,7 +9,7 @@
       width="800px"
     >
       <div class="tips">
-        注意：请按照异常订单导出-横板格式导入
+        注意：请按照易仓订单导出-横板格式（中文表头）导入
       </div>
       <el-form
         ref="form"
