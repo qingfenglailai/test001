@@ -59,9 +59,9 @@
         >
           <el-option
             v-for="item in typeOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.label"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictLabel"
           />
         </el-select>
       </el-form-item>
@@ -706,9 +706,9 @@
                   >
                     <el-option
                       v-for="item in typeOptions"
-                      :key="item.value"
-                      :label="item.label"
-                      :value="item.label"
+                      :key="item.dictValue"
+                      :label="item.dictLabel"
+                      :value="item.dictLabel"
                     />
                   </el-select>
                 </el-form-item>
@@ -1846,11 +1846,11 @@ export default {
         { label: "新物流单号", command: "trackNo" }
       ], // 搜索选择单号类型下拉数据
       typeOptions: [
-        { value: "Refund", label: "Refund" },
-        { value: "Redelivery", label: "Redelivery" },
-        { value: "Return", label: "Return" },
-        { value: "Resend", label: "Resend" },
-        { value: "Redo", label: "Redo" }
+        // { value: "Refund", label: "Refund" },
+        // { value: "Redelivery", label: "Redelivery" },
+        // { value: "Return", label: "Return" },
+        // { value: "Resend", label: "Resend" },
+        // { value: "Redo", label: "Redo" }
       ], // 售后类型
       storeOptions: [], // 店铺列表下拉数据
       storeOptionsByOrigin: [], // 店铺列表源
@@ -3184,6 +3184,10 @@ export default {
       this.getDicts("fulfill_status").then(res => {
         this.fulfillStatusOptions = res.data;
       });
+      // 售后类型
+      this.getDicts("after_sales_type").then(res => {
+        this.typeOptions = res.data;
+      });
     },
     getTypeColor(type) {
       switch (type) {
@@ -3197,8 +3201,10 @@ export default {
           return "#a6c4f6";
         case "Redo":
           return "#ace2c5";
+        case "FreeResend":
+          return "#ffcea3";
         default:
-          return "red";
+          return "#ffcea3";
       }
     },
 
