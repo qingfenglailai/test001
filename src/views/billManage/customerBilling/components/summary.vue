@@ -161,40 +161,41 @@
             <el-table :data="gridTableData" align="center" max-height="300px">
               <el-table-column
                 width="70"
-                property="date"
+                property="storeCodeName"
                 label="店铺"
                 :show-overflow-tooltip="true"
               ></el-table-column>
               <el-table-column
                 align="center"
                 width="100"
-                property="name"
+                property="billDate"
                 label="账单时间"
               ></el-table-column>
               <el-table-column
-                property="address"
+                property="cusCode"
                 label="客户代码"
                 align="center"
               ></el-table-column>
               <el-table-column
-                property="address"
+                property="currency"
                 label="币种"
                 align="center"
               ></el-table-column>
               <el-table-column
-                property="address"
+                property="shippingCost"
                 label="发货金额"
                 align="center"
               >
-                <template slot-scope="{ row }"> - {{ row.hhh }} </template>
+                <template slot-scope="{ row }"> - {{ row.shippingCost }} </template>
               </el-table-column>
               <el-table-column
-                property="address"
+                property="refundAmount"
                 label="退款余额"
                 align="center"
+                width="100"
               >
                 <template slot-scope="{ row }"
-                  ><span style="color: rgb(103, 194, 58)">+</span> {{ row.hhh }}
+                  ><span style="color: rgb(103, 194, 58)">+</span> {{ row.refundAmount }}
                 </template>
               </el-table-column>
             </el-table>
@@ -248,26 +249,7 @@ export default {
         billDateEnd: ""
       },
       tableData: [],
-      gridTableData: [
-        {
-          date: "ceshi ",
-          name: "2017-10-07",
-          address: "E119",
-          hhh: 90
-        },
-        {
-          date: "ceshi",
-          name: "2017-10-07",
-          address: "E119",
-          hhh: 90
-        },
-        {
-          date: "ceshi",
-          name: "2017-10-09",
-          address: "E1188",
-          hhh: 100
-        }
-      ],
+      gridTableData: [],
       dateRange: [],
       merchantOptions: [], // 商户列表
       cloneQueryParams: {},
