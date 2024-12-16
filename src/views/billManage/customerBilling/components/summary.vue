@@ -30,7 +30,7 @@
           style="width: 180px"
           size="small"
           placeholder="开始时间"
-          value-format="yyyy-MM-dd HH:mm:ss"
+          value-format="yyyy-MM-dd"
           type="datetime"
         ></el-date-picker>
         <span style="box-sizing: border-box; margin: 0 6px">-</span>
@@ -39,7 +39,7 @@
           style="width: 180px"
           size="small"
           placeholder="结束时间"
-          value-format="yyyy-MM-dd HH:mm:ss"
+          value-format="yyyy-MM-dd"
           type="datetime"
         ></el-date-picker>
       </el-form-item>
