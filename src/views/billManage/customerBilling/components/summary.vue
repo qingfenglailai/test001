@@ -157,7 +157,7 @@
         class-name="small-padding fixed-width"
       >
         <template slot-scope="row">
-          <el-popover trigger="click">
+          <el-popover placement="bottom-end"  trigger="click">
             <el-table :data="gridTableData" align="center" max-height="300px">
               <el-table-column
                 width="70"
