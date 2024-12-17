@@ -843,13 +843,20 @@
                   <el-input
                     v-else
                     v-model="addBaseForm.originalTrackNo"
-                    @blur="originalTrackNoBlur"
                     size="small"
                     clearable
                     placeholder="请输入物流单号"
-                    style="width: 250px"
+                    style="width: 250px;"
                   ></el-input>
                 </el-form-item>
+                <i
+                  v-if="
+                    visibleType == 'add' || visibleType == 'toBeConfirmed'
+                  "
+                  style="line-height: 40px; cursor: pointer"
+                  class="el-icon-search"
+                  @click="originalTrackNoBlur"
+                ></i>
               </el-col>
             </el-row>
             <el-row>
@@ -2855,6 +2862,7 @@ export default {
     // 根据物流单号联动查询订单号
     originalTrackNoBlur() {
       if (this.addBaseForm.originalTrackNo.trim() == "") {
+        this.$message.warning('请输入物流单号');
         return;
       }
       this.formLoading = true;
@@ -2897,10 +2905,10 @@ export default {
         })
         .catch(err => {
           this.formLoading = false;
-          this.addBaseForm.outerOrderNo = "";
-          this.addBaseForm.orderNo = "";
-          this.orderStatus = "";
-          this.hasAfterSaleDoc = "";
+          // this.addBaseForm.outerOrderNo = "";
+          // this.addBaseForm.orderNo = "";
+          // this.orderStatus = "";
+          // this.hasAfterSaleDoc = "";
         });
     },
     // 根据订单号联动查询物流单号等
