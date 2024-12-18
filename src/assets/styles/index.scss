@@ -304,3 +304,9 @@ aside {
 .el-radio:focus:not(.is-focus):not(:active):not(.is-disabled) .el-radio__inner {
   box-shadow: none !important;
 }
+
+.notibox-content{
+  width: 248px;
+  padding: 6px 6px 6px 8px;
+  background-color: #f0f9eb;
+}

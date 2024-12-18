@@ -4,7 +4,7 @@ import request from "@/utils/request";
 // 汇总-列表
 export function listSummaryApi(query) {
     return request({
-      url: '',
+      url: 'admin/bill/page',
       method: 'get',
       params: query
     })
@@ -13,14 +13,56 @@ export function listSummaryApi(query) {
 // 汇总-导出
 export function exportSummaryApi(query) {
     return request({
-      url: '',
+      url: 'admin/bill/export',
       method: 'get',
       params: query,
       responseType: 'blob'
     })
 }
-// 汇总-店铺明细
-// 更新列表
+
+// 汇总-更细期初余额
+export function updateInitialBalanceApi(data,id) {
+  return request({
+    url: `admin/bill/resetBalanceStart/${id}`,
+    method: 'post',
+    data: data
+  })
+}
+
+// 汇总-店铺明细列表
+export function getStoreDetailApi(id) {
+  return request({
+    url: `/admin/bill/${id}`,
+    method: 'get',
+  })
+}
+
+
+// ————账单明细————
+// 明细-列表
+export function listDetailApi(query) {
+  return request({
+    url: 'admin/bill/detail/page',
+    method: 'get',
+    params: query
+  })
+}
+
+// 确认账单明细到汇总
+export function confirmBillDetail(id) {
+  return request({
+    url: `/admin/bill/detail/confirm/${id}`,
+    method: 'post'
+  })
+}
+
+// 取消
+export function cancelBillDetail(id) {
+  return request({
+    url: `/admin/bill/detail/cancel/${id}`,
+    method: 'post'
+  })
+}
 
 
 // ————财务库存————
@@ -32,7 +74,6 @@ export function getInventoryBillPage(query) {
     params: query
   })
 }
-
 // 导出
 export function inventoryBillOutPutPage(data) {
   return request({
@@ -42,6 +83,8 @@ export function inventoryBillOutPutPage(data) {
     responseType: 'blob'
   })
 }
+
+
 
 // 下载库存对账导入模板
 export function BillDownloadTemplate(data) {

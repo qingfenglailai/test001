@@ -1,6 +1,6 @@
 <!--可编辑输入框-->
 <template>
-  <div class="width100">
+  <div class="width100" style="cursor: pointer;">
     <el-input
       ref="inputRef"
       v-if="editable"
@@ -37,7 +37,7 @@ export default {
     },
     size:{
       type: String,
-      default: 'medium'
+      default: 'small'
     },
     type:{
       type: String,

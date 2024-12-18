@@ -64,3 +64,13 @@
     border-bottom: $transparent-border-style;
   }
 }
+
+// 宽高
+@mixin wh($width, $height){
+  width: $width;
+  height: $height;
+}
+@mixin flexCenter($flexStart, $center){
+  justify-content: $flexStart;
+  align-items: $center;
+}

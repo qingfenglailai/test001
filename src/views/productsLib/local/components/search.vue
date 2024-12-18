@@ -119,6 +119,24 @@
           ></el-option>
         </el-select>
       </el-form-item>
+      <el-form-item label="创建时间">
+        <el-date-picker
+          v-model="searchParams.createTimeBefore" style="width: 180px;"
+          size="small" placeholder="开始时间"
+          value-format="yyyy-MM-dd HH:mm:ss"
+          type="datetime"
+        ></el-date-picker>
+        <span style="box-sizing: border-box; margin: 0 6px">-</span>
+        <el-date-picker
+          v-model="searchParams.createTimeAfter"
+          style="width: 180px"
+          size="small"
+          placeholder="结束时间"
+          value-format="yyyy-MM-dd HH:mm:ss"
+          :picker-options="pickerOptionsAfter"
+          type="datetime"
+        ></el-date-picker>
+      </el-form-item>
 
       <el-form-item>
         <el-button
@@ -162,7 +180,9 @@ export default {
 
         labelId: [],
         categoryId: [],
-        warehouseId: []
+        warehouseId: [],
+        createTimeBefore: '',
+        createTimeAfter: ''
       },
       cloneSearchParams: {},
       keywordsType: "localProductName",
@@ -170,7 +190,14 @@ export default {
       cateOptions: [],
       warehouseList: [],
       tags: [],
-      userOptions: []
+      userOptions: [],
+      pickerOptionsAfter: {
+        disabledDate: time => {
+          if (this.searchParams.createTimeBefore) {
+            return time.getTime() < new Date(this.searchParams.createTimeBefore).getTime();
+          }
+        }
+      }
     };
   },
   created() {

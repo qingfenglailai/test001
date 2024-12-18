@@ -1,180 +1,220 @@
 <!-- 售后导入按钮 -->
 <template>
-  <el-dialog
-    title="售后导入"
-    :visible="show"
-    append-to-body
-    :before-close="close"
-    width="800px"
-  >
-    <div class="tips">
-      注意：请按照异常订单导出-横板格式导入
-    </div>
-    <el-form
-      ref="form"
-      :model="formData"
-      :rules="rules"
-      label-width="86px"
-      class="form"
+  <div>
+    <el-dialog
+      title="售后导入"
+      :visible="show"
+      append-to-body
+      :before-close="close"
+      width="800px"
     >
-      <el-row :gutter="12">
-        <el-col :span="12">
-          <el-form-item label="售后类型" prop="type">
-          <el-select
-            v-model="formData.type" class="width100"
-            placeholder="请选择售后类型" @change="handleTypeChange"
-            clearable size="small" filterable>
-            <el-option
-              v-for="item in typeOptions"
-              :key="item.dictValue"
-              :label="item.dictLabel"
-              :value="item.dictValue"
-            />
-          </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="售后原因" prop="reason">
-            <el-select
-              v-model="formData.reason" class="width100"
-              placeholder="请选择售后原因"
-              clearable size="small" filterable>
-              <el-option
-                v-for="(item, index) in reasonOptions"
-                :key="index"
-                :label="item.reason"
-                :value="item.reason"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="责任部门" prop="deptTo">
-            <el-select
-              v-model="formData.deptTo" class="width100"
-              placeholder="请选择责任部门"
-              clearable size="small" filterable>
-              <el-option
-                v-for="item in deptToOptions"
-                :key="item.value"
-                :label="item.label"
-                :value="item.label"
-              />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <!--Refund 退款类型-->
-        <el-col :span="24" v-if="formData.type === 'Refund'">
-          <el-form-item label="退款类型:" prop="refundType">
-            <el-radio-group v-model="formData.refundType">
-              <el-radio v-for="(item, index) in afterRefundTypeList" :key="index"
-                        style="margin-bottom: 5px;"
-                :label="item.dictValue">{{ item.dictLabel }}</el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-        <!--Redelivery 重派费用-->
-        <el-col :span="12" v-if="formData.type === 'Redelivery'">
-          <el-form-item label="重派费用:" prop="redeliveryFee">
-          <el-input
-            v-model="formData.redeliveryFee"
-            size="small"
-            placeholder="请输入重派费">
-            <template slot="append">USD</template>
-          </el-input>
-          </el-form-item>
-        </el-col>
-        <!-- Resend 补发类型 -->
-        <el-col :span="24" v-if="formData.type === 'Resend'">
-          <el-form-item label="补发类型:" prop="resendType">
-            <el-radio-group v-model="formData.resendType" @input="formData.resendFeeType = ''">
-              <el-radio v-for="(item, index) in afterReissueTypeList" :key="index"
-                        style="margin-bottom: 5px;"
-                        :label="item.dictValue">{{ item.dictLabel }}</el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-col>
-        <!-- Resend 补发类型 部分补发 -->
-        <el-col :span="24" v-if="formData.type === 'Resend' && formData.resendType == '4'">
-          <el-form-item label="补发费用:" prop="resendFeeType">
-            <el-radio-group v-model="formData.resendFeeType" @input="formData.resendFee = 0">
-              <el-radio v-for="(item, index) in afterReissueFeeTypeList" :key="index"
-                        style="margin-bottom: 5px;"
-                        :label="item.dictValue">{{ item.dictLabel }}</el-radio>
-            </el-radio-group>
-            <el-input v-if="formData.resendFeeType == '4'"
-              v-model="formData.resendFee" @blur="handleResendFeeType(formData.resendFee)"
-              size="small" style="float: right;width: 200px;"
-              placeholder="请输入补发费用">
-              <template slot="append">USD</template>
-            </el-input>
-          </el-form-item>
-        </el-col>
-
-        <el-col :span="24">
-          <el-form-item label="售后备注">
-            <el-input
-              type="textarea" class="width100"
-              v-model="formData.note"
-              :rows="3"
-              placeholder="请输入售后备注"
-            >
-            </el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :span="24">
-          <el-form-item label="上传文件" prop="title">
-            <el-upload
-              ref="upload"
-              action=""
-              :file-list="fileList"
-              :auto-upload="true"
-              :http-request="upload"
-              :before-upload="handleBeforeUpload"
-              :on-error="handleUploadError"
-            >
-              <el-button
-                slot="trigger"
-                :loading="loading"
+      <div class="tips">
+        注意：请按照易仓订单导出-横板格式（中文表头）导入
+      </div>
+      <el-form
+        ref="form"
+        :model="formData"
+        :rules="rules"
+        label-width="86px"
+        class="form"
+      >
+        <el-row :gutter="12">
+          <el-col :span="12">
+            <el-form-item label="售后类型" prop="type">
+              <el-select
+                v-model="formData.type" class="width100"
+                placeholder="请选择售后类型" @change="handleTypeChange"
+                clearable size="small" filterable>
+                <el-option
+                  v-for="item in typeOptions"
+                  :key="item.dictValue"
+                  :label="item.dictLabel"
+                  :value="item.dictValue"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="售后原因" prop="reason">
+              <el-select
+                v-model="formData.reason"
+                style="width: 90%;"
+                placeholder="请选择售后原因"
+                clearable size="small" filterable>
+                <el-option
+                  v-for="(item, index) in reasonOptions"
+                  :key="index"
+                  :label="item.reason"
+                  :value="item.reason"
+                />
+              </el-select>
+              <i
+                style=" cursor: pointer; padding-left: 6px"
+                class="el-icon-setting"
+                @click="afterSalesReaSetting"
+              ></i>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="责任部门" prop="deptTo">
+              <el-select
+                v-model="formData.deptTo" class="width100"
+                placeholder="请选择责任部门"
+                clearable size="small" filterable>
+                <el-option
+                  v-for="item in deptToOptions"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.label"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <!--Refund 退款类型-->
+          <el-col :span="24" v-if="formData.type === 'Refund'">
+            <el-form-item label="退款类型:" prop="refundType">
+              <el-radio-group v-model="formData.refundType">
+                <el-radio v-for="(item, index) in afterRefundTypeList" :key="index"
+                          style="margin-bottom: 5px;"
+                          :label="item.dictValue">{{ item.dictLabel }}</el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </el-col>
+          <!--Redelivery 重派费用-->
+          <el-col :span="12" v-if="formData.type === 'Redelivery'">
+            <el-form-item label="重派费用:" prop="redeliveryFee">
+              <el-input
+                v-model="formData.redeliveryFee"
                 size="small"
-                type="primary"
-              >选取文件</el-button
+                placeholder="请输入重派费">
+                <template slot="append">USD</template>
+              </el-input>
+            </el-form-item>
+          </el-col>
+          <!-- Resend 补发类型 -->
+          <el-col :span="24" v-if="formData.type === 'Resend'">
+            <el-form-item label="补发类型:" prop="resendType">
+              <el-radio-group v-model="formData.resendType" @input="formData.resendFeeType = ''">
+                <el-radio v-for="(item, index) in afterReissueTypeList" :key="index"
+                          style="margin-bottom: 5px;"
+                          :label="item.dictValue">{{ item.dictLabel }}</el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </el-col>
+          <!-- Resend 补发类型 部分补发 -->
+          <el-col :span="24" v-if="formData.type === 'Resend' && formData.resendType == '4'">
+            <el-form-item label="补发费用:" prop="resendFeeType">
+              <el-radio-group v-model="formData.resendFeeType" @input="formData.resendFee = 0">
+                <el-radio v-for="(item, index) in afterReissueFeeTypeList" :key="index"
+                          style="margin-bottom: 5px;"
+                          :label="item.dictValue">{{ item.dictLabel }}</el-radio>
+              </el-radio-group>
+              <el-input v-if="formData.resendFeeType == '4'"
+                        v-model="formData.resendFee" @blur="handleResendFeeType(formData.resendFee)"
+                        size="small" style="float: right;width: 200px;"
+                        placeholder="请输入补发费用">
+                <template slot="append">USD</template>
+              </el-input>
+            </el-form-item>
+          </el-col>
+
+          <el-col :span="24">
+            <el-form-item label="售后备注">
+              <el-input
+                type="textarea" class="width100"
+                v-model="formData.note"
+                :rows="3"
+                placeholder="请输入售后备注"
               >
-            </el-upload>
-          </el-form-item>
-        </el-col>
-      </el-row>
-    </el-form>
-    <template v-if="resultInfo">
-      <div class="section">
-        <div class="section-title">
-          上传结果（成功导入：<span class="success-text">{{
-            resultInfo.successNum || 0
-          }}</span
-        >条，失败导入：<span class="error-text">{{
-            resultInfo.failedNum || 0
-          }}</span
-        >条）
-        </div>
-        <div class="section-content" v-if="resultInfo.failedDetails.length > 0">
-          <div
-            class="fail-info"
-            v-for="(item, i) in resultInfo.failedDetails || []"
-            :key="i"
-          >
-            {{ i + 1 + "、" + item }}
+              </el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="上传文件" prop="title">
+              <el-upload
+                ref="upload"
+                action=""
+                :file-list="fileList"
+                :auto-upload="true"
+                :http-request="upload"
+                :before-upload="handleBeforeUpload"
+                :on-error="handleUploadError"
+              >
+                <el-button
+                  slot="trigger"
+                  :loading="loading"
+                  size="small"
+                  type="primary"
+                >选取文件</el-button
+                >
+              </el-upload>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+      <template v-if="resultInfo">
+        <div class="section">
+          <div class="section-title">
+            上传结果（成功导入：<span class="success-text">{{
+              resultInfo.successNum || 0
+            }}</span
+          >条，失败导入：<span class="error-text">{{
+              resultInfo.failedNum || 0
+            }}</span
+          >条）
+          </div>
+          <div class="section-content" v-if="resultInfo.failedDetails.length > 0">
+            <div
+              class="fail-info"
+              v-for="(item, i) in resultInfo.failedDetails || []"
+              :key="i"
+            >
+              {{ i + 1 + "、" + item }}
+            </div>
           </div>
         </div>
-      </div>
-    </template>
+      </template>
+    </el-dialog>
 
-  </el-dialog>
+
+    <!-- 售后原因设置弹窗 -->
+    <el-dialog
+      :visible.sync="afterSalesReaVisible"
+      width="30%"
+      :close-on-click-modal="false"
+    >
+      <template slot="title">
+        <span style="font-size: 16px">售后原因设置</span>
+      </template>
+      <div>
+        <el-input
+          type="textarea"
+          placeholder="请输入售后原因"
+          :rows="4"
+          v-model="afterSalesReaReasons"
+        ></el-input>
+      </div>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="afterSalesReaVisible = false" size="small"
+        >取 消</el-button
+        >
+        <el-button type="primary" @click="updateReason" size="small"
+        >确 定</el-button
+        >
+      </span>
+    </el-dialog>
+  </div>
+
+
 </template>
 <script>
 import {
+  afterSalesReasonConApi,
   downloadExcelApi,
+  getDeptToList,
   importCreateOrUpdate,
-  listAfterSalesReasonApi
+  listAfterSalesReasonApi,
+  updateAfterSalesReasonApi
 } from "@/api/afterSalesManage/afterSales";
 export default {
   name: "uploadAfterSales",
@@ -191,17 +231,7 @@ export default {
       loading: false,
       typeOptions: [], // 售后类型list
       reasonOptions: [], // 售后原因list
-      deptToOptions: [
-        { value: "无", label: "无" },
-        { value: "采购", label: "采购" },
-        { value: "业务维护", label: "业务维护" },
-        { value: "业务开发", label: "业务开发" },
-        { value: "订单", label: "订单" },
-        { value: "杭州仓-质检", label: "杭州仓-质检" },
-        { value: "杭州仓-打包", label: "杭州仓-打包" },
-        { value: "东莞仓-质检", label: "东莞仓-质检" },
-        { value: "东莞仓-打包", label: "东莞仓-打包" }
-      ], // 责任部门list
+      deptToOptions: getDeptToList(), // 责任部门list
       formData: {
         type: '', // 售后类型
         reason: '', // 售后原因
@@ -240,6 +270,9 @@ export default {
       afterRefundTypeList: [], // 售后退款类型
       afterReissueTypeList: [], // 售后补发类型
       afterReissueFeeTypeList: [], // 售后补发费用类型
+
+      afterSalesReaVisible: false, //
+      afterSalesReaReasons: ''
     };
   },
   watch: {
@@ -367,6 +400,27 @@ export default {
           this.formData.resendFee = '';
         }
       }
+    },
+    // 售后原因自定义
+    afterSalesReaSetting() {
+      this.afterSalesReaVisible = true;
+      this.getAfterSalesReasonCon();
+    },
+    // 获取售后原因详情
+    getAfterSalesReasonCon() {
+      afterSalesReasonConApi().then(res => {
+        this.afterSalesReaReasons = res.data.reasons;
+      });
+    },
+    updateReason(){
+      updateAfterSalesReasonApi({ reasons: this.afterSalesReaReasons }).then(res => {
+        this.$message({
+          message: "售后原因更新成功",
+          type: "success"
+        });
+        this.afterSalesReaVisible = false;
+        this.getReasonOptions();
+      });
     }
 
   }

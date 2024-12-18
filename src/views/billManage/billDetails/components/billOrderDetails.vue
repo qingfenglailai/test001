@@ -271,6 +271,7 @@
         >
           <el-option label="结算成功" value="1"></el-option>
           <el-option label="结算失败" value="0"></el-option>
+          <el-option label="无需结算" value="4"></el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="对账财务"  v-if="isSeniorFlg">
@@ -698,6 +699,11 @@
             @change="edit(scope.row)"
           ></el-input>
           <span v-else>{{ scope.row.productCost }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="备货产品费" align="center" width="120">
+        <template slot-scope="scope">
+          <span >{{ scope.row.stockedProductFee }}</span>
         </template>
       </el-table-column>
       <el-table-column label="打包费" align="center" width="120">
@@ -1343,7 +1349,16 @@ export default {
             ? params
             : { ids: this.multipleSelection.split(",") };
         reCalcApi(reCalcParams).then(res => {
-          this.$message.success("订单重算成功");
+          const notMessage =  this.$notify({
+            title: '提示',
+            type: 'success',
+            message: '订单重算成功!',
+            customClass: 'notibox-content',
+            duration: 0,
+            onClick: () => {
+              notMessage.close();
+            }
+          });
         });
         this.$refs.mainTableRef.clearSelection();
       }
@@ -1356,7 +1371,16 @@ export default {
         this.$message.success("订单更新需要些时间，耐心等待");
       }
       updateOrderApi({ids: this.multipleSelection.split(',')}).then(res => {
-        this.$message.success("订单更新成功");
+        const notMessage =  this.$notify({
+          title: '提示',
+          type: 'success',
+          message: '订单更新成功!',
+          customClass: 'notibox-content',
+          duration: 0,
+          onClick: () => {
+            notMessage.close();
+          }
+        });
         this.$refs.mainTableRef.clearSelection();
       });
     },
@@ -1364,7 +1388,16 @@ export default {
       this.orderNos = data.replace(/[，\n]/g, ',').split(',');
       this.$message.warning("订单更新需要些时间，耐心等待");
       updateOrderApi({orderNos:this.orderNos }).then(res => {
-        this.$message.success("订单更新成功");
+        const notMessage =  this.$notify({
+          title: '提示',
+          type: 'success',
+          message: '订单更新成功!',
+          customClass: 'notibox-content',
+          duration: 0,
+          onClick: () => {
+            notMessage.close();
+          }
+        });
         this.updateOrderDialogData.show = false;
         this.orderNos = ''
         this.$refs.updateOrderDialogRefs.closeLoading()
@@ -1488,19 +1521,19 @@ export default {
       });
     }
   },
-  // watch:{
-  //   '$route': {
-  //     handler(newVal,oldVal){
-  //       console.log(newVal, '明细获取财务批次号');
-  //       if(newVal.query.No){
-  //         this.queryParams.orderNoType = '7';
-  //         this.queryParams.number = newVal.query.No;
-  //         this.handleQuery();
-  //       }
-  //     },
-  //     immediated: true
-  //   }
-  // },
+  watch:{
+    '$route': {
+      handler(newVal,oldVal){
+        if(newVal.query.No){
+          this.queryParams.orderNoType = '7';
+          this.labelObj.orderNoType = "账单批次号";
+          this.queryParams.number = newVal.query.No;
+          this.handleQuery();
+        }
+      },
+      immediate: true
+    }
+  },
 
   created() {
     this.getMerchantOptions();

@@ -679,6 +679,17 @@
             </el-form-item>
           </el-col>
         </el-row>
+<!--        <el-row :gutter="20">-->
+
+<!--          <el-col :span="12">-->
+<!--            <el-form-item label="备货商品订单结算显示产品费" label-width="300" prop="isProductCostShowInBillOrder">-->
+<!--              <el-radio-group v-model="formDate.isProductCostShowInBillOrder">-->
+<!--                <el-radio :label="true">是</el-radio>-->
+<!--                <el-radio :label="false">否</el-radio>-->
+<!--              </el-radio-group>-->
+<!--            </el-form-item>-->
+<!--          </el-col>-->
+<!--        </el-row>-->
         <el-row v-if="this.title == '修改客户'">
           <el-col :span="24">
             <el-form-item label="平均利润率">
@@ -1140,6 +1151,7 @@ export default {
         declaredPriceCalcMethod: 1,
         shippingConfigs: [], // 财务计费渠道list
         perProfit: '', //综合利润率
+        isProductCostShowInBillOrder: false
       },
       levelList: [
         { id: 0, name: "新客户" },
@@ -1615,7 +1627,8 @@ export default {
         packMethod: "0",
         declaredPriceCalcMethod: 1,
         shippingConfigs: [],
-        perProfit: ''
+        perProfit: '',
+        isProductCostShowInBillOrder: false
       };
       this.manBusId = [];
       this.manBusAssistantId = [];
@@ -1637,7 +1650,8 @@ export default {
         weightRegion: "1",
         lessAddBill: "1",
         packMethod: "0",
-        shippingConfigs: []
+        shippingConfigs: [],
+        isProductCostShowInBillOrder: false
       };
       this.resetForm("addForm");
     },

@@ -3,6 +3,7 @@
     type="number"
     v-model="value2"
       @blur="hanleInput"
+    @input="handleKeyboardInput"
     :min="min"
   >
     <template v-for="slotName in Object.keys($slots)" #[slotName]>
@@ -24,6 +25,11 @@ export default {
     min: {
       type: Number,
       default: 0
+    },
+    // 数字类型
+    numberType:{
+      type: String,
+      default: ''
     }
   },
   watch: {
@@ -44,7 +50,11 @@ export default {
   methods: {
     hanleInput(info) {
       if(this.value2){
-        this.value2 = Number(this.value2).toFixed(this.decimalLength);
+        if(this.numberType !== 'integer'){
+          this.value2 = Number(this.value2).toFixed(this.decimalLength);
+        }else {
+          this.value2 = Number(this.value2)
+        }
         this.$emit("input", this.value2);
       }else {
         this.value2 = '0';
@@ -54,6 +64,12 @@ export default {
       // _this.$emit("input", _this.value2);
       // this.$emit("input", +(+value).toFixed(this.decimalLength));
 
+    },
+    // 当传入数字类型时, 开始调整输入类型
+    handleKeyboardInput(val){
+      if(this.numberType === 'integer'){
+        this.value2 = val.replace(/[^\d]/g, '');
+      }
     }
   }
 };

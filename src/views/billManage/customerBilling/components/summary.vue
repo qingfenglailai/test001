@@ -13,6 +13,7 @@
           clearable
           multiple
           filterable
+          collapse-tags
           size="small"
         >
           <el-option
@@ -25,20 +26,20 @@
       </el-form-item>
       <el-form-item label="账单时间">
         <el-date-picker
-          v-model="queryParams.hhh"
+          v-model="queryParams.billDateStart"
           style="width: 180px"
           size="small"
           placeholder="开始时间"
-          value-format="yyyy-MM-dd HH:mm:ss"
+          value-format="yyyy-MM-dd"
           type="datetime"
         ></el-date-picker>
         <span style="box-sizing: border-box; margin: 0 6px">-</span>
         <el-date-picker
-          v-model="queryParams.hhh1"
+          v-model="queryParams.billDateEnd"
           style="width: 180px"
           size="small"
           placeholder="结束时间"
-          value-format="yyyy-MM-dd HH:mm:ss"
+          value-format="yyyy-MM-dd"
           type="datetime"
         ></el-date-picker>
       </el-form-item>
@@ -63,7 +64,8 @@
     <el-table
       v-loading="loading"
       :data="tableData"
-      ref="mainTableRef"
+      ref="tableRef"
+      :height="calcHeight"
       @selection-change="handleSelectionChange"
     >
       <el-table-column
@@ -74,7 +76,7 @@
       <el-table-column
         label="账单时间"
         align="center"
-        prop="hhh"
+        prop="billAt"
         :show-overflow-tooltip="true"
       />
       <el-table-column
@@ -86,61 +88,65 @@
       <el-table-column
         label="币种"
         align="center"
-        prop="hhh"
+        prop="currency"
         :show-overflow-tooltip="true"
       />
       <el-table-column
         label="期初余额"
         align="center"
-        prop="hhh"
+        prop="balanceStart"
         :show-overflow-tooltip="true"
       >
-        <template  slot-scope="{ row }"> 
-
+        <template slot-scope="{ row }">
+          <editableCell
+            :size="'mini'"
+            :inputValue="row.balanceStart"
+            @hdBlur="handleChBlur($event, row)"
+          >
+          </editableCell>
         </template>
       </el-table-column>
       <el-table-column
         label="发货金额"
         align="center"
-        prop="hhh"
+        prop="shippingCost"
         :show-overflow-tooltip="true"
       >
-        <template  slot-scope="{ row }">
-        -{{row.hhh}}
-        </template>
+        <template slot-scope="{ row }"> -{{ row.shippingCost }} </template>
       </el-table-column>
       <el-table-column
         label="其他金额"
         align="center"
-        prop="hhh"
+        prop="otherCost"
         :show-overflow-tooltip="true"
-       >
-        <template  slot-scope="{ row }"> -{{row.hhh}} </template>
+      >
+        <template slot-scope="{ row }"> -{{ row.otherCost }} </template>
       </el-table-column>
       <el-table-column
         label="退款余额"
         align="center"
-        prop="hhh"
+        prop="refundAmount"
         :show-overflow-tooltip="true"
       >
-        <template  slot-scope="{ row }">
-            <span style="color: rgb(103, 194, 58);">+</span>{{row.hhh}}
+        <template slot-scope="{ row }">
+          <span style="color: rgb(103, 194, 58)">+</span>{{ row.refundAmount }}
         </template>
       </el-table-column>
       <el-table-column
         label="佣金"
         align="center"
-        prop="hhh"
+        prop="commissionAmount"
         :show-overflow-tooltip="true"
       >
-        <template  slot-scope="{ row }">
-            <span style="color: rgb(103, 194, 58);">+</span>{{row.hhh}}
+        <template slot-scope="{ row }">
+          <span style="color: rgb(103, 194, 58)">+</span
+          >{{ row.commissionAmount }}
         </template>
       </el-table-column>
       <el-table-column
         label="期末余额"
         align="center"
-        prop="hhh"
+        prop="balanceEnd"
         :show-overflow-tooltip="true"
       />
       <el-table-column
@@ -151,7 +157,56 @@
         class-name="small-padding fixed-width"
       >
         <template slot-scope="row">
-          <el-button size="mini" type="text" @click="storeDetail(row)">店铺明细</el-button>
+          <el-popover placement="bottom-end"  trigger="click">
+            <el-table :data="gridTableData" align="center" max-height="300px">
+              <el-table-column
+                width="70"
+                property="storeCodeName"
+                label="店铺"
+                :show-overflow-tooltip="true"
+              ></el-table-column>
+              <el-table-column
+                align="center"
+                width="100"
+                property="billDate"
+                label="账单时间"
+              ></el-table-column>
+              <el-table-column
+                property="cusCode"
+                label="客户代码"
+                align="center"
+              ></el-table-column>
+              <el-table-column
+                property="currency"
+                label="币种"
+                align="center"
+              ></el-table-column>
+              <el-table-column
+                property="shippingCost"
+                label="发货金额"
+                align="center"
+              >
+                <template slot-scope="{ row }"> - {{ row.shippingCost }} </template>
+              </el-table-column>
+              <el-table-column
+                property="refundAmount"
+                label="退款余额"
+                align="center"
+                width="100"
+              >
+                <template slot-scope="{ row }"
+                  ><span style="color: rgb(103, 194, 58)">+</span> {{ row.refundAmount }}
+                </template>
+              </el-table-column>
+            </el-table>
+            <el-button
+              slot="reference"
+              size="mini"
+              type="text"
+              @click="storeDetail(row)"
+              >店铺明细</el-button
+            >
+          </el-popover>
         </template>
       </el-table-column>
     </el-table>
@@ -171,7 +226,9 @@
 import { listMerchantApi } from "@/api/pub/pubApi";
 import {
   listSummaryApi,
-  exportSummaryApi
+  exportSummaryApi,
+  updateInitialBalanceApi,
+  getStoreDetailApi
 } from "@/api/billManage/customerBilling";
 import EditableCell from "@/components/PageComponents/editableCell";
 
@@ -183,16 +240,16 @@ export default {
     return {
       loading: false,
       total: 1,
+      calcHeight: 400, // 表格高度
       queryParams: {
         current: 1,
         size: 10,
-        cusIds: ""
+        cusIds: "",
+        billDateStart: "",
+        billDateEnd: ""
       },
-      tableData: [
-        {
-          hhh: 1111
-        }
-      ],
+      tableData: [],
+      gridTableData: [],
       dateRange: [],
       merchantOptions: [], // 商户列表
       cloneQueryParams: {},
@@ -209,11 +266,12 @@ export default {
           delete params[key];
         }
       }
-      console.log(params, "查询参数");
-      //   listSummaryApi(params).then((res) => {
-      //     this.tableData = res.data.records;
-      //     this.total = parseInt(res.data.total);
-      //   })
+      this.loading = true;
+      listSummaryApi(params).then(res => {
+        this.tableData = res.data.records;
+        this.total = parseInt(res.data.total);
+        this.loading = false;
+      });
     },
     handleQuery() {
       this.queryParams.current = 1;
@@ -265,11 +323,35 @@ export default {
             });
           });
       }
+    },
+    storeDetail(data) {
+      getStoreDetailApi(data.row.id).then(res => {
+        this.gridTableData = res.data;
+      });
+    },
+    handleChBlur(val, item) {
+      updateInitialBalanceApi({balanceStart:val}, item.id).then(res => {
+        this.$message.success("期初余额更新成功");
+        this.handleQuery();
+      })
+    },
+    calcHeightCalc() {
+      this.$nextTick(() => {
+        let formHeight = this.$refs.queryForm.$el.offsetHeight;
+        console.log(formHeight, 131221);
+        this.calcHeight = `calc(100vh - ${260 + formHeight}px)`;
+        this.$refs.tableRef.doLayout();
+      });
     }
   },
   mounted() {
     this.getMerchantOptions();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
+    this.handleQuery();
+    this.calcHeightCalc();
+    window.onresize = () => {
+      this.calcHeightCalc();
+    };
   }
 };
 </script>
