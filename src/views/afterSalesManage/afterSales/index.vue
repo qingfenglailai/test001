@@ -849,14 +849,13 @@
                     style="width: 250px;"
                   ></el-input>
                 </el-form-item>
+                <span v-if="visibleType == 'add' || visibleType == 'toBeConfirmed'"  class="iconbg-box">
                 <i
-                  v-if="
-                    visibleType == 'add' || visibleType == 'toBeConfirmed'
-                  "
                   style="line-height: 40px; cursor: pointer"
                   class="el-icon-search"
                   @click="originalTrackNoBlur"
                 ></i>
+                </span>
               </el-col>
             </el-row>
             <el-row>
@@ -885,10 +884,7 @@
                     />
                   </el-select>
                 </el-form-item>
-                <i
-                  v-show="
-                    visibleType == 'add' || visibleType == 'toBeConfirmed'
-                  "
+                <i v-show="visibleType == 'add' || visibleType == 'toBeConfirmed'"
                   style="line-height: 40px; cursor: pointer"
                   class="el-icon-setting"
                   @click="afterSalesReaSetting"
@@ -3455,5 +3451,18 @@ export default {
   padding: 0 10px;
   float: right;
   text-align: right;
+}
+.iconbg-box{
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #409EFF;
+  border-radius: 50%;
+  margin-top: 10px;
+  .el-icon-search{
+    color: #fff;
+  }
 }
 </style>
