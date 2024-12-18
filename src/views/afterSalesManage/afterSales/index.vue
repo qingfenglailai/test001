@@ -380,7 +380,7 @@
               alt=""
               v-if="
                 ['Redo', 'Resend'].includes(scope.row.type) &&
-                scope.row.fulfillStatus
+                ['FS', 'FF', 'DF'].includes(scope.row.fulfillStatus)
               "
               :title="
                 scope.row.fulfillStatus === 'FF'
@@ -1818,7 +1818,7 @@ export default {
       }, // 标发处理弹框信息
       fulfillStatusOptions: [], // 标发状态下拉列表
       fulFillImgObj: {
-        WF: require("../../../assets/images/afterSalesManageStatus/afiocn_wait.png"), //等待标发
+        // WF: require("../../../assets/images/afterSalesManageStatus/afiocn_wait.png"), //等待标发
         FS: require("../../../assets/images/afterSalesManageStatus/aficon_success.png"), //标发成功
         FF: require("../../../assets/images/afterSalesManageStatus/aficon_err.png"), //标发失败
         DF: require("../../../assets/images/afterSalesManageStatus/aficon_nyet.png") //不处理
