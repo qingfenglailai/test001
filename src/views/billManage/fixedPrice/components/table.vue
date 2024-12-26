@@ -268,16 +268,26 @@
 
     <ChangeFeeBatchDlg :show.sync="batchUpdateShow" :idList="ids" @save="search"></ChangeFeeBatchDlg>
     <ImportExcelDlg :show.sync="importExcelShow" :customerList="customerList" @save="search" v-on:importRefreshSearch="importRefreshSearch"></ImportExcelDlg>
-    <el-dialog title="当前所有国家利润" :visible.sync="tagDialogVisible" width="200px;">
+    <el-dialog title="当前所有国家利润" :visible.sync="tagDialogVisible" width="350px;">
         <div style="max-height: 400px;overflow-y: scroll;">
           <table class="detail-table">
           <tr>
             <th width="100">国家</th>
-            <th width="150">平均利润率</th>
+            <th width="100">系统建议</th>
+            <th width="180">各国平均</th>
           </tr>
           <tr v-for="(item, i) in countryProfitList" :key="i">
             <td>{{ item.countryCode }}-{{ item.countryCn }}</td>
-            <td>{{ item.profit }}</td>
+            <td>{{ item.profitSystem }}</td>
+            <td>
+              <el-radio-group v-model="item.modifyFlg">
+                <el-radio :label="0">系统建议</el-radio>
+                <el-radio :label="1">自定义</el-radio>
+              </el-radio-group>
+              <el-input :disabled="item.modifyFlg == 0" v-model="item.profit" size="mini" style="width: 120px;text-align: center!important;margin-right:10px;"
+                  type="number"></el-input>
+              <el-button type="primary" size="mini" @click="updateCountryProfit(item)">保存</el-button>
+            </td>
           </tr>
         </table>
         </div>
@@ -296,7 +306,7 @@ import {
   systemFixedPriceCancelOrder, systemFixedPriceCancelChangeFee,
   systemFixedPriceBatchUpdateTpl, exportTpl,systemFixedPriceBatchConfirm,
   systemFixedPriceBatchCancelFee,systemFixedPriceBatchCancel,
-  systemCustomerCountryProfitList,exportCustomerTpl
+  systemCustomerCountryProfitList,exportCustomerTpl,updateCountryProfitApi
 } from "@/api/billManage/fixedPrice";
 import { getShipTplV3BySmCode, shipTplV3Calc } from "@/api/freight/shippingv3.js";
 import _ from "lodash";
@@ -358,6 +368,13 @@ export default {
     this.getCostExpire();
   },
   methods: {
+    updateCountryProfit(item){
+      updateCountryProfitApi(item).then(resp => {
+              this.$message.success("更新成功！");
+            }).finally(() => {
+              // this.batchUpdateTplLoading = false;
+            });
+    },
     showProfit(cusId){
       systemCustomerCountryProfitList(cusId).then(response => {
         this.countryProfitList = response.data;

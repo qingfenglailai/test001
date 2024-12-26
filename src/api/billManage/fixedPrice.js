@@ -136,3 +136,12 @@ export function systemCustomerCountryProfitList(cusId) {
     method: "get"
   });
 }
+
+export function updateCountryProfitApi(data) {
+  return request({
+    url: "system/customerCountryProfit/save",
+    method: "post",
+    data,
+    timeout: 600000
+  });
+}
