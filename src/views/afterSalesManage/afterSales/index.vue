@@ -2964,9 +2964,9 @@ export default {
           this.numberParams.orderNo = this.selectedOrderId;
           getOrderListByTradeNoApi(this.numberParams).then(res => {
             this.addBaseForm.originalTrackNo = res.data[0].originalTrackNo;
+            this.hasAfterSaleDoc = res.data[0].hasAfterSale;
           });
         }
-
         getOrderDetailApi(this.selectedOrderId).then(res => {
           this.addBaseForm.items = res.data;
           this.updateProTableData = res.data;
@@ -2976,7 +2976,10 @@ export default {
     },
     // 查看已经售后单
     lookHasAfterSale() {
-      this.queryParams.orderNo = this.addBaseForm.orderNo;
+      console.log(this.addBaseForm.orderNo,'caicaikan ');
+      // this.queryParams.orderNo = this.addBaseForm.orderNo;
+      this.handleCommand('orderNo')
+      this.queryParams.codeValue = this.addBaseForm.orderNo;
       this.addAfterSalesVisible = false;
       this.handleQuery();
       this.queryParams.orderNo = "";
