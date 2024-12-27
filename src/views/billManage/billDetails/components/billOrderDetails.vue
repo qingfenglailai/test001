@@ -897,8 +897,8 @@
       >
         <template slot-scope="scope">
           <el-button
-            v-show="!scope.row.isAbandon"
-            size="mini"
+            v-show="!(scope.row.isAbandon || scope.row.billed)"
+            size="small"
             type="text"
             @click="edit(scope.row)"
             >{{ scope.row.isEditing ? "保存" : "编辑" }}</el-button
