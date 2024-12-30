@@ -73,7 +73,7 @@ export function updateOrderApi(data) {
     url: '/admin/billOrder/updateOrder',
     method: 'post',
     data,
-    timeout: 600000
+    timeout: 0
   })
 }
 
