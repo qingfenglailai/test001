@@ -284,7 +284,7 @@
                 <el-radio :label="0">系统建议</el-radio>
                 <el-radio :label="1">自定义</el-radio>
               </el-radio-group>
-              <el-input :disabled="item.modifyFlg == 0" v-model="item.profit" size="mini" style="width: 120px;text-align: center!important;margin-right:10px;"
+              <el-input :disabled="item.modifyFlg == 0" v-model="item.profitCus" size="mini" style="width: 120px;text-align: center!important;margin-right:10px;"
                   type="number"></el-input>
               <el-button type="primary" size="mini" @click="updateCountryProfit(item)">保存</el-button>
             </td>
