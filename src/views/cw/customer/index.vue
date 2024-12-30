@@ -897,36 +897,49 @@
       :title="titleStore"
       :visible.sync="openStoreDialog"
       append-to-body
-      width="80%"
+      width="85%"
       :close-on-click-modal="false"
     >
       <div>
         <el-table height="450" v-loading="loading" :data="storeList">
           <el-table-column label="邮箱" align="center" prop="email" />
           <el-table-column
-            label="店铺名称"
+            label="店铺名称/来源"
             align="center"
             prop="name"
             width="130"
-          />
+          >
+            <template slot-scope="scope">
+            <p style="padding: 0;margin: 0;">{{ scope.row.name }}</p>
+            <p style="padding: 0;margin: 0;">{{ scope.row.source }}</p>
+            </template>
+          </el-table-column>
           <el-table-column
             label="店铺地址"
             align="center"
             prop="url"
-            :show-overflow-tooltip="true"
+            show-overflow-tooltip
           >
             <template slot-scope="scope">
-              <el-link :href="scope.row.url" target="_blank">{{
-                scope.row.url
-              }}</el-link>
+              <el-link :href="scope.row.url" target="_blank"
+                       class="ellinkbox-text">{{
+                  scope.row.url
+                }}</el-link>
             </template>
           </el-table-column>
           <el-table-column
-            label="来源"
+            label="JST店铺编号/名称"
             align="center"
-            prop="source"
-            width="100"
-          />
+            width="180"
+          >
+            <template slot-scope="scope">
+              <EditableCell :inputValue="scope.row.shopId" :default-txt="'/'" :isEditButton="true"
+                            @hdBlur="handleDpBlur($event, scope.row)"
+                            @hdSubComfirm="handleDpConfirm($event, scope.row)"
+              ></EditableCell>
+              <p style="padding: 0;margin: 0;">{{ scope.row.codeName }}</p>
+            </template>
+          </el-table-column>
           <el-table-column label="运单推送设置" align="center" prop="pushSet">
             <template slot-scope="scope">
               <el-select
@@ -1063,13 +1076,16 @@ import {
   customerEdit,
   bindMerchant,
   cancelBindMerchant,
-  getBelong
+  getBelong,
+  getCodeNameByShopId,
+  bindJuShop
 } from "@/api/cw/customer.js";
 import {
   exchangeRateList,
   listDistinctCode
 } from "@/api/freight/exchangeRate.js";
-
+import EditableCell
+  from "@/components/PageComponents/editableCell.vue";
 import { listUser } from "@/api/system/user";
 import {
   getMerchantDetail,
@@ -1085,7 +1101,7 @@ import { listCountry } from "@/api/product/country";
 import { getListByScCode } from "@/api/business/shippingMethod";
 export default {
   name: "customer",
-  components: { MerchantDialog, TagChoise, SelCustomerDialog },
+  components: { MerchantDialog, TagChoise, SelCustomerDialog,EditableCell },
   data() {
     return {
       countryList: [], //国家列表
@@ -1203,7 +1219,9 @@ export default {
       manOrderId: [],
       manCwId: [],
       manQualityId: [],
-      countryRateList: [] // 国家利润率
+      countryRateList: [], // 国家利润率
+
+      parentTableItem: null, //
     };
   },
   created() {
@@ -1296,6 +1314,7 @@ export default {
       });
     },
     async choiseStore(row) {
+      this.parentTableItem = row;
       this.openStoreDialog = true;
       this.titleStore = `所有店铺`;
       this.storeList = [];
@@ -1696,7 +1715,30 @@ export default {
     },
     cellClassName({ row, column, rowIndex, columnIndex }) {
       return { padding: "0" };
-    }
+    },
+
+    // 所有店铺列表中根据JST编号查询名称
+    handleDpBlur(info, rowItem){
+      getCodeNameByShopId({shopId: info}).then(res=>{
+        rowItem.codeName = res.data;
+        rowItem.shopId = info;
+        this.$message.success('查询成功');
+      })
+    },
+    handleDpConfirm(info, rowItem){
+      let params = {
+        codeName: rowItem.codeName,
+        id: rowItem.id,
+        shopId: rowItem.shopId
+      };
+      bindJuShop(params).then(res=>{
+        this.$message.success('绑定成功');
+        this.choiseStore(this.parentTableItem);
+      })
+
+
+    },
+
   }
 };
 </script>
@@ -1762,5 +1804,17 @@ export default {
 }
 ::v-deep .el-radio {
   margin-right: 20px;
+}
+
+.ellinkbox-text{
+  color: #409EFF;
+  ::v-deep .el-link--inner{
+    width: 90%;
+    display: inline-block;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
 }
 </style>

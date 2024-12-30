@@ -68,6 +68,26 @@ export function customerDelete(data) {
   });
 }
 
+//聚水潭根据shopId查询 codeName
+export function getCodeNameByShopId(params) {
+  return request({
+    url: "/admin/store/getCodeNameByShopId",
+    method: "get",
+    params
+  });
+}
+
+// 店铺绑定聚水潭店铺信息
+export function bindJuShop(data) {
+  return request({
+    url: "/admin/store/bindJuShop",
+    method: "post",
+    data
+  });
+}
+
+
+
 
 /**
  * 财务计费渠道 查询
