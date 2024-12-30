@@ -1,6 +1,6 @@
 <!--可编辑输入框-->
 <template>
-  <div class="width100" style="cursor: pointer;">
+  <div class="width100" style="cursor: pointer;display: flex;align-items: center;">
     <el-input
       ref="inputRef"
       v-if="editable"
@@ -15,7 +15,11 @@
       @change="handleChange"
       @blur="handleBlur"
     />
-    <span v-else class="cellspan-p display-inline-block" @dblclick="handleDbClick">{{ inputValue2 }}</span>
+    <span v-if="!editable || readonly" class="cellspan-p display-inline-block" @dblclick="!readonly && handleDbClick()">{{ inputValue2 }}</span>
+    <div v-if="isEditButton && editable" style="margin-left: 5px;">
+      <i class="el-icon-success" style="color: #67C23A;" @click.stop="handleSubConfirm"></i>
+      <i class="el-icon-error" style="color: #909399;" @click.stop="handleSubCancel"></i>
+    </div>
   </div>
 </template>
 
@@ -58,13 +62,21 @@ export default {
     disabled:{
       type: Boolean,
       default: false
-    }
+    },
+    defaultTxt: {
+      type: String,
+      default: ''
+    }, // 默认显示文本
+    isEditButton:{
+      type: Boolean,
+      default: false
+    }, // 是否显示编辑按钮
   },
 
   watch:{
     inputValue:{
       handler(ne, oe){
-        this.inputValue2 = ne;
+        this.inputValue2 = ne || this.defaultTxt;
       },
       deep:true,
       immediate: true
@@ -83,6 +95,9 @@ export default {
       this.editable = true;
       this.$nextTick(()=>{
         this.$refs.inputRef.focus();
+        if(this.defaultTxt && !this.inputValue){
+          this.inputValue2 = '';
+        }
         if(this.rowItemObj){
           this.oldResult = JSON.parse(JSON.stringify(this.rowItemObj));
         }
@@ -90,7 +105,14 @@ export default {
       })
     },
     handleBlur(){
-      this.editable = false;
+      // 当出现isEditButton = true 时 由按钮关闭
+      if(!this.isEditButton){
+        this.editable = false;
+      }
+      if(!this.inputValue2){
+        this.inputValue2 = this.defaultTxt;
+      }
+
       // this.inputValue = this.inputValue2;
       this.$emit('hdBlur', this.inputValue2);
       // let rowInfoObj = this.rowItemObj;
@@ -108,7 +130,16 @@ export default {
     // input change事件
     handleChange(){
       this.$emit('hdChange', this.inputValue2);
+    },
+    // 单元格编辑确认按钮点击
+    handleSubConfirm(){
+      this.$emit('hdSubComfirm', this.inputValue2);
+      this.editable = false;
+    },
+    handleSubCancel(){
+      this.editable = false;
     }
+
   },
   mounted() {
 
