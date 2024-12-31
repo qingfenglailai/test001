@@ -135,6 +135,13 @@
         prop="tax"
         width="160"
       />
+      <el-table-column
+        label="最低申报金额($)"
+        align="center"
+        prop="declaredPriceMin"
+        width="160"
+      />
+
       <!-- <el-table-column
         label="最后修改时间"
         align="center"
@@ -202,7 +209,7 @@
     <el-dialog
       :title="title"
       :visible.sync="open"
-      width="420px"
+      width="450px"
       append-to-body
       @close="handleClose"
       :close-on-click-modal="false"
@@ -212,7 +219,7 @@
         :rules="addRules"
         :model="formDate"
         ref="addForm"
-        label-width="100px"
+        label-width="120px"
       >
         <el-form-item label="国家:" prop="countryCode">
           <el-select
@@ -267,6 +274,15 @@
             />
           </div>
         </el-form-item>
+        <el-form-item label="最低申报金额($):" prop="declaredPriceMin">
+          <InputNumber
+            style="width: 230px"
+            :decimalLength="2"
+            placeholder="最低申报金额($)"
+            v-model="formDate.declaredPriceMin"
+          ></InputNumber>
+        </el-form-item>
+
         <el-form-item label="备注:" prop="remark">
           <div class="itemValue">
             <el-input
@@ -294,10 +310,12 @@ import {
   taxRateDelete
 } from "@/api/freight/taxRate.js";
 import { listCountry } from "@/api/product/country";
+import InputNumber
+  from "@/components/InputNumber/index.vue";
 
 export default {
   name: "saleOrder",
-  components: {},
+  components: { InputNumber },
   data() {
     return {
       title: "",
@@ -334,7 +352,8 @@ export default {
         tax: "",
         remark: "",
         vat: "",
-        extraTax: ""
+        extraTax: "",
+        declaredPriceMin: 0.00, // 最低申报金额
       },
       countryList: [],
       // 表单参数
@@ -352,7 +371,6 @@ export default {
       handler() {
         const num =
           (this.formDate.vat * 10000 + this.formDate.extraTax * 10000) / 10000;
-        console.log(num);
         this.formDate.tax = num || 0;
       }
     }
@@ -391,14 +409,15 @@ export default {
     async submitForm() {
       try {
         await this.$refs.addForm.validate();
-        const { id, countryCode, remark, tax, vat, extraTax } = this.formDate;
+        const { id, countryCode, remark, tax, vat, extraTax, declaredPriceMin } = this.formDate;
         if (!id) {
           const obj = {
             countryCode,
             remark,
             tax,
             vat,
-            extraTax
+            extraTax,
+            declaredPriceMin
           };
           this.loadingBtn = true;
           await taxRateAdd(obj);
@@ -406,7 +425,7 @@ export default {
           this.loadingBtn = false;
         } else {
           this.loadingBtn = true;
-          const obj = { tax, id, remark, countryCode, vat, extraTax };
+          const obj = { tax, id, remark, countryCode, vat, extraTax, declaredPriceMin };
           await taxRateEdit(obj);
           this.$message.success("编辑成功");
           this.loadingBtn = false;
@@ -439,10 +458,10 @@ export default {
     },
     // 编辑弹窗
     editRate(scope) {
-      const { tax, id, remark, countryCode, vat, extraTax } = scope.row;
+      const { tax, id, remark, countryCode, vat, extraTax, declaredPriceMin } = scope.row;
       this.reset();
       this.title = "修改税率";
-      this.formDate = { tax, id, remark, countryCode, vat, extraTax };
+      this.formDate = { tax, id, remark, countryCode, vat, extraTax, declaredPriceMin};
       this.open = true;
     },
 
@@ -472,7 +491,8 @@ export default {
         country: "",
         // region: "/",
         tax: "",
-        remark: ""
+        remark: "",
+        declaredPriceMin: ''
       };
       this.resetForm("form");
     },
