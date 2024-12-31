@@ -846,15 +846,18 @@
                     size="small"
                     clearable
                     placeholder="请输入物流单号"
-                    style="width: 250px;"
+                    style="width: 250px"
                   ></el-input>
                 </el-form-item>
-                <span v-if="visibleType == 'add' || visibleType == 'toBeConfirmed'"  class="iconbg-box">
-                <i
-                  style="line-height: 40px; cursor: pointer"
-                  class="el-icon-search"
-                  @click="originalTrackNoBlur"
-                ></i>
+                <span
+                  v-if="visibleType == 'add' || visibleType == 'toBeConfirmed'"
+                  class="iconbg-box"
+                >
+                  <i
+                    style="line-height: 40px; cursor: pointer"
+                    class="el-icon-search"
+                    @click="originalTrackNoBlur"
+                  ></i>
                 </span>
               </el-col>
             </el-row>
@@ -884,7 +887,10 @@
                     />
                   </el-select>
                 </el-form-item>
-                <i v-show="visibleType == 'add' || visibleType == 'toBeConfirmed'"
+                <i
+                  v-show="
+                    visibleType == 'add' || visibleType == 'toBeConfirmed'
+                  "
                   style="line-height: 40px; cursor: pointer"
                   class="el-icon-setting"
                   @click="afterSalesReaSetting"
@@ -1228,14 +1234,14 @@
         </div>
         <!-- 订单信息变更 -->
         <div
-          v-show="addBaseForm.type == 'Redo' || addBaseForm.type == 'Resend'"
+          v-show="addBaseForm.type == 'Redo'"
         >
           <p class="dividerTitClass">
             <span class="blueIcon"></span>
             产品信息
           </p>
           <div style="padding: 4px 20px 20px 50px">
-            <el-button
+            <!-- <el-button
               v-show="visibleType == 'add' || visibleType == 'toBeConfirmed'"
               type="primary"
               plain
@@ -1299,7 +1305,7 @@
                   >
                 </template>
               </el-table-column>
-            </el-table>
+            </el-table> -->
             <p
               style="display: flex; align-items: center; margin: 20px 0 30px 0"
               v-show="addBaseForm.type == 'Redo'"
@@ -2858,7 +2864,7 @@ export default {
     // 根据物流单号联动查询订单号
     originalTrackNoBlur() {
       if (this.addBaseForm.originalTrackNo.trim() == "") {
-        this.$message.warning('请输入物流单号');
+        this.$message.warning("请输入物流单号");
         return;
       }
       this.formLoading = true;
@@ -2976,9 +2982,9 @@ export default {
     },
     // 查看已经售后单
     lookHasAfterSale() {
-      console.log(this.addBaseForm.orderNo,'caicaikan ');
+      console.log(this.addBaseForm.orderNo, "caicaikan ");
       // this.queryParams.orderNo = this.addBaseForm.orderNo;
-      this.handleCommand('orderNo')
+      this.handleCommand("orderNo");
       this.queryParams.codeValue = this.addBaseForm.orderNo;
       this.addAfterSalesVisible = false;
       this.handleQuery();
@@ -3455,16 +3461,16 @@ export default {
   float: right;
   text-align: right;
 }
-.iconbg-box{
+.iconbg-box {
   width: 20px;
   height: 20px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #409EFF;
+  background: #409eff;
   border-radius: 50%;
   margin-top: 10px;
-  .el-icon-search{
+  .el-icon-search {
     color: #fff;
   }
 }
