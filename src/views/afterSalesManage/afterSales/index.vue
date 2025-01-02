@@ -1014,7 +1014,7 @@
                   <span>{{ resendTypeText }}</span>
                 </el-form-item>
               </el-col>
-              <el-col :span="10">
+              <el-col :span="10" v-if="addBaseForm.resendType == 4">
                 <el-form-item label="补发费用:" prop="resendType">
                   <span style="margin-right: 20px">{{
                     resendFeeTypeText
@@ -2710,7 +2710,6 @@ export default {
         this.updateProTableData = res.data.orderAfterSaleItemDTOS;
         this.operationLogList = res.data.orderAfterSaleLogDTOS;
         this.relatedDocumentsList = res.data.orderAfterSaleAboutDTOS;
-
         if (res.data.storeId) {
           if (!this.storeOptions.some(obj => obj.id === res.data.storeId)) {
             this.storeOptions.push({
