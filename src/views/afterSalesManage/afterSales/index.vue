@@ -317,11 +317,17 @@
           <p
             :style="{
               backgroundColor: getTypeColor(row.type),
-              borderRadius: '4px'
+              borderRadius: '4px',
+
+              marginBottom: '4px'
             }"
           >
             {{ row.type }}
           </p>
+          <p style="padding: 0; margin: 0;" :style="{color: (row.resendType == 1?'indianred': 'unset')}" v-if="row.type === 'Resend'">
+           {{ row.resendType == 1?'免费':'收费' }}
+         </p>
+
         </template>
       </el-table-column>
       <el-table-column label="状态" align="center" prop="status" width="100">
@@ -1799,6 +1805,8 @@ import editableCell from "@/components/PageComponents/editableCell.vue";
 import { getToken } from "@/utils/auth";
 import updateNewFollInfo from "@/views/afterSalesManage/components/updateNewFollInfo.vue";
 import uploadAfterSales from "@/views/afterSalesManage/components/uploadAfterSales.vue";
+import ScrollPane
+  from "@/layout/components/TagsView/ScrollPane.vue";
 
 // import NProgress from 'nprogress'
 // import 'nprogress/nprogress.css'
@@ -2059,6 +2067,7 @@ export default {
     };
   },
   components: {
+    ScrollPane,
     editableCell,
     updateNewFollInfo,
     uploadAfterSales
