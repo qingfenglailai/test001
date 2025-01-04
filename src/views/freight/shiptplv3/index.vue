@@ -23,6 +23,7 @@
       <el-col :span="1.5">
         <el-button type="primary" plain icon="el-icon-plus" size="mini" @click="addRate">新增运费模板</el-button>
         <el-button type="primary" plain icon="el-icon-upload2" size="mini" @click="importTpl">导入</el-button>
+        <el-button type="primary" plain icon="el-icon-upload2" size="mini" @click="importTplZip">Zip导入</el-button>
       </el-col>
     </el-row>
 
@@ -394,7 +395,7 @@
                   :file-list="fileList2"
                   :on-change="handleChange2"
                   :http-request="customUploadRequest"
-                  :action="uploadFileUrl" :multiple="false">
+                  :action="uploadZipFileUrl" :multiple="false">
                   <i class="el-icon-upload"></i>
                   <div class="el-upload__text"><em>点击上传</em></div>
                   <div class="el-upload__tip" slot="tip">只能上传xls/xlsx文件</div>
@@ -407,6 +408,31 @@
       <span slot="footer" class="dialog-footer">
         <el-button @click="handleCloseImport">取 消</el-button>
         <el-button type="primary" @click="saveImport" :loading="loadingImportBtn">确认</el-button>
+      </span>
+    </el-dialog>
+
+    <el-dialog title="Zip导入" :visible.sync="isShowImportZip" width="50%">
+      <div class="block">
+        <el-form label-width="120px">
+              <el-form-item class="custom-form-item" label="上传文件">
+                <el-upload class="upload-demo" :auto-upload="false" :limit="1"
+                  accept=".zip, .rar"
+                  ref="uploadRefAdd"
+                  :headers="headers"
+                  :http-request="customUploadZipRequest"
+                  :file-list="fileList1"
+                  :on-change="handleChange1"
+                  :action="uploadFileUrl" :multiple="false">
+                  <i class="el-icon-upload"></i>
+                  <div class="el-upload__text"><em>点击上传</em></div>
+                  <div class="el-upload__tip" slot="tip">只能上传zip/rar文件</div>
+                </el-upload>
+              </el-form-item>
+            </el-form>
+      </div>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="handleCloseImport">取 消</el-button>
+        <el-button type="primary" @click="saveImportZip" :loading="loadingImportBtn">确认</el-button>
       </span>
     </el-dialog>
 
@@ -448,6 +474,7 @@ export default {
       isShowSubEdit: false,
       isShowEndDate: false,
       isShowImport: false,
+      isShowImportZip: false,
       isShowBindConfirm: false,
       title: "",
       titleStore: '',
@@ -528,6 +555,7 @@ export default {
       },
       importTplList: [],
       uploadFileUrl: process.env.VUE_APP_BASE_API + "/system/shipTplV3/uploadImport", // 上传服务器地址
+      uploadZipFileUrl: process.env.VUE_APP_BASE_API + "/system/shipTplV3/uploadImportZip", // 上传服务器地址
       headers: {
         Token: getToken(),
       },
@@ -860,6 +888,13 @@ export default {
         this.$refs.uploadRefUpdate.submit();
       }
     },
+    saveImportZip(){
+      if (this.fileList1.length == 0) {
+        this.$message.error("请选择文件");
+        return;
+      }
+      this.$refs.uploadRefAdd.submit();
+    },
     cancelMerchant(scope) {
       cancelBindMerchant(scope.row.id).then(response => {
         this.$message.success("取消绑定成功");
@@ -968,6 +1003,7 @@ export default {
     },
     handleCloseImport(){
       this.isShowImport = false;
+      this.isShowImportZip = false;
     },
     async deleteRow({ row }) {
       try {
@@ -1097,6 +1133,11 @@ export default {
       });
       this.isShowImport = true;
     },
+    importTplZip(){
+      this.loadingImportBtn = false;
+      this.fileList1 = [];
+      this.isShowImportZip = true;
+    },
     // 表单重置
     reset() {
       this.formDate = {
@@ -1199,6 +1240,54 @@ export default {
           if(response.data.code == 200){
             this.$message.success("导入成功");
             this.isShowImport = false;
+            this.isShowImportZip = false;
+            this.getList();
+          }else{
+            var mt = ''
+            var msg = response.data.msg;
+            msg.split('##').forEach(el => {
+              mt += el + '</br>';
+            });
+            this.$alert('<div style="color:red;max-height: 500px;overflow-y:auto;">' + mt + '</div>', '上传失败,请修正后重新上传', {
+              dangerouslyUseHTMLString: true
+            });
+            this.fileList1 = [];
+            this.fileList2 = [];
+          }
+        })
+        .catch(error => {
+          this.$message.error("导入失败");
+          this.loadingImportBtn = false;
+          this.fileList1 = [];
+          this.fileList2 = [];
+        });
+    },
+    customUploadZipRequest(param) {
+      if(param.file == null) {
+        this.$message.error("请选择文件");
+        return;
+      }
+      this.loadingImportBtn = true;
+      const headers = {
+        ...this.headers,
+        'Content-Type': 'multipart/form-data'
+      };
+      const formData = new FormData();
+      formData.append('file', param.file);
+      Object.keys(this.importDate).forEach(key => {
+        formData.append(key, this.importDate[key]);
+      });
+
+      // 发送自定义上传请求
+      axios.post(this.uploadZipFileUrl, formData, {headers, timeout: 0})
+        .then(response => {
+          console.log(response);
+          // debugger;
+          this.loadingImportBtn = false;
+          if(response.data.code == 200){
+            this.$message.success("导入成功");
+            this.isShowImport = false;
+            this.isShowImportZip = false;
             this.getList();
           }else{
             var mt = ''
