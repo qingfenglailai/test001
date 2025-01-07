@@ -10,7 +10,11 @@
         </el-select>
       </el-form-item>
       <el-form-item label="SKU编码">
-        <el-input v-model="searchParams.sku" placeholder="请输入SKU" size="small"></el-input>
+        <el-input v-model="searchParams.sku" placeholder="回车批量搜索"
+        clearable
+          size="small"
+          @keyup.enter.native="handleMoreSearch(searchParams.sku)"
+        ></el-input>
       </el-form-item>
       <el-form-item label="国家" prop="countryCodes">
         <el-select v-model="searchParams.countryCodes" placeholder="请选择国家" size="small" :filter-method="countryDataFilter" clearable collapse-tags multiple filterable>
@@ -56,6 +60,26 @@
         <el-button icon="el-icon-refresh" size="mini" @click="reset">重置</el-button>
       </el-form-item>
     </el-form>
+    <el-dialog
+      :title="modelDilogObject.title"
+      :visible.sync="modelDilogObject.dialogVisible"
+      :width="modelDilogObject.width"
+      :before-close="handleModelDilogClose">
+      <div class="batchbox-cont">
+        <p class="batchbox-cont-p">请输入：</p>
+        <el-input
+          type="textarea" class="width100" ref="modelTextAreaRef"
+          :autosize="{ minRows: 4, maxRows: 8}"
+          placeholder="请输入内容"
+          v-model="modelDilogObject.textareaValue">
+        </el-input>
+        <p class="batchbox-cont-p1">注意：每行一个SKU编码,换行输入或者逗号分隔多个SKU编码</p>
+      </div>
+        <span slot="footer" class="dialog-footer">
+          <el-button size="small" @click="handleModelSubmit(false)">取 消</el-button>
+          <el-button size="small" @click="handleModelSubmit(true)" type="primary" >确 定</el-button>
+        </span>
+    </el-dialog>
   </div>
 </template>
 <script>
@@ -71,6 +95,12 @@ export default {
   name: "Search",
   data() {
     return {
+      modelDilogObject:{
+        dialogVisible: false,
+        width: '30%',
+        title: '提示',
+        textareaValue: ''
+      },
       searchParams: {
         id:null,
         cusIds: [],
@@ -129,6 +159,35 @@ export default {
     this.getShipMethodOptions();
   },
   methods: {
+    handleMoreSearch(val){
+     if(val){
+       this.search();
+     }else{
+      this.modelDilogObject.dialogVisible = true;
+       this.modelDilogObject.textareaValue = '';
+       this.$nextTick(()=>{
+         this.$refs.modelTextAreaRef.focus();
+       })
+     }
+    },
+    // 批量检索弹框关闭
+    handleModelDilogClose(){
+      this.handleModelSubmit(false);
+    },
+    handleModelSubmit(flag){
+      if(flag){
+        if(!this.modelDilogObject.textareaValue){
+          this.$message.warning('请输入内容...');
+          return
+        }
+       let str = this.modelDilogObject.textareaValue.replace(/[，\n]/g, ',');
+       this.searchParams.sku = str;
+        this.modelDilogObject.dialogVisible = false;
+      }else {
+        this.modelDilogObject.dialogVisible = false;
+        this.modelDilogObject.textareaValue = '';
+      }
+    },
     // 获取渠道列表
     getShipMethodOptions(){
         listShippingMethodApi().then(res => {

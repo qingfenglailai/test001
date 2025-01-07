@@ -417,7 +417,7 @@
               <el-form-item class="custom-form-item" label="上传文件">
                 <el-upload class="upload-demo" :auto-upload="false" :limit="1"
                   accept=".zip, .rar"
-                  ref="uploadRefAdd"
+                  ref="uploadRefAddZip"
                   :headers="headers"
                   :http-request="customUploadZipRequest"
                   :file-list="fileList1"
@@ -893,7 +893,7 @@ export default {
         this.$message.error("请选择文件");
         return;
       }
-      this.$refs.uploadRefAdd.submit();
+      this.$refs.uploadRefAddZip.submit();
     },
     cancelMerchant(scope) {
       cancelBindMerchant(scope.row.id).then(response => {
