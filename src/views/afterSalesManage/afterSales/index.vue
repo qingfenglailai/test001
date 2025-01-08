@@ -324,8 +324,8 @@
           >
             {{ row.type }}
           </p>
-          <p style="padding: 0; margin: 0;" :style="{color: (row.resendType == 1?'indianred': 'unset')}" v-if="row.type === 'Resend'">
-           {{ row.resendType == 1?'免费':'收费' }}
+          <p style="padding: 0; margin: 0;" :style="{color: ([1,3].includes(row.resendType)?'indianred': 'unset')}" v-if="row.type === 'Resend'">
+           {{ [1,3].includes(row.resendType)?'免费':'收费' }}
          </p>
 
         </template>
@@ -835,8 +835,7 @@
                     (visibleType == 'add' || visibleType == 'toBeConfirmed') &&
                     addBaseForm.orderNo
                   "
-                  ><a style="font-weight: 700">状态：</a>{{ orderStatus }}</span
-                >
+                  ><a style="font-weight: 700">状态：</a>{{ orderStatus }}</span>
               </el-col>
               <el-col :span="10">
                 <el-form-item label="物流单号:" prop="originalTrackNo">
@@ -1078,28 +1077,37 @@
                     v-if="
                       visibleType !== 'add' && visibleType !== 'toBeConfirmed'
                     "
-                    >{{ refundTypeTxt }}</span
+                    >{{ getDictLabel(addBaseForm.refundType, afterRefundTypeList, 'dictValue', 'dictLabel') }}</span
                   >
                   <div v-else>
-                    <el-radio v-model="addBaseForm.refundType" :label="1"
-                      >退全部产品费</el-radio
-                    >
-                    <el-radio v-model="addBaseForm.refundType" :label="2"
-                      >退全部产品费和运费</el-radio
-                    >
-                    <el-radio v-model="addBaseForm.refundType" :label="3"
-                      >退全部运费</el-radio
-                    >
-                    <el-radio v-model="addBaseForm.refundType" :label="4"
-                      >全部退款（所有费用）</el-radio
-                    >
-                    <el-radio v-model="addBaseForm.refundType" :label="5"
-                      >部分退款</el-radio
-                    >
+                    <el-radio
+                      v-for="(item, index) in afterRefundTypeList" :key="index"
+                      v-model="addBaseForm.refundType" :label="Number(item.dictValue)"
+                    >{{ item.dictLabel }}</el-radio>
                   </div>
                 </el-form-item>
               </el-col>
             </el-row>
+            <el-row v-show="addBaseForm.type == 'Refund'">
+              <el-col :span="20">
+                <el-form-item label="退库存:" prop="deductInventory">
+                  <span
+                    v-if="
+                      visibleType !== 'add' && visibleType !== 'toBeConfirmed'
+                    "
+                    >{{ getDictLabel(addBaseForm.deductInventory, afterSaleInvenList, 'dictValue', 'dictLabel') }}</span
+                  >
+                  <div v-else>
+                    <el-radio
+                      v-for="(item, index) in
+                       afterSaleInvenList" :key="index"
+                      v-model="addBaseForm.deductInventory" :label="item.dictValue"
+                    >{{ item.dictLabel }}</el-radio>
+                  </div>
+                </el-form-item>
+              </el-col>
+            </el-row>
+
             <el-row class="noteStyle">
               <el-col :span="24">
                 <el-form-item label="售后备注:" prop="desc">
@@ -1817,6 +1825,7 @@ export default {
   name: "AfterSales",
   data() {
     return {
+      afterSaleInvenList: [], // 退库存字典
       fulFillModelInfo: {
         show: false,
         title: "手动处理标发",
@@ -1878,6 +1887,7 @@ export default {
         // { value: "Resend", label: "Resend" },
         // { value: "Redo", label: "Redo" }
       ], // 售后类型
+      afterRefundTypeList: [], // 售后退款类型
       storeOptions: [], // 店铺列表下拉数据
       storeOptionsByOrigin: [], // 店铺列表源
       departmentOptions: getDeptToList(), // 责任部门列表下拉数据
@@ -1926,6 +1936,7 @@ export default {
         reviewNote: "",
         redeliveryFee: 7.5,
         refundType: 1, //退款类型
+        deductInventory: false, // 退库存
         // needRefundFreight: '', // 是否需要退款运费
         resendFeeType: 1, // 补发费用类型
         resendType: 1, // 补发类型
@@ -1958,6 +1969,9 @@ export default {
         ],
         resendType: [
           { required: false, message: "请选择补发类型", trigger: "blur" }
+        ],
+        deductInventory: [
+          { required: true, message: "请选择是否退库存", trigger: "change" }
         ]
       }, // 新增基础信息表单验证规则
       proInfoTableData: [], // 产品信息表格数据
@@ -2299,7 +2313,8 @@ export default {
         resendFee: 0,
         resendFeeCurrency: "USD",
         hasOriginalTrack: false,
-        originalTrackNo: ""
+        originalTrackNo: "",
+        deductInventory: false
       });
 
       // this.addBaseForm.note = "";
@@ -3230,6 +3245,18 @@ export default {
       this.getDicts("after_sales_type").then(res => {
         this.typeOptions = res.data;
       });
+      // 退款类型
+      this.getDicts("after_refund_type").then(res => {
+        this.afterRefundTypeList = res.data;
+      })
+      // 退库存类型
+      this.getDicts("after_salesreturn_inventory").then(res => {
+        res.data.forEach(e=>{
+          e.dictValue =  e.dictValue === 'false'?false:true;
+        })
+        this.afterSaleInvenList = res.data;
+      })
+
     },
     getTypeColor(type) {
       switch (type) {
@@ -3261,20 +3288,6 @@ export default {
           return "已完成";
         case "4":
           return "已作废";
-      }
-    },
-    refundTypeTxt() {
-      switch (this.addBaseForm.refundType) {
-        case 1:
-          return "退全部产品费";
-        case 2:
-          return "退全部产品费和运费";
-        case 3:
-          return "退全部运费";
-        case 4:
-          return "全部退款(所有费用)";
-        case 5:
-          return "部分退款";
       }
     },
     // 补发类型
@@ -3326,6 +3339,19 @@ export default {
       } else {
         this.reviewRemarkForm.reviewNote = "";
       }
+    },
+    orderStatus: {
+      handler(newVal, oldVal){
+        // 当售后类型选择Refund，未发货订单，默认选择【退库存】，已发货订单，默认选择【不退库存】
+        if(this.addBaseForm.type === 'Refund' && newVal && newVal === '已发货'){
+          this.addBaseForm.deductInventory = false;
+        }
+        if(this.addBaseForm.type === 'Refund' && newVal && !['已发货'].includes(newVal)){
+          this.addBaseForm.deductInventory = true;
+        }
+      },
+      deep: true,
+      immediate: true
     }
   },
   created() {

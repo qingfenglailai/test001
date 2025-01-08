@@ -725,7 +725,16 @@
                       value-key="countryCode"
                       size="small"
                       clearable
+
                     >
+<!--                      @clear="handleClearCountry(scope.row)"-->
+<!--                      <div class="width100 contryallbox">-->
+<!--                        <el-checkbox-->
+<!--                          v-model="scope.row.isAllCountry"-->
+<!--                          @change="handleChekAllCountry($event, scope.row)"-->
+<!--                        >全选</el-checkbox>-->
+<!--                        <el-divider></el-divider>-->
+<!--                      </div>-->
                       <el-option
                         v-for="(item, index) in countryList"
                         :key="index"
@@ -1231,6 +1240,21 @@ export default {
     this.listShippingMethod(); // 获取国家列表
   },
   methods: {
+    // 国家全选
+    handleChekAllCountry(val, item){
+      // item.countries ;
+      if(val){
+        item.countries = this.countryList;
+      }else {
+        item.countries= [];
+      }
+    },
+   // 计费渠道国家清空
+    handleClearCountry(item){
+      item.isAllCountry = false;
+    },
+
+
     // 财务计费渠道表格行的新增/删除
     addFinancialBillingList() {
       this.formDate.shippingConfigs.push({
@@ -1816,5 +1840,12 @@ export default {
     white-space: nowrap;
   }
 
+}
+.contryallbox{
+  box-sizing: border-box;
+  padding-left: 20px;
+  ::v-deep .el-divider{
+    margin: 8px 0 !important;
+  }
 }
 </style>
