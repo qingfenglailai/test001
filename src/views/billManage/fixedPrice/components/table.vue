@@ -61,7 +61,7 @@
         <template slot-scope="scope">
         {{ scope.row.smCode }}
         <span v-if="scope.row.costStatus == 0">
-          <span class="afterChange" v-if="scope.row.smCode != scope.row.smCodeChange && scope.row.smCodeChange != null">
+          <span class="afterChange" v-if="scope.row.smCode != scope.row.smCodeChange && scope.row.smCodeChange != null && scope.row.smCodeChange !=''">
             <br /> 改为: {{ scope.row.smCodeChange }}
           </span>
         </span>
