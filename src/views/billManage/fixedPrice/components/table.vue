@@ -183,7 +183,7 @@
               <p>{{ scope.row.shippingCost }}
                 <span class="afterChange" v-if="scope.row.shippingCostChange!=null">改为：{{ scope.row.shippingCostChange }}</span></p>
               <p v-if="scope.row.shippingCostChange==null">{{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfit }} %) / {{ scope.row.rate }}</p>
-              <p v-if="scope.row.shippingCostChange!=null">{{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfitChange }} %) / {{ scope.row.rate }}</p>
+              <p v-if="scope.row.shippingCostChange!=null">{{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfitChange==null?scope.row.shippingCostProfit:scope.row.shippingCostProfitChange }} %) / {{ scope.row.rate }}</p>
               <!-- <p>
                 利润率：
                 <span>{{ scope.row.shippingCostProfit }} %
