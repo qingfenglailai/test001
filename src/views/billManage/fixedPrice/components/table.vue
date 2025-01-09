@@ -10,6 +10,8 @@
         <el-button type="primary" size="mini" @click="batchUpdateCancelFee()"
         :loading="batchCancelFeeLoading">一键取消</el-button>
       <el-button type="primary" size="mini" @click="batchUpdate()">批量修改</el-button>
+      <el-button type="primary" size="mini" @click="batchReCalc()"
+        :loading="batchReCalcLoading">重算产品费</el-button>
       <el-button type="primary" size="mini" @click="importExcel()">导入</el-button>
       <el-button type="primary" size="mini" @click="exportExcel()">导出</el-button>
       <el-button type="primary" size="mini" @click="exportCustomerExcel()" :loading="exportCustLoading">导出客户一口价</el-button>
@@ -274,7 +276,7 @@
     <pagination v-if="paginationData.total > 0" :total="paginationData.total" :page.sync="paginationData.page"
       :limit.sync="paginationData.size" @pagination="paginationChange" :page-sizes="[100, 500]"/>
 
-    <ChangeFeeBatchDlg :show.sync="batchUpdateShow" :idList="ids" @save="search"></ChangeFeeBatchDlg>
+    <ChangeFeeBatchDlg :show.sync="batchUpdateShow" :idList="ids" :searchCondition="searchCondition" @save="search"></ChangeFeeBatchDlg>
     <ImportExcelDlg :show.sync="importExcelShow" :customerList="customerList" @save="search" v-on:importRefreshSearch="importRefreshSearch"></ImportExcelDlg>
     <el-dialog title="当前所有国家利润" :visible.sync="tagDialogVisible" width="350px;">
         <div style="max-height: 400px;overflow-y: scroll;">
@@ -313,6 +315,7 @@ import {
   systemFixedPriceChangeFee, systemFixedPriceConfirmOrder,
   systemFixedPriceCancelOrder, systemFixedPriceCancelChangeFee,
   systemFixedPriceBatchUpdateTpl, exportTpl,systemFixedPriceBatchConfirm,
+  systemFixedPriceBatchReCalc,
   systemFixedPriceBatchCancelFee,systemFixedPriceBatchCancel,
   systemCustomerCountryProfitList,exportCustomerTpl,updateCountryProfitApi
 } from "@/api/billManage/fixedPrice";
@@ -333,6 +336,7 @@ export default {
       batchCancelFeeLoading: false,
       exportCustLoading: false,
       batchCancelLoading: false,
+      batchReCalcLoading: false,
       batchUpdateShow: false,
       importExcelShow: false,
       paginationData: {
@@ -364,6 +368,7 @@ export default {
       selected: [],
       importTplList: [],
       ids: [],
+      searchCondition: {},
       countryProfitList: []
     };
   },
@@ -490,6 +495,8 @@ export default {
         });
     },
     batchUpdateConfirm() {
+      var sc = this.$parent.$refs.searchComponent.searchParams;
+      this.searchCondition = sc;
       var ts = this.$refs['table'].selection;
       this.ids = [];
       var cusIds = [];
@@ -500,7 +507,10 @@ export default {
         }
       })
       if (this.ids.length == 0) {
-        return this.$message.warning('请先选择行');
+        // return this.$message.warning('请先选择行');
+        if(this.isObjectEmpty(sc)){
+          return this.$message.warning('请选择条件或者勾选数据再操作');
+        }
       }
       this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
         confirmButtonText: "确定",
@@ -509,11 +519,44 @@ export default {
       })
         .then(() => {
           this.batchConfirmLoading = true;
-          systemFixedPriceBatchConfirm({ids:this.ids, cusIds: cusIds}).then(resp => {
+          systemFixedPriceBatchConfirm({ids:this.ids, cusIds: cusIds, query: sc}).then(resp => {
               this.$message.success("确认成功！");
-              this.search();
+              this.search(this.searchCondition);
             }).finally(() => {
               this.batchConfirmLoading = false;
+            });
+        });
+    },
+    batchReCalc(){
+      var sc = this.$parent.$refs.searchComponent.searchParams;
+      this.searchCondition = sc;
+      var ts = this.$refs['table'].selection;
+      this.ids = [];
+      var cusIds = [];
+      ts.forEach(m => {
+        this.ids.push(m.id);
+        if (cusIds.indexOf(m.cusId) < 0) {
+          cusIds.push(m.cusId);
+        }
+      })
+      if (this.ids.length == 0) {
+        // return this.$message.warning('请先选择行');
+        if(this.isObjectEmpty(sc)){
+          return this.$message.warning('请选择条件或者勾选数据再操作');
+        }
+      }
+      this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      })
+        .then(() => {
+          this.batchReCalcLoading = true;
+          systemFixedPriceBatchReCalc({ids:this.ids, cusIds: cusIds, query: sc}).then(resp => {
+              this.$message.success("确认成功！");
+              this.search(this.searchCondition);
+            }).finally(() => {
+              this.batchReCalcLoading = false;
             });
         });
     },
@@ -565,14 +608,31 @@ export default {
             });
         });
     },
+    isObjectEmpty(obj) {
+      for (let key in obj) {
+        if (obj.hasOwnProperty(key)) {
+          const value = obj[key];
+          if (value !== null && value !== undefined && value !== '' && !(Array.isArray(value) && value.length === 0)) {
+            return false;
+          }
+        }
+      }
+      return true;
+    },
     batchUpdate() {
+      var sc = this.$parent.$refs.searchComponent.searchParams;
+      console.log(sc);
       var ts = this.$refs['table'].selection;
       this.ids = [];
+      this.searchCondition = sc;
       ts.forEach(m => {
         this.ids.push(m.id);
       })
       if (this.ids.length == 0) {
-        return this.$message.warning('请先选择行');
+        //return this.$message.warning('请先选择行');
+        if(this.isObjectEmpty(sc)){
+          return this.$message.warning('请选择条件或者勾选数据再操作');
+        }
       }
       this.batchUpdateShow = true;
     },

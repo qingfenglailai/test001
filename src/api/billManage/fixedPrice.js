@@ -85,6 +85,14 @@ export function systemFixedPriceBatchConfirm(data) {
     timeout: 600000
   });
 }
+export function systemFixedPriceBatchReCalc(data) {
+  return request({
+    url: "system/fixedPrice/batchReCalcProductFee",
+    method: "post",
+    data,
+    timeout: 600000
+  });
+}
 export function systemFixedPriceBatchCancel(data) {
   return request({
     url: "system/fixedPrice/batchCancelOrder",

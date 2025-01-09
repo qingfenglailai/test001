@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <Search @search="search" :customerList="customerList" />
+    <Search ref="searchComponent" @search="search" :customerList="customerList" />
     <Table ref="table" :customerList="customerList"></Table>
   </div>
 </template>

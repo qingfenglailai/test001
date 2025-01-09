@@ -45,6 +45,7 @@ export default {
     show: Boolean,
     data: Object,
     idList: Array,
+    searchCondition: Object,
     type: {
       type: String,
       default: "add"
@@ -151,7 +152,8 @@ export default {
           customizedCost,
           shippingCostProfit,
           ids: this.idList,
-          smCode
+          smCode,
+          query: this.searchCondition
         };
 
         // 发送请求
