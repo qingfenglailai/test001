@@ -572,7 +572,7 @@
         </p>
         <el-row :gutter="20">
           <el-col :span="12">
-            <el-form-item class="custom-form-item" label="币种" prop="currency">
+            <el-form-item class="custom-form-item" label="币种" prop="currency" label-width="150px" >
               <el-select
                 style=""
                 v-model="formDate.currency"
@@ -596,6 +596,7 @@
               <el-input
                 type="number"
                 v-model="formDate.rate"
+                size="small"
                 placeholder="请输入利率"
               >
                 <template slot="append">%</template>
@@ -604,8 +605,8 @@
           </el-col>
         </el-row>
         <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item
+          <!-- <el-col :span="12"> -->
+            <!-- <el-form-item
               class="custom-form-item"
               label="运费模板"
               prop="tplIds"
@@ -626,20 +627,21 @@
                 >
                 </el-option>
               </el-select>
-            </el-form-item>
-          </el-col>
+            </el-form-item> -->
+          <!-- </el-col> -->
           <el-col :span="12">
             <el-form-item
               class="custom-form-item"
               label="订单申报金额算法"
               label-width="150px"
-              prop="declaredPriceCalcMethod "
+              prop="declaredPriceCalcMethod"
             >
               <el-select
                 v-model="formDate.declaredPriceCalcMethod"
                 clearable
                 filterable
                 collapse-tags
+                size="small"
                 placeholder="订单申报金额算法"
               >
                 <el-option :value="1" label="易仓申报金额"></el-option>
@@ -648,9 +650,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="6">
+          <el-col :span="12">
             <el-form-item label="增加重量区间" prop="weightRegion">
               <el-radio-group v-model="formDate.weightRegion">
                 <el-radio label="1">是</el-radio>
@@ -658,11 +658,14 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="9">
+        </el-row>
+        <el-row :gutter="20">
+         
+          <el-col :span="12">
             <el-form-item
               label="缺货订单是否加入账单"
               prop="lessAddBill"
-              label-width="200px"
+              label-width="152px"
             >
               <el-radio-group v-model="formDate.lessAddBill">
                 <el-radio label="1">是</el-radio>
@@ -670,7 +673,7 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <el-col :span="9">
+          <el-col :span="12">
             <el-form-item label="打包费算法" prop="packMethod">
               <el-radio-group v-model="formDate.packMethod">
                 <el-radio label="0">取最大值</el-radio>
