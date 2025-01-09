@@ -707,14 +707,14 @@ export default {
     async dtExportCustomer(query) {
       this.exportCustLoading = true;
       const data = await exportCustomerTpl(query);
-      var name = "一口价客户数据";
+      var name = "customer_data_price";
       let blob = new Blob([data], {
-        type: 'application/vnd.ms-excel'
+        type: 'text/html'
       }); // 构造一个blob对象来处理数据，并设置文件类型
       let a = document.createElement('a'); // 生成一个a标签
       let href = window.URL.createObjectURL(blob); //创建下载的链接
       a.href = href; //指定下载链接
-      a.download = name + '.xls'//指定下载文件名
+      a.download = name + '.html'//指定下载文件名
       document.body.appendChild(a); //把a标签加到页面中
       a.click(); //触发a标签下载
       document.body.removeChild(a); //下载完成移除元素
