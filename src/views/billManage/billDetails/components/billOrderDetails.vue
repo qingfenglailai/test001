@@ -96,7 +96,7 @@
               </el-dropdown-menu>
             </el-dropdown>
           </div>
-          <div style="margin-left: 3px;">
+          <div style="margin-left: 3px">
             <el-input
               v-model.trim="queryParams.number"
               :placeholder="placeholderVal"
@@ -128,10 +128,12 @@
               </el-dropdown-menu>
             </el-dropdown>
           </div>
-          <div class="display-flex" style="margin-left: 3px;">
+          <div class="display-flex" style="margin-left: 3px">
             <el-date-picker
-              v-model="queryParams.occurDateTimeStart" style="width: 180px;"
-              size="small" placeholder="开始时间"
+              v-model="queryParams.occurDateTimeStart"
+              style="width: 180px"
+              size="small"
+              placeholder="开始时间"
               value-format="yyyy-MM-dd HH:mm:ss"
               type="datetime"
             ></el-date-picker>
@@ -171,11 +173,7 @@
           </el-option>
         </el-select>
       </el-form-item>
-      <el-form-item
-        label="是否有货"
-        prop="hasGoods"
-        v-if="isSeniorFlg"
-      >
+      <el-form-item label="是否有货" prop="hasGoods" v-if="isSeniorFlg">
         <el-select
           v-model="queryParams.hasGoods"
           placeholder="请选择"
@@ -274,7 +272,7 @@
           <el-option label="无需结算" value="4"></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="对账财务"  v-if="isSeniorFlg">
+      <el-form-item label="对账财务" v-if="isSeniorFlg">
         <el-select
           size="small"
           v-model="queryParams.billBy"
@@ -350,7 +348,7 @@
           type="primary"
           plain
           size="mini"
-          @click="fixedPriceGenerate(multipleSelection)"
+          @click="fixedPriceGenerate1(multipleSelection)"
           >批量生成一口价</el-button
         >
         <el-button
@@ -703,7 +701,7 @@
       </el-table-column>
       <el-table-column label="备货产品费" align="center" width="120">
         <template slot-scope="scope">
-          <span >{{ scope.row.stockedProductFee }}</span>
+          <span>{{ scope.row.stockedProductFee }}</span>
         </template>
       </el-table-column>
       <el-table-column label="打包费" align="center" width="120">
@@ -907,7 +905,7 @@
             v-show="!scope.row.isAbandon && scope.row.isFirstAppear"
             size="mini"
             type="text"
-            @click="fixedPriceGenerate(scope.row.id)"
+            @click="fixedPriceGenerate1(scope.row.id)"
             >生成一口价模板</el-button
           >
           <el-button
@@ -1082,7 +1080,7 @@ export default {
       },
       placeholderVal: "回车Enter批量搜索",
       orderNos: [],
-      ids:[]
+      ids: []
     };
   },
   methods: {
@@ -1148,7 +1146,7 @@ export default {
       }
     },
     saveMulSearch(data) {
-      this.queryParams.number = data.replace(/[，\n]/g, ',');
+      this.queryParams.number = data.replace(/[，\n]/g, ",");
       this.handleQuery();
       this.mulSearchDialogData.show = false;
     },
@@ -1349,11 +1347,11 @@ export default {
             ? params
             : { ids: this.multipleSelection.split(",") };
         reCalcApi(reCalcParams).then(res => {
-          const notMessage =  this.$notify({
-            title: '提示',
-            type: 'success',
-            message: '订单重算成功!',
-            customClass: 'notibox-content',
+          const notMessage = this.$notify({
+            title: "提示",
+            type: "success",
+            message: "订单重算成功!",
+            customClass: "notibox-content",
             duration: 0,
             onClick: () => {
               notMessage.close();
@@ -1370,12 +1368,12 @@ export default {
       } else {
         this.$message.success("订单更新需要些时间，耐心等待");
       }
-      updateOrderApi({ids: this.multipleSelection.split(',')}).then(res => {
-        const notMessage =  this.$notify({
-          title: '提示',
-          type: 'success',
-          message: '订单更新成功!',
-          customClass: 'notibox-content',
+      updateOrderApi({ ids: this.multipleSelection.split(",") }).then(res => {
+        const notMessage = this.$notify({
+          title: "提示",
+          type: "success",
+          message: "订单更新成功!",
+          customClass: "notibox-content",
           duration: 0,
           onClick: () => {
             notMessage.close();
@@ -1384,27 +1382,53 @@ export default {
         this.$refs.mainTableRef.clearSelection();
       });
     },
-    saveUpdateOrder(data){
-      this.orderNos = data.replace(/[，\n]/g, ',').split(',');
+    saveUpdateOrder(data) {
+      this.orderNos = data.replace(/[，\n]/g, ",").split(",");
       this.$message.warning("订单更新需要些时间，耐心等待");
-      updateOrderApi({orderNos:this.orderNos }).then(res => {
-        const notMessage =  this.$notify({
-          title: '提示',
-          type: 'success',
-          message: '订单更新成功!',
-          customClass: 'notibox-content',
+      updateOrderApi({ orderNos: this.orderNos }).then(res => {
+        const notMessage = this.$notify({
+          title: "提示",
+          type: "success",
+          message: "订单更新成功!",
+          customClass: "notibox-content",
           duration: 0,
           onClick: () => {
             notMessage.close();
           }
         });
         this.updateOrderDialogData.show = false;
-        this.orderNos = ''
-        this.$refs.updateOrderDialogRefs.closeLoading()
+        this.orderNos = "";
+        this.$refs.updateOrderDialogRefs.closeLoading();
       });
     },
-    // 生成一口价
-    fixedPriceGenerate(data) {
+    // 批量生成一口价
+    // fixedPriceGenerate() {
+    //   const params = Object.assign({}, this.queryParams);
+    //   for (const key in params) {
+    //     if (params[key] == "") {
+    //       delete params[key];
+    //     }
+    //   }
+    //   const excludeFields = ["current", "size", "orderNoType", "timeType"];
+    //   const result = this.checkRequiredFields(params, excludeFields);
+    //   if (this.multipleSelection.length == 0 && !result) {
+    //     this.$message.warning("请选择要生成一口价的订单");
+    //     return;
+    //   } else {
+    //     const fixedPriceParams =
+    //       this.multipleSelection == ""
+    //         ? params
+    //         : { ids: this.multipleSelection.split(",") };
+    //         console.log(fixedPriceParams,'批量重算一口价参数');
+            
+    //     fixedPriceGenerateApi(fixedPriceParams).then(res => {
+    //       this.$message.success("生成一口价成功");
+    //       this.handleQuery();
+    //     });
+    //   }
+    // },
+    // 表格里面生成一口价
+    fixedPriceGenerate1(data) {
       if (data.length == 0 || !data) {
         this.$message.warning("请选择要生成一口价的订单");
         return;
@@ -1494,7 +1518,7 @@ export default {
         this.tableHeight = `calc(100vh - ${323 + hnum}px)`;
         this.$refs.mainTableRef.doLayout();
       });
-    },
+    }
   },
 
   mounted() {
@@ -1521,11 +1545,11 @@ export default {
       });
     }
   },
-  watch:{
-    '$route': {
-      handler(newVal,oldVal){
-        if(newVal.query.No){
-          this.queryParams.orderNoType = '7';
+  watch: {
+    $route: {
+      handler(newVal, oldVal) {
+        if (newVal.query.No) {
+          this.queryParams.orderNoType = "7";
           this.labelObj.orderNoType = "账单批次号";
           this.queryParams.number = newVal.query.No;
           this.handleQuery();
