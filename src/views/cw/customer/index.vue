@@ -725,16 +725,15 @@
                       value-key="countryCode"
                       size="small"
                       clearable
-
+                      @clear="handleClearCountry(scope.row)"
                     >
-<!--                      @clear="handleClearCountry(scope.row)"-->
-<!--                      <div class="width100 contryallbox">-->
-<!--                        <el-checkbox-->
-<!--                          v-model="scope.row.isAllCountry"-->
-<!--                          @change="handleChekAllCountry($event, scope.row)"-->
-<!--                        >全选</el-checkbox>-->
-<!--                        <el-divider></el-divider>-->
-<!--                      </div>-->
+                      <div class="width100 contryallbox">
+                        <el-checkbox
+                          v-model="scope.row.isAllCountry"
+                          @change="handleChekAllCountry($event, scope.row)"
+                        >全选</el-checkbox>
+                        <el-divider></el-divider>
+                      </div>
                       <el-option
                         v-for="(item, index) in countryList"
                         :key="index"

@@ -1539,7 +1539,7 @@ export default {
     this.getMerchantOptions();
     this.getStoreOptions();
     this.getCountry();
-    this.getList();
+    // this.getList();
     this.getBillByOptions();
     this.getShipTplOptions();
     this.getShipMethodOptions();

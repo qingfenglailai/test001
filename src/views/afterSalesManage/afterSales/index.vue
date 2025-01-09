@@ -443,6 +443,20 @@
         </template>
       </el-table-column>
       <el-table-column
+        label="退款类型/退库存"
+        align="center"
+        prop="note"
+        width="180"
+        show-overflow-tooltip
+      >
+        <template slot-scope="scope">
+          <div v-if="scope.row.type === 'Refund'">
+            <p class="marginp-3">{{ getDictLabel(scope.row.refundType, afterRefundTypeList, 'dictValue', 'dictLabel') }}</p>
+            <p class="marginp-3">{{ getDictLabel(scope.row.deductInventory, afterSaleInvenList, 'dictValue', 'dictLabel') }}</p>
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column
         label="财务审核备注"
         align="center"
         prop="reviewNote"
@@ -2863,19 +2877,23 @@ export default {
             // this.addBaseForm.trackNo = res.data[0].trackNo
             this.addBaseForm.originalTrackNo = res.data[0].originalTrackNo;
             this.addBaseForm.orderNo = res.data[0].orderNo;
-            const orderId = res.data[0].id;
-            getOrderDetailApi(orderId).then(res => {
-              this.addBaseForm.items = res.data;
-              // if(this.addBaseForm.type == 'Redo'){
-              this.updateProTableData = res.data;
-              // }
-            });
+            this.addBaseForm.items = res.data[0].items;
+            // if(this.addBaseForm.type == 'Redo'){
+            this.updateProTableData = res.data[0].items;
+            // const orderId = res.data[0].id;
+            // getOrderDetailApi(orderId).then(res => {
+            //   this.addBaseForm.items = res.data;
+            //   // if(this.addBaseForm.type == 'Redo'){
+            //   this.updateProTableData = res.data;
+            //   // }
+            // });
           } else {
             console.log("该交易号不止一个订单号，等待处理");
             this.orderOptions = res.data.map(item => ({
               id: item.id,
               orderNo: item.orderNo,
-              status: item.status
+              status: item.status,
+              info: item
             }));
             this.orderConfirmVisible = true;
           }
@@ -2920,12 +2938,17 @@ export default {
             this.addBaseForm.originalTrackNo = res.data[0].originalTrackNo;
             this.addBaseForm.outerOrderNo = res.data[0].outerOrderNo;
             this.addBaseForm.orderNo = res.data[0].orderNo;
-            const orderId = res.data[0].id;
-            getOrderDetailApi(orderId).then(res => {
-              this.addBaseForm.items = res.data;
-              this.updateProTableData = res.data;
-              this.orderConfirmVisible = false;
-            });
+
+            this.addBaseForm.items = res.data[0].items;
+            this.updateProTableData = res.data[0].items;
+            this.orderConfirmVisible = false;
+
+            // const orderId = res.data[0].id;
+            // getOrderDetailApi(orderId).then(res => {
+            //   this.addBaseForm.items = res.data;
+            //   this.updateProTableData = res.data;
+            //   this.orderConfirmVisible = false;
+            // });
           }
         })
         .catch(err => {
@@ -2965,12 +2988,16 @@ export default {
             // this.addBaseForm.trackNo = res.data[0].trackNo
             this.addBaseForm.originalTrackNo = res.data[0].originalTrackNo;
             this.addBaseForm.outerOrderNo = res.data[0].outerOrderNo;
-            const orderId = res.data[0].id;
-            getOrderDetailApi(orderId).then(res => {
-              this.addBaseForm.items = res.data;
-              this.updateProTableData = res.data;
-              this.orderConfirmVisible = false;
-            });
+
+            this.addBaseForm.items = res.data[0].items;
+            this.updateProTableData = res.data[0].items;
+            this.orderConfirmVisible = false;
+            // const orderId = res.data[0].id;
+            // getOrderDetailApi(orderId).then(res => {
+            //   this.addBaseForm.items = res.data;
+            //   this.updateProTableData = res.data;
+            //   this.orderConfirmVisible = false;
+            // });
           }
         })
         .catch(err => {
@@ -2989,18 +3016,33 @@ export default {
       if (this.selectedOrderId == "" || this.selectedOrderId == undefined) {
         this.$message.warning("请选择订单号");
       } else {
-        if (this.selectedOrderId) {
+        // console.log(this.selectedOrderId, this.orderOptions)
+        if(this.selectedOrderId){
           this.numberParams.orderNo = this.selectedOrderId;
-          getOrderListByTradeNoApi(this.numberParams).then(res => {
-            this.addBaseForm.originalTrackNo = res.data[0].originalTrackNo;
-            this.hasAfterSaleDoc = res.data[0].hasAfterSale;
-          });
-        }
-        getOrderDetailApi(this.selectedOrderId).then(res => {
-          this.addBaseForm.items = res.data;
-          this.updateProTableData = res.data;
+          this.orderOptions.forEach(item=>{
+            if(item.orderNo === this.selectedOrderId){
+             this.addBaseForm.originalTrackNo = item.info.originalTrackNo;
+             this.hasAfterSaleDoc = item.info.hasAfterSale;
+
+              this.addBaseForm.items = item.info.items;
+              this.updateProTableData = item.info.items;
+            }
+          })
           this.orderConfirmVisible = false;
-        });
+        }
+
+        // if (this.selectedOrderId) {
+        //   this.numberParams.orderNo = this.selectedOrderId;
+        //   getOrderListByTradeNoApi(this.numberParams).then(res => {
+        //     this.addBaseForm.originalTrackNo = res.data[0].originalTrackNo;
+        //     this.hasAfterSaleDoc = res.data[0].hasAfterSale;
+        //   });
+        // }
+        // getOrderDetailApi(this.selectedOrderId).then(res => {
+        //   this.addBaseForm.items = res.data;
+        //   this.updateProTableData = res.data;
+        //   this.orderConfirmVisible = false;
+        // });
       }
     },
     // 查看已经售后单
@@ -3507,5 +3549,8 @@ export default {
   .el-icon-search {
     color: #fff;
   }
+}
+.marginp-3{
+  margin: 3px 0;
 }
 </style>
