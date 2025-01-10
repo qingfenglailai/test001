@@ -932,6 +932,7 @@
         v-show="total > 0"
         :total="total"
         :page.sync="queryParams.current"
+        :page-sizes="pageSizes"
         :limit.sync="queryParams.size"
         @pagination="getList"
       />
@@ -1006,9 +1007,10 @@ export default {
       isSeniorFlg: true, // 是否展开高级搜索
       loading: false, // 加载
       total: 1,
+      pageSizes: [50,100,200,300,500],
       queryParams: {
         current: 1,
-        size: 30,
+        size: 100,
         cusIds: [],
         types: "", // 结算类型
         // skuType: '1', // 1:库存sku 2.平台sku
@@ -1084,7 +1086,11 @@ export default {
     };
   },
   methods: {
-    getList() {
+    getList(info) {
+      if(info.paginaType === 'size'){
+        // 一页展示条目改变时 页码变为1
+        this.queryParams.current = 1;
+      }
       const params = Object.assign({}, this.queryParams);
       // this.convertArraysToStrings(params)
       for (const key in params) {
@@ -1420,7 +1426,7 @@ export default {
     //         ? params
     //         : { ids: this.multipleSelection.split(",") };
     //         console.log(fixedPriceParams,'批量重算一口价参数');
-            
+
     //     fixedPriceGenerateApi(fixedPriceParams).then(res => {
     //       this.$message.success("生成一口价成功");
     //       this.handleQuery();

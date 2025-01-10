@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="action-bar">
+    <div class="action-bar" ref="butonRef">
       <el-button type="primary" size="mini" @click="batchUpdateTpl()"
         :loading="batchUpdateTplLoading">更新一口价</el-button>
         <el-button type="primary" size="mini" @click="batchUpdateConfirm()"
@@ -21,14 +21,14 @@
       </el-badge>
 
     </div>
-    <el-tabs v-model="costStatus" @tab-click="costStatusChange">
+    <el-tabs v-model="costStatus" @tab-click="costStatusChange" ref="tabsRef">
       <el-tab-pane label="全部" name="-1"></el-tab-pane>
       <el-tab-pane label="已确认" name="1"></el-tab-pane>
       <el-tab-pane label="待确认" name="0"></el-tab-pane>
       <el-tab-pane label="已失效" name="2"></el-tab-pane>
 
     </el-tabs>
-    <el-table v-loading="tableLoading" ref="table" :data="tableData" :max-height="maxHeight"
+    <el-table v-loading="tableLoading" ref="table" :data="tableData" :height="maxHeight"
       @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="50" fixed="left">
       </el-table-column>
@@ -358,7 +358,7 @@ export default {
       searchParams: {},
       costStatus: "-1",
       tableLoading: false,
-      maxHeight: window.innerHeight - 330,
+      maxHeight: 100,
       tableData: [{}],
 
       editDialogData: {
@@ -379,8 +379,24 @@ export default {
   },
   mounted() {
     this.getCostExpire();
+    window.addEventListener('resize', this.resizeTableHeight);
+    this.resizeTableHeight()
+  },
+  beforeDestroy() {
+    window.removeEventListener('resize', this.resizeTableHeight);
   },
   methods: {
+    // 动态初始化表格高度
+    resizeTableHeight(){
+      this.$nextTick(()=>{
+        let btnH = this.$refs.butonRef.offsetHeight;
+        let tbsH = this.$refs.tabsRef.$el.offsetHeight;
+        let queyH = document.querySelector('.formbox').offsetHeight;
+        this.maxHeight = `calc(100vh - ${(btnH + tbsH + queyH + 185)}px)` ;
+        console.log(this.maxHeight);
+      })
+    },
+
     updateCountryProfit(item){
       updateCountryProfitApi(item).then(resp => {
               this.$message.success("更新成功！");

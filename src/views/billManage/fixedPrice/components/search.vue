@@ -1,6 +1,6 @@
 <template>
   <div>
-    <el-form :model="searchParams" ref="queryForm" :inline="true">
+    <el-form :model="searchParams" ref="queryForm" class="formbox" :inline="true">
       <el-form-item label="id">
         <el-input v-model="searchParams.id" placeholder="请输入id" size="small"></el-input>
       </el-form-item>

@@ -244,8 +244,11 @@
           >导入新单号</el-button
         >
         <el-button type="primary" plain size="mini" @click="afterSalesImport"
-          >售后导入</el-button
-        >
+          >易仓售后导入</el-button>
+
+        <el-button type="primary" plain size="mini" @click="afterSalesImportByJST"
+        >聚水潭售后导入</el-button>
+
         <el-button type="primary" plain size="mini" @click="handMovement"
           >手动标发</el-button
         >
@@ -1757,8 +1760,10 @@
     <updateNewFollInfo
       :show.sync="updateNewFollInfoObj.show"
     ></updateNewFollInfo>
-    <!-- 导入售后-->
+    <!-- 易仓导入售后-->
     <uploadAfterSales :show.sync="uploadAfterSalesObj.show"></uploadAfterSales>
+    <!-- 聚水潭导入售后-->
+    <uploadAfterSalesJST :show.sync="uploadAfterSalesObjJST.show"></uploadAfterSalesJST>
     <!--标发状态-->
     <el-dialog
       :visible.sync="fulFillModelInfo.show"
@@ -1827,6 +1832,8 @@ import editableCell from "@/components/PageComponents/editableCell.vue";
 import { getToken } from "@/utils/auth";
 import updateNewFollInfo from "@/views/afterSalesManage/components/updateNewFollInfo.vue";
 import uploadAfterSales from "@/views/afterSalesManage/components/uploadAfterSales.vue";
+import uploadAfterSalesJST
+  from "@/views/afterSalesManage/components/uploadAfterSalesJST.vue";
 import ScrollPane
   from "@/layout/components/TagsView/ScrollPane.vue";
 
@@ -2083,7 +2090,11 @@ export default {
       }, // 导入新单号弹框
       uploadAfterSalesObj: {
         show: false
-      }, // 售后导入-横板
+      }, // 易仓售后导入-横板
+      uploadAfterSalesObjJST: {
+        show: false
+      }, // 聚水潭售后导入-横板
+
       editableRow: null,
       typeColor: {
         Refund: "#ff8ba0",
@@ -2098,7 +2109,8 @@ export default {
     ScrollPane,
     editableCell,
     updateNewFollInfo,
-    uploadAfterSales
+    uploadAfterSales,
+    uploadAfterSalesJST
   },
   methods: {
     // arraysToStrings(obj) {
@@ -3168,9 +3180,13 @@ export default {
     importNewPollExcel() {
       this.updateNewFollInfoObj.show = true;
     },
-    // 售后导入
+    // 易仓售后导入
     afterSalesImport() {
       this.uploadAfterSalesObj.show = true;
+    },
+    // 聚水潭售后导入
+    afterSalesImportByJST(){
+      this.uploadAfterSalesObjJST.show = true;
     },
     // 财务审核备注修改
     handleChBlur(info, rowItem) {

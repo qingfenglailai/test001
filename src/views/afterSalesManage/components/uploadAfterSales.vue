@@ -8,7 +8,7 @@
       :before-close="close"
       width="800px"
     >
-      <div class="tips">
+      <div class="tips" style="color: #F56C6C;">
         注意：请按照易仓订单导出-横板格式（中文表头）导入
       </div>
       <el-form

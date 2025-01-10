@@ -75,7 +75,7 @@ export default {
   },
   methods: {
     handleSizeChange(val) {
-      this.$emit('pagination', { page: this.currentPage, limit: val })
+      this.$emit('pagination', { page: this.currentPage, limit: val, paginaType: 'size' })
       if (this.autoScroll) {
         scrollTo(0, 800)
       }
