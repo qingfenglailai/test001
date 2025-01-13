@@ -1111,7 +1111,7 @@ import { deepClone } from "@/utils/index.js";
 import { listCountry } from "@/api/product/country";
 import { getListByScCode } from "@/api/business/shippingMethod";
 export default {
-  name: "customer",
+  name: "Customer",
   components: { MerchantDialog, TagChoise, SelCustomerDialog,EditableCell },
   data() {
     return {
