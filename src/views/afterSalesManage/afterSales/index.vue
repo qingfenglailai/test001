@@ -365,7 +365,7 @@
       <el-table-column
         label="新物流单号"
         align="center"
-        width="230"
+        width="240"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="scope">
@@ -374,7 +374,8 @@
             style="color: #409eff; cursor: pointer"
           >
             <span
-              style="text-decoration: underline"
+              style="text-decoration: underline;"
+              :style = "getTrackNoStyle(scope.row.trackNo)"
               @click="toTrack(scope.row.trackNo)"
               >{{ scope.row.trackNo }}</span
             >
@@ -2115,6 +2116,15 @@ export default {
     uploadAfterSalesJST
   },
   methods: {
+    getTrackNoStyle(trackNo) {
+      return trackNo ? {
+        display: 'inline-block',
+        width: '160px',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        verticalAlign: 'bottom',
+      } : {};
+    },
     // arraysToStrings(obj) {
     //   debugger
     //     const result = {}
