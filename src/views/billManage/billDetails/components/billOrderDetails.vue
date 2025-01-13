@@ -1086,11 +1086,7 @@ export default {
     };
   },
   methods: {
-    getList(info) {
-      if(info.paginaType === 'size'){
-        // 一页展示条目改变时 页码变为1
-        this.queryParams.current = 1;
-      }
+    getList() {
       const params = Object.assign({}, this.queryParams);
       // this.convertArraysToStrings(params)
       for (const key in params) {
