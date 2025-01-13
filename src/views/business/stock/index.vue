@@ -154,7 +154,7 @@ import { listStock, listWareHouse, detailStock, saveRelation,syncWareHouse } fro
 import { listStore } from "@/api/business/store";
 
 export default {
-  name: "tobeSubmitOrder",
+  name: "YcStock",
   components: {
   },
   data() {
