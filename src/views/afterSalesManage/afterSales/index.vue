@@ -246,8 +246,8 @@
         <el-button type="primary" plain size="mini" @click="afterSalesImport"
           >易仓售后导入</el-button>
 
-        <el-button type="primary" plain size="mini" @click="afterSalesImportByJST"
-        >聚水潭售后导入</el-button>
+<!--        <el-button type="primary" plain size="mini" @click="afterSalesImportByJST"-->
+<!--        >聚水潭售后导入</el-button>-->
 
         <el-button type="primary" plain size="mini" @click="handMovement"
           >手动标发</el-button
@@ -333,18 +333,18 @@
 
         </template>
       </el-table-column>
-      <el-table-column label="状态" align="center" prop="status" width="100">
+      <el-table-column
+        label="退款类型/退库存"
+        align="center"
+        prop="note"
+        width="180"
+        show-overflow-tooltip
+      >
         <template slot-scope="scope">
-          <span v-if="scope.row.status == '1'" style="color: #409eff"
-            >待确认</span
-          >
-          <span v-if="scope.row.status == '2'" style="color: #67c23a"
-            >待审核</span
-          >
-          <span v-if="scope.row.status == '3'">已完成</span>
-          <span v-if="scope.row.status == '4'" style="color: #f56c6c"
-            >已作废</span
-          >
+          <div v-if="scope.row.type === 'Refund'">
+            <p class="marginp-3">{{ getDictLabel(scope.row.refundType, afterRefundTypeList, 'dictValue', 'dictLabel') }}</p>
+            <p class="marginp-3">{{ getDictLabel(scope.row.deductInventory, afterSaleInvenList, 'dictValue', 'dictLabel') }}</p>
+          </div>
         </template>
       </el-table-column>
       <el-table-column
@@ -445,20 +445,22 @@
           </el-input>
         </template>
       </el-table-column>
-      <el-table-column
-        label="退款类型/退库存"
-        align="center"
-        prop="note"
-        width="180"
-        show-overflow-tooltip
-      >
+
+      <el-table-column label="状态" align="center" prop="status" width="100">
         <template slot-scope="scope">
-          <div v-if="scope.row.type === 'Refund'">
-            <p class="marginp-3">{{ getDictLabel(scope.row.refundType, afterRefundTypeList, 'dictValue', 'dictLabel') }}</p>
-            <p class="marginp-3">{{ getDictLabel(scope.row.deductInventory, afterSaleInvenList, 'dictValue', 'dictLabel') }}</p>
-          </div>
+          <span v-if="scope.row.status == '1'" style="color: #409eff"
+          >待确认</span
+          >
+          <span v-if="scope.row.status == '2'" style="color: #67c23a"
+          >待审核</span
+          >
+          <span v-if="scope.row.status == '3'">已完成</span>
+          <span v-if="scope.row.status == '4'" style="color: #f56c6c"
+          >已作废</span
+          >
         </template>
       </el-table-column>
+
       <el-table-column
         label="财务审核备注"
         align="center"
