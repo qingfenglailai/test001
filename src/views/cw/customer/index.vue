@@ -572,7 +572,12 @@
         </p>
         <el-row :gutter="20">
           <el-col :span="12">
-            <el-form-item class="custom-form-item" label="币种" prop="currency" label-width="150px" >
+            <el-form-item
+              class="custom-form-item"
+              label="币种"
+              prop="currency"
+              label-width="150px"
+            >
               <el-select
                 style=""
                 v-model="formDate.currency"
@@ -592,7 +597,11 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item class="custom-form-item" label="运费利润率" prop="rate">
+            <el-form-item
+              class="custom-form-item"
+              label="运费利润率"
+              prop="rate"
+            >
               <el-input
                 type="number"
                 v-model="formDate.rate"
@@ -606,7 +615,7 @@
         </el-row>
         <el-row :gutter="20">
           <!-- <el-col :span="12"> -->
-            <!-- <el-form-item
+          <!-- <el-form-item
               class="custom-form-item"
               label="运费模板"
               prop="tplIds"
@@ -644,9 +653,9 @@
                 size="small"
                 placeholder="订单申报金额算法"
               >
-                <el-option :value="1" label="易仓申报金额"></el-option>
-                <el-option :value="2" label="按照商品数量申报"></el-option>
                 <el-option :value="3" label="按照商品重量申报"></el-option>
+                <el-option :value="2" label="按照商品数量申报"></el-option>
+                <el-option :value="1" label="易仓申报金额"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
@@ -660,7 +669,6 @@
           </el-col>
         </el-row>
         <el-row :gutter="20">
-         
           <el-col :span="12">
             <el-form-item
               label="缺货订单是否加入账单"
@@ -682,24 +690,32 @@
             </el-form-item>
           </el-col>
         </el-row>
-<!--        <el-row :gutter="20">-->
+        <!--        <el-row :gutter="20">-->
 
-<!--          <el-col :span="12">-->
-<!--            <el-form-item label="备货商品订单结算显示产品费" label-width="300" prop="isProductCostShowInBillOrder">-->
-<!--              <el-radio-group v-model="formDate.isProductCostShowInBillOrder">-->
-<!--                <el-radio :label="true">是</el-radio>-->
-<!--                <el-radio :label="false">否</el-radio>-->
-<!--              </el-radio-group>-->
-<!--            </el-form-item>-->
-<!--          </el-col>-->
-<!--        </el-row>-->
+        <!--          <el-col :span="12">-->
+        <!--            <el-form-item label="备货商品订单结算显示产品费" label-width="300" prop="isProductCostShowInBillOrder">-->
+        <!--              <el-radio-group v-model="formDate.isProductCostShowInBillOrder">-->
+        <!--                <el-radio :label="true">是</el-radio>-->
+        <!--                <el-radio :label="false">否</el-radio>-->
+        <!--              </el-radio-group>-->
+        <!--            </el-form-item>-->
+        <!--          </el-col>-->
+        <!--        </el-row>-->
         <el-row v-if="this.title == '修改客户'">
           <el-col :span="24">
             <el-form-item label="平均利润率">
-              <div style="display: inline-block;">
-                <el-tag  style="margin:0 15px 0 2px;">综合: {{formDate.perProfit}}%</el-tag>
-                <p v-for="(item, i) in countryRateList" :key="i" style="display: inline-block;margin: 0;">
-                  <el-tag style="margin:0 15px 0 2px;">{{ item.countryCn }}: {{ item.profit }}% </el-tag>
+              <div style="display: inline-block">
+                <el-tag style="margin: 0 15px 0 2px"
+                  >综合: {{ formDate.perProfit }}%</el-tag
+                >
+                <p
+                  v-for="(item, i) in countryRateList"
+                  :key="i"
+                  style="display: inline-block; margin: 0"
+                >
+                  <el-tag style="margin: 0 15px 0 2px"
+                    >{{ item.countryCn }}: {{ item.profit }}%
+                  </el-tag>
                 </p>
               </div>
             </el-form-item>
@@ -734,7 +750,8 @@
                         <el-checkbox
                           v-model="scope.row.isAllCountry"
                           @change="handleChekAllCountry($event, scope.row)"
-                        >全选</el-checkbox>
+                          >全选</el-checkbox
+                        >
                         <el-divider></el-divider>
                       </div>
                       <el-option
@@ -921,8 +938,8 @@
             width="130"
           >
             <template slot-scope="scope">
-            <p style="padding: 0;margin: 0;">{{ scope.row.name }}</p>
-            <p style="padding: 0;margin: 0;">{{ scope.row.source }}</p>
+              <p style="padding: 0; margin: 0">{{ scope.row.name }}</p>
+              <p style="padding: 0; margin: 0">{{ scope.row.source }}</p>
             </template>
           </el-table-column>
           <el-table-column
@@ -932,23 +949,24 @@
             show-overflow-tooltip
           >
             <template slot-scope="scope">
-              <el-link :href="scope.row.url" target="_blank"
-                       class="ellinkbox-text">{{
-                  scope.row.url
-                }}</el-link>
+              <el-link
+                :href="scope.row.url"
+                target="_blank"
+                class="ellinkbox-text"
+                >{{ scope.row.url }}</el-link
+              >
             </template>
           </el-table-column>
-          <el-table-column
-            label="JST店铺编号/名称"
-            align="center"
-            width="180"
-          >
+          <el-table-column label="JST店铺编号/名称" align="center" width="180">
             <template slot-scope="scope">
-              <EditableCell :inputValue="scope.row.shopId" :default-txt="'/'" :isEditButton="true"
-                            @hdBlur="handleDpBlur($event, scope.row)"
-                            @hdSubComfirm="handleDpConfirm($event, scope.row)"
+              <EditableCell
+                :inputValue="scope.row.shopId"
+                :default-txt="'/'"
+                :isEditButton="true"
+                @hdBlur="handleDpBlur($event, scope.row)"
+                @hdSubComfirm="handleDpConfirm($event, scope.row)"
               ></EditableCell>
-              <p style="padding: 0;margin: 0;">{{ scope.row.codeName }}</p>
+              <p style="padding: 0; margin: 0">{{ scope.row.codeName }}</p>
             </template>
           </el-table-column>
           <el-table-column label="运单推送设置" align="center" prop="pushSet">
@@ -1095,8 +1113,7 @@ import {
   exchangeRateList,
   listDistinctCode
 } from "@/api/freight/exchangeRate.js";
-import EditableCell
-  from "@/components/PageComponents/editableCell.vue";
+import EditableCell from "@/components/PageComponents/editableCell.vue";
 import { listUser } from "@/api/system/user";
 import {
   getMerchantDetail,
@@ -1112,7 +1129,7 @@ import { listCountry } from "@/api/product/country";
 import { getListByScCode } from "@/api/business/shippingMethod";
 export default {
   name: "Customer",
-  components: { MerchantDialog, TagChoise, SelCustomerDialog,EditableCell },
+  components: { MerchantDialog, TagChoise, SelCustomerDialog, EditableCell },
   data() {
     return {
       countryList: [], //国家列表
@@ -1175,9 +1192,9 @@ export default {
         weightRegion: "1",
         lessAddBill: "1",
         packMethod: "0",
-        declaredPriceCalcMethod: 1,
+        declaredPriceCalcMethod: 3,
         shippingConfigs: [], // 财务计费渠道list
-        perProfit: '', //综合利润率
+        perProfit: "", //综合利润率
         isProductCostShowInBillOrder: false
       },
       levelList: [
@@ -1232,7 +1249,7 @@ export default {
       manQualityId: [],
       countryRateList: [], // 国家利润率
 
-      parentTableItem: null, //
+      parentTableItem: null //
     };
   },
   created() {
@@ -1243,19 +1260,18 @@ export default {
   },
   methods: {
     // 国家全选
-    handleChekAllCountry(val, item){
+    handleChekAllCountry(val, item) {
       // item.countries ;
-      if(val){
+      if (val) {
         item.countries = this.countryList;
-      }else {
-        item.countries= [];
+      } else {
+        item.countries = [];
       }
     },
-   // 计费渠道国家清空
-    handleClearCountry(item){
+    // 计费渠道国家清空
+    handleClearCountry(item) {
       item.isAllCountry = false;
     },
-
 
     // 财务计费渠道表格行的新增/删除
     addFinancialBillingList() {
@@ -1670,9 +1686,9 @@ export default {
         weightRegion: "1",
         lessAddBill: "1",
         packMethod: "0",
-        declaredPriceCalcMethod: 1,
+        declaredPriceCalcMethod: 3,
         shippingConfigs: [],
-        perProfit: '',
+        perProfit: "",
         isProductCostShowInBillOrder: false
       };
       this.manBusId = [];
@@ -1744,27 +1760,24 @@ export default {
     },
 
     // 所有店铺列表中根据JST编号查询名称
-    handleDpBlur(info, rowItem){
-      getCodeNameByShopId({shopId: info}).then(res=>{
+    handleDpBlur(info, rowItem) {
+      getCodeNameByShopId({ shopId: info }).then(res => {
         rowItem.codeName = res.data;
         rowItem.shopId = info;
-        this.$message.success('查询成功');
-      })
+        this.$message.success("查询成功");
+      });
     },
-    handleDpConfirm(info, rowItem){
+    handleDpConfirm(info, rowItem) {
       let params = {
         codeName: rowItem.codeName,
         id: rowItem.id,
         shopId: rowItem.shopId
       };
-      bindJuShop(params).then(res=>{
-        this.$message.success('绑定成功');
+      bindJuShop(params).then(res => {
+        this.$message.success("绑定成功");
         this.choiseStore(this.parentTableItem);
-      })
-
-
-    },
-
+      });
+    }
   }
 };
 </script>
@@ -1832,21 +1845,20 @@ export default {
   margin-right: 20px;
 }
 
-.ellinkbox-text{
-  color: #409EFF;
-  ::v-deep .el-link--inner{
+.ellinkbox-text {
+  color: #409eff;
+  ::v-deep .el-link--inner {
     width: 90%;
     display: inline-block;
     text-overflow: ellipsis;
     overflow: hidden;
     white-space: nowrap;
   }
-
 }
-.contryallbox{
+.contryallbox {
   box-sizing: border-box;
   padding-left: 20px;
-  ::v-deep .el-divider{
+  ::v-deep .el-divider {
     margin: 8px 0 !important;
   }
 }
