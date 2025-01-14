@@ -116,6 +116,11 @@
       <el-table-column label="备货产品费" align="center" width="120">
         <template slot-scope="scope">
           <span >{{ scope.row.stockedProductFee }}</span>
+          <span v-if="scope.row.costStatus == 0">
+              <span class="afterChange" v-if="scope.row.stockedProductFeeChange != scope.row.stockedProductFee && scope.row.stockedProductFeeChange != null">
+                <br /> 改为: {{ scope.row.stockedProductFeeChange }}
+              </span>
+            </span>
         </template>
       </el-table-column>
       <el-table-column label="打包费" align="center" width="120">
@@ -183,7 +188,7 @@
             </div>
             <div v-else>
               <p>{{ scope.row.shippingCost }}
-                <span class="afterChange" v-if="scope.row.shippingCostChange!=null">改为：{{ scope.row.shippingCostChange }}</span></p>
+                <span class="afterChange" v-if="scope.row.shippingCostChange!=null && scope.row.shippingCost != scope.row.shippingCostChange">改为：{{ scope.row.shippingCostChange }}</span></p>
               <p v-if="scope.row.shippingCostChange==null">{{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfit }} %) / {{ scope.row.rate }}</p>
               <p v-if="scope.row.shippingCostChange!=null">{{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfitChange==null?scope.row.shippingCostProfit:scope.row.shippingCostProfitChange }} %) / {{ scope.row.rate }}</p>
               <!-- <p>
