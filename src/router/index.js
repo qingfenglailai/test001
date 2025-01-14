@@ -133,11 +133,9 @@ export const constantRoutes = [
   },
   {
     path: '/exceltools',
-    component: (resolve) => require(['@/components/FontTools/index.vue'], resolve),
+    component: (resolve) => require(['@/components/FrontTools/index.vue'], resolve),
     hidden: true,
   },
-
-
 
 ]
 
