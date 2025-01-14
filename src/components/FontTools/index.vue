@@ -242,6 +242,7 @@ export default {
       let regex = /\d+(\.\d+)?/g; // 匹配数字
       for (let i = 0; i < data.length; i++) {
         let row = data[i];
+        row.Number = row.Number + '';
         // 当出现如k1 + k2时候才分为两条 注意: 此刻Quantity也要切分
         if(row.Number.split('+').length > 1){
           let dst = row.Number.split('+');
