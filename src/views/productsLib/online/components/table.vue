@@ -13,6 +13,11 @@
         @click="quicklyMapThroughImagesDialogShow"
         >通过图片快速映射</el-button
       >
+      <el-button
+        type="primary"
+        size="mini"
+        @click="btnPushToJST"
+      >推送到聚水潭</el-button>
     </div>
     <el-table
       v-loading="tableLoading"
@@ -258,6 +263,14 @@ export default {
     storeOptions: Array
   },
   methods: {
+    // 推送到聚水潭
+    btnPushToJST(){
+      if(this.selected.length === 0 && Object.getOwnPropertyNames(this.searchParams).length === 0){
+        this.$message.warning('请选择搜索条件或者勾选内容再推送');
+      }
+
+
+    },
     selectLocalSkuDialogShow(row) {
       this.selectProductsDialogData = {
         show: true,

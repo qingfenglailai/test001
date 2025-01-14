@@ -131,6 +131,11 @@ export const constantRoutes = [
     component: (resolve) => require(['@/views/fjtest/form-demo.vue'], resolve),
     hidden: true,
   },
+  {
+    path: '/exceltools',
+    component: (resolve) => require(['@/components/FontTools/index.vue'], resolve),
+    hidden: true,
+  },
 
 
 
