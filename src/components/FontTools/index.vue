@@ -247,7 +247,7 @@ export default {
         if(row.Number.split('+').length > 1){
           let dst = row.Number.split('+');
           dst.forEach((e,i) =>{
-            if (typeof e === "number") {
+            if (!isNaN(e)) {
               dst[i] = cellA4Value +"K" + e;
             }else {
               dst[i] = cellA4Value + e;
@@ -255,7 +255,7 @@ export default {
           })
           row.Number = dst.join('+');
         }else {
-          if (typeof row.Number === "number") {
+          if (typeof Number(row.Number) === "number") {
             row.Number = cellA4Value +"K" + row.Number;
           }else {
             row.Number = cellA4Value + row.Number;
