@@ -206,7 +206,7 @@ export default {
         { id: 4, cusCode: "S9088", data: "2015-12-11" },
         { id: 5, cusCode: "S9088", data: "2015-12-11" }
       ],
-      tableHeight: 800
+      tableHeight: 600
     };
   },
   methods: {
