@@ -1,0 +1,240 @@
+<template>
+  <div class="app-container">
+    <el-row :gutter="10">
+      <el-col :span="6">
+        <el-calendar v-model="queryParams.dataSelect"> </el-calendar>
+      </el-col>
+      <el-col :span="18">
+        <el-form
+          :model="queryParams"
+          ref="queryFormRef"
+          :inline="true"
+          label-width="70px"
+        >
+          <el-form-item label="客户" prop="cusIds">
+            <el-select
+              v-model="queryParams.cusIds"
+              placeholder="请选择客户"
+              clearable
+              multiple
+              collapse-tags
+              filterable
+              size="small"
+            >
+              <el-option
+                v-for="item in merchantOptions"
+                :key="item.id"
+                :label="item.cusCode"
+                :value="item.id"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="日期" prop="">
+            <div class="display-flex" style="margin-left: 3px">
+              <el-date-picker
+                v-model="queryParams.occurDateTimeStart"
+                style="width: 180px"
+                size="small"
+                placeholder="开始时间"
+                value-format="yyyy-MM-dd HH:mm:ss"
+                type="datetime"
+              ></el-date-picker>
+              <span style="box-sizing: border-box; margin: 0 6px">-</span>
+              <el-date-picker
+                v-model="queryParams.occurDateTimeEnd"
+                style="width: 180px"
+                size="small"
+                placeholder="结束时间"
+                value-format="yyyy-MM-dd HH:mm:ss"
+                type="datetime"
+              ></el-date-picker>
+            </div>
+          </el-form-item>
+          <el-form-item style="margin-right: 0">
+            <el-button
+              type="primary"
+              icon="el-icon-search"
+              size="mini"
+              @click="handleQuery"
+              >搜索</el-button
+            >
+            <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
+              >重置</el-button
+            >
+          </el-form-item>
+        </el-form>
+        <el-button
+          size="mini"
+          type="primary"
+          plain
+          style="margin: 0 0 10px 20px"
+          >新增</el-button
+        >
+        <!-- 表格 -->
+        <el-table
+          v-loading="loading"
+          :data="tableData"
+          ref="mainTableRef"
+          :height="tableHeight"
+          highlight-selection-row
+        >
+          <el-table-column
+            label="日期"
+            align="center"
+            prop="data"
+            width="120"
+            :show-overflow-tooltip="true"
+          />
+          <el-table-column
+            label="客户"
+            align="center"
+            prop="cusCode"
+            width="120"
+            :show-overflow-tooltip="true"
+          >
+            <template slot-scope="{ row }">
+              <span>{{ row.cusCode }}</span>
+              <!-- <el-input size="mini" v-model="row.cusCode"></el-input> -->
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="订单"
+            align="center"
+            prop="cusCode"
+            width="180"
+            :show-overflow-tooltip="true"
+          >
+            <template slot-scope="{ row }">
+              <span style="display: inline-block;min-width: 90px;">订单数: {{row.number}} </span>
+              <span>
+                <i
+                  style="margin: 0 6px; cursor: pointer; color: #409eff"
+                  class="el-icon-edit-outline"
+                ></i>
+                <i
+                  style="cursor: pointer; color: #409eff"
+                  class="el-icon-document-copy"
+                ></i>
+              </span>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="售后"
+            align="center"
+            prop="cusCode"
+            :show-overflow-tooltip="true"
+          >
+            <template slot-scope="{ row }">
+              <el-link type="primary">售后数量: 123</el-link>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="备注1"
+            align="center"
+            prop="cusCode"
+            :show-overflow-tooltip="true"
+          />
+          <el-table-column
+            label="备注2"
+            align="center"
+            prop="cusCode"
+            :show-overflow-tooltip="true"
+          />
+          <el-table-column
+            label="财务系统结算情况"
+            align="center"
+            prop="cusCode"
+            width="152"
+            :show-overflow-tooltip="true"
+          />
+          <el-table-column
+            label="操作组确认"
+            align="center"
+            prop="cusCode"
+            :show-overflow-tooltip="true"
+          >
+            <template slot-scope="{ row }">
+              <el-checkbox v-model="row.hhh"></el-checkbox>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="财务组确认"
+            align="center"
+            prop="cusCode"
+            :show-overflow-tooltip="true"
+          >
+            <template slot-scope="{ row }">
+              <el-checkbox v-model="row.hhh"></el-checkbox>
+            </template>
+          </el-table-column>
+
+          <el-table-column
+            label="操作"
+            align="center"
+            prop="cusCode"
+            :show-overflow-tooltip="true"
+          >
+          <template slot-scope="{ row }">
+            <el-link type="primary" :underline="false"  icon="el-icon-delete">刪除</el-link>
+          </template>
+        </el-table-column>
+        </el-table>
+      </el-col>
+    </el-row>
+  </div>
+</template>
+
+<script>
+import { listMerchantApi } from "@/api/pub/pubApi";
+export default {
+  name: "RegistrationOrder",
+  props: {},
+  data() {
+    return {
+      loading: false,
+      queryParams: {
+        dataSelect: "",
+        page: 1,
+        limit: 10
+      },
+      cloneQueryParams: {},
+      merchantOptions: [],
+      tableData: [
+        { id: 1, cusCode: "S9088", data: "2015-12-11",number:128883},
+        { id: 2, cusCode: "S9088", data: "2015-12-11",number:55 },
+        { id: 3, cusCode: "S9088", data: "2015-12-11" },
+        { id: 4, cusCode: "S9088", data: "2015-12-11" },
+        { id: 5, cusCode: "S9088", data: "2015-12-11" }
+      ],
+      tableHeight: 800
+    };
+  },
+  methods: {
+    getList() {
+      // this.loading = true;
+    },
+    handleQuery() {
+      this.queryParams.current = 1;
+      this.getList();
+    },
+    resetQuery() {
+      this.queryParams.occurDateTimeStart = "";
+      this.queryParams.occurDateTimeEnd = "";
+      this.queryParams = this._.cloneDeep(this.cloneQueryParams);
+      this.handleQuery();
+    },
+    // 获取商户列表
+    getMerchantOptions() {
+      listMerchantApi().then(res => {
+        this.merchantOptions = res.data;
+      });
+    }
+  },
+  mounted() {
+    this.getMerchantOptions();
+    this.cloneQueryParams = this._.cloneDeep(this.queryParams);
+  }
+};
+</script>
+
+<style lang="scss" scoped></style>

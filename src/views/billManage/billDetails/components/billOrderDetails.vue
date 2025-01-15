@@ -1007,7 +1007,7 @@ export default {
       isSeniorFlg: true, // 是否展开高级搜索
       loading: false, // 加载
       total: 1,
-      pageSizes: [50,100,200,300,500],
+      pageSizes: [50, 100, 200, 300, 500],
       queryParams: {
         current: 1,
         size: 100,
