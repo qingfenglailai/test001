@@ -2,7 +2,8 @@
   <div class="app-container">
     <el-row :gutter="10">
       <el-col :span="6">
-        <el-calendar v-model="queryParams.dataSelect"> </el-calendar>
+        <el-calendar v-model="queryParams.dataSelect" @click="handleDateSelect">
+        </el-calendar>
       </el-col>
       <el-col :span="18">
         <el-form
@@ -70,6 +71,7 @@
           style="margin: 0 0 10px 20px"
           >新增</el-button
         >
+        {{ queryParams.dataSelect }}
         <!-- 表格 -->
         <el-table
           v-loading="loading"
@@ -105,11 +107,14 @@
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-              <span style="display: inline-block;min-width: 90px;">订单数: {{row.number}} </span>
+              <span style="display: inline-block; min-width: 90px"
+                >订单数: {{ row.number }}
+              </span>
               <span>
                 <i
                   style="margin: 0 6px; cursor: pointer; color: #409eff"
                   class="el-icon-edit-outline"
+                  @click="editOrder(row)"
                 ></i>
                 <i
                   style="cursor: pointer; color: #409eff"
@@ -174,39 +179,53 @@
             prop="cusCode"
             :show-overflow-tooltip="true"
           >
-          <template slot-scope="{ row }">
-            <el-link type="primary" :underline="false"  icon="el-icon-delete">刪除</el-link>
-          </template>
-        </el-table-column>
+            <template slot-scope="{ row }">
+              <el-link type="primary" :underline="false" icon="el-icon-delete"
+                >刪除</el-link
+              >
+            </template>
+          </el-table-column>
         </el-table>
       </el-col>
     </el-row>
+    <!-- 訂單編輯框 -->
+    <MulSearchDialog
+      mulTitle="待出账订单"
+      ref="waitBillOrderDialogRefs"
+      :show.sync="waitBillOrderDialogData.show"
+      @save="saveWaitBillOrder"
+    ></MulSearchDialog>
   </div>
 </template>
 
 <script>
 import { listMerchantApi } from "@/api/pub/pubApi";
+import MulSearchDialog from "@/views/billManage/billDetails/components/mulSearchDialog.vue";
 export default {
   name: "RegistrationOrder",
+  components: { MulSearchDialog },
   props: {},
   data() {
     return {
       loading: false,
       queryParams: {
-        dataSelect: "",
+        dataSelect: new Date(),
         page: 1,
         limit: 10
       },
       cloneQueryParams: {},
       merchantOptions: [],
       tableData: [
-        { id: 1, cusCode: "S9088", data: "2015-12-11",number:128883},
-        { id: 2, cusCode: "S9088", data: "2015-12-11",number:55 },
+        { id: 1, cusCode: "S9088", data: "2015-12-11", number: 128883 },
+        { id: 2, cusCode: "S9088", data: "2015-12-11", number: 55 },
         { id: 3, cusCode: "S9088", data: "2015-12-11" },
         { id: 4, cusCode: "S9088", data: "2015-12-11" },
         { id: 5, cusCode: "S9088", data: "2015-12-11" }
       ],
-      tableHeight: 600
+      tableHeight: 600,
+      waitBillOrderDialogData: {
+        show: false
+      }
     };
   },
   methods: {
@@ -228,6 +247,24 @@ export default {
       listMerchantApi().then(res => {
         this.merchantOptions = res.data;
       });
+    },
+    // 日期點擊事件
+    handleDateSelect(day) {
+      console.log(day, "還沒吃飯吧");
+    },
+    editOrder(data) {
+      this.waitBillOrderDialogData.show = true;
+      console.log(data, "编辑数据");
+    },
+    // 订单编辑确认
+    saveWaitBillOrder(data) {
+      console.log(data, "吃什么呢");
+      this.orderNos = data.replace(/[，\n]/g, ",").split(",");
+      this.$message.warning("需要些时间，耐心等待");
+      
+    //   this.waitBillOrderDialogData.show = false;
+    //   this.orderNos = "";
+    //   this.$refs.waitBillOrderDialogRefs.closeLoading();
     }
   },
   mounted() {
