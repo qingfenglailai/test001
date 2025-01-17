@@ -1167,13 +1167,13 @@ export default {
     },
     existChannelGroup(el) {
       for (let i = 0; i < this.channelList.length; i++) {
-        if (this.channelList[i].value == el.spCode && el.spCode != '') {
+        if (this.channelList[i].value == el.spName && el.spName != '') {
           this.channelList[i].children.push({ value: el.smCode, label: el.smCode });
           return;
         }
       }
-      if(el.spCode != ''){
-        this.channelList.push({ value: el.spCode, label: el.spName, children: [{ value: el.smCode, label: el.smCode }] });
+      if(el.spName != ''){
+        this.channelList.push({ value: el.spName, label: el.spName, children: [{ value: el.smCode, label: el.smCode }] });
       }
     },
     async initChannelList() {
