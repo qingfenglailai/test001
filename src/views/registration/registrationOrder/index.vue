@@ -2,7 +2,15 @@
   <div class="app-container">
     <el-row :gutter="10">
       <el-col :span="6">
-        <el-calendar v-model="queryParams.dataSelect" @click="handleDateSelect">
+        <!-- <el-calendar v-model="queryParams.dataSelect" @click="handleDateSelect(data)">
+
+        </el-calendar> -->
+        <el-calendar v-model="queryParams.dataSelect">
+          <template slot="dateCell" slot-scope="{ data }">
+            <p :class="data.isSelected ? 'is-selected' : ''" @click="handleDateSelect(data)">
+              {{ data.day.split("-").slice(1).join("-") }}
+            </p>
+          </template>
         </el-calendar>
       </el-col>
       <el-col :span="18">
@@ -200,6 +208,7 @@
 
 <script>
 import { listMerchantApi } from "@/api/pub/pubApi";
+import moment from "moment";
 import MulSearchDialog from "@/views/billManage/billDetails/components/mulSearchDialog.vue";
 export default {
   name: "RegistrationOrder",
@@ -250,7 +259,7 @@ export default {
     },
     // 日期點擊事件
     handleDateSelect(day) {
-      console.log(day, "還沒吃飯吧");
+      console.log(day.day, "還沒吃飯吧");
     },
     editOrder(data) {
       this.waitBillOrderDialogData.show = true;
@@ -261,10 +270,10 @@ export default {
       console.log(data, "吃什么呢");
       this.orderNos = data.replace(/[，\n]/g, ",").split(",");
       this.$message.warning("需要些时间，耐心等待");
-      
-    //   this.waitBillOrderDialogData.show = false;
-    //   this.orderNos = "";
-    //   this.$refs.waitBillOrderDialogRefs.closeLoading();
+
+      //   this.waitBillOrderDialogData.show = false;
+      //   this.orderNos = "";
+      //   this.$refs.waitBillOrderDialogRefs.closeLoading();
     }
   },
   mounted() {
