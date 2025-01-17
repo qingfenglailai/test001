@@ -7,7 +7,10 @@
         </el-calendar> -->
         <el-calendar v-model="queryParams.dataSelect">
           <template slot="dateCell" slot-scope="{ data }">
-            <p :class="data.isSelected ? 'is-selected' : ''" @click="handleDateSelect(data)">
+            <p
+              :class="data.isSelected ? 'is-selected' : ''"
+              @click="handleDateSelect(data)"
+            >
               {{ data.day.split("-").slice(1).join("-") }}
             </p>
           </template>
@@ -77,9 +80,9 @@
           type="primary"
           plain
           style="margin: 0 0 10px 20px"
+          @click="addOrderData"
           >新增</el-button
         >
-        {{ queryParams.dataSelect }}
         <!-- 表格 -->
         <el-table
           v-loading="loading"
@@ -135,10 +138,11 @@
             label="售后"
             align="center"
             prop="cusCode"
+            min-width="150"
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-              <el-link type="primary">售后数量: 123</el-link>
+              <el-link type="primary">售后数量: {{ row.afterNum }}</el-link>
             </template>
           </el-table-column>
           <el-table-column
@@ -187,13 +191,26 @@
             prop="cusCode"
             :show-overflow-tooltip="true"
           >
-            <template slot-scope="{ row }">
-              <el-link type="primary" :underline="false" icon="el-icon-delete"
+            <template slot-scope="{ row, $index }">
+              <el-link
+                type="primary"
+                :underline="false"
+                icon="el-icon-delete"
+                @click="deleteOrderData(row, $index)"
                 >刪除</el-link
               >
             </template>
           </el-table-column>
         </el-table>
+        <!-- 分页 -->
+        <pagination
+          v-show="total > 0"
+          :total="total"
+          :page.sync="queryParams.current"
+          :page-sizes="pageSizes"
+          :limit.sync="queryParams.size"
+          @pagination="getList"
+        />
       </el-col>
     </el-row>
     <!-- 訂單編輯框 -->
@@ -216,18 +233,20 @@ export default {
   props: {},
   data() {
     return {
+      total: 0,
+      pageSizes: [10, 20, 30, 50, 100],
       loading: false,
       queryParams: {
         dataSelect: new Date(),
-        page: 1,
-        limit: 10
+        current: 1,
+        size: 12
       },
       cloneQueryParams: {},
       merchantOptions: [],
       tableData: [
-        { id: 1, cusCode: "S9088", data: "2015-12-11", number: 128883 },
+        { id: 1, cusCode: "S9088", data: "2015-12-11", number: 128883,afterNum: 10 },
         { id: 2, cusCode: "S9088", data: "2015-12-11", number: 55 },
-        { id: 3, cusCode: "S9088", data: "2015-12-11" },
+        { id: 3, cusCode: "S9088", data: "2015-12-11",afterNum: 32  },
         { id: 4, cusCode: "S9088", data: "2015-12-11" },
         { id: 5, cusCode: "S9088", data: "2015-12-11" }
       ],
@@ -242,6 +261,10 @@ export default {
       // this.loading = true;
     },
     handleQuery() {
+      this.queryParams.dataSelect = moment(
+        this.queryParams.dataSelect.getTime()
+      ).format("YYYY-MM-DD");
+      console.log(this.queryParams, "查询参数");
       this.queryParams.current = 1;
       this.getList();
     },
@@ -259,7 +282,27 @@ export default {
     },
     // 日期點擊事件
     handleDateSelect(day) {
-      console.log(day.day, "還沒吃飯吧");
+      // console.log(day.day, "還沒吃飯吧");
+    },
+    // 新增數據
+
+    addOrderData() {
+      this.tableData.unshift({
+        data: moment(this.queryParams.dataSelect.getTime()).format(
+          "YYYY-MM-DD"
+        ),
+        cusCode: "",
+        number: "11"
+      });
+      console.log(this.tableData, "新增有效果麽");
+    },
+    // 刪除
+    deleteOrderData(row, index) {
+      if (row.id) {
+        console.log("掉接口刪除");
+      } else {
+        this.tableData.splice(index, 1);
+      }
     },
     editOrder(data) {
       this.waitBillOrderDialogData.show = true;
