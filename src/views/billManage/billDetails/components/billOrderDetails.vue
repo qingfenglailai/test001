@@ -1330,6 +1330,7 @@ export default {
     },
     // 手动重算
     recalculateSelectedOrders() {
+      let _this = this;
       const params = Object.assign({}, this.queryParams);
       // this.updateDateRange(params, "occurDateTimeStart", "occurDateTimeEnd");
       for (const key in params) {
@@ -1349,6 +1350,7 @@ export default {
             ? params
             : { ids: this.multipleSelection.split(",") };
         reCalcApi(reCalcParams).then(res => {
+          _this.getList();
           const notMessage = this.$notify({
             title: "提示",
             type: "success",
