@@ -7,35 +7,51 @@
     width="900px"
   >
     <el-form :model="searchParams" ref="queryForm" :inline="true">
-      <el-form-item label="产品分类" prop="categoryId">
-        <Treeselect
-          v-model="searchParams.categoryId"
-          :options="cateOptions"
-          :normalizer="normalizer"
-          :show-count="true"
-          placeholder="请选择"
-          style="width: 300px"
+<!--      <el-form-item label="产品分类" prop="categoryId">-->
+<!--        <Treeselect-->
+<!--          v-model="searchParams.categoryId"-->
+<!--          :options="cateOptions"-->
+<!--          :normalizer="normalizer"-->
+<!--          :show-count="true"-->
+<!--          placeholder="请选择"-->
+<!--          style="width: 300px"-->
+<!--        />-->
+<!--      </el-form-item>-->
+
+      <el-form-item label="sku编码" prop="platformProductSku">
+        <el-input
+          placeholder="请输入sku编码"
+           clearable
+          v-model="searchParams.platformProductSku"
         />
       </el-form-item>
-      <el-form-item label="" prop="productSku">
+      <el-form-item label="产品名" prop="localProductName">
         <el-input
-          placeholder="请输入关键词搜索"
-          v-model="searchParams[keywordsType]"
-        >
-          <el-select
-            v-model="keywordsType"
-            slot="prepend"
-            placeholder="请选择"
-            style="width: 130px"
-          >
-            <el-option label="搜索产品名" value="localProductName"></el-option>
-            <el-option
-              label="搜索sku编码"
-              value="platformProductSku"
-            ></el-option>
-          </el-select>
-        </el-input>
+          placeholder="请输入产品名"
+          clearable
+          v-model="searchParams.localProductName"
+        />
       </el-form-item>
+
+<!--      <el-form-item label="" prop="productSku">-->
+<!--        <el-input-->
+<!--          placeholder="请输入关键词搜索"-->
+<!--          v-model="searchParams[keywordsType]"-->
+<!--        >-->
+<!--          <el-select-->
+<!--            v-model="keywordsType"-->
+<!--            slot="prepend"-->
+<!--            placeholder="请选择"-->
+<!--            style="width: 130px"-->
+<!--          >-->
+<!--            <el-option label="搜索产品名" value="localProductName"></el-option>-->
+<!--            <el-option-->
+<!--              label="搜索sku编码"-->
+<!--              value="platformProductSku"-->
+<!--            ></el-option>-->
+<!--          </el-select>-->
+<!--        </el-input>-->
+<!--      </el-form-item>-->
 
       <el-form-item>
         <el-button
@@ -59,7 +75,19 @@
         width="55"
         reserve-selection
       ></el-table-column>
-
+      <el-table-column
+        label="图片展示"
+        align="left"
+        min-width="120">
+        <template slot-scope="scope">
+          <el-image
+            v-if="scope.row.image"
+            style="width: 80px; height: 80px"
+            :src="scope.row.image"
+            :preview-src-list="[scope.row.image]">
+          </el-image>
+        </template>
+      </el-table-column>
       <el-table-column
         label="sku编码"
         align="left"
@@ -72,13 +100,6 @@
         align="left"
         prop="localProductName"
         min-width="120"
-        :show-overflow-tooltip="true"
-      />
-      <el-table-column
-        label="产品分类"
-        align="left"
-        prop="productCategoryName"
-        min-width="100"
         :show-overflow-tooltip="true"
       />
     </el-table>
@@ -128,7 +149,11 @@ export default {
         size: 10,
         total: 0
       },
-      searchParams: { categoryId: null,platformProductSku:'' ,localProductName:''},
+      searchParams: {
+        categoryId: null,
+        platformProductSku:'' ,
+        localProductName:''
+      },
       keywordsType: "localProductName",
       tableLoading: false,
       tableData: [],
@@ -171,10 +196,8 @@ export default {
     },
     listCate() {
       listCate({ isMerchant: false }).then(res => {
-        console.log(res);
 
         this.cateOptions = this.handleTree(res.data, "id");
-        console.log("this.cateOptions:", this.cateOptions);
       });
     },
     filterSearchParams(searchParams) {
@@ -195,11 +218,11 @@ export default {
         current: page,
         size
       };
-      if (this.keywordsType === "localProductName") {
-        delete params.platformProductSku;
-      } else {
-        delete params.localProductName;
-      }
+      // if (this.keywordsType === "localProductName") {
+      //   delete params.platformProductSku;
+      // } else {
+      //   delete params.localProductName;
+      // }
       this.tableLoading = true;
       productLocalPage(this.filterSearchParams(params))
         .then(res => {
