@@ -18,6 +18,11 @@
         size="mini"
         @click="btnPushToJST"
       >推送到聚水潭</el-button>
+      <el-button
+        type="primary"
+        size="mini"
+        @click="unbindMapping"
+      >解绑映射</el-button>
     </div>
     <el-table
       v-loading="tableLoading"
@@ -35,7 +40,9 @@
           </div>
           <div class="item">
             <div class="label">店铺:</div>
-            <div class="value">{{ row.storeName || "--" }}</div>
+            <div class="value">{{ row.storeName || "--" }}
+            <span v-if="row.merchantName">({{ row.merchantName }})</span>
+            </div>
           </div>
           <div class="item">
             <div class="label">创建时间:</div>
@@ -46,9 +53,8 @@
             <div class="value">{{ row.gmtModified || "--" }}</div>
           </div>
           <div class="item">
-            <div class="label">状态:</div>
-            <div class="value status" :class="{ success: row.isShow }">
-              {{ row.isShow ? "已上架" : "未上架" }}
+            <div class="value">
+              {{ row.pushErpFlag? row.pushTime : "未推送" }}
             </div>
           </div>
         </template>
@@ -64,15 +70,15 @@
           >
         </template>
       </el-table-column>
-      <el-table-column label="来源/分组" prop="source" min-width="150px">
+      <el-table-column label="来源/客户" prop="source" min-width="150px">
         <template slot-scope="{ row }">
           <div class="item">
             <div class="label">来源:</div>
             <div class="value">{{ row.source }}</div>
           </div>
           <div class="item">
-            <div class="label">分类:</div>
-            <div class="value">{{ row.productType }}</div>
+            <div class="label">客户:</div>
+            <div class="value">{{ row.merchantCode }}</div>
           </div>
         </template>
       </el-table-column>
@@ -219,7 +225,7 @@ import JoinLocalSkuDialog from "./joinLocalSkuDialog.vue";
 import QuicklyMapThroughImagesDialog from "./quicklyMapThroughImagesDialog";
 import SyncProductsDialog from "./syncProductsDialog.vue";
 import SelectProductsDialog from "./selectProductsDialog.vue";
-import { productPlatformPage } from "@/api/productLib/index";
+import { productPlatformPage, productSyncToJuShuiTan, productUnbind } from "@/api/productLib/index";
 import _ from "lodash";
 export default {
   name: "Table",
@@ -263,11 +269,80 @@ export default {
     storeOptions: Array
   },
   methods: {
+    // 解绑映射
+    unbindMapping(){
+      if(this.selected.length === 0){
+        this.$message.warning('请选择需要解绑的数据');
+        return
+      }
+      // platformIds
+      let ids = [];
+      this.selected.forEach(item => {
+        item.platformVariantDTO.forEach((es)=>{
+          ids.push(es.id)
+        })
+      })
+      this.$emit('pageRefresh', true)
+      // productUnbind({platformIds: ids}).then(res=>{
+      //   this.$message.success('解绑成功');
+      //   this.$emit('pageRefresh', true)
+      // })
+    },
     // 推送到聚水潭
     btnPushToJST(){
-      if(this.selected.length === 0 && Object.getOwnPropertyNames(this.searchParams).length === 0){
-        this.$message.warning('请选择搜索条件或者勾选内容再推送');
+      let searchParams = sessionStorage.getItem('zxProductSearchParams');
+      let pasBySearch = {};
+      if(searchParams){
+        searchParams = JSON.parse(searchParams);
+        pasBySearch = Object.assign({}, searchParams);
       }
+      let isHasParams = false; // 是否有搜索条件
+      if(!searchParams){
+        isHasParams = false;
+      }else{
+        let empparams = {
+          merchantId: '[]',
+          platformSku: "",
+          localSku: "",
+          productName: "",
+          storeId: '[]',
+          createTimeAfter: "",
+          createTimeBefore: "",
+          hasRelationFlag: ""
+        };
+        Object.keys(searchParams).forEach(key => {
+          if(Array.isArray(searchParams[key])){
+            searchParams[key] = JSON.stringify(searchParams[key]);
+          }
+          if(searchParams[key] !== empparams[key]){
+            isHasParams = true;
+          }
+        })
+      }
+
+
+      if(this.selected.length === 0 && !isHasParams){
+        this.$message.warning('请选择搜索条件或者勾选内容再推送');
+        return;
+      }
+
+//  优先推送表格勾选项
+      if(this.selected.length > 0){
+        let params = {
+          parentIds: this.selected.map(res=> res.parentId)
+        }
+        console.log(params);
+        // productSyncToJuShuiTan(params).then(res => {
+        //   this.$message.success('推送成功');
+        // this.$emit('pageRefresh', true)
+        // })
+        return
+      }
+      console.log(pasBySearch);
+      // productSyncToJuShuiTan(pasBySearch).then(res => {
+      //   this.$message.success('推送成功');
+      // this.$emit('pageRefresh', true)
+      // })
 
 
     },

@@ -246,8 +246,8 @@
         <el-button type="primary" plain size="mini" @click="afterSalesImport"
           >易仓售后导入</el-button>
 
-<!--        <el-button type="primary" plain size="mini" @click="afterSalesImportByJST"-->
-<!--        >聚水潭售后导入</el-button>-->
+        <el-button type="primary" plain size="mini" @click="afterSalesImportByJST"
+        >聚水潭售后导入</el-button>
 
         <el-button type="primary" plain size="mini" @click="handMovement"
           >手动标发</el-button

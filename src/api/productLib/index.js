@@ -290,3 +290,21 @@ export function outputBillInfoByParams(data) {
     responseType: "blob"
   });
 }
+
+// 推送到聚水潭在线产品
+export function productSyncToJuShuiTan(data) {
+  return request({
+    url: "/admin/product/platform/syncToJuShuiTan",
+    method: "post",
+    data,
+  });
+}
+
+// 解绑映射关系
+export function productUnbind(data) {
+  return request({
+    url: "/admin/product/platform/unbindJuShuiTanRelation",
+    method: "post",
+    data,
+  });
+}

@@ -9,6 +9,7 @@
           multiple
           reserve-keyword
           clearable
+          collapse-tags
         >
           <el-option
             :value="item.id"
@@ -47,6 +48,7 @@
           multiple
           reserve-keyword
           clearable
+          collapse-tags
         >
           <el-option
             v-for="item in storeOptions"
@@ -168,6 +170,18 @@ export default {
   },
   created() {
     this.cloneSearchParams = _.cloneDeep(this.searchParams);
+  },
+  watch:{
+    searchParams:{
+      handler(ne){
+        sessionStorage.setItem('zxProductSearchParams',JSON.stringify(ne));
+      },
+      deep: true,
+      immediate: true
+    },
+  },
+  deactivated(){
+    sessionStorage.removeItem('zxProductSearchParams');
   },
   methods: {
     // 平台SKU等 初始为空时回车开启批量检索 否则正常检索
