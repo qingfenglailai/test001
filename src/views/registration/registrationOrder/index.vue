@@ -171,7 +171,7 @@
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-              <el-checkbox v-model="row.hhh"></el-checkbox>
+              <el-checkbox v-model="row.sure1" @change="oprateConfirm(row)"></el-checkbox>
             </template>
           </el-table-column>
           <el-table-column
@@ -181,7 +181,7 @@
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-              <el-checkbox v-model="row.hhh"></el-checkbox>
+              <el-checkbox v-model="row.hhh" @change="accountConfirm(row)"></el-checkbox>
             </template>
           </el-table-column>
 
@@ -285,7 +285,6 @@ export default {
       // console.log(day.day, "還沒吃飯吧");
     },
     // 新增數據
-
     addOrderData() {
       this.tableData.unshift({
         data: moment(this.queryParams.dataSelect.getTime()).format(
@@ -303,6 +302,14 @@ export default {
       } else {
         this.tableData.splice(index, 1);
       }
+    },
+    // 操作組確認
+    oprateConfirm(data){
+      console.log(data,"操作組確認");
+    },
+    // 財務確認
+    accountConfirm(data){
+      console.log(data,"財務確認");
     },
     editOrder(data) {
       this.waitBillOrderDialogData.show = true;
