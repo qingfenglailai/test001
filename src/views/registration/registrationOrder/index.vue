@@ -99,7 +99,6 @@
           :data="tableData"
           ref="mainTableRef"
           :height="tableHeight"
-          highlight-selection-row
         >
           <el-table-column
             label="日期"
@@ -119,7 +118,7 @@
               <!-- <span>{{ row.cusCode }}</span> -->
               <editableCell
                 :inputValue="row.cusCode"
-                @hdBlur="handleChBlur1($event, row)"
+                @hdBlur="handleChBlur($event, row)"
               ></editableCell>
             </template>
           </el-table-column>
@@ -127,7 +126,7 @@
             label="订单"
             align="center"
             prop="cusCode"
-            width="180"
+            width="160"
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
@@ -151,11 +150,13 @@
             label="售后"
             align="center"
             prop="cusCode"
-            min-width="140"
+            min-width="160"
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-              <el-link type="primary">售后数量: {{ row.afterNum }}</el-link>
+              <el-link type="primary">
+                <span>售后数量</span>: {{ row.afterNum }}</el-link
+              >
             </template>
           </el-table-column>
           <el-table-column
@@ -163,13 +164,26 @@
             align="center"
             prop="remark1"
             :show-overflow-tooltip="true"
-          />
+          >
+            <template slot-scope="{ row }">
+              <editableCell
+                :inputValue="row.remark1"
+                @hdBlur="handleChBlur1($event, row)"
+              ></editableCell>
+            </template>
+          </el-table-column>
           <el-table-column
             label="备注2"
             align="center"
             prop="remark2"
             :show-overflow-tooltip="true"
-          />
+          >
+            <template slot-scope="{ row }">
+              <editableCell
+                :inputValue="row.remark2"
+                @hdBlur="handleChBlur2($event, row)"
+              ></editableCell> </template
+          ></el-table-column>
           <el-table-column
             label="系统结算情况"
             align="center"
@@ -184,6 +198,7 @@
           <el-table-column
             label="操作组确认"
             align="center"
+            min-width="100"
             prop="opConfirmFlag"
             :show-overflow-tooltip="true"
           >
@@ -196,6 +211,7 @@
           </el-table-column>
           <el-table-column
             label="财务组确认"
+            min-width="100"
             align="center"
             prop="financeConfirmFlag"
             :show-overflow-tooltip="true"
@@ -211,8 +227,8 @@
           <el-table-column
             label="操作"
             align="center"
+            min-width="100"
             prop="cusCode"
-            :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row, $index }">
               <el-link
@@ -306,7 +322,7 @@ export default {
   methods: {
     getList() {
       this.loading = true;
-      if(this.queryParams.opDate !=null){
+      if (this.queryParams.opDate != null) {
         this.queryParams.opDate = moment(
           new Date(this.queryParams.opDate).getTime()
         ).format("YYYY-MM-DD");
@@ -331,7 +347,6 @@ export default {
     resetQuery() {
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
       this.handleQuery();
-      console.log(this.queryParams, "重置");
     },
     // 获取商户列表
     getMerchantOptions() {
@@ -342,19 +357,25 @@ export default {
     // 日期點擊事件
     handleDateSelect(day) {
       // this.queryParams.opDate = day.day;
-      // console.log(this.queryParams.opDate, "日期点击");
     },
     // 新增數據
     addOrderData() {
-      if(this.queryParams.opDate !=null){
+      if (this.queryParams.opDate != null) {
         this.queryParams.opDate = moment(
           new Date(this.queryParams.opDate).getTime()
         ).format("YYYY-MM-DD");
       }
       console.log(this.queryParams.opDate, "新增");
       this.tableData.unshift({
-        // opDate: moment(this.queryParams.opDate.getTime()).format("YYYY-MM-DD"),
-        opDate: this.queryParams.opDate
+        opDate: this.queryParams.opDate,
+        cusCode: "",
+        afterSaleNum: "",
+        balanceStatus: "",
+        financeConfirmFlag: false,
+        opConfirmFlag: false,
+        orders: "",
+        remark1: "",
+        remark2: ""
       });
     },
     // 刪除
@@ -388,10 +409,35 @@ export default {
       //   this.$refs.waitBillOrderDialogRefs.closeLoading();
     },
     // 表格编辑客户
-    handleChBlur1(info, rowItem){
-      console.log(rowItem, "表格编辑客户");
-      
+    handleChBlur(info, rowItem) {
+      if (rowItem.id) {
+        rowItem.cusCode = info;
+        saveOrderDataApi(rowItem).then(res => {
+          this.$message.success("客户修改成功");
+          this.getList();
+        });
+      }
     },
+    // 表格编辑备注1
+    handleChBlur1(info, rowItem) {
+      if (rowItem.id) {
+        rowItem.remark1 = info;
+        saveOrderDataApi(rowItem).then(res => {
+          this.$message.success("备注1修改成功");
+          this.getList();
+        });
+      }
+    },
+    // 表格编辑备注2
+    handleChBlur2(info, rowItem) {
+      if (rowItem.id) {
+        rowItem.remark2 = info;
+        saveOrderDataApi(rowItem).then(res => {
+          this.$message.success("备注2修改成功");
+          this.getList();
+        });
+      }
+    }
   },
   mounted() {
     this.getList();
@@ -401,4 +447,8 @@ export default {
 };
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+::v-deep .el-table .cell {
+  line-height: 32px;
+}
+</style>
