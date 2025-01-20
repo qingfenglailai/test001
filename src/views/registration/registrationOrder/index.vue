@@ -354,7 +354,8 @@ export default {
     },
     // 日期點擊事件
     handleDateSelect(day) {
-      // this.queryParams.opDate = day.day;
+      this.queryParams.opDate = day.day;
+      this.getList();
     },
     // 新增數據
     addOrderData() {
