@@ -115,11 +115,12 @@
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-              <!-- <span>{{ row.cusCode }}</span> -->
               <editableCell
+                v-if="row.id"
                 :inputValue="row.cusCode"
                 @hdBlur="handleChBlur($event, row)"
               ></editableCell>
+              <el-input v-else size="mini" v-model="row.cusCode"></el-input>
             </template>
           </el-table-column>
           <el-table-column
@@ -167,9 +168,11 @@
           >
             <template slot-scope="{ row }">
               <editableCell
+                v-if="row.id"
                 :inputValue="row.remark1"
                 @hdBlur="handleChBlur1($event, row)"
               ></editableCell>
+              <el-input v-else size="mini" v-model="row.remark1"></el-input>
             </template>
           </el-table-column>
           <el-table-column
@@ -180,9 +183,15 @@
           >
             <template slot-scope="{ row }">
               <editableCell
+                v-if="row.id"
                 :inputValue="row.remark2"
                 @hdBlur="handleChBlur2($event, row)"
-              ></editableCell> </template
+              ></editableCell>
+              <el-input
+                v-else
+                size="mini"
+                v-model="row.remark2"
+              ></el-input></template
           ></el-table-column>
           <el-table-column
             label="系统结算情况"
@@ -300,19 +309,8 @@ export default {
       },
       cloneQueryParams: {},
       merchantOptions: [],
-      tableData: [
-        {
-          id: 1,
-          cusCode: "S9088",
-          data: "2015-12-11",
-          number: 128883,
-          afterNum: 10
-        },
-        { id: 2, cusCode: "S9088", data: "2015-12-11", number: 55 },
-        { id: 3, cusCode: "S9088", data: "2015-12-11", afterNum: 32 },
-        { id: 4, cusCode: "S9088", data: "2015-12-11" },
-        { id: 5, cusCode: "S9088", data: "2015-12-11" }
-      ],
+      tableData: [],
+      tableDataNew: [],
       tableHeight: 600,
       waitBillOrderDialogData: {
         show: false
@@ -365,15 +363,14 @@ export default {
           new Date(this.queryParams.opDate).getTime()
         ).format("YYYY-MM-DD");
       }
-      console.log(this.queryParams.opDate, "新增");
       this.tableData.unshift({
         opDate: this.queryParams.opDate,
         financeConfirmFlag: false,
         opConfirmFlag: false,
-        cusCode: '',
-        orders: '',
-        remark1: '',
-        remark2: '',
+        cusCode: "",
+        orders: "",
+        remark1: "",
+        remark2: ""
       });
     },
     // 刪除
@@ -437,10 +434,13 @@ export default {
       }
     },
     // 新增保存数据
-    saveOrderData(row,index){
-      console.log(row,'保存提交的数据');
-      
-    },
+    saveOrderData(row, index) {
+      console.log(row, "保存提交的数据");
+      saveOrderDataApi(row).then(res => {
+          this.$message.success("保存成功");
+          this.getList();
+        });
+    }
   },
   mounted() {
     this.getList();
