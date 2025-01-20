@@ -690,6 +690,21 @@
             </el-form-item>
           </el-col>
         </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item
+              label="是否过滤包材后再匹配一口价"
+              prop="packingExclude"
+              label-width="195px"
+            >
+              <el-radio-group v-model="formDate.packingExclude">
+                <el-radio :label="true">是</el-radio>
+                <el-radio :label="false">否</el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
         <!--        <el-row :gutter="20">-->
 
         <!--          <el-col :span="12">-->
@@ -1195,7 +1210,8 @@ export default {
         declaredPriceCalcMethod: 3,
         shippingConfigs: [], // 财务计费渠道list
         perProfit: "", //综合利润率
-        isProductCostShowInBillOrder: false
+        isProductCostShowInBillOrder: false,
+        packingExclude: true,
       },
       levelList: [
         { id: 0, name: "新客户" },
@@ -1689,7 +1705,8 @@ export default {
         declaredPriceCalcMethod: 3,
         shippingConfigs: [],
         perProfit: "",
-        isProductCostShowInBillOrder: false
+        isProductCostShowInBillOrder: false,
+        packingExclude: true,
       };
       this.manBusId = [];
       this.manBusAssistantId = [];
@@ -1712,7 +1729,8 @@ export default {
         lessAddBill: "1",
         packMethod: "0",
         shippingConfigs: [],
-        isProductCostShowInBillOrder: false
+        isProductCostShowInBillOrder: false,
+        packingExclude: true,
       };
       this.resetForm("addForm");
     },
