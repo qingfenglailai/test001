@@ -368,14 +368,12 @@ export default {
       console.log(this.queryParams.opDate, "新增");
       this.tableData.unshift({
         opDate: this.queryParams.opDate,
-        cusCode: "",
-        afterSaleNum: "",
-        balanceStatus: "",
         financeConfirmFlag: false,
         opConfirmFlag: false,
-        orders: "",
-        remark1: "",
-        remark2: ""
+        cusCode: '',
+        orders: '',
+        remark1: '',
+        remark2: '',
       });
     },
     // 刪除
@@ -437,7 +435,12 @@ export default {
           this.getList();
         });
       }
-    }
+    },
+    // 新增保存数据
+    saveOrderData(row,index){
+      console.log(row,'保存提交的数据');
+      
+    },
   },
   mounted() {
     this.getList();
