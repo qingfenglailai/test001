@@ -1,7 +1,7 @@
 
 <!--前端工具集合-->
 <template>
-<div class="tolboxs">
+<div class="tolboxs" v-loading="loading">
   <div class="tolboxs-1" style="box-sizing: border-box; border: 1px solid #cccc;">
     <h3>HTML 转换 Excel</h3>
     <input type="file" id="htmlFileInput" accept=".html">
@@ -36,6 +36,7 @@ export default {
   name: "index",
   data(){
     return{
+      loading: false,
       fileBuff: null,
       fileInfo: {
         name: ''
@@ -66,6 +67,7 @@ export default {
     // excel 解析
     readExcelFileUpload() {
       let _this = this;
+      this.loading = true;
       const binary = _this.fileBuff;
       if(!binary){
         this.$message.warning('上传报价单');
@@ -74,7 +76,14 @@ export default {
       const workbook = new ExcelJS.Workbook();
       workbook.xlsx.load(binary).then(() => {
         const worksheet = workbook.getWorksheet(1); // 获取第一个工作表
-        const cellA4Value = worksheet.getCell("A4").value.match(/\((.*?)\)/)[1]; // 获取指定单元格数据
+        let cellA4Value = '';
+        if(typeof worksheet.getCell("A4").value  != "object"){
+          cellA4Value = worksheet.getCell("A4").value.match(/\((.*?)\)/)[1]; // 获取指定单元格数据
+        }else {
+          let str = worksheet.getCell("A4").value.richText.map(e=> e.text).join('');
+          cellA4Value = str.match(/[(（](.*?)[)）]/)[1]; // 获取指定单元格数据
+        }
+
 
         // 1 先遍历每一行 以此得到所需表格数据
         let endRowNums = 0;
@@ -94,6 +103,9 @@ export default {
           return e;
         });
         headData.forEach((e, i) => {
+          if(typeof e !== 'string'){
+            e = e+'';
+          }
           headData[i] = e.replace(/\s+/g, "_");
         });
         const tableData = [];
@@ -176,6 +188,7 @@ export default {
       reader.readAsArrayBuffer(file);
     },
     exportFilteredData(headCloum, data, cellA4Value) {
+      let _this = this;
       let headData = [
         {
           header: "商品信息",
@@ -237,12 +250,18 @@ export default {
         e.USD = '';
         e.YB = '';
         e.Product_Price = e.Product_Price === '/'?'':e.Product_Price;
-      })
+        if(typeof e.Product_Price === 'object'){
+          e.Product_Price = e.Product_Price.result?e.Product_Price.result:0;
+        }
+      });
       // 处理表格数据 当rowkey = number 时如果是数字需要拼接K + 数字
       let regex = /\d+(\.\d+)?/g; // 匹配数字
       for (let i = 0; i < data.length; i++) {
         let row = data[i];
         row.Number = row.Number + '';
+        if(row.Quantity && typeof row.Quantity === 'number'){
+          row.Quantity = row.Quantity + 'pc';
+        }
         // 当出现如k1 + k2时候才分为两条 注意: 此刻Quantity也要切分
         if(row.Number.split('+').length > 1){
           let dst = row.Number.split('+');
@@ -263,13 +282,22 @@ export default {
         }
 
         // 数据基础格式为f5 \n (（3-12 workdays）)
-        row.Shipping_Channel = row.Shipping_Channel.split('\n')[0].match(/\((.*?)\)/)?row.Shipping_Channel.split('\n')[0].match(/\((.*?)\)/)[1]: row.Shipping_Channel.split('\n')[0];
-        row.Shipping_Fee = row.Shipping_Fee ? row.Shipping_Fee.result.toFixed(2) : 0;
+        if(typeof row.Shipping_Channel != 'object'){
+          row.Shipping_Channel = row.Shipping_Channel.split('\n')[0].match(/\((.*?)\)/)?row.Shipping_Channel.split('\n')[0].match(/\((.*?)\)/)[1]: row.Shipping_Channel.split('\n')[0];
+        }else {
+          row.Shipping_Channel = row.Shipping_Channel.richText.map(e=> e.text).join('');
+          row.Shipping_Channel = row.Shipping_Channel.split('\n')[0].match(/\((.*?)\)/)?row.Shipping_Channel.split('\n')[0].match(/\((.*?)\)/)[1]: row.Shipping_Channel.split('\n')[0];
+        }
+
+        row.Shipping_Fee = (row.Shipping_Fee && row.Shipping_Fee.result) ? row.Shipping_Fee.result.toFixed(2) : 0;
 
         // 处理Quantity 数量 有/ 如1box/2pacs时 自动去/后面的值; 否则直接取数字
         if (row.Quantity && row.Quantity.indexOf("/") !== -1) {
           let datstr = row.Quantity.split("/")[1];
-          row.Quantity = datstr.match(regex).join('+');
+          row.Quantity = datstr?datstr.match(regex).join('+'):'';
+        }else if(row.Quantity && row.Quantity.indexOf("+") !== -1){
+          let datstr = row.Quantity.split("+")[1];
+          row.Quantity = datstr?datstr.match(regex).join('+'):'';
         }else {
           row.Quantity = row.Quantity.match(regex).join('+');
         }
@@ -297,13 +325,20 @@ export default {
       const worksheet = workbook.addWorksheet("sheet1");
       // 定义表头
       worksheet.columns = headData;
+      let dataEndRes = [];
       data.forEach((e) => {
         let obj = {};
         headData.forEach((item) => {
           obj[item.key] = e[item.key];
         });
-        worksheet.addRow(obj);
+        dataEndRes.push(obj)
       });
+
+      // 去重(数组对象属性全等)
+      let cosarrtable = _this.unique(dataEndRes);
+      cosarrtable.forEach(obj=>{
+        worksheet.addRow(obj);
+      })
       // 导出文件
       workbook.xlsx.writeBuffer().then(buffer => {
         const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
@@ -315,6 +350,16 @@ export default {
         a.click();
         document.body.removeChild(a);
         window.URL.revokeObjectURL(url);
+        _this.loading = false;
+      }).catch(err=>{
+        _this.$message.error(err);
+      });
+    },
+    // 去重数组
+    unique(array) {
+      return  array.filter((row, index, arr) => {
+        // 查找数组中是否有与当前对象属性完全相同的对象
+        return arr.findIndex(item => JSON.stringify(item) === JSON.stringify(row)) === index;
       });
     },
 
