@@ -116,8 +116,11 @@
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-              <span>{{ row.cusCode }}</span>
-              <!-- <el-input size="mini" v-model="row.cusCode"></el-input> -->
+              <!-- <span>{{ row.cusCode }}</span> -->
+              <editableCell
+                :inputValue="row.cusCode"
+                @hdBlur="handleChBlur1($event, row)"
+              ></editableCell>
             </template>
           </el-table-column>
           <el-table-column
@@ -251,12 +254,19 @@
 
 <script>
 import { listMerchantApi } from "@/api/pub/pubApi";
-import { listOperateRegistrationApi,saveOrderDataApi,financeConfirmApi,opConfirmApi,syncSaleOrderNumApi } from "@/api/registration/registrationOrder";
+import {
+  listOperateRegistrationApi,
+  saveOrderDataApi,
+  financeConfirmApi,
+  opConfirmApi,
+  syncSaleOrderNumApi
+} from "@/api/registration/registrationOrder";
 import moment from "moment";
 import MulSearchDialog from "@/views/billManage/billDetails/components/mulSearchDialog.vue";
+import editableCell from "@/components/PageComponents/editableCell.vue";
 export default {
   name: "RegistrationOrder",
-  components: { MulSearchDialog },
+  components: { MulSearchDialog, editableCell },
   props: {},
   data() {
     return {
@@ -296,9 +306,11 @@ export default {
   methods: {
     getList() {
       this.loading = true;
-      // this.queryParams.opDate = moment(
-      //   this.queryParams.opDate.getTime()
-      // ).format("YYYY-MM-DD");
+      if(this.queryParams.opDate !=null){
+        this.queryParams.opDate = moment(
+          new Date(this.queryParams.opDate).getTime()
+        ).format("YYYY-MM-DD");
+      }
       console.log(this.queryParams, "查询参数");
       listOperateRegistrationApi(this.queryParams).then(res => {
         this.tableData = res.data.records;
@@ -320,7 +332,6 @@ export default {
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
       this.handleQuery();
       console.log(this.queryParams, "重置");
-      
     },
     // 获取商户列表
     getMerchantOptions() {
@@ -330,15 +341,20 @@ export default {
     },
     // 日期點擊事件
     handleDateSelect(day) {
-      this.queryParams.opDate = day.day;
-      console.log(this.queryParams.opDate, "日期点击");
+      // this.queryParams.opDate = day.day;
+      // console.log(this.queryParams.opDate, "日期点击");
     },
     // 新增數據
     addOrderData() {
-      console.log(this.queryParams.opDate,'新增');
+      if(this.queryParams.opDate !=null){
+        this.queryParams.opDate = moment(
+          new Date(this.queryParams.opDate).getTime()
+        ).format("YYYY-MM-DD");
+      }
+      console.log(this.queryParams.opDate, "新增");
       this.tableData.unshift({
         // opDate: moment(this.queryParams.opDate.getTime()).format("YYYY-MM-DD"),
-        opDate: this.queryParams.opDate,
+        opDate: this.queryParams.opDate
       });
     },
     // 刪除
@@ -370,7 +386,12 @@ export default {
       //   this.waitBillOrderDialogData.show = false;
       //   this.orderNos = "";
       //   this.$refs.waitBillOrderDialogRefs.closeLoading();
-    }
+    },
+    // 表格编辑客户
+    handleChBlur1(info, rowItem){
+      console.log(rowItem, "表格编辑客户");
+      
+    },
   },
   mounted() {
     this.getList();
