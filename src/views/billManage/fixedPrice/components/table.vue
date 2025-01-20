@@ -661,12 +661,19 @@ export default {
       this.importExcelShow = true;
     },
     exportExcel() {
+      var sc = this.$parent.$refs.searchComponent.searchParams;
       var ts = this.$refs['table'].selection;
       this.ids = [];
       ts.forEach(m => {
         this.ids.push(m.id);
       });
       var tip = '';
+      if (this.ids.length == 0) {
+        // return this.$message.warning('请先选择行');
+        if(this.isObjectEmpty(sc)){
+          return this.$message.warning('请选择条件或者勾选数据再操作');
+        }
+      }
       if (this.ids.length > 0) {
         tip = '是否导出当前选中记录？';
       } else {
@@ -679,7 +686,7 @@ export default {
       })
         .then(() => {
           const data = {
-            ...this.searchParams,
+            ...sc,
             ids: this.ids
           };
           this.dtExport(data);
@@ -701,12 +708,19 @@ export default {
       window.URL.revokeObjectURL(href); //释放掉blob对象
     },
     exportCustomerExcel() {
+      var sc = this.$parent.$refs.searchComponent.searchParams;
       var ts = this.$refs['table'].selection;
       this.ids = [];
       ts.forEach(m => {
         this.ids.push(m.id);
       });
       var tip = '';
+      if (this.ids.length == 0) {
+        // return this.$message.warning('请先选择行');
+        if(this.isObjectEmpty(sc)){
+          return this.$message.warning('请选择条件或者勾选数据再操作');
+        }
+      }
       if (this.ids.length > 0) {
         tip = '是否导出当前选中记录？';
       } else {
@@ -719,7 +733,7 @@ export default {
       })
         .then(() => {
           const data = {
-            ...this.searchParams,
+            ...sc,
             ids: this.ids
           };
           this.dtExportCustomer(data);
