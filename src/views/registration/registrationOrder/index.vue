@@ -2,10 +2,10 @@
   <div class="app-container">
     <el-row :gutter="10">
       <el-col :span="6">
-        <!-- <el-calendar v-model="queryParams.dataSelect" @click="handleDateSelect(data)">
+        <!-- <el-calendar v-model="queryParams.opDate" @click="handleDateSelect(data)">
 
         </el-calendar> -->
-        <el-calendar v-model="queryParams.dataSelect">
+        <el-calendar v-model="queryParams.opDate">
           <template slot="dateCell" slot-scope="{ data }">
             <p
               :class="data.isSelected ? 'is-selected' : ''"
@@ -21,11 +21,11 @@
           :model="queryParams"
           ref="queryFormRef"
           :inline="true"
-          label-width="70px"
+          label-width="60px"
         >
-          <el-form-item label="客户" prop="cusIds">
+          <el-form-item label="客户" prop="cusCode">
             <el-select
-              v-model="queryParams.cusIds"
+              v-model="queryParams.cusCode"
               placeholder="请选择客户"
               clearable
               multiple
@@ -62,6 +62,16 @@
               ></el-date-picker>
             </div>
           </el-form-item>
+          <el-form-item label="备注" prop="">
+            <el-input
+              style="width: 180px"
+              size="small"
+              placeholder="备注"
+              clearable
+              v-model="queryParams.remark"
+              @keyup.enter.native="handleQuery"
+            ></el-input>
+          </el-form-item>
           <el-form-item style="margin-right: 0">
             <el-button
               type="primary"
@@ -94,15 +104,15 @@
           <el-table-column
             label="日期"
             align="center"
-            prop="data"
-            width="120"
+            prop="opDate"
+            width="110"
             :show-overflow-tooltip="true"
           />
           <el-table-column
             label="客户"
             align="center"
             prop="cusCode"
-            width="120"
+            width="110"
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
@@ -138,7 +148,7 @@
             label="售后"
             align="center"
             prop="cusCode"
-            min-width="150"
+            min-width="140"
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
@@ -148,40 +158,50 @@
           <el-table-column
             label="备注1"
             align="center"
-            prop="cusCode"
+            prop="remark1"
             :show-overflow-tooltip="true"
           />
           <el-table-column
             label="备注2"
             align="center"
-            prop="cusCode"
+            prop="remark2"
             :show-overflow-tooltip="true"
           />
           <el-table-column
-            label="财务系统结算情况"
+            label="系统结算情况"
             align="center"
-            prop="cusCode"
-            width="152"
-            :show-overflow-tooltip="true"
-          />
-          <el-table-column
-            label="操作组确认"
-            align="center"
-            prop="cusCode"
+            prop="balanceStatus"
+            width="130"
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-              <el-checkbox v-model="row.sure1" @change="oprateConfirm(row)"></el-checkbox>
+              {{ row.balanceStatus == "0" ? "结算中" : "已完成" }}
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="操作组确认"
+            align="center"
+            prop="opConfirmFlag"
+            :show-overflow-tooltip="true"
+          >
+            <template slot-scope="{ row }">
+              <el-checkbox
+                v-model="row.sure1"
+                @change="oprateConfirm(row)"
+              ></el-checkbox>
             </template>
           </el-table-column>
           <el-table-column
             label="财务组确认"
             align="center"
-            prop="cusCode"
+            prop="financeConfirmFlag"
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-              <el-checkbox v-model="row.hhh" @change="accountConfirm(row)"></el-checkbox>
+              <el-checkbox
+                v-model="row.hhh"
+                @change="accountConfirm(row)"
+              ></el-checkbox>
             </template>
           </el-table-column>
 
@@ -193,11 +213,17 @@
           >
             <template slot-scope="{ row, $index }">
               <el-link
+                style="margin-right: 8px"
                 type="primary"
                 :underline="false"
-                icon="el-icon-delete"
+                @click="saveOrderData(row, $index)"
+                >保存</el-link
+              >
+              <el-link
+                :underline="false"
+                type="primary"
                 @click="deleteOrderData(row, $index)"
-                >刪除</el-link
+                >删除</el-link
               >
             </template>
           </el-table-column>
@@ -225,6 +251,7 @@
 
 <script>
 import { listMerchantApi } from "@/api/pub/pubApi";
+import { listOperateRegistrationApi,saveOrderDataApi,financeConfirmApi,opConfirmApi,syncSaleOrderNumApi } from "@/api/registration/registrationOrder";
 import moment from "moment";
 import MulSearchDialog from "@/views/billManage/billDetails/components/mulSearchDialog.vue";
 export default {
@@ -237,16 +264,26 @@ export default {
       pageSizes: [10, 20, 30, 50, 100],
       loading: false,
       queryParams: {
-        dataSelect: new Date(),
+        opDate: moment(new Date().getTime()).format("YYYY-MM-DD"),
         current: 1,
-        size: 12
+        size: 12,
+        cusCode: "",
+        dtBegin: "",
+        dtEnd: "",
+        remark: ""
       },
       cloneQueryParams: {},
       merchantOptions: [],
       tableData: [
-        { id: 1, cusCode: "S9088", data: "2015-12-11", number: 128883,afterNum: 10 },
+        {
+          id: 1,
+          cusCode: "S9088",
+          data: "2015-12-11",
+          number: 128883,
+          afterNum: 10
+        },
         { id: 2, cusCode: "S9088", data: "2015-12-11", number: 55 },
-        { id: 3, cusCode: "S9088", data: "2015-12-11",afterNum: 32  },
+        { id: 3, cusCode: "S9088", data: "2015-12-11", afterNum: 32 },
         { id: 4, cusCode: "S9088", data: "2015-12-11" },
         { id: 5, cusCode: "S9088", data: "2015-12-11" }
       ],
@@ -258,21 +295,32 @@ export default {
   },
   methods: {
     getList() {
-      // this.loading = true;
+      this.loading = true;
+      // this.queryParams.opDate = moment(
+      //   this.queryParams.opDate.getTime()
+      // ).format("YYYY-MM-DD");
+      console.log(this.queryParams, "查询参数");
+      listOperateRegistrationApi(this.queryParams).then(res => {
+        this.tableData = res.data.records;
+        this.tableData = res.data.records.map(item => {
+          return {
+            ...item,
+            opDate: moment(item.opDate).format("YYYY-MM-DD")
+          };
+        });
+        this.total = Number(res.data.total);
+        this.loading = false;
+      });
     },
     handleQuery() {
-      this.queryParams.dataSelect = moment(
-        this.queryParams.dataSelect.getTime()
-      ).format("YYYY-MM-DD");
-      console.log(this.queryParams, "查询参数");
       this.queryParams.current = 1;
       this.getList();
     },
     resetQuery() {
-      this.queryParams.occurDateTimeStart = "";
-      this.queryParams.occurDateTimeEnd = "";
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
       this.handleQuery();
+      console.log(this.queryParams, "重置");
+      
     },
     // 获取商户列表
     getMerchantOptions() {
@@ -282,18 +330,16 @@ export default {
     },
     // 日期點擊事件
     handleDateSelect(day) {
-      // console.log(day.day, "還沒吃飯吧");
+      this.queryParams.opDate = day.day;
+      console.log(this.queryParams.opDate, "日期点击");
     },
     // 新增數據
     addOrderData() {
+      console.log(this.queryParams.opDate,'新增');
       this.tableData.unshift({
-        data: moment(this.queryParams.dataSelect.getTime()).format(
-          "YYYY-MM-DD"
-        ),
-        cusCode: "",
-        number: "11"
+        // opDate: moment(this.queryParams.opDate.getTime()).format("YYYY-MM-DD"),
+        opDate: this.queryParams.opDate,
       });
-      console.log(this.tableData, "新增有效果麽");
     },
     // 刪除
     deleteOrderData(row, index) {
@@ -304,12 +350,12 @@ export default {
       }
     },
     // 操作組確認
-    oprateConfirm(data){
-      console.log(data,"操作組確認");
+    oprateConfirm(data) {
+      console.log(data, "操作組確認");
     },
     // 財務確認
-    accountConfirm(data){
-      console.log(data,"財務確認");
+    accountConfirm(data) {
+      console.log(data, "財務確認");
     },
     editOrder(data) {
       this.waitBillOrderDialogData.show = true;
@@ -327,6 +373,7 @@ export default {
     }
   },
   mounted() {
+    this.getList();
     this.getMerchantOptions();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
   }
