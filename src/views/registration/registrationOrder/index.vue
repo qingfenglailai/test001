@@ -11,7 +11,8 @@
               :class="data.isSelected ? 'is-selected' : ''"
               @click="handleDateSelect(data)"
             >
-              {{ data.day.split("-").slice(1).join("-") }}
+              <!-- {{ data.day.split("-").slice(1).join("-") }} -->
+              {{parseInt( data.day.split("-")[2],10) }}
             </p>
           </template>
         </el-calendar>
