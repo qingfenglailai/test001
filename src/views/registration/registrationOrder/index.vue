@@ -2,16 +2,17 @@
   <div class="app-container">
     <el-row :gutter="10">
       <el-col :span="6">
-        <!-- <el-calendar v-model="queryParams.dataSelect" @click="handleDateSelect(data)">
+        <!-- <el-calendar v-model="queryParams.opDate" @click="handleDateSelect(data)">
 
         </el-calendar> -->
-        <el-calendar v-model="queryParams.dataSelect">
+        <el-calendar v-model="queryParams.opDate">
           <template slot="dateCell" slot-scope="{ data }">
             <p
               :class="data.isSelected ? 'is-selected' : ''"
               @click="handleDateSelect(data)"
             >
-              {{ data.day.split("-").slice(1).join("-") }}
+              <!-- {{ data.day.split("-").slice(1).join("-") }} -->
+              {{parseInt( data.day.split("-")[2],10) }}
             </p>
           </template>
         </el-calendar>
@@ -21,11 +22,11 @@
           :model="queryParams"
           ref="queryFormRef"
           :inline="true"
-          label-width="70px"
+          label-width="60px"
         >
-          <el-form-item label="客户" prop="cusIds">
+          <el-form-item label="客户" prop="cusCode">
             <el-select
-              v-model="queryParams.cusIds"
+              v-model="queryParams.cusCode"
               placeholder="请选择客户"
               clearable
               multiple
@@ -62,6 +63,16 @@
               ></el-date-picker>
             </div>
           </el-form-item>
+          <el-form-item label="备注" prop="">
+            <el-input
+              style="width: 180px"
+              size="small"
+              placeholder="备注"
+              clearable
+              v-model="queryParams.remark"
+              @keyup.enter.native="handleQuery"
+            ></el-input>
+          </el-form-item>
           <el-form-item style="margin-right: 0">
             <el-button
               type="primary"
@@ -89,32 +100,35 @@
           :data="tableData"
           ref="mainTableRef"
           :height="tableHeight"
-          highlight-selection-row
         >
           <el-table-column
             label="日期"
             align="center"
-            prop="data"
-            width="120"
+            prop="opDate"
+            width="110"
             :show-overflow-tooltip="true"
           />
           <el-table-column
             label="客户"
             align="center"
             prop="cusCode"
-            width="120"
+            width="110"
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-              <span>{{ row.cusCode }}</span>
-              <!-- <el-input size="mini" v-model="row.cusCode"></el-input> -->
+              <editableCell
+                v-if="row.id"
+                :inputValue="row.cusCode"
+                @hdBlur="handleChBlur($event, row)"
+              ></editableCell>
+              <el-input v-else size="mini" v-model="row.cusCode"></el-input>
             </template>
           </el-table-column>
           <el-table-column
             label="订单"
             align="center"
             prop="cusCode"
-            width="180"
+            width="160"
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
@@ -138,66 +152,107 @@
             label="售后"
             align="center"
             prop="cusCode"
-            min-width="150"
+            min-width="160"
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-              <el-link type="primary">售后数量: {{ row.afterNum }}</el-link>
+              <el-link type="primary">
+                <span>售后数量</span>: {{ row.afterNum }}</el-link
+              >
             </template>
           </el-table-column>
           <el-table-column
             label="备注1"
             align="center"
-            prop="cusCode"
-            :show-overflow-tooltip="true"
-          />
-          <el-table-column
-            label="备注2"
-            align="center"
-            prop="cusCode"
-            :show-overflow-tooltip="true"
-          />
-          <el-table-column
-            label="财务系统结算情况"
-            align="center"
-            prop="cusCode"
-            width="152"
-            :show-overflow-tooltip="true"
-          />
-          <el-table-column
-            label="操作组确认"
-            align="center"
-            prop="cusCode"
+            prop="remark1"
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-              <el-checkbox v-model="row.sure1" @change="oprateConfirm(row)"></el-checkbox>
+              <editableCell
+                v-if="row.id"
+                :inputValue="row.remark1"
+                @hdBlur="handleChBlur1($event, row)"
+              ></editableCell>
+              <el-input v-else size="mini" v-model="row.remark1"></el-input>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="备注2"
+            align="center"
+            prop="remark2"
+            :show-overflow-tooltip="true"
+          >
+            <template slot-scope="{ row }">
+              <editableCell
+                v-if="row.id"
+                :inputValue="row.remark2"
+                @hdBlur="handleChBlur2($event, row)"
+              ></editableCell>
+              <el-input
+                v-else
+                size="mini"
+                v-model="row.remark2"
+              ></el-input></template
+          ></el-table-column>
+          <el-table-column
+            label="系统结算情况"
+            align="center"
+            prop="balanceStatus"
+            width="130"
+            :show-overflow-tooltip="true"
+          >
+            <template slot-scope="{ row }">
+              {{ row.balanceStatus == "0" ? "结算中" : "已完成" }}
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="操作组确认"
+            align="center"
+            min-width="100"
+            prop="opConfirmFlag"
+            :show-overflow-tooltip="true"
+          >
+            <template slot-scope="{ row }">
+              <el-checkbox
+                v-model="row.sure1"
+                @change="oprateConfirm(row)"
+              ></el-checkbox>
             </template>
           </el-table-column>
           <el-table-column
             label="财务组确认"
+            min-width="100"
             align="center"
-            prop="cusCode"
+            prop="financeConfirmFlag"
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-              <el-checkbox v-model="row.hhh" @change="accountConfirm(row)"></el-checkbox>
+              <el-checkbox
+                v-model="row.hhh"
+                @change="accountConfirm(row)"
+              ></el-checkbox>
             </template>
           </el-table-column>
 
           <el-table-column
             label="操作"
             align="center"
+            min-width="100"
             prop="cusCode"
-            :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row, $index }">
               <el-link
+                style="margin-right: 8px"
                 type="primary"
                 :underline="false"
-                icon="el-icon-delete"
+                @click="saveOrderData(row, $index)"
+                >保存</el-link
+              >
+              <el-link
+                :underline="false"
+                type="primary"
                 @click="deleteOrderData(row, $index)"
-                >刪除</el-link
+                >删除</el-link
               >
             </template>
           </el-table-column>
@@ -225,11 +280,19 @@
 
 <script>
 import { listMerchantApi } from "@/api/pub/pubApi";
+import {
+  listOperateRegistrationApi,
+  saveOrderDataApi,
+  financeConfirmApi,
+  opConfirmApi,
+  syncSaleOrderNumApi
+} from "@/api/registration/registrationOrder";
 import moment from "moment";
 import MulSearchDialog from "@/views/billManage/billDetails/components/mulSearchDialog.vue";
+import editableCell from "@/components/PageComponents/editableCell.vue";
 export default {
   name: "RegistrationOrder",
-  components: { MulSearchDialog },
+  components: { MulSearchDialog, editableCell },
   props: {},
   data() {
     return {
@@ -237,19 +300,18 @@ export default {
       pageSizes: [10, 20, 30, 50, 100],
       loading: false,
       queryParams: {
-        dataSelect: new Date(),
+        opDate: moment(new Date().getTime()).format("YYYY-MM-DD"),
         current: 1,
-        size: 12
+        size: 12,
+        cusCode: "",
+        dtBegin: "",
+        dtEnd: "",
+        remark: ""
       },
       cloneQueryParams: {},
       merchantOptions: [],
-      tableData: [
-        { id: 1, cusCode: "S9088", data: "2015-12-11", number: 128883,afterNum: 10 },
-        { id: 2, cusCode: "S9088", data: "2015-12-11", number: 55 },
-        { id: 3, cusCode: "S9088", data: "2015-12-11",afterNum: 32  },
-        { id: 4, cusCode: "S9088", data: "2015-12-11" },
-        { id: 5, cusCode: "S9088", data: "2015-12-11" }
-      ],
+      tableData: [],
+      tableDataNew: [],
       tableHeight: 600,
       waitBillOrderDialogData: {
         show: false
@@ -258,19 +320,30 @@ export default {
   },
   methods: {
     getList() {
-      // this.loading = true;
+      this.loading = true;
+      if (this.queryParams.opDate != null) {
+        this.queryParams.opDate = moment(
+          new Date(this.queryParams.opDate).getTime()
+        ).format("YYYY-MM-DD");
+      }
+      console.log(this.queryParams, "查询参数");
+      listOperateRegistrationApi(this.queryParams).then(res => {
+        this.tableData = res.data.records;
+        this.tableData = res.data.records.map(item => {
+          return {
+            ...item,
+            opDate: moment(item.opDate).format("YYYY-MM-DD")
+          };
+        });
+        this.total = Number(res.data.total);
+        this.loading = false;
+      });
     },
     handleQuery() {
-      this.queryParams.dataSelect = moment(
-        this.queryParams.dataSelect.getTime()
-      ).format("YYYY-MM-DD");
-      console.log(this.queryParams, "查询参数");
       this.queryParams.current = 1;
       this.getList();
     },
     resetQuery() {
-      this.queryParams.occurDateTimeStart = "";
-      this.queryParams.occurDateTimeEnd = "";
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
       this.handleQuery();
     },
@@ -282,18 +355,25 @@ export default {
     },
     // 日期點擊事件
     handleDateSelect(day) {
-      // console.log(day.day, "還沒吃飯吧");
+      this.queryParams.opDate = day.day;
+      this.getList();
     },
     // 新增數據
     addOrderData() {
+      if (this.queryParams.opDate != null) {
+        this.queryParams.opDate = moment(
+          new Date(this.queryParams.opDate).getTime()
+        ).format("YYYY-MM-DD");
+      }
       this.tableData.unshift({
-        data: moment(this.queryParams.dataSelect.getTime()).format(
-          "YYYY-MM-DD"
-        ),
+        opDate: this.queryParams.opDate,
+        financeConfirmFlag: false,
+        opConfirmFlag: false,
         cusCode: "",
-        number: "11"
+        orders: "",
+        remark1: "",
+        remark2: ""
       });
-      console.log(this.tableData, "新增有效果麽");
     },
     // 刪除
     deleteOrderData(row, index) {
@@ -304,12 +384,12 @@ export default {
       }
     },
     // 操作組確認
-    oprateConfirm(data){
-      console.log(data,"操作組確認");
+    oprateConfirm(data) {
+      console.log(data, "操作組確認");
     },
     // 財務確認
-    accountConfirm(data){
-      console.log(data,"財務確認");
+    accountConfirm(data) {
+      console.log(data, "財務確認");
     },
     editOrder(data) {
       this.waitBillOrderDialogData.show = true;
@@ -324,13 +404,56 @@ export default {
       //   this.waitBillOrderDialogData.show = false;
       //   this.orderNos = "";
       //   this.$refs.waitBillOrderDialogRefs.closeLoading();
+    },
+    // 表格编辑客户
+    handleChBlur(info, rowItem) {
+      if (rowItem.id) {
+        rowItem.cusCode = info;
+        saveOrderDataApi(rowItem).then(res => {
+          this.$message.success("客户修改成功");
+          this.getList();
+        });
+      }
+    },
+    // 表格编辑备注1
+    handleChBlur1(info, rowItem) {
+      if (rowItem.id) {
+        rowItem.remark1 = info;
+        saveOrderDataApi(rowItem).then(res => {
+          this.$message.success("备注1修改成功");
+          this.getList();
+        });
+      }
+    },
+    // 表格编辑备注2
+    handleChBlur2(info, rowItem) {
+      if (rowItem.id) {
+        rowItem.remark2 = info;
+        saveOrderDataApi(rowItem).then(res => {
+          this.$message.success("备注2修改成功");
+          this.getList();
+        });
+      }
+    },
+    // 新增保存数据
+    saveOrderData(row, index) {
+      console.log(row, "保存提交的数据");
+      saveOrderDataApi(row).then(res => {
+          this.$message.success("保存成功");
+          this.getList();
+        });
     }
   },
   mounted() {
+    this.getList();
     this.getMerchantOptions();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
   }
 };
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+::v-deep .el-table .cell {
+  line-height: 32px;
+}
+</style>
