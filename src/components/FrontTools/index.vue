@@ -122,6 +122,7 @@ export default {
           }
           tableData.push(obj);
         }
+
         _this.exportFilteredData(headData, tableData, cellA4Value);
         // 可以在这里处理数据，例如显示在表格中或发送到后端
       }).catch((error) => {
@@ -231,6 +232,11 @@ export default {
           width: 14
         },
         {
+          header: "税费(TAX_($1))",
+          key: 'TAX_($1)',
+          width: 14
+        },
+        {
           header: "税费(TAX)",
           key: "TAX",
           width: 14
@@ -241,7 +247,7 @@ export default {
           width: 14
         },
         {
-          header: "运费",
+          header: "运费(Shipping_Fee)",
           key: "Shipping_Fee",
           width: 14
         }
@@ -285,9 +291,14 @@ export default {
         if(typeof row.Shipping_Channel != 'object'){
           row.Shipping_Channel = row.Shipping_Channel.split('\n')[0].match(/\((.*?)\)/)?row.Shipping_Channel.split('\n')[0].match(/\((.*?)\)/)[1]: row.Shipping_Channel.split('\n')[0];
         }else {
-          row.Shipping_Channel = row.Shipping_Channel.richText.map(e=> e.text).join('');
-          row.Shipping_Channel = row.Shipping_Channel.split('\n')[0].match(/\((.*?)\)/)?row.Shipping_Channel.split('\n')[0].match(/\((.*?)\)/)[1]: row.Shipping_Channel.split('\n')[0];
+          if(row.Shipping_Channel){
+            row.Shipping_Channel = row.Shipping_Channel.richText.map(e=> e.text).join('');
+            row.Shipping_Channel = row.Shipping_Channel.split('\n')[0].match(/\((.*?)\)/)?row.Shipping_Channel.split('\n')[0].match(/\((.*?)\)/)[1]: row.Shipping_Channel.split('\n')[0];
+          }else {
+            row.Shipping_Channel = '';
+          }
         }
+
 
         row.Shipping_Fee = (row.Shipping_Fee && row.Shipping_Fee.result) ? row.Shipping_Fee.result.toFixed(2) : 0;
 
@@ -339,6 +350,7 @@ export default {
       cosarrtable.forEach(obj=>{
         worksheet.addRow(obj);
       })
+
       // 导出文件
       workbook.xlsx.writeBuffer().then(buffer => {
         const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });

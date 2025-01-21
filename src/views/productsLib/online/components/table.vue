@@ -13,16 +13,16 @@
         @click="quicklyMapThroughImagesDialogShow"
         >通过图片快速映射</el-button
       >
-      <el-button
-        type="primary"
-        size="mini"
-        @click="btnPushToJST"
-      >推送到聚水潭</el-button>
-      <el-button
-        type="primary"
-        size="mini"
-        @click="unbindMapping"
-      >解绑映射</el-button>
+<!--      <el-button-->
+<!--        type="primary"-->
+<!--        size="mini"-->
+<!--        @click="btnPushToJST"-->
+<!--      >推送到聚水潭</el-button>-->
+<!--      <el-button-->
+<!--        type="primary"-->
+<!--        size="mini"-->
+<!--        @click="unbindMapping"-->
+<!--      >解绑映射</el-button>-->
     </div>
     <el-table
       v-loading="tableLoading"
