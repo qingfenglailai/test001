@@ -12,7 +12,7 @@
               @click="handleDateSelect(data)"
             >
               <!-- {{ data.day.split("-").slice(1).join("-") }} -->
-              {{parseInt( data.day.split("-")[2],10) }}
+              {{ parseInt(data.day.split("-")[2], 10) }}
             </p>
           </template>
         </el-calendar>
@@ -214,8 +214,8 @@
           >
             <template slot-scope="{ row }">
               <el-checkbox
-                v-model="row.sure1"
-                @change="oprateConfirm(row)"
+                v-model="row.opConfirmFlag"
+                @change="oprateConfirmHandle(row)"
               ></el-checkbox>
             </template>
           </el-table-column>
@@ -228,8 +228,8 @@
           >
             <template slot-scope="{ row }">
               <el-checkbox
-                v-model="row.hhh"
-                @change="accountConfirm(row)"
+                v-model="row.financeConfirmFlag"
+                @change="accountConfirmHandle(row)"
               ></el-checkbox>
             </template>
           </el-table-column>
@@ -285,7 +285,8 @@ import {
   saveOrderDataApi,
   financeConfirmApi,
   opConfirmApi,
-  syncSaleOrderNumApi
+  syncSaleOrderNumApi,
+  deleteRegistrationApi
 } from "@/api/registration/registrationOrder";
 import moment from "moment";
 import MulSearchDialog from "@/views/billManage/billDetails/components/mulSearchDialog.vue";
@@ -315,7 +316,7 @@ export default {
       tableHeight: 600,
       waitBillOrderDialogData: {
         show: false
-      }
+      },
     };
   },
   methods: {
@@ -326,7 +327,6 @@ export default {
           new Date(this.queryParams.opDate).getTime()
         ).format("YYYY-MM-DD");
       }
-      console.log(this.queryParams, "查询参数");
       listOperateRegistrationApi(this.queryParams).then(res => {
         this.tableData = res.data.records;
         this.tableData = res.data.records.map(item => {
@@ -378,18 +378,43 @@ export default {
     // 刪除
     deleteOrderData(row, index) {
       if (row.id) {
-        console.log("掉接口刪除");
+        deleteRegistrationApi({ id: row.id }).then(res => {
+          this.$message.success("刪除成功");
+          this.getList();
+        });
       } else {
         this.tableData.splice(index, 1);
       }
     },
     // 操作組確認
-    oprateConfirm(data) {
-      console.log(data, "操作組確認");
+    oprateConfirmHandle(data) {
+      const params = {
+        id: data.id,
+        opConfirmFlag: data.opConfirmFlag
+      };
+      opConfirmApi(params).then(res => {
+        if(data.opConfirmFlag){
+          this.$message.success("订单已确认");
+        } else {
+          this.$message.success("订单确认已取消");
+        }
+        this.getList();
+      });
     },
     // 財務確認
-    accountConfirm(data) {
-      console.log(data, "財務確認");
+    accountConfirmHandle(data) {
+      const params = {
+        id: data.id,
+        financeConfirmFlag: data.financeConfirmFlag
+      };
+      financeConfirmApi(params).then(res => {
+        if(data.financeConfirmFlag){
+          this.$message.success("财务已确认");
+        } else {
+          this.$message.success("财务确认已取消");
+        }
+        this.getList();
+      });
     },
     editOrder(data) {
       this.waitBillOrderDialogData.show = true;
@@ -437,11 +462,10 @@ export default {
     },
     // 新增保存数据
     saveOrderData(row, index) {
-      console.log(row, "保存提交的数据");
       saveOrderDataApi(row).then(res => {
-          this.$message.success("保存成功");
-          this.getList();
-        });
+        this.$message.success("保存成功");
+        this.getList();
+      });
     }
   },
   mounted() {

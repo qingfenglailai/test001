@@ -46,3 +46,12 @@ export function syncSaleOrderNumApi(query) {
     params: query
   })
 }
+
+// 删除
+export function deleteRegistrationApi(query) {
+  return request({
+    url: '/system/operateRegistration/delete',
+    method: 'get',
+    params: query
+  })
+}
