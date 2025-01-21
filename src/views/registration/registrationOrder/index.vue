@@ -146,6 +146,7 @@
                 <i
                   style="cursor: pointer; color: #409eff"
                   class="el-icon-document-copy"
+                  @click="copyOrder(row.orders)"
                 ></i>
               </span>
             </template>
@@ -317,9 +318,9 @@ export default {
       tableDataNew: [],
       tableHeight: 600,
       waitBillOrderDialogData: {
-        show: false,
+        show: false
       },
-      rowData: {},
+      rowData: {}
     };
   },
   methods: {
@@ -428,13 +429,15 @@ export default {
     },
     editOrder(data) {
       this.waitBillOrderDialogData.show = true;
-      this.rowData = {...data};
+      this.rowData = { ...data };
     },
     // 订单编辑确认
     saveWaitBillOrder(data) {
       console.log(data, "提交的订单");
       // this.orderNos = data.replace(/[，\n]/g, ",").split(",");
-      this.orderNos = [...new Set(data.replace(/[，\n]/g, ",").split(","))].join(",");
+      this.orderNos = [
+        ...new Set(data.replace(/[，\n]/g, ",").split(","))
+      ].join(",");
       this.rowData.orders = this.orderNos;
       this.$message.warning("订单提交需要些时间，耐心等待");
       saveOrderDataApi(this.rowData).then(res => {
@@ -483,15 +486,26 @@ export default {
       });
     },
     // 售后跳转
-    toOrderDetial(data){
+    toOrderDetial(data) {
       console.log(data, "售后跳转");
       this.$router.push({
         path: "/afterSalesManage/afterSales/index",
-        query: {
-          
-        }
+        query: {}
       });
     },
+    // 复制订单
+    copyOrder(data) {
+      const orderInfo = data;
+      // const orderInfo = data.split(',').map(field => field.trim()).join('\n'); 复制出以换行符分割的字符串
+      navigator.clipboard
+        .writeText(orderInfo)
+        .then(() => {
+          this.$message.success("复制成功");
+        })
+        .catch(err => {
+          this.$message.error("复制失败: " + err);
+        });
+    }
   },
   mounted() {
     this.getList();
