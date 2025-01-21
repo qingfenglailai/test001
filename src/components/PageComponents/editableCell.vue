@@ -151,5 +151,8 @@ export default {
 .cellspan-p{
   width: 100%;
   min-height: 25px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

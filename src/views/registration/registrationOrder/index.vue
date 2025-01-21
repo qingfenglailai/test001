@@ -18,6 +18,7 @@
         </el-calendar>
       </el-col>
       <el-col :span="18">
+        <!-- 查询表单 -->
         <el-form
           :model="queryParams"
           ref="queryFormRef"
@@ -63,7 +64,7 @@
               ></el-date-picker>
             </div>
           </el-form-item>
-          <el-form-item label="备注" prop="">
+          <el-form-item label="备注" prop="remark">
             <el-input
               style="width: 180px"
               size="small"
@@ -100,6 +101,7 @@
           :data="tableData"
           ref="mainTableRef"
           :height="tableHeight"
+          style="max-height: 600px"
         >
           <el-table-column
             label="日期"
@@ -133,7 +135,7 @@
           >
             <template slot-scope="{ row }">
               <span style="display: inline-block; min-width: 90px"
-                >订单数: {{ row.number }}
+                >订单数: {{ row.orderNum }}
               </span>
               <span>
                 <i
@@ -156,8 +158,8 @@
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-              <el-link type="primary">
-                <span>售后数量</span>: {{ row.afterNum }}</el-link
+              <el-link type="primary" @click="toOrderDetial(row)">
+                <span>售后数</span>: {{ row.afterSaleNum }}</el-link
               >
             </template>
           </el-table-column>
@@ -315,8 +317,9 @@ export default {
       tableDataNew: [],
       tableHeight: 600,
       waitBillOrderDialogData: {
-        show: false
+        show: false,
       },
+      rowData: {},
     };
   },
   methods: {
@@ -388,18 +391,25 @@ export default {
     },
     // 操作組確認
     oprateConfirmHandle(data) {
-      const params = {
-        id: data.id,
-        opConfirmFlag: data.opConfirmFlag
-      };
-      opConfirmApi(params).then(res => {
-        if(data.opConfirmFlag){
-          this.$message.success("订单已确认");
-        } else {
-          this.$message.success("订单确认已取消");
-        }
-        this.getList();
-      });
+      if (!data.id) {
+        return this.$message.success("请先保存数据");
+      } else {
+        const params = {
+          id: data.id,
+          opConfirmFlag: data.opConfirmFlag
+        };
+        opConfirmApi(params).then(res => {
+          if (data.opConfirmFlag) {
+            this.$message.success("订单已确认");
+            syncSaleOrderNumApi({ id: params.id }).then(res => {
+              console.log(res.data, "同步銷售單號");
+            });
+          } else {
+            this.$message.success("订单确认已取消");
+          }
+          this.getList();
+        });
+      }
     },
     // 財務確認
     accountConfirmHandle(data) {
@@ -408,7 +418,7 @@ export default {
         financeConfirmFlag: data.financeConfirmFlag
       };
       financeConfirmApi(params).then(res => {
-        if(data.financeConfirmFlag){
+        if (data.financeConfirmFlag) {
           this.$message.success("财务已确认");
         } else {
           this.$message.success("财务确认已取消");
@@ -418,17 +428,22 @@ export default {
     },
     editOrder(data) {
       this.waitBillOrderDialogData.show = true;
-      console.log(data, "编辑数据");
+      this.rowData = {...data};
     },
     // 订单编辑确认
     saveWaitBillOrder(data) {
-      console.log(data, "吃什么呢");
-      this.orderNos = data.replace(/[，\n]/g, ",").split(",");
-      this.$message.warning("需要些时间，耐心等待");
-
-      //   this.waitBillOrderDialogData.show = false;
-      //   this.orderNos = "";
-      //   this.$refs.waitBillOrderDialogRefs.closeLoading();
+      console.log(data, "提交的订单");
+      // this.orderNos = data.replace(/[，\n]/g, ",").split(",");
+      this.orderNos = [...new Set(data.replace(/[，\n]/g, ",").split(","))].join(",");
+      this.rowData.orders = this.orderNos;
+      this.$message.warning("订单提交需要些时间，耐心等待");
+      saveOrderDataApi(this.rowData).then(res => {
+        this.$message.success("订单提交成功");
+        this.waitBillOrderDialogData.show = false;
+        this.orderNos = "";
+        this.$refs.waitBillOrderDialogRefs.closeLoading();
+        this.getList();
+      });
     },
     // 表格编辑客户
     handleChBlur(info, rowItem) {
@@ -466,7 +481,17 @@ export default {
         this.$message.success("保存成功");
         this.getList();
       });
-    }
+    },
+    // 售后跳转
+    toOrderDetial(data){
+      console.log(data, "售后跳转");
+      this.$router.push({
+        path: "/afterSalesManage/afterSales/index",
+        query: {
+          
+        }
+      });
+    },
   },
   mounted() {
     this.getList();
