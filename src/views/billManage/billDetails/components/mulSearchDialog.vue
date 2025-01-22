@@ -24,9 +24,7 @@
         >
         <p v-show="mulTitle === '待出账订单'">
           订单数:
-          {{
-            formData.textareaVal ? formData.textareaVal.split(",").length : "0"
-          }}
+          {{computeOrderNum}}
         </p>
       </el-form-item>
     </el-form>
@@ -64,6 +62,18 @@ export default {
         textareaVal: ""
       }
     };
+  },
+  computed: {
+    computeOrderNum() {
+      if (this.formData.textareaVal) {
+        // // 假设订单号用换行或逗号分隔
+        // return this.formData.textareaVal.split(/[\n,]+/).filter(order => order.trim()).length;
+        const orders = this.formData.textareaVal.split(/[\n,]+/).map(order => order.trim()).filter(order => order);
+        const uniqueOrders = new Set(orders);
+        return uniqueOrders.size;
+      }
+      return 0;
+    }
   },
   mounted() {
     this.cloneFormData = this._.cloneDeep(this.formData);
