@@ -160,7 +160,7 @@
           >
             <template slot-scope="{ row }">
               <el-link type="primary" @click="toOrderDetial(row)">
-                <span>售后数</span>: {{ row.afterSaleNum }}</el-link
+                <span v-show="row.id">售后数:</span> {{ row.afterSaleNum }}</el-link
               >
             </template>
           </el-table-column>
@@ -306,7 +306,7 @@ export default {
       queryParams: {
         opDate: moment(new Date().getTime()).format("YYYY-MM-DD"),
         current: 1,
-        size: 12,
+        size: 10,
         cusCode: "",
         dtBegin: "",
         dtEnd: "",
@@ -403,7 +403,6 @@ export default {
           if (data.opConfirmFlag) {
             this.$message.success("订单已确认");
             syncSaleOrderNumApi({ id: params.id }).then(res => {
-              console.log(res.data, "同步銷售單號");
             });
           } else {
             this.$message.success("订单确认已取消");
@@ -487,11 +486,13 @@ export default {
     },
     // 售后跳转
     toOrderDetial(data) {
-      console.log(data.afterSaleOrders, "售后跳转");
-      // this.$router.push({
-      //   path: "/afterSalesManage/afterSales/index",
-      //   query: {}
-      // });
+      const afterSaleOrders = data.afterSaleOrders
+      this.$router.push({
+        path: "/afterSalesManage/afterSales/index",
+        query: {
+          afterSaleOrders
+        }
+      });
     },
     // 复制订单
     copyOrder(data) {

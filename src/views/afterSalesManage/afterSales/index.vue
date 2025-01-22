@@ -1839,6 +1839,7 @@ import uploadAfterSalesJST
   from "@/views/afterSalesManage/components/uploadAfterSalesJST.vue";
 import ScrollPane
   from "@/layout/components/TagsView/ScrollPane.vue";
+import { log } from "mathjs";
 
 // import NProgress from 'nprogress'
 // import 'nprogress/nprogress.css'
@@ -3421,6 +3422,17 @@ export default {
         }
       },
       deep: true,
+      immediate: true
+    },
+    $route:{
+      handler(newVal, oldVal) {
+        if (newVal.query.afterSaleOrders) {
+          this.queryParams.codeType = 'afterSaleOrderNo';
+          this.queryParams.codeValue = newVal.query.afterSaleOrders;
+          this.isSeniorFlg = false;
+          this.handleQuery();
+        }
+      },
       immediate: true
     }
   },
