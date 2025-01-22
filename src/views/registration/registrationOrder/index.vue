@@ -274,6 +274,7 @@
     <!-- 訂單編輯框 -->
     <MulSearchDialog
       mulTitle="待出账订单"
+      :dataObjF = "waitBillOrderDialogData.orderData"
       ref="waitBillOrderDialogRefs"
       :show.sync="waitBillOrderDialogData.show"
       @save="saveWaitBillOrder"
@@ -318,7 +319,8 @@ export default {
       tableDataNew: [],
       tableHeight: 600,
       waitBillOrderDialogData: {
-        show: false
+        show: false,
+        orderData: {}
       },
       rowData: {}
     };
@@ -428,6 +430,11 @@ export default {
     },
     editOrder(data) {
       this.waitBillOrderDialogData.show = true;
+      if('id' in data){
+        this.waitBillOrderDialogData.orderData = data;
+      } else {
+        this.waitBillOrderDialogData.orderData = {};
+      }
       this.rowData = { ...data };
     },
     // 订单编辑确认
@@ -439,6 +446,9 @@ export default {
       ].join(",");
       this.rowData.orders = this.orderNos;
       this.$message.warning("订单提交需要些时间，耐心等待");
+      if (!this.rowData.cusCode) {
+        return this.$message.warning("客户不能为空");
+      }
       saveOrderDataApi(this.rowData).then(res => {
         this.$message.success("订单提交成功");
         this.waitBillOrderDialogData.show = false;
