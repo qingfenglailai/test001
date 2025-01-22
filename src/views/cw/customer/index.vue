@@ -1779,11 +1779,18 @@ export default {
 
     // 所有店铺列表中根据JST编号查询名称
     handleDpBlur(info, rowItem) {
-      getCodeNameByShopId({ shopId: info }).then(res => {
-        rowItem.codeName = res.data;
-        rowItem.shopId = info;
-        this.$message.success("查询成功");
-      });
+      if(info && info !== '/'){
+        this.loading = true;
+        getCodeNameByShopId({ shopId: info }).then(res => {
+          rowItem.codeName = res.data;
+          rowItem.shopId = info;
+          this.loading = false;
+          this.$message.success("查询成功");
+        }).catch(err=>{
+          this.loading = false;
+        });
+
+      }
     },
     handleDpConfirm(info, rowItem) {
       let params = {
