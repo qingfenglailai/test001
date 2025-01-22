@@ -487,11 +487,11 @@ export default {
     },
     // 售后跳转
     toOrderDetial(data) {
-      console.log(data, "售后跳转");
-      this.$router.push({
-        path: "/afterSalesManage/afterSales/index",
-        query: {}
-      });
+      console.log(data.afterSaleOrders, "售后跳转");
+      // this.$router.push({
+      //   path: "/afterSalesManage/afterSales/index",
+      //   query: {}
+      // });
     },
     // 复制订单
     copyOrder(data) {
