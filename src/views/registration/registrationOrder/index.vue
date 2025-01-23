@@ -8,11 +8,11 @@
         <el-calendar v-model="queryParams.opDate">
           <template slot="dateCell" slot-scope="{ data }">
             <p
-              :class="data.isSelected ? 'is-selected' : ''"
+              class="calendar-day"
               @click="handleDateSelect(data)"
             >
               <!-- {{ data.day.split("-").slice(1).join("-") }} -->
-              {{ parseInt(data.day.split("-")[2], 10) }}
+             <span :class="data.isSelected ? 'is-selected' : ''">{{ parseInt(data.day.split("-")[2], 10) }}</span> 
             </p>
           </template>
         </el-calendar>
@@ -546,5 +546,23 @@ export default {
 <style lang="scss" scoped>
 ::v-deep .el-table .cell {
   line-height: 32px;
+}
+.calendar-day {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  margin: 0 auto;
+}
+.is-selected{
+  color: #fff;
+  display: inline-block;
+  width: 30px;
+  height: 30px;
+  border-radius: 100%;
+  background-color: #1989FA;
+  text-align: center;
+  line-height: 30px;
+  transition: background-color 0.7s ease;
 }
 </style>
