@@ -1,0 +1,168 @@
+<!--账单明细批量修改-->
+<template>
+  <el-dialog
+    :title="modelInfo.title"
+    :visible="show"
+    :before-close="handleCancel"
+    :width="modelInfo.width"
+  >
+    <el-form
+      ref="form"
+      :model="formData"
+      label-width="80px"
+    >
+      <el-form-item label="产品费:" prop="productCost">
+        <el-input
+          placeholder="请输入产品费"
+          clearable
+          class="no-spinner width100"
+          @input="handleInput($event, 'productCost')"
+          v-model="formData.productCost"
+        ></el-input>
+      </el-form-item>
+      <el-form-item label="打包费:" prop="packingCost">
+        <el-input
+          placeholder="请输入打包费"
+          class="no-spinner width100"
+          clearable
+          @input="handleInput($event, 'packingCost')"
+          v-model="formData.packingCost"
+        ></el-input>
+      </el-form-item>
+      <el-form-item label="定制费:" prop="customizedCost">
+        <el-input
+          placeholder="请输入定制费"
+          class="no-spinner width100"
+          @input="handleInput($event, 'customizedCost')"
+          clearable
+          v-model="formData.customizedCost"
+        ></el-input>
+      </el-form-item>
+      <el-form-item label="运费利率:" prop="shippingCost">
+        <el-input
+          placeholder="请输入运费利率"
+          class="no-spinner width100"
+          clearable
+          @input="handleInput($event, 'shippingCost')"
+          v-model="formData.shippingCost"
+        >
+          <template slot="append">%</template>
+        </el-input>
+      </el-form-item>
+      <el-form-item label="发货方式:" prop="shippingMethod">
+        <el-select v-model="formData.shippingMethod" clearable multiple collapse-tags
+                   filterable class="width100" placeholder="请选择发货方式">
+          <el-option
+            v-for="item in shippingOptions"
+            :key="item.id"
+            :label="item.smNameCn + '(' + item.smCode + ')'"
+            :value="item.smCode"
+          />
+        </el-select>
+      </el-form-item>
+    </el-form>
+    <div slot="footer">
+      <el-button  size="mini" @click="handleCancel">取消</el-button>
+      <el-button type="primary" size="mini" @click="handleConfirm">确认</el-button>
+    </div>
+  </el-dialog>
+</template>
+<script>
+import {
+  listShippingMethodApi
+} from "@/api/pub/pubApi";
+import {batchUpdate} from "@/api/billManage/billDetails";
+export default {
+  name: "batchModify",
+  props: {
+    show:{
+      type: Boolean,
+      default: false
+    },
+    paramsInfo:{
+      type: Object,
+      default: null,
+    }
+  },
+
+  data(){
+    return {
+      modelInfo:{
+        title: '批量修改',
+        width: '600px'
+      },
+      shippingOptions:[], // 发货方式list
+      formData:{
+        productCost: '', //产品费
+        packingCost: '', //打包费
+        customizedCost: '', //定制费
+        shippingCost: '', //运费利率
+        shippingMethod: [], // 发货方式
+      },
+      rules:{
+        productCost: [
+          { required: true, message: "请输入产品费", trigger: "blur" },
+        ],
+        packingCost: [
+          { required: true, message: "请输入打包费", trigger: "blur" },
+        ],
+      }
+    }
+  },
+  watch: {
+    show(val) {
+      if (val) {
+        this.getShipMethodOptions();
+        Object.keys(this.formData).forEach(key => {
+          const objParams = ['shippingMethod'];
+          if(objParams.includes(key)){
+            this.formData[key] = [];
+          }else {
+            this.formData[key] = '';
+          }
+        })
+      }
+    },
+  },
+  methods:{
+    // 获取渠道列表
+    getShipMethodOptions(){
+      listShippingMethodApi().then(res => {
+        this.shippingOptions = res.data;
+      })
+    },
+    handleInput(value, keys) {
+      // 使用正则表达式检查输入是否为数字或小数点
+      const regex = /^[0-9.]*$/;
+      if (regex.test(value)) {
+        this.formData[keys] = value;
+      } else {
+        this.formData[keys] = '';
+      }
+    },
+    handleCancel(){
+      this.$emit('handleClose', false)
+    },
+    handleConfirm(){
+      if(this.paramsInfo){
+        let params = {
+          query: this.paramsInfo,
+          ...this.formData
+        }
+        batchUpdate(params).then(res=>{
+          this.$message.success('修改成功');
+          this.$emit('handleClose', true)
+        })
+        // console.log(params, 'params');
+
+      }
+    },
+  }
+};
+</script>
+
+<style
+  scoped
+  lang="scss">
+
+</style>
