@@ -85,3 +85,12 @@ export function updateBillListApi(data) {
     data:data
   })
 }
+
+// 点击客户获取当天该客户待提交的订单
+export function getCusBillOrderApi(data) {
+  return request({
+    url: '/system/operateRegistration/getCusOrders',
+    method: 'post',
+    data:data
+  })
+}

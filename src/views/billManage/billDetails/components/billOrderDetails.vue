@@ -16,6 +16,7 @@
           collapse-tags
           filterable
           size="small"
+          @change="getCusOrders"
         >
           <el-option
             v-for="item in merchantOptions"
@@ -981,13 +982,14 @@ import {
   createBillApi,
   exportBillApi,
   updateBillListApi,
-  updateOrderApi
+  updateOrderApi,
+  getCusBillOrderApi
 } from "@/api/billManage/billDetails";
 import {
   listMerchantApi,
   listStoreApi,
   listShipTplApi,
-  listShippingMethodApi
+  listShippingMethodApi,
 } from "@/api/pub/pubApi";
 import SyncOrdersDialog from "./syncOrdersDialog";
 import CreateBillDialog from "./createBillDialog";
@@ -1522,6 +1524,18 @@ export default {
         this.tableHeight = `calc(100vh - ${323 + hnum}px)`;
         this.$refs.mainTableRef.doLayout();
       });
+    },
+    // 选择客户后获取该客户当天待出账的订单
+    getCusOrders(row) {
+      console.log(row.length ==1, "选择的客户么");
+      if (row.length == 1) {
+        getCusBillOrderApi({cusIds:row}).then(res => {
+          console.log(res.data, "获取客户当天待出账的订单");
+          this.queryParams.orderNoType = "1";
+          this.queryParams.number = res.data;
+          this.handleQuery();
+        });
+      }
     }
   },
 
