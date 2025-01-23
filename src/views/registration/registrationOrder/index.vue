@@ -160,7 +160,8 @@
           >
             <template slot-scope="{ row }">
               <el-link type="primary" @click="toOrderDetial(row)">
-                <span v-show="row.id">售后数:</span> {{ row.afterSaleNum }}</el-link
+                <span v-show="row.id">售后数:</span>
+                {{ row.afterSaleNum }}</el-link
               >
             </template>
           </el-table-column>
@@ -274,7 +275,7 @@
     <!-- 訂單編輯框 -->
     <MulSearchDialog
       mulTitle="待出账订单"
-      :dataObjF = "waitBillOrderDialogData.orderData"
+      :dataObjF="waitBillOrderDialogData.orderData"
       ref="waitBillOrderDialogRefs"
       :show.sync="waitBillOrderDialogData.show"
       @save="saveWaitBillOrder"
@@ -411,7 +412,6 @@ export default {
             this.$message.success("订单确认已取消");
             this.getList();
           }
-          
         });
       }
     },
@@ -432,7 +432,7 @@ export default {
     },
     editOrder(data) {
       this.waitBillOrderDialogData.show = true;
-      if('id' in data){
+      if ("id" in data) {
         this.waitBillOrderDialogData.orderData = data;
       } else {
         this.waitBillOrderDialogData.orderData = {};
@@ -498,7 +498,7 @@ export default {
     },
     // 售后跳转
     toOrderDetial(data) {
-      const afterSaleOrders = data.afterSaleOrders
+      const afterSaleOrders = data.afterSaleOrders;
       this.$router.push({
         path: "/afterSalesManage/afterSales/index",
         query: {
@@ -510,14 +510,29 @@ export default {
     copyOrder(data) {
       const orderInfo = data;
       // const orderInfo = data.split(',').map(field => field.trim()).join('\n'); 复制出以换行符分割的字符串
-      navigator.clipboard
-        .writeText(orderInfo)
-        .then(() => {
-          this.$message.success("复制成功");
-        })
-        .catch(err => {
-          this.$message.error("复制失败: " + err);
-        });
+      if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard
+          .writeText(orderInfo)
+          .then(() => {
+            this.$message.success("复制成功");
+          })
+          .catch(err => {
+            this.$message.error("复制失败: " + err);
+          });
+      } else {
+        const textArea = document.createElement("textarea");
+        textArea.value = orderInfo;
+        document.body.appendChild(textArea);
+        textArea.select();
+        try {
+        document.execCommand('copy');
+        this.$message.success('复制成功');
+      } catch (err) {
+        this.$message.error('复制失败: ' + err);
+      } finally {
+        document.body.removeChild(textArea);
+      }
+      }
     }
   },
   mounted() {
