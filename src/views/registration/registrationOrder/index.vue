@@ -405,11 +405,13 @@ export default {
           if (data.opConfirmFlag) {
             this.$message.success("订单已确认");
             syncSaleOrderNumApi({ id: params.id }).then(res => {
+              this.getList();
             });
           } else {
             this.$message.success("订单确认已取消");
+            this.getList();
           }
-          this.getList();
+          
         });
       }
     },
