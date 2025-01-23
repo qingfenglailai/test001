@@ -94,3 +94,12 @@ export function getCusBillOrderApi(data) {
     data:data
   })
 }
+
+// 批量修改
+export function batchUpdate(data) {
+  return request({
+    url: '/admin/billOrder/batchUpdate',
+    method: 'post',
+    data:data
+  })
+}

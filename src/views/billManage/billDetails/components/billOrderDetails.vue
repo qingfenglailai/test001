@@ -362,6 +362,7 @@
         <el-button type="primary" plain size="mini" @click="exportBill"
           >导出</el-button
         >
+        <el-button type="primary" plain size="mini" @click="handleBatchModify">批量修改</el-button>
       </div>
       <!-- 列表切换 -->
       <el-tabs v-model="activeName" @tab-click="handleClick">
@@ -967,6 +968,11 @@
       :show.sync="updateOrderDialogData.show"
       @save="saveUpdateOrder"
     ></MulSearchDialog>
+    <!--批量修改 -->
+    <batchModify :show="batchModifyInfo.show"
+                 :paramsInfo="batchModifyInfo.formInfo"
+                 @handleClose="batchModifyClose"></batchModify>
+
   </div>
 </template>
 
@@ -994,13 +1000,15 @@ import {
 import SyncOrdersDialog from "./syncOrdersDialog";
 import CreateBillDialog from "./createBillDialog";
 import MulSearchDialog from "./mulSearchDialog";
+import batchModify from "./batchModify.vue";
 import { handleTableLRMove } from "@/utils/index";
 // import VirtualList from 'vue-virtual-scroll-list';
 export default {
   components: {
     SyncOrdersDialog,
     CreateBillDialog,
-    MulSearchDialog
+    MulSearchDialog,
+    batchModify
     // VirtualList
   },
   data() {
@@ -1084,7 +1092,11 @@ export default {
       },
       placeholderVal: "回车Enter批量搜索",
       orderNos: [],
-      ids: []
+      ids: [],
+      batchModifyInfo:{
+        show: false,
+        formInfo: null
+      },
     };
   },
   methods: {
@@ -1536,7 +1548,37 @@ export default {
           this.handleQuery();
         });
       }
-    }
+    },
+    // 批量修改报价
+    handleBatchModify(){
+      const params = Object.assign({}, this.queryParams);
+      for (const key in params) {
+        if (params[key] == "") {
+          delete params[key];
+        }
+      }
+      const excludeFields = ["current", "size", "orderNoType", "timeType"];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (this.multipleSelection.length == 0 && !result) {
+        this.$message.warning("请选择批量修改订单");
+        return;
+      }
+      this.batchModifyInfo.show = true;
+      let billParams =
+        this.multipleSelection == ""
+          ? params
+          : { ids: this.multipleSelection.split(",") };
+      this.batchModifyInfo.formInfo = billParams;
+    },
+    batchModifyClose(isFlg){
+      this.batchModifyInfo.show = false;
+      this.batchModifyInfo.formInfo = null;
+      // isflg = true 执行getlist
+      if(isFlg){
+        this.getList();
+      }
+    },
+
   },
 
   mounted() {
