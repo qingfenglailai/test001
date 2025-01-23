@@ -363,7 +363,7 @@ export default {
     // 日期點擊事件
     handleDateSelect(day) {
       this.queryParams.opDate = day.day;
-      this.getList();
+      this.handleQuery();
     },
     // 新增數據
     addOrderData() {
@@ -525,13 +525,13 @@ export default {
         document.body.appendChild(textArea);
         textArea.select();
         try {
-        document.execCommand('copy');
-        this.$message.success('复制成功');
-      } catch (err) {
-        this.$message.error('复制失败: ' + err);
-      } finally {
-        document.body.removeChild(textArea);
-      }
+          document.execCommand("copy");
+          this.$message.success("复制成功");
+        } catch (err) {
+          this.$message.error("复制失败: " + err);
+        } finally {
+          document.body.removeChild(textArea);
+        }
       }
     }
   },
