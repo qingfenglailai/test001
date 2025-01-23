@@ -68,7 +68,8 @@ export default {
       if (this.formData.textareaVal) {
         // // 假设订单号用换行或逗号分隔
         // return this.formData.textareaVal.split(/[\n,]+/).filter(order => order.trim()).length;
-        const orders = this.formData.textareaVal.split(/[\n,]+/).map(order => order.trim()).filter(order => order);
+        const cleanedText = this.formData.textareaVal.replace(/，/g, ',');
+        const orders = cleanedText.split(/[\n,]+/).map(order => order.trim()).filter(order => order);
         const uniqueOrders = new Set(orders);
         return uniqueOrders.size;
       }
