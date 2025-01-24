@@ -388,7 +388,8 @@ export default {
         }
         if (!m.otherFee) {
           this.msgError("其他费用不能为空");
-          return false;
+          m.otherFee = 0;
+          // return false;
         }
         if (parseFloat(m.weightBegin) > parseFloat(m.weightEnd)) {
           this.msgError("开始重量不能大于结束重量");

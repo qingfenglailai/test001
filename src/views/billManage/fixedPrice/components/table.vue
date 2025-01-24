@@ -41,6 +41,14 @@
       </el-table-column>
       <el-table-column label="客户" prop="cusName" min-width="140px" show-overflow-tooltip>
       </el-table-column>
+      <el-table-column label="客户平均利润率" align="center" prop="totalCost" width="140">
+        <template slot-scope="scope">
+          {{ parseFloat(scope.row.perProfit).toFixed(2) }} %<br/>
+          <el-link type="primary" @click="showProfit(scope.row.cusId)">各国平均</el-link>
+        </template>
+      </el-table-column>
+      <el-table-column label="状态" prop="costStatusText" min-width="70px" show-overflow-tooltip>
+      </el-table-column>
       <el-table-column label="商品信息" prop="productInfo" min-width="140px" show-overflow-tooltip>
         <template slot-scope="scope">
           <span v-html="productShow(scope)"></span>
@@ -189,8 +197,12 @@
             <div v-else>
               <p>{{ scope.row.shippingCost }}
                 <span class="afterChange" v-if="scope.row.shippingCostChange!=null && scope.row.shippingCost != scope.row.shippingCostChange">改为：{{ scope.row.shippingCostChange }}</span></p>
-              <p v-if="scope.row.shippingCostChange==null">{{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfit }} %) / {{ scope.row.rate }}</p>
-              <p v-if="scope.row.shippingCostChange!=null">{{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfitChange==null?scope.row.shippingCostProfit:scope.row.shippingCostProfitChange }} %) / {{ scope.row.rate }}</p>
+              <p v-if="scope.row.shippingCostChange==null">
+                {{ scope.row.shippingCostCalc }} * (1 + {{ (scope.row.shippingCostProfit == null ? 'NULL':scope.row.shippingCostProfit) }} %) / {{ scope.row.rate }}
+              </p>
+              <p v-if="scope.row.shippingCostChange!=null">
+                {{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfitChange==null?(scope.row.shippingCostProfit == null ? 'NULL':scope.row.shippingCostProfit):(scope.row.shippingCostProfitChange==null?'NULL':scope.row.shippingCostProfitChange) }} %) / {{ scope.row.rate }}
+              </p>
               <!-- <p>
                 利润率：
                 <span>{{ scope.row.shippingCostProfit }} %
@@ -208,15 +220,9 @@
           <el-input v-if="scope.row.isEditing" size="mini" style="width: 80px;text-align: center!important;"
                   v-model="editInfo.shippingCostProfit" type="number" @input="updateShippingCost(scope.row)"
                   @blur="updateShippingCost(scope.row)"></el-input>
-                <span v-else>{{ scope.row.shippingCostProfit }}</span>
+                <span v-else>{{ (scope.row.shippingCostProfit == null ? 'NULL':scope.row.shippingCostProfit) }}</span>
                 <span>%</span>
-          <span class="afterChange" v-if="scope.row.shippingCostProfitChange!=null"> 改为：{{ scope.row.shippingCostProfitChange }} %</span></span>
-        </template>
-      </el-table-column>
-      <el-table-column label="客户平均利润率" align="center" prop="totalCost" width="140">
-        <template slot-scope="scope">
-          {{ parseFloat(scope.row.perProfit).toFixed(2) }} %<br/>
-          <el-link type="primary" @click="showProfit(scope.row.cusId)">各国平均</el-link>
+          <span class="afterChange" v-if="scope.row.shippingCostProfitChange!=null"> 改为：{{ scope.row.shippingCostProfitChange }} %</span>
         </template>
       </el-table-column>
       <el-table-column label="总费用" align="center" width="140" prop="totalCost">
@@ -238,8 +244,6 @@
           <p>{{scope.row.shipProfitPercent}} %</p>
         </template>
       </el-table-column> -->
-      <el-table-column label="状态" prop="costStatusText" min-width="70px" show-overflow-tooltip>
-      </el-table-column>
       <el-table-column label="修改人|修改时间" prop="gmtCreate" min-width="150px" show-overflow-tooltip>
         <template slot-scope="scope">
           <p>{{ scope.row.gmtModifyName }}</p>
@@ -325,7 +329,11 @@ import {
   systemCustomerCountryProfitList,exportCustomerTpl,updateCountryProfitApi
 } from "@/api/billManage/fixedPrice";
 import { getShipTplV3BySmCode, shipTplV3Calc } from "@/api/freight/shippingv3.js";
+import axios from 'axios';
+import { getToken } from '@/utils/auth'
 import _ from "lodash";
+const baseUrl = process.env.VUE_APP_BASE_API
+
 export default {
   name: "Table",
   components: {
@@ -374,7 +382,8 @@ export default {
       importTplList: [],
       ids: [],
       searchCondition: {},
-      countryProfitList: []
+      countryProfitList: [],
+      cusProfit: {}
     };
   },
   props: {
@@ -404,10 +413,10 @@ export default {
 
     updateCountryProfit(item){
       updateCountryProfitApi(item).then(resp => {
-              this.$message.success("更新成功！");
-            }).finally(() => {
-              // this.batchUpdateTplLoading = false;
-            });
+        this.$message.success("更新成功！");
+      }).finally(() => {
+        // this.batchUpdateTplLoading = false;
+      });
     },
     showProfit(cusId){
       systemCustomerCountryProfitList(cusId).then(response => {
@@ -707,6 +716,30 @@ export default {
       document.body.removeChild(a); //下载完成移除元素
       window.URL.revokeObjectURL(href); //释放掉blob对象
     },
+    resolveBlob(res) {
+        const aLink = document.createElement('a')
+        var blob = new Blob([res.data])
+        var ct = res.headers['content-type']
+        var fileName = decodeURI(ct.substring(0, ct.indexOf(';')))
+        aLink.href = URL.createObjectURL(blob)
+        aLink.setAttribute('download', fileName) // 设置下载文件名称
+        document.body.appendChild(aLink)
+        aLink.click()
+        document.body.appendChild(aLink)
+      },
+      downLoadZip(data) {
+        var url = baseUrl + '/system/fixedPrice/exportCustomer'
+        axios({
+          method: 'post',
+          url: url,
+          data,
+          timeout: 600000,
+          responseType: 'blob',
+          headers: { 'Token': getToken() }
+        }).then(res => {
+          this.resolveBlob(res)
+        })
+      },
     exportCustomerExcel() {
       var sc = this.$parent.$refs.searchComponent.searchParams;
       var ts = this.$refs['table'].selection;
@@ -741,19 +774,7 @@ export default {
     },
     async dtExportCustomer(query) {
       this.exportCustLoading = true;
-      const data = await exportCustomerTpl(query);
-      var name = "customer_data_price";
-      let blob = new Blob([data], {
-        type: 'text/html'
-      }); // 构造一个blob对象来处理数据，并设置文件类型
-      let a = document.createElement('a'); // 生成一个a标签
-      let href = window.URL.createObjectURL(blob); //创建下载的链接
-      a.href = href; //指定下载链接
-      a.download = name + '.html'//指定下载文件名
-      document.body.appendChild(a); //把a标签加到页面中
-      a.click(); //触发a标签下载
-      document.body.removeChild(a); //下载完成移除元素
-      window.URL.revokeObjectURL(href); //释放掉blob对象
+      this.downLoadZip(query);
       this.exportCustLoading = false;
     },
     calcTotal(row) {
