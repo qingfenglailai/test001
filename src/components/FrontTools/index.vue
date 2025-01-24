@@ -476,10 +476,13 @@ for(let i in tableDataParamsObj){
   }
   // await  _this.creatExcelByVue(tableDataParams)
   // ?x-oss-process=image/resize,不得>= 200w和h, 当域名为https://cdn.shopify.com/ 宽高配置用width&height
-  const proxyList = ['cdn.shopify.com'];
+  const proxyList = ['cdn.shopify.com', 'zjj29v5.eccang.com'];
   tableDataParams.forEach((e, i) => {
     let pclist = e.pic.split(',');
     pclist.forEach((e, i)=>{
+      if(e && e.includes('/noimg')){
+        e = '';
+      }
       const containsAny = proxyList.some(item => e.includes(item));
       if(e.indexOf('?') === -1){
         if(containsAny){
@@ -605,7 +608,7 @@ for(let i in tableDataParamsObj){
       }
 
       // 进行单元格合并字段
-      const mergeColumns = ['productInfo', 'pic','countryCode']; // pic图片因为是插入图片 所以其value 为空; 合并使用productInfo
+      const mergeColumns = ['productInfo', 'pic']; // pic图片因为是插入图片 所以其value 为空; 合并使用productInfo
       const mergeRows = {};
       const sheetAZ = [];
       worksheet.eachRow((row, rowNumber) => {
@@ -670,7 +673,7 @@ for(let i in tableDataParamsObj){
                 ext: { width: 150, height: 100 },
                 editAs: 'oneCell'
               });
-              console.log(rowIndex, start, 'zs');
+              // console.log(rowIndex, start, 'zs');
               // worksheet.addImage(imageId, `'${px + start}:${px + start}'`);
               for(let i = start; i <= ends; i++){
                 let celxy = letter + i;
@@ -704,7 +707,7 @@ for(let i in tableDataParamsObj){
               base64: cell.value,
               extension: 'png'
             });
-            console.log(colNumber, rowNumber, 'ct');
+            // console.log(colNumber, rowNumber, 'ct');
             worksheet.addImage(imageId, {
               tl: { col: colNumber  - 0.7, row: rowNumber - 0.8 },
               ext: { width: 150, height: 100 },
@@ -726,6 +729,7 @@ for(let i in tableDataParamsObj){
             let pxArr = us.split('_');
             let px = us.split('_')[pxArr.length - 1];
             // console.log(`'${px + start}:${px + ends}'`);
+            console.log(`'${px + start}:${px + ends}'`);
             worksheet.mergeCells(`'${px + start}:${px + ends}'`);
           })
         }

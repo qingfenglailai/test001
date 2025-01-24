@@ -38,19 +38,19 @@
           v-model="formData.customizedCost"
         ></el-input>
       </el-form-item>
-      <el-form-item label="运费利率:" prop="shippingCost">
+      <el-form-item label="运费利率:" prop="shippingCostProfitRate">
         <el-input
           placeholder="请输入运费利率"
           class="no-spinner width100"
           clearable
-          @input="handleInput($event, 'shippingCost')"
-          v-model="formData.shippingCost"
+          @input="handleInput($event, 'shippingCostProfitRate')"
+          v-model="formData.shippingCostProfitRate"
         >
           <template slot="append">%</template>
         </el-input>
       </el-form-item>
-      <el-form-item label="发货方式:" prop="shippingMethod">
-        <el-select v-model="formData.shippingMethod" clearable multiple collapse-tags
+      <el-form-item label="发货方式:" prop="shippingMethodCalc">
+        <el-select v-model="formData.shippingMethodCalc" clearable
                    filterable class="width100" placeholder="请选择发货方式">
           <el-option
             v-for="item in shippingOptions"
@@ -96,8 +96,8 @@ export default {
         productCost: '', //产品费
         packingCost: '', //打包费
         customizedCost: '', //定制费
-        shippingCost: '', //运费利率
-        shippingMethod: [], // 发货方式
+        shippingCostProfitRate: '', //运费利率
+        shippingMethodCalc: '', // 发货方式
       },
       rules:{
         productCost: [
@@ -114,12 +114,7 @@ export default {
       if (val) {
         this.getShipMethodOptions();
         Object.keys(this.formData).forEach(key => {
-          const objParams = ['shippingMethod'];
-          if(objParams.includes(key)){
-            this.formData[key] = [];
-          }else {
-            this.formData[key] = '';
-          }
+          this.formData[key] = '';
         })
       }
     },
@@ -149,7 +144,17 @@ export default {
           query: this.paramsInfo,
           ...this.formData
         }
-        batchUpdate(params).then(res=>{
+
+        const paramsNews = JSON.parse(JSON.stringify(params));
+        // 需要转number 类型
+        Object.keys(paramsNews).forEach(key => {
+          const sty = ['customizedCost', 'packingCost', 'productCost', 'shippingCostProfitRate'];
+          if(sty.includes(key)){
+            paramsNews[key] = Number(paramsNews[key]);
+          }
+        })
+
+        batchUpdate(paramsNews).then(res=>{
           this.$message.success('修改成功');
           this.$emit('handleClose', true)
         })
