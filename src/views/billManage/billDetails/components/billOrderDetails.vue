@@ -1539,7 +1539,6 @@ export default {
     },
     // 选择客户后获取该客户当天待出账的订单
     getCusOrders(row) {
-      console.log(row.length ==1, "选择的客户么");
       if (row.length == 1) {
         getCusBillOrderApi({cusIds:row}).then(res => {
           console.log(res.data, "获取客户当天待出账的订单");

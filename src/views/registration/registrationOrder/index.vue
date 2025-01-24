@@ -7,12 +7,10 @@
         </el-calendar> -->
         <el-calendar v-model="queryParams.opDate">
           <template slot="dateCell" slot-scope="{ data }">
-            <p
-              class="calendar-day"
-              @click="handleDateSelect(data)"
-            >
-              <!-- {{ data.day.split("-").slice(1).join("-") }} -->
-             <span :class="data.isSelected ? 'is-selected' : ''">{{ parseInt(data.day.split("-")[2], 10) }}</span> 
+            <p class="calendar-day" @click="handleDateSelect(data)">
+              <span :class="data.isSelected ? 'is-selected' : ''">{{
+                parseInt(data.day.split("-")[2], 10)
+              }}</span>
             </p>
           </template>
         </el-calendar>
@@ -155,7 +153,7 @@
             label="售后"
             align="center"
             prop="cusCode"
-            min-width="160"
+            min-width="150"
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
@@ -169,6 +167,7 @@
             label="备注1"
             align="center"
             prop="remark1"
+            min-width="160"
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
@@ -184,6 +183,7 @@
             label="备注2"
             align="center"
             prop="remark2"
+            min-width="160"
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
@@ -212,7 +212,7 @@
           <el-table-column
             label="操作组确认"
             align="center"
-            min-width="100"
+            min-width="85"
             prop="opConfirmFlag"
             :show-overflow-tooltip="true"
           >
@@ -225,7 +225,7 @@
           </el-table-column>
           <el-table-column
             label="财务组确认"
-            min-width="100"
+            min-width="85"
             align="center"
             prop="financeConfirmFlag"
             :show-overflow-tooltip="true"
@@ -326,6 +326,7 @@ export default {
       rowData: {}
     };
   },
+  computed: {},
   methods: {
     getList() {
       this.loading = true;
@@ -554,13 +555,13 @@ export default {
   height: 100%;
   margin: 0 auto;
 }
-.is-selected{
+.is-selected {
   color: #fff;
   display: inline-block;
   width: 30px;
   height: 30px;
   border-radius: 100%;
-  background-color: #1989FA;
+  background-color: #1989fa;
   text-align: center;
   line-height: 30px;
   transition: background-color 0.7s ease;
