@@ -188,7 +188,7 @@ import newMerchantDialog from "./components/newMerchantDialog";
 import Editor from '@/components/Editor';
 
 export default {
-  name: "MerchantAccess",
+  name: "MerchantList",
   components: {
     Editor,
     newMerchantDialog
