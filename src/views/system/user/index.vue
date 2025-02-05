@@ -330,7 +330,7 @@ import Treeselect from "@riophae/vue-treeselect";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 
 export default {
-  name: "User",
+  name: "UserManage",
   components: { Treeselect },
   data() {
     return {
