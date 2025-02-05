@@ -148,6 +148,7 @@ import { listAppRecommend, unPublishAppRecommend, publishAppRecommend, addAppRec
 import { getToken } from "@/utils/auth"
 
 export default {
+    name: 'AppRecommended',
     data () {
       return {
         uploadImgUrl: process.env.VUE_APP_BASE_API + '/admin/appRecommend/img',
