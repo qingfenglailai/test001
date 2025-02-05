@@ -71,6 +71,10 @@ export default {
       type: Boolean,
       default: false
     }, // 是否显示编辑按钮
+    isCopy:{
+      type: Boolean,
+      default: false
+    } // 输入框打开自动勾选内容
   },
 
   watch:{
@@ -93,6 +97,7 @@ export default {
   methods:{
     handleDbClick(){
       this.editable = true;
+      let _this = this;
       this.$nextTick(()=>{
         this.$refs.inputRef.focus();
         if(this.defaultTxt && !this.inputValue){
@@ -100,6 +105,28 @@ export default {
         }
         if(this.rowItemObj){
           this.oldResult = JSON.parse(JSON.stringify(this.rowItemObj));
+        }
+
+        // 如果开启了iscopy自动选中输入框内容并复制到剪贴板
+        if(this.isCopy){
+          this.$refs.inputRef.select();
+          if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard
+              .writeText(_this.$refs.inputRef.value)
+              .then(() => {
+                _this.$message.success("复制成功");
+              })
+              .catch(err => {
+                _this.$message.error("复制失败: " + err);
+              });
+          } else {
+            try {
+              document.execCommand("copy");
+              _this.$message.success("复制成功");
+            } catch (err) {
+              _this.$message.error("复制失败: " + err);
+            }
+          }
         }
 
       })
