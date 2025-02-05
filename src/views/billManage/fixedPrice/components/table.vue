@@ -335,7 +335,7 @@ import _ from "lodash";
 const baseUrl = process.env.VUE_APP_BASE_API
 
 export default {
-  name: "Table",
+  name: "SyncRecord",
   components: {
     ChangeFeeBatchDlg,
     ImportExcelDlg
