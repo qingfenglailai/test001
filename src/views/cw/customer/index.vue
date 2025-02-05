@@ -15,13 +15,28 @@
         />
       </el-form-item>
       <el-form-item label="客户代码" class="custom-form-item" prop="cusCode">
-        <el-input
+        <el-select
           v-model="queryParams.cusCode"
-          class="custom-form-item"
-          placeholder="请输入客户代码"
+          placeholder="请选择客户代码"
           clearable
+          collapse-tags
+          filterable
           size="small"
-        />
+        >
+          <el-option
+            v-for="item in merchantOptions"
+            :key="item.id"
+            :label="item.cusCode"
+            :value="item.cusCode"
+          />
+        </el-select>
+<!--        <el-input-->
+<!--          v-model="queryParams.cusCode"-->
+<!--          class="custom-form-item"-->
+<!--          placeholder="请输入客户代码"-->
+<!--          clearable-->
+<!--          size="small"-->
+<!--        />-->
       </el-form-item>
       <el-form-item label="来源" class="custom-form-item" prop="source">
         <el-input
@@ -1142,6 +1157,9 @@ import { shipTplV3GetAll } from "@/api/freight/shippingv3.js";
 import { deepClone } from "@/utils/index.js";
 import { listCountry } from "@/api/product/country";
 import { getListByScCode } from "@/api/business/shippingMethod";
+import {
+  listMerchantApi
+} from "@/api/pub/pubApi";
 export default {
   name: "Customer",
   components: { MerchantDialog, TagChoise, SelCustomerDialog, EditableCell },
@@ -1265,12 +1283,13 @@ export default {
       manQualityId: [],
       countryRateList: [], // 国家利润率
 
-      parentTableItem: null //
+      parentTableItem: null, //
+      merchantOptions: []
     };
   },
   created() {
     this.getList();
-
+    this.getMerchantOptions();
     this.getListCountry(); // 获取国家列表
     this.listShippingMethod(); // 获取国家列表
   },
@@ -1802,7 +1821,13 @@ export default {
         this.$message.success("绑定成功");
         this.choiseStore(this.parentTableItem);
       });
-    }
+    },
+    // 获取商户列表
+    getMerchantOptions() {
+      listMerchantApi().then(res => {
+        this.merchantOptions = res.data;
+      });
+    },
   }
 };
 </script>
