@@ -314,7 +314,7 @@ import InputNumber
   from "@/components/InputNumber/index.vue";
 
 export default {
-  name: "saleOrder",
+  name: "TaxRate",
   components: { InputNumber },
   data() {
     return {
