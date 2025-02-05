@@ -99,7 +99,7 @@ import OrderDetailDialog from './OrderDetailDialog';
 import MerchantDialog from './MerchantDialog';
 
 export default {
-  name: "tobeSubmitOrder",
+  name: "ErrorOrder",
   components: {
     Editor,
     OrderDetailDialog,

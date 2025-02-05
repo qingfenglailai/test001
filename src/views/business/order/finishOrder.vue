@@ -147,7 +147,7 @@ import OrderDetailDialog from './OrderDetailDialog';
 import MerchantDialog from './MerchantDialog';
 import OrderSettlement from "./components/OrderSettlementDialog.vue";
 export default {
-  name: "tobeSubmitOrder",
+  name: "FinishOrder",
   components: {
     // Editor,
     OrderDetailDialog,
