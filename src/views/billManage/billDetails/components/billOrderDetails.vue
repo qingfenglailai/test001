@@ -1100,6 +1100,12 @@ export default {
     };
   },
   methods: {
+    // 下拉回车事件
+    handleEntByKey(e){
+      e.stopPropagation();
+      console.log(e);
+    },
+
     getList() {
       const params = Object.assign({}, this.queryParams);
       // this.convertArraysToStrings(params)
@@ -1539,14 +1545,14 @@ export default {
     },
     // 选择客户后获取该客户当天待出账的订单
     getCusOrders(row) {
-      if (row.length == 1) {
-        getCusBillOrderApi({cusIds:row}).then(res => {
-          console.log(res.data, "获取客户当天待出账的订单");
-          this.queryParams.orderNoType = "1";
-          this.queryParams.number = res.data;
-          this.handleQuery();
-        });
-      }
+      // if (row.length == 1) {
+      //   getCusBillOrderApi({cusIds:row}).then(res => {
+      //     console.log(res.data, "获取客户当天待出账的订单");
+      //     this.queryParams.orderNoType = "1";
+      //     this.queryParams.number = res.data;
+      //     this.handleQuery();
+      //   });
+      // }
     },
     // 批量修改报价
     handleBatchModify(){

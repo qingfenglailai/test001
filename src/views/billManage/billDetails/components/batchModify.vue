@@ -49,9 +49,9 @@
           <template slot="append">%</template>
         </el-input>
       </el-form-item>
-      <el-form-item label="发货方式:" prop="shippingMethodCalc">
+      <el-form-item label="计费渠道:" prop="shippingMethodCalc">
         <el-select v-model="formData.shippingMethodCalc" clearable
-                   filterable class="width100" placeholder="请选择发货方式">
+                   filterable class="width100" placeholder="请选择计费渠道">
           <el-option
             v-for="item in shippingOptions"
             :key="item.id"

@@ -9,7 +9,7 @@
           <el-option :value="item.id" :label="item.cusCode" v-for="item in customerList" :key="item.id"></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="SKU编码">
+      <el-form-item label="商品信息">
         <el-input v-model="searchParams.sku" placeholder="回车批量搜索"
         clearable
           size="small"

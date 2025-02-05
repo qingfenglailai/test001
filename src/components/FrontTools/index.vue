@@ -477,6 +477,7 @@ for(let i in tableDataParamsObj){
   // await  _this.creatExcelByVue(tableDataParams)
   // ?x-oss-process=image/resize,不得>= 200w和h, 当域名为https://cdn.shopify.com/ 宽高配置用width&height
   const proxyList = ['cdn.shopify.com', 'zjj29v5.eccang.com'];
+  // console.log(tableDataParams, 'tableDataParams');
   tableDataParams.forEach((e, i) => {
     let pclist = e.pic.split(',');
     pclist.forEach((e, i)=>{
@@ -486,15 +487,15 @@ for(let i in tableDataParamsObj){
       const containsAny = proxyList.some(item => e.includes(item));
       if(e.indexOf('?') === -1){
         if(containsAny){
-          pclist[i] =  e + '?width=300&height300';
+          pclist[i] =  e?e + '?width=300&height300':'';
         }else{
-          pclist[i] =  e + '?x-oss-process=image/resize,m_pad,w_300,h_300';
+          pclist[i] =  e?e + '?x-oss-process=image/resize,m_pad,w_300,h_300':'';
         }
       }else {
         if(containsAny){
-          pclist[i] =  e.split('?')[0] + '?width=300&height300';
+          pclist[i] =  e?e.split('?')[0] + '?width=300&height300':'';
         }else{
-          pclist[i] =  e.split('?')[0] + '?x-oss-process=image/resize,m_pad,w_300,h_300';
+          pclist[i] =  e?e.split('?')[0] + '?x-oss-process=image/resize,m_pad,w_300,h_300':'';
         }
       }
     })
@@ -502,11 +503,12 @@ for(let i in tableDataParamsObj){
     let pclist2 = e.pic.split(';');
     _this.getImgs(pclist2, e);
   });
+
   const ctvData = tableDataParams;
   let t= setTimeout(()=>{
     clearTimeout(t);
     _this.creatExcelByVue(ctvData)
-  },200)
+  },400)
 }
 
         }else {
@@ -577,6 +579,21 @@ for(let i in tableDataParamsObj){
     },
     // vue 框架导出
     async creatExcelByVue(list){
+      const headerKeyByKey = {
+        "productInfo": "Product",
+        "pic": "Pic",
+        "currency": "Currency",
+        "productCost": "Product Price",
+        "customizedCost": "Customization Fee",
+        "packingCost": "Packing Fee",
+        "countryCode": "Shipping Country",
+        "smCode": "Shipping Channel",
+        "tax": "TAX",
+        "shippingCost": "Shipping Fee",
+        "totalCost": "Total Fee",
+        "gmtModified": "Modification"
+      };
+
       let _this = this;
       const workbook = new ExcelJS.Workbook();
       const worksheet = workbook.addWorksheet("Sheet1");
@@ -585,21 +602,31 @@ for(let i in tableDataParamsObj){
       // 获取特定行并设置行高
       let lengs = list.length; // 包含head_row 0, body_row
       const headData = [];
-      Object.keys(list[0]).forEach((key) => {
+      Object.keys(headerKeyByKey).forEach((key) => {
         headData.push({
-          header: key,
-          key: key,
-          width: 20
+          header: headerKeyByKey[key], // 展示内容
+          key: key, //映射键值
+          width: 20,
         })
       })
       worksheet.columns = headData;
-      list.forEach(obj=>{
+      const tableListRows = []; //表格插入数据
+      list.forEach((obj) => {
+        let item = {};
+        Object.keys(headerKeyByKey).forEach((keys)=>{
+          item[keys] = obj[keys];
+        })
+        tableListRows.push(item)
+      })
+      console.log(tableListRows);
+      tableListRows.forEach(obj=>{
         worksheet.addRow(obj);
       })
       for (let i = 0; i < (lengs + 1); i++) {
         if(i === 0){
-          const row = worksheet.getRow(i);
-          row.height = 25;
+          const row = worksheet.getRow(1);
+          row.font = {  size: 12, bold: true };
+          row.height = 40;
         }else {
           const row = worksheet.getRow((i + 1));
           row.height = 100;
@@ -608,7 +635,7 @@ for(let i in tableDataParamsObj){
       }
 
       // 进行单元格合并字段
-      const mergeColumns = ['productInfo', 'pic']; // pic图片因为是插入图片 所以其value 为空; 合并使用productInfo
+      const mergeColumns = ['productInfo', 'pic','currency','productCost', 'customizedCost', 'packingCost']; // pic图片因为是插入图片 所以其value 为空; 合并使用productInfo
       const mergeRows = {};
       const sheetAZ = [];
       worksheet.eachRow((row, rowNumber) => {
@@ -647,8 +674,8 @@ for(let i in tableDataParamsObj){
        sheetAZ: ['productInfo_C', 'pic_D']
 
        ****/
-      console.log(mergeRows, sheetAZ);
       let leterCellList = []; // 包含pic图片的cell集合
+      // console.log(mergeRows, sheetAZ, '合并');
       Object.keys(mergeRows).forEach(e=>{
         let arrs = mergeRows[e];
         if(arrs.length > 0){
@@ -660,20 +687,20 @@ for(let i in tableDataParamsObj){
             let letter = letterStr[letterStr.length - 1]
             if(str === 'pic'){
               let pzxy = us.split('_').pop() + start;
-              let px = us.split('_').pop();
+              // let px = us.split('_').pop();
               let cells = worksheet.getCell(pzxy);
-              let imageId = workbook.addImage({
-                base64: cells.value,
-                extension: 'png'
-              });
-             let rowIndex = cells._column._number;
-
-              worksheet.addImage(imageId, {
-                tl: { col: rowIndex  - 0.7, row: start  },
-                ext: { width: 150, height: 100 },
-                editAs: 'oneCell'
-              });
-              // console.log(rowIndex, start, 'zs');
+                if(cells.value){
+                  let imageId = workbook.addImage({
+                    base64: cells.value,
+                    extension: 'png'
+                  });
+                  let rowIndex = cells._column._number;
+                  worksheet.addImage(imageId, {
+                    tl: { col: rowIndex  - 0.7, row: start  },
+                    ext: { width: 150, height: 100 },
+                    editAs: 'oneCell'
+                  });
+                }
               // worksheet.addImage(imageId, `'${px + start}:${px + start}'`);
               for(let i = start; i <= ends; i++){
                 let celxy = letter + i;
@@ -687,7 +714,6 @@ for(let i in tableDataParamsObj){
         }
 
       })
-// return
       // excel 表格样式
       worksheet.eachRow((row, rowNumber) => {
         row.eachCell((cell, colNumber) => {
@@ -703,23 +729,25 @@ for(let i in tableDataParamsObj){
             right: { style: 'thin', color: { argb: 'F5B48C' } }
           };
           if(!leterCellList.includes(cell.address) && cell._column._key === 'pic' && rowNumber > 1){
-            let imageId = workbook.addImage({
-              base64: cell.value,
-              extension: 'png'
-            });
-            // console.log(colNumber, rowNumber, 'ct');
-            worksheet.addImage(imageId, {
-              tl: { col: colNumber  - 0.7, row: rowNumber - 0.8 },
-              ext: { width: 150, height: 100 },
-              editAs: 'oneCell'
-            });
-            cell.value = '';
+            if(cell.value){
+              let imageId = workbook.addImage({
+                base64: cell.value,
+                extension: 'png'
+              });
+              // console.log(colNumber, rowNumber, 'ct');
+              worksheet.addImage(imageId, {
+                tl: { col: colNumber  - 0.7, row: rowNumber - 0.8 },
+                ext: { width: 150, height: 100 },
+                editAs: 'oneCell'
+              });
+              cell.value = '';
+            }
 
           }
 
         });
       });
-      // 合并单元格
+      // // 合并单元格
       Object.keys(mergeRows).forEach(e=>{
         let arrs = mergeRows[e];
         if(arrs.length > 0){
@@ -729,12 +757,11 @@ for(let i in tableDataParamsObj){
             let pxArr = us.split('_');
             let px = us.split('_')[pxArr.length - 1];
             // console.log(`'${px + start}:${px + ends}'`);
-            console.log(`'${px + start}:${px + ends}'`);
             worksheet.mergeCells(`'${px + start}:${px + ends}'`);
           })
         }
       })
-// return
+
       // 导出 Excel 文件
       const buffer = await workbook.xlsx.writeBuffer();
       const blob = new Blob([buffer], { type: "application/octet-stream" });
@@ -772,18 +799,20 @@ for(let i in tableDataParamsObj){
       let images = [];
       let loadedCount = 0;
       list.forEach((url, index) => {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.src = url;
-        // document.getElementById('imgContainer').appendChild(img);
-        img.onload = () => {
-          images[index] = img;
-          loadedCount++;
-          if (loadedCount === list.length) {
-            // 所有图片加载完成后，合成图片
-            _this.combineImages(images, row);
-          }
-        };
+        if(url){
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.src = url;
+          // document.getElementById('imgContainer').appendChild(img);
+          img.onload = () => {
+            images[index] = img;
+            loadedCount++;
+            if (loadedCount === list.length) {
+              // 所有图片加载完成后，合成图片
+              _this.combineImages(images, row);
+            }
+          };
+        }
       });
 
     },
