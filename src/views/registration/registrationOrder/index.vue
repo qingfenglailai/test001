@@ -500,8 +500,14 @@ export default {
     // 售后跳转
     toOrderDetial(data) {
       const afterSaleOrders = data.afterSaleOrders;
+      if (data.afterSaleNum === 0) {
+        return this.$message.warning("该订单暂无售后单");
+      }
+      if (data.afterSaleNum == null) {
+        return this.$message.warning("请先订单确认");
+      }
       this.$router.push({
-        path: "/afterSalesManage/afterSales/index",
+        path: "/afterSalesManage/AfterSales",
         query: {
           afterSaleOrders
         }
