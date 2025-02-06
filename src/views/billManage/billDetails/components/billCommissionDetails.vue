@@ -18,6 +18,7 @@
           multiple
           filterable
           size="small"
+          @change="handleQuery"
         >
           <el-option
             v-for="item in merchantOptions"
@@ -36,6 +37,7 @@
           multiple
           filterable
           size="small"
+          @change="handleQuery"
         >
           <el-option
             v-for="item in merchantOptions"
@@ -78,6 +80,7 @@
               range-separator="-"
               start-placeholder="开始日期"
               end-placeholder="结束日期"
+              @change="handleQuery"
             ></el-date-picker>
           </el-col>
         </el-row>
@@ -91,6 +94,7 @@
           collapse-tags
           multiple
           clearable
+          @change="handleQuery"
         >
           <el-option
             v-for="item in billByOptions"
@@ -101,7 +105,7 @@
         </el-select>
       </el-form-item>
       <el-form-item label="账单批次号" label-width="90px">
-        <el-input sizi="small" v-model="queryParams.billGroupNo" placeholder="请输入账单批次号" />
+        <el-input sizi="small" v-model="queryParams.billGroupNo" placeholder="请输入账单批次号" @keyup.enter.native="handleQuery" />
       </el-form-item>
       <el-form-item>
         <el-button

@@ -22,9 +22,10 @@
 
     </div>
     <el-tabs v-model="costStatus" @tab-click="costStatusChange" ref="tabsRef">
-      <el-tab-pane label="全部" name="-1"></el-tab-pane>
+
       <el-tab-pane label="已确认" name="1"></el-tab-pane>
       <el-tab-pane label="待确认" name="0"></el-tab-pane>
+      <el-tab-pane label="全部" name="-1"></el-tab-pane>
       <el-tab-pane label="已失效" name="2"></el-tab-pane>
 
     </el-tabs>
@@ -369,7 +370,7 @@ export default {
         shipCalc: null
       },
       searchParams: {},
-      costStatus: "-1",
+      costStatus: "1",
       tableLoading: false,
       maxHeight: 100,
       tableData: [{}],

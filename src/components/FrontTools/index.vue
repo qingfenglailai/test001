@@ -43,6 +43,9 @@
     </el-upload>
     <button @click="readExcelFileUpload">转换 Excel 文件</button>
   </div>
+
+
+
 </div>
 </template>
 <script>
@@ -253,22 +256,22 @@ export default {
           width: 14
         },
         {
-          header: "税费(TAX_($1))",
+          header: "税费",
           key: 'TAX_($1)',
           width: 14
         },
         {
-          header: "税费(TAX)",
+          header: "税费",
           key: "TAX",
           width: 14
         },
         {
-          header: "税费TAX_Fee",
+          header: "税费",
           key: "TAX_Fee",
           width: 14
         },
         {
-          header: "运费(Shipping_Fee)",
+          header: "运费",
           key: "Shipping_Fee",
           width: 14
         }
@@ -618,7 +621,7 @@ for(let i in tableDataParamsObj){
         })
         tableListRows.push(item)
       })
-      console.log(tableListRows);
+      console.table(tableListRows);
       tableListRows.forEach(obj=>{
         worksheet.addRow(obj);
       })
@@ -845,6 +848,9 @@ for(let i in tableDataParamsObj){
       // 输出合成后的图片地址
       row.pic = combinedImageUrl;
     },
+
+
+
   }
 };
 </script>

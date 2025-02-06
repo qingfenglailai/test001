@@ -4,7 +4,7 @@
       <el-form-item label="客户">
         <el-select size="small" v-model="searchParams.cusIds"
                    class="inpsele-search-width"
-                   collapse-tags filterable multiple clearable>
+                   collapse-tags filterable multiple clearable @change="search">
           <el-option :value="item.id" :label="item.cusNickName" v-for="item in customerList" :key="item.id"></el-option>
         </el-select>
       </el-form-item>
@@ -30,12 +30,12 @@
             </el-dropdown>
           </el-col>
           <el-col :span="14">
-            <el-input v-model.trim="searchParams.name" style="width: 180px;" placeholder="请输入" clearable size="small" />
+            <el-input v-model.trim="searchParams.name" style="width: 180px;" placeholder="请输入" clearable size="small" @keyup.enter.native="search" />
           </el-col>
         </el-row>
       </el-form-item>
       <el-form-item label="类型">
-        <el-select size="small" v-model="searchParams.otType" clearable>
+        <el-select size="small" v-model="searchParams.otType" clearable @change="search">
           <el-option :value="item.value" :label="item.label" v-for="item in otTypeOptions"
             :key="item.value"></el-option>
         </el-select>
@@ -71,7 +71,7 @@
       <el-form-item label="对账财务"  label-width="80px">
         <el-select size="small" v-model="searchParams.balanceIds" filterable
                    class="inpsele-search-width"
-                   collapse-tags multiple clearable>
+                   collapse-tags multiple clearable @change="search">
           <el-option v-for="item in allUserList" :key="item.userId" :label="item.nickName" :value="item.userId"/>
         </el-select>
       </el-form-item>
@@ -443,12 +443,14 @@ export default {
       if (!res) {
         this.searchParams.dtEnd = "";
         this.searchParams.dtBegin = "";
+        this.search();
         return;
       }
       const [startDate, endDate] = res;
 
       this.searchParams.dtBegin = dayjs(startDate).format("YYYY-MM-DD");
       this.searchParams.dtEnd = dayjs(endDate).format("YYYY-MM-DD");
+      this.search();
     },
 
     filterSearchParams(searchParams) {

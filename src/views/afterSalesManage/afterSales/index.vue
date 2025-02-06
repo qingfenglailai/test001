@@ -17,6 +17,7 @@
           multiple
           filterable
           size="small"
+          @change="handleQuery"
         >
           <el-option
             v-for="item in merchantOptions"
@@ -33,11 +34,12 @@
           clearable
           size="small"
           filterable
-          multiple
+          multiple  collapse-tags
           remote
           reserve-keyword
           :remote-method="remoteMethod"
           :loading="storeLoading"
+          @change="handleQuery"
         >
           <el-option
             v-for="item in storeOptions"
@@ -56,6 +58,7 @@
           size="small"
           filterable
           multiple
+          @change="handleQuery"
         >
           <el-option
             v-for="item in typeOptions"
@@ -75,6 +78,7 @@
           range-separator="-"
           start-placeholder="开始日期"
           end-placeholder="结束日期"
+          @change="handleQuery"
         ></el-date-picker>
       </el-form-item>
       <el-form-item v-if="isSeniorFlg">
@@ -118,6 +122,7 @@
           placeholder="请选择"
           clearable
           size="small"
+          @change="handleQuery"
         >
           <el-option label="全部" value=""></el-option>
           <el-option label="是" value="1"></el-option>
@@ -139,6 +144,7 @@
           placeholder="请选择标发状态"
           clearable
           size="small"
+          @change="handleQuery"
         >
           <el-option
             v-for="(item, index) in fulfillStatusOptions"
@@ -156,6 +162,7 @@
           size="small"
           filterable
           multiple
+          @change="handleQuery"
         >
           <el-option
             v-for="item in reasonOptions"
@@ -179,6 +186,7 @@
           multiple
           collapse-tags
           filterable
+          @change="handleQuery"
         >
           <el-option
             v-for="item in departmentOptions"
@@ -198,6 +206,7 @@
           range-separator="-"
           start-placeholder="开始日期"
           end-placeholder="结束日期"
+          @change="handleQuery"
         ></el-date-picker>
       </el-form-item>
 
