@@ -19,7 +19,7 @@
           </el-form-item>
         </el-col>
         <el-col :span="24">
-          <el-form-item label="产品英文名" prop="localProductNameEn">
+          <el-form-item label="产品英文名" >
             <el-input
               size="small"
               placeholder="请输入产品英文名"
