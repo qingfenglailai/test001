@@ -65,6 +65,7 @@
           multiple
           class="inpsele-search-width"
           collapse-tags
+          @change="handleQuery"
         >
           <el-option
             v-for="item in storeOptions"
@@ -137,6 +138,7 @@
               placeholder="开始时间"
               value-format="yyyy-MM-dd HH:mm:ss"
               type="datetime"
+              @change="handleQuery"
             ></el-date-picker>
             <span style="box-sizing: border-box; margin: 0 6px">-</span>
             <el-date-picker
@@ -146,6 +148,7 @@
               placeholder="结束时间"
               value-format="yyyy-MM-dd HH:mm:ss"
               type="datetime"
+              @change="handleQuery"
             ></el-date-picker>
           </div>
         </div>
@@ -160,6 +163,7 @@
           multiple
           collapse-tags
           filterable
+          @change="handleQuery"
         >
           <el-option
             v-for="item in bindCountryList"
@@ -180,6 +184,7 @@
           placeholder="请选择"
           clearable
           size="small"
+          @change="handleQuery"
         >
           <el-option label="是" value="1"></el-option>
           <el-option label="否" value="0"></el-option>
@@ -195,6 +200,7 @@
           class="inpsele-search-width"
           filterable
           size="small"
+          @change="handleQuery"
         >
           <el-option
             v-for="item in shipTplOptions"
@@ -214,6 +220,7 @@
           collapse-tags
           filterable
           size="small"
+          @change="handleQuery"
         >
           <el-option
             v-for="item in shipMethodOptions"
@@ -239,6 +246,7 @@
           clearable
           filterable
           size="small"
+          @change="handleQuery"
         >
           <el-option
             label="AfterSales-Refund"
@@ -267,6 +275,7 @@
           placeholder="请选择结算情况"
           clearable
           size="small"
+          @change="handleQuery"
         >
           <el-option label="结算成功" value="1"></el-option>
           <el-option label="结算失败" value="0"></el-option>
@@ -281,6 +290,7 @@
           multiple
           collapse-tags
           clearable
+          @change="handleQuery"
         >
           <el-option
             v-for="item in billByOptions"
@@ -301,6 +311,7 @@
           placeholder="请选择"
           clearable
           size="small"
+          @change="handleQuery"
         >
           <el-option label="是" value="1"></el-option>
           <el-option label="否" value="0"></el-option>

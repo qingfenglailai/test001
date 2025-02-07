@@ -15,10 +15,10 @@
             placeholder="请选择"
             style="width: 120px"
           >
+            <el-option label="搜索sku编码" value="localSku"></el-option>
             <el-option label="搜索产品名" value="localProductName"></el-option>
-            <el-option label="搜索sku编码" value="localSku"></el-option
-            ><el-option label="搜索款式编码" value="styleCode"></el-option
-            ><el-option label="产品组编码" value="groupCode"></el-option>
+            <el-option label="搜索款式编码" value="styleCode"></el-option>
+            <el-option label="产品组编码" value="groupCode"></el-option>
             <el-option
               label="产品组名称"
               value="groupName"
@@ -185,7 +185,7 @@ export default {
         createTimeAfter: ''
       },
       cloneSearchParams: {},
-      keywordsType: "localProductName",
+      keywordsType: "localSku",
       customerList: [],
       cateOptions: [],
       warehouseList: [],

@@ -38,11 +38,14 @@
     >
       <i class="el-icon-upload"></i>
       <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
-      <div class="el-upload__tip" slot="tip">只能上传.xls,.xlsx  <span>请把用户代码放到括号中;如 <span style="color: red;">Client's name：(E1034)-s </span></span></div>
+      <div class="el-upload__tip" slot="tip">只能上传.xlsx  <span>请把用户代码放到括号中;如 <span style="color: red;">Client's name：(E1034)-s </span></span></div>
       <div class="el-upload__tip" style="color: #409eff;" slot="tip">{{ fileInfo.name }}</div>
     </el-upload>
     <button @click="readExcelFileUpload">转换 Excel 文件</button>
   </div>
+
+
+
 </div>
 </template>
 <script>
@@ -253,26 +256,27 @@ export default {
           width: 14
         },
         {
-          header: "税费(TAX_($1))",
+          header: "税费",
           key: 'TAX_($1)',
           width: 14
         },
         {
-          header: "税费(TAX)",
+          header: "税费",
           key: "TAX",
           width: 14
         },
         {
-          header: "税费TAX_Fee",
+          header: "税费",
           key: "TAX_Fee",
           width: 14
         },
         {
-          header: "运费(Shipping_Fee)",
+          header: "运费",
           key: "Shipping_Fee",
           width: 14
         }
       ];
+      console.table(data);
       data.forEach((e)=>{
         e.USD = '';
         e.YB = '';
@@ -310,7 +314,6 @@ export default {
 
         // 数据基础格式为f5 \n (（3-12 workdays）)
         if(typeof row.Shipping_Channel != 'object'){
-          console.log(row.Shipping_Channel, '333');
           if(row.Shipping_Channel){
             row.Shipping_Channel = row.Shipping_Channel.split('\n')[0].match(/\((.*?)\)/)?row.Shipping_Channel.split('\n')[0].match(/\((.*?)\)/)[1]: row.Shipping_Channel.split('\n')[0];
           }else {
@@ -326,16 +329,31 @@ export default {
         }
 
 
-        row.Shipping_Fee = (row.Shipping_Fee && row.Shipping_Fee.result) ? row.Shipping_Fee.result.toFixed(2) : 0;
+        // row.Shipping_Fee = (row.Shipping_Fee && row.Shipping_Fee.result) ? row.Shipping_Fee.result.toFixed(2) : 0; // Math.round(num * 100) / 100
+
+        if(row.Shipping_Fee && typeof row.Shipping_Fee === 'object'){
+          row.Shipping_Fee = (row.Shipping_Fee && row.Shipping_Fee.result) ? (Math.round(row.Shipping_Fee.result * 100) / 100) : 0;
+        }else{
+          row.Shipping_Fee = (row.Shipping_Fee) ? (Math.round(row.Shipping_Fee * 100) / 100) : 0;
+        }
 
         // 处理Quantity 数量 有/ 如1box/2pacs时 自动去/后面的值; 否则直接取数字
-        if (row.Quantity && row.Quantity.indexOf("/") !== -1) {
+        if (row.Quantity && typeof row.Quantity === 'string' && row.Quantity.indexOf("/") !== -1 ) {
           let datstr = row.Quantity.split("/")[1];
-          row.Quantity = datstr?datstr.match(regex).join('+'):'';
-        }else if(row.Quantity && row.Quantity.indexOf("+") !== -1){
+          if(datstr.includes('box')){
+            let strdae =  row.Quantity.split("/")[0];
+            row.Quantity = strdae?strdae.match(regex).join('+'):'';
+          }else {
+            row.Quantity = datstr?datstr.match(regex).join('+'):'';
+          }
+
+        }else if(row.Quantity && typeof row.Quantity === 'string' && row.Quantity.indexOf("+") !== -1){
           let datstr = row.Quantity.split("+")[1];
           row.Quantity = datstr?datstr.match(regex).join('+'):'';
-        }else {
+        }else if(row.Quantity && typeof row.Quantity === 'object'){
+          let strobj = row.Quantity.richText?row.Quantity.richText[0].text : '';
+          row.Quantity = strobj?strobj.match(regex).join('+'):'';
+        } else {
           row.Quantity = row.Quantity?row.Quantity.match(regex).join('+'):'';
         }
 
@@ -365,7 +383,8 @@ export default {
         Object.keys(row).forEach((e) => {
           if(typeof row[e] === 'object'){
             if(row[e] && row[e].result && typeof row[e].result === 'number'){
-              row[e] = row[e].result.toFixed(2) || 0;
+              // row[e] = row[e].result.toFixed(2) || 0;
+              row[e] = (Math.round(row[e].result * 100) / 100) || 0;
             }
           }
         })
@@ -385,7 +404,6 @@ export default {
         dataEndRes.push(obj)
       });
 
-      console.log(dataEndRes, 'dataEndRes');
       // 去重(数组对象属性全等)
       let cosarrtable = _this.unique(dataEndRes);
       cosarrtable.forEach(obj=>{
@@ -618,7 +636,7 @@ for(let i in tableDataParamsObj){
         })
         tableListRows.push(item)
       })
-      console.log(tableListRows);
+      console.table(tableListRows);
       tableListRows.forEach(obj=>{
         worksheet.addRow(obj);
       })
@@ -845,6 +863,9 @@ for(let i in tableDataParamsObj){
       // 输出合成后的图片地址
       row.pic = combinedImageUrl;
     },
+
+
+
   }
 };
 </script>

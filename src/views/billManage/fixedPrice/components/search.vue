@@ -2,10 +2,14 @@
   <div>
     <el-form :model="searchParams" ref="queryForm" class="formbox" :inline="true">
       <el-form-item label="id">
-        <el-input v-model="searchParams.id" placeholder="请输入id" size="small"></el-input>
+        <el-input v-model="searchParams.id" placeholder="请输入id" size="small" @keyup.enter.native="search"></el-input>
       </el-form-item>
       <el-form-item label="客户">
-        <el-select size="small" v-model="searchParams.cusIds" filterable multiple collapse-tags clearable reserve-keyword>
+        <el-select size="small" v-model="searchParams.cusIds" filterable multiple collapse-tags
+                   clearable
+                   reserve-keyword
+                   @change="search"
+        >
           <el-option :value="item.id" :label="item.cusCode" v-for="item in customerList" :key="item.id"></el-option>
         </el-select>
       </el-form-item>
@@ -17,7 +21,7 @@
         ></el-input>
       </el-form-item>
       <el-form-item label="国家" prop="countryCodes">
-        <el-select v-model="searchParams.countryCodes" placeholder="请选择国家" size="small" :filter-method="countryDataFilter" clearable collapse-tags multiple filterable reserve-keyword>
+        <el-select v-model="searchParams.countryCodes" placeholder="请选择国家" size="small" :filter-method="countryDataFilter" clearable collapse-tags multiple filterable reserve-keyword  @change="search">
           <el-option v-for="item in bindCountryList" :key="item.countryCode" :label="item.countryCode"
             :value="item.countryCode">
             <span style="float: right; color: #8492a6; font-size: 13px">{{ item.countryNameCN }}</span>
@@ -27,26 +31,27 @@
       </el-form-item>
       <el-form-item class="custom-form-item" label="运费模板" prop="tplIds">
         <el-select v-model="searchParams.tplIds" clearable filterable multiple reserve-keyword size="small" collapse-tags
-                   class="inpsele-search-width" placeholder="请选择模板">
+                   class="inpsele-search-width" placeholder="请选择模板"  @change="search">
           <el-option v-for="item in importTplList" :key="item.id" :label="item.name" :value="item.id">
           </el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="运费模板期限">
-        <el-select size="small" v-model="searchParams.tplExpired" clearable>
+        <el-select size="small" v-model="searchParams.tplExpired" clearable  @change="search">
           <el-option v-for="item in dtTypeOptions" :label="item.label" :value="item.value"
             :key="item.value"></el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="商品种类">
-        <el-select size="small" v-model="searchParams.skuTypeCount" clearable>
+        <el-select size="small" v-model="searchParams.skuTypeCount" clearable  @change="search">
           <el-option v-for="item in productTypes" :label="item.label" :value="item.value"
             :key="item.value"></el-option>
         </el-select>
       </el-form-item>
 
       <el-form-item label="发货方式" prop="shippingMethod">
-          <el-select v-model="searchParams.shippingMethods" placeholder="请选择发货方式" clearable multiple collapse-tags class="inpsele-search-width" filterable size="small" reserve-keyword>
+          <el-select v-model="searchParams.shippingMethods" placeholder="请选择发货方式" clearable multiple
+                     collapse-tags class="inpsele-search-width" filterable size="small" reserve-keyword  @change="search">
             <el-option
               v-for="item in shipMethodOptions"
               :key="item.id"
