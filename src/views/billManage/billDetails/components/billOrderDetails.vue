@@ -306,6 +306,9 @@
           <el-option label="否" value="0"></el-option>
         </el-select>
       </el-form-item>
+      <el-form-item label="邮编">
+        <el-input type="text" v-model="queryParams.zipCode" size="small" placeholder="请输入邮编"></el-input>
+      </el-form-item>
       <el-form-item style="margin-right: 0">
         <el-button
           type="primary"
@@ -1039,6 +1042,7 @@ export default {
         occurdateTime: "",
         number: "", // 单号
         billBy: "",
+        zipCode: "",
         occurDateTimeStart: "", // 审核开始时间
         occurDateTimeEnd: "" // 审核结束时间
       },
