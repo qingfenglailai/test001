@@ -14,7 +14,7 @@
           clearable
           multiple
           collapse-tags
-          filterable
+          filterable reserve-keyword
           size="small"
           @change="getCusOrders"
         >
@@ -803,7 +803,7 @@
             v-model="scope.row.shippingCost"
             @input="updateShippingCostProfitRate(scope.row)"
           ></el-input>
-          <p v-else>{{ scope.row.shippingCost }}</p>
+          <p v-else :style="{color: scope.row.shippingCost == 0?'red':''}">{{ scope.row.shippingCost }}</p>
           <p>
             {{ scope.row.shippingCostCalc }} * (1 +
             {{ scope.row.shippingCostProfitRate }} %) /
@@ -1570,6 +1570,9 @@ export default {
           this.queryParams.number = res.data;
           this.handleQuery();
         });
+      }else {
+        this.handleQuery();
+        this.queryParams.number = '';
       }
     },
     // 批量修改报价
