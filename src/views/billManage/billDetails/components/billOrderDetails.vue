@@ -317,6 +317,9 @@
           <el-option label="否" value="0"></el-option>
         </el-select>
       </el-form-item>
+      <el-form-item label="邮编">
+        <el-input type="text" v-model="queryParams.zipCode" size="small" placeholder="请输入邮编"></el-input>
+      </el-form-item>
       <el-form-item style="margin-right: 0">
         <el-button
           type="primary"
@@ -360,7 +363,7 @@
           type="primary"
           plain
           size="mini"
-          @click="fixedPriceGenerate1(multipleSelection)"
+          @click="fixedPriceGenerate(multipleSelection)"
           >批量生成一口价</el-button
         >
         <el-button
@@ -373,7 +376,9 @@
         <el-button type="primary" plain size="mini" @click="exportBill"
           >导出</el-button
         >
-        <el-button type="primary" plain size="mini" @click="handleBatchModify">批量修改</el-button>
+        <el-button type="primary" plain size="mini" @click="handleBatchModify"
+          >批量修改</el-button
+        >
       </div>
       <!-- 列表切换 -->
       <el-tabs v-model="activeName" @tab-click="handleClick">
@@ -540,8 +545,8 @@
         :show-overflow-tooltip="true"
       >
         <template slot-scope="scope">
-          <span>{{ scope.row.countryCode }}</span
-          ><br />
+          <span>{{ scope.row.countryCode }}</span> <span v-show="scope.row.zipCode">/ {{scope.row.zipCode}}</span>
+          <br />
           <span>{{ scope.row.country }}</span>
         </template>
       </el-table-column>
@@ -918,7 +923,7 @@
             v-show="!scope.row.isAbandon && scope.row.isFirstAppear"
             size="mini"
             type="text"
-            @click="fixedPriceGenerate1(scope.row.id)"
+            @click="fixedPriceGenerate(scope.row.id)"
             >生成一口价模板</el-button
           >
           <el-button
@@ -980,10 +985,11 @@
       @save="saveUpdateOrder"
     ></MulSearchDialog>
     <!--批量修改 -->
-    <batchModify :show="batchModifyInfo.show"
-                 :paramsInfo="batchModifyInfo.formInfo"
-                 @handleClose="batchModifyClose"></batchModify>
-
+    <batchModify
+      :show="batchModifyInfo.show"
+      :paramsInfo="batchModifyInfo.formInfo"
+      @handleClose="batchModifyClose"
+    ></batchModify>
   </div>
 </template>
 
@@ -1006,7 +1012,7 @@ import {
   listMerchantApi,
   listStoreApi,
   listShipTplApi,
-  listShippingMethodApi,
+  listShippingMethodApi
 } from "@/api/pub/pubApi";
 import SyncOrdersDialog from "./syncOrdersDialog";
 import CreateBillDialog from "./createBillDialog";
@@ -1047,6 +1053,7 @@ export default {
         occurdateTime: "",
         number: "", // 单号
         billBy: "",
+        zipCode: "",
         occurDateTimeStart: "", // 审核开始时间
         occurDateTimeEnd: "" // 审核结束时间
       },
@@ -1104,15 +1111,15 @@ export default {
       placeholderVal: "回车Enter批量搜索",
       orderNos: [],
       ids: [],
-      batchModifyInfo:{
+      batchModifyInfo: {
         show: false,
         formInfo: null
-      },
+      }
     };
   },
   methods: {
     // 下拉回车事件
-    handleEntByKey(e){
+    handleEntByKey(e) {
       e.stopPropagation();
       console.log(e);
     },
@@ -1437,42 +1444,42 @@ export default {
       });
     },
     // 批量生成一口价
-    // fixedPriceGenerate() {
-    //   const params = Object.assign({}, this.queryParams);
-    //   for (const key in params) {
-    //     if (params[key] == "") {
-    //       delete params[key];
-    //     }
-    //   }
-    //   const excludeFields = ["current", "size", "orderNoType", "timeType"];
-    //   const result = this.checkRequiredFields(params, excludeFields);
-    //   if (this.multipleSelection.length == 0 && !result) {
-    //     this.$message.warning("请选择要生成一口价的订单");
-    //     return;
-    //   } else {
-    //     const fixedPriceParams =
-    //       this.multipleSelection == ""
-    //         ? params
-    //         : { ids: this.multipleSelection.split(",") };
-    //         console.log(fixedPriceParams,'批量重算一口价参数');
-
-    //     fixedPriceGenerateApi(fixedPriceParams).then(res => {
-    //       this.$message.success("生成一口价成功");
-    //       this.handleQuery();
-    //     });
-    //   }
-    // },
-    // 表格里面生成一口价
-    fixedPriceGenerate1(data) {
-      if (data.length == 0 || !data) {
+    fixedPriceGenerate() {
+      const params = Object.assign({}, this.queryParams);
+      for (const key in params) {
+        if (params[key] == "") {
+          delete params[key];
+        }
+      }
+      const excludeFields = ["current", "size", "orderNoType", "timeType"];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (this.multipleSelection.length == 0 && !result) {
         this.$message.warning("请选择要生成一口价的订单");
         return;
+      } else {
+        const fixedPriceParams =
+          this.multipleSelection == ""
+            ? params
+            : { ids: this.multipleSelection.split(",") };
+            console.log(fixedPriceParams,'批量重算一口价参数');
+
+        fixedPriceGenerateApi(fixedPriceParams).then(res => {
+          this.$message.success("生成一口价成功");
+          this.handleQuery();
+        });
       }
-      fixedPriceGenerateApi(data).then(res => {
-        this.$message.success("生成一口价成功");
-        this.handleQuery();
-      });
     },
+    // 表格里面生成一口价
+    // fixedPriceGenerate1(data) {
+    //   if (data.length == 0 || !data) {
+    //     this.$message.warning("请选择要生成一口价的订单");
+    //     return;
+    //   }
+    //   fixedPriceGenerateApi(data).then(res => {
+    //     this.$message.success("生成一口价成功");
+    //     this.handleQuery();
+    //   });
+    // },
     // 税费计算
     updateTax(row) {
       if (
@@ -1569,7 +1576,7 @@ export default {
       }
     },
     // 批量修改报价
-    handleBatchModify(){
+    handleBatchModify() {
       const params = Object.assign({}, this.queryParams);
       for (const key in params) {
         if (params[key] == "") {
@@ -1589,15 +1596,14 @@ export default {
           : { ids: this.multipleSelection.split(",") };
       this.batchModifyInfo.formInfo = billParams;
     },
-    batchModifyClose(isFlg){
+    batchModifyClose(isFlg) {
       this.batchModifyInfo.show = false;
       this.batchModifyInfo.formInfo = null;
       // isflg = true 执行getlist
-      if(isFlg){
+      if (isFlg) {
         this.getList();
       }
-    },
-
+    }
   },
 
   mounted() {

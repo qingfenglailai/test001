@@ -42,10 +42,11 @@ export function exportBillApi(data) {
 }
 
 // 生成一口价模版
-export function fixedPriceGenerateApi(ids) {
+export function fixedPriceGenerateApi(data) {
   return request({
-    url: `/admin/billOrder/fixedPriceGenerate/${ids}`,
-    method: 'post'
+    url: '/admin/billOrder/fixedPriceGenerate',
+    method: 'post',
+    data
   })
 }
 // 手动重算
