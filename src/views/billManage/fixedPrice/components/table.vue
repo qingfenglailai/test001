@@ -752,6 +752,10 @@ export default {
         // return this.$message.warning('请先选择行');
         if(this.isObjectEmpty(sc)){
           return this.$message.warning('请选择条件或者勾选数据再操作');
+        }else{
+          if (this.costStatus !== "-1") {
+            sc.Status = this.costStatus;
+          }
         }
       }
       if (this.ids.length > 0) {
