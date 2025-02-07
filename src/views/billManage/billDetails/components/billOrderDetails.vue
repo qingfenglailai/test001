@@ -362,7 +362,9 @@
         <el-button type="primary" plain size="mini" @click="exportBill"
           >导出</el-button
         >
-        <el-button type="primary" plain size="mini" @click="handleBatchModify">批量修改</el-button>
+        <el-button type="primary" plain size="mini" @click="handleBatchModify"
+          >批量修改</el-button
+        >
       </div>
       <!-- 列表切换 -->
       <el-tabs v-model="activeName" @tab-click="handleClick">
@@ -529,8 +531,8 @@
         :show-overflow-tooltip="true"
       >
         <template slot-scope="scope">
-          <span>{{ scope.row.countryCode }}</span
-          ><br />
+          <span>{{ scope.row.countryCode }}</span> <span v-show="scope.row.zipCode">/ {{scope.row.zipCode}}</span>
+          <br />
           <span>{{ scope.row.country }}</span>
         </template>
       </el-table-column>
@@ -969,10 +971,11 @@
       @save="saveUpdateOrder"
     ></MulSearchDialog>
     <!--批量修改 -->
-    <batchModify :show="batchModifyInfo.show"
-                 :paramsInfo="batchModifyInfo.formInfo"
-                 @handleClose="batchModifyClose"></batchModify>
-
+    <batchModify
+      :show="batchModifyInfo.show"
+      :paramsInfo="batchModifyInfo.formInfo"
+      @handleClose="batchModifyClose"
+    ></batchModify>
   </div>
 </template>
 
@@ -995,7 +998,7 @@ import {
   listMerchantApi,
   listStoreApi,
   listShipTplApi,
-  listShippingMethodApi,
+  listShippingMethodApi
 } from "@/api/pub/pubApi";
 import SyncOrdersDialog from "./syncOrdersDialog";
 import CreateBillDialog from "./createBillDialog";
@@ -1093,15 +1096,15 @@ export default {
       placeholderVal: "回车Enter批量搜索",
       orderNos: [],
       ids: [],
-      batchModifyInfo:{
+      batchModifyInfo: {
         show: false,
         formInfo: null
-      },
+      }
     };
   },
   methods: {
     // 下拉回车事件
-    handleEntByKey(e){
+    handleEntByKey(e) {
       e.stopPropagation();
       console.log(e);
     },
@@ -1545,17 +1548,17 @@ export default {
     },
     // 选择客户后获取该客户当天待出账的订单
     getCusOrders(row) {
-      // if (row.length == 1) {
-      //   getCusBillOrderApi({cusIds:row}).then(res => {
-      //     console.log(res.data, "获取客户当天待出账的订单");
-      //     this.queryParams.orderNoType = "1";
-      //     this.queryParams.number = res.data;
-      //     this.handleQuery();
-      //   });
-      // }
+      if (row.length == 1) {
+        getCusBillOrderApi({cusIds:row}).then(res => {
+          console.log(res.data, "获取客户当天待出账的订单");
+          this.queryParams.orderNoType = "1";
+          this.queryParams.number = res.data;
+          this.handleQuery();
+        });
+      }
     },
     // 批量修改报价
-    handleBatchModify(){
+    handleBatchModify() {
       const params = Object.assign({}, this.queryParams);
       for (const key in params) {
         if (params[key] == "") {
@@ -1575,15 +1578,14 @@ export default {
           : { ids: this.multipleSelection.split(",") };
       this.batchModifyInfo.formInfo = billParams;
     },
-    batchModifyClose(isFlg){
+    batchModifyClose(isFlg) {
       this.batchModifyInfo.show = false;
       this.batchModifyInfo.formInfo = null;
       // isflg = true 执行getlist
-      if(isFlg){
+      if (isFlg) {
         this.getList();
       }
-    },
-
+    }
   },
 
   mounted() {
