@@ -567,6 +567,7 @@
         v-show="total > 0"
         :total="total"
         :page.sync="queryParams.current"
+        :page-sizes="pageSizes"
         :limit.sync="queryParams.size"
         @pagination="getList"
       />
@@ -1883,6 +1884,7 @@ export default {
       storeLoading: false, // 店铺下拉加载
       loading: false, // 加载
       total: 0, // 总条数
+      pageSizes: [ 100, 200, 300, 500],
       queryParams: {
         // 查询参数
         current: 1,
