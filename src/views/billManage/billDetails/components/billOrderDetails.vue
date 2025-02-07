@@ -352,7 +352,7 @@
           type="primary"
           plain
           size="mini"
-          @click="fixedPriceGenerate1(multipleSelection)"
+          @click="fixedPriceGenerate(multipleSelection)"
           >批量生成一口价</el-button
         >
         <el-button
@@ -912,7 +912,7 @@
             v-show="!scope.row.isAbandon && scope.row.isFirstAppear"
             size="mini"
             type="text"
-            @click="fixedPriceGenerate1(scope.row.id)"
+            @click="fixedPriceGenerate(scope.row.id)"
             >生成一口价模板</el-button
           >
           <el-button
@@ -1433,42 +1433,42 @@ export default {
       });
     },
     // 批量生成一口价
-    // fixedPriceGenerate() {
-    //   const params = Object.assign({}, this.queryParams);
-    //   for (const key in params) {
-    //     if (params[key] == "") {
-    //       delete params[key];
-    //     }
-    //   }
-    //   const excludeFields = ["current", "size", "orderNoType", "timeType"];
-    //   const result = this.checkRequiredFields(params, excludeFields);
-    //   if (this.multipleSelection.length == 0 && !result) {
-    //     this.$message.warning("请选择要生成一口价的订单");
-    //     return;
-    //   } else {
-    //     const fixedPriceParams =
-    //       this.multipleSelection == ""
-    //         ? params
-    //         : { ids: this.multipleSelection.split(",") };
-    //         console.log(fixedPriceParams,'批量重算一口价参数');
-
-    //     fixedPriceGenerateApi(fixedPriceParams).then(res => {
-    //       this.$message.success("生成一口价成功");
-    //       this.handleQuery();
-    //     });
-    //   }
-    // },
-    // 表格里面生成一口价
-    fixedPriceGenerate1(data) {
-      if (data.length == 0 || !data) {
+    fixedPriceGenerate() {
+      const params = Object.assign({}, this.queryParams);
+      for (const key in params) {
+        if (params[key] == "") {
+          delete params[key];
+        }
+      }
+      const excludeFields = ["current", "size", "orderNoType", "timeType"];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (this.multipleSelection.length == 0 && !result) {
         this.$message.warning("请选择要生成一口价的订单");
         return;
+      } else {
+        const fixedPriceParams =
+          this.multipleSelection == ""
+            ? params
+            : { ids: this.multipleSelection.split(",") };
+            console.log(fixedPriceParams,'批量重算一口价参数');
+
+        fixedPriceGenerateApi(fixedPriceParams).then(res => {
+          this.$message.success("生成一口价成功");
+          this.handleQuery();
+        });
       }
-      fixedPriceGenerateApi(data).then(res => {
-        this.$message.success("生成一口价成功");
-        this.handleQuery();
-      });
     },
+    // 表格里面生成一口价
+    // fixedPriceGenerate1(data) {
+    //   if (data.length == 0 || !data) {
+    //     this.$message.warning("请选择要生成一口价的订单");
+    //     return;
+    //   }
+    //   fixedPriceGenerateApi(data).then(res => {
+    //     this.$message.success("生成一口价成功");
+    //     this.handleQuery();
+    //   });
+    // },
     // 税费计算
     updateTax(row) {
       if (
