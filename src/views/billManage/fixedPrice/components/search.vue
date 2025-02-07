@@ -5,7 +5,7 @@
         <el-input v-model="searchParams.id" placeholder="请输入id" size="small"></el-input>
       </el-form-item>
       <el-form-item label="客户">
-        <el-select size="small" v-model="searchParams.cusIds" filterable multiple collapse-tags clearable>
+        <el-select size="small" v-model="searchParams.cusIds" filterable multiple collapse-tags clearable reserve-keyword>
           <el-option :value="item.id" :label="item.cusCode" v-for="item in customerList" :key="item.id"></el-option>
         </el-select>
       </el-form-item>
@@ -17,7 +17,7 @@
         ></el-input>
       </el-form-item>
       <el-form-item label="国家" prop="countryCodes">
-        <el-select v-model="searchParams.countryCodes" placeholder="请选择国家" size="small" :filter-method="countryDataFilter" clearable collapse-tags multiple filterable>
+        <el-select v-model="searchParams.countryCodes" placeholder="请选择国家" size="small" :filter-method="countryDataFilter" clearable collapse-tags multiple filterable reserve-keyword>
           <el-option v-for="item in bindCountryList" :key="item.countryCode" :label="item.countryCode"
             :value="item.countryCode">
             <span style="float: right; color: #8492a6; font-size: 13px">{{ item.countryNameCN }}</span>
@@ -26,7 +26,8 @@
         </el-select>
       </el-form-item>
       <el-form-item class="custom-form-item" label="运费模板" prop="tplIds">
-        <el-select v-model="searchParams.tplIds" clearable filterable multiple size="small" collapse-tags class="inpsele-search-width" placeholder="请选择模板">
+        <el-select v-model="searchParams.tplIds" clearable filterable multiple reserve-keyword size="small" collapse-tags
+                   class="inpsele-search-width" placeholder="请选择模板">
           <el-option v-for="item in importTplList" :key="item.id" :label="item.name" :value="item.id">
           </el-option>
         </el-select>
@@ -45,7 +46,7 @@
       </el-form-item>
 
       <el-form-item label="发货方式" prop="shippingMethod">
-          <el-select v-model="searchParams.shippingMethods" placeholder="请选择发货方式" clearable multiple collapse-tags class="inpsele-search-width" filterable size="small" >
+          <el-select v-model="searchParams.shippingMethods" placeholder="请选择发货方式" clearable multiple collapse-tags class="inpsele-search-width" filterable size="small" reserve-keyword>
             <el-option
               v-for="item in shipMethodOptions"
               :key="item.id"
