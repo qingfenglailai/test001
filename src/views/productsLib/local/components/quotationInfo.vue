@@ -11,9 +11,10 @@
       <el-row :gutter="24">
         <el-col :span="12">
           <el-form-item label="采购属性" prop="purchaseType">
-            <el-select v-model="formData.purchaseType" class="select">
+            <el-select v-model="formData.purchaseType" class="select" @change="handleCgPurType">
               <el-option value="O" label="按单采购"></el-option>
               <el-option value="P" label="备货"></el-option>
+              <el-option value="S" label="客户自购"></el-option>
             </el-select>
           </el-form-item>
         </el-col>
@@ -297,7 +298,15 @@ export default {
       }
       this.currentTransFeeRate.country = res.countryNameCN;
       this.currentTransFeeRate.countryCode = res.countryCode;
-    }
+    },
+
+    handleCgPurType(info){
+      // 采购属性为客户自购S时, 清空下产品费
+      if(info && info === "S"){
+        this.formData.productFee = '';
+      }
+    },
+
   }
 };
 </script>
