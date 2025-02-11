@@ -441,8 +441,6 @@ export default {
         return;
       }
 
-      console.log(this.formData, '898989');
-      return;
       this.saveLoading = true;
       productLocalSave(this.localDataToRemote(this.formData))
         .then(res => {
