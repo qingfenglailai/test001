@@ -1888,7 +1888,7 @@ export default {
       queryParams: {
         // 查询参数
         current: 1,
-        size: 30,
+        size: 100,
         ids: "",
         cusIds: "",
         deptTo: "",
