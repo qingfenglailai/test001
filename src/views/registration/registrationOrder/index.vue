@@ -1,6 +1,13 @@
 <template>
   <div class="app-container">
+    <!-- <el-button
+      v-show="!isCalendarVisible || isCalendarVisible"
+      @click="toggleCalendar"
+      size="small"
+      >6666</el-button
+    > -->
     <el-row :gutter="10">
+      <!-- <el-col :span="calendarSpan" class="calendarDiv"> -->
       <el-col :span="6">
         <!-- <el-calendar v-model="queryParams.opDate" @click="handleDateSelect(data)">
 
@@ -323,10 +330,15 @@ export default {
         show: false,
         orderData: {}
       },
-      rowData: {}
+      rowData: {},
+      isCalendarVisible: true
     };
   },
-  computed: {},
+  computed: {
+    calendarSpan() {
+      return this.isCalendarVisible ? 6 : 0;
+    }
+  },
   methods: {
     getList() {
       this.loading = true;
@@ -540,6 +552,10 @@ export default {
           document.body.removeChild(textArea);
         }
       }
+    },
+    // 日历切换
+    toggleCalendar() {
+      this.isCalendarVisible = !this.isCalendarVisible;
     }
   },
   mounted() {
@@ -571,5 +587,8 @@ export default {
   text-align: center;
   line-height: 30px;
   transition: background-color 0.7s ease;
+}
+.calendarDiv {
+  transition: width 0.3s ease;
 }
 </style>
