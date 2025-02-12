@@ -86,36 +86,36 @@
     />
     <el-dialog :title="title" :visible.sync="open" append-to-body>
       <el-form
-      :model="dialogParams"
-      ref="dialogForm"
-      :inline="true"
-      label-width="68px"
-    >
-      <el-form-item label="渠道代码" prop="">
-        <el-input
-          v-model="dialogParams.key"
-          placeholder="请输入渠道代码"
-          clearable
-          size="small"
-          @keyup.enter.native="searchShipCode"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button
-          type="primary"
-          size="mini"
-          @click="searchShipCode"
-          >搜索</el-button
-        >
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" size="mini" @click="mulSetLevel">批量设置等级</el-button>
-      </el-form-item>
-    </el-form>
+        :model="dialogParams"
+        ref="dialogForm"
+        :inline="true"
+        label-width="68px"
+      >
+        <el-form-item label="渠道代码" prop="">
+          <el-input
+            v-model="dialogParams.key"
+            placeholder="请输入渠道代码"
+            clearable
+            size="small"
+            @keyup.enter.native="searchShipCode"
+          />
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" size="mini" @click="searchShipCode"
+            >搜索</el-button
+          >
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" size="mini" @click="mulSetLevel"
+            >批量设置等级</el-button
+          >
+        </el-form-item>
+      </el-form>
       <el-table
         v-loading="loading"
         :data="secondList"
         :row-class-name="rowActive"
+        @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55"> </el-table-column>
         <el-table-column
@@ -252,9 +252,8 @@ export default {
         ]
       },
       shippingLevelOptions: [], // 渠道等级
-      dialogParams:{
-
-      },
+      dialogParams: {},
+      mulselection: '',
     };
   },
   created() {
@@ -355,11 +354,15 @@ export default {
     },
     // 查询渠道代码
     searchShipCode() {
+      console.log(this.dialogForm,"查询渠道代码");
       
     },
     // 批量設置等級
-    mulSetLevel(){},
-
+    mulSetLevel() {},
+    // 获取多选
+    handleSelectionChange(selection){
+      console.log(selection, "多选");
+    },
   }
 };
 </script>
