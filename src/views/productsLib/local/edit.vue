@@ -440,6 +440,7 @@ export default {
         this.$message.error("请完善表单！");
         return;
       }
+
       this.saveLoading = true;
       productLocalSave(this.localDataToRemote(this.formData))
         .then(res => {

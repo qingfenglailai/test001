@@ -354,7 +354,7 @@ export default {
           let strobj = row.Quantity.richText?row.Quantity.richText[0].text : '';
           row.Quantity = strobj?strobj.match(regex).join('+'):'';
         } else {
-          row.Quantity = row.Quantity?row.Quantity.match(regex).join('+'):'';
+          row.Quantity = row.Quantity?(row.Quantity.match(regex)?row.Quantity.match(regex).join('+'):''):'';
         }
 
         if(row.Number.split('+').length > 1){

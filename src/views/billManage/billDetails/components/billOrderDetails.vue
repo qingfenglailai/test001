@@ -318,7 +318,8 @@
         </el-select>
       </el-form-item>
       <el-form-item label="邮编">
-        <el-input type="text" v-model="queryParams.zipCode" size="small" placeholder="请输入邮编"></el-input>
+        <el-input type="text" v-model="queryParams.zipCode" size="small" placeholder="请输入邮编" clearable
+                  @keyup.enter.native="handleQuery"></el-input>
       </el-form-item>
       <el-form-item style="margin-right: 0">
         <el-button
@@ -1179,7 +1180,7 @@ export default {
     },
     // 回车批量（订单号，物流单号，售后单号支持多选）
     mulHandleQuery(val) {
-      if (val == "" && ["1", "2", "6"].includes(this.queryParams.orderNoType)) {
+      if (!val && ["1", "2", "6"].includes(this.queryParams.orderNoType)) {
         this.mulSearchDialogData.show = true;
       } else {
         this.handleQuery();
@@ -1572,6 +1573,7 @@ export default {
         });
       }else {
         this.handleQuery();
+        this.queryParams.orderNoType = "1";
         this.queryParams.number = '';
       }
     },
