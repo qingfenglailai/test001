@@ -276,7 +276,6 @@ export default {
           width: 14
         }
       ];
-      console.table(data);
       data.forEach((e)=>{
         e.USD = '';
         e.YB = '';
@@ -322,7 +321,8 @@ export default {
         }else {
           if(row.Shipping_Channel){
             row.Shipping_Channel = row.Shipping_Channel.richText.map(e=> e.text.replace(/\s+/g, '\n')).join('');
-            row.Shipping_Channel = row.Shipping_Channel.split('\n')[0].match(/\((.*?)\)/)?row.Shipping_Channel.split('\n')[0].match(/\((.*?)\)/)[1]: row.Shipping_Channel.split('\n')[0];
+            let obnewRowShip = row.Shipping_Channel.split('\n').filter(e=> e != '');
+            row.Shipping_Channel = obnewRowShip[0].match(/\((.*?)\)/)?obnewRowShip[0].match(/\((.*?)\)/)[1]: obnewRowShip[0];
           }else {
             row.Shipping_Channel = '';
           }
@@ -391,6 +391,7 @@ export default {
 
 
       }
+
       const workbook = new ExcelJS.Workbook();
       const worksheet = workbook.addWorksheet("sheet1");
       // 定义表头
