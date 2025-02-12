@@ -84,6 +84,7 @@
       :limit.sync="queryParams.size"
       @pagination="getList"
     />
+    <!-- 详情弹窗 -->
     <el-dialog :title="title" :visible.sync="open" append-to-body>
       <el-form
         :model="dialogParams"
@@ -172,6 +173,7 @@
         </el-table-column>
       </el-table>
     </el-dialog>
+    <!-- 详情弹窗里面的编辑弹窗 -->
     <el-dialog :title="titleForm" :visible.sync="openForm" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-row>
@@ -199,6 +201,31 @@
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
+      </div>
+    </el-dialog>
+    <!-- 详情弹窗里面的批量设置等级弹窗 -->
+    <el-dialog
+      title="批量设置渠道等级"
+      :visible.sync="openlevel"
+      width="500px"
+      append-to-body
+    >
+      <el-form ref="levelFormRef" :model="levelForm" label-width="80px">
+        <el-form-item label="渠道等级" prop="">
+          <el-select clearable v-model="levelForm.shippingLevel">
+            <el-option
+              v-for="(item, index) in shippingLevelOptions"
+              :key="index"
+              :label="item.dictLabel"
+              :value="item.dictValue"
+            >
+            </el-option>
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button size="small" @click="cancel1">取 消</el-button>
+        <el-button size="small" type="primary" @click="submitForm1">确 定</el-button>
       </div>
     </el-dialog>
   </div>
@@ -238,6 +265,7 @@ export default {
       // 是否显示弹出层
       open: false,
       openForm: false,
+      openlevel: false,
       // 查询参数
       queryParams: {
         current: 1,
@@ -253,7 +281,8 @@ export default {
       },
       shippingLevelOptions: [], // 渠道等级
       dialogParams: {},
-      mulselection: '',
+      levelForm: {},
+      mulselection: ""
     };
   },
   created() {
@@ -354,15 +383,28 @@ export default {
     },
     // 查询渠道代码
     searchShipCode() {
-      console.log(this.dialogForm,"查询渠道代码");
-      
+      console.log(this.dialogForm, "查询渠道代码");
     },
     // 批量設置等級
-    mulSetLevel() {},
-    // 获取多选
-    handleSelectionChange(selection){
-      console.log(selection, "多选");
+    mulSetLevel() {
+      if (!this.mulselection) {
+        return this.$message({
+          type: "warning",
+          message: "请选择渠道"
+        });
+      }
+      this.openlevel = true;
     },
+    // 获取多选
+    handleSelectionChange(selection) {
+      console.log(selection, "多选");
+      this.mulselection = selection;
+    },
+    cancel1() {
+      this.openlevel = false;
+      this.levelForm = {};
+    },
+    submitForm1() {}
   }
 };
 </script>
