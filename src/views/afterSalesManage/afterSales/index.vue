@@ -64,7 +64,7 @@
             v-for="item in typeOptions"
             :key="item.dictValue"
             :label="item.dictLabel"
-            :value="item.dictLabel"
+            :value="item.dictValue"
           />
         </el-select>
       </el-form-item>
@@ -334,7 +334,7 @@
               marginBottom: '4px'
             }"
           >
-            {{ row.type }}
+            {{ getDictLabel(row.type, typeOptions, 'dictValue', 'dictLabel') }}
           </p>
           <p style="padding: 0; margin: 0;" :style="{color: ([1,3].includes(row.resendType)?'indianred': 'unset')}" v-if="row.type === 'Resend'">
            {{ [1,3].includes(row.resendType)?'免费':'收费' }}
@@ -737,7 +737,8 @@
                     v-if="
                       visibleType !== 'add' && visibleType !== 'toBeConfirmed'
                     "
-                    >{{ addBaseForm.type }}
+                    >
+                   {{ getDictLabel(addBaseForm.type, typeOptions, 'dictValue', 'dictLabel') }}
                   </span>
                   <el-select
                     v-else
@@ -753,7 +754,7 @@
                       v-for="item in typeOptions"
                       :key="item.dictValue"
                       :label="item.dictLabel"
-                      :value="item.dictLabel"
+                      :value="item.dictValue"
                     />
                   </el-select>
                 </el-form-item>
@@ -960,7 +961,7 @@
             </el-row>
             <el-row v-show="addBaseForm.type == 'Redelivery'">
               <el-col :span="12">
-                <el-form-item label="重派费:" prop="redeliveryFee">
+                <el-form-item label="额外费用:" prop="redeliveryFee">
                   <span
                     v-if="
                       visibleType !== 'add' && visibleType !== 'toBeConfirmed'
