@@ -1,6 +1,12 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form
+      :model="queryParams"
+      ref="queryForm"
+      :inline="true"
+      v-show="showSearch"
+      label-width="68px"
+    >
       <el-form-item label="关键字" prop="key">
         <el-input
           v-model="queryParams.key"
@@ -11,8 +17,16 @@
         />
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        <el-button
+          type="primary"
+          icon="el-icon-search"
+          size="mini"
+          @click="handleQuery"
+          >搜索</el-button
+        >
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
+          >重置</el-button
+        >
       </el-form-item>
     </el-form>
     <el-row :gutter="10" class="mb8">
@@ -22,61 +36,150 @@
           icon="el-icon-refresh"
           size="mini"
           @click="handleSync"
-        >更新服务商基础信息</el-button>
+          >更新服务商基础信息</el-button
+        >
       </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+      <right-toolbar
+        :showSearch.sync="showSearch"
+        @queryTable="getList"
+      ></right-toolbar>
     </el-row>
-    <el-table v-loading="loading" :data="noticeList" :row-class-name="rowActive">
-      <el-table-column label="序号" fixed="left" type="index" show-overflow-tooltip width="50"/>
-      <el-table-column label="服务商名称" align="center" prop="spName"/>
-      <el-table-column label="服务商代码" align="center" prop="spCode"/>
-      <el-table-column fixed="right" label="操作" align="center" width="100" class-name="small-padding fixed-width">
+    <el-table
+      v-loading="loading"
+      :data="noticeList"
+      :row-class-name="rowActive"
+    >
+      <el-table-column
+        label="序号"
+        fixed="left"
+        type="index"
+        show-overflow-tooltip
+        width="50"
+      />
+      <el-table-column label="服务商名称" align="center" prop="spName" />
+      <el-table-column label="服务商代码" align="center" prop="spCode" />
+      <el-table-column
+        fixed="right"
+        label="操作"
+        align="center"
+        width="100"
+        class-name="small-padding fixed-width"
+      >
         <template slot-scope="scope">
           <el-button
-            size="mini" 
+            size="mini"
             type="text"
             icon="el-icon-search"
             @click="detail(scope.row)"
-          >详情</el-button>
+            >详情</el-button
+          >
         </template>
       </el-table-column>
     </el-table>
 
     <pagination
-      v-show="total>0"
+      v-show="total > 0"
       :total="total"
       :page.sync="queryParams.current"
       :limit.sync="queryParams.size"
       @pagination="getList"
     />
+    <!-- 详情弹窗 -->
     <el-dialog :title="title" :visible.sync="open" append-to-body>
-      <el-table v-loading="loading" :data="secondList" :row-class-name="rowActive">
-        <el-table-column label="序号" fixed="left" type="index" show-overflow-tooltip width="50"/>
+      <el-form
+        :model="dialogParams"
+        ref="dialogFormRef"
+        :inline="true"
+        label-width="68px"
+      >
+        <el-form-item label="渠道代码" prop="">
+          <el-input
+            v-model="dialogParams.spCode"
+            placeholder="请输入渠道代码"
+            clearable
+            size="small"
+            @keyup.enter.native="searchShipCode"
+          />
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" size="mini" @click="searchShipCode"
+            >搜索</el-button
+          >
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" size="mini" @click="mulSetLevel"
+            >批量设置等级</el-button
+          >
+        </el-form-item>
+      </el-form>
+      <el-table
+        v-loading="loading"
+        :data="secondList"
+        :row-class-name="rowActive"
+        @selection-change="handleSelectionChange"
+      >
+        <el-table-column type="selection" width="55"> </el-table-column>
+        <el-table-column
+          label="序号"
+          type="index"
+          align="center"
+          show-overflow-tooltip
+        />
         <!-- <el-table-column label="运输方式英文名" align="center" prop="smName" width="200"/> -->
         <!-- <el-table-column label="运输方式中文名" align="center" prop="smNameCn" width="200"/> -->
-        <el-table-column label="渠道代码" align="center" prop="scCode" width="200"/>
+        <el-table-column
+          label="渠道代码"
+          align="center"
+          prop="scCode"
+          width="200"
+        />
         <!-- <el-table-column label="AP服务代码" align="center" prop="asCode" width="100"/> -->
         <!-- <el-table-column label="承运商英文名" align="center" prop="smCarrierName" width="100"/> -->
         <!-- <el-table-column label="承运商中文名" align="center" prop="smCarrierNameCn" width="100"/> -->
-        <el-table-column label="轨迹地址" align="center" prop="url"/>
-        <el-table-column fixed="right" label="操作" align="center" width="100" class-name="small-padding fixed-width">
+        <el-table-column label="轨迹地址" align="center" prop="url" />
+        <el-table-column label="设置渠道等级" align="center" prop="scCode">
+          <template slot-scope="scope">
+            <el-select
+              size="mini"
+              v-model="scope.row.shippingLevel"
+              @change="selectOne(scope.row)"
+            >
+              <el-option
+                v-for="(item, index) in shippingLevelOptions"
+                :key="index"
+                :label="item.dictLabel"
+                :value="item.dictValue"
+              >
+              </el-option>
+            </el-select>
+          </template>
+        </el-table-column>
+        <el-table-column
+          fixed="right"
+          label="操作"
+          align="center"
+          width="100"
+          class-name="small-padding fixed-width"
+        >
           <template slot-scope="scope">
             <el-button
-              size="mini" 
+              size="mini"
               type="text"
               icon="el-icon-edit"
               @click="edit(scope.row)"
-            >编辑</el-button>
+              >编辑</el-button
+            >
           </template>
         </el-table-column>
       </el-table>
     </el-dialog>
+    <!-- 详情弹窗里面的编辑弹窗 -->
     <el-dialog :title="titleForm" :visible.sync="openForm" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-row>
           <el-col :span="24">
             <el-form-item label="渠道代码" label-width="200">
-              <span>{{form.scCode}}</span>
+              <span>{{ form.scCode }}</span>
             </el-form-item>
           </el-col>
         </el-row>
@@ -84,7 +187,13 @@
           <el-col :span="24">
             <el-form-item label="自定义轨迹地址" label-width="200">
               <!-- <span>{{form.url}}</span> -->
-              <el-input v-model="form.url" @input="onInput($event)" clearable maxlength="150" placeholder="地址必需包括“http://”,并且不可以添加“?”、“%”等特殊字符  例如：http://www.17track.net/"/>
+              <el-input
+                v-model="form.url"
+                @input="onInput($event)"
+                clearable
+                maxlength="150"
+                placeholder="地址必需包括“http://”,并且不可以添加“?”、“%”等特殊字符  例如：http://www.17track.net/"
+              />
             </el-form-item>
           </el-col>
         </el-row>
@@ -94,16 +203,49 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+    <!-- 详情弹窗里面的批量设置等级弹窗 -->
+    <el-dialog
+      title="批量设置渠道等级"
+      :visible.sync="openlevel"
+      width="500px"
+      append-to-body
+    >
+      <el-form ref="levelFormRef" :model="levelForm" label-width="80px">
+        <el-form-item label="渠道等级" prop="">
+          <el-select clearable v-model="levelForm.shippingLevel">
+            <el-option
+              v-for="(item, index) in shippingLevelOptions"
+              :key="index"
+              :label="item.dictLabel"
+              :value="item.dictValue"
+            >
+            </el-option>
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button size="small" @click="cancel1">取 消</el-button>
+        <el-button size="small" type="primary" @click="submitForm1"
+          >确 定</el-button
+        >
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import { listShippingMethod, detailShippingMethod, updateShippingMethod, syncShippingMethod } from "@/api/business/shippingMethod";
+import {
+  listShippingMethod,
+  detailShippingMethod,
+  updateShippingMethod,
+  syncShippingMethod,
+  updateShippingLevel
+} from "@/api/business/shippingMethod";
+import { log } from "mathjs";
 
 export default {
   name: "ShippingMethod",
-  components: {
-  },
+  components: {},
   data() {
     return {
       // 遮罩层
@@ -127,6 +269,7 @@ export default {
       // 是否显示弹出层
       open: false,
       openForm: false,
+      openlevel: false,
       // 查询参数
       queryParams: {
         current: 1,
@@ -139,15 +282,25 @@ export default {
         url: [
           { required: true, message: "自定义轨迹地址不能为空", trigger: "blur" }
         ]
-      }
+      },
+      shippingLevelOptions: [], // 渠道等级
+      dialogParams: {
+        shipMethod: "", // 运输方式
+        spCode: "" // 渠道代码
+      },
+      levelForm: {
+        shippingLevel: ""
+      },
+      mulselectionIds: ""
     };
   },
   created() {
     this.getList();
+    this.getDictData();
   },
   methods: {
-    onInput(e){
-     this.$forceUpdate();
+    onInput(e) {
+      this.$forceUpdate();
     },
     /** 查询列表 */
     getList() {
@@ -158,31 +311,31 @@ export default {
         this.loading = false;
       });
     },
-    handleSync(){
-      this.$confirm('确认同步服务商基础信息吗?', '提示', {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
-          type: 'warning'
-        }).then(() => {
-          syncShippingMethod().then(()=>{
-            this.$message({
-            type: 'success',
-            message: '同步操作执行中!'
+    handleSync() {
+      this.$confirm("确认同步服务商基础信息吗?", "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      }).then(() => {
+        syncShippingMethod().then(() => {
+          this.$message({
+            type: "success",
+            message: "同步操作执行中!"
           });
           this.getList();
-          })
-        })
+        });
+      });
     },
-    submitForm(){
+    submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          updateShippingMethod(this.form).then(response=>{
+          updateShippingMethod(this.form).then(response => {
             this.msgSuccess("修改成功");
             this.openForm = false;
-            detailShippingMethod(this.form.spCode).then(dt=>{
-              this.secondList = dt.data
-            })
-          })
+            detailShippingMethod({ key: this.form.spCode }).then(dt => {
+              this.secondList = dt.data;
+            });
+          });
         }
       });
     },
@@ -205,15 +358,19 @@ export default {
       this.resetForm("queryForm");
       this.handleQuery();
     },
-    detail(row){
+    detail(row) {
+      this.dialogParams.spCode = "";
       this.open = true;
       this.title = `运输方式-${row.spName}`;
-      this.secondList = []
-      detailShippingMethod(row.spCode).then(dt=>{
-        this.secondList = dt.data
-      })
+      this.secondList = [];
+      detailShippingMethod({
+        key: row.spCode
+      }).then(dt => {
+        this.secondList = dt.data;
+        this.dialogParams.shipMethod = row.spCode;
+      });
     },
-    edit(row){
+    edit(row) {
       this.openForm = true;
       this.titleForm = row.spName;
       this.form.id = row.id;
@@ -221,12 +378,66 @@ export default {
       this.form.scCode = row.scCode;
       this.form.url = row.url;
     },
-    rowActive({row, rowIndex}) {
-        if (!row.active) {
-          return 'warning-row';
-        }
-        return '';
+    rowActive({ row, rowIndex }) {
+      if (!row.active) {
+        return "warning-row";
       }
+      return "";
+    },
+    // 获取字典数据
+    getDictData() {
+      this.getDicts("shipping-level-type").then(res => {
+        this.shippingLevelOptions = res.data;
+      });
+    },
+    // 渠道等级设置
+    selectOne(row) {
+      updateShippingLevel({
+        ids: [row.id],
+        shippingLevel: row.shippingLevel
+      }).then(res => {
+        this.$message.success("设置等级成功");
+      });
+    },
+    // 查询渠道代码
+    searchShipCode() {
+      detailShippingMethod({
+        key: this.dialogParams.shipMethod,
+        spCode: this.dialogParams.spCode
+      }).then(res => {
+        this.secondList = res.data;
+      });
+    },
+    // 批量設置等級
+    mulSetLevel() {
+      if (!this.mulselectionIds) {
+        return this.$message({
+          type: "warning",
+          message: "请选择渠道"
+        });
+      }
+      this.openlevel = true;
+    },
+    // 获取多选
+    handleSelectionChange(selection) {
+      this.mulselectionIds = selection.map(item => item.id);
+    },
+    cancel1() {
+      this.openlevel = false;
+      this.levelForm.shippingLevel = "";
+    },
+    submitForm1() {
+      updateShippingLevel({
+        ids: this.mulselectionIds,
+        shippingLevel: this.levelForm.shippingLevel
+      }).then(res => {
+        this.$message.success("批量设置等级成功");
+        this.openlevel = false;
+        detailShippingMethod({ key: this.dialogParams.shipMethod }).then(dt => {
+          this.secondList = dt.data;
+        });
+      });
+    }
   }
 };
 </script>
