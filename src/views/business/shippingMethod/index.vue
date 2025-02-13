@@ -88,13 +88,13 @@
     <el-dialog :title="title" :visible.sync="open" append-to-body>
       <el-form
         :model="dialogParams"
-        ref="dialogForm"
+        ref="dialogFormRef"
         :inline="true"
         label-width="68px"
       >
         <el-form-item label="渠道代码" prop="">
           <el-input
-            v-model="dialogParams.key"
+            v-model="dialogParams.spCode"
             placeholder="请输入渠道代码"
             clearable
             size="small"
@@ -225,7 +225,9 @@
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button size="small" @click="cancel1">取 消</el-button>
-        <el-button size="small" type="primary" @click="submitForm1">确 定</el-button>
+        <el-button size="small" type="primary" @click="submitForm1"
+          >确 定</el-button
+        >
       </div>
     </el-dialog>
   </div>
@@ -236,8 +238,10 @@ import {
   listShippingMethod,
   detailShippingMethod,
   updateShippingMethod,
-  syncShippingMethod
+  syncShippingMethod,
+  updateShippingLevel
 } from "@/api/business/shippingMethod";
+import { log } from "mathjs";
 
 export default {
   name: "ShippingMethod",
@@ -280,9 +284,14 @@ export default {
         ]
       },
       shippingLevelOptions: [], // 渠道等级
-      dialogParams: {},
-      levelForm: {},
-      mulselection: ""
+      dialogParams: {
+        shipMethod: "", // 运输方式
+        spCode: "" // 渠道代码
+      },
+      levelForm: {
+        shippingLevel: ""
+      },
+      mulselectionIds: ""
     };
   },
   created() {
@@ -323,7 +332,7 @@ export default {
           updateShippingMethod(this.form).then(response => {
             this.msgSuccess("修改成功");
             this.openForm = false;
-            detailShippingMethod(this.form.spCode).then(dt => {
+            detailShippingMethod({ key: this.form.spCode }).then(dt => {
               this.secondList = dt.data;
             });
           });
@@ -350,11 +359,15 @@ export default {
       this.handleQuery();
     },
     detail(row) {
+      this.dialogParams.spCode = "";
       this.open = true;
       this.title = `运输方式-${row.spName}`;
       this.secondList = [];
-      detailShippingMethod(row.spCode).then(dt => {
+      detailShippingMethod({
+        key: row.spCode
+      }).then(dt => {
         this.secondList = dt.data;
+        this.dialogParams.shipMethod = row.spCode;
       });
     },
     edit(row) {
@@ -379,15 +392,25 @@ export default {
     },
     // 渠道等级设置
     selectOne(row) {
-      console.log(row, "hao ");
+      updateShippingLevel({
+        ids: [row.id],
+        shippingLevel: row.shippingLevel
+      }).then(res => {
+        this.$message.success("设置等级成功");
+      });
     },
     // 查询渠道代码
     searchShipCode() {
-      console.log(this.dialogForm, "查询渠道代码");
+      detailShippingMethod({
+        key: this.dialogParams.shipMethod,
+        spCode: this.dialogParams.spCode
+      }).then(res => {
+        this.secondList = res.data;
+      });
     },
     // 批量設置等級
     mulSetLevel() {
-      if (!this.mulselection) {
+      if (!this.mulselectionIds) {
         return this.$message({
           type: "warning",
           message: "请选择渠道"
@@ -397,14 +420,24 @@ export default {
     },
     // 获取多选
     handleSelectionChange(selection) {
-      console.log(selection, "多选");
-      this.mulselection = selection;
+      this.mulselectionIds = selection.map(item => item.id);
     },
     cancel1() {
       this.openlevel = false;
-      this.levelForm = {};
+      this.levelForm.shippingLevel = "";
     },
-    submitForm1() {}
+    submitForm1() {
+      updateShippingLevel({
+        ids: this.mulselectionIds,
+        shippingLevel: this.levelForm.shippingLevel
+      }).then(res => {
+        this.$message.success("批量设置等级成功");
+        this.openlevel = false;
+        detailShippingMethod({ key: this.dialogParams.shipMethod }).then(dt => {
+          this.secondList = dt.data;
+        });
+      });
+    }
   }
 };
 </script>
