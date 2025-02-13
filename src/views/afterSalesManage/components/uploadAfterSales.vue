@@ -91,13 +91,13 @@
             </el-form-item>
           </el-col>
 
-          <!--Redelivery 重派费用-->
+          <!--Redelivery 额外费用-->
           <el-col :span="12" v-if="formData.type === 'Redelivery'">
-            <el-form-item label="重派费用:" prop="redeliveryFee">
+            <el-form-item label="额外费用:" prop="redeliveryFee">
               <el-input
                 v-model="formData.redeliveryFee"
                 size="small"
-                placeholder="请输入重派费">
+                placeholder="请输入额外费用">
                 <template slot="append">USD</template>
               </el-input>
             </el-form-item>
@@ -252,7 +252,7 @@ export default {
         refundType: '', // 退款类型
         resendType: '', // 补发类型
         resendFeeType: '', // 补发费用类型
-        redeliveryFee: 0, // 重派费用
+        redeliveryFee: 0, // 额外费用
         resendFee: 0, // 自定以补发费用
         deductInventory: false, // 退库存
       },
