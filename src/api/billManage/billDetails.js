@@ -5,7 +5,8 @@ export function billOrderApi(data) {
   return request({
     url: '/admin/billOrder/page',
     method: 'post',
-    data
+    isCancelToken: true,
+    data,
   })
 }
 
