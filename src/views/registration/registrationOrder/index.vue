@@ -331,7 +331,8 @@ export default {
         orderData: {}
       },
       rowData: {},
-      isCalendarVisible: true
+      isCalendarVisible: true,
+      afterSaleOrders: '',
     };
   },
   computed: {
@@ -511,7 +512,7 @@ export default {
     },
     // 售后跳转
     toOrderDetial(data) {
-      const afterSaleOrders = data.afterSaleOrders;
+      this.afterSaleOrders = data.afterSaleOrders;
       if (data.afterSaleNum === 0) {
         return this.$message.warning("该订单暂无售后单");
       }
@@ -521,7 +522,7 @@ export default {
       this.$router.push({
         path: "/afterSalesManage/AfterSales",
         query: {
-          afterSaleOrders
+          afterSaleOrders: this.afterSaleOrders
         }
       });
     },

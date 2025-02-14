@@ -34,7 +34,8 @@
           clearable
           size="small"
           filterable
-          multiple  collapse-tags
+          multiple
+          collapse-tags
           remote
           reserve-keyword
           :remote-method="remoteMethod"
@@ -106,6 +107,7 @@
               placeholder="请输入对应单号"
               clearable
               size="small"
+              @clear="handleClear"
               @keyup.enter.native="handleQuery"
             />
           </div>
@@ -253,10 +255,16 @@
           >导入新单号</el-button
         >
         <el-button type="primary" plain size="mini" @click="afterSalesImport"
-          >易仓售后导入</el-button>
+          >易仓售后导入</el-button
+        >
 
-        <el-button type="primary" plain size="mini" @click="afterSalesImportByJST"
-        >聚水潭售后导入</el-button>
+        <el-button
+          type="primary"
+          plain
+          size="mini"
+          @click="afterSalesImportByJST"
+          >聚水潭售后导入</el-button
+        >
 
         <el-button type="primary" plain size="mini" @click="handMovement"
           >手动标发</el-button
@@ -334,12 +342,17 @@
               marginBottom: '4px'
             }"
           >
-            {{ getDictLabel(row.type, typeOptions, 'dictValue', 'dictLabel') }}
+            {{ getDictLabel(row.type, typeOptions, "dictValue", "dictLabel") }}
           </p>
-          <p style="padding: 0; margin: 0;" :style="{color: ([1,3].includes(row.resendType)?'indianred': 'unset')}" v-if="row.type === 'Resend'">
-           {{ [1,3].includes(row.resendType)?'免费':'收费' }}
-         </p>
-
+          <p
+            style="padding: 0; margin: 0"
+            :style="{
+              color: [1, 3].includes(row.resendType) ? 'indianred' : 'unset'
+            }"
+            v-if="row.type === 'Resend'"
+          >
+            {{ [1, 3].includes(row.resendType) ? "免费" : "收费" }}
+          </p>
         </template>
       </el-table-column>
       <el-table-column
@@ -351,8 +364,26 @@
       >
         <template slot-scope="scope">
           <div v-if="scope.row.type === 'Refund'">
-            <p class="marginp-3">{{ getDictLabel(scope.row.refundType, afterRefundTypeList, 'dictValue', 'dictLabel') }}</p>
-            <p class="marginp-3">{{ getDictLabel(scope.row.deductInventory, afterSaleInvenList, 'dictValue', 'dictLabel') }}</p>
+            <p class="marginp-3">
+              {{
+                getDictLabel(
+                  scope.row.refundType,
+                  afterRefundTypeList,
+                  "dictValue",
+                  "dictLabel"
+                )
+              }}
+            </p>
+            <p class="marginp-3">
+              {{
+                getDictLabel(
+                  scope.row.deductInventory,
+                  afterSaleInvenList,
+                  "dictValue",
+                  "dictLabel"
+                )
+              }}
+            </p>
           </div>
         </template>
       </el-table-column>
@@ -383,8 +414,8 @@
             style="color: #409eff; cursor: pointer"
           >
             <span
-              style="text-decoration: underline;"
-              :style = "getTrackNoStyle(scope.row.trackNo)"
+              style="text-decoration: underline"
+              :style="getTrackNoStyle(scope.row.trackNo)"
               @click="toTrack(scope.row.trackNo)"
               >{{ scope.row.trackNo }}</span
             >
@@ -459,14 +490,14 @@
       <el-table-column label="状态" align="center" prop="status" width="100">
         <template slot-scope="scope">
           <span v-if="scope.row.status == '1'" style="color: #409eff"
-          >待确认</span
+            >待确认</span
           >
           <span v-if="scope.row.status == '2'" style="color: #67c23a"
-          >待审核</span
+            >待审核</span
           >
           <span v-if="scope.row.status == '3'">已完成</span>
           <span v-if="scope.row.status == '4'" style="color: #f56c6c"
-          >已作废</span
+            >已作废</span
           >
         </template>
       </el-table-column>
@@ -737,8 +768,15 @@
                     v-if="
                       visibleType !== 'add' && visibleType !== 'toBeConfirmed'
                     "
-                    >
-                   {{ getDictLabel(addBaseForm.type, typeOptions, 'dictValue', 'dictLabel') }}
+                  >
+                    {{
+                      getDictLabel(
+                        addBaseForm.type,
+                        typeOptions,
+                        "dictValue",
+                        "dictLabel"
+                      )
+                    }}
                   </span>
                   <el-select
                     v-else
@@ -866,7 +904,8 @@
                     (visibleType == 'add' || visibleType == 'toBeConfirmed') &&
                     addBaseForm.orderNo
                   "
-                  ><a style="font-weight: 700">状态：</a>{{ orderStatus }}</span>
+                  ><a style="font-weight: 700">状态：</a>{{ orderStatus }}</span
+                >
               </el-col>
               <el-col :span="10">
                 <el-form-item label="物流单号:" prop="originalTrackNo">
@@ -1108,13 +1147,23 @@
                     v-if="
                       visibleType !== 'add' && visibleType !== 'toBeConfirmed'
                     "
-                    >{{ getDictLabel(addBaseForm.refundType, afterRefundTypeList, 'dictValue', 'dictLabel') }}</span
+                    >{{
+                      getDictLabel(
+                        addBaseForm.refundType,
+                        afterRefundTypeList,
+                        "dictValue",
+                        "dictLabel"
+                      )
+                    }}</span
                   >
                   <div v-else>
                     <el-radio
-                      v-for="(item, index) in afterRefundTypeList" :key="index"
-                      v-model="addBaseForm.refundType" :label="Number(item.dictValue)"
-                    >{{ item.dictLabel }}</el-radio>
+                      v-for="(item, index) in afterRefundTypeList"
+                      :key="index"
+                      v-model="addBaseForm.refundType"
+                      :label="Number(item.dictValue)"
+                      >{{ item.dictLabel }}</el-radio
+                    >
                   </div>
                 </el-form-item>
               </el-col>
@@ -1126,14 +1175,23 @@
                     v-if="
                       visibleType !== 'add' && visibleType !== 'toBeConfirmed'
                     "
-                    >{{ getDictLabel(addBaseForm.deductInventory, afterSaleInvenList, 'dictValue', 'dictLabel') }}</span
+                    >{{
+                      getDictLabel(
+                        addBaseForm.deductInventory,
+                        afterSaleInvenList,
+                        "dictValue",
+                        "dictLabel"
+                      )
+                    }}</span
                   >
                   <div v-else>
                     <el-radio
-                      v-for="(item, index) in
-                       afterSaleInvenList" :key="index"
-                      v-model="addBaseForm.deductInventory" :label="item.dictValue"
-                    >{{ item.dictLabel }}</el-radio>
+                      v-for="(item, index) in afterSaleInvenList"
+                      :key="index"
+                      v-model="addBaseForm.deductInventory"
+                      :label="item.dictValue"
+                      >{{ item.dictLabel }}</el-radio
+                    >
                   </div>
                 </el-form-item>
               </el-col>
@@ -1278,9 +1336,7 @@
           </el-table>
         </div>
         <!-- 订单信息变更 -->
-        <div
-          v-show="addBaseForm.type == 'Redo'"
-        >
+        <div v-show="addBaseForm.type == 'Redo'">
           <p class="dividerTitClass">
             <span class="blueIcon"></span>
             产品信息
@@ -1777,7 +1833,9 @@
     <!-- 易仓导入售后-->
     <uploadAfterSales :show.sync="uploadAfterSalesObj.show"></uploadAfterSales>
     <!-- 聚水潭导入售后-->
-    <uploadAfterSalesJST :show.sync="uploadAfterSalesObjJST.show"></uploadAfterSalesJST>
+    <uploadAfterSalesJST
+      :show.sync="uploadAfterSalesObjJST.show"
+    ></uploadAfterSalesJST>
     <!--标发状态-->
     <el-dialog
       :visible.sync="fulFillModelInfo.show"
@@ -1846,10 +1904,8 @@ import editableCell from "@/components/PageComponents/editableCell.vue";
 import { getToken } from "@/utils/auth";
 import updateNewFollInfo from "@/views/afterSalesManage/components/updateNewFollInfo.vue";
 import uploadAfterSales from "@/views/afterSalesManage/components/uploadAfterSales.vue";
-import uploadAfterSalesJST
-  from "@/views/afterSalesManage/components/uploadAfterSalesJST.vue";
-import ScrollPane
-  from "@/layout/components/TagsView/ScrollPane.vue";
+import uploadAfterSalesJST from "@/views/afterSalesManage/components/uploadAfterSalesJST.vue";
+import ScrollPane from "@/layout/components/TagsView/ScrollPane.vue";
 import { log } from "mathjs";
 
 // import NProgress from 'nprogress'
@@ -1885,7 +1941,7 @@ export default {
       storeLoading: false, // 店铺下拉加载
       loading: false, // 加载
       total: 0, // 总条数
-      pageSizes: [ 100, 200, 300, 500],
+      pageSizes: [100, 200, 300, 500],
       queryParams: {
         // 查询参数
         current: 1,
@@ -2118,7 +2174,8 @@ export default {
         Return: "green",
         Resend: "green",
         Redo: "green"
-      }
+      },
+      clearFlag: 0
     };
   },
   components: {
@@ -2128,15 +2185,117 @@ export default {
     uploadAfterSales,
     uploadAfterSalesJST
   },
+  computed: {
+    statusText() {
+      switch (this.addBaseForm.status) {
+        case "1":
+          return "待确认";
+        case "2":
+          return "待审核";
+        case "3":
+          return "已完成";
+        case "4":
+          return "已作废";
+      }
+    },
+    // 补发类型
+    resendTypeText() {
+      switch (this.addBaseForm.resendType) {
+        case 1:
+          return "免费补发（扣客户库存）";
+        case 2:
+          return "收费补发（全部费用）";
+        case 3:
+          return "客户自购产品免费补发（扣客户库存）";
+        case 4:
+          return "收费补发(部分收费)";
+      }
+    },
+    resendFeeTypeText() {
+      switch (this.addBaseForm.resendFeeType) {
+        case 1:
+          return "只收产品费";
+        case 2:
+          return "产品费+运费";
+        case 3:
+          return "只收运费";
+        case 4:
+          return "自定义费用";
+        default:
+          return;
+      }
+    }
+  },
+
+  watch: {
+    "addBaseForm.resendType": function (newVal) {
+      if (newVal == 4) {
+        this.baseInfoRules.resendFeeType[0].required = true;
+      } else {
+        this.baseInfoRules.resendFeeType[0].required = false;
+      }
+    },
+    "reviewRemarkForm.bznr": function (newVal, oldVal) {
+      let str = "";
+      if (newVal) {
+        this.remarksList.forEach(e => {
+          if (e.dictValue === newVal) {
+            str = e.dictLabel;
+          }
+        });
+        this.reviewRemarkForm.reviewNote = str;
+      } else {
+        this.reviewRemarkForm.reviewNote = "";
+      }
+    },
+    orderStatus: {
+      handler(newVal, oldVal) {
+        // 当售后类型选择Refund，未发货订单，默认选择【退库存】，已发货订单，默认选择【不退库存】
+        if (
+          this.addBaseForm.type === "Refund" &&
+          newVal &&
+          newVal === "已发货"
+        ) {
+          this.addBaseForm.deductInventory = false;
+        }
+        if (
+          this.addBaseForm.type === "Refund" &&
+          newVal &&
+          !["已发货"].includes(newVal)
+        ) {
+          this.addBaseForm.deductInventory = true;
+        }
+      },
+      deep: true,
+      immediate: true
+    },
+    $route: {
+      handler(newVal, oldVal) {
+        if (newVal.query.afterSaleOrders) {
+          this.handleCommand('afterSaleOrderNo');
+          this.queryParams.codeValue = newVal.query.afterSaleOrders;
+          this.isSeniorFlg = false;
+          this.handleQuery();
+          // newVal.query.afterSaleOrders = ''
+          this.$router.replace({
+            query: {}
+          });
+        }
+      },
+      immediate: true
+    }
+  },
   methods: {
     getTrackNoStyle(trackNo) {
-      return trackNo ? {
-        display: 'inline-block',
-        width: '160px',
-        overflow: 'hidden',
-        textOverflow: 'ellipsis',
-        verticalAlign: 'bottom',
-      } : {};
+      return trackNo
+        ? {
+            display: "inline-block",
+            width: "160px",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            verticalAlign: "bottom"
+          }
+        : {};
     },
     // arraysToStrings(obj) {
     //   debugger
@@ -3054,17 +3213,17 @@ export default {
         this.$message.warning("请选择订单号");
       } else {
         // console.log(this.selectedOrderId, this.orderOptions)
-        if(this.selectedOrderId){
+        if (this.selectedOrderId) {
           this.numberParams.orderNo = this.selectedOrderId;
-          this.orderOptions.forEach(item=>{
-            if(item.orderNo === this.selectedOrderId){
-             this.addBaseForm.originalTrackNo = item.info.originalTrackNo;
-             this.hasAfterSaleDoc = item.info.hasAfterSale;
+          this.orderOptions.forEach(item => {
+            if (item.orderNo === this.selectedOrderId) {
+              this.addBaseForm.originalTrackNo = item.info.originalTrackNo;
+              this.hasAfterSaleDoc = item.info.hasAfterSale;
 
               this.addBaseForm.items = item.info.items;
               this.updateProTableData = item.info.items;
             }
-          })
+          });
           this.orderConfirmVisible = false;
         }
 
@@ -3210,7 +3369,7 @@ export default {
       this.uploadAfterSalesObj.show = true;
     },
     // 聚水潭售后导入
-    afterSalesImportByJST(){
+    afterSalesImportByJST() {
       this.uploadAfterSalesObjJST.show = true;
     },
     // 财务审核备注修改
@@ -3331,15 +3490,14 @@ export default {
       // 退款类型
       this.getDicts("after_refund_type").then(res => {
         this.afterRefundTypeList = res.data;
-      })
+      });
       // 退库存类型
       this.getDicts("after_salesreturn_inventory").then(res => {
-        res.data.forEach(e=>{
-          e.dictValue =  e.dictValue === 'false'?false:true;
-        })
+        res.data.forEach(e => {
+          e.dictValue = e.dictValue === "false" ? false : true;
+        });
         this.afterSaleInvenList = res.data;
-      })
-
+      });
     },
     getTypeColor(type) {
       switch (type) {
@@ -3358,96 +3516,19 @@ export default {
         default:
           return "#ffcea3";
       }
-    }
-  },
-  computed: {
-    statusText() {
-      switch (this.addBaseForm.status) {
-        case "1":
-          return "待确认";
-        case "2":
-          return "待审核";
-        case "3":
-          return "已完成";
-        case "4":
-          return "已作废";
-      }
     },
-    // 补发类型
-    resendTypeText() {
-      switch (this.addBaseForm.resendType) {
-        case 1:
-          return "免费补发（扣客户库存）";
-        case 2:
-          return "收费补发（全部费用）";
-        case 3:
-          return "客户自购产品免费补发（扣客户库存）";
-        case 4:
-          return "收费补发(部分收费)";
-      }
-    },
-    resendFeeTypeText() {
-      switch (this.addBaseForm.resendFeeType) {
-        case 1:
-          return "只收产品费";
-        case 2:
-          return "产品费+运费";
-        case 3:
-          return "只收运费";
-        case 4:
-          return "自定义费用";
-        default:
-          return;
-      }
+    //
+    handleClear() {
+      // this.clearFlag = 1;
+      // if(Object.getOwnPropertyNames(this.$route.query).filter(e=> e != '__ob__').length > 0){
+      //   this.$router.push({
+      //   path: "/afterSalesManage/AfterSales",
+      //   query: {}
+      // });
+      // }
     }
   },
 
-  watch: {
-    "addBaseForm.resendType": function (newVal) {
-      if (newVal == 4) {
-        this.baseInfoRules.resendFeeType[0].required = true;
-      } else {
-        this.baseInfoRules.resendFeeType[0].required = false;
-      }
-    },
-    "reviewRemarkForm.bznr": function (newVal, oldVal) {
-      let str = "";
-      if (newVal) {
-        this.remarksList.forEach(e => {
-          if (e.dictValue === newVal) {
-            str = e.dictLabel;
-          }
-        });
-        this.reviewRemarkForm.reviewNote = str;
-      } else {
-        this.reviewRemarkForm.reviewNote = "";
-      }
-    },
-    orderStatus: {
-      handler(newVal, oldVal){
-        // 当售后类型选择Refund，未发货订单，默认选择【退库存】，已发货订单，默认选择【不退库存】
-        if(this.addBaseForm.type === 'Refund' && newVal && newVal === '已发货'){
-          this.addBaseForm.deductInventory = false;
-        }
-        if(this.addBaseForm.type === 'Refund' && newVal && !['已发货'].includes(newVal)){
-          this.addBaseForm.deductInventory = true;
-        }
-      },
-      deep: true,
-      immediate: true
-    },
-    $route:{
-      handler(newVal, oldVal) {
-        if (newVal.query.afterSaleOrders) {
-          this.queryParams.codeType = 'afterSaleOrderNo';
-          this.queryParams.codeValue = newVal.query.afterSaleOrders;
-          this.isSeniorFlg = false;
-          this.handleQuery();
-        }
-      },
-      immediate: true
-    }
-  },
   created() {
     this.getMerchantOptions();
     this.getStoreOptions();
@@ -3602,7 +3683,7 @@ export default {
     color: #fff;
   }
 }
-.marginp-3{
+.marginp-3 {
   margin: 3px 0;
 }
 </style>
