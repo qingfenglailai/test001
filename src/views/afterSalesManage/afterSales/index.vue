@@ -972,7 +972,7 @@
                     <el-input
                       v-model="addBaseForm.redeliveryFee"
                       size="small"
-                      placeholder="请输入重派费"
+                      placeholder="请输入额外费用"
                       style="width: 230px"
                     ></el-input>
                     <span>USD</span>
@@ -1996,7 +1996,7 @@ export default {
         orderNo: [{ required: true, message: "请填写订单号", trigger: "blur" }],
         storeId: [{ required: true, message: "请选择店铺", trigger: "blur" }],
         redeliveryFee: [
-          { required: false, message: "请输入重派费", trigger: "blur" }
+          { required: false, message: "请输入额外费用", trigger: "blur" }
         ],
         refundType: [
           { required: false, message: "请选择退款类型", trigger: "blur" }
