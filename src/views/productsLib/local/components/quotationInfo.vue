@@ -148,10 +148,10 @@
                   multiple
                 >
                   <el-option
-                    :value="item.countryNameCN"
+                    :value="item.countryCode"
                     :label="item.countryNameCN"
-                    v-for="item in countrys"
-                    :key="item.countryNameCN"
+                    v-for="(item, index) in countrys"
+                    :key="index"
                   ></el-option>
                 </el-select>
                 <div class="sm-label">发货渠道</div>
