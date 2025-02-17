@@ -2430,9 +2430,9 @@ export default {
       this.queryParams.reviewAtAfter = "";
       this.queryParams.hasNewTrack = "";
       this.queryParams.codeType = "outerOrderNo";
-      this.queryParams.codeValue = "";
       this.selectNumLabel = "平台交易单号";
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
+      this.queryParams.codeValue = ''
       this.handleQuery();
     },
     // tab切换表格
