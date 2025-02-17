@@ -51,9 +51,21 @@
 
       <el-form-item label="发货方式" prop="shippingMethod">
           <el-select v-model="searchParams.shippingMethods" placeholder="请选择发货方式" clearable multiple
-                     collapse-tags class="inpsele-search-width" filterable size="small" reserve-keyword  @change="search">
+                     collapse-tags class="inpsele-search-width" filterable size="small"
+                     :filter-method="handleFilterByshippingMethods"
+                     reserve-keyword
+                     @change="search">
+<!--            -->
+            <div class="width100 contryallbox">
+              <el-checkbox
+                v-model="isAllCountry"
+                @change="handleChekAllCountry"
+              >全选</el-checkbox
+              >
+              <el-divider></el-divider>
+            </div>
             <el-option
-              v-for="item in shipMethodOptions"
+              v-for="item in isAllCountryData"
               :key="item.id"
               :label="item.smNameCn + '(' + item.smCode + ')'"
               :value="item.smCode"
@@ -101,6 +113,8 @@ export default {
   name: "Search",
   data() {
     return {
+      isAllCountry: false, // 是否全选国家
+      isAllCountryData:[], // 全选国家数据 用于实现下拉的是否全选
       modelDilogObject:{
         dialogVisible: false,
         width: '30%',
@@ -158,6 +172,7 @@ export default {
   props: {
     customerList: Array
   },
+
   created() {
     this.cloneSearchParams = _.cloneDeep(this.searchParams);
     this.getCountry();
@@ -165,6 +180,25 @@ export default {
     this.getShipMethodOptions();
   },
   methods: {
+    // 发货方式筛选
+    handleFilterByshippingMethods(query){
+      if (query !== '') {
+        this.isAllCountryData = this.shipMethodOptions.filter((item) => {
+          return item.smNameCn.toLowerCase().includes(query.toLowerCase());
+        });
+      } else {
+        this.isAllCountryData = this.shipMethodOptions;
+      }
+    },
+    //发货方式国家是否全选
+    handleChekAllCountry(val){
+      if (val) {
+       this.searchParams.shippingMethods = this.isAllCountryData.map(item => item.smCode);
+      } else {
+        this.searchParams.shippingMethods = [];
+      }
+    },
+
     handleMoreSearch(val){
      if(val){
        this.search();
@@ -198,6 +232,7 @@ export default {
     getShipMethodOptions(){
         listShippingMethodApi().then(res => {
           this.shipMethodOptions = res.data;
+          this.isAllCountryData = res.data;
         })
       },
     countryDataFilter(val) {
@@ -269,5 +304,12 @@ export default {
 .dt-type {
   margin-right: 8px;
   width: 100px;
+}
+.contryallbox {
+  box-sizing: border-box;
+  padding-left: 20px;
+  ::v-deep .el-divider {
+    margin: 8px 0 !important;
+  }
 }
 </style>
