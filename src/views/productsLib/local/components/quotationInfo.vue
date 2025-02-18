@@ -222,6 +222,7 @@ export default {
         data: []
       },
       shippProps:{
+        emitPath: false,
         value:'smCode',
         label:'smNameCn',
         children:'shippingMethodDOList'
