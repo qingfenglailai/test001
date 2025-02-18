@@ -219,11 +219,20 @@
           class="inpsele-search-width"
           collapse-tags
           filterable
-          size="small"
+          :filter-method="handleFilterByshippingMethods"
+          size="small"  reserve-keyword
           @change="handleQuery"
         >
+          <div class="width100 contryallbox">
+            <el-checkbox
+              v-model="isAllCountry"
+              @change="handleChekAllCountry"
+            >全选</el-checkbox
+            >
+            <el-divider></el-divider>
+          </div>
           <el-option
-            v-for="item in shipMethodOptions"
+            v-for="item in isAllCountryData"
             :key="item.id"
             :label="item.smNameCn + '(' + item.smCode + ')'"
             :value="item.smCode"
@@ -1031,6 +1040,8 @@ export default {
   },
   data() {
     return {
+      isAllCountry: false, // 是否全选国家
+      isAllCountryData:[], // 全选国家数据 用于实现下拉的是否全选
       tableHeight: 100,
       isSeniorFlg: true, // 是否展开高级搜索
       loading: false, // 加载
@@ -1119,6 +1130,27 @@ export default {
     };
   },
   methods: {
+    // 发货方式筛选
+    handleFilterByshippingMethods(query){
+      if (query !== '') {
+        this.isAllCountryData = this.shipMethodOptions.filter((item) => {
+          return item.smNameCn.toLowerCase().includes(query.toLowerCase());
+        });
+      } else {
+        this.isAllCountryData = this.shipMethodOptions;
+      }
+    },
+    //发货方式国家是否全选
+    handleChekAllCountry(val){
+      if (val) {
+        this.queryParams.shippingMethods = this.isAllCountryData.map(item => item.smCode);
+      } else {
+        this.queryParams.shippingMethods = [];
+      }
+    },
+
+
+
     // 下拉回车事件
     handleEntByKey(e) {
       e.stopPropagation();
@@ -1228,6 +1260,7 @@ export default {
     getShipMethodOptions() {
       listShippingMethodApi().then(res => {
         this.shipMethodOptions = res.data;
+        this.isAllCountryData = res.data;
       });
     },
     handleClick(tab) {
@@ -1704,6 +1737,13 @@ export default {
 .formbox-sty {
   .el-form-item {
     margin-bottom: 5px !important;
+  }
+}
+.contryallbox {
+  box-sizing: border-box;
+  padding-left: 20px;
+  .el-divider {
+    margin: 8px 0 !important;
   }
 }
 </style>
