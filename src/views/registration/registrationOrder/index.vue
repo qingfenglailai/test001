@@ -9,9 +9,6 @@
     <el-row :gutter="10">
       <!-- <el-col :span="calendarSpan" class="calendarDiv"> -->
       <el-col :span="6">
-        <!-- <el-calendar v-model="queryParams.opDate" @click="handleDateSelect(data)">
-
-        </el-calendar> -->
         <el-calendar v-model="queryParams.opDate">
           <template slot="dateCell" slot-scope="{ data }">
             <p class="calendar-day" @click="handleDateSelect(data)">
@@ -279,6 +276,14 @@
         />
       </el-col>
     </el-row>
+    <!-- <el-button
+    style="position: absolute; left: 300px; top: calc(50% - 30px)";
+      v-show="!isCalendarVisible || isCalendarVisible"
+      @click="toggleCalendar"
+      size="small"
+      icon="el-icon-d-arrow-left"
+      >8888</el-button
+    > -->
     <!-- 訂單編輯框 -->
     <MulSearchDialog
       mulTitle="待出账订单"
@@ -332,7 +337,7 @@ export default {
       },
       rowData: {},
       isCalendarVisible: true,
-      afterSaleOrders: '',
+      afterSaleOrders: ""
     };
   },
   computed: {
