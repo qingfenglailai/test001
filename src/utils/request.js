@@ -19,7 +19,8 @@ service.interceptors.request.use(config => {
   // isCancelToken 是否需要取消重复请求
   if(config.isCancelToken){
     const { method, url, params, data } = config;
-    const requestKey = `${method}-${url}-${JSON.stringify(data)}`;
+    const requestKey = `${method}-${url}-123`;
+
     if (pendingRequests.has(requestKey)) {
       // 如果存在重复请求，取消之前的请求
       const cancelToken = pendingRequests.get(requestKey);
@@ -72,7 +73,7 @@ service.interceptors.request.use(config => {
 service.interceptors.response.use(res => {
     // 请求成功时，移除对应的请求
     const { method, url, params, data } = res.config;
-    const requestKey = `${method}-${url}-${JSON.stringify(params)}-${JSON.stringify(data)}`;
+    const requestKey = `${method}-${url}-123`;
     pendingRequests.delete(requestKey);
 
     // 未设置状态码则默认成功状态
@@ -108,7 +109,7 @@ service.interceptors.response.use(res => {
   error => {
     // 请求失败时，移除对应的请求
     const { method, url, params, data } = error.config;
-    const requestKey = `${method}-${url}-${JSON.stringify(params)}-${JSON.stringify(data)}`;
+    const requestKey = `${method}-${url}-123`;
     pendingRequests.delete(requestKey);
 
     console.log('err' + error)
