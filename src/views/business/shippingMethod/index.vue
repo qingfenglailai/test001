@@ -113,7 +113,7 @@
         </el-form-item>
       </el-form>
       <el-table
-        v-loading="loading"
+        v-loading="loadingDe"
         :data="secondList"
         :row-class-name="rowActive"
         @selection-change="handleSelectionChange"
@@ -248,6 +248,7 @@ export default {
   components: {},
   data() {
     return {
+      loadingDe:false, // 详情弹窗加载
       // 遮罩层
       loading: true,
       // 选中数组
@@ -332,8 +333,10 @@ export default {
           updateShippingMethod(this.form).then(response => {
             this.msgSuccess("修改成功");
             this.openForm = false;
+            this.loadingDe = true;
             detailShippingMethod({ key: this.form.spCode }).then(dt => {
               this.secondList = dt.data;
+              this.loadingDe = false;
             });
           });
         }
@@ -363,11 +366,13 @@ export default {
       this.open = true;
       this.title = `运输方式-${row.spName}`;
       this.secondList = [];
-      detailShippingMethod({
-        key: row.spCode
+      this.loadingDe = true;
+        detailShippingMethod({
+        key: row.spName
       }).then(dt => {
-        this.secondList = dt.data;
-        this.dialogParams.shipMethod = row.spCode;
+          this.loadingDe = false;
+          this.secondList = dt.data;
+        this.dialogParams.shipMethod = row.spName;
       });
     },
     edit(row) {
@@ -401,11 +406,13 @@ export default {
     },
     // 查询渠道代码
     searchShipCode() {
-      detailShippingMethod({
+      this.loadingDe = true;
+        detailShippingMethod({
         key: this.dialogParams.shipMethod,
         spCode: this.dialogParams.spCode
       }).then(res => {
-        this.secondList = res.data;
+          this.loadingDe = false;
+            this.secondList = res.data;
       });
     },
     // 批量設置等級
@@ -433,9 +440,11 @@ export default {
       }).then(res => {
         this.$message.success("批量设置等级成功");
         this.openlevel = false;
-        detailShippingMethod({ key: this.dialogParams.shipMethod }).then(dt => {
+        this.loadingDe = true;
+          detailShippingMethod({ key: this.dialogParams.shipMethod }).then(dt => {
           this.secondList = dt.data;
-        });
+            this.loadingDe = false;
+          });
       });
     }
   }
