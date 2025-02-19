@@ -42,7 +42,7 @@
           <el-form-item label="日期" prop="">
             <div class="display-flex" style="margin-left: 3px">
               <el-date-picker
-                v-model="queryParams.occurDateTimeStart"
+                v-model="queryParams.dtBegin"
                 style="width: 180px"
                 size="small"
                 placeholder="开始时间"
@@ -51,7 +51,7 @@
               ></el-date-picker>
               <span style="box-sizing: border-box; margin: 0 6px">-</span>
               <el-date-picker
-                v-model="queryParams.occurDateTimeEnd"
+                v-model="queryParams.dtEnd"
                 style="width: 180px"
                 size="small"
                 placeholder="结束时间"
