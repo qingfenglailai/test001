@@ -1,0 +1,119 @@
+<!--平台交易号等批量检索-->
+<template>
+  <el-dialog
+    :title="mulTitle"
+    :visible="show"
+    :before-close="close"
+    width="500px"
+  >
+    <el-form
+      ref="form"
+      :model="formData"
+      label-width="80px"
+      label-position="top"
+    >
+      <el-form-item label="请输入单号:" prop="textareaVal">
+        <el-input
+          type="textarea"
+          :rows="5"
+          :readonly="saveLoading"
+          v-model.trim="formData.textareaVal"
+          ref="textareaRef"
+        ></el-input>
+        <el-link type="warning" :underline="false"
+          >提示：每行一个单号,换行输入或者逗号分隔多个单号</el-link
+        >
+
+      </el-form-item>
+    </el-form>
+    <div slot="footer">
+      <el-button type="default" size="mini" @click="close">取消</el-button>
+      <el-button type="primary" size="mini" @click="save" :loading="saveLoading"
+        >确认</el-button
+      >
+    </div>
+  </el-dialog>
+</template>
+<script>
+export default {
+  name: "EditDialog",
+  props: {
+    show: Boolean,
+    mulTitle: {
+      type: String,
+      default: "批量查询"
+    },
+    textareaValF: {
+      type: String,
+      default: ""
+    },
+    dataObjF: {
+      type: Object,
+      default: () => ({})
+    }
+  },
+  data() {
+    return {
+      saveLoading: false,
+      cloneFormData: {},
+      formData: {
+        textareaVal: ""
+      }
+    };
+  },
+  computed: {
+    computeOrderNum() {
+      if (this.formData.textareaVal) {
+        // // 假设订单号用换行或逗号分隔
+        // return this.formData.textareaVal.split(/[\n,]+/).filter(order => order.trim()).length;
+        const cleanedText = this.formData.textareaVal.replace(/，/g, ',');
+        const orders = cleanedText.split(/[\n,]+/).map(order => order.trim()).filter(order => order);
+        const uniqueOrders = new Set(orders);
+        return uniqueOrders.size;
+      }
+      return 0;
+    }
+  },
+  mounted() {
+    this.cloneFormData = this._.cloneDeep(this.formData);
+  },
+  watch: {
+    show(val) {
+      if (val) {
+        this.reset();
+        this.$nextTick(() => {
+          this.$refs.textareaRef.focus();
+          this.formData.textareaVal = '';
+          this.saveLoading = false;
+        });
+      }
+    }
+  },
+  methods: {
+    reset() {
+      this.formData = this._.cloneDeep(this.cloneFormData);
+    },
+    save() {
+      if (!this.formData.textareaVal) {
+        this.$message.warning("请输入查询单号...");
+        return;
+      }
+      // let str = this.formData.textareaVal.replace(/[，\n]/g, ',');
+      // this.formData.textareaVal = str;
+      this.saveLoading = true;
+      this.$emit("save", this.formData.textareaVal);
+    },
+    close() {
+      this.$emit("update:show", false);
+    },
+    closeLoading() {
+      this.saveLoading = false;
+    }
+  }
+};
+</script>
+<style lang="scss" scoped>
+::v-deep.el-dialog__body {
+  padding: 10px 20px 0 20px;
+}
+</style>

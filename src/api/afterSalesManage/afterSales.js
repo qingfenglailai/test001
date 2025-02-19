@@ -59,7 +59,8 @@ export function exportAfterSalesApi(query) {
     url: '/admin/afterSale/outputExcel',
     method: 'get',
     params: query,
-    responseType: 'blob'
+    responseType: 'blob',
+    timeout: 60000
   })
 }
 

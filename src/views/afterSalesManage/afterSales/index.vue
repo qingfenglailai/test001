@@ -104,11 +104,10 @@
           <div style="margin-left: 3px">
             <el-input
               v-model.trim="queryParams.codeValue"
-              placeholder="请输入对应单号"
+              placeholder="回车Enter批量搜索"
               clearable
               size="small"
-              @clear="handleClear"
-              @keyup.enter.native="handleQuery"
+              @keyup.enter.native="mulHandleQuery(queryParams.codeValue)"
             />
           </div>
         </div>
@@ -1866,6 +1865,12 @@
         >
       </div>
     </el-dialog>
+<!--    批量查询订单号-->
+    <mulAfterSearchDialog
+      mulTitle="批量查询"
+      :show.sync="mulSearchDialogData.show"
+      @save="saveMulSearch"
+    ></mulAfterSearchDialog>
   </div>
 </template>
 
@@ -1905,8 +1910,8 @@ import { getToken } from "@/utils/auth";
 import updateNewFollInfo from "@/views/afterSalesManage/components/updateNewFollInfo.vue";
 import uploadAfterSales from "@/views/afterSalesManage/components/uploadAfterSales.vue";
 import uploadAfterSalesJST from "@/views/afterSalesManage/components/uploadAfterSalesJST.vue";
-import ScrollPane from "@/layout/components/TagsView/ScrollPane.vue";
-import { log } from "mathjs";
+import mulAfterSearchDialog
+  from "@/views/afterSalesManage/components/mulAfterSearchDialog.vue";
 
 // import NProgress from 'nprogress'
 // import 'nprogress/nprogress.css'
@@ -2175,15 +2180,18 @@ export default {
         Resend: "green",
         Redo: "green"
       },
-      clearFlag: 0
+      clearFlag: 0,
+      mulSearchDialogData: {
+        show: false
+      },
     };
   },
   components: {
-    ScrollPane,
     editableCell,
     updateNewFollInfo,
     uploadAfterSales,
-    uploadAfterSalesJST
+    uploadAfterSalesJST,
+    mulAfterSearchDialog
   },
   computed: {
     statusText() {
@@ -2286,6 +2294,21 @@ export default {
     }
   },
   methods: {
+
+    // 回车批量（订单号，平台交易号支持多选）
+    mulHandleQuery(val) {
+      if (!val) {
+        this.mulSearchDialogData.show = true;
+      } else {
+        this.handleQuery();
+      }
+    },
+    saveMulSearch(data) {
+      this.queryParams.codeValue = data.replace(/[，\n]/g, ",");
+      this.handleQuery();
+      this.mulSearchDialogData.show = false;
+    },
+
     getTrackNoStyle(trackNo) {
       return trackNo
         ? {
@@ -3517,16 +3540,6 @@ export default {
           return "#ffcea3";
       }
     },
-    //
-    handleClear() {
-      // this.clearFlag = 1;
-      // if(Object.getOwnPropertyNames(this.$route.query).filter(e=> e != '__ob__').length > 0){
-      //   this.$router.push({
-      //   path: "/afterSalesManage/AfterSales",
-      //   query: {}
-      // });
-      // }
-    }
   },
 
   created() {
