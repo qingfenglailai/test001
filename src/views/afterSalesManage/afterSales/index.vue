@@ -1865,7 +1865,7 @@
         >
       </div>
     </el-dialog>
-<!--    批量查询订单号-->
+    <!--    批量查询订单号-->
     <mulAfterSearchDialog
       mulTitle="批量查询"
       :show.sync="mulSearchDialogData.show"
@@ -1910,8 +1910,7 @@ import { getToken } from "@/utils/auth";
 import updateNewFollInfo from "@/views/afterSalesManage/components/updateNewFollInfo.vue";
 import uploadAfterSales from "@/views/afterSalesManage/components/uploadAfterSales.vue";
 import uploadAfterSalesJST from "@/views/afterSalesManage/components/uploadAfterSalesJST.vue";
-import mulAfterSearchDialog
-  from "@/views/afterSalesManage/components/mulAfterSearchDialog.vue";
+import mulAfterSearchDialog from "@/views/afterSalesManage/components/mulAfterSearchDialog.vue";
 
 // import NProgress from 'nprogress'
 // import 'nprogress/nprogress.css'
@@ -2183,7 +2182,7 @@ export default {
       clearFlag: 0,
       mulSearchDialogData: {
         show: false
-      },
+      }
     };
   },
   components: {
@@ -2280,7 +2279,11 @@ export default {
     $route: {
       handler(newVal, oldVal) {
         if (newVal.query.afterSaleOrders) {
-          this.handleCommand('afterSaleOrderNo');
+          this.handleCommand("afterSaleOrderNo");
+          // this.activeName = "2";
+          // this.$nextTick(() => {
+          //   this.handleClick({ name: "2" });
+          // });
           this.queryParams.codeValue = newVal.query.afterSaleOrders;
           this.isSeniorFlg = false;
           this.handleQuery();
@@ -2294,7 +2297,6 @@ export default {
     }
   },
   methods: {
-
     // 回车批量（订单号，平台交易号支持多选）
     mulHandleQuery(val) {
       if (!val) {
@@ -2455,12 +2457,12 @@ export default {
       this.queryParams.codeType = "outerOrderNo";
       this.selectNumLabel = "平台交易单号";
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
-      this.queryParams.codeValue = ''
+      this.queryParams.codeValue = "";
       this.handleQuery();
     },
     // tab切换表格
     handleClick(tab) {
-      this.queryParams.status = tab._props.name;
+      this.queryParams.status = tab.name;
       this.handleQuery();
     },
     // 多选
@@ -3539,7 +3541,7 @@ export default {
         default:
           return "#ffcea3";
       }
-    },
+    }
   },
 
   created() {

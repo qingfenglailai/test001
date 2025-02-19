@@ -70,14 +70,26 @@
               @keyup.enter.native="handleQuery"
             ></el-input>
           </el-form-item>
-          <el-form-item label="操作组确认"  label-width="100px">
-            <el-select size="small" v-model="queryParams.opConfirmFlag"  style="width: 180px;" clearable placeholder="请选择">
+          <el-form-item label="操作组确认" label-width="100px">
+            <el-select
+              size="small"
+              v-model="queryParams.opConfirmFlag"
+              style="width: 180px"
+              clearable
+              placeholder="请选择"
+            >
               <el-option :value="true" label="是"></el-option>
               <el-option :value="false" label="否"></el-option>
             </el-select>
           </el-form-item>
-          <el-form-item label="财务组确认"  label-width="100px">
-            <el-select size="small"  style="width: 180px;" v-model="queryParams.financeConfirmFlag" clearable placeholder="请选择">
+          <el-form-item label="财务组确认" label-width="100px">
+            <el-select
+              size="small"
+              style="width: 180px"
+              v-model="queryParams.financeConfirmFlag"
+              clearable
+              placeholder="请选择"
+            >
               <el-option :value="true" label="是"></el-option>
               <el-option :value="false" label="否"></el-option>
             </el-select>
@@ -331,8 +343,8 @@ export default {
         dtBegin: "",
         dtEnd: "",
         remark: "",
-        opConfirmFlag: '',
-        financeConfirmFlag: ''
+        opConfirmFlag: "",
+        financeConfirmFlag: ""
       },
       cloneQueryParams: {},
       merchantOptions: [],
