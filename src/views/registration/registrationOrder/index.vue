@@ -1,11 +1,5 @@
 <template>
   <div class="app-container">
-    <!-- <el-button
-      v-show="!isCalendarVisible || isCalendarVisible"
-      @click="toggleCalendar"
-      size="small"
-      >6666</el-button
-    > -->
     <el-row :gutter="10">
       <!-- <el-col :span="calendarSpan" class="calendarDiv"> -->
       <el-col :span="6">
@@ -76,6 +70,18 @@
               @keyup.enter.native="handleQuery"
             ></el-input>
           </el-form-item>
+          <el-form-item label="操作组确认"  label-width="100px">
+            <el-select size="small" v-model="queryParams.opConfirmFlag"  style="width: 180px;" clearable placeholder="请选择">
+              <el-option :value="true" label="是"></el-option>
+              <el-option :value="false" label="否"></el-option>
+            </el-select>
+          </el-form-item>
+          <el-form-item label="财务组确认"  label-width="100px">
+            <el-select size="small"  style="width: 180px;" v-model="queryParams.financeConfirmFlag" clearable placeholder="请选择">
+              <el-option :value="true" label="是"></el-option>
+              <el-option :value="false" label="否"></el-option>
+            </el-select>
+          </el-form-item>
           <el-form-item style="margin-right: 0">
             <el-button
               type="primary"
@@ -103,7 +109,7 @@
           :data="tableData"
           ref="mainTableRef"
           :height="tableHeight"
-          style="max-height: 600px"
+          style="max-height: 560px"
         >
           <el-table-column
             label="日期"
@@ -324,7 +330,9 @@ export default {
         cusCode: "",
         dtBegin: "",
         dtEnd: "",
-        remark: ""
+        remark: "",
+        opConfirmFlag: '',
+        financeConfirmFlag: ''
       },
       cloneQueryParams: {},
       merchantOptions: [],
