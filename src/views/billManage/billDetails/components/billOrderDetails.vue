@@ -927,15 +927,20 @@
             size="small"
             type="text"
             @click="edit(scope.row)"
-            >{{ scope.row.isEditing ? "保存" : "编辑" }}</el-button
-          >
-          <el-button
+            >{{ scope.row.isEditing ? "保存" : "编辑" }}</el-button>
+
+          <el-popconfirm
+            title="是否确认生成一口价模板？"
+            style="margin: 0 6px"
             v-show="!scope.row.isAbandon && scope.row.isFirstAppear"
-            size="mini"
-            type="text"
-            @click="fixedPriceGenerate(scope.row.id)"
-            >生成一口价模板</el-button
+            @confirm="fixedPriceGenerateByItem(scope.row, 'confirm')"
+            @cancel="fixedPriceGenerateByItem(scope.row, 'cancel')"
           >
+            <el-button slot="reference"
+                       size="mini"
+                       type="text"
+            >生成一口价模板</el-button>
+          </el-popconfirm>
           <el-button
             v-show="!scope.row.isAbandon && !scope.row.billed"
             size="mini"
@@ -1498,8 +1503,6 @@ export default {
           this.multipleSelection == ""
             ? params
             : { ids: this.multipleSelection.split(",") };
-            console.log(fixedPriceParams,'批量重算一口价参数');
-
         fixedPriceGenerateApi(fixedPriceParams).then(res => {
           this.$message.success("生成一口价成功");
           this.handleQuery();
@@ -1507,16 +1510,23 @@ export default {
       }
     },
     // 表格里面生成一口价
-    // fixedPriceGenerate1(data) {
-    //   if (data.length == 0 || !data) {
-    //     this.$message.warning("请选择要生成一口价的订单");
-    //     return;
-    //   }
-    //   fixedPriceGenerateApi(data).then(res => {
-    //     this.$message.success("生成一口价成功");
-    //     this.handleQuery();
-    //   });
-    // },
+    fixedPriceGenerateByItem(item, type) {
+      switch (type) {
+        case "confirm":
+          let prams = {
+            ids: [item.id]
+          }
+          fixedPriceGenerateApi(prams).then(res => {
+            this.$message.success("生成一口价成功");
+            this.handleQuery();
+          });
+          break;
+         case "cancel":
+           break;
+        default:
+          return
+      }
+    },
     // 税费计算
     updateTax(row) {
       if (
