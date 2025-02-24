@@ -1147,6 +1147,7 @@ export default {
       } else {
         this.queryParams.shippingMethods = [];
       }
+      this.resetPageHeight();
     },
 
 
@@ -1188,6 +1189,7 @@ export default {
     handleQuery() {
       this.queryParams.current = 1;
       this.getList();
+      this.resetPageHeight();
     },
     countryDataFilter(val) {
       this.value = val;
@@ -1231,6 +1233,7 @@ export default {
       this.labelObj.timeType = "审核时间";
       this.labelObj.orderNoType = "订单号";
       this.handleQuery();
+      this.resetPageHeight();
     },
     // 获取商户列表
     getMerchantOptions() {
@@ -1638,7 +1641,17 @@ export default {
       if (isFlg) {
         this.getList();
       }
-    }
+    },
+
+    resetPageHeight(){
+      let _this = this;
+      let t = setTimeout(()=>{
+        clearTimeout(t);
+        let hnum = _this.$refs.queryForm.$el.offsetHeight;
+        _this.tableHeight = `calc(100vh - ${323 + hnum}px)`;
+        _this.$refs.mainTableRef.doLayout();
+      }, 300)
+    },
   },
 
   mounted() {
