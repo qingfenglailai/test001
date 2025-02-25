@@ -95,7 +95,7 @@
       <el-tab-pane label="无效" name="3"></el-tab-pane>
     </el-tabs>
     <!-- 列表 -->
-    <el-table v-loading="tableLoading" :data="tableData" ref="mainTableRef" max-height="465px"
+    <el-table v-loading="tableLoading" :data="tableData" ref="mainTableRef" :height="tableHeight"
       @selection-change="handleSelectionChange">
       <el-table-column type="selection" fixed="left" width="55"></el-table-column>
       <el-table-column label="客户" align="center" prop="cusName" width="120" :show-overflow-tooltip="true" />
@@ -209,6 +209,7 @@ export default {
   },
   data() {
     return {
+      tableHeight: 100,
       allUserList: [],
       paginationData: {
         page: 1,
@@ -493,6 +494,7 @@ export default {
             };
           });
           this.paginationData.total = res.data.total * 1;
+          this.resetPageHeight();
         })
         .finally(() => {
           this.tableLoading = false;
@@ -507,7 +509,8 @@ export default {
       this.searchParams.dtBegin = ''
       this.searchParams.dtEnd = ''
       this.searchParams = this._.cloneDeep(this.cloneQueryParams)
-      this.search()
+      this.search();
+      this.resetPageHeight();
     },
     exportBill() {
       const data = {
@@ -609,12 +612,24 @@ export default {
       document.body.removeChild(a); //下载完成移除元素
       window.URL.revokeObjectURL(href); //释放掉blob对象
     },
+    resetPageHeight(){
+      let _this = this;
+      let t = setTimeout(()=>{
+        clearTimeout(t);
+        _this.$nextTick(()=>{
+          let hnum = _this.$refs.queryForm.$el.offsetHeight;
+          _this.tableHeight = `calc(100vh - ${328 + hnum}px)`;
+          _this.$refs.mainTableRef.doLayout();
+        })
+      }, 300)
+    },
   },
   created() {
     this.getCustomerList()
     this.getAllUserList()
     this.search()
-    this.cloneQueryParams = this._.cloneDeep(this.searchParams)
+    this.cloneQueryParams = this._.cloneDeep(this.searchParams);
+    this.resetPageHeight();
   },
 }
 </script>
