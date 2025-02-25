@@ -2443,6 +2443,7 @@ export default {
     handleQuery() {
       this.queryParams.current = 1;
       this.getList();
+      this.layoutTableHeight();
     },
     // 重置
     resetQuery() {
@@ -2459,6 +2460,7 @@ export default {
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
       this.queryParams.codeValue = "";
       this.handleQuery();
+      this.layoutTableHeight();
     },
     // tab切换表格
     handleClick(tab) {
@@ -3541,7 +3543,17 @@ export default {
         default:
           return "#ffcea3";
       }
-    }
+    },
+    //检索条件触发表格高度计算
+    layoutTableHeight(){
+      let _this = this;
+      let t = setTimeout(()=>{
+        clearTimeout(t);
+        let hnum = _this.$refs.queryForm.$el.offsetHeight;
+        _this.tableHeight = `calc(100vh - ${266 + hnum}px)`;
+        _this.$refs.mainTableRef.doLayout();
+      },400)
+    },
   },
 
   created() {

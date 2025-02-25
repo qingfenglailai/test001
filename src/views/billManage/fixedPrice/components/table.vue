@@ -403,13 +403,17 @@ export default {
   methods: {
     // 动态初始化表格高度
     resizeTableHeight(){
-      this.$nextTick(()=>{
-        let btnH = this.$refs.butonRef.offsetHeight;
-        let tbsH = this.$refs.tabsRef.$el.offsetHeight;
-        let queyH = document.querySelector('.formbox').offsetHeight;
-        this.maxHeight = `calc(100vh - ${(btnH + tbsH + queyH + 185)}px)` ;
-        console.log(this.maxHeight);
-      })
+      let _this = this;
+      let t = setTimeout(()=>{
+        clearTimeout(t);
+        this.$nextTick(()=>{
+          let btnH = _this.$refs.butonRef.offsetHeight;
+          let tbsH = _this.$refs.tabsRef.$el.offsetHeight;
+          let queyH = document.querySelector('.formbox').offsetHeight;
+          _this.maxHeight = `calc(100vh - ${(btnH + tbsH + queyH + 185)}px)` ;
+        })
+      },300)
+
     },
 
     updateCountryProfit(item){

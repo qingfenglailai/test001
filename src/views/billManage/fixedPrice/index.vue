@@ -35,6 +35,7 @@ export default {
     },
     search(searchParams = {}) {
       this.$refs.table.search(searchParams);
+      this.$refs.table.resizeTableHeight();
     }
   }
 };
