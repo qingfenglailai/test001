@@ -19,6 +19,13 @@
       <el-badge :value="expireTotal" :max="99" class="margin-left15">
         <el-button type="text" @click="handleGetCostStatus">即将过期报价</el-button>
       </el-badge>
+      <el-tooltip class="item" v-if="isRoleByYWZL"
+                  effect="dark" content="该页面新增了客户数据权限，找不到对应客户的，请联系你组长到客户管理--人员信息中添加对应的BS即可！" placement="top">
+        <span style="float: right;color: #F56C6C;cursor: pointer;">说 明</span>
+      </el-tooltip>
+      <span >
+         <el-tooltip class="item" effect="dark" content="该页面新增了客户数据权限，找不到对应客户的，请联系你组长到客户管理--人员信息中添加对应的BS即可！" placement="top">说 明</el-tooltip>
+      </span>
 
     </div>
     <el-tabs v-model="costStatus" @tab-click="costStatusChange" ref="tabsRef">
@@ -319,7 +326,7 @@ import ChangeFeeBatchDlg from "./changeFeeBatchDlg.vue";
 import ImportExcelDlg from "./importExcelDlg.vue";
 import moment from 'moment';
 import { calculate } from "@/utils/calculate";
-
+import store from "@/store";
 import {
   systemFixedPricePage,
   systemFixedPriceChangeFee, systemFixedPriceConfirmOrder,
@@ -332,7 +339,6 @@ import {
 import { getShipTplV3BySmCode, shipTplV3Calc } from "@/api/freight/shippingv3.js";
 import axios from 'axios';
 import { getToken } from '@/utils/auth'
-import _ from "lodash";
 const baseUrl = process.env.VUE_APP_BASE_API
 
 export default {
@@ -396,6 +402,20 @@ export default {
     this.getCostExpire();
     window.addEventListener('resize', this.resizeTableHeight);
     this.resizeTableHeight()
+  },
+  computed:{
+    isRoleByYWZL(){
+      let isFlg = false;
+      let userInfo = store.state.user.userInfo;
+      if(userInfo && userInfo.roles) {
+        userInfo.roles.forEach(item => {
+          if (item.roleKey === "ywzhuli") {
+            isFlg = true;
+          }
+        })
+      }
+      return isFlg
+    }
   },
   beforeDestroy() {
     window.removeEventListener('resize', this.resizeTableHeight);
