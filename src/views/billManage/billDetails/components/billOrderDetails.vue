@@ -491,7 +491,7 @@
           <el-button
             type="text"
             v-if="scope.row.stockSkuItems.length > 1"
-            @click="scope.row.isExpand = !scope.row.isExpand"
+            @click="handleOpenEend(scope.row)"
           >
             <template v-if="!scope.row.isExpand">
               展开<i class="el-icon-caret-bottom"></i>
@@ -1135,6 +1135,11 @@ export default {
     };
   },
   methods: {
+    handleOpenEend(row){
+      row.isExpand = !row.isExpand;
+      this.resetPageHeight();
+    },
+
     // 发货方式筛选
     handleFilterByshippingMethods(query){
       if (query !== '') {
