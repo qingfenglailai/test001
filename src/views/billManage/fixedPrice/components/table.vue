@@ -13,7 +13,7 @@
       <el-button type="primary" size="mini" @click="importExcel()">导入</el-button>
       <el-button type="primary" size="mini" @click="exportExcel()">导出</el-button>
       <el-button type="primary" size="mini" @click="exportCustomerExcel()" :loading="exportCustLoading">导出客户一口价</el-button>
-      <el-button type="danger" size="mini" @click="batchUpdateCacnel()"
+      <el-button type="warning" size="mini" @click="batchUpdateCacnel()"
                  :loading="batchCancelLoading">一键失效</el-button>
       <el-badge :value="expireTotal" :max="99" class="margin-left15">
         <el-button type="text" @click="handleGetCostStatus">即将过期报价</el-button>
