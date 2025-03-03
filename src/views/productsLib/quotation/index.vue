@@ -787,6 +787,12 @@ export default {
     handleTableOperate(type, item){
       switch (type) {
         case 'edit': //编辑
+          this.$router.push({
+            path: '/productsLib/cudQuotation',
+            query: {
+              id: item.bjbh
+            }
+          })
         break;
         case 'copy': //复制
           this.modelCopyInfo.show = true;
