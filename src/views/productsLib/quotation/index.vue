@@ -499,11 +499,14 @@ export default {
         { label: "平台SKU", command: "trackNo" }
       ], // 款式条件
       multipleSelection: [], // 多选框选中的数据
-      mergeColumns:['bjbh', 'bjks', 'bjkh', 'productInfo', 'pic','bjzwm', 'bjywm'], // 合并单元格列
+      mergeColumns:['bjbh', 'bjks', 'bjkh','bjsx', 'productInfo', 'pic','bjzwm','bjsl', 'bjywm'], // 合并单元格列
       quotationList:[
-        {bjbh: 'kb232455', bjks: '1', bjkh: '张三', pic:'https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg', productInfo: 'JEKB017',bjzwm: '优雅白炽灯', bjywm: 'white Light', bjsx: 'Liquid or Powder', bjcc: '10*12*1', bjpz: 0.74, bjzz: 0.24, bjsl: 9, bjdzf: 1.3, bjcpf: 1.4, bjdbf: 0.01, bjdbfs: '1', bjgj: 'GU', bjsf: 1.2, bjfhqd: 'ZH', bjyf:0, bjzfy:8.4, bjlj: 'http://www.baidu.com',bjry: '张三',bjcjsj: '2025-02-01',bjxgsj: '2025-02-04',bjbz:'测试备注'  },
-        {bjbh: 'kb232455', bjks: '1', bjkh: '张三', pic:'https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg', productInfo: 'JEKB017',bjzwm: '优雅白炽灯', bjywm: 'white Light', bjsx: 'Liquid or Powder', bjcc: '10*12*1', bjpz: 0.74, bjzz: 0.24, bjsl: 9, bjdzf: 1.3, bjcpf: 1.4, bjdbf: 0.01, bjdbfs: '1', bjgj: 'GU', bjsf: 1.2, bjfhqd: 'ZH', bjyf:0, bjzfy:8.4, bjlj: 'http://www.baidu.com',bjry: '张三',bjcjsj: '2025-02-01',bjxgsj: '2025-02-04',bjbz:'测试备注'  },
-        {bjbh: 'kb52474', bjks: '1', bjkh: '刘伟', pic:'https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg', productInfo: 'JEKB064',bjzwm: '优雅白炽灯', bjywm: 'white Light', bjsx: 'Liquid or Powder', bjcc: '10*12*1', bjpz: 0.74, bjzz: 0.24, bjsl: 9, bjdzf: 1.3, bjcpf: 1.4, bjdbf: 0.01, bjdbfs: '1', bjgj: 'GU', bjsf: 1.2, bjfhqd: 'ZH', bjyf:0, bjzfy:8.4, bjlj: 'http://www.baidu.com',bjry: '张三',bjcjsj: '2025-02-01',bjxgsj: '2025-02-04',bjbz:'测试备注'  },
+        {bjbh: 'kb232455', bjks: '1', bjkh: '张三', pic:'https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg', productInfo: 'JEKB017',bjzwm: '优雅白炽灯', bjywm: 'white Light', bjsx: 'Liquid or Powder', bjcc: '10*12*1', bjpz: 0.74, bjzz: 0.24, bjsl: '1pc', bjdzf: 1.3, bjcpf: 1.4, bjdbf: 0.01, bjdbfs: '1', bjgj: 'GU', bjsf: 1.2, bjfhqd: 'ZH', bjyf:0, bjzfy:8.4, bjlj: 'http://www.baidu.com',bjry: '张三',bjcjsj: '2025-02-01',bjxgsj: '2025-02-04',bjbz:'测试备注'  },
+        {bjbh: 'kb232455', bjks: '1', bjkh: '张三', pic:'https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg', productInfo: 'JEKB017',bjzwm: '优雅白炽灯', bjywm: 'white Light', bjsx: 'Liquid or Powder', bjcc: '10*12*1', bjpz: 0.74, bjzz: 0.24, bjsl: '1pc', bjdzf: 1.3, bjcpf: 1.4, bjdbf: 0.01, bjdbfs: '1', bjgj: 'US', bjsf: 1.2, bjfhqd: 'ZH', bjyf:0, bjzfy:8.4, bjlj: 'http://www.baidu.com',bjry: '张三',bjcjsj: '2025-02-01',bjxgsj: '2025-02-04',bjbz:'测试备注'  },
+        {bjbh: 'kb232455', bjks: '1', bjkh: '张三', pic:'https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg', productInfo: 'JEKB017',bjzwm: '优雅白炽灯', bjywm: 'white Light', bjsx: 'Liquid or Powder', bjcc: '10*12*1', bjpz: 0.74, bjzz: 0.24, bjsl: '1pc', bjdzf: 1.3, bjcpf: 1.4, bjdbf: 0.01, bjdbfs: '1', bjgj: 'UK', bjsf: 1.2, bjfhqd: 'ZH', bjyf:0, bjzfy:8.4, bjlj: 'http://www.baidu.com',bjry: '张三',bjcjsj: '2025-02-01',bjxgsj: '2025-02-04',bjbz:'测试备注'  },
+        {bjbh: 'kb232455', bjks: '1', bjkh: '张三', pic:'https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg', productInfo: 'JEKB017',bjzwm: '优雅白炽灯', bjywm: 'white Light', bjsx: 'Liquid or Powder', bjcc: '10*12*1', bjpz: 0.74, bjzz: 0.24, bjsl: '2pc', bjdzf: 1.3, bjcpf: 1.4, bjdbf: 0.01, bjdbfs: '1', bjgj: 'AU', bjsf: 1.2, bjfhqd: 'ZH', bjyf:0, bjzfy:8.4, bjlj: 'http://www.baidu.com',bjry: '张三',bjcjsj: '2025-02-01',bjxgsj: '2025-02-04',bjbz:'测试备注'  },
+        {bjbh: 'kb232455', bjks: '1', bjkh: '张三', pic:'https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg', productInfo: 'JEKB017',bjzwm: '优雅白炽灯', bjywm: 'white Light', bjsx: 'Liquid or Powder', bjcc: '10*12*1', bjpz: 0.74, bjzz: 0.24, bjsl: '2pc', bjdzf: 1.3, bjcpf: 1.4, bjdbf: 0.01, bjdbfs: '1', bjgj: 'GU', bjsf: 1.2, bjfhqd: 'ZH', bjyf:0, bjzfy:8.4, bjlj: 'http://www.baidu.com',bjry: '张三',bjcjsj: '2025-02-01',bjxgsj: '2025-02-04',bjbz:'测试备注'  },
+        {bjbh: 'kb52474', bjks: '1', bjkh: '刘伟', pic:'https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg', productInfo: 'JEKB064',bjzwm: '优雅白炽灯', bjywm: 'white Light', bjsx: 'Liquid or Powder', bjcc: '10*12*1', bjpz: 0.74, bjzz: 0.24, bjsl: '3pc', bjdzf: 1.3, bjcpf: 1.4, bjdbf: 0.01, bjdbfs: '1', bjgj: 'US', bjsf: 1.2, bjfhqd: 'ZH', bjyf:0, bjzfy:8.4, bjlj: 'http://www.baidu.com',bjry: '张三',bjcjsj: '2025-02-01',bjxgsj: '2025-02-04',bjbz:'测试备注'  },
       ], // 报价单列表
       modalImportUpdated: {
         show: false
@@ -537,14 +540,14 @@ export default {
 
       // 使用列的 property 名称来判断，而不是索引
       const mergeColumns = this.mergeColumns; // 需要合并的列的 property 名称
-      if (mergeColumns.includes(column.property) && row.mergnum) {
+      if (mergeColumns.includes(column.property) && row.mergeNum) {
         const value = row[column.property];
         // 如果是第一行，直接开始计算向下合并
         if (rowIndex === 0) {
           let count = 1;
           // 向下查找相同值的数量
           for (let i = 1; i < table.length; i++) {
-            if (table[i][column.property] === value && row.mergnum && table[i].mergnum) {
+            if (table[i][column.property] === value && row.mergeNum && table[i].mergeNum) {
               count++;
             } else {
               break;
@@ -559,7 +562,7 @@ export default {
           const prevValue = table[rowIndex - 1][column.property];
           const prevObj = table[rowIndex - 1];
           // 图片按前面 productInfo 判断 相同了在合并
-          if (value === prevValue && row.mergnum && prevObj.mergnum) {
+          if (value === prevValue && row.mergeNum && prevObj.mergeNum) {
             return {
               rowspan: 0,
               colspan: 0
@@ -568,7 +571,7 @@ export default {
             // 与上一行不同，计算向下合并的数量
             let count = 1;
             for (let i = rowIndex + 1; i < table.length; i++) {
-              if (table[i][column.property] === value && row.mergnum && table[i].mergnum) {
+              if (table[i][column.property] === value && row.mergeNum && table[i].mergeNum) {
                 count++;
               } else {
                 break;
@@ -595,12 +598,12 @@ export default {
       // // 处理数据合并根据是否上下行同一 productInfo 合并
       for(let i = 0; i < products.length; i++){
         let row = products[i];
-        row.mergnum = false;
+        row.mergeNum = false;
         if(i > 0){
           let preRow = products[i-1];
           if(row.productInfo === preRow.productInfo){
-            row.mergnum = true;
-            preRow.mergnum = true;
+            row.mergeNum = true;
+            preRow.mergeNum = true;
           }
         }
       }
