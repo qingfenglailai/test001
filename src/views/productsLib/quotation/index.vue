@@ -77,10 +77,11 @@
         </el-select>
       </el-form-item>
       <el-form-item label="商品链接">
-        <searchByImg :input-value="queryParams.prodectUrl"
-        :placeholder="'请输入1688商品链接'"
-                     :is-clearable="true"
-                     :size="'small'"
+        <searchByImg
+          :input-value="queryParams.prodectUrl"
+          :placeholder="'请输入1688商品链接'"
+          :is-clearable="true"
+          :size="'small'"
         ></searchByImg>
       </el-form-item>
       <el-form-item label="国家">
@@ -165,32 +166,79 @@
           icon="el-icon-search"
           size="mini"
           @click="handleQuery"
-        >搜索</el-button>
+          >搜索</el-button
+        >
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
-        >重置</el-button
+          >重置</el-button
         >
         <el-button type="primary" size="mini" @click="handleToggleSenior">{{
-            isSeniorFlg ? "收起高级检索" : "展开高级搜索"
-          }}</el-button>
+          isSeniorFlg ? "收起高级检索" : "展开高级搜索"
+        }}</el-button>
       </el-form-item>
     </el-form>
     <!-- 操作按钮 -->
     <div ref="boxCeilingRef">
       <div style="margin: 10px 0 10px 0" ref="FunButtonConter">
-        <el-button type="primary" plain size="mini" @click="handleButtonByType('1')">导入更新报价</el-button>
-        <el-button type="primary" plain size="mini" @click="handleButtonByType('2')">导出报价</el-button>
-        <el-button type="primary" plain size="mini" @click="handleButtonByType('3')">导出客户报价</el-button>
-        <el-button type="primary" plain size="mini" @click="handleButtonByType('4')">删除报价</el-button>
-        <el-button type="primary" plain size="mini" @click="handleButtonByType('5')">推送给BS确认</el-button>
-        <el-button type="primary" plain size="mini" @click="handleButtonByType('6')">批量修改</el-button>
-        <el-button type="primary" plain size="mini" @click="handleButtonByType('7')">导入报价需求</el-button>
+        <el-button
+          type="primary"
+          plain
+          size="mini"
+          @click="handleButtonByType('1')"
+          >导入更新报价</el-button
+        >
+        <el-button
+          type="primary"
+          plain
+          size="mini"
+          @click="handleButtonByType('2')"
+          >导出报价</el-button
+        >
+        <el-button
+          type="primary"
+          plain
+          size="mini"
+          @click="handleButtonByType('3')"
+          >导出客户报价</el-button
+        >
+        <el-button
+          type="primary"
+          plain
+          size="mini"
+          @click="handleButtonByType('4')"
+          >删除报价</el-button
+        >
+        <el-button
+          type="primary"
+          plain
+          size="mini"
+          @click="handleButtonByType('5')"
+          >推送给BS确认</el-button
+        >
+        <el-button
+          type="primary"
+          plain
+          size="mini"
+          @click="handleButtonByType('6')"
+          >批量修改</el-button
+        >
+        <el-button
+          type="primary"
+          plain
+          size="mini"
+          @click="handleButtonByType('7')"
+          >导入报价需求</el-button
+        >
       </div>
       <!--切换表格区 -->
       <el-tabs v-model="activeName" @tab-click="handleTabsClick">
-        <el-tab-pane v-for="(item, index) in tabsMenus" :key="index"
-                     :label="item.label" :name="item.code"></el-tab-pane>
+        <el-tab-pane
+          v-for="(item, index) in tabsMenus"
+          :key="index"
+          :label="item.label"
+          :name="item.code"
+        ></el-tab-pane>
       </el-tabs>
-      </div>
+    </div>
     <el-table
       v-loading="loading"
       :data="quotationList"
@@ -198,7 +246,7 @@
       highlight-selection-row
       border
       ref="mainTableRef"
-      :span-method="(params) => aarraySpanMethod(params, quotationList)"
+      :span-method="params => aarraySpanMethod(params, quotationList)"
       @selection-change="handleSelectionChange"
     >
       <el-table-column
@@ -212,13 +260,15 @@
         prop="bjbh"
         fixed="left"
         width="140"
-        show-overflow-tooltip />
+        show-overflow-tooltip
+      />
       <el-table-column
         label="款式"
         align="center"
         prop="bjks"
         width="140"
-        show-overflow-tooltip >
+        show-overflow-tooltip
+      >
         <template slot-scope="scope">
           <editableCell
             :inputValue="scope.row.bjks"
@@ -230,22 +280,29 @@
         label="客户"
         align="center"
         prop="bjkh"
-        show-overflow-tooltip >
+        show-overflow-tooltip
+      >
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.bjkh }}</p>
-          <el-tooltip class="item" effect="dark" content="Top Center 提示文字" placement="top">
-            <el-button  type="text" @click="handleOpenAfterSales(scope.row)">售后备注</el-button>
+          <el-tooltip
+            class="item"
+            effect="dark"
+            content="Top Center 提示文字"
+            placement="top"
+          >
+            <el-button type="text" @click="handleOpenAfterSales(scope.row)"
+              >售后备注</el-button
+            >
           </el-tooltip>
         </template>
       </el-table-column>
-      <el-table-column
-        label="产品图片"
-        align="center"
-        width="140"
-        prop="pic">
+      <el-table-column label="产品图片" align="center" width="140" prop="pic">
         <template slot-scope="scope">
-          <el-image style="width: 100px; height: 100px" :src="scope.row.pic"
-                    fit="contain" />
+          <el-image
+            style="width: 100px; height: 100px"
+            :src="scope.row.pic"
+            fit="contain"
+          />
         </template>
       </el-table-column>
       <el-table-column
@@ -253,13 +310,15 @@
         align="center"
         width="140"
         prop="productInfo"
-        show-overflow-tooltip />
+        show-overflow-tooltip
+      />
       <el-table-column
         label="产品中文名"
         align="center"
         prop="bjzwm"
         width="120"
-        show-overflow-tooltip >
+        show-overflow-tooltip
+      >
         <template slot-scope="scope">
           <editableCell
             :inputValue="scope.row.bjzwm"
@@ -272,13 +331,15 @@
         align="center"
         prop="bjywm"
         width="140"
-        show-overflow-tooltip />
+        show-overflow-tooltip
+      />
       <el-table-column
         label="产品属性/尺寸"
         align="center"
         prop="bjsx"
         width="140"
-        show-overflow-tooltip >
+        show-overflow-tooltip
+      >
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.bjsx }}</p>
           <p class="pd0-mg0">{{ scope.row.bjcc }}</p>
@@ -289,96 +350,113 @@
         align="center"
         prop="bjpz"
         width="140"
-        show-overflow-tooltip />
+        show-overflow-tooltip
+      />
       <el-table-column
         label="重量/最终(kg)"
         align="center"
         prop="bjzz"
         width="140"
-        show-overflow-tooltip />
+        show-overflow-tooltip
+      />
       <el-table-column
         label="数量"
         align="center"
         prop="bjsl"
-        show-overflow-tooltip />
+        show-overflow-tooltip
+      />
       <el-table-column
         label="定制费"
         align="center"
         prop="bjdzf"
-        show-overflow-tooltip />
+        show-overflow-tooltip
+      />
       <el-table-column
         label="产品费"
         align="center"
         prop="bjcpf"
-        show-overflow-tooltip />
+        show-overflow-tooltip
+      />
       <el-table-column
         label="打包费"
         align="center"
         prop="bjdbf"
-        show-overflow-tooltip />
+        show-overflow-tooltip
+      />
       <el-table-column
         label="打包方式"
         align="center"
         prop="bjdbfs"
-        show-overflow-tooltip />
+        show-overflow-tooltip
+      />
       <el-table-column
         label="国家"
         align="center"
         prop="bjgj"
-        show-overflow-tooltip />
+        show-overflow-tooltip
+      />
       <el-table-column
         label="税费"
         align="center"
         prop="bjsf"
-        show-overflow-tooltip />
+        show-overflow-tooltip
+      />
       <el-table-column
         label="发货渠道"
         align="center"
         prop="bjfhqd"
-        show-overflow-tooltip />
+        show-overflow-tooltip
+      />
       <el-table-column
         label="运费"
         align="center"
         prop="bjyf"
-        show-overflow-tooltip />
+        show-overflow-tooltip
+      />
       <el-table-column
         label="总费用"
         align="center"
         prop="bjzfy"
-        show-overflow-tooltip />
+        show-overflow-tooltip
+      />
       <el-table-column
         label="1688链接"
         align="center"
         prop="bjlj"
-        show-overflow-tooltip >
+        show-overflow-tooltip
+      >
         <template slot-scope="scope">
-          <el-link type="primary"
-                   :href="scope.row.bjlj" target="_blank"
-          >{{ scope.row.bjlj }}</el-link>
+          <el-link type="primary" :href="scope.row.bjlj" target="_blank">{{
+            scope.row.bjlj
+          }}</el-link>
         </template>
       </el-table-column>
       <el-table-column
         label="报价员"
         align="center"
         prop="bjry"
-        show-overflow-tooltip />
+        show-overflow-tooltip
+      />
       <el-table-column
         label="创建人/创建时间"
         align="center"
         prop="bjcjsj"
         width="140"
-        show-overflow-tooltip />
+        show-overflow-tooltip
+      />
       <el-table-column
         label="修改人/修改时间"
         align="center"
         prop="bjxgsj"
         width="140"
-        show-overflow-tooltip />
+        show-overflow-tooltip
+      />
       <el-table-column
         label="报价备注"
         align="center"
         prop="bjbz"
-        show-overflow-tooltip />
+        show-overflow-tooltip
+      />
 
       <el-table-column
         fixed="right"
@@ -388,12 +466,24 @@
         class-name="small-padding fixed-width"
       >
         <template slot-scope="scope">
-          <el-button size="mini" type="text" @click="handleTableOperate('edit',scope.row)"
-          >编辑</el-button>
-          <el-button size="mini" type="text" @click="handleTableOperate('copy',scope.row)"
-          >复制</el-button>
-          <el-button size="mini" type="text" @click="handleTableOperate('detail',scope.row)"
-          >详情</el-button>
+          <el-button
+            size="mini"
+            type="text"
+            @click="handleTableOperate('edit', scope.row)"
+            >编辑</el-button
+          >
+          <el-button
+            size="mini"
+            type="text"
+            @click="handleTableOperate('copy', scope.row)"
+            >复制</el-button
+          >
+          <el-button
+            size="mini"
+            type="text"
+            @click="handleTableOperate('detail', scope.row)"
+            >详情</el-button
+          >
         </template>
       </el-table-column>
     </el-table>
@@ -408,90 +498,103 @@
       />
     </div>
 
-<!--    导入更新报价-->
+    <!--    导入更新报价-->
     <importUpdatedQuotation
-      :show.sync="modalImportUpdated.show"></importUpdatedQuotation>
-<!-- 批量修改-->
-    <multipleUpdateTable  :show.sync="modelMultipleUpdate.show"></multipleUpdateTable>
-<!--复制-->
+      :show.sync="modalImportUpdated.show"
+    ></importUpdatedQuotation>
+    <!-- 批量修改-->
+    <multipleUpdateTable
+      :show.sync="modelMultipleUpdate.show"
+    ></multipleUpdateTable>
+    <!--复制-->
     <copyModelInfo :show.sync="modelCopyInfo.show"></copyModelInfo>
     <!--售后备注-->
     <el-dialog
       title="采购备注"
       :visible.sync="modelSaleInfo.show"
       width="30%"
-      :before-close="handleModeFormOperate">
+      :before-close="handleModeFormOperate"
+    >
       <el-form ref="form" :model="modelSaleInfo.form" label-width="80px">
         <el-form-item label="备注">
-          <el-input type="textarea"
-                    rows="5"
-                    v-model="modelSaleInfo.form.saleNote"></el-input>
+          <el-input
+            type="textarea"
+            rows="5"
+            v-model="modelSaleInfo.form.saleNote"
+          ></el-input>
         </el-form-item>
-
       </el-form>
       <span slot="footer" class="dialog-footer">
-        <el-button size="small" @click="handleModeFormOperate()">取 消</el-button>
-        <el-button size="small" type="primary" @click="handleModeFormOperate('submit')">确 定</el-button>
-     </span>
+        <el-button size="small" @click="handleModeFormOperate()"
+          >取 消</el-button
+        >
+        <el-button
+          size="small"
+          type="primary"
+          @click="handleModeFormOperate('submit')"
+          >确 定</el-button
+        >
+      </span>
     </el-dialog>
   </div>
 </template>
 
 <script>
-import editableCell
-  from "@/components/PageComponents/editableCell.vue";
-import quotation
-  from "@/views/productsLib/quotation/index.vue";
-import searchByImg
-  from "@/components/PageComponents/searchByImg.vue";
-import importUpdatedQuotation
-  from "@/views/productsLib/quotation/components/importUpdatedQuotation.vue";
-import multipleUpdateTable
-  from "@/views/productsLib/quotation/components/multipleUpdateTable.vue";
-import copyModelInfo
-  from "@/views/productsLib/quotation/components/copyModelInfo.vue";
+import editableCell from "@/components/PageComponents/editableCell.vue";
+import quotation from "@/views/productsLib/quotation/index.vue";
+import searchByImg from "@/components/PageComponents/searchByImg.vue";
+import importUpdatedQuotation from "@/views/productsLib/quotation/components/importUpdatedQuotation.vue";
+import multipleUpdateTable from "@/views/productsLib/quotation/components/multipleUpdateTable.vue";
+import copyModelInfo from "@/views/productsLib/quotation/components/copyModelInfo.vue";
 
+import { getCustomerList } from "@/api/system/customer";
 export default {
-  name: 'Quotation',
+  name: "Quotation",
   computed: {
     quotation() {
-      return quotation
+      return quotation;
     }
   },
-  components: {editableCell, searchByImg, importUpdatedQuotation, multipleUpdateTable, copyModelInfo },
+  components: {
+    editableCell,
+    searchByImg,
+    importUpdatedQuotation,
+    multipleUpdateTable,
+    copyModelInfo
+  },
   props: {},
   data() {
     return {
       loading: false,
-      activeName: '3', //报价单tabs选中状态
+      activeName: "3", //报价单tabs选中状态
       tabsMenus: [
-        {label: '已报价', code: '3'},
-        {label: '待报价', code: '2'},
-        {label: '待BS确认', code: '1'},
-        {label: '全部', code: '0'},
+        { label: "已报价", code: "3" },
+        { label: "待报价", code: "2" },
+        { label: "待BS确认", code: "1" },
+        { label: "全部", code: "0" }
       ], // 报价单tabs列表
       tableHeight: 100,
       isSeniorFlg: false, // 是否展开高级搜索
-      queryParams:{
-        cusIds: '',
-        codeValue:'',
-        quotePeople: '', // 报价员
-        prodectUrl:'', //  1688商品链接
-        countryCode: '', // 国家
-        productType:'', // 商品种类
-        productClass: '', // 产品属性
-        shippingMethod: '', // 发货方式
+      queryParams: {
+        cusIds: "",
+        codeValue: "",
+        quotePeople: "", // 报价员
+        prodectUrl: "", //  1688商品链接
+        countryCode: "", // 国家
+        productType: "", // 商品种类
+        productClass: "", // 产品属性
+        shippingMethod: "" // 发货方式
       },
       pageSizes: [100, 200, 300, 500],
       total: 100,
       merchantOptions: [], // 客户列表
       quoteOptions: [], // 报价员列表
-      contryOptions:[], // 国家列表
-      productTypeOptions:[], // 商品种类列表
-      productClassOptions:[], // 产品属性列表
-      shippingMethodOptions:[], // 发货方式列表
-      selectNumLabel:'款式',
-      selectNumTypes:[
+      contryOptions: [], // 国家列表
+      productTypeOptions: [], // 商品种类列表
+      productClassOptions: [], // 产品属性列表
+      shippingMethodOptions: [], // 发货方式列表
+      selectNumLabel: "款式",
+      selectNumTypes: [
         { label: "报价编号", command: "outerOrderNo" },
         { label: "款式", command: "orderNo" },
         { label: "产品中文名", command: "afterSaleOrderNo" },
@@ -499,14 +602,186 @@ export default {
         { label: "平台SKU", command: "trackNo" }
       ], // 款式条件
       multipleSelection: [], // 多选框选中的数据
-      mergeColumns:['bjbh', 'bjks', 'bjkh','bjsx', 'productInfo', 'pic','bjzwm','bjsl', 'bjywm'], // 合并单元格列
-      quotationList:[
-        {bjbh: 'kb232455', bjks: '1', bjkh: '张三', pic:'https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg', productInfo: 'JEKB017',bjzwm: '优雅白炽灯', bjywm: 'white Light', bjsx: 'Liquid or Powder', bjcc: '10*12*1', bjpz: 0.74, bjzz: 0.24, bjsl: '1pc', bjdzf: 1.3, bjcpf: 1.4, bjdbf: 0.01, bjdbfs: '1', bjgj: 'GU', bjsf: 1.2, bjfhqd: 'ZH', bjyf:0, bjzfy:8.4, bjlj: 'http://www.baidu.com',bjry: '张三',bjcjsj: '2025-02-01',bjxgsj: '2025-02-04',bjbz:'测试备注'  },
-        {bjbh: 'kb232455', bjks: '1', bjkh: '张三', pic:'https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg', productInfo: 'JEKB017',bjzwm: '优雅白炽灯', bjywm: 'white Light', bjsx: 'Liquid or Powder', bjcc: '10*12*1', bjpz: 0.74, bjzz: 0.24, bjsl: '1pc', bjdzf: 1.3, bjcpf: 1.4, bjdbf: 0.01, bjdbfs: '1', bjgj: 'US', bjsf: 1.2, bjfhqd: 'ZH', bjyf:0, bjzfy:8.4, bjlj: 'http://www.baidu.com',bjry: '张三',bjcjsj: '2025-02-01',bjxgsj: '2025-02-04',bjbz:'测试备注'  },
-        {bjbh: 'kb232455', bjks: '1', bjkh: '张三', pic:'https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg', productInfo: 'JEKB017',bjzwm: '优雅白炽灯', bjywm: 'white Light', bjsx: 'Liquid or Powder', bjcc: '10*12*1', bjpz: 0.74, bjzz: 0.24, bjsl: '1pc', bjdzf: 1.3, bjcpf: 1.4, bjdbf: 0.01, bjdbfs: '1', bjgj: 'UK', bjsf: 1.2, bjfhqd: 'ZH', bjyf:0, bjzfy:8.4, bjlj: 'http://www.baidu.com',bjry: '张三',bjcjsj: '2025-02-01',bjxgsj: '2025-02-04',bjbz:'测试备注'  },
-        {bjbh: 'kb232455', bjks: '1', bjkh: '张三', pic:'https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg', productInfo: 'JEKB017',bjzwm: '优雅白炽灯', bjywm: 'white Light', bjsx: 'Liquid or Powder', bjcc: '10*12*1', bjpz: 0.74, bjzz: 0.24, bjsl: '2pc', bjdzf: 1.3, bjcpf: 1.4, bjdbf: 0.01, bjdbfs: '1', bjgj: 'AU', bjsf: 1.2, bjfhqd: 'ZH', bjyf:0, bjzfy:8.4, bjlj: 'http://www.baidu.com',bjry: '张三',bjcjsj: '2025-02-01',bjxgsj: '2025-02-04',bjbz:'测试备注'  },
-        {bjbh: 'kb232455', bjks: '1', bjkh: '张三', pic:'https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg', productInfo: 'JEKB017',bjzwm: '优雅白炽灯', bjywm: 'white Light', bjsx: 'Liquid or Powder', bjcc: '10*12*1', bjpz: 0.74, bjzz: 0.24, bjsl: '2pc', bjdzf: 1.3, bjcpf: 1.4, bjdbf: 0.01, bjdbfs: '1', bjgj: 'GU', bjsf: 1.2, bjfhqd: 'ZH', bjyf:0, bjzfy:8.4, bjlj: 'http://www.baidu.com',bjry: '张三',bjcjsj: '2025-02-01',bjxgsj: '2025-02-04',bjbz:'测试备注'  },
-        {bjbh: 'kb52474', bjks: '1', bjkh: '刘伟', pic:'https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg', productInfo: 'JEKB064',bjzwm: '优雅白炽灯', bjywm: 'white Light', bjsx: 'Liquid or Powder', bjcc: '10*12*1', bjpz: 0.74, bjzz: 0.24, bjsl: '3pc', bjdzf: 1.3, bjcpf: 1.4, bjdbf: 0.01, bjdbfs: '1', bjgj: 'US', bjsf: 1.2, bjfhqd: 'ZH', bjyf:0, bjzfy:8.4, bjlj: 'http://www.baidu.com',bjry: '张三',bjcjsj: '2025-02-01',bjxgsj: '2025-02-04',bjbz:'测试备注'  },
+      mergeColumns: [
+        "bjbh",
+        "bjks",
+        "bjkh",
+        "bjsx",
+        "productInfo",
+        "pic",
+        "bjzwm",
+        "bjsl",
+        "bjywm"
+      ], // 合并单元格列
+      quotationList: [
+        {
+          bjbh: "kb232455",
+          bjks: "1",
+          bjkh: "张三",
+          pic: "https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg",
+          productInfo: "JEKB017",
+          bjzwm: "优雅白炽灯",
+          bjywm: "white Light",
+          bjsx: "Liquid or Powder",
+          bjcc: "10*12*1",
+          bjpz: 0.74,
+          bjzz: 0.24,
+          bjsl: "1pc",
+          bjdzf: 1.3,
+          bjcpf: 1.4,
+          bjdbf: 0.01,
+          bjdbfs: "1",
+          bjgj: "GU",
+          bjsf: 1.2,
+          bjfhqd: "ZH",
+          bjyf: 0,
+          bjzfy: 8.4,
+          bjlj: "http://www.baidu.com",
+          bjry: "张三",
+          bjcjsj: "2025-02-01",
+          bjxgsj: "2025-02-04",
+          bjbz: "测试备注"
+        },
+        {
+          bjbh: "kb232455",
+          bjks: "1",
+          bjkh: "张三",
+          pic: "https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg",
+          productInfo: "JEKB017",
+          bjzwm: "优雅白炽灯",
+          bjywm: "white Light",
+          bjsx: "Liquid or Powder",
+          bjcc: "10*12*1",
+          bjpz: 0.74,
+          bjzz: 0.24,
+          bjsl: "1pc",
+          bjdzf: 1.3,
+          bjcpf: 1.4,
+          bjdbf: 0.01,
+          bjdbfs: "1",
+          bjgj: "US",
+          bjsf: 1.2,
+          bjfhqd: "ZH",
+          bjyf: 0,
+          bjzfy: 8.4,
+          bjlj: "http://www.baidu.com",
+          bjry: "张三",
+          bjcjsj: "2025-02-01",
+          bjxgsj: "2025-02-04",
+          bjbz: "测试备注"
+        },
+        {
+          bjbh: "kb232455",
+          bjks: "1",
+          bjkh: "张三",
+          pic: "https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg",
+          productInfo: "JEKB017",
+          bjzwm: "优雅白炽灯",
+          bjywm: "white Light",
+          bjsx: "Liquid or Powder",
+          bjcc: "10*12*1",
+          bjpz: 0.74,
+          bjzz: 0.24,
+          bjsl: "1pc",
+          bjdzf: 1.3,
+          bjcpf: 1.4,
+          bjdbf: 0.01,
+          bjdbfs: "1",
+          bjgj: "UK",
+          bjsf: 1.2,
+          bjfhqd: "ZH",
+          bjyf: 0,
+          bjzfy: 8.4,
+          bjlj: "http://www.baidu.com",
+          bjry: "张三",
+          bjcjsj: "2025-02-01",
+          bjxgsj: "2025-02-04",
+          bjbz: "测试备注"
+        },
+        {
+          bjbh: "kb232455",
+          bjks: "1",
+          bjkh: "张三",
+          pic: "https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg",
+          productInfo: "JEKB017",
+          bjzwm: "优雅白炽灯",
+          bjywm: "white Light",
+          bjsx: "Liquid or Powder",
+          bjcc: "10*12*1",
+          bjpz: 0.74,
+          bjzz: 0.24,
+          bjsl: "2pc",
+          bjdzf: 1.3,
+          bjcpf: 1.4,
+          bjdbf: 0.01,
+          bjdbfs: "1",
+          bjgj: "AU",
+          bjsf: 1.2,
+          bjfhqd: "ZH",
+          bjyf: 0,
+          bjzfy: 8.4,
+          bjlj: "http://www.baidu.com",
+          bjry: "张三",
+          bjcjsj: "2025-02-01",
+          bjxgsj: "2025-02-04",
+          bjbz: "测试备注"
+        },
+        {
+          bjbh: "kb232455",
+          bjks: "1",
+          bjkh: "张三",
+          pic: "https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg",
+          productInfo: "JEKB017",
+          bjzwm: "优雅白炽灯",
+          bjywm: "white Light",
+          bjsx: "Liquid or Powder",
+          bjcc: "10*12*1",
+          bjpz: 0.74,
+          bjzz: 0.24,
+          bjsl: "2pc",
+          bjdzf: 1.3,
+          bjcpf: 1.4,
+          bjdbf: 0.01,
+          bjdbfs: "1",
+          bjgj: "GU",
+          bjsf: 1.2,
+          bjfhqd: "ZH",
+          bjyf: 0,
+          bjzfy: 8.4,
+          bjlj: "http://www.baidu.com",
+          bjry: "张三",
+          bjcjsj: "2025-02-01",
+          bjxgsj: "2025-02-04",
+          bjbz: "测试备注"
+        },
+        {
+          bjbh: "kb52474",
+          bjks: "1",
+          bjkh: "刘伟",
+          pic: "https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg",
+          productInfo: "JEKB064",
+          bjzwm: "优雅白炽灯",
+          bjywm: "white Light",
+          bjsx: "Liquid or Powder",
+          bjcc: "10*12*1",
+          bjpz: 0.74,
+          bjzz: 0.24,
+          bjsl: "3pc",
+          bjdzf: 1.3,
+          bjcpf: 1.4,
+          bjdbf: 0.01,
+          bjdbfs: "1",
+          bjgj: "US",
+          bjsf: 1.2,
+          bjfhqd: "ZH",
+          bjyf: 0,
+          bjzfy: 8.4,
+          bjlj: "http://www.baidu.com",
+          bjry: "张三",
+          bjcjsj: "2025-02-01",
+          bjxgsj: "2025-02-04",
+          bjbz: "测试备注"
+        }
       ], // 报价单列表
       modalImportUpdated: {
         show: false
@@ -517,10 +792,10 @@ export default {
       modelCopyInfo: {
         show: false
       }, // 复制款式弹窗
-      modelSaleInfo:{
+      modelSaleInfo: {
         show: false,
-        form:{
-          saleNote: ''
+        form: {
+          saleNote: ""
         }
       }, // 采购备注信息弹窗
       tableItemInfo: null
@@ -529,7 +804,6 @@ export default {
   mounted() {
     this.resetPageHeight();
     this.pictureMergingCells();
-
   },
   methods: {
     // 单元格合并
@@ -547,7 +821,11 @@ export default {
           let count = 1;
           // 向下查找相同值的数量
           for (let i = 1; i < table.length; i++) {
-            if (table[i][column.property] === value && row.mergeNum && table[i].mergeNum) {
+            if (
+              table[i][column.property] === value &&
+              row.mergeNum &&
+              table[i].mergeNum
+            ) {
               count++;
             } else {
               break;
@@ -571,7 +849,11 @@ export default {
             // 与上一行不同，计算向下合并的数量
             let count = 1;
             for (let i = rowIndex + 1; i < table.length; i++) {
-              if (table[i][column.property] === value && row.mergeNum && table[i].mergeNum) {
+              if (
+                table[i][column.property] === value &&
+                row.mergeNum &&
+                table[i].mergeNum
+              ) {
                 count++;
               } else {
                 break;
@@ -592,77 +874,82 @@ export default {
       };
     },
     //处理合并单元格时图片问题
-    pictureMergingCells(){
+    pictureMergingCells() {
       let _this = this;
       const products = this.quotationList;
       // // 处理数据合并根据是否上下行同一 productInfo 合并
-      for(let i = 0; i < products.length; i++){
+      for (let i = 0; i < products.length; i++) {
         let row = products[i];
         row.mergeNum = false;
-        if(i > 0){
-          let preRow = products[i-1];
-          if(row.productInfo === preRow.productInfo){
+        if (i > 0) {
+          let preRow = products[i - 1];
+          if (row.productInfo === preRow.productInfo) {
             row.mergeNum = true;
             preRow.mergeNum = true;
           }
         }
       }
-      for (let i = 0; i < products.length; i++){
-        if(i > 0){
+      for (let i = 0; i < products.length; i++) {
+        if (i > 0) {
           let row = products[i];
           // 获取上一行的数据
           const prevRow = products[i - 1];
           if (row.id === prevRow.id) {
             // 判断前一条数据中是否包含了当前图片地址
-            let prevImgList = prevRow.pic?prevRow.pic.split(','):'';
-            let rowImgList = row.pic?row.pic.split(','):'';
+            let prevImgList = prevRow.pic ? prevRow.pic.split(",") : "";
+            let rowImgList = row.pic ? row.pic.split(",") : "";
             let arr1 = rowImgList.concat(prevImgList);
-            let arr2 = arr1.filter((item, index) => arr1.indexOf(item) === index);
-            row.pic = arr2.join(',');
-            prevRow.pic = arr2.join(',');
+            let arr2 = arr1.filter(
+              (item, index) => arr1.indexOf(item) === index
+            );
+            row.pic = arr2.join(",");
+            prevRow.pic = arr2.join(",");
           }
-
-
         }
       }
       // ?x-oss-process=image/resize,不得>= 200w和h, 当域名为https://cdn.shopify.com/ 宽高配置用width&height
-      const proxyList = ['cdn.shopify.com'];
+      const proxyList = ["cdn.shopify.com"];
       products.forEach((e, i) => {
-        let pclist = e.pic.split(',');
-        pclist.forEach((e, i)=>{
-          if(e && e.includes('/noimg')){
-            e = '';
+        let pclist = e.pic.split(",");
+        pclist.forEach((e, i) => {
+          if (e && e.includes("/noimg")) {
+            e = "";
           }
           const containsAny = proxyList.some(item => e.includes(item));
-          if(e.indexOf('?') === -1){
-            if(containsAny){
-              pclist[i] =  e?e + '?width=300&height300':'';
-            }else{
-              pclist[i] =  e?e + '?x-oss-process=image/resize,m_pad,w_300,h_300':'';
+          if (e.indexOf("?") === -1) {
+            if (containsAny) {
+              pclist[i] = e ? e + "?width=300&height300" : "";
+            } else {
+              pclist[i] = e
+                ? e + "?x-oss-process=image/resize,m_pad,w_300,h_300"
+                : "";
             }
-          }else {
-            if(containsAny){
-              pclist[i] =  e?e.split('?')[0] + '?width=300&height300':'';
-            }else{
-              pclist[i] =  e?e.split('?')[0] + '?x-oss-process=image/resize,m_pad,w_300,h_300':'';
+          } else {
+            if (containsAny) {
+              pclist[i] = e ? e.split("?")[0] + "?width=300&height300" : "";
+            } else {
+              pclist[i] = e
+                ? e.split("?")[0] +
+                  "?x-oss-process=image/resize,m_pad,w_300,h_300"
+                : "";
             }
           }
-        })
+        });
 
-        if(pclist.length > 0){
-          pclist = pclist.filter(e=>e);
+        if (pclist.length > 0) {
+          pclist = pclist.filter(e => e);
         }
 
-        e.pic = pclist.join(';');
-        let pclist2 = e.pic.split(';');
+        e.pic = pclist.join(";");
+        let pclist2 = e.pic.split(";");
         Promise.all(pclist2.map(url => _this.checkImage(url))).then(res => {
-          let imgPcList = res.filter(item=>item);
+          let imgPcList = res.filter(item => item);
           _this.getImgs(imgPcList, e);
-        })
+        });
       });
     },
     // 多张图片合成
-    getImgs(list, row){
+    getImgs(list, row) {
       let _this = this;
       let imageUrls = list;
       // 用于存储加载完成的图片
@@ -671,45 +958,47 @@ export default {
 
       list.forEach((url, index) => {
         const img = new Image();
-        img.crossOrigin = 'anonymous';
+        img.crossOrigin = "anonymous";
         img.src = url;
         img.onload = () => {
           images[index] = img;
           loadedCount++;
           if (loadedCount === list.length) {
             // 所有图片加载完成后，合成图片
-            _this.combineImages(images, row)
+            _this.combineImages(images, row);
           }
         };
-
       });
-
     },
-    combineImages(images, row){
+    combineImages(images, row) {
       let _this = this;
       // 创建一个 canvas 元素 默认一列3个 行数自动判定
       let len = images.length;
-      if(len === 0){
+      if (len === 0) {
         return;
       }
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
       // 设置画布大小（这里假设所有图片都是相同大小的正方形）
       let gridNum = len; // 宫格排列数 三列
       let gutterNum = 10; // 宫格间隔大小
-      let cpy = Math.ceil(len/gridNum) // 行数;
+      let cpy = Math.ceil(len / gridNum); // 行数;
       const imageSizeX = images[0].width; // 或者使用 images[0].height，取决于图片的尺寸
       const imageSizeY = images[0].height; // 或者使用 images[0].height，取决于图片
       // 的尺寸
       canvas.width = imageSizeX * gridNum + gridNum * gutterNum; // 假设合成后的图片是 2x2 的网格
       canvas.height = imageSizeY * cpy + cpy * gutterNum;
-      images.forEach((e,i)=>{
+      images.forEach((e, i) => {
         let py = Math.floor(i / gridNum);
         let px = Math.floor(i % gridNum);
-        ctx.drawImage(e, imageSizeX * px + (px * gutterNum), imageSizeY * py + (py * gutterNum));
-      })
+        ctx.drawImage(
+          e,
+          imageSizeX * px + px * gutterNum,
+          imageSizeY * py + py * gutterNum
+        );
+      });
       // 将合成后的图片导出为新的图片地址
-      const combinedImageUrl = canvas.toDataURL('image/png');
+      const combinedImageUrl = canvas.toDataURL("image/png");
 
       // 输出合成后的图片地址
       row.pic = combinedImageUrl;
@@ -724,15 +1013,15 @@ export default {
       });
     },
     // 列表查询
-    handleQuery(){
+    handleQuery() {
       this.resetPageHeight();
     },
     // 重置搜索
-    resetQuery(){
+    resetQuery() {
       this.resetPageHeight();
     },
     // 展开高级搜索
-    handleToggleSenior(){
+    handleToggleSenior() {
       this.isSeniorFlg = !this.isSeniorFlg;
       this.$nextTick(() => {
         let hnum = this.$refs.queryForm.$el.offsetHeight;
@@ -751,85 +1040,84 @@ export default {
       this.queryParams.codeType = command;
     },
     // 批量款式条件触发
-    mulHandleQuery(){},
-   // 功能按钮通过type区分
-    handleButtonByType(type){
+    mulHandleQuery() {},
+    // 功能按钮通过type区分
+    handleButtonByType(type) {
       switch (type) {
-        case '1': //导入更新报价
+        case "1": //导入更新报价
           this.modalImportUpdated.show = true;
           break;
-        case '2': //导出报价
+        case "2": //导出报价
           break;
-        case '3': //导出客户报价
+        case "3": //导出客户报价
           break;
-        case '4': //删除报价
+        case "4": //删除报价
           console.log(this.multipleSelection);
           break;
-        case '5': //推送给BS确认
+        case "5": //推送给BS确认
           break;
-        case '6': //批量修改
+        case "6": //批量修改
           this.modelMultipleUpdate.show = true;
           break;
-        case '7': //导入报价需求
+        case "7": //导入报价需求
           break;
         default:
-          return
+          return;
       }
     },
     // tabs切换
-    handleTabsClick(info){
+    handleTabsClick(info) {
       this.activeName = info.name;
     },
     // 获取列表
-    getList(){},
+    getList() {},
     // 表格勾选
-    handleSelectionChange(list){
+    handleSelectionChange(list) {
       this.multipleSelection = list;
     },
     // 表格操作按钮
-    handleTableOperate(type, item){
+    handleTableOperate(type, item) {
       switch (type) {
-        case 'edit': //编辑
-        break;
-        case 'copy': //复制
+        case "edit": //编辑
+          break;
+        case "copy": //复制
           this.modelCopyInfo.show = true;
           break;
-        case 'detail': //编辑
+        case "detail": //编辑
           break;
         default:
-          return
+          return;
       }
     },
     //售后备注
-    handleOpenAfterSales(item){
+    handleOpenAfterSales(item) {
       this.modelSaleInfo.show = true;
-      console.log(22222222);
-      this.modelSaleInfo.form.saleNote = '';
+      this.modelSaleInfo.form.saleNote = "";
       this.tableItemInfo = item;
     },
     // 单元格编辑失焦事件
-    handleTbRowsBlur(info, row, key){
+    handleTbRowsBlur(info, row, key) {
       console.log(info, row, key);
     },
     //售后备注的表单提交取消
-    handleModeFormOperate(type){
-        if(!type || typeof type === 'function'){
-          this.modelSaleInfo.show = false;
-          this.modelSaleInfo.form.saleNote = '';
-        }else {
-          // todo: 提交表单
-        }
+    handleModeFormOperate(type) {
+      if (!type || typeof type === "function") {
+        this.modelSaleInfo.show = false;
+        this.modelSaleInfo.form.saleNote = "";
+      } else {
+        // todo: 提交表单
+      }
     },
     // 高度计算
-    resetPageHeight(){
+    resetPageHeight() {
       let _this = this;
-      let t = setTimeout(()=>{
+      let t = setTimeout(() => {
         clearTimeout(t);
         let hnum = _this.$refs.queryForm.$el.offsetHeight;
         _this.tableHeight = `calc(100vh - ${266 + hnum}px)`;
         _this.$refs.mainTableRef.doLayout();
-      }, 300)
-    },
+      }, 300);
+    }
   }
 };
 </script>
@@ -844,5 +1132,4 @@ export default {
   display: inline-block;
   text-align: right;
 }
-
 </style>
