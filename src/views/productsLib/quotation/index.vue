@@ -805,6 +805,9 @@ export default {
     this.resetPageHeight();
     this.pictureMergingCells();
   },
+  created() {
+    this.getMerchantList();
+  },
   methods: {
     // 单元格合并
     aarraySpanMethod(params, table) {
@@ -1117,6 +1120,12 @@ export default {
         _this.tableHeight = `calc(100vh - ${266 + hnum}px)`;
         _this.$refs.mainTableRef.doLayout();
       }, 300);
+    },
+    // 获取商户列表
+    getMerchantList() {
+      getCustomerList().then(res => {
+        this.merchantOptions = res.data;
+      });
     }
   }
 };
