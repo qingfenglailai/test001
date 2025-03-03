@@ -43,8 +43,27 @@
     </el-upload>
     <button @click="readExcelFileUpload">转换 Excel 文件</button>
   </div>
-
-
+<!--excel图片转换-->
+  <div class="tolboxs-1" style="box-sizing: border-box; border: 1px solid #cccc;margin-top: 20px;">
+    <h3>excel图片转换</h3>
+    <!--    <input type="file" id="excelFileInput" accept=".xls,.xlsx">-->
+    <el-upload
+      class="upload-demo"
+      drag
+      id="excelFileInput"
+      accept=".xlsx"
+      ref="upload"
+      action=""
+      :before-upload="handleBeforeUploadToImg"
+      :on-change="handleChangeToImg"
+    >
+      <i class="el-icon-upload"></i>
+      <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
+      <div class="el-upload__tip" slot="tip">只能上传.xlsx </div>
+      <div class="el-upload__tip" style="color: #409eff;" slot="tip">{{ fileInfoToImg.name }}</div>
+    </el-upload>
+    <button @click="readExcelFileUploadToImg">转换</button>
+  </div>
 
 </div>
 </template>
@@ -62,6 +81,10 @@ export default {
       }, // html转excel
       fileInfo: {
         name: '',
+      }, // 报价单转excel
+      fileInfoToImg: {
+        name: '',
+        fileBuffToImg: null
       }, // 报价单转excel
     }
   },
@@ -376,9 +399,9 @@ export default {
           row.spInfo = row.Number + "*" + row.Quantity;
         }
 
-        // if(row.TAX && typeof row.TAX === 'object'){
-        //   row.TAX = row.TAX.result?row.TAX.result.toFixed(2):0;
-        // }
+        if(row.TAX && typeof row.TAX === 'object'){
+           row.TAX = row.TAX.formula?eval(row.TAX.formula):0;
+        }
 
         Object.keys(row).forEach((e) => {
           if(typeof row[e] === 'object'){
@@ -864,9 +887,196 @@ for(let i in tableDataParamsObj){
       // 输出合成后的图片地址
       row.pic = combinedImageUrl;
     },
+    /************************** excel图片转换 ********************************/
+    handleBeforeUploadToImg(file){
+      this.fileInfoToImg.name = file.name;
+      return true; // 返回 false 可以停止上传
+    },
+    handleChangeToImg(file){
+      let _this = this;
+      // 处理文件上传到本地
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        // 处理文件内容
+        const binary = e.target.result;
+        _this.fileInfoToImg.fileBuffToImg = binary;
+        // 在这里你可以将文件内容保存到本地或进行其他操作
+      };
+      reader.readAsArrayBuffer(file.raw); // 读取文件内容
+    },
+   async readExcelFileUploadToImg(){
+      let _this = this;
+      this.loading = true;
+      const binary = _this.fileInfoToImg.fileBuffToImg;
+      if(!binary){
+        this.$message.warning('上传excel');
+        _this.loading = false;
+        return;
+      }
+      const workbook = new ExcelJS.Workbook();
+      try {
+        await workbook.xlsx.load(binary);
+        const worksheet = workbook.getWorksheet(1); // 获取第一个工作表
+        let cloumNumber = null;
+        worksheet.eachRow({ includeEmpty: true }, async function(row, rowNumber) {
+          if(rowNumber === 1){
+            row.eachCell({ includeEmpty: true }, function(cell, colNumber) {
+              try {
+                if(cell.value === 'img'){
+                  throw new Error(false)
+                }
+              }
+              catch (e){
+                cloumNumber = cell.col;
+              }
+            })
+          }
+        });
+        if(!cloumNumber){
+          _this.$message.warning('没有找到img列');
+        }else{
+          const dobCol = worksheet.getColumn(cloumNumber);
+          // 遍历此列中的所有当前单元格，包括空单元格
+          dobCol.eachCell({ includeEmpty: true },  async function(cell, cellNumber) {
+            // cell.value 如果为obj 取 text
+            let rowNumber = cell._row._number;
+            if(cellNumber > 1){
+              let cellValue = (typeof cell.value === 'object' && cell.value !== null) ? cell.value.text : cell.value;
+              const img = new Image();
+              img.crossOrigin = 'anonymous';
+              img.src = cellValue;
+
+              // document.getElementsByTagName('body')[0].append(img);
+              img.onload =  function() {
+                cell.value =  _this.combineImages2([img]);
+              }
+            }
+          });
+        }
+        let t = setTimeout(()=>{
+          clearTimeout(t);
+          let tableData = [];
+          let headData = [];
+          worksheet.eachRow({ includeEmpty: true }, function(row, rowNumber) {
+            if(rowNumber === 1){
+              headData =  worksheet.getRow(1).values.filter(e => {
+                return e;
+              })
+            }
+          if(rowNumber > 1){
+            let rowList = worksheet.getRow(rowNumber).values || '';
+            let obj = {};
+            for (let j = 0; j < headData.length; j++) {
+              let m = headData[j];
+              obj[m] = rowList[j+1];
+            }
+            tableData.push(obj);
+          }
+          })
+
+         _this.creatExcelOutFile(headData,tableData);
+        },3000)
 
 
 
+
+      } catch (error) {
+        console.error("Error loading workbook:", error);
+        _this.$message.error(error);
+      }
+
+
+
+    },
+
+    combineImages2(images){
+      // 创建一个 canvas 元素 默认一列3个 行数自动判定
+      let len = images.length;
+      if(len === 0){
+        return;
+      }
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+
+      const imageSizeX = images[0].width; // 或者使用 images[0].height，取决于图片的尺寸
+      const imageSizeY = images[0].height; // 或者使用 images[0].height，取决于图片
+      const maxWidth = 300;
+      const maxHeight = 300;
+
+      let width = imageSizeX;
+      let height = imageSizeY;
+      if (width > maxWidth || height > maxHeight) {
+        const ratio = Math.min(maxWidth / width, maxHeight / height);
+        width *= ratio;
+        height *= ratio;
+      }
+
+      // 的尺寸
+      canvas.width = width; // 假设合成后的图片是 2x2 的网格
+      canvas.height = height;
+      images.forEach((e)=>{
+        ctx.drawImage(e, 0 , 0 ,width, height);
+      })
+      // 将合成后的图片导出为新的图片地址
+      const combinedImageUrl = canvas.toDataURL('image/png');
+      // 输出合成后的图片地址
+     return combinedImageUrl;
+    },
+    creatExcelOutFile(headData,tableData){
+      let _this = this;
+      const workbook = new ExcelJS.Workbook();
+      const worksheet = workbook.addWorksheet("sheet1");
+      // 定义表头
+      //  { header: 'Id', key: 'id', width: 10 },
+      let colums = [];
+      headData.forEach((item,index)=>{
+        let obj = {header: item, key: item, width: (item === 'img')?40:20};
+        colums.push(obj);
+      })
+      worksheet.columns = colums;
+      tableData.forEach((item,index)=>{
+        worksheet.addRow(item);
+      })
+      worksheet.eachRow({ includeEmpty: true }, function(row, rowNumber) {
+        if(rowNumber > 1){
+          row.eachCell({ includeEmpty: true }, function(cell, cellNumber) {
+            row.height = 110;
+
+            if(cell._column._key === 'img'){
+              let rowSpan = cell._row._number;
+              let colSpan = cell.col;
+              let imageId = workbook.addImage({
+                base64: cell.value,
+                extension: 'png'
+              });
+              worksheet.addImage(imageId, {
+                tl: { col: colSpan - 1, row: rowSpan - 1 },
+                ext: { width: 110, height: 130 },
+                editAs: 'oneCell'
+              });
+              cell.value = '';
+            }
+          })
+        }
+      })
+
+      workbook.xlsx.writeBuffer().then(buffer => {
+        const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "fixedPrice_data.xlsx";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+        _this.loading = false;
+      }).catch(err=>{
+        console.error(err);
+        _this.loading = false;
+        _this.$message.error(err);
+      });
+    },
   }
 };
 </script>
