@@ -290,7 +290,7 @@
       </el-table-column>
     </el-table>
     <pagination v-if="paginationData.total > 0" :total="paginationData.total" :page.sync="paginationData.page"
-      :limit.sync="paginationData.size" @pagination="paginationChange" :page-sizes="[100, 500]"/>
+      :limit.sync="paginationData.size" @pagination="paginationChange" :page-sizes="[100,200,300]"/>
 
     <ChangeFeeBatchDlg :show.sync="batchUpdateShow" :idList="ids" :searchCondition="searchCondition" @save="search"></ChangeFeeBatchDlg>
     <ImportExcelDlg :show.sync="importExcelShow" :customerList="customerList" @save="search" v-on:importRefreshSearch="importRefreshSearch"></ImportExcelDlg>
