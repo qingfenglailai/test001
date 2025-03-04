@@ -184,7 +184,7 @@ export default {
     handleFilterByshippingMethods(query){
       if (query !== '') {
         this.isAllCountryData = this.shipMethodOptions.filter((item) => {
-          return item.smNameCn.toLowerCase().includes(query.toLowerCase());
+          return item.smNameCn.toLowerCase().includes(query.toLowerCase()) || item.smCode.toLowerCase().includes(query.toLowerCase());
         });
       } else {
         this.isAllCountryData = this.shipMethodOptions;
