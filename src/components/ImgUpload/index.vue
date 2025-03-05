@@ -120,10 +120,10 @@ export default {
   },
   computed: {
     innerFileList() {
-      // let fileList = this.fileList;
-      let fileList = [
-      'https://dropshipchinapro.oss-us-east-1.aliyuncs.com/2025/03/03/c92845e9-b8ed-453d-b150-ba87132b3c38.png', 'https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg'
-      ];
+      let fileList = this.fileList;
+      // let fileList = [
+      // 'https://dropshipchinapro.oss-us-east-1.aliyuncs.com/2025/03/03/c92845e9-b8ed-453d-b150-ba87132b3c38.png', 'https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg'
+      // ];
       if (typeof fileList === "string") {
         return fileList ? [{ name: fileList, url: fileList,isFirest: false }] : [];
       } else if (Array.isArray(fileList)) {
