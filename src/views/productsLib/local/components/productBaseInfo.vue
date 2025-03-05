@@ -122,7 +122,7 @@
         </el-col>
         <el-col :span="24">
           <el-form-item label="产品主图" prop="image">
-            <ImgUpload v-model="formData.image" :limit="1" />
+            <ImgUpload  v-model="formData.image" :limit="1" />
             <!-- <el-button type="text" @click="urlUploadShow = true"
               >url上传</el-button
             > -->
