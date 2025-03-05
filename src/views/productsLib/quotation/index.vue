@@ -87,6 +87,7 @@
       <el-form-item label="国家">
         <el-select
           v-model="queryParams.countryCode"
+          :filter-method="countryDataFilter"
           placeholder="请选择国家"
           clearable
           collapse-tags
@@ -95,12 +96,17 @@
           size="small"
           @change="handleQuery"
         >
-          <el-option
+        <el-option
             v-for="item in contryOptions"
-            :key="item.id"
-            :label="item.cusCode"
-            :value="item.id"
-          />
+            :key="item.countryCode"
+            :label="item.countryCode"
+            :value="item.countryCode"
+          >
+            <span style="float: right; color: #8492a6; font-size: 13px">{{
+              item.countryNameCN
+            }}</span>
+            <span style="float: left">{{ item.countryCode }}</span>
+          </el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="商品种类" v-if="isSeniorFlg">
@@ -548,6 +554,7 @@ import multipleUpdateTable from "@/views/productsLib/quotation/components/multip
 import copyModelInfo from "@/views/productsLib/quotation/components/copyModelInfo.vue";
 
 import { getCustomerList } from "@/api/system/customer";
+import { listCountry } from "@/api/product/country"; //国家
 export default {
   name: "Quotation",
   computed: {
@@ -807,6 +814,7 @@ export default {
   },
   created() {
     this.getMerchantList();
+    this.getCountryList();
   },
   methods: {
     // 单元格合并
@@ -1081,15 +1089,15 @@ export default {
     // 表格操作按钮
     handleTableOperate(type, item) {
       switch (type) {
-        case 'edit': //编辑
+        case "edit": //编辑
           this.$router.push({
-            path: '/productsLib/cudQuotation',
+            path: "/productsLib/cudQuotation",
             query: {
               id: item.bjbh
             }
-          })
-        break;
-        case 'copy': //复制
+          });
+          break;
+        case "copy": //复制
           this.modelCopyInfo.show = true;
           break;
         case "detail": //编辑
@@ -1132,6 +1140,25 @@ export default {
       getCustomerList().then(res => {
         this.merchantOptions = res.data;
       });
+    },
+    // 获取国家列表
+    getCountryList() {
+      listCountry().then(res => {
+        this.countryList = res.data;
+        this.contryOptions = res.data;
+      });
+    },
+    //国家数据过滤
+    countryDataFilter(val) {
+      if (val) {
+        this.contryOptions = this.countryList.filter(
+          item =>
+            item.countryNameCN.includes(val) ||
+            item.countryCode.toUpperCase().includes(val.toUpperCase())
+        );
+      } else {
+        this.contryOptions = this.countryList;
+      }
     }
   }
 };
