@@ -363,7 +363,7 @@ export default {
         // 处理Quantity 数量 有/ 如1box/2pacs时 自动去/后面的值; 否则直接取数字
         if (row.Quantity && typeof row.Quantity === 'string' && row.Quantity.indexOf("/") !== -1 ) {
           let datstr = row.Quantity.split("/")[1];
-          if(datstr.includes('box')){
+          if(datstr.includes('box') || datstr.includes('bag')){
             let strdae =  row.Quantity.split("/")[0];
             row.Quantity = strdae?strdae.match(regex).join('+'):'';
           }else {
