@@ -72,7 +72,9 @@
             />
           </el-select>
         </el-form-item>
-
+        <el-form-item label="重量">
+          <el-input v-model="searchParams.weight" placeholder="请输入重量" size="small" @keyup.enter.native="search"></el-input>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="search">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="reset">重置</el-button>
