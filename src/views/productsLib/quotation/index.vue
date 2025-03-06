@@ -70,9 +70,9 @@
         >
           <el-option
             v-for="item in quoteOptions"
-            :key="item.id"
-            :label="item.cusCode"
-            :value="item.id"
+            :key="item.userId"
+            :label="item.nickName"
+            :value="item.nickName"
           />
         </el-select>
       </el-form-item>
@@ -555,6 +555,7 @@ import copyModelInfo from "@/views/productsLib/quotation/components/copyModelInf
 
 import { getCustomerList } from "@/api/system/customer";
 import { listCountry } from "@/api/product/country"; //国家
+import { listUser } from "@/api/system/user";
 export default {
   name: "Quotation",
   computed: {
@@ -815,6 +816,7 @@ export default {
   created() {
     this.getMerchantList();
     this.getCountryList();
+    this.getQuateOptions();
   },
   methods: {
     // 单元格合并
@@ -1140,6 +1142,13 @@ export default {
       getCustomerList().then(res => {
         this.merchantOptions = res.data;
       });
+    },
+    // 获取报价员列表
+    getQuateOptions() {
+      listUser().then(response => {
+          this.quoteOptions = response.rows;
+        }
+      );
     },
     // 获取国家列表
     getCountryList() {
