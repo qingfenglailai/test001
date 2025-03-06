@@ -154,6 +154,20 @@
             </el-select>
           </template>
         </el-table-column>
+        <!-- <el-table-column label="标发方式" align="center" prop="scCode">
+          <template  slot="header" slot-scope="scope">
+            <span>标发方式</span>
+            <el-tooltip placement="top">
+              <div slot="content">
+                仅限订单组设置，该渠道勾选后聚水潭所有客户发该<br/>渠道的订单都会按照头程标发，未设置的会按照商户<br/>管理里面的配置标发
+              </div>
+              <i class="el-icon-question" style="cursor: pointer; color: #909399; margin-left: 5px;"></i>
+            </el-tooltip>
+          </template>
+          <template slot-scope="scope">
+            <el-checkbox v-model="scope.row.tcbf" @change="checkHandle(scope.row)">头程标发</el-checkbox>
+          </template>
+        </el-table-column> -->
         <el-table-column
           fixed="right"
           label="操作"
@@ -241,14 +255,14 @@ import {
   syncShippingMethod,
   updateShippingLevel
 } from "@/api/business/shippingMethod";
-import { log } from "mathjs";
+import { Checkbox } from "element-ui";
 
 export default {
   name: "ShippingMethod",
   components: {},
   data() {
     return {
-      loadingDe:false, // 详情弹窗加载
+      loadingDe: false, // 详情弹窗加载
       // 遮罩层
       loading: true,
       // 选中数组
@@ -367,11 +381,11 @@ export default {
       this.title = `运输方式-${row.spName}`;
       this.secondList = [];
       this.loadingDe = true;
-        detailShippingMethod({
+      detailShippingMethod({
         key: row.spName
       }).then(dt => {
-          this.loadingDe = false;
-          this.secondList = dt.data;
+        this.loadingDe = false;
+        this.secondList = dt.data;
         this.dialogParams.shipMethod = row.spName;
       });
     },
@@ -407,12 +421,12 @@ export default {
     // 查询渠道代码
     searchShipCode() {
       this.loadingDe = true;
-        detailShippingMethod({
+      detailShippingMethod({
         key: this.dialogParams.shipMethod,
         spCode: this.dialogParams.spCode
       }).then(res => {
-          this.loadingDe = false;
-            this.secondList = res.data;
+        this.loadingDe = false;
+        this.secondList = res.data;
       });
     },
     // 批量設置等級
@@ -441,11 +455,16 @@ export default {
         this.$message.success("批量设置等级成功");
         this.openlevel = false;
         this.loadingDe = true;
-          detailShippingMethod({ key: this.dialogParams.shipMethod }).then(dt => {
+        detailShippingMethod({ key: this.dialogParams.shipMethod }).then(dt => {
           this.secondList = dt.data;
-            this.loadingDe = false;
-          });
+          this.loadingDe = false;
+        });
       });
+    },
+    // 头程标发
+    checkHandle(val){
+      console.log(val,'等接口掉接口');
+      
     }
   }
 };
