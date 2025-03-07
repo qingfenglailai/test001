@@ -122,9 +122,9 @@
         >
           <el-option
             v-for="item in productTypeOptions"
-            :key="item.id"
-            :label="item.cusCode"
-            :value="item.id"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue"
           />
         </el-select>
       </el-form-item>
@@ -141,9 +141,9 @@
         >
           <el-option
             v-for="item in productClassOptions"
-            :key="item.id"
-            :label="item.cusCode"
-            :value="item.id"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue"
           />
         </el-select>
       </el-form-item>
@@ -817,6 +817,8 @@ export default {
     this.getMerchantList();
     this.getCountryList();
     this.getQuateOptions();
+    this.getProType();
+    this.getProAttribute();
   },
   methods: {
     // 单元格合并
@@ -1168,7 +1170,19 @@ export default {
       } else {
         this.contryOptions = this.countryList;
       }
-    }
+    },
+    // 获取商品种类
+    getProType(){
+      this.getDicts('pro_type').then(res => {
+        this.productTypeOptions = res.data;
+      })
+    },
+    // 获取产品属性
+    getProAttribute(){
+      this.getDicts('product_attribute').then(res => {
+        this.productClassOptions = res.data;
+      })
+    },
   }
 };
 </script>
