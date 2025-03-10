@@ -224,6 +224,7 @@
           size="small"
           reserve-keyword
           @change="handleQuery"
+          @clear="handleClear"
         >
           <div class="width100 contryallbox">
             <el-checkbox v-model="isAllCountry" @change="handleChekAllCountry"
@@ -1192,6 +1193,12 @@ export default {
       }
       this.resetPageHeight();
     },
+    // 清空发货渠道方式
+    handleClear(){
+      console.log('清空');
+      this.isAllCountry =false;
+      this.handleFilterByshippingMethods('');
+    },
 
     // 下拉回车事件
     handleEntByKey(e) {
@@ -1742,6 +1749,9 @@ export default {
           this.labelObj.orderNoType = "账单批次号";
           this.queryParams.number = newVal.query.No;
           this.handleQuery();
+          this.$router.replace({
+            query: {}
+          });
         }
       },
       immediate: true
