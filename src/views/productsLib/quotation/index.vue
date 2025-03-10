@@ -96,7 +96,7 @@
           size="small"
           @change="handleQuery"
         >
-        <el-option
+          <el-option
             v-for="item in contryOptions"
             :key="item.countryCode"
             :label="item.countryCode"
@@ -147,22 +147,32 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="发货方式" v-if="isSeniorFlg">
+      <el-form-item label="发货方式" prop="shippingMethod" v-if="isSeniorFlg">
         <el-select
-          v-model="queryParams.shippingMethod"
+          v-model="queryParams.shippingMethods"
           placeholder="请选择发货方式"
           clearable
-          collapse-tags
           multiple
+          class="inpsele-search-width"
+          collapse-tags
           filterable
+          :filter-method="handleFilterByshippingMethods"
           size="small"
+          reserve-keyword
           @change="handleQuery"
+          @clear="handleClear"
         >
+          <div class="width100 contryallbox">
+            <el-checkbox v-model="isAllCountry" @change="handleChekAllCountry"
+              >全选</el-checkbox
+            >
+            <el-divider></el-divider>
+          </div>
           <el-option
-            v-for="item in shippingMethodOptions"
+            v-for="item in isAllCountryData"
             :key="item.id"
-            :label="item.cusCode"
-            :value="item.id"
+            :label="item.smNameCn + '(' + item.smCode + ')'"
+            :value="item.smCode"
           />
         </el-select>
       </el-form-item>
@@ -556,6 +566,7 @@ import copyModelInfo from "@/views/productsLib/quotation/components/copyModelInf
 import { getCustomerList } from "@/api/system/customer";
 import { listCountry } from "@/api/product/country"; //国家
 import { listUser } from "@/api/system/user";
+import { listShippingMethodApi } from "@/api/pub/pubApi"; // 发货渠道
 export default {
   name: "Quotation",
   computed: {
@@ -600,7 +611,7 @@ export default {
       contryOptions: [], // 国家列表
       productTypeOptions: [], // 商品种类列表
       productClassOptions: [], // 产品属性列表
-      shippingMethodOptions: [], // 发货方式列表
+      shipMethodOptions: [], // 发货方式列表
       selectNumLabel: "款式",
       selectNumTypes: [
         { label: "报价编号", command: "outerOrderNo" },
@@ -806,7 +817,9 @@ export default {
           saleNote: ""
         }
       }, // 采购备注信息弹窗
-      tableItemInfo: null
+      tableItemInfo: null,
+      isAllCountry: false, // 是否全选国家
+      isAllCountryData: [] // 全选国家数据 用于实现下拉的是否全选
     };
   },
   mounted() {
@@ -819,6 +832,7 @@ export default {
     this.getQuateOptions();
     this.getProType();
     this.getProAttribute();
+    this.getShipMethodOptions();
   },
   methods: {
     // 单元格合并
@@ -1148,9 +1162,8 @@ export default {
     // 获取报价员列表
     getQuateOptions() {
       listUser().then(response => {
-          this.quoteOptions = response.rows;
-        }
-      );
+        this.quoteOptions = response.rows;
+      });
     },
     // 获取国家列表
     getCountryList() {
@@ -1172,17 +1185,51 @@ export default {
       }
     },
     // 获取商品种类
-    getProType(){
-      this.getDicts('pro_type').then(res => {
+    getProType() {
+      this.getDicts("pro_type").then(res => {
         this.productTypeOptions = res.data;
-      })
+      });
     },
     // 获取产品属性
-    getProAttribute(){
-      this.getDicts('product_attribute').then(res => {
+    getProAttribute() {
+      this.getDicts("product_attribute").then(res => {
         this.productClassOptions = res.data;
-      })
+      });
     },
+    // 获取发货渠道列表
+    getShipMethodOptions() {
+      listShippingMethodApi().then(res => {
+        this.shipMethodOptions = res.data;
+        this.isAllCountryData = res.data;
+      });
+    },
+    // 发货方式筛选
+    handleFilterByshippingMethods(query) {
+      if (query !== "") {
+        this.isAllCountryData = this.shipMethodOptions.filter(item => {
+          return item.smNameCn.toLowerCase().includes(query.toLowerCase());
+        });
+      } else {
+        this.isAllCountryData = this.shipMethodOptions;
+      }
+    },
+    //发货方式国家是否全选
+    handleChekAllCountry(val) {
+      if (val) {
+        this.queryParams.shippingMethods = this.isAllCountryData.map(
+          item => item.smCode
+        );
+      } else {
+        this.queryParams.shippingMethods = [];
+      }
+      this.resetPageHeight();
+    },
+    // 清空
+    handleClear(){
+      console.log('清空');
+      this.isAllCountry =false;
+      this.handleFilterByshippingMethods('');
+    }
   }
 };
 </script>

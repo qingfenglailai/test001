@@ -224,6 +224,7 @@
           size="small"
           reserve-keyword
           @change="handleQuery"
+          @clear="handleClear"
         >
           <div class="width100 contryallbox">
             <el-checkbox v-model="isAllCountry" @change="handleChekAllCountry"
@@ -1172,6 +1173,12 @@ export default {
         this.queryParams.shippingMethods = [];
       }
       this.resetPageHeight();
+    },
+    // 清空发货渠道方式
+    handleClear(){
+      console.log('清空');
+      this.isAllCountry =false;
+      this.handleFilterByshippingMethods('');
     },
 
     // 下拉回车事件
