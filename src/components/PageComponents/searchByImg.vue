@@ -96,6 +96,7 @@ export default {
       if(file.status === 'success'){
         this.priviewImgInfo.srcList = [file.response.data];
         this.priviewImgInfo.url = file.response.data;
+        this.$emit('imgSrcHandle', this.priviewImgInfo.urlsrcList);
       }
       console.log(file, fileList);
     },

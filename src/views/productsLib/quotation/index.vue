@@ -10,7 +10,7 @@
     >
       <el-form-item label="客户">
         <el-select
-          v-model="queryParams.cusIds"
+          v-model="queryParams.cusCodes"
           placeholder="请选择客户"
           clearable
           collapse-tags
@@ -23,7 +23,7 @@
             v-for="item in merchantOptions"
             :key="item.id"
             :label="item.cusCode"
-            :value="item.id"
+            :value="item.cusCode"
           />
         </el-select>
       </el-form-item>
@@ -48,18 +48,18 @@
           </div>
           <div style="margin-left: 3px">
             <el-input
-              v-model.trim="queryParams.codeValue"
+              v-model.trim="queryParams.nameKeys"
               placeholder="回车Enter批量搜索"
               clearable
               size="small"
-              @keyup.enter.native="mulHandleQuery(queryParams.codeValue)"
+              @keyup.enter.native="mulHandleQuery(queryParams.nameKeys)"
             />
           </div>
         </div>
       </el-form-item>
       <el-form-item label="报价员">
         <el-select
-          v-model="queryParams.quotePeople"
+          v-model="queryParams.quotationBy"
           placeholder="请选择报价员"
           clearable
           collapse-tags
@@ -76,9 +76,10 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="商品链接">
+      <el-form-item label="1688链接">
         <searchByImg
-          :input-value="queryParams.prodectUrl"
+          :input-value="queryParams.productUrl1688"
+          @imgSrcHandle="getImgBySearch"
           :placeholder="'请输入1688商品链接'"
           :is-clearable="true"
           :size="'small'"
@@ -86,7 +87,7 @@
       </el-form-item>
       <el-form-item label="国家">
         <el-select
-          v-model="queryParams.countryCode"
+          v-model="queryParams.countryCodes"
           :filter-method="countryDataFilter"
           placeholder="请选择国家"
           clearable
@@ -111,7 +112,7 @@
       </el-form-item>
       <el-form-item label="商品种类" v-if="isSeniorFlg">
         <el-select
-          v-model="queryParams.productType"
+          v-model="queryParams.productCate"
           placeholder="请选择商品种类"
           clearable
           collapse-tags
@@ -130,7 +131,7 @@
       </el-form-item>
       <el-form-item label="产品属性" v-if="isSeniorFlg">
         <el-select
-          v-model="queryParams.productClass"
+          v-model="queryParams.productAttr"
           placeholder="请选择产品属性"
           clearable
           collapse-tags
@@ -140,16 +141,16 @@
           @change="handleQuery"
         >
           <el-option
-            v-for="item in productClassOptions"
+            v-for="item in productAttrOptions"
             :key="item.dictValue"
             :label="item.dictLabel"
             :value="item.dictValue"
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="发货方式" prop="shippingMethod" v-if="isSeniorFlg">
+      <el-form-item label="发货方式" prop="shippingChannel" v-if="isSeniorFlg">
         <el-select
-          v-model="queryParams.shippingMethods"
+          v-model="queryParams.shippingChannel"
           placeholder="请选择发货方式"
           clearable
           multiple
@@ -599,30 +600,33 @@ export default {
       tableHeight: 100,
       isSeniorFlg: false, // 是否展开高级搜索
       queryParams: {
-        cusIds: "",
-        codeValue: "",
-        quotePeople: "", // 报价员
-        prodectUrl: "", //  1688商品链接
-        countryCode: "", // 国家
-        productType: "", // 商品种类
-        productClass: "", // 产品属性
-        shippingMethod: "" // 发货方式
+        current: 1,
+        size: 30,
+        cusCodes: "",
+        queryType: '', // 查询类型
+        nameKeys: "", // 查询内容
+        quotationBy: "", // 报价员
+        productUrl1688: "", //  1688商品链接
+        countryCodes: "", // 国家
+        productCate: "", // 商品种类
+        productAttr: "", // 产品属性
+        shippingChannel: "" // 发货方式
       },
-      pageSizes: [100, 200, 300, 500],
-      total: 100,
+      pageSizes: [30, 50, 100],
+      total: 0,
       merchantOptions: [], // 客户列表
       quoteOptions: [], // 报价员列表
       contryOptions: [], // 国家列表
       productTypeOptions: [], // 商品种类列表
-      productClassOptions: [], // 产品属性列表
+      productAttrOptions: [], // 产品属性列表
       shipMethodOptions: [], // 发货方式列表
       selectNumLabel: "款式",
       selectNumTypes: [
-        { label: "报价编号", command: "outerOrderNo" },
-        { label: "款式", command: "orderNo" },
-        { label: "产品中文名", command: "afterSaleOrderNo" },
-        { label: "产品英文名", command: "origionalTrackNo" },
-        { label: "平台SKU", command: "trackNo" }
+        { label: "报价编号", command: "0" },
+        { label: "款式", command: "1" },
+        { label: "产品中文名", command: "2" },
+        { label: "产品英文名", command: "3" },
+        { label: "平台SKU", command: "4" }
       ], // 款式条件
       multipleSelection: [], // 多选框选中的数据
       mergeColumns: [
@@ -1048,6 +1052,8 @@ export default {
     },
     // 列表查询
     handleQuery() {
+      console.log(this.queryParams,'查询参数');
+      
       this.resetPageHeight();
     },
     // 重置搜索
@@ -1071,7 +1077,7 @@ export default {
       if (selectedItem) {
         this.selectNumLabel = selectedItem.label;
       }
-      this.queryParams.codeType = command;
+      this.queryParams.queryType = command;
     },
     // 批量款式条件触发
     mulHandleQuery() {},
@@ -1198,7 +1204,7 @@ export default {
     // 获取产品属性
     getProAttribute() {
       this.getDicts("product_attribute").then(res => {
-        this.productClassOptions = res.data;
+        this.productAttrOptions = res.data;
       });
     },
     // 获取发货渠道列表
@@ -1221,17 +1227,16 @@ export default {
     //发货方式国家是否全选
     handleChekAllCountry(val) {
       if (val) {
-        this.queryParams.shippingMethods = this.isAllCountryData.map(
+        this.queryParams.shippingChannel = this.isAllCountryData.map(
           item => item.smCode
         );
       } else {
-        this.queryParams.shippingMethods = [];
+        this.queryParams.shippingChannel = [];
       }
       this.resetPageHeight();
     },
     // 清空
     handleClear(){
-      console.log('清空');
       this.isAllCountry =false;
       this.handleFilterByshippingMethods('');
     },
@@ -1243,6 +1248,9 @@ export default {
     },
     handleCloseImgList(){
      this.modelImgListInfo.show = false;
+    },
+    getImgBySearch(info){
+      // console.log(info);
     },
   }
 };
