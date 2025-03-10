@@ -154,7 +154,6 @@ export default {
           }
           headData[i] = e.replace(/\s+/g, "_");
         });
-        console.log(headData, 'hearData');
         const tableData = [];
         for (let i = 7; i <= endRowNums; i++) {
           let rowList = worksheet.getRow(i).values || '';
@@ -169,7 +168,7 @@ export default {
           }
           tableData.push(obj);
         }
-        console.log(tableData, 'tableData');
+        console.log(tableData, '原始tableData');
         _this.exportFilteredData(headData, tableData, cellA4Value);
         // 可以在这里处理数据，例如显示在表格中或发送到后端
       }).catch((error) => {
@@ -341,6 +340,8 @@ export default {
           }else {
             row.Shipping_Channel="";
           }
+        }else if(row.Shipping_Channel.result){
+          row.Shipping_Channel = row.Shipping_Channel.result.split('\n')[0].match(/\((.*?)\)/)?row.Shipping_Channel.result.split('\n')[0].match(/\((.*?)\)/)[1]: row.Shipping_Channel.result.split('\n')[0];
         }else {
           if(row.Shipping_Channel){
             row.Shipping_Channel = row.Shipping_Channel.richText.map(e=> e.text.replace(/\s+/g, '\n')).join('');
@@ -433,7 +434,7 @@ export default {
       cosarrtable.forEach(obj=>{
         worksheet.addRow(obj);
       })
-
+      console.log(cosarrtable, '生成tableData');
       // 导出文件
       workbook.xlsx.writeBuffer().then(buffer => {
         const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
