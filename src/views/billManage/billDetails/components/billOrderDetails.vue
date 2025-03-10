@@ -14,7 +14,8 @@
           clearable
           multiple
           collapse-tags
-          filterable reserve-keyword
+          filterable
+          reserve-keyword
           size="small"
           @change="getCusOrders"
         >
@@ -220,14 +221,13 @@
           collapse-tags
           filterable
           :filter-method="handleFilterByshippingMethods"
-          size="small"  reserve-keyword
+          size="small"
+          reserve-keyword
           @change="handleQuery"
         >
           <div class="width100 contryallbox">
-            <el-checkbox
-              v-model="isAllCountry"
-              @change="handleChekAllCountry"
-            >全选</el-checkbox
+            <el-checkbox v-model="isAllCountry" @change="handleChekAllCountry"
+              >全选</el-checkbox
             >
             <el-divider></el-divider>
           </div>
@@ -327,8 +327,14 @@
         </el-select>
       </el-form-item>
       <el-form-item label="邮编">
-        <el-input type="text" v-model="queryParams.zipCode" size="small" placeholder="请输入邮编" clearable
-                  @keyup.enter.native="handleQuery"></el-input>
+        <el-input
+          type="text"
+          v-model="queryParams.zipCode"
+          size="small"
+          placeholder="请输入邮编"
+          clearable
+          @keyup.enter.native="handleQuery"
+        ></el-input>
       </el-form-item>
       <el-form-item style="margin-right: 0">
         <el-button
@@ -555,7 +561,8 @@
         :show-overflow-tooltip="true"
       >
         <template slot-scope="scope">
-          <span>{{ scope.row.countryCode }}</span> <span v-show="scope.row.zipCode">/ {{scope.row.zipCode}}</span>
+          <span>{{ scope.row.countryCode }}</span>
+          <span v-show="scope.row.zipCode">/ {{ scope.row.zipCode }}</span>
           <br />
           <span>{{ scope.row.country }}</span>
         </template>
@@ -813,7 +820,12 @@
             v-model="scope.row.shippingCost"
             @input="updateShippingCostProfitRate(scope.row)"
           ></el-input>
-          <p v-else :style="{color: scope.row.shippingCost == 0?'red':''}">{{ scope.row.shippingCost }}</p>
+          <p
+            v-else
+            :style="{ color: scope.row.shippingCost == 0 ? 'red' : '' }"
+          >
+            {{ scope.row.shippingCost }}
+          </p>
           <p>
             {{ scope.row.shippingCostCalc }} * (1 +
             {{ scope.row.shippingCostProfitRate }} %) /
@@ -927,7 +939,8 @@
             size="small"
             type="text"
             @click="edit(scope.row)"
-            >{{ scope.row.isEditing ? "保存" : "编辑" }}</el-button>
+            >{{ scope.row.isEditing ? "保存" : "编辑" }}</el-button
+          >
 
           <el-popconfirm
             title="是否确认生成一口价模板？"
@@ -936,10 +949,9 @@
             @confirm="fixedPriceGenerateByItem(scope.row, 'confirm')"
             @cancel="fixedPriceGenerateByItem(scope.row, 'cancel')"
           >
-            <el-button slot="reference"
-                       size="mini"
-                       type="text"
-            >生成一口价模板</el-button>
+            <el-button slot="reference" size="mini" type="text"
+              >生成一口价模板</el-button
+            >
           </el-popconfirm>
           <el-button
             v-show="!scope.row.isAbandon && !scope.row.billed"
@@ -1046,7 +1058,7 @@ export default {
   data() {
     return {
       isAllCountry: false, // 是否全选国家
-      isAllCountryData:[], // 全选国家数据 用于实现下拉的是否全选
+      isAllCountryData: [], // 全选国家数据 用于实现下拉的是否全选
       tableHeight: 100,
       isSeniorFlg: true, // 是否展开高级搜索
       loading: false, // 加载
@@ -1135,15 +1147,15 @@ export default {
     };
   },
   methods: {
-    handleOpenEend(row){
+    handleOpenEend(row) {
       row.isExpand = !row.isExpand;
       this.resetPageHeight();
     },
 
     // 发货方式筛选
-    handleFilterByshippingMethods(query){
-      if (query !== '') {
-        this.isAllCountryData = this.shipMethodOptions.filter((item) => {
+    handleFilterByshippingMethods(query) {
+      if (query !== "") {
+        this.isAllCountryData = this.shipMethodOptions.filter(item => {
           return item.smNameCn.toLowerCase().includes(query.toLowerCase());
         });
       } else {
@@ -1151,16 +1163,16 @@ export default {
       }
     },
     //发货方式国家是否全选
-    handleChekAllCountry(val){
+    handleChekAllCountry(val) {
       if (val) {
-        this.queryParams.shippingMethods = this.isAllCountryData.map(item => item.smCode);
+        this.queryParams.shippingMethods = this.isAllCountryData.map(
+          item => item.smCode
+        );
       } else {
         this.queryParams.shippingMethods = [];
       }
       this.resetPageHeight();
     },
-
-
 
     // 下拉回车事件
     handleEntByKey(e) {
@@ -1520,16 +1532,16 @@ export default {
         case "confirm":
           let prams = {
             ids: [item.id]
-          }
+          };
           fixedPriceGenerateApi(prams).then(res => {
             this.$message.success("生成一口价成功");
             this.handleQuery();
           });
           break;
-         case "cancel":
-           break;
+        case "cancel":
+          break;
         default:
-          return
+          return;
       }
     },
     // 税费计算
@@ -1616,16 +1628,16 @@ export default {
     // 选择客户后获取该客户当天待出账的订单
     getCusOrders(row) {
       if (row.length == 1) {
-        getCusBillOrderApi({cusIds:row}).then(res => {
+        getCusBillOrderApi({ cusIds: row }).then(res => {
           console.log(res.data, "获取客户当天待出账的订单");
           this.queryParams.orderNoType = "1";
           this.queryParams.number = res.data;
           this.handleQuery();
         });
-      }else {
+      } else {
         this.handleQuery();
         this.queryParams.orderNoType = "1";
-        this.queryParams.number = '';
+        this.queryParams.number = "";
       }
     },
     // 批量修改报价
@@ -1658,15 +1670,15 @@ export default {
       }
     },
 
-    resetPageHeight(){
+    resetPageHeight() {
       let _this = this;
-      let t = setTimeout(()=>{
+      let t = setTimeout(() => {
         clearTimeout(t);
         let hnum = _this.$refs.queryForm.$el.offsetHeight;
         _this.tableHeight = `calc(100vh - ${323 + hnum}px)`;
         _this.$refs.mainTableRef.doLayout();
-      }, 300)
-    },
+      }, 300);
+    }
   },
 
   mounted() {
