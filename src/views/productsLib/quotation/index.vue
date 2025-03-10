@@ -274,7 +274,7 @@
       <el-table-column
         label="报价编号"
         align="center"
-        prop="bjbh"
+        prop="quotationNo"
         fixed="left"
         width="140"
         show-overflow-tooltip
@@ -282,25 +282,25 @@
       <el-table-column
         label="款式"
         align="center"
-        prop="bjks"
+        prop="styleCode"
         width="140"
         show-overflow-tooltip
       >
         <template slot-scope="scope">
           <editableCell
-            :inputValue="scope.row.bjks"
-            @hdBlur="handleTbRowsBlur($event, scope.row, 'bjks')"
+            :inputValue="scope.row.styleCode"
+            @hdBlur="handleTbRowsBlur($event, scope.row, 'styleCode')"
           ></editableCell>
         </template>
       </el-table-column>
       <el-table-column
         label="客户"
         align="center"
-        prop="bjkh"
+        prop="cusCode"
         show-overflow-tooltip
       >
         <template slot-scope="scope">
-          <p class="pd0-mg0">{{ scope.row.bjkh }}</p>
+          <p class="pd0-mg0">{{ scope.row.cusCode }}</p>
           <el-tooltip
             class="item"
             effect="dark"
@@ -313,168 +313,188 @@
           </el-tooltip>
         </template>
       </el-table-column>
-      <el-table-column label="产品图片" align="center" width="140" prop="pic">
+      <el-table-column
+        label="产品图片"
+        align="center"
+        width="140"
+        prop="mainImgUrl"
+      >
         <template slot-scope="scope">
           <el-image
             style="width: 80px; height: 80px"
-            :src="scope.row.pic"
+            :src="scope.row.mainImgUrl"
             :ref="'imgViewRef' + scope.$index"
             fit="fill"
             :preview-src-list="modelImgListInfo.srcList"
           />
-          <p class="pd0-mg0"><el-button type="text" class="pd0-mg0" @click="multiImgList(scope.row, scope.$index)">更多</el-button></p>
+          <p class="pd0-mg0">
+            <el-button
+              type="text"
+              class="pd0-mg0"
+              @click="multiImgList(scope.row, scope.$index)"
+              >更多</el-button
+            >
+          </p>
         </template>
       </el-table-column>
       <el-table-column
         label="平台SKU"
         align="center"
         width="140"
-        prop="productInfo"
+        prop="plateSku"
         show-overflow-tooltip
       />
       <el-table-column
         label="产品中文名"
         align="center"
-        prop="bjzwm"
+        prop="productNameCn"
         width="120"
         show-overflow-tooltip
       >
         <template slot-scope="scope">
           <editableCell
-            :inputValue="scope.row.bjzwm"
-            @hdBlur="handleTbRowsBlur($event, scope.row, 'bjzwm')"
+            :inputValue="scope.row.productNameCn"
+            @hdBlur="handleTbRowsBlur($event, scope.row, 'productNameCn')"
           ></editableCell>
         </template>
       </el-table-column>
       <el-table-column
         label="产品英文名"
         align="center"
-        prop="bjywm"
+        prop="productNameEn"
         width="140"
         show-overflow-tooltip
       />
       <el-table-column
         label="产品属性/尺寸"
         align="center"
-        prop="bjsx"
+        prop="productAttr"
         width="140"
         show-overflow-tooltip
       >
         <template slot-scope="scope">
-          <p class="pd0-mg0">{{ scope.row.bjsx }}</p>
-          <p class="pd0-mg0">{{ scope.row.bjcc }}</p>
+          <p class="pd0-mg0">{{ scope.row.productAttr }}</p>
+          <p class="pd0-mg0">{{ scope.row.size }}</p>
         </template>
       </el-table-column>
       <el-table-column
         label="抛重/最终(kg)"
         align="center"
-        prop="bjpz"
+        prop="volume"
         width="140"
         show-overflow-tooltip
       />
       <el-table-column
         label="重量/最终(kg)"
         align="center"
-        prop="bjzz"
+        prop="weight"
         width="140"
         show-overflow-tooltip
       />
       <el-table-column
         label="数量"
         align="center"
-        prop="bjsl"
+        prop="quantity"
         show-overflow-tooltip
       />
       <el-table-column
         label="定制费"
         align="center"
-        prop="bjdzf"
+        prop="customizeFee"
         show-overflow-tooltip
       />
       <el-table-column
         label="产品费"
         align="center"
-        prop="bjcpf"
+        prop="productFee"
         show-overflow-tooltip
       />
       <el-table-column
         label="打包费"
         align="center"
-        prop="bjdbf"
+        prop="packingFee"
         show-overflow-tooltip
       />
       <el-table-column
         label="打包方式"
         align="center"
-        prop="bjdbfs"
+        prop="packingMethodPicUrl"
         show-overflow-tooltip
       />
       <el-table-column
         label="国家"
         align="center"
-        prop="bjgj"
+        prop="countryCode"
         show-overflow-tooltip
       />
       <el-table-column
         label="税费"
         align="center"
-        prop="bjsf"
+        prop="tax"
         show-overflow-tooltip
       />
       <el-table-column
         label="发货渠道"
         align="center"
-        prop="bjfhqd"
+        prop="shippingChannel"
         show-overflow-tooltip
       />
       <el-table-column
         label="运费"
         align="center"
-        prop="bjyf"
+        prop="shippingFee"
         show-overflow-tooltip
       />
       <el-table-column
         label="总费用"
         align="center"
-        prop="bjzfy"
+        prop="totalFee"
         show-overflow-tooltip
       />
       <el-table-column
         label="1688链接"
         align="center"
-        prop="bjlj"
+        prop="productUrl1688"
         show-overflow-tooltip
       >
         <template slot-scope="scope">
-          <el-link type="primary" :href="scope.row.bjlj" target="_blank">{{
-            scope.row.bjlj
-          }}</el-link>
+          <el-link
+            type="primary"
+            :href="scope.row.productUrl1688"
+            target="_blank"
+            >{{ scope.row.productUrl1688 }}</el-link
+          >
         </template>
       </el-table-column>
       <el-table-column
         label="报价员"
         align="center"
-        prop="bjry"
+        prop="quotationBy"
         show-overflow-tooltip
       />
       <el-table-column
         label="创建人/创建时间"
         align="center"
-        prop="bjcjsj"
+        prop="createBy"
         width="140"
         show-overflow-tooltip
-      />
+      >
+        <template slot-scope="scope">
+          <span>{{scope.row.createBy}}</span><br/>
+          <span>{{ scope.row.createTime}}</span>
+        </template>
+      </el-table-column>
       <el-table-column
         label="修改人/修改时间"
         align="center"
-        prop="bjxgsj"
+        prop="modifyBy"
         width="140"
         show-overflow-tooltip
       />
       <el-table-column
         label="报价备注"
         align="center"
-        prop="bjbz"
+        prop="note"
         show-overflow-tooltip
       />
 
@@ -556,7 +576,6 @@
         >
       </span>
     </el-dialog>
-
   </div>
 </template>
 
@@ -603,7 +622,7 @@ export default {
         current: 1,
         size: 30,
         cusCodes: "",
-        queryType: '', // 查询类型
+        queryType: "", // 查询类型
         nameKeys: "", // 查询内容
         quotationBy: "", // 报价员
         productUrl1688: "", //  1688商品链接
@@ -630,184 +649,190 @@ export default {
       ], // 款式条件
       multipleSelection: [], // 多选框选中的数据
       mergeColumns: [
-        "bjbh",
-        "bjks",
-        "bjkh",
-        "bjsx",
-        "productInfo",
-        "pic",
-        "bjzwm",
-        "bjsl",
-        "bjywm"
+        "quotationNo",
+        "styleCode",
+        "cusCode",
+        "productAttr",
+        "plateSku",
+        "mainImgUrl",
+        "productNameCn",
+        "quantity",
+        "productNameEn"
       ], // 合并单元格列
       quotationList: [
         {
-          bjbh: "kb232455",
-          bjks: "1",
-          bjkh: "张三",
-          pic: "https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg",
-          productInfo: "JEKB017",
-          bjzwm: "优雅白炽灯",
-          bjywm: "white Light",
-          bjsx: "Liquid or Powder",
-          bjcc: "10*12*1",
-          bjpz: 0.74,
-          bjzz: 0.24,
-          bjsl: "1pc",
-          bjdzf: 1.3,
-          bjcpf: 1.4,
-          bjdbf: 0.01,
-          bjdbfs: "1",
-          bjgj: "GU",
-          bjsf: 1.2,
-          bjfhqd: "ZH",
-          bjyf: 0,
-          bjzfy: 8.4,
-          bjlj: "http://www.baidu.com",
-          bjry: "张三",
-          bjcjsj: "2025-02-01",
-          bjxgsj: "2025-02-04",
-          bjbz: "测试备注"
+          quotationNo: "kb232455",
+          styleCode: "1",
+          cusCode: "张三",
+          mainImgUrl:
+            "https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg",
+          plateSku: "JEKB017",
+          productNameCn: "优雅白炽灯",
+          productNameEn: "white Light",
+          productAttr: "Liquid or Powder",
+          size: "10*12*1",
+          volume: 0.74,
+          weight: 0.24,
+          quantity: "1pc",
+          customizeFee: 1.3,
+          productFee: 1.4,
+          packingFee: 0.01,
+          packingMethodPicUrl: "1",
+          countryCode: "GU",
+          tax: 1.2,
+          shippingChannel: "ZH",
+          shippingFee: 0,
+          totalFee: 8.4,
+          productUrl1688: "http://www.baidu.com",
+          quotationBy: "张三",
+          createBy: "2025-02-01",
+          modifyBy: "2025-02-04",
+          note: "测试备注"
         },
         {
-          bjbh: "kb232455",
-          bjks: "1",
-          bjkh: "张三",
-          pic: "https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg",
-          productInfo: "JEKB017",
-          bjzwm: "优雅白炽灯",
-          bjywm: "white Light",
-          bjsx: "Liquid or Powder",
-          bjcc: "10*12*1",
-          bjpz: 0.74,
-          bjzz: 0.24,
-          bjsl: "1pc",
-          bjdzf: 1.3,
-          bjcpf: 1.4,
-          bjdbf: 0.01,
-          bjdbfs: "1",
-          bjgj: "US",
-          bjsf: 1.2,
-          bjfhqd: "ZH",
-          bjyf: 0,
-          bjzfy: 8.4,
-          bjlj: "http://www.baidu.com",
-          bjry: "张三",
-          bjcjsj: "2025-02-01",
-          bjxgsj: "2025-02-04",
-          bjbz: "测试备注"
+          quotationNo: "kb232455",
+          styleCode: "1",
+          cusCode: "张三",
+          mainImgUrl:
+            "https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg",
+          plateSku: "JEKB017",
+          productNameCn: "优雅白炽灯",
+          productNameEn: "white Light",
+          productAttr: "Liquid or Powder",
+          size: "10*12*1",
+          volume: 0.74,
+          weight: 0.24,
+          quantity: "1pc",
+          customizeFee: 1.3,
+          productFee: 1.4,
+          packingFee: 0.01,
+          packingMethodPicUrl: "1",
+          countryCode: "US",
+          tax: 1.2,
+          shippingChannel: "ZH",
+          shippingFee: 0,
+          totalFee: 8.4,
+          productUrl1688: "http://www.baidu.com",
+          quotationBy: "张三",
+          createBy: "2025-02-01",
+          modifyBy: "2025-02-04",
+          note: "测试备注"
         },
         {
-          bjbh: "kb232455",
-          bjks: "1",
-          bjkh: "张三",
-          pic: "https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg",
-          productInfo: "JEKB017",
-          bjzwm: "优雅白炽灯",
-          bjywm: "white Light",
-          bjsx: "Liquid or Powder",
-          bjcc: "10*12*1",
-          bjpz: 0.74,
-          bjzz: 0.24,
-          bjsl: "1pc",
-          bjdzf: 1.3,
-          bjcpf: 1.4,
-          bjdbf: 0.01,
-          bjdbfs: "1",
-          bjgj: "UK",
-          bjsf: 1.2,
-          bjfhqd: "ZH",
-          bjyf: 0,
-          bjzfy: 8.4,
-          bjlj: "http://www.baidu.com",
-          bjry: "张三",
-          bjcjsj: "2025-02-01",
-          bjxgsj: "2025-02-04",
-          bjbz: "测试备注"
+          quotationNo: "kb232455",
+          styleCode: "1",
+          cusCode: "张三",
+          mainImgUrl:
+            "https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg",
+          plateSku: "JEKB017",
+          productNameCn: "优雅白炽灯",
+          productNameEn: "white Light",
+          productAttr: "Liquid or Powder",
+          size: "10*12*1",
+          volume: 0.74,
+          weight: 0.24,
+          quantity: "1pc",
+          customizeFee: 1.3,
+          productFee: 1.4,
+          packingFee: 0.01,
+          packingMethodPicUrl: "1",
+          countryCode: "UK",
+          tax: 1.2,
+          shippingChannel: "ZH",
+          shippingFee: 0,
+          totalFee: 8.4,
+          productUrl1688: "http://www.baidu.com",
+          quotationBy: "张三",
+          createBy: "2025-02-01",
+          modifyBy: "2025-02-04",
+          note: "测试备注"
         },
         {
-          bjbh: "kb232455",
-          bjks: "1",
-          bjkh: "张三",
-          pic: "https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg",
-          productInfo: "JEKB017",
-          bjzwm: "优雅白炽灯",
-          bjywm: "white Light",
-          bjsx: "Liquid or Powder",
-          bjcc: "10*12*1",
-          bjpz: 0.74,
-          bjzz: 0.24,
-          bjsl: "2pc",
-          bjdzf: 1.3,
-          bjcpf: 1.4,
-          bjdbf: 0.01,
-          bjdbfs: "1",
-          bjgj: "AU",
-          bjsf: 1.2,
-          bjfhqd: "ZH",
-          bjyf: 0,
-          bjzfy: 8.4,
-          bjlj: "http://www.baidu.com",
-          bjry: "张三",
-          bjcjsj: "2025-02-01",
-          bjxgsj: "2025-02-04",
-          bjbz: "测试备注"
+          quotationNo: "kb232455",
+          styleCode: "1",
+          cusCode: "张三",
+          mainImgUrl:
+            "https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg",
+          plateSku: "JEKB017",
+          productNameCn: "优雅白炽灯",
+          productNameEn: "white Light",
+          productAttr: "Liquid or Powder",
+          size: "10*12*1",
+          volume: 0.74,
+          weight: 0.24,
+          quantity: "2pc",
+          customizeFee: 1.3,
+          productFee: 1.4,
+          packingFee: 0.01,
+          packingMethodPicUrl: "1",
+          countryCode: "AU",
+          tax: 1.2,
+          shippingChannel: "ZH",
+          shippingFee: 0,
+          totalFee: 8.4,
+          productUrl1688: "http://www.baidu.com",
+          quotationBy: "张三",
+          createBy: "2025-02-01",
+          modifyBy: "2025-02-04",
+          note: "测试备注"
         },
         {
-          bjbh: "kb232455",
-          bjks: "1",
-          bjkh: "张三",
-          pic: "https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg",
-          productInfo: "JEKB017",
-          bjzwm: "优雅白炽灯",
-          bjywm: "white Light",
-          bjsx: "Liquid or Powder",
-          bjcc: "10*12*1",
-          bjpz: 0.74,
-          bjzz: 0.24,
-          bjsl: "2pc",
-          bjdzf: 1.3,
-          bjcpf: 1.4,
-          bjdbf: 0.01,
-          bjdbfs: "1",
-          bjgj: "GU",
-          bjsf: 1.2,
-          bjfhqd: "ZH",
-          bjyf: 0,
-          bjzfy: 8.4,
-          bjlj: "http://www.baidu.com",
-          bjry: "张三",
-          bjcjsj: "2025-02-01",
-          bjxgsj: "2025-02-04",
-          bjbz: "测试备注"
+          quotationNo: "kb232455",
+          styleCode: "1",
+          cusCode: "张三",
+          mainImgUrl:
+            "https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg",
+          plateSku: "JEKB017",
+          productNameCn: "优雅白炽灯",
+          productNameEn: "white Light",
+          productAttr: "Liquid or Powder",
+          size: "10*12*1",
+          volume: 0.74,
+          weight: 0.24,
+          quantity: "2pc",
+          customizeFee: 1.3,
+          productFee: 1.4,
+          packingFee: 0.01,
+          packingMethodPicUrl: "1",
+          countryCode: "GU",
+          tax: 1.2,
+          shippingChannel: "ZH",
+          shippingFee: 0,
+          totalFee: 8.4,
+          productUrl1688: "http://www.baidu.com",
+          quotationBy: "张三",
+          createBy: "2025-02-01",
+          modifyBy: "2025-02-04",
+          note: "测试备注"
         },
         {
-          bjbh: "kb52474",
-          bjks: "1",
-          bjkh: "刘伟",
-          pic: "https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg",
-          productInfo: "JEKB064",
-          bjzwm: "优雅白炽灯",
-          bjywm: "white Light",
-          bjsx: "Liquid or Powder",
-          bjcc: "10*12*1",
-          bjpz: 0.74,
-          bjzz: 0.24,
-          bjsl: "3pc",
-          bjdzf: 1.3,
-          bjcpf: 1.4,
-          bjdbf: 0.01,
-          bjdbfs: "1",
-          bjgj: "US",
-          bjsf: 1.2,
-          bjfhqd: "ZH",
-          bjyf: 0,
-          bjzfy: 8.4,
-          bjlj: "http://www.baidu.com",
-          bjry: "张三",
-          bjcjsj: "2025-02-01",
-          bjxgsj: "2025-02-04",
-          bjbz: "测试备注"
+          quotationNo: "kb52474",
+          styleCode: "1",
+          cusCode: "刘伟",
+          mainImgUrl:
+            "https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg",
+          plateSku: "JEKB064",
+          productNameCn: "优雅白炽灯",
+          productNameEn: "white Light",
+          productAttr: "Liquid or Powder",
+          size: "10*12*1",
+          volume: 0.74,
+          weight: 0.24,
+          quantity: "3pc",
+          customizeFee: 1.3,
+          productFee: 1.4,
+          packingFee: 0.01,
+          packingMethodPicUrl: "1",
+          countryCode: "US",
+          tax: 1.2,
+          shippingChannel: "ZH",
+          shippingFee: 0,
+          totalFee: 8.4,
+          productUrl1688: "http://www.baidu.com",
+          quotationBy: "张三",
+          createBy: "2025-02-01",
+          modifyBy: "2025-02-04",
+          note: "测试备注"
         }
       ], // 报价单列表
       modalImportUpdated: {
@@ -826,13 +851,13 @@ export default {
         }
       }, // 采购备注信息弹窗
       tableItemInfo: null,
-      modelImgListInfo:{
+      modelImgListInfo: {
         show: false,
         srcList: [
-          'https://fuss10.elemecdn.com/8/27/f01c15bb73e1ef3793e64e6b7bbccjpeg.jpeg',
-          'https://fuss10.elemecdn.com/1/8e/aeffeb4de74e2fde4bd74fc7b4486jpeg.jpeg',
-          'https://fuss10.elemecdn.com/e/5d/4a731a90594a4af544c0c25941171jpeg.jpeg'
-        ],
+          "https://fuss10.elemecdn.com/8/27/f01c15bb73e1ef3793e64e6b7bbccjpeg.jpeg",
+          "https://fuss10.elemecdn.com/1/8e/aeffeb4de74e2fde4bd74fc7b4486jpeg.jpeg",
+          "https://fuss10.elemecdn.com/e/5d/4a731a90594a4af544c0c25941171jpeg.jpeg"
+        ]
       },
       isAllCountry: false, // 是否全选国家
       isAllCountryData: [] // 全选国家数据 用于实现下拉的是否全选
@@ -866,7 +891,10 @@ export default {
           let count = 1;
           // 向下查找相同值的数量
           for (let i = 1; i < table.length; i++) {
-            if (table[i][column.property] === value && (row.mergnum === table[i].mergnum)) {
+            if (
+              table[i][column.property] === value &&
+              row.mergnum === table[i].mergnum
+            ) {
               count++;
             } else {
               break;
@@ -880,8 +908,8 @@ export default {
           // 不是第一行，需要检查与上一行是否相同
           const prevValue = table[rowIndex - 1][column.property];
           const prevObj = table[rowIndex - 1];
-          // 图片按前面 productInfo 判断 相同了在合并
-          if (value === prevValue && (row.mergnum === prevObj.mergnum)) {
+          // 图片按前面 plateSku 判断 相同了在合并
+          if (value === prevValue && row.mergnum === prevObj.mergnum) {
             return {
               rowspan: 0,
               colspan: 0
@@ -890,7 +918,10 @@ export default {
             // 与上一行不同，计算向下合并的数量
             let count = 1;
             for (let i = rowIndex + 1; i < table.length; i++) {
-              if (table[i][column.property] === value && (row.mergnum === table[i].mergnum)) {
+              if (
+                table[i][column.property] === value &&
+                row.mergnum === table[i].mergnum
+              ) {
                 count++;
               } else {
                 break;
@@ -914,17 +945,16 @@ export default {
     pictureMergingCells() {
       let _this = this;
       const products = this.quotationList;
-      // // 处理数据合并根据是否上下行同一 productInfo 合并
-      for(let i = 0; i < products.length; i++){
+      // // 处理数据合并根据是否上下行同一 plateSku 合并
+      for (let i = 0; i < products.length; i++) {
         let row = products[i];
-        row.mergnum = row.productInfo + 'i';
-        if(i >= 1){
-          let preRow = products[i-1];
-          if(row.productInfo === preRow.productInfo){
-            row.mergnum = row.productInfo + 'i';
-            preRow.mergnum = preRow.productInfo + 'i';
+        row.mergnum = row.plateSku + "i";
+        if (i >= 1) {
+          let preRow = products[i - 1];
+          if (row.plateSku === preRow.plateSku) {
+            row.mergnum = row.plateSku + "i";
+            preRow.mergnum = preRow.plateSku + "i";
           }
-
         }
       }
       for (let i = 0; i < products.length; i++) {
@@ -934,21 +964,23 @@ export default {
           const prevRow = products[i - 1];
           if (row.id === prevRow.id) {
             // 判断前一条数据中是否包含了当前图片地址
-            let prevImgList = prevRow.pic ? prevRow.pic.split(",") : "";
-            let rowImgList = row.pic ? row.pic.split(",") : "";
+            let prevImgList = prevRow.mainImgUrl
+              ? prevRow.mainImgUrl.split(",")
+              : "";
+            let rowImgList = row.mainImgUrl ? row.mainImgUrl.split(",") : "";
             let arr1 = rowImgList.concat(prevImgList);
             let arr2 = arr1.filter(
               (item, index) => arr1.indexOf(item) === index
             );
-            row.pic = arr2.join(",");
-            prevRow.pic = arr2.join(",");
+            row.mainImgUrl = arr2.join(",");
+            prevRow.mainImgUrl = arr2.join(",");
           }
         }
       }
       // ?x-oss-process=image/resize,不得>= 200w和h, 当域名为https://cdn.shopify.com/ 宽高配置用width&height
       const proxyList = ["cdn.shopify.com"];
       products.forEach((e, i) => {
-        let pclist = e.pic.split(",");
+        let pclist = e.mainImgUrl.split(",");
         pclist.forEach((e, i) => {
           if (e && e.includes("/noimg")) {
             e = "";
@@ -978,8 +1010,8 @@ export default {
           pclist = pclist.filter(e => e);
         }
 
-        e.pic = pclist.join(";");
-        let pclist2 = e.pic.split(";");
+        e.mainImgUrl = pclist.join(";");
+        let pclist2 = e.mainImgUrl.split(";");
         Promise.all(pclist2.map(url => _this.checkImage(url))).then(res => {
           let imgPcList = res.filter(item => item);
           _this.getImgs(imgPcList, e);
@@ -1039,7 +1071,7 @@ export default {
       const combinedImageUrl = canvas.toDataURL("image/png");
 
       // 输出合成后的图片地址
-      row.pic = combinedImageUrl;
+      row.mainImgUrl = combinedImageUrl;
     },
     // 检查图片是否加载成功
     checkImage(url) {
@@ -1052,8 +1084,8 @@ export default {
     },
     // 列表查询
     handleQuery() {
-      console.log(this.queryParams,'查询参数');
-      
+      console.log(this.queryParams, "查询参数");
+
       this.resetPageHeight();
     },
     // 重置搜索
@@ -1122,7 +1154,7 @@ export default {
           this.$router.push({
             path: "/productsLib/cudQuotation",
             query: {
-              id: item.bjbh
+              id: item.quotationNo
             }
           });
           break;
@@ -1236,22 +1268,22 @@ export default {
       this.resetPageHeight();
     },
     // 清空
-    handleClear(){
-      this.isAllCountry =false;
-      this.handleFilterByshippingMethods('');
+    handleClear() {
+      this.isAllCountry = false;
+      this.handleFilterByshippingMethods("");
     },
     // 更多图片
-    multiImgList(item, index){
+    multiImgList(item, index) {
       // this.modelImgListInfo.show = true;
-      let doms = `imgViewRef${index}`
-      eval('this.$refs.' + doms).$el.children[0].click();
+      let doms = `imgViewRef${index}`;
+      eval("this.$refs." + doms).$el.children[0].click();
     },
-    handleCloseImgList(){
-     this.modelImgListInfo.show = false;
+    handleCloseImgList() {
+      this.modelImgListInfo.show = false;
     },
-    getImgBySearch(info){
+    getImgBySearch(info) {
       // console.log(info);
-    },
+    }
   }
 };
 </script>
@@ -1266,5 +1298,4 @@ export default {
   display: inline-block;
   text-align: right;
 }
-
 </style>
