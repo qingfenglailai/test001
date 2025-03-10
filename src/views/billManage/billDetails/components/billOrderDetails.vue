@@ -426,7 +426,24 @@
         prop="cusCode"
         width="120"
         :show-overflow-tooltip="true"
-      />
+      >
+        <template slot-scope="scope">
+          <p class="pd0-mg0">{{ scope.row.cusCode }}</p>
+          <p class="pd0-mg0">
+            <el-popover
+              placement="top-start"
+              popper-class="poperbox"
+              trigger="hover"
+              @show="handleHoverPopver(scope.row)"
+              >
+              <template #default>
+                {{ popoverContent  }}
+              </template>
+              <el-button type="text" slot="reference">采购备注</el-button>
+            </el-popover>
+          </p>
+        </template>
+      </el-table-column>
       <el-table-column
         label="订单|平台单号|售后"
         align="center"
@@ -1045,6 +1062,7 @@ import SyncOrdersDialog from "./syncOrdersDialog";
 import CreateBillDialog from "./createBillDialog";
 import MulSearchDialog from "./mulSearchDialog";
 import batchModify from "./batchModify.vue";
+import {quotationPurchaseNoteById} from  '@/api/productLib/quatation'
 import { handleTableLRMove } from "@/utils/index";
 // import VirtualList from 'vue-virtual-scroll-list';
 export default {
@@ -1057,6 +1075,7 @@ export default {
   },
   data() {
     return {
+      popoverContent: '',
       isAllCountry: false, // 是否全选国家
       isAllCountryData: [], // 全选国家数据 用于实现下拉的是否全选
       tableHeight: 100,
@@ -1669,7 +1688,7 @@ export default {
         this.getList();
       }
     },
-
+// 重置页面高度
     resetPageHeight() {
       let _this = this;
       let t = setTimeout(() => {
@@ -1678,7 +1697,17 @@ export default {
         _this.tableHeight = `calc(100vh - ${323 + hnum}px)`;
         _this.$refs.mainTableRef.doLayout();
       }, 300);
-    }
+    },
+    // 采购备注
+    handleHoverPopver(item){
+      quotationPurchaseNoteById(item.cusId).then(res=>{
+        if(res.data){
+          this.popoverContent = res.data;
+        }else {
+          this.popoverContent = '暂无信息';
+        }
+      })
+    },
   },
 
   mounted() {
@@ -1786,4 +1815,5 @@ export default {
     margin: 8px 0 !important;
   }
 }
+
 </style>
