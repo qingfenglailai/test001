@@ -262,7 +262,7 @@
       highlight-selection-row
       border
       ref="mainTableRef"
-      :span-method="params => aarraySpanMethod(params, quotationList)"
+      :span-method="params => arraySpanMethod(params, quotationList)"
       @selection-change="handleSelectionChange"
     >
       <el-table-column
@@ -848,25 +848,21 @@ export default {
   },
   methods: {
     // 单元格合并
-    aarraySpanMethod(params, table) {
+    arraySpanMethod(params, table) {
       const { row, column, rowIndex, columnIndex } = params;
       // 首先打印一下以便调试
       // console.log('当前列名:', column.property, '列索引:', columnIndex);
 
       // 使用列的 property 名称来判断，而不是索引
       const mergeColumns = this.mergeColumns; // 需要合并的列的 property 名称
-      if (mergeColumns.includes(column.property) && row.mergeNum) {
+      if (mergeColumns.includes(column.property) && row.mergnum) {
         const value = row[column.property];
         // 如果是第一行，直接开始计算向下合并
         if (rowIndex === 0) {
           let count = 1;
           // 向下查找相同值的数量
           for (let i = 1; i < table.length; i++) {
-            if (
-              table[i][column.property] === value &&
-              row.mergeNum &&
-              table[i].mergeNum
-            ) {
+            if (table[i][column.property] === value && (row.mergnum === table[i].mergnum)) {
               count++;
             } else {
               break;
@@ -881,7 +877,7 @@ export default {
           const prevValue = table[rowIndex - 1][column.property];
           const prevObj = table[rowIndex - 1];
           // 图片按前面 productInfo 判断 相同了在合并
-          if (value === prevValue && row.mergeNum && prevObj.mergeNum) {
+          if (value === prevValue && (row.mergnum === prevObj.mergnum)) {
             return {
               rowspan: 0,
               colspan: 0
@@ -890,11 +886,7 @@ export default {
             // 与上一行不同，计算向下合并的数量
             let count = 1;
             for (let i = rowIndex + 1; i < table.length; i++) {
-              if (
-                table[i][column.property] === value &&
-                row.mergeNum &&
-                table[i].mergeNum
-              ) {
+              if (table[i][column.property] === value && (row.mergnum === table[i].mergnum)) {
                 count++;
               } else {
                 break;
@@ -919,15 +911,16 @@ export default {
       let _this = this;
       const products = this.quotationList;
       // // 处理数据合并根据是否上下行同一 productInfo 合并
-      for (let i = 0; i < products.length; i++) {
+      for(let i = 0; i < products.length; i++){
         let row = products[i];
-        row.mergeNum = false;
-        if (i > 0) {
-          let preRow = products[i - 1];
-          if (row.productInfo === preRow.productInfo) {
-            row.mergeNum = true;
-            preRow.mergeNum = true;
+        row.mergnum = row.productInfo + 'i';
+        if(i >= 1){
+          let preRow = products[i-1];
+          if(row.productInfo === preRow.productInfo){
+            row.mergnum = row.productInfo + 'i';
+            preRow.mergnum = preRow.productInfo + 'i';
           }
+
         }
       }
       for (let i = 0; i < products.length; i++) {
