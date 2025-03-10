@@ -441,7 +441,9 @@ export default {
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "fixedPrice_data.xlsx";
+        let lenName = _this.fileInfo.name.split('.');
+        let fileNm = lenName.splice(0, lenName.length - 1);
+        a.download =  _this.fileInfo.name? "报价单" + fileNm + '.xlsx'  : 'fixedPrice_data.xlsx';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);

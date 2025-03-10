@@ -305,10 +305,13 @@
       <el-table-column label="产品图片" align="center" width="140" prop="pic">
         <template slot-scope="scope">
           <el-image
-            style="width: 100px; height: 100px"
+            style="width: 80px; height: 80px"
             :src="scope.row.pic"
-            fit="contain"
+            :ref="'imgViewRef' + scope.$index"
+            fit="fill"
+            :preview-src-list="modelImgListInfo.srcList"
           />
+          <p class="pd0-mg0"><el-button type="text" class="pd0-mg0" @click="multiImgList(scope.row, scope.$index)">更多</el-button></p>
         </template>
       </el-table-column>
       <el-table-column
@@ -542,6 +545,7 @@
         >
       </span>
     </el-dialog>
+
   </div>
 </template>
 
@@ -806,7 +810,15 @@ export default {
           saleNote: ""
         }
       }, // 采购备注信息弹窗
-      tableItemInfo: null
+      tableItemInfo: null,
+      modelImgListInfo:{
+        show: false,
+        srcList: [
+          'https://fuss10.elemecdn.com/8/27/f01c15bb73e1ef3793e64e6b7bbccjpeg.jpeg',
+          'https://fuss10.elemecdn.com/1/8e/aeffeb4de74e2fde4bd74fc7b4486jpeg.jpeg',
+          'https://fuss10.elemecdn.com/e/5d/4a731a90594a4af544c0c25941171jpeg.jpeg'
+        ],
+      }
     };
   },
   mounted() {
@@ -1183,6 +1195,15 @@ export default {
         this.productClassOptions = res.data;
       })
     },
+    // 更多图片
+    multiImgList(item, index){
+      // this.modelImgListInfo.show = true;
+      let doms = `imgViewRef${index}`
+      eval('this.$refs.' + doms).$el.children[0].click();
+    },
+    handleCloseImgList(){
+     this.modelImgListInfo.show = false;
+    },
   }
 };
 </script>
@@ -1197,4 +1218,5 @@ export default {
   display: inline-block;
   text-align: right;
 }
+
 </style>
