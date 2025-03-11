@@ -278,7 +278,11 @@
         fixed="left"
         width="140"
         show-overflow-tooltip
-      />
+      >
+        <!-- <template slot-scope="scope">
+          <p>{{ scope.row.quotationNo }}</p>
+        </template> -->
+      </el-table-column>
       <el-table-column
         label="款式"
         align="center"
@@ -343,7 +347,12 @@
         width="140"
         prop="plateSku"
         show-overflow-tooltip
-      />
+      >
+        <template slot-scope="scope">
+          <p>{{ scope.row.plateSku }}</p>
+          <p>{{ scope.row.productUrlPlate }}</p>
+        </template>
+      </el-table-column>
       <el-table-column
         label="产品中文名"
         align="center"
@@ -383,14 +392,24 @@
         prop="volume"
         width="140"
         show-overflow-tooltip
-      />
+      >
+        <template slot-scope="scope">
+          <p>{{ scope.row.volume }}</p>
+          <p>{{ scope.row.volumeFinal }}</p>
+        </template>
+      </el-table-column>
       <el-table-column
         label="重量/最终(kg)"
         align="center"
         prop="weight"
         width="140"
         show-overflow-tooltip
-      />
+      >
+        <template slot-scope="scope">
+          <p>{{ scope.row.weight }}</p>
+          <p>{{ scope.row.weightFinal }}</p>
+        </template>
+      </el-table-column>
       <el-table-column
         label="数量"
         align="center"
@@ -480,8 +499,9 @@
         show-overflow-tooltip
       >
         <template slot-scope="scope">
-          <span>{{scope.row.createBy}}</span><br/>
-          <span>{{ scope.row.createTime}}</span>
+          <span>{{ scope.row.createBy }}</span
+          ><br />
+          <span>{{ scope.row.gmtCreate }}</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -490,7 +510,13 @@
         prop="modifyBy"
         width="140"
         show-overflow-tooltip
-      />
+      >
+        <template slot-scope="scope">
+          <span>{{ scope.row.modifyBy }}</span
+          ><br />
+          <span>{{ scope.row.gmtModified }}</span>
+        </template>
+      </el-table-column>
       <el-table-column
         label="报价备注"
         align="center"
@@ -629,7 +655,8 @@ export default {
         countryCodes: "", // 国家
         productCate: "", // 商品种类
         productAttr: "", // 产品属性
-        shippingChannel: "" // 发货方式
+        shippingChannel: "", // 发货方式
+        image:""
       },
       pageSizes: [30, 50, 100],
       total: 0,
@@ -657,7 +684,9 @@ export default {
         "mainImgUrl",
         "productNameCn",
         "quantity",
-        "productNameEn"
+        "productNameEn",
+        "volume",
+        ""
       ], // 合并单元格列
       quotationList: [
         {
@@ -708,35 +737,6 @@ export default {
           packingFee: 0.01,
           packingMethodPicUrl: "1",
           countryCode: "US",
-          tax: 1.2,
-          shippingChannel: "ZH",
-          shippingFee: 0,
-          totalFee: 8.4,
-          productUrl1688: "http://www.baidu.com",
-          quotationBy: "张三",
-          createBy: "2025-02-01",
-          modifyBy: "2025-02-04",
-          note: "测试备注"
-        },
-        {
-          quotationNo: "kb232455",
-          styleCode: "1",
-          cusCode: "张三",
-          mainImgUrl:
-            "https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg",
-          plateSku: "JEKB017",
-          productNameCn: "优雅白炽灯",
-          productNameEn: "white Light",
-          productAttr: "Liquid or Powder",
-          size: "10*12*1",
-          volume: 0.74,
-          weight: 0.24,
-          quantity: "1pc",
-          customizeFee: 1.3,
-          productFee: 1.4,
-          packingFee: 0.01,
-          packingMethodPicUrl: "1",
-          countryCode: "UK",
           tax: 1.2,
           shippingChannel: "ZH",
           shippingFee: 0,
@@ -1081,6 +1081,20 @@ export default {
         img.onerror = () => resolve(false);
         img.src = url;
       });
+    },
+    getList() {
+      const params = { ...this.queryParams };
+      for(const key in params) {
+        if(params[key] === '') {
+          delete params[key]
+        }
+      }
+      this.loading = true;
+      // getQuotationList(params).then((res) => {
+      //   this.loading = false;
+      //   this.tableData = res.data.records;
+      //   this.total = parseInt(res.data.total);
+      // });
     },
     // 列表查询
     handleQuery() {
