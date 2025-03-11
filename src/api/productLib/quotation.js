@@ -29,3 +29,11 @@ export function quotationPurchaseNoteById(cusId) {
     method: "get",
   });
 }
+// 导入更新报价
+export function quotationImport(data) {
+  return request({
+    url: "/admin/quotation/import",
+    method: "post",
+    data
+  });
+}

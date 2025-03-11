@@ -992,7 +992,6 @@
     <!-- 分页 -->
     <div class="width100 fixpagenation">
       <pagination
-        v-show="total > 0"
         :total="total"
         :page.sync="queryParams.current"
         :page-sizes="pageSizes"
@@ -1082,7 +1081,7 @@ export default {
       tableHeight: 100,
       isSeniorFlg: true, // 是否展开高级搜索
       loading: false, // 加载
-      total: 1,
+      total: 0,
       pageSizes: [100, 200, 300],
       queryParams: {
         current: 1,
