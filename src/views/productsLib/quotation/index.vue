@@ -278,7 +278,11 @@
         fixed="left"
         width="140"
         show-overflow-tooltip
-      />
+      >
+        <template slot-scope="scope">
+          <p>{{ scope.row.quotationNo }}</p>
+        </template>
+      </el-table-column>
       <el-table-column
         label="款式"
         align="center"
@@ -304,7 +308,6 @@
           <el-tooltip
             class="item"
             effect="dark"
-            content="Top Center 提示文字"
             placement="top"
           >
             <el-button type="text" @click="handleOpenAfterSales(scope.row)"
@@ -343,7 +346,12 @@
         width="140"
         prop="plateSku"
         show-overflow-tooltip
-      />
+      >
+        <template slot-scope="scope">
+          <p>{{ scope.row.plateSku }}</p>
+          <p>{{ scope.row.productUrlPlate }}</p>
+        </template>
+      </el-table-column>
       <el-table-column
         label="产品中文名"
         align="center"
@@ -383,14 +391,24 @@
         prop="volume"
         width="140"
         show-overflow-tooltip
-      />
+      >
+        <template slot-scope="scope">
+          <p>{{ scope.row.volume }}</p>
+          <p>{{ scope.row.volumeFinal }}</p>
+        </template>
+      </el-table-column>
       <el-table-column
         label="重量/最终(kg)"
         align="center"
         prop="weight"
         width="140"
         show-overflow-tooltip
-      />
+      >
+        <template slot-scope="scope">
+          <p>{{ scope.row.weight }}</p>
+          <p>{{ scope.row.weightFinal }}</p>
+        </template>
+      </el-table-column>
       <el-table-column
         label="数量"
         align="center"
@@ -480,8 +498,9 @@
         show-overflow-tooltip
       >
         <template slot-scope="scope">
-          <span>{{scope.row.createBy}}</span><br/>
-          <span>{{ scope.row.createTime}}</span>
+          <span>{{ scope.row.createBy }}</span
+          ><br />
+          <span>{{ scope.row.gmtCreate }}</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -490,7 +509,13 @@
         prop="modifyBy"
         width="140"
         show-overflow-tooltip
-      />
+      >
+        <template slot-scope="scope">
+          <span>{{ scope.row.modifyBy }}</span
+          ><br />
+          <span>{{ scope.row.gmtModified }}</span>
+        </template>
+      </el-table-column>
       <el-table-column
         label="报价备注"
         align="center"
@@ -581,7 +606,6 @@
 
 <script>
 import editableCell from "@/components/PageComponents/editableCell.vue";
-import quotation from "@/views/productsLib/quotation/index.vue";
 import searchByImg from "@/components/PageComponents/searchByImg.vue";
 import importUpdatedQuotation from "@/views/productsLib/quotation/components/importUpdatedQuotation.vue";
 import multipleUpdateTable from "@/views/productsLib/quotation/components/multipleUpdateTable.vue";
@@ -591,12 +615,11 @@ import { getCustomerList } from "@/api/system/customer";
 import { listCountry } from "@/api/product/country"; //国家
 import { listUser } from "@/api/system/user";
 import { listShippingMethodApi } from "@/api/pub/pubApi"; // 发货渠道
+import { quotationPage } from "@/api/productLib/quotation"; // 报价接口
+
 export default {
   name: "Quotation",
   computed: {
-    quotation() {
-      return quotation;
-    }
   },
   components: {
     editableCell,
@@ -618,6 +641,7 @@ export default {
       ], // 报价单tabs列表
       tableHeight: 100,
       isSeniorFlg: false, // 是否展开高级搜索
+      cloneQueryParams: {}, // 深拷贝查询参数
       queryParams: {
         current: 1,
         size: 30,
@@ -629,7 +653,8 @@ export default {
         countryCodes: "", // 国家
         productCate: "", // 商品种类
         productAttr: "", // 产品属性
-        shippingChannel: "" // 发货方式
+        shippingChannel: "", // 发货方式
+        image:""
       },
       pageSizes: [30, 50, 100],
       total: 0,
@@ -657,184 +682,10 @@ export default {
         "mainImgUrl",
         "productNameCn",
         "quantity",
-        "productNameEn"
+        "productNameEn",
+        "volume"
       ], // 合并单元格列
-      quotationList: [
-        {
-          quotationNo: "kb232455",
-          styleCode: "1",
-          cusCode: "张三",
-          mainImgUrl:
-            "https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg",
-          plateSku: "JEKB017",
-          productNameCn: "优雅白炽灯",
-          productNameEn: "white Light",
-          productAttr: "Liquid or Powder",
-          size: "10*12*1",
-          volume: 0.74,
-          weight: 0.24,
-          quantity: "1pc",
-          customizeFee: 1.3,
-          productFee: 1.4,
-          packingFee: 0.01,
-          packingMethodPicUrl: "1",
-          countryCode: "GU",
-          tax: 1.2,
-          shippingChannel: "ZH",
-          shippingFee: 0,
-          totalFee: 8.4,
-          productUrl1688: "http://www.baidu.com",
-          quotationBy: "张三",
-          createBy: "2025-02-01",
-          modifyBy: "2025-02-04",
-          note: "测试备注"
-        },
-        {
-          quotationNo: "kb232455",
-          styleCode: "1",
-          cusCode: "张三",
-          mainImgUrl:
-            "https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg",
-          plateSku: "JEKB017",
-          productNameCn: "优雅白炽灯",
-          productNameEn: "white Light",
-          productAttr: "Liquid or Powder",
-          size: "10*12*1",
-          volume: 0.74,
-          weight: 0.24,
-          quantity: "1pc",
-          customizeFee: 1.3,
-          productFee: 1.4,
-          packingFee: 0.01,
-          packingMethodPicUrl: "1",
-          countryCode: "US",
-          tax: 1.2,
-          shippingChannel: "ZH",
-          shippingFee: 0,
-          totalFee: 8.4,
-          productUrl1688: "http://www.baidu.com",
-          quotationBy: "张三",
-          createBy: "2025-02-01",
-          modifyBy: "2025-02-04",
-          note: "测试备注"
-        },
-        {
-          quotationNo: "kb232455",
-          styleCode: "1",
-          cusCode: "张三",
-          mainImgUrl:
-            "https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg",
-          plateSku: "JEKB017",
-          productNameCn: "优雅白炽灯",
-          productNameEn: "white Light",
-          productAttr: "Liquid or Powder",
-          size: "10*12*1",
-          volume: 0.74,
-          weight: 0.24,
-          quantity: "1pc",
-          customizeFee: 1.3,
-          productFee: 1.4,
-          packingFee: 0.01,
-          packingMethodPicUrl: "1",
-          countryCode: "UK",
-          tax: 1.2,
-          shippingChannel: "ZH",
-          shippingFee: 0,
-          totalFee: 8.4,
-          productUrl1688: "http://www.baidu.com",
-          quotationBy: "张三",
-          createBy: "2025-02-01",
-          modifyBy: "2025-02-04",
-          note: "测试备注"
-        },
-        {
-          quotationNo: "kb232455",
-          styleCode: "1",
-          cusCode: "张三",
-          mainImgUrl:
-            "https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg",
-          plateSku: "JEKB017",
-          productNameCn: "优雅白炽灯",
-          productNameEn: "white Light",
-          productAttr: "Liquid or Powder",
-          size: "10*12*1",
-          volume: 0.74,
-          weight: 0.24,
-          quantity: "2pc",
-          customizeFee: 1.3,
-          productFee: 1.4,
-          packingFee: 0.01,
-          packingMethodPicUrl: "1",
-          countryCode: "AU",
-          tax: 1.2,
-          shippingChannel: "ZH",
-          shippingFee: 0,
-          totalFee: 8.4,
-          productUrl1688: "http://www.baidu.com",
-          quotationBy: "张三",
-          createBy: "2025-02-01",
-          modifyBy: "2025-02-04",
-          note: "测试备注"
-        },
-        {
-          quotationNo: "kb232455",
-          styleCode: "1",
-          cusCode: "张三",
-          mainImgUrl:
-            "https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg",
-          plateSku: "JEKB017",
-          productNameCn: "优雅白炽灯",
-          productNameEn: "white Light",
-          productAttr: "Liquid or Powder",
-          size: "10*12*1",
-          volume: 0.74,
-          weight: 0.24,
-          quantity: "2pc",
-          customizeFee: 1.3,
-          productFee: 1.4,
-          packingFee: 0.01,
-          packingMethodPicUrl: "1",
-          countryCode: "GU",
-          tax: 1.2,
-          shippingChannel: "ZH",
-          shippingFee: 0,
-          totalFee: 8.4,
-          productUrl1688: "http://www.baidu.com",
-          quotationBy: "张三",
-          createBy: "2025-02-01",
-          modifyBy: "2025-02-04",
-          note: "测试备注"
-        },
-        {
-          quotationNo: "kb52474",
-          styleCode: "1",
-          cusCode: "刘伟",
-          mainImgUrl:
-            "https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg",
-          plateSku: "JEKB064",
-          productNameCn: "优雅白炽灯",
-          productNameEn: "white Light",
-          productAttr: "Liquid or Powder",
-          size: "10*12*1",
-          volume: 0.74,
-          weight: 0.24,
-          quantity: "3pc",
-          customizeFee: 1.3,
-          productFee: 1.4,
-          packingFee: 0.01,
-          packingMethodPicUrl: "1",
-          countryCode: "US",
-          tax: 1.2,
-          shippingChannel: "ZH",
-          shippingFee: 0,
-          totalFee: 8.4,
-          productUrl1688: "http://www.baidu.com",
-          quotationBy: "张三",
-          createBy: "2025-02-01",
-          modifyBy: "2025-02-04",
-          note: "测试备注"
-        }
-      ], // 报价单列表
+      quotationList: [], // 报价单列表
       modalImportUpdated: {
         show: false
       }, // 导入更新报价弹窗
@@ -865,9 +716,10 @@ export default {
   },
   mounted() {
     this.resetPageHeight();
-    this.pictureMergingCells();
   },
   created() {
+    this.cloneQueryParams = this._.cloneDeep(this.queryParams);
+    this.handleQuery();
     this.getMerchantList();
     this.getCountryList();
     this.getQuateOptions();
@@ -1082,10 +934,26 @@ export default {
         img.src = url;
       });
     },
+    getList() {
+      const params = { ...this.queryParams };
+      for(const key in params) {
+        if(params[key] === '') {
+          delete params[key]
+        }
+      }
+      this.loading = true;
+      console.log(params,'souso ');
+      quotationPage(params).then((res) => {
+        this.loading = false;
+        this.quotationList = res.data.records;
+        this.total = parseInt(res.data.total);
+        this.pictureMergingCells();
+      });
+    },
     // 列表查询
     handleQuery() {
-      console.log(this.queryParams, "查询参数");
-
+      this.queryParams.current = 1;
+      this.getList();
       this.resetPageHeight();
     },
     // 重置搜索
@@ -1141,8 +1009,6 @@ export default {
     handleTabsClick(info) {
       this.activeName = info.name;
     },
-    // 获取列表
-    getList() {},
     // 表格勾选
     handleSelectionChange(list) {
       this.multipleSelection = list;

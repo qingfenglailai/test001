@@ -1062,7 +1062,7 @@ import SyncOrdersDialog from "./syncOrdersDialog";
 import CreateBillDialog from "./createBillDialog";
 import MulSearchDialog from "./mulSearchDialog";
 import batchModify from "./batchModify.vue";
-import {quotationPurchaseNoteById} from  '@/api/productLib/quatation'
+import {quotationPurchaseNoteById} from  '@/api/productLib/quotation'
 import { handleTableLRMove } from "@/utils/index";
 // import VirtualList from 'vue-virtual-scroll-list';
 export default {
