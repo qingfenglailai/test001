@@ -312,7 +312,9 @@
             <template #default>
               {{ popoverContent  }}
             </template>
-            <el-button type="text" slot="reference" @click="handleOpenAfterSales(scope.row)">采购备注</el-button>
+            <template #reference>
+              <el-button type="text" @click="handleOpenAfterSales(scope.row)">采购备注</el-button>
+            </template>
           </el-popover>
 
         </template>
