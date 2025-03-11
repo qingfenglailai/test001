@@ -196,7 +196,7 @@
               @change="edit(row)"
             ></el-input>
             <span v-else>{{ row.consumptionAmount }} </span>
-            <span style="margin-left: 6px">{{ row.currency }} </span>
+            <span style="margin-left: 6px">{{ row.consumptionCurrency }} </span>
           </div>
         </template>
       </el-table-column>
