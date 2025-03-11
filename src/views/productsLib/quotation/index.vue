@@ -301,6 +301,7 @@
         label="客户"
         align="center"
         prop="cusCode"
+        width="160"
       >
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.cusCode }}</p>
@@ -346,21 +347,24 @@
       <el-table-column
         label="平台SKU"
         align="center"
-        width="140"
+        width="160"
         prop="plateSku"
-        show-overflow-tooltip
       >
         <template slot-scope="scope">
           <p>{{ scope.row.plateSku }}</p>
-          <p>{{ scope.row.productUrlPlate }}</p>
+          <el-link
+            type="primary"
+            :href="scope.row.productUrlPlate"
+            target="_blank"
+            >{{ scope.row.productUrlPlate }}</el-link
+          >
         </template>
       </el-table-column>
       <el-table-column
         label="产品中文名"
         align="center"
         prop="productNameCn"
-        width="120"
-        show-overflow-tooltip
+        width="160"
       >
         <template slot-scope="scope">
           <editableCell
@@ -373,15 +377,13 @@
         label="产品英文名"
         align="center"
         prop="productNameEn"
-        width="140"
-        show-overflow-tooltip
+        width="160"
       />
       <el-table-column
         label="产品属性/尺寸"
         align="center"
         prop="productAttr"
         width="140"
-        show-overflow-tooltip
       >
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.productAttr }}</p>
