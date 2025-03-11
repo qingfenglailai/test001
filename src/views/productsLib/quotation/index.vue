@@ -301,19 +301,20 @@
         label="客户"
         align="center"
         prop="cusCode"
-        show-overflow-tooltip
       >
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.cusCode }}</p>
-          <el-tooltip
-            class="item"
-            effect="dark"
-            placement="top"
-          >
-            <el-button type="text" @click="handleOpenAfterSales(scope.row)"
-              >售后备注</el-button
-            >
-          </el-tooltip>
+          <el-popover
+            placement="top-start"
+            popper-class="poperbox"
+            trigger="hover"
+            @show="handleHoverPopver(scope.row)">
+            <template #default>
+              {{ popoverContent  }}
+            </template>
+            <el-button type="text" slot="reference" @click="handleOpenAfterSales(scope.row)">采购备注</el-button>
+          </el-popover>
+
         </template>
       </el-table-column>
       <el-table-column
@@ -572,8 +573,8 @@
       :show.sync="modelMultipleUpdate.show"
     ></multipleUpdateTable>
     <!--复制-->
-    <copyModelInfo :show.sync="modelCopyInfo.show"></copyModelInfo>
-    <!--售后备注-->
+    <copyModelInfo :show.sync="modelCopyInfo.show" :itemInfo="modelCopyInfo.item" @copySuccess="copySuccess"></copyModelInfo>
+    <!--采购备注-->
     <el-dialog
       title="采购备注"
       :visible.sync="modelSaleInfo.show"
@@ -585,7 +586,7 @@
           <el-input
             type="textarea"
             rows="5"
-            v-model="modelSaleInfo.form.saleNote"
+            v-model="modelSaleInfo.form.cusPurchaseNote"
           ></el-input>
         </el-form-item>
       </el-form>
@@ -615,7 +616,7 @@ import { getCustomerList } from "@/api/system/customer";
 import { listCountry } from "@/api/product/country"; //国家
 import { listUser } from "@/api/system/user";
 import { listShippingMethodApi } from "@/api/pub/pubApi"; // 发货渠道
-import { quotationPage } from "@/api/productLib/quotation"; // 报价接口
+import { quotationPage, quotationPurchaseNoteById,quotationImagesById, purchaseNoteUpdate } from "@/api/productLib/quotation"; // 报价接口
 
 export default {
   name: "Quotation",
@@ -631,6 +632,7 @@ export default {
   props: {},
   data() {
     return {
+      popoverContent: '',// 鼠标悬停采购备注显示的内容
       loading: false,
       activeName: "3", //报价单tabs选中状态
       tabsMenus: [
@@ -644,7 +646,7 @@ export default {
       cloneQueryParams: {}, // 深拷贝查询参数
       queryParams: {
         current: 1,
-        size: 30,
+        size: 1,
         cusCodes: "",
         queryType: "", // 查询类型
         nameKeys: "", // 查询内容
@@ -693,12 +695,13 @@ export default {
         show: false
       }, // 批量更新报价弹窗
       modelCopyInfo: {
-        show: false
+        show: false,
+        item: null
       }, // 复制款式弹窗
       modelSaleInfo: {
         show: false,
         form: {
-          saleNote: ""
+          cusPurchaseNote: ""
         }
       }, // 采购备注信息弹窗
       tableItemInfo: null,
@@ -1026,6 +1029,7 @@ export default {
           break;
         case "copy": //复制
           this.modelCopyInfo.show = true;
+          this.modelCopyInfo.item = item;
           break;
         case "detail": //编辑
           break;
@@ -1036,7 +1040,7 @@ export default {
     //售后备注
     handleOpenAfterSales(item) {
       this.modelSaleInfo.show = true;
-      this.modelSaleInfo.form.saleNote = "";
+      this.modelSaleInfo.form.cusPurchaseNote = "";
       this.tableItemInfo = item;
     },
     // 单元格编辑失焦事件
@@ -1047,9 +1051,22 @@ export default {
     handleModeFormOperate(type) {
       if (!type || typeof type === "function") {
         this.modelSaleInfo.show = false;
-        this.modelSaleInfo.form.saleNote = "";
+        this.modelSaleInfo.form.cusPurchaseNote = "";
       } else {
         // todo: 提交表单
+        if(!this.modelSaleInfo.form.cusPurchaseNote){
+          this.$message.warning('请输入售后备注');
+          return
+        }
+        this.modelSaleInfo.form.cusId = this.tableItemInfo.cusId;
+        this.modelSaleInfo.form.id = this.tableItemInfo.id;
+        purchaseNoteUpdate(this.modelSaleInfo.form).then(res=>{
+          this.$message.success('售后备注修改成功');
+          this.modelSaleInfo.show = false;
+          this.modelSaleInfo.form.cusPurchaseNote = "";
+          this.handleQuery();
+        })
+
       }
     },
     // 高度计算
@@ -1140,16 +1157,37 @@ export default {
     },
     // 更多图片
     multiImgList(item, index) {
-      // this.modelImgListInfo.show = true;
       let doms = `imgViewRef${index}`;
-      eval("this.$refs." + doms).$el.children[0].click();
+      let _this = this;
+      quotationImagesById(item.id).then(res=>{
+       this.modelImgListInfo.srcList = res.data || [];
+        eval("_this.$refs." + doms).$el.childNodes[0].click();
+      })
+
+
     },
     handleCloseImgList() {
       this.modelImgListInfo.show = false;
     },
     getImgBySearch(info) {
       // console.log(info);
-    }
+    },
+    // 采购备注
+    handleHoverPopver(item){
+      quotationPurchaseNoteById(item.cusId).then(res=>{
+        if(res.data){
+          this.popoverContent = res.data.purchaseNote;
+        }else {
+          this.popoverContent = '暂无信息';
+        }
+      })
+    },
+    // 复制回调查询
+    copySuccess(isFlag){
+      if(isFlag){
+        this.handleQuery()
+      }
+    },
   }
 };
 </script>
