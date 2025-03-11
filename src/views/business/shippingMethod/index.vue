@@ -301,7 +301,7 @@ export default {
       shippingLevelOptions: [], // 渠道等级
       dialogParams: {
         shipMethod: "", // 运输方式
-        spCode: "" // 渠道代码
+        spCode: "", // 渠道代码
       },
       levelForm: {
         shippingLevel: ""
@@ -348,7 +348,10 @@ export default {
             this.msgSuccess("修改成功");
             this.openForm = false;
             this.loadingDe = true;
-            detailShippingMethod({ key: this.form.spCode }).then(dt => {
+            detailShippingMethod({
+              key: this.dialogParams.shipMethod,
+              spCode: this.dialogParams.spCode
+            }).then(dt => {
               this.secondList = dt.data;
               this.loadingDe = false;
             });
@@ -464,7 +467,7 @@ export default {
     // 头程标发
     checkHandle(val){
       console.log(val,'等接口掉接口');
-      
+
     }
   }
 };
