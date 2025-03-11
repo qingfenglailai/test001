@@ -16,10 +16,11 @@ export function listShippingMethod(query) {
   })
 }
 
-export function detailShippingMethod(key) {
+export function detailShippingMethod(params) {
   return request({
-    url: `/admin/shippingMethod/detail?key=${key}`,
-    method: 'get'
+    url: `/admin/shippingMethod/detail`,
+    method: 'get',
+    params
   })
 }
 
@@ -43,5 +44,23 @@ export function getListByScCode() {
   return request({
     url: `/admin/shippingMethod/ListByScCode`,
     method: 'get'
+  })
+}
+
+// 渠道等级设置
+export function updateShippingLevel(data) {
+  return request({
+    url: '/admin/shippingMethod/updateShippingMethod',
+    method: 'post',
+    data: data
+  })
+}
+
+// 设置标发方式
+export function updateHeadSendFlag(data) {
+  return request({
+    url: '/admin/shippingMethod/updateHeadSendFlag',
+    method: 'post',
+    data: data
   })
 }

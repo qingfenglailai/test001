@@ -18,6 +18,8 @@
           multiple
           filterable
           size="small"
+          reserve-keyword
+          @change="handleQuery"
         >
           <el-option
             v-for="item in merchantOptions"
@@ -36,6 +38,7 @@
           multiple
           filterable
           size="small"
+          @change="handleQuery"
         >
           <el-option
             v-for="item in merchantOptions"
@@ -78,6 +81,7 @@
               range-separator="-"
               start-placeholder="开始日期"
               end-placeholder="结束日期"
+              @change="handleQuery"
             ></el-date-picker>
           </el-col>
         </el-row>
@@ -91,6 +95,7 @@
           collapse-tags
           multiple
           clearable
+          @change="handleQuery"
         >
           <el-option
             v-for="item in billByOptions"
@@ -101,9 +106,9 @@
         </el-select>
       </el-form-item>
       <el-form-item label="账单批次号" label-width="90px">
-        <el-input sizi="small" v-model="queryParams.billGroupNo" placeholder="请输入账单批次号" />
+        <el-input sizi="small" v-model="queryParams.billGroupNo" placeholder="请输入账单批次号" @keyup.enter.native="handleQuery" />
       </el-form-item>
-      <el-form-item>
+      <el-form-item style="margin-right: 0;">
         <el-button
           type="primary"
           icon="el-icon-search"
@@ -142,9 +147,9 @@
 
     <el-table
       v-loading="loading"
-      :data="tableData"
+      :data="tableData" :height="tableHeight"
       ref="mainTableRef"
-      class="pagination-margin-bottom billcolumnhead-self"
+      class="billcolumnhead-self"
       @selection-change="handleSelectionChange"
     >
       <el-table-column
@@ -191,7 +196,7 @@
               @change="edit(row)"
             ></el-input>
             <span v-else>{{ row.consumptionAmount }} </span>
-            <span style="margin-left: 6px">{{ row.currency }} </span>
+            <span style="margin-left: 6px">{{ row.consumptionCurrency }} </span>
           </div>
         </template>
       </el-table-column>
@@ -340,11 +345,11 @@ import {
   modifyCommissionApi,
   createCommissionApi
 } from "@/api/billManage/billCommission";
-import { handleTableLRMove } from "@/utils/index";
 
 export default {
   data() {
     return {
+      tableHeight: 100,
       loading: false,
       total: 1,
       queryParams: {
@@ -394,6 +399,7 @@ export default {
     handleQuery() {
       this.queryParams.current = 1;
       this.getList();
+      this.resetPageHeight();
     },
     resetQuery() {
       this.dateRange = [];
@@ -402,6 +408,7 @@ export default {
       this.labelObj.dateTimeType = "创建时间";
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
       this.handleQuery();
+      this.resetPageHeight();
     },
     getMerchantOptions() {
       listMerchantApi().then(res => {
@@ -532,99 +539,27 @@ export default {
         this.$set(row, "isEditing", true);
       }
     },
-    // 页面监听滚动事件
-    // handleBoxScroll() {
-    //   let boxMenuWidth = document.querySelector(".sidemenu-box").scrollWidth; // 右侧菜单宽度
-    //   let boxOffsetTop = this.$refs.mainTableRef
-    //     ? this.$refs.mainTableRef.$el.getBoundingClientRect().top
-    //     : 0; //实时距离顶部距离
-    //   let dmsTableHeadColumn = document.querySelector(
-    //     ".billcolumnhead-self .el-table__header-wrapper"
-    //   ); // 获取基础表格head内容
-    //   let table_width = dmsTableHeadColumn ? dmsTableHeadColumn.offsetWidth : 0; // 获取表格width 宽度
-    //   let dmsTableHeadColumn2 = document.querySelector(
-    //     ".billcolumnhead-self .el-table__fixed .el-table__fixed-header-wrapper"
-    //   ); // 获取左侧三个fixed表格头部
-    //   let dmsTableBody2 = document.querySelector(
-    //     ".billcolumnhead-self .el-table__fixed .el-table__fixed-body-wrapper"
-    //   ); // 获取左侧三个fixed表格主体
-    //   let dmsTableHeadColumn2Cell = document.querySelector(
-    //     ".billcolumnhead-self .el-table__fixed .el-table__fixed-header-wrapper tr"
-    //   ); // 获取左侧三个fixed表格头部 tr
-
-    //   let dmsTableHeadColumn2Right = document.querySelector(
-    //     ".billcolumnhead-self .el-table__fixed-right .el-table__fixed-header-wrapper"
-    //   ); // 获取左侧三个fixed表格头部
-    //   let dmsTableBody2Right = document.querySelector(
-    //     ".billcolumnhead-self .el-table__fixed-right .el-table__fixed-body-wrapper"
-    //   ); // 获取左侧三个fixed表格主体
-    //   let dmsTableHeadColumn2CellRight = document.querySelector(
-    //     ".billcolumnhead-self .el-table__fixed-right .el-table__fixed-header-wrapper tr"
-    //   ); // 获取左侧三个fixed表格头部
-
-    //   if (boxOffsetTop <= 100 && dmsTableHeadColumn) {
-    //     this.$refs.boxCeilingRef.style.left = boxMenuWidth + 20 + "px";
-    //     this.$refs.boxCeilingRef.classList.add("boxCeiling-fixed");
-    //     dmsTableHeadColumn &&
-    //       dmsTableHeadColumn.classList.add("tableHeadColumn-fixed");
-    //     dmsTableHeadColumn.style.width = table_width + "px";
-    //     //左侧定位元素
-    //     dmsTableBody2 && dmsTableBody2.classList.add("dmsTableBody2-fiexd");
-    //     dmsTableHeadColumn2 &&
-    //       dmsTableHeadColumn2.classList.add("tableHeadColumn-fixed2-zdex10000");
-    //     dmsTableHeadColumn2.style.left = boxMenuWidth + 20 + "px";
-    //     dmsTableHeadColumn2Cell.childNodes.forEach(item => {
-    //       item.classList.forEach(items => {
-    //         if (items === "is-hidden") {
-    //           item.style.visibility = "hidden";
-    //         }
-    //       });
-    //     });
-
-    //     // 右侧定位元素
-    //     dmsTableBody2Right &&
-    //       dmsTableBody2Right.classList.add("dmsTableBody2-fiexd");
-    //     dmsTableHeadColumn2Right &&
-    //       dmsTableHeadColumn2Right.classList.add("tableHeadColumn-fixed2");
-    //     dmsTableHeadColumn2Right.style.right = 20 + "px";
-    //     dmsTableHeadColumn2CellRight.childNodes.forEach(item => {
-    //       item.classList.forEach(items => {
-    //         if (items === "is-hidden") {
-    //           item.style.visibility = "hidden";
-    //         }
-    //       });
-    //     });
-    //   } else {
-    //     this.$refs.boxCeilingRef.classList.remove("boxCeiling-fixed");
-    //     dmsTableHeadColumn &&
-    //       dmsTableHeadColumn.classList.remove("tableHeadColumn-fixed");
-    //     dmsTableHeadColumn2 &&
-    //       dmsTableHeadColumn2.classList.remove(
-    //         "tableHeadColumn-fixed2-zdex10000"
-    //       );
-    //     dmsTableBody2 && dmsTableBody2.classList.remove("dmsTableBody2-fiexd");
-    //     dmsTableHeadColumn2Right &&
-    //       dmsTableHeadColumn2Right.classList.remove("tableHeadColumn-fixed2");
-    //     dmsTableBody2Right &&
-    //       dmsTableBody2Right.classList.remove("dmsTableBody2-fiexd");
-    //     if (dmsTableHeadColumn2 || dmsTableHeadColumn2Right) {
-    //       dmsTableHeadColumn2.style.left = 0;
-    //       dmsTableHeadColumn2Right.style.right = 0;
-    //     }
-    //   }
-    // }
+    resetPageHeight(){
+      let _this = this;
+      let t = setTimeout(()=>{
+        clearTimeout(t);
+      _this.$nextTick(()=>{
+        let hnum = _this.$refs.queryForm.$el.offsetHeight;
+        _this.tableHeight = `calc(100vh - ${323 + hnum}px)`;
+        _this.$refs.mainTableRef.doLayout();
+      })
+      }, 300)
+    },
   },
   mounted() {
     this.getList();
     this.getBillByOptions()
     this.getMerchantOptions();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
-    // this.handleBoxScroll();
-    // window.addEventListener("scroll", this.handleBoxScroll);
-    handleTableLRMove(this.$refs.mainTableRef);
+    this.resetPageHeight();
   },
   destroyed() {
-    // window.removeEventListener("scroll", this.handleBoxScroll);
+
   },
   created() {}
 };

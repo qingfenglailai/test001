@@ -9,6 +9,7 @@
       ref="table"
       :customerList="customerList"
       :storeOptions="storeOptions"
+      @pageRefresh="pageRefresh"
     ></Table>
   </div>
 </template>
@@ -38,6 +39,15 @@ export default {
     this.search();
   },
   methods: {
+    pageRefresh(){
+      let params = sessionStorage.getItem('zxProductSearchParams');
+      if(params){
+        params = JSON.parse(params);
+        this.search(params);
+      }else {
+        this.search();
+      }
+    },
     // 获取店铺列表
     getStoreOptions() {
       listStoreApi().then(res => {

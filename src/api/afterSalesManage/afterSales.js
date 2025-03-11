@@ -59,7 +59,8 @@ export function exportAfterSalesApi(query) {
     url: '/admin/afterSale/outputExcel',
     method: 'get',
     params: query,
-    responseType: 'blob'
+    responseType: 'blob',
+    timeout: 60000
   })
 }
 
@@ -191,10 +192,22 @@ export function updateFulfillStatus(data) {
   })
 }
 
-// 批量导入售后单
+// 易仓批量导入售后单
 export function importCreateOrUpdate(formData) {
   return request({
     url: `/admin/afterSale/importAfterSale`,
+    method: 'post',
+    data: formData,
+    headers: {
+      'Content-Type': 'multipart/form-data' // 设置请求头
+    },
+  })
+}
+
+// 售后聚水潭批量导入售后单 importAfterSaleFromJushuitan
+export function importAfterSaleFromJushuitan(formData) {
+  return request({
+    url: `/admin/afterSale/importAfterSaleFromJushuitan`,
     method: 'post',
     data: formData,
     headers: {

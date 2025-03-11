@@ -260,7 +260,7 @@ export default {
   methods: {
     getList() {
       const params = { ...this.queryParams };
-      this.updateDateRange(params, "hhh", "hhh1");
+      // this.updateDateRange(params, "hhh", "hhh1");
       for (const key in params) {
         if (params[key] == "") {
           delete params[key];
@@ -294,7 +294,7 @@ export default {
     },
     exportBill() {
       const params = { ...this.queryParams };
-      this.updateDateRange(params, "hhh", "hhh1");
+      // this.updateDateRange(params, "billDateStart", "billDateEnd");
       for (const key in params) {
         if (params[key] == "") {
           delete params[key];
@@ -319,7 +319,7 @@ export default {
           .then(function () {
             exportSummaryApi(exportParams).then(res => {
               that.exportFile(res, "账单.xlsx", "application/vnd.ms-excel");
-              that.resetQuery();
+              // that.resetQuery();
             });
           });
       }

@@ -15,7 +15,9 @@
           multiple
           collapse-tags
           filterable
+          reserve-keyword
           size="small"
+          @change="getCusOrders"
         >
           <el-option
             v-for="item in merchantOptions"
@@ -64,6 +66,7 @@
           multiple
           class="inpsele-search-width"
           collapse-tags
+          @change="handleQuery"
         >
           <el-option
             v-for="item in storeOptions"
@@ -96,7 +99,7 @@
               </el-dropdown-menu>
             </el-dropdown>
           </div>
-          <div style="margin-left: 3px;">
+          <div style="margin-left: 3px">
             <el-input
               v-model.trim="queryParams.number"
               :placeholder="placeholderVal"
@@ -128,12 +131,15 @@
               </el-dropdown-menu>
             </el-dropdown>
           </div>
-          <div class="display-flex" style="margin-left: 3px;">
+          <div class="display-flex" style="margin-left: 3px">
             <el-date-picker
-              v-model="queryParams.occurDateTimeStart" style="width: 180px;"
-              size="small" placeholder="开始时间"
+              v-model="queryParams.occurDateTimeStart"
+              style="width: 180px"
+              size="small"
+              placeholder="开始时间"
               value-format="yyyy-MM-dd HH:mm:ss"
               type="datetime"
+              @change="handleQuery"
             ></el-date-picker>
             <span style="box-sizing: border-box; margin: 0 6px">-</span>
             <el-date-picker
@@ -143,6 +149,7 @@
               placeholder="结束时间"
               value-format="yyyy-MM-dd HH:mm:ss"
               type="datetime"
+              @change="handleQuery"
             ></el-date-picker>
           </div>
         </div>
@@ -157,6 +164,7 @@
           multiple
           collapse-tags
           filterable
+          @change="handleQuery"
         >
           <el-option
             v-for="item in bindCountryList"
@@ -171,16 +179,13 @@
           </el-option>
         </el-select>
       </el-form-item>
-      <el-form-item
-        label="是否有货"
-        prop="hasGoods"
-        v-if="isSeniorFlg"
-      >
+      <el-form-item label="是否有货" prop="hasGoods" v-if="isSeniorFlg">
         <el-select
           v-model="queryParams.hasGoods"
           placeholder="请选择"
           clearable
           size="small"
+          @change="handleQuery"
         >
           <el-option label="是" value="1"></el-option>
           <el-option label="否" value="0"></el-option>
@@ -196,6 +201,7 @@
           class="inpsele-search-width"
           filterable
           size="small"
+          @change="handleQuery"
         >
           <el-option
             v-for="item in shipTplOptions"
@@ -214,10 +220,20 @@
           class="inpsele-search-width"
           collapse-tags
           filterable
+          :filter-method="handleFilterByshippingMethods"
           size="small"
+          reserve-keyword
+          @change="handleQuery"
+          @clear="handleClear"
         >
+          <div class="width100 contryallbox">
+            <el-checkbox v-model="isAllCountry" @change="handleChekAllCountry"
+              >全选</el-checkbox
+            >
+            <el-divider></el-divider>
+          </div>
           <el-option
-            v-for="item in shipMethodOptions"
+            v-for="item in isAllCountryData"
             :key="item.id"
             :label="item.smNameCn + '(' + item.smCode + ')'"
             :value="item.smCode"
@@ -240,6 +256,7 @@
           clearable
           filterable
           size="small"
+          @change="handleQuery"
         >
           <el-option
             label="AfterSales-Refund"
@@ -268,13 +285,14 @@
           placeholder="请选择结算情况"
           clearable
           size="small"
+          @change="handleQuery"
         >
           <el-option label="结算成功" value="1"></el-option>
           <el-option label="结算失败" value="0"></el-option>
           <el-option label="无需结算" value="4"></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="对账财务"  v-if="isSeniorFlg">
+      <el-form-item label="对账财务" v-if="isSeniorFlg">
         <el-select
           size="small"
           v-model="queryParams.billBy"
@@ -282,6 +300,7 @@
           multiple
           collapse-tags
           clearable
+          @change="handleQuery"
         >
           <el-option
             v-for="item in billByOptions"
@@ -302,10 +321,21 @@
           placeholder="请选择"
           clearable
           size="small"
+          @change="handleQuery"
         >
           <el-option label="是" value="1"></el-option>
           <el-option label="否" value="0"></el-option>
         </el-select>
+      </el-form-item>
+      <el-form-item label="邮编">
+        <el-input
+          type="text"
+          v-model="queryParams.zipCode"
+          size="small"
+          placeholder="请输入邮编"
+          clearable
+          @keyup.enter.native="handleQuery"
+        ></el-input>
       </el-form-item>
       <el-form-item style="margin-right: 0">
         <el-button
@@ -363,6 +393,9 @@
         <el-button type="primary" plain size="mini" @click="exportBill"
           >导出</el-button
         >
+        <el-button type="primary" plain size="mini" @click="handleBatchModify"
+          >批量修改</el-button
+        >
       </div>
       <!-- 列表切换 -->
       <el-tabs v-model="activeName" @tab-click="handleClick">
@@ -394,7 +427,24 @@
         prop="cusCode"
         width="120"
         :show-overflow-tooltip="true"
-      />
+      >
+        <template slot-scope="scope">
+          <p class="pd0-mg0">{{ scope.row.cusCode }}</p>
+          <p class="pd0-mg0">
+            <el-popover
+              placement="top-start"
+              popper-class="poperbox"
+              trigger="hover"
+              @show="handleHoverPopver(scope.row)"
+              >
+              <template #default>
+                {{ popoverContent  }}
+              </template>
+              <el-button type="text" slot="reference">采购备注</el-button>
+            </el-popover>
+          </p>
+        </template>
+      </el-table-column>
       <el-table-column
         label="订单|平台单号|售后"
         align="center"
@@ -465,7 +515,7 @@
           <el-button
             type="text"
             v-if="scope.row.stockSkuItems.length > 1"
-            @click="scope.row.isExpand = !scope.row.isExpand"
+            @click="handleOpenEend(scope.row)"
           >
             <template v-if="!scope.row.isExpand">
               展开<i class="el-icon-caret-bottom"></i>
@@ -529,8 +579,9 @@
         :show-overflow-tooltip="true"
       >
         <template slot-scope="scope">
-          <span>{{ scope.row.countryCode }}</span
-          ><br />
+          <span>{{ scope.row.countryCode }}</span>
+          <span v-show="scope.row.zipCode">/ {{ scope.row.zipCode }}</span>
+          <br />
           <span>{{ scope.row.country }}</span>
         </template>
       </el-table-column>
@@ -703,7 +754,7 @@
       </el-table-column>
       <el-table-column label="备货产品费" align="center" width="120">
         <template slot-scope="scope">
-          <span >{{ scope.row.stockedProductFee }}</span>
+          <span>{{ scope.row.stockedProductFee }}</span>
         </template>
       </el-table-column>
       <el-table-column label="打包费" align="center" width="120">
@@ -787,7 +838,12 @@
             v-model="scope.row.shippingCost"
             @input="updateShippingCostProfitRate(scope.row)"
           ></el-input>
-          <p v-else>{{ scope.row.shippingCost }}</p>
+          <p
+            v-else
+            :style="{ color: scope.row.shippingCost == 0 ? 'red' : '' }"
+          >
+            {{ scope.row.shippingCost }}
+          </p>
           <p>
             {{ scope.row.shippingCostCalc }} * (1 +
             {{ scope.row.shippingCostProfitRate }} %) /
@@ -897,19 +953,24 @@
       >
         <template slot-scope="scope">
           <el-button
-            v-show="!scope.row.isAbandon"
-            size="mini"
+            v-show="!(scope.row.isAbandon || scope.row.billed)"
+            size="small"
             type="text"
             @click="edit(scope.row)"
             >{{ scope.row.isEditing ? "保存" : "编辑" }}</el-button
           >
-          <el-button
+
+          <el-popconfirm
+            title="是否确认生成一口价模板？"
+            style="margin: 0 6px"
             v-show="!scope.row.isAbandon && scope.row.isFirstAppear"
-            size="mini"
-            type="text"
-            @click="fixedPriceGenerate(scope.row.id)"
-            >生成一口价模板</el-button
+            @confirm="fixedPriceGenerateByItem(scope.row, 'confirm')"
+            @cancel="fixedPriceGenerateByItem(scope.row, 'cancel')"
           >
+            <el-button slot="reference" size="mini" type="text"
+              >生成一口价模板</el-button
+            >
+          </el-popconfirm>
           <el-button
             v-show="!scope.row.isAbandon && !scope.row.billed"
             size="mini"
@@ -931,9 +992,9 @@
     <!-- 分页 -->
     <div class="width100 fixpagenation">
       <pagination
-        v-show="total > 0"
         :total="total"
         :page.sync="queryParams.current"
+        :page-sizes="pageSizes"
         :limit.sync="queryParams.size"
         @pagination="getList"
       />
@@ -967,6 +1028,12 @@
       :show.sync="updateOrderDialogData.show"
       @save="saveUpdateOrder"
     ></MulSearchDialog>
+    <!--批量修改 -->
+    <batchModify
+      :show="batchModifyInfo.show"
+      :paramsInfo="batchModifyInfo.formInfo"
+      @handleClose="batchModifyClose"
+    ></batchModify>
   </div>
 </template>
 
@@ -982,7 +1049,8 @@ import {
   createBillApi,
   exportBillApi,
   updateBillListApi,
-  updateOrderApi
+  updateOrderApi,
+  getCusBillOrderApi
 } from "@/api/billManage/billDetails";
 import {
   listMerchantApi,
@@ -993,24 +1061,31 @@ import {
 import SyncOrdersDialog from "./syncOrdersDialog";
 import CreateBillDialog from "./createBillDialog";
 import MulSearchDialog from "./mulSearchDialog";
+import batchModify from "./batchModify.vue";
+import {quotationPurchaseNoteById} from  '@/api/productLib/quotation'
 import { handleTableLRMove } from "@/utils/index";
 // import VirtualList from 'vue-virtual-scroll-list';
 export default {
   components: {
     SyncOrdersDialog,
     CreateBillDialog,
-    MulSearchDialog
+    MulSearchDialog,
+    batchModify
     // VirtualList
   },
   data() {
     return {
+      popoverContent: '',
+      isAllCountry: false, // 是否全选国家
+      isAllCountryData: [], // 全选国家数据 用于实现下拉的是否全选
       tableHeight: 100,
       isSeniorFlg: true, // 是否展开高级搜索
       loading: false, // 加载
-      total: 1,
+      total: 0,
+      pageSizes: [100, 200, 300],
       queryParams: {
         current: 1,
-        size: 30,
+        size: 100,
         cusIds: [],
         types: "", // 结算类型
         // skuType: '1', // 1:库存sku 2.平台sku
@@ -1026,6 +1101,7 @@ export default {
         occurdateTime: "",
         number: "", // 单号
         billBy: "",
+        zipCode: "",
         occurDateTimeStart: "", // 审核开始时间
         occurDateTimeEnd: "" // 审核结束时间
       },
@@ -1082,10 +1158,53 @@ export default {
       },
       placeholderVal: "回车Enter批量搜索",
       orderNos: [],
-      ids:[]
+      ids: [],
+      batchModifyInfo: {
+        show: false,
+        formInfo: null
+      }
     };
   },
   methods: {
+    handleOpenEend(row) {
+      row.isExpand = !row.isExpand;
+      this.resetPageHeight();
+    },
+
+    // 发货方式筛选
+    handleFilterByshippingMethods(query) {
+      if (query !== "") {
+        this.isAllCountryData = this.shipMethodOptions.filter(item => {
+          return item.smNameCn.toLowerCase().includes(query.toLowerCase());
+        });
+      } else {
+        this.isAllCountryData = this.shipMethodOptions;
+      }
+    },
+    //发货方式国家是否全选
+    handleChekAllCountry(val) {
+      if (val) {
+        this.queryParams.shippingMethods = this.isAllCountryData.map(
+          item => item.smCode
+        );
+      } else {
+        this.queryParams.shippingMethods = [];
+      }
+      this.resetPageHeight();
+    },
+    // 清空发货渠道方式
+    handleClear(){
+      console.log('清空');
+      this.isAllCountry =false;
+      this.handleFilterByshippingMethods('');
+    },
+
+    // 下拉回车事件
+    handleEntByKey(e) {
+      e.stopPropagation();
+      console.log(e);
+    },
+
     getList() {
       const params = Object.assign({}, this.queryParams);
       // this.convertArraysToStrings(params)
@@ -1117,6 +1236,7 @@ export default {
     handleQuery() {
       this.queryParams.current = 1;
       this.getList();
+      this.resetPageHeight();
     },
     countryDataFilter(val) {
       this.value = val;
@@ -1141,14 +1261,14 @@ export default {
     },
     // 回车批量（订单号，物流单号，售后单号支持多选）
     mulHandleQuery(val) {
-      if (val == "" && ["1", "2", "6"].includes(this.queryParams.orderNoType)) {
+      if (!val && ["1", "2", "6"].includes(this.queryParams.orderNoType)) {
         this.mulSearchDialogData.show = true;
       } else {
         this.handleQuery();
       }
     },
     saveMulSearch(data) {
-      this.queryParams.number = data.replace(/[，\n]/g, ',');
+      this.queryParams.number = data.replace(/[，\n]/g, ",");
       this.handleQuery();
       this.mulSearchDialogData.show = false;
     },
@@ -1160,6 +1280,7 @@ export default {
       this.labelObj.timeType = "审核时间";
       this.labelObj.orderNoType = "订单号";
       this.handleQuery();
+      this.resetPageHeight();
     },
     // 获取商户列表
     getMerchantOptions() {
@@ -1189,6 +1310,7 @@ export default {
     getShipMethodOptions() {
       listShippingMethodApi().then(res => {
         this.shipMethodOptions = res.data;
+        this.isAllCountryData = res.data;
       });
     },
     handleClick(tab) {
@@ -1330,6 +1452,7 @@ export default {
     },
     // 手动重算
     recalculateSelectedOrders() {
+      let _this = this;
       const params = Object.assign({}, this.queryParams);
       // this.updateDateRange(params, "occurDateTimeStart", "occurDateTimeEnd");
       for (const key in params) {
@@ -1349,11 +1472,12 @@ export default {
             ? params
             : { ids: this.multipleSelection.split(",") };
         reCalcApi(reCalcParams).then(res => {
-          const notMessage =  this.$notify({
-            title: '提示',
-            type: 'success',
-            message: '订单重算成功!',
-            customClass: 'notibox-content',
+          _this.getList();
+          const notMessage = this.$notify({
+            title: "提示",
+            type: "success",
+            message: "订单重算成功!",
+            customClass: "notibox-content",
             duration: 0,
             onClick: () => {
               notMessage.close();
@@ -1370,12 +1494,12 @@ export default {
       } else {
         this.$message.success("订单更新需要些时间，耐心等待");
       }
-      updateOrderApi({ids: this.multipleSelection.split(',')}).then(res => {
-        const notMessage =  this.$notify({
-          title: '提示',
-          type: 'success',
-          message: '订单更新成功!',
-          customClass: 'notibox-content',
+      updateOrderApi({ ids: this.multipleSelection.split(",") }).then(res => {
+        const notMessage = this.$notify({
+          title: "提示",
+          type: "success",
+          message: "订单更新成功!",
+          customClass: "notibox-content",
           duration: 0,
           onClick: () => {
             notMessage.close();
@@ -1384,35 +1508,66 @@ export default {
         this.$refs.mainTableRef.clearSelection();
       });
     },
-    saveUpdateOrder(data){
-      this.orderNos = data.replace(/[，\n]/g, ',').split(',');
+    saveUpdateOrder(data) {
+      this.orderNos = data.replace(/[，\n]/g, ",").split(",");
       this.$message.warning("订单更新需要些时间，耐心等待");
-      updateOrderApi({orderNos:this.orderNos }).then(res => {
-        const notMessage =  this.$notify({
-          title: '提示',
-          type: 'success',
-          message: '订单更新成功!',
-          customClass: 'notibox-content',
+      updateOrderApi({ orderNos: this.orderNos }).then(res => {
+        const notMessage = this.$notify({
+          title: "提示",
+          type: "success",
+          message: "订单更新成功!",
+          customClass: "notibox-content",
           duration: 0,
           onClick: () => {
             notMessage.close();
           }
         });
         this.updateOrderDialogData.show = false;
-        this.orderNos = ''
-        this.$refs.updateOrderDialogRefs.closeLoading()
+        this.orderNos = "";
+        this.$refs.updateOrderDialogRefs.closeLoading();
       });
     },
-    // 生成一口价
-    fixedPriceGenerate(data) {
-      if (data.length == 0 || !data) {
+    // 批量生成一口价
+    fixedPriceGenerate() {
+      const params = Object.assign({}, this.queryParams);
+      for (const key in params) {
+        if (params[key] == "") {
+          delete params[key];
+        }
+      }
+      const excludeFields = ["current", "size", "orderNoType", "timeType"];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (this.multipleSelection.length == 0 && !result) {
         this.$message.warning("请选择要生成一口价的订单");
         return;
+      } else {
+        const fixedPriceParams =
+          this.multipleSelection == ""
+            ? params
+            : { ids: this.multipleSelection.split(",") };
+        fixedPriceGenerateApi(fixedPriceParams).then(res => {
+          this.$message.success("生成一口价成功");
+          this.handleQuery();
+        });
       }
-      fixedPriceGenerateApi(data).then(res => {
-        this.$message.success("生成一口价成功");
-        this.handleQuery();
-      });
+    },
+    // 表格里面生成一口价
+    fixedPriceGenerateByItem(item, type) {
+      switch (type) {
+        case "confirm":
+          let prams = {
+            ids: [item.id]
+          };
+          fixedPriceGenerateApi(prams).then(res => {
+            this.$message.success("生成一口价成功");
+            this.handleQuery();
+          });
+          break;
+        case "cancel":
+          break;
+        default:
+          return;
+      }
     },
     // 税费计算
     updateTax(row) {
@@ -1495,6 +1650,70 @@ export default {
         this.$refs.mainTableRef.doLayout();
       });
     },
+    // 选择客户后获取该客户当天待出账的订单
+    getCusOrders(row) {
+      if (row.length == 1) {
+        getCusBillOrderApi({ cusIds: row }).then(res => {
+          console.log(res.data, "获取客户当天待出账的订单");
+          this.queryParams.orderNoType = "1";
+          this.queryParams.number = res.data;
+          this.handleQuery();
+        });
+      } else {
+        this.handleQuery();
+        this.queryParams.orderNoType = "1";
+        this.queryParams.number = "";
+      }
+    },
+    // 批量修改报价
+    handleBatchModify() {
+      const params = Object.assign({}, this.queryParams);
+      for (const key in params) {
+        if (params[key] == "") {
+          delete params[key];
+        }
+      }
+      const excludeFields = ["current", "size", "orderNoType", "timeType"];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (this.multipleSelection.length == 0 && !result) {
+        this.$message.warning("请选择批量修改订单");
+        return;
+      }
+      this.batchModifyInfo.show = true;
+      let billParams =
+        this.multipleSelection == ""
+          ? params
+          : { ids: this.multipleSelection.split(",") };
+      this.batchModifyInfo.formInfo = billParams;
+    },
+    batchModifyClose(isFlg) {
+      this.batchModifyInfo.show = false;
+      this.batchModifyInfo.formInfo = null;
+      // isflg = true 执行getlist
+      if (isFlg) {
+        this.getList();
+      }
+    },
+// 重置页面高度
+    resetPageHeight() {
+      let _this = this;
+      let t = setTimeout(() => {
+        clearTimeout(t);
+        let hnum = _this.$refs.queryForm.$el.offsetHeight;
+        _this.tableHeight = `calc(100vh - ${323 + hnum}px)`;
+        _this.$refs.mainTableRef.doLayout();
+      }, 300);
+    },
+    // 采购备注
+    handleHoverPopver(item){
+      quotationPurchaseNoteById(item.cusId).then(res=>{
+        if(res.data){
+          this.popoverContent = res.data;
+        }else {
+          this.popoverContent = '暂无信息';
+        }
+      })
+    },
   },
 
   mounted() {
@@ -1521,14 +1740,17 @@ export default {
       });
     }
   },
-  watch:{
-    '$route': {
-      handler(newVal,oldVal){
-        if(newVal.query.No){
-          this.queryParams.orderNoType = '7';
+  watch: {
+    $route: {
+      handler(newVal, oldVal) {
+        if (newVal.query.No) {
+          this.queryParams.orderNoType = "7";
           this.labelObj.orderNoType = "账单批次号";
           this.queryParams.number = newVal.query.No;
           this.handleQuery();
+          this.$router.replace({
+            query: {}
+          });
         }
       },
       immediate: true
@@ -1539,7 +1761,7 @@ export default {
     this.getMerchantOptions();
     this.getStoreOptions();
     this.getCountry();
-    this.getList();
+    // this.getList();
     this.getBillByOptions();
     this.getShipTplOptions();
     this.getShipMethodOptions();
@@ -1595,4 +1817,12 @@ export default {
     margin-bottom: 5px !important;
   }
 }
+.contryallbox {
+  box-sizing: border-box;
+  padding-left: 20px;
+  .el-divider {
+    margin: 8px 0 !important;
+  }
+}
+
 </style>

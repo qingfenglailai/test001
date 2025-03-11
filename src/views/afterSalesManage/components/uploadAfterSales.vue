@@ -8,7 +8,7 @@
       :before-close="close"
       width="800px"
     >
-      <div class="tips">
+      <div class="tips" style="color: #F56C6C;">
         注意：请按照易仓订单导出-横板格式（中文表头）导入
       </div>
       <el-form
@@ -80,13 +80,24 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-          <!--Redelivery 重派费用-->
+          <!-- Refund 退库存类型 -->
+          <el-col :span="24" v-if="formData.type === 'Refund'">
+            <el-form-item label="退库存:" prop="deductInventory">
+              <el-radio-group v-model="formData.deductInventory">
+                <el-radio v-for="(item, index) in afterSaleInvenList" :key="index"
+                          style="margin-bottom: 5px;"
+                          :label="item.dictValue">{{ item.dictLabel }}</el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </el-col>
+
+          <!--Redelivery 额外费用-->
           <el-col :span="12" v-if="formData.type === 'Redelivery'">
-            <el-form-item label="重派费用:" prop="redeliveryFee">
+            <el-form-item label="额外费用:" prop="redeliveryFee">
               <el-input
                 v-model="formData.redeliveryFee"
                 size="small"
-                placeholder="请输入重派费">
+                placeholder="请输入额外费用">
                 <template slot="append">USD</template>
               </el-input>
             </el-form-item>
@@ -228,6 +239,7 @@ export default {
   },
   data() {
     return {
+      afterSaleInvenList: [], // 退库存list
       loading: false,
       typeOptions: [], // 售后类型list
       reasonOptions: [], // 售后原因list
@@ -240,8 +252,9 @@ export default {
         refundType: '', // 退款类型
         resendType: '', // 补发类型
         resendFeeType: '', // 补发费用类型
-        redeliveryFee: 0, // 重派费用
+        redeliveryFee: 0, // 额外费用
         resendFee: 0, // 自定以补发费用
+        deductInventory: false, // 退库存
       },
       rules: {
         type: [
@@ -259,6 +272,9 @@ export default {
         ],
         resendType: [
           { required: true, message: "请选择补发类型", trigger: "change" }
+        ],
+        refundType: [
+          { required: true, message: "请选择退款类型", trigger: "change" }
         ],
         resendFeeType: [
           { required: true, message: "请选择补发费用类型", trigger: "change" }
@@ -329,6 +345,7 @@ export default {
           formData.append("reason", this.formData.reason);
           formData.append("deptTo", this.formData.deptTo);
           formData.append("note", this.formData.note);
+          formData.append("deductInventory", this.formData.deductInventory);
           formData.append("refundType", this.formData.refundType);
           formData.append("resendType", this.formData.resendType);
           formData.append("resendFeeType", this.formData.resendFeeType);
@@ -339,7 +356,7 @@ export default {
             .then(res => {
               this.resultInfo = res.data;
               this.$message.success("上传成功");
-              this.close();
+              // this.close();
             })
             .finally(() => {
               this.loading = false;
@@ -364,6 +381,13 @@ export default {
       this.formData.resendFeeType = '';
       this.formData.redeliveryFee = 0;
       this.formData.resendFee = 0;
+      this.formData.refundType = 1;
+      this.formData.deductInventory = false;
+      if(val === 'Refund'){
+        this.formData.refundType = '1';
+      }else {
+        this.formData.refundType = '';
+      }
     },
     // 获取售后相关字典list
     getAfterTypeData(){
@@ -383,7 +407,13 @@ export default {
       this.getDicts('after_reissuefee_type').then(res=>{
         this.afterReissueFeeTypeList = res.data;
       })
-
+      // 退库存类型
+      this.getDicts("after_salesreturn_inventory").then(res => {
+        res.data.forEach(e=>{
+          e.dictValue =  e.dictValue === 'false'?false:true;
+        })
+        this.afterSaleInvenList = res.data;
+      })
     },
     // 获取售后原因下拉列表
     getReasonOptions() {
@@ -421,8 +451,7 @@ export default {
         this.afterSalesReaVisible = false;
         this.getReasonOptions();
       });
-    }
-
+    },
   }
 };
 </script>

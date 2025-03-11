@@ -1,38 +1,73 @@
 <template>
   <div>
-    <div class="action-bar">
+    <div class="action-bar" ref="butonRef">
       <el-button type="primary" size="mini" @click="batchUpdateTpl()"
         :loading="batchUpdateTplLoading">更新一口价</el-button>
         <el-button type="primary" size="mini" @click="batchUpdateConfirm()"
         :loading="batchConfirmLoading">一键确认</el-button>
-        <el-button type="primary" size="mini" @click="batchUpdateCacnel()"
-        :loading="batchCancelLoading">一键失效</el-button>
         <el-button type="primary" size="mini" @click="batchUpdateCancelFee()"
         :loading="batchCancelFeeLoading">一键取消</el-button>
       <el-button type="primary" size="mini" @click="batchUpdate()">批量修改</el-button>
+      <el-button type="primary" size="mini" @click="batchReCalc()"
+        :loading="batchReCalcLoading">重算产品费</el-button>
       <el-button type="primary" size="mini" @click="importExcel()">导入</el-button>
       <el-button type="primary" size="mini" @click="exportExcel()">导出</el-button>
       <el-button type="primary" size="mini" @click="exportCustomerExcel()" :loading="exportCustLoading">导出客户一口价</el-button>
-
+      <el-button type="warning" size="mini" @click="batchUpdateCacnel()"
+                 :loading="batchCancelLoading">一键失效</el-button>
       <el-badge :value="expireTotal" :max="99" class="margin-left15">
         <el-button type="text" @click="handleGetCostStatus">即将过期报价</el-button>
       </el-badge>
+      <el-tooltip class="item" v-if="isRoleByYWZL"
+                  effect="dark" content="该页面新增了客户数据权限，找不到对应客户的，请联系你组长到客户管理--人员信息中添加对应的BS即可！" placement="top">
+        <span style="float: right;color: #F56C6C;cursor: pointer;">说 明</span>
+      </el-tooltip>
+      <span >
+         <el-tooltip class="item" effect="dark" content="该页面新增了客户数据权限，找不到对应客户的，请联系你组长到客户管理--人员信息中添加对应的BS即可！" placement="top">说 明</el-tooltip>
+      </span>
 
     </div>
-    <el-tabs v-model="costStatus" @tab-click="costStatusChange">
-      <el-tab-pane label="全部" name="-1"></el-tab-pane>
+    <el-tabs v-model="costStatus" @tab-click="costStatusChange" ref="tabsRef">
+
       <el-tab-pane label="已确认" name="1"></el-tab-pane>
       <el-tab-pane label="待确认" name="0"></el-tab-pane>
+      <el-tab-pane label="全部" name="-1"></el-tab-pane>
       <el-tab-pane label="已失效" name="2"></el-tab-pane>
 
     </el-tabs>
-    <el-table v-loading="tableLoading" ref="table" :data="tableData" :max-height="maxHeight"
+    <el-table v-loading="tableLoading" ref="table" :data="tableData" :height="maxHeight"
       @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="50" fixed="left">
       </el-table-column>
-      <el-table-column label="id" prop="id" min-width="200px" show-overflow-tooltip>
+      <el-table-column label="id/重算状态" prop="id" min-width="200px" show-overflow-tooltip>
+        <template slot-scope="scope">
+          <span>{{scope.row.id}}</span>
+          <br/>
+          <span>{{scope.row.needUpdate==1?'计算中':'计算完成'}}</span>
+        </template>
       </el-table-column>
       <el-table-column label="客户" prop="cusName" min-width="140px" show-overflow-tooltip>
+        <template slot-scope="scope">
+          <p class="pd0-mg0">{{ scope.row.cusName }}</p>
+          <el-popover
+            placement="top-start"
+            popper-class="poperbox"
+            trigger="hover"
+            @show="handleHoverPopver(scope.row)">
+            <template #default>
+              {{ popoverContent  }}
+            </template>
+            <el-button type="text" slot="reference">采购备注</el-button>
+          </el-popover>
+        </template>
+      </el-table-column>
+      <el-table-column label="客户平均利润率" align="center" prop="totalCost" width="140">
+        <template slot-scope="scope">
+          {{ parseFloat(scope.row.perProfit).toFixed(2) }} %<br/>
+          <el-link type="primary" @click="showProfit(scope.row.cusId)">各国平均</el-link>
+        </template>
+      </el-table-column>
+      <el-table-column label="状态" prop="costStatusText" min-width="70px" show-overflow-tooltip>
       </el-table-column>
       <el-table-column label="商品信息" prop="productInfo" min-width="140px" show-overflow-tooltip>
         <template slot-scope="scope">
@@ -53,6 +88,14 @@
       <el-table-column label="最终重量(kg)" prop="weight" min-width="120px" show-overflow-tooltip>
       </el-table-column>
       <el-table-column label="发货方式" prop="smCode" min-width="140px" show-overflow-tooltip>
+        <template slot-scope="scope">
+        {{ scope.row.smCode }}
+        <span v-if="scope.row.costStatus == 0">
+          <span class="afterChange" v-if="scope.row.smCode != scope.row.smCodeChange && scope.row.smCodeChange != null && scope.row.smCodeChange !=''">
+            <br /> 改为: {{ scope.row.smCodeChange }}
+          </span>
+        </span>
+        </template>
       </el-table-column>
       <el-table-column label="运费模板 | 有效期" prop="cn_1" min-width="220px" show-overflow-tooltip>
         <template slot-scope="scope">
@@ -101,6 +144,11 @@
       <el-table-column label="备货产品费" align="center" width="120">
         <template slot-scope="scope">
           <span >{{ scope.row.stockedProductFee }}</span>
+          <span v-if="scope.row.costStatus == 0">
+              <span class="afterChange" v-if="scope.row.stockedProductFeeChange != scope.row.stockedProductFee && scope.row.stockedProductFeeChange != null">
+                <br /> 改为: {{ scope.row.stockedProductFeeChange }}
+              </span>
+            </span>
         </template>
       </el-table-column>
       <el-table-column label="打包费" align="center" width="120">
@@ -168,9 +216,13 @@
             </div>
             <div v-else>
               <p>{{ scope.row.shippingCost }}
-                <span class="afterChange" v-if="scope.row.shippingCostChange!=null">改为：{{ scope.row.shippingCostChange }}</span></p>
-              <p v-if="scope.row.shippingCostChange==null">{{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfit }} %) / {{ scope.row.rate }}</p>
-              <p v-if="scope.row.shippingCostChange!=null">{{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfitChange }} %) / {{ scope.row.rate }}</p>
+                <span class="afterChange" v-if="scope.row.shippingCostChange!=null && scope.row.shippingCost != scope.row.shippingCostChange">改为：{{ scope.row.shippingCostChange }}</span></p>
+              <p v-if="scope.row.shippingCostChange==null">
+                {{ scope.row.shippingCostCalc }} * (1 + {{ (scope.row.shippingCostProfit == null ? 'NULL':scope.row.shippingCostProfit) }} %) / {{ scope.row.rate }}
+              </p>
+              <p v-if="scope.row.shippingCostChange!=null">
+                {{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfitChange==null?(scope.row.shippingCostProfit == null ? 'NULL':scope.row.shippingCostProfit):(scope.row.shippingCostProfitChange==null?'NULL':scope.row.shippingCostProfitChange) }} %) / {{ scope.row.rate }}
+              </p>
               <!-- <p>
                 利润率：
                 <span>{{ scope.row.shippingCostProfit }} %
@@ -188,15 +240,9 @@
           <el-input v-if="scope.row.isEditing" size="mini" style="width: 80px;text-align: center!important;"
                   v-model="editInfo.shippingCostProfit" type="number" @input="updateShippingCost(scope.row)"
                   @blur="updateShippingCost(scope.row)"></el-input>
-                <span v-else>{{ scope.row.shippingCostProfit }}</span>
+                <span v-else>{{ (scope.row.shippingCostProfit == null ? 'NULL':scope.row.shippingCostProfit) }}</span>
                 <span>%</span>
-          <span class="afterChange" v-if="scope.row.shippingCostProfitChange!=null"> 改为：{{ scope.row.shippingCostProfitChange }} %</span></span>
-        </template>
-      </el-table-column>
-      <el-table-column label="客户平均利润率" align="center" prop="totalCost" width="140">
-        <template slot-scope="scope">
-          {{ parseFloat(scope.row.perProfit).toFixed(2) }} %<br/>
-          <el-link type="primary" @click="showProfit(scope.row.cusId)">各国平均</el-link>
+          <span class="afterChange" v-if="scope.row.shippingCostProfitChange!=null"> 改为：{{ scope.row.shippingCostProfitChange }} %</span>
         </template>
       </el-table-column>
       <el-table-column label="总费用" align="center" width="140" prop="totalCost">
@@ -218,8 +264,6 @@
           <p>{{scope.row.shipProfitPercent}} %</p>
         </template>
       </el-table-column> -->
-      <el-table-column label="状态" prop="costStatusText" min-width="70px" show-overflow-tooltip>
-      </el-table-column>
       <el-table-column label="修改人|修改时间" prop="gmtCreate" min-width="150px" show-overflow-tooltip>
         <template slot-scope="scope">
           <p>{{ scope.row.gmtModifyName }}</p>
@@ -259,20 +303,30 @@
       </el-table-column>
     </el-table>
     <pagination v-if="paginationData.total > 0" :total="paginationData.total" :page.sync="paginationData.page"
-      :limit.sync="paginationData.size" @pagination="paginationChange" :page-sizes="[100, 500]"/>
+      :limit.sync="paginationData.size" @pagination="paginationChange" :page-sizes="[100,200,300]"/>
 
-    <ChangeFeeBatchDlg :show.sync="batchUpdateShow" :idList="ids" @save="search"></ChangeFeeBatchDlg>
+    <ChangeFeeBatchDlg :show.sync="batchUpdateShow" :idList="ids" :searchCondition="searchCondition" @save="search"></ChangeFeeBatchDlg>
     <ImportExcelDlg :show.sync="importExcelShow" :customerList="customerList" @save="search" v-on:importRefreshSearch="importRefreshSearch"></ImportExcelDlg>
-    <el-dialog title="当前所有国家利润" :visible.sync="tagDialogVisible" width="200px;">
+    <el-dialog title="当前所有国家利润" :visible.sync="tagDialogVisible" width="350px;">
         <div style="max-height: 400px;overflow-y: scroll;">
           <table class="detail-table">
           <tr>
             <th width="100">国家</th>
-            <th width="150">平均利润率</th>
+            <th width="100">系统建议</th>
+            <th width="180">各国平均</th>
           </tr>
           <tr v-for="(item, i) in countryProfitList" :key="i">
             <td>{{ item.countryCode }}-{{ item.countryCn }}</td>
-            <td>{{ item.profit }}</td>
+            <td>{{ item.profitSystem }}</td>
+            <td>
+              <el-radio-group v-model="item.modifyFlg">
+                <el-radio :label="0">系统建议</el-radio>
+                <el-radio :label="1">自定义</el-radio>
+              </el-radio-group>
+              <el-input :disabled="item.modifyFlg == 0" v-model="item.profitCus" size="mini" style="width: 120px;text-align: center!important;margin-right:10px;"
+                  type="number"></el-input>
+              <el-button type="primary" size="mini" @click="updateCountryProfit(item)">保存</el-button>
+            </td>
           </tr>
         </table>
         </div>
@@ -284,25 +338,33 @@ import ChangeFeeBatchDlg from "./changeFeeBatchDlg.vue";
 import ImportExcelDlg from "./importExcelDlg.vue";
 import moment from 'moment';
 import { calculate } from "@/utils/calculate";
-
+import store from "@/store";
 import {
   systemFixedPricePage,
   systemFixedPriceChangeFee, systemFixedPriceConfirmOrder,
   systemFixedPriceCancelOrder, systemFixedPriceCancelChangeFee,
   systemFixedPriceBatchUpdateTpl, exportTpl,systemFixedPriceBatchConfirm,
+  systemFixedPriceBatchReCalc,
   systemFixedPriceBatchCancelFee,systemFixedPriceBatchCancel,
-  systemCustomerCountryProfitList,exportCustomerTpl
+  systemCustomerCountryProfitList,exportCustomerTpl,updateCountryProfitApi
 } from "@/api/billManage/fixedPrice";
 import { getShipTplV3BySmCode, shipTplV3Calc } from "@/api/freight/shippingv3.js";
-import _ from "lodash";
+import axios from 'axios';
+import { getToken } from '@/utils/auth'
+import {
+  quotationPurchaseNoteById
+} from "@/api/productLib/quotation";
+const baseUrl = process.env.VUE_APP_BASE_API
+
 export default {
-  name: "Table",
+  name: "SyncRecord",
   components: {
     ChangeFeeBatchDlg,
     ImportExcelDlg
   },
   data() {
     return {
+      popoverContent: '', // 采购备注
       tagDialogVisible: false,
       expireTotal: 0,
       batchUpdateTplLoading: false,
@@ -310,6 +372,7 @@ export default {
       batchCancelFeeLoading: false,
       exportCustLoading: false,
       batchCancelLoading: false,
+      batchReCalcLoading: false,
       batchUpdateShow: false,
       importExcelShow: false,
       paginationData: {
@@ -329,9 +392,9 @@ export default {
         shipCalc: null
       },
       searchParams: {},
-      costStatus: "-1",
+      costStatus: "1",
       tableLoading: false,
-      maxHeight: window.innerHeight - 330,
+      maxHeight: 100,
       tableData: [{}],
 
       editDialogData: {
@@ -341,7 +404,9 @@ export default {
       selected: [],
       importTplList: [],
       ids: [],
-      countryProfitList: []
+      searchCondition: {},
+      countryProfitList: [],
+      cusProfit: {}
     };
   },
   props: {
@@ -351,8 +416,49 @@ export default {
   },
   mounted() {
     this.getCostExpire();
+    window.addEventListener('resize', this.resizeTableHeight);
+    this.resizeTableHeight()
+  },
+  computed:{
+    isRoleByYWZL(){
+      let isFlg = false;
+      let userInfo = store.state.user.userInfo;
+      if(userInfo && userInfo.roles) {
+        userInfo.roles.forEach(item => {
+          if (item.roleKey === "ywzhuli") {
+            isFlg = true;
+          }
+        })
+      }
+      return isFlg
+    }
+  },
+  beforeDestroy() {
+    window.removeEventListener('resize', this.resizeTableHeight);
   },
   methods: {
+    // 动态初始化表格高度
+    resizeTableHeight(){
+      let _this = this;
+      let t = setTimeout(()=>{
+        clearTimeout(t);
+        this.$nextTick(()=>{
+          let btnH = _this.$refs.butonRef.offsetHeight;
+          let tbsH = _this.$refs.tabsRef.$el.offsetHeight;
+          let queyH = document.querySelector('.formbox').offsetHeight;
+          _this.maxHeight = `calc(100vh - ${(btnH + tbsH + queyH + 185)}px)` ;
+        })
+      },300)
+
+    },
+
+    updateCountryProfit(item){
+      updateCountryProfitApi(item).then(resp => {
+        this.$message.success("更新成功！");
+      }).finally(() => {
+        // this.batchUpdateTplLoading = false;
+      });
+    },
     showProfit(cusId){
       systemCustomerCountryProfitList(cusId).then(response => {
         this.countryProfitList = response.data;
@@ -460,6 +566,8 @@ export default {
         });
     },
     batchUpdateConfirm() {
+      var sc = this.$parent.$refs.searchComponent.searchParams;
+      this.searchCondition = sc;
       var ts = this.$refs['table'].selection;
       this.ids = [];
       var cusIds = [];
@@ -470,7 +578,10 @@ export default {
         }
       })
       if (this.ids.length == 0) {
-        return this.$message.warning('请先选择行');
+        // return this.$message.warning('请先选择行');
+        if(this.isObjectEmpty(sc)){
+          return this.$message.warning('请选择条件或者勾选数据再操作');
+        }
       }
       this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
         confirmButtonText: "确定",
@@ -479,11 +590,44 @@ export default {
       })
         .then(() => {
           this.batchConfirmLoading = true;
-          systemFixedPriceBatchConfirm({ids:this.ids, cusIds: cusIds}).then(resp => {
+          systemFixedPriceBatchConfirm({ids:this.ids, cusIds: cusIds, query: sc}).then(resp => {
               this.$message.success("确认成功！");
-              this.search();
+              this.search(this.searchCondition);
             }).finally(() => {
               this.batchConfirmLoading = false;
+            });
+        });
+    },
+    batchReCalc(){
+      var sc = this.$parent.$refs.searchComponent.searchParams;
+      this.searchCondition = sc;
+      var ts = this.$refs['table'].selection;
+      this.ids = [];
+      var cusIds = [];
+      ts.forEach(m => {
+        this.ids.push(m.id);
+        if (cusIds.indexOf(m.cusId) < 0) {
+          cusIds.push(m.cusId);
+        }
+      })
+      if (this.ids.length == 0) {
+        // return this.$message.warning('请先选择行');
+        if(this.isObjectEmpty(sc)){
+          return this.$message.warning('请选择条件或者勾选数据再操作');
+        }
+      }
+      this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      })
+        .then(() => {
+          this.batchReCalcLoading = true;
+          systemFixedPriceBatchReCalc({ids:this.ids, cusIds: cusIds, query: sc}).then(resp => {
+              this.$message.success("确认成功！");
+              this.search(this.searchCondition);
+            }).finally(() => {
+              this.batchReCalcLoading = false;
             });
         });
     },
@@ -535,14 +679,31 @@ export default {
             });
         });
     },
+    isObjectEmpty(obj) {
+      for (let key in obj) {
+        if (obj.hasOwnProperty(key)) {
+          const value = obj[key];
+          if (value !== null && value !== undefined && value !== '' && !(Array.isArray(value) && value.length === 0)) {
+            return false;
+          }
+        }
+      }
+      return true;
+    },
     batchUpdate() {
+      var sc = this.$parent.$refs.searchComponent.searchParams;
+      console.log(sc);
       var ts = this.$refs['table'].selection;
       this.ids = [];
+      this.searchCondition = sc;
       ts.forEach(m => {
         this.ids.push(m.id);
       })
       if (this.ids.length == 0) {
-        return this.$message.warning('请先选择行');
+        //return this.$message.warning('请先选择行');
+        if(this.isObjectEmpty(sc)){
+          return this.$message.warning('请选择条件或者勾选数据再操作');
+        }
       }
       this.batchUpdateShow = true;
     },
@@ -550,12 +711,23 @@ export default {
       this.importExcelShow = true;
     },
     exportExcel() {
+      var sc = this.$parent.$refs.searchComponent.searchParams;
       var ts = this.$refs['table'].selection;
       this.ids = [];
       ts.forEach(m => {
         this.ids.push(m.id);
       });
       var tip = '';
+      if (this.ids.length == 0) {
+        // return this.$message.warning('请先选择行');
+        if(this.isObjectEmpty(sc)){
+          return this.$message.warning('请选择条件或者勾选数据再操作');
+        }else{
+          if (this.costStatus !== "-1") {
+            sc.Status = this.costStatus;
+          }
+        }
+      }
       if (this.ids.length > 0) {
         tip = '是否导出当前选中记录？';
       } else {
@@ -568,7 +740,7 @@ export default {
       })
         .then(() => {
           const data = {
-            ...this.searchParams,
+            ...sc,
             ids: this.ids
           };
           this.dtExport(data);
@@ -589,13 +761,48 @@ export default {
       document.body.removeChild(a); //下载完成移除元素
       window.URL.revokeObjectURL(href); //释放掉blob对象
     },
+    resolveBlob(res) {
+        const aLink = document.createElement('a')
+        var blob = new Blob([res.data])
+        var ct = res.headers['content-type']
+        var fileName = decodeURI(ct.substring(0, ct.indexOf(';')))
+        aLink.href = URL.createObjectURL(blob)
+        aLink.setAttribute('download', fileName) // 设置下载文件名称
+        document.body.appendChild(aLink)
+        aLink.click()
+        document.body.appendChild(aLink)
+      },
+      downLoadZip(data) {
+        var url = baseUrl + '/system/fixedPrice/exportCustomer'
+        axios({
+          method: 'post',
+          url: url,
+          data,
+          timeout: 600000,
+          responseType: 'blob',
+          headers: { 'Token': getToken() }
+        }).then(res => {
+          this.resolveBlob(res)
+        })
+      },
     exportCustomerExcel() {
+      var sc = this.$parent.$refs.searchComponent.searchParams;
       var ts = this.$refs['table'].selection;
       this.ids = [];
       ts.forEach(m => {
         this.ids.push(m.id);
       });
       var tip = '';
+      if (this.ids.length == 0) {
+        // return this.$message.warning('请先选择行');
+        if(this.isObjectEmpty(sc)){
+          return this.$message.warning('请选择条件或者勾选数据再操作');
+        }else{
+          if (this.costStatus !== "-1") {
+            sc.Status = this.costStatus;
+          }
+        }
+      }
       if (this.ids.length > 0) {
         tip = '是否导出当前选中记录？';
       } else {
@@ -608,7 +815,7 @@ export default {
       })
         .then(() => {
           const data = {
-            ...this.searchParams,
+            ...sc,
             ids: this.ids
           };
           this.dtExportCustomer(data);
@@ -616,19 +823,7 @@ export default {
     },
     async dtExportCustomer(query) {
       this.exportCustLoading = true;
-      const data = await exportCustomerTpl(query);
-      var name = "一口价客户数据";
-      let blob = new Blob([data], {
-        type: 'application/vnd.ms-excel'
-      }); // 构造一个blob对象来处理数据，并设置文件类型
-      let a = document.createElement('a'); // 生成一个a标签
-      let href = window.URL.createObjectURL(blob); //创建下载的链接
-      a.href = href; //指定下载链接
-      a.download = name + '.xls'//指定下载文件名
-      document.body.appendChild(a); //把a标签加到页面中
-      a.click(); //触发a标签下载
-      document.body.removeChild(a); //下载完成移除元素
-      window.URL.revokeObjectURL(href); //释放掉blob对象
+      this.downLoadZip(query);
       this.exportCustLoading = false;
     },
     calcTotal(row) {
@@ -837,7 +1032,16 @@ export default {
         this.expireTotal = res.data.total ;
       })
     },
-
+    // 采购备注
+    handleHoverPopver(item){
+      quotationPurchaseNoteById(item.cusId).then(res=>{
+        if(res.data){
+          this.popoverContent = res.data.purchaseNote;
+        }else {
+          this.popoverContent = '暂无信息';
+        }
+      })
+    }
   }
 };
 </script>

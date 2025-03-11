@@ -12,13 +12,35 @@ const service = axios.create({
   // 超时
   timeout: 30000
 })
+
 // request拦截器
+const pendingRequests = new Map();
 service.interceptors.request.use(config => {
+  // isCancelToken 是否需要取消重复请求
+  if(config.isCancelToken){
+    const { method, url, params, data } = config;
+    const requestKey = `${method}-${url}-123`;
+
+    if (pendingRequests.has(requestKey)) {
+      // 如果存在重复请求，取消之前的请求
+      const cancelToken = pendingRequests.get(requestKey);
+      cancelToken.cancel('Duplicate request canceled');
+    }
+
+    // 创建新的 CancelToken
+    const CancelToken = axios.CancelToken;
+    const source = CancelToken.source();
+    pendingRequests.set(requestKey, source);
+
+    config.cancelToken = source.token;
+  }
+
   // 是否需要设置 token
   const isToken = (config.headers || {}).isToken === false
   if (getToken() && !isToken) {
     config.headers['token'] = getToken() // 让每个请求携带自定义token 请根据实际情况自行修改
   }
+
   // get请求映射params参数
   if (config.method === 'get' && config.params) {
     let url = config.url + '?';
@@ -49,6 +71,11 @@ service.interceptors.request.use(config => {
 
 // 响应拦截器
 service.interceptors.response.use(res => {
+    // 请求成功时，移除对应的请求
+    const { method, url, params, data } = res.config;
+    const requestKey = `${method}-${url}-123`;
+    pendingRequests.delete(requestKey);
+
     // 未设置状态码则默认成功状态
     const code = res.data.code || 200
     // 获取错误信息
@@ -80,6 +107,11 @@ service.interceptors.response.use(res => {
     }
   },
   error => {
+    // 请求失败时，移除对应的请求
+    const { method, url, params, data } = error.config;
+    const requestKey = `${method}-${url}-123`;
+    pendingRequests.delete(requestKey);
+
     console.log('err' + error)
     let { message } = error;
     if (message == "Network Error") {
