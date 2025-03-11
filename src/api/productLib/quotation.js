@@ -29,6 +29,21 @@ export function quotationPurchaseNoteById(cusId) {
     method: "get",
   });
 }
+// 采购备注更新
+export function purchaseNoteUpdate(data) {
+  return request({
+    url: "/admin/quotation/purchaseNote/update",
+    method: "post",
+    data
+  });
+}
+// 报价单复制 查询sku编码
+export function queryStyleCode(cusCode) {
+  return request({
+    url: "/admin/quotation/lastStyleCode/" + cusCode,
+    method: "get",
+  });
+}
 // 导入更新报价
 export function quotationImport(data) {
   return request({
