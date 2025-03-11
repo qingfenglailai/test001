@@ -646,7 +646,7 @@ export default {
       cloneQueryParams: {}, // 深拷贝查询参数
       queryParams: {
         current: 1,
-        size: 1,
+        size: 30,
         cusCodes: "",
         queryType: "", // 查询类型
         nameKeys: "", // 查询内容

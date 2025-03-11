@@ -47,6 +47,19 @@
         </template>
       </el-table-column>
       <el-table-column label="客户" prop="cusName" min-width="140px" show-overflow-tooltip>
+        <template slot-scope="scope">
+          <p class="pd0-mg0">{{ scope.row.cusName }}</p>
+          <el-popover
+            placement="top-start"
+            popper-class="poperbox"
+            trigger="hover"
+            @show="handleHoverPopver(scope.row)">
+            <template #default>
+              {{ popoverContent  }}
+            </template>
+            <el-button type="text" slot="reference">采购备注</el-button>
+          </el-popover>
+        </template>
       </el-table-column>
       <el-table-column label="客户平均利润率" align="center" prop="totalCost" width="140">
         <template slot-scope="scope">
@@ -338,6 +351,9 @@ import {
 import { getShipTplV3BySmCode, shipTplV3Calc } from "@/api/freight/shippingv3.js";
 import axios from 'axios';
 import { getToken } from '@/utils/auth'
+import {
+  quotationPurchaseNoteById
+} from "@/api/productLib/quotation";
 const baseUrl = process.env.VUE_APP_BASE_API
 
 export default {
@@ -348,6 +364,7 @@ export default {
   },
   data() {
     return {
+      popoverContent: '', // 采购备注
       tagDialogVisible: false,
       expireTotal: 0,
       batchUpdateTplLoading: false,
@@ -1015,7 +1032,16 @@ export default {
         this.expireTotal = res.data.total ;
       })
     },
-
+    // 采购备注
+    handleHoverPopver(item){
+      quotationPurchaseNoteById(item.cusId).then(res=>{
+        if(res.data){
+          this.popoverContent = res.data.purchaseNote;
+        }else {
+          this.popoverContent = '暂无信息';
+        }
+      })
+    }
   }
 };
 </script>
