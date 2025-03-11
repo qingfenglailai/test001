@@ -131,7 +131,7 @@
           label="渠道代码"
           align="center"
           prop="scCode"
-          width="200"
+          width="180"
         />
         <!-- <el-table-column label="AP服务代码" align="center" prop="asCode" width="100"/> -->
         <!-- <el-table-column label="承运商英文名" align="center" prop="smCarrierName" width="100"/> -->
@@ -154,7 +154,7 @@
             </el-select>
           </template>
         </el-table-column>
-        <!-- <el-table-column label="标发方式" align="center" prop="scCode">
+        <el-table-column label="标发方式" align="center" prop="scCode" width="150">
           <template  slot="header" slot-scope="scope">
             <span>标发方式</span>
             <el-tooltip placement="top">
@@ -165,9 +165,9 @@
             </el-tooltip>
           </template>
           <template slot-scope="scope">
-            <el-checkbox v-model="scope.row.tcbf" @change="checkHandle(scope.row)">头程标发</el-checkbox>
+            <el-checkbox v-model="scope.row.headFulfillFlag" @change="checkHandle(scope.row)">头程标发</el-checkbox>
           </template>
-        </el-table-column> -->
+        </el-table-column>
         <el-table-column
           fixed="right"
           label="操作"
@@ -253,7 +253,8 @@ import {
   detailShippingMethod,
   updateShippingMethod,
   syncShippingMethod,
-  updateShippingLevel
+  updateShippingLevel,
+  updateHeadSendFlag
 } from "@/api/business/shippingMethod";
 import { Checkbox } from "element-ui";
 
@@ -465,8 +466,15 @@ export default {
       });
     },
     // 头程标发
-    checkHandle(val){
-      console.log(val,'等接口掉接口');
+    checkHandle(row){
+      updateHeadSendFlag(
+        {
+          id:row.id,
+          headFulfillFlag:row.headFulfillFlag
+        }
+      ).then(res=>{
+        this.$message.success("设置标发方式成功");
+      })
 
     }
   }

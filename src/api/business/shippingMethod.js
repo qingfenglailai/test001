@@ -55,3 +55,12 @@ export function updateShippingLevel(data) {
     data: data
   })
 }
+
+// 设置标发方式
+export function updateHeadSendFlag(data) {
+  return request({
+    url: '/admin/shippingMethod/updateHeadSendFlag',
+    method: 'post',
+    data: data
+  })
+}
