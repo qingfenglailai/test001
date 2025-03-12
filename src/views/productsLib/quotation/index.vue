@@ -731,7 +731,8 @@ export default {
         "quotationBy",
         "createBy",
         "modifyBy",
-        "note"
+        "note",
+        "packingFee",
       ], // 合并单元格列
       quotationList: [], // 报价单列表
       modalImportUpdated: {
