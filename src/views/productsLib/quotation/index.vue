@@ -442,8 +442,15 @@
         label="打包方式"
         align="center"
         prop="packingMethodPicUrl"
-        show-overflow-tooltip
-      />
+      >
+      <template slot-scope="scope">
+        <el-image
+            style="width: 80px; height: 80px"
+            :src="scope.row.packingMethodPicUrl"
+            fit="fill"
+          />
+      </template>
+      </el-table-column>
       <el-table-column
         label="国家"
         align="center"
@@ -459,15 +466,22 @@
       <el-table-column
         label="发货渠道"
         align="center"
+        width="110"
         prop="shippingChannel"
         show-overflow-tooltip
-      />
+      >
+        <template slot-scope="scope">
+          <span>{{ scope.row.shippingChannel }}</span>
+          <span>( {{ scope.row.shippingTimeliness }} )</span>
+        </template>
+      </el-table-column>
       <el-table-column
         label="运费"
         align="center"
         prop="shippingFee"
         show-overflow-tooltip
-      />
+      >
+    </el-table-column>
       <el-table-column
         label="总费用"
         align="center"
@@ -478,7 +492,7 @@
         label="1688链接"
         align="center"
         prop="productUrl1688"
-        show-overflow-tooltip
+        width="160"
       >
         <template slot-scope="scope">
           <el-link
@@ -512,7 +526,7 @@
         label="修改人/修改时间"
         align="center"
         prop="modifyBy"
-        width="140"
+        width="180"
         show-overflow-tooltip
       >
         <template slot-scope="scope">
@@ -525,6 +539,7 @@
         label="报价备注"
         align="center"
         prop="note"
+        width="150"
         show-overflow-tooltip
       />
 
@@ -689,7 +704,16 @@ export default {
         "productNameCn",
         "quantity",
         "productNameEn",
-        "volume"
+        "volume",
+        "packingMethodPicUrl",
+        "productFee",
+        "customizeFee",
+        "productUrl1688",
+        "quotationBy",
+        "createBy",
+        "modifyBy",
+        "note"
+
       ], // 合并单元格列
       quotationList: [], // 报价单列表
       modalImportUpdated: {
