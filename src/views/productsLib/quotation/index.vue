@@ -281,6 +281,8 @@
       >
         <template slot-scope="scope">
           <p>{{ scope.row.quotationNo }}</p>
+          <!-- <p>{{ scope.row.status === 0 ? "待报价" :(scope.row.status === 1 ? "待确认" : "已报价")  }} </p> -->
+          <p>{{ quotationStatusText(scope.row.status) }}</p>
         </template>
       </el-table-column>
       <el-table-column
@@ -297,27 +299,24 @@
           ></editableCell>
         </template>
       </el-table-column>
-      <el-table-column
-        label="客户"
-        align="center"
-        prop="cusCode"
-        width="160"
-      >
+      <el-table-column label="客户" align="center" prop="cusCode" width="160">
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.cusCode }}</p>
           <el-popover
             placement="top-start"
             popper-class="poperbox"
             trigger="hover"
-            @show="handleHoverPopver(scope.row)">
+            @show="handleHoverPopver(scope.row)"
+          >
             <template #default>
-              {{ popoverContent  }}
+              {{ popoverContent }}
             </template>
             <template #reference>
-              <el-button type="text" @click="handleOpenAfterSales(scope.row)">采购备注</el-button>
+              <el-button type="text" @click="handleOpenAfterSales(scope.row)"
+                >采购备注</el-button
+              >
             </template>
           </el-popover>
-
         </template>
       </el-table-column>
       <el-table-column
@@ -443,13 +442,13 @@
         align="center"
         prop="packingMethodPicUrl"
       >
-      <template slot-scope="scope">
-        <el-image
+        <template slot-scope="scope">
+          <el-image
             style="width: 80px; height: 80px"
             :src="scope.row.packingMethodPicUrl"
             fit="fill"
           />
-      </template>
+        </template>
       </el-table-column>
       <el-table-column
         label="国家"
@@ -481,7 +480,7 @@
         prop="shippingFee"
         show-overflow-tooltip
       >
-    </el-table-column>
+      </el-table-column>
       <el-table-column
         label="总费用"
         align="center"
@@ -513,7 +512,7 @@
         label="创建人/创建时间"
         align="center"
         prop="createBy"
-        width="140"
+        width="160"
         show-overflow-tooltip
       >
         <template slot-scope="scope">
@@ -526,7 +525,7 @@
         label="修改人/修改时间"
         align="center"
         prop="modifyBy"
-        width="180"
+        width="160"
         show-overflow-tooltip
       >
         <template slot-scope="scope">
@@ -592,7 +591,11 @@
       :show.sync="modelMultipleUpdate.show"
     ></multipleUpdateTable>
     <!--复制-->
-    <copyModelInfo :show.sync="modelCopyInfo.show" :itemInfo="modelCopyInfo.item" @copySuccess="copySuccess"></copyModelInfo>
+    <copyModelInfo
+      :show.sync="modelCopyInfo.show"
+      :itemInfo="modelCopyInfo.item"
+      @copySuccess="copySuccess"
+    ></copyModelInfo>
     <!--采购备注-->
     <el-dialog
       title="采购备注"
@@ -635,11 +638,26 @@ import { getCustomerList } from "@/api/system/customer";
 import { listCountry } from "@/api/product/country"; //国家
 import { listUser } from "@/api/system/user";
 import { listShippingMethodApi } from "@/api/pub/pubApi"; // 发货渠道
-import { quotationPage, quotationPurchaseNoteById,quotationImagesById, purchaseNoteUpdate } from "@/api/productLib/quotation"; // 报价接口
+import {
+  quotationPage,
+  quotationPurchaseNoteById,
+  quotationImagesById,
+  purchaseNoteUpdate
+} from "@/api/productLib/quotation"; // 报价接口
 
 export default {
   name: "Quotation",
   computed: {
+    quotationStatusText() {
+      return status => {
+        const statusMap = {
+          0: "待报价",
+          1: "待确认",
+          2: "已报价"
+        };
+        return statusMap[status] || "未知状态";
+      };
+    }
   },
   components: {
     editableCell,
@@ -651,7 +669,7 @@ export default {
   props: {},
   data() {
     return {
-      popoverContent: '',// 鼠标悬停采购备注显示的内容
+      popoverContent: "", // 鼠标悬停采购备注显示的内容
       loading: false,
       activeName: "3", //报价单tabs选中状态
       tabsMenus: [
@@ -675,7 +693,7 @@ export default {
         productCate: "", // 商品种类
         productAttr: "", // 产品属性
         shippingChannel: "", // 发货方式
-        image:""
+        image: ""
       },
       pageSizes: [30, 50, 100],
       total: 0,
@@ -705,6 +723,7 @@ export default {
         "quantity",
         "productNameEn",
         "volume",
+        "weight",
         "packingMethodPicUrl",
         "productFee",
         "customizeFee",
@@ -712,8 +731,8 @@ export default {
         "quotationBy",
         "createBy",
         "modifyBy",
-        "note"
-
+        "note",
+        "packingFee",
       ], // 合并单元格列
       quotationList: [], // 报价单列表
       modalImportUpdated: {
@@ -967,14 +986,14 @@ export default {
     },
     getList() {
       const params = { ...this.queryParams };
-      for(const key in params) {
-        if(params[key] === '') {
-          delete params[key]
+      for (const key in params) {
+        if (params[key] === "") {
+          delete params[key];
         }
       }
       this.loading = true;
-      console.log(params,'souso ');
-      quotationPage(params).then((res) => {
+      console.log(params, "souso ");
+      quotationPage(params).then(res => {
         this.loading = false;
         this.quotationList = res.data.records;
         this.total = parseInt(res.data.total);
@@ -1082,19 +1101,18 @@ export default {
         this.modelSaleInfo.form.cusPurchaseNote = "";
       } else {
         // todo: 提交表单
-        if(!this.modelSaleInfo.form.cusPurchaseNote){
-          this.$message.warning('请输入售后备注');
-          return
+        if (!this.modelSaleInfo.form.cusPurchaseNote) {
+          this.$message.warning("请输入售后备注");
+          return;
         }
         this.modelSaleInfo.form.cusId = this.tableItemInfo.cusId;
         this.modelSaleInfo.form.id = this.tableItemInfo.id;
-        purchaseNoteUpdate(this.modelSaleInfo.form).then(res=>{
-          this.$message.success('售后备注修改成功');
+        purchaseNoteUpdate(this.modelSaleInfo.form).then(res => {
+          this.$message.success("售后备注修改成功");
           this.modelSaleInfo.show = false;
           this.modelSaleInfo.form.cusPurchaseNote = "";
           this.handleQuery();
-        })
-
+        });
       }
     },
     // 高度计算
@@ -1187,12 +1205,10 @@ export default {
     multiImgList(item, index) {
       let doms = `imgViewRef${index}`;
       let _this = this;
-      quotationImagesById(item.id).then(res=>{
-       this.modelImgListInfo.srcList = res.data || [];
+      quotationImagesById(item.id).then(res => {
+        this.modelImgListInfo.srcList = res.data || [];
         eval("_this.$refs." + doms).$el.childNodes[0].click();
-      })
-
-
+      });
     },
     handleCloseImgList() {
       this.modelImgListInfo.show = false;
@@ -1201,21 +1217,21 @@ export default {
       // console.log(info);
     },
     // 采购备注
-    handleHoverPopver(item){
-      quotationPurchaseNoteById(item.cusId).then(res=>{
-        if(res.data){
+    handleHoverPopver(item) {
+      quotationPurchaseNoteById(item.cusId).then(res => {
+        if (res.data) {
           this.popoverContent = res.data.purchaseNote;
-        }else {
-          this.popoverContent = '暂无信息';
+        } else {
+          this.popoverContent = "暂无信息";
         }
-      })
+      });
     },
     // 复制回调查询
-    copySuccess(isFlag){
-      if(isFlag){
-        this.handleQuery()
+    copySuccess(isFlag) {
+      if (isFlag) {
+        this.handleQuery();
       }
-    },
+    }
   }
 };
 </script>
