@@ -263,6 +263,7 @@
       highlight-selection-row
       border
       ref="mainTableRef"
+      class="mainTable"
       :span-method="params => arraySpanMethod(params, quotationList)"
       @selection-change="handleSelectionChange"
     >
@@ -429,8 +430,19 @@
         label="产品费"
         align="center"
         prop="productFee"
-        show-overflow-tooltip
-      />
+        width="220"
+      >
+        <template slot-scope="scope">
+          <p>{{ scope.row.productFee }}</p>
+          <p>
+            {{ scope.row.productPrice }} * (1 +
+            {{ scope.row.productFeeProfitRate }} % ) /
+            {{ scope.row.exchangeRate }}
+          </p>
+          <p>{{ scope.row.productFeeProfitRate }} %</p>
+          <p></p>
+        </template>
+      </el-table-column>
       <el-table-column
         label="打包费"
         align="center"
@@ -478,8 +490,18 @@
         label="运费"
         align="center"
         prop="shippingFee"
-        show-overflow-tooltip
+        width="220"
       >
+        <template slot-scope="scope">
+          <p>{{ scope.row.shippingFee }}</p>
+          <p>
+            {{ scope.row.shippingFeeOriginal }} * (1 +
+            {{ scope.row.shippingFeeProfitRate }} % ) /
+            {{ scope.row.exchangeRate }}
+          </p>
+          <p>{{ scope.row.shippingFeeProfitRate }} %</p>
+          <p></p>
+        </template>
       </el-table-column>
       <el-table-column
         label="总费用"
@@ -653,7 +675,7 @@ export default {
       return status => {
         const statusMap = {
           0: "待报价",
-          1: "待确认",
+          1: "待BS确认",
           2: "已报价"
         };
         return statusMap[status] || "未知状态";
@@ -733,7 +755,7 @@ export default {
         "createBy",
         "modifyBy",
         "note",
-        "packingFee",
+        "packingFee"
       ], // 合并单元格列
       quotationList: [], // 报价单列表
       modalImportUpdated: {
@@ -1273,5 +1295,11 @@ export default {
   width: 100px;
   display: inline-block;
   text-align: right;
+}
+.mainTable {
+  p {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
 }
 </style>
