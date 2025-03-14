@@ -240,7 +240,6 @@
           />
         </el-select>
       </el-form-item>
-
       <el-form-item
         label-width="100px"
         label="结算类型"
