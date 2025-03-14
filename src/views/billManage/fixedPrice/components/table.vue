@@ -49,7 +49,7 @@
       <el-table-column label="客户" prop="cusName" min-width="140px" show-overflow-tooltip>
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.cusName }}</p>
-          <el-popover
+          <!-- <el-popover
             placement="top-start"
             popper-class="poperbox"
             trigger="hover"
@@ -58,7 +58,7 @@
               {{ popoverContent  }}
             </template>
             <el-button type="text" slot="reference">采购备注</el-button>
-          </el-popover>
+          </el-popover> -->
         </template>
       </el-table-column>
       <el-table-column label="客户平均利润率" align="center" prop="totalCost" width="140">

@@ -430,7 +430,7 @@
       >
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.cusCode }}</p>
-          <p class="pd0-mg0">
+          <!-- <p class="pd0-mg0">
             <el-popover
               placement="top-start"
               popper-class="poperbox"
@@ -442,7 +442,7 @@
               </template>
               <el-button type="text" slot="reference">采购备注</el-button>
             </el-popover>
-          </p>
+          </p> -->
         </template>
       </el-table-column>
       <el-table-column
