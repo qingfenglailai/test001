@@ -221,7 +221,7 @@
                 ></el-input></template
             ></el-table-column>
             <el-table-column
-              label="系统结算情况"
+              label="订单下载"
               align="center"
               prop="balanceStatus"
               width="130"

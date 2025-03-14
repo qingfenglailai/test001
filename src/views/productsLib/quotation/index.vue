@@ -378,7 +378,13 @@
         align="center"
         prop="productNameEn"
         width="160"
-      />
+      ><template slot-scope="scope">
+          <editableCell
+            :inputValue="scope.row.productNameEn"
+            @hdBlur="handleTbRowsBlur($event, scope.row, 'productNameEn')"
+          ></editableCell>
+        </template>
+      </el-table-column>
       <el-table-column
         label="产品属性/尺寸"
         align="center"
@@ -1114,6 +1120,7 @@ export default {
     },
     // 单元格编辑失焦事件
     handleTbRowsBlur(info, row, key) {
+      row[key] = info
       console.log(info, row, key);
     },
     //售后备注的表单提交取消
