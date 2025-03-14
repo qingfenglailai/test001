@@ -52,3 +52,27 @@ export function quotationImport(data) {
     data
   });
 }
+// 批量更新
+export function batchUpdate(data) {
+  return request({
+    url: "/admin/quotation/batchUpdate",
+    method: "post",
+    data
+  });
+}
+// 批量删除
+export function batchDel(data) {
+  return request({
+    url: "/admin/quotation/batchDel",
+    method: "post",
+    data
+  });
+}
+// 推送BS确认
+export function bsConfirm(data) {
+  return request({
+    url: "/admin/quotation/bsConfirm",
+    method: "post",
+    data
+  });
+}

@@ -670,7 +670,8 @@ import {
   quotationPage,
   quotationPurchaseNoteById,
   quotationImagesById,
-  purchaseNoteUpdate
+  purchaseNoteUpdate,
+  batchDel
 } from "@/api/productLib/quotation"; // 报价接口
 
 export default {
@@ -1070,7 +1071,32 @@ export default {
         case "3": //导出客户报价
           break;
         case "4": //删除报价
-          console.log(this.multipleSelection);
+          let isEmtMultiple = true;
+          if(this.multipleSelection.length > 0){
+            isEmtMultiple = false;
+          }
+          if(isEmtMultiple){
+            this.$message.warning('请先选择报价单');
+            return;
+          }
+          this.$confirm('确定要删除此报价单吗?', '提示', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            type: 'warning'
+          }).then(() => {
+            let ids = this.multipleSelection.map(e=> e.id);
+            batchDel({ids: ids}).then(res => {
+              this.$message.success('删除成功');
+              this.handleQuery();
+            })
+
+          }).catch(() => {
+            this.$message({
+              type: 'info',
+              message: '已取消删除'
+            });
+          });
+
           break;
         case "5": //推送给BS确认
           break;
@@ -1083,6 +1109,8 @@ export default {
           return;
       }
     },
+
+
     // tabs切换
     handleTabsClick(info) {
       this.activeName = info.name;
