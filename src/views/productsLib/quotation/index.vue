@@ -1111,15 +1111,15 @@ export default {
               delete params[key];
             }
           }
-          const excludeFields = ["current", "size"];
+          const excludeFields = ["current", "size","queryType"];
           const result = this.checkRequiredFields(params, excludeFields);
-          console.log(this.multipleSelection.length == 0 && !result,'yanjing ');
           if (this.multipleSelection.length == 0 && !result) {
             this.$message.warning("请选择要推送BS的订单");
             return;
           } else {
             const ids = this.multipleSelection.map(e => e.id);
             const bsConfirmParams = this.multipleSelection == "" ? params : { ids: ids };
+            console.log(bsConfirmParams,'推送BS ');
             bsConfirm(bsConfirmParams).then(res => {
               this.$message.success("推送成功!");
               this.handleQuery();
