@@ -17,7 +17,6 @@
           multiple
           filterable
           size="small"
-          @change="handleQuery"
         >
           <el-option
             v-for="item in merchantOptions"
@@ -378,7 +377,7 @@
         align="center"
         prop="productNameEn"
         width="160"
-      ><template slot-scope="scope">
+        ><template slot-scope="scope">
           <editableCell
             :inputValue="scope.row.productNameEn"
             @hdBlur="handleTbRowsBlur($event, scope.row, 'productNameEn')"
@@ -671,7 +670,9 @@ import {
   quotationPurchaseNoteById,
   quotationImagesById,
   purchaseNoteUpdate,
-  batchDel
+  batchDel,
+  bsConfirm,
+  batchUpdate
 } from "@/api/productLib/quotation"; // 报价接口
 
 export default {
@@ -1021,7 +1022,6 @@ export default {
         }
       }
       this.loading = true;
-      console.log(params, "souso ");
       quotationPage(params).then(res => {
         this.loading = false;
         this.quotationList = res.data.records;
@@ -1037,6 +1037,8 @@ export default {
     },
     // 重置搜索
     resetQuery() {
+      this.queryParams = this._.cloneDeep(this.cloneQueryParams);
+      this.handleQuery();
       this.resetPageHeight();
     },
     // 展开高级搜索
@@ -1072,33 +1074,53 @@ export default {
           break;
         case "4": //删除报价
           let isEmtMultiple = true;
-          if(this.multipleSelection.length > 0){
+          if (this.multipleSelection.length > 0) {
             isEmtMultiple = false;
           }
-          if(isEmtMultiple){
-            this.$message.warning('请先选择报价单');
+          if (isEmtMultiple) {
+            this.$message.warning("请先选择报价单");
             return;
           }
-          this.$confirm('确定要删除此报价单吗?', '提示', {
-            confirmButtonText: '确定',
-            cancelButtonText: '取消',
-            type: 'warning'
-          }).then(() => {
-            let ids = this.multipleSelection.map(e=> e.id);
-            batchDel({ids: ids}).then(res => {
-              this.$message.success('删除成功');
-              this.handleQuery();
+          this.$confirm("确定要删除此报价单吗?", "提示", {
+            confirmButtonText: "确定",
+            cancelButtonText: "取消",
+            type: "warning"
+          })
+            .then(() => {
+              let ids = this.multipleSelection.map(e => e.id);
+              batchDel({ ids: ids }).then(res => {
+                this.$message.success("删除成功");
+                this.handleQuery();
+              });
             })
-
-          }).catch(() => {
-            this.$message({
-              type: 'info',
-              message: '已取消删除'
+            .catch(() => {
+              this.$message({
+                type: "info",
+                message: "已取消删除"
+              });
             });
-          });
 
           break;
         case "5": //推送给BS确认
+          const params = {...this.queryParams};
+          for (const key in params) {
+            if (params[key] == "") {
+              delete params[key];
+            }
+          }
+          const excludeFields = ["current", "size"];
+          const result = this.checkRequiredFields(params, excludeFields);
+          console.log(params,'给我睁大眼睛看看1');
+          console.log(result,'给我睁大眼睛看看2');
+          console.log(this.multipleSelection.length == 0 && !result,'yanjing ');
+          
+          
+          // if (this.multipleSelection.length == 0 && !result) {
+          //   this.$message.warning("请选择要推送BS的订单");
+          //   return;
+          // } else {
+          //   console.log('hhhhhhhh吃饭么');
+          // }
           break;
         case "6": //批量修改
           this.modelMultipleUpdate.show = true;
@@ -1109,7 +1131,6 @@ export default {
           return;
       }
     },
-
 
     // tabs切换
     handleTabsClick(info) {
@@ -1148,7 +1169,7 @@ export default {
     },
     // 单元格编辑失焦事件
     handleTbRowsBlur(info, row, key) {
-      row[key] = info
+      row[key] = info;
       console.log(info, row, key);
     },
     //售后备注的表单提交取消
