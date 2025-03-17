@@ -228,7 +228,7 @@
               :show-overflow-tooltip="true"
             >
               <template slot-scope="{ row }">
-                {{ row.balanceStatus == "0" ? "结算中" : "已完成" }}
+                {{ row.balanceStatus == "" ? "" :  (row.balanceStatus == "0" ? "结算中" : "已完成") }}
               </template>
             </el-table-column>
             <el-table-column
@@ -415,6 +415,7 @@
           opDate: this.queryParams.opDate,
           financeConfirmFlag: false,
           opConfirmFlag: false,
+          balanceStatus: '',
           cusCode: "",
           orders: "",
           remark1: "",
