@@ -89,13 +89,13 @@
           v-model="formData.shippingChannel"
           class="width100"
           clearable
-          placeholder="请选择"
+          placeholder="请选择发货方式"
         >
           <el-option
             v-for="item in shippingChannelOption"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
+            :key="item.id"
+            :label="item.smNameCn + '(' + item.smCode + ')'"
+            :value="item.smCode"
           >
           </el-option>
         </el-select>
@@ -119,6 +119,8 @@
   </el-dialog>
 </template>
 <script>
+import { listShippingMethodApi } from "@/api/pub/pubApi";
+
 export default {
   name: "multipleUpdateTable",
   props: {
@@ -166,6 +168,7 @@ export default {
         this.resetModelForm();
       } else {
         this.getPackingMethod(); // 获取打包方式字典
+        this.getShipMethodOptions(); // 获取发货方式
       }
     }
   },
@@ -186,11 +189,17 @@ export default {
     },
     // 获取打包方式字典
     getPackingMethod() {
-      if (!this.packingMethodOption.length) { // 避免重复请求
-      this.getDicts("packing_method").then(res => {
-        this.packingMethodOption = res.data;
+      if (!this.packingMethodOption.length) {
+        this.getDicts("packing_method").then(res => {
+          this.packingMethodOption = res.data;
+        });
+      }
+    },
+    // 获取发货方式列表
+    getShipMethodOptions() {
+      listShippingMethodApi().then(res => {
+        this.shippingChannelOption = res.data;
       });
-    }
     }
   }
 };
