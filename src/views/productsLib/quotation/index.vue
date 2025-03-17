@@ -623,6 +623,7 @@
     <!-- 批量修改-->
     <multipleUpdateTable
       :show.sync="modelMultipleUpdate.show"
+      @saveUpdate="mulUpdateSave"
     ></multipleUpdateTable>
     <!--复制-->
     <copyModelInfo
@@ -779,7 +780,8 @@ export default {
         show: false
       }, // 导入更新报价弹窗
       modelMultipleUpdate: {
-        show: false
+        show: false,
+        formInfo: null
       }, // 批量更新报价弹窗
       modelCopyInfo: {
         show: false,
@@ -1138,7 +1140,7 @@ export default {
             }).then(() => {
               const ids = this.multipleSelection.map(e => e.id);
               const bsConfirmParams =
-                this.multipleSelection == "" ? params : { ids: ids };
+              this.multipleSelection.length === 0 ? params : { ids: ids };
               bsConfirm(bsConfirmParams).then(res => {
                 this.$message.success("推送成功!");
                 this.handleQuery();
@@ -1159,8 +1161,10 @@ export default {
             this.$message.warning("请选择条件或者勾选数据后再修改");
             return;
           } else {
+            const mulids = this.multipleSelection.map(e => e.id);
+            const mulcofirmParams = this.multipleSelection.length === 0 ? mulparams : { ids: mulids };
             this.modelMultipleUpdate.show = true;
-            
+            this.modelMultipleUpdate.formInfo = mulcofirmParams;
           }
           break;
         case "7": //导入报价需求
@@ -1351,7 +1355,22 @@ export default {
       this.queryParams.nameKeys = data.replace(/[，\n]/g, ",");
       this.handleQuery();
       this.mulSearchDialogData.show = false;
-    }
+    },
+    // 保存批量更新报价
+    mulUpdateSave(data) {
+      const mulparams = {
+        item: data,
+        query: this.modelMultipleUpdate.formInfo
+      }
+      console.log(mulparams,'批量修改参数');
+      
+      batchUpdate(mulparams).then(res => {
+        this.$message.success("批量更新成功");
+        this.modelMultipleUpdate.show = false;
+        this.modelMultipleUpdate.formInfo = null
+        this.handleQuery();
+      })
+    },
   }
 };
 </script>

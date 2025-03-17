@@ -17,25 +17,28 @@
     >
       <el-form-item label="产品费">
         <el-input
-          type="number"
           class="no-spinner"
-          v-model.number="formData.productFee"
+          clearable
+          @input="handleInput($event, 'productFee')"
+          v-model="formData.productFee"
         ></el-input>
       </el-form-item>
       <el-form-item label="产品利润率">
         <el-input
-          type="number"
           class="no-spinner"
-          v-model.number="formData.productFeeProfitRate"
+          clearable
+          @input="handleInput($event, 'productFeeProfitRate')"
+          v-model="formData.productFeeProfitRate"
         >
           <template slot="append">%</template>
         </el-input>
       </el-form-item>
       <el-form-item label="打包费">
         <el-input
-          type="number"
           class="no-spinner"
-          v-model.number="formData.packingFee"
+          clearable
+          @input="handleInput($event, 'packingFee')"
+          v-model="formData.packingFee"
         ></el-input>
       </el-form-item>
       <el-form-item label="打包方式">
@@ -56,30 +59,34 @@
       </el-form-item>
       <el-form-item label="定制费">
         <el-input
-          type="number"
           class="no-spinner"
-          v-model.number="formData.customizeFee"
+          clearable
+          @input="handleInput($event, 'customizeFee')"
+          v-model="formData.customizeFee"
         ></el-input>
       </el-form-item>
       <el-form-item label="税费">
         <el-input
-          type="number"
           class="no-spinner"
-          v-model.number="formData.tax"
+          clearable
+          @input="handleInput($event, 'tax')"
+          v-model="formData.tax"
         ></el-input>
       </el-form-item>
       <el-form-item label="申报金额">
         <el-input
-          type="number"
           class="no-spinner"
-          v-model.number="formData.declaredPrice"
+          clearable
+          @input="handleInput($event, 'declaredPrice')"
+          v-model="formData.declaredPrice"
         ></el-input>
       </el-form-item>
       <el-form-item label="运费利润率">
         <el-input
-          type="number"
           class="no-spinner"
-          v-model.number="formData.ratehhhhh"
+          clearable
+          @input="handleInput($event, 'ratehhhhh')"
+          v-model="formData.ratehhhhh"
         >
           <template slot="append">%</template>
         </el-input>
@@ -102,9 +109,10 @@
       </el-form-item>
       <el-form-item label="发货时效">
         <el-input
-          type="number"
           class="no-spinner"
-          v-model.number="formData.shippingTimeliness"
+          clearable
+          @input="handleInput($event, 'shippingTimeliness')"
+          v-model="formData.shippingTimeliness"
         >
           <template slot="append">小时（h）</template>
         </el-input>
@@ -120,6 +128,7 @@
 </template>
 <script>
 import { listShippingMethodApi } from "@/api/pub/pubApi";
+// import { batchUpdate } from "@/api/productsLib/quotation";
 
 export default {
   name: "multipleUpdateTable",
@@ -140,7 +149,7 @@ export default {
     width: {
       type: String,
       default: "600px"
-    }
+    },
   },
   data() {
     return {
@@ -174,8 +183,9 @@ export default {
   },
   methods: {
     handleSave() {
-      this.saveLoading = true;
-      this.$emit("save", this.formData);
+      // this.saveLoading = true;
+        let params = {...this.formData}
+        this.$emit("saveUpdate", params);
     },
     handleClose() {
       this.$emit("update:show", false);
@@ -200,6 +210,14 @@ export default {
       listShippingMethodApi().then(res => {
         this.shippingChannelOption = res.data;
       });
+    },
+    handleInput(value, keys) {
+      const regex = /^[0-9.]*$/;
+      if (regex.test(value)) {
+        this.formData[keys] = value;
+      } else {
+        this.formData[keys] = "";
+      }
     }
   }
 };
