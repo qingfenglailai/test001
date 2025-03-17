@@ -1119,14 +1119,14 @@ export default {
 
           break;
         case "5": //推送给BS确认
-          const params = { ...this.queryParams };
+          let params = { ...this.queryParams };
           for (const key in params) {
             if (params[key] == "") {
               delete params[key];
             }
           }
-          const excludeFields = ["current", "size", "queryType"];
-          const result = this.checkRequiredFields(params, excludeFields);
+          let excludeFields = ["current", "size", "queryType"];
+          let result = this.checkRequiredFields(params, excludeFields);
           if (this.multipleSelection.length == 0 && !result) {
             this.$message.warning("请选择要推送BS的订单");
             return;
@@ -1147,7 +1147,20 @@ export default {
           }
           break;
         case "6": //批量修改
-          this.modelMultipleUpdate.show = true;
+         const mulparams = { ...this.queryParams };
+          for (const key in mulparams) {
+            if (mulparams[key] == "") {
+              delete mulparams[key];
+            }
+          }
+          const mulExcludeFields = ["current", "size", "queryType"];
+          const mulResult = this.checkRequiredFields(mulparams, mulExcludeFields);
+          if (this.multipleSelection.length == 0 && !mulResult) {
+            this.$message.warning("请选择条件或者勾选数据后再修改");
+            return;
+          } else {
+            this.modelMultipleUpdate.show = true;
+          }
           break;
         case "7": //导入报价需求
           break;
