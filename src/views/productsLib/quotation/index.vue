@@ -1040,6 +1040,7 @@ export default {
     // 重置搜索
     resetQuery() {
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
+      this.handleCommand('1')
       this.handleQuery();
       this.resetPageHeight();
     },
