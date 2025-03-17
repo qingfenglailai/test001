@@ -609,6 +609,14 @@
       />
     </div>
 
+
+    <!-- 批量查询订单 -->
+    <MulSearchDialog
+      mulTitle="批量查询"
+      :show.sync="mulSearchDialogData.show"
+      labelText="请输入对应查询内容"
+      @save="saveMulSearch"
+    ></MulSearchDialog>
     <!--    导入更新报价-->
     <importUpdatedQuotation
       :show.sync="modalImportUpdated.show"
@@ -660,6 +668,7 @@ import searchByImg from "@/components/PageComponents/searchByImg.vue";
 import importUpdatedQuotation from "@/views/productsLib/quotation/components/importUpdatedQuotation.vue";
 import multipleUpdateTable from "@/views/productsLib/quotation/components/multipleUpdateTable.vue";
 import copyModelInfo from "@/views/productsLib/quotation/components/copyModelInfo.vue";
+import MulSearchDialog from "../../billManage/billDetails/components/mulSearchDialog.vue";
 
 import { getCustomerList } from "@/api/system/customer";
 import { listCountry } from "@/api/product/country"; //国家
@@ -694,7 +703,8 @@ export default {
     searchByImg,
     importUpdatedQuotation,
     multipleUpdateTable,
-    copyModelInfo
+    copyModelInfo,
+    MulSearchDialog
   },
   props: {},
   data() {
@@ -715,7 +725,7 @@ export default {
         current: 1,
         size: 30,
         cusCodes: "",
-        queryType: "", // 查询类型
+        queryType: "1", // 查询类型
         nameKeys: "", // 查询内容
         quotationBy: "", // 报价员
         productUrl1688: "", //  1688商品链接
@@ -792,7 +802,10 @@ export default {
         ]
       },
       isAllCountry: false, // 是否全选国家
-      isAllCountryData: [] // 全选国家数据 用于实现下拉的是否全选
+      isAllCountryData: [], // 全选国家数据 用于实现下拉的是否全选
+      mulSearchDialogData: {
+        show: false,
+      }
     };
   },
   mounted() {
@@ -1017,7 +1030,7 @@ export default {
     },
     getList() {
       const params = { ...this.queryParams };
-      
+
       for (const key in params) {
         if (params[key] === "") {
           delete params[key];
@@ -1040,7 +1053,7 @@ export default {
     // 重置搜索
     resetQuery() {
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
-      this.handleCommand('1')
+      this.handleCommand("1");
       this.handleQuery();
       this.resetPageHeight();
     },
@@ -1064,7 +1077,9 @@ export default {
       this.queryParams.queryType = command;
     },
     // 批量款式条件触发
-    mulHandleQuery() {},
+    mulHandleQuery() {
+      this.mulSearchDialogData.show = true;
+    },
     // 功能按钮通过type区分
     handleButtonByType(type) {
       switch (type) {
@@ -1105,21 +1120,22 @@ export default {
 
           break;
         case "5": //推送给BS确认
-          const params = {...this.queryParams};
+          const params = { ...this.queryParams };
           for (const key in params) {
             if (params[key] == "") {
               delete params[key];
             }
           }
-          const excludeFields = ["current", "size","queryType"];
+          const excludeFields = ["current", "size", "queryType"];
           const result = this.checkRequiredFields(params, excludeFields);
           if (this.multipleSelection.length == 0 && !result) {
             this.$message.warning("请选择要推送BS的订单");
             return;
           } else {
             const ids = this.multipleSelection.map(e => e.id);
-            const bsConfirmParams = this.multipleSelection == "" ? params : { ids: ids };
-            console.log(bsConfirmParams,'推送BS ');
+            const bsConfirmParams =
+              this.multipleSelection == "" ? params : { ids: ids };
+            console.log(bsConfirmParams, "推送BS ");
             bsConfirm(bsConfirmParams).then(res => {
               this.$message.success("推送成功!");
               this.handleQuery();
@@ -1295,8 +1311,7 @@ export default {
     handleCloseImgList() {
       this.modelImgListInfo.show = false;
     },
-    getImgBySearch(info) {
-    },
+    getImgBySearch(info) {},
     // 采购备注
     handleHoverPopver(item) {
       quotationPurchaseNoteById(item.cusId).then(res => {
@@ -1312,7 +1327,13 @@ export default {
       if (isFlag) {
         this.handleQuery();
       }
-    }
+    },
+    // 批量查询
+    saveMulSearch(data) {
+      this.queryParams.nameKeys = data.replace(/[，\n]/g, ",");
+      this.handleQuery();
+      this.mulSearchDialogData.show = false;
+    },
   }
 };
 </script>
