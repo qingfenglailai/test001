@@ -269,6 +269,7 @@
         type="selection"
         fixed="left"
         width="55"
+        prop="selection1"
       ></el-table-column>
       <el-table-column
         label="报价编号"
@@ -761,7 +762,8 @@ export default {
         "createBy",
         "modifyBy",
         "note",
-        "packingFee"
+        "packingFee",
+        "selection1"
       ], // 合并单元格列
       quotationList: [], // 报价单列表
       modalImportUpdated: {
@@ -1115,7 +1117,12 @@ export default {
             this.$message.warning("请选择要推送BS的订单");
             return;
           } else {
-            console.log(params,'hhhhhhhh吃饭么');
+            const ids = this.multipleSelection.map(e => e.id);
+            const bsConfirmParams = this.multipleSelection == "" ? params : { ids: ids };
+            bsConfirm(bsConfirmParams).then(res => {
+              this.$message.success("推送成功!");
+              this.handleQuery();
+            });
           }
           break;
         case "6": //批量修改
