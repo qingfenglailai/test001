@@ -115,7 +115,6 @@
           placeholder="请选择商品种类"
           clearable
           collapse-tags
-          multiple
           filterable
           size="small"
           @change="handleQuery"
@@ -1016,6 +1015,7 @@ export default {
     },
     getList() {
       const params = { ...this.queryParams };
+      
       for (const key in params) {
         if (params[key] === "") {
           delete params[key];
@@ -1110,17 +1110,13 @@ export default {
           }
           const excludeFields = ["current", "size"];
           const result = this.checkRequiredFields(params, excludeFields);
-          console.log(params,'给我睁大眼睛看看1');
-          console.log(result,'给我睁大眼睛看看2');
           console.log(this.multipleSelection.length == 0 && !result,'yanjing ');
-          
-          
-          // if (this.multipleSelection.length == 0 && !result) {
-          //   this.$message.warning("请选择要推送BS的订单");
-          //   return;
-          // } else {
-          //   console.log('hhhhhhhh吃饭么');
-          // }
+          if (this.multipleSelection.length == 0 && !result) {
+            this.$message.warning("请选择要推送BS的订单");
+            return;
+          } else {
+            console.log(params,'hhhhhhhh吃饭么');
+          }
           break;
         case "6": //批量修改
           this.modelMultipleUpdate.show = true;
@@ -1292,7 +1288,6 @@ export default {
       this.modelImgListInfo.show = false;
     },
     getImgBySearch(info) {
-      // console.log(info);
     },
     // 采购备注
     handleHoverPopver(item) {
