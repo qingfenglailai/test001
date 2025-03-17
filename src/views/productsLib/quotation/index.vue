@@ -1160,6 +1160,7 @@ export default {
             return;
           } else {
             this.modelMultipleUpdate.show = true;
+            
           }
           break;
         case "7": //导入报价需求

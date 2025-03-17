@@ -17,22 +17,22 @@
     >
       <el-form-item label="产品费">
         <el-input type="number" class="no-spinner"
-          v-model.number="formData.productCost"></el-input>
+          v-model.number="formData.productFee"></el-input>
       </el-form-item>
       <el-form-item label="产品利润率">
         <el-input type="number" class="no-spinner"
-                  v-model.number="formData.shippingCostProfitRate">
+                  v-model.number="formData.productFeeProfitRate">
           <template slot="append">%</template>
         </el-input>
       </el-form-item>
       <el-form-item label="打包费">
         <el-input type="number" class="no-spinner"
-                  v-model.number="formData.packingCost"></el-input>
+                  v-model.number="formData.packingFee"></el-input>
       </el-form-item>
       <el-form-item label="打包方式">
-        <el-select v-model="formData.packingType" class="width100" clearable placeholder="请选择">
+        <el-select v-model="formData.packingMethod" class="width100" clearable placeholder="请选择">
           <el-option
-            v-for="item in packingTypeOption"
+            v-for="item in packingMethodOption"
             :key="item.value"
             :label="item.label"
             :value="item.value">
@@ -41,7 +41,7 @@
       </el-form-item>
       <el-form-item label="定制费">
         <el-input type="number" class="no-spinner"
-                  v-model.number="formData.customizedCost"></el-input>
+                  v-model.number="formData.customizeFee"></el-input>
       </el-form-item>
       <el-form-item label="税费">
         <el-input type="number" class="no-spinner"
@@ -49,18 +49,18 @@
       </el-form-item>
       <el-form-item label="申报金额">
         <el-input type="number" class="no-spinner"
-                  v-model.number="formData.submitMoney"></el-input>
+                  v-model.number="formData.declaredPrice"></el-input>
       </el-form-item>
       <el-form-item label="运费利润率">
         <el-input type="number" class="no-spinner"
-                  v-model.number="formData.rate">
+                  v-model.number="formData.ratehhhhh">
           <template slot="append">%</template>
         </el-input>
       </el-form-item>
       <el-form-item label="发货方式">
-        <el-select v-model="formData.shippingMethods" class="width100" clearable placeholder="请选择">
+        <el-select v-model="formData.shippingChannel" class="width100" clearable placeholder="请选择">
           <el-option
-            v-for="item in shippingMethodsOption"
+            v-for="item in shippingChannelOption"
             :key="item.value"
             :label="item.label"
             :value="item.value">
@@ -69,7 +69,7 @@
       </el-form-item>
       <el-form-item label="发货时效">
         <el-input type="number" class="no-spinner"
-                  v-model.number="formData.shippingMethodsSx">
+                  v-model.number="formData.shippingTimeliness">
           <template slot="append">小时（h）</template>
         </el-input>
       </el-form-item>
@@ -107,20 +107,20 @@ export default {
     return {
       saveLoading: false,
       formData:{
-        productCost: '', // 产品费
-        shippingCostProfitRate: '', // 产品利润率
-        packingCost: '', // 包装费
-        customizedCost: '', // 定制费
-        packingType: '', // 打包方式
+        productFee: '', // 产品费
+        productFeeProfitRate: '', // 产品利润率
+        packingFee: '', // 包装费
+        customizeFee: '', // 定制费
+        packingMethod: '', // 打包方式
         tax: '', // 税费
-        submitMoney: '', // 申报金额
-        rate: '', // 运费利润率
-        shippingMethods: '', // 发货方式
-        shippingMethodsSx: '', // 发货时效
+        declaredPrice: '', // 申报金额
+        ratehhhhh: '', // 运费利润率
+        shippingChannel: '', // 发货方式
+        shippingTimeliness: '', // 发货时效
       },
       rules:{},
-      packingTypeOption: [], // 打包方式option
-      shippingMethodsOption: [], // 发货方式option
+      packingMethodOption: [], // 打包方式option
+      shippingChannelOption: [], // 发货方式option
     }
   },
   watch: {
