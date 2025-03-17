@@ -609,7 +609,6 @@
       />
     </div>
 
-
     <!-- 批量查询订单 -->
     <MulSearchDialog
       mulTitle="批量查询"
@@ -804,7 +803,7 @@ export default {
       isAllCountry: false, // 是否全选国家
       isAllCountryData: [], // 全选国家数据 用于实现下拉的是否全选
       mulSearchDialogData: {
-        show: false,
+        show: false
       }
     };
   },
@@ -1132,13 +1131,18 @@ export default {
             this.$message.warning("请选择要推送BS的订单");
             return;
           } else {
-            const ids = this.multipleSelection.map(e => e.id);
-            const bsConfirmParams =
-              this.multipleSelection == "" ? params : { ids: ids };
-            console.log(bsConfirmParams, "推送BS ");
-            bsConfirm(bsConfirmParams).then(res => {
-              this.$message.success("推送成功!");
-              this.handleQuery();
+            this.$confirm("确定要将所选择的推送BS确认吗？", "提示", {
+              confirmButtonText: "确定",
+              cancelButtonText: "取消",
+              type: "warning"
+            }).then(() => {
+              const ids = this.multipleSelection.map(e => e.id);
+              const bsConfirmParams =
+                this.multipleSelection == "" ? params : { ids: ids };
+              bsConfirm(bsConfirmParams).then(res => {
+                this.$message.success("推送成功!");
+                this.handleQuery();
+              });
             });
           }
           break;
@@ -1333,7 +1337,7 @@ export default {
       this.queryParams.nameKeys = data.replace(/[，\n]/g, ",");
       this.handleQuery();
       this.mulSearchDialogData.show = false;
-    },
+    }
   }
 };
 </script>
