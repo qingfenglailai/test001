@@ -403,7 +403,11 @@
         show-overflow-tooltip
       >
         <template slot-scope="scope">
-          <p>{{ scope.row.volume }}</p>
+          <!-- <p>{{ scope.row.volume }}</p> -->
+          <editableCell
+            :inputValue="scope.row.volume"
+            @hdBlur="handleTbRowsBlur($event, scope.row, 'volume')"
+          ></editableCell>
           <p>{{ scope.row.volumeFinal }}</p>
         </template>
       </el-table-column>
@@ -415,7 +419,11 @@
         show-overflow-tooltip
       >
         <template slot-scope="scope">
-          <p>{{ scope.row.weight }}</p>
+          <!-- <p>{{ scope.row.weight }}</p> -->
+          <editableCell
+            :inputValue="scope.row.weight"
+            @hdBlur="handleTbRowsBlur($event, scope.row, 'weight')"
+          ></editableCell>
           <p>{{ scope.row.weightFinal }}</p>
         </template>
       </el-table-column>
@@ -438,13 +446,23 @@
         width="220"
       >
         <template slot-scope="scope">
-          <p>{{ scope.row.productFee }}</p>
+          <!-- <p>{{ scope.row.productFee }}</p> -->
+          <editableCell
+            :inputValue="scope.row.productFee"
+            @hdBlur="handleTbRowsBlur($event, scope.row, 'productFee')"
+          ></editableCell>
           <p>
             {{ scope.row.productPrice }} * (1 +
             {{ scope.row.productFeeProfitRate }} % ) /
             {{ scope.row.exchangeRate }}
           </p>
-          <p>{{ scope.row.productFeeProfitRate }} %</p>
+          <!-- <p>{{ scope.row.productFeeProfitRate }} %</p> -->
+          <editableCell
+            :inputValue="scope.row.productFeeProfitRate"
+            @hdBlur="
+              handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')
+            "
+          ></editableCell>
           <p></p>
         </template>
       </el-table-column>
@@ -498,13 +516,23 @@
         width="220"
       >
         <template slot-scope="scope">
-          <p>{{ scope.row.shippingFee }}</p>
+          <!-- <p>{{ scope.row.shippingFee }}</p> -->
+          <editableCell
+            :inputValue="scope.row.shippingFee"
+            @hdBlur="handleTbRowsBlur($event, scope.row, 'shippingFee')"
+          ></editableCell>
           <p>
             {{ scope.row.shippingFeeOriginal }} * (1 +
             {{ scope.row.shippingFeeProfitRate }} % ) /
             {{ scope.row.exchangeRate }}
           </p>
-          <p>{{ scope.row.shippingFeeProfitRate }} %</p>
+          <!-- <p>{{ scope.row.shippingFeeProfitRate }} %</p> -->
+          <editableCell
+            :inputValue="scope.row.shippingFeeProfitRate"
+            @hdBlur="
+              handleTbRowsBlur($event, scope.row, 'shippingFeeProfitRate')
+            "
+          ></editableCell>
           <p></p>
         </template>
       </el-table-column>
@@ -1141,7 +1169,7 @@ export default {
             }).then(() => {
               const ids = this.multipleSelection.map(e => e.id);
               const bsConfirmParams =
-              this.multipleSelection.length === 0 ? params : { ids: ids };
+                this.multipleSelection.length === 0 ? params : { ids: ids };
               bsConfirm(bsConfirmParams).then(res => {
                 this.$message.success("推送成功!");
                 this.handleQuery();
@@ -1150,20 +1178,24 @@ export default {
           }
           break;
         case "6": //批量修改
-         const mulparams = { ...this.queryParams };
+          const mulparams = { ...this.queryParams };
           for (const key in mulparams) {
             if (mulparams[key] == "") {
               delete mulparams[key];
             }
           }
           const mulExcludeFields = ["current", "size", "queryType"];
-          const mulResult = this.checkRequiredFields(mulparams, mulExcludeFields);
+          const mulResult = this.checkRequiredFields(
+            mulparams,
+            mulExcludeFields
+          );
           if (this.multipleSelection.length == 0 && !mulResult) {
             this.$message.warning("请选择条件或者勾选数据后再修改");
             return;
           } else {
             const mulids = this.multipleSelection.map(e => e.id);
-            const mulcofirmParams = this.multipleSelection.length === 0 ? mulparams : { ids: mulids };
+            const mulcofirmParams =
+              this.multipleSelection.length === 0 ? mulparams : { ids: mulids };
             this.modelMultipleUpdate.show = true;
             this.modelMultipleUpdate.formInfo = mulcofirmParams;
           }
@@ -1213,7 +1245,10 @@ export default {
     // 单元格编辑失焦事件
     handleTbRowsBlur(info, row, key) {
       row[key] = info;
-      console.log(info, row, key);
+      console.log(row);
+      updateSingle(row).then(() => {
+        this.$message.success("编辑成功");
+      });
     },
     //售后备注的表单提交取消
     handleModeFormOperate(type) {
@@ -1362,16 +1397,16 @@ export default {
       const mulparams = {
         item: data,
         query: this.modelMultipleUpdate.formInfo
-      }
-      console.log(mulparams,'批量修改参数');
-      
+      };
+      console.log(mulparams, "批量修改参数");
+
       batchUpdate(mulparams).then(res => {
         this.$message.success("批量更新成功");
         this.modelMultipleUpdate.show = false;
-        this.modelMultipleUpdate.formInfo = null
+        this.modelMultipleUpdate.formInfo = null;
         this.handleQuery();
-      })
-    },
+      });
+    }
   }
 };
 </script>
