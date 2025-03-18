@@ -681,7 +681,8 @@ import {
   purchaseNoteUpdate,
   batchDel,
   bsConfirm,
-  batchUpdate
+  batchUpdate,
+  updateSingle
 } from "@/api/productLib/quotation"; // 报价接口
 
 export default {

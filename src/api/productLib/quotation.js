@@ -76,3 +76,12 @@ export function bsConfirm(data) {
     data
   });
 }
+
+// 列表编辑
+export function updateSingle(data) {
+  return request({
+    url: "/admin/quotation/updateSingle",
+    method: "post",
+    data
+  });
+}
