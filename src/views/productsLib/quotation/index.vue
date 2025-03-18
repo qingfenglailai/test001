@@ -723,7 +723,7 @@ export default {
       cloneQueryParams: {}, // 深拷贝查询参数
       queryParams: {
         current: 1,
-        size: 30,
+        size: 20,
         cusCodes: "",
         queryType: "1", // 查询类型
         nameKeys: "", // 查询内容
@@ -735,7 +735,7 @@ export default {
         shippingChannel: "", // 发货方式
         image: ""
       },
-      pageSizes: [30, 50, 100],
+      pageSizes: [20, 30, 50],
       total: 0,
       merchantOptions: [], // 客户列表
       quoteOptions: [], // 报价员列表

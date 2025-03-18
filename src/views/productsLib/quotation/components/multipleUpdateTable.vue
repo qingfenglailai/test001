@@ -85,8 +85,8 @@
         <el-input
           class="no-spinner"
           clearable
-          @input="handleInput($event, 'ratehhhhh')"
-          v-model="formData.ratehhhhh"
+          @input="handleInput($event, 'shippingFeeProfitRate')"
+          v-model="formData.shippingFeeProfitRate"
         >
           <template slot="append">%</template>
         </el-input>
@@ -162,7 +162,7 @@ export default {
         packingMethod: "", // 打包方式
         tax: "", // 税费
         declaredPrice: "", // 申报金额
-        ratehhhhh: "", // 运费利润率
+        shippingFeeProfitRates: "", // 运费利润率
         shippingChannel: "", // 发货方式
         shippingTimeliness: "" // 发货时效
       },

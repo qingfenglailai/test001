@@ -68,8 +68,8 @@ export default {
       valueInfo: '',
       fileList: [],
       priviewImgInfo:{
-        url: 'https://dropshipchinapro.oss-us-east-1.aliyuncs.com/2025/02/24/6e3abd6b-f45a-459b-9a2a-202fe059faf4.jpg',
-        srcList: ['https://dropshipchinapro.oss-us-east-1.aliyuncs.com/2025/02/24/6e3abd6b-f45a-459b-9a2a-202fe059faf4.jpg']
+        url: '',
+        srcList: []
       }
     }
   },
