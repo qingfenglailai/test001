@@ -1253,7 +1253,7 @@ export default {
               cancelButtonText: "取消",
               type: "warning"
             }).then(() => {
-              const ids = this.multipleSelection.map(e => e.id);
+              const ids = [...new Set(this.multipleSelection.map(e => e.id))];
               const bsConfirmParams =
                 this.multipleSelection.length === 0 ? params : { ids: ids };
               bsConfirm(bsConfirmParams).then(res => {
@@ -1279,7 +1279,7 @@ export default {
             this.$message.warning("请选择条件或者勾选数据后再修改");
             return;
           } else {
-            const mulids = this.multipleSelection.map(e => e.id);
+            const mulids = [...new Set(this.multipleSelection.map(e => e.id))];
             const mulcofirmParams =
               this.multipleSelection.length === 0 ? mulparams : { ids: mulids };
             this.modelMultipleUpdate.show = true;
