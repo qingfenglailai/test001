@@ -710,7 +710,9 @@ import {
   batchDel,
   bsConfirm,
   batchUpdate,
-  updateSingle
+  updateSingle,
+  outputFile,
+  outputForCusFile
 } from "@/api/productLib/quotation"; // 报价接口
 
 export default {
@@ -1117,8 +1119,76 @@ export default {
           this.modalImportUpdated.show = true;
           break;
         case "2": //导出报价
+          let params2 = JSON.parse(JSON.stringify(this.queryParams));
+          let isFlg = this.checkRequiredFields(params2, ["current", "size", "queryType"]);
+          let isEmtMultiple2 = true;
+          if (this.multipleSelection.length > 0) {
+            isEmtMultiple2 = false;
+            params2.ids = this.multipleSelection.map(e => e.id);
+          }
+          if(!isFlg && isEmtMultiple2){
+            this.$message.warning("请先选择报价单或填写检索条件");
+            return;
+          }
+
+          if (isEmtMultiple2) {
+            this.$message.warning("请先选择报价单");
+            return;
+          }
+          this.$confirm("确定要导出报价单吗?", "提示", {
+            confirmButtonText: "确定",
+            cancelButtonText: "取消",
+            type: "warning"
+          })
+            .then(() => {
+              let ids = this.multipleSelection.map(e => e.id);
+              outputFile({ ids: ids }).then(res => {
+                this.$message.success("导出完成");
+              });
+            })
+            .catch(() => {
+              this.$message({
+                type: "info",
+                message: "已取消操作"
+              });
+            });
+
           break;
         case "3": //导出客户报价
+          let params3 = JSON.parse(JSON.stringify(this.queryParams));
+          let isFlg2 = this.checkRequiredFields(params3, ["current", "size", "queryType"]);
+          let isEmtMultiple3 = true;
+          if (this.multipleSelection.length > 0) {
+            isEmtMultiple3 = false;
+            params3.ids = this.multipleSelection.map(e => e.id);
+          }
+          if(!isFlg2 && isEmtMultiple3){
+            this.$message.warning("请先选择报价单或填写检索条件");
+            return;
+          }
+
+          if (isEmtMultiple3) {
+            this.$message.warning("请先选择报价单");
+            return;
+          }
+          this.$confirm("确定要导出客户报价单吗?", "提示", {
+            confirmButtonText: "确定",
+            cancelButtonText: "取消",
+            type: "warning"
+          })
+            .then(() => {
+              let ids = this.multipleSelection.map(e => e.id);
+              outputForCusFile({ ids: ids }).then(res => {
+                this.$message.success("导出完成");
+              });
+            })
+            .catch(() => {
+              this.$message({
+                type: "info",
+                message: "已取消操作"
+              });
+            });
+
           break;
         case "4": //删除报价
           let isEmtMultiple = true;

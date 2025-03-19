@@ -85,3 +85,21 @@ export function updateSingle(data) {
     data
   });
 }
+
+// 导出报价内部
+export function outputFile(data) {
+  return request({
+    url: "/admin/quotation/output",
+    method: "post",
+    data
+  });
+}
+
+// 导出报价客户
+export function outputForCusFile(data) {
+  return request({
+    url: "/admin/quotation/outputForCus",
+    method: "post",
+    data
+  });
+}
