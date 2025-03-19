@@ -446,7 +446,6 @@
         width="220"
       >
         <template slot-scope="scope">
-          <!-- <p>{{ scope.row.productFee }}</p> -->
           <editableCell
             :inputValue="scope.row.productFee"
             @hdBlur="handleTbRowsBlur($event, scope.row, 'productFee')"
@@ -456,14 +455,12 @@
             {{ scope.row.productFeeProfitRate }} % ) /
             {{ scope.row.exchangeRate }}
           </p>
-          <!-- <p>{{ scope.row.productFeeProfitRate }} %</p> -->
           <editableCell
             :inputValue="scope.row.productFeeProfitRate"
             @hdBlur="
               handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')
             "
           ></editableCell>
-          <p></p>
         </template>
       </el-table-column>
       <el-table-column
@@ -491,16 +488,26 @@
         prop="countryCode"
         show-overflow-tooltip
       />
-      <el-table-column
-        label="税费"
-        align="center"
-        prop="tax"
-        show-overflow-tooltip
-      />
+      <el-table-column label="税费" align="center" prop="tax" width="180">
+        <template slot-scope="scope">
+          <editableCell
+            :inputValue="scope.row.tax"
+            @hdBlur="handleTbRowsBlur($event, scope.row, 'tax')"
+          ></editableCell>
+          <p>
+            {{ scope.row.declaredPrice }} * ({{ scope.row.taxRate }} % ) /
+            {{ scope.row.taxExchangeRate }}
+          </p>
+          <editableCell
+            :inputValue="scope.row.declaredPrice"
+            @hdBlur="handleTbRowsBlur($event, scope.row, 'declaredPrice')"
+          ></editableCell>
+        </template>
+      </el-table-column>
       <el-table-column
         label="发货渠道"
         align="center"
-        width="110"
+        width="120"
         prop="shippingChannel"
         show-overflow-tooltip
       >
@@ -765,7 +772,7 @@ export default {
         productAttr: "", // 产品属性
         shippingChannel: "", // 发货方式
         image: "",
-        status: "", // 状态
+        status: "" // 状态
       },
       pageSizes: [20, 30, 50],
       total: 0,
@@ -1121,13 +1128,17 @@ export default {
           break;
         case "2": //导出报价
           let params2 = JSON.parse(JSON.stringify(this.queryParams));
-          let isFlg = this.checkRequiredFields(params2, ["current", "size", "queryType"]);
+          let isFlg = this.checkRequiredFields(params2, [
+            "current",
+            "size",
+            "queryType"
+          ]);
           let isEmtMultiple2 = true;
           if (this.multipleSelection.length > 0) {
             isEmtMultiple2 = false;
             params2.ids = this.multipleSelection.map(e => e.id);
           }
-          if(!isFlg && isEmtMultiple2){
+          if (!isFlg && isEmtMultiple2) {
             this.$message.warning("请先选择报价单或填写检索条件");
             return;
           }
@@ -1157,13 +1168,17 @@ export default {
           break;
         case "3": //导出客户报价
           let params3 = JSON.parse(JSON.stringify(this.queryParams));
-          let isFlg2 = this.checkRequiredFields(params3, ["current", "size", "queryType"]);
+          let isFlg2 = this.checkRequiredFields(params3, [
+            "current",
+            "size",
+            "queryType"
+          ]);
           let isEmtMultiple3 = true;
           if (this.multipleSelection.length > 0) {
             isEmtMultiple3 = false;
             params3.ids = this.multipleSelection.map(e => e.id);
           }
-          if(!isFlg2 && isEmtMultiple3){
+          if (!isFlg2 && isEmtMultiple3) {
             this.$message.warning("请先选择报价单或填写检索条件");
             return;
           }
@@ -1283,7 +1298,6 @@ export default {
       this.activeName = tab.name;
       this.queryParams.status = tab.name;
       this.handleQuery();
-      
     },
     // 表格勾选
     handleSelectionChange(list) {
