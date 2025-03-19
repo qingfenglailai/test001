@@ -250,7 +250,7 @@
           v-for="(item, index) in tabsMenus"
           :key="index"
           :label="item.label"
-          :name="item.code"
+          :name="item.name"
         ></el-tab-pane>
       </el-tabs>
     </div>
@@ -740,12 +740,12 @@ export default {
     return {
       popoverContent: "", // 鼠标悬停采购备注显示的内容
       loading: false,
-      activeName: "3", //报价单tabs选中状态
+      activeName: "2", //报价单tabs选中状态
       tabsMenus: [
-        { label: "已报价", code: "3" },
-        { label: "待报价", code: "2" },
-        { label: "待BS确认", code: "1" },
-        { label: "全部", code: "0" }
+        { label: "已报价", name: "2" },
+        { label: "待报价", name: "0" },
+        { label: "待BS确认", name: "1" },
+        { label: "全部", name: "" }
       ], // 报价单tabs列表
       tableHeight: 100,
       isSeniorFlg: false, // 是否展开高级搜索
@@ -762,7 +762,8 @@ export default {
         productCate: "", // 商品种类
         productAttr: "", // 产品属性
         shippingChannel: "", // 发货方式
-        image: ""
+        image: "",
+        status: "", // 状态
       },
       pageSizes: [20, 30, 50],
       total: 0,
@@ -1208,8 +1209,11 @@ export default {
     },
 
     // tabs切换
-    handleTabsClick(info) {
-      this.activeName = info.name;
+    handleTabsClick(tab) {
+      this.activeName = tab.name;
+      this.queryParams.status = tab.name;
+      this.handleQuery();
+      
     },
     // 表格勾选
     handleSelectionChange(list) {
