@@ -77,7 +77,9 @@
       </el-form-item>
       <el-form-item label="1688链接">
         <searchByImg
+          ref="searchByImgRef"
           :input-value="queryParams.productUrl1688"
+          @inputInfo="getInputInfo"
           @imgSrcHandle="getImgBySearch"
           :placeholder="'请输入1688商品链接'"
           :is-clearable="true"
@@ -1087,6 +1089,7 @@ export default {
     // 列表查询
     handleQuery() {
       this.queryParams.current = 1;
+      this.queryParams.productUrl1688 = this.$refs.searchByImgRef.getValByInp();
       this.getList();
       this.resetPageHeight();
     },
@@ -1468,7 +1471,7 @@ export default {
     handleCloseImgList() {
       this.modelImgListInfo.show = false;
     },
-    getImgBySearch(info) {},
+
     // 采购备注
     handleHoverPopver(item) {
       quotationPurchaseNoteById(item.cusId).then(res => {
@@ -1505,6 +1508,12 @@ export default {
         this.modelMultipleUpdate.formInfo = null;
         this.handleQuery();
       });
+    },
+    // 1688input   imag
+    getImgBySearch(info) {},
+    getInputInfo(info) {
+      this.queryParams.productUrl1688 = info;
+      this.handleQuery();
     }
   }
 };

@@ -82,7 +82,9 @@ export default {
     }
   },
   methods: {
-    callbackValinfo(){},
+    callbackValinfo(){
+      this.$emit('inputInfo', this.valueInfo);
+    },
     handleRemove(){
       this.priviewImgInfo.srcList = [];
       this.priviewImgInfo.url = '';
@@ -98,7 +100,9 @@ export default {
         this.priviewImgInfo.url = file.response.data;
         this.$emit('imgSrcHandle', this.priviewImgInfo.urlsrcList);
       }
-      console.log(file, fileList);
+    },
+    getValByInp(){
+      return this.valueInfo;
     },
   }
 };
