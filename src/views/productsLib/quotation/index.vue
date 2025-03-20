@@ -1333,7 +1333,17 @@ export default {
     // 单元格编辑失焦事件
     handleTbRowsBlur(info, row, key) {
       row[key] = info;
-      console.log(row);
+      const containkey = ["styleCode", "productNameCn", "productNameEn"];
+      if (containkey.includes(key)) {
+        const updatedRows = this.quotationList.filter(
+          item => item.quotationNo === row.quotationNo
+        );
+        updatedRows.forEach(item => {
+          item[key] = info;
+        });
+        this.quotationList = [...this.quotationList, ...updatedRows];
+      }
+
       updateSingle(row).then(() => {
         this.$message.success("编辑成功");
         this.handleQuery();
