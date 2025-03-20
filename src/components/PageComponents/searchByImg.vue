@@ -76,6 +76,8 @@ export default {
   watch:{
     inputValue: {
       handler(val) {
+        console.log(val, 'val');
+        
         this.valueInfo = val;
       },
       immediate: true
@@ -101,9 +103,7 @@ export default {
         this.$emit('imgSrcHandle', this.priviewImgInfo.urlsrcList);
       }
     },
-    getValByInp(){
-      return this.valueInfo;
-    },
+
   }
 };
 </script>

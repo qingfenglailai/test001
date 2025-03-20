@@ -1089,15 +1089,19 @@ export default {
     // 列表查询
     handleQuery() {
       this.queryParams.current = 1;
-      this.queryParams.productUrl1688 = this.$refs.searchByImgRef.getValByInp();
+      if (this.$refs.searchByImgRef) {
+        this.queryParams.productUrl1688 = this.$refs.searchByImgRef.valueInfo;
+      }
       this.getList();
       this.resetPageHeight();
     },
     // 重置搜索
     resetQuery() {
-      this.queryParams = this._.cloneDeep(this.cloneQueryParams);
+      this.queryParams = this.cloneQueryParams;
       this.handleCommand("1");
-      this.handleQuery();
+      this.queryParams.productUrl1688 = "";
+      this.queryParams.current = 1;
+      this.getList();
       this.resetPageHeight();
     },
     // 展开高级搜索
