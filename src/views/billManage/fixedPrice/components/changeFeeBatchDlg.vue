@@ -25,6 +25,9 @@
             />
           </el-select>
         </el-form-item>
+        <el-form-item label="更新为最新运费模板" prop="chkUpdateTpl" label-width="170px">
+          <el-checkbox v-model="formData.chkUpdateTpl">是</el-checkbox>
+      </el-form-item>
     </el-form>
     <div slot="footer">
       <el-button type="default" size="mini" @click="close">取消</el-button>
@@ -59,7 +62,8 @@ export default {
         packingCost: "",
         customizedCost: "",
         shippingCostProfit: "",
-        smCode: ''
+        smCode: '',
+        chkUpdateTpl: false
       },
       cloneFormData: null,
       rules: {
@@ -137,11 +141,12 @@ export default {
           packingCost,
           customizedCost,
           shippingCostProfit,
-          smCode
+          smCode,
+          chkUpdateTpl
         } = this.formData;
         if(productCost === "" && packingCost === "" 
           && customizedCost === "" && shippingCostProfit === ""
-          && smCode === ""){
+          && smCode === "" && !chkUpdateTpl){
           this.$message.error("请至少输入一项修改信息！");
           return;
         }
@@ -153,6 +158,7 @@ export default {
           shippingCostProfit,
           ids: this.idList,
           smCode,
+          chkUpdateTpl,
           query: this.searchCondition
         };
 
