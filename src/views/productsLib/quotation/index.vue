@@ -1336,6 +1336,7 @@ export default {
       console.log(row);
       updateSingle(row).then(() => {
         this.$message.success("编辑成功");
+        this.handleQuery();
       });
     },
     //售后备注的表单提交取消
