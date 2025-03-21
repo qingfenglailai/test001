@@ -75,6 +75,30 @@
         <el-form-item label="重量">
           <el-input v-model="searchParams.weight" placeholder="请输入重量" size="small" @keyup.enter.native="search"></el-input>
       </el-form-item>
+      <el-form-item label="来源">
+        <el-select v-model="searchParams.source" placeholder="请选择" clearable  @change="search">
+          <el-option
+            v-for="item in sourceSel"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value">
+          </el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item>
+        <el-input size="small"
+          v-model="searchParams.profitMin" 
+          placeholder="利润率开始值"
+          style="width: 180px">
+        </el-input>
+        <span style="margin: 0 8px">~</span>
+        <el-input size="small"
+          v-model="searchParams.profitMax"
+          placeholder="利润率截止值"
+          style="width: 180px">
+        </el-input>
+        <span style="margin-left: 4px">%</span>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="search">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="reset">重置</el-button>
@@ -117,6 +141,13 @@ export default {
     return {
       isAllCountry: false, // 是否全选国家
       isAllCountryData:[], // 全选国家数据 用于实现下拉的是否全选
+      sourceSel: [{
+          value: '0',
+          label: '订单生成'
+        }, {
+          value: '1',
+          label: '导入'
+        }],
       modelDilogObject:{
         dialogVisible: false,
         width: '30%',
@@ -132,6 +163,9 @@ export default {
         dtEnd: "",
         dtBegin: "",
         shippingMethods: '',
+        source: null,
+        profitMin: null,
+        profitMax: null
       },
       shipMethodOptions:[], // 发货方式
       countryList: [],

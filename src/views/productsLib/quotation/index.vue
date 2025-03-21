@@ -77,7 +77,9 @@
       </el-form-item>
       <el-form-item label="1688链接">
         <searchByImg
+          ref="searchByImgRef"
           :input-value="queryParams.productUrl1688"
+          @inputInfo="getInputInfo"
           @imgSrcHandle="getImgBySearch"
           :placeholder="'请输入1688商品链接'"
           :is-clearable="true"
@@ -252,7 +254,7 @@
           v-for="(item, index) in tabsMenus"
           :key="index"
           :label="item.label"
-          :name="item.code"
+          :name="item.name"
         ></el-tab-pane>
       </el-tabs>
     </div>
@@ -448,7 +450,6 @@
         width="220"
       >
         <template slot-scope="scope">
-          <!-- <p>{{ scope.row.productFee }}</p> -->
           <editableCell
             :inputValue="scope.row.productFee"
             @hdBlur="handleTbRowsBlur($event, scope.row, 'productFee')"
@@ -458,14 +459,12 @@
             {{ scope.row.productFeeProfitRate }} % ) /
             {{ scope.row.exchangeRate }}
           </p>
-          <!-- <p>{{ scope.row.productFeeProfitRate }} %</p> -->
           <editableCell
             :inputValue="scope.row.productFeeProfitRate"
             @hdBlur="
               handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')
             "
           ></editableCell>
-          <p></p>
         </template>
       </el-table-column>
       <el-table-column
@@ -493,16 +492,26 @@
         prop="countryCode"
         show-overflow-tooltip
       />
-      <el-table-column
-        label="税费"
-        align="center"
-        prop="tax"
-        show-overflow-tooltip
-      />
+      <el-table-column label="税费" align="center" prop="tax" width="180">
+        <template slot-scope="scope">
+          <editableCell
+            :inputValue="scope.row.tax"
+            @hdBlur="handleTbRowsBlur($event, scope.row, 'tax')"
+          ></editableCell>
+          <p>
+            {{ scope.row.declaredPrice }} * ({{ scope.row.taxRate }} % ) /
+            {{ scope.row.taxExchangeRate }}
+          </p>
+          <editableCell
+            :inputValue="scope.row.declaredPrice"
+            @hdBlur="handleTbRowsBlur($event, scope.row, 'declaredPrice')"
+          ></editableCell>
+        </template>
+      </el-table-column>
       <el-table-column
         label="发货渠道"
         align="center"
-        width="110"
+        width="120"
         prop="shippingChannel"
         show-overflow-tooltip
       >
@@ -752,12 +761,12 @@ export default {
     return {
       popoverContent: "", // 鼠标悬停采购备注显示的内容
       loading: false,
-      activeName: "3", //报价单tabs选中状态
+      activeName: "2", //报价单tabs选中状态
       tabsMenus: [
-        { label: "已报价", code: "3" },
-        { label: "待报价", code: "2" },
-        { label: "待BS确认", code: "1" },
-        { label: "全部", code: "0" }
+        { label: "已报价", name: "2" },
+        { label: "待报价", name: "0" },
+        { label: "待BS确认", name: "1" },
+        { label: "全部", name: "" }
       ], // 报价单tabs列表
       tableHeight: 100,
       isSeniorFlg: false, // 是否展开高级搜索
@@ -774,7 +783,8 @@ export default {
         productCate: "", // 商品种类
         productAttr: "", // 产品属性
         shippingChannel: "", // 发货方式
-        image: ""
+        image: "",
+        status: "" // 状态
       },
       pageSizes: [20, 30, 50],
       total: 0,
@@ -1003,10 +1013,10 @@ export default {
 
         e.mainImgUrl = pclist.join(";");
         let pclist2 = e.mainImgUrl.split(";");
-        Promise.all(pclist2.map(url => _this.checkImage(url))).then(res => {
-          let imgPcList = res.filter(item => item);
-          _this.getImgs(imgPcList, e);
-        });
+        // Promise.all(pclist2.map(url => _this.checkImage(url))).then(res => {
+        //   let imgPcList = res.filter(item => item);
+        //   _this.getImgs(imgPcList, e);
+        // });
       });
 
     },
@@ -1109,14 +1119,19 @@ export default {
     // 列表查询
     handleQuery() {
       this.queryParams.current = 1;
+      if (this.$refs.searchByImgRef) {
+        this.queryParams.productUrl1688 = this.$refs.searchByImgRef.valueInfo;
+      }
       this.getList();
       this.resetPageHeight();
     },
     // 重置搜索
     resetQuery() {
-      this.queryParams = this._.cloneDeep(this.cloneQueryParams);
+      this.queryParams = this.cloneQueryParams;
       this.handleCommand("1");
-      this.handleQuery();
+      this.queryParams.productUrl1688 = "";
+      this.queryParams.current = 1;
+      this.getList();
       this.resetPageHeight();
     },
     // 展开高级搜索
@@ -1149,16 +1164,20 @@ export default {
           this.modalImportUpdated.show = true;
           break;
         case "2": //导出报价
-          this.exportToPDF();
-          return;
+          // this.exportToPDF();
+          // return;
           let params2 = JSON.parse(JSON.stringify(this.queryParams));
-          let isFlg = this.checkRequiredFields(params2, ["current", "size", "queryType"]);
+          let isFlg = this.checkRequiredFields(params2, [
+            "current",
+            "size",
+            "queryType"
+          ]);
           let isEmtMultiple2 = true;
           if (this.multipleSelection.length > 0) {
             isEmtMultiple2 = false;
             params2.ids = this.multipleSelection.map(e => e.id);
           }
-          if(!isFlg && isEmtMultiple2){
+          if (!isFlg && isEmtMultiple2) {
             this.$message.warning("请先选择报价单或填写检索条件");
             return;
           }
@@ -1202,13 +1221,17 @@ export default {
           break;
         case "3": //导出客户报价
           let params3 = JSON.parse(JSON.stringify(this.queryParams));
-          let isFlg2 = this.checkRequiredFields(params3, ["current", "size", "queryType"]);
+          let isFlg2 = this.checkRequiredFields(params3, [
+            "current",
+            "size",
+            "queryType"
+          ]);
           let isEmtMultiple3 = true;
           if (this.multipleSelection.length > 0) {
             isEmtMultiple3 = false;
             params3.ids = this.multipleSelection.map(e => e.id);
           }
-          if(!isFlg2 && isEmtMultiple3){
+          if (!isFlg2 && isEmtMultiple3) {
             this.$message.warning("请先选择报价单或填写检索条件");
             return;
           }
@@ -1297,7 +1320,7 @@ export default {
               cancelButtonText: "取消",
               type: "warning"
             }).then(() => {
-              const ids = this.multipleSelection.map(e => e.id);
+              const ids = [...new Set(this.multipleSelection.map(e => e.id))];
               const bsConfirmParams =
                 this.multipleSelection.length === 0 ? params : { ids: ids };
               bsConfirm(bsConfirmParams).then(res => {
@@ -1323,7 +1346,7 @@ export default {
             this.$message.warning("请选择条件或者勾选数据后再修改");
             return;
           } else {
-            const mulids = this.multipleSelection.map(e => e.id);
+            const mulids = [...new Set(this.multipleSelection.map(e => e.id))];
             const mulcofirmParams =
               this.multipleSelection.length === 0 ? mulparams : { ids: mulids };
             this.modelMultipleUpdate.show = true;
@@ -1338,8 +1361,10 @@ export default {
     },
 
     // tabs切换
-    handleTabsClick(info) {
-      this.activeName = info.name;
+    handleTabsClick(tab) {
+      this.activeName = tab.name;
+      this.queryParams.status = tab.name;
+      this.handleQuery();
     },
     // 表格勾选
     handleSelectionChange(list) {
@@ -1375,9 +1400,20 @@ export default {
     // 单元格编辑失焦事件
     handleTbRowsBlur(info, row, key) {
       row[key] = info;
-      console.log(row);
+      const containkey = ["styleCode", "productNameCn", "productNameEn"];
+      if (containkey.includes(key)) {
+        const updatedRows = this.quotationList.filter(
+          item => item.quotationNo === row.quotationNo
+        );
+        updatedRows.forEach(item => {
+          item[key] = info;
+        });
+        this.quotationList = [...this.quotationList, ...updatedRows];
+      }
+
       updateSingle(row).then(() => {
         this.$message.success("编辑成功");
+        this.handleQuery();
       });
     },
     //售后备注的表单提交取消
@@ -1499,7 +1535,7 @@ export default {
     handleCloseImgList() {
       this.modelImgListInfo.show = false;
     },
-    getImgBySearch(info) {},
+
     // 采购备注
     handleHoverPopver(item) {
       quotationPurchaseNoteById(item.cusId).then(res => {
@@ -1863,9 +1899,15 @@ export default {
       });
 
       return processedData;
-    }
 
-}
+    },
+    // 1688input   imag
+    getImgBySearch(info) {},
+    getInputInfo(info) {
+      this.queryParams.productUrl1688 = info;
+      this.handleQuery();
+    }
+  }
 };
 </script>
 
