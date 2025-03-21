@@ -38,7 +38,10 @@
     >
       <i class="el-icon-upload"></i>
       <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
-      <div class="el-upload__tip" slot="tip">只能上传.xlsx  <span>请把用户代码放到括号中;如 <span style="color: red;">Client's name：(E1034)-s </span></span></div>
+      <div class="el-upload__tip" slot="tip">只能上传.xlsx
+        <span>请把用户代码放到括号中;如 <span style="color: red;">Client's name：(E1034)-s </span></span>
+<!--        <p style="color: red;">重量请把（kg）等单位去掉 只保留weight 等 关键词</p>-->
+      </div>
       <div class="el-upload__tip" style="color: #409eff;" slot="tip">{{ fileInfo.name }}</div>
     </el-upload>
     <button @click="readExcelFileUpload">转换 Excel 文件</button>
@@ -110,7 +113,7 @@ export default {
       reader.readAsArrayBuffer(file.raw); // 读取文件内容
     },
     // excel 解析
-    readExcelFileUpload() {
+   async readExcelFileUpload() {
       let _this = this;
       this.loading = true;
       const binary = _this.fileBuff;
@@ -120,8 +123,51 @@ export default {
         return;
       }
       const workbook = new ExcelJS.Workbook();
-      workbook.xlsx.load(binary).then(() => {
-        const worksheet = workbook.getWorksheet(1); // 获取第一个工作表
+
+/****************************************** 获取excel中单元格嵌入图片 ******************************************************************/
+     // const zip = new JSZip();
+     // const zipContent = binary;
+     // const loadedZip = await zip.loadAsync(zipContent);
+     //
+     // // 提取图片资源
+     // const cellImagesXml = await loadedZip.file("xl/cellimages.xml").async("text");
+     // const parser = new DOMParser();
+     // const xmlDoc = parser.parseFromString(cellImagesXml, "application/xml");
+     // console.log(cellImagesXml,'xmlDoc');
+     // const imagesMap = {};
+     // xmlDoc.querySelectorAll("cellImage").forEach((cellImage) => {
+     //   const name = cellImage.querySelector("cNvPr").getAttribute("name");
+     //   const embed = cellImage.querySelector("blip").getAttribute("r:embed");
+     //   imagesMap[name] = embed;
+     // });
+     // // 解析 cellimages.xml.rels 文件，获取rId与图片文件名的映射关系
+     // const cellImagesRelsXml = await loadedZip.file("xl/_rels/cellimages.xml.rels").async("text");
+     // const relsXmlDoc = parser.parseFromString(cellImagesRelsXml, "application/xml");
+     //
+     // const imagePathsMap = {};
+     // relsXmlDoc.querySelectorAll("Relationship").forEach((relationship) => {
+     //   const id = relationship.getAttribute("Id");
+     //   const target = relationship.getAttribute("Target");
+     //   imagePathsMap[id] = target;
+     // });
+     //
+     // // 获取图片文件名与DISPIMG图片ID的对应关系
+     // const dispImgMap = {};
+     // for (const [dispImgId, embedId] of Object.entries(imagesMap)) {
+     //   const imagePath = imagePathsMap[embedId];
+     //   dispImgMap[dispImgId] = imagePath;
+     // }
+     // // 读取图片文件
+     // const imagesData = {};
+     // for (const [dispImgId, imagePath] of Object.entries(dispImgMap)) {
+     //   const imageBase64 = await loadedZip.file(`xl/${imagePath}`).async("base64");
+     //   imagesData[dispImgId] = imageBase64;
+     // }
+     // console.log("DISPIMG图片ID与图片数据的对应关系：", imagesData);
+     // return
+     /********************************************* end ***************************************************************/
+     workbook.xlsx.load(binary).then(() => {
+        const worksheet = workbook.getWorksheet('Quotation'); // 获取第一个工作表
         let cellA4Value = '';
         if(typeof worksheet.getCell("A4").value  != "object"){
           cellA4Value = worksheet.getCell("A4").value.match(/\((.*?)\)/)[1]; // 获取指定单元格数据
@@ -148,11 +194,17 @@ export default {
         let headData = worksheet.getRow(6).values.filter(e => {
           return e;
         });
+       const regex2 =  /（(.*?)）|\((.*?)\)/g;;
         headData.forEach((e, i) => {
           if(typeof e !== 'string'){
             e = e+'';
           }
           headData[i] = e.replace(/\s+/g, "_");
+          const result = headData[i].replace(regex2, (match, p1, p2) => {
+            const content = p1 || p2; // 提取中文或英文括号内的内容
+            return `(${content.replace(/_/g, '')})`; // 去除下划线并返回处理后的内容
+          });
+          headData[i] = result;
         });
         const tableData = [];
         for (let i = 7; i <= endRowNums; i++) {
@@ -168,7 +220,6 @@ export default {
           }
           tableData.push(obj);
         }
-        console.log(tableData, '原始tableData');
         _this.exportFilteredData(headData, tableData, cellA4Value);
         // 可以在这里处理数据，例如显示在表格中或发送到后端
       }).catch((error) => {
@@ -245,6 +296,11 @@ export default {
         {
           header: "发货渠道",
           key: "Shipping_Channel",
+          width: 14
+        },
+        {
+          header: '重量(kg)',
+          key: 'Weight_(kg)',
           width: 14
         },
         {
@@ -428,7 +484,6 @@ export default {
         });
         dataEndRes.push(obj)
       });
-
       // 去重(数组对象属性全等)
       let cosarrtable = _this.unique(dataEndRes);
       cosarrtable.forEach(obj=>{

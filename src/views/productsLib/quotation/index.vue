@@ -204,6 +204,7 @@
         <el-button
           type="primary"
           plain
+          :loading="bgLoading1"
           size="mini"
           @click="handleButtonByType('2')"
           >导出报价</el-button
@@ -212,6 +213,7 @@
           type="primary"
           plain
           size="mini"
+          :loading="bgLoading2"
           @click="handleButtonByType('3')"
           >导出客户报价</el-button
         >
@@ -715,6 +717,14 @@ import {
   outputForCusFile
 } from "@/api/productLib/quotation"; // 报价接口
 
+import pdfMake from 'pdfmake/build/pdfmake';
+import pdfFonts from 'pdfmake/build/vfs_fonts';
+import {
+  getTblist,
+  getTableFoot,
+  getTbHead,
+  getClintInfo
+} from "@/api/productLib/testindex";
 export default {
   name: "Quotation",
   computed: {
@@ -837,11 +847,14 @@ export default {
       isAllCountryData: [], // 全选国家数据 用于实现下拉的是否全选
       mulSearchDialogData: {
         show: false
-      }
+      },
+      bgLoading1: false, // 导出报价loading
+      bgLoading2: false, // 导出客户报价loading
     };
   },
   mounted() {
     this.resetPageHeight();
+    // this.exportToPDF();
   },
   created() {
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
@@ -995,6 +1008,7 @@ export default {
           _this.getImgs(imgPcList, e);
         });
       });
+
     },
     // 多张图片合成
     getImgs(list, row) {
@@ -1025,10 +1039,11 @@ export default {
       if (len === 0) {
         return;
       }
+      row.imgLen = len; // 给出图片个数标记 用于处理图片展示情况
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
       // 设置画布大小（这里假设所有图片都是相同大小的正方形）
-      let gridNum = len; // 宫格排列数 三列
+      let gridNum = len >1 ?2:1; // 宫格排列数 三列
       let gutterNum = 10; // 宫格间隔大小
       let cpy = Math.ceil(len / gridNum); // 行数;
       const imageSizeX = images[0].width; // 或者使用 images[0].height，取决于图片的尺寸
@@ -1039,11 +1054,26 @@ export default {
       images.forEach((e, i) => {
         let py = Math.floor(i / gridNum);
         let px = Math.floor(i % gridNum);
-        ctx.drawImage(
-          e,
-          imageSizeX * px + px * gutterNum,
-          imageSizeY * py + py * gutterNum
-        );
+        if(e.width < imageSizeX || e.height < imageSizeY){
+          const scale = Math.min(imageSizeX / e.width, imageSizeY / e.height);
+          const resizedWidth = e.width * scale;
+          const resizedHeight = e.height * scale;
+          ctx.drawImage(
+            e,
+            imageSizeX * px + px * gutterNum,
+            imageSizeY * py + py * gutterNum,
+            resizedWidth,
+            resizedHeight
+          );
+        }else {
+          ctx.drawImage(
+            e,
+            imageSizeX * px + px * gutterNum,
+            imageSizeY * py + py * gutterNum
+          );
+        }
+
+
       });
       // 将合成后的图片导出为新的图片地址
       const combinedImageUrl = canvas.toDataURL("image/png");
@@ -1119,6 +1149,8 @@ export default {
           this.modalImportUpdated.show = true;
           break;
         case "2": //导出报价
+          this.exportToPDF();
+          return;
           let params2 = JSON.parse(JSON.stringify(this.queryParams));
           let isFlg = this.checkRequiredFields(params2, ["current", "size", "queryType"]);
           let isEmtMultiple2 = true;
@@ -1142,8 +1174,22 @@ export default {
           })
             .then(() => {
               let ids = this.multipleSelection.map(e => e.id);
-              outputFile({ ids: ids }).then(res => {
+              this.bgLoading1 = true;
+              outputFile({ ids: ids }).then(data => {
+                this.bgLoading1 = false;
                 this.$message.success("导出完成");
+                let name = "报价单";
+                let blob = new Blob([data], {
+                  type: 'application/vnd.ms-excel'
+                }); // 构造一个blob对象来处理数据，并设置文件类型
+                let a = document.createElement('a'); // 生成一个a标签
+                let href = window.URL.createObjectURL(blob); //创建下载的链接
+                a.href = href; //指定下载链接
+                a.download = name + '.xls'//指定下载文件名
+                document.body.appendChild(a); //把a标签加到页面中
+                a.click(); //触发a标签下载
+                document.body.removeChild(a); //下载完成移除元素
+                window.URL.revokeObjectURL(href); //释放掉blob对象
               });
             })
             .catch(() => {
@@ -1178,8 +1224,22 @@ export default {
           })
             .then(() => {
               let ids = this.multipleSelection.map(e => e.id);
-              outputForCusFile({ ids: ids }).then(res => {
+              this.bgLoading2 = true;
+              outputForCusFile({ ids: ids }).then(data => {
                 this.$message.success("导出完成");
+                this.bgLoading2 = false;
+                let name2 = "客户报价单";
+                let blob = new Blob([data], {
+                  type: 'application/vnd.ms-excel'
+                }); // 构造一个blob对象来处理数据，并设置文件类型
+                let a = document.createElement('a'); // 生成一个a标签
+                let href = window.URL.createObjectURL(blob); //创建下载的链接
+                a.href = href; //指定下载链接
+                a.download = name2 + '.xls'//指定下载文件名
+                document.body.appendChild(a); //把a标签加到页面中
+                a.click(); //触发a标签下载
+                document.body.removeChild(a); //下载完成移除元素
+                window.URL.revokeObjectURL(href); //释放掉blob对象
               });
             })
             .catch(() => {
@@ -1206,7 +1266,7 @@ export default {
           })
             .then(() => {
               let ids = this.multipleSelection.map(e => e.id);
-              batchDel({ ids: ids }).then(res => {
+              batchDel(ids).then(res => {
                 this.$message.success("删除成功");
                 this.handleQuery();
               });
@@ -1455,6 +1515,7 @@ export default {
       if (isFlag) {
         this.handleQuery();
       }
+      this.modelCopyInfo.show = false;
     },
     // 批量查询
     saveMulSearch(data) {
@@ -1476,8 +1537,335 @@ export default {
         this.modelMultipleUpdate.formInfo = null;
         this.handleQuery();
       });
+    },
+    // 导出pdf
+    exportToPDF(){
+      let _this = this;
+      pdfMake.vfs = pdfFonts.vfs;
+      // console.log(this.$refs.mainTableRef.columns);
+      let columnsData = [
+        { title: "Product", dataKey: "productInfo" },
+        { title: "Pic", dataKey: "pic" },
+        { title: "Currency", dataKey: "currency" },
+        { title: "Product Price", dataKey: "productCost" },
+        { title: "Customization Fee", dataKey: "customizedCost" },
+        { title: "Packing Fee", dataKey: "packingCost" },
+        { title: "Shipping Country", dataKey: "countryCode" },
+        { title: "Shipping Channel", dataKey: "smCode"},
+        { title: "TAX", dataKey: "tax"},
+        { title: "Shipping Fee", dataKey: "shippingCost"},
+        { title: "Modification Time", dataKey: "gmtModified"},
+      ]
+      let datas = getTblist();
+      let keyObj = {};
+      columnsData.forEach(item=>{
+        keyObj[item.dataKey] = item.dataKey;
+      })
+      let docDefinition = [];
+      Object.keys(datas).forEach(e=>{
+        let listArr = [];
+        let listAr2 = datas[e];
+        listAr2.forEach(item=>{
+          let obj = {};
+          item.gmtModified = item.gmtModified.split(' ')[0];
+          Object.keys(keyObj).forEach(e=>{
+            if(keyObj[e] === e){
+              obj[e] = item[e]
+            }
+          })
+          listArr.push(obj);
+        })
+
+        for (let i = 0; i < listArr.length; i++) {
+          let row = listArr[i];
+          row.mergnum = row.productInfo + "i";
+          if (i >= 1) {
+            let preRow = listArr[i - 1];
+            if (row.productInfo === preRow.productInfo) {
+              row.mergnum = row.productInfo + "i";
+              preRow.mergnum = preRow.productInfo + "i";
+            }
+          }
+        }
+        for (let i = 0; i < listArr.length; i++) {
+          if (i > 0) {
+            let row = listArr[i];
+            // 获取上一行的数据
+            const prevRow = listArr[i - 1];
+            if (row.productInfo === prevRow.productInfo) {
+              // 判断前一条数据中是否包含了当前图片地址
+              let prevImgList = prevRow.pic
+                ? prevRow.pic.split(",")
+                : [];
+              let rowImgList = row.pic ? row.pic.split(",") : [];
+              let arr1 = rowImgList.concat(prevImgList);
+              let arr2 = arr1.filter(
+                (item, index) => arr1.indexOf(item) === index
+              );
+              row.pic = arr2.join(",");
+              prevRow.pic = arr2.join(",");
+            }
+          }
+        }
+        const proxyList = ["cdn.shopify.com"];
+        listArr.forEach((e, i) => {
+          let pclist = e.pic.split(",");
+          pclist.forEach((e, i) => {
+            if (e && e.includes("/noimg")) {
+              e = "";
+            }
+            const containsAny = proxyList.some(item => e.includes(item));
+            if (e.indexOf("?") === -1) {
+              if (containsAny) {
+                pclist[i] = e ? e + "?width=300&height300" : "";
+              } else {
+                pclist[i] = e
+                  ? e + "?x-oss-process=image/resize,m_pad,w_300,h_300"
+                  : "";
+              }
+            } else {
+              if (containsAny) {
+                pclist[i] = e ? e.split("?")[0] + "?width=300&height300" : "";
+              } else {
+                pclist[i] = e
+                  ? e.split("?")[0] +
+                  "?x-oss-process=image/resize,m_pad,w_300,h_300"
+                  : "";
+              }
+            }
+          });
+
+          if (pclist.length > 0) {
+            pclist = pclist.filter(e => e);
+          }
+
+          e.mainImgUrl = pclist.join(";");
+          let pclist2 = e.mainImgUrl.split(";");
+          Promise.all(pclist2.map(url => _this.checkImage(url))).then(res => {
+            let imgPcList = res.filter(item => item);
+            _this.getImgs(imgPcList, e);
+          });
+        });
+        let t = setTimeout(() => {
+          clearTimeout(t);
+          const mergeColumns = ["cusName", "productInfo", "pic", "weight", "currency", "productCost", "customizedCost", "packingCost"]; // 需要合并的列的 property 名称
+          // const tabslist = _this.processMerge(listArr, mergeColumns);
+          listArr.forEach(e => {
+            e.pic = e.mainImgUrl;
+          });
+          const bodytable = _this.processMerge(listArr, mergeColumns);
+
+          // 插入合并尾部内容
+          const footSpan = getTableFoot();
+          const tbHeads = getTbHead();
+          const clintInfo = getClintInfo()
+          clintInfo[0][1].text = `(${e})`;
+          const tableDataSet = [ ...bodytable, ...footSpan];
+          docDefinition = {
+            pageSize: "A4",
+            pageOrientation: "portrait",
+            margin: [20, 20, 20, 20],
+            // header: { text: 'Header', fontSize: 14, bold: true }, // 页眉
+            // footer: { text: 'Footer', fontSize: 10 }, // 页脚
+            content: [
+              // {
+              //   text: e,
+              //   fontSize: 16,
+              //   bold: true
+              // },
+              {
+                table: {
+                  headerRows: 0,
+                  widths: ["10%", "16%", "8%", "8%", "10%", "8%", "8%", "8%", "8%", "8%", "12%"],
+                  body: [
+                    ...tbHeads,
+                    ...clintInfo
+                  ]
+                },
+                layout: {
+                  // 自定义边框颜色和宽度
+                  hLineWidth: function(i, node) {
+                   if(i > 0 && i < 6){
+                     return 0; // 水平边框宽度
+                   }else {
+                     return 0.5; // 水平边框宽度
+                   }
+                  },
+                  vLineWidth: function(i, node) {
+                    if (i === 1) { // 假设第 3 列（索引为 2）的右侧边框宽度为 0
+                      return 0;
+                    }
+                    if (i === 7) { // 假设第 3 列（索引为 2）的右侧边框宽度为 0
+                      return 0;
+                    }
+                    return 0.5; // 垂直边框宽度
+                  },
+                  hLineColor: function(i, node) {
+                    return "#F8CBAD"; // 水平边框颜色（蓝色）
+                  },
+                  vLineColor: function(i, node) {
+                    return "#F8CBAD"; // 垂直边框颜色（蓝色）
+                  }
+                }
+              },
+              // 表头数据
+              {
+                table: {
+                  headerRows: 1,
+                  widths: ["10%", "16%", "8%", "8%", "10%", "8%", "8%", "8%", "8%", "8%", "12%"],
+                  body: [
+                    columnsData.map(item => {
+                      return {
+                        text: item.title,
+                        style: "tableHeader"
+                      };
+                    }),
+                  ]
+
+                },
+                layout: {
+                  // 自定义边框颜色和宽度
+                  hLineWidth: function(i, node) {
+                    return 0.5; // 水平边框宽度
+                  },
+                  vLineWidth: function(i, node) {
+                    return 0.5; // 垂直边框宽度
+                  },
+                  hLineColor: function(i, node) {
+                    return "#F8CBAD"; // 水平边框颜色（蓝色）
+                  },
+                  vLineColor: function(i, node) {
+                    return "#F8CBAD"; // 垂直边框颜色（蓝色）
+                  }
+                }
+                // style: 'tableExample' // 使用定义的表格样式
+              },
+              // 表格body数据
+              {
+                table: {
+                  headerRows: 0,
+                  widths: ["10%", "16%", "8%", "8%", "10%", "8%", "8%", "8%", "8%", "8%", "12%"],
+                  body: [
+                    ...tableDataSet
+                  ]
+
+                },
+                layout: {
+                  // 自定义边框颜色和宽度
+                  hLineWidth: function(i, node) {
+                    return 0.5; // 水平边框宽度
+                  },
+                  vLineWidth: function(i, node) {
+                    return 0.5; // 垂直边框宽度
+                  },
+                  hLineColor: function(i, node) {
+                    return "#F8CBAD"; // 水平边框颜色（蓝色）
+                  },
+                  vLineColor: function(i, node) {
+                    return "#F8CBAD"; // 垂直边框颜色（蓝色）
+                  }
+                }
+                // style: 'tableExample' // 使用定义的表格样式
+              }
+            ],
+            styles: {
+              tableHeaderBg:{
+                fontSize: 6, // 设置表头文字大小
+                bold: false,
+                alignment: 'center', // 水平居中
+                // lineHeight: 1.5, // 垂直居中
+                fillColor: '#FFEFAB', // 背景色
+                // color:'#fff',
+                verticalAlignment: 'middle'
+              },
+              tableHeader: {
+                fontSize: 7, // 设置表头文字大小
+                bold: true,
+                alignment: 'center', // 水平居中
+                lineHeight: 1.5, // 垂直居中
+                // fillColor: '#842756', // 背景色
+                // color:'#fff',
+                verticalAlignment: 'middle'
+              },
+              tableCell: {
+                fontSize: 6, // 设置表格单元格文字大小
+                alignment: 'center', // 水平居中
+                verticalAlignment: 'middle',
+              }
+            },
+            defaultStyle: {
+              bold: false,
+              fontSize: 12
+            }
+          };
+          pdfMake.createPdf(docDefinition).download("table.pdf");
+        }, 400);
+      })
+
+      // pdfMake.createPdf(docDefinition).download('table.pdf');
+
+    },
+    // 处理pdf合并逻辑
+    processMerge(tableData, mergeColumns) {
+      const processedData = [];
+      const rowSpans = {}; // 用于记录当前行的合并状态
+      tableData.forEach((row, rowIndex) => {
+        const newRow = [];
+        const mergeNum = row.mergnum;
+
+        // 遍历所有列
+        const allColumns = Object.keys(row);
+        allColumns.forEach((col, colIndex) => {
+          if (mergeColumns.includes(col)) {
+            // 当前列需要合并
+            if (rowIndex === 0 || row.mergnum !== tableData[rowIndex - 1].mergnum) {
+              // 如果是第一行，或者当前行的合并组与上一行不同
+              if(col === 'pic' && row[col]){
+                console.log(row);
+                console.log(row['imgLen']);
+                const span = tableData.filter(r => r.mergnum === mergeNum).length;
+                newRow.push({
+                  image: row[col],
+                  rowSpan: span,
+                  width: 65,
+                  height: row['imgLen']?(row['imgLen'] === 2?35:55):55,
+                  style: 'tableCell',
+                  marginTop: (2 * span)
+                });
+              }else {
+                const span = tableData.filter(r => r.mergnum === mergeNum).length;
+                newRow.push({
+                  text: row[col],
+                  style: 'tableCell',
+                  rowSpan: span,
+                  marginTop: (5 * span)
+                });
+              }
+
+            } else {
+              // 如果当前行与上一行属于同一合并组，则跳过当前单元格
+              newRow.push('');
+            }
+          } else {
+            if(!['mainImgUrl','mergnum','imgLen'].includes(col)){
+              // 当前列不需要合并，直接添加数据
+              newRow.push({
+                text: row[col],
+                style: 'tableCell',
+                margin: [0, 0, 0, 0]
+              });
+            }
+
+          }
+        });
+
+        processedData.push(newRow);
+      });
+
+      return processedData;
     }
-  }
+
+}
 };
 </script>
 

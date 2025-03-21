@@ -19,7 +19,7 @@
           v-model="formData.cusId"
           placeholder="请选择客户"
           class="width100"
-          @change="handleCgCus" disabled
+          @change="handleCgCus"
           clearable  filterable size="small">
           <el-option
             v-for="item in merchantOptions"
@@ -35,7 +35,6 @@
           placeholder="请输入款式代号"
           clearable
           size="small"
-         @blur="handleQuerySKU(formData.styleCode)"
         />
         <span v-if="isRepeatInfo.isRepeat" style="color: #F56C6C">已存在{{ isRepeatInfo.repeatInfo }}</span>
       </el-form-item>
@@ -107,7 +106,7 @@ export default {
       if (!val) {
         this.resetModelForm();
       }else {
-        this.getMerchantList();
+        this.getMerchantList('isfirst');
        this.$nextTick(()=>{
          this.resetModelForm();
          this.formData.cusId = this.itemInfo.cusId;
@@ -123,22 +122,38 @@ export default {
           this.formData.cusCode = e.cusCode;
         }
       })
+      this.handleQuerySKU(this.formData.cusCode);
     },
     // 获取商户列表
-    getMerchantList() {
+    getMerchantList(isfirst) {
       getCustomerList().then(res => {
         this.merchantOptions = res.data;
+        if(isfirst){
+          this.$nextTick(()=>{
+            this.handleCgCus(this.formData.cusId);
+          })
+        }
       });
     },
     handleQuerySKU(val){
-      queryStyleCode(val).then(res=>{
+      if(!val){
+        this.$message.warning('该客户没有客户编码，请先添加客户编码');
+        return
+      }
+      this.saveLoading = true;
+      val && queryStyleCode(val).then(res=>{
+        this.saveLoading = false;
         if(res.data){
-          this.$message.warning('已存在'+res.data);
           this.isRepeatInfo.isRepeat = true;
+          const nums = res.data.match(/\d+/g).pop() + '';
+          let index = res.data.indexOf(nums);
+          const ovj = res.data.slice(0,index);
+          this.formData.styleCode = ovj + (nums * 1 + 1);
           this.isRepeatInfo.repeatInfo = res.data;
         }else {
           this.isRepeatInfo.isRepeat = false;
           this.isRepeatInfo.repeatInfo = '';
+          this.formData.styleCode = '';
         }
       })
     },
@@ -151,6 +166,7 @@ export default {
             type: "warning"
           }).then(() => {
             this.saveLoading = true;
+            this.handleCgCus(this.formData.cusId);
             quotationClone(this.formData).then(res=>{
               this.$message.success('复制成功');
               this.saveLoading = false;

@@ -331,6 +331,21 @@
         </table>
         </div>
     </el-dialog>
+    <!-- 确认一口价时，检测到一口价有采购报价的一口价时（一口价中有采购编号）-->
+    <el-dialog title="确认一口价" :visible.sync="confirmModelInfo.show" width="500px" :before-close="handleCancelByYKJ">
+      <el-form :model="confirmModelInfo.form"  ref="ruleForm" label-width="30px" class="demo-ruleForm">
+        <div class="dmoform-box1">注意：系统检测到确认的一口价中包含采购报价，请确认是否失效现有除采购报价之外的所有一口价？</div>
+        <el-form-item  prop="isFlg">
+          <el-checkbox-group v-model="confirmModelInfo.form.isFlg">
+            <el-checkbox label="除待确认采购报价之外的所有一口价全部失效" name="type"></el-checkbox>
+          </el-checkbox-group>
+        </el-form-item>
+      </el-form>
+      <span slot="footer" class="dialog-footer">
+          <el-button size="small" @click="handleCancelByYKJ">取 消</el-button>
+          <el-button size="small" type="primary" @click="handleConfirmByYKJ">确 定</el-button>
+       </span>
+    </el-dialog>
   </div>
 </template>
 <script>
@@ -395,7 +410,7 @@ export default {
       costStatus: "1",
       tableLoading: false,
       maxHeight: 100,
-      tableData: [{}],
+      tableData: [],
 
       editDialogData: {
         show: false,
@@ -406,7 +421,14 @@ export default {
       ids: [],
       searchCondition: {},
       countryProfitList: [],
-      cusProfit: {}
+      cusProfit: {},
+      confirmModelInfo:{
+        show: false,
+        form:{
+          isFlg: false,
+          ids: []
+        }
+      }, // 确认一口价弹窗
     };
   },
   props: {
@@ -566,6 +588,7 @@ export default {
         });
     },
     batchUpdateConfirm() {
+
       var sc = this.$parent.$refs.searchComponent.searchParams;
       this.searchCondition = sc;
       var ts = this.$refs['table'].selection;
@@ -583,6 +606,13 @@ export default {
           return this.$message.warning('请选择条件或者勾选数据再操作');
         }
       }
+
+      // 确认一口价时，检测到一口价有采购报价的一口价时（一口价中有采购编号）
+      // 如果走检索条件判断 需要通过接口查询返回结果判断是否显示弹框
+      this.confirmModelInfo.show = true;
+      return
+
+
       this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
         confirmButtonText: "确定",
         cancelButtonText: "取消",
@@ -1041,7 +1071,16 @@ export default {
           this.popoverContent = '暂无信息';
         }
       })
-    }
+    },
+    // 一键确认判断包含采购报价时的弹框处理
+    handleConfirmByYKJ(){
+
+    },
+    handleCancelByYKJ(){
+      this.confirmModelInfo.show = false;
+      this.confirmModelInfo.form.isFlg = '';
+      this.confirmModelInfo.form.ids = [];
+    },
   }
 };
 </script>
@@ -1136,5 +1175,10 @@ export default {
   th {
     background-color: #f8f8f9;
   }
+}
+.dmoform-box1{
+  box-sizing: border-box;
+  margin-left: 30px;
+  color: #ff4949;
 }
 </style>

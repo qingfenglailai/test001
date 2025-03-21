@@ -91,7 +91,9 @@ export function outputFile(data) {
   return request({
     url: "/admin/quotation/output",
     method: "post",
-    data
+    data,
+    timeout: 600000,
+    responseType: "blob", //必须要加 不加的话会出问题 转化失败或者请求乱码 下面的代码都无效
   });
 }
 
@@ -100,6 +102,8 @@ export function outputForCusFile(data) {
   return request({
     url: "/admin/quotation/outputForCus",
     method: "post",
-    data
+    data,
+    timeout: 600000,
+    responseType: "blob", //必须要加 不加的话会出问题 转化失败或者请求乱码 下面的代码都无效
   });
 }
