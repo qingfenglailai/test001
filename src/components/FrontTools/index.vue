@@ -167,7 +167,7 @@ export default {
      // return
      /********************************************* end ***************************************************************/
      workbook.xlsx.load(binary).then(() => {
-        const worksheet = workbook.getWorksheet('Quotation'); // 获取第一个工作表
+        const worksheet = workbook.getWorksheet(1); // 获取第一个工作表
         let cellA4Value = '';
         if(typeof worksheet.getCell("A4").value  != "object"){
           cellA4Value = worksheet.getCell("A4").value.match(/\((.*?)\)/)[1]; // 获取指定单元格数据
