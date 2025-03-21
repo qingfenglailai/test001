@@ -1000,10 +1000,10 @@ export default {
 
         e.mainImgUrl = pclist.join(";");
         let pclist2 = e.mainImgUrl.split(";");
-        Promise.all(pclist2.map(url => _this.checkImage(url))).then(res => {
-          let imgPcList = res.filter(item => item);
-          _this.getImgs(imgPcList, e);
-        });
+        // Promise.all(pclist2.map(url => _this.checkImage(url))).then(res => {
+        //   let imgPcList = res.filter(item => item);
+        //   _this.getImgs(imgPcList, e);
+        // });
       });
     },
     // 多张图片合成
