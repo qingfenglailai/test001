@@ -12,11 +12,11 @@
     <template slot="append">
       <el-upload
       class="upload-demo"
-      :action="uploadImgUrl"
+      :auto-upload="false"
+      action=""
+      :http-request="uploadImg"
       accept="image/png,image/jpg,image/jpeg"
       :on-change="handlePreview"
-      name="file"
-      :headers="headers"
       :file-list="fileList"
       :limit="1">
         <el-button size="small" icon="el-icon-camera-solid" class="bgbutton"></el-button>
@@ -77,13 +77,18 @@ export default {
     inputValue: {
       handler(val) {
         console.log(val, 'val');
-        
+
         this.valueInfo = val;
       },
       immediate: true
     }
   },
   methods: {
+    uploadImg(options){
+      const { file, onProgress, onSuccess, onError } = options;
+      console.log(file, '8');
+    },
+
     callbackValinfo(){
       this.$emit('inputInfo', this.valueInfo);
     },
@@ -93,6 +98,26 @@ export default {
       this.fileList = [];
     },
     handlePreview(file, fileList){
+      let _this = this;
+      if(file && file.raw){
+        // 创建 FileReader 对象
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const binaryData = e.target.result;
+          const blob = new Blob([binaryData], { type: 'image/png' }); // 根据文件类型设置 MIME 类型
+          const url = URL.createObjectURL(blob);
+          _this.priviewImgInfo.url = url;
+          // 将二进制流传递给父组件
+          _this.$emit('imgSrcHandle', {
+            file: binaryData,
+            blob: blob,
+          });
+        };
+        // 读取文件为二进制流
+        reader.readAsArrayBuffer(file.raw);
+      }
+
+      return;
       if(file.status === 'fail'){
         this.$message.error('上传失败');
         return;
@@ -103,7 +128,6 @@ export default {
         this.$emit('imgSrcHandle', this.priviewImgInfo.urlsrcList);
       }
     },
-
   }
 };
 </script>
