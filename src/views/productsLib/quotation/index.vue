@@ -726,8 +726,8 @@ import {
   outputForCusFile
 } from "@/api/productLib/quotation"; // 报价接口
 
-import pdfMake from 'pdfmake/build/pdfmake';
-import pdfFonts from 'pdfmake/build/vfs_fonts';
+import pdfMake from "pdfmake/build/pdfmake";
+import pdfFonts from "pdfmake/build/vfs_fonts";
 import {
   getTblist,
   getTableFoot,
@@ -859,7 +859,7 @@ export default {
         show: false
       },
       bgLoading1: false, // 导出报价loading
-      bgLoading2: false, // 导出客户报价loading
+      bgLoading2: false // 导出客户报价loading
     };
   },
   mounted() {
@@ -1018,7 +1018,6 @@ export default {
         //   _this.getImgs(imgPcList, e);
         // });
       });
-
     },
     // 多张图片合成
     getImgs(list, row) {
@@ -1036,7 +1035,7 @@ export default {
           loadedCount++;
           if (loadedCount === list.length) {
             // 所有图片加载完成后，合成图片
-           await _this.combineImages(images, row);
+            await _this.combineImages(images, row);
           }
         };
       });
@@ -1052,7 +1051,7 @@ export default {
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
       // 设置画布大小（这里假设所有图片都是相同大小的正方形）
-      let gridNum = len >1 ?2:1; // 宫格排列数 三列
+      let gridNum = len > 1 ? 2 : 1; // 宫格排列数 三列
       let gutterNum = 10; // 宫格间隔大小
       let cpy = Math.ceil(len / gridNum); // 行数;
       const imageSizeX = images[0].width; // 或者使用 images[0].height，取决于图片的尺寸
@@ -1063,7 +1062,7 @@ export default {
       images.forEach((e, i) => {
         let py = Math.floor(i / gridNum);
         let px = Math.floor(i % gridNum);
-        if(e.width < imageSizeX || e.height < imageSizeY){
+        if (e.width < imageSizeX || e.height < imageSizeY) {
           const scale = Math.min(imageSizeX / e.width, imageSizeY / e.height);
           const resizedWidth = e.width * scale;
           const resizedHeight = e.height * scale;
@@ -1074,15 +1073,13 @@ export default {
             resizedWidth,
             resizedHeight
           );
-        }else {
+        } else {
           ctx.drawImage(
             e,
             imageSizeX * px + px * gutterNum,
             imageSizeY * py + py * gutterNum
           );
         }
-
-
       });
       // 将合成后的图片导出为新的图片地址
       const combinedImageUrl = canvas.toDataURL("image/png");
@@ -1107,6 +1104,7 @@ export default {
           delete params[key];
         }
       }
+
       this.loading = true;
       quotationPage(params).then(res => {
         this.loading = false;
@@ -1129,6 +1127,9 @@ export default {
       this.queryParams = this.cloneQueryParams;
       this.handleCommand("1");
       this.queryParams.productUrl1688 = "";
+      if (this.$refs.searchByImgRef) {
+        this.$refs.searchByImgRef.handleRemove();
+      }
       this.queryParams.current = 1;
       this.getList();
       this.resetPageHeight();
@@ -1198,12 +1199,12 @@ export default {
                 this.$message.success("导出完成");
                 let name = "报价单";
                 let blob = new Blob([data], {
-                  type: 'application/vnd.ms-excel'
+                  type: "application/vnd.ms-excel"
                 }); // 构造一个blob对象来处理数据，并设置文件类型
-                let a = document.createElement('a'); // 生成一个a标签
+                let a = document.createElement("a"); // 生成一个a标签
                 let href = window.URL.createObjectURL(blob); //创建下载的链接
                 a.href = href; //指定下载链接
-                a.download = name + '.xls'//指定下载文件名
+                a.download = name + ".xls"; //指定下载文件名
                 document.body.appendChild(a); //把a标签加到页面中
                 a.click(); //触发a标签下载
                 document.body.removeChild(a); //下载完成移除元素
@@ -1252,12 +1253,12 @@ export default {
                 this.bgLoading2 = false;
                 let name2 = "客户报价单";
                 let blob = new Blob([data], {
-                  type: 'application/vnd.ms-excel'
+                  type: "application/vnd.ms-excel"
                 }); // 构造一个blob对象来处理数据，并设置文件类型
-                let a = document.createElement('a'); // 生成一个a标签
+                let a = document.createElement("a"); // 生成一个a标签
                 let href = window.URL.createObjectURL(blob); //创建下载的链接
                 a.href = href; //指定下载链接
-                a.download = name2 + '.xls'//指定下载文件名
+                a.download = name2 + ".xls"; //指定下载文件名
                 document.body.appendChild(a); //把a标签加到页面中
                 a.click(); //触发a标签下载
                 document.body.removeChild(a); //下载完成移除元素
@@ -1564,8 +1565,6 @@ export default {
         item: data,
         query: this.modelMultipleUpdate.formInfo
       };
-      console.log(mulparams, "批量修改参数");
-
       batchUpdate(mulparams).then(res => {
         this.$message.success("批量更新成功");
         this.modelMultipleUpdate.show = false;
@@ -1574,7 +1573,7 @@ export default {
       });
     },
     // 导出pdf
-    exportToPDF(){
+    exportToPDF() {
       let _this = this;
       pdfMake.vfs = pdfFonts.vfs;
       let columnsData = [
@@ -1585,30 +1584,30 @@ export default {
         { title: "Customization Fee", dataKey: "customizedCost" },
         { title: "Packing Fee", dataKey: "packingCost" },
         { title: "Shipping Country", dataKey: "countryCode" },
-        { title: "Shipping Channel", dataKey: "smCode"},
-        { title: "TAX", dataKey: "tax"},
-        { title: "Shipping Fee", dataKey: "shippingCost"},
-        { title: "Modification Time", dataKey: "gmtModified"},
-      ]
+        { title: "Shipping Channel", dataKey: "smCode" },
+        { title: "TAX", dataKey: "tax" },
+        { title: "Shipping Fee", dataKey: "shippingCost" },
+        { title: "Modification Time", dataKey: "gmtModified" }
+      ];
       let datas = getTblist();
       let keyObj = {};
-      columnsData.forEach(item=>{
+      columnsData.forEach(item => {
         keyObj[item.dataKey] = item.dataKey;
-      })
+      });
       let docDefinition = [];
-      Object.keys(datas).forEach(e=>{
+      Object.keys(datas).forEach(e => {
         let listArr = [];
         let listAr2 = datas[e];
-        listAr2.forEach(item=>{
+        listAr2.forEach(item => {
           let obj = {};
-          item.gmtModified = item.gmtModified.split(' ')[0];
-          Object.keys(keyObj).forEach(e=>{
-            if(keyObj[e] === e){
-              obj[e] = item[e]
+          item.gmtModified = item.gmtModified.split(" ")[0];
+          Object.keys(keyObj).forEach(e => {
+            if (keyObj[e] === e) {
+              obj[e] = item[e];
             }
-          })
+          });
           listArr.push(obj);
-        })
+        });
 
         for (let i = 0; i < listArr.length; i++) {
           let row = listArr[i];
@@ -1628,9 +1627,7 @@ export default {
             const prevRow = listArr[i - 1];
             if (row.productInfo === prevRow.productInfo) {
               // 判断前一条数据中是否包含了当前图片地址
-              let prevImgList = prevRow.pic
-                ? prevRow.pic.split(",")
-                : [];
+              let prevImgList = prevRow.pic ? prevRow.pic.split(",") : [];
               let rowImgList = row.pic ? row.pic.split(",") : [];
               let arr1 = rowImgList.concat(prevImgList);
               let arr2 = arr1.filter(
@@ -1655,20 +1652,29 @@ export default {
               if (containsAny) {
                 pclist[i] = url ? url + "?width=300&height=300" : "";
               } else {
-                pclist[i] = url ? url + "?x-oss-process=image/resize,m_pad,w_300,h_300" : "";
+                pclist[i] = url
+                  ? url + "?x-oss-process=image/resize,m_pad,w_300,h_300"
+                  : "";
               }
             } else {
               if (containsAny) {
-                pclist[i] = url ? url.split("?")[0] + "?width=300&height=300" : "";
+                pclist[i] = url
+                  ? url.split("?")[0] + "?width=300&height=300"
+                  : "";
               } else {
-                pclist[i] = url ? url.split("?")[0] + "?x-oss-process=image/resize,m_pad,w_300,h_300" : "";
+                pclist[i] = url
+                  ? url.split("?")[0] +
+                    "?x-oss-process=image/resize,m_pad,w_300,h_300"
+                  : "";
               }
             }
           }
           pclist = pclist.filter(url => url);
           e.mainImgUrl = pclist.join(";");
           let pclist2 = e.mainImgUrl.split(";");
-          const validUrls = await Promise.all(pclist2.map(url => _this.checkImage(url)));
+          const validUrls = await Promise.all(
+            pclist2.map(url => _this.checkImage(url))
+          );
           const imgPcList = validUrls.filter(item => item);
           // 获取图片数据
           await _this.getImgs(imgPcList, e);
@@ -1676,17 +1682,26 @@ export default {
           return e;
         });
         Promise.all(promises2).then(res => {
-          const mergeColumns = ["cusName", "productInfo", "pic", "weight", "currency", "productCost", "customizedCost", "packingCost"]; // 需要合并的列的 property 名称
+          const mergeColumns = [
+            "cusName",
+            "productInfo",
+            "pic",
+            "weight",
+            "currency",
+            "productCost",
+            "customizedCost",
+            "packingCost"
+          ]; // 需要合并的列的 property 名称
           listArr = res;
-          let t = setTimeout(()=>{
+          let t = setTimeout(() => {
             clearTimeout(t);
             const bodytable = _this.processMerge(listArr, mergeColumns);
             // 插入合并尾部内容
             const footSpan = getTableFoot();
             const tbHeads = getTbHead();
-            const clintInfo = getClintInfo()
+            const clintInfo = getClintInfo();
             clintInfo[0][1].text = `(${e})`;
-            const tableDataSet = [ ...bodytable, ...footSpan];
+            const tableDataSet = [...bodytable, ...footSpan];
             docDefinition = {
               pageSize: "A4",
               pageOrientation: "portrait",
@@ -1702,34 +1717,45 @@ export default {
                 {
                   table: {
                     headerRows: 0,
-                    widths: ["10%", "16%", "8%", "8%", "10%", "8%", "8%", "8%", "8%", "8%", "12%"],
-                    body: [
-                      ...tbHeads,
-                      ...clintInfo
-                    ]
+                    widths: [
+                      "10%",
+                      "16%",
+                      "8%",
+                      "8%",
+                      "10%",
+                      "8%",
+                      "8%",
+                      "8%",
+                      "8%",
+                      "8%",
+                      "12%"
+                    ],
+                    body: [...tbHeads, ...clintInfo]
                   },
                   layout: {
                     // 自定义边框颜色和宽度
-                    hLineWidth: function(i, node) {
-                      if(i > 0 && i < 6){
+                    hLineWidth: function (i, node) {
+                      if (i > 0 && i < 6) {
                         return 0; // 水平边框宽度
-                      }else {
+                      } else {
                         return 0.5; // 水平边框宽度
                       }
                     },
-                    vLineWidth: function(i, node) {
-                      if (i === 1) { // 假设第 3 列（索引为 2）的右侧边框宽度为 0
+                    vLineWidth: function (i, node) {
+                      if (i === 1) {
+                        // 假设第 3 列（索引为 2）的右侧边框宽度为 0
                         return 0;
                       }
-                      if (i === 7) { // 假设第 3 列（索引为 2）的右侧边框宽度为 0
+                      if (i === 7) {
+                        // 假设第 3 列（索引为 2）的右侧边框宽度为 0
                         return 0;
                       }
                       return 0.5; // 垂直边框宽度
                     },
-                    hLineColor: function(i, node) {
+                    hLineColor: function (i, node) {
                       return "#F8CBAD"; // 水平边框颜色（蓝色）
                     },
-                    vLineColor: function(i, node) {
+                    vLineColor: function (i, node) {
                       return "#F8CBAD"; // 垂直边框颜色（蓝色）
                     }
                   }
@@ -1738,29 +1764,40 @@ export default {
                 {
                   table: {
                     headerRows: 1,
-                    widths: ["10%", "16%", "8%", "8%", "10%", "8%", "8%", "8%", "8%", "8%", "12%"],
+                    widths: [
+                      "10%",
+                      "16%",
+                      "8%",
+                      "8%",
+                      "10%",
+                      "8%",
+                      "8%",
+                      "8%",
+                      "8%",
+                      "8%",
+                      "12%"
+                    ],
                     body: [
                       columnsData.map(item => {
                         return {
                           text: item.title,
                           style: "tableHeader"
                         };
-                      }),
+                      })
                     ]
-
                   },
                   layout: {
                     // 自定义边框颜色和宽度
-                    hLineWidth: function(i, node) {
+                    hLineWidth: function (i, node) {
                       return 0.5; // 水平边框宽度
                     },
-                    vLineWidth: function(i, node) {
+                    vLineWidth: function (i, node) {
                       return 0.5; // 垂直边框宽度
                     },
-                    hLineColor: function(i, node) {
+                    hLineColor: function (i, node) {
                       return "#F8CBAD"; // 水平边框颜色（蓝色）
                     },
-                    vLineColor: function(i, node) {
+                    vLineColor: function (i, node) {
                       return "#F8CBAD"; // 垂直边框颜色（蓝色）
                     }
                   }
@@ -1770,24 +1807,33 @@ export default {
                 {
                   table: {
                     headerRows: 0,
-                    widths: ["10%", "16%", "8%", "8%", "10%", "8%", "8%", "8%", "8%", "8%", "12%"],
-                    body: [
-                      ...tableDataSet
-                    ]
-
+                    widths: [
+                      "10%",
+                      "16%",
+                      "8%",
+                      "8%",
+                      "10%",
+                      "8%",
+                      "8%",
+                      "8%",
+                      "8%",
+                      "8%",
+                      "12%"
+                    ],
+                    body: [...tableDataSet]
                   },
                   layout: {
                     // 自定义边框颜色和宽度
-                    hLineWidth: function(i, node) {
+                    hLineWidth: function (i, node) {
                       return 0.5; // 水平边框宽度
                     },
-                    vLineWidth: function(i, node) {
+                    vLineWidth: function (i, node) {
                       return 0.5; // 垂直边框宽度
                     },
-                    hLineColor: function(i, node) {
+                    hLineColor: function (i, node) {
                       return "#F8CBAD"; // 水平边框颜色（蓝色）
                     },
-                    vLineColor: function(i, node) {
+                    vLineColor: function (i, node) {
                       return "#F8CBAD"; // 垂直边框颜色（蓝色）
                     }
                   }
@@ -1795,28 +1841,28 @@ export default {
                 }
               ],
               styles: {
-                tableHeaderBg:{
+                tableHeaderBg: {
                   fontSize: 6, // 设置表头文字大小
                   bold: false,
-                  alignment: 'center', // 水平居中
+                  alignment: "center", // 水平居中
                   // lineHeight: 1.5, // 垂直居中
-                  fillColor: '#FFEFAB', // 背景色
+                  fillColor: "#FFEFAB", // 背景色
                   // color:'#fff',
-                  verticalAlignment: 'middle'
+                  verticalAlignment: "middle"
                 },
                 tableHeader: {
                   fontSize: 7, // 设置表头文字大小
                   bold: true,
-                  alignment: 'center', // 水平居中
+                  alignment: "center", // 水平居中
                   lineHeight: 1.5, // 垂直居中
                   // fillColor: '#842756', // 背景色
                   // color:'#fff',
-                  verticalAlignment: 'middle'
+                  verticalAlignment: "middle"
                 },
                 tableCell: {
                   fontSize: 6, // 设置表格单元格文字大小
-                  alignment: 'center', // 水平居中
-                  verticalAlignment: 'middle',
+                  alignment: "center", // 水平居中
+                  verticalAlignment: "middle"
                 }
               },
               defaultStyle: {
@@ -1825,11 +1871,9 @@ export default {
               }
             };
             pdfMake.createPdf(docDefinition).download("table.pdf");
-          },200)
-
-        })
-      })
-
+          }, 200);
+        });
+      });
     },
     // 处理pdf合并逻辑
     processMerge(tableData, mergeColumns) {
@@ -1844,52 +1888,58 @@ export default {
         allColumns.forEach((col, colIndex) => {
           if (mergeColumns.includes(col)) {
             // 当前列需要合并
-            if (rowIndex === 0 || row.mergnum !== tableData[rowIndex - 1].mergnum) {
+            if (
+              rowIndex === 0 ||
+              row.mergnum !== tableData[rowIndex - 1].mergnum
+            ) {
               // 如果是第一行，或者当前行的合并组与上一行不同
-              if(col === 'pic' && row[col]){
-                const span = tableData.filter(r => r.mergnum === mergeNum).length;
+              if (col === "pic" && row[col]) {
+                const span = tableData.filter(
+                  r => r.mergnum === mergeNum
+                ).length;
                 newRow.push({
                   image: row[col],
                   rowSpan: span,
                   width: 65,
-                  height: row['imgLen']?(row['imgLen'] === 2?35:55):55,
-                  style: 'tableCell',
-                  marginTop: (2 * span)
+                  height: row["imgLen"] ? (row["imgLen"] === 2 ? 35 : 55) : 55,
+                  style: "tableCell",
+                  marginTop: 2 * span
                 });
-              }else {
-                const span = tableData.filter(r => r.mergnum === mergeNum).length;
+              } else {
+                const span = tableData.filter(
+                  r => r.mergnum === mergeNum
+                ).length;
                 newRow.push({
                   text: row[col],
-                  style: 'tableCell',
+                  style: "tableCell",
                   rowSpan: span,
-                  marginTop: (5 * span)
+                  marginTop: 5 * span
                 });
               }
-
             } else {
               // 如果当前行与上一行属于同一合并组，则跳过当前单元格
-              newRow.push('');
+              newRow.push("");
             }
           } else {
-            if(!['mainImgUrl','mergnum','imgLen'].includes(col)){
+            if (!["mainImgUrl", "mergnum", "imgLen"].includes(col)) {
               // 当前列不需要合并，直接添加数据
               newRow.push({
                 text: row[col],
-                style: 'tableCell',
+                style: "tableCell",
                 margin: [0, 0, 0, 0]
               });
             }
-
           }
         });
         processedData.push(newRow);
       });
 
       return processedData;
-
     },
     // 1688input   imag
-    getImgBySearch(info) {},
+    getImgBySearch(info) {
+      this.queryParams.image = info.file
+    },
     getInputInfo(info) {
       this.queryParams.productUrl1688 = info;
       this.handleQuery();
