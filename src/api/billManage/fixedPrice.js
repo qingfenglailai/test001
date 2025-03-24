@@ -153,3 +153,13 @@ export function updateCountryProfitApi(data) {
     timeout: 600000
   });
 }
+
+// 导出一口价数据list
+export function exportCustomerSimple(data) {
+  return request({
+    url: "system/fixedPrice/exportCustomerSimple",
+    method: "post",
+    data,
+    timeout: 600000
+  });
+}

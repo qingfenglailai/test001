@@ -49,7 +49,7 @@
       <el-table-column label="客户" prop="cusName" min-width="140px" show-overflow-tooltip>
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.cusName }}</p>
-          <!-- <el-popover
+          <el-popover
             placement="top-start"
             popper-class="poperbox"
             trigger="hover"
@@ -58,7 +58,7 @@
               {{ popoverContent  }}
             </template>
             <el-button type="text" slot="reference">采购备注</el-button>
-          </el-popover> -->
+          </el-popover>
         </template>
       </el-table-column>
       <el-table-column label="客户平均利润率" align="center" prop="totalCost" width="140">
@@ -361,14 +361,23 @@ import {
   systemFixedPriceBatchUpdateTpl, exportTpl,systemFixedPriceBatchConfirm,
   systemFixedPriceBatchReCalc,
   systemFixedPriceBatchCancelFee,systemFixedPriceBatchCancel,
-  systemCustomerCountryProfitList,exportCustomerTpl,updateCountryProfitApi
+  systemCustomerCountryProfitList,exportCustomerTpl,updateCountryProfitApi, exportCustomerSimple
 } from "@/api/billManage/fixedPrice";
+import pdfMake from 'pdfmake/build/pdfmake';
+import pdfFonts from 'pdfmake/build/vfs_fonts';
+
 import { getShipTplV3BySmCode, shipTplV3Calc } from "@/api/freight/shippingv3.js";
 import axios from 'axios';
 import { getToken } from '@/utils/auth'
 import {
   quotationPurchaseNoteById
 } from "@/api/productLib/quotation";
+import {
+  getClintInfo,
+  getTableFoot,
+  getTbHead,
+  getTblist
+} from "@/api/productLib/testindex";
 const baseUrl = process.env.VUE_APP_BASE_API
 
 export default {
@@ -815,6 +824,417 @@ export default {
           this.resolveBlob(res)
         })
       },
+    // 导出pdf
+    exportToPDF(data){
+      let _this = this;
+      exportCustomerSimple(data).then(res=>{
+        let reault = res.data;
+        const toFixed2 = (num) => Math.round(num *100) /100;// 保留两位小数
+        pdfMake.vfs = pdfFonts.vfs;
+        let columnsData = [
+          { title: "Number", dataKey: "productInfo" },
+          { title: "Pic", dataKey: "pic" },
+          { title: "Currency", dataKey: "currency" },
+          { title: "Product Price", dataKey: "productCost" },
+          { title: "Customization Fee", dataKey: "customizedCost" },
+          { title: "Packing Fee", dataKey: "packingCost" },
+          { title: "Shipping Country", dataKey: "countryCode" },
+          { title: "Shipping Channel", dataKey: "smCode"},
+          { title: "TAX", dataKey: "tax"},
+          { title: "Shipping Fee", dataKey: "shippingCost"},
+          { title: "Modification Time", dataKey: "gmtModified"},
+        ]
+        let datas = reault.rest;
+        // 数字保留两位小数
+        let keyObj = {};
+        columnsData.forEach(item=>{
+          keyObj[item.dataKey] = item.dataKey;
+        })
+        let docDefinition = [];
+        Object.keys(datas).forEach(e=>{
+          let listArr = [];
+          let listAr2 = datas[e];
+          listAr2.forEach(item=>{
+            item.productCost = toFixed2(item.productCost);
+            item.customizedCost = toFixed2(item.customizedCost);
+            item.packingCost = toFixed2(item.packingCost);
+            item.tax = toFixed2(item.tax);
+            item.shippingCost = toFixed2(item.shippingCost);
+            item.totalCost = toFixed2(item.totalCost);
+            item.weight = toFixed2(item.weight);
+          })
+          listAr2.forEach(item=>{
+            let obj = {};
+            item.gmtModified = item.gmtModified.split(' ')[0];
+            Object.keys(keyObj).forEach(e=>{
+              if(keyObj[e] === e){
+                obj[e] = item[e]
+              }
+            })
+            listArr.push(obj);
+          })
+          for (let i = 0; i < listArr.length; i++) {
+            let row = listArr[i];
+            row.mergnum = row.productInfo + "i";
+            if (i >= 1) {
+              let preRow = listArr[i - 1];
+              if (row.productInfo === preRow.productInfo) {
+                row.mergnum = row.productInfo + "i";
+                preRow.mergnum = preRow.productInfo + "i";
+              }
+            }
+          }
+          for (let i = 0; i < listArr.length; i++) {
+            if (i > 0) {
+              let row = listArr[i];
+              // 获取上一行的数据
+              const prevRow = listArr[i - 1];
+              if (row.productInfo === prevRow.productInfo) {
+                // 判断前一条数据中是否包含了当前图片地址
+                let prevImgList = prevRow.pic
+                  ? prevRow.pic.split(",")
+                  : [];
+                let rowImgList = row.pic ? row.pic.split(",") : [];
+                let arr1 = rowImgList.concat(prevImgList);
+                let arr2 = arr1.filter(
+                  (item, index) => arr1.indexOf(item) === index
+                );
+                row.pic = arr2.join(",");
+                prevRow.pic = arr2.join(",");
+              }
+            }
+          }
+          const proxyList = ["cdn.shopify.com"];
+
+          const promises2 = listArr.map(async (e, i) => {
+            let pclist = e.pic.split(",");
+            for (let i = 0; i < pclist.length; i++) {
+              const url = pclist[i];
+              if (url && url.includes("/noimg")) {
+                pclist[i] = "";
+              }
+              const containsAny = proxyList.some(item => url.includes(item));
+              if (url.indexOf("?") === -1) {
+                if (containsAny) {
+                  pclist[i] = url ? url + "?width=300&height=300" : "";
+                } else {
+                  pclist[i] = url ? url + "?x-oss-process=image/resize,m_pad,w_300,h_300" : "";
+                }
+              } else {
+                if (containsAny) {
+                  pclist[i] = url ? url.split("?")[0] + "?width=300&height=300" : "";
+                } else {
+                  pclist[i] = url ? url.split("?")[0] + "?x-oss-process=image/resize,m_pad,w_300,h_300" : "";
+                }
+              }
+            }
+            pclist = pclist.filter(url => url);
+            e.mainImgUrl = pclist.join(";");
+            let pclist2 = e.mainImgUrl.split(";");
+            const validUrls = await Promise.all(pclist2.map(url => _this.checkImage(url)));
+            const imgPcList = validUrls.filter(item => item);
+            // 获取图片数据
+            await _this.getImgs(imgPcList, e);
+            // 返回处理后的对象
+            return e;
+          });
+          Promise.all(promises2).then(res => {
+            const mergeColumns = ["cusName", "productInfo", "pic", "weight", "currency", "productCost", "customizedCost", "packingCost"]; // 需要合并的列的 property 名称
+            listArr = res;
+            let t = setTimeout(()=>{
+              clearTimeout(t);
+              const bodytable = _this.processMerge(listArr, mergeColumns);
+              // 插入合并尾部内容
+              const footSpan = getTableFoot();
+              const tbHeads = getTbHead();
+              const clintInfo = getClintInfo()
+              clintInfo[0][1].text = `(${e})`;
+              const tableDataSet = [ ...bodytable, ...footSpan];
+              docDefinition = {
+                pageSize: "A4",
+                pageOrientation: "portrait",
+                pageMargins: [20, 40, 40, 40],
+                // header: { text: 'Header', fontSize: 14, bold: true }, // 页眉
+                // footer: { text: 'Footer', fontSize: 10 }, // 页脚
+                content: [
+                  // {
+                  //   text: e,
+                  //   fontSize: 16,
+                  //   bold: true
+                  // },
+                  {
+                    table: {
+                      headerRows: 0,
+                      widths: ["10%", "16%", "8%", "8%", "10%", "8%", "8%", "8%", "8%", "8%", "12%"],
+                      body: [
+                        ...tbHeads,
+                        ...clintInfo
+                      ]
+                    },
+                    layout: {
+                      // 自定义边框颜色和宽度
+                      hLineWidth: function(i, node) {
+                        if(i > 0 && i < 6){
+                          return 0; // 水平边框宽度
+                        }else {
+                          return 0.5; // 水平边框宽度
+                        }
+                      },
+                      vLineWidth: function(i, node) {
+                        if (i === 1) { // 假设第 3 列（索引为 2）的右侧边框宽度为 0
+                          return 0;
+                        }
+                        if (i === 7) { // 假设第 3 列（索引为 2）的右侧边框宽度为 0
+                          return 0;
+                        }
+                        return 0.5; // 垂直边框宽度
+                      },
+                      hLineColor: function(i, node) {
+                        return "#F8CBAD"; // 水平边框颜色（蓝色）
+                      },
+                      vLineColor: function(i, node) {
+                        return "#F8CBAD"; // 垂直边框颜色（蓝色）
+                      }
+                    }
+                  },
+                  // 表头数据
+                  {
+                    table: {
+                      headerRows: 1,
+                      widths: ["10%", "16%", "8%", "8%", "10%", "8%", "8%", "8%", "8%", "8%", "12%"],
+                      body: [
+                        columnsData.map(item => {
+                          return {
+                            text: item.title,
+                            style: "tableHeader"
+                          };
+                        }),
+                      ]
+
+                    },
+                    layout: {
+                      // 自定义边框颜色和宽度
+                      hLineWidth: function(i, node) {
+                        return 0.5; // 水平边框宽度
+                      },
+                      vLineWidth: function(i, node) {
+                        return 0.5; // 垂直边框宽度
+                      },
+                      hLineColor: function(i, node) {
+                        return "#F8CBAD"; // 水平边框颜色（蓝色）
+                      },
+                      vLineColor: function(i, node) {
+                        return "#F8CBAD"; // 垂直边框颜色（蓝色）
+                      }
+                    }
+                    // style: 'tableExample' // 使用定义的表格样式
+                  },
+                  // 表格body数据
+                  {
+                    table: {
+                      headerRows: 0,
+                      widths: ["10%", "16%", "8%", "8%", "10%", "8%", "8%", "8%", "8%", "8%", "12%"],
+                      body: [
+                        ...tableDataSet
+                      ]
+
+                    },
+                    layout: {
+                      // 自定义边框颜色和宽度
+                      hLineWidth: function(i, node) {
+                        return 0.5; // 水平边框宽度
+                      },
+                      vLineWidth: function(i, node) {
+                        return 0.5; // 垂直边框宽度
+                      },
+                      hLineColor: function(i, node) {
+                        return "#F8CBAD"; // 水平边框颜色（蓝色）
+                      },
+                      vLineColor: function(i, node) {
+                        return "#F8CBAD"; // 垂直边框颜色（蓝色）
+                      }
+                    }
+                    // style: 'tableExample' // 使用定义的表格样式
+                  }
+                ],
+                styles: {
+                  tableHeaderBg:{
+                    fontSize: 6, // 设置表头文字大小
+                    bold: false,
+                    alignment: 'center', // 水平居中
+                    // lineHeight: 1.5, // 垂直居中
+                    fillColor: '#FFEFAB', // 背景色
+                    // color:'#fff',
+                    verticalAlignment: 'middle'
+                  },
+                  tableHeader: {
+                    fontSize: 7, // 设置表头文字大小
+                    bold: true,
+                    alignment: 'center', // 水平居中
+                    lineHeight: 1.5, // 垂直居中
+                    // fillColor: '#842756', // 背景色
+                    // color:'#fff',
+                    verticalAlignment: 'middle'
+                  },
+                  tableCell: {
+                    fontSize: 6, // 设置表格单元格文字大小
+                    alignment: 'center', // 水平居中
+                    verticalAlignment: 'middle',
+                  }
+                },
+                defaultStyle: {
+                  bold: false,
+                  fontSize: 12
+                }
+              };
+              _this.exportCustLoading = false;
+              pdfMake.createPdf(docDefinition).download(`${reault.fileName}.pdf`);
+            },200)
+
+          })
+        })
+      }).catch(err=>{
+        _this.exportCustLoading = false;
+      })
+
+    },
+    // 多张图片合成
+    getImgs(list, row) {
+      let _this = this;
+      let imageUrls = list;
+      // 用于存储加载完成的图片
+      let images = [];
+      let loadedCount = 0;
+      list.forEach((url, index) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.src = url;
+        img.onload = async () => {
+          images[index] = img;
+          loadedCount++;
+          if (loadedCount === list.length) {
+            // 所有图片加载完成后，合成图片
+            await _this.combineImages(images, row);
+          }
+        };
+      });
+    },
+    combineImages(images, row) {
+      let _this = this;
+      // 创建一个 canvas 元素 默认一列3个 行数自动判定
+      let len = images.length;
+      if (len === 0) {
+        return;
+      }
+      row.imgLen = len; // 给出图片个数标记 用于处理图片展示情况
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      // 设置画布大小（这里假设所有图片都是相同大小的正方形）
+      let gridNum = len >1 ?2:1; // 宫格排列数 三列
+      let gutterNum = 10; // 宫格间隔大小
+      let cpy = Math.ceil(len / gridNum); // 行数;
+      const imageSizeX = images[0].width; // 或者使用 images[0].height，取决于图片的尺寸
+      const imageSizeY = images[0].height; // 或者使用 images[0].height，取决于图片
+      // 的尺寸
+      canvas.width = imageSizeX * gridNum + gridNum * gutterNum; // 假设合成后的图片是 2x2 的网格
+      canvas.height = imageSizeY * cpy + cpy * gutterNum;
+      images.forEach((e, i) => {
+        let py = Math.floor(i / gridNum);
+        let px = Math.floor(i % gridNum);
+        if(e.width < imageSizeX || e.height < imageSizeY){
+          const scale = Math.min(imageSizeX / e.width, imageSizeY / e.height);
+          const resizedWidth = e.width * scale;
+          const resizedHeight = e.height * scale;
+          ctx.drawImage(
+            e,
+            imageSizeX * px + px * gutterNum,
+            imageSizeY * py + py * gutterNum,
+            resizedWidth,
+            resizedHeight
+          );
+        }else {
+          ctx.drawImage(
+            e,
+            imageSizeX * px + px * gutterNum,
+            imageSizeY * py + py * gutterNum
+          );
+        }
+
+
+      });
+      // 将合成后的图片导出为新的图片地址
+      const combinedImageUrl = canvas.toDataURL("image/png");
+
+      // 输出合成后的图片地址
+      row.pic = combinedImageUrl;
+    },
+    // 检查图片是否加载成功
+    checkImage(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(url);
+        img.onerror = () => resolve(false);
+        img.src = url;
+      });
+    },
+    // 处理pdf合并逻辑
+    processMerge(tableData, mergeColumns) {
+      const processedData = [];
+      const rowSpans = {}; // 用于记录当前行的合并状态
+      tableData.forEach((row, rowIndex) => {
+        const newRow = [];
+        const mergeNum = row.mergnum;
+
+        // 遍历所有列
+        const allColumns = Object.keys(row);
+        allColumns.forEach((col, colIndex) => {
+          if (mergeColumns.includes(col)) {
+            // 当前列需要合并
+            if (rowIndex === 0 || row.mergnum !== tableData[rowIndex - 1].mergnum) {
+              // 如果是第一行，或者当前行的合并组与上一行不同
+              if(col === 'pic' && row[col]){
+                const span = tableData.filter(r => r.mergnum === mergeNum).length;
+                newRow.push({
+                  image: row[col],
+                  rowSpan: span,
+                  width: 65,
+                  height: row['imgLen']?(row['imgLen'] === 2?35:55):55,
+                  style: 'tableCell',
+                  marginTop: (2 * span)
+                });
+              }else {
+                const span = tableData.filter(r => r.mergnum === mergeNum).length;
+                newRow.push({
+                  text: row[col],
+                  style: 'tableCell',
+                  rowSpan: span,
+                  marginTop: (2 * span)
+                });
+              }
+
+            } else {
+              // 如果当前行与上一行属于同一合并组，则跳过当前单元格
+              newRow.push('');
+            }
+          } else {
+            if(!['mainImgUrl','mergnum','imgLen'].includes(col)){
+              // 当前列不需要合并，直接添加数据
+              newRow.push({
+                text: row[col],
+                style: 'tableCell',
+                margin: [0, 0, 0, 0]
+              });
+            }
+
+          }
+        });
+        processedData.push(newRow);
+      });
+
+      return processedData;
+
+    },
+    /****************************************************************************/
     exportCustomerExcel() {
       var sc = this.$parent.$refs.searchComponent.searchParams;
       var ts = this.$refs['table'].selection;
@@ -853,8 +1273,9 @@ export default {
     },
     async dtExportCustomer(query) {
       this.exportCustLoading = true;
-      this.downLoadZip(query);
-      this.exportCustLoading = false;
+      this.exportToPDF(query);
+      // this.downLoadZip(query);
+      // this.exportCustLoading = false;
     },
     calcTotal(row) {
       if(row.isEditing){

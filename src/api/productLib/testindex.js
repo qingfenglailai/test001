@@ -321,7 +321,7 @@ const clinetInfo = [
     {text: ''},
     {text: 'Quotation validity period:', style: 'tableCell',colSpan: 2, alignment: 'left'},
     {text: ''},
-    {text: '20250317-20250324', style: 'tableCell',colSpan: 4, alignment: 'left', color: '#4281BB'},
+    {text: getDayTime(), style: 'tableCell',colSpan: 4, alignment: 'left', color: '#4281BB'},
     {text: ''},
     {text: ''},
     {text: ''},
@@ -333,9 +333,9 @@ const clinetInfo = [
     {text: ''},
     {text: ''},
     {text: ''},
-    {text: 'Salesperson： Sackod Diadié\n' +
-        'E-mail：sackod@dropshipchinapro.com\n' +
-        'LinkedIn：http://linkedin.com/in/ssacko75 Whatsapp：86 137 5820 9044', style: 'tableCell', colSpan: 6, alignment: 'left'},
+    {text: 'Salesperson:Sackod Diadié\n' +
+        'E-mail:sackod@dropshipchinapro.com\n' +
+        'LinkedIn:http://linkedin.com/in/ssacko75 Whatsapp：86 137 5820 9044', style: 'tableCell', colSpan: 6, alignment: 'left'},
     {text: ''},
     {text: '', style: 'tableCell',},
     {text: ''},
@@ -344,6 +344,19 @@ const clinetInfo = [
 
   ]
 ]
+
+// 获取当前时间 加七天
+function getDayTime() {
+  // 获取当前日期
+  const currentDate = new Date();
+  let td = currentDate.toISOString().split('T')[0];
+
+// 获取七天后的日期
+  const sevenDaysLater = new Date();
+  sevenDaysLater.setDate(currentDate.getDate() + 7);
+  let td7 = sevenDaysLater.toISOString().split('T')[0];
+ return `${td} - ${td7}`
+}
 
 export function getTblist() {
   return tableData;
