@@ -555,61 +555,61 @@ export default {
           let strsaaaaaa = abc.substring(start,endstar).replace('return', '');
           let dataParams = eval('(' + strsaaaaaa + ')');
           const tableDataParamsObj = dataParams.tableData;
-for(let i in tableDataParamsObj){
-  const tableDataParams = tableDataParamsObj[i];
-  // 如果productInfo 相同 把pic 图片 合并到一行中
-  for (let i = 0; i < tableDataParams.length; i++){
-    if(i > 0){
-      let row = tableDataParams[i];
-      // 获取上一行的数据
-      const prevRow = tableDataParams[i - 1];
-      if (row.productInfo === prevRow.productInfo) {
-        // 判断前一条数据中是否包含了当前图片地址
-        let prevImgList = prevRow.pic.split(',');
-        let rowImgList = row.pic.split(',');
-        let arr1 = rowImgList.concat(prevImgList);
-        let arr2 = arr1.filter((item, index) => arr1.indexOf(item) === index);
-        row.pic = arr2.join(',');
-        prevRow.pic = arr2.join(',');
-      }
-    }
-  }
-  // await  _this.creatExcelByVue(tableDataParams)
-  // ?x-oss-process=image/resize,不得>= 200w和h, 当域名为https://cdn.shopify.com/ 宽高配置用width&height
-  const proxyList = ['cdn.shopify.com', 'zjj29v5.eccang.com'];
-  // console.log(tableDataParams, 'tableDataParams');
-  tableDataParams.forEach((e, i) => {
-    let pclist = e.pic.split(',');
-    pclist.forEach((e, i)=>{
-      if(e && e.includes('/noimg')){
-        e = '';
-      }
-      const containsAny = proxyList.some(item => e.includes(item));
-      if(e.indexOf('?') === -1){
-        if(containsAny){
-          pclist[i] =  e?e + '?width=300&height300':'';
-        }else{
-          pclist[i] =  e?e + '?x-oss-process=image/resize,m_pad,w_300,h_300':'';
-        }
-      }else {
-        if(containsAny){
-          pclist[i] =  e?e.split('?')[0] + '?width=300&height300':'';
-        }else{
-          pclist[i] =  e?e.split('?')[0] + '?x-oss-process=image/resize,m_pad,w_300,h_300':'';
-        }
-      }
-    })
-    e.pic = pclist.join(';');
-    let pclist2 = e.pic.split(';');
-    _this.getImgs(pclist2, e);
-  });
+          for (let i in tableDataParamsObj) {
+            const tableDataParams = tableDataParamsObj[i];
+            // 如果productInfo 相同 把pic 图片 合并到一行中
+            for (let i = 0; i < tableDataParams.length; i++) {
+              if (i > 0) {
+                let row = tableDataParams[i];
+                // 获取上一行的数据
+                const prevRow = tableDataParams[i - 1];
+                if (row.productInfo === prevRow.productInfo) {
+                  // 判断前一条数据中是否包含了当前图片地址
+                  let prevImgList = prevRow.pic.split(",");
+                  let rowImgList = row.pic.split(",");
+                  let arr1 = rowImgList.concat(prevImgList);
+                  let arr2 = arr1.filter((item, index) => arr1.indexOf(item) === index);
+                  row.pic = arr2.join(",");
+                  prevRow.pic = arr2.join(",");
+                }
+              }
+            }
+            // await  _this.creatExcelByVue(tableDataParams)
+            // ?x-oss-process=image/resize,不得>= 200w和h, 当域名为https://cdn.shopify.com/ 宽高配置用width&height
+            const proxyList = ["cdn.shopify.com", "zjj29v5.eccang.com"];
+            // console.log(tableDataParams, 'tableDataParams');
+            tableDataParams.forEach((e, i) => {
+              let pclist = e.pic.split(",");
+              pclist.forEach((e, i) => {
+                if (e && e.includes("/noimg")) {
+                  e = "";
+                }
+                const containsAny = proxyList.some(item => e.includes(item));
+                if (e.indexOf("?") === -1) {
+                  if (containsAny) {
+                    pclist[i] = e ? e + "?width=300&height300" : "";
+                  } else {
+                    pclist[i] = e ? e + "?x-oss-process=image/resize,m_pad,w_300,h_300" : "";
+                  }
+                } else {
+                  if (containsAny) {
+                    pclist[i] = e ? e.split("?")[0] + "?width=300&height300" : "";
+                  } else {
+                    pclist[i] = e ? e.split("?")[0] + "?x-oss-process=image/resize,m_pad,w_300,h_300" : "";
+                  }
+                }
+              });
+              e.pic = pclist.join(";");
+              let pclist2 = e.pic.split(";");
+              _this.getImgs(pclist2, e);
+            });
 
-  const ctvData = tableDataParams;
-  let t= setTimeout(()=>{
-    clearTimeout(t);
-    _this.creatExcelByVue(ctvData)
-  },400)
-}
+            const ctvData = tableDataParams;
+            let t = setTimeout(() => {
+              clearTimeout(t);
+              _this.creatExcelByVue(ctvData);
+            }, 400);
+          }
 
         }else {
           await _this.createExcelWithImages(table);
