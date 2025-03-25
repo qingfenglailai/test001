@@ -428,18 +428,19 @@ export default {
     },
     // 刪除
     deleteOrderData(row, index) {
-      this.$confirm("确定刪除该条数据?", "提示", {
+      const _this = this;
+      _this.$confirm("确定刪除该条数据?", "提示", {
         confirmButtonText: "确定",
         cancelButtonText: "取消",
         type: "warning"
       }).then(() => {
         if (row.id) {
           deleteRegistrationApi({ id: row.id }).then(res => {
-            this.$message.success("刪除成功");
-            this.getList();
+            _this.$message.success("刪除成功");
+            _this.getList();
           });
         } else {
-          this.tableData.splice(index, 1);
+          _this.tableData.splice(index, 1);
         }
       });
     },
