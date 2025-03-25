@@ -273,18 +273,16 @@
             prop="cusCode"
           >
             <template slot-scope="{ row, $index }">
-              <el-link
+              <el-button
                 style="margin-right: 8px"
-                type="primary"
-                :underline="false"
+                type="text"
                 @click="saveOrderData(row, $index)"
-                >保存</el-link
+                >保存</el-button
               >
-              <el-link
-                :underline="false"
-                type="primary"
+              <el-button
+                type="text"
                 @click="deleteOrderData(row, $index)"
-                >删除</el-link
+                >删除</el-button 
               >
             </template>
           </el-table-column>
