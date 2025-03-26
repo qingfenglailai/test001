@@ -609,8 +609,8 @@ export default {
 
       // 确认一口价时，检测到一口价有采购报价的一口价时（一口价中有采购编号）
       // 如果走检索条件判断 需要通过接口查询返回结果判断是否显示弹框
-      this.confirmModelInfo.show = true;
-      return
+      // this.confirmModelInfo.show = true;
+      // return
 
 
       this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
