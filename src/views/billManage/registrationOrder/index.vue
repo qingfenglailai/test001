@@ -273,18 +273,16 @@
             prop="cusCode"
           >
             <template slot-scope="{ row, $index }">
-              <el-link
+              <el-button
                 style="margin-right: 8px"
-                type="primary"
-                :underline="false"
+                type="text"
                 @click="saveOrderData(row, $index)"
-                >保存</el-link
+                >保存</el-button
               >
-              <el-link
-                :underline="false"
-                type="primary"
+              <el-button
+                type="text"
                 @click="deleteOrderData(row, $index)"
-                >删除</el-link
+                >删除</el-button 
               >
             </template>
           </el-table-column>
@@ -430,18 +428,19 @@ export default {
     },
     // 刪除
     deleteOrderData(row, index) {
-      this.$confirm("确定刪除该条数据?", "提示", {
+      const _this = this;
+      _this.$confirm("确定刪除该条数据?", "提示", {
         confirmButtonText: "确定",
         cancelButtonText: "取消",
         type: "warning"
       }).then(() => {
         if (row.id) {
           deleteRegistrationApi({ id: row.id }).then(res => {
-            this.$message.success("刪除成功");
-            this.getList();
+            _this.$message.success("刪除成功");
+            _this.getList();
           });
         } else {
-          this.tableData.splice(index, 1);
+          _this.tableData.splice(index, 1);
         }
       });
     },
