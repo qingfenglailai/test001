@@ -308,7 +308,7 @@
       <el-table-column label="客户" align="center" prop="cusCode" width="160">
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.cusCode }}</p>
-          <el-popover
+          <!-- <el-popover
             placement="top-start"
             popper-class="poperbox"
             trigger="hover"
@@ -322,7 +322,7 @@
                 >采购备注</el-button
               >
             </template>
-          </el-popover>
+          </el-popover> -->
         </template>
       </el-table-column>
       <el-table-column
