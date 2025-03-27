@@ -455,7 +455,7 @@
           ><br />
           <span>{{ scope.row.outerOrderNo }}</span
           ><br />
-          <span>{{ scope.row.afterSaleOrderNo }}</span>
+          <span style="color: #F56C6C">{{ scope.row.afterSaleOrderNo }}</span>
         </template>
       </el-table-column>
       <el-table-column

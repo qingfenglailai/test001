@@ -282,7 +282,7 @@
               <el-button
                 type="text"
                 @click="deleteOrderData(row, $index)"
-                >删除</el-button 
+                >删除</el-button
               >
             </template>
           </el-table-column>
@@ -442,6 +442,8 @@ export default {
         } else {
           _this.tableData.splice(index, 1);
         }
+      }).catch(()=>{
+        _this.$message.info("取消操作");
       });
     },
     // 操作組確認

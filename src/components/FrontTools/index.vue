@@ -299,7 +299,7 @@ export default {
           width: 14
         },
         {
-          header: '重量(kg)',
+          header: '重量',
           key: 'Weight_(kg)',
           width: 14
         },
@@ -367,6 +367,7 @@ export default {
       for (let i = 0; i < data.length; i++) {
         let row = data[i];
         row.Number = row.Number + '';
+        // 数量当默认excel列 有* 号时 自动取值 *后面数字
         if(row.Quantity && typeof row.Quantity === 'number'){
           row.Quantity = row.Quantity + 'pc';
         }
@@ -442,18 +443,34 @@ export default {
           let dstquantity = row.Quantity.split('+');
           if(dstquantity.length > 1 && dstnumber.length === dstquantity.length){
             dstnumber.forEach((e, i)=>{
-              dstnumber[i] = e + "*" + dstquantity[i];
+              let iteme = e + '';
+              if(iteme.indexOf('*') === -1){
+                dstnumber[i] = e + "*" + dstquantity[i];
+              }else {
+                dstnumber[i] = e;
+              }
             })
           }
           if(dstnumber.length > 1 && dstquantity.length === 1){
             dstnumber.forEach((e, i)=>{
-              dstnumber[i] = e + "*" + dstquantity;
+              let iteme = e + '';
+              if(iteme.indexOf('*') === -1){
+                dstnumber[i] = e + "*" + dstquantity;
+              }else {
+                dstnumber[i] = e;
+              }
             })
           }
           row.Number = dstnumber.join(';');
           row.spInfo = row.Number;
         }else {
+          let iteme = row.Number + '';
           row.spInfo = row.Number + "*" + row.Quantity;
+          if(iteme.indexOf('*') === -1){
+            row.spInfo = row.Number + "*" + row.Quantity;
+          }else {
+            row.spInfo = row.Number;
+          }
         }
 
         if(row.TAX && typeof row.TAX === 'object'){

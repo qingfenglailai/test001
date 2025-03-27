@@ -38,7 +38,7 @@ export function exportBillApi(data) {
     url: '/admin/billOrder/export',
     method: 'post',
     data,
-    responseType: 'blob'
+    responseType: 'blob',
   })
 }
 
@@ -56,7 +56,8 @@ export function reCalcApi(data) {
     url: '/admin/billOrder/reCalc',
     method: 'post',
     data:data,
-    timeout: 0
+    timeout: 0,
+    isCancelToken: true,
   })
 }
 // 手动同步订单
@@ -65,7 +66,8 @@ export function syncBillApi(data) {
     url: '/admin/billOrder/sync',
     method: 'post',
     data:data,
-    timeout: 600000
+    timeout: 600000,
+    isCancelToken: true,
   })
 }
 
