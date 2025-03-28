@@ -1338,9 +1338,9 @@ export default {
     },
     async dtExportCustomer(query) {
       this.exportCustLoading = true;
-      this.exportToPDF(query);
-      // this.downLoadZip(query);
-      // this.exportCustLoading = false;
+      // this.exportToPDF(query);
+      this.downLoadZip(query);
+      this.exportCustLoading = false;
     },
     calcTotal(row) {
       if(row.isEditing){
