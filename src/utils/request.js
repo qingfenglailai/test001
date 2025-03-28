@@ -17,7 +17,7 @@ const service = axios.create({
 const pendingRequests = new Map();
 service.interceptors.request.use(config => {
   // isCancelToken 是否需要取消重复请求
-  // if(config.isCancelToken){
+  if(config.isCancelToken){
     const { method, url, params, data } = config;
     const requestKey = `${method}-${url}-123`;
 
@@ -33,7 +33,7 @@ service.interceptors.request.use(config => {
     pendingRequests.set(requestKey, source);
 
     config.cancelToken = source.token;
-
+  }
 
   // 是否需要设置 token
   const isToken = (config.headers || {}).isToken === false
