@@ -3376,6 +3376,7 @@ export default {
       };
       updateTrackNoApi(updateTrackNoParams).then(res => {
         this.$message.success("新物流单号修改成功");
+        this.handleQuery()
       });
     },
     // 高级检索按钮展开/收起
