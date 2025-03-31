@@ -40,7 +40,7 @@
           </el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="采购备注" prop="comment">
+      <el-form-item label="采购备注" prop="comment" v-if="quotationType == '1'">
         <el-input
           type="textarea"
           :rows="5"
@@ -121,6 +121,24 @@ export default {
     width: {
       type: String,
       default: "800px"
+    },
+    quotationType: {
+      type: String,
+      default: "1"
+    }
+  },
+  watch: {
+    show(val) {
+      this.$nextTick(() => {
+        this.$refs.form && this.$refs.form.resetFields();
+      });
+    }
+  },
+  methods: {
+    close() {
+      this.$emit("update:show", false);
+    },
+    save() {
     }
   },
   data() {
