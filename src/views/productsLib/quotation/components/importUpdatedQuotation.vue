@@ -11,7 +11,7 @@
       注意：请通过下载指定excel模板《<el-link
         type="primary"
         @click="handleExcelOutEx"
-        >报价模板</el-link
+        >下载导入模板</el-link
       >》导入
     </div>
     <el-form
@@ -92,8 +92,8 @@
       </div>
     </template>
     <span slot="footer" class="dialog-footer">
-      <el-button @click="close">取 消</el-button>
-      <el-button type="primary" @click="save">确认</el-button>
+      <el-button  @click="close">关 闭</el-button>
+      <!-- <el-button type="primary" @click="save">确认</el-button> -->
     </span>
   </el-dialog>
 </template>
@@ -125,20 +125,6 @@ export default {
     quotationType: {
       type: String,
       default: "1"
-    }
-  },
-  watch: {
-    show(val) {
-      this.$nextTick(() => {
-        this.$refs.form && this.$refs.form.resetFields();
-      });
-    }
-  },
-  methods: {
-    close() {
-      this.$emit("update:show", false);
-    },
-    save() {
     }
   },
   data() {
@@ -177,9 +163,17 @@ export default {
   methods: {
     // 下载指定模板
     handleExcelOutEx() {
-      downloadNewNumberTemplate().then(res => {
-        this.exportFile(res, "报价单导入模板.xlsx", "application/vnd.ms-excel");
-      });
+      if (this.quotationType == "1") {
+        downloadNewNumberTemplate().then(res => {
+          this.exportFile(
+            res,
+            "报价单导入模板.xlsx",
+            "application/vnd.ms-excel"
+          );
+        });
+      } else {
+        console.log('下载导出报价需求模板');
+      }
     },
     handleBeforeUpload(file) {
       if (this.formData.cusId == "") {
