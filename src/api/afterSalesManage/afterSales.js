@@ -14,7 +14,7 @@ export function listAfterSalesReasonApi(query) {
   return request({
     url: '/admin/afterSale/reason/list',
     method: 'get',
-    params: query
+    params: query,
   })
 }
 
