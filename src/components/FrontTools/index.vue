@@ -628,6 +628,7 @@ export default {
                   }
                 }
               });
+              pclist = pclist.filter(e=> e);
               e.pic = pclist.join(";");
               let pclist2 = e.pic.split(";");
               _this.getImgs(pclist2, e);
@@ -637,7 +638,7 @@ export default {
             let t = setTimeout(() => {
               clearTimeout(t);
               _this.creatExcelByVue(ctvData);
-            }, 400);
+            }, 600);
           }
 
         }else {
@@ -941,6 +942,10 @@ export default {
               _this.combineImages(images, row);
             }
           };
+          img.onerror = ()=>{
+            console.log(img, 'onerror');
+            delete images[index];
+          }
         }
       });
 
@@ -958,15 +963,32 @@ export default {
       let gridNum = len >= 3?3:len; // 宫格排列数 三列
       let gutterNum = 10; // 宫格间隔大小
       let cpy = Math.ceil(len/gridNum) // 行数;
-      const imageSizeX = images[0].width; // 或者使用 images[0].height，取决于图片的尺寸
-      const imageSizeY = images[0].height; // 或者使用 images[0].height，取决于图片
+      const imageSizeX = 300; // 或者使用 images[0].height，取决于图片的尺寸
+      const imageSizeY = 300; // 或者使用 images[0].height，取决于图片
       // 的尺寸
       canvas.width = imageSizeX * gridNum + gridNum * gutterNum; // 假设合成后的图片是 2x2 的网格
       canvas.height = imageSizeY * cpy + cpy * gutterNum;
-      images.forEach((e,i)=>{
-        let py = Math.floor(i / gridNum);
-        let px = Math.floor(i % gridNum);
-        ctx.drawImage(e, imageSizeX * px + (px * gutterNum), imageSizeY * py + (py * gutterNum));
+      images.forEach((e, i)=>{
+          let py = Math.floor(i / gridNum);
+          let px = Math.floor(i % gridNum);
+          if(e.width !== imageSizeX || e.height !== imageSizeY){
+            const scale = Math.min(imageSizeX / e.width, imageSizeY / e.height);
+            const resizedWidth = e.width * scale;
+            const resizedHeight = e.height * scale;
+            ctx.drawImage(
+              e,
+              imageSizeX * px + px * gutterNum,
+              imageSizeY * py + py * gutterNum,
+              resizedWidth,
+              resizedHeight
+            );
+          }else {
+            ctx.drawImage(
+              e,
+              imageSizeX * px + px * gutterNum,
+              imageSizeY * py + py * gutterNum
+            );
+          }
       })
       // 将合成后的图片导出为新的图片地址
       const combinedImageUrl = canvas.toDataURL('image/png');
