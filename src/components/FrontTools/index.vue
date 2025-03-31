@@ -390,6 +390,18 @@ export default {
           }
         }
 
+        // 国家有UK的自动替换成GB 国家是AU1、AU2、AU3、AU4的，统一设置为国家为AU,邮编为对应的AU1、AU2、AU3、AU4
+        if(row.Shipping_country && typeof row.Shipping_country === 'string'){
+          if( row.Shipping_country.indexOf('UK') != -1){
+          row.Shipping_country = 'GB';
+          }
+          if(['AU1','AU2','AU3','AU4'].includes(row.Shipping_country)){
+            row.YB = row.Shipping_country;
+            row.Shipping_country = 'AU';
+          }
+
+        }
+
         // 数据基础格式为f5 \n (（3-12 workdays）)
         if(typeof row.Shipping_Channel != 'object'){
           if(row.Shipping_Channel){

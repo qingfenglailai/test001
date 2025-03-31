@@ -17,13 +17,13 @@ const service = axios.create({
 const pendingRequests = new Map();
 service.interceptors.request.use(config => {
   // isCancelToken 是否需要取消重复请求
-  // if(config.isCancelToken){
+  if(config.isCancelToken){
     const { method, url, params, data } = config;
-    const requestKey = `${method}-${url}-123`;
-
+    const requestKey = `${url.split('/').pop()}:${method}-${url}${method === 'post'?'-'+JSON.stringify(data):(params?'-' + JSON.stringify(params):'')}`;
     if (pendingRequests.has(requestKey)) {
       // 如果存在重复请求，取消之前的请求
       const cancelToken = pendingRequests.get(requestKey);
+      pendingRequests.delete(requestKey);
       cancelToken.cancel('Duplicate request canceled');
     }
 
@@ -31,9 +31,8 @@ service.interceptors.request.use(config => {
     const CancelToken = axios.CancelToken;
     const source = CancelToken.source();
     pendingRequests.set(requestKey, source);
-
     config.cancelToken = source.token;
-
+  } //if(config.isCancelToken)
 
   // 是否需要设置 token
   const isToken = (config.headers || {}).isToken === false
@@ -65,19 +64,20 @@ service.interceptors.request.use(config => {
   }
   return config
 }, error => {
-    console.log(error)
     Promise.reject(error)
 })
 
 // 响应拦截器
+let resposeCnfigSelf = null;
 service.interceptors.response.use(res => {
     // 请求成功时，移除对应的请求
     const { method, url, params, data } = res.config;
-    const requestKey = `${method}-${url}-123`;
+    resposeCnfigSelf = res.config;
+    const requestKey = `${url.split('/').pop()}:${method}-${url}${method === 'post'?'-'+JSON.stringify(data):(params?'-' + JSON.stringify(params):'')}`;
     pendingRequests.delete(requestKey);
 
     // 未设置状态码则默认成功状态
-    const code = res.data.code || 200
+    const code = res.data.code || 200;
     // 获取错误信息
     const msg = errorCode[code] || res.data.msg || errorCode['default']
     if (code === 401) {
@@ -106,15 +106,18 @@ service.interceptors.response.use(res => {
       return res.data
     }
   },
-  error => {
-    // 请求失败时，移除对应的请求
-    const { method, url, params, data } = error.config;
-    const requestKey = `${method}-${url}-123`;
-    pendingRequests.delete(requestKey);
-
-    console.log('err' + error)
+  (error) => {
     let { message } = error;
-    if (message == "Network Error") {
+    if(message === 'Duplicate request canceled'){
+      // 请求失败时，移除对应的请求
+      const { method, url, params, data } = resposeCnfigSelf;
+      const requestKey = `${url.split('/').pop()}:${method}-${url}${method === 'post'?'-'+JSON.stringify(data):(params?'-' + JSON.stringify(params):'')}`;
+      pendingRequests.delete(requestKey);
+      console.log( method, url, params, data);
+       message = "请求正在处理中，请勿重复操作";
+    }
+
+    if (message === "Network Error") {
       message = "后端接口连接异常";
     }
     else if (message.includes("timeout")) {
