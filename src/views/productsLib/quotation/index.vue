@@ -660,6 +660,7 @@
     <!--    导入更新报价-->
     <importUpdatedQuotation
       :show.sync="modalImportUpdated.show"
+      :quotationType="'1'"
     ></importUpdatedQuotation>
     <!-- 批量修改-->
     <multipleUpdateTable
