@@ -740,7 +740,8 @@ import {
   getTableFootKH,
   getClinetInfoKH,
   createEmptyObjectsOut,
-  getDayTime
+  getDayTime,
+  getPackMethodImg
 } from "@/api/productLib/testindex";
 export default {
   name: "Quotation",
@@ -1905,12 +1906,13 @@ export default {
               }
             };
             pdfMake.createPdf(docDefinition).download(`报价单${e}.pdf`);
-          }, 200);
+          }, 400);
         });
       });
     },
     // 处理pdf合并逻辑
     processMerge(tableData, mergeColumns) {
+      const dbfsImg = getPackMethodImg();
       const processedData = [];
       const rowSpans = {}; // 用于记录当前行的合并状态
       tableData.forEach((row, rowIndex) => {
@@ -1938,6 +1940,18 @@ export default {
                   height: row["imgLen"] ? (row["imgLen"] === 2 ? 35 : 55) : 55,
                   style: "tableCell",
                   marginTop: 2 * span
+                });
+              }else if (col === "packingMethod" && row[col]) {
+                const span = tableData.filter(
+                  r => r.mergnum === mergeNum
+                ).length;
+                newRow.push({
+                  image: dbfsImg[row[col]],
+                  rowSpan: span,
+                  width: 25,
+                  height:  20,
+                  style: "tableCell",
+                  marginTop: 5 * span
                 });
               } else {
                 const span = tableData.filter(
@@ -1967,7 +1981,6 @@ export default {
         });
         processedData.push(newRow);
       });
-
       return processedData;
     },
     // 1688input   imag
