@@ -74,7 +74,11 @@ export default {
     isCopy:{
       type: Boolean,
       default: false
-    } // 输入框打开自动勾选内容
+    }, // 输入框打开自动勾选内容
+    isEditBout:{
+      type: Boolean,
+      default: false
+    }, // 是否默认开启编辑
   },
 
   watch:{
@@ -83,6 +87,12 @@ export default {
         this.inputValue2 = ne || this.defaultTxt;
       },
       deep:true,
+      immediate: true
+    },
+    isEditBout:{
+      handler(ne, oe){
+        this.editable = ne;
+      },
       immediate: true
     }
   },
@@ -138,6 +148,7 @@ export default {
       }
       if(!this.inputValue2){
         this.inputValue2 = this.defaultTxt;
+
       }
 
       // this.inputValue = this.inputValue2;

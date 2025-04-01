@@ -107,12 +107,14 @@
             >
           </el-form-item>
         </el-form>
+        <!--  v-hasPermi="['registration:button:add']" -->
         <el-button
           size="mini"
           type="primary"
           plain
           style="margin: 0 0 10px 20px"
           @click="addOrderData"
+          v-if="isButtonFlg"
           >新增</el-button
         >
         <!-- 表格 -->
@@ -140,6 +142,7 @@
             <template slot-scope="{ row }">
               <editableCell
                 v-if="row.id"
+                :readonly="!isButtonFlg"
                 :inputValue="row.cusCode"
                 @hdBlur="handleChBlur($event, row)"
               ></editableCell>
@@ -157,7 +160,7 @@
               <span style="display: inline-block; min-width: 90px"
                 >订单数: {{ row.orderNum }}
               </span>
-              <span>
+              <span v-if="isButtonFlg">
                 <i
                   style="margin: 0 6px; cursor: pointer; color: #409eff"
                   class="el-icon-edit-outline"
@@ -195,6 +198,7 @@
             <template slot-scope="{ row }">
               <editableCell
                 v-if="row.id"
+                :readonly="!isButtonFlg"
                 :inputValue="row.remark1"
                 @hdBlur="handleChBlur1($event, row)"
               ></editableCell>
@@ -210,15 +214,13 @@
           >
             <template slot-scope="{ row }">
               <editableCell
-                v-if="row.id"
                 :inputValue="row.remark2"
+                :readonly="!isButtonFlg"
+                v-if="row.id"
                 @hdBlur="handleChBlur2($event, row)"
               ></editableCell>
-              <el-input
-                v-else
-                size="mini"
-                v-model="row.remark2"
-              ></el-input></template
+              <el-input v-else size="mini" v-model="row.remark2"></el-input>
+             </template
           ></el-table-column>
           <el-table-column
             label="订单下载"
@@ -247,6 +249,7 @@
             <template slot-scope="{ row }">
               <el-checkbox
                 v-model="row.opConfirmFlag"
+                :disabled="!isButtonFlg"
                 @change="oprateConfirmHandle(row)"
               ></el-checkbox>
             </template>
@@ -261,6 +264,7 @@
             <template slot-scope="{ row }">
               <el-checkbox
                 v-model="row.financeConfirmFlag"
+                :disabled="!isButtonFlg"
                 @change="accountConfirmHandle(row)"
               ></el-checkbox>
             </template>
@@ -269,6 +273,7 @@
           <el-table-column
             label="操作"
             align="center"
+            fixed="right"
             min-width="100"
             prop="cusCode"
           >
@@ -277,11 +282,13 @@
                 style="margin-right: 8px"
                 type="text"
                 @click="saveOrderData(row, $index)"
+                v-if="isButtonFlg"
                 >保存</el-button
               >
               <el-button
                 type="text"
                 @click="deleteOrderData(row, $index)"
+                v-if="isButtonFlg"
                 >删除</el-button
               >
             </template>
@@ -330,6 +337,7 @@ import {
 import moment from "moment";
 import MulSearchDialog from "@/views/billManage/billDetails/components/mulSearchDialog.vue";
 import editableCell from "@/components/PageComponents/editableCell.vue";
+import store from "@/store";
 export default {
   name: "RegistrationOrder",
   components: { MulSearchDialog, editableCell },
@@ -367,6 +375,24 @@ export default {
   computed: {
     calendarSpan() {
       return this.isCalendarVisible ? 6 : 0;
+    },
+    isButtonFlg() {
+      const userInfo = store.state.user.userInfo;
+      let isExit = false;
+      if (userInfo.roles && userInfo.roles.length > 0) {
+        for (let i = 0; i < userInfo.roles.length; i++) {
+          let item = userInfo.roles[i];
+          if (item.roleKey === 'admin') {
+            isExit = true;
+            return isExit;
+          }
+          if (item.roleKey === 'restbs') {
+            isExit = true;
+          }
+        }
+
+        return isExit
+      }
     }
   },
   methods: {
@@ -440,7 +466,7 @@ export default {
             _this.getList();
           });
         } else {
-          _this.tableData.splice(index, 1);
+         _this.tableData.splice(index, 1);
         }
       }).catch(()=>{
         _this.$message.info("取消操作");
@@ -540,6 +566,8 @@ export default {
           this.$message.success("备注2修改成功");
           this.getList();
         });
+      }else {
+        rowItem.remark2 = info;
       }
     },
     // 新增保存数据
