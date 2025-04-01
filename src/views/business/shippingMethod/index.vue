@@ -154,18 +154,30 @@
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column label="标发方式" align="center" prop="scCode" width="150">
-          <template  slot="header" slot-scope="scope">
+        <el-table-column
+          label="标发方式"
+          align="center"
+          prop="scCode"
+          width="150"
+        >
+          <template slot="header" slot-scope="scope">
             <span>标发方式</span>
             <el-tooltip placement="top">
               <div slot="content">
-                仅限订单组设置，该渠道勾选后聚水潭所有客户发该<br/>渠道的订单都会按照头程标发，未设置的会按照商户<br/>管理里面的配置标发
+                仅限订单组设置，该渠道勾选后聚水潭所有客户发该<br />渠道的订单都会按照头程标发，未设置的会按照商户<br />管理里面的配置标发
               </div>
-              <i class="el-icon-question" style="cursor: pointer; color: #909399; margin-left: 5px;"></i>
+              <i
+                class="el-icon-question"
+                style="cursor: pointer; color: #909399; margin-left: 5px"
+              ></i>
             </el-tooltip>
           </template>
           <template slot-scope="scope">
-            <el-checkbox v-model="scope.row.headFulfillFlag" @change="checkHandle(scope.row)">头程标发</el-checkbox>
+            <el-checkbox
+              v-model="scope.row.headFulfillFlag"
+              @change="checkHandle(scope.row)"
+              >头程标发</el-checkbox
+            >
           </template>
         </el-table-column>
         <el-table-column
@@ -302,7 +314,7 @@ export default {
       shippingLevelOptions: [], // 渠道等级
       dialogParams: {
         shipMethod: "", // 运输方式
-        spCode: "", // 渠道代码
+        spCode: "" // 渠道代码
       },
       levelForm: {
         shippingLevel: ""
@@ -466,16 +478,13 @@ export default {
       });
     },
     // 头程标发
-    checkHandle(row){
-      updateHeadSendFlag(
-        {
-          id:row.id,
-          headFulfillFlag:row.headFulfillFlag
-        }
-      ).then(res=>{
+    checkHandle(row) {
+      updateHeadSendFlag({
+        id: row.id,
+        headFulfillFlag: row.headFulfillFlag
+      }).then(res => {
         this.$message.success("设置标发方式成功");
-      })
-
+      });
     }
   }
 };
