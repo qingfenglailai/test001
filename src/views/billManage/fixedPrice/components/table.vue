@@ -308,6 +308,26 @@
     <ChangeFeeBatchDlg :show.sync="batchUpdateShow" :idList="ids" :searchCondition="searchCondition" @save="search"></ChangeFeeBatchDlg>
     <ImportExcelDlg :show.sync="importExcelShow" :customerList="customerList" @save="search" v-on:importRefreshSearch="importRefreshSearch"></ImportExcelDlg>
     <el-dialog title="当前所有国家利润" :visible.sync="tagDialogVisible" width="350px;">
+        <div>
+          <table class="detail-table">
+          <tr>
+            <th width="100">系统建议</th>
+            <th width="180">客户平均利润率</th>
+          </tr>
+          <tr>
+            <td>{{ cusProfit.profitSystem }}</td>
+            <td>
+              <el-radio-group v-model="cusProfit.modifyFlg">
+                <el-radio :label="0">系统建议</el-radio>
+                <el-radio :label="1">自定义</el-radio>
+              </el-radio-group>
+              <el-input :disabled="cusProfit.modifyFlg == 0" v-model="cusProfit.profitCus" size="mini" style="width: 120px;text-align: center!important;margin-right:10px;"
+                  type="number"></el-input>
+              <el-button type="primary" size="mini" @click="updateCusProfitSet()">保存</el-button>
+            </td>
+          </tr>
+        </table>
+        </div>
         <div style="max-height: 400px;overflow-y: scroll;">
           <table class="detail-table">
           <tr>
@@ -367,6 +387,7 @@ import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
 
 import { getShipTplV3BySmCode, shipTplV3Calc } from "@/api/freight/shippingv3.js";
+import { getCustomerProfit, saveCustomerProfit } from "@/api/cw/customer.js";
 import axios from 'axios';
 import { getToken } from '@/utils/auth'
 import {
@@ -472,24 +493,35 @@ export default {
       let _this = this;
       let t = setTimeout(()=>{
         clearTimeout(t);
-        this.$nextTick(()=>{
+      this.$nextTick(()=>{
           let btnH = _this.$refs.butonRef.offsetHeight;
           let tbsH = _this.$refs.tabsRef.$el.offsetHeight;
-          let queyH = document.querySelector('.formbox').offsetHeight;
+        let queyH = document.querySelector('.formbox').offsetHeight;
           _this.maxHeight = `calc(100vh - ${(btnH + tbsH + queyH + 185)}px)` ;
-        })
+      })
       },300)
 
     },
 
     updateCountryProfit(item){
       updateCountryProfitApi(item).then(resp => {
+              this.$message.success("更新成功！");
+            }).finally(() => {
+              // this.batchUpdateTplLoading = false;
+            });
+    },
+    updateCusProfitSet(){
+      saveCustomerProfit(this.cusProfit).then(resp => {
         this.$message.success("更新成功！");
+        this.search();
       }).finally(() => {
         // this.batchUpdateTplLoading = false;
       });
     },
     showProfit(cusId){
+      getCustomerProfit(cusId).then(response0 => {
+        this.cusProfit = response0.data;
+      });
       systemCustomerCountryProfitList(cusId).then(response => {
         this.countryProfitList = response.data;
         this.tagDialogVisible = true;
