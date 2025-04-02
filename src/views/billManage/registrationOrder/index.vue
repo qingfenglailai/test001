@@ -147,6 +147,23 @@
                 @hdBlur="handleChBlur($event, row)"
               ></editableCell>
               <el-input v-else size="mini" v-model="row.cusCode"></el-input>
+              <!-- <el-select
+                v-if="row.isSelecting"
+                v-model="row.cusCode"
+                size="mini"
+                @change="handleSelectChange(row)"
+                style="width: 100%"
+              >
+              <el-option
+                v-for="item in merchantOptions"
+                :key="item.id"
+                :label="item.cusCode"
+                :value="item.cusCode"
+              />
+              </el-select>
+              <div v-else @dblclick="handleDblClick(row)">
+                <span>{{ row.cusCode || "请选择客户" }}</span>
+              </div> -->
             </template>
           </el-table-column>
           <el-table-column
@@ -219,8 +236,11 @@
                 v-if="row.id"
                 @hdBlur="handleChBlur2($event, row)"
               ></editableCell>
-              <el-input v-else size="mini" v-model="row.remark2"></el-input>
-             </template
+              <el-input
+                v-else
+                size="mini"
+                v-model="row.remark2"
+              ></el-input> </template
           ></el-table-column>
           <el-table-column
             label="订单下载"
@@ -269,7 +289,8 @@
               ></el-checkbox>
             </template>
           </el-table-column>
-          <el-table-column prop="gmtCreateName"  label="创建人"  align="center"> </el-table-column>
+          <el-table-column prop="gmtCreateName" label="创建人" align="center">
+          </el-table-column>
           <el-table-column
             label="操作"
             align="center"
@@ -382,16 +403,16 @@ export default {
       if (userInfo.roles && userInfo.roles.length > 0) {
         for (let i = 0; i < userInfo.roles.length; i++) {
           let item = userInfo.roles[i];
-          if (item.roleKey === 'admin') {
+          if (item.roleKey === "admin") {
             isExit = true;
             return isExit;
           }
-          if (item.roleKey === 'restbs') {
+          if (item.roleKey === "restbs") {
             isExit = true;
           }
         }
 
-        return isExit
+        return isExit;
       }
     }
   },
@@ -449,28 +470,40 @@ export default {
         cusCode: "",
         orders: "",
         remark1: "",
-        remark2: ""
+        remark2: "",
+        isSelecting: true, // 新增行时默认显示下拉框
       });
     },
+    handleDblClick(row) {
+      row.isSelecting = true; // 双击时显示下拉框
+    },
+    handleSelectChange(row) {
+      row.isSelecting = false; // 选择后隐藏下拉框
+      this.handleChBlur(row.cusCode, row); // 调用保存逻辑
+    },
+
     // 刪除
     deleteOrderData(row, index) {
       const _this = this;
-      _this.$confirm("确定刪除该条数据?", "提示", {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
-        type: "warning"
-      }).then(() => {
-        if (row.id) {
-          deleteRegistrationApi({ id: row.id }).then(res => {
-            _this.$message.success("刪除成功");
-            _this.getList();
-          });
-        } else {
-         _this.tableData.splice(index, 1);
-        }
-      }).catch(()=>{
-        _this.$message.info("取消操作");
-      });
+      _this
+        .$confirm("确定刪除该条数据?", "提示", {
+          confirmButtonText: "确定",
+          cancelButtonText: "取消",
+          type: "warning"
+        })
+        .then(() => {
+          if (row.id) {
+            deleteRegistrationApi({ id: row.id }).then(res => {
+              _this.$message.success("刪除成功");
+              _this.getList();
+            });
+          } else {
+            _this.tableData.splice(index, 1);
+          }
+        })
+        .catch(() => {
+          _this.$message.info("取消操作");
+        });
     },
     // 操作組確認
     oprateConfirmHandle(data) {
@@ -566,7 +599,7 @@ export default {
           this.$message.success("备注2修改成功");
           this.getList();
         });
-      }else {
+      } else {
         rowItem.remark2 = info;
       }
     },
