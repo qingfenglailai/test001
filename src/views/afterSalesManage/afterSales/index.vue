@@ -976,7 +976,7 @@
                     v-if="
                       visibleType !== 'add' && visibleType !== 'toBeConfirmed'
                     "
-                    >{{ addBaseForm.deptTo }}</span
+                    >{{ (addBaseForm.deptTo || []).join(', ') }}</span
                   >
                   <el-select
                     v-else
@@ -2968,6 +2968,10 @@ export default {
       }
       getAfterSalesDetailApi(row.id).then(res => {
         this.mergeObjects(this.addBaseForm, res.data);
+        this.addBaseForm.deptTo= eval('(' + res.data.deptTo + ')');
+        console.log(this.addBaseForm.deptTo,'你是来吃屎的么');
+        
+        // Object.assign(this.addBaseForm, res.data);
         this.addBaseForm.items = res.data.orderAfterSaleItemDTOS;
         this.updateProTableData = res.data.orderAfterSaleItemDTOS;
         this.operationLogList = res.data.orderAfterSaleLogDTOS;
