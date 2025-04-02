@@ -985,6 +985,7 @@
                     clearable
                     size="small"
                     filterable
+                    multiple
                     style="width: 250px"
                   >
                     <el-option
