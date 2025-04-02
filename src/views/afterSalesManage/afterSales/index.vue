@@ -522,7 +522,7 @@
         width="150"
       >
       <template slot-scope="scope">
-        {{ JSON.parse(scope.row.deptTo || '[]').join(',') }}
+        {{ scope.row.deptTo.includes('[')?JSON.parse(scope.row.deptTo).join(','):scope.row.deptTo }}
       </template>
       </el-table-column>
       <el-table-column
