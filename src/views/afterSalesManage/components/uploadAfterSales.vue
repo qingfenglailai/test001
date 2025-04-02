@@ -58,9 +58,14 @@
           <el-col :span="12">
             <el-form-item label="责任部门" prop="deptTo">
               <el-select
-                v-model="formData.deptTo" class="width100"
+                v-model="formData.deptTo" 
+                class="width100"
                 placeholder="请选择责任部门"
-                clearable size="small" filterable>
+                clearable 
+                size="small" 
+                filterable
+                multiple
+                >
                 <el-option
                   v-for="item in deptToOptions"
                   :key="item.value"

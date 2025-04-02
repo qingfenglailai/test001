@@ -60,7 +60,7 @@
               <el-select
                 v-model="formData.deptTo" class="width100"
                 placeholder="请选择责任部门"
-                clearable size="small" filterable>
+                clearable size="small" filterable multiple>
                 <el-option
                   v-for="item in deptToOptions"
                   :key="item.value"
