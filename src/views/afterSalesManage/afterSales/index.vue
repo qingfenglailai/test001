@@ -520,7 +520,11 @@
         align="center"
         prop="deptTo"
         width="150"
-      />
+      >
+      <template slot-scope="scope">
+        {{ JSON.parse(scope.row.deptTo || '[]').join(',') }}
+      </template>
+      </el-table-column>
       <el-table-column
         label="售后单号"
         align="center"
@@ -976,7 +980,7 @@
                     v-if="
                       visibleType !== 'add' && visibleType !== 'toBeConfirmed'
                     "
-                    >{{ (addBaseForm.deptTo || []).join(', ') }}</span
+                    >{{ (addBaseForm.deptTo || []).join(", ") }}</span
                   >
                   <el-select
                     v-else
@@ -2968,8 +2972,8 @@ export default {
       }
       getAfterSalesDetailApi(row.id).then(res => {
         this.mergeObjects(this.addBaseForm, res.data);
-        this.addBaseForm.deptTo= eval('(' + res.data.deptTo + ')');
-
+        this.addBaseForm.deptTo = eval("(" + res.data.deptTo + ")");
+        console.log(this.addBaseForm.deptTo, "你是来吃屎的么");
 
         // Object.assign(this.addBaseForm, res.data);
         this.addBaseForm.items = res.data.orderAfterSaleItemDTOS;
@@ -3381,7 +3385,7 @@ export default {
       };
       updateTrackNoApi(updateTrackNoParams).then(res => {
         this.$message.success("新物流单号修改成功");
-        this.handleQuery()
+        this.handleQuery();
       });
     },
     // 高级检索按钮展开/收起
@@ -3551,15 +3555,15 @@ export default {
       }
     },
     //检索条件触发表格高度计算
-    layoutTableHeight(){
+    layoutTableHeight() {
       let _this = this;
-      let t = setTimeout(()=>{
+      let t = setTimeout(() => {
         clearTimeout(t);
         let hnum = _this.$refs.queryForm.$el.offsetHeight;
         _this.tableHeight = `calc(100vh - ${266 + hnum}px)`;
         _this.$refs.mainTableRef.doLayout();
-      },400)
-    },
+      }, 400);
+    }
   },
 
   created() {
