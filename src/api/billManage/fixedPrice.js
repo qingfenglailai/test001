@@ -163,3 +163,13 @@ export function exportCustomerSimple(data) {
     timeout: 600000
   });
 }
+
+// 一口价确认判断是否有采购报价
+export function getCheckExistQuotation(data) {
+  return request({
+    url: "system/fixedPrice/checkExistQuotationFixedPrice",
+    method: "post",
+    data,
+    timeout: 600000
+  });
+}

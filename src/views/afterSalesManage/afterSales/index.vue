@@ -2969,8 +2969,8 @@ export default {
       getAfterSalesDetailApi(row.id).then(res => {
         this.mergeObjects(this.addBaseForm, res.data);
         this.addBaseForm.deptTo= eval('(' + res.data.deptTo + ')');
-        console.log(this.addBaseForm.deptTo,'你是来吃屎的么');
-        
+
+
         // Object.assign(this.addBaseForm, res.data);
         this.addBaseForm.items = res.data.orderAfterSaleItemDTOS;
         this.updateProTableData = res.data.orderAfterSaleItemDTOS;

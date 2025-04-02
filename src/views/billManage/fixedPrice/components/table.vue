@@ -355,9 +355,9 @@
     <el-dialog title="确认一口价" :visible.sync="confirmModelInfo.show" width="500px" :before-close="handleCancelByYKJ">
       <el-form :model="confirmModelInfo.form"  ref="ruleForm" label-width="30px" class="demo-ruleForm">
         <div class="dmoform-box1">注意：系统检测到确认的一口价中包含采购报价，请确认是否失效现有除采购报价之外的所有一口价？</div>
-        <el-form-item  prop="isFlg">
-          <el-checkbox-group v-model="confirmModelInfo.form.isFlg">
-            <el-checkbox label="除待确认采购报价之外的所有一口价全部失效" name="type"></el-checkbox>
+        <el-form-item  prop="cancelConfirmed">
+          <el-checkbox-group v-model="confirmModelInfo.form.cancelConfirmed">
+            <el-checkbox label="除待确认外的所有一口价全部失效" name="type"></el-checkbox>
           </el-checkbox-group>
         </el-form-item>
       </el-form>
@@ -381,7 +381,8 @@ import {
   systemFixedPriceBatchUpdateTpl, exportTpl,systemFixedPriceBatchConfirm,
   systemFixedPriceBatchReCalc,
   systemFixedPriceBatchCancelFee,systemFixedPriceBatchCancel,
-  systemCustomerCountryProfitList,exportCustomerTpl,updateCountryProfitApi, exportCustomerSimple
+  systemCustomerCountryProfitList,exportCustomerTpl,updateCountryProfitApi, exportCustomerSimple,
+  getCheckExistQuotation
 } from "@/api/billManage/fixedPrice";
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
@@ -454,7 +455,7 @@ export default {
       confirmModelInfo:{
         show: false,
         form:{
-          isFlg: false,
+          cancelConfirmed: false,
           ids: []
         }
       }, // 确认一口价弹窗
@@ -628,7 +629,6 @@ export default {
         });
     },
     batchUpdateConfirm() {
-
       var sc = this.$parent.$refs.searchComponent.searchParams;
       this.searchCondition = sc;
       var ts = this.$refs['table'].selection;
@@ -649,24 +649,27 @@ export default {
 
       // 确认一口价时，检测到一口价有采购报价的一口价时（一口价中有采购编号）
       // 如果走检索条件判断 需要通过接口查询返回结果判断是否显示弹框
-      // this.confirmModelInfo.show = true;
-      // return
-
-
-      this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
-        type: "warning"
-      })
-        .then(() => {
-          this.batchConfirmLoading = true;
-          systemFixedPriceBatchConfirm({ids:this.ids, cusIds: cusIds, query: sc}).then(resp => {
-              this.$message.success("确认成功！");
-              this.search(this.searchCondition);
-            }).finally(() => {
-              this.batchConfirmLoading = false;
+      getCheckExistQuotation({ids:this.ids, cusIds: cusIds, query: sc}).then(res=>{
+        if(res.data){
+          this.confirmModelInfo.show = true;
+        }else {
+          this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
+            confirmButtonText: "确定",
+            cancelButtonText: "取消",
+            type: "warning"
+          })
+            .then(() => {
+              this.batchConfirmLoading = true;
+              systemFixedPriceBatchConfirm({ids:this.ids, cusIds: cusIds, query: sc}).then(resp => {
+                this.$message.success("确认成功！");
+                this.search(this.searchCondition);
+              }).finally(() => {
+                this.batchConfirmLoading = false;
+              });
             });
-        });
+        }
+      })
+
     },
     batchReCalc(){
       var sc = this.$parent.$refs.searchComponent.searchParams;
@@ -1592,11 +1595,39 @@ export default {
     },
     // 一键确认判断包含采购报价时的弹框处理
     handleConfirmByYKJ(){
-
+      let sc = this.$parent.$refs.searchComponent.searchParams;
+      this.searchCondition = sc;
+      let ts = this.$refs['table'].selection;
+      this.ids = [];
+      let cusIds = [];
+      ts.forEach(m => {
+        this.ids.push(m.id);
+        if (cusIds.indexOf(m.cusId) < 0) {
+          cusIds.push(m.cusId);
+        }
+      })
+      this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      })
+        .then(() => {
+          this.batchConfirmLoading = true;
+          systemFixedPriceBatchConfirm({
+            ids:this.ids,
+            cancelConfirmed:this.confirmModelInfo.form.cancelConfirmed,
+            cusIds: cusIds,
+            query: sc}).then(resp => {
+            this.$message.success("确认成功！");
+            this.search(this.searchCondition);
+          }).finally(() => {
+            this.handleCancelByYKJ();
+          });
+        });
     },
     handleCancelByYKJ(){
       this.confirmModelInfo.show = false;
-      this.confirmModelInfo.form.isFlg = '';
+      this.confirmModelInfo.form.cancelConfirmed = false;
       this.confirmModelInfo.form.ids = [];
     },
   }
