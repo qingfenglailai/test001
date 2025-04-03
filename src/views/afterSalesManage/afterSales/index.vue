@@ -980,7 +980,9 @@
                     v-if="
                       visibleType !== 'add' && visibleType !== 'toBeConfirmed'
                     "
-                    >{{ (addBaseForm.deptTo || []).join(", ") }}</span
+                    >
+                {{ addBaseForm.deptTo?addBaseForm.deptTo.join(','): addBaseForm.deptTo }}
+                  </span
                   >
                   <el-select
                     v-else
@@ -2020,7 +2022,7 @@ export default {
       addBaseForm: {
         address: "", // 地址备注
         afterSaleOrderNo: "", // 售后单号
-        deptTo: "",
+        deptTo: [],
         id: "", //售后单id
         items: [], //产品明细
         merchantCode: "",
@@ -2531,7 +2533,7 @@ export default {
       Object.assign(this.addBaseForm, {
         address: "",
         afterSaleOrderNo: "",
-        deptTo: "",
+        deptTo: [],
         id: "",
         items: [],
         merchantCode: "",
@@ -2582,7 +2584,9 @@ export default {
       this.addAfterSalesVisible = true;
       this.$nextTick(() => {
         this.resetForm("baseInfoRuleFormRef");
+
         this.$refs["baseInfoRuleFormRef"].resetFields();
+        // this.addBaseForm.deptTo = [];
       });
     },
     //批量确认
@@ -2972,9 +2976,8 @@ export default {
       }
       getAfterSalesDetailApi(row.id).then(res => {
         this.mergeObjects(this.addBaseForm, res.data);
-        this.addBaseForm.deptTo = eval("(" + res.data.deptTo + ")");
-        console.log(this.addBaseForm.deptTo, "你是来吃屎的么");
-
+        this.addBaseForm.deptTo = res.data.deptTo.includes('[')?JSON.parse(res.data.deptTo): [res.data.deptTo];
+        console.log(this.addBaseForm.deptTo, '部门详情');
         // Object.assign(this.addBaseForm, res.data);
         this.addBaseForm.items = res.data.orderAfterSaleItemDTOS;
         this.updateProTableData = res.data.orderAfterSaleItemDTOS;

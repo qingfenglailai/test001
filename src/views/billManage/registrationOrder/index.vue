@@ -123,7 +123,6 @@
           :data="tableData"
           ref="mainTableRef"
           :height="tableHeight"
-          style="max-height: 560px"
         >
           <el-table-column
             label="日期"
@@ -143,14 +142,18 @@
               <editableCell
                 v-if="row.id"
                 :readonly="!isButtonFlg"
+                :cellType="'select'"
                 :inputValue="row.cusCode"
-                @hdBlur="handleChBlur($event, row)"
+                :optionData="merchantOptions"
+                :rowItemObj="row"
+                :rowKeyName="'cusCode'"
+                @hdChange="handleChBlur($event, row)"
               ></editableCell>
-              <el-input v-else size="mini" v-model="row.cusCode"></el-input>
-              <!-- <el-select
-                v-if="row.isSelecting"
+<!--              <el-input v-else size="mini" v-model="row.cusCode"></el-input>-->
+       <el-select
+         v-else
                 v-model="row.cusCode"
-                size="mini"
+                size="mini" filterable clearable
                 @change="handleSelectChange(row)"
                 style="width: 100%"
               >
@@ -161,9 +164,9 @@
                 :value="item.cusCode"
               />
               </el-select>
-              <div v-else @dblclick="handleDblClick(row)">
-                <span>{{ row.cusCode || "请选择客户" }}</span>
-              </div> -->
+<!--              <div v-else @dblclick="handleDblClick(row)">-->
+<!--                <span>{{ row.cusCode || "请选择客户" }}</span>-->
+<!--              </div> &ndash;&gt;-->
             </template>
           </el-table-column>
           <el-table-column
@@ -434,6 +437,7 @@ export default {
         });
         this.total = Number(res.data.total);
         this.loading = false;
+        this.layoutTableHeight();
       });
     },
     handleQuery() {
@@ -657,12 +661,25 @@ export default {
     // 日历切换
     toggleCalendar() {
       this.isCalendarVisible = !this.isCalendarVisible;
+    },
+    // 表格高度自适应
+    layoutTableHeight() {
+      let _this = this;
+      let t = setTimeout(() => {
+        clearTimeout(t);
+        let hnum = _this.$refs.queryFormRef.$el.offsetHeight;
+        _this.tableHeight = `calc(100vh - ${220 + hnum}px)`;
+        _this.$refs.mainTableRef.doLayout();
+      }, 400);
     }
   },
   mounted() {
     this.getList();
     this.getMerchantOptions();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
+    window.onresize = ()=>{
+      this.layoutTableHeight();
+    }
   }
 };
 </script>
