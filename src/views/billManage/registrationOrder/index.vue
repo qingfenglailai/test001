@@ -1,8 +1,7 @@
 <template>
   <div class="app-container">
-    <el-row :gutter="10">
-      <!-- <el-col :span="calendarSpan" class="calendarDiv"> -->
-      <el-col :span="6">
+    <div class="registbox">
+      <div class="registbox-6">
         <el-calendar v-model="queryParams.opDate">
           <template slot="dateCell" slot-scope="{ data }">
             <p class="calendar-day" @click="handleDateSelect(data)">
@@ -12,8 +11,8 @@
             </p>
           </template>
         </el-calendar>
-      </el-col>
-      <el-col :span="18">
+      </div>
+      <div class="registbox-18">
         <!-- 查询表单 -->
         <el-form
           :model="queryParams"
@@ -29,7 +28,9 @@
               multiple
               collapse-tags
               filterable
+              reserve-keyword
               size="small"
+              @change="handleQuery"
             >
               <el-option
                 v-for="item in merchantOptions"
@@ -57,6 +58,7 @@
                 placeholder="结束时间"
                 value-format="yyyy-MM-dd"
                 type="date"
+                @change="handleQuery"
               ></el-date-picker>
             </div>
           </el-form-item>
@@ -77,6 +79,7 @@
               style="width: 180px"
               clearable
               placeholder="请选择"
+              @change="handleQuery"
             >
               <el-option :value="true" label="是"></el-option>
               <el-option :value="false" label="否"></el-option>
@@ -89,6 +92,7 @@
               v-model="queryParams.financeConfirmFlag"
               clearable
               placeholder="请选择"
+              @change="handleQuery"
             >
               <el-option :value="true" label="是"></el-option>
               <el-option :value="false" label="否"></el-option>
@@ -327,8 +331,8 @@
           :limit.sync="queryParams.size"
           @pagination="getList"
         />
-      </el-col>
-    </el-row>
+      </div>
+    </div>
     <!-- <el-button
       style="position: absolute; left: 300px; top: calc(50% - 30px)";
         v-show="!isCalendarVisible || isCalendarVisible"
@@ -337,7 +341,7 @@
         icon="el-icon-d-arrow-left"
         >8888</el-button
       > -->
-    <!-- 訂單編輯框 -->
+    <!-- 订单编辑 -->
     <MulSearchDialog
       mulTitle="待出账订单"
       :dataObjF="waitBillOrderDialogData.orderData"
@@ -363,18 +367,18 @@ import MulSearchDialog from "@/views/billManage/billDetails/components/mulSearch
 import editableCell from "@/components/PageComponents/editableCell.vue";
 import store from "@/store";
 export default {
-  name: "RegistrationOrder",
+  name: "Registration",
   components: { MulSearchDialog, editableCell },
   props: {},
   data() {
     return {
       total: 0,
-      pageSizes: [10, 20, 30, 50, 100],
+      pageSizes: [100, 200, 300],
       loading: false,
       queryParams: {
         opDate: moment(new Date().getTime()).format("YYYY-MM-DD"),
         current: 1,
-        size: 10,
+        size: 100,
         cusCode: "",
         dtBegin: "",
         dtEnd: "",
@@ -698,15 +702,30 @@ export default {
 .is-selected {
   color: #fff;
   display: inline-block;
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   border-radius: 100%;
   background-color: #1989fa;
   text-align: center;
-  line-height: 30px;
+  line-height: 26px;
   transition: background-color 0.7s ease;
 }
 .calendarDiv {
   transition: width 0.3s ease;
 }
+.registbox{
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  .registbox-6{
+    width: 340px;
+    ::v-deep .el-calendar-table .el-calendar-day{
+      height: 55px !important;
+    }
+  }
+  .registbox-18{
+    width: calc(100% - 340px);
+  }
+}
+
 </style>

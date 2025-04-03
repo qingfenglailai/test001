@@ -114,7 +114,7 @@ service.interceptors.response.use(res => {
       const requestKey = `${url.split('/').pop()}:${method}-${url}${method === 'post'?'-'+JSON.stringify(data):(params?'-' + JSON.stringify(params):'')}`;
       pendingRequests.delete(requestKey);
       console.log( method, url, params, data);
-       message = "请求正在处理中，请勿重复操作";
+       message = "数据正在处理中，请勿重复操作";
     }
 
     if (message === "Network Error") {
