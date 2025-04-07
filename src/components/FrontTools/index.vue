@@ -421,6 +421,12 @@ export default {
           }
         }
 
+        // 处理定制费
+        if(row.Operation_Fee && typeof row.Operation_Fee === 'object'){
+          row.Operation_Fee = (row.Operation_Fee && row.Operation_Fee.result) ? (Math.round(row.Operation_Fee.result * 100) / 100) : 0;
+        }else{
+          row.Operation_Fee = (row.Operation_Fee) ? (Math.round(row.Operation_Fee * 100) / 100) : 0;
+        }
 
         // row.Shipping_Fee = (row.Shipping_Fee && row.Shipping_Fee.result) ? row.Shipping_Fee.result.toFixed(2) : 0; // Math.round(num * 100) / 100
 

@@ -1653,7 +1653,6 @@ export default {
     getCusOrders(row) {
       if (row.length == 1) {
         getCusBillOrderApi({ cusIds: row }).then(res => {
-          console.log(res.data, "获取客户当天待出账的订单");
           this.queryParams.orderNoType = "1";
           this.queryParams.number = res.data;
           this.handleQuery();

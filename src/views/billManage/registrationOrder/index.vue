@@ -702,12 +702,12 @@ export default {
 .is-selected {
   color: #fff;
   display: inline-block;
-  width: 26px;
-  height: 26px;
+  width: 20px;
+  height: 20px;
   border-radius: 100%;
   background-color: #1989fa;
   text-align: center;
-  line-height: 26px;
+  line-height: 20px;
   transition: background-color 0.7s ease;
 }
 .calendarDiv {
@@ -718,13 +718,16 @@ export default {
   display: flex;
   justify-content: space-between;
   .registbox-6{
-    width: 340px;
+    width: 320px;
+    ::v-deep .el-calendar__title{
+      font-size: 14px !important;
+    }
     ::v-deep .el-calendar-table .el-calendar-day{
-      height: 55px !important;
+      height: 40px !important;
     }
   }
   .registbox-18{
-    width: calc(100% - 340px);
+    width: calc(100% - 320px);
   }
 }
 
