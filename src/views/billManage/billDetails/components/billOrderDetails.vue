@@ -651,6 +651,7 @@
         <template slot-scope="scope">
           <span>{{ scope.row.shippingMethodCnCalc }}</span
           ><br />
+          <span style="color: #F69A3C;">({{ scope.row.shippingLevel || '无' }}) </span>
           <span>{{ scope.row.shippingMethodCalc }}</span>
           <!-- </div> -->
         </template>

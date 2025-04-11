@@ -41,6 +41,8 @@
       </el-table-column>
       <el-table-column label="id/重算状态" prop="id" min-width="200px" show-overflow-tooltip>
         <template slot-scope="scope">
+          <span v-if="scope.row.quotationNo">{{ scope.row.quotationNo }}456456</span>
+          <br v-if="scope.row.quotationNo" />
           <span>{{scope.row.id}}</span>
           <br/>
           <span>{{scope.row.needUpdate==1?'计算中':'计算完成'}}</span>
@@ -200,7 +202,7 @@
               <el-input size="mini" style="width: 80px;" v-model="editInfo.shippingCost"
               type="number" @input="updateShippingCostProfitRate(scope.row)"></el-input>
               <!-- 运费试算 * (1 + 利润率 %) / 汇率 ) -->
-              <p>{{ editInfo.shipCalc }} * (1 + {{ editInfo.shippingCostProfit }} %) /
+              <p class="pd0-mg0">{{ editInfo.shipCalc }} * (1 + {{ editInfo.shippingCostProfit }} %) /
               {{ scope.row.rate }}</p>
               <!-- <p>
                 利润率：
@@ -210,17 +212,17 @@
                 <span v-else>{{ scope.row.shippingCostProfit }}</span>
                 <span>%</span>
               </p> -->
-              <p>
+              <p class="pd0-mg0">
                 汇率：{{ scope.row.rate }}
               </p>
             </div>
             <div v-else>
-              <p>{{ scope.row.shippingCost }}
+              <p class="pd0-mg0">{{ scope.row.shippingCost }}
                 <span class="afterChange" v-if="scope.row.shippingCostChange!=null && scope.row.shippingCost != scope.row.shippingCostChange">改为：{{ scope.row.shippingCostChange }}</span></p>
-              <p v-if="scope.row.shippingCostChange==null">
+              <p v-if="scope.row.shippingCostChange==null" class="pd0-mg0">
                 {{ scope.row.shippingCostCalc }} * (1 + {{ (scope.row.shippingCostProfit == null ? 'NULL':scope.row.shippingCostProfit) }} %) / {{ scope.row.rate }}
               </p>
-              <p v-if="scope.row.shippingCostChange!=null">
+              <p v-if="scope.row.shippingCostChange!=null" class="pd0-mg0">
                 {{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfitChange==null?(scope.row.shippingCostProfit == null ? 'NULL':scope.row.shippingCostProfit):(scope.row.shippingCostProfitChange==null?'NULL':scope.row.shippingCostProfitChange) }} %) / {{ scope.row.rate }}
               </p>
               <!-- <p>
@@ -228,7 +230,7 @@
                 <span>{{ scope.row.shippingCostProfit }} %
                   <span class="afterChange" v-if="scope.row.shippingCostProfitChange!=null"> 改为：{{ scope.row.shippingCostProfitChange }} %</span></span>
               </p> -->
-              <p>
+              <p class="pd0-mg0">
                 汇率：{{ scope.row.rate }}
               </p>
             </div>
@@ -266,20 +268,20 @@
       </el-table-column> -->
       <el-table-column label="修改人|修改时间" prop="gmtCreate" min-width="150px" show-overflow-tooltip>
         <template slot-scope="scope">
-          <p>{{ scope.row.gmtModifyName }}</p>
-          <p>{{ scope.row.gmtModified }}</p>
+          <p class="pd0-mg0">{{ scope.row.gmtModifyName }}</p>
+          <p class="pd0-mg0">{{ scope.row.gmtModified }}</p>
         </template>
       </el-table-column>
       <el-table-column label="确认人|确认时间" prop="gmtBalanceName" min-width="150px" show-overflow-tooltip>
         <template slot-scope="scope">
-          <p>{{ scope.row.gmtConfirmName }}</p>
-          <p>{{ scope.row.gmtConfirm }}</p>
+          <p class="pd0-mg0">{{ scope.row.gmtConfirmName }}</p>
+          <p class="pd0-mg0">{{ scope.row.gmtConfirm }}</p>
         </template>
       </el-table-column>
       <el-table-column label="剩余过期时间" prop="gmtBalance" min-width="150px" show-overflow-tooltip>
         <template slot-scope="scope">
-          <p></p>
-          <p>{{ scope.row.gmtDeadLine }}</p>
+
+          <p class="pd0-mg0">{{ scope.row.gmtDeadLine }}</p>
         </template>
       </el-table-column>
 
@@ -354,7 +356,7 @@
     <!-- 确认一口价时，检测到一口价有采购报价的一口价时（一口价中有采购编号）-->
     <el-dialog title="确认一口价" :visible.sync="confirmModelInfo.show" width="500px" :before-close="handleCancelByYKJ">
       <el-form :model="confirmModelInfo.form"  ref="ruleForm" label-width="30px" class="demo-ruleForm">
-        <div class="dmoform-box1">注意：系统检测到确认的一口价中包含采购报价，请确认是否失效现有除采购报价之外的所有一口价？</div>
+        <div class="dmoform-box1">注意：系统检测到确认的一口价中包含采购报价，请确认客户<span v-if="cusUserInfoById.length > 0">{{ getDictLabel(cusUserInfoById,customerList,'id','cusCode', true) }}</span> 是否失效现有除采购报价之外的所有一口价？</div>
         <el-form-item  prop="cancelConfirmed">
           <el-checkbox-group v-model="confirmModelInfo.form.cancelConfirmed">
             <el-checkbox label="除待确认外的所有一口价全部失效" name="type"></el-checkbox>
@@ -459,6 +461,7 @@ export default {
           ids: []
         }
       }, // 确认一口价弹窗
+      cusUserInfoById: [], // 一键确认弹框提示的客户名称
     };
   },
   props: {
@@ -628,6 +631,7 @@ export default {
             });
         });
     },
+    // 一键确认
     batchUpdateConfirm() {
       var sc = this.$parent.$refs.searchComponent.searchParams;
       this.searchCondition = sc;
@@ -648,42 +652,57 @@ export default {
       }
 
 
-      this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
-        type: "warning"
-      })
-        .then(() => {
-          this.batchConfirmLoading = true;
-          systemFixedPriceBatchConfirm({ids:this.ids, cusIds: cusIds, query: sc}).then(resp => {
-            this.$message.success("确认成功！");
-            this.search(this.searchCondition);
-          }).finally(() => {
-            this.batchConfirmLoading = false;
-          });
-        });
+      // this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
+      //   confirmButtonText: "确定",
+      //   cancelButtonText: "取消",
+      //   type: "warning"
+      // })
+      //   .then(() => {
+      //     this.batchConfirmLoading = true;
+      //     systemFixedPriceBatchConfirm({ids:this.ids, cusIds: cusIds, query: sc}).then(resp => {
+      //       this.$message.success("确认成功！");
+      //       this.search(this.searchCondition);
+      //     }).finally(() => {
+      //       this.batchConfirmLoading = false;
+      //     });
+      //   });
+
       // 确认一口价时，检测到一口价有采购报价的一口价时（一口价中有采购编号）
       // 如果走检索条件判断 需要通过接口查询返回结果判断是否显示弹框
-      // getCheckExistQuotation({ids:this.ids, cusIds: cusIds, query: sc}).then(res=>{
-      //   if(res.data){
-      //     this.confirmModelInfo.show = true;
-      //   }else {
-      //     this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
-      //       confirmButtonText: "确定",
-      //       cancelButtonText: "取消",
-      //       type: "warning"
-      //     })
-      //       .then(() => {
-      //         this.batchConfirmLoading = true;
-      //         systemFixedPriceBatchConfirm({ids:this.ids, cusIds: cusIds, query: sc}).then(resp => {
-      //           this.$message.success("确认成功！");
-      //           this.search(this.searchCondition);
-      //         }).finally(() => {
-      //           this.batchConfirmLoading = false;
-      //         });
-      //       });
-      //   }
-      // })
+      getCheckExistQuotation({ids:this.ids, cusIds: cusIds, query: sc}).then(res=>{
+        if(res.data){
+          this.confirmModelInfo.show = true;
+          let cusIdsList = [];
+          if(sc.cusIds && sc.cusIds.length > 0){
+            cusIdsList = sc.cusIds;
+          }
+          if(this.selected.length > 0){
+            this.selected.forEach((item)=>{
+              cusIdsList.push(item.cusId);
+            })
+          }
+          this.cusUserInfoById = [...new Set(cusIdsList)];
+        }else {
+          this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
+            confirmButtonText: "确定",
+            cancelButtonText: "取消",
+            type: "warning"
+          })
+            .then(() => {
+              this.batchConfirmLoading = true;
+              systemFixedPriceBatchConfirm({
+                ids:this.ids,
+                cusIds: this.cusUserInfoById,
+                query: sc
+              }).then(resp => {
+                this.$message.success("确认成功！");
+                this.search(this.searchCondition);
+              }).finally(() => {
+                this.batchConfirmLoading = false;
+              });
+            });
+        }
+      })
 
     },
     batchReCalc(){

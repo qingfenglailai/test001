@@ -668,39 +668,44 @@ export default {
       // 遍历表格行和列
       for (let row of table.rows) {
         for (let cell of row.cells) {
-          const imgElement = cell.querySelector("img");
-          if (imgElement) {
-            const imgSrc = imgElement.src;
-            if (imgSrc !== "http://zjj29v5.eccang.com/images/base/noimg.jpg") {
-              const imageId = workbook.addImage({
-                base64: await _this.urlToBase64(imgSrc),
-                extension: "png"
-              });
-              let excelXY = worksheet.getCell(row.rowIndex + 1, cell.cellIndex + 1).address;
-              const cell222 = worksheet.getCell(excelXY);
-              // 设置图片属性，使其填充整个单元格
-              // imageId.range = {
-              //     s: { c: 0, r: 0 }, // 单元格起始位置（从0开始计数）
-              //     e: { c: cell222.col, r: cell222.row }, // 单元格结束位置
-              // };
-              worksheet.addImage(imageId, {
-                tl: {
-                  col: cell.cellIndex,
-                  row: row.rowIndex
-                },
-                ext: {
-                  width: 100,
-                  height: 100
-                },
-                editAs: "oneCell"
-              });
+          const imgElementList = cell.querySelectorAll("img");
+          if (imgElementList.length > 0) {
+            const cellObjs = {pic: null, imgList: []};
+            for(let i = 0; i < imgElementList.length; i++){
+              let imgElement = imgElementList[i];
+              const imgSrc = imgElement.src;
+              if (imgSrc !== "http://zjj29v5.eccang.com/images/base/noimg.jpg") {
+                cellObjs.imgList.push(imgSrc);
+
+              }
             }
+            const imageId = workbook.addImage({
+              base64: await _this.urlToBase64(cellObjs.imgList),
+              extension: "png"
+            });
+            let excelXY = worksheet.getCell(row.rowIndex + 1, cell.cellIndex + 1).address;
+            const cell222 = worksheet.getCell(excelXY);
+            // 设置图片属性，使其填充整个单元格
+            // imageId.range = {
+            //     s: { c: 0, r: 0 }, // 单元格起始位置（从0开始计数）
+            //     e: { c: cell222.col, r: cell222.row }, // 单元格结束位置
+            // };
+            worksheet.addImage(imageId, {
+              tl: {
+                col: cell.cellIndex,
+                row: row.rowIndex ,
+              },
+              ext: {
+                width: 100 * imgElementList.length,
+                height: 100
+              },
+              editAs: "oneCell"
+            });
           } else {
             worksheet.getCell(row.rowIndex + 1, cell.cellIndex + 1).value = cell.textContent;
           }
         }
       }
-
       // 导出 Excel 文件
       const buffer = await workbook.xlsx.writeBuffer();
       const blob = new Blob([buffer], { type: "application/octet-stream" });
@@ -911,25 +916,21 @@ export default {
       window.URL.revokeObjectURL(url);
 
     },
-    urlToBase64(url) {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.crossOrigin = "*";
-        img.onload = function() {
-          const canvas = document.createElement("canvas");
-          const ctx = canvas.getContext("2d");
-          canvas.width = img.width;
-          canvas.height = img.height;
-          ctx.drawImage(img, 0, 0);
-          const dataURL = canvas.toDataURL("image/png");
-          resolve(dataURL);
-        };
-        img.onerror = reject;
-        img.src = url;
-      });
+    urlToBase64(urlList) {
+      let _this = this;
+       if(urlList.length > 0){
+         return new Promise( async (resolve) => {
+           let obj = {pic: null};
+           await _this.getImgs(urlList, obj, 'isImgWidth');
+           let t = setTimeout(() => {
+             clearTimeout(t);
+             resolve(obj.pic);
+           }, 200);
+         });
+       }
     },
     // 图片合成
-   getImgs(list, row){
+   getImgs(list, row, isImgWidth){
       let _this = this;
       // 用于存储加载完成的图片
       let images = [];
@@ -939,13 +940,12 @@ export default {
           const img = new Image();
           img.crossOrigin = 'anonymous';
           img.src = url;
-          // document.getElementById('imgContainer').appendChild(img);
           img.onload = () => {
             images[index] = img;
             loadedCount++;
             if (loadedCount === list.length) {
               // 所有图片加载完成后，合成图片
-              _this.combineImages(images, row);
+              _this.combineImages(images, row, isImgWidth);
             }
           };
           img.onerror = ()=>{
@@ -956,7 +956,8 @@ export default {
       });
 
     },
-    combineImages(images,row){
+    /** 图片合成 **/
+    combineImages(images,row,isImgWidth){
       let _this = this;
       // 创建一个 canvas 元素 默认一列3个 行数自动判定
       let len = images.length;
@@ -969,8 +970,8 @@ export default {
       let gridNum = len >= 3?3:len; // 宫格排列数 三列
       let gutterNum = 10; // 宫格间隔大小
       let cpy = Math.ceil(len/gridNum) // 行数;
-      const imageSizeX = 300; // 或者使用 images[0].height，取决于图片的尺寸
-      const imageSizeY = 300; // 或者使用 images[0].height，取决于图片
+      const imageSizeX = isImgWidth?images[0].width:300; // 或者使用 images[0].height，取决于图片的尺寸
+      const imageSizeY = isImgWidth?images[0].height:300; // 或者使用 images[0].height，取决于图片
       // 的尺寸
       canvas.width = imageSizeX * gridNum + gridNum * gutterNum; // 假设合成后的图片是 2x2 的网格
       canvas.height = imageSizeY * cpy + cpy * gutterNum;
