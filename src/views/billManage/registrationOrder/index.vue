@@ -19,7 +19,7 @@
           ref="queryFormRef"
           :inline="true"
           class="formbox-sty"
-          label-width="86px"
+          label-width="82px"
         >
           <el-form-item label="客户" prop="cusCode">
             <el-select
@@ -95,6 +95,21 @@
               size="small"
               style="width: 180px"
               v-model="queryParams.createIds"
+              clearable filterable reserve-keyword collapse-tags multiple
+              placeholder="请选择"
+              @change="handleQuery"
+            >
+              <el-option
+                v-for="(item,index) in creatNameListOption"
+                :value="item.userId"
+                :label="item.nickName"></el-option>
+            </el-select>
+          </el-form-item>
+          <el-form-item label="账单员" >
+            <el-select
+              size="small"
+              style="width: 180px"
+              v-model="queryParams.zdyIds"
               clearable filterable reserve-keyword collapse-tags
               placeholder="请选择" multiple
               @change="handleQuery"
@@ -105,12 +120,13 @@
                 :label="item.nickName"></el-option>
             </el-select>
           </el-form-item>
-          <el-form-item label="财务人" v-if="isSeniorFlg">
+          <el-form-item label="财务" v-if="isSeniorFlg">
             <el-select
               size="small"
               style="width: 180px"
               v-model="queryParams.cwIds"
               clearable
+              filterable reserve-keyword collapse-tags multiple
               placeholder="请选择"
               @change="handleQuery"
             >
@@ -125,7 +141,7 @@
               size="small"
               style="width: 180px"
               v-model="queryParams.kfIds"
-              clearable
+              clearable filterable reserve-keyword collapse-tags multiple
               placeholder="请选择"
               @change="handleQuery"
             >
@@ -140,7 +156,7 @@
               size="small"
               style="width: 180px"
               v-model="queryParams.ywIds"
-              clearable
+              clearable filterable reserve-keyword collapse-tags multiple
               placeholder="请选择"
               @change="handleQuery"
             >
@@ -479,6 +495,7 @@ export default {
         kfIds: [], // 业务开发
         ywIds: [], // 业务维护
         cwIds: [], // 财务
+        zdyIds: [], // 账单员
         createIds: [], // 创建人
         sortAsc: true, // 是否正序 默认true,或者不传
       },

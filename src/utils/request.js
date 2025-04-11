@@ -19,7 +19,7 @@ service.interceptors.request.use(config => {
   // isCancelToken 是否需要取消重复请求
   if(config.isCancelToken){
     const { method, url, params, data } = config;
-    const requestKey = `${url.split('/').pop()}:${method}-${url}${method === 'post'?'-'+JSON.stringify(data):(params?'-' + JSON.stringify(params):'')}`;
+    const requestKey = `${url.split('/').pop()}:${method}-${url}${123456}`;
     if (pendingRequests.has(requestKey)) {
       // 如果存在重复请求，取消之前的请求
       const cancelToken = pendingRequests.get(requestKey);
@@ -73,7 +73,7 @@ service.interceptors.response.use(res => {
     // 请求成功时，移除对应的请求
     const { method, url, params, data } = res.config;
     resposeCnfigSelf = res.config;
-    const requestKey = `${url.split('/').pop()}:${method}-${url}${method === 'post'?'-'+JSON.stringify(data):(params?'-' + JSON.stringify(params):'')}`;
+    const requestKey = `${url.split('/').pop()}:${method}-${url}${123456}`;
     pendingRequests.delete(requestKey);
 
     // 未设置状态码则默认成功状态
@@ -111,7 +111,7 @@ service.interceptors.response.use(res => {
     if(message === 'Duplicate request canceled'){
       // 请求失败时，移除对应的请求
       const { method, url, params, data } = resposeCnfigSelf;
-      const requestKey = `${url.split('/').pop()}:${method}-${url}${method === 'post'?'-'+JSON.stringify(data):(params?'-' + JSON.stringify(params):'')}`;
+      const requestKey = `${url.split('/').pop()}:${method}-${url}${123456}`;
       pendingRequests.delete(requestKey);
       console.log( method, url, params, data);
        message = "数据正在处理中，请勿重复操作";
