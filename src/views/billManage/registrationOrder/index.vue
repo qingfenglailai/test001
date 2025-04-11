@@ -150,6 +150,19 @@
                 :label="item.nickName"></el-option>
             </el-select>
           </el-form-item>
+          <el-form-item label="排序方式" v-if="isSeniorFlg">
+            <el-select
+              size="small"
+              style="width: 180px"
+              v-model="queryParams.sortAsc"
+              clearable
+              placeholder="请选择"
+              @change="handleQueryBySort"
+            >
+              <el-option :value="true" label="正序"></el-option>
+              <el-option :value="false" label="倒序"></el-option>
+            </el-select>
+          </el-form-item>
           <el-form-item label="备注" prop="remark" v-if="isSeniorFlg">
             <el-input
               style="width: 180px"
@@ -194,6 +207,7 @@
           ref="mainTableRef"
           :height="tableHeight"
           :cell-class-name="'tablecell-box'"
+          @sort-change="tableSortMethod"
         >
           <el-table-column
             label="日期"
@@ -207,6 +221,8 @@
             align="center"
             prop="cusCode"
             width="110"
+            sortable
+            column-key="id"
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
@@ -517,6 +533,13 @@ export default {
           new Date(this.queryParams.opDate).getTime()
         ).format("YYYY-MM-DD");
       }
+// 从永久缓存中获取排序方式
+      const sortMethods = localStorage.getItem('userSortMethod');
+      if(!sortMethods){
+        this.queryParams.sortAsc = true;
+      }else{
+        this.queryParams.sortAsc = sortMethods === 'ascending'? true : false;
+      }
       listOperateRegistrationApi(this.queryParams).then(res => {
         this.getSumcountByParams(this.queryParams);
         this.tableData = res.data.records;
@@ -766,6 +789,27 @@ export default {
       this.$nextTick(() => {
        this.layoutTableHeight();
       });
+    },
+    // 排序方法sortmethods
+    handleQueryBySort(info){
+      localStorage.setItem('userSortMethod', info?'ascending':'descending');
+      this.queryParams.sortAsc = info;
+      this.handleQuery();
+    },
+    tableSortMethod({ column, prop, order }){
+      localStorage.setItem('userSortMethod', column.order);
+      switch (column.order) {
+        case "ascending": // 升序
+         this.queryParams.sortAsc = true;
+          this.handleQuery();
+        break;
+        case "descending": // 降序
+          this.queryParams.sortAsc = false;
+          this.handleQuery();
+        break;
+        default:
+         return
+      }
     },
     // 日历切换
     toggleCalendar() {
