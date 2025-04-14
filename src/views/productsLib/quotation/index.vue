@@ -251,7 +251,7 @@
         >
       </div>
       <!--切换表格区 -->
-      <el-tabs v-model="activeName" @tab-click="handleTabsClick">
+      <el-tabs v-model="queryParams.status" @tab-click="handleTabsClick">
         <el-tab-pane
           v-for="(item, index) in tabsMenus"
           :key="index"
@@ -288,7 +288,7 @@
         <template slot-scope="scope">
           <p>{{ scope.row.quotationNo }}</p>
           <!-- <p>{{ scope.row.status === 0 ? "待报价" :(scope.row.status === 1 ? "待确认" : "已报价")  }} </p> -->
-          <p>{{ quotationStatusText(scope.row.status) }}</p>
+          <p>{{ statusMap[scope.row.status] }}</p>
         </template>
       </el-table-column>
       <el-table-column
@@ -746,16 +746,6 @@ import {
 export default {
   name: "Quotation",
   computed: {
-    quotationStatusText() {
-      return status => {
-        const statusMap = {
-          0: "待报价",
-          1: "待BS确认",
-          2: "已报价"
-        };
-        return statusMap[status] || "未知状态";
-      };
-    }
   },
   components: {
     editableCell,
@@ -768,14 +758,20 @@ export default {
   props: {},
   data() {
     return {
+      statusMap:{
+          0: "待报价",
+          1: "待BS确认",
+          2: "已报价"
+      },
       popoverContent: "", // 鼠标悬停采购备注显示的内容
       loading: false,
-      activeName: "2", //报价单tabs选中状态
+      // activeName: "2", //报价单tabs选中状态
       tabsMenus: [
         { label: "已报价", name: "2" },
         { label: "待报价", name: "0" },
         { label: "待BS确认", name: "1" },
-        { label: "全部", name: "" }
+        { label: "全部", name: "" },
+       
       ], // 报价单tabs列表
       tableHeight: 100,
       isSeniorFlg: false, // 是否展开高级搜索
@@ -793,7 +789,7 @@ export default {
         productAttr: "", // 产品属性
         shippingChannel: "", // 发货方式
         image: "",
-        status: "" // 状态
+        status: "2" // 状态
       },
       pageSizes: [20, 30, 50],
       total: 0,
@@ -1374,7 +1370,7 @@ export default {
 
     // tabs切换
     handleTabsClick(tab) {
-      this.activeName = tab.name;
+      // this.activeName = tab.name;
       this.queryParams.status = tab.name;
       this.handleQuery();
     },

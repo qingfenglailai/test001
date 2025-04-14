@@ -96,6 +96,7 @@
           v-model="formData.shippingChannel"
           class="width100"
           clearable
+          filterable
           placeholder="请选择发货方式"
         >
           <el-option
