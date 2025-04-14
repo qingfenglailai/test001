@@ -770,7 +770,7 @@ export default {
         { label: "已报价", name: "2" },
         { label: "待报价", name: "0" },
         { label: "待BS确认", name: "1" },
-        { label: "全部", name: "" },
+        { label: "全部", name: "10" },
        
       ], // 报价单tabs列表
       tableHeight: 100,
