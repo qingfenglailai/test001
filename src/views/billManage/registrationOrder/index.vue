@@ -101,6 +101,7 @@
             >
               <el-option
                 v-for="(item,index) in creatNameListOption"
+                :key="index"
                 :value="item.userId"
                 :label="item.nickName"></el-option>
             </el-select>
@@ -116,6 +117,7 @@
             >
               <el-option
                 v-for="(item,index) in creatNameListOption"
+                :key="index"
                 :value="item.userId"
                 :label="item.nickName"></el-option>
             </el-select>
@@ -132,6 +134,7 @@
             >
               <el-option
                 v-for="(item,index) in cwListOption"
+                :key="index"
                 :value="item.userId"
                 :label="item.nickName"></el-option>
             </el-select>
@@ -147,6 +150,7 @@
             >
               <el-option
                 v-for="(item,index) in kfListOption"
+                :key="index"
                 :value="item.userId"
                 :label="item.nickName"></el-option>
             </el-select>
@@ -162,6 +166,7 @@
             >
               <el-option
                 v-for="(item,index) in ywListOption"
+                :key="index"
                 :value="item.userId"
                 :label="item.nickName"></el-option>
             </el-select>
