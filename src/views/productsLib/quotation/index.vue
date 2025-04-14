@@ -337,13 +337,13 @@
             :src="scope.row.mainImgUrl"
             :ref="'imgViewRef' + scope.$index"
             fit="fill"
-            :preview-src-list="modelImgListInfo.srcList"
+            :preview-src-list="[scope.row.mainImgUrl]"
           />
           <p class="pd0-mg0">
             <el-button
               type="text"
               class="pd0-mg0"
-              @click="multiImgList(scope.row, scope.$index)"
+              @click="handleImgClick(scope.row, scope.$index)"
               >更多</el-button
             >
           </p>
@@ -859,11 +859,7 @@ export default {
       tableItemInfo: null,
       modelImgListInfo: {
         show: false,
-        srcList: [
-          "https://fuss10.elemecdn.com/8/27/f01c15bb73e1ef3793e64e6b7bbccjpeg.jpeg",
-          "https://fuss10.elemecdn.com/1/8e/aeffeb4de74e2fde4bd74fc7b4486jpeg.jpeg",
-          "https://fuss10.elemecdn.com/e/5d/4a731a90594a4af544c0c25941171jpeg.jpeg"
-        ]
+        srcList: []
       },
       isAllCountry: false, // 是否全选国家
       isAllCountryData: [], // 全选国家数据 用于实现下拉的是否全选
@@ -976,15 +972,15 @@ export default {
     pictureMergingCells() {
       let _this = this;
       const products = this.quotationList;
-      // // 处理数据合并根据是否上下行同一 plateSku 合并
+      // // 处理数据合并根据是否上下行同一 id 合并
       for (let i = 0; i < products.length; i++) {
         let row = products[i];
-        row.mergnum = row.plateSku + "i";
+        row.mergnum = row.id + "i";
         if (i >= 1) {
           let preRow = products[i - 1];
-          if (row.plateSku === preRow.plateSku) {
-            row.mergnum = row.plateSku + "i";
-            preRow.mergnum = preRow.plateSku + "i";
+          if (row.id === preRow.id) {
+            row.mergnum = row.id + "i";
+            preRow.mergnum = preRow.id + "i";
           }
         }
       }
@@ -1539,17 +1535,23 @@ export default {
       this.isAllCountry = false;
       this.handleFilterByshippingMethods("");
     },
-    // 更多图片
-    multiImgList(item, index) {
-      let doms = `imgViewRef${index}`;
-      let _this = this;
-      quotationImagesById(item.id).then(res => {
-        this.modelImgListInfo.srcList = res.data || [];
-        eval("_this.$refs." + doms).$el.childNodes[0].click();
-      });
-    },
-    handleCloseImgList() {
-      this.modelImgListInfo.show = false;
+
+    // 图片点击预览/更多
+    handleImgClick(item, index, type){
+      quotationImagesById(item.id).then(res=>{
+        const result = res.data || [];
+        if(result.length > 0){
+          this.$hevueImgPreview({
+            multiple: true,
+            nowImgIndex: 0,
+            imgList: result
+          })
+
+        }else {
+          this.$message.warning('暂无图片');
+        }
+      })
+
     },
 
     // 采购备注
