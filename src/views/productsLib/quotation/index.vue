@@ -903,8 +903,9 @@ export default {
     // 单元格合并
     arraySpanMethod(params, table) {
       const { row, column, rowIndex, columnIndex } = params;
+      
       // 首先打印一下以便调试
-      // console.log('当前列名:', column.property, '列索引:', columnIndex);
+      // console.log('当前列名:', column.property, '列索引:', columnIndex, '行数据:', row, '行索引:', rowIndex);
       // 使用列的 property 名称来判断，而不是索引
       const mergeColumns = this.mergeColumns; // 需要合并的列的 property 名称
       if (mergeColumns.includes(column.property) && row.mergnum) {
