@@ -1058,14 +1058,16 @@ export default {
             let rowNumber = cell._row._number;
             if(cellNumber > 1){
               let cellValue = (typeof cell.value === 'object' && cell.value !== null) ? cell.value.text : cell.value;
-              const img = new Image();
-              img.crossOrigin = 'anonymous';
-              img.src = cellValue;
+             if(cellValue){
+               const img = new Image();
+               img.crossOrigin = 'anonymous';
+               img.src = cellValue;
+               // document.getElementsByTagName('body')[0].append(img);
+               img.onload =  async function() {
+                 cell.value = await _this.combineImages2([img]);
+               }
+             }
 
-              // document.getElementsByTagName('body')[0].append(img);
-              img.onload =  function() {
-                cell.value =  _this.combineImages2([img]);
-              }
             }
           });
         }
@@ -1089,7 +1091,6 @@ export default {
             tableData.push(obj);
           }
           })
-
          _this.creatExcelOutFile(headData,tableData);
         },3000)
 
@@ -1138,7 +1139,7 @@ export default {
       // 输出合成后的图片地址
      return combinedImageUrl;
     },
-    creatExcelOutFile(headData,tableData){
+    async creatExcelOutFile(headData,tableData){
       let _this = this;
       const workbook = new ExcelJS.Workbook();
       const worksheet = workbook.addWorksheet("sheet1");
@@ -1158,7 +1159,7 @@ export default {
           row.eachCell({ includeEmpty: true }, function(cell, cellNumber) {
             row.height = 110;
 
-            if(cell._column._key === 'img'){
+            if(cell._column._key === 'img' && cell.value){
               let rowSpan = cell._row._number;
               let colSpan = cell.col;
               let imageId = workbook.addImage({
@@ -1166,7 +1167,7 @@ export default {
                 extension: 'png'
               });
               worksheet.addImage(imageId, {
-                tl: { col: colSpan - 1, row: rowSpan - 1 },
+                tl: { col: colSpan - 1 , row: rowSpan - 1  },
                 ext: { width: 110, height: 130 },
                 editAs: 'oneCell'
               });
@@ -1175,23 +1176,33 @@ export default {
           })
         }
       })
-
-      workbook.xlsx.writeBuffer().then(buffer => {
-        const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "fixedPrice_data.xlsx";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        window.URL.revokeObjectURL(url);
-        _this.loading = false;
-      }).catch(err=>{
-        console.error(err);
-        _this.loading = false;
-        _this.$message.error(err);
-      });
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: "application/octet-stream" });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "excelToImg.xlsx";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+      _this.loading = false;
+      // workbook.xlsx.writeBuffer().then(buffer => {
+      //   const blob = new Blob([buffer], { type: "application/octet-stream" });
+      //   const url = window.URL.createObjectURL(blob);
+      //   const a = document.createElement("a");
+      //   a.href = url;
+      //   a.download = "fixedPrice_data.xlsx";
+      //   document.body.appendChild(a);
+      //   a.click();
+      //   document.body.removeChild(a);
+      //   window.URL.revokeObjectURL(url);
+      //   _this.loading = false;
+      // }).catch(err=>{
+      //   console.error(err);
+      //   _this.loading = false;
+      //   _this.$message.error(err);
+      // });
     },
   }
 };
