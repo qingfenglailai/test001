@@ -479,6 +479,7 @@
         label="打包方式"
         align="center"
         prop="packingMethodPicUrl"
+        width="110"
       >
         <template slot-scope="scope">
           <el-image
