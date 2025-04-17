@@ -401,6 +401,13 @@
           <p class="pd0-mg0">{{ scope.row.size }}</p>
         </template>
       </el-table-column>
+
+      <el-table-column
+        label="数量"
+        align="center"
+        prop="quantity"
+        show-overflow-tooltip
+      />
       <el-table-column
         label="抛重/最终(kg)"
         align="center"
@@ -433,12 +440,6 @@
           <p>{{ scope.row.weightFinal }}</p>
         </template>
       </el-table-column>
-      <el-table-column
-        label="数量"
-        align="center"
-        prop="quantity"
-        show-overflow-tooltip
-      />
       <el-table-column
         label="定制费"
         align="center"
@@ -746,8 +747,7 @@ import {
 } from "@/api/productLib/testindex";
 export default {
   name: "Quotation",
-  computed: {
-  },
+  computed: {},
   components: {
     editableCell,
     searchByImg,
@@ -759,10 +759,10 @@ export default {
   props: {},
   data() {
     return {
-      statusMap:{
-          0: "待报价",
-          1: "待BS确认",
-          2: "已报价"
+      statusMap: {
+        0: "待报价",
+        1: "待BS确认",
+        2: "已报价"
       },
       popoverContent: "", // 鼠标悬停采购备注显示的内容
       loading: false,
@@ -771,8 +771,7 @@ export default {
         { label: "已报价", name: "2" },
         { label: "待报价", name: "0" },
         { label: "待BS确认", name: "1" },
-        { label: "全部", name: "10" },
-
+        { label: "全部", name: "10" }
       ], // 报价单tabs列表
       tableHeight: 100,
       isSeniorFlg: false, // 是否展开高级搜索
@@ -904,7 +903,7 @@ export default {
     // 单元格合并
     arraySpanMethod(params, table) {
       const { row, column, rowIndex, columnIndex } = params;
-      
+
       // 首先打印一下以便调试
       // console.log('当前列名:', column.property, '列索引:', columnIndex, '行数据:', row, '行索引:', rowIndex);
       // 使用列的 property 名称来判断，而不是索引
@@ -959,7 +958,6 @@ export default {
           }
         }
       }
-
       // 其他列不合并
       return {
         rowspan: 1,
@@ -979,6 +977,9 @@ export default {
           if (row.id === preRow.id) {
             row.mergnum = row.id + "i";
             preRow.mergnum = preRow.id + "i";
+            if(row.quantity === preRow.quantity){
+              console.log('你去屎吧');
+            }
           }
         }
       }
@@ -1363,7 +1364,7 @@ export default {
           }
           break;
         case "7": //导入报价需求
-        this.modalImportNeed.show = true;
+          this.modalImportNeed.show = true;
           break;
         default:
           return;
@@ -1410,7 +1411,13 @@ export default {
     // 单元格编辑失焦事件
     handleTbRowsBlur(info, row, key) {
       row[key] = info;
-      const containkey = ["styleCode", "productNameCn", "productNameEn","volume","weight"];
+      const containkey = [
+        "styleCode",
+        "productNameCn",
+        "productNameEn",
+        "volume",
+        "weight"
+      ];
       if (containkey.includes(key)) {
         const updatedRows = this.quotationList.filter(
           item => item.quotationNo === row.quotationNo
@@ -1535,21 +1542,19 @@ export default {
     },
 
     // 图片点击预览/更多
-    handleImgClick(item, index, type){
-      quotationImagesById(item.id).then(res=>{
+    handleImgClick(item, index, type) {
+      quotationImagesById(item.id).then(res => {
         const result = res.data || [];
-        if(result.length > 0){
+        if (result.length > 0) {
           this.$hevueImgPreview({
             multiple: true,
             nowImgIndex: 0,
             imgList: result
-          })
-
-        }else {
-          this.$message.warning('暂无图片');
+          });
+        } else {
+          this.$message.warning("暂无图片");
         }
-      })
-
+      });
     },
 
     // 采购备注
@@ -1941,7 +1946,7 @@ export default {
                   style: "tableCell",
                   marginTop: 2 * span
                 });
-              }else if (col === "packingMethod" && row[col]) {
+              } else if (col === "packingMethod" && row[col]) {
                 const span = tableData.filter(
                   r => r.mergnum === mergeNum
                 ).length;
@@ -1949,7 +1954,7 @@ export default {
                   image: dbfsImg[row[col]],
                   rowSpan: span,
                   width: 25,
-                  height:  20,
+                  height: 20,
                   style: "tableCell",
                   marginTop: 5 * span
                 });
