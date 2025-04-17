@@ -457,7 +457,7 @@
             :inputValue="scope.row.productFee"
             @hdBlur="handleTbRowsBlur($event, scope.row, 'productFee')"
           ></editableCell>
-          <p>
+          <!-- <p>
             {{ scope.row.productPrice }} * (1 +
             {{ scope.row.productFeeProfitRate }} % ) /
             {{ scope.row.exchangeRate }}
@@ -467,7 +467,7 @@
             @hdBlur="
               handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')
             "
-          ></editableCell>
+          ></editableCell> -->
         </template>
       </el-table-column>
       <el-table-column
@@ -818,19 +818,28 @@ export default {
         "productNameCn",
         "quantity",
         "productNameEn",
-        "volume",
-        "weight",
         "packingMethodPicUrl",
-        "productFee",
-        "customizeFee",
+
+        // "volume",
+        // "weight",
+        // "productFee",
+        // "customizeFee",
+        // "packingFee",
+
         "productUrl1688",
         "quotationBy",
         "createBy",
         "modifyBy",
         "note",
-        "packingFee",
         "selection1"
       ], // 合并单元格列
+      mergeColumnsQuality: [
+        "volume",
+        "weight",
+        "productFee",
+        "customizeFee",
+        "packingFee",
+      ], // 数量之后的合并列
       quotationList: [], // 报价单列表
       modalImportUpdated: {
         show: false
@@ -957,7 +966,57 @@ export default {
             };
           }
         }
+      } 
+
+      // 根据数量进行二次合并
+      const mergeColumnsQuality = this.mergeColumnsQuality;
+      if (mergeColumnsQuality.includes(column.property) && row.mergnumQ) {
+        const value = row[column.property];
+        if (rowIndex === 0) {
+          let count = 1;
+          for (let i = 1; i < table.length; i++) {
+            if (
+              table[i][column.property] === value &&
+              row.mergnumQ === table[i].mergnumQ
+            ) {
+              count++;
+            } else {
+              break;
+            }
+          }
+          return {
+            rowspan: count,
+            colspan: 1
+          };
+        } else {
+          const prevValue = table[rowIndex - 1][column.property];
+          const prevObj = table[rowIndex - 1];
+          if (value === prevValue && row.mergnumQ === prevObj.mergnumQ) {
+            return {
+              rowspan: 0,
+              colspan: 0
+            };
+          } else {
+            let count = 1;
+            for (let i = rowIndex + 1; i < table.length; i++) {
+              if (
+                table[i][column.property] === value &&
+                row.mergnumQ === table[i].mergnumQ
+              ) {
+                count++;
+              } else {
+                break;
+              }
+            }
+            return {
+              rowspan: count,
+              colspan: 1
+            };
+          }
+        }
       }
+
+
       // 其他列不合并
       return {
         rowspan: 1,
@@ -977,8 +1036,9 @@ export default {
           if (row.id === preRow.id) {
             row.mergnum = row.id + "i";
             preRow.mergnum = preRow.id + "i";
-            if(row.quantity === preRow.quantity){
-              console.log('你去屎吧');
+            if (row.quantity === preRow.quantity) {
+              row.mergnumQ = row.quantity + "Q";
+              preRow.mergnumQ = preRow.quantity + "Q";
             }
           }
         }
@@ -1416,7 +1476,9 @@ export default {
         "productNameCn",
         "productNameEn",
         "volume",
-        "weight"
+        "weight",
+        "productFee",
+        ""
       ];
       if (containkey.includes(key)) {
         const updatedRows = this.quotationList.filter(
@@ -1428,6 +1490,8 @@ export default {
         this.quotationList = [...this.quotationList, ...updatedRows];
         delete row.countryCode;
       }
+      console.log(row, '传给后台的更新数据');
+      
       updateSingle(row).then(() => {
         this.$message.success("编辑成功");
         this.handleQuery();
@@ -1995,7 +2059,7 @@ export default {
     getInputInfo(info) {
       this.queryParams.productUrl1688 = info;
       this.handleQuery();
-    }
+    },
   }
 };
 </script>
