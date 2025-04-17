@@ -1409,7 +1409,7 @@ export default {
     // 单元格编辑失焦事件
     handleTbRowsBlur(info, row, key) {
       row[key] = info;
-      const containkey = ["styleCode", "productNameCn", "productNameEn"];
+      const containkey = ["styleCode", "productNameCn", "productNameEn","volume","weight"];
       if (containkey.includes(key)) {
         const updatedRows = this.quotationList.filter(
           item => item.quotationNo === row.quotationNo
@@ -1418,8 +1418,8 @@ export default {
           item[key] = info;
         });
         this.quotationList = [...this.quotationList, ...updatedRows];
+        delete row.countryCode;
       }
-
       updateSingle(row).then(() => {
         this.$message.success("编辑成功");
         this.handleQuery();
