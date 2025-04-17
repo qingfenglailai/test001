@@ -771,7 +771,7 @@ export default {
         { label: "待报价", name: "0" },
         { label: "待BS确认", name: "1" },
         { label: "全部", name: "10" },
-       
+
       ], // 报价单tabs列表
       tableHeight: 100,
       isSeniorFlg: false, // 是否展开高级搜索
@@ -990,8 +990,8 @@ export default {
             // 判断前一条数据中是否包含了当前图片地址
             let prevImgList = prevRow.mainImgUrl
               ? prevRow.mainImgUrl.split(",")
-              : "";
-            let rowImgList = row.mainImgUrl ? row.mainImgUrl.split(",") : "";
+              : [];
+            let rowImgList = row.mainImgUrl ? row.mainImgUrl.split(",") : [];
             let arr1 = rowImgList.concat(prevImgList);
             let arr2 = arr1.filter(
               (item, index) => arr1.indexOf(item) === index

@@ -98,8 +98,7 @@
   </el-dialog>
 </template>
 <script>
-import { downloadNewNumberTemplate } from "@/api/afterSalesManage/afterSales";
-import { quotationImport } from "@/api/productLib/quotation";
+import { quotationImport, downQuotationFile } from "@/api/productLib/quotation";
 import { listMerchantApi } from "@/api/pub/pubApi";
 
 export default {
@@ -164,7 +163,7 @@ export default {
     // 下载指定模板
     handleExcelOutEx() {
       if (this.quotationType == "1") {
-        downloadNewNumberTemplate().then(res => {
+        downQuotationFile().then(res => {
           this.exportFile(
             res,
             "报价单导入模板.xlsx",
