@@ -103,7 +103,7 @@ export default {
         this.saveLoading = true;
         productLocalLabelSave(this.formData)
           .then(res => {
-            console.log(res);
+            this.$message.success("修改成功");
             this.close();
             this.$emit("save");
           })

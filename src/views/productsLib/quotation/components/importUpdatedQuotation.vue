@@ -256,4 +256,13 @@ export default {
   box-sizing: border-box;
   padding: 0 60px 0 0;
 }
+.success-text {
+  color: #67c23a;
+}
+.error-text {
+  color: #f56c6c;
+}
+.fail-info {
+  color: #f56c6c;
+}
 </style>

@@ -242,7 +242,7 @@
             align="center"
             prop="cusCode"
             width="110"
-            sortable
+            sortable="custom"
             column-key="id"
             :show-overflow-tooltip="true"
           >
