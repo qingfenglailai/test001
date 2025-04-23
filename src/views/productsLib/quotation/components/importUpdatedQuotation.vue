@@ -75,9 +75,6 @@
           上传结果（成功导入：<span class="success-text">{{
             resultInfo.successNum || 0
           }}</span
-          >条，失败导入：<span class="error-text">{{
-            resultInfo.errorNum || 0
-          }}</span
           >条）
         </div>
         <div class="section-content">
@@ -91,10 +88,10 @@
         </div>
       </div>
     </template>
-    <span slot="footer" class="dialog-footer">
-      <el-button  @click="close">关 闭</el-button>
-      <el-button type="primary" @click="save">确认</el-button>
-    </span>
+<!--    <span slot="footer" class="dialog-footer">-->
+<!--      <el-button  @click="close">关 闭</el-button>-->
+<!--      <el-button type="primary" @click="save">确认</el-button>-->
+<!--    </span>-->
   </el-dialog>
 </template>
 <script>

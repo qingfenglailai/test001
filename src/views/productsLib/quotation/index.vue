@@ -966,7 +966,7 @@ export default {
             };
           }
         }
-      } 
+      }
 
       // 根据数量进行二次合并
       const mergeColumnsQuality = this.mergeColumnsQuality;
@@ -1491,7 +1491,7 @@ export default {
         delete row.countryCode;
       }
       console.log(row, '传给后台的更新数据');
-      
+
       updateSingle(row).then(() => {
         this.$message.success("编辑成功");
         this.handleQuery();
@@ -2005,8 +2005,8 @@ export default {
                 newRow.push({
                   image: row[col],
                   rowSpan: span,
-                  width: 65,
-                  height: row["imgLen"] ? (row["imgLen"] === 2 ? 35 : 55) : 55,
+                  width: 32,
+                  height: row["imgLen"] ? (row["imgLen"] === 2 ? 25 : 30) : 30,
                   style: "tableCell",
                   marginTop: 2 * span
                 });

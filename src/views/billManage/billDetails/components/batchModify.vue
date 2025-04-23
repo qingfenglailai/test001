@@ -60,6 +60,24 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="操作费:" prop="handleCost">
+        <el-input
+          placeholder="请输入操作费"
+          class="no-spinner width100"
+          @input="handleInput($event, 'handleCost')"
+          clearable
+          v-model="formData.handleCost"
+        ></el-input>
+      </el-form-item>
+      <el-form-item label="续件费:" prop="additionalCost">
+        <el-input
+          placeholder="请输入续件费"
+          class="no-spinner width100"
+          @input="handleInput($event, 'additionalCost')"
+          clearable
+          v-model="formData.additionalCost"
+        ></el-input>
+      </el-form-item>
     </el-form>
     <div slot="footer">
       <el-button  size="mini" @click="handleCancel">取消</el-button>
@@ -98,6 +116,8 @@ export default {
         customizedCost: '', //定制费
         shippingCostProfitRate: '', //运费利率
         shippingMethodCalc: '', // 发货方式
+        handleCost: '', //操作费
+        additionalCost: '', //续件费
       },
       rules:{
         productCost: [

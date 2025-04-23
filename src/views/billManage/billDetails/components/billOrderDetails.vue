@@ -336,6 +336,19 @@
           @keyup.enter.native="handleQuery"
         ></el-input>
       </el-form-item>
+      <el-form-item label="Location" prop="type">
+        <el-select
+          v-model="queryParams.location" class="width100"
+          placeholder="请选择"
+          clearable size="small">
+          <el-option
+            v-for="item in locationTypeOptions"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item style="margin-right: 0">
         <el-button
           type="primary"
@@ -447,15 +460,20 @@
       <el-table-column
         label="订单|平台单号|售后"
         align="center"
-        width="200"
+        width="210"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="scope">
-          <span>{{ scope.row.orderNo }}</span
-          ><br />
+          <div>
+            <img v-if="scope.row.location === 'US'" style="width:20px;height:20px;position:absolute;top:6px;right:5px;" src="../../../../assets/images/hwcIcon.png"></img> 
+          <span>{{ scope.row.orderNo }} </span>
+          <br />
           <span>{{ scope.row.outerOrderNo }}</span
           ><br />
           <span style="color: #F56C6C">{{ scope.row.afterSaleOrderNo }}</span>
+          </div>
+          
+        
         </template>
       </el-table-column>
       <el-table-column
@@ -785,6 +803,34 @@
           <span v-else>{{ scope.row.customizedCost }}</span>
         </template>
       </el-table-column>
+      <el-table-column label="操作费" align="center" width="120">
+        <template slot-scope="scope">
+          <el-input
+            style="width: 80px"
+            type="number"
+            class="no-spinner"
+            v-if="scope.row.isEditing"
+            size="mini"
+            v-model.number="scope.row.handleCost"
+            @change="edit(scope.row)"
+          ></el-input>
+          <span v-else>{{ scope.row.handleCost }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="续件费" align="center" width="120">
+        <template slot-scope="scope">
+          <el-input
+            style="width: 80px"
+            type="number"
+            class="no-spinner"
+            v-if="scope.row.isEditing"
+            size="mini"
+            v-model.number="scope.row.additionalCost"
+            @change="edit(scope.row)"
+          ></el-input>
+          <span v-else>{{ scope.row.additionalCost }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="税费" align="center" width="180">
         <template slot-scope="scope">
           <el-input
@@ -1103,7 +1149,8 @@ export default {
         billBy: "",
         zipCode: "",
         occurDateTimeStart: "", // 审核开始时间
-        occurDateTimeEnd: "" // 审核结束时间
+        occurDateTimeEnd: "", // 审核结束时间
+        location: '',
       },
       cloneQueryParams: {},
       merchantOptions: [],
@@ -1162,7 +1209,8 @@ export default {
       batchModifyInfo: {
         show: false,
         formInfo: null
-      }
+      },
+      locationTypeOptions:[],// location 海外仓/国内仓
     };
   },
   methods: {
@@ -1713,6 +1761,12 @@ export default {
         }
       })
     },
+    // 获取location字典
+    getDictData() {
+      this.getDicts('location_type').then(res=>{
+        this.locationTypeOptions = res.data;
+      });
+    },
   },
 
   mounted() {
@@ -1766,6 +1820,7 @@ export default {
     this.getShipMethodOptions();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
     this.handleToggleSenior();
+    this.getDictData();
   },
   beforeDestroy() {
     window.onresize = null;
