@@ -14,7 +14,7 @@ export function listAfterSalesReasonApi(query) {
   return request({
     url: '/admin/afterSale/reason/list',
     method: 'get',
-    params: query
+    params: query,
   })
 }
 
@@ -243,6 +243,7 @@ export function getDeptToList() {
     { value: "杭州仓库", label: "杭州仓库" },
     { value: "东莞仓库", label: "东莞仓库" },
     { value: "订单", label: "订单" },
-    { value: "质量原因", label: "质量原因" }
+    { value: "质量原因", label: "质量原因" },
+    { value: "采购部门", label: "采购部门" },
   ]
 }

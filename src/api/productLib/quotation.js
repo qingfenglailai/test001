@@ -52,3 +52,68 @@ export function quotationImport(data) {
     data
   });
 }
+// 批量更新
+export function batchUpdate(data) {
+  return request({
+    url: "/admin/quotation/batchUpdate",
+    method: "post",
+    data
+  });
+}
+// 批量删除
+export function batchDel(data) {
+  return request({
+    url: "/admin/quotation/batchDel",
+    method: "post",
+    data
+  });
+}
+// 推送BS确认
+export function bsConfirm(data) {
+  return request({
+    url: "/admin/quotation/bsConfirm",
+    method: "post",
+    data
+  });
+}
+
+// 列表编辑
+export function updateSingle(data) {
+  return request({
+    url: "/admin/quotation/updateSingle",
+    method: "post",
+    data
+  });
+}
+
+// 导出报价内部
+export function outputFile(data) {
+  return request({
+    url: "/admin/quotation/output",
+    method: "post",
+    data,
+    timeout: 600000,
+    responseType: "blob", //必须要加 不加的话会出问题 转化失败或者请求乱码 下面的代码都无效
+  });
+}
+
+// 导出报价客户
+export function outputForCusFile(data) {
+  return request({
+    url: "/admin/quotation/outputForCus",
+    method: "post",
+    data,
+    timeout: 600000,
+    // responseType: "blob", //必须要加 不加的话会出问题 转化失败或者请求乱码 下面的代码都无效
+  });
+}
+
+// 下载报价模板
+export function downQuotationFile(data) {
+  return request({
+    url: "/admin/quotation/downQuotationTemplate",
+    method: 'post',
+    data,
+    responseType: "blob"
+  });
+}

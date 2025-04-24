@@ -38,7 +38,10 @@
     >
       <i class="el-icon-upload"></i>
       <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
-      <div class="el-upload__tip" slot="tip">只能上传.xlsx  <span>请把用户代码放到括号中;如 <span style="color: red;">Client's name：(E1034)-s </span></span></div>
+      <div class="el-upload__tip" slot="tip">只能上传.xlsx
+        <span>请把用户代码放到括号中;如 <span style="color: red;">Client's name：(E1034)-s </span></span>
+<!--        <p style="color: red;">重量请把（kg）等单位去掉 只保留weight 等 关键词</p>-->
+      </div>
       <div class="el-upload__tip" style="color: #409eff;" slot="tip">{{ fileInfo.name }}</div>
     </el-upload>
     <button @click="readExcelFileUpload">转换 Excel 文件</button>
@@ -110,7 +113,7 @@ export default {
       reader.readAsArrayBuffer(file.raw); // 读取文件内容
     },
     // excel 解析
-    readExcelFileUpload() {
+   async readExcelFileUpload() {
       let _this = this;
       this.loading = true;
       const binary = _this.fileBuff;
@@ -120,7 +123,50 @@ export default {
         return;
       }
       const workbook = new ExcelJS.Workbook();
-      workbook.xlsx.load(binary).then(() => {
+
+/****************************************** 获取excel中单元格嵌入图片 ******************************************************************/
+     // const zip = new JSZip();
+     // const zipContent = binary;
+     // const loadedZip = await zip.loadAsync(zipContent);
+     //
+     // // 提取图片资源
+     // const cellImagesXml = await loadedZip.file("xl/cellimages.xml").async("text");
+     // const parser = new DOMParser();
+     // const xmlDoc = parser.parseFromString(cellImagesXml, "application/xml");
+     // console.log(cellImagesXml,'xmlDoc');
+     // const imagesMap = {};
+     // xmlDoc.querySelectorAll("cellImage").forEach((cellImage) => {
+     //   const name = cellImage.querySelector("cNvPr").getAttribute("name");
+     //   const embed = cellImage.querySelector("blip").getAttribute("r:embed");
+     //   imagesMap[name] = embed;
+     // });
+     // // 解析 cellimages.xml.rels 文件，获取rId与图片文件名的映射关系
+     // const cellImagesRelsXml = await loadedZip.file("xl/_rels/cellimages.xml.rels").async("text");
+     // const relsXmlDoc = parser.parseFromString(cellImagesRelsXml, "application/xml");
+     //
+     // const imagePathsMap = {};
+     // relsXmlDoc.querySelectorAll("Relationship").forEach((relationship) => {
+     //   const id = relationship.getAttribute("Id");
+     //   const target = relationship.getAttribute("Target");
+     //   imagePathsMap[id] = target;
+     // });
+     //
+     // // 获取图片文件名与DISPIMG图片ID的对应关系
+     // const dispImgMap = {};
+     // for (const [dispImgId, embedId] of Object.entries(imagesMap)) {
+     //   const imagePath = imagePathsMap[embedId];
+     //   dispImgMap[dispImgId] = imagePath;
+     // }
+     // // 读取图片文件
+     // const imagesData = {};
+     // for (const [dispImgId, imagePath] of Object.entries(dispImgMap)) {
+     //   const imageBase64 = await loadedZip.file(`xl/${imagePath}`).async("base64");
+     //   imagesData[dispImgId] = imageBase64;
+     // }
+     // console.log("DISPIMG图片ID与图片数据的对应关系：", imagesData);
+     // return
+     /********************************************* end ***************************************************************/
+     workbook.xlsx.load(binary).then(() => {
         const worksheet = workbook.getWorksheet(1); // 获取第一个工作表
         let cellA4Value = '';
         if(typeof worksheet.getCell("A4").value  != "object"){
@@ -136,7 +182,7 @@ export default {
         worksheet.eachRow({ includeEmpty: true }, function(row, rowNumber) {
           try {
             row.values.forEach(e => {
-              if (e === "This quotation is based on the basic packaging. If you change or upgrade the packaging, the cost needs to be updated.") {
+              if (e === "This quotation is based on the basic packaging. If you change or upgrade the packaging, the cost needs to be updated." || e === "This quotation does not include remote area charges. Orders in remote areas are subject to additional charges.") {
                 throw new Error("end");
               }
             });
@@ -148,11 +194,17 @@ export default {
         let headData = worksheet.getRow(6).values.filter(e => {
           return e;
         });
+       const regex2 =  /（(.*?)）|\((.*?)\)/g;;
         headData.forEach((e, i) => {
           if(typeof e !== 'string'){
             e = e+'';
           }
           headData[i] = e.replace(/\s+/g, "_");
+          const result = headData[i].replace(regex2, (match, p1, p2) => {
+            const content = p1 || p2; // 提取中文或英文括号内的内容
+            return `(${content.replace(/_/g, '')})`; // 去除下划线并返回处理后的内容
+          });
+          headData[i] = result;
         });
         const tableData = [];
         for (let i = 7; i <= endRowNums; i++) {
@@ -168,7 +220,6 @@ export default {
           }
           tableData.push(obj);
         }
-        console.log(tableData, '原始tableData');
         _this.exportFilteredData(headData, tableData, cellA4Value);
         // 可以在这里处理数据，例如显示在表格中或发送到后端
       }).catch((error) => {
@@ -248,6 +299,11 @@ export default {
           width: 14
         },
         {
+          header: '重量',
+          key: 'Weight_(kg)',
+          width: 14
+        },
+        {
           header: "国家代码",
           key: "Shipping_country",
           width: 14
@@ -311,6 +367,7 @@ export default {
       for (let i = 0; i < data.length; i++) {
         let row = data[i];
         row.Number = row.Number + '';
+        // 数量当默认excel列 有* 号时 自动取值 *后面数字
         if(row.Quantity && typeof row.Quantity === 'number'){
           row.Quantity = row.Quantity + 'pc';
         }
@@ -333,6 +390,18 @@ export default {
           }
         }
 
+        // 国家有UK的自动替换成GB 国家是AU1、AU2、AU3、AU4的，统一设置为国家为AU,邮编为对应的AU1、AU2、AU3、AU4
+        if(row.Shipping_country && typeof row.Shipping_country === 'string'){
+          if( row.Shipping_country.indexOf('UK') != -1){
+          row.Shipping_country = 'GB';
+          }
+          if(['AU1','AU2','AU3','AU4'].includes(row.Shipping_country)){
+            row.YB = row.Shipping_country;
+            row.Shipping_country = 'AU';
+          }
+
+        }
+
         // 数据基础格式为f5 \n (（3-12 workdays）)
         if(typeof row.Shipping_Channel != 'object'){
           if(row.Shipping_Channel){
@@ -352,6 +421,12 @@ export default {
           }
         }
 
+        // 处理定制费
+        if(row.Operation_Fee && typeof row.Operation_Fee === 'object'){
+          row.Operation_Fee = (row.Operation_Fee && row.Operation_Fee.result) ? (Math.round(row.Operation_Fee.result * 100) / 100) : 0;
+        }else{
+          row.Operation_Fee = (row.Operation_Fee) ? (Math.round(row.Operation_Fee * 100) / 100) : 0;
+        }
 
         // row.Shipping_Fee = (row.Shipping_Fee && row.Shipping_Fee.result) ? row.Shipping_Fee.result.toFixed(2) : 0; // Math.round(num * 100) / 100
 
@@ -386,22 +461,45 @@ export default {
           let dstquantity = row.Quantity.split('+');
           if(dstquantity.length > 1 && dstnumber.length === dstquantity.length){
             dstnumber.forEach((e, i)=>{
-              dstnumber[i] = e + "*" + dstquantity[i];
+              let iteme = e + '';
+              if(iteme.indexOf('*') === -1){
+                dstnumber[i] = e + "*" + dstquantity[i];
+              }else {
+                dstnumber[i] = e;
+              }
             })
           }
           if(dstnumber.length > 1 && dstquantity.length === 1){
             dstnumber.forEach((e, i)=>{
-              dstnumber[i] = e + "*" + dstquantity;
+              let iteme = e + '';
+              if(iteme.indexOf('*') === -1){
+                dstnumber[i] = e + "*" + dstquantity;
+              }else {
+                dstnumber[i] = e;
+              }
             })
           }
           row.Number = dstnumber.join(';');
           row.spInfo = row.Number;
         }else {
+          let iteme = row.Number + '';
           row.spInfo = row.Number + "*" + row.Quantity;
+          if(iteme.indexOf('*') === -1){
+            row.spInfo = row.Number + "*" + row.Quantity;
+          }else {
+            row.spInfo = row.Number;
+          }
         }
 
         if(row.TAX && typeof row.TAX === 'object'){
-           row.TAX = row.TAX.formula?eval(row.TAX.formula):0;
+          if(row.TAX.formula){
+            if(row.TAX.formula.includes('ROUND')){
+              row.TAX = row.TAX.result?eval(row.TAX.result):0;
+            }else {
+              row.TAX = row.TAX.formula?eval(row.TAX.formula):0;
+            }
+          }
+
         }
 
         Object.keys(row).forEach((e) => {
@@ -428,7 +526,6 @@ export default {
         });
         dataEndRes.push(obj)
       });
-
       // 去重(数组对象属性全等)
       let cosarrtable = _this.unique(dataEndRes);
       cosarrtable.forEach(obj=>{
@@ -500,61 +597,62 @@ export default {
           let strsaaaaaa = abc.substring(start,endstar).replace('return', '');
           let dataParams = eval('(' + strsaaaaaa + ')');
           const tableDataParamsObj = dataParams.tableData;
-for(let i in tableDataParamsObj){
-  const tableDataParams = tableDataParamsObj[i];
-  // 如果productInfo 相同 把pic 图片 合并到一行中
-  for (let i = 0; i < tableDataParams.length; i++){
-    if(i > 0){
-      let row = tableDataParams[i];
-      // 获取上一行的数据
-      const prevRow = tableDataParams[i - 1];
-      if (row.productInfo === prevRow.productInfo) {
-        // 判断前一条数据中是否包含了当前图片地址
-        let prevImgList = prevRow.pic.split(',');
-        let rowImgList = row.pic.split(',');
-        let arr1 = rowImgList.concat(prevImgList);
-        let arr2 = arr1.filter((item, index) => arr1.indexOf(item) === index);
-        row.pic = arr2.join(',');
-        prevRow.pic = arr2.join(',');
-      }
-    }
-  }
-  // await  _this.creatExcelByVue(tableDataParams)
-  // ?x-oss-process=image/resize,不得>= 200w和h, 当域名为https://cdn.shopify.com/ 宽高配置用width&height
-  const proxyList = ['cdn.shopify.com', 'zjj29v5.eccang.com'];
-  // console.log(tableDataParams, 'tableDataParams');
-  tableDataParams.forEach((e, i) => {
-    let pclist = e.pic.split(',');
-    pclist.forEach((e, i)=>{
-      if(e && e.includes('/noimg')){
-        e = '';
-      }
-      const containsAny = proxyList.some(item => e.includes(item));
-      if(e.indexOf('?') === -1){
-        if(containsAny){
-          pclist[i] =  e?e + '?width=300&height300':'';
-        }else{
-          pclist[i] =  e?e + '?x-oss-process=image/resize,m_pad,w_300,h_300':'';
-        }
-      }else {
-        if(containsAny){
-          pclist[i] =  e?e.split('?')[0] + '?width=300&height300':'';
-        }else{
-          pclist[i] =  e?e.split('?')[0] + '?x-oss-process=image/resize,m_pad,w_300,h_300':'';
-        }
-      }
-    })
-    e.pic = pclist.join(';');
-    let pclist2 = e.pic.split(';');
-    _this.getImgs(pclist2, e);
-  });
+          for (let i in tableDataParamsObj) {
+            const tableDataParams = tableDataParamsObj[i];
+            // 如果productInfo 相同 把pic 图片 合并到一行中
+            for (let i = 0; i < tableDataParams.length; i++) {
+              if (i > 0) {
+                let row = tableDataParams[i];
+                // 获取上一行的数据
+                const prevRow = tableDataParams[i - 1];
+                if (row.productInfo === prevRow.productInfo) {
+                  // 判断前一条数据中是否包含了当前图片地址
+                  let prevImgList = prevRow.pic.split(",");
+                  let rowImgList = row.pic.split(",");
+                  let arr1 = rowImgList.concat(prevImgList);
+                  let arr2 = arr1.filter((item, index) => arr1.indexOf(item) === index);
+                  row.pic = arr2.join(",");
+                  prevRow.pic = arr2.join(",");
+                }
+              }
+            }
+            // await  _this.creatExcelByVue(tableDataParams)
+            // ?x-oss-process=image/resize,不得>= 200w和h, 当域名为https://cdn.shopify.com/ 宽高配置用width&height
+            const proxyList = ["cdn.shopify.com", "zjj29v5.eccang.com"];
+            // console.log(tableDataParams, 'tableDataParams');
+            tableDataParams.forEach((e, i) => {
+              let pclist = e.pic.split(",");
+              pclist.forEach((e, i) => {
+                if (e && e.includes("/noimg")) {
+                  e = "";
+                }
+                const containsAny = proxyList.some(item => e.includes(item));
+                if (e.indexOf("?") === -1) {
+                  if (containsAny) {
+                    pclist[i] = e ? e + "?width=300&height300" : "";
+                  } else {
+                    pclist[i] = e ? e + "?x-oss-process=image/resize,m_pad,w_300,h_300" : "";
+                  }
+                } else {
+                  if (containsAny) {
+                    pclist[i] = e ? e.split("?")[0] + "?width=300&height300" : "";
+                  } else {
+                    pclist[i] = e ? e.split("?")[0] + "?x-oss-process=image/resize,m_pad,w_300,h_300" : "";
+                  }
+                }
+              });
+              pclist = pclist.filter(e=> e);
+              e.pic = pclist.join(";");
+              let pclist2 = e.pic.split(";");
+              _this.getImgs(pclist2, e);
+            });
 
-  const ctvData = tableDataParams;
-  let t= setTimeout(()=>{
-    clearTimeout(t);
-    _this.creatExcelByVue(ctvData)
-  },400)
-}
+            const ctvData = tableDataParams;
+            let t = setTimeout(() => {
+              clearTimeout(t);
+              _this.creatExcelByVue(ctvData);
+            }, 1000);
+          }
 
         }else {
           await _this.createExcelWithImages(table);
@@ -577,39 +675,44 @@ for(let i in tableDataParamsObj){
       // 遍历表格行和列
       for (let row of table.rows) {
         for (let cell of row.cells) {
-          const imgElement = cell.querySelector("img");
-          if (imgElement) {
-            const imgSrc = imgElement.src;
-            if (imgSrc !== "http://zjj29v5.eccang.com/images/base/noimg.jpg") {
-              const imageId = workbook.addImage({
-                base64: await _this.urlToBase64(imgSrc),
-                extension: "png"
-              });
-              let excelXY = worksheet.getCell(row.rowIndex + 1, cell.cellIndex + 1).address;
-              const cell222 = worksheet.getCell(excelXY);
-              // 设置图片属性，使其填充整个单元格
-              // imageId.range = {
-              //     s: { c: 0, r: 0 }, // 单元格起始位置（从0开始计数）
-              //     e: { c: cell222.col, r: cell222.row }, // 单元格结束位置
-              // };
-              worksheet.addImage(imageId, {
-                tl: {
-                  col: cell.cellIndex,
-                  row: row.rowIndex
-                },
-                ext: {
-                  width: 100,
-                  height: 100
-                },
-                editAs: "oneCell"
-              });
+          const imgElementList = cell.querySelectorAll("img");
+          if (imgElementList.length > 0) {
+            const cellObjs = {pic: null, imgList: []};
+            for(let i = 0; i < imgElementList.length; i++){
+              let imgElement = imgElementList[i];
+              const imgSrc = imgElement.src;
+              if (imgSrc !== "http://zjj29v5.eccang.com/images/base/noimg.jpg") {
+                cellObjs.imgList.push(imgSrc);
+
+              }
             }
+            const imageId = workbook.addImage({
+              base64: await _this.urlToBase64(cellObjs.imgList),
+              extension: "png"
+            });
+            let excelXY = worksheet.getCell(row.rowIndex + 1, cell.cellIndex + 1).address;
+            const cell222 = worksheet.getCell(excelXY);
+            // 设置图片属性，使其填充整个单元格
+            // imageId.range = {
+            //     s: { c: 0, r: 0 }, // 单元格起始位置（从0开始计数）
+            //     e: { c: cell222.col, r: cell222.row }, // 单元格结束位置
+            // };
+            worksheet.addImage(imageId, {
+              tl: {
+                col: cell.cellIndex,
+                row: row.rowIndex ,
+              },
+              ext: {
+                width: 100 * imgElementList.length,
+                height: 100
+              },
+              editAs: "oneCell"
+            });
           } else {
             worksheet.getCell(row.rowIndex + 1, cell.cellIndex + 1).value = cell.textContent;
           }
         }
       }
-
       // 导出 Excel 文件
       const buffer = await workbook.xlsx.writeBuffer();
       const blob = new Blob([buffer], { type: "application/octet-stream" });
@@ -820,25 +923,21 @@ for(let i in tableDataParamsObj){
       window.URL.revokeObjectURL(url);
 
     },
-    urlToBase64(url) {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.crossOrigin = "*";
-        img.onload = function() {
-          const canvas = document.createElement("canvas");
-          const ctx = canvas.getContext("2d");
-          canvas.width = img.width;
-          canvas.height = img.height;
-          ctx.drawImage(img, 0, 0);
-          const dataURL = canvas.toDataURL("image/png");
-          resolve(dataURL);
-        };
-        img.onerror = reject;
-        img.src = url;
-      });
+    urlToBase64(urlList) {
+      let _this = this;
+       if(urlList.length > 0){
+         return new Promise( async (resolve) => {
+           let obj = {pic: null};
+           await _this.getImgs(urlList, obj, 'isImgWidth');
+           let t = setTimeout(() => {
+             clearTimeout(t);
+             resolve(obj.pic);
+           }, 200);
+         });
+       }
     },
     // 图片合成
-   getImgs(list, row){
+   getImgs(list, row, isImgWidth){
       let _this = this;
       // 用于存储加载完成的图片
       let images = [];
@@ -847,21 +946,25 @@ for(let i in tableDataParamsObj){
         if(url){
           const img = new Image();
           img.crossOrigin = 'anonymous';
-          img.src = url;
-          // document.getElementById('imgContainer').appendChild(img);
           img.onload = () => {
             images[index] = img;
             loadedCount++;
             if (loadedCount === list.length) {
               // 所有图片加载完成后，合成图片
-              _this.combineImages(images, row);
+              _this.combineImages(images, row, isImgWidth);
             }
           };
+          img.onerror = ()=>{
+            console.log(img, 'onerror');
+            delete images[index];
+          }
+          img.src = url;
         }
       });
 
     },
-    combineImages(images,row){
+    /** 图片合成 **/
+    combineImages(images,row,isImgWidth){
       let _this = this;
       // 创建一个 canvas 元素 默认一列3个 行数自动判定
       let len = images.length;
@@ -874,15 +977,32 @@ for(let i in tableDataParamsObj){
       let gridNum = len >= 3?3:len; // 宫格排列数 三列
       let gutterNum = 10; // 宫格间隔大小
       let cpy = Math.ceil(len/gridNum) // 行数;
-      const imageSizeX = images[0].width; // 或者使用 images[0].height，取决于图片的尺寸
-      const imageSizeY = images[0].height; // 或者使用 images[0].height，取决于图片
+      const imageSizeX = isImgWidth?images[0].width:300; // 或者使用 images[0].height，取决于图片的尺寸
+      const imageSizeY = isImgWidth?images[0].height:300; // 或者使用 images[0].height，取决于图片
       // 的尺寸
       canvas.width = imageSizeX * gridNum + gridNum * gutterNum; // 假设合成后的图片是 2x2 的网格
       canvas.height = imageSizeY * cpy + cpy * gutterNum;
-      images.forEach((e,i)=>{
-        let py = Math.floor(i / gridNum);
-        let px = Math.floor(i % gridNum);
-        ctx.drawImage(e, imageSizeX * px + (px * gutterNum), imageSizeY * py + (py * gutterNum));
+      images.forEach((e, i)=>{
+          let py = Math.floor(i / gridNum);
+          let px = Math.floor(i % gridNum);
+          if(e.width !== imageSizeX || e.height !== imageSizeY){
+            const scale = Math.min(imageSizeX / e.width, imageSizeY / e.height);
+            const resizedWidth = e.width * scale;
+            const resizedHeight = e.height * scale;
+            ctx.drawImage(
+              e,
+              imageSizeX * px + px * gutterNum,
+              imageSizeY * py + py * gutterNum,
+              resizedWidth,
+              resizedHeight
+            );
+          }else {
+            ctx.drawImage(
+              e,
+              imageSizeX * px + px * gutterNum,
+              imageSizeY * py + py * gutterNum
+            );
+          }
       })
       // 将合成后的图片导出为新的图片地址
       const combinedImageUrl = canvas.toDataURL('image/png');
@@ -945,14 +1065,16 @@ for(let i in tableDataParamsObj){
             let rowNumber = cell._row._number;
             if(cellNumber > 1){
               let cellValue = (typeof cell.value === 'object' && cell.value !== null) ? cell.value.text : cell.value;
-              const img = new Image();
-              img.crossOrigin = 'anonymous';
-              img.src = cellValue;
+             if(cellValue){
+               const img = new Image();
+               img.crossOrigin = 'anonymous';
+               img.src = cellValue;
+               // document.getElementsByTagName('body')[0].append(img);
+               img.onload =  async function() {
+                 cell.value = await _this.combineImages2([img]);
+               }
+             }
 
-              // document.getElementsByTagName('body')[0].append(img);
-              img.onload =  function() {
-                cell.value =  _this.combineImages2([img]);
-              }
             }
           });
         }
@@ -976,7 +1098,6 @@ for(let i in tableDataParamsObj){
             tableData.push(obj);
           }
           })
-
          _this.creatExcelOutFile(headData,tableData);
         },3000)
 
@@ -1025,7 +1146,7 @@ for(let i in tableDataParamsObj){
       // 输出合成后的图片地址
      return combinedImageUrl;
     },
-    creatExcelOutFile(headData,tableData){
+    async creatExcelOutFile(headData,tableData){
       let _this = this;
       const workbook = new ExcelJS.Workbook();
       const worksheet = workbook.addWorksheet("sheet1");
@@ -1045,7 +1166,7 @@ for(let i in tableDataParamsObj){
           row.eachCell({ includeEmpty: true }, function(cell, cellNumber) {
             row.height = 110;
 
-            if(cell._column._key === 'img'){
+            if(cell._column._key === 'img' && cell.value){
               let rowSpan = cell._row._number;
               let colSpan = cell.col;
               let imageId = workbook.addImage({
@@ -1053,7 +1174,7 @@ for(let i in tableDataParamsObj){
                 extension: 'png'
               });
               worksheet.addImage(imageId, {
-                tl: { col: colSpan - 1, row: rowSpan - 1 },
+                tl: { col: colSpan - 1 , row: rowSpan - 1  },
                 ext: { width: 110, height: 130 },
                 editAs: 'oneCell'
               });
@@ -1062,23 +1183,33 @@ for(let i in tableDataParamsObj){
           })
         }
       })
-
-      workbook.xlsx.writeBuffer().then(buffer => {
-        const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "fixedPrice_data.xlsx";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        window.URL.revokeObjectURL(url);
-        _this.loading = false;
-      }).catch(err=>{
-        console.error(err);
-        _this.loading = false;
-        _this.$message.error(err);
-      });
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: "application/octet-stream" });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "excelToImg.xlsx";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+      _this.loading = false;
+      // workbook.xlsx.writeBuffer().then(buffer => {
+      //   const blob = new Blob([buffer], { type: "application/octet-stream" });
+      //   const url = window.URL.createObjectURL(blob);
+      //   const a = document.createElement("a");
+      //   a.href = url;
+      //   a.download = "fixedPrice_data.xlsx";
+      //   document.body.appendChild(a);
+      //   a.click();
+      //   document.body.removeChild(a);
+      //   window.URL.revokeObjectURL(url);
+      //   _this.loading = false;
+      // }).catch(err=>{
+      //   console.error(err);
+      //   _this.loading = false;
+      //   _this.$message.error(err);
+      // });
     },
   }
 };

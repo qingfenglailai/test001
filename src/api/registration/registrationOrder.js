@@ -55,3 +55,12 @@ export function deleteRegistrationApi(query) {
     params: query
   })
 }
+
+// 获取订单登记总量
+export function getRegistrationSumSaleNum(query) {
+  return request({
+    url: '/system/operateRegistration/sumSaleNum',
+    method: 'get',
+    params: query
+  })
+}

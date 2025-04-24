@@ -520,7 +520,11 @@
         align="center"
         prop="deptTo"
         width="150"
-      />
+      >
+      <template slot-scope="scope">
+        {{ scope.row.deptTo.includes('[')?JSON.parse(scope.row.deptTo).join(','):scope.row.deptTo }}
+      </template>
+      </el-table-column>
       <el-table-column
         label="售后单号"
         align="center"
@@ -976,7 +980,9 @@
                     v-if="
                       visibleType !== 'add' && visibleType !== 'toBeConfirmed'
                     "
-                    >{{ addBaseForm.deptTo }}</span
+                    >
+                {{ addBaseForm.deptTo?addBaseForm.deptTo.join(','): addBaseForm.deptTo }}
+                  </span
                   >
                   <el-select
                     v-else
@@ -985,6 +991,7 @@
                     clearable
                     size="small"
                     filterable
+                    multiple
                     style="width: 250px"
                   >
                     <el-option
@@ -2015,7 +2022,7 @@ export default {
       addBaseForm: {
         address: "", // 地址备注
         afterSaleOrderNo: "", // 售后单号
-        deptTo: "",
+        deptTo: [],
         id: "", //售后单id
         items: [], //产品明细
         merchantCode: "",
@@ -2526,7 +2533,7 @@ export default {
       Object.assign(this.addBaseForm, {
         address: "",
         afterSaleOrderNo: "",
-        deptTo: "",
+        deptTo: [],
         id: "",
         items: [],
         merchantCode: "",
@@ -2577,7 +2584,9 @@ export default {
       this.addAfterSalesVisible = true;
       this.$nextTick(() => {
         this.resetForm("baseInfoRuleFormRef");
+
         this.$refs["baseInfoRuleFormRef"].resetFields();
+        // this.addBaseForm.deptTo = [];
       });
     },
     //批量确认
@@ -2967,6 +2976,9 @@ export default {
       }
       getAfterSalesDetailApi(row.id).then(res => {
         this.mergeObjects(this.addBaseForm, res.data);
+        this.addBaseForm.deptTo = res.data.deptTo.includes('[')?JSON.parse(res.data.deptTo): [res.data.deptTo];
+        console.log(this.addBaseForm.deptTo, '部门详情');
+        // Object.assign(this.addBaseForm, res.data);
         this.addBaseForm.items = res.data.orderAfterSaleItemDTOS;
         this.updateProTableData = res.data.orderAfterSaleItemDTOS;
         this.operationLogList = res.data.orderAfterSaleLogDTOS;
@@ -3376,6 +3388,7 @@ export default {
       };
       updateTrackNoApi(updateTrackNoParams).then(res => {
         this.$message.success("新物流单号修改成功");
+        this.handleQuery();
       });
     },
     // 高级检索按钮展开/收起
@@ -3545,15 +3558,15 @@ export default {
       }
     },
     //检索条件触发表格高度计算
-    layoutTableHeight(){
+    layoutTableHeight() {
       let _this = this;
-      let t = setTimeout(()=>{
+      let t = setTimeout(() => {
         clearTimeout(t);
         let hnum = _this.$refs.queryForm.$el.offsetHeight;
         _this.tableHeight = `calc(100vh - ${266 + hnum}px)`;
         _this.$refs.mainTableRef.doLayout();
-      },400)
-    },
+      }, 400);
+    }
   },
 
   created() {

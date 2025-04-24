@@ -16,71 +16,121 @@
       v-loading="saveLoading"
     >
       <el-form-item label="产品费">
-        <el-input type="number" class="no-spinner"
-          v-model.number="formData.productCost"></el-input>
+        <el-input
+          class="no-spinner"
+          clearable
+          @input="handleInput($event, 'productFee')"
+          v-model="formData.productFee"
+        ></el-input>
       </el-form-item>
       <el-form-item label="产品利润率">
-        <el-input type="number" class="no-spinner"
-                  v-model.number="formData.shippingCostProfitRate">
+        <el-input
+          class="no-spinner"
+          clearable
+          @input="handleInput($event, 'productFeeProfitRate')"
+          v-model="formData.productFeeProfitRate"
+        >
           <template slot="append">%</template>
         </el-input>
       </el-form-item>
       <el-form-item label="打包费">
-        <el-input type="number" class="no-spinner"
-                  v-model.number="formData.packingCost"></el-input>
+        <el-input
+          class="no-spinner"
+          clearable
+          @input="handleInput($event, 'packingFee')"
+          v-model="formData.packingFee"
+        ></el-input>
       </el-form-item>
       <el-form-item label="打包方式">
-        <el-select v-model="formData.packingType" class="width100" clearable placeholder="请选择">
+        <el-select
+          v-model="formData.packingMethod"
+          class="width100"
+          clearable
+          placeholder="请选择"
+        >
           <el-option
-            v-for="item in packingTypeOption"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value">
+            v-for="item in packingMethodOption"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue"
+          >
           </el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="定制费">
-        <el-input type="number" class="no-spinner"
-                  v-model.number="formData.customizedCost"></el-input>
+        <el-input
+          class="no-spinner"
+          clearable
+          @input="handleInput($event, 'customizeFee')"
+          v-model="formData.customizeFee"
+        ></el-input>
       </el-form-item>
       <el-form-item label="税费">
-        <el-input type="number" class="no-spinner"
-                  v-model.number="formData.tax"></el-input>
+        <el-input
+          class="no-spinner"
+          clearable
+          @input="handleInput($event, 'tax')"
+          v-model="formData.tax"
+        ></el-input>
       </el-form-item>
       <el-form-item label="申报金额">
-        <el-input type="number" class="no-spinner"
-                  v-model.number="formData.submitMoney"></el-input>
+        <el-input
+          class="no-spinner"
+          clearable
+          @input="handleInput($event, 'declaredPrice')"
+          v-model="formData.declaredPrice"
+        ></el-input>
       </el-form-item>
       <el-form-item label="运费利润率">
-        <el-input type="number" class="no-spinner"
-                  v-model.number="formData.rate">
+        <el-input
+          class="no-spinner"
+          clearable
+          @input="handleInput($event, 'shippingFeeProfitRate')"
+          v-model="formData.shippingFeeProfitRate"
+        >
           <template slot="append">%</template>
         </el-input>
       </el-form-item>
       <el-form-item label="发货方式">
-        <el-select v-model="formData.shippingMethods" class="width100" clearable placeholder="请选择">
+        <el-select
+          v-model="formData.shippingChannel"
+          class="width100"
+          clearable
+          filterable
+          placeholder="请选择发货方式"
+        >
           <el-option
-            v-for="item in shippingMethodsOption"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value">
+            v-for="item in shippingChannelOption"
+            :key="item.id"
+            :label="item.smNameCn + '(' + item.smCode + ')'"
+            :value="item.smCode"
+          >
           </el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="发货时效">
-        <el-input type="number" class="no-spinner"
-                  v-model.number="formData.shippingMethodsSx">
+        <el-input
+          class="no-spinner"
+          clearable
+          @input="handleInput($event, 'shippingTimeliness')"
+          v-model="formData.shippingTimeliness"
+        >
           <template slot="append">小时（h）</template>
         </el-input>
       </el-form-item>
     </el-form>
     <div slot="footer">
-      <el-button type="default" size="mini" @click="handleClose">取消</el-button>
+      <el-button type="default" size="mini" @click="handleClose"
+        >取消</el-button
+      >
       <el-button type="primary" size="mini" @click="handleSave">确认</el-button>
     </div>
   </el-dialog>
 </template>
 <script>
+import { listShippingMethodApi } from "@/api/pub/pubApi";
+// import { batchUpdate } from "@/api/productsLib/quotation";
+
 export default {
   name: "multipleUpdateTable",
   props: {
@@ -93,66 +143,89 @@ export default {
       default: "add"
     },
     data: Array,
-    title:{
+    title: {
       type: String,
       default: "批量修改"
     },
-    width:{
+    width: {
       type: String,
       default: "600px"
-    }
-
+    },
   },
-  data(){
+  data() {
     return {
       saveLoading: false,
-      formData:{
-        productCost: '', // 产品费
-        shippingCostProfitRate: '', // 产品利润率
-        packingCost: '', // 包装费
-        customizedCost: '', // 定制费
-        packingType: '', // 打包方式
-        tax: '', // 税费
-        submitMoney: '', // 申报金额
-        rate: '', // 运费利润率
-        shippingMethods: '', // 发货方式
-        shippingMethodsSx: '', // 发货时效
+      formData: {
+        productFee: "", // 产品费
+        productFeeProfitRate: "", // 产品利润率
+        packingFee: "", // 包装费
+        customizeFee: "", // 定制费
+        packingMethod: "", // 打包方式
+        tax: "", // 税费
+        declaredPrice: "", // 申报金额
+        shippingFeeProfitRates: "", // 运费利润率
+        shippingChannel: "", // 发货方式
+        shippingTimeliness: "" // 发货时效
       },
-      rules:{},
-      packingTypeOption: [], // 打包方式option
-      shippingMethodsOption: [], // 发货方式option
-    }
+      rules: {},
+      packingMethodOption: [], // 打包方式option
+      shippingChannelOption: [] // 发货方式option
+    };
   },
   watch: {
     show(val) {
       if (!val) {
-       this.resetModelForm();
+        this.resetModelForm();
+      } else {
+        this.getPackingMethod(); // 获取打包方式字典
+        this.getShipMethodOptions(); // 获取发货方式
       }
     }
   },
-  methods:{
-    handleSave(){
-      this.saveLoading = true;
-      this.$emit("save", this.formData);
+  methods: {
+    handleSave() {
+      // this.saveLoading = true;
+        let params = {...this.formData}
+        this.$emit("saveUpdate", params);
     },
-    handleClose(){
+    handleClose() {
       this.$emit("update:show", false);
       this.resetModelForm();
     },
-    resetModelForm(){
+    resetModelForm() {
       this.saveLoading = false;
-      Object.keys(this.formData).forEach(e=>{
-        this.formData[e] = '';
-      })
+      Object.keys(this.formData).forEach(e => {
+        this.formData[e] = "";
+      });
+    },
+    // 获取打包方式字典
+    getPackingMethod() {
+      if (!this.packingMethodOption.length) {
+        this.getDicts("packing_method").then(res => {
+          this.packingMethodOption = res.data;
+        });
+      }
+    },
+    // 获取发货方式列表
+    getShipMethodOptions() {
+      listShippingMethodApi().then(res => {
+        this.shippingChannelOption = res.data;
+      });
+    },
+    handleInput(value, keys) {
+      const regex = /^[0-9.]*$/;
+      if (regex.test(value)) {
+        this.formData[keys] = value;
+      } else {
+        this.formData[keys] = "";
+      }
     }
   }
 };
 </script>
 
-<style
-  scoped
-  lang="scss">
-.formbox{
+<style scoped lang="scss">
+.formbox {
   width: 90%;
 }
 </style>

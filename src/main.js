@@ -32,11 +32,12 @@ import './permission' // permission control
 import { getDicts } from "@/api/system/dict/data";
 import { getConfigKey } from "@/api/system/config";
 import { parseTime, resetForm, addDateRange, selectDictLabel, selectDictLabels, download,downloadNew,
-  exportFile,checkRequiredFields,convertArraysToStrings,updateDateRange, handleTree, getDictLabel } from "@/utils/rice";
+  exportFile,checkRequiredFields,convertArraysToStrings,updateDateRange, handleTree, getDictLabel, isQueryParamEmpty } from "@/utils/rice";
 import Pagination from "@/components/Pagination";
 // 自定义表格工具扩展
 import RightToolbar from "@/components/RightToolbar"
-
+import hevueImgPreview from 'hevue-img-preview' // 图片预览插件
+Vue.use(hevueImgPreview)
 // 全局方法挂载
 Vue.prototype.getDicts = getDicts
 Vue.prototype.getConfigKey = getConfigKey
@@ -53,6 +54,7 @@ Vue.prototype.convertArraysToStrings = convertArraysToStrings
 Vue.prototype.updateDateRange = updateDateRange
 Vue.prototype.handleTree = handleTree
 Vue.prototype.getDictLabel = getDictLabel
+Vue.prototype.isQueryParamEmpty = isQueryParamEmpty
 Vue.prototype._ = Lodash // Lodash 全局
 
 // 挂载 filters

@@ -11,7 +11,7 @@
       label-width="80px"
       label-position="top"
     >
-      <el-form-item label="请输入单号:" prop="textareaVal">
+      <el-form-item :label="labelText" prop="textareaVal">
         <el-input
           type="textarea"
           :rows="5"
@@ -52,6 +52,10 @@ export default {
     dataObjF: {
       type: Object,
       default: () => ({})
+    },
+    labelText: {
+      type: String,
+      default: "请输入单号:"
     }
   },
   data() {

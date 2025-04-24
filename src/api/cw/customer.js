@@ -102,3 +102,17 @@ export function listShippingMethodConfig(data, id) {
   });
 }
 
+export function getCustomerProfit(id) {
+  return request({
+    url: '/system/customer/profit/' + id,
+    method: 'get'
+  })
+}
+
+export function saveCustomerProfit(data) {
+  return request({
+    url: '/system/customer/saveProfit',
+    method: 'post',
+    data
+  })
+}

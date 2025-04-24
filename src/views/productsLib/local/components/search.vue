@@ -25,23 +25,23 @@
             ></el-option> </el-select
         ></el-input>
       </el-form-item>
-      <el-form-item label="客户" prop="bindMerchantId">
-        <el-select
-          size="small"
-          v-model="searchParams.bindMerchantId"
-          filterable
-          multiple
-          reserve-keyword
-          clearable
-        >
-          <el-option
-            :value="item.id"
-            :label="item.cusCode"
-            v-for="item in customerList"
-            :key="item.id"
-          ></el-option>
-        </el-select>
-      </el-form-item>
+<!--      <el-form-item label="客户" prop="bindMerchantId">-->
+<!--        <el-select-->
+<!--          size="small"-->
+<!--          v-model="searchParams.bindMerchantId"-->
+<!--          filterable-->
+<!--          multiple-->
+<!--          reserve-keyword-->
+<!--          clearable-->
+<!--        >-->
+<!--          <el-option-->
+<!--            :value="item.id"-->
+<!--            :label="item.cusCode"-->
+<!--            v-for="item in customerList"-->
+<!--            :key="item.id"-->
+<!--          ></el-option>-->
+<!--        </el-select>-->
+<!--      </el-form-item>-->
       <el-form-item label="业务维护" prop="businessRelationAssistantId">
         <el-select
           size="small"

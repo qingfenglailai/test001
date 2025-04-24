@@ -240,7 +240,6 @@
           />
         </el-select>
       </el-form-item>
-
       <el-form-item
         label-width="100px"
         label="结算类型"
@@ -430,7 +429,7 @@
       >
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.cusCode }}</p>
-          <p class="pd0-mg0">
+<!--          <p class="pd0-mg0">
             <el-popover
               placement="top-start"
               popper-class="poperbox"
@@ -442,7 +441,7 @@
               </template>
               <el-button type="text" slot="reference">采购备注</el-button>
             </el-popover>
-          </p>
+          </p>-->
         </template>
       </el-table-column>
       <el-table-column
@@ -456,7 +455,7 @@
           ><br />
           <span>{{ scope.row.outerOrderNo }}</span
           ><br />
-          <span>{{ scope.row.afterSaleOrderNo }}</span>
+          <span style="color: #F56C6C">{{ scope.row.afterSaleOrderNo }}</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -652,6 +651,7 @@
         <template slot-scope="scope">
           <span>{{ scope.row.shippingMethodCnCalc }}</span
           ><br />
+          <span style="color: #F69A3C;">({{ scope.row.shippingLevel || '无' }}) </span>
           <span>{{ scope.row.shippingMethodCalc }}</span>
           <!-- </div> -->
         </template>
@@ -1654,7 +1654,6 @@ export default {
     getCusOrders(row) {
       if (row.length == 1) {
         getCusBillOrderApi({ cusIds: row }).then(res => {
-          console.log(res.data, "获取客户当天待出账的订单");
           this.queryParams.orderNoType = "1";
           this.queryParams.number = res.data;
           this.handleQuery();

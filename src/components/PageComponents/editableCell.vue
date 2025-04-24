@@ -1,21 +1,47 @@
 <!--可编辑输入框-->
 <template>
   <div class="width100" style="cursor: pointer;display: flex;align-items: center;">
-    <el-input
-      ref="inputRef"
-      v-if="editable"
-      v-model="inputValue2"
-      :size="size"
-      :type="type"
-      :readonly="readonly"
-      :disabled="disabled"
-      :autosize="autosize"
-      :autofocus="autofocus"
-      @input="handleInput"
-      @change="handleChange"
-      @blur="handleBlur"
-    />
-    <span v-if="!editable || readonly" class="cellspan-p display-inline-block" @dblclick="!readonly && handleDbClick()">{{ inputValue2 }}</span>
+    <div v-if="cellType === 'input'">
+      <el-input
+        ref="inputRef"
+        v-if="editable"
+        v-model="inputValue2"
+        :size="size"
+        :type="type"
+        :readonly="readonly"
+        :disabled="disabled"
+        :autosize="autosize"
+        :autofocus="autofocus"
+        @input="handleInput"
+        @change="handleChange"
+        @blur="handleBlur"
+      />
+    </div>
+    <div v-if="cellType === 'select'">
+      <el-select
+        ref="inputRef"
+        v-model="inputValue2"
+        v-if="editable"
+        placeholder="请选择"
+        :disabled="disabled"
+        clearable
+        :multiple="isMultiple"
+        :collapse-tags="isCollapseTags"
+        :filterable="isFilterable"
+        :size="size"
+        @change="handleChangeBySelect"
+
+      >
+        <el-option
+          v-for="item in optionData"
+          :key="item.id"
+          :label="item.cusCode"
+          :value="item.cusCode"
+        />
+      </el-select>
+    </div>
+
+    <span v-if="!editable || readonly" class="cellspan-p display-inline-block" @dblclick="!readonly && handleDbClick()">{{ inputValue2  }}</span>
     <div v-if="isEditButton && editable" style="margin-left: 5px;">
       <i class="el-icon-success" style="color: #67C23A;" @click.stop="handleSubConfirm"></i>
       <i class="el-icon-error" style="color: #909399;" @click.stop="handleSubCancel"></i>
@@ -24,6 +50,7 @@
 </template>
 
 <script>
+
 export default {
   name: "EditableCell",
   props:{
@@ -74,15 +101,54 @@ export default {
     isCopy:{
       type: Boolean,
       default: false
-    } // 输入框打开自动勾选内容
+    }, // 输入框打开自动勾选内容
+    isEditBout:{
+      type: Boolean,
+      default: false
+    }, // 是否默认开启编辑
+    cellType:{ // 单元格输入类型 默认input
+      type: String,
+      default: 'input'
+    },
+    isMultiple:{ // 是否开启多选
+      type: Boolean,
+      default: false
+    },
+    isFilterable:{ // 是否开启检索
+      type: Boolean,
+      default: true
+    },
+    isCollapseTags:{ // 是否开启tag标签
+      type: Boolean,
+      default: false
+    },
+    optionData:{
+      type: Array,
+      default: ()=>[]
+    }
   },
 
   watch:{
     inputValue:{
       handler(ne, oe){
-        this.inputValue2 = ne || this.defaultTxt;
+        // 如果是input
+        if(this.cellType === 'input'){
+          this.inputValue2 = ne || this.defaultTxt;
+        }else{
+          let t = setTimeout(()=>{
+            clearTimeout(t);
+            this.inputValue2 = ne || this.defaultTxt;
+          },400)
+
+        }
       },
       deep:true,
+      immediate: true
+    },
+    isEditBout:{
+      handler(ne, oe){
+        this.editable = ne;
+      },
       immediate: true
     }
   },
@@ -138,6 +204,7 @@ export default {
       }
       if(!this.inputValue2){
         this.inputValue2 = this.defaultTxt;
+
       }
 
       // this.inputValue = this.inputValue2;
@@ -145,6 +212,17 @@ export default {
       // let rowInfoObj = this.rowItemObj;
       // rowInfoObj[this.rowKeyName] = this.inputValue2
 
+    },
+    // 下拉失焦
+    handleBlurBySelect(){
+      // 当出现isEditButton = true 时 由按钮关闭
+      if(!this.isEditButton){
+        this.editable = false;
+      }
+      if(!this.inputValue2){
+        this.inputValue2 = this.defaultTxt;
+
+      }
     },
     // input输入事件
     handleInput(){
@@ -157,6 +235,14 @@ export default {
     // input change事件
     handleChange(){
       this.$emit('hdChange', this.inputValue2);
+    },
+    // 下拉change
+    handleChangeBySelect(){
+      let rowInfoObj = this.rowItemObj;
+      rowInfoObj[this.rowKeyName] = this.inputValue2;
+      this.handleBlurBySelect();
+      this.$emit('hdChange', this.inputValue2);
+
     },
     // 单元格编辑确认按钮点击
     handleSubConfirm(){
