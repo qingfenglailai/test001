@@ -670,7 +670,7 @@
               >
                 <el-option :value="3" label="按照商品重量申报"></el-option>
                 <el-option :value="2" label="按照商品数量申报"></el-option>
-                <el-option :value="1" label="易仓申报金额"></el-option>
+                <el-option :value="1" label="ERP设置的申报金额"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
