@@ -13,3 +13,12 @@ export function addedweightUpdate(data) {
     data
   });
 }
+
+// 获取聚水潭仓库list
+export function getWareHouseFromJu(params) {
+  return request({
+    url: "/admin/inventory/getWareHouseFromJu",
+    method: "get",
+    params
+  });
+}
