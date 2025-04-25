@@ -182,7 +182,7 @@ export default {
         worksheet.eachRow({ includeEmpty: true }, function(row, rowNumber) {
           try {
             row.values.forEach(e => {
-              if (e === "This quotation is based on the basic packaging. If you change or upgrade the packaging, the cost needs to be updated.") {
+              if (e === "This quotation is based on the basic packaging. If you change or upgrade the packaging, the cost needs to be updated." || e === "This quotation does not include remote area charges. Orders in remote areas are subject to additional charges.") {
                 throw new Error("end");
               }
             });
@@ -492,7 +492,14 @@ export default {
         }
 
         if(row.TAX && typeof row.TAX === 'object'){
-           row.TAX = row.TAX.formula?eval(row.TAX.formula):0;
+          if(row.TAX.formula){
+            if(row.TAX.formula.includes('ROUND')){
+              row.TAX = row.TAX.result?eval(row.TAX.result):0;
+            }else {
+              row.TAX = row.TAX.formula?eval(row.TAX.formula):0;
+            }
+          }
+
         }
 
         Object.keys(row).forEach((e) => {
@@ -644,7 +651,7 @@ export default {
             let t = setTimeout(() => {
               clearTimeout(t);
               _this.creatExcelByVue(ctvData);
-            }, 600);
+            }, 1000);
           }
 
         }else {
@@ -939,7 +946,6 @@ export default {
         if(url){
           const img = new Image();
           img.crossOrigin = 'anonymous';
-          img.src = url;
           img.onload = () => {
             images[index] = img;
             loadedCount++;
@@ -952,6 +958,7 @@ export default {
             console.log(img, 'onerror');
             delete images[index];
           }
+          img.src = url;
         }
       });
 

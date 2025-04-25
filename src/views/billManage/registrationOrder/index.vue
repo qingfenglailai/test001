@@ -402,9 +402,21 @@
           </el-table-column>
           <el-table-column prop="gmtCreateName" label="创建人" align="center"></el-table-column>
           <el-table-column prop="financeConfirmName" label="账单员" align="center"></el-table-column>
-          <el-table-column prop="cwList" label="财务" align="center"></el-table-column>
-          <el-table-column prop="ywList" label="业务维护" align="center"></el-table-column>
-          <el-table-column prop="kfList"  label="业务开发" align="center"></el-table-column>
+          <el-table-column prop="cwList" label="财务" align="center">
+            <template slot-scope="{ row }">
+              <p class="pd0-mg0" v-for="(item, index) in row.cwList" :key="index">{{ item }}</p>
+            </template>
+          </el-table-column>
+          <el-table-column prop="ywList" label="业务维护" align="center">
+            <template slot-scope="{ row }">
+              <p class="pd0-mg0" v-for="(item, index) in row.ywList" :key="index">{{ item }}</p>
+            </template>
+          </el-table-column>
+          <el-table-column prop="kfList"  label="业务开发" align="center">
+            <template slot-scope="{ row }">
+              <p class="pd0-mg0" v-for="(item, index) in row.kfList" :key="index">{{ item }}</p>
+            </template>
+          </el-table-column>
           <el-table-column
             label="操作"
             align="center"
