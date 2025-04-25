@@ -63,6 +63,11 @@
 <!--          </el-popover>-->
         </template>
       </el-table-column>
+      <el-table-column label="Location" prop="location" min-width="140px" show-overflow-tooltip>
+        <template slot-scope="scope">
+          <p class="pd0-mg0">{{ scope.row.location === 'US'? "海外仓":"国内直发" }}</p>
+        </template>
+      </el-table-column>
       <el-table-column label="客户平均利润率" align="center" prop="totalCost" width="140">
         <template slot-scope="scope">
           {{ parseFloat(scope.row.perProfit).toFixed(2) }} %<br/>
@@ -176,6 +181,20 @@
             <span v-if="scope.row.costStatus == 0">
               <span class="afterChange" v-if="scope.row.customizedCostChange != scope.row.customizedCost && scope.row.customizedCostChange != null">
                 <br /> 改为: {{ scope.row.customizedCostChange }}
+              </span>
+            </span>
+          </span>
+        </template>
+      </el-table-column>
+      <el-table-column label="操作费" align="center" width="120">
+        <template slot-scope="scope">
+          <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model="editInfo.operateCost"
+            type="number"></el-input>
+          <span v-else>
+            {{ scope.row.operateCost }}
+            <span v-if="scope.row.costStatus == 0">
+              <span class="afterChange" v-if="scope.row.operateCostChange != scope.row.operateCost && scope.row.operateCostChange != null">
+                <br /> 改为: {{ scope.row.operateCostChange }}
               </span>
             </span>
           </span>
@@ -433,6 +452,7 @@ export default {
         productCost: null,
         packingCost: null,
         customizedCost: null,
+        operateCost:null,  //操作费
         tax: null,
         shippingCost: null,
         shippingCostProfit: null,
@@ -907,7 +927,7 @@ export default {
           { title: "Pic", dataKey: "pic" },
           { title: "Currency", dataKey: "currency" },
           { title: "Product Price", dataKey: "productCost" },
-          { title: "Customization Fee", dataKey: "customizedCost" },
+          { title: "Customization Fee", dataKey: "customizedCost"},
           { title: "Packing Fee", dataKey: "packingCost" },
           { title: "Shipping Country", dataKey: "countryCode" },
           { title: "Shipping Channel", dataKey: "smCode"},
@@ -928,6 +948,7 @@ export default {
           listAr2.forEach(item=>{
             item.productCost = toFixed2(item.productCost);
             item.customizedCost = toFixed2(item.customizedCost);
+            item.operateCost = toFixed2(item.operateCost);
             item.packingCost = toFixed2(item.packingCost);
             item.tax = toFixed2(item.tax);
             item.shippingCost = toFixed2(item.shippingCost);
@@ -1449,6 +1470,7 @@ export default {
         productCost: this.editInfo.productCost,
         packingCost: this.editInfo.packingCost,
         customizedCost: this.editInfo.customizedCost,
+        operateCost: this.editInfo.operateCost, // 操作费
         shippingCost: this.editInfo.shippingCost,
         shippingCostProfit: this.editInfo.shippingCostProfit,
         tax: this.editInfo.tax
@@ -1479,6 +1501,7 @@ export default {
         this.editInfo.productCost = row.productCostChange != null?row.productCostChange:row.productCost;
         this.editInfo.packingCost =row.packingCostChange != null? row.packingCostChange: row.packingCost;
         this.editInfo.customizedCost =row.customizedCostChange != null? row.customizedCostChange: row.customizedCost;
+        this.editInfo.operateCost =row.operateCostChange != null? row.operateCostChange: row.operateCost;
         this.editInfo.tax = row.taxChange != null? row.taxChange: row.tax;
         this.editInfo.shippingCost = row.shippingCostChange != null? row.shippingCostChange: row.shippingCost;
         this.editInfo.shippingCostProfit = row.shippingCostProfitChange != null? row.shippingCostProfitChange: row.shippingCostProfit;
