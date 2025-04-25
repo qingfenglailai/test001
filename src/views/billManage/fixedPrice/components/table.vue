@@ -652,57 +652,57 @@ export default {
       }
 
 
-      // this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
-      //   confirmButtonText: "确定",
-      //   cancelButtonText: "取消",
-      //   type: "warning"
-      // })
-      //   .then(() => {
-      //     this.batchConfirmLoading = true;
-      //     systemFixedPriceBatchConfirm({ids:this.ids, cusIds: cusIds, query: sc}).then(resp => {
-      //       this.$message.success("确认成功！");
-      //       this.search(this.searchCondition);
-      //     }).finally(() => {
-      //       this.batchConfirmLoading = false;
-      //     });
-      //   });
+      this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      })
+        .then(() => {
+          this.batchConfirmLoading = true;
+          systemFixedPriceBatchConfirm({ids:this.ids, cusIds: cusIds, query: sc}).then(resp => {
+            this.$message.success("确认成功！");
+            this.search(this.searchCondition);
+          }).finally(() => {
+            this.batchConfirmLoading = false;
+          });
+        });
 
       // 确认一口价时，检测到一口价有采购报价的一口价时（一口价中有采购编号）
       // 如果走检索条件判断 需要通过接口查询返回结果判断是否显示弹框
-      getCheckExistQuotation({ids:this.ids, cusIds: cusIds, query: sc}).then(res=>{
-        if(res.data){
-          this.confirmModelInfo.show = true;
-          let cusIdsList = [];
-          if(sc.cusIds && sc.cusIds.length > 0){
-            cusIdsList = sc.cusIds;
-          }
-          if(this.selected.length > 0){
-            this.selected.forEach((item)=>{
-              cusIdsList.push(item.cusId);
-            })
-          }
-          this.cusUserInfoById = [...new Set(cusIdsList)];
-        }else {
-          this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
-            confirmButtonText: "确定",
-            cancelButtonText: "取消",
-            type: "warning"
-          })
-            .then(() => {
-              this.batchConfirmLoading = true;
-              systemFixedPriceBatchConfirm({
-                ids:this.ids,
-                cusIds: this.cusUserInfoById,
-                query: sc
-              }).then(resp => {
-                this.$message.success("确认成功！");
-                this.search(this.searchCondition);
-              }).finally(() => {
-                this.batchConfirmLoading = false;
-              });
-            });
-        }
-      })
+      // getCheckExistQuotation({ids:this.ids, cusIds: cusIds, query: sc}).then(res=>{
+      //   if(res.data){
+      //     this.confirmModelInfo.show = true;
+      //     let cusIdsList = [];
+      //     if(sc.cusIds && sc.cusIds.length > 0){
+      //       cusIdsList = sc.cusIds;
+      //     }
+      //     if(this.selected.length > 0){
+      //       this.selected.forEach((item)=>{
+      //         cusIdsList.push(item.cusId);
+      //       })
+      //     }
+      //     this.cusUserInfoById = [...new Set(cusIdsList)];
+      //   }else {
+      //     this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
+      //       confirmButtonText: "确定",
+      //       cancelButtonText: "取消",
+      //       type: "warning"
+      //     })
+      //       .then(() => {
+      //         this.batchConfirmLoading = true;
+      //         systemFixedPriceBatchConfirm({
+      //           ids:this.ids,
+      //           cusIds: this.cusUserInfoById,
+      //           query: sc
+      //         }).then(resp => {
+      //           this.$message.success("确认成功！");
+      //           this.search(this.searchCondition);
+      //         }).finally(() => {
+      //           this.batchConfirmLoading = false;
+      //         });
+      //       });
+      //   }
+      // })
 
     },
     batchReCalc(){
@@ -1498,7 +1498,9 @@ export default {
         current: page,
         size
       };
-      if (this.costStatus !== "-1") {
+      if (this.costStatus == "-1") {
+        data.Status = '';
+      }else {
         data.Status = this.costStatus;
       }
       this.tableLoading = true;
@@ -1582,9 +1584,7 @@ export default {
         current: page,
         size
       };
-      if (this.costStatus !== "-1") {
-        data.Status = this.costStatus;
-      }
+      data.Status = this.costStatus;
       this.tableLoading = true;
       systemFixedPricePage(data)
         .then(res => {
