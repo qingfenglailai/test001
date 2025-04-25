@@ -431,6 +431,7 @@ export default {
         // row.Shipping_Fee = (row.Shipping_Fee && row.Shipping_Fee.result) ? row.Shipping_Fee.result.toFixed(2) : 0; // Math.round(num * 100) / 100
 
         if(row.Shipping_Fee && typeof row.Shipping_Fee === 'object'){
+          console.log(row.Shipping_Fee);
           row.Shipping_Fee = (row.Shipping_Fee && row.Shipping_Fee.result) ? (Math.round(row.Shipping_Fee.result * 100) / 100) : 0;
         }else{
           row.Shipping_Fee = (row.Shipping_Fee) ? (Math.round(row.Shipping_Fee * 100) / 100) : 0;
@@ -501,7 +502,6 @@ export default {
           }
 
         }
-
         Object.keys(row).forEach((e) => {
           if(typeof row[e] === 'object'){
             if(row[e] && row[e].result && typeof row[e].result === 'number'){
@@ -619,6 +619,7 @@ export default {
             // await  _this.creatExcelByVue(tableDataParams)
             // ?x-oss-process=image/resize,不得>= 200w和h, 当域名为https://cdn.shopify.com/ 宽高配置用width&height
             const proxyList = ["cdn.shopify.com", "zjj29v5.eccang.com"];
+            const whiteImgList = []; // 不处理
             // console.log(tableDataParams, 'tableDataParams');
             tableDataParams.forEach((e, i) => {
               let pclist = e.pic.split(",");
@@ -627,15 +628,20 @@ export default {
                   e = "";
                 }
                 const containsAny = proxyList.some(item => e.includes(item));
+                const whiteImgObj = whiteImgList.some(item => e.includes(item));
                 if (e.indexOf("?") === -1) {
                   if (containsAny) {
                     pclist[i] = e ? e + "?width=300&height300" : "";
-                  } else {
+                  } else if(whiteImgObj) {
+                    pclist[i] = e ? e : "";
+                  }else{
                     pclist[i] = e ? e + "?x-oss-process=image/resize,m_pad,w_300,h_300" : "";
                   }
                 } else {
                   if (containsAny) {
                     pclist[i] = e ? e.split("?")[0] + "?width=300&height300" : "";
+                  }else if(whiteImgObj){
+                    pclist[i] = e ? e.split("?")[0] : "";
                   } else {
                     pclist[i] = e ? e.split("?")[0] + "?x-oss-process=image/resize,m_pad,w_300,h_300" : "";
                   }
@@ -946,6 +952,7 @@ export default {
         if(url){
           const img = new Image();
           img.crossOrigin = 'anonymous';
+          img.referrerPolicy = 'no-referrer';
           img.onload = () => {
             images[index] = img;
             loadedCount++;
@@ -1068,6 +1075,7 @@ export default {
               if(cellValue){
                 const img = new Image();
                 img.crossOrigin = 'anonymous';
+                img.referrerPolicy = 'no-referrer';
                 img.src = cellValue;
                 // document.getElementsByTagName('body')[0].append(img);
                 img.onload =  async function() {
