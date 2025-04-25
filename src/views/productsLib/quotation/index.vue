@@ -966,7 +966,7 @@ export default {
             };
           }
         }
-      }
+      } 
 
       // 根据数量进行二次合并
       const mergeColumnsQuality = this.mergeColumnsQuality;
@@ -1491,7 +1491,7 @@ export default {
         delete row.countryCode;
       }
       console.log(row, '传给后台的更新数据');
-
+      
       updateSingle(row).then(() => {
         this.$message.success("编辑成功");
         this.handleQuery();

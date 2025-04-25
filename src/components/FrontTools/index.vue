@@ -1,74 +1,74 @@
 
 <!--前端工具集合-->
 <template>
-<div class="tolboxs" v-loading="loading">
-  <div class="tolboxs-1" style="box-sizing: border-box; border: 1px solid #cccc;">
-    <h3>HTML 转换 Excel</h3>
-<!--    <el-upload-->
-<!--      class="upload-demo"-->
-<!--      drag-->
-<!--      id="htmlFileInput"-->
-<!--      accept=".html"-->
-<!--      ref="upload"-->
-<!--      action=""-->
-<!--      :before-upload="handleBeforeUploadByHtml"-->
-<!--      :on-change="handleChangeByHtml"-->
-<!--    >-->
-<!--      <i class="el-icon-upload"></i>-->
-<!--      <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>-->
-<!--      <div class="el-upload__tip" slot="tip">只能上传.html</div>-->
-<!--      <div class="el-upload__tip" style="color: #409eff;" slot="tip">{{ fileInfoByHtml.name }}</div>-->
-<!--    </el-upload>-->
-    <input type="file" id="htmlFileInput" accept=".html">
-    <button @click="exportToExcel">导出为 Excel</button>
-  </div>
+  <div class="tolboxs" v-loading="loading">
+    <div class="tolboxs-1" style="box-sizing: border-box; border: 1px solid #cccc;">
+      <h3>HTML 转换 Excel</h3>
+      <!--    <el-upload-->
+      <!--      class="upload-demo"-->
+      <!--      drag-->
+      <!--      id="htmlFileInput"-->
+      <!--      accept=".html"-->
+      <!--      ref="upload"-->
+      <!--      action=""-->
+      <!--      :before-upload="handleBeforeUploadByHtml"-->
+      <!--      :on-change="handleChangeByHtml"-->
+      <!--    >-->
+      <!--      <i class="el-icon-upload"></i>-->
+      <!--      <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>-->
+      <!--      <div class="el-upload__tip" slot="tip">只能上传.html</div>-->
+      <!--      <div class="el-upload__tip" style="color: #409eff;" slot="tip">{{ fileInfoByHtml.name }}</div>-->
+      <!--    </el-upload>-->
+      <input type="file" id="htmlFileInput" accept=".html">
+      <button @click="exportToExcel">导出为 Excel</button>
+    </div>
 
-  <div class="tolboxs-1" style="box-sizing: border-box; border: 1px solid #cccc;margin-top: 20px;">
-    <h3>Excel报价单解析</h3>
-<!--    <input type="file" id="excelFileInput" accept=".xls,.xlsx">-->
-    <el-upload
-      class="upload-demo"
-      drag
-      id="excelFileInput"
-      accept=".xls,.xlsx"
-      ref="upload"
-      action=""
-      :before-upload="handleBeforeUpload"
-      :on-change="handleChange"
-    >
-      <i class="el-icon-upload"></i>
-      <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
-      <div class="el-upload__tip" slot="tip">只能上传.xlsx
-        <span>请把用户代码放到括号中;如 <span style="color: red;">Client's name：(E1034)-s </span></span>
-<!--        <p style="color: red;">重量请把（kg）等单位去掉 只保留weight 等 关键词</p>-->
-      </div>
-      <div class="el-upload__tip" style="color: #409eff;" slot="tip">{{ fileInfo.name }}</div>
-    </el-upload>
-    <button @click="readExcelFileUpload">转换 Excel 文件</button>
-  </div>
-<!--excel图片转换-->
-  <div class="tolboxs-1" style="box-sizing: border-box; border: 1px solid #cccc;margin-top: 20px;">
-    <h3>excel图片转换</h3>
-    <!--    <input type="file" id="excelFileInput" accept=".xls,.xlsx">-->
-    <el-upload
-      class="upload-demo"
-      drag
-      id="excelFileInput"
-      accept=".xlsx"
-      ref="upload"
-      action=""
-      :before-upload="handleBeforeUploadToImg"
-      :on-change="handleChangeToImg"
-    >
-      <i class="el-icon-upload"></i>
-      <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
-      <div class="el-upload__tip" slot="tip">只能上传.xlsx </div>
-      <div class="el-upload__tip" style="color: #409eff;" slot="tip">{{ fileInfoToImg.name }}</div>
-    </el-upload>
-    <button @click="readExcelFileUploadToImg">转换</button>
-  </div>
+    <div class="tolboxs-1" style="box-sizing: border-box; border: 1px solid #cccc;margin-top: 20px;">
+      <h3>Excel报价单解析</h3>
+      <!--    <input type="file" id="excelFileInput" accept=".xls,.xlsx">-->
+      <el-upload
+        class="upload-demo"
+        drag
+        id="excelFileInput"
+        accept=".xls,.xlsx"
+        ref="upload"
+        action=""
+        :before-upload="handleBeforeUpload"
+        :on-change="handleChange"
+      >
+        <i class="el-icon-upload"></i>
+        <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
+        <div class="el-upload__tip" slot="tip">只能上传.xlsx
+          <span>请把用户代码放到括号中;如 <span style="color: red;">Client's name：(E1034)-s </span></span>
+          <!--        <p style="color: red;">重量请把（kg）等单位去掉 只保留weight 等 关键词</p>-->
+        </div>
+        <div class="el-upload__tip" style="color: #409eff;" slot="tip">{{ fileInfo.name }}</div>
+      </el-upload>
+      <button @click="readExcelFileUpload">转换 Excel 文件</button>
+    </div>
+    <!--excel图片转换-->
+    <div class="tolboxs-1" style="box-sizing: border-box; border: 1px solid #cccc;margin-top: 20px;">
+      <h3>excel图片转换</h3>
+      <!--    <input type="file" id="excelFileInput" accept=".xls,.xlsx">-->
+      <el-upload
+        class="upload-demo"
+        drag
+        id="excelFileInput"
+        accept=".xlsx"
+        ref="upload"
+        action=""
+        :before-upload="handleBeforeUploadToImg"
+        :on-change="handleChangeToImg"
+      >
+        <i class="el-icon-upload"></i>
+        <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
+        <div class="el-upload__tip" slot="tip">只能上传.xlsx </div>
+        <div class="el-upload__tip" style="color: #409eff;" slot="tip">{{ fileInfoToImg.name }}</div>
+      </el-upload>
+      <button @click="readExcelFileUploadToImg">转换</button>
+    </div>
 
-</div>
+  </div>
 </template>
 <script>
 const ExcelJS = require('exceljs');
@@ -113,7 +113,7 @@ export default {
       reader.readAsArrayBuffer(file.raw); // 读取文件内容
     },
     // excel 解析
-   async readExcelFileUpload() {
+    async readExcelFileUpload() {
       let _this = this;
       this.loading = true;
       const binary = _this.fileBuff;
@@ -124,49 +124,49 @@ export default {
       }
       const workbook = new ExcelJS.Workbook();
 
-/****************************************** 获取excel中单元格嵌入图片 ******************************************************************/
-     // const zip = new JSZip();
-     // const zipContent = binary;
-     // const loadedZip = await zip.loadAsync(zipContent);
-     //
-     // // 提取图片资源
-     // const cellImagesXml = await loadedZip.file("xl/cellimages.xml").async("text");
-     // const parser = new DOMParser();
-     // const xmlDoc = parser.parseFromString(cellImagesXml, "application/xml");
-     // console.log(cellImagesXml,'xmlDoc');
-     // const imagesMap = {};
-     // xmlDoc.querySelectorAll("cellImage").forEach((cellImage) => {
-     //   const name = cellImage.querySelector("cNvPr").getAttribute("name");
-     //   const embed = cellImage.querySelector("blip").getAttribute("r:embed");
-     //   imagesMap[name] = embed;
-     // });
-     // // 解析 cellimages.xml.rels 文件，获取rId与图片文件名的映射关系
-     // const cellImagesRelsXml = await loadedZip.file("xl/_rels/cellimages.xml.rels").async("text");
-     // const relsXmlDoc = parser.parseFromString(cellImagesRelsXml, "application/xml");
-     //
-     // const imagePathsMap = {};
-     // relsXmlDoc.querySelectorAll("Relationship").forEach((relationship) => {
-     //   const id = relationship.getAttribute("Id");
-     //   const target = relationship.getAttribute("Target");
-     //   imagePathsMap[id] = target;
-     // });
-     //
-     // // 获取图片文件名与DISPIMG图片ID的对应关系
-     // const dispImgMap = {};
-     // for (const [dispImgId, embedId] of Object.entries(imagesMap)) {
-     //   const imagePath = imagePathsMap[embedId];
-     //   dispImgMap[dispImgId] = imagePath;
-     // }
-     // // 读取图片文件
-     // const imagesData = {};
-     // for (const [dispImgId, imagePath] of Object.entries(dispImgMap)) {
-     //   const imageBase64 = await loadedZip.file(`xl/${imagePath}`).async("base64");
-     //   imagesData[dispImgId] = imageBase64;
-     // }
-     // console.log("DISPIMG图片ID与图片数据的对应关系：", imagesData);
-     // return
-     /********************************************* end ***************************************************************/
-     workbook.xlsx.load(binary).then(() => {
+      /****************************************** 获取excel中单元格嵌入图片 ******************************************************************/
+      // const zip = new JSZip();
+      // const zipContent = binary;
+      // const loadedZip = await zip.loadAsync(zipContent);
+      //
+      // // 提取图片资源
+      // const cellImagesXml = await loadedZip.file("xl/cellimages.xml").async("text");
+      // const parser = new DOMParser();
+      // const xmlDoc = parser.parseFromString(cellImagesXml, "application/xml");
+      // console.log(cellImagesXml,'xmlDoc');
+      // const imagesMap = {};
+      // xmlDoc.querySelectorAll("cellImage").forEach((cellImage) => {
+      //   const name = cellImage.querySelector("cNvPr").getAttribute("name");
+      //   const embed = cellImage.querySelector("blip").getAttribute("r:embed");
+      //   imagesMap[name] = embed;
+      // });
+      // // 解析 cellimages.xml.rels 文件，获取rId与图片文件名的映射关系
+      // const cellImagesRelsXml = await loadedZip.file("xl/_rels/cellimages.xml.rels").async("text");
+      // const relsXmlDoc = parser.parseFromString(cellImagesRelsXml, "application/xml");
+      //
+      // const imagePathsMap = {};
+      // relsXmlDoc.querySelectorAll("Relationship").forEach((relationship) => {
+      //   const id = relationship.getAttribute("Id");
+      //   const target = relationship.getAttribute("Target");
+      //   imagePathsMap[id] = target;
+      // });
+      //
+      // // 获取图片文件名与DISPIMG图片ID的对应关系
+      // const dispImgMap = {};
+      // for (const [dispImgId, embedId] of Object.entries(imagesMap)) {
+      //   const imagePath = imagePathsMap[embedId];
+      //   dispImgMap[dispImgId] = imagePath;
+      // }
+      // // 读取图片文件
+      // const imagesData = {};
+      // for (const [dispImgId, imagePath] of Object.entries(dispImgMap)) {
+      //   const imageBase64 = await loadedZip.file(`xl/${imagePath}`).async("base64");
+      //   imagesData[dispImgId] = imageBase64;
+      // }
+      // console.log("DISPIMG图片ID与图片数据的对应关系：", imagesData);
+      // return
+      /********************************************* end ***************************************************************/
+      workbook.xlsx.load(binary).then(() => {
         const worksheet = workbook.getWorksheet(1); // 获取第一个工作表
         let cellA4Value = '';
         if(typeof worksheet.getCell("A4").value  != "object"){
@@ -194,7 +194,7 @@ export default {
         let headData = worksheet.getRow(6).values.filter(e => {
           return e;
         });
-       const regex2 =  /（(.*?)）|\((.*?)\)/g;;
+        const regex2 =  /（(.*?)）|\((.*?)\)/g;;
         headData.forEach((e, i) => {
           if(typeof e !== 'string'){
             e = e+'';
@@ -393,7 +393,7 @@ export default {
         // 国家有UK的自动替换成GB 国家是AU1、AU2、AU3、AU4的，统一设置为国家为AU,邮编为对应的AU1、AU2、AU3、AU4
         if(row.Shipping_country && typeof row.Shipping_country === 'string'){
           if( row.Shipping_country.indexOf('UK') != -1){
-          row.Shipping_country = 'GB';
+            row.Shipping_country = 'GB';
           }
           if(['AU1','AU2','AU3','AU4'].includes(row.Shipping_country)){
             row.YB = row.Shipping_country;
@@ -431,6 +431,7 @@ export default {
         // row.Shipping_Fee = (row.Shipping_Fee && row.Shipping_Fee.result) ? row.Shipping_Fee.result.toFixed(2) : 0; // Math.round(num * 100) / 100
 
         if(row.Shipping_Fee && typeof row.Shipping_Fee === 'object'){
+          console.log(row.Shipping_Fee);
           row.Shipping_Fee = (row.Shipping_Fee && row.Shipping_Fee.result) ? (Math.round(row.Shipping_Fee.result * 100) / 100) : 0;
         }else{
           row.Shipping_Fee = (row.Shipping_Fee) ? (Math.round(row.Shipping_Fee * 100) / 100) : 0;
@@ -494,14 +495,13 @@ export default {
         if(row.TAX && typeof row.TAX === 'object'){
           if(row.TAX.formula){
             if(row.TAX.formula.includes('ROUND')){
-              row.TAX = row.TAX.result?eval(row.TAX.result):0;
+              row.TAX = row.TAX.result?(Math.round(eval(row.TAX.result) * 100) / 100):0;
             }else {
-              row.TAX = row.TAX.formula?eval(row.TAX.formula):0;
+              row.TAX = row.TAX.formula?(Math.round(eval(row.TAX.formula) * 100) / 100):0;
             }
           }
 
         }
-
         Object.keys(row).forEach((e) => {
           if(typeof row[e] === 'object'){
             if(row[e] && row[e].result && typeof row[e].result === 'number'){
@@ -558,12 +558,12 @@ export default {
         return arr.findIndex(item => JSON.stringify(item) === JSON.stringify(row)) === index;
       });
     },
-/************************** html 转excel ********************************/
+    /************************** html 转excel ********************************/
     // html 转excel
     handleBeforeUploadByHtml(file){
       this.fileInfoByHtml.name = file.name;
       return true; // 返回 false 可以停止上传
-},
+    },
     handleChangeByHtml(file){
       let _this = this;
       // 处理文件上传到本地
@@ -619,6 +619,7 @@ export default {
             // await  _this.creatExcelByVue(tableDataParams)
             // ?x-oss-process=image/resize,不得>= 200w和h, 当域名为https://cdn.shopify.com/ 宽高配置用width&height
             const proxyList = ["cdn.shopify.com", "zjj29v5.eccang.com"];
+            const whiteImgList = []; // 不处理
             // console.log(tableDataParams, 'tableDataParams');
             tableDataParams.forEach((e, i) => {
               let pclist = e.pic.split(",");
@@ -627,15 +628,20 @@ export default {
                   e = "";
                 }
                 const containsAny = proxyList.some(item => e.includes(item));
+                const whiteImgObj = whiteImgList.some(item => e.includes(item));
                 if (e.indexOf("?") === -1) {
                   if (containsAny) {
                     pclist[i] = e ? e + "?width=300&height300" : "";
-                  } else {
+                  } else if(whiteImgObj) {
+                    pclist[i] = e ? e : "";
+                  }else{
                     pclist[i] = e ? e + "?x-oss-process=image/resize,m_pad,w_300,h_300" : "";
                   }
                 } else {
                   if (containsAny) {
                     pclist[i] = e ? e.split("?")[0] + "?width=300&height300" : "";
+                  }else if(whiteImgObj){
+                    pclist[i] = e ? e.split("?")[0] : "";
                   } else {
                     pclist[i] = e ? e.split("?")[0] + "?x-oss-process=image/resize,m_pad,w_300,h_300" : "";
                   }
@@ -794,10 +800,10 @@ export default {
             if(prevCell.value === cells.value){
               row._cells.forEach(ue=>{
                 if(mergeColumns.includes(ue._column._key)){
-                    let letters = ue._column._key + '_' + (ue.address.match(/[a-zA-Z]+/g).join(''));
-                   if(!sheetAZ.includes(letters)){
-                     sheetAZ.push(letters);
-                   }
+                  let letters = ue._column._key + '_' + (ue.address.match(/[a-zA-Z]+/g).join(''));
+                  if(!sheetAZ.includes(letters)){
+                    sheetAZ.push(letters);
+                  }
                 }
               })
               // 按开始行，开始列，结束行，结束列合并（相当于 K10:M12）
@@ -816,7 +822,7 @@ export default {
 
       /***
        mergeRows:{
-         prodectInfo_C: [1,2,4]
+       prodectInfo_C: [1,2,4]
        }
 
        sheetAZ: ['productInfo_C', 'pic_D']
@@ -837,18 +843,18 @@ export default {
               let pzxy = us.split('_').pop() + start;
               // let px = us.split('_').pop();
               let cells = worksheet.getCell(pzxy);
-                if(cells.value){
-                  let imageId = workbook.addImage({
-                    base64: cells.value,
-                    extension: 'png'
-                  });
-                  let rowIndex = cells._column._number;
-                  worksheet.addImage(imageId, {
-                    tl: { col: rowIndex  - 0.7, row: start  },
-                    ext: { width: 150, height: 100 },
-                    editAs: 'oneCell'
-                  });
-                }
+              if(cells.value){
+                let imageId = workbook.addImage({
+                  base64: cells.value,
+                  extension: 'png'
+                });
+                let rowIndex = cells._column._number;
+                worksheet.addImage(imageId, {
+                  tl: { col: rowIndex  - 0.7, row: start  },
+                  ext: { width: 150, height: 100 },
+                  editAs: 'oneCell'
+                });
+              }
               // worksheet.addImage(imageId, `'${px + start}:${px + start}'`);
               for(let i = start; i <= ends; i++){
                 let celxy = letter + i;
@@ -925,19 +931,19 @@ export default {
     },
     urlToBase64(urlList) {
       let _this = this;
-       if(urlList.length > 0){
-         return new Promise( async (resolve) => {
-           let obj = {pic: null};
-           await _this.getImgs(urlList, obj, 'isImgWidth');
-           let t = setTimeout(() => {
-             clearTimeout(t);
-             resolve(obj.pic);
-           }, 200);
-         });
-       }
+      if(urlList.length > 0){
+        return new Promise( async (resolve) => {
+          let obj = {pic: null};
+          await _this.getImgs(urlList, obj, 'isImgWidth');
+          let t = setTimeout(() => {
+            clearTimeout(t);
+            resolve(obj.pic);
+          }, 200);
+        });
+      }
     },
     // 图片合成
-   getImgs(list, row, isImgWidth){
+    getImgs(list, row, isImgWidth){
       let _this = this;
       // 用于存储加载完成的图片
       let images = [];
@@ -946,6 +952,7 @@ export default {
         if(url){
           const img = new Image();
           img.crossOrigin = 'anonymous';
+          img.referrerPolicy = 'no-referrer';
           img.onload = () => {
             images[index] = img;
             loadedCount++;
@@ -983,26 +990,26 @@ export default {
       canvas.width = imageSizeX * gridNum + gridNum * gutterNum; // 假设合成后的图片是 2x2 的网格
       canvas.height = imageSizeY * cpy + cpy * gutterNum;
       images.forEach((e, i)=>{
-          let py = Math.floor(i / gridNum);
-          let px = Math.floor(i % gridNum);
-          if(e.width !== imageSizeX || e.height !== imageSizeY){
-            const scale = Math.min(imageSizeX / e.width, imageSizeY / e.height);
-            const resizedWidth = e.width * scale;
-            const resizedHeight = e.height * scale;
-            ctx.drawImage(
-              e,
-              imageSizeX * px + px * gutterNum,
-              imageSizeY * py + py * gutterNum,
-              resizedWidth,
-              resizedHeight
-            );
-          }else {
-            ctx.drawImage(
-              e,
-              imageSizeX * px + px * gutterNum,
-              imageSizeY * py + py * gutterNum
-            );
-          }
+        let py = Math.floor(i / gridNum);
+        let px = Math.floor(i % gridNum);
+        if(e.width !== imageSizeX || e.height !== imageSizeY){
+          const scale = Math.min(imageSizeX / e.width, imageSizeY / e.height);
+          const resizedWidth = e.width * scale;
+          const resizedHeight = e.height * scale;
+          ctx.drawImage(
+            e,
+            imageSizeX * px + px * gutterNum,
+            imageSizeY * py + py * gutterNum,
+            resizedWidth,
+            resizedHeight
+          );
+        }else {
+          ctx.drawImage(
+            e,
+            imageSizeX * px + px * gutterNum,
+            imageSizeY * py + py * gutterNum
+          );
+        }
       })
       // 将合成后的图片导出为新的图片地址
       const combinedImageUrl = canvas.toDataURL('image/png');
@@ -1027,7 +1034,7 @@ export default {
       };
       reader.readAsArrayBuffer(file.raw); // 读取文件内容
     },
-   async readExcelFileUploadToImg(){
+    async readExcelFileUploadToImg(){
       let _this = this;
       this.loading = true;
       const binary = _this.fileInfoToImg.fileBuffToImg;
@@ -1065,15 +1072,16 @@ export default {
             let rowNumber = cell._row._number;
             if(cellNumber > 1){
               let cellValue = (typeof cell.value === 'object' && cell.value !== null) ? cell.value.text : cell.value;
-             if(cellValue){
-               const img = new Image();
-               img.crossOrigin = 'anonymous';
-               img.src = cellValue;
-               // document.getElementsByTagName('body')[0].append(img);
-               img.onload =  async function() {
-                 cell.value = await _this.combineImages2([img]);
-               }
-             }
+              if(cellValue){
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.referrerPolicy = 'no-referrer';
+                img.src = cellValue;
+                // document.getElementsByTagName('body')[0].append(img);
+                img.onload =  async function() {
+                  cell.value = await _this.combineImages2([img]);
+                }
+              }
 
             }
           });
@@ -1088,17 +1096,17 @@ export default {
                 return e;
               })
             }
-          if(rowNumber > 1){
-            let rowList = worksheet.getRow(rowNumber).values || '';
-            let obj = {};
-            for (let j = 0; j < headData.length; j++) {
-              let m = headData[j];
-              obj[m] = rowList[j+1];
+            if(rowNumber > 1){
+              let rowList = worksheet.getRow(rowNumber).values || '';
+              let obj = {};
+              for (let j = 0; j < headData.length; j++) {
+                let m = headData[j];
+                obj[m] = rowList[j+1];
+              }
+              tableData.push(obj);
             }
-            tableData.push(obj);
-          }
           })
-         _this.creatExcelOutFile(headData,tableData);
+          _this.creatExcelOutFile(headData,tableData);
         },3000)
 
 
@@ -1144,7 +1152,7 @@ export default {
       // 将合成后的图片导出为新的图片地址
       const combinedImageUrl = canvas.toDataURL('image/png');
       // 输出合成后的图片地址
-     return combinedImageUrl;
+      return combinedImageUrl;
     },
     async creatExcelOutFile(headData,tableData){
       let _this = this;
