@@ -200,6 +200,20 @@
           </span>
         </template>
       </el-table-column>
+      <el-table-column label="续件费" align="center" width="120">
+        <template slot-scope="scope">
+          <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model="editInfo.stepCost"
+            type="number"></el-input>
+          <span v-else>
+            {{ scope.row.stepCost }}
+            <span v-if="scope.row.costStatus == 0">
+              <span class="afterChange" v-if="scope.row.stepCostChange != scope.row.stepCost && scope.row.stepCostChange != null">
+                <br /> 改为: {{ scope.row.stepCostChange }}
+              </span>
+            </span>
+          </span>
+        </template>
+      </el-table-column>
       <el-table-column label="税费" align="center" width="220">
         <template slot-scope="scope">
           <el-input v-if="scope.row.isEditing" size="mini" style="width: 80px;" v-model="editInfo.tax"
@@ -453,6 +467,7 @@ export default {
         packingCost: null,
         customizedCost: null,
         operateCost:null,  //操作费
+        stepCost: null, // 续件费
         tax: null,
         shippingCost: null,
         shippingCostProfit: null,
@@ -949,6 +964,7 @@ export default {
             item.productCost = toFixed2(item.productCost);
             item.customizedCost = toFixed2(item.customizedCost);
             item.operateCost = toFixed2(item.operateCost);
+            item.stepCost = toFixed2(item.stepCost);
             item.packingCost = toFixed2(item.packingCost);
             item.tax = toFixed2(item.tax);
             item.shippingCost = toFixed2(item.shippingCost);
@@ -1471,6 +1487,7 @@ export default {
         packingCost: this.editInfo.packingCost,
         customizedCost: this.editInfo.customizedCost,
         operateCost: this.editInfo.operateCost, // 操作费
+        stepCost: this.editInfo.stepCost, // 续件费
         shippingCost: this.editInfo.shippingCost,
         shippingCostProfit: this.editInfo.shippingCostProfit,
         tax: this.editInfo.tax
@@ -1502,6 +1519,7 @@ export default {
         this.editInfo.packingCost =row.packingCostChange != null? row.packingCostChange: row.packingCost;
         this.editInfo.customizedCost =row.customizedCostChange != null? row.customizedCostChange: row.customizedCost;
         this.editInfo.operateCost =row.operateCostChange != null? row.operateCostChange: row.operateCost;
+        this.editInfo.stepCost =row.stepCostChange != null? row.stepCostChange: row.stepCost;
         this.editInfo.tax = row.taxChange != null? row.taxChange: row.tax;
         this.editInfo.shippingCost = row.shippingCostChange != null? row.shippingCostChange: row.shippingCost;
         this.editInfo.shippingCostProfit = row.shippingCostProfitChange != null? row.shippingCostProfitChange: row.shippingCostProfit;
