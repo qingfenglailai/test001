@@ -943,6 +943,8 @@ export default {
           { title: "Currency", dataKey: "currency" },
           { title: "Product Price", dataKey: "productCost" },
           { title: "Customization Fee", dataKey: "customizedCost"},
+          { title: "Operation Fee", dataKey: "operateCost"},
+          { title: "Renewal Fee", dataKey: "stepCost"},
           { title: "Packing Fee", dataKey: "packingCost" },
           { title: "Shipping Country", dataKey: "countryCode" },
           { title: "Shipping Channel", dataKey: "smCode"},
@@ -1046,7 +1048,7 @@ export default {
             return e;
           });
           Promise.all(promises2).then(res => {
-            const mergeColumns = ["cusName", "productInfo", "pic", "weight", "currency", "productCost", "customizedCost", "packingCost"]; // 需要合并的列的 property 名称
+            const mergeColumns = ["cusName", "productInfo", "pic", "weight", "currency", "productCost", "customizedCost","operateCost","stepCost","packingCost"]; // 需要合并的列的 property 名称"packingCost"]; // 需要合并的列的 property 名称
             listArr = res;
             let t = setTimeout(()=>{
               clearTimeout(t);
@@ -1451,11 +1453,11 @@ export default {
     calcTotal(row) {
       if(row.isEditing){
         var total = parseFloat(this.editInfo.productCost) + parseFloat(this.editInfo.packingCost) + parseFloat(this.editInfo.customizedCost)
-          + parseFloat(this.editInfo.tax) + parseFloat(this.editInfo.shippingCost);
+          + parseFloat(this.editInfo.tax) + parseFloat(this.editInfo.shippingCost) + parseFloat(this.editInfo.operateCost) + parseFloat(this.editInfo.stepCost);
         return total.toFixed(2)
       }else{
           var total = parseFloat(row.productCost) + parseFloat(row.packingCost) + parseFloat(row.customizedCost)
-          + parseFloat(row.tax) + parseFloat(row.shippingCost);
+          + parseFloat(row.tax) + parseFloat(row.shippingCost) + parseFloat(row.operateCost) + parseFloat(row.stepCost);
           return total.toFixed(2)
       }
     },
