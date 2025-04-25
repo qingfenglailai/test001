@@ -5,7 +5,8 @@ export function billOrderApi(data) {
   return request({
     url: '/admin/billOrder/page',
     method: 'post',
-    data
+    isCancelToken: true,
+    data,
   })
 }
 
@@ -37,15 +38,16 @@ export function exportBillApi(data) {
     url: '/admin/billOrder/export',
     method: 'post',
     data,
-    responseType: 'blob'
+    responseType: 'blob',
   })
 }
 
 // 生成一口价模版
-export function fixedPriceGenerateApi(ids) {
+export function fixedPriceGenerateApi(data) {
   return request({
-    url: `/admin/billOrder/fixedPriceGenerate/${ids}`,
-    method: 'post'
+    url: '/admin/billOrder/fixedPriceGenerate',
+    method: 'post',
+    data
   })
 }
 // 手动重算
@@ -54,7 +56,8 @@ export function reCalcApi(data) {
     url: '/admin/billOrder/reCalc',
     method: 'post',
     data:data,
-    timeout: 0
+    timeout: 0,
+    isCancelToken: true,
   })
 }
 // 手动同步订单
@@ -63,7 +66,8 @@ export function syncBillApi(data) {
     url: '/admin/billOrder/sync',
     method: 'post',
     data:data,
-    timeout: 600000
+    timeout: 600000,
+    isCancelToken: true,
   })
 }
 
@@ -72,7 +76,8 @@ export function updateOrderApi(data) {
   return request({
     url: '/admin/billOrder/updateOrder',
     method: 'post',
-    data
+    data,
+    timeout: 0
   })
 }
 
@@ -80,6 +85,24 @@ export function updateOrderApi(data) {
 export function updateBillListApi(data) {
   return request({
     url: '/admin/billOrder/update',
+    method: 'post',
+    data:data
+  })
+}
+
+// 点击客户获取当天该客户待提交的订单
+export function getCusBillOrderApi(data) {
+  return request({
+    url: '/system/operateRegistration/getCusOrders',
+    method: 'post',
+    data:data
+  })
+}
+
+// 批量修改
+export function batchUpdate(data) {
+  return request({
+    url: '/admin/billOrder/batchUpdate',
     method: 'post',
     data:data
   })

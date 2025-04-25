@@ -15,33 +15,33 @@
             placeholder="请选择"
             style="width: 120px"
           >
+            <el-option label="搜索sku编码" value="localSku"></el-option>
             <el-option label="搜索产品名" value="localProductName"></el-option>
-            <el-option label="搜索sku编码" value="localSku"></el-option
-            ><el-option label="搜索款式编码" value="styleCode"></el-option
-            ><el-option label="产品组编码" value="groupCode"></el-option>
+            <el-option label="搜索款式编码" value="styleCode"></el-option>
+            <el-option label="产品组编码" value="groupCode"></el-option>
             <el-option
               label="产品组名称"
               value="groupName"
             ></el-option> </el-select
         ></el-input>
       </el-form-item>
-      <el-form-item label="客户" prop="bindMerchantId">
-        <el-select
-          size="small"
-          v-model="searchParams.bindMerchantId"
-          filterable
-          multiple
-          reserve-keyword
-          clearable
-        >
-          <el-option
-            :value="item.id"
-            :label="item.cusCode"
-            v-for="item in customerList"
-            :key="item.id"
-          ></el-option>
-        </el-select>
-      </el-form-item>
+<!--      <el-form-item label="客户" prop="bindMerchantId">-->
+<!--        <el-select-->
+<!--          size="small"-->
+<!--          v-model="searchParams.bindMerchantId"-->
+<!--          filterable-->
+<!--          multiple-->
+<!--          reserve-keyword-->
+<!--          clearable-->
+<!--        >-->
+<!--          <el-option-->
+<!--            :value="item.id"-->
+<!--            :label="item.cusCode"-->
+<!--            v-for="item in customerList"-->
+<!--            :key="item.id"-->
+<!--          ></el-option>-->
+<!--        </el-select>-->
+<!--      </el-form-item>-->
       <el-form-item label="业务维护" prop="businessRelationAssistantId">
         <el-select
           size="small"
@@ -119,6 +119,24 @@
           ></el-option>
         </el-select>
       </el-form-item>
+      <el-form-item label="创建时间">
+        <el-date-picker
+          v-model="searchParams.createTimeBefore" style="width: 180px;"
+          size="small" placeholder="开始时间"
+          value-format="yyyy-MM-dd HH:mm:ss"
+          type="datetime"
+        ></el-date-picker>
+        <span style="box-sizing: border-box; margin: 0 6px">-</span>
+        <el-date-picker
+          v-model="searchParams.createTimeAfter"
+          style="width: 180px"
+          size="small"
+          placeholder="结束时间"
+          value-format="yyyy-MM-dd HH:mm:ss"
+          :picker-options="pickerOptionsAfter"
+          type="datetime"
+        ></el-date-picker>
+      </el-form-item>
 
       <el-form-item>
         <el-button
@@ -162,15 +180,24 @@ export default {
 
         labelId: [],
         categoryId: [],
-        warehouseId: []
+        warehouseId: [],
+        createTimeBefore: '',
+        createTimeAfter: ''
       },
       cloneSearchParams: {},
-      keywordsType: "localProductName",
+      keywordsType: "localSku",
       customerList: [],
       cateOptions: [],
       warehouseList: [],
       tags: [],
-      userOptions: []
+      userOptions: [],
+      pickerOptionsAfter: {
+        disabledDate: time => {
+          if (this.searchParams.createTimeBefore) {
+            return time.getTime() < new Date(this.searchParams.createTimeBefore).getTime();
+          }
+        }
+      }
     };
   },
   created() {

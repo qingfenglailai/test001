@@ -253,3 +253,42 @@ export function getDictLabel(val, list, cals, cals2, isArray) {
   }
   return str
 }
+/**
+ * 判断当前对象是否为空值的初始状态
+ * queryParams: 查询参数
+ * outParams: 需要排除的参数
+ * **/
+export function isQueryParamEmpty(queryParams, outParams) {
+  let  newParams = {}
+  if(!outParams || outParams.length === 0){
+    newParams = queryParams;
+  }else {
+    outParams.forEach(e=>{
+      delete queryParams[e];
+    })
+    newParams = queryParams
+  }
+  for (const key in newParams) {
+    const value = newParams[key];
+    // 检查是否为 null 或 undefined
+    if (value === null || typeof value === "undefined") {
+      continue;
+    }
+    // 检查是否为空字符串
+    if (typeof value === "string" && value.trim() === "") {
+      continue;
+    }
+    // 检查是否为空数组
+    if (Array.isArray(value) && value.length === 0) {
+      continue;
+    }
+    // 检查是否为空对象
+    if (value instanceof Object && Object.keys(value).length === 0) {
+      continue;
+    }
+    // 如果以上条件都不满足，说明存在非空值
+    return false;
+  }
+  // 如果所有值都满足空状态条件
+  return true;
+}

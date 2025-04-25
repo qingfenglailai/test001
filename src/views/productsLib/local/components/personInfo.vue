@@ -17,6 +17,7 @@
               v-model="formData[item.key]"
               multiple
               clearable
+              filterable
             >
               <el-option
                 :label="option.nickName"

@@ -1,6 +1,7 @@
 <template>
   <div class="component-upload-image">
     <el-upload
+      ref="imguploadRef"
       :action="uploadImgUrl"
       list-type="picture-card"
       :limit="limit"
@@ -41,12 +42,15 @@
       <i class="el-icon-plus"></i>
     </el-upload>
     <div
-      v-for="file in innerFileList"
-      :key="file.url"
+      v-for="(file, index) in innerFileList"
+      :key="index"
       class="el-upload--picture-card"
     >
       <img class="thumb" :src="file.url" alt="" />
       <div class="actions">
+        <i title="设为首图"  v-if="isSetFirst"
+           @click="handleSetFirstImg(file, innerFileList)"
+           class=" icon" :class="file.isFirest?'el-icon-star-on':'el-icon-star-off'"></i>
         <i
           class="el-icon-zoom-in icon"
           @click="handlePictureCardPreview(file)"
@@ -54,6 +58,7 @@
 
         <i class="el-icon-delete icon" @click="handleRemove(file)"></i>
       </div>
+      <div class="acton-first" v-if="file.isFirest">首图</div>
     </div>
     <el-dialog
       :visible.sync="dialogVisible"
@@ -107,18 +112,25 @@ export default {
     accept: {
       type: String,
       default: "image/*"
+    },
+    isSetFirst:{
+      type: Boolean,
+      default: false
     }
   },
   computed: {
     innerFileList() {
       let fileList = this.fileList;
-
+      // let fileList = [
+      // 'https://dropshipchinapro.oss-us-east-1.aliyuncs.com/2025/03/03/c92845e9-b8ed-453d-b150-ba87132b3c38.png', 'https://cube.elemecdn.com/6/94/4d3ea53c084bad6931a56d5158a48jpeg.jpeg'
+      // ];
       if (typeof fileList === "string") {
-        return fileList ? [{ name: fileList, url: fileList }] : [];
+        return fileList ? [{ name: fileList, url: fileList,isFirest: false }] : [];
       } else if (Array.isArray(fileList)) {
         return fileList.map(v => ({
           name: v,
-          url: v
+          url: v,
+          isFirest: false
         }));
       }
       console.error("fileList数据格式错误", fileList);
@@ -149,6 +161,25 @@ export default {
     handlePictureCardPreview(file) {
       this.previewUrl = file.url;
       this.dialogVisible = true;
+    },
+
+    // 设为首图
+    handleSetFirstImg(item, list){
+      let index2 = 0;
+    for(let i = 0;i < list.length; i++){
+      let obj = list[i];
+      if(item.url === obj.url){
+        item.isFirest = !item.isFirest;
+        index2 = i;
+        break;
+      }
+    }
+    list.forEach((e,i)=>{
+      if(i !== index2){
+        e.isFirest = false;
+      }
+    })
+
     },
 
     handleUploadSuccess(res, file, fileList) {
@@ -250,5 +281,18 @@ export default {
   &:hover .mask {
     opacity: 1;
   }
+}
+.acton-first{
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  z-index: 10;
+  color: #fff;
+  font-size: 12px;
+  padding: 5px;
+  box-sizing: border-box;
+  background-color: rgba(0, 0, 0, 0.5);
+  height: 30px;
+  line-height: 18px;
 }
 </style>

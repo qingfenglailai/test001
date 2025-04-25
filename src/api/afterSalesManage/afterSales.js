@@ -14,7 +14,7 @@ export function listAfterSalesReasonApi(query) {
   return request({
     url: '/admin/afterSale/reason/list',
     method: 'get',
-    params: query
+    params: query,
   })
 }
 
@@ -59,7 +59,8 @@ export function exportAfterSalesApi(query) {
     url: '/admin/afterSale/outputExcel',
     method: 'get',
     params: query,
-    responseType: 'blob'
+    responseType: 'blob',
+    timeout: 60000
   })
 }
 
@@ -191,10 +192,22 @@ export function updateFulfillStatus(data) {
   })
 }
 
-// 批量导入售后单
+// 易仓批量导入售后单
 export function importCreateOrUpdate(formData) {
   return request({
     url: `/admin/afterSale/importAfterSale`,
+    method: 'post',
+    data: formData,
+    headers: {
+      'Content-Type': 'multipart/form-data' // 设置请求头
+    },
+  })
+}
+
+// 售后聚水潭批量导入售后单 importAfterSaleFromJushuitan
+export function importAfterSaleFromJushuitan(formData) {
+  return request({
+    url: `/admin/afterSale/importAfterSaleFromJushuitan`,
     method: 'post',
     data: formData,
     headers: {
@@ -210,4 +223,27 @@ export function updateFinancialComment(data) {
     method: 'post',
     data,
   })
+}
+
+// 手动标发批量 reFulfillByIds
+export function reFulfillByIdsByhandle(data) {
+  return request({
+    url: `/admin/afterSale/reFulfillByIds`,
+    method: 'post',
+    data,
+  })
+}
+
+export function getDeptToList() {
+  return [
+    { value: "无", label: "无" },
+    { value: "系统", label: "系统" },
+    { value: "物流", label: "物流" },
+    { value: "业务维护", label: "业务维护" },
+    { value: "杭州仓库", label: "杭州仓库" },
+    { value: "东莞仓库", label: "东莞仓库" },
+    { value: "订单", label: "订单" },
+    { value: "质量原因", label: "质量原因" },
+    { value: "采购部门", label: "采购部门" },
+  ]
 }

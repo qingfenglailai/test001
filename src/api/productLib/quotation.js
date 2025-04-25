@@ -1,0 +1,119 @@
+import request from "@/utils/request";
+// 报价单复制
+export function quotationClone(data) {
+  return request({
+    url: "/admin/quotation/clone",
+    method: "post",
+    data
+  });
+}
+//报价单轮播图
+export function quotationImagesById(id) {
+  return request({
+    url: "/admin/quotation/images/" + id,
+    method: "get",
+  });
+}
+//报价单列表（分页）
+export function quotationPage(data) {
+  return request({
+    url: "/admin/quotation/page",
+    method: "post",
+    data
+  });
+}
+//查询采购备注
+export function quotationPurchaseNoteById(cusId) {
+  return request({
+    url: "admin/quotation/purchaseNote/" + cusId,
+    method: "get",
+  });
+}
+// 采购备注更新
+export function purchaseNoteUpdate(data) {
+  return request({
+    url: "/admin/quotation/purchaseNote/update",
+    method: "post",
+    data
+  });
+}
+// 报价单复制 查询sku编码
+export function queryStyleCode(cusCode) {
+  return request({
+    url: "/admin/quotation/lastStyleCode/" + cusCode,
+    method: "get",
+  });
+}
+// 导入更新报价
+export function quotationImport(data) {
+  return request({
+    url: "/admin/quotation/import",
+    method: "post",
+    data
+  });
+}
+// 批量更新
+export function batchUpdate(data) {
+  return request({
+    url: "/admin/quotation/batchUpdate",
+    method: "post",
+    data
+  });
+}
+// 批量删除
+export function batchDel(data) {
+  return request({
+    url: "/admin/quotation/batchDel",
+    method: "post",
+    data
+  });
+}
+// 推送BS确认
+export function bsConfirm(data) {
+  return request({
+    url: "/admin/quotation/bsConfirm",
+    method: "post",
+    data
+  });
+}
+
+// 列表编辑
+export function updateSingle(data) {
+  return request({
+    url: "/admin/quotation/updateSingle",
+    method: "post",
+    data
+  });
+}
+
+// 导出报价内部
+export function outputFile(data) {
+  return request({
+    url: "/admin/quotation/output",
+    method: "post",
+    data,
+    timeout: 600000,
+    responseType: "blob", //必须要加 不加的话会出问题 转化失败或者请求乱码 下面的代码都无效
+  });
+}
+
+// 导出报价客户
+export function outputForCusFile(data) {
+  return request({
+    url: "/admin/quotation/outputForCus",
+    method: "post",
+    data,
+    timeout: 600000,
+    // responseType: "blob", //必须要加 不加的话会出问题 转化失败或者请求乱码 下面的代码都无效
+  });
+}
+
+// 下载报价模板
+export function downQuotationFile(data) {
+  return request({
+    url: "/admin/quotation/downQuotationTemplate",
+    method: 'post',
+    data,
+    responseType: "blob"
+  });
+}

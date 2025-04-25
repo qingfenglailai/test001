@@ -89,11 +89,14 @@ export default {
     };
   },
   watch: {
-    show(val) {
-      if (!val) {
-        this.fileList = [];
-        this.resultInfo = null;
-      }
+    show:{
+      handler(val){
+        if (val) {
+          this.fileList = [];
+          this.resultInfo = null;
+        }
+      },
+      immediate: true
     }
   },
   mounted() {},
@@ -118,17 +121,26 @@ export default {
       });
     },
     upload(file) {
+      let _this = this;
       let formData = new FormData();
       formData.append("file", file.file);
       this.loading = true;
-      productLocalProductInputBillInfo(formData)
-        .then(res => {
-          console.log(res);
-          this.resultInfo = res.data;
+      this.$message.warning("报价信息更新中，请稍后查看");
+      let t = setTimeout(()=> {
+        clearTimeout(t);
+        productLocalProductInputBillInfo(formData)
+          .then(res => {
+            _this.resultInfo = res.data;
+            _this.$message.success("报价信息更新成功");
+          })
+          .catch(err => {
+            _this.$message.error("报价信息更新失败");
         })
-        .finally(() => {
-          this.loading = false;
-        });
+          .finally(() => {
+            _this.loading = false;
+          })
+        }, 200)
+
     },
 
     save() {

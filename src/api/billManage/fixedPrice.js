@@ -85,6 +85,14 @@ export function systemFixedPriceBatchConfirm(data) {
     timeout: 600000
   });
 }
+export function systemFixedPriceBatchReCalc(data) {
+  return request({
+    url: "system/fixedPrice/batchReCalcProductFee",
+    method: "post",
+    data,
+    timeout: 600000
+  });
+}
 export function systemFixedPriceBatchCancel(data) {
   return request({
     url: "system/fixedPrice/batchCancelOrder",
@@ -134,5 +142,34 @@ export function systemCustomerCountryProfitList(cusId) {
   return request({
     url: "system/customerCountryProfit/list?cusId=" + cusId,
     method: "get"
+  });
+}
+
+export function updateCountryProfitApi(data) {
+  return request({
+    url: "system/customerCountryProfit/save",
+    method: "post",
+    data,
+    timeout: 600000
+  });
+}
+
+// 导出一口价数据list
+export function exportCustomerSimple(data) {
+  return request({
+    url: "system/fixedPrice/exportCustomerSimple",
+    method: "post",
+    data,
+    timeout: 600000
+  });
+}
+
+// 一口价确认判断是否有采购报价
+export function getCheckExistQuotation(data) {
+  return request({
+    url: "system/fixedPrice/checkExistQuotationFixedPrice",
+    method: "post",
+    data,
+    timeout: 600000
   });
 }

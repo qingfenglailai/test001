@@ -15,6 +15,19 @@
           <template slot="append">%</template>
         </el-input>
       </el-form-item>
+      <el-form-item label="发货方式" prop="smCode">
+          <el-select v-model="formData.smCode" placeholder="请选择发货方式" clearable class="inpsele-search-width" filterable size="small" >
+            <el-option
+              v-for="item in shipMethodOptions"
+              :key="item.smCode"
+              :label="item.smNameCn + '(' + item.smCode + ')'"
+              :value="item.smCode"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="更新为最新运费模板" prop="chkUpdateTpl" label-width="170px">
+          <el-checkbox v-model="formData.chkUpdateTpl">是</el-checkbox>
+      </el-form-item>
     </el-form>
     <div slot="footer">
       <el-button type="default" size="mini" @click="close">取消</el-button>
@@ -24,6 +37,7 @@
 </template>
 <script>
 import { systemFixedPriceBatchUpdate } from "@/api/billManage/fixedPrice";
+import { listShippingMethodApi } from "@/api/pub/pubApi"
 import InputNumber from "@/components/InputNumber";
 import _ from "lodash";
 
@@ -34,6 +48,7 @@ export default {
     show: Boolean,
     data: Object,
     idList: Array,
+    searchCondition: Object,
     type: {
       type: String,
       default: "add"
@@ -41,11 +56,14 @@ export default {
   },
   data() {
     return {
+      shipMethodOptions:[], // 发货方式
       formData: {
         productCost: "",
         packingCost: "",
         customizedCost: "",
         shippingCostProfit: "",
+        smCode: '',
+        chkUpdateTpl: false
       },
       cloneFormData: null,
       rules: {
@@ -88,9 +106,16 @@ export default {
   },
   created() {
     this.cloneFormData = _.cloneDeep(this.formData);
+    this.getShipMethodOptions();
   },
   mounted() { },
   methods: {
+    // 获取渠道列表
+    getShipMethodOptions(){
+        listShippingMethodApi().then(res => {
+          this.shipMethodOptions = res.data;
+        })
+      },
     reset() {
       this.formData = _.cloneDeep(this.cloneFormData);
     },
@@ -115,9 +140,13 @@ export default {
           productCost,
           packingCost,
           customizedCost,
-          shippingCostProfit
+          shippingCostProfit,
+          smCode,
+          chkUpdateTpl
         } = this.formData;
-        if(productCost === "" && packingCost === "" && customizedCost === "" && shippingCostProfit === ""){
+        if(productCost === "" && packingCost === "" 
+          && customizedCost === "" && shippingCostProfit === ""
+          && smCode === "" && !chkUpdateTpl){
           this.$message.error("请至少输入一项修改信息！");
           return;
         }
@@ -127,7 +156,10 @@ export default {
           packingCost,
           customizedCost,
           shippingCostProfit,
-          ids: this.idList
+          ids: this.idList,
+          smCode,
+          chkUpdateTpl,
+          query: this.searchCondition
         };
 
         // 发送请求
@@ -194,6 +226,9 @@ export default {
 }
 
 .select {
+  width: 100%;
+}
+::v-deep .inpsele-search-width {
   width: 100%;
 }
 </style>

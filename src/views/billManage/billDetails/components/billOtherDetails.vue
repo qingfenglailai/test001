@@ -4,7 +4,7 @@
       <el-form-item label="客户">
         <el-select size="small" v-model="searchParams.cusIds"
                    class="inpsele-search-width"
-                   collapse-tags filterable multiple clearable>
+                   collapse-tags filterable multiple clearable @change="search">
           <el-option :value="item.id" :label="item.cusNickName" v-for="item in customerList" :key="item.id"></el-option>
         </el-select>
       </el-form-item>
@@ -30,12 +30,12 @@
             </el-dropdown>
           </el-col>
           <el-col :span="14">
-            <el-input v-model.trim="searchParams.name" style="width: 180px;" placeholder="请输入" clearable size="small" />
+            <el-input v-model.trim="searchParams.name" style="width: 180px;" placeholder="请输入" clearable size="small" @keyup.enter.native="search" />
           </el-col>
         </el-row>
       </el-form-item>
       <el-form-item label="类型">
-        <el-select size="small" v-model="searchParams.otType" clearable>
+        <el-select size="small" v-model="searchParams.otType" clearable @change="search">
           <el-option :value="item.value" :label="item.label" v-for="item in otTypeOptions"
             :key="item.value"></el-option>
         </el-select>
@@ -71,7 +71,7 @@
       <el-form-item label="对账财务"  label-width="80px">
         <el-select size="small" v-model="searchParams.balanceIds" filterable
                    class="inpsele-search-width"
-                   collapse-tags multiple clearable>
+                   collapse-tags multiple clearable @change="search">
           <el-option v-for="item in allUserList" :key="item.userId" :label="item.nickName" :value="item.userId"/>
         </el-select>
       </el-form-item>
@@ -95,7 +95,7 @@
       <el-tab-pane label="无效" name="3"></el-tab-pane>
     </el-tabs>
     <!-- 列表 -->
-    <el-table v-loading="tableLoading" :data="tableData" ref="mainTableRef" max-height="465px"
+    <el-table v-loading="tableLoading" :data="tableData" ref="mainTableRef" :height="tableHeight"
       @selection-change="handleSelectionChange">
       <el-table-column type="selection" fixed="left" width="55"></el-table-column>
       <el-table-column label="客户" align="center" prop="cusName" width="120" :show-overflow-tooltip="true" />
@@ -209,6 +209,7 @@ export default {
   },
   data() {
     return {
+      tableHeight: 100,
       allUserList: [],
       paginationData: {
         page: 1,
@@ -443,12 +444,14 @@ export default {
       if (!res) {
         this.searchParams.dtEnd = "";
         this.searchParams.dtBegin = "";
+        this.search();
         return;
       }
       const [startDate, endDate] = res;
 
       this.searchParams.dtBegin = dayjs(startDate).format("YYYY-MM-DD");
       this.searchParams.dtEnd = dayjs(endDate).format("YYYY-MM-DD");
+      this.search();
     },
 
     filterSearchParams(searchParams) {
@@ -491,6 +494,7 @@ export default {
             };
           });
           this.paginationData.total = res.data.total * 1;
+          this.resetPageHeight();
         })
         .finally(() => {
           this.tableLoading = false;
@@ -505,7 +509,8 @@ export default {
       this.searchParams.dtBegin = ''
       this.searchParams.dtEnd = ''
       this.searchParams = this._.cloneDeep(this.cloneQueryParams)
-      this.search()
+      this.search();
+      this.resetPageHeight();
     },
     exportBill() {
       const data = {
@@ -607,12 +612,24 @@ export default {
       document.body.removeChild(a); //下载完成移除元素
       window.URL.revokeObjectURL(href); //释放掉blob对象
     },
+    resetPageHeight(){
+      let _this = this;
+      let t = setTimeout(()=>{
+        clearTimeout(t);
+        _this.$nextTick(()=>{
+          let hnum = _this.$refs.queryForm.$el.offsetHeight;
+          _this.tableHeight = `calc(100vh - ${328 + hnum}px)`;
+          _this.$refs.mainTableRef.doLayout();
+        })
+      }, 300)
+    },
   },
   created() {
     this.getCustomerList()
     this.getAllUserList()
     this.search()
-    this.cloneQueryParams = this._.cloneDeep(this.searchParams)
+    this.cloneQueryParams = this._.cloneDeep(this.searchParams);
+    this.resetPageHeight();
   },
 }
 </script>

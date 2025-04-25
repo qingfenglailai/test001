@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <Search @search="search" :customerList="customerList" />
+    <Search ref="searchComponent" @search="search" :customerList="customerList" />
     <Table ref="table" :customerList="customerList"></Table>
   </div>
 </template>
@@ -10,6 +10,8 @@ import Search from "./components/search";
 import Table from "./components/table";
 
 import { getCustomerList } from "@/api/system/customer";
+import store
+  from "@/store";
 export default {
   name: "FixedPrice",
   components: {
@@ -18,7 +20,8 @@ export default {
   },
   data() {
     return {
-      customerList: []
+      customerList: [],
+      userInfo: store.state.user.userInfo
     };
   },
   created() {
@@ -29,12 +32,22 @@ export default {
   },
   methods: {
     getCustomerList() {
-      getCustomerList().then(res => {
+      // 获取用户前判断下当前用户角色 是否包含 ywzhuli 如果包含传递阐述belongFlag = true
+  let params = {};
+  if(this.userInfo && this.userInfo.roles) {
+    this.userInfo.roles.forEach(item => {
+      if (item.roleKey === "ywzhuli") {
+        params.belongFlag = true;
+      }
+    })
+  }
+      getCustomerList(params).then(res => {
         this.customerList = res.data;
       });
     },
     search(searchParams = {}) {
       this.$refs.table.search(searchParams);
+      this.$refs.table.resizeTableHeight();
     }
   }
 };

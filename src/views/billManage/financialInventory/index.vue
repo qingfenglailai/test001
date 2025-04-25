@@ -34,15 +34,15 @@
       <el-date-picker
         v-model="queryParams.startDate" class="rangedata-time-inputwidth"
         size="small" placeholder="开始时间"
-        value-format="yyyy-MM-dd HH:mm:ss"
-        type="datetime"
+        value-format="yyyy-MM-dd"
+        type="date"
       ></el-date-picker>
       <span style="box-sizing: border-box;margin: 0 6px;">-</span>
       <el-date-picker
         v-model="queryParams.endDate" class="rangedata-time-inputwidth"
         size="small" placeholder="结束时间"
-        value-format="yyyy-MM-dd HH:mm:ss"
-        type="datetime"
+        value-format="yyyy-MM-dd"
+        type="date"
       ></el-date-picker>
     </div>
   </el-form-item>

@@ -11,17 +11,17 @@
         >一键推送到易仓</el-button
       >
       <el-button type="primary" size="mini" @click="updateQuotationInformation">更新报价信息</el-button>
-      <el-button type="primary" plain size="mini" @click="importProducts"
-        >导入</el-button
-      >
-      <el-button
-        type="primary"
-        plain
-        size="mini"
-        :loading="exportLoading"
-        @click="exportProducts"
-        >导出</el-button
-      >
+<!--      <el-button type="primary" plain size="mini" @click="importProducts"-->
+<!--        >导入</el-button-->
+<!--      >-->
+<!--      <el-button-->
+<!--        type="primary"-->
+<!--        plain-->
+<!--        size="mini"-->
+<!--        :loading="exportLoading"-->
+<!--        @click="exportProducts"-->
+<!--        >导出</el-button-->
+<!--      >-->
       <el-button
         type="primary"
         plain @click="handleExportList"

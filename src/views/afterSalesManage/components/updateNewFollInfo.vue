@@ -101,7 +101,7 @@ export default {
     // 下载指定模板
     handleExcelOutEx(){
       downloadNewNumberTemplate().then(res=>{
-        this.exportFile(res, "售后新单号模板模板.xlsx", "application/vnd.ms-excel");
+        this.exportFile(res, "售后新单号模板.xlsx", "application/vnd.ms-excel");
       })
     },
 

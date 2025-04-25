@@ -7,7 +7,8 @@ const user = {
     name: '',
     avatar: '',
     roles: [],
-    permissions: []
+    permissions: [],
+    userInfo:null,
   },
 
   mutations: {
@@ -25,7 +26,10 @@ const user = {
     },
     SET_PERMISSIONS: (state, permissions) => {
       state.permissions = permissions
-    }
+    },
+    SET_USERINFO: (state, data) => {
+      state.userInfo = data
+    },
   },
 
   actions: {
@@ -54,12 +58,13 @@ const user = {
           const avatar = user.avatar == "" ? require("@/assets/images/profile.jpg") : ((user.avatar.includes('http') || user.avatar.includes('https'))?user.avatar:process.env.VUE_APP_BASE_API + user.avatar);
           if (res.roles && res.roles.length > 0) { // 验证返回的roles是否是一个非空数组
             commit('SET_ROLES', res.roles)
-            commit('SET_PERMISSIONS', res.permissions)
+            commit('SET_PERMISSIONS', [res.permissions === '*.*.*'?'*:*:*':res.permissions])
           } else {
             commit('SET_ROLES', ['ROLE_DEFAULT'])
           }
           commit('SET_NAME', user.userName)
           commit('SET_AVATAR', avatar)
+          commit('SET_USERINFO', res.user)
           resolve(res)
         }).catch(error => {
           reject(error)

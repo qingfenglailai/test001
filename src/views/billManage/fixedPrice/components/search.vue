@@ -1,19 +1,27 @@
 <template>
   <div>
-    <el-form :model="searchParams" ref="queryForm" :inline="true">
+    <el-form :model="searchParams" ref="queryForm" class="formbox" :inline="true">
       <el-form-item label="id">
-        <el-input v-model="searchParams.id" placeholder="请输入id" size="small"></el-input>
+        <el-input clearable v-model="searchParams.id" placeholder="请输入id" size="small" @keyup.enter.native="search"></el-input>
       </el-form-item>
       <el-form-item label="客户">
-        <el-select size="small" v-model="searchParams.cusIds" filterable multiple collapse-tags clearable>
+        <el-select size="small" v-model="searchParams.cusIds" filterable multiple collapse-tags
+                   clearable
+                   reserve-keyword
+                   @change="search"
+        >
           <el-option :value="item.id" :label="item.cusCode" v-for="item in customerList" :key="item.id"></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="SKU编码">
-        <el-input v-model="searchParams.sku" placeholder="请输入SKU" size="small"></el-input>
+      <el-form-item label="商品信息">
+        <el-input v-model="searchParams.sku" placeholder="回车批量搜索"
+        clearable
+          size="small"
+          @keyup.enter.native="handleMoreSearch(searchParams.sku)"
+        ></el-input>
       </el-form-item>
       <el-form-item label="国家" prop="countryCodes">
-        <el-select v-model="searchParams.countryCodes" placeholder="请选择国家" size="small" :filter-method="countryDataFilter" clearable collapse-tags multiple filterable>
+        <el-select v-model="searchParams.countryCodes" placeholder="请选择国家" size="small" :filter-method="countryDataFilter" clearable collapse-tags multiple filterable reserve-keyword  @change="search">
           <el-option v-for="item in bindCountryList" :key="item.countryCode" :label="item.countryCode"
             :value="item.countryCode">
             <span style="float: right; color: #8492a6; font-size: 13px">{{ item.countryNameCN }}</span>
@@ -22,40 +30,103 @@
         </el-select>
       </el-form-item>
       <el-form-item class="custom-form-item" label="运费模板" prop="tplIds">
-        <el-select v-model="searchParams.tplIds" clearable filterable multiple size="small" collapse-tags class="inpsele-search-width" placeholder="请选择模板">
+        <el-select v-model="searchParams.tplIds" clearable filterable multiple reserve-keyword size="small" collapse-tags
+                   class="inpsele-search-width" placeholder="请选择模板"  @change="search">
           <el-option v-for="item in importTplList" :key="item.id" :label="item.name" :value="item.id">
           </el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="运费模板期限">
-        <el-select size="small" v-model="searchParams.tplExpired" clearable>
+        <el-select size="small" v-model="searchParams.tplExpired" clearable  @change="search">
           <el-option v-for="item in dtTypeOptions" :label="item.label" :value="item.value"
             :key="item.value"></el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="商品种类">
-        <el-select size="small" v-model="searchParams.skuTypeCount" clearable>
+        <el-select size="small" v-model="searchParams.skuTypeCount" clearable  @change="search">
           <el-option v-for="item in productTypes" :label="item.label" :value="item.value"
             :key="item.value"></el-option>
         </el-select>
       </el-form-item>
 
       <el-form-item label="发货方式" prop="shippingMethod">
-          <el-select v-model="searchParams.shippingMethods" placeholder="请选择发货方式" clearable multiple collapse-tags class="inpsele-search-width" filterable size="small" >
+          <el-select v-model="searchParams.shippingMethods" placeholder="请选择发货方式" clearable multiple
+                     collapse-tags class="inpsele-search-width" filterable size="small"
+                     :filter-method="handleFilterByshippingMethods"
+                     reserve-keyword
+                     @change="search">
+<!--            -->
+            <div class="width100 contryallbox">
+              <el-checkbox
+                v-model="isAllCountry"
+                @change="handleChekAllCountry"
+              >全选</el-checkbox
+              >
+              <el-divider></el-divider>
+            </div>
             <el-option
-              v-for="item in shipMethodOptions"
+              v-for="item in isAllCountryData"
               :key="item.id"
               :label="item.smNameCn + '(' + item.smCode + ')'"
               :value="item.smCode"
             />
           </el-select>
         </el-form-item>
-
+        <el-form-item label="重量">
+          <el-input clearable v-model="searchParams.weight" placeholder="请输入重量" size="small" @keyup.enter.native="search"></el-input>
+      </el-form-item>
+      <el-form-item label="邮编">
+          <el-input clearable v-model="searchParams.zipArea" placeholder="请输入邮编" size="small" @keyup.enter.native="search"></el-input>
+      </el-form-item>
+      <el-form-item label="来源">
+        <el-select v-model="searchParams.source" placeholder="请选择" clearable  @change="search">
+          <el-option
+            v-for="item in sourceSel"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value">
+          </el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item>
+        <el-input size="small" clearable
+          v-model="searchParams.profitMin" 
+          placeholder="利润率开始值"
+          style="width: 180px">
+        </el-input>
+        <span style="margin: 0 8px">~</span>
+        <el-input size="small" clearable
+          v-model="searchParams.profitMax"
+          placeholder="利润率截止值"
+          style="width: 180px">
+        </el-input>
+        <span style="margin-left: 4px">%</span>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="search">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="reset">重置</el-button>
       </el-form-item>
     </el-form>
+    <el-dialog
+      :title="modelDilogObject.title"
+      :visible.sync="modelDilogObject.dialogVisible"
+      :width="modelDilogObject.width"
+      :before-close="handleModelDilogClose">
+      <div class="batchbox-cont">
+        <p class="batchbox-cont-p">请输入：</p>
+        <el-input
+          type="textarea" class="width100" ref="modelTextAreaRef"
+          :autosize="{ minRows: 4, maxRows: 8}"
+          placeholder="请输入内容"
+          v-model="modelDilogObject.textareaValue">
+        </el-input>
+        <p class="batchbox-cont-p1">注意：每行一个SKU编码,换行输入或者逗号分隔多个SKU编码</p>
+      </div>
+        <span slot="footer" class="dialog-footer">
+          <el-button size="small" @click="handleModelSubmit(false)">取 消</el-button>
+          <el-button size="small" @click="handleModelSubmit(true)" type="primary" >确 定</el-button>
+        </span>
+    </el-dialog>
   </div>
 </template>
 <script>
@@ -71,6 +142,21 @@ export default {
   name: "Search",
   data() {
     return {
+      isAllCountry: false, // 是否全选国家
+      isAllCountryData:[], // 全选国家数据 用于实现下拉的是否全选
+      sourceSel: [{
+          value: '0',
+          label: '订单生成'
+        }, {
+          value: '1',
+          label: '导入'
+        }],
+      modelDilogObject:{
+        dialogVisible: false,
+        width: '30%',
+        title: '提示',
+        textareaValue: ''
+      },
       searchParams: {
         id:null,
         cusIds: [],
@@ -80,6 +166,10 @@ export default {
         dtEnd: "",
         dtBegin: "",
         shippingMethods: '',
+        source: null,
+        profitMin: null,
+        profitMax: null,
+        zipArea: ''
       },
       shipMethodOptions:[], // 发货方式
       countryList: [],
@@ -122,6 +212,7 @@ export default {
   props: {
     customerList: Array
   },
+
   created() {
     this.cloneSearchParams = _.cloneDeep(this.searchParams);
     this.getCountry();
@@ -129,10 +220,59 @@ export default {
     this.getShipMethodOptions();
   },
   methods: {
+    // 发货方式筛选
+    handleFilterByshippingMethods(query){
+      if (query !== '') {
+        this.isAllCountryData = this.shipMethodOptions.filter((item) => {
+          return item.smNameCn.toLowerCase().includes(query.toLowerCase()) || item.smCode.toLowerCase().includes(query.toLowerCase());
+        });
+      } else {
+        this.isAllCountryData = this.shipMethodOptions;
+      }
+    },
+    //发货方式国家是否全选
+    handleChekAllCountry(val){
+      if (val) {
+       this.searchParams.shippingMethods = this.isAllCountryData.map(item => item.smCode);
+      } else {
+        this.searchParams.shippingMethods = [];
+      }
+    },
+
+    handleMoreSearch(val){
+     if(val){
+       this.search();
+     }else{
+      this.modelDilogObject.dialogVisible = true;
+       this.modelDilogObject.textareaValue = '';
+       this.$nextTick(()=>{
+         this.$refs.modelTextAreaRef.focus();
+       })
+     }
+    },
+    // 批量检索弹框关闭
+    handleModelDilogClose(){
+      this.handleModelSubmit(false);
+    },
+    handleModelSubmit(flag){
+      if(flag){
+        if(!this.modelDilogObject.textareaValue){
+          this.$message.warning('请输入内容...');
+          return
+        }
+       let str = this.modelDilogObject.textareaValue.replace(/[，\n]/g, ',');
+       this.searchParams.sku = str;
+        this.modelDilogObject.dialogVisible = false;
+      }else {
+        this.modelDilogObject.dialogVisible = false;
+        this.modelDilogObject.textareaValue = '';
+      }
+    },
     // 获取渠道列表
     getShipMethodOptions(){
         listShippingMethodApi().then(res => {
           this.shipMethodOptions = res.data;
+          this.isAllCountryData = res.data;
         })
       },
     countryDataFilter(val) {
@@ -204,5 +344,12 @@ export default {
 .dt-type {
   margin-right: 8px;
   width: 100px;
+}
+.contryallbox {
+  box-sizing: border-box;
+  padding-left: 20px;
+  ::v-deep .el-divider {
+    margin: 8px 0 !important;
+  }
 }
 </style>
