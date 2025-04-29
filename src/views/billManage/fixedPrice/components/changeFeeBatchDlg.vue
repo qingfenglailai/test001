@@ -10,6 +10,12 @@
       <el-form-item label="定制费" prop="customizedCost">
         <el-input v-model.trim="formData.customizedCost"  type="number" size="small" placeholder="请输入定制费"></el-input>
       </el-form-item>
+      <el-form-item label="操作费" prop="operateCost">
+        <el-input v-model.trim="formData.operateCost"  type="number" size="small" placeholder="请输入操作费"></el-input>
+      </el-form-item>
+      <el-form-item label="续件费" prop="stepCost">
+        <el-input v-model.trim="formData.stepCost"  type="number" size="small" placeholder="请输入续件费"></el-input>
+      </el-form-item>
       <el-form-item label="运费利率" prop="shippingCostProfit">
         <el-input v-model.trim="formData.shippingCostProfit" type="number" size="small" placeholder="请输入运费利率">
           <template slot="append">%</template>
@@ -63,7 +69,9 @@ export default {
         customizedCost: "",
         shippingCostProfit: "",
         smCode: '',
-        chkUpdateTpl: false
+        chkUpdateTpl: false,
+        operateCost: '', // 操作费
+        stepCost: '', // 续件费
       },
       cloneFormData: null,
       rules: {
@@ -140,12 +148,14 @@ export default {
           productCost,
           packingCost,
           customizedCost,
+          operateCost, // 操作费
+          stepCost, // 续件费
           shippingCostProfit,
           smCode,
           chkUpdateTpl
         } = this.formData;
         if(productCost === "" && packingCost === "" 
-          && customizedCost === "" && shippingCostProfit === ""
+          && customizedCost === "" && operateCost === "" && stepCost === "" && shippingCostProfit === ""
           && smCode === "" && !chkUpdateTpl){
           this.$message.error("请至少输入一项修改信息！");
           return;
@@ -155,6 +165,8 @@ export default {
           productCost,
           packingCost,
           customizedCost,
+          operateCost, // 操作费
+          stepCost, // 续件费
           shippingCostProfit,
           ids: this.idList,
           smCode,

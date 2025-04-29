@@ -144,6 +144,7 @@
               size="mini"
               v-model="scope.row.shippingLevel"
               @change="selectOne(scope.row)"
+              clearable
             >
               <el-option
                 v-for="(item, index) in shippingLevelOptions"

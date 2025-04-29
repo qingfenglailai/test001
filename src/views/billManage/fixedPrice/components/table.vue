@@ -63,6 +63,11 @@
 <!--          </el-popover>-->
         </template>
       </el-table-column>
+      <el-table-column label="Location" prop="location" min-width="140px" show-overflow-tooltip>
+        <template slot-scope="scope">
+          <p class="pd0-mg0">{{ scope.row.location === 'US'? "海外仓":"国内直发" }}</p>
+        </template>
+      </el-table-column>
       <el-table-column label="客户平均利润率" align="center" prop="totalCost" width="140">
         <template slot-scope="scope">
           {{ parseFloat(scope.row.perProfit).toFixed(2) }} %<br/>
@@ -176,6 +181,34 @@
             <span v-if="scope.row.costStatus == 0">
               <span class="afterChange" v-if="scope.row.customizedCostChange != scope.row.customizedCost && scope.row.customizedCostChange != null">
                 <br /> 改为: {{ scope.row.customizedCostChange }}
+              </span>
+            </span>
+          </span>
+        </template>
+      </el-table-column>
+      <el-table-column label="操作费" align="center" width="120">
+        <template slot-scope="scope">
+          <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model="editInfo.operateCost"
+            type="number"></el-input>
+          <span v-else>
+            {{ scope.row.operateCost }}
+            <span v-if="scope.row.costStatus == 0">
+              <span class="afterChange" v-if="scope.row.operateCostChange != scope.row.operateCost && scope.row.operateCostChange != null">
+                <br /> 改为: {{ scope.row.operateCostChange }}
+              </span>
+            </span>
+          </span>
+        </template>
+      </el-table-column>
+      <el-table-column label="续件费" align="center" width="120">
+        <template slot-scope="scope">
+          <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model="editInfo.stepCost"
+            type="number"></el-input>
+          <span v-else>
+            {{ scope.row.stepCost }}
+            <span v-if="scope.row.costStatus == 0">
+              <span class="afterChange" v-if="scope.row.stepCostChange != scope.row.stepCost && scope.row.stepCostChange != null">
+                <br /> 改为: {{ scope.row.stepCostChange }}
               </span>
             </span>
           </span>
@@ -433,6 +466,8 @@ export default {
         productCost: null,
         packingCost: null,
         customizedCost: null,
+        operateCost:null,  //操作费
+        stepCost: null, // 续件费
         tax: null,
         shippingCost: null,
         shippingCostProfit: null,
@@ -907,7 +942,9 @@ export default {
           { title: "Pic", dataKey: "pic" },
           { title: "Currency", dataKey: "currency" },
           { title: "Product Price", dataKey: "productCost" },
-          { title: "Customization Fee", dataKey: "customizedCost" },
+          { title: "Customization Fee", dataKey: "customizedCost"},
+          { title: "Operation Fee", dataKey: "operateCost"},
+          { title: "Renewal Fee", dataKey: "stepCost"},
           { title: "Packing Fee", dataKey: "packingCost" },
           { title: "Shipping Country", dataKey: "countryCode" },
           { title: "Shipping Channel", dataKey: "smCode"},
@@ -928,6 +965,8 @@ export default {
           listAr2.forEach(item=>{
             item.productCost = toFixed2(item.productCost);
             item.customizedCost = toFixed2(item.customizedCost);
+            item.operateCost = toFixed2(item.operateCost);
+            item.stepCost = toFixed2(item.stepCost);
             item.packingCost = toFixed2(item.packingCost);
             item.tax = toFixed2(item.tax);
             item.shippingCost = toFixed2(item.shippingCost);
@@ -1009,7 +1048,7 @@ export default {
             return e;
           });
           Promise.all(promises2).then(res => {
-            const mergeColumns = ["cusName", "productInfo", "pic", "weight", "currency", "productCost", "customizedCost", "packingCost"]; // 需要合并的列的 property 名称
+            const mergeColumns = ["cusName", "productInfo", "pic", "weight", "currency", "productCost", "customizedCost","operateCost","stepCost","packingCost"]; // 需要合并的列的 property 名称"packingCost"]; // 需要合并的列的 property 名称
             listArr = res;
             let t = setTimeout(()=>{
               clearTimeout(t);
@@ -1417,11 +1456,11 @@ export default {
     calcTotal(row) {
       if(row.isEditing){
         var total = parseFloat(this.editInfo.productCost) + parseFloat(this.editInfo.packingCost) + parseFloat(this.editInfo.customizedCost)
-          + parseFloat(this.editInfo.tax) + parseFloat(this.editInfo.shippingCost);
+          + parseFloat(this.editInfo.tax) + parseFloat(this.editInfo.shippingCost) + parseFloat(this.editInfo.operateCost) + parseFloat(this.editInfo.stepCost);
         return total.toFixed(2)
       }else{
           var total = parseFloat(row.productCost) + parseFloat(row.packingCost) + parseFloat(row.customizedCost)
-          + parseFloat(row.tax) + parseFloat(row.shippingCost);
+          + parseFloat(row.tax) + parseFloat(row.shippingCost) + parseFloat(row.operateCost) + parseFloat(row.stepCost);
           return total.toFixed(2)
       }
     },
@@ -1452,6 +1491,8 @@ export default {
         productCost: this.editInfo.productCost,
         packingCost: this.editInfo.packingCost,
         customizedCost: this.editInfo.customizedCost,
+        operateCost: this.editInfo.operateCost, // 操作费
+        stepCost: this.editInfo.stepCost, // 续件费
         shippingCost: this.editInfo.shippingCost,
         shippingCostProfit: this.editInfo.shippingCostProfit,
         tax: this.editInfo.tax
@@ -1482,6 +1523,8 @@ export default {
         this.editInfo.productCost = row.productCostChange != null?row.productCostChange:row.productCost;
         this.editInfo.packingCost =row.packingCostChange != null? row.packingCostChange: row.packingCost;
         this.editInfo.customizedCost =row.customizedCostChange != null? row.customizedCostChange: row.customizedCost;
+        this.editInfo.operateCost =row.operateCostChange != null? row.operateCostChange: row.operateCost;
+        this.editInfo.stepCost =row.stepCostChange != null? row.stepCostChange: row.stepCost;
         this.editInfo.tax = row.taxChange != null? row.taxChange: row.tax;
         this.editInfo.shippingCost = row.shippingCostChange != null? row.shippingCostChange: row.shippingCost;
         this.editInfo.shippingCostProfit = row.shippingCostProfitChange != null? row.shippingCostProfitChange: row.shippingCostProfit;
