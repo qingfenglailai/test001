@@ -19,10 +19,18 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item :label="`打包费(${currency})`" prop="packageFee">
+          <el-form-item :label="`国内直发打包费(${currency})`" prop="packageFee" label-width="150px">
             <InputNumber
               size="small"
               v-model="formData.packageFee"
+            ></InputNumber>
+          </el-form-item>
+        </el-col>
+        <el-col :span="24">
+          <el-form-item :label="`海外仓打包费(${currency})`" prop="packageFee" label-width="150px">
+            <InputNumber
+              size="small"
+              v-model="formData.overseaWarehousePackageFee"
             ></InputNumber>
           </el-form-item>
         </el-col>

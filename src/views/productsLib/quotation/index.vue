@@ -1114,6 +1114,7 @@ export default {
       list.forEach((url, index) => {
         const img = new Image();
         img.crossOrigin = "anonymous";
+        img.referrerPolicy = 'no-referrer';
         img.src = url;
         img.onload = async () => {
           images[index] = img;
@@ -1176,6 +1177,8 @@ export default {
     checkImage(url) {
       return new Promise((resolve, reject) => {
         const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.referrerPolicy = 'no-referrer';
         img.onload = () => resolve(url);
         img.onerror = () => resolve(false);
         img.src = url;

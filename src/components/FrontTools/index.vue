@@ -494,14 +494,13 @@ export default {
         if(row.TAX && typeof row.TAX === 'object'){
           if(row.TAX.formula){
             if(row.TAX.formula.includes('ROUND')){
-              row.TAX = row.TAX.result?eval(row.TAX.result):0;
+              row.TAX = row.TAX.result?(Math.round(eval(row.TAX.result) * 100) / 100):0;
             }else {
-              row.TAX = row.TAX.formula?eval(row.TAX.formula):0;
+              row.TAX = row.TAX.formula?(Math.round(eval(row.TAX.formula) * 100) / 100):0;
             }
           }
 
         }
-
         Object.keys(row).forEach((e) => {
           if(typeof row[e] === 'object'){
             if(row[e] && row[e].result && typeof row[e].result === 'number'){
@@ -619,6 +618,7 @@ export default {
             // await  _this.creatExcelByVue(tableDataParams)
             // ?x-oss-process=image/resize,不得>= 200w和h, 当域名为https://cdn.shopify.com/ 宽高配置用width&height
             const proxyList = ["cdn.shopify.com", "zjj29v5.eccang.com"];
+            const whiteImgList = []; // 不处理
             // console.log(tableDataParams, 'tableDataParams');
             tableDataParams.forEach((e, i) => {
               let pclist = e.pic.split(",");
@@ -627,15 +627,20 @@ export default {
                   e = "";
                 }
                 const containsAny = proxyList.some(item => e.includes(item));
+                const whiteImgObj = whiteImgList.some(item => e.includes(item));
                 if (e.indexOf("?") === -1) {
                   if (containsAny) {
                     pclist[i] = e ? e + "?width=300&height300" : "";
-                  } else {
+                  } else if(whiteImgObj) {
+                      pclist[i] = e ? e : "";
+                  }else{
                     pclist[i] = e ? e + "?x-oss-process=image/resize,m_pad,w_300,h_300" : "";
                   }
                 } else {
                   if (containsAny) {
                     pclist[i] = e ? e.split("?")[0] + "?width=300&height300" : "";
+                  }else if(whiteImgObj){
+                    pclist[i] = e ? e.split("?")[0] : "";
                   } else {
                     pclist[i] = e ? e.split("?")[0] + "?x-oss-process=image/resize,m_pad,w_300,h_300" : "";
                   }
@@ -777,7 +782,7 @@ export default {
           row.height = 40;
         }else {
           const row = worksheet.getRow((i + 1));
-          row.height = 100;
+          row.height = 40;
         }
 
       }
@@ -792,6 +797,8 @@ export default {
             const prevRow = worksheet.getRow(rowNumber - 1);
             const prevCell = prevRow.getCell(colNumber);
             if(prevCell.value === cells.value){
+              prevRow.ismergum = `${cells.value}798`; // 如果是合并单元格 添加合并标记
+              row.ismergum = `${cells.value}798`; // 如果是合并单元格 添加合并标记
               row._cells.forEach(ue=>{
                 if(mergeColumns.includes(ue._column._key)){
                     let letters = ue._column._key + '_' + (ue.address.match(/[a-zA-Z]+/g).join(''));
@@ -834,6 +841,7 @@ export default {
             let str = letterStr[0];
             let letter = letterStr[letterStr.length - 1]
             if(str === 'pic'){
+              const lensing = [...new Set(arrs)].length; // 重复行数
               let pzxy = us.split('_').pop() + start;
               // let px = us.split('_').pop();
               let cells = worksheet.getCell(pzxy);
@@ -844,8 +852,8 @@ export default {
                   });
                   let rowIndex = cells._column._number;
                   worksheet.addImage(imageId, {
-                    tl: { col: rowIndex  - 0.7, row: start  },
-                    ext: { width: 150, height: 100 },
+                    tl: { col: rowIndex  - 0.7, row: start + (lensing > 4?(0.3 * lensing) : (-0.2 * lensing)) },
+                    ext: { width: 120, height: 80 },
                     editAs: 'oneCell'
                   });
                 }
@@ -885,7 +893,7 @@ export default {
               // console.log(colNumber, rowNumber, 'ct');
               worksheet.addImage(imageId, {
                 tl: { col: colNumber  - 0.7, row: rowNumber - 0.8 },
-                ext: { width: 150, height: 100 },
+                ext: { width: 120, height: 80 },
                 editAs: 'oneCell'
               });
               cell.value = '';
@@ -904,12 +912,16 @@ export default {
           sheetAZ.forEach((us)=>{
             let pxArr = us.split('_');
             let px = us.split('_')[pxArr.length - 1];
-            // console.log(`'${px + start}:${px + ends}'`);
             worksheet.mergeCells(`'${px + start}:${px + ends}'`);
           })
         }
       })
-
+      // 处理合并行时候 高度不设定， 独立行高度适配图片高度
+      worksheet.eachRow((row, rowNumber) => {
+        if(rowNumber > 1 && !row.ismergum){
+          row.height = 80;
+        }
+      })
       // 导出 Excel 文件
       const buffer = await workbook.xlsx.writeBuffer();
       const blob = new Blob([buffer], { type: "application/octet-stream" });
@@ -946,6 +958,7 @@ export default {
         if(url){
           const img = new Image();
           img.crossOrigin = 'anonymous';
+          img.referrerPolicy = 'no-referrer';
           img.onload = () => {
             images[index] = img;
             loadedCount++;
@@ -1068,6 +1081,7 @@ export default {
              if(cellValue){
                const img = new Image();
                img.crossOrigin = 'anonymous';
+               img.referrerPolicy = 'no-referrer';
                img.src = cellValue;
                // document.getElementsByTagName('body')[0].append(img);
                img.onload =  async function() {
