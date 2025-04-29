@@ -1114,10 +1114,6 @@ export default {
           })
          _this.creatExcelOutFile(headData,tableData);
         },3000)
-
-
-
-
       } catch (error) {
         console.error("Error loading workbook:", error);
         _this.$message.error(error);
