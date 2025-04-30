@@ -112,7 +112,7 @@
                   <el-input
                     type="number"
                     step="0.01"
-
+                    :disabled="!(scope.$index != editTplList.length - 1)"
                     v-model="scope.row.end"
                     placeholder="" clearable
                     style="width: 120px;display: inline;"
@@ -133,7 +133,7 @@
             </template>
           </el-table-column>
           <el-table-column
-            label="附加重量 (kg)"
+            label="仓库名称"
             align="center"
             prop="index"
             width="150"
@@ -353,7 +353,7 @@ export default {
       for (let i = 0; i < ls.length - 1; i++) {
         const m1 = ls[i];
         const m2 = ls[i + 1];
-        if (parseFloat(m1.end) > parseFloat(m2.start)) {
+        if (parseFloat(m1.end) > parseFloat(m2.start) && m1.warehouseId === m2.warehouseId) {
           this.msgError("区间不能重叠:" + m1.end + "~" + m2.start);
           return false;
         }
@@ -371,35 +371,14 @@ export default {
     // 新增
     handleAddDetail(index, row) {
       const { end: endNum } = row;
-      this.editTplList.push({
+      const newObj = {
         dealPrice: "0",
         end: "0",
         start: "0",
         warehouseId: 0
-      });
-      if (this.editTplList.length === 2) {
-        return;
-      }
-      for (let i = this.editTplList.length - 1; i > index; i--) {
-        const {
-          start,
-          end,
-          dealPrice
-        } = this.editTplList[i - 1];
-        this.editTplList[i].start = start;
-        this.editTplList[i].end = end;
-        this.editTplList[i].dealPrice = dealPrice;
-      }
-      this.editTplList[index + 1].start = endNum;
-      this.editTplList[index + 1].end = "0";
-      this.editTplList[index + 1].dealPrice = "0";
-      // this.tplList.splice(index + 1, 0, {
-      //   start: 0,
-      //   end: 0,
-      //   price: 0,
-      //   dealPrice: 0,
-      //   overStart: 0
-      // });
+      };
+      this.editTplList.splice(index + 1, 0, newObj);
+
     },
     // 仓库选择
     async handleStoreChange(item){

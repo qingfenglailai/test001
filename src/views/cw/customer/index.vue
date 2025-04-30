@@ -1758,6 +1758,7 @@ export default {
         this.formDate.lessAddBill = this.formDate.lessAddBill + "";
         this.formDate.packMethod = this.formDate.packMethod + "";
         this.formDate.shippingConfigs = this.formDate.shippingConfigs || [];
+        this.formDate.foreignShipMethod = this.formDate.foreignShipMethod + '';
         if (this.formDate.level == 0) {
           this.formDate.level = "";
         }

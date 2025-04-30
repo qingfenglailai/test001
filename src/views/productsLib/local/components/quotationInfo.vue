@@ -10,15 +10,6 @@
     <div class="section-content">
       <el-row :gutter="24">
         <el-col :span="12">
-          <el-form-item label="采购属性" prop="purchaseType">
-            <el-select v-model="formData.purchaseType" class="select" @change="handleCgPurType">
-              <el-option value="O" label="按单采购"></el-option>
-              <el-option value="P" label="备货"></el-option>
-              <el-option value="S" label="客户自购"></el-option>
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
           <el-form-item :label="`国内直发打包费(${currency})`" prop="packageFee" label-width="150px">
             <InputNumber
               size="small"
@@ -26,12 +17,21 @@
             ></InputNumber>
           </el-form-item>
         </el-col>
-        <el-col :span="24">
+        <el-col :span="12">
           <el-form-item :label="`海外仓打包费(${currency})`" prop="packageFee" label-width="150px">
             <InputNumber
               size="small"
-              v-model="formData.overseaWarehousePackageFee"
+              v-model="formData.foreignPackageFee"
             ></InputNumber>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="采购属性" prop="purchaseType">
+            <el-select v-model="formData.purchaseType" class="select" @change="handleCgPurType">
+              <el-option value="O" label="按单采购"></el-option>
+              <el-option value="P" label="备货"></el-option>
+              <el-option value="S" label="客户自购"></el-option>
+            </el-select>
           </el-form-item>
         </el-col>
 
