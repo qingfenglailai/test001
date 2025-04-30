@@ -105,6 +105,14 @@ export function shipTplV3Calc(data) {
   });
 }
 
+export function shipTplV3CalcWithCurrency(data) {
+  return request({
+    url: "/system/shipTplV3/calcWithCurrency",
+    method: "post",
+    data
+  });
+}
+
 export function shipTplV3GetWorkCalcId(id) {
   return request({
     url: "/system/shipTplV3/getCalcId/" + id,
@@ -176,9 +184,9 @@ export function exportTemplateTpl(type) {
   });
 }
 
-export function getShipTplV3BySmCode(smCode) {
+export function getShipTplV3BySmCode(fixedPriceId, smCode) {
   return request({
-    url: "/system/shipTplV3/getTpl?smCode="+smCode,
+    url: "/system/shipTplV3/getTpl?smCode="+smCode + '&fixedPriceId=' + fixedPriceId,
     method: "get"
   });
 }
