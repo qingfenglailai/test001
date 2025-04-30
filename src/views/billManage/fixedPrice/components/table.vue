@@ -231,40 +231,35 @@
       <el-table-column label="运费" align="center" width="220">
         <template slot-scope="scope">
           <div>
+            <!-- 编辑状态 -->
             <div v-if="scope.row.isEditing">
               <el-input size="mini" style="width: 80px;" v-model="editInfo.shippingCost"
               type="number" @input="updateShippingCostProfitRate(scope.row)"></el-input>
               <!-- 运费试算 * (1 + 利润率 %) / 汇率 ) -->
               <p class="pd0-mg0">{{ editInfo.shipCalc }} * (1 + {{ editInfo.shippingCostProfit }} %) /
-              {{ scope.row.rate }}</p>
-              <!-- <p>
-                利润率：
-                <el-input v-if="scope.row.isEditing" size="mini" style="width: 80px;text-align: center!important;"
-                  v-model="editInfo.shippingCostProfit" type="number" @input="updateShippingCost(scope.row)"
-                  @blur="updateShippingCost(scope.row)"></el-input>
-                <span v-else>{{ scope.row.shippingCostProfit }}</span>
-                <span>%</span>
-              </p> -->
+              {{ editInfo.rate }}</p>
               <p class="pd0-mg0">
-                汇率：{{ scope.row.rate }}
+                汇率：{{ editInfo.rate }}
               </p>
             </div>
+            <!-- 显示状态 -->
             <div v-else>
               <p class="pd0-mg0">{{ scope.row.shippingCost }}
                 <span class="afterChange" v-if="scope.row.shippingCostChange!=null && scope.row.shippingCost != scope.row.shippingCostChange">改为：{{ scope.row.shippingCostChange }}</span></p>
               <p v-if="scope.row.shippingCostChange==null" class="pd0-mg0">
-                {{ scope.row.shippingCostCalc }} * (1 + {{ (scope.row.shippingCostProfit == null ? 'NULL':scope.row.shippingCostProfit) }} %) / {{ scope.row.rate }}
+                {{ scope.row.shippingCostCalc }} * (1 + {{ (scope.row.shippingCostProfit == null ? 'NULL':scope.row.shippingCostProfit) }} %)
+                / 
+                <span v-if="scope.row.rateChange!=null && scope.row.rate != scope.row.rateChange">{{ scope.row.rateChange }}</span>
+                <span v-else> {{ scope.row.rate }}</span>
               </p>
               <p v-if="scope.row.shippingCostChange!=null" class="pd0-mg0">
-                {{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfitChange==null?(scope.row.shippingCostProfit == null ? 'NULL':scope.row.shippingCostProfit):(scope.row.shippingCostProfitChange==null?'NULL':scope.row.shippingCostProfitChange) }} %) / {{ scope.row.rate }}
+                {{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfitChange==null?(scope.row.shippingCostProfit == null ? 'NULL':scope.row.shippingCostProfit):(scope.row.shippingCostProfitChange==null?'NULL':scope.row.shippingCostProfitChange) }} %) /
+                <span v-if="scope.row.rateChange!=null && scope.row.rate != scope.row.rateChange">{{ scope.row.rateChange }}</span>
+                <span v-else> {{ scope.row.rate }}</span>
               </p>
-              <!-- <p>
-                利润率：
-                <span>{{ scope.row.shippingCostProfit }} %
-                  <span class="afterChange" v-if="scope.row.shippingCostProfitChange!=null"> 改为：{{ scope.row.shippingCostProfitChange }} %</span></span>
-              </p> -->
               <p class="pd0-mg0">
-                汇率：{{ scope.row.rate }}
+                <span>汇率：{{ scope.row.rate }}</span>
+                <span class="afterChange" v-if="scope.row.rateChange!=null && scope.row.rate != scope.row.rateChange">改为：{{ scope.row.rateChange }}</span>
               </p>
             </div>
           </div>
@@ -277,7 +272,7 @@
                   @blur="updateShippingCost(scope.row)"></el-input>
                 <span v-else>{{ (scope.row.shippingCostProfit == null ? 'NULL':scope.row.shippingCostProfit) }}</span>
                 <span>%</span>
-          <span class="afterChange" v-if="scope.row.shippingCostProfitChange!=null"> 改为：{{ scope.row.shippingCostProfitChange }} %</span>
+          <span class="afterChange" v-if="!scope.row.isEditing && scope.row.shippingCostProfitChange!=null"> 改为：{{ scope.row.shippingCostProfitChange }} %</span>
         </template>
       </el-table-column>
       <el-table-column label="总费用" align="center" width="140" prop="totalCost">
@@ -471,7 +466,9 @@ export default {
         tax: null,
         shippingCost: null,
         shippingCostProfit: null,
-        shipCalc: null
+        shipCalc: null,
+        rate: null,
+        tplCurrency: null,
       },
       searchParams: {},
       costStatus: "1",
@@ -593,18 +590,22 @@ export default {
         return '已失效';
       },
     tplChange(row, item) {
-
-      // console.log(row,item)
+      var that = this;
+      // console.log(row,item,this.editRow)
+      this.editInfo.rate = item.rate;
+      this.editInfo.tplCurrency = item.currency;
       shipTplV3Calc({
         countryCode: row.countryCode,
         region: '',
         zip: row.zipArea,
         weight: row.weight,
-        tplId: row.shipTplId
+        tplId: item.id
       }).then(response => {
         row.shippingCostCalc = response.data;
+        this.editInfo.shipCalc = response.data;
         row.dtBegin = item.dtBegin;
         row.dtEnd = item.dtEnd;
+        that.updateShippingCost(row);
       });
     },
     updateShippingCostProfitRate(row) {
@@ -614,7 +615,7 @@ export default {
         return;
       }
       let shippingCostProfit = parseFloat(this.editInfo.shippingCost);
-      shippingCostProfit = calculate.multiply(shippingCostProfit, parseFloat(row.rate));
+      shippingCostProfit = calculate.multiply(shippingCostProfit, parseFloat(this.editInfo.rate));
       shippingCostProfit = calculate.multiply(shippingCostProfit, 100);
       shippingCostProfit = calculate.divide(shippingCostProfit, parseFloat(calc));
 
@@ -628,7 +629,7 @@ export default {
       // debugger;
       // let shippingCost = parseFloat(row.shippingCostCalc) * (parseFloat(row.shippingCostProfit) + 100) * parseFloat(row.rate) / 100;
       let shippingCost = calculate.multiply(parseFloat(calc), (parseFloat(this.editInfo.shippingCostProfit) + 100));
-      shippingCost = calculate.divide(shippingCost, parseFloat(row.rate));
+      shippingCost = calculate.divide(shippingCost, parseFloat(this.editInfo.rate));
       shippingCost = calculate.divide(shippingCost, 100);
       row.shippingCost = shippingCost.toFixed(2);
       this.editInfo.shippingCost = shippingCost.toFixed(2);
@@ -1461,9 +1462,9 @@ export default {
           return total.toFixed(2)
       }
     },
-    async getAllTpl(smCode) {
+    async getAllTpl(id, smCode) {
       this.importTplList = [];
-      getShipTplV3BySmCode(smCode).then(response => {
+      getShipTplV3BySmCode(id, smCode).then(response => {
         this.importTplList = response.data;
       });
     },
@@ -1492,7 +1493,9 @@ export default {
         stepCost: this.editInfo.stepCost, // 续件费
         shippingCost: this.editInfo.shippingCost,
         shippingCostProfit: this.editInfo.shippingCostProfit,
-        tax: this.editInfo.tax
+        tax: this.editInfo.tax,
+        rate: this.editInfo.rate,
+        tplCurrency: this.editInfo.tplCurrency
       };
       systemFixedPriceChangeFee(dt).then(resp => {
         this.$message.success("保存成功！");
@@ -1503,29 +1506,39 @@ export default {
       });
     },
     cancelSaveChangeRow(row) {
+      if(this.editRow!=null && this.editRow != ''){
+        let beforeV = this.editRow;
+        row.rate = beforeV.rate;
+        row.shippingCost = beforeV.shippingCost;
+        row.shippingCostCalc = beforeV.shippingCostCalc;
+        row.shippingCostProfit = beforeV.shippingCostProfit;
+      }
       row.isEditing = false;
+      this.editRow = null;
     },
     async editChangeRow(row) {
-      if(this.editRow!=null){
+      if(this.editRow!=null && this.editRow != ''){
         this.cancelSaveChangeRow(this.editRow)
       }
-      this.editRow = row;
-      await this.getAllTpl(row.smCode);
+      this.editRow = this._.cloneDeep(row);
+      await this.getAllTpl(row.id, row.smCode);
       row.isEditing = true;
       if (row.shipTplChangeId!=null && row.shipTplChangeId != 0) {
         this.editInfo.shipTplId = row.shipTplChangeId;
       } else {
         this.editInfo.shipTplId = row.shipTplId;
       }
-        this.editInfo.productCost = row.productCostChange != null?row.productCostChange:row.productCost;
-        this.editInfo.packingCost =row.packingCostChange != null? row.packingCostChange: row.packingCost;
-        this.editInfo.customizedCost =row.customizedCostChange != null? row.customizedCostChange: row.customizedCost;
-        this.editInfo.operateCost =row.operateCostChange != null? row.operateCostChange: row.operateCost;
-        this.editInfo.stepCost =row.stepCostChange != null? row.stepCostChange: row.stepCost;
-        this.editInfo.tax = row.taxChange != null? row.taxChange: row.tax;
-        this.editInfo.shippingCost = row.shippingCostChange != null? row.shippingCostChange: row.shippingCost;
-        this.editInfo.shippingCostProfit = row.shippingCostProfitChange != null? row.shippingCostProfitChange: row.shippingCostProfit;
-        this.editInfo.shipCalc = row.costStatus == 0? row.shippingCostCalcChange: row.shippingCostCalc;
+      this.editInfo.productCost = row.productCostChange != null?row.productCostChange:row.productCost;
+      this.editInfo.packingCost =row.packingCostChange != null? row.packingCostChange: row.packingCost;
+      this.editInfo.customizedCost =row.customizedCostChange != null? row.customizedCostChange: row.customizedCost;
+      this.editInfo.tax = row.taxChange != null? row.taxChange: row.tax;
+      this.editInfo.shippingCost = row.shippingCostChange != null? row.shippingCostChange: row.shippingCost;
+      this.editInfo.shippingCostProfit = row.shippingCostProfitChange != null? row.shippingCostProfitChange: row.shippingCostProfit;
+      this.editInfo.shipCalc = row.costStatus == 0? row.shippingCostCalcChange: row.shippingCostCalc;
+      this.editInfo.rate = row.costStatus == 0? row.rateChange: row.rate;
+      this.editInfo.tplCurrency = row.costStatus == 0? row.tplCurrencyChange: row.tplCurrency;
+      this.editInfo.operateCost =row.operateCostChange != null? row.operateCostChange: row.operateCost;
+      this.editInfo.stepCost =row.stepCostChange != null? row.stepCostChange: row.stepCost;
     },
     importRefreshSearch(flag){
       console.log('importRefreshSearch', flag)

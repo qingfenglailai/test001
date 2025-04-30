@@ -28,8 +28,8 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
+        <el-row :gutter="0">
+          <el-col :span="8">
             <el-form-item label="计费方式" prop="tplType">
               <el-radio-group v-model="formDate.tplType">
                 <el-radio @click.native="changeTpl" v-for="item in typeList" :disabled="formDate.id != 0" :key="item.id"
@@ -37,6 +37,29 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
+          <el-col :span="8">
+            <el-form-item
+              class="custom-form-item"
+              label="币种"
+              prop="currency"
+            >
+              <el-select
+                v-model="formDate.currency"
+                placeholder="请选择币种"
+                size="small"
+                clearable
+              >
+                <el-option
+                  v-for="item in currencyList"
+                  :key="item"
+                  :label="item"
+                  :value="item"
+                >
+                </el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8"></el-col>
         </el-row>
         <el-row :gutter="20">
           <el-col :span="24">
@@ -135,6 +158,7 @@ import {
   shipTplV3Edit,
   bind, copy, getshipRuleTplV3, shipTplV3Calc
 } from "@/api/freight/shippingv3.js";
+import { listDistinctCode } from "@/api/freight/exchangeRate.js";
 
 import SelCountry from "@/views/freight/shiptplv3/SelCountry.vue";
 
@@ -189,6 +213,9 @@ export default {
           { required: true, message: "名称不能为空", trigger: "blur" },
           { min: 1, max: 50, message: '长度在 1 到 50 个字符', trigger: 'blur' }
         ],
+        currency:[
+          { required: true, message: "币种不能为空", trigger: "blur" },
+        ]
       },
       // 表格数据
       customerList: [],
@@ -231,8 +258,16 @@ export default {
     };
   },
   created() {
+    this.getCurrencyList()
   },
   methods: {
+    async getCurrencyList() {
+      const { data } = await listDistinctCode();
+      this.currencyList = data.map(item => {
+        // item.edit = false;
+        return item;
+      });
+    },
     changeTpl() {
       if (this.formDate.id > 0) {
         return;
