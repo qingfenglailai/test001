@@ -409,7 +409,7 @@ export default {
           }else {
             row.Shipping_Channel="";
           }
-        }else if(row.Shipping_Channel.result){
+        }else if(row.Shipping_Channel && row.Shipping_Channel.result){
           row.Shipping_Channel = row.Shipping_Channel.result.split('\n')[0].match(/\((.*?)\)/)?row.Shipping_Channel.result.split('\n')[0].match(/\((.*?)\)/)[1]: row.Shipping_Channel.result.split('\n')[0];
         }else {
           if(row.Shipping_Channel){

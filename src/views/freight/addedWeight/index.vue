@@ -35,7 +35,7 @@
               }}
             </div>
             <div style="float: left;width: 100px;">
-              <span v-show="scope.$index != tplList.length - 1">
+              <span>
                 {{ scope.row.end }}
               </span>
             </div>
@@ -49,11 +49,15 @@
         prop="dealPrice"
       />
       <el-table-column
-        label="仓库"
+        label="Location"
         align="center"
         width="240"
-        prop="warehouseName"
-      />
+        prop="location"
+      >
+        <template slot-scope="scope">
+          <span>{{ getDictLabel(scope.row.location, storeList, 'dictValue', 'dictLabel') }}</span>
+        </template>
+      </el-table-column>
     </el-table>
 
     <!-- 添加或修改运费模板对话框 -->
@@ -67,7 +71,7 @@
 <!--      <div class="storboxmodel">-->
 <!--        仓库：-->
 <!--        <el-select-->
-<!--          v-model="warehouseId"-->
+<!--          v-model="location"-->
 <!--          placeholder="请选择仓库"-->
 <!--          clearable-->
 <!--          filterable-->
@@ -81,21 +85,21 @@
       <el-form ref="form" :model="form" label-width="80px">
         <el-table class="mb8" :data="editTplList">
           <el-table-column
-            label="仓库名称"
+            label="Location"
             align="center"
             prop="index"
             width="150"
           >
             <template slot-scope="scope">
               <el-select
-                v-model="scope.row.warehouseId"
-                placeholder="请选择仓库"
+                v-model="scope.row.location"
+                placeholder="请选择Location"
                 clearable
                 filterable
                 size="small">
                 <el-option
                   v-for="(item,index) in storeList" :key="index"
-                  :label="item.wmsName" :value="item.wmsId" />
+                  :label="item.dictLabel" :value="item.dictValue" />
               </el-select>
             </template>
           </el-table-column>
@@ -131,7 +135,6 @@
                   <el-input
                     type="number"
                     step="0.01"
-                    :disabled="!(scope.$index != editTplList.length - 1)"
                     v-model="scope.row.end"
                     placeholder="" clearable
                     style="width: 120px;display: inline;"
@@ -156,7 +159,6 @@
               <el-row :gutter="10">
                 <el-col :span="1.5">
                   <el-button
-                    v-show='(scope.$index < editTplList.length-1) || (editTplList.length == 1)'
                     type="primary"
                     icon="el-icon-plus"
                     size="mini"
@@ -166,11 +168,6 @@
                 </el-col>
                 <el-col :span="1.5">
                   <el-button
-                    v-show="
-                      !(
-                        (scope.$index === 0 && editTplList.length === 2)
-                      )
-                    "
                     type="danger"
                     icon="el-icon-delete"
                     size="mini"
@@ -225,8 +222,8 @@ export default {
       form: {},
       isShow: false,
       open: false,
-      warehouseId: 0,
-      warehouseId_clone: 0,
+      location: 'CN',
+      location_clone: 'CN',
       storeList: [], // 仓库列表
       isInterVal: {
         flg: true,
@@ -236,7 +233,7 @@ export default {
     };
   },
   created() {
-    this.getStorList();
+    this.getDictData();
     this.getList();
   },
   methods: {
@@ -273,7 +270,7 @@ export default {
       }
       this.open = true;
       //  let editList = this.tplList.filter((e, i) => {
-      //   return e.warehouseId === 0;
+      //   return e.location === 0;
       // })
       // this.isInterVal.dpCloneData = structuredClone(editList);
 
@@ -312,9 +309,6 @@ export default {
           return;
         }
         // this.handleDetemineEdit(this.isInterVal.dpCloneData, this.editTplList);
-        obj.items.forEach(e=>{
-          e.warehouseName = this.getDictLabel(e.warehouseId, this.storeList, 'wmsId', 'wmsName');
-        })
         await addedweightUpdate(obj);
         this.loadingBtn = false;
         this.msgSuccess("修改成功");
@@ -352,12 +346,12 @@ export default {
         const m1 = ls[i];
         const m2 = ls[i + 1];
         // 同一个仓库时 上一条的开始和结束值都不能与下面的重复
-        if (m1.warehouseId === m2.warehouseId) {
+        if (m1.location === m2.location) {
           if(parseFloat(m1.start) >= parseFloat(m2.start) && parseFloat(m1.start) < parseFloat(m2.end)){
             this.msgError("区间不能重叠:" + m2.start + "~" + m2.end);
             return false;
           }
-          if(parseFloat(m1.end) >= parseFloat(m2.start) && parseFloat(m1.start) < parseFloat(m2.end)){
+          if(parseFloat(m1.end) > parseFloat(m2.start) && parseFloat(m1.start) <= parseFloat(m2.end)){
             this.msgError("区间不能重叠:" + m2.start + "~" + m2.end);
             return false;
           }
@@ -380,7 +374,7 @@ export default {
       //   dealPrice: "0",
       //   end: "0",
       //   start: "0",
-      //   warehouseId: 0
+      //   location: 0
       // });
       // this.editTplList.splice(index + 1, 0, newObj);
 
@@ -388,7 +382,7 @@ export default {
         dealPrice: "0",
         end: "0",
         start: "0",
-        warehouseId: 0
+        location: 'CN'
       });
       if (this.editTplList.length === 2) {
         return;
@@ -398,20 +392,17 @@ export default {
           start,
           end,
           dealPrice,
-          warehouseId,
-          warehouseName,
+          location
         } = this.editTplList[i - 1];
         this.editTplList[i].start = start;
         this.editTplList[i].end = end;
         this.editTplList[i].dealPrice = dealPrice;
-        this.editTplList[i].warehouseId = warehouseId;
-        this.editTplList[i].warehouseName = warehouseName;
+        this.editTplList[i].location = location;
       }
       this.editTplList[index + 1].start = row.end;
       this.editTplList[index + 1].end = "0";
       this.editTplList[index + 1].dealPrice = "0";
-      this.editTplList[index + 1].warehouseId = warehouseId;
-      this.editTplList[index + 1].warehouseName = "";
+      this.editTplList[index + 1].location = row.location;
 
 
     },
@@ -419,21 +410,21 @@ export default {
     async handleStoreChange(item){
       let abc = await this.handleDetemineEdit(this.isInterVal.dpCloneData, this.editTplList);
       if(!abc){
-        this.warehouseId = this.warehouseId_clone;
+        this.location = this.location_clone;
         return
       }
 
       this.editTplList = this.tplList.filter((e, i) => {
-        return e.warehouseId === item;
+        return e.location === item;
       })
       this.isInterVal.dpCloneData = structuredClone(this.editTplList);
-      this.warehouseId_clone = item;
+      this.location_clone = item;
     },
     // 添加区间输入判断
     handleJudgeInput(val,direction, item, index) {
       let stlList = [];
       this.editTplList.forEach((e,infxs)=>{
-        if(e.warehouseId === item.warehouseId && infxs != index){
+        if(e.location === item.location && infxs != index){
           stlList.push(e)
         }
       })
@@ -497,7 +488,12 @@ export default {
       // }
       // this.isInterVal.flg = true;
     },
-
+    //getlaction字典
+    getDictData(){
+      this.getDicts("location_type").then(res => {
+        this.storeList = res.data;
+      });
+    },
     // 获取仓库列表
     getStorList(){
       getWareHouseFromJu().then(res=>{
