@@ -83,6 +83,7 @@
           :input-value="queryParams.productUrl1688"
           @inputInfo="getInputInfo"
           @imgSrcHandle="getImgBySearch"
+          @clearImg = "clearImgHandle"
           :placeholder="'请输入1688商品链接'"
           :is-clearable="true"
           :size="'small'"
@@ -2055,6 +2056,11 @@ export default {
     // 1688input   imag
     getImgBySearch(info) {
       this.queryParams.image = info.file;
+    },
+    clearImgHandle(info) {
+      console.log(info,'这是一道难题');
+      
+      this.queryParams.image = info;
     },
     getInputInfo(info) {
       this.queryParams.productUrl1688 = info;
