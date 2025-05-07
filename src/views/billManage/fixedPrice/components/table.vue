@@ -51,16 +51,16 @@
       <el-table-column label="客户" prop="cusName" min-width="140px" show-overflow-tooltip>
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.cusName }}</p>
-<!--          <el-popover-->
-<!--            placement="top-start"-->
-<!--            popper-class="poperbox"-->
-<!--            trigger="hover"-->
-<!--            @show="handleHoverPopver(scope.row)">-->
-<!--            <template #default>-->
-<!--              {{ popoverContent  }}-->
-<!--            </template>-->
-<!--            <el-button type="text" slot="reference">采购备注</el-button>-->
-<!--          </el-popover>-->
+          <el-popover
+            placement="top-start"
+            popper-class="poperbox"
+            trigger="hover"
+            @show="handleHoverPopver(scope.row)">
+            <template #default>
+              {{ popoverContent  }}
+            </template>
+            <el-button type="text" slot="reference">采购备注</el-button>
+          </el-popover>
         </template>
       </el-table-column>
       <el-table-column label="客户平均利润率" align="center" prop="totalCost" width="140">
@@ -652,57 +652,57 @@ export default {
       }
 
 
-      this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
-        type: "warning"
-      })
-        .then(() => {
-          this.batchConfirmLoading = true;
-          systemFixedPriceBatchConfirm({ids:this.ids, cusIds: cusIds, query: sc}).then(resp => {
-            this.$message.success("确认成功！");
-            this.search(this.searchCondition);
-          }).finally(() => {
-            this.batchConfirmLoading = false;
-          });
-        });
+      // this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
+      //   confirmButtonText: "确定",
+      //   cancelButtonText: "取消",
+      //   type: "warning"
+      // })
+      //   .then(() => {
+      //     this.batchConfirmLoading = true;
+      //     systemFixedPriceBatchConfirm({ids:this.ids, cusIds: cusIds, query: sc}).then(resp => {
+      //       this.$message.success("确认成功！");
+      //       this.search(this.searchCondition);
+      //     }).finally(() => {
+      //       this.batchConfirmLoading = false;
+      //     });
+      //   });
 
       // 确认一口价时，检测到一口价有采购报价的一口价时（一口价中有采购编号）
       // 如果走检索条件判断 需要通过接口查询返回结果判断是否显示弹框
-      // getCheckExistQuotation({ids:this.ids, cusIds: cusIds, query: sc}).then(res=>{
-      //   if(res.data){
-      //     this.confirmModelInfo.show = true;
-      //     let cusIdsList = [];
-      //     if(sc.cusIds && sc.cusIds.length > 0){
-      //       cusIdsList = sc.cusIds;
-      //     }
-      //     if(this.selected.length > 0){
-      //       this.selected.forEach((item)=>{
-      //         cusIdsList.push(item.cusId);
-      //       })
-      //     }
-      //     this.cusUserInfoById = [...new Set(cusIdsList)];
-      //   }else {
-      //     this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
-      //       confirmButtonText: "确定",
-      //       cancelButtonText: "取消",
-      //       type: "warning"
-      //     })
-      //       .then(() => {
-      //         this.batchConfirmLoading = true;
-      //         systemFixedPriceBatchConfirm({
-      //           ids:this.ids,
-      //           cusIds: this.cusUserInfoById,
-      //           query: sc
-      //         }).then(resp => {
-      //           this.$message.success("确认成功！");
-      //           this.search(this.searchCondition);
-      //         }).finally(() => {
-      //           this.batchConfirmLoading = false;
-      //         });
-      //       });
-      //   }
-      // })
+      getCheckExistQuotation({ids:this.ids, cusIds: cusIds, query: sc}).then(res=>{
+        if(res.data){
+          this.confirmModelInfo.show = true;
+          let cusIdsList = [];
+          if(sc.cusIds && sc.cusIds.length > 0){
+            cusIdsList = sc.cusIds;
+          }
+          if(this.selected.length > 0){
+            this.selected.forEach((item)=>{
+              cusIdsList.push(item.cusId);
+            })
+          }
+          this.cusUserInfoById = [...new Set(cusIdsList)];
+        }else {
+          this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
+            confirmButtonText: "确定",
+            cancelButtonText: "取消",
+            type: "warning"
+          })
+            .then(() => {
+              this.batchConfirmLoading = true;
+              systemFixedPriceBatchConfirm({
+                ids:this.ids,
+                cusIds: this.cusUserInfoById,
+                query: sc
+              }).then(resp => {
+                this.$message.success("确认成功！");
+                this.search(this.searchCondition);
+              }).finally(() => {
+                this.batchConfirmLoading = false;
+              });
+            });
+        }
+      })
 
     },
     batchReCalc(){

@@ -212,7 +212,7 @@ export default {
           const worksheet = workbook.getWorksheet(_this.bjdModelInfo.sheetList[0].code); // 获取第一个工作表
           let cellA4Value = '';
           if(typeof worksheet.getCell("A4").value  != "object"){
-            cellA4Value = worksheet.getCell("A4").value.match(/\((.*?)\)/)[1]; // 获取指定单元格数据
+            cellA4Value = worksheet.getCell("A4").value.match(/[(（](.*?)[)）]/)[1]; // 获取指定单元格数据
           }else {
             let str = worksheet.getCell("A4").value.richText.map(e=> e.text).join('');
             cellA4Value = str.match(/[(（](.*?)[)）]/)[1]; // 获取指定单元格数据
@@ -451,13 +451,14 @@ export default {
 
         // 数据基础格式为f5 \n (（3-12 workdays）)
         if(typeof row.Shipping_Channel != 'object'){
+          const rsl = /\n|\s/;
           if(row.Shipping_Channel){
-            row.Shipping_Channel = row.Shipping_Channel.split('\n')[0].match(/\((.*?)\)/)?row.Shipping_Channel.split('\n')[0].match(/\((.*?)\)/)[1]: row.Shipping_Channel.split('\n')[0];
+            row.Shipping_Channel = row.Shipping_Channel.split(rsl)[0].match(/\((.*?)\)/)?row.Shipping_Channel.split(rsl)[0].match(/\((.*?)\)/)[1]: row.Shipping_Channel.split(rsl)[0];
           }else {
             row.Shipping_Channel="";
           }
         }else if(row.Shipping_Channel && row.Shipping_Channel.result){
-          row.Shipping_Channel = row.Shipping_Channel.result.split('\n')[0].match(/\((.*?)\)/)?row.Shipping_Channel.result.split('\n')[0].match(/\((.*?)\)/)[1]: row.Shipping_Channel.result.split('\n')[0];
+          row.Shipping_Channel = row.Shipping_Channel.result.split(rsl)[0].match(/\((.*?)\)/)?row.Shipping_Channel.result.split(rsl)[0].match(/\((.*?)\)/)[1]: row.Shipping_Channel.result.split(rsl)[0];
         }else {
           if(row.Shipping_Channel){
             row.Shipping_Channel = row.Shipping_Channel.richText.map(e=> e.text.replace(/\s+/g, '\n')).join('');

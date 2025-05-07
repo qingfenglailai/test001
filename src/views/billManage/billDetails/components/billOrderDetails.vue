@@ -365,13 +365,13 @@
           @click="recalculateSelectedOrders"
           >手动重算费用</el-button
         >
-        <el-button
-          type="primary"
-          plain
-          size="mini"
-          @click="syncOrdersDialogData.show = true"
-          >手动同步订单</el-button
-        >
+<!--        <el-button-->
+<!--          type="primary"-->
+<!--          plain-->
+<!--          size="mini"-->
+<!--          @click="syncOrdersDialogData.show = true"-->
+<!--          >手动同步订单</el-button-->
+<!--        >-->
         <el-button type="primary" plain size="mini" @click="updateOrder"
           >按单号拉取订单</el-button
         >
@@ -429,7 +429,7 @@
       >
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.cusCode }}</p>
-<!--          <p class="pd0-mg0">
+          <p class="pd0-mg0">
             <el-popover
               placement="top-start"
               popper-class="poperbox"
@@ -441,7 +441,7 @@
               </template>
               <el-button type="text" slot="reference">采购备注</el-button>
             </el-popover>
-          </p>-->
+          </p>
         </template>
       </el-table-column>
       <el-table-column
