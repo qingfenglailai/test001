@@ -99,6 +99,7 @@ export default {
       this.priviewImgInfo.srcList = [];
       this.priviewImgInfo.url = "";
       this.fileList = [];
+      this.$emit("clearImg", '');
     },
     handleChange(file, fileList) {
       let _this = this;
