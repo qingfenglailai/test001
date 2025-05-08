@@ -328,7 +328,7 @@
         <template slot-scope="scope">
           <span>{{ scope.row.merchantCode }}</span
           ><br />
-          <span style="color: #409eff">{{ scope.row.storeCodeName }}</span>
+          <span>{{ scope.row.storeCodeName }}</span>
         </template>
       </el-table-column>
       <el-table-column label="售后类型" align="center" prop="type" width="100">
