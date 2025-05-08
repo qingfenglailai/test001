@@ -718,7 +718,61 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
+
+          <el-col :span="12">
+            <el-form-item
+              class="custom-form-item"
+              label="海外仓操作费"
+              prop="foreignOpFee"
+            >
+              <el-input
+                type="number"
+                v-model="formDate.foreignOpFee"
+                size="small"
+                placeholder="请输入海外仓操作费"
+              >
+                <template slot="append">USD</template>
+              </el-input>
+            </el-form-item>
+          </el-col>
         </el-row>
+
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item
+              class="custom-form-item"
+              prop="foreignStepFunc"
+              label-width="150px"
+            >
+              <template #label>
+                <span>海外仓续件费算法
+                  <el-tooltip class="item" effect="dark" content="N为剔除包材后的订单商品SKU数量">
+                     <i class="el-icon-question tficon"></i>
+                  </el-tooltip>
+                </span>
+              </template>
+              <el-input
+                v-model="formDate.foreignStepFunc"
+                size="small"
+                placeholder="请输入海外仓续件费算法"
+              >
+              </el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item
+              label="海外仓运费算法"
+              prop="foreignShipMethod"
+              label-width="150px"
+            >
+              <el-radio-group v-model="formDate.foreignShipMethod">
+                <el-radio v-for="(item,index) in warhouseFreightAlgList" :key="index"
+                  :label="item.dictValue">{{ item.dictLabel }}</el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
 
         <!--        <el-row :gutter="20">-->
 
@@ -850,6 +904,26 @@
             </el-form-item>
           </el-col>
         </el-row>
+
+        <el-row :gutter="20">
+          <el-col :span="24">
+            <el-form-item
+              class="custom-form-item"
+              prop="billRemark"
+              label="客户账单备注"
+            >
+              <el-input
+                v-model="formDate.billRemark"
+                size="small"  type="textarea"
+                maxlength="500"
+                show-word-limit
+                placeholder="请输入客户账单备注"
+              >
+              </el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
         <p class="dividerTitClass">
           <span class="blueIcon"></span>
           转介绍客户
@@ -1230,6 +1304,11 @@ export default {
         perProfit: "", //综合利润率
         isProductCostShowInBillOrder: false,
         packingExclude: true,
+
+        foreignOpFee: 0.41, //海外仓储费
+        foreignStepFunc: 'N-1', //海外仓储费
+        foreignShipMethod: '0',
+        billRemark:''
       },
       levelList: [
         { id: 0, name: "新客户" },
@@ -1283,6 +1362,7 @@ export default {
       manQualityId: [],
       countryRateList: [], // 国家利润率
 
+      warhouseFreightAlgList: [], // 仓库运费算法option
       parentTableItem: null, //
       merchantOptions: []
     };
@@ -1292,6 +1372,7 @@ export default {
     this.getMerchantOptions();
     this.getListCountry(); // 获取国家列表
     this.listShippingMethod(); // 获取国家列表
+    this.getDictData();
   },
   methods: {
     // 国家全选
@@ -1677,6 +1758,7 @@ export default {
         this.formDate.lessAddBill = this.formDate.lessAddBill + "";
         this.formDate.packMethod = this.formDate.packMethod + "";
         this.formDate.shippingConfigs = this.formDate.shippingConfigs || [];
+        this.formDate.foreignShipMethod = this.formDate.foreignShipMethod + '';
         if (this.formDate.level == 0) {
           this.formDate.level = "";
         }
@@ -1726,6 +1808,11 @@ export default {
         perProfit: "",
         isProductCostShowInBillOrder: false,
         packingExclude: true,
+
+        foreignOpFee: 0.41, //海外仓储费
+        foreignStepFunc: 'N-1', //海外仓储费
+        foreignShipMethod: '0',
+        billRemark: '', // 客户账单备注
       };
       this.manBusId = [];
       this.manBusAssistantId = [];
@@ -1787,6 +1874,14 @@ export default {
         this.channelOptions = response.data || [];
         this.financialBillingOptions = response.data || [];
       });
+    },
+    // 获取字典项
+    getDictData(){
+      // 海外仓算法
+      this.getDicts("warhouse_freight_alg").then(response => {
+        this.warhouseFreightAlgList = response.data || [];
+      })
+
     },
     // 表格头部和单元格样式
     headerCellClassName({ row, column, rowIndex, columnIndex }) {
@@ -1911,5 +2006,8 @@ export default {
   ::v-deep .el-divider {
     margin: 8px 0 !important;
   }
+}
+.tficon{
+  font-size: 13px;
 }
 </style>

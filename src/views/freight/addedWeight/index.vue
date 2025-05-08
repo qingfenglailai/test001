@@ -35,7 +35,7 @@
               }}
             </div>
             <div style="float: left;width: 100px;">
-              <span v-show="scope.$index != tplList.length - 1">
+              <span>
                 {{ scope.row.end }}
               </span>
             </div>
@@ -49,11 +49,15 @@
         prop="dealPrice"
       />
       <el-table-column
-        label="仓库"
+        label="Location"
         align="center"
         width="240"
-        prop="warehouseName"
-      />
+        prop="location"
+      >
+        <template slot-scope="scope">
+          <span>{{ getDictLabel(scope.row.location, storeList, 'dictValue', 'dictLabel') }}</span>
+        </template>
+      </el-table-column>
     </el-table>
 
     <!-- 添加或修改运费模板对话框 -->
@@ -67,7 +71,7 @@
 <!--      <div class="storboxmodel">-->
 <!--        仓库：-->
 <!--        <el-select-->
-<!--          v-model="warehouseId"-->
+<!--          v-model="location"-->
 <!--          placeholder="请选择仓库"-->
 <!--          clearable-->
 <!--          filterable-->
@@ -80,6 +84,25 @@
 <!--      </div>-->
       <el-form ref="form" :model="form" label-width="80px">
         <el-table class="mb8" :data="editTplList">
+          <el-table-column
+            label="Location"
+            align="center"
+            prop="index"
+            width="150"
+          >
+            <template slot-scope="scope">
+              <el-select
+                v-model="scope.row.location"
+                placeholder="请选择Location"
+                clearable
+                filterable
+                size="small">
+                <el-option
+                  v-for="(item,index) in storeList" :key="index"
+                  :label="item.dictLabel" :value="item.dictValue" />
+              </el-select>
+            </template>
+          </el-table-column>
           <el-table-column
             label="重量区间 (kg)"
             align="center"
@@ -112,7 +135,6 @@
                   <el-input
                     type="number"
                     step="0.01"
-
                     v-model="scope.row.end"
                     placeholder="" clearable
                     style="width: 120px;display: inline;"
@@ -132,31 +154,11 @@
               <el-input type="number" step="0.01" v-model="scope.row.dealPrice" placeholder="" />
             </template>
           </el-table-column>
-          <el-table-column
-            label="附加重量 (kg)"
-            align="center"
-            prop="index"
-            width="150"
-          >
-            <template slot-scope="scope">
-              <el-select
-                v-model="scope.row.warehouseId"
-                placeholder="请选择仓库"
-                clearable
-                filterable
-                size="small">
-                <el-option
-                  v-for="(item,index) in storeList" :key="index"
-                  :label="item.wmsName" :value="item.wmsId" />
-              </el-select>
-            </template>
-          </el-table-column>
           <el-table-column label="操作" align="center" prop="index" width="200">
             <template slot-scope="scope">
               <el-row :gutter="10">
                 <el-col :span="1.5">
                   <el-button
-                    v-show='(scope.$index < editTplList.length-1) || (editTplList.length == 1)'
                     type="primary"
                     icon="el-icon-plus"
                     size="mini"
@@ -166,12 +168,6 @@
                 </el-col>
                 <el-col :span="1.5">
                   <el-button
-                    v-show="
-                      !(
-                        (scope.$index === 0 && editTplList.length === 2) ||
-                        scope.$index === editTplList.length - 1
-                      )
-                    "
                     type="danger"
                     icon="el-icon-delete"
                     size="mini"
@@ -226,8 +222,8 @@ export default {
       form: {},
       isShow: false,
       open: false,
-      warehouseId: 0,
-      warehouseId_clone: 0,
+      location: 'CN',
+      location_clone: 'CN',
       storeList: [], // 仓库列表
       isInterVal: {
         flg: true,
@@ -237,7 +233,7 @@ export default {
     };
   },
   created() {
-    this.getStorList();
+    this.getDictData();
     this.getList();
   },
   methods: {
@@ -274,7 +270,7 @@ export default {
       }
       this.open = true;
       //  let editList = this.tplList.filter((e, i) => {
-      //   return e.warehouseId === 0;
+      //   return e.location === 0;
       // })
       // this.isInterVal.dpCloneData = structuredClone(editList);
 
@@ -296,7 +292,6 @@ export default {
             });
           }
         });
-        console.log(this.form);
         sub[sub.length - 1].end = "1000000";
         const obj = {
           id: this.tplid,
@@ -314,9 +309,6 @@ export default {
           return;
         }
         // this.handleDetemineEdit(this.isInterVal.dpCloneData, this.editTplList);
-        obj.items.forEach(e=>{
-          e.warehouseName = this.getDictLabel(e.warehouseId, this.storeList, 'wmsId', 'wmsName');
-        })
         await addedweightUpdate(obj);
         this.loadingBtn = false;
         this.msgSuccess("修改成功");
@@ -353,9 +345,16 @@ export default {
       for (let i = 0; i < ls.length - 1; i++) {
         const m1 = ls[i];
         const m2 = ls[i + 1];
-        if (parseFloat(m1.end) > parseFloat(m2.start)) {
-          this.msgError("区间不能重叠:" + m1.end + "~" + m2.start);
-          return false;
+        // 同一个仓库时 上一条的开始和结束值都不能与下面的重复
+        if (m1.location === m2.location) {
+          if(parseFloat(m1.start) >= parseFloat(m2.start) && parseFloat(m1.start) < parseFloat(m2.end)){
+            this.msgError("区间不能重叠:" + m2.start + "~" + m2.end);
+            return false;
+          }
+          if(parseFloat(m1.end) > parseFloat(m2.start) && parseFloat(m1.start) <= parseFloat(m2.end)){
+            this.msgError("区间不能重叠:" + m2.start + "~" + m2.end);
+            return false;
+          }
         }
       }
       return true;
@@ -371,11 +370,19 @@ export default {
     // 新增
     handleAddDetail(index, row) {
       const { end: endNum } = row;
+      // const newObj = Object.assign({}, row,{
+      //   dealPrice: "0",
+      //   end: "0",
+      //   start: "0",
+      //   location: 0
+      // });
+      // this.editTplList.splice(index + 1, 0, newObj);
+
       this.editTplList.push({
         dealPrice: "0",
         end: "0",
         start: "0",
-        warehouseId: 0
+        location: 'CN'
       });
       if (this.editTplList.length === 2) {
         return;
@@ -384,84 +391,50 @@ export default {
         const {
           start,
           end,
-          dealPrice
+          dealPrice,
+          location
         } = this.editTplList[i - 1];
         this.editTplList[i].start = start;
         this.editTplList[i].end = end;
         this.editTplList[i].dealPrice = dealPrice;
+        this.editTplList[i].location = location;
       }
-      this.editTplList[index + 1].start = endNum;
+      this.editTplList[index + 1].start = row.end;
       this.editTplList[index + 1].end = "0";
       this.editTplList[index + 1].dealPrice = "0";
-      // this.tplList.splice(index + 1, 0, {
-      //   start: 0,
-      //   end: 0,
-      //   price: 0,
-      //   dealPrice: 0,
-      //   overStart: 0
-      // });
+      this.editTplList[index + 1].location = row.location;
+
+
     },
     // 仓库选择
     async handleStoreChange(item){
       let abc = await this.handleDetemineEdit(this.isInterVal.dpCloneData, this.editTplList);
       if(!abc){
-        this.warehouseId = this.warehouseId_clone;
+        this.location = this.location_clone;
         return
       }
 
       this.editTplList = this.tplList.filter((e, i) => {
-        return e.warehouseId === item;
+        return e.location === item;
       })
       this.isInterVal.dpCloneData = structuredClone(this.editTplList);
-      this.warehouseId_clone = item;
-    },
-    // 编辑区间输入判断 是否有修改
-   async handleDetemineEdit(dpData, data){
-      let isExit = false;
-     if(dpData.length !== data.length){
-      const confimvalue =  await this.$confirm('检测到未保存的内容，是否在切换仓库前保存修改？', '确认信息', {
-         distinguishCancelAndClose: true,
-         confirmButtonText: '保存',
-         cancelButtonText: '放弃修改'
-       })
-         .then(() => {
-           this.$message({
-             type: 'info',
-             message: '保存修改'
-           });
-          return false;
-         })
-         .catch(action => {
-           this.$message({
-             type: 'info',
-             message: action === 'cancel'
-               ? '放弃保存并离开页面'
-               : '停留在当前页面'
-
-           })
-           return true;
-         });
-      isExit = confimvalue;
-     }else {
-       isExit = true;
-     }
-      return isExit;
+      this.location_clone = item;
     },
     // 添加区间输入判断
     handleJudgeInput(val,direction, item, index) {
       let stlList = [];
-      this.editTplList.forEach((e,i)=>{
-        if(e.warehouseId === item.warehouseId){
+      this.editTplList.forEach((e,infxs)=>{
+        if(e.location === item.location && infxs != index){
           stlList.push(e)
         }
       })
-      if(stlList.length > 1){
+      if(stlList.length > 0){
         for(let i = 0; i < stlList.length; i++){
           let obj = stlList[i];
-          if(val >= obj.start && val < obj.end && index !== i){
-            this.msgError(`第${index + 1}行 输入值与现有区间${obj.start} ~ ${obj.end}重合`);
+          if(val >= parseFloat(obj.start) && val < parseFloat(obj.end) && index !== i){
+            this.msgError(`第${index + 1}行 同一仓库下输入值与现有区间${obj.start} ~ ${obj.end}重合`);
             this.isInterVal.flg = false;
-            this.isInterVal.msg = `第${index + 1}行 输入值与现有区间${obj.start} ~ ${obj.end}重合`;
+            this.isInterVal.msg = `第${index + 1}行 同一仓库下输入值与现有区间${obj.start} ~ ${obj.end}重合`;
             return
           }
         }
@@ -515,7 +488,12 @@ export default {
       // }
       // this.isInterVal.flg = true;
     },
-
+    //getlaction字典
+    getDictData(){
+      this.getDicts("location_type").then(res => {
+        this.storeList = res.data;
+      });
+    },
     // 获取仓库列表
     getStorList(){
       getWareHouseFromJu().then(res=>{

@@ -2,7 +2,7 @@
   <div class="app-container">
     <div class="registbox">
       <div class="registbox-6">
-        <el-calendar v-model="queryParams.opDate">
+        <el-calendar v-model="caleOpDate">
           <template slot="dateCell" slot-scope="{ data }">
             <p class="calendar-day" @click="handleDateSelect(data)">
               <span :class="data.isSelected ? 'is-selected' : ''">{{
@@ -257,9 +257,8 @@
                 :rowKeyName="'cusCode'"
                 @hdChange="handleChBlur($event, row)"
               ></editableCell>
-<!--              <el-input v-else size="mini" v-model="row.cusCode"></el-input>-->
-       <el-select
-         v-else
+              <el-select
+                v-else
                 v-model="row.cusCode"
                 size="mini" filterable clearable
                 @change="handleSelectChange(row)"
@@ -272,9 +271,9 @@
                 :value="item.cusCode"
               />
               </el-select>
-<!--              <div v-else @dblclick="handleDblClick(row)">-->
-<!--                <span>{{ row.cusCode || "请选择客户" }}</span>-->
-<!--              </div> &ndash;&gt;-->
+<!--              <p class="pd0-mg0 zdbz-title"-->
+<!--                 @click="handleOpenRmerk(row)"-->
+<!--                 v-if="row.id">账单备注</p>-->
             </template>
           </el-table-column>
           <el-table-column
@@ -495,6 +494,7 @@ export default {
   props: {},
   data() {
     return {
+      caleOpDate: new Date(),
       isSeniorFlg: false, // 是否展开高级搜索
       total: 0,
       pageSizes: [100, 200, 300],
@@ -808,11 +808,6 @@ export default {
     },
     // 获取按当前条件统计总量
     getSumcountByParams(params){
-      if (params.opDate != null) {
-        params.opDate = moment(
-          new Date(params.opDate).getTime()
-        ).format("YYYY-MM-DD");
-      }
       getRegistrationSumSaleNum(params).then(res=>{
         this.sumSaleNum = res.data?res.data:0;
       })
@@ -885,6 +880,15 @@ export default {
         // }
 
       })
+    },
+    // 账单备注
+    handleOpenRmerk(item){
+      this.$notify({
+        title: '提示',
+        message: '这是一条不会自动关闭的消息',
+        customClass: "notibox-content",
+        duration: 0
+      });
     },
   },
   mounted() {
@@ -966,5 +970,10 @@ export default {
   .cell{
     line-height: 23px !important;
   }
+}
+.zdbz-title{
+  font-size: 13px;
+  color: #409EFF;
+  cursor: pointer;
 }
 </style>
