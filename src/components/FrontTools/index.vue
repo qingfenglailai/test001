@@ -68,6 +68,25 @@
     <button @click="readExcelFileUploadToImg">转换</button>
   </div>
 
+  // 多个excel sheet弹框选择 适用于excel报价单转换
+  <el-dialog
+    :title="bjdModelInfo.title"
+    :visible.sync="bjdModelInfo.show"
+    :width="bjdModelInfo.width"
+    center>
+   <div class="width100">
+     <el-radio-group v-model="bjdModelInfo.sheetId">
+       <el-radio
+         v-for="(item,index) in bjdModelInfo.sheetList" :key="index"
+         :label="item.code">{{ item.name }}</el-radio>
+     </el-radio-group>
+   </div>
+    <span slot="footer" class="dialog-footer">
+    <el-button @click="bjdModelInfo.show = false;loading = false;">取 消</el-button>
+    <el-button type="primary" @click="handleBjdSubmit">确 定</el-button>
+  </span>
+  </el-dialog>
+
 </div>
 </template>
 <script>
@@ -89,6 +108,24 @@ export default {
         name: '',
         fileBuffToImg: null
       }, // 报价单转excel
+      bjdModelInfo: {
+        title: '请选择要导出Sheet',
+        show: false,
+        width: '30%',
+        sheetId: '',
+        sheetList: [],
+        binary: null,
+      },
+    }
+  },
+  watch:{
+    "bjdModelInfo.show":{
+      handler(val){
+        if(val){
+          this.bjdModelInfo.sheetId = '';
+        }
+      },
+      deep: true
     }
   },
   methods: {
@@ -101,7 +138,6 @@ export default {
       let _this = this;
       // 在文件状态改变时处理文件
       // console.log("文件状态改变:", file, fileList);
-
       // 处理文件上传到本地
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -167,60 +203,71 @@ export default {
      // return
      /********************************************* end ***************************************************************/
      workbook.xlsx.load(binary).then(() => {
-        const worksheet = workbook.getWorksheet(1); // 获取第一个工作表
-        let cellA4Value = '';
-        if(typeof worksheet.getCell("A4").value  != "object"){
-          cellA4Value = worksheet.getCell("A4").value.match(/\((.*?)\)/)[1]; // 获取指定单元格数据
-        }else {
-          let str = worksheet.getCell("A4").value.richText.map(e=> e.text).join('');
-          cellA4Value = str.match(/[(（](.*?)[)）]/)[1]; // 获取指定单元格数据
-        }
-
-
-        // 1 先遍历每一行 以此得到所需表格数据
-        let endRowNums = 0;
-        worksheet.eachRow({ includeEmpty: true }, function(row, rowNumber) {
-          try {
-            row.values.forEach(e => {
-              if (e === "This quotation is based on the basic packaging. If you change or upgrade the packaging, the cost needs to be updated." || e === "This quotation does not include remote area charges. Orders in remote areas are subject to additional charges.") {
-                throw new Error("end");
-              }
-            });
-          } catch (e) {
-            endRowNums = rowNumber - 1;
-          }
-        });
-        // 所需数据的行区间
-        let headData = worksheet.getRow(6).values.filter(e => {
-          return e;
-        });
-       const regex2 =  /（(.*?)）|\((.*?)\)/g;;
-        headData.forEach((e, i) => {
-          if(typeof e !== 'string'){
-            e = e+'';
-          }
-          headData[i] = e.replace(/\s+/g, "_");
-          const result = headData[i].replace(regex2, (match, p1, p2) => {
-            const content = p1 || p2; // 提取中文或英文括号内的内容
-            return `(${content.replace(/_/g, '')})`; // 去除下划线并返回处理后的内容
-          });
-          headData[i] = result;
-        });
-        const tableData = [];
-        for (let i = 7; i <= endRowNums; i++) {
-          let rowList = worksheet.getRow(i).values || '';
-          let obj = {};
-          for (let j = 0; j < headData.length; j++) {
-            let m = headData[j];
-            obj[m] = rowList[j+1];
-            // for(let k = 0; k < .length; k++){
-            //     let n = rowList[k];
-            //
-            // }
-          }
-          tableData.push(obj);
-        }
-        _this.exportFilteredData(headData, tableData, cellA4Value);
+       this.bjdModelInfo.sheetList = [];
+       workbook.eachSheet(function(worksheet, sheetId) {
+         let obj = {code: sheetId, name: worksheet.name};
+         _this.bjdModelInfo.sheetList.push(obj);
+       });
+       if(_this.bjdModelInfo.sheetList.length === 1){
+         const worksheet = workbook.getWorksheet(_this.bjdModelInfo.sheetList[0].code); // 获取第一个工作表
+         let cellA4Value = '';
+         if(typeof worksheet.getCell("A4").value  != "object"){
+           cellA4Value = worksheet.getCell("A4").value.match(/\((.*?)\)/)[1]; // 获取指定单元格数据
+         }else {
+           let str = worksheet.getCell("A4").value.richText.map(e=> e.text).join('');
+           cellA4Value = str.match(/[(（](.*?)[)）]/)[1]; // 获取指定单元格数据
+         }
+         // 1 先遍历每一行 以此得到所需表格数据
+         let endRowNums = 0;
+         worksheet.eachRow({ includeEmpty: true }, function(row, rowNumber) {
+           try {
+             row.values.forEach(e => {
+               if (e === "This quotation is based on the basic packaging. If you change or upgrade the packaging, the cost needs to be updated." || e === "This quotation does not include remote area charges. Orders in remote areas are subject to additional charges.") {
+                 throw new Error("end");
+               }
+             });
+           } catch (e) {
+             endRowNums = rowNumber - 1;
+           }
+         });
+         // 所需数据的行区间
+         let headData = worksheet.getRow(6).values.filter(e => {
+           return e;
+         });
+         const regex2 =  /（(.*?)）|\((.*?)\)/g;;
+         headData.forEach((e, i) => {
+           if(typeof e !== 'string'){
+             e = e+'';
+           }
+           headData[i] = e.replace(/\s+/g, "_");
+           const result = headData[i].replace(regex2, (match, p1, p2) => {
+             const content = p1 || p2; // 提取中文或英文括号内的内容
+             return `(${content.replace(/_/g, '')})`; // 去除下划线并返回处理后的内容
+           });
+           headData[i] = result;
+         });
+         const tableData = [];
+         for (let i = 7; i <= endRowNums; i++) {
+           let rowList = worksheet.getRow(i).values || '';
+           let obj = {};
+           for (let j = 0; j < headData.length; j++) {
+             let m = headData[j];
+             obj[m] = rowList[j+1];
+             // for(let k = 0; k < .length; k++){
+             //     let n = rowList[k];
+             //
+             // }
+           }
+           tableData.push(obj);
+         }
+         _this.exportFilteredData(headData, tableData, cellA4Value);
+       }else {
+         _this.bjdModelInfo.binary = _this.fileBuff;
+         let t = setTimeout(()=>{
+           clearTimeout(t);
+           _this.bjdModelInfo.show = true;
+         },200)
+       }
         // 可以在这里处理数据，例如显示在表格中或发送到后端
       }).catch((error) => {
         console.error("Error loading workbook:", error);
@@ -1122,7 +1169,6 @@ export default {
 
 
     },
-
     combineImages2(images){
       // 创建一个 canvas 元素 默认一列3个 行数自动判定
       let len = images.length;
@@ -1221,6 +1267,85 @@ export default {
       //   _this.$message.error(err);
       // });
     },
+
+    // 报价单excel sheet选择弹框
+    handleBjdSubmit(){
+      let _this = this;
+      if(!_this.bjdModelInfo.sheetId){
+        this.$message.warning('请选择要导出的sheet');
+        return;
+      }
+      if(!_this.bjdModelInfo.binary){
+        this.$message.error('未获取到excel表信息');
+        return;
+      }
+      const workbook = new ExcelJS.Workbook();
+      workbook.xlsx.load(_this.bjdModelInfo.binary).then(() => {
+        this.bjdModelInfo.sheetList = [];
+        workbook.eachSheet(function(worksheet, sheetId) {
+          let obj = {code: sheetId, name: worksheet.name};
+          _this.bjdModelInfo.sheetList.push(obj);
+        });
+        const worksheet = workbook.getWorksheet(_this.bjdModelInfo.sheetId); // 获取第一个工作表
+        let cellA4Value = '';
+        if(typeof worksheet.getCell("A4").value  != "object"){
+          cellA4Value = worksheet.getCell("A4").value.match(/\((.*?)\)/)[1]; // 获取指定单元格数据
+        }else {
+          let str = worksheet.getCell("A4").value.richText.map(e=> e.text).join('');
+          cellA4Value = str.match(/[(（](.*?)[)）]/)[1]; // 获取指定单元格数据
+        }
+        // 1 先遍历每一行 以此得到所需表格数据
+        let endRowNums = 0;
+        worksheet.eachRow({ includeEmpty: true }, function(row, rowNumber) {
+          try {
+            row.values.forEach(e => {
+              if (e === "This quotation is based on the basic packaging. If you change or upgrade the packaging, the cost needs to be updated." || e === "This quotation does not include remote area charges. Orders in remote areas are subject to additional charges.") {
+                throw new Error("end");
+              }
+            });
+          } catch (e) {
+            endRowNums = rowNumber - 1;
+          }
+        });
+        // 所需数据的行区间
+        let headData = worksheet.getRow(6).values.filter(e => {
+          return e;
+        });
+        const regex2 =  /（(.*?)）|\((.*?)\)/g;;
+        headData.forEach((e, i) => {
+          if(typeof e !== 'string'){
+            e = e+'';
+          }
+          headData[i] = e.replace(/\s+/g, "_");
+          const result = headData[i].replace(regex2, (match, p1, p2) => {
+            const content = p1 || p2; // 提取中文或英文括号内的内容
+            return `(${content.replace(/_/g, '')})`; // 去除下划线并返回处理后的内容
+          });
+          headData[i] = result;
+        });
+        const tableData = [];
+        for (let i = 7; i <= endRowNums; i++) {
+          let rowList = worksheet.getRow(i).values || '';
+          let obj = {};
+          for (let j = 0; j < headData.length; j++) {
+            let m = headData[j];
+            obj[m] = rowList[j+1];
+            // for(let k = 0; k < .length; k++){
+            //     let n = rowList[k];
+            //
+            // }
+          }
+          tableData.push(obj);
+        }
+        _this.exportFilteredData(headData, tableData, cellA4Value);
+        _this.bjdModelInfo.binary = null;
+        _this.bjdModelInfo.show = false;
+        // 可以在这里处理数据，例如显示在表格中或发送到后端
+      }).catch((error) => {
+        console.error("Error loading workbook:", error);
+      });
+    },
+
   }
 };
 </script>
