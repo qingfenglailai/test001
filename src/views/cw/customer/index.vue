@@ -916,6 +916,7 @@
                 v-model="formDate.billRemark"
                 size="small"  type="textarea"
                 maxlength="500"
+                :rows="5"
                 show-word-limit
                 placeholder="请输入客户账单备注"
               >

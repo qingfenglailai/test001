@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div v-if="searchFlg">
     <el-form
       :model="searchParams"
       ref="queryForm"
@@ -192,6 +192,7 @@
           placeholder="请选择"
           clearable
           size="small"
+          @change="search"
         >
           <el-option
             v-for="item in locationTypeOptions"
@@ -208,6 +209,7 @@
           v-model="searchParams.profitMin"
           placeholder="利润率开始值"
           style="width: 180px"
+          @keyup.enter.native="search"
         >
         </el-input>
         <span style="margin: 0 8px">~</span>
@@ -217,6 +219,7 @@
           v-model="searchParams.profitMax"
           placeholder="利润率截止值"
           style="width: 180px"
+          @keyup.enter.native="search"
         >
         </el-input>
         <span style="margin-left: 4px">%</span>
@@ -349,7 +352,11 @@ export default {
     };
   },
   props: {
-    customerList: Array
+    customerList: Array,
+    searchFlg:{
+      type: Boolean,
+      default: true
+    }
   },
 
   created() {

@@ -83,7 +83,7 @@
 <!--        </el-select>-->
 <!--      </div>-->
       <el-form ref="form" :model="form" label-width="80px">
-        <el-table class="mb8" :data="editTplList">
+        <el-table class="mb8 iconboxtable" :data="editTplList">
           <el-table-column
             label="Location"
             align="center"
@@ -116,7 +116,7 @@
                     type="number"
                     step="0.01"
                     v-model="scope.row.start"
-                    placeholder="" clearable
+                    placeholder="" clearable class="iconboxtable-icon"
                     style="width: 120px;display: inline;"
                     @change="handleJudgeInput($event,'start', scope.row, scope.$index)"
                   />
@@ -136,7 +136,7 @@
                     type="number"
                     step="0.01"
                     v-model="scope.row.end"
-                    placeholder="" clearable
+                    placeholder="" clearable class="iconboxtable-icon"
                     style="width: 120px;display: inline;"
                     @change="handleJudgeInput($event,'end', scope.row, scope.$index)"
                   />
@@ -151,7 +151,7 @@
             width="150"
           >
             <template slot-scope="scope">
-              <el-input type="number" step="0.01" v-model="scope.row.dealPrice" placeholder="" />
+              <el-input type="number" step="0.01" v-model="scope.row.dealPrice" clearable placeholder="" />
             </template>
           </el-table-column>
           <el-table-column label="操作" align="center" prop="index" width="200">

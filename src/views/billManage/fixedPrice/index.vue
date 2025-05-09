@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
-    <Search ref="searchComponent" @search="search" :customerList="customerList" />
-    <Table ref="table" :customerList="customerList"></Table>
+    <Search ref="searchComponent" @search="search" :customerList="customerList" :searchFlg="searchFlg" />
+    <Table ref="table" :customerList="customerList" @handleSearchBox="handleSearchBox"></Table>
   </div>
 </template>
 
@@ -20,6 +20,7 @@ export default {
   },
   data() {
     return {
+      searchFlg: false,
       customerList: [],
       userInfo: store.state.user.userInfo
     };
@@ -48,7 +49,10 @@ export default {
     search(searchParams = {}) {
       this.$refs.table.search(searchParams);
       this.$refs.table.resizeTableHeight();
-    }
+    },
+    handleSearchBox(val){
+      this.searchFlg = val;
+    },
   }
 };
 </script>

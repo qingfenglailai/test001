@@ -328,3 +328,18 @@ aside {
     }
   }
 }
+
+.rbarButton-box-icon{
+    i{
+    font-size: 12px !important;
+  }
+}
+
+.iconboxtable{
+  .iconboxtable-icon{
+    .el-icon-circle-close:before{
+      line-height: 1 !important;
+      vertical-align: super !important;
+    }
+  }
+}
