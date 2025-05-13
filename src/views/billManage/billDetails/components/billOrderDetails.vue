@@ -460,17 +460,17 @@
       <el-table-column
         label="订单|平台单号|售后"
         align="center"
-        width="210"
+        width="220"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="scope">
           <div>
-            <img v-if="scope.row.location === 'US'" style="width:20px;height:20px;position:absolute;top:6px;right:5px;" src="../../../../assets/images/hwcIcon.png"></img> 
-          <span>{{ scope.row.orderNo }} </span>
-          <br />
-          <span>{{ scope.row.outerOrderNo }}</span
-          ><br />
-          <span style="color: #F56C6C">{{ scope.row.afterSaleOrderNo }}</span>
+            <img v-if="scope.row.location === 'US'" style="width:20px;height:20px;vertical-align: sub;margin-right: 2px;" src="../../../../assets/images/hwcIcon.png"></img> 
+            <span>{{ scope.row.orderNo }} </span>
+            <br />
+            <span>{{ scope.row.outerOrderNo }}</span
+            ><br />
+            <span style="color: #F56C6C">{{ scope.row.afterSaleOrderNo }}</span>
           </div>
           
         
