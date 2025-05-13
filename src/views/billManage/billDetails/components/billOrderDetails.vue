@@ -1791,7 +1791,10 @@ export default {
           Number(row.packingCost) +
           Number(row.customizedCost) +
           Number(row.tax) +
-          Number(row.shippingCost);
+          Number(row.shippingCost) +
+          Number(row.stepCost) + 
+          Number(row.operateCost)
+          ;
         return parseFloat(totalFee.toFixed(2));
       });
     }
