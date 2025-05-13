@@ -496,7 +496,7 @@ export default {
       importExcelShow: false,
       paginationData: {
         page: 1,
-        size: 2,
+        size: 100,
         total: 0
       },
       editRow: null,
