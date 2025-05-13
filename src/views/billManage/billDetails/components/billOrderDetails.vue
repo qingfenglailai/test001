@@ -465,15 +465,15 @@
       >
         <template slot-scope="scope">
           <div>
-            <img v-if="scope.row.location === 'US'" style="width:20px;height:20px;position:absolute;top:6px;right:5px;" src="../../../../assets/images/hwcIcon.png"></img> 
+            <img v-if="scope.row.location === 'US'" style="width:20px;height:20px;position:absolute;top:6px;right:5px;" src="../../../../assets/images/hwcIcon.png"></img>
           <span>{{ scope.row.orderNo }} </span>
           <br />
           <span>{{ scope.row.outerOrderNo }}</span
           ><br />
           <span style="color: #F56C6C">{{ scope.row.afterSaleOrderNo }}</span>
           </div>
-          
-        
+
+
         </template>
       </el-table-column>
       <el-table-column
@@ -1223,7 +1223,10 @@ export default {
     handleFilterByshippingMethods(query) {
       if (query !== "") {
         this.isAllCountryData = this.shipMethodOptions.filter(item => {
-          return item.smNameCn.toLowerCase().includes(query.toLowerCase());
+          return (
+            item.smNameCn.toLowerCase().includes(query.toLowerCase()) ||
+            item.smCode.toLowerCase().includes(query.toLowerCase())
+          );
         });
       } else {
         this.isAllCountryData = this.shipMethodOptions;

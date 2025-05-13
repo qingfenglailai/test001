@@ -1,20 +1,12 @@
 <template>
-  <div v-if="searchFlg">
+  <div>
     <el-form
       :model="searchParams"
       ref="queryForm"
       class="formbox"
       :inline="true"
+      label-width="96px"
     >
-      <el-form-item label="id">
-        <el-input
-          clearable
-          v-model="searchParams.id"
-          placeholder="请输入id"
-          size="small"
-          @keyup.enter.native="search"
-        ></el-input>
-      </el-form-item>
       <el-form-item label="客户">
         <el-select
           size="small"
@@ -69,7 +61,44 @@
           </el-option>
         </el-select>
       </el-form-item>
-      <el-form-item class="custom-form-item" label="运费模板" prop="tplIds">
+      <el-form-item label="发货方式" prop="shippingMethod">
+        <el-select
+          v-model="searchParams.shippingMethods"
+          placeholder="请选择发货方式"
+          clearable
+          multiple
+          collapse-tags
+          filterable
+          size="small"
+          :filter-method="handleFilterByshippingMethods"
+          reserve-keyword
+          @change="search"
+        >
+          <!--            -->
+          <div class="width100 contryallbox">
+            <el-checkbox v-model="isAllCountry" @change="handleChekAllCountry"
+            >全选</el-checkbox
+            >
+            <el-divider></el-divider>
+          </div>
+          <el-option
+            v-for="item in isAllCountryData"
+            :key="item.id"
+            :label="item.smNameCn + '(' + item.smCode + ')'"
+            :value="item.smCode"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="id" v-if="isSeniorFlg">
+        <el-input
+          clearable
+          v-model="searchParams.id"
+          placeholder="请输入id"
+          size="small"
+          @keyup.enter.native="search"
+        ></el-input>
+      </el-form-item>
+      <el-form-item class="custom-form-item" label="运费模板" prop="tplIds" v-if="isSeniorFlg">
         <el-select
           v-model="searchParams.tplIds"
           clearable
@@ -78,7 +107,6 @@
           reserve-keyword
           size="small"
           collapse-tags
-          class="inpsele-search-width"
           placeholder="请选择模板"
           @change="search"
         >
@@ -91,7 +119,7 @@
           </el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="运费模板期限">
+      <el-form-item label="运费模板期限" v-if="isSeniorFlg">
         <el-select
           size="small"
           v-model="searchParams.tplExpired"
@@ -106,7 +134,7 @@
           ></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="商品种类">
+      <el-form-item label="商品种类" v-if="isSeniorFlg">
         <el-select
           size="small"
           v-model="searchParams.skuTypeCount"
@@ -121,37 +149,7 @@
           ></el-option>
         </el-select>
       </el-form-item>
-
-      <el-form-item label="发货方式" prop="shippingMethod">
-        <el-select
-          v-model="searchParams.shippingMethods"
-          placeholder="请选择发货方式"
-          clearable
-          multiple
-          collapse-tags
-          class="inpsele-search-width"
-          filterable
-          size="small"
-          :filter-method="handleFilterByshippingMethods"
-          reserve-keyword
-          @change="search"
-        >
-          <!--            -->
-          <div class="width100 contryallbox">
-            <el-checkbox v-model="isAllCountry" @change="handleChekAllCountry"
-              >全选</el-checkbox
-            >
-            <el-divider></el-divider>
-          </div>
-          <el-option
-            v-for="item in isAllCountryData"
-            :key="item.id"
-            :label="item.smNameCn + '(' + item.smCode + ')'"
-            :value="item.smCode"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="重量">
+      <el-form-item label="重量" v-if="isSeniorFlg">
         <el-input
           clearable
           v-model="searchParams.weight"
@@ -160,7 +158,7 @@
           @keyup.enter.native="search"
         ></el-input>
       </el-form-item>
-      <el-form-item label="邮编">
+      <el-form-item label="邮编" v-if="isSeniorFlg">
         <el-input
           clearable
           v-model="searchParams.zipArea"
@@ -169,9 +167,10 @@
           @keyup.enter.native="search"
         ></el-input>
       </el-form-item>
-      <el-form-item label="来源">
+      <el-form-item label="来源" v-if="isSeniorFlg">
         <el-select
           v-model="searchParams.source"
+          size="small"
           placeholder="请选择"
           clearable
           @change="search"
@@ -185,7 +184,7 @@
           </el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="Location" prop="type">
+      <el-form-item label="Location" prop="type" v-if="isSeniorFlg">
         <el-select
           v-model="searchParams.location"
           class="width100"
@@ -202,7 +201,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item>
+      <el-form-item label="利润率区间" v-if="isSeniorFlg">
         <el-input
           size="small"
           clearable
@@ -235,6 +234,9 @@
         <el-button icon="el-icon-refresh" size="mini" @click="reset"
           >重置</el-button
         >
+        <el-button type="primary" size="mini" @click="handleToggleSenior">{{
+            isSeniorFlg ? "收起高级检索" : "展开高级搜索"
+          }}</el-button>
       </el-form-item>
     </el-form>
     <el-dialog
@@ -280,6 +282,7 @@ export default {
   name: "Search",
   data() {
     return {
+      isSeniorFlg: false, // 是否展开高级搜索
       isAllCountry: false, // 是否全选国家
       isAllCountryData: [], // 全选国家数据 用于实现下拉的是否全选
       sourceSel: [
@@ -353,10 +356,6 @@ export default {
   },
   props: {
     customerList: Array,
-    searchFlg:{
-      type: Boolean,
-      default: true
-    }
   },
 
   created() {
@@ -485,7 +484,13 @@ export default {
       this.searchParams = _.cloneDeep(this.cloneSearchParams);
       this.search();
     },
-
+    // 高级检索按钮展开/收起
+    handleToggleSenior() {
+      this.isSeniorFlg = !this.isSeniorFlg;
+      this.$nextTick(() => {
+       this.$emit('searchHeight', this.isSeniorFlg);
+      });
+    },
     // 获取location字典
     getDictData() {
       this.getDicts("location_type").then(res => {

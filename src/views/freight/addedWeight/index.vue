@@ -96,6 +96,7 @@
                 placeholder="请选择Location"
                 clearable
                 filterable
+                @change="handleStoreChange($event, scope.row, scope.$index)"
                 size="small">
                 <el-option
                   v-for="(item,index) in storeList" :key="index"
@@ -292,7 +293,7 @@ export default {
             });
           }
         });
-        sub[sub.length - 1].end = "1000000";
+        // sub[sub.length - 1].end = "1000000";
         const obj = {
           id: this.tplid,
           items: sub,
@@ -357,7 +358,33 @@ export default {
           }
         }
       }
-      return true;
+
+      try{
+        for(let rowIndex = 0; rowIndex < this.editTplList.length; rowIndex++){
+          let row = this.editTplList[rowIndex];
+          for(let i = 0; i < this.editTplList.length; i++){
+            let obj = this.editTplList[i];
+            if(row.location === obj.location && rowIndex !== i){
+              if(parseFloat(row.start) >= parseFloat(obj.start) && parseFloat(row.start) < parseFloat(obj.end) && rowIndex !== i){
+                this.msgError(`第${rowIndex + 1}行 同一仓库下当前区间开始值与现有区间${obj.start} ~ ${obj.end}重合`);
+                this.isInterVal.flg = false;
+                this.isInterVal.msg = `第${rowIndex + 1}行 同一仓库下当前区间开始值与现有区间${obj.start} ~ ${obj.end}重合`;
+                throw new Error('false');
+              }
+              if(parseFloat(row.end) > parseFloat(obj.start) && parseFloat(row.end) <= parseFloat(obj.end) && rowIndex !== i){
+                this.msgError(`第${rowIndex + 1}行 同一仓库下当前区间结束值与现有区间${obj.start} ~ ${obj.end}重合`);
+                this.isInterVal.flg = false;
+                this.isInterVal.msg = `第${rowIndex + 1}行 同一仓库下当前区间结束值与现有区间${obj.start} ~ ${obj.end}重合`;
+                throw new Error('false');
+              }
+            }
+          }
+        }
+        return true
+      }
+      catch (error){
+        return false;
+      }
     },
     // 删除
     handleDelDetail(index) {
@@ -407,18 +434,25 @@ export default {
 
     },
     // 仓库选择
-    async handleStoreChange(item){
-      let abc = await this.handleDetemineEdit(this.isInterVal.dpCloneData, this.editTplList);
-      if(!abc){
-        this.location = this.location_clone;
-        return
+    async handleStoreChange(val,row,rowIndex){
+      this.isInterVal.flg = true;
+      for(let i = 0; i < this.editTplList.length; i++){
+        let obj = this.editTplList[i];
+        if(row.location === obj.location && rowIndex !== i){
+          if(row.start >= parseFloat(obj.start) && row.start < parseFloat(obj.end) && rowIndex !== i){
+            this.msgError(`第${rowIndex + 1}行 同一仓库下当前区间开始值与现有区间${obj.start} ~ ${obj.end}重合`);
+            this.isInterVal.flg = false;
+            this.isInterVal.msg = `第${rowIndex + 1}行 同一仓库下当前区间开始值与现有区间${obj.start} ~ ${obj.end}重合`;
+            return
+          }
+          if(row.end > parseFloat(obj.start) && row.end <= parseFloat(obj.end) && rowIndex !== i){
+            this.msgError(`第${rowIndex + 1}行 同一仓库下当前区间结束值与现有区间${obj.start} ~ ${obj.end}重合`);
+            this.isInterVal.flg = false;
+            this.isInterVal.msg = `第${rowIndex + 1}行 同一仓库下当前区间结束值与现有区间${obj.start} ~ ${obj.end}重合`;
+            return
+          }
+        }
       }
-
-      this.editTplList = this.tplList.filter((e, i) => {
-        return e.location === item;
-      })
-      this.isInterVal.dpCloneData = structuredClone(this.editTplList);
-      this.location_clone = item;
     },
     // 添加区间输入判断
     handleJudgeInput(val,direction, item, index) {
