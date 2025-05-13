@@ -871,10 +871,11 @@ export default {
     resolveBlob(res) {
         const aLink = document.createElement('a')
         var blob = new Blob([res.data])
-        var ct = res.headers['content-type']
-        var fileName = decodeURI(ct.substring(0, ct.indexOf(';')))
+        var ct = res.headers['filename']
+        console.log(res.headers);
+        var fileName = decodeURI(ct)
         aLink.href = URL.createObjectURL(blob)
-        aLink.setAttribute('download', fileName) // 设置下载文件名称
+        aLink.setAttribute('download', fileName + ".html") // 设置下载文件名称
         document.body.appendChild(aLink)
         aLink.click()
         document.body.appendChild(aLink)
