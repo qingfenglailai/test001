@@ -451,13 +451,14 @@ export default {
 
         // 数据基础格式为f5 \n (（3-12 workdays）)
         if(typeof row.Shipping_Channel != 'object'){
+          const rsl = /\n|\s/;
           if(row.Shipping_Channel){
-            row.Shipping_Channel = row.Shipping_Channel.split('\n')[0].match(/\((.*?)\)/)?row.Shipping_Channel.split('\n')[0].match(/\((.*?)\)/)[1]: row.Shipping_Channel.split('\n')[0];
+            row.Shipping_Channel = row.Shipping_Channel.split(rsl)[0].match(/\((.*?)\)/)?row.Shipping_Channel.split(rsl)[0].match(/\((.*?)\)/)[1]: row.Shipping_Channel.split(rsl)[0];
           }else {
             row.Shipping_Channel="";
           }
         }else if(row.Shipping_Channel && row.Shipping_Channel.result){
-          row.Shipping_Channel = row.Shipping_Channel.result.split('\n')[0].match(/\((.*?)\)/)?row.Shipping_Channel.result.split('\n')[0].match(/\((.*?)\)/)[1]: row.Shipping_Channel.result.split('\n')[0];
+          row.Shipping_Channel = row.Shipping_Channel.result.split(rsl)[0].match(/\((.*?)\)/)?row.Shipping_Channel.result.split(rsl)[0].match(/\((.*?)\)/)[1]: row.Shipping_Channel.result.split(rsl)[0];
         }else {
           if(row.Shipping_Channel){
             row.Shipping_Channel = row.Shipping_Channel.richText.map(e=> e.text.replace(/\s+/g, '\n')).join('');
