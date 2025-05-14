@@ -1,32 +1,33 @@
 <template>
   <div class="edit-page">
-    <div class="anchor-points">
-      <template v-for="item in components">
-        <div
-          class="point"
-          :class="{ actived: currentPoint === item.compName }"
-          v-if="item.anchorPoint"
-          :key="item.compName"
-          @click="jumpAnchorPoint(item.compName)"
-        >
-          {{ item.name }}
+    <el-scrollbar class="editmain-box" ref="scrolboxRef">
+        <div class="anchor-points">
+          <template v-for="item in components">
+            <div
+              class="point"
+              :class="{ actived: currentPoint === item.compName }"
+              v-if="item.anchorPoint"
+              :key="item.compName"
+              @click="jumpAnchorPoint(item.compName)"
+            >
+              {{ item.name }}
+            </div>
+          </template>
         </div>
-      </template>
-    </div>
-    <div class="main">
-      <component
-        :is="item.compName"
-        :type="type"
-        :ref="item.compName"
-        :formData.sync="formData[item.key]"
-        v-for="item in components"
-        :key="item.compName"
-        :userInfoOptions="userInfoOptions"
-        :currency="currency"
-      ></component>
-      <OperationLog v-if="type === 'edit'" :data="logs"></OperationLog>
-    </div>
-
+        <div class="main">
+          <component
+            :is="item.compName"
+            :type="type"
+            :ref="item.compName"
+            :formData.sync="formData[item.key]"
+            v-for="item in components"
+            :key="item.compName"
+            :userInfoOptions="userInfoOptions"
+            :currency="currency"
+          ></component>
+          <OperationLog v-if="type === 'edit'" :data="logs"></OperationLog>
+        </div>
+    </el-scrollbar>
     <div class="footer">
       <el-button type="default" @click="back">返回列表</el-button>
       <el-button type="primary" @click="save" :loading="saveLoading"
@@ -296,14 +297,14 @@ export default {
     this.listUser();
   },
   mounted() {
-    window.scrollTo(0, 0);
-
+    const contbox = document.querySelector('.editmain-box .el-scrollbar__wrap');
+    contbox.scrollTop = 0;
     this.doms = this.components
       .filter(v => v.anchorPoint)
       .map(v => {
         return this.$refs[v.compName][0].$el;
       });
-    document.addEventListener("scroll", this.observer);
+    contbox.addEventListener("scroll", this.observer);
   },
   methods: {
     listUser() {
@@ -468,8 +469,7 @@ export default {
 </script>
 <style lang="scss">
 .edit-page {
-  padding: 32px 200px 112px 32px;
-
+  padding: 10px 200px 82px 32px;
   background: #efefef;
   min-height: calc(100vh - 84px);
   .anchor-points {
@@ -505,6 +505,7 @@ export default {
     background: #fff;
     margin: 0 auto;
     padding: 10px 32px;
+    box-sizing: border-box;
   }
   .section {
     margin-bottom: 40px;
@@ -565,6 +566,15 @@ export default {
     background: #fff;
     padding-right: 20px;
     z-index: 0;
+  }
+}
+.editmain-box{
+  box-sizing: border-box;
+  height: calc(100vh - 182px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  .el-scrollbar__wrap{
+    overflow-x: hidden;
   }
 }
 </style>

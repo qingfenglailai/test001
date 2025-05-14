@@ -271,9 +271,9 @@
                 :value="item.cusCode"
               />
               </el-select>
-<!--              <p class="pd0-mg0 zdbz-title"-->
-<!--                 @click="handleOpenRmerk(row)"-->
-<!--                 v-if="row.id">账单备注</p>-->
+              <p class="pd0-mg0 zdbz-title"
+                 @click="handleOpenRmerk(row)"
+                 v-if="row.billRemark">账单备注</p>
             </template>
           </el-table-column>
           <el-table-column
@@ -884,8 +884,8 @@ export default {
     // 账单备注
     handleOpenRmerk(item){
       this.$notify({
-        title: '提示',
-        message: '这是一条不会自动关闭的消息',
+        title: `item.cusCode`,
+        message: `${item.billRemark}`,
         customClass: "notibox-content",
         duration: 0
       });
