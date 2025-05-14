@@ -873,7 +873,7 @@
           </p>
         </template>
       </el-table-column>
-      <el-table-column label="运费" align="center" width="250">
+      <el-table-column label="运费" align="center" width="235">
         <template slot-scope="scope">
           <el-input
             v-if="scope.row.isEditing"
