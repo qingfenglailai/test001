@@ -964,18 +964,23 @@ export default {
       window.URL.revokeObjectURL(href); //释放掉blob对象
     },
     resolveBlob(res) {
-        const aLink = document.createElement('a')
-        var blob = new Blob([res.data])
-        var ct = res.headers['filename']
-        console.log(res.headers);
-        var fileName = decodeURI(ct)
-        aLink.href = URL.createObjectURL(blob)
-        aLink.setAttribute('download', fileName + ".html") // 设置下载文件名称
-        document.body.appendChild(aLink)
-        aLink.click()
-        document.body.appendChild(aLink)
-      },
-      downLoadZip(data) {
+      const aLink = document.createElement('a');
+      const blob = new Blob([res.data], {
+          type: 'text/html'  // 明确指定MIME类型
+      });
+      const fileName = decodeURI(res.headers['filename']);
+      const url = URL.createObjectURL(blob);
+      try {
+          aLink.href = url;
+          aLink.setAttribute('download', `${fileName}.html`);
+          document.body.appendChild(aLink);
+          aLink.click();
+          document.body.removeChild(aLink);  // 清理DOM
+      } finally {
+          URL.revokeObjectURL(url);  // 释放URL对象
+      }
+    },
+    downLoadZip(data) {
         var url = baseUrl + '/system/fixedPrice/exportCustomer'
         axios({
           method: 'post',
