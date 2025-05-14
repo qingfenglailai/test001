@@ -152,7 +152,7 @@
                 条件设置 运费=(首重费用+ (包裹重量-首重) / 续重单位重量 * 单价 + 挂号费) * 折扣 + 其他费用
               </span>
               <span v-else>
-                条件设置 运费= (费用(RMB/KG)*重量 + 挂号费) * 折扣 + 其他费用
+                条件设置 运费= (费用({{formDate.currency}}/KG)*重量 + 挂号费) * 折扣 + 其他费用
               </span>
               </div>
               <el-button type="primary" plain icon="el-icon-plus" size="mini" style="margin-bottom:10px;"
@@ -193,7 +193,7 @@
                       {{ scope.row.stepWeight }} / {{ scope.row.stepWeightFee }}
                     </template>
                   </el-table-column>
-                  <el-table-column key="6" v-if="formDate.tplType == 1" label="费用(RMB/KG)" align="center" prop="totalAreaFee"
+                  <el-table-column key="6" v-if="formDate.tplType == 1" :label="feeLabel" align="center" prop="totalAreaFee"
                     min-width="100">
                     <template slot-scope="scope">
                       {{ scope.row.totalAreaFee }}
@@ -667,6 +667,11 @@ export default {
     this.getList();
     this.initChannelList();
     this.getCurrencyList();
+  },
+  computed: {
+    feeLabel() {
+      return '费用(' + this.formDate.currency + '/KG)'
+    }
   },
   methods: {
     async getCurrencyList() {
