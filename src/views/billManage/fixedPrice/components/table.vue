@@ -78,7 +78,7 @@
       </el-table-column>
       <el-table-column label="Location" prop="location" man-width="140px" show-overflow-tooltip v-if="columns[2].visible">
         <template slot-scope="scope">
-          <p class="pd0-mg0">{{ scope.row.location === 'US'? "海外仓":"国内直发" }}</p>
+          <p class="pd0-mg0">{{ scope.row.location }}</p>
         </template>
       </el-table-column>
       <el-table-column label="客户平均利润率" align="center" prop="totalCost" width="140" v-if="columns[3].visible">
@@ -1537,7 +1537,11 @@ export default {
         this.cancelSaveChangeRow(this.editRow)
       }
       this.editRow = this._.cloneDeep(row);
-      await this.getAllTpl(row.id, row.smCode);
+      let smCode = row.smCode;
+      if(row.costStatus == 0 && row.smCodeChange!=null && row.smCodeChange!=''){
+        smCode = row.smCodeChange;
+      }
+      await this.getAllTpl(row.id, smCode);
       row.isEditing = true;
       if (row.shipTplChangeId!=null && row.shipTplChangeId != 0) {
         this.editInfo.shipTplId = row.shipTplChangeId;

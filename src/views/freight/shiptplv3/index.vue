@@ -965,12 +965,13 @@ export default {
     saveImport(){
       var addFlg = this.activeImportName == 'add' ? true : false;
       debugger
+      console.log(this.importDate)
       if (addFlg) {
         if (this.importDate.name.trim() == '') {
           this.$message.error("请输入模板名称");
           return;
         }
-        if (this.importDate.currency == '') {
+        if (this.importDate.currency==undefined || this.importDate.currency == '') {
           this.$message.error("请选择币种");
           return;
         }
@@ -985,7 +986,7 @@ export default {
           this.$message.error("请选择模板");
           return;
         }
-        if (this.importDate.currency == '') {
+        if (this.importDate.currency==undefined || this.importDate.currency == '') {
           this.$message.error("请选择币种");
           return;
         }
