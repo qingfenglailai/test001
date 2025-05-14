@@ -761,6 +761,7 @@
                 size="small"
                 placeholder="请输入海外仓续件费算法"
               >
+              <template slot="append">0.3*USD</template>
               </el-input>
             </el-form-item>
           </el-col>
