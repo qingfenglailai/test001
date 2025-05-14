@@ -2,18 +2,18 @@
   <div>
     <div class="action-bar" ref="butonRef">
       <el-button type="primary" size="mini" @click="batchUpdateTpl()"
-        :loading="batchUpdateTplLoading">更新一口价</el-button>
+        :loading="batchUpdateTplLoading" plain>更新一口价</el-button>
         <el-button type="primary" size="mini" @click="batchUpdateConfirm()"
-        :loading="batchConfirmLoading">一键确认</el-button>
+        :loading="batchConfirmLoading" plain>一键确认</el-button>
         <el-button type="primary" size="mini" @click="batchUpdateCancelFee()"
-        :loading="batchCancelFeeLoading">一键取消</el-button>
-      <el-button type="primary" size="mini" @click="batchUpdate()">批量修改</el-button>
+        :loading="batchCancelFeeLoading" plain>一键取消</el-button>
+      <el-button type="primary" size="mini" @click="batchUpdate()" plain>批量修改</el-button>
       <el-button type="primary" size="mini" @click="batchReCalc()"
-        :loading="batchReCalcLoading">重算产品费</el-button>
-      <el-button type="primary" size="mini" @click="importExcel()">导入</el-button>
-      <el-button type="primary" size="mini" @click="exportExcel()">导出</el-button>
-      <el-dropdown size="mini" type="primary" class="dropbox" @command="handleDropCom">
-        <el-button type="primary" size="mini" >
+        :loading="batchReCalcLoading" plain>重算产品费</el-button>
+      <el-button type="primary" size="mini" plain @click="importExcel()">导入</el-button>
+      <el-button type="primary" size="mini" plain @click="exportExcel()">导出</el-button>
+      <el-dropdown size="mini" type="primary"  class="dropbox" @command="handleDropCom">
+        <el-button type="primary" size="mini" plain >
           导出客户一口价<i class="el-icon-arrow-down el-icon--right" style="font-size: 12px;"></i>
         </el-button>
         <el-dropdown-menu slot="dropdown">
@@ -22,7 +22,7 @@
         </el-dropdown-menu>
       </el-dropdown>
       <el-button type="warning" size="mini" @click="batchUpdateCacnel()"
-                 :loading="batchCancelLoading">一键失效</el-button>
+                 :loading="batchCancelLoading" plain>一键失效</el-button>
       <el-badge :value="expireTotal" :max="99" class="margin-left15">
         <el-button type="text" @click="handleGetCostStatus">即将过期报价</el-button>
       </el-badge>
