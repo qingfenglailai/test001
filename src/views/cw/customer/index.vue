@@ -761,7 +761,8 @@
                 size="small"
                 placeholder="请输入海外仓续件费算法"
               >
-              <template slot="append">0.3*USD</template>
+              <template slot="prepend">0.3*</template>
+              <template slot="append">USD</template>
               </el-input>
             </el-form-item>
           </el-col>
@@ -2019,4 +2020,6 @@ export default {
 .tficon{
   font-size: 13px;
 }
+
+
 </style>
