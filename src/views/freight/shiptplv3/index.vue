@@ -308,7 +308,7 @@
       <div class="block">
         <el-form label-width="120px">
           <el-form-item class="custom-form-item" label="选择国家">
-            <el-select v-model="calc.countryCode" placeholder="请选择国家" @change="calcChangeCountry">
+            <el-select v-model="calc.countryCode" placeholder="请选择国家" @change="calcChangeCountry" filterable clearable>
               <el-option v-for="item in calcList" :key="item.countryCode"
                 :label="item.countryCn + '-' + item.countryCode + ')'" :value="item.countryCode">
               </el-option>
