@@ -368,7 +368,7 @@
                 <el-radio :label="0">系统建议</el-radio>
                 <el-radio :label="1">自定义</el-radio>
               </el-radio-group>
-              <el-input :disabled="cusProfit.modifyFlg == 0" v-model="cusProfit.profitCus" size="mini" style="width: 120px;text-align: center!important;margin-right:10px;"
+              <el-input :disabled="cusProfit.modifyFlg == 0" v-model="cusProfit.profitCus" size="mini" style="width: 120px;text-align: center!important;margin:0 8px 0 10px;"
                   type="number"></el-input>
               <el-button type="primary" size="mini" @click="updateCusProfitSet()">保存</el-button>
             </td>
@@ -379,7 +379,7 @@
           <table class="detail-table">
           <tr>
             <th width="100">国家</th>
-            <th width="100">系统建议</th>
+            <th width="70">系统建议</th>
             <th width="180">各国平均</th>
           </tr>
           <tr v-for="(item, i) in countryProfitList" :key="i">
@@ -390,8 +390,8 @@
                 <el-radio :label="0">系统建议</el-radio>
                 <el-radio :label="1">自定义</el-radio>
               </el-radio-group>
-              <el-input :disabled="item.modifyFlg == 0" v-model="item.profitCus" size="mini" style="width: 120px;text-align: center!important;margin-right:10px;"
-                  type="number"></el-input>
+              <el-input :disabled="item.modifyFlg == 0" v-model="item.profitCus" size="mini" style="width: 120px;text-align: center!important;margin:0 8px 0 10px;"
+                  type="number" clearable></el-input>
               <el-button type="primary" size="mini" @click="updateCountryProfit(item)">保存</el-button>
             </td>
           </tr>
