@@ -243,13 +243,13 @@
           @click="handleButtonByType('6')"
           >批量修改</el-button
         >
-        <el-button
-          type="primary"
-          plain
-          size="mini"
-          @click="handleButtonByType('7')"
-          >导入报价需求</el-button
-        >
+<!--        <el-button-->
+<!--          type="primary"-->
+<!--          plain-->
+<!--          size="mini"-->
+<!--          @click="handleButtonByType('7')"-->
+<!--          >导入报价需求</el-button-->
+<!--        >-->
       </div>
       <!--切换表格区 -->
       <el-tabs v-model="queryParams.status" @tab-click="handleTabsClick">
@@ -967,7 +967,7 @@ export default {
             };
           }
         }
-      } 
+      }
 
       // 根据数量进行二次合并
       const mergeColumnsQuality = this.mergeColumnsQuality;
@@ -1495,7 +1495,7 @@ export default {
         delete row.countryCode;
       }
       console.log(row, '传给后台的更新数据');
-      
+
       updateSingle(row).then(() => {
         this.$message.success("编辑成功");
         this.handleQuery();
@@ -1586,7 +1586,10 @@ export default {
     handleFilterByshippingMethods(query) {
       if (query !== "") {
         this.isAllCountryData = this.shipMethodOptions.filter(item => {
-          return item.smNameCn.toLowerCase().includes(query.toLowerCase());
+          return (
+            item.smNameCn.toLowerCase().includes(query.toLowerCase()) ||
+            item.smCode.toLowerCase().includes(query.toLowerCase())
+          );
         });
       } else {
         this.isAllCountryData = this.shipMethodOptions;
@@ -2062,7 +2065,7 @@ export default {
     },
     clearImgHandle(info) {
       console.log(info,'这是一道难题');
-      
+
       this.queryParams.image = info;
     },
     getInputInfo(info) {

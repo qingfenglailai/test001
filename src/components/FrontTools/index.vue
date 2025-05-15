@@ -271,6 +271,8 @@ export default {
         // 可以在这里处理数据，例如显示在表格中或发送到后端
       }).catch((error) => {
         console.error("Error loading workbook:", error);
+        _this.$message.error(`"Error loading workbook:", ${error}`);
+        _this.loading = false;
       });
     },
     readExcelFile() {
