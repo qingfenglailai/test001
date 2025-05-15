@@ -39,33 +39,37 @@
       </el-tooltip>
 
     </div>
-    <el-tabs v-model="costStatus" @tab-click="costStatusChange" ref="tabsRef">
+    <div class="tabsrelave">
+      <el-tabs v-model="costStatus" @tab-click="costStatusChange" ref="tabsRef" >
+        <el-tab-pane label="已确认" name="1"></el-tab-pane>
+        <el-tab-pane label="待确认" name="0"></el-tab-pane>
+        <el-tab-pane label="全部" name="-1"></el-tab-pane>
+        <el-tab-pane label="已失效" name="2"></el-tab-pane>
+      </el-tabs>
+      <el-popover
+        v-if="isShowCgbz"
+        class="tabsrelave-box"
+        popper-class="poperbox"
+        trigger="hover"
+        @show="handleHoverPopver">
+        <template #default>
+          {{ popoverContent  }}
+        </template>
+        <el-button type="text" slot="reference">
+          {{ tableData[0].cusName + ': ' }}采购备注</el-button>
+      </el-popover>
+    </div>
 
-      <el-tab-pane label="已确认" name="1"></el-tab-pane>
-      <el-tab-pane label="待确认" name="0"></el-tab-pane>
-      <el-tab-pane label="全部" name="-1"></el-tab-pane>
-      <el-tab-pane label="已失效" name="2"></el-tab-pane>
 
-    </el-tabs>
     <el-table v-loading="tableLoading" ref="table" :data="tableData" :height="maxHeight" stripe
               :cell-style="tableSetStyleBySelf"
       @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="50" fixed="left">
       </el-table-column>
-   
+
       <el-table-column label="客户" align="center" prop="cusName" min-width="140px" show-overflow-tooltip v-if="columns[1].visible">
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.cusName }}</p>
-          <el-popover
-            placement="top-start"
-            popper-class="poperbox"
-            trigger="hover"
-            @show="handleHoverPopver(scope.row)">
-            <template #default>
-              {{ popoverContent  }}
-            </template>
-            <el-button type="text" slot="reference">采购备注</el-button>
-          </el-popover>
         </template>
       </el-table-column>
       <el-table-column label="Location" align="center" prop="location" man-width="110px" show-overflow-tooltip v-if="columns[2].visible">
@@ -577,6 +581,14 @@ export default {
         })
       }
       return isFlg
+    },
+    // 是否展示采购备注按钮
+    isShowCgbz(){
+      let isflg = false;
+      if(this.tableData.length > 0 && this.searchParams.cusIds && this.searchParams.cusIds.length === 1){
+        isflg = true;
+      }
+      return isflg;
     }
   },
   beforeDestroy() {
@@ -1700,14 +1712,18 @@ export default {
       })
     },
     // 采购备注
-    handleHoverPopver(item){
-      quotationPurchaseNoteById(item.cusId).then(res=>{
-        if(res.data){
-          this.popoverContent = res.data.purchaseNote;
-        }else {
-          this.popoverContent = '暂无信息';
-        }
-      })
+    handleHoverPopver(){
+      if(this.tableData.length > 0){
+        let item = this.tableData[0];
+        quotationPurchaseNoteById(item.cusId).then(res=>{
+          if(res.data){
+            this.popoverContent = res.data.purchaseNote;
+          }else {
+            this.popoverContent = '暂无信息';
+          }
+        })
+      }
+
     },
     // 一键确认判断包含采购报价时的弹框处理
     handleConfirmByYKJ(){
@@ -1881,5 +1897,15 @@ export default {
 .btntybox{
   padding: 5px 0;
   font-size: 13px;
+}
+.tabsrelave{
+  position: relative;
+}
+.tabsrelave-box{
+  display: inline-block;
+  position: absolute;
+  right: 10px;
+  top: 0;
+  z-index: 99999;
 }
 </style>

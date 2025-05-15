@@ -410,12 +410,29 @@
         >
       </div>
       <!-- 列表切换 -->
-      <el-tabs v-model="activeName" @tab-click="handleClick">
-        <el-tab-pane label="全部" name=""></el-tab-pane>
-        <el-tab-pane label="已结算" name="1"></el-tab-pane>
-        <el-tab-pane label="已完结" name="2"> </el-tab-pane>
-        <el-tab-pane label="无效" name="3"></el-tab-pane>
-      </el-tabs>
+      <div class="tabsrelave">
+        <el-tabs v-model="activeName" @tab-click="handleClick">
+          <el-tab-pane label="全部" name=""></el-tab-pane>
+          <el-tab-pane label="已结算" name="1"></el-tab-pane>
+          <el-tab-pane label="已完结" name="2"> </el-tab-pane>
+          <el-tab-pane label="无效" name="3"></el-tab-pane>
+        </el-tabs>
+        <el-popover
+          v-if="isShowCgbz"
+          class="tabsrelave-box"
+          placement="top-start"
+          popper-class="poperbox"
+          trigger="hover"
+          @show="handleHoverPopver"
+        >
+          <template #default>
+            {{ popoverContent  }}
+          </template>
+          <el-button type="text" slot="reference"> {{ tableData[0].cusCode + ': ' }}采购备注</el-button>
+        </el-popover>
+      </div>
+
+
     </div>
     <!-- 列表 max-height="465px" -->
     <!--    <virtual-list :size="40" :remain="10" :bench="10">-->
@@ -442,19 +459,6 @@
       >
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.cusCode }}</p>
-          <p class="pd0-mg0">
-            <el-popover
-              placement="top-start"
-              popper-class="poperbox"
-              trigger="hover"
-              @show="handleHoverPopver(scope.row)"
-              >
-              <template #default>
-                {{ popoverContent  }}
-              </template>
-              <el-button type="text" slot="reference">采购备注</el-button>
-            </el-popover>
-          </p>
         </template>
       </el-table-column>
       <el-table-column
@@ -1755,14 +1759,18 @@ export default {
       }, 300);
     },
     // 采购备注
-    handleHoverPopver(item){
-      quotationPurchaseNoteById(item.cusId).then(res=>{
-        if(res.data){
-          this.popoverContent = res.data;
-        }else {
-          this.popoverContent = '暂无信息';
-        }
-      })
+    handleHoverPopver(){
+      if(this.tableData.length > 0){
+        let item = this.tableData[0];
+        quotationPurchaseNoteById(item.cusId).then(res=>{
+          if(res.data){
+            this.popoverContent = res.data;
+          }else {
+            this.popoverContent = '暂无信息';
+          }
+        })
+      }
+
     },
     // 获取location字典
     getDictData() {
@@ -1797,6 +1805,14 @@ export default {
           ;
         return parseFloat(totalFee.toFixed(2));
       });
+    },
+    // 是否展示采购备注按钮
+    isShowCgbz(){
+      let isflg = false;
+      if(this.tableData.length > 0 && this.queryParams.cusIds && this.queryParams.cusIds.length === 1){
+        isflg = true;
+      }
+      return isflg;
     }
   },
   watch: {
@@ -1860,6 +1876,16 @@ export default {
 .no-spinner ::v-deep.el-input__inner::-webkit-outer-spin-button {
   -webkit-appearance: none !important;
   margin: 0 !important;
+}
+.tabsrelave{
+  position: relative;
+}
+.tabsrelave-box{
+  display: inline-block;
+  position: absolute;
+  right: 10px;
+  top: 0;
+  z-index: 99999;
 }
 </style>
 <style lang="scss">
