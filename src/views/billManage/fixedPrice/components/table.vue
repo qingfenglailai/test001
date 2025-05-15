@@ -37,7 +37,6 @@
                   effect="dark" content="该页面新增了客户数据权限，找不到对应客户的，请联系你组长到客户管理--人员信息中添加对应的BS即可！" placement="top">
         <span style="float: right;color: #F56C6C;cursor: pointer;">说 明</span>
       </el-tooltip>
-
     </div>
     <div class="tabsrelave">
       <el-tabs v-model="costStatus" @tab-click="costStatusChange" ref="tabsRef" >
@@ -93,12 +92,7 @@
           <span v-html="productShow(scope)"></span>
         </template>
       </el-table-column>
-      <el-table-column label="来源单号" align="center" prop="outerOrderNo" min-width="130px" show-overflow-tooltip v-if="columns[6].visible">
-        <template slot-scope="scope">
-          <span>{{ scope.row.outerOrderNo }}</span><br />
-          <span>{{ scope.row.orderNo }}</span>
-        </template>
-      </el-table-column>
+     
       <el-table-column label="国家 | 邮编" prop="cn" min-width="140px" show-overflow-tooltip v-if="columns[7].visible">
         <template slot-scope="scope">
           <span>{{ scope.row.countryCode }}</span> | <span>{{ scope.row.zipArea }}</span>
@@ -303,6 +297,12 @@
           <span>{{scope.row.needUpdate==1?'计算中':'计算完成'}}</span>
         </template>
       </el-table-column>
+       <el-table-column label="来源单号" align="center" prop="outerOrderNo" min-width="120px" show-overflow-tooltip v-if="columns[6].visible">
+        <template slot-scope="scope">
+          <span>{{ scope.row.outerOrderNo }}</span><br />
+          <span>{{ scope.row.orderNo }}</span>
+        </template>
+      </el-table-column>
       <!-- <el-table-column label="采购利润|利润率" align="center" width="220" :show-overflow-tooltip="true">
         <template slot-scope="scope">
           <p>{{ scope.row.buyProfit }}</p>
@@ -372,7 +372,7 @@
                 <el-radio :label="0">系统建议</el-radio>
                 <el-radio :label="1">自定义</el-radio>
               </el-radio-group>
-              <el-input :disabled="cusProfit.modifyFlg == 0" v-model="cusProfit.profitCus" size="mini" style="width: 120px;text-align: center!important;margin-right:10px;"
+              <el-input :disabled="cusProfit.modifyFlg == 0" v-model="cusProfit.profitCus" size="mini" style="width: 120px;text-align: center!important;margin:0 8px 0 10px;"
                   type="number"></el-input>
               <el-button type="primary" size="mini" @click="updateCusProfitSet()">保存</el-button>
             </td>
@@ -383,7 +383,7 @@
           <table class="detail-table">
           <tr>
             <th width="100">国家</th>
-            <th width="100">系统建议</th>
+            <th width="70">系统建议</th>
             <th width="180">各国平均</th>
           </tr>
           <tr v-for="(item, i) in countryProfitList" :key="i">
@@ -394,8 +394,8 @@
                 <el-radio :label="0">系统建议</el-radio>
                 <el-radio :label="1">自定义</el-radio>
               </el-radio-group>
-              <el-input :disabled="item.modifyFlg == 0" v-model="item.profitCus" size="mini" style="width: 120px;text-align: center!important;margin-right:10px;"
-                  type="number"></el-input>
+              <el-input :disabled="item.modifyFlg == 0" v-model="item.profitCus" size="mini" style="width: 120px;text-align: center!important;margin:0 8px 0 10px;"
+                  type="number" clearable></el-input>
               <el-button type="primary" size="mini" @click="updateCountryProfit(item)">保存</el-button>
             </td>
           </tr>
