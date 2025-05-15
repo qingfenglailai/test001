@@ -66,41 +66,41 @@
       <el-table-column type="selection" width="50" fixed="left">
       </el-table-column>
 
-      <el-table-column label="客户" align="center" prop="cusName" min-width="140px" show-overflow-tooltip v-if="columns[1].visible">
+      <el-table-column label="客户" align="center" prop="cusName" min-width="140px" show-overflow-tooltip :key="columns[1].key" v-if="columns[1].visible">
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.cusName }}</p>
         </template>
       </el-table-column>
-      <el-table-column label="Location" align="center" prop="location" man-width="110px" show-overflow-tooltip v-if="columns[2].visible">
+      <el-table-column label="Location" align="center" prop="location" man-width="110px" show-overflow-tooltip :key="columns[2].key" v-if="columns[2].visible">
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.location }}</p>
         </template>
       </el-table-column>
-      <el-table-column label="客户平均利润率" align="center" prop="totalCost" width="140" v-if="columns[3].visible">
+      <el-table-column label="客户平均利润率" align="center" prop="totalCost" width="140" :key="columns[3].key" v-if="columns[3].visible">
         <template slot-scope="scope">
           {{ parseFloat(scope.row.perProfit).toFixed(2) }} %<br/>
           <el-link type="primary" @click="showProfit(scope.row.cusId)">各国平均</el-link>
         </template>
       </el-table-column>
-      <el-table-column label="状态" align="center" prop="costStatusText" min-width="70px" show-overflow-tooltip v-if="columns[4].visible">
+      <el-table-column label="状态" align="center" prop="costStatusText" min-width="70px" show-overflow-tooltip :key="columns[4].key" v-if="columns[4].visible">
         <template slot-scope="scope">
          <span>{{ scope.row.costStatusText }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="商品信息" align="center" prop="productInfo" min-width="140px" show-overflow-tooltip v-if="columns[5].visible">
+      <el-table-column label="商品信息" align="center" prop="productInfo" min-width="140px" show-overflow-tooltip :key="columns[5].key" v-if="columns[5].visible">
         <template slot-scope="scope">
           <span v-html="productShow(scope)"></span>
         </template>
       </el-table-column>
-     
-      <el-table-column label="国家 | 邮编" prop="cn" min-width="140px" show-overflow-tooltip v-if="columns[7].visible">
+
+      <el-table-column label="国家 | 邮编" prop="cn" min-width="140px" show-overflow-tooltip :key="columns[7].key" v-if="columns[7].visible">
         <template slot-scope="scope">
           <span>{{ scope.row.countryCode }}</span> | <span>{{ scope.row.zipArea }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="最终重量(kg)" align="center" prop="weight" min-width="120px" show-overflow-tooltip v-if="columns[8].visible">
+      <el-table-column label="最终重量(kg)" align="center" prop="weight" min-width="120px" show-overflow-tooltip :key="columns[8].key" v-if="columns[8].visible">
       </el-table-column>
-      <el-table-column label="发货方式" align="center" prop="smCode" min-width="140px" show-overflow-tooltip v-if="columns[9].visible">
+      <el-table-column label="发货方式" align="center" prop="smCode" min-width="140px" show-overflow-tooltip :key="columns[9].key" v-if="columns[9].visible">
         <template slot-scope="scope">
         {{ scope.row.smCode }}
         <span v-if="scope.row.costStatus == 0">
@@ -110,7 +110,7 @@
         </span>
         </template>
       </el-table-column>
-      <el-table-column label="运费" align="center" width="240" v-if="columns[19].visible">
+      <el-table-column label="运费" align="center" width="240" :key="columns[19].key" v-if="columns[19].visible">
         <template slot-scope="scope">
           <div>
             <!-- 编辑状态 -->
@@ -147,7 +147,7 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="运费利润率"  width="100" align="center" prop="totalCost" v-if="columns[20].visible">
+      <el-table-column label="运费利润率"  width="100" align="center" :key="columns[20].key" prop="totalCost" v-if="columns[20].visible">
         <template slot-scope="scope">
           <el-input v-if="scope.row.isEditing" size="mini" style="width: 80px;text-align: center!important;"
                   v-model="editInfo.shippingCostProfit" type="number" @input="updateShippingCost(scope.row)"
@@ -157,7 +157,7 @@
           <span class="afterChange" v-if="!scope.row.isEditing && scope.row.shippingCostProfitChange!=null"> 改为：{{ scope.row.shippingCostProfitChange }} %</span>
         </template>
       </el-table-column>
-      <el-table-column label="运费模板 | 有效期" prop="cn_1" min-width="220px" show-overflow-tooltip v-if="columns[10].visible">
+      <el-table-column label="运费模板 | 有效期" prop="cn_1" min-width="220px" show-overflow-tooltip :key="columns[10].key" v-if="columns[10].visible">
         <template slot-scope="scope">
           <div v-if="scope.row.isEditing">
             <el-select v-model="editInfo.shipTplId" filterable single collapse-tags placeholder="请选择模板">
@@ -185,9 +185,9 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="币种" prop="currency" min-width="75px" show-overflow-tooltip v-if="columns[11].visible">
+      <el-table-column label="币种" prop="currency" min-width="75px" show-overflow-tooltip :key="columns[11].key" v-if="columns[11].visible">
       </el-table-column>
-      <el-table-column label="产品费" align="center" width="120" v-if="columns[12].visible">
+      <el-table-column label="产品费" align="center" width="120" :key="columns[12].key" v-if="columns[12].visible">
         <template slot-scope="scope">
           <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model="editInfo.productCost"
             type="number"></el-input>
@@ -201,7 +201,7 @@
           </span>
         </template>
       </el-table-column>
-      <el-table-column label="备货产品费" align="center" width="120" v-if="columns[13].visible">
+      <el-table-column label="备货产品费" align="center" width="120" :key="columns[13].key" v-if="columns[13].visible">
         <template slot-scope="scope">
           <span >{{ scope.row.stockedProductFee }}</span>
           <span v-if="scope.row.costStatus == 0">
@@ -211,7 +211,7 @@
             </span>
         </template>
       </el-table-column>
-      <el-table-column label="打包费" align="center" width="120" v-if="columns[14].visible">
+      <el-table-column label="打包费" align="center" width="120" :key="columns[14].key" v-if="columns[14].visible">
         <template slot-scope="scope">
           <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model="editInfo.packingCost" type="number"></el-input>
           <!-- <el-input style="width: 80px;" v-if="scope.row.isEditing && scope.row.packingCostChange != null" size="mini" v-model="scope.row.packingCostChange" type="number"></el-input> -->
@@ -225,7 +225,7 @@
           </span>
         </template>
       </el-table-column>
-      <el-table-column label="定制费" align="center" width="120" v-if="columns[15].visible">
+      <el-table-column label="定制费" align="center" width="120" :key="columns[15].key" v-if="columns[15].visible">
         <template slot-scope="scope">
           <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model="editInfo.customizedCost"
             type="number"></el-input>
@@ -239,7 +239,7 @@
           </span>
         </template>
       </el-table-column>
-      <el-table-column label="操作费" align="center" width="120" v-if="columns[16].visible">
+      <el-table-column label="操作费" align="center" width="120" :key="columns[16].key" v-if="columns[16].visible">
         <template slot-scope="scope">
           <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model="editInfo.operateCost"
             type="number"></el-input>
@@ -253,7 +253,7 @@
           </span>
         </template>
       </el-table-column>
-      <el-table-column label="续件费" align="center" width="120" v-if="columns[17].visible">
+      <el-table-column label="续件费" align="center" width="120" :key="columns[17].key" v-if="columns[17].visible">
         <template slot-scope="scope">
           <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model="editInfo.stepCost"
             type="number"></el-input>
@@ -267,7 +267,7 @@
           </span>
         </template>
       </el-table-column>
-      <el-table-column label="税费" align="center" width="120" v-if="columns[18].visible">
+      <el-table-column label="税费" align="center" width="120" :key="columns[18].key" v-if="columns[18].visible">
         <template slot-scope="scope">
           <el-input v-if="scope.row.isEditing" size="mini" style="width: 80px;" v-model="editInfo.tax"
             type="number"></el-input>
@@ -281,14 +281,14 @@
           </span>
         </template>
       </el-table-column>
-      <el-table-column label="总费用" align="center" width="140" prop="totalCost" v-if="columns[21].visible">
+      <el-table-column label="总费用" align="center" width="140" prop="totalCost" :key="columns[21].key" v-if="columns[21].visible">
         <template slot-scope="scope">
           <!-- {{totalCost[scope.$index]}} -->
           <p>{{ calcTotal(scope.row) }}</p>
           <p v-if="scope.row.costStatus == 0 && !scope.row.isEditing" class="afterChange">改为：{{ scope.row.totalCostChange }}</p>
         </template>
       </el-table-column>
-      <el-table-column label="id/重算状态" prop="id" min-width="200px" show-overflow-tooltip v-if="columns[0].visible">
+      <el-table-column label="id/重算状态" prop="id" min-width="200px" show-overflow-tooltip :key="columns[0].key" v-if="columns[0].visible">
         <template slot-scope="scope">
           <span v-if="scope.row.quotationNo">{{ scope.row.quotationNo }}456456</span>
           <br v-if="scope.row.quotationNo" />
@@ -297,7 +297,7 @@
           <span>{{scope.row.needUpdate==1?'计算中':'计算完成'}}</span>
         </template>
       </el-table-column>
-       <el-table-column label="来源单号" align="center" prop="outerOrderNo" min-width="120px" show-overflow-tooltip v-if="columns[6].visible">
+       <el-table-column label="来源单号" align="center" prop="outerOrderNo" min-width="120px" show-overflow-tooltip :key="columns[6].key" v-if="columns[6].visible">
         <template slot-scope="scope">
           <span>{{ scope.row.outerOrderNo }}</span><br />
           <span>{{ scope.row.orderNo }}</span>
@@ -315,19 +315,19 @@
           <p>{{scope.row.shipProfitPercent}} %</p>
         </template>
       </el-table-column> -->
-      <el-table-column label="修改人|修改时间" prop="gmtCreate" min-width="150px" show-overflow-tooltip v-if="columns[22].visible">
+      <el-table-column label="修改人|修改时间" prop="gmtCreate" min-width="150px" show-overflow-tooltip :key="columns[22].key" v-if="columns[22].visible">
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.gmtModifyName }}</p>
           <p class="pd0-mg0">{{ scope.row.gmtModified }}</p>
         </template>
       </el-table-column>
-      <el-table-column label="确认人|确认时间" prop="gmtBalanceName" min-width="150px" show-overflow-tooltip v-if="columns[23].visible">
+      <el-table-column label="确认人|确认时间" prop="gmtBalanceName" min-width="150px" show-overflow-tooltip :key="columns[23].key" v-if="columns[23].visible">
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.gmtConfirmName }}</p>
           <p class="pd0-mg0">{{ scope.row.gmtConfirm }}</p>
         </template>
       </el-table-column>
-      <el-table-column label="剩余过期时间" prop="gmtBalance" min-width="150px" show-overflow-tooltip v-if="columns[24].visible">
+      <el-table-column label="剩余过期时间" prop="gmtBalance" min-width="150px" show-overflow-tooltip :key="columns[24].key" v-if="columns[24].visible">
         <template slot-scope="scope">
 
           <p class="pd0-mg0">{{ scope.row.gmtDeadLine }}</p>
@@ -562,13 +562,19 @@ export default {
       immediate: true
     }
   },
-  mounted() {
+  created() {
     // 表格列的显隐控制根据缓存进行调整
     let tableColumns = localStorage.getItem("fiexePriceColumns");
     if (tableColumns) {
       let columnsBylocal = JSON.parse(tableColumns);
       this.columns = columnsBylocal;
+      this.$nextTick(()=>{
+        this.resizeTableHeight();
+      })
     }
+  },
+  mounted() {
+
     this.getCostExpire();
     window.addEventListener('resize', this.resizeTableHeight);
     this.resizeTableHeight();
@@ -1184,7 +1190,7 @@ export default {
                         if(i > 0 && i < 6){
                           return 0; // 水平边框宽度
                         }else {
-                          return 0.5; // 水平边框宽度
+                          return 0.2; // 水平边框宽度
                         }
                       },
                       vLineWidth: function(i, node) {
@@ -1222,7 +1228,7 @@ export default {
                     layout: {
                       // 自定义边框颜色和宽度
                       hLineWidth: function(i, node) {
-                        return 0.5; // 水平边框宽度
+                        return 0.2; // 水平边框宽度
                       },
                       vLineWidth: function(i, node) {
                         return 0.5; // 垂直边框宽度
