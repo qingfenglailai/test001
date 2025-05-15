@@ -619,7 +619,7 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-         
+
         </el-row>
         <el-row :gutter="20">
           <!-- <el-col :span="12"> -->
@@ -646,7 +646,7 @@
               </el-select>
             </el-form-item> -->
           <!-- </el-col> -->
-         
+
           <el-col :span="12">
             <el-form-item
               class="custom-form-item"
@@ -678,7 +678,7 @@
           </el-col>
         </el-row>
         <el-row :gutter="20">
-  
+
           <el-col :span="12">
             <el-form-item
               class="custom-form-item"
@@ -693,7 +693,7 @@
                 collapse-tags
                 size="small"
                 placeholder="订单申报金额算法"
-                
+
               >
                 <el-option :value="3" label="按照商品重量申报"></el-option>
                 <el-option :value="2" label="按照商品数量申报"></el-option>
@@ -751,7 +751,7 @@
             >
               <template #label>
                 <span>海外仓续件费算法
-                  <el-tooltip class="item" effect="dark" content="N为剔除包材后的订单商品SKU数量">
+                  <el-tooltip class="item" effect="dark" content="提示：N为剔除包材后的订单商品SKU数量，算法表达式需要包含标准的加减乘除符号，否则会计算错误，如N-1、N+3、N*2、10\N">
                      <i class="el-icon-question tficon"></i>
                   </el-tooltip>
                 </span>
@@ -775,9 +775,9 @@
                   :label="item.dictValue">{{ item.dictLabel }}</el-radio>
               </el-radio-group>
             </el-form-item>
-          
+
           </el-col>
-         
+
         </el-row>
 
 
@@ -1382,6 +1382,9 @@ export default {
     this.listShippingMethod(); // 获取国家列表
     this.getDictData();
   },
+  mounted() {
+    this.getAllTpl();
+  },
   methods: {
     // 国家全选
     handleChekAllCountry(val, item) {
@@ -1736,7 +1739,7 @@ export default {
         console.log(error);
       }
     },
-    async getAllTpl() {
+     getAllTpl() {
       shipTplV3GetAll().then(response => {
         this.importTplList = response.data;
       });
@@ -1756,7 +1759,6 @@ export default {
       this.reset();
       this.title = "修改客户";
       this.currentId = scope.row.id;
-      await this.getAllTpl();
       await systemCustomerCountryProfitList(scope.row.id).then(res => {
         this.countryRateList = res.data;
       });

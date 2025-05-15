@@ -890,8 +890,25 @@ export default {
         duration: 0
       });
     },
+    // 日历-日期选择
+    handleCureChange(){
+      let _this = this;
+      this.$nextTick(() => {
+        // 点击上个月
+        // 点击今天
+        let currBtn = document.querySelector('.el-calendar__button-group .el-button-group>button:nth-child(2)');
+        currBtn.addEventListener('click', () => {
+          _this.caleOpDate = new Date();
+          this.queryParams.opDate = _this.parseTime(_this.caleOpDate, '{y}-{m}-{d}');
+          this.handleQuery();
+        })
+        // 点击下个月
+
+      })
+    },
   },
   mounted() {
+    this.handleCureChange();
     this.getDictOptionData();
     this.getList();
     this.getMerchantOptions();

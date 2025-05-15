@@ -212,7 +212,7 @@ export default {
          const worksheet = workbook.getWorksheet(_this.bjdModelInfo.sheetList[0].code); // 获取第一个工作表
          let cellA4Value = '';
          if(typeof worksheet.getCell("A4").value  != "object"){
-           cellA4Value = worksheet.getCell("A4").value.match(/\((.*?)\)/)[1]; // 获取指定单元格数据
+           cellA4Value = worksheet.getCell("A4").value.match(/[(（](.*?)[)）]/)[1]; // 获取指定单元格数据
          }else {
            let str = worksheet.getCell("A4").value.richText.map(e=> e.text).join('');
            cellA4Value = str.match(/[(（](.*?)[)）]/)[1]; // 获取指定单元格数据

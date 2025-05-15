@@ -340,7 +340,7 @@
         <el-select
           v-model="queryParams.location" class="width100"
           placeholder="请选择"
-          clearable size="small">
+          clearable size="small" @change="handleQuery">
           <el-option
             v-for="item in locationTypeOptions"
             :key="item.dictValue"
