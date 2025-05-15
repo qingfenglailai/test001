@@ -34,13 +34,8 @@
                 scope.$index != tplList.length - 1 ? tpl_info : tpl_info_last
               }}
             </div>
-<<<<<<< HEAD
             <div style="float: left;width: 80px;">
               <span v-show="scope.$index != tplList.length - 1">
-=======
-            <div style="float: left;width: 100px;">
-              <span>
->>>>>>> acc6330 (fengj(dev-fj): 附加重量调整；仓库改为location)
                 {{ scope.row.end }}
               </span>
             </div>
@@ -53,19 +48,6 @@
         width="240"
         prop="dealPrice"
       />
-<<<<<<< HEAD
-=======
-      <el-table-column
-        label="Location"
-        align="center"
-        width="240"
-        prop="location"
-      >
-        <template slot-scope="scope">
-          <span>{{ getDictLabel(scope.row.location, storeList, 'dictValue', 'dictLabel') }}</span>
-        </template>
-      </el-table-column>
->>>>>>> acc6330 (fengj(dev-fj): 附加重量调整；仓库改为location)
     </el-table>
 
     <!-- 添加或修改运费模板对话框 -->
@@ -76,48 +58,9 @@
       append-to-body
       :close-on-click-modal="false"
     >
-<<<<<<< HEAD
       <el-form ref="form" :model="form" label-width="80px">
         <el-table class="mb8" :data="editTplList">
           <el-table-column
-=======
-<!--      <div class="storboxmodel">-->
-<!--        仓库：-->
-<!--        <el-select-->
-<!--          v-model="location"-->
-<!--          placeholder="请选择仓库"-->
-<!--          clearable-->
-<!--          filterable-->
-<!--          @change="handleStoreChange"-->
-<!--          size="small">-->
-<!--          <el-option-->
-<!--            v-for="(item,index) in storeList" :key="index"-->
-<!--            :label="item.wmsName" :value="item.wmsId + ''" />-->
-<!--        </el-select>-->
-<!--      </div>-->
-      <el-form ref="form" :model="form" label-width="80px">
-        <el-table class="mb8" :data="editTplList">
-          <el-table-column
-            label="Location"
-            align="center"
-            prop="index"
-            width="150"
-          >
-            <template slot-scope="scope">
-              <el-select
-                v-model="scope.row.location"
-                placeholder="请选择Location"
-                clearable
-                filterable
-                size="small">
-                <el-option
-                  v-for="(item,index) in storeList" :key="index"
-                  :label="item.dictLabel" :value="item.dictValue" />
-              </el-select>
-            </template>
-          </el-table-column>
-          <el-table-column
->>>>>>> acc6330 (fengj(dev-fj): 附加重量调整；仓库改为location)
             label="重量区间 (kg)"
             align="center"
             prop="index"
@@ -147,10 +90,7 @@
                   <el-input
                     type="number"
                     step="0.01"
-<<<<<<< HEAD
                     v-show="scope.$index != editTplList.length - 1"
-=======
->>>>>>> acc6330 (fengj(dev-fj): 附加重量调整；仓库改为location)
                     v-model="scope.row.end"
                     placeholder=""
                     style="width: 120px;display: inline;"
@@ -176,6 +116,7 @@
               <el-row :gutter="10">
                 <el-col :span="1.5">
                   <el-button
+                    v-show='(scope.$index < editTplList.length-1) || (editTplList.length == 1)'
                     type="primary"
                     icon="el-icon-plus"
                     size="mini"
@@ -185,15 +126,12 @@
                 </el-col>
                 <el-col :span="1.5">
                   <el-button
-<<<<<<< HEAD
                     v-show="
                       !(
                         (scope.$index === 0 && editTplList.length === 2) ||
                         scope.$index === editTplList.length - 1
                       )
                     "
-=======
->>>>>>> acc6330 (fengj(dev-fj): 附加重量调整；仓库改为location)
                     type="danger"
                     icon="el-icon-delete"
                     size="mini"
@@ -247,26 +185,10 @@ export default {
       // 表单参数
       form: {},
       isShow: false,
-<<<<<<< HEAD
       open: false
     };
   },
   created() {
-=======
-      open: false,
-      location: 'CN',
-      location_clone: 'CN',
-      storeList: [], // 仓库列表
-      isInterVal: {
-        flg: true,
-        msg: '',
-        dpCloneData: [],
-      }
-    };
-  },
-  created() {
-    this.getDictData();
->>>>>>> acc6330 (fengj(dev-fj): 附加重量调整；仓库改为location)
     this.getList();
   },
   methods: {
@@ -299,14 +221,6 @@ export default {
         ];
       }
       this.open = true;
-<<<<<<< HEAD
-=======
-      //  let editList = this.tplList.filter((e, i) => {
-      //   return e.location === 0;
-      // })
-      // this.isInterVal.dpCloneData = structuredClone(editList);
-
->>>>>>> acc6330 (fengj(dev-fj): 附加重量调整；仓库改为location)
     },
     // 编辑
     async saveForm() {
@@ -325,7 +239,6 @@ export default {
             });
           }
         });
-<<<<<<< HEAD
       console.log(this.form);
       sub[sub.length - 1].end = "1000000";
       const obj = {
@@ -336,26 +249,6 @@ export default {
       var flg = this.validate();
       console.log(flg);
       if(!flg){
-=======
-        sub[sub.length - 1].end = "1000000";
-        const obj = {
-          id: this.tplid,
-          items: sub,
-          tplType: "3"
-        };
-        if(!this.isInterVal.flg){
-          this.loadingBtn = false;
-          this.$message.warning(this.isInterVal.msg);
-          return;
-        }
-        var flg = this.validate();
-        if (!flg) {
-          this.loadingBtn = false;
-          return;
-        }
-        // this.handleDetemineEdit(this.isInterVal.dpCloneData, this.editTplList);
-        await addedweightUpdate(obj);
->>>>>>> acc6330 (fengj(dev-fj): 附加重量调整；仓库改为location)
         this.loadingBtn = false;
         return;
       }
@@ -395,22 +288,9 @@ export default {
       for (let i = 0; i < ls.length-1; i++) {
         const m1 = ls[i];
         const m2 = ls[i + 1];
-<<<<<<< HEAD
         if (parseFloat(m1.end) > parseFloat(m2.start)) {
           this.msgError("区间不能重叠:" + m1.end + "~" + m2.start);
           return false;
-=======
-        // 同一个仓库时 上一条的开始和结束值都不能与下面的重复
-        if (m1.location === m2.location) {
-          if(parseFloat(m1.start) >= parseFloat(m2.start) && parseFloat(m1.start) < parseFloat(m2.end)){
-            this.msgError("区间不能重叠:" + m2.start + "~" + m2.end);
-            return false;
-          }
-          if(parseFloat(m1.end) > parseFloat(m2.start) && parseFloat(m1.start) <= parseFloat(m2.end)){
-            this.msgError("区间不能重叠:" + m2.start + "~" + m2.end);
-            return false;
-          }
->>>>>>> acc6330 (fengj(dev-fj): 附加重量调整；仓库改为location)
         }
       }
       return true;
@@ -426,53 +306,23 @@ export default {
     // 新增
     handleAddDetail(index, row) {
       const { end: endNum } = row;
-<<<<<<< HEAD
       this.editTplList.push({
         dealPrice: "0",
         end: "0",
         start: "0"
-=======
-      // const newObj = Object.assign({}, row,{
-      //   dealPrice: "0",
-      //   end: "0",
-      //   start: "0",
-      //   location: 0
-      // });
-      // this.editTplList.splice(index + 1, 0, newObj);
-
-      this.editTplList.push({
-        dealPrice: "0",
-        end: "0",
-        start: "0",
-        location: 'CN'
->>>>>>> acc6330 (fengj(dev-fj): 附加重量调整；仓库改为location)
       });
       if (this.editTplList.length === 2) {
         return;
       }
       for (let i = this.editTplList.length - 1; i > index; i--) {
-<<<<<<< HEAD
         const { start, end, dealPrice } = this.editTplList[i - 1];
         this.editTplList[i].start = start;
         this.editTplList[i].end = end;
         this.editTplList[i].dealPrice = dealPrice;
-=======
-        const {
-          start,
-          end,
-          dealPrice,
-          location
-        } = this.editTplList[i - 1];
-        this.editTplList[i].start = start;
-        this.editTplList[i].end = end;
-        this.editTplList[i].dealPrice = dealPrice;
-        this.editTplList[i].location = location;
->>>>>>> acc6330 (fengj(dev-fj): 附加重量调整；仓库改为location)
       }
       this.editTplList[index + 1].start = endNum;
       this.editTplList[index + 1].end = "0";
       this.editTplList[index + 1].dealPrice = "0";
-<<<<<<< HEAD
       // this.tplList.splice(index + 1, 0, {
       //   start: 0,
       //   end: 0,
@@ -480,105 +330,6 @@ export default {
       //   dealPrice: 0,
       //   overStart: 0
       // });
-=======
-      this.editTplList[index + 1].location = row.location;
-
-
-    },
-    // 仓库选择
-    async handleStoreChange(item){
-      let abc = await this.handleDetemineEdit(this.isInterVal.dpCloneData, this.editTplList);
-      if(!abc){
-        this.location = this.location_clone;
-        return
-      }
-
-      this.editTplList = this.tplList.filter((e, i) => {
-        return e.location === item;
-      })
-      this.isInterVal.dpCloneData = structuredClone(this.editTplList);
-      this.location_clone = item;
-    },
-    // 添加区间输入判断
-    handleJudgeInput(val,direction, item, index) {
-      let stlList = [];
-      this.editTplList.forEach((e,infxs)=>{
-        if(e.location === item.location && infxs != index){
-          stlList.push(e)
-        }
-      })
-      if(stlList.length > 0){
-        for(let i = 0; i < stlList.length; i++){
-          let obj = stlList[i];
-          if(val >= parseFloat(obj.start) && val < parseFloat(obj.end) && index !== i){
-            this.msgError(`第${index + 1}行 同一仓库下输入值与现有区间${obj.start} ~ ${obj.end}重合`);
-            this.isInterVal.flg = false;
-            this.isInterVal.msg = `第${index + 1}行 同一仓库下输入值与现有区间${obj.start} ~ ${obj.end}重合`;
-            return
-          }
-        }
-      }
-      if(direction === "start"){
-        if(item.end){
-          if (parseFloat(val) > parseFloat(item.end)) {
-            this.msgError("起始值不能大于结束值");
-            this.isInterVal.flg = false;
-            this.isInterVal.msg = `第${index + 1}行 起始值大于结束值`;
-          }
-        }
-      }
-      if(direction === "end"){
-        if(item.start){
-          if (parseFloat(val) <= parseFloat(item.start)) {
-            this.msgError("结束值不能小于起始值");
-            this.isInterVal.flg = false;
-            this.isInterVal.msg = `第${index + 1}行 结束值小于起始值`;
-          }
-        }
-      }
-      this.isInterVal.flg = true;
-      // return;
-      // for(let i = 0; i < this.editTplList.length; i++){
-      //   let obj = this.editTplList[i];
-      //   if(val >= obj.start && val < obj.end && index !== i){
-      //     this.msgError(`第${index + 1}行 输入值与现有区间${obj.start} ~ ${obj.end}重合`);
-      //     this.isInterVal.flg = false;
-      //     this.isInterVal.msg = `第${index + 1}行 输入值与现有区间${obj.start} ~ ${obj.end}重合`;
-      //     return
-      //   }
-      // }
-      // if(direction === "start"){
-      //   if(item.end){
-      //     if (parseFloat(val) > parseFloat(item.end)) {
-      //       this.msgError("起始值不能大于结束值");
-      //       this.isInterVal.flg = false;
-      //       this.isInterVal.msg = `第${index + 1}行 起始值大于结束值`;
-      //     }
-      //   }
-      // }
-      // if(direction === "end"){
-      //   if(item.start){
-      //     if (parseFloat(val) <= parseFloat(item.start)) {
-      //       this.msgError("结束值不能小于起始值");
-      //       this.isInterVal.flg = false;
-      //       this.isInterVal.msg = `第${index + 1}行 结束值小于起始值`;
-      //     }
-      //   }
-      // }
-      // this.isInterVal.flg = true;
-    },
-    //getlaction字典
-    getDictData(){
-      this.getDicts("location_type").then(res => {
-        this.storeList = res.data;
-      });
-    },
-    // 获取仓库列表
-    getStorList(){
-      getWareHouseFromJu().then(res=>{
-        this.storeList = res.data;
-      })
->>>>>>> acc6330 (fengj(dev-fj): 附加重量调整；仓库改为location)
     }
   }
 };
