@@ -563,6 +563,12 @@ export default {
     }
   },
   mounted() {
+    // 表格列的显隐控制根据缓存进行调整
+    let tableColumns = localStorage.getItem("fiexePriceColumns");
+    if (tableColumns) {
+      let columnsBylocal = JSON.parse(tableColumns);
+      this.columns = columnsBylocal;
+    }
     this.getCostExpire();
     window.addEventListener('resize', this.resizeTableHeight);
     this.resizeTableHeight();

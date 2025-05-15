@@ -108,6 +108,8 @@ export default {
         const key = this.columns[item].key;
         this.columns[item].visible = !data.includes(key);
       }
+      // 把隐藏的列信息存入localstore
+      localStorage.setItem("fiexePriceColumns", JSON.stringify(this.columns));
       this.$emit('rightBarChangeById')
     },
     // 打开显隐列dialog
