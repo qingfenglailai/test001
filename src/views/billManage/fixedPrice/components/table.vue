@@ -2,18 +2,18 @@
   <div>
     <div class="action-bar" ref="butonRef">
       <el-button type="primary" size="mini" @click="batchUpdateTpl()"
-        :loading="batchUpdateTplLoading">更新一口价</el-button>
+        :loading="batchUpdateTplLoading" plain>更新一口价</el-button>
         <el-button type="primary" size="mini" @click="batchUpdateConfirm()"
-        :loading="batchConfirmLoading">一键确认</el-button>
+        :loading="batchConfirmLoading" plain>一键确认</el-button>
         <el-button type="primary" size="mini" @click="batchUpdateCancelFee()"
-        :loading="batchCancelFeeLoading">一键取消</el-button>
-      <el-button type="primary" size="mini" @click="batchUpdate()">批量修改</el-button>
+        :loading="batchCancelFeeLoading" plain>一键取消</el-button>
+      <el-button type="primary" size="mini" @click="batchUpdate()" plain>批量修改</el-button>
       <el-button type="primary" size="mini" @click="batchReCalc()"
-        :loading="batchReCalcLoading">重算产品费</el-button>
-      <el-button type="primary" size="mini" @click="importExcel()">导入</el-button>
-      <el-button type="primary" size="mini" @click="exportExcel()">导出</el-button>
-      <el-dropdown size="mini" type="primary" class="dropbox" @command="handleDropCom">
-        <el-button type="primary" size="mini" >
+        :loading="batchReCalcLoading" plain>重算产品费</el-button>
+      <el-button type="primary" size="mini" plain @click="importExcel()">导入</el-button>
+      <el-button type="primary" size="mini" plain @click="exportExcel()">导出</el-button>
+      <el-dropdown size="mini" type="primary"  class="dropbox" @command="handleDropCom">
+        <el-button type="primary" size="mini" plain >
           导出客户一口价<i class="el-icon-arrow-down el-icon--right" style="font-size: 12px;"></i>
         </el-button>
         <el-dropdown-menu slot="dropdown">
@@ -22,7 +22,7 @@
         </el-dropdown-menu>
       </el-dropdown>
       <el-button type="warning" size="mini" @click="batchUpdateCacnel()"
-                 :loading="batchCancelLoading">一键失效</el-button>
+                 :loading="batchCancelLoading" plain>一键失效</el-button>
       <el-badge :value="expireTotal" :max="99" class="margin-left15">
         <el-button type="text" @click="handleGetCostStatus">即将过期报价</el-button>
       </el-badge>
@@ -52,16 +52,8 @@
       @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="50" fixed="left">
       </el-table-column>
-      <el-table-column label="id/重算状态" prop="id" min-width="200px" show-overflow-tooltip v-if="columns[0].visible">
-        <template slot-scope="scope">
-          <span v-if="scope.row.quotationNo">{{ scope.row.quotationNo }}456456</span>
-          <br v-if="scope.row.quotationNo" />
-          <span>{{scope.row.id}}</span>
-          <br/>
-          <span>{{scope.row.needUpdate==1?'计算中':'计算完成'}}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="客户" prop="cusName" min-width="140px" show-overflow-tooltip v-if="columns[1].visible">
+   
+      <el-table-column label="客户" align="center" prop="cusName" min-width="140px" show-overflow-tooltip v-if="columns[1].visible">
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.cusName }}</p>
           <el-popover
@@ -76,9 +68,9 @@
           </el-popover>
         </template>
       </el-table-column>
-      <el-table-column label="Location" prop="location" man-width="140px" show-overflow-tooltip v-if="columns[2].visible">
+      <el-table-column label="Location" align="center" prop="location" man-width="110px" show-overflow-tooltip v-if="columns[2].visible">
         <template slot-scope="scope">
-          <p class="pd0-mg0">{{ scope.row.location === 'US'? "海外仓":"国内直发" }}</p>
+          <p class="pd0-mg0">{{ scope.row.location }}</p>
         </template>
       </el-table-column>
       <el-table-column label="客户平均利润率" align="center" prop="totalCost" width="140" v-if="columns[3].visible">
@@ -87,17 +79,17 @@
           <el-link type="primary" @click="showProfit(scope.row.cusId)">各国平均</el-link>
         </template>
       </el-table-column>
-      <el-table-column label="状态" prop="costStatusText" min-width="70px" show-overflow-tooltip v-if="columns[4].visible">
+      <el-table-column label="状态" align="center" prop="costStatusText" min-width="70px" show-overflow-tooltip v-if="columns[4].visible">
         <template slot-scope="scope">
          <span>{{ scope.row.costStatusText }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="商品信息" prop="productInfo" min-width="140px" show-overflow-tooltip v-if="columns[5].visible">
+      <el-table-column label="商品信息" align="center" prop="productInfo" min-width="140px" show-overflow-tooltip v-if="columns[5].visible">
         <template slot-scope="scope">
           <span v-html="productShow(scope)"></span>
         </template>
       </el-table-column>
-      <el-table-column label="来源单号" prop="outerOrderNo" min-width="140px" show-overflow-tooltip v-if="columns[6].visible">
+      <el-table-column label="来源单号" align="center" prop="outerOrderNo" min-width="130px" show-overflow-tooltip v-if="columns[6].visible">
         <template slot-scope="scope">
           <span>{{ scope.row.outerOrderNo }}</span><br />
           <span>{{ scope.row.orderNo }}</span>
@@ -108,9 +100,9 @@
           <span>{{ scope.row.countryCode }}</span> | <span>{{ scope.row.zipArea }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="最终重量(kg)" prop="weight" min-width="120px" show-overflow-tooltip v-if="columns[8].visible">
+      <el-table-column label="最终重量(kg)" align="center" prop="weight" min-width="120px" show-overflow-tooltip v-if="columns[8].visible">
       </el-table-column>
-      <el-table-column label="发货方式" prop="smCode" min-width="140px" show-overflow-tooltip v-if="columns[9].visible">
+      <el-table-column label="发货方式" align="center" prop="smCode" min-width="140px" show-overflow-tooltip v-if="columns[9].visible">
         <template slot-scope="scope">
         {{ scope.row.smCode }}
         <span v-if="scope.row.costStatus == 0">
@@ -118,6 +110,53 @@
             <br /> 改为: {{ scope.row.smCodeChange }}
           </span>
         </span>
+        </template>
+      </el-table-column>
+      <el-table-column label="运费" align="center" width="240" v-if="columns[19].visible">
+        <template slot-scope="scope">
+          <div>
+            <!-- 编辑状态 -->
+            <div v-if="scope.row.isEditing">
+              <el-input size="mini" style="width: 80px;" v-model="editInfo.shippingCost"
+              type="number" @input="updateShippingCostProfitRate(scope.row)"></el-input>
+              <!-- 运费试算 * (1 + 利润率 %) / 汇率 ) -->
+              <p class="pd0-mg0">{{ editInfo.shipCalc }} * (1 + {{ editInfo.shippingCostProfit }} %) /
+              {{ editInfo.rate }}</p>
+              <!-- <p class="pd0-mg0">
+                汇率：{{ editInfo.rate }}
+              </p> -->
+            </div>
+            <!-- 显示状态 -->
+            <div v-else>
+              <p class="pd0-mg0">{{ scope.row.shippingCost }}
+                <span class="afterChange" v-if="scope.row.shippingCostChange!=null && scope.row.shippingCost != scope.row.shippingCostChange">改为：{{ scope.row.shippingCostChange }}</span></p>
+              <p v-if="scope.row.shippingCostChange==null" class="pd0-mg0">
+                {{ scope.row.shippingCostCalc }} * (1 + {{ (scope.row.shippingCostProfit == null ? 'NULL':scope.row.shippingCostProfit) }} %)
+                /
+                <span v-if="scope.row.rateChange!=null && scope.row.rate != scope.row.rateChange">{{ scope.row.rateChange }}</span>
+                <span v-else> {{ scope.row.rate }}</span>
+              </p>
+              <p v-if="scope.row.shippingCostChange!=null" class="pd0-mg0">
+                {{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfitChange==null?(scope.row.shippingCostProfit == null ? 'NULL':scope.row.shippingCostProfit):(scope.row.shippingCostProfitChange==null?'NULL':scope.row.shippingCostProfitChange) }} %) /
+                <span v-if="scope.row.rateChange!=null && scope.row.rate != scope.row.rateChange">{{ scope.row.rateChange }}</span>
+                <span v-else> {{ scope.row.rate }}</span>
+              </p>
+              <p class="pd0-mg0">
+                <!-- <span>汇率：{{ scope.row.rate }}</span> -->
+                <span class="afterChange" v-if="scope.row.rateChange!=null && scope.row.rate != scope.row.rateChange">汇率改为：{{ scope.row.rateChange }}</span>
+              </p>
+            </div>
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="运费利润率"  width="100" align="center" prop="totalCost" v-if="columns[20].visible">
+        <template slot-scope="scope">
+          <el-input v-if="scope.row.isEditing" size="mini" style="width: 80px;text-align: center!important;"
+                  v-model="editInfo.shippingCostProfit" type="number" @input="updateShippingCost(scope.row)"
+                  @blur="updateShippingCost(scope.row)"></el-input>
+                <span v-else>{{ (scope.row.shippingCostProfit == null ? 'NULL':scope.row.shippingCostProfit) }}</span>
+                <span>%</span>
+          <span class="afterChange" v-if="!scope.row.isEditing && scope.row.shippingCostProfitChange!=null"> 改为：{{ scope.row.shippingCostProfitChange }} %</span>
         </template>
       </el-table-column>
       <el-table-column label="运费模板 | 有效期" prop="cn_1" min-width="220px" show-overflow-tooltip v-if="columns[10].visible">
@@ -244,58 +283,20 @@
           </span>
         </template>
       </el-table-column>
-      <el-table-column label="运费" align="center" width="220" v-if="columns[19].visible">
-        <template slot-scope="scope">
-          <div>
-            <!-- 编辑状态 -->
-            <div v-if="scope.row.isEditing">
-              <el-input size="mini" style="width: 80px;" v-model="editInfo.shippingCost"
-              type="number" @input="updateShippingCostProfitRate(scope.row)"></el-input>
-              <!-- 运费试算 * (1 + 利润率 %) / 汇率 ) -->
-              <p class="pd0-mg0">{{ editInfo.shipCalc }} * (1 + {{ editInfo.shippingCostProfit }} %) /
-              {{ editInfo.rate }}</p>
-              <p class="pd0-mg0">
-                汇率：{{ editInfo.rate }}
-              </p>
-            </div>
-            <!-- 显示状态 -->
-            <div v-else>
-              <p class="pd0-mg0">{{ scope.row.shippingCost }}
-                <span class="afterChange" v-if="scope.row.shippingCostChange!=null && scope.row.shippingCost != scope.row.shippingCostChange">改为：{{ scope.row.shippingCostChange }}</span></p>
-              <p v-if="scope.row.shippingCostChange==null" class="pd0-mg0">
-                {{ scope.row.shippingCostCalc }} * (1 + {{ (scope.row.shippingCostProfit == null ? 'NULL':scope.row.shippingCostProfit) }} %)
-                /
-                <span v-if="scope.row.rateChange!=null && scope.row.rate != scope.row.rateChange">{{ scope.row.rateChange }}</span>
-                <span v-else> {{ scope.row.rate }}</span>
-              </p>
-              <p v-if="scope.row.shippingCostChange!=null" class="pd0-mg0">
-                {{ scope.row.shippingCostCalc }} * (1 + {{ scope.row.shippingCostProfitChange==null?(scope.row.shippingCostProfit == null ? 'NULL':scope.row.shippingCostProfit):(scope.row.shippingCostProfitChange==null?'NULL':scope.row.shippingCostProfitChange) }} %) /
-                <span v-if="scope.row.rateChange!=null && scope.row.rate != scope.row.rateChange">{{ scope.row.rateChange }}</span>
-                <span v-else> {{ scope.row.rate }}</span>
-              </p>
-              <p class="pd0-mg0">
-                <span>汇率：{{ scope.row.rate }}</span>
-                <span class="afterChange" v-if="scope.row.rateChange!=null && scope.row.rate != scope.row.rateChange">改为：{{ scope.row.rateChange }}</span>
-              </p>
-            </div>
-          </div>
-        </template>
-      </el-table-column>
-      <el-table-column label="运费利润率" align="center" prop="totalCost" v-if="columns[20].visible">
-        <template slot-scope="scope">
-          <el-input v-if="scope.row.isEditing" size="mini" style="width: 80px;text-align: center!important;"
-                  v-model="editInfo.shippingCostProfit" type="number" @input="updateShippingCost(scope.row)"
-                  @blur="updateShippingCost(scope.row)"></el-input>
-                <span v-else>{{ (scope.row.shippingCostProfit == null ? 'NULL':scope.row.shippingCostProfit) }}</span>
-                <span>%</span>
-          <span class="afterChange" v-if="!scope.row.isEditing && scope.row.shippingCostProfitChange!=null"> 改为：{{ scope.row.shippingCostProfitChange }} %</span>
-        </template>
-      </el-table-column>
       <el-table-column label="总费用" align="center" width="140" prop="totalCost" v-if="columns[21].visible">
         <template slot-scope="scope">
           <!-- {{totalCost[scope.$index]}} -->
           <p>{{ calcTotal(scope.row) }}</p>
           <p v-if="scope.row.costStatus == 0 && !scope.row.isEditing" class="afterChange">改为：{{ scope.row.totalCostChange }}</p>
+        </template>
+      </el-table-column>
+      <el-table-column label="id/重算状态" prop="id" min-width="200px" show-overflow-tooltip v-if="columns[0].visible">
+        <template slot-scope="scope">
+          <span v-if="scope.row.quotationNo">{{ scope.row.quotationNo }}456456</span>
+          <br v-if="scope.row.quotationNo" />
+          <span>{{scope.row.id}}</span>
+          <br/>
+          <span>{{scope.row.needUpdate==1?'计算中':'计算完成'}}</span>
         </template>
       </el-table-column>
       <!-- <el-table-column label="采购利润|利润率" align="center" width="220" :show-overflow-tooltip="true">
@@ -963,18 +964,23 @@ export default {
       window.URL.revokeObjectURL(href); //释放掉blob对象
     },
     resolveBlob(res) {
-        const aLink = document.createElement('a')
-        var blob = new Blob([res.data])
-        var ct = res.headers['filename']
-        console.log(res.headers);
-        var fileName = decodeURI(ct)
-        aLink.href = URL.createObjectURL(blob)
-        aLink.setAttribute('download', fileName + ".html") // 设置下载文件名称
-        document.body.appendChild(aLink)
-        aLink.click()
-        document.body.appendChild(aLink)
-      },
-      downLoadZip(data) {
+      const aLink = document.createElement('a');
+      const blob = new Blob([res.data], {
+          type: 'text/html'  // 明确指定MIME类型
+      });
+      const fileName = decodeURI(res.headers['filename']);
+      const url = URL.createObjectURL(blob);
+      try {
+          aLink.href = url;
+          aLink.setAttribute('download', `${fileName}.html`);
+          document.body.appendChild(aLink);
+          aLink.click();
+          document.body.removeChild(aLink);  // 清理DOM
+      } finally {
+          URL.revokeObjectURL(url);  // 释放URL对象
+      }
+    },
+    downLoadZip(data) {
         var url = baseUrl + '/system/fixedPrice/exportCustomer'
         axios({
           method: 'post',
@@ -1537,7 +1543,11 @@ export default {
         this.cancelSaveChangeRow(this.editRow)
       }
       this.editRow = this._.cloneDeep(row);
-      await this.getAllTpl(row.id, row.smCode);
+      let smCode = row.smCode;
+      if(row.costStatus == 0 && row.smCodeChange!=null && row.smCodeChange!=''){
+        smCode = row.smCodeChange;
+      }
+      await this.getAllTpl(row.id, smCode);
       row.isEditing = true;
       if (row.shipTplChangeId!=null && row.shipTplChangeId != 0) {
         this.editInfo.shipTplId = row.shipTplChangeId;

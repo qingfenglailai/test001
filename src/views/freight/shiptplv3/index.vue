@@ -152,7 +152,7 @@
                 条件设置 运费=(首重费用+ (包裹重量-首重) / 续重单位重量 * 单价 + 挂号费) * 折扣 + 其他费用
               </span>
               <span v-else>
-                条件设置 运费= (费用(RMB/KG)*重量 + 挂号费) * 折扣 + 其他费用
+                条件设置 运费= (费用({{formDate.currency}}/KG)*重量 + 挂号费) * 折扣 + 其他费用
               </span>
               </div>
               <el-button type="primary" plain icon="el-icon-plus" size="mini" style="margin-bottom:10px;"
@@ -193,7 +193,7 @@
                       {{ scope.row.stepWeight }} / {{ scope.row.stepWeightFee }}
                     </template>
                   </el-table-column>
-                  <el-table-column key="6" v-if="formDate.tplType == 1" label="费用(RMB/KG)" align="center" prop="totalAreaFee"
+                  <el-table-column key="6" v-if="formDate.tplType == 1" :label="feeLabel" align="center" prop="totalAreaFee"
                     min-width="100">
                     <template slot-scope="scope">
                       {{ scope.row.totalAreaFee }}
@@ -308,7 +308,7 @@
       <div class="block">
         <el-form label-width="120px">
           <el-form-item class="custom-form-item" label="选择国家">
-            <el-select v-model="calc.countryCode" placeholder="请选择国家" @change="calcChangeCountry">
+            <el-select v-model="calc.countryCode" placeholder="请选择国家" @change="calcChangeCountry" filterable clearable>
               <el-option v-for="item in calcList" :key="item.countryCode"
                 :label="item.countryCn + '-' + item.countryCode + ')'" :value="item.countryCode">
               </el-option>
@@ -668,6 +668,11 @@ export default {
     this.initChannelList();
     this.getCurrencyList();
   },
+  computed: {
+    feeLabel() {
+      return '费用(' + this.formDate.currency + '/KG)'
+    }
+  },
   methods: {
     async getCurrencyList() {
       const { data } = await listDistinctCode();
@@ -965,12 +970,13 @@ export default {
     saveImport(){
       var addFlg = this.activeImportName == 'add' ? true : false;
       debugger
+      console.log(this.importDate)
       if (addFlg) {
         if (this.importDate.name.trim() == '') {
           this.$message.error("请输入模板名称");
           return;
         }
-        if (this.importDate.currency == '') {
+        if (this.importDate.currency==undefined || this.importDate.currency == '') {
           this.$message.error("请选择币种");
           return;
         }
@@ -985,7 +991,7 @@ export default {
           this.$message.error("请选择模板");
           return;
         }
-        if (this.importDate.currency == '') {
+        if (this.importDate.currency==undefined || this.importDate.currency == '') {
           this.$message.error("请选择币种");
           return;
         }
