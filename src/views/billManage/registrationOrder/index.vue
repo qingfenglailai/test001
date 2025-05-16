@@ -372,7 +372,7 @@
           <el-table-column
             label="操作组确认"
             align="center"
-            min-width="85"
+            min-width="120"
             prop="opConfirmFlag"
             :show-overflow-tooltip="true"
           >
@@ -381,12 +381,13 @@
                 v-model="row.opConfirmFlag"
                 :disabled="!isButtonFlg"
                 @change="oprateConfirmHandle(row)"
-              ></el-checkbox>
+              ></el-checkbox><br/>
+              <span v-if="row.opConfirmDt">{{row.opConfirmDt.substring(5) }}</span>
             </template>
           </el-table-column>
           <el-table-column
             label="财务组确认"
-            min-width="85"
+            min-width="120"
             align="center"
             prop="financeConfirmFlag"
             :show-overflow-tooltip="true"
@@ -396,7 +397,8 @@
                 v-model="row.financeConfirmFlag"
                 :disabled="!isButtonFlg"
                 @change="accountConfirmHandle(row)"
-              ></el-checkbox>
+              ></el-checkbox><br/>
+              <span v-if="row.financeConfirmDt">{{row.financeConfirmDt.substring(5) }}</span>
             </template>
           </el-table-column>
           <el-table-column prop="gmtCreateName" label="创建人" align="center"></el-table-column>
@@ -950,7 +952,7 @@ export default {
   display: flex;
   justify-content: space-between;
   .registbox-6{
-    width: 320px;
+    width: 308px;
     ::v-deep .el-calendar__title{
       font-size: 14px !important;
     }
@@ -959,7 +961,7 @@ export default {
     }
   }
   .registbox-18{
-    width: calc(100% - 320px);
+    width: calc(100% - 308px);
   }
 }
 .optionbox-btn{
