@@ -110,7 +110,8 @@ export default {
       }
       // 把隐藏的列信息存入localstore
       localStorage.setItem("fiexePriceColumns", JSON.stringify(this.columns));
-      this.$emit('rightBarChangeById')
+      this.$emit('rightBarChangeById');
+      this.$message.success('设置成功');
     },
     // 打开显隐列dialog
     showColumn() {
