@@ -21,6 +21,9 @@
           <el-dropdown-item command="pdf">导出PDF</el-dropdown-item>
         </el-dropdown-menu>
       </el-dropdown>
+
+<!--      <el-button type="primary" size="mini" @click="exportCustomerExcel()" :loading="exportCustLoading">导出客户一口价</el-button>-->
+
       <el-button type="warning" size="mini" @click="batchUpdateCacnel()"
                  :loading="batchCancelLoading" plain>一键失效</el-button>
       <el-badge :value="expireTotal" :max="99" class="margin-left15">
@@ -1107,29 +1110,31 @@ export default {
           const proxyList = ["cdn.shopify.com"];
           const promises2 = listArr.map(async (e, i) => {
             let pclist = e.pic.split(",");
-            for (let i = 0; i < pclist.length; i++) {
-              const url = pclist[i];
-              if (url && url.includes("/noimg")) {
-                pclist[i] = "";
+            pclist.forEach((e, i)=>{
+              if(e && e.includes('/noimg')){
+                e = '';
               }
-              const containsAny = proxyList.some(item => url.includes(item));
-              if (url.indexOf("?") === -1) {
-                if (containsAny) {
-                  pclist[i] = url ? url + "?width=300&height=300" : "";
-                } else {
-                  pclist[i] = url ? url + "?x-oss-process=image/resize,m_pad,w_300,h_300" : "";
+              const containsAny = proxyList.some(item => e.includes(item));
+              if(e.indexOf('?') === -1){
+                if(containsAny){
+                  pclist[i] =  e?e + '?width=300&height300':'';
+                }else{
+                  pclist[i] =  e?e + '?x-oss-process=image/resize,m_pad,w_300,h_300':'';
                 }
-              } else {
-                if (containsAny) {
-                  pclist[i] = url ? url.split("?")[0] + "?width=300&height=300" : "";
-                } else {
-                  pclist[i] = url ? url.split("?")[0] + "?x-oss-process=image/resize,m_pad,w_300,h_300" : "";
+              }else {
+                if(containsAny){
+                  pclist[i] =  e?e.split('?')[0] + '?width=300&height300':'';
+                }else{
+                  pclist[i] =  e?e.split('?')[0] + '?x-oss-process=image/resize,m_pad,w_300,h_300':'';
                 }
               }
+            })
+
+            if(pclist.length > 0){
+              pclist = pclist.filter(e=>e);
             }
-            pclist = pclist.filter(url => url);
-            e.mainImgUrl = pclist.join(";");
-            let pclist2 = e.mainImgUrl.split(";");
+            e.pic = pclist.join(";");
+            let pclist2 = e.pic.split(";");
             const validUrls = await Promise.all(pclist2.map(url => _this.checkImage(url)));
             const imgPcList = validUrls.filter(item => item);
             // 获取图片数据
@@ -1140,6 +1145,8 @@ export default {
           Promise.all(promises2).then(res => {
             const mergeColumns = ["cusName", "productInfo", "pic", "weight", "currency", "productCost", "customizedCost","operateCost","stepCost","packingCost"]; // 需要合并的列的 property 名称"packingCost"]; // 需要合并的列的 property 名称
             listArr = res;
+            // console.log(res.length, 'ppp');
+            // return
             let t = setTimeout(()=>{
               clearTimeout(t);
               const bodytable = _this.processMerge(listArr, mergeColumns);
@@ -1149,8 +1156,9 @@ export default {
               const tableDataSet = [ ...bodytable, ...footSpan];
               docDefinition = {
                 pageSize: "A4",
+                // pageSize: { width: 596, height: (listArr.length * 2 * 5) },
                 pageOrientation: "portrait",
-                pageMargins: [20, 40, 80, 40],
+                pageMargins: [20, 40, 70, 40],
                 // header: { text: 'Header', fontSize: 14, bold: true }, // 页眉
                 // footer: { text: 'Footer', fontSize: 10 }, // 页脚
                 content: [
@@ -1272,7 +1280,7 @@ export default {
                 ],
                 styles: {
                   tableHeaderBg:{
-                    fontSize: 6, // 设置表头文字大小
+                    fontSize: 5, // 设置表头文字大小
                     bold: false,
                     alignment: 'center', // 水平居中
                     // lineHeight: 1.5, // 垂直居中
@@ -1302,6 +1310,7 @@ export default {
               };
               _this.exportCustLoading = false;
               pdfMake.createPdf(docDefinition).download(`${reault.fileName}.pdf`);
+              // pdfMake.createPdf(docDefinition).open();
             },200)
 
           })
@@ -1344,18 +1353,20 @@ export default {
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
       // 设置画布大小（这里假设所有图片都是相同大小的正方形）
-      let gridNum = len >1 ?2:1; // 宫格排列数 三列
+      let gridNum = len >2 ?2:len; // 宫格排列数 三列
       let gutterNum = 10; // 宫格间隔大小
       let cpy = Math.ceil(len / gridNum); // 行数;
-      const imageSizeX = images[0].width; // 或者使用 images[0].height，取决于图片的尺寸
-      const imageSizeY = images[0].height; // 或者使用 images[0].height，取决于图片
+      const imageSizeX = 290; // 或者使用 images[0].height，取决于图片的尺寸
+      const imageSizeY = 290; // 或者使用 images[0].height，取决于图片
       // 的尺寸
       canvas.width = imageSizeX * gridNum + gridNum * gutterNum; // 假设合成后的图片是 2x2 的网格
       canvas.height = imageSizeY * cpy + cpy * gutterNum;
-      images.forEach((e, i) => {
+      ctx.fillStyle = '#ffffff'; // 背景色
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      images.forEach((e,i)=>{
         let py = Math.floor(i / gridNum);
         let px = Math.floor(i % gridNum);
-        if(e.width < imageSizeX || e.height < imageSizeY){
+        if(e.width !== imageSizeX || e.height !== imageSizeY){
           const scale = Math.min(imageSizeX / e.width, imageSizeY / e.height);
           const resizedWidth = e.width * scale;
           const resizedHeight = e.height * scale;
@@ -1373,9 +1384,7 @@ export default {
             imageSizeY * py + py * gutterNum
           );
         }
-
-
-      });
+      })
       // 将合成后的图片导出为新的图片地址
       const combinedImageUrl = canvas.toDataURL("image/png");
 
@@ -1413,9 +1422,8 @@ export default {
                 newRow.push({
                   image: row[col],
                   rowSpan: span,
-                  width: 55,
-                  height: row['imgLen']?(row['imgLen'] === 2?35:50):50,
-                  style: 'tableCell',
+                  width: 50,
+                  height: row['imgLen']?(row['imgLen'] === 2?35:45):45,
                   marginTop: (2 * span)
                 });
               }else {
@@ -1433,7 +1441,7 @@ export default {
               newRow.push('');
             }
           } else {
-            if(!['mainImgUrl','mergnum','imgLen'].includes(col)){
+            if(!['pic','mergnum','imgLen'].includes(col)){
               // 当前列不需要合并，直接添加数据
               newRow.push({
                 text: row[col],

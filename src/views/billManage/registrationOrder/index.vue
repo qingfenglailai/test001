@@ -889,7 +889,7 @@ export default {
     // 账单备注
     handleOpenRmerk(item){
       this.$notify({
-        title: `item.cusCode`,
+        title: `${item.cusCode}`,
         message: `${item.billRemark}`,
         customClass: "notibox-content",
         duration: 0
