@@ -243,15 +243,16 @@
           @click="handleButtonByType('6')"
           >批量修改</el-button
         >
-        <el-button
-          type="primary"
-          plain
-          size="mini"
-          @click="handleButtonByType('7')"
-          >导入报价需求</el-button
-        >
+<!--        <el-button-->
+<!--          type="primary"-->
+<!--          plain-->
+<!--          size="mini"-->
+<!--          @click="handleButtonByType('7')"-->
+<!--          >导入报价需求</el-button-->
+<!--        >-->
       </div>
       <!--切换表格区 -->
+      <div class="tabsrelave">
       <el-tabs v-model="queryParams.status" @tab-click="handleTabsClick">
         <el-tab-pane
           v-for="(item, index) in tabsMenus"
@@ -260,6 +261,22 @@
           :name="item.name"
         ></el-tab-pane>
       </el-tabs>
+      <el-popover
+        v-if="isShowCgbz"
+        class="tabsrelave-box"
+        placement="top-start"
+        popper-class="poperbox"
+        trigger="hover"
+        @show="handleHoverPopver"
+      >
+        <template #default>
+          {{ popoverContent }}
+        </template>
+        <template #reference>
+          <el-button type="text" slot="reference"> {{ quotationList[0].cusCode + ': ' }}采购备注</el-button>
+        </template>
+      </el-popover>
+      </div>
     </div>
     <el-table
       v-loading="loading"
@@ -309,21 +326,6 @@
       <el-table-column label="客户" align="center" prop="cusCode" width="160">
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.cusCode }}</p>
-           <el-popover
-            placement="top-start"
-            popper-class="poperbox"
-            trigger="hover"
-            @show="handleHoverPopver(scope.row)"
-          >
-            <template #default>
-              {{ popoverContent }}
-            </template>
-            <template #reference>
-              <el-button type="text" @click="handleOpenAfterSales(scope.row)"
-                >采购备注</el-button
-              >
-            </template>
-          </el-popover>
         </template>
       </el-table-column>
       <el-table-column
@@ -748,7 +750,16 @@ import {
 } from "@/api/productLib/testindex";
 export default {
   name: "Quotation",
-  computed: {},
+  computed: {
+    // 是否展示采购备注按钮
+    isShowCgbz(){
+      let isflg = false;
+      if(this.quotationList.length > 0 && this.queryParams.cusCodes && this.queryParams.cusCodes.length === 1){
+        isflg = true;
+      }
+      return isflg;
+    }
+  },
   components: {
     editableCell,
     searchByImg,
@@ -1115,6 +1126,7 @@ export default {
       list.forEach((url, index) => {
         const img = new Image();
         img.crossOrigin = "anonymous";
+        img.referrerPolicy = 'no-referrer';
         img.src = url;
         img.onload = async () => {
           images[index] = img;
@@ -1177,6 +1189,8 @@ export default {
     checkImage(url) {
       return new Promise((resolve, reject) => {
         const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.referrerPolicy = 'no-referrer';
         img.onload = () => resolve(url);
         img.onerror = () => resolve(false);
         img.src = url;
@@ -1583,7 +1597,10 @@ export default {
     handleFilterByshippingMethods(query) {
       if (query !== "") {
         this.isAllCountryData = this.shipMethodOptions.filter(item => {
-          return item.smNameCn.toLowerCase().includes(query.toLowerCase());
+          return (
+            item.smNameCn.toLowerCase().includes(query.toLowerCase()) ||
+            item.smCode.toLowerCase().includes(query.toLowerCase())
+          );
         });
       } else {
         this.isAllCountryData = this.shipMethodOptions;
@@ -2006,8 +2023,8 @@ export default {
                 newRow.push({
                   image: row[col],
                   rowSpan: span,
-                  width: 65,
-                  height: row["imgLen"] ? (row["imgLen"] === 2 ? 35 : 55) : 55,
+                  width: 32,
+                  height: row["imgLen"] ? (row["imgLen"] === 2 ? 25 : 30) : 30,
                   style: "tableCell",
                   marginTop: 2 * span
                 });
@@ -2085,5 +2102,15 @@ export default {
     padding: 0 !important;
     margin: 0 !important;
   }
+}
+.tabsrelave{
+  position: relative;
+}
+.tabsrelave-box{
+  display: inline-block;
+  position: absolute;
+  right: 10px;
+  top: 0;
+  z-index: 99999;
 }
 </style>

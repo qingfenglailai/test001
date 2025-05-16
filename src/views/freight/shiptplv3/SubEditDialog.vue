@@ -28,8 +28,8 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
+        <el-row :gutter="0">
+          <el-col :span="8">
             <el-form-item label="计费方式" prop="tplType">
               <el-radio-group v-model="formDate.tplType">
                 <el-radio @click.native="changeTpl" v-for="item in typeList" :disabled="formDate.id != 0" :key="item.id"
@@ -37,6 +37,29 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
+          <el-col :span="8">
+            <el-form-item
+              class="custom-form-item"
+              label="币种"
+              prop="currency"
+            >
+              <el-select
+                v-model="formDate.currency"
+                placeholder="请选择币种"
+                size="small"
+                clearable
+              >
+                <el-option
+                  v-for="item in currencyList"
+                  :key="item"
+                  :label="item"
+                  :value="item"
+                >
+                </el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8"></el-col>
         </el-row>
         <el-row :gutter="20">
           <el-col :span="24">
@@ -54,7 +77,7 @@
             条件设置 运费=(首重费用+ (包裹重量-首重) / 续重单位重量 * 单价 + 挂号费) * 折扣 + 其他费用
           </span>
           <span v-else>
-            条件设置 运费= (费用(RMB/KG)*包裹重量 + 挂号费) * 折扣 + 其他费用
+            条件设置 运费= (费用({{formDate.currency}}/KG)*包裹重量 + 挂号费) * 折扣 + 其他费用
           </span>
           <div>
             <el-table v-loading="subLoading" :data="myWeightList" height="300px">
@@ -90,7 +113,7 @@
                   {{ scope.row.stepWeight }} / {{ scope.row.stepWeightFee }}
                 </template>
               </el-table-column>
-              <el-table-column  key="6" v-if="formDate.tplType == 1" label="费用(RMB/KG)" align="center" prop="totalAreaFee"
+              <el-table-column  key="6" v-if="formDate.tplType == 1" :label="feeLabel" align="center" prop="totalAreaFee"
                 min-width="100">
                 <template slot-scope="scope">
                   {{ scope.row.totalAreaFee }}
@@ -135,6 +158,7 @@ import {
   shipTplV3Edit,
   bind, copy, getshipRuleTplV3, shipTplV3Calc
 } from "@/api/freight/shippingv3.js";
+import { listDistinctCode } from "@/api/freight/exchangeRate.js";
 
 import SelCountry from "@/views/freight/shiptplv3/SelCountry.vue";
 
@@ -162,6 +186,9 @@ export default {
         // 可以在这里触发更新父组件的事件或其他逻辑
         this.$emit('update:visible', value);
       }
+    },
+    feeLabel() {
+      return '费用(' + this.formDate.currency + '/KG)'
     }
   },
   components: { SelCountry },
@@ -189,6 +216,9 @@ export default {
           { required: true, message: "名称不能为空", trigger: "blur" },
           { min: 1, max: 50, message: '长度在 1 到 50 个字符', trigger: 'blur' }
         ],
+        currency:[
+          { required: true, message: "币种不能为空", trigger: "blur" },
+        ]
       },
       // 表格数据
       customerList: [],
@@ -231,8 +261,16 @@ export default {
     };
   },
   created() {
+    this.getCurrencyList()
   },
   methods: {
+    async getCurrencyList() {
+      const { data } = await listDistinctCode();
+      this.currencyList = data.map(item => {
+        // item.edit = false;
+        return item;
+      });
+    },
     changeTpl() {
       if (this.formDate.id > 0) {
         return;

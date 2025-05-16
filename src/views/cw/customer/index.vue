@@ -591,7 +591,7 @@
               class="custom-form-item"
               label="币种"
               prop="currency"
-              label-width="150px"
+              label-width="144px"
             >
               <el-select
                 style=""
@@ -612,21 +612,14 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item
-              class="custom-form-item"
-              label="运费利润率"
-              prop="rate"
-            >
-              <el-input
-                type="number"
-                v-model="formDate.rate"
-                size="small"
-                placeholder="请输入利率"
-              >
-                <template slot="append">%</template>
-              </el-input>
+            <el-form-item label="增加重量区间" prop="weightRegion" label-width="194px">
+              <el-radio-group v-model="formDate.weightRegion">
+                <el-radio label="1">是</el-radio>
+                <el-radio label="0">否</el-radio>
+              </el-radio-group>
             </el-form-item>
           </el-col>
+
         </el-row>
         <el-row :gutter="20">
           <!-- <el-col :span="12"> -->
@@ -653,11 +646,44 @@
               </el-select>
             </el-form-item> -->
           <!-- </el-col> -->
+
+          <el-col :span="12">
+            <el-form-item
+              class="custom-form-item"
+              label="运费利润率"
+              prop="rate"
+              label-width="144px"
+            >
+              <el-input
+                type="number"
+                v-model="formDate.rate"
+                size="small"
+                placeholder="请输入利率"
+              >
+                <template slot="append">%</template>
+              </el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item
+              label="缺货订单是否加入账单"
+              prop="lessAddBill"
+              label-width="194px"
+            >
+              <el-radio-group v-model="formDate.lessAddBill">
+                <el-radio label="1">是</el-radio>
+                <el-radio label="0">否</el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+
           <el-col :span="12">
             <el-form-item
               class="custom-form-item"
               label="订单申报金额算法"
-              label-width="150px"
+              label-width="144px"
               prop="declaredPriceCalcMethod"
             >
               <el-select
@@ -667,6 +693,7 @@
                 collapse-tags
                 size="small"
                 placeholder="订单申报金额算法"
+
               >
                 <el-option :value="3" label="按照商品重量申报"></el-option>
                 <el-option :value="2" label="按照商品数量申报"></el-option>
@@ -675,42 +702,10 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="增加重量区间" prop="weightRegion">
-              <el-radio-group v-model="formDate.weightRegion">
-                <el-radio label="1">是</el-radio>
-                <el-radio label="0">否</el-radio>
-              </el-radio-group>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item
-              label="缺货订单是否加入账单"
-              prop="lessAddBill"
-              label-width="152px"
-            >
-              <el-radio-group v-model="formDate.lessAddBill">
-                <el-radio label="1">是</el-radio>
-                <el-radio label="0">否</el-radio>
-              </el-radio-group>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="打包费算法" prop="packMethod">
-              <el-radio-group v-model="formDate.packMethod">
-                <el-radio label="0">取最大值</el-radio>
-                <el-radio label="1">累计</el-radio>
-              </el-radio-group>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
             <el-form-item
               label="是否过滤包材后再匹配一口价"
               prop="packingExclude"
-              label-width="195px"
+              label-width="194px"
             >
               <el-radio-group v-model="formDate.packingExclude">
                 <el-radio :label="true">是</el-radio>
@@ -719,6 +714,74 @@
             </el-form-item>
           </el-col>
         </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item
+              class="custom-form-item"
+              label="海外仓操作费"
+              prop="foreignOpFee"
+              label-width="144px"
+            >
+              <el-input
+                type="number"
+                v-model="formDate.foreignOpFee"
+                size="small"
+                placeholder="请输入海外仓操作费"
+              >
+                <template slot="append">USD</template>
+              </el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="打包费算法" prop="packMethod" label-width="194px">
+              <el-radio-group v-model="formDate.packMethod">
+                <el-radio label="0">取最大值</el-radio>
+                <el-radio label="1">累计</el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item
+              class="custom-form-item"
+              prop="foreignStepFunc"
+              label-width="144px"
+            >
+              <template #label>
+                <span>海外仓续件费算法
+                  <el-tooltip class="item" effect="dark" content="提示：N为剔除包材后的订单商品SKU数量，算法表达式需要包含标准的加减乘除符号，否则会计算错误，如N-1、N+3、N*2、10\N">
+                     <i class="el-icon-question tficon"></i>
+                  </el-tooltip>
+                </span>
+              </template>
+              <el-input
+                v-model="formDate.foreignStepFunc"
+                size="small"
+                placeholder="请输入海外仓续件费算法"
+              >
+              <template slot="prepend">0.3*</template>
+              <template slot="append">USD</template>
+              </el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item
+              label="海外仓运费算法"
+              prop="foreignShipMethod"
+              label-width="194px"
+            >
+              <el-radio-group v-model="formDate.foreignShipMethod">
+                <el-radio v-for="(item,index) in warhouseFreightAlgList" :key="index"
+                  :label="item.dictValue">{{ item.dictLabel }}</el-radio>
+              </el-radio-group>
+            </el-form-item>
+
+          </el-col>
+
+        </el-row>
+
 
         <!--        <el-row :gutter="20">-->
 
@@ -733,7 +796,7 @@
         <!--        </el-row>-->
         <el-row v-if="this.title == '修改客户'">
           <el-col :span="24">
-            <el-form-item label="平均利润率">
+            <el-form-item label="平均利润率" label-width="144px">
               <div style="display: inline-block">
                 <el-tag style="margin: 0 15px 0 2px"
                   >综合: {{ formDate.perProfit }}%</el-tag
@@ -850,6 +913,27 @@
             </el-form-item>
           </el-col>
         </el-row>
+
+        <el-row :gutter="20">
+          <el-col :span="24">
+            <el-form-item
+              class="custom-form-item"
+              prop="billRemark"
+              label="客户账单备注"
+            >
+              <el-input
+                v-model="formDate.billRemark"
+                size="small"  type="textarea"
+                maxlength="500"
+                :rows="5"
+                show-word-limit
+                placeholder="请输入客户账单备注"
+              >
+              </el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
         <p class="dividerTitClass">
           <span class="blueIcon"></span>
           转介绍客户
@@ -1230,6 +1314,11 @@ export default {
         perProfit: "", //综合利润率
         isProductCostShowInBillOrder: false,
         packingExclude: true,
+
+        foreignOpFee: 0.41, //海外仓储费
+        foreignStepFunc: 'N-1', //海外仓储费
+        foreignShipMethod: '0',
+        billRemark:''
       },
       levelList: [
         { id: 0, name: "新客户" },
@@ -1283,6 +1372,7 @@ export default {
       manQualityId: [],
       countryRateList: [], // 国家利润率
 
+      warhouseFreightAlgList: [], // 仓库运费算法option
       parentTableItem: null, //
       merchantOptions: []
     };
@@ -1292,6 +1382,10 @@ export default {
     this.getMerchantOptions();
     this.getListCountry(); // 获取国家列表
     this.listShippingMethod(); // 获取国家列表
+    this.getDictData();
+  },
+  mounted() {
+    this.getAllTpl();
   },
   methods: {
     // 国家全选
@@ -1647,7 +1741,7 @@ export default {
         console.log(error);
       }
     },
-    async getAllTpl() {
+     getAllTpl() {
       shipTplV3GetAll().then(response => {
         this.importTplList = response.data;
       });
@@ -1667,7 +1761,6 @@ export default {
       this.reset();
       this.title = "修改客户";
       this.currentId = scope.row.id;
-      await this.getAllTpl();
       await systemCustomerCountryProfitList(scope.row.id).then(res => {
         this.countryRateList = res.data;
       });
@@ -1677,6 +1770,7 @@ export default {
         this.formDate.lessAddBill = this.formDate.lessAddBill + "";
         this.formDate.packMethod = this.formDate.packMethod + "";
         this.formDate.shippingConfigs = this.formDate.shippingConfigs || [];
+        this.formDate.foreignShipMethod = this.formDate.foreignShipMethod + '';
         if (this.formDate.level == 0) {
           this.formDate.level = "";
         }
@@ -1726,6 +1820,11 @@ export default {
         perProfit: "",
         isProductCostShowInBillOrder: false,
         packingExclude: true,
+
+        foreignOpFee: 0.41, //海外仓储费
+        foreignStepFunc: 'N-1', //海外仓储费
+        foreignShipMethod: '0',
+        billRemark: '', // 客户账单备注
       };
       this.manBusId = [];
       this.manBusAssistantId = [];
@@ -1787,6 +1886,14 @@ export default {
         this.channelOptions = response.data || [];
         this.financialBillingOptions = response.data || [];
       });
+    },
+    // 获取字典项
+    getDictData(){
+      // 海外仓算法
+      this.getDicts("warhouse_freight_alg").then(response => {
+        this.warhouseFreightAlgList = response.data || [];
+      })
+
     },
     // 表格头部和单元格样式
     headerCellClassName({ row, column, rowIndex, columnIndex }) {
@@ -1912,4 +2019,9 @@ export default {
     margin: 8px 0 !important;
   }
 }
+.tficon{
+  font-size: 13px;
+}
+
+
 </style>

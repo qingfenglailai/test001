@@ -103,8 +103,8 @@
                 </el-form-item>
               </el-col>
             </el-row>
-            <el-row :gutter="20">
-              <el-col :span="12">
+            <el-row :gutter="0">
+              <el-col :span="8">
                 <el-form-item label="计费方式" prop="tplType">
                   <el-radio-group v-model="formDate.tplType">
                     <el-radio @click.native="changeTpl" v-for="item in typeList" :disabled="formDate.id != 0"
@@ -112,6 +112,29 @@
                   </el-radio-group>
                 </el-form-item>
               </el-col>
+              <el-col :span="8">
+                <el-form-item
+                  class="custom-form-item"
+                  label="币种"
+                  prop="currency"
+                >
+                  <el-select
+                    v-model="formDate.currency"
+                    placeholder="请选择币种"
+                    size="small"
+                    clearable
+                  >
+                    <el-option
+                      v-for="item in currencyList"
+                      :key="item"
+                      :label="item"
+                      :value="item"
+                    >
+                    </el-option>
+                  </el-select>
+                </el-form-item>
+              </el-col>
+              <el-col :span="8"></el-col>
             </el-row>
             <el-row :gutter="20">
               <el-col :span="24">
@@ -129,7 +152,7 @@
                 条件设置 运费=(首重费用+ (包裹重量-首重) / 续重单位重量 * 单价 + 挂号费) * 折扣 + 其他费用
               </span>
               <span v-else>
-                条件设置 运费= (费用(RMB/KG)*重量 + 挂号费) * 折扣 + 其他费用
+                条件设置 运费= (费用({{formDate.currency}}/KG)*重量 + 挂号费) * 折扣 + 其他费用
               </span>
               </div>
               <el-button type="primary" plain icon="el-icon-plus" size="mini" style="margin-bottom:10px;"
@@ -170,7 +193,7 @@
                       {{ scope.row.stepWeight }} / {{ scope.row.stepWeightFee }}
                     </template>
                   </el-table-column>
-                  <el-table-column key="6" v-if="formDate.tplType == 1" label="费用(RMB/KG)" align="center" prop="totalAreaFee"
+                  <el-table-column key="6" v-if="formDate.tplType == 1" :label="feeLabel" align="center" prop="totalAreaFee"
                     min-width="100">
                     <template slot-scope="scope">
                       {{ scope.row.totalAreaFee }}
@@ -220,6 +243,7 @@
                 <span v-if="row.useStatus == 2">未生效</span>
               </template>
             </el-table-column>
+            <el-table-column label="币种" width="100" prop="currency"></el-table-column>
             <el-table-column label="开始日期" align="center" prop="dtBegin" width="180">
               <template slot-scope="scope">
                 <span>{{ parseTime(scope.row.dtBegin, "{y}-{m}-{d} {h}:{i}:{s}") }}</span>
@@ -284,7 +308,7 @@
       <div class="block">
         <el-form label-width="120px">
           <el-form-item class="custom-form-item" label="选择国家">
-            <el-select v-model="calc.countryCode" placeholder="请选择国家" @change="calcChangeCountry">
+            <el-select v-model="calc.countryCode" placeholder="请选择国家" @change="calcChangeCountry" filterable clearable>
               <el-option v-for="item in calcList" :key="item.countryCode"
                 :label="item.countryCn + '-' + item.countryCode + ')'" :value="item.countryCode">
               </el-option>
@@ -358,6 +382,28 @@
                   <el-radio v-for="item in typeList" :key="item.id" :label="item.id">{{ item.name }}</el-radio>
                 </el-radio-group>
               </el-form-item>
+              <el-form-item
+                  class="custom-form-item"
+                  label="币种"
+                  prop="currency"
+                  label-width="120px"
+                >
+                  <el-select
+                    style=""
+                    v-model="importDate.currency"
+                    placeholder="请选择币种"
+                    size="small"
+                    clearable
+                  >
+                    <el-option
+                      v-for="item in currencyList"
+                      :key="item"
+                      :label="item"
+                      :value="item"
+                    >
+                    </el-option>
+                  </el-select>
+                </el-form-item>
               <el-form-item label="模板下载">
                 <el-link type="primary" :underline="false" @click="templateExport(0)">首重和续重模板</el-link>
                 <el-link type="primary" :underline="false" @click="templateExport(1)" style="margin-left: 20px;">重量区间模板</el-link>
@@ -387,6 +433,28 @@
                   </el-option>
                 </el-select>
               </el-form-item>
+              <el-form-item
+                  class="custom-form-item"
+                  label="币种"
+                  prop="currency"
+                  label-width="120px"
+                >
+                  <el-select
+                    style=""
+                    v-model="importDate.currency"
+                    placeholder="请选择币种"
+                    size="small"
+                    clearable
+                  >
+                    <el-option
+                      v-for="item in currencyList"
+                      :key="item"
+                      :label="item"
+                      :value="item"
+                    >
+                    </el-option>
+                  </el-select>
+                </el-form-item>
               <el-form-item class="custom-form-item" label="上传文件">
                 <el-upload class="upload-demo" :auto-upload="false" :limit="1"
                   accept=".xls, .xlsx"
@@ -414,6 +482,28 @@
     <el-dialog title="Zip导入" :visible.sync="isShowImportZip" width="50%">
       <div class="block">
         <el-form label-width="120px">
+          <el-form-item
+                  class="custom-form-item"
+                  label="币种"
+                  prop="currency"
+                  label-width="120px"
+                >
+                  <el-select
+                    style=""
+                    v-model="importDate.currency"
+                    placeholder="请选择币种"
+                    size="small"
+                    clearable
+                  >
+                    <el-option
+                      v-for="item in currencyList"
+                      :key="item"
+                      :label="item"
+                      :value="item"
+                    >
+                    </el-option>
+                  </el-select>
+                </el-form-item>
               <el-form-item class="custom-form-item" label="上传文件">
                 <el-upload class="upload-demo" :auto-upload="false" :limit="1"
                   accept=".zip, .rar"
@@ -447,10 +537,11 @@ import {
   shipTplV3Add,
   shipTplV3Edit,
   shipTplV3Delete,
-  bind, preBindCheck, copy, getshipRuleTplV3, shipTplV3Calc,copyPreChk,saveEndDt,subCopy,
+  bind, preBindCheck, copy, getshipRuleTplV3, shipTplV3Calc,shipTplV3CalcWithCurrency,copyPreChk,saveEndDt,subCopy,
   batchSubDelete,exportTpl, exportTemplateTpl, shipTplV3GetWorkCalcId
 } from "@/api/freight/shippingv3.js";
 import { pageShippingMethod } from "@/api/business/shippingMethod";
+import { listDistinctCode } from "@/api/freight/exchangeRate.js";
 
 import SelCountry from "@/views/freight/shiptplv3/SelCountry.vue";
 import SubEditDialog from "@/views/freight/shiptplv3/SubEditDialog.vue";
@@ -458,6 +549,7 @@ import SubEditDialog from "@/views/freight/shiptplv3/SubEditDialog.vue";
 import axios from "axios";
 import { getToken } from "@/utils/auth";
 import moment from 'moment';
+import { curry } from "lodash";
 
 export default {
   name: "Freight",
@@ -496,6 +588,9 @@ export default {
           { required: true, message: "名称不能为空", trigger: "blur" },
           { min: 1, max: 50, message: '长度在 1 到 50 个字符', trigger: 'blur' }
         ],
+        currency:[
+          { required: true, message: "币种不能为空", trigger: "blur" },
+        ]
       },
       // 表格数据
       customerList: [],
@@ -552,6 +647,7 @@ export default {
         id: '',
         name: '',
         tplType: 0,
+        currency: ''
       },
       importTplList: [],
       uploadFileUrl: process.env.VUE_APP_BASE_API + "/system/shipTplV3/uploadImport", // 上传服务器地址
@@ -570,8 +666,21 @@ export default {
   created() {
     this.getList();
     this.initChannelList();
+    this.getCurrencyList();
+  },
+  computed: {
+    feeLabel() {
+      return '费用(' + this.formDate.currency + '/KG)'
+    }
   },
   methods: {
+    async getCurrencyList() {
+      const { data } = await listDistinctCode();
+      this.currencyList = data.map(item => {
+        // item.edit = false;
+        return item;
+      });
+    },
     handleChange1(file, fileList) {
       this.fileList1 = fileList;
     },
@@ -781,7 +890,7 @@ export default {
       }
       this.loadingCalcBtn = true;
       this.calc.result = '计算中'
-      shipTplV3Calc({
+      shipTplV3CalcWithCurrency({
         countryCode: this.calc.countryCode,
         region: this.calc.region,
         zip: this.calc.zip,
@@ -860,9 +969,15 @@ export default {
     },
     saveImport(){
       var addFlg = this.activeImportName == 'add' ? true : false;
+      debugger
+      console.log(this.importDate)
       if (addFlg) {
         if (this.importDate.name.trim() == '') {
           this.$message.error("请输入模板名称");
+          return;
+        }
+        if (this.importDate.currency==undefined || this.importDate.currency == '') {
+          this.$message.error("请选择币种");
           return;
         }
         if (this.fileList1.length == 0) {
@@ -874,6 +989,10 @@ export default {
       } else {
         if (this.importDate.id == '') {
           this.$message.error("请选择模板");
+          return;
+        }
+        if (this.importDate.currency==undefined || this.importDate.currency == '') {
+          this.$message.error("请选择币种");
           return;
         }
         if (this.fileList2.length == 0) {
@@ -889,6 +1008,10 @@ export default {
       }
     },
     saveImportZip(){
+      if (this.importDate.currency == '') {
+          this.$message.error("请选择币种");
+          return;
+        }
       if (this.fileList1.length == 0) {
         this.$message.error("请选择文件");
         return;

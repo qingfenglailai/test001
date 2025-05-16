@@ -314,9 +314,11 @@
         :show-overflow-tooltip="true"
       >
         <template slot-scope="scope">
-          <span style="color: #409eff">{{ scope.row.orderNo }}</span
-          ><br />
-          <span>{{ scope.row.outerOrderNo }}</span>
+          <div style="cursor: pointer" @click="toDetail(scope.row)">
+            <span style="color: #409eff">{{ scope.row.orderNo }}</span
+            ><br />
+            <span>{{ scope.row.outerOrderNo }}</span>
+          </div>
         </template>
       </el-table-column>
       <el-table-column
@@ -326,32 +328,38 @@
         width="160"
       >
         <template slot-scope="scope">
-          <span>{{ scope.row.merchantCode }}</span
-          ><br />
-          <span style="color: #409eff">{{ scope.row.storeCodeName }}</span>
+          <div style="cursor: pointer" @click="toDetail(scope.row)">
+            <span>{{ scope.row.merchantCode }}</span
+            ><br />
+            <span>{{ scope.row.storeCodeName }}</span>
+          </div>
         </template>
       </el-table-column>
       <el-table-column label="售后类型" align="center" prop="type" width="100">
         <template slot-scope="{ row }">
-          <p
-            :style="{
-              backgroundColor: getTypeColor(row.type),
-              borderRadius: '4px',
+          <div style="cursor: pointer" @click="toDetail(row)">
+            <p
+              :style="{
+                backgroundColor: getTypeColor(row.type),
+                borderRadius: '4px',
 
-              marginBottom: '4px'
-            }"
-          >
-            {{ getDictLabel(row.type, typeOptions, "dictValue", "dictLabel") }}
-          </p>
-          <p
-            style="padding: 0; margin: 0"
-            :style="{
-              color: [1, 3].includes(row.resendType) ? 'indianred' : 'unset'
-            }"
-            v-if="row.type === 'Resend'"
-          >
-            {{ [1, 3].includes(row.resendType) ? "免费" : "收费" }}
-          </p>
+                marginBottom: '4px'
+              }"
+            >
+              {{
+                getDictLabel(row.type, typeOptions, "dictValue", "dictLabel")
+              }}
+            </p>
+            <p
+              style="padding: 0; margin: 0"
+              :style="{
+                color: [1, 3].includes(row.resendType) ? 'indianred' : 'unset'
+              }"
+              v-if="row.type === 'Resend'"
+            >
+              {{ [1, 3].includes(row.resendType) ? "免费" : "收费" }}
+            </p>
+          </div>
         </template>
       </el-table-column>
       <el-table-column
@@ -362,27 +370,29 @@
         show-overflow-tooltip
       >
         <template slot-scope="scope">
-          <div v-if="scope.row.type === 'Refund'">
-            <p class="marginp-3">
-              {{
-                getDictLabel(
-                  scope.row.refundType,
-                  afterRefundTypeList,
-                  "dictValue",
-                  "dictLabel"
-                )
-              }}
-            </p>
-            <p class="marginp-3">
-              {{
-                getDictLabel(
-                  scope.row.deductInventory,
-                  afterSaleInvenList,
-                  "dictValue",
-                  "dictLabel"
-                )
-              }}
-            </p>
+          <div style="cursor: pointer" @click="toDetail(scope.row)">
+            <div v-if="scope.row.type === 'Refund'">
+              <p class="marginp-3">
+                {{
+                  getDictLabel(
+                    scope.row.refundType,
+                    afterRefundTypeList,
+                    "dictValue",
+                    "dictLabel"
+                  )
+                }}
+              </p>
+              <p class="marginp-3">
+                {{
+                  getDictLabel(
+                    scope.row.deductInventory,
+                    afterSaleInvenList,
+                    "dictValue",
+                    "dictLabel"
+                  )
+                }}
+              </p>
+            </div>
           </div>
         </template>
       </el-table-column>
@@ -465,7 +475,7 @@
       >
         <template slot-scope="scope">
           <div
-            style="height: 23px"
+            style="height: 23px; cursor: pointer"
             v-if="editableRow !== scope.$index"
             @dblclick="noteDbhandle(scope.$index)"
           >
@@ -488,16 +498,18 @@
 
       <el-table-column label="状态" align="center" prop="status" width="100">
         <template slot-scope="scope">
-          <span v-if="scope.row.status == '1'" style="color: #409eff"
-            >待确认</span
-          >
-          <span v-if="scope.row.status == '2'" style="color: #67c23a"
-            >待审核</span
-          >
-          <span v-if="scope.row.status == '3'">已完成</span>
-          <span v-if="scope.row.status == '4'" style="color: #f56c6c"
-            >已作废</span
-          >
+          <div style="cursor: pointer" @click="toDetail(scope.row)">
+            <span v-if="scope.row.status == '1'" style="color: #409eff"
+              >待确认</span
+            >
+            <span v-if="scope.row.status == '2'" style="color: #67c23a"
+              >待审核</span
+            >
+            <span v-if="scope.row.status == '3'">已完成</span>
+            <span v-if="scope.row.status == '4'" style="color: #f56c6c"
+              >已作废</span
+            >
+          </div>
         </template>
       </el-table-column>
 
@@ -521,9 +533,13 @@
         prop="deptTo"
         width="150"
       >
-      <template slot-scope="scope">
-        {{ scope.row.deptTo.includes('[')?JSON.parse(scope.row.deptTo).join(','):scope.row.deptTo }}
-      </template>
+        <template slot-scope="scope">
+          {{
+            scope.row.deptTo.includes("[")
+              ? JSON.parse(scope.row.deptTo).join(",")
+              : scope.row.deptTo
+          }}
+        </template>
       </el-table-column>
       <el-table-column
         label="售后单号"
@@ -531,7 +547,13 @@
         prop="afterSaleOrderNo"
         width="220"
         :show-overflow-tooltip="true"
-      />
+      >
+        <template slot-scope="scope">
+          <div style="cursor: pointer" @click="toDetail(scope.row)">
+            {{ scope.row.afterSaleOrderNo }}
+          </div>
+        </template>
+      </el-table-column>
 
       <el-table-column label="登记人|登记时间" align="center" width="180">
         <template slot-scope="scope">
@@ -980,10 +1002,13 @@
                     v-if="
                       visibleType !== 'add' && visibleType !== 'toBeConfirmed'
                     "
-                    >
-                {{ addBaseForm.deptTo?addBaseForm.deptTo.join(','): addBaseForm.deptTo }}
-                  </span
                   >
+                    {{
+                      addBaseForm.deptTo
+                        ? addBaseForm.deptTo.join(",")
+                        : addBaseForm.deptTo
+                    }}
+                  </span>
                   <el-select
                     v-else
                     v-model="addBaseForm.deptTo"
@@ -2976,8 +3001,10 @@ export default {
       }
       getAfterSalesDetailApi(row.id).then(res => {
         this.mergeObjects(this.addBaseForm, res.data);
-        this.addBaseForm.deptTo = res.data.deptTo.includes('[')?JSON.parse(res.data.deptTo): [res.data.deptTo];
-        console.log(this.addBaseForm.deptTo, '部门详情');
+        this.addBaseForm.deptTo = res.data.deptTo.includes("[")
+          ? JSON.parse(res.data.deptTo)
+          : [res.data.deptTo];
+        console.log(this.addBaseForm.deptTo, "部门详情");
         // Object.assign(this.addBaseForm, res.data);
         this.addBaseForm.items = res.data.orderAfterSaleItemDTOS;
         this.updateProTableData = res.data.orderAfterSaleItemDTOS;

@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
-    <Search ref="searchComponent" @search="search" :customerList="customerList" />
-    <Table ref="table" :customerList="customerList"></Table>
+    <Search ref="searchComponent" @search="search" :customerList="customerList" @searchHeight="searchHeight" />
+    <Table ref="table" :customerList="customerList" :handleSearchBox="handleSearchBox"></Table>
   </div>
 </template>
 
@@ -20,6 +20,8 @@ export default {
   },
   data() {
     return {
+      handleSearchBox:false, // 高级检索是否展开
+      searchFlg: false,
       customerList: [],
       userInfo: store.state.user.userInfo
     };
@@ -31,6 +33,11 @@ export default {
     this.search();
   },
   methods: {
+    // 检索高度变化
+    searchHeight(val){
+      this.handleSearchBox = val;
+    },
+
     getCustomerList() {
       // 获取用户前判断下当前用户角色 是否包含 ywzhuli 如果包含传递阐述belongFlag = true
   let params = {};
@@ -48,7 +55,7 @@ export default {
     search(searchParams = {}) {
       this.$refs.table.search(searchParams);
       this.$refs.table.resizeTableHeight();
-    }
+    },
   }
 };
 </script>

@@ -2,7 +2,7 @@
   <div class="app-container">
     <div class="registbox">
       <div class="registbox-6">
-        <el-calendar v-model="queryParams.opDate">
+        <el-calendar v-model="caleOpDate">
           <template slot="dateCell" slot-scope="{ data }">
             <p class="calendar-day" @click="handleDateSelect(data)">
               <span :class="data.isSelected ? 'is-selected' : ''">{{
@@ -245,6 +245,7 @@
             sortable="custom"
             column-key="id"
             :show-overflow-tooltip="true"
+            fixed
           >
             <template slot-scope="{ row }">
               <editableCell
@@ -257,9 +258,8 @@
                 :rowKeyName="'cusCode'"
                 @hdChange="handleChBlur($event, row)"
               ></editableCell>
-<!--              <el-input v-else size="mini" v-model="row.cusCode"></el-input>-->
-       <el-select
-         v-else
+              <el-select
+                v-else
                 v-model="row.cusCode"
                 size="mini" filterable clearable
                 @change="handleSelectChange(row)"
@@ -272,9 +272,9 @@
                 :value="item.cusCode"
               />
               </el-select>
-<!--              <div v-else @dblclick="handleDblClick(row)">-->
-<!--                <span>{{ row.cusCode || "请选择客户" }}</span>-->
-<!--              </div> &ndash;&gt;-->
+              <p class="pd0-mg0 zdbz-title"
+                 @click="handleOpenRmerk(row)"
+                 v-if="row.billRemark">账单备注</p>
             </template>
           </el-table-column>
           <el-table-column
@@ -373,7 +373,7 @@
           <el-table-column
             label="操作组确认"
             align="center"
-            min-width="85"
+            min-width="120"
             prop="opConfirmFlag"
             :show-overflow-tooltip="true"
           >
@@ -382,12 +382,13 @@
                 v-model="row.opConfirmFlag"
                 :disabled="!isButtonFlg"
                 @change="oprateConfirmHandle(row)"
-              ></el-checkbox>
+              ></el-checkbox><br/>
+              <span v-if="row.opConfirmDt">{{row.opConfirmDt.substring(5) }}</span>
             </template>
           </el-table-column>
           <el-table-column
             label="财务组确认"
-            min-width="85"
+            min-width="120"
             align="center"
             prop="financeConfirmFlag"
             :show-overflow-tooltip="true"
@@ -397,14 +398,27 @@
                 v-model="row.financeConfirmFlag"
                 :disabled="!isButtonFlg"
                 @change="accountConfirmHandle(row)"
-              ></el-checkbox>
+              ></el-checkbox><br/>
+              <span v-if="row.financeConfirmDt">{{row.financeConfirmDt.substring(5) }}</span>
             </template>
           </el-table-column>
           <el-table-column prop="gmtCreateName" label="创建人" align="center"></el-table-column>
           <el-table-column prop="financeConfirmName" label="账单员" align="center"></el-table-column>
-          <el-table-column prop="cwList" label="财务" align="center"></el-table-column>
-          <el-table-column prop="ywList" label="业务维护" align="center"></el-table-column>
-          <el-table-column prop="kfList"  label="业务开发" align="center"></el-table-column>
+          <el-table-column prop="cwList" label="财务" align="center">
+            <template slot-scope="{ row }">
+              <p class="pd0-mg0" v-for="(item, index) in row.cwList" :key="index">{{ item }}</p>
+            </template>
+          </el-table-column>
+          <el-table-column prop="ywList" label="业务维护" align="center">
+            <template slot-scope="{ row }">
+              <p class="pd0-mg0" v-for="(item, index) in row.ywList" :key="index">{{ item }}</p>
+            </template>
+          </el-table-column>
+          <el-table-column prop="kfList"  label="业务开发" align="center">
+            <template slot-scope="{ row }">
+              <p class="pd0-mg0" v-for="(item, index) in row.kfList" :key="index">{{ item }}</p>
+            </template>
+          </el-table-column>
           <el-table-column
             label="操作"
             align="center"
@@ -483,6 +497,7 @@ export default {
   props: {},
   data() {
     return {
+      caleOpDate: new Date(),
       isSeniorFlg: false, // 是否展开高级搜索
       total: 0,
       pageSizes: [100, 200, 300],
@@ -796,11 +811,6 @@ export default {
     },
     // 获取按当前条件统计总量
     getSumcountByParams(params){
-      if (params.opDate != null) {
-        params.opDate = moment(
-          new Date(params.opDate).getTime()
-        ).format("YYYY-MM-DD");
-      }
       getRegistrationSumSaleNum(params).then(res=>{
         this.sumSaleNum = res.data?res.data:0;
       })
@@ -874,8 +884,34 @@ export default {
 
       })
     },
+    // 账单备注
+    handleOpenRmerk(item){
+      this.$notify({
+        title: `item.cusCode`,
+        message: `${item.billRemark}`,
+        customClass: "notibox-content",
+        duration: 0
+      });
+    },
+    // 日历-日期选择
+    handleCureChange(){
+      let _this = this;
+      this.$nextTick(() => {
+        // 点击上个月
+        // 点击今天
+        let currBtn = document.querySelector('.el-calendar__button-group .el-button-group>button:nth-child(2)');
+        currBtn.addEventListener('click', () => {
+          _this.caleOpDate = new Date();
+          this.queryParams.opDate = _this.parseTime(_this.caleOpDate, '{y}-{m}-{d}');
+          this.handleQuery();
+        })
+        // 点击下个月
+
+      })
+    },
   },
   mounted() {
+    this.handleCureChange();
     this.getDictOptionData();
     this.getList();
     this.getMerchantOptions();
@@ -917,7 +953,7 @@ export default {
   display: flex;
   justify-content: space-between;
   .registbox-6{
-    width: 320px;
+    width: 308px;
     ::v-deep .el-calendar__title{
       font-size: 14px !important;
     }
@@ -926,7 +962,7 @@ export default {
     }
   }
   .registbox-18{
-    width: calc(100% - 320px);
+    width: calc(100% - 308px);
   }
 }
 .optionbox-btn{
@@ -954,5 +990,10 @@ export default {
   .cell{
     line-height: 23px !important;
   }
+}
+.zdbz-title{
+  font-size: 13px;
+  color: #409EFF;
+  cursor: pointer;
 }
 </style>

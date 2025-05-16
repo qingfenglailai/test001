@@ -323,8 +323,24 @@ aside {
   text-align: center;
   .popper__arrow{
     border-top-color: rgba(0,0,0,0.8) !important;
+    border-bottom-color: rgba(0,0,0,0.8) !important;
     &::after{
       border-top-color: rgba(0,0,0,0.8) !important;
+      border-bottom-color: rgba(0,0,0,0.8) !important;
+    }
+  }
+}
+.rbarButton-box-icon{
+    i{
+    font-size: 12px !important;
+  }
+}
+
+.iconboxtable{
+  .iconboxtable-icon{
+    .el-icon-circle-close:before{
+      line-height: 1 !important;
+      vertical-align: super !important;
     }
   }
 }

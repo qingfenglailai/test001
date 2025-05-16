@@ -336,6 +336,19 @@
           @keyup.enter.native="handleQuery"
         ></el-input>
       </el-form-item>
+      <el-form-item label="Location" prop="type">
+        <el-select
+          v-model="queryParams.location" class="width100"
+          placeholder="请选择"
+          clearable size="small" @change="handleQuery">
+          <el-option
+            v-for="item in locationTypeOptions"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item style="margin-right: 0">
         <el-button
           type="primary"
@@ -397,12 +410,29 @@
         >
       </div>
       <!-- 列表切换 -->
-      <el-tabs v-model="activeName" @tab-click="handleClick">
-        <el-tab-pane label="全部" name=""></el-tab-pane>
-        <el-tab-pane label="已结算" name="1"></el-tab-pane>
-        <el-tab-pane label="已完结" name="2"> </el-tab-pane>
-        <el-tab-pane label="无效" name="3"></el-tab-pane>
-      </el-tabs>
+      <div class="tabsrelave">
+        <el-tabs v-model="activeName" @tab-click="handleClick">
+          <el-tab-pane label="全部" name=""></el-tab-pane>
+          <el-tab-pane label="已结算" name="1"></el-tab-pane>
+          <el-tab-pane label="已完结" name="2"> </el-tab-pane>
+          <el-tab-pane label="无效" name="3"></el-tab-pane>
+        </el-tabs>
+        <el-popover
+          v-if="isShowCgbz"
+          class="tabsrelave-box"
+          placement="top-start"
+          popper-class="poperbox"
+          trigger="hover"
+          @show="handleHoverPopver"
+        >
+          <template #default>
+            {{ popoverContent  }}
+          </template>
+          <el-button type="text" slot="reference"> {{ tableData[0].cusCode + ': ' }}采购备注</el-button>
+        </el-popover>
+      </div>
+
+
     </div>
     <!-- 列表 max-height="465px" -->
     <!--    <virtual-list :size="40" :remain="10" :bench="10">-->
@@ -429,33 +459,25 @@
       >
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.cusCode }}</p>
-          <p class="pd0-mg0">
-            <el-popover
-              placement="top-start"
-              popper-class="poperbox"
-              trigger="hover"
-              @show="handleHoverPopver(scope.row)"
-              >
-              <template #default>
-                {{ popoverContent  }}
-              </template>
-              <el-button type="text" slot="reference">采购备注</el-button>
-            </el-popover>
-          </p>
         </template>
       </el-table-column>
       <el-table-column
         label="订单|平台单号|售后"
         align="center"
-        width="200"
+        width="220"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="scope">
-          <span>{{ scope.row.orderNo }}</span
-          ><br />
-          <span>{{ scope.row.outerOrderNo }}</span
-          ><br />
-          <span style="color: #F56C6C">{{ scope.row.afterSaleOrderNo }}</span>
+          <div>
+            <img v-if="scope.row.location === 'US'" style="width:20px;height:20px;vertical-align: sub;margin-right: 2px;" src="../../../../assets/images/hwcIcon.png"></img>
+            <span>{{ scope.row.orderNo }} </span>
+            <br />
+            <span>{{ scope.row.outerOrderNo }}</span
+            ><br />
+            <span style="color: #F56C6C">{{ scope.row.afterSaleOrderNo }}</span>
+          </div>
+
+
         </template>
       </el-table-column>
       <el-table-column
@@ -785,6 +807,34 @@
           <span v-else>{{ scope.row.customizedCost }}</span>
         </template>
       </el-table-column>
+      <el-table-column label="操作费" align="center" width="120">
+        <template slot-scope="scope">
+          <el-input
+            style="width: 80px"
+            type="number"
+            class="no-spinner"
+            v-if="scope.row.isEditing"
+            size="mini"
+            v-model.number="scope.row.operateCost"
+            @change="edit(scope.row)"
+          ></el-input>
+          <span v-else>{{ scope.row.operateCost }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="续件费" align="center" width="120">
+        <template slot-scope="scope">
+          <el-input
+            style="width: 80px"
+            type="number"
+            class="no-spinner"
+            v-if="scope.row.isEditing"
+            size="mini"
+            v-model.number="scope.row.stepCost"
+            @change="edit(scope.row)"
+          ></el-input>
+          <span v-else>{{ scope.row.stepCost }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="税费" align="center" width="180">
         <template slot-scope="scope">
           <el-input
@@ -827,7 +877,7 @@
           </p>
         </template>
       </el-table-column>
-      <el-table-column label="运费" align="center" width="220">
+      <el-table-column label="运费" align="center" width="235">
         <template slot-scope="scope">
           <el-input
             v-if="scope.row.isEditing"
@@ -1103,7 +1153,8 @@ export default {
         billBy: "",
         zipCode: "",
         occurDateTimeStart: "", // 审核开始时间
-        occurDateTimeEnd: "" // 审核结束时间
+        occurDateTimeEnd: "", // 审核结束时间
+        location: '',
       },
       cloneQueryParams: {},
       merchantOptions: [],
@@ -1162,7 +1213,8 @@ export default {
       batchModifyInfo: {
         show: false,
         formInfo: null
-      }
+      },
+      locationTypeOptions:[],// location 海外仓/国内仓
     };
   },
   methods: {
@@ -1175,7 +1227,10 @@ export default {
     handleFilterByshippingMethods(query) {
       if (query !== "") {
         this.isAllCountryData = this.shipMethodOptions.filter(item => {
-          return item.smNameCn.toLowerCase().includes(query.toLowerCase());
+          return (
+            item.smNameCn.toLowerCase().includes(query.toLowerCase()) ||
+            item.smCode.toLowerCase().includes(query.toLowerCase())
+          );
         });
       } else {
         this.isAllCountryData = this.shipMethodOptions;
@@ -1704,14 +1759,24 @@ export default {
       }, 300);
     },
     // 采购备注
-    handleHoverPopver(item){
-      quotationPurchaseNoteById(item.cusId).then(res=>{
-        if(res.data){
-          this.popoverContent = res.data;
-        }else {
-          this.popoverContent = '暂无信息';
-        }
-      })
+    handleHoverPopver(){
+      if(this.tableData.length > 0){
+        let item = this.tableData[0];
+        quotationPurchaseNoteById(item.cusId).then(res=>{
+          if(res.data){
+            this.popoverContent = res.data;
+          }else {
+            this.popoverContent = '暂无信息';
+          }
+        })
+      }
+
+    },
+    // 获取location字典
+    getDictData() {
+      this.getDicts('location_type').then(res=>{
+        this.locationTypeOptions = res.data;
+      });
     },
   },
 
@@ -1734,9 +1799,20 @@ export default {
           Number(row.packingCost) +
           Number(row.customizedCost) +
           Number(row.tax) +
-          Number(row.shippingCost);
+          Number(row.shippingCost) +
+          Number(row.stepCost) +
+          Number(row.operateCost)
+          ;
         return parseFloat(totalFee.toFixed(2));
       });
+    },
+    // 是否展示采购备注按钮
+    isShowCgbz(){
+      let isflg = false;
+      if(this.tableData.length > 0 && this.queryParams.cusIds && this.queryParams.cusIds.length === 1){
+        isflg = true;
+      }
+      return isflg;
     }
   },
   watch: {
@@ -1766,6 +1842,7 @@ export default {
     this.getShipMethodOptions();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
     this.handleToggleSenior();
+    this.getDictData();
   },
   beforeDestroy() {
     window.onresize = null;
@@ -1799,6 +1876,16 @@ export default {
 .no-spinner ::v-deep.el-input__inner::-webkit-outer-spin-button {
   -webkit-appearance: none !important;
   margin: 0 !important;
+}
+.tabsrelave{
+  position: relative;
+}
+.tabsrelave-box{
+  display: inline-block;
+  position: absolute;
+  right: 10px;
+  top: 0;
+  z-index: 99999;
 }
 </style>
 <style lang="scss">
