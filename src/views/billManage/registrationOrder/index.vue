@@ -245,6 +245,7 @@
             sortable="custom"
             column-key="id"
             :show-overflow-tooltip="true"
+            fixed
           >
             <template slot-scope="{ row }">
               <editableCell
