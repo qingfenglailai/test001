@@ -2059,7 +2059,7 @@ export default {
     },
     clearImgHandle(info) {
       console.log(info,'这是一道难题');
-      
+
       this.queryParams.image = info;
     },
     getInputInfo(info) {
