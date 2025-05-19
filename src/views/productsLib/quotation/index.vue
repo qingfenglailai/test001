@@ -359,13 +359,19 @@
         prop="plateSku"
       >
         <template slot-scope="scope">
-          <p>{{ scope.row.plateSku }}</p>
-          <el-link
+          <!-- <p>{{ scope.row.plateSku }}</p> -->
+          <el-link 
+            type="primary"
+            :href="scope.row.productUrlPlate"
+            target="_blank">
+            {{ scope.row.plateSku }}
+          </el-link>
+          <!-- <el-link
             type="primary"
             :href="scope.row.productUrlPlate"
             target="_blank"
             >{{ scope.row.productUrlPlate }}</el-link
-          >
+          > -->
         </template>
       </el-table-column>
       <el-table-column

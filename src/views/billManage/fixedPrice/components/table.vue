@@ -1114,6 +1114,9 @@ export default {
               if(e && e.includes('/noimg')){
                 e = '';
               }
+              if(e && !e.includes('http')){
+                e = '';
+              }
               const containsAny = proxyList.some(item => e.includes(item));
               if(e.indexOf('?') === -1){
                 if(containsAny){
@@ -1145,19 +1148,35 @@ export default {
           Promise.all(promises2).then(res => {
             const mergeColumns = ["cusName", "productInfo", "pic", "weight", "currency", "productCost", "customizedCost","operateCost","stepCost","packingCost"]; // 需要合并的列的 property 名称"packingCost"]; // 需要合并的列的 property 名称
             listArr = res;
-            // console.log(res.length, 'ppp');
-            // return
             let t = setTimeout(()=>{
               clearTimeout(t);
               const bodytable = _this.processMerge(listArr, mergeColumns);
+              // console.log(bodytable);
+              let tbheight = {}; //表格每行高度
+              bodytable.forEach((xitem,yindex)=>{
+                let obj = xitem[0];
+                tbheight[yindex] = 8;
+              })
+              bodytable.forEach((xitem,yindex)=>{
+                let obj = xitem[0];
+                if(obj && obj.rowSpan){
+                  if(obj.rowSpan > 1 && (obj.rowSpan * 8) <= 35 && obj.isHaveImg){
+                    for(let d = 0; d < obj.rowSpan; d++){
+                      tbheight[yindex + d] = (35 / obj.rowSpan);
+                    }
+
+                  }
+                }
+              })
 
               clintInfo[0][0].text = `Client\'s name: (${e})`;
               clintInfo[0][5].text = `Quotation validity period: ${getDayTime()}`;
-              const tableDataSet = [ ...bodytable, ...footSpan];
+              // const tableDataSet = [ ...bodytable, ...footSpan];
+              let listLeng = listArr.length;
               docDefinition = {
-                pageSize: "A4",
-                // pageSize: { width: 596, height: (listArr.length * 2 * 5) },
-                pageOrientation: "portrait",
+                // pageSize: "A4",
+                pageSize: { width: 596, height:  listLeng > 15 ?listLeng * 20:845 },
+                pageOrientation: "A4",
                 pageMargins: [20, 40, 70, 40],
                 // header: { text: 'Header', fontSize: 14, bold: true }, // 页眉
                 // footer: { text: 'Footer', fontSize: 10 }, // 页脚
@@ -1255,8 +1274,38 @@ export default {
                     table: {
                       headerRows: 0,
                       widths: _this.pdfWidth,
+                      heights: function(rowindex) {
+                        return  tbheight[rowindex]
+                      },
                       body: [
-                        ...tableDataSet
+                        ...bodytable
+                      ]
+
+                    },
+                    layout: {
+                      // 自定义边框颜色和宽度
+                      hLineWidth: function(i, node) {
+                        return 0.5; // 水平边框宽度
+                      },
+                      vLineWidth: function(i, node) {
+                        return 0.5; // 垂直边框宽度
+                      },
+                      hLineColor: function(i, node) {
+                        return "#F8CBAD"; // 水平边框颜色（蓝色）
+                      },
+                      vLineColor: function(i, node) {
+                        return "#F8CBAD"; // 垂直边框颜色（蓝色）
+                      }
+                    }
+                    // style: 'tableExample' // 使用定义的表格样式
+                  },
+                  // 表格尾部
+                  {
+                    table: {
+                      headerRows: 0,
+                      widths: _this.pdfWidth,
+                      body: [
+                        ...footSpan
                       ]
 
                     },
@@ -1424,7 +1473,8 @@ export default {
                   rowSpan: span,
                   width: 50,
                   height: row['imgLen']?(row['imgLen'] === 2?35:45):45,
-                  marginTop: (2 * span)
+                  isHaveImg:true,
+                  marginTop: (2 * span),
                 });
               }else {
                 const span = tableData.filter(r => r.mergnum === mergeNum).length;
@@ -1432,7 +1482,8 @@ export default {
                   text: row[col],
                   style: 'tableCell',
                   rowSpan: span,
-                  marginTop: (2 * span)
+                  isHaveImg: row['pic']?'1':'',
+                  marginTop: (2 * span),
                 });
               }
 
