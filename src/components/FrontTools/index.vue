@@ -631,6 +631,7 @@ export default {
         alert("请选择一个 HTML 文件");
         return;
       }
+      _this.loading = true;
       var reader = new FileReader();
       reader.onload = async function(e) {
         var htmlContent = e.target.result;
@@ -719,13 +720,23 @@ export default {
       let _this = this;
       const workbook = new ExcelJS.Workbook();
       const worksheet = workbook.addWorksheet("Sheet1");
-      worksheet.getColumn("AE").width = 80;
 
       // 获取特定行并设置行高
       let lengs = table.rows.length; // 包含head_row 0, body_row
       for (let i = 1; i < lengs; i++) {
         const row = worksheet.getRow((i + 1));
         row.height = 110; // 设置第5行的高度为42.5
+      }
+      // 循环html表头获取图片位置 增加图片列的整体宽度
+      for (let row of table.rows) {
+        if(row.rowIndex === 0){
+          for (let cell of row.cells){
+            if(cell.textContent === '图片' || cell.textContent === 'img'){
+              let colNum = cell.cellIndex + 1;
+              worksheet.getColumn(colNum).width = 80;
+            }
+          }
+        }
       }
       // 遍历表格行和列
       for (let row of table.rows) {
@@ -741,44 +752,61 @@ export default {
 
               }
             }
-            const imageId = workbook.addImage({
-              base64: await _this.urlToBase64(cellObjs.imgList),
-              extension: "png"
-            });
-            let excelXY = worksheet.getCell(row.rowIndex + 1, cell.cellIndex + 1).address;
-            const cell222 = worksheet.getCell(excelXY);
-            // 设置图片属性，使其填充整个单元格
-            // imageId.range = {
-            //     s: { c: 0, r: 0 }, // 单元格起始位置（从0开始计数）
-            //     e: { c: cell222.col, r: cell222.row }, // 单元格结束位置
-            // };
-            worksheet.addImage(imageId, {
-              tl: {
-                col: cell.cellIndex,
-                row: row.rowIndex ,
-              },
-              ext: {
-                width: 100 * imgElementList.length,
-                height: 100
-              },
-              editAs: "oneCell"
-            });
+            const imgbase64 = await _this.urlToBase64(cellObjs.imgList);
+            if(imgbase64){
+              const imageId = workbook.addImage({
+                base64: imgbase64,
+                extension: "png"
+              });
+              worksheet.addImage(imageId, {
+                tl: {
+                  col: cell.cellIndex,
+                  row: row.rowIndex ,
+                },
+                ext: {
+                  width: 100 * (imgElementList.length?imgElementList.length:1),
+                  height: 100
+                },
+                editAs: "oneCell"
+              });
+            }
           } else {
             worksheet.getCell(row.rowIndex + 1, cell.cellIndex + 1).value = cell.textContent;
           }
         }
       }
+
+      workbook.xlsx.writeBuffer().then(buffer => {
+        _this.loading = false;
+        const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        let lenName = _this.fileInfo.name.split('.');
+        let fileNm = lenName.splice(0, lenName.length - 1);
+        a.download =  _this.fileInfo.name? "htmlTo" + fileNm + '.xlsx'  : 'htmlToExcel.xlsx';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+        _this.loading = false;
+      }).catch(err=>{
+        console.error(err);
+        _this.loading = false;
+        _this.$message.error(err);
+      });
+
       // 导出 Excel 文件
-      const buffer = await workbook.xlsx.writeBuffer();
-      const blob = new Blob([buffer], { type: "application/octet-stream" });
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "output.xlsx";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      window.URL.revokeObjectURL(url);
+      // const buffer = await workbook.xlsx.writeBuffer();
+      // const blob = new Blob([buffer], { type: "application/octet-stream" });
+      // const url = window.URL.createObjectURL(blob);
+      // const a = document.createElement("a");
+      // a.href = url;
+      // a.download = "output.xlsx";
+      // document.body.appendChild(a);
+      // a.click();
+      // document.body.removeChild(a);
+      // window.URL.revokeObjectURL(url);
     },
     // vue 框架导出
     async creatExcelByVue(list){
@@ -973,6 +1001,7 @@ export default {
         }
       })
       // 导出 Excel 文件
+      _this.loading = false;
       const buffer = await workbook.xlsx.writeBuffer();
       const blob = new Blob([buffer], { type: "application/octet-stream" });
       const url = window.URL.createObjectURL(blob);
