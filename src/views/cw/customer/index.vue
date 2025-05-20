@@ -782,24 +782,6 @@
           <el-col :span="12">
 
           </el-col>
-          <el-col :span="12" v-if="this.title == '修改客户'">
-            <el-form-item label="平均利润率" label-width="144px">
-              <div style="display: inline-block">
-                <el-tag style="margin: 0 15px 0 2px"
-                  >综合: {{ formDate.perProfit }}%</el-tag
-                >
-                <p
-                  v-for="(item, i) in countryRateList"
-                  :key="i"
-                  style="display: inline-block; margin: 0"
-                >
-                  <el-tag style="margin: 0 15px 0 2px"
-                    >{{ item.countryCn }}: {{ item.profit }}%
-                  </el-tag>
-                </p>
-              </div>
-            </el-form-item>
-          </el-col>
         </el-row>
 
 
@@ -814,7 +796,7 @@
         <!--            </el-form-item>-->
         <!--          </el-col>-->
         <!--        </el-row>-->
-        <!-- <el-row v-if="this.title == '修改客户'">
+        <el-row v-if="this.title == '修改客户'">
           <el-col :span="24">
             <el-form-item label="平均利润率" label-width="144px">
               <div style="display: inline-block">
@@ -833,7 +815,7 @@
               </div>
             </el-form-item>
           </el-col>
-        </el-row> -->
+        </el-row>
         <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item class="custom-form-item" label="财务计费渠道">
