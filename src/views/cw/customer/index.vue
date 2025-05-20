@@ -664,7 +664,7 @@
               </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <!-- <el-col :span="12">
             <el-form-item
               label="缺货订单是否加入账单"
               prop="lessAddBill"
@@ -673,6 +673,18 @@
               <el-radio-group v-model="formDate.lessAddBill">
                 <el-radio label="1">是</el-radio>
                 <el-radio label="0">否</el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </el-col> -->
+          <el-col :span="12">
+            <el-form-item
+              label="是否过滤包材后再匹配一口价"
+              prop="packingExclude"
+              label-width="194px"
+            >
+              <el-radio-group v-model="formDate.packingExclude">
+                <el-radio :label="true">是</el-radio>
+                <el-radio :label="false">否</el-radio>
               </el-radio-group>
             </el-form-item>
           </el-col>
@@ -702,14 +714,10 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item
-              label="是否过滤包材后再匹配一口价"
-              prop="packingExclude"
-              label-width="194px"
-            >
-              <el-radio-group v-model="formDate.packingExclude">
-                <el-radio :label="true">是</el-radio>
-                <el-radio :label="false">否</el-radio>
+            <el-form-item label="打包费算法" prop="packMethod" label-width="194px">
+              <el-radio-group v-model="formDate.packMethod">
+                <el-radio label="0">取最大值</el-radio>
+                <el-radio label="1">累计</el-radio>
               </el-radio-group>
             </el-form-item>
           </el-col>
@@ -733,12 +741,17 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="打包费算法" prop="packMethod" label-width="194px">
-              <el-radio-group v-model="formDate.packMethod">
-                <el-radio label="0">取最大值</el-radio>
-                <el-radio label="1">累计</el-radio>
+            <el-form-item
+              label="海外仓运费算法"
+              prop="foreignShipMethod"
+              label-width="194px"
+            >
+              <el-radio-group v-model="formDate.foreignShipMethod">
+                <el-radio v-for="(item,index) in warhouseFreightAlgList" :key="index"
+                  :label="item.dictValue">{{ item.dictLabel }}</el-radio>
               </el-radio-group>
             </el-form-item>
+
           </el-col>
         </el-row>
 
@@ -767,35 +780,9 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item
-              label="海外仓运费算法"
-              prop="foreignShipMethod"
-              label-width="194px"
-            >
-              <el-radio-group v-model="formDate.foreignShipMethod">
-                <el-radio v-for="(item,index) in warhouseFreightAlgList" :key="index"
-                  :label="item.dictValue">{{ item.dictLabel }}</el-radio>
-              </el-radio-group>
-            </el-form-item>
 
           </el-col>
-
-        </el-row>
-
-
-        <!--        <el-row :gutter="20">-->
-
-        <!--          <el-col :span="12">-->
-        <!--            <el-form-item label="备货商品订单结算显示产品费" label-width="300" prop="isProductCostShowInBillOrder">-->
-        <!--              <el-radio-group v-model="formDate.isProductCostShowInBillOrder">-->
-        <!--                <el-radio :label="true">是</el-radio>-->
-        <!--                <el-radio :label="false">否</el-radio>-->
-        <!--              </el-radio-group>-->
-        <!--            </el-form-item>-->
-        <!--          </el-col>-->
-        <!--        </el-row>-->
-        <el-row v-if="this.title == '修改客户'">
-          <el-col :span="24">
+          <el-col :span="12" v-if="this.title == '修改客户'">
             <el-form-item label="平均利润率" label-width="144px">
               <div style="display: inline-block">
                 <el-tag style="margin: 0 15px 0 2px"
@@ -814,6 +801,39 @@
             </el-form-item>
           </el-col>
         </el-row>
+
+
+        <!--        <el-row :gutter="20">-->
+
+        <!--          <el-col :span="12">-->
+        <!--            <el-form-item label="备货商品订单结算显示产品费" label-width="300" prop="isProductCostShowInBillOrder">-->
+        <!--              <el-radio-group v-model="formDate.isProductCostShowInBillOrder">-->
+        <!--                <el-radio :label="true">是</el-radio>-->
+        <!--                <el-radio :label="false">否</el-radio>-->
+        <!--              </el-radio-group>-->
+        <!--            </el-form-item>-->
+        <!--          </el-col>-->
+        <!--        </el-row>-->
+        <!-- <el-row v-if="this.title == '修改客户'">
+          <el-col :span="24">
+            <el-form-item label="平均利润率" label-width="144px">
+              <div style="display: inline-block">
+                <el-tag style="margin: 0 15px 0 2px"
+                  >综合: {{ formDate.perProfit }}%</el-tag
+                >
+                <p
+                  v-for="(item, i) in countryRateList"
+                  :key="i"
+                  style="display: inline-block; margin: 0"
+                >
+                  <el-tag style="margin: 0 15px 0 2px"
+                    >{{ item.countryCn }}: {{ item.profit }}%
+                  </el-tag>
+                </p>
+              </div>
+            </el-form-item>
+          </el-col>
+        </el-row> -->
         <el-row :gutter="20">
           <el-col :span="24">
             <el-form-item class="custom-form-item" label="财务计费渠道">
