@@ -10,7 +10,7 @@
       <el-button type="primary" size="mini" @click="batchUpdate()" plain>批量修改</el-button>
       <el-button type="primary" size="mini" @click="batchReCalc()"
         :loading="batchReCalcLoading" plain>重算产品费</el-button>
-      <el-button type="primary" size="mini" plain @click="importExcel()">导入</el-button>
+      <el-button type="primary" size="mini" plain @click="importExcel()">导入/更新</el-button>
       <el-button type="primary" size="mini" plain @click="exportExcel()">导出</el-button>
       <el-dropdown size="mini" type="primary"  class="dropbox" @command="handleDropCom">
         <el-button type="primary" size="mini" plain >
@@ -770,6 +770,8 @@ export default {
         // return this.$message.warning('请先选择行');
         if(this.isObjectEmpty(sc)){
           return this.$message.warning('请选择条件或者勾选数据再操作');
+        }else{
+          sc.Status = '0';
         }
       }
 
