@@ -93,9 +93,9 @@
         <el-input
           clearable
           v-model="searchParams.id"
-          placeholder="请输入id"
+          placeholder="回车批量搜索"
           size="small"
-          @keyup.enter.native="search"
+          @keyup.enter.native="handleIdMoreSearch(searchParams.id)"
         ></el-input>
       </el-form-item>
       <el-form-item class="custom-form-item" label="运费模板" prop="tplIds" v-if="isSeniorFlg">
@@ -237,6 +237,9 @@
         <el-button type="primary" size="mini" @click="handleToggleSenior">{{
             isSeniorFlg ? "收起高级检索" : "展开高级搜索"
           }}</el-button>
+          <el-tooltip content="运费利润率小于等于5%或者大于50%" effect="dark" placement="top">
+            <el-link class="abnormal-profit-rate" @click="searchFilter">异常利润</el-link>
+          </el-tooltip>
       </el-form-item>
     </el-form>
     <el-dialog
@@ -265,6 +268,36 @@
           >取 消</el-button
         >
         <el-button size="small" @click="handleModelSubmit(true)" type="primary"
+          >确 定</el-button
+        >
+      </span>
+    </el-dialog>
+    <el-dialog
+      :title="idModelDilogObject.title"
+      :visible.sync="idModelDilogObject.dialogVisible"
+      :width="idModelDilogObject.width"
+      :before-close="handleIdModelDilogClose"
+    >
+      <div class="batchbox-cont">
+        <p class="batchbox-cont-p">请输入：</p>
+        <el-input
+          type="textarea"
+          class="width100"
+          ref="idModelTextAreaRef"
+          :autosize="{ minRows: 4, maxRows: 8 }"
+          placeholder="请输入内容"
+          v-model="idModelDilogObject.textareaValue"
+        >
+        </el-input>
+        <p class="batchbox-cont-p1">
+          注意：每行一个Id编码,换行输入或者逗号分隔多个Id
+        </p>
+      </div>
+      <span slot="footer" class="dialog-footer">
+        <el-button size="small" @click="handleIdModelSubmit(false)"
+          >取 消</el-button
+        >
+        <el-button size="small" @click="handleIdModelSubmit(true)" type="primary"
           >确 定</el-button
         >
       </span>
@@ -301,6 +334,12 @@ export default {
         title: "提示",
         textareaValue: ""
       },
+      idModelDilogObject: {
+        dialogVisible: false,
+        width: "30%",
+        title: "提示",
+        textareaValue: ""
+      },
       searchParams: {
         id: null,
         cusIds: [],
@@ -313,7 +352,8 @@ export default {
         source: null,
         profitMin: null,
         profitMax: null,
-        zipArea: ""
+        zipArea: "",
+        overProfit: false
       },
       shipMethodOptions: [], // 发货方式
       countryList: [],
@@ -401,6 +441,17 @@ export default {
         });
       }
     },
+    handleIdMoreSearch(val) {
+      if (val) {
+        this.search();
+      } else {
+        this.idModelDilogObject.dialogVisible = true;
+        this.idModelDilogObject.textareaValue = "";
+        this.$nextTick(() => {
+          this.$refs.idModelTextAreaRef.focus();
+        });
+      }
+    },
     // 批量检索弹框关闭
     handleModelDilogClose() {
       this.handleModelSubmit(false);
@@ -417,6 +468,23 @@ export default {
       } else {
         this.modelDilogObject.dialogVisible = false;
         this.modelDilogObject.textareaValue = "";
+      }
+    },
+    handleIdModelDilogClose() {
+      this.handleIdModelSubmit(false);
+    },
+    handleIdModelSubmit(flag) {
+      if (flag) {
+        if (!this.idModelDilogObject.textareaValue) {
+          this.$message.warning("请输入内容...");
+          return;
+        }
+        let str = this.idModelDilogObject.textareaValue.replace(/[，\n]/g, ",");
+        this.searchParams.id = str;
+        this.idModelDilogObject.dialogVisible = false;
+      } else {
+        this.idModelDilogObject.dialogVisible = false;
+        this.idModelDilogObject.textareaValue = "";
       }
     },
     // 获取渠道列表
@@ -478,6 +546,11 @@ export default {
       return result;
     },
     search() {
+      this.searchParams.overProfit = false;
+      this.$emit("search", this.filterSearchParams(this.searchParams));
+    },
+    searchFilter() {
+      this.searchParams.overProfit = true;
       this.$emit("search", this.filterSearchParams(this.searchParams));
     },
     reset() {
@@ -520,5 +593,10 @@ export default {
   ::v-deep .el-divider {
     margin: 8px 0 !important;
   }
+}
+.abnormal-profit-rate {
+  color: red;
+  margin-left: 10px;
+  text-decoration: none;
 }
 </style>

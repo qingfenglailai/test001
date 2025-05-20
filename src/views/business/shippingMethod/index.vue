@@ -399,8 +399,10 @@ export default {
       this.title = `运输方式-${row.spName}`;
       this.secondList = [];
       this.loadingDe = true;
+      this.dialogParams.spCode = this.queryParams.key;
       detailShippingMethod({
-        key: row.spName
+        key: row.spName,
+        spCode: this.dialogParams.spCode
       }).then(dt => {
         this.loadingDe = false;
         this.secondList = dt.data;

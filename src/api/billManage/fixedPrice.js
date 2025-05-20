@@ -110,9 +110,9 @@ export function systemFixedPriceBatchCancelFee(data) {
   });
 }
 
-export function exportTemplateTpl() {
+export function exportTemplateTpl(type) {
   return request({
-    url: "/system/fixedPrice/templateExport" ,
+    url: "/system/fixedPrice/templateExport?type=" + type,
     method: "get",
     responseType: "blob", //必须要加 不加的话会出问题 转化失败或者请求乱码 下面的代码都无效
   });
