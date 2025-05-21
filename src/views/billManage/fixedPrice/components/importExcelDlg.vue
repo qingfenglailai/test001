@@ -2,7 +2,7 @@
   <el-dialog :title="'导入'" :visible="show" append-to-body :before-close="close" width="900px">
     <div class="block">
       <div style="margin-bottom: 20px;margin-left: 50px;">
-        注意：请下载指定excel模板《<el-link type="primary" :underline="false" @click="templateExport()">下载导入模板</el-link>》导入
+        <!-- 注意：请下载指定excel模板《<el-link type="primary" :underline="false" @click="templateExport()">下载导入模板</el-link>》导入 -->
       </div>
       <el-form label-width="120px" ref="form">
         <el-form-item class="custom-form-item" label="客户" prop="name">
@@ -13,12 +13,13 @@
         <el-form-item>
           <div style="margin-bottom: 20px;">
             <el-radio-group v-model="formData.importType" class="radio-group-horizontal">
-              <div v-for="(item,index) in importList" :key="index" class="radio-item">
-                <el-radio :label="item.type">{{ item.name }}</el-radio>
-                <el-link type="primary" :underline="false" @click="templateExport(item.type)" style="margin-left: 10px;">{{ item.downloadTxt }}</el-link>
-                <el-link type="normal" :underline="false" style="margin-left:30px;">{{ item.desc }}</el-link>
-              </div>
+              <el-radio v-for="(item,index) in importList" :key="index" :label="item.type">{{ item.name }}</el-radio>
             </el-radio-group>
+            <div style="margin-top: 15px;">
+              <el-link type="primary" :underline="false" @click="templateExport(importList[0].type)" style="margin-left: 0px;">{{ importList[0].downloadTxt }}</el-link>
+              <el-link type="primary" :underline="false" @click="templateExport(importList[1].type)" style="margin-left: 60px;">{{ importList[1].downloadTxt }}</el-link>
+            </div>
+            <div>模板于2025-05-15更新，请注意下载最新模板</div>
           </div>
         </el-form-item>
         <el-form-item class="custom-form-item" label="上传文件">
@@ -60,8 +61,8 @@ export default {
   data() {
     return {
       importList:[
-        {type: 0, name: '新增', desc: '模板于2025-05-15更新，请注意下载最新模板', downloadTxt: '下载导入模板'},
-        {type: 1, name: '更新', desc: '模板于2025-05-15更新，请注意下载最新模板', downloadTxt: '下载更新模板'}
+        {type: 0, name: '新增', downloadTxt: '导入模板'},
+        {type: 1, name: '更新', downloadTxt: '更新模板'}
       ],
       uploadFileUrl: process.env.VUE_APP_BASE_API + "/system/fixedPrice/import?type=", // 上传服务器地址
       headers: {
@@ -185,14 +186,13 @@ export default {
 <style lang="scss" scoped>
 .radio-group-horizontal {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  gap: 30px;
   .radio-item {
     display: flex;
+    flex-direction: row;
     align-items: center;
-    margin-bottom: 10px;
-    &:last-child {
-      margin-bottom: 0;
-    }
+    gap: 8px;
     .desc-text {
       display: inline-block;
       line-height: 1.4;
