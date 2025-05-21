@@ -1916,6 +1916,7 @@ export default {
           this.$message.success("查询成功");
         }).catch(err=>{
           this.loading = false;
+          rowItem.shopId = '/';
         });
 
       }
