@@ -17,9 +17,8 @@
             </el-radio-group>
             <div style="margin-top: 15px;">
               <el-link type="primary" :underline="false" @click="templateExport(importList[0].type)" style="margin-left: 0px;">{{ importList[0].downloadTxt }}</el-link>
-              <el-link type="primary" :underline="false" @click="templateExport(importList[1].type)" style="margin-left: 60px;">{{ importList[1].downloadTxt }}</el-link>
+              <el-link type="primary" :underline="false" @click="templateExport(importList[1].type)" style="margin-left: 60px;">{{ importList[1].downloadTxt }}<span style="color: #606266;margin-left: 50px">模板于2025-05-21更新，请注意下载最新模板</span> </el-link>
             </div>
-            <div>模板于2025-05-15更新，请注意下载最新模板</div>
           </div>
         </el-form-item>
         <el-form-item class="custom-form-item" label="上传文件">

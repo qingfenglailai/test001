@@ -22,9 +22,19 @@
     <input type="file" id="htmlFileInput" accept=".html">
     <button @click="exportToExcel">导出为 Excel</button>
   </div>
-
+<!--  Excel报价单解析-->
   <div class="tolboxs-1" style="box-sizing: border-box; border: 1px solid #cccc;margin-top: 20px;">
-    <h3>Excel报价单解析</h3>
+    <div class="tolboxs1-h3">
+      <h3>Excel报价单解析</h3>
+      <el-select v-model="fileInfo.location" placeholder="请选择" size="small" class="boxlocation">
+        <el-option
+          v-for="item in locationOptions"
+          :key="item.value"
+          :label="item.label"
+          :value="item.value">
+        </el-option>
+      </el-select>
+    </div>
 <!--    <input type="file" id="excelFileInput" accept=".xls,.xlsx">-->
     <el-upload
       class="upload-demo"
@@ -41,10 +51,11 @@
       <div class="el-upload__tip" slot="tip">只能上传.xlsx
         <span>请把用户代码放到括号中;如 <span style="color: red;">Client's name：(E1034)-s </span></span>
 <!--        <p style="color: red;">重量请把（kg）等单位去掉 只保留weight 等 关键词</p>-->
+        <p>导出前请选择对应的 “ <span style="color: red;">Location</span> ”值，默认是“<span style="color: red;">国内直发</span>” </p>
       </div>
       <div class="el-upload__tip" style="color: #409eff;" slot="tip">{{ fileInfo.name }}</div>
     </el-upload>
-    <button @click="readExcelFileUpload">转换 Excel 文件</button>
+      <button @click="readExcelFileUpload">转换 Excel 文件</button>
   </div>
 <!--excel图片转换-->
   <div class="tolboxs-1" style="box-sizing: border-box; border: 1px solid #cccc;margin-top: 20px;">
@@ -67,8 +78,9 @@
     </el-upload>
     <button @click="readExcelFileUploadToImg">转换</button>
   </div>
-
-  // 多个excel sheet弹框选择 适用于excel报价单转换
+<!-- 报价单解析带图片解析 -->
+<!--  // 多个excel sheet弹框选择 适用于excel报价单转换-->
+<!--  <excelTo1688 @isLoading="getIsLoadingStatus"></excelTo1688>-->
   <el-dialog
     :title="bjdModelInfo.title"
     :visible.sync="bjdModelInfo.show"
@@ -90,9 +102,12 @@
 </div>
 </template>
 <script>
+// import excelTo1688
+//   from "@/components/FrontTools/excelFiles/excelTo1688.vue";
 const ExcelJS = require('exceljs');
 export default {
   name: "index",
+  // components:{excelTo1688},
   data(){
     return{
       loading: false,
@@ -103,11 +118,16 @@ export default {
       }, // html转excel
       fileInfo: {
         name: '',
+        location: 'CN'
       }, // 报价单转excel
       fileInfoToImg: {
         name: '',
         fileBuffToImg: null
-      }, // 报价单转excel
+      }, // excel图片转换
+      locationOptions: [
+        { label: '国内直发', value: 'CN'},
+        { label: '海外仓', value: 'US'},
+      ],
       bjdModelInfo: {
         title: '请选择要导出Sheet',
         show: false,
@@ -210,13 +230,15 @@ export default {
        });
        if(_this.bjdModelInfo.sheetList.length === 1){
          const worksheet = workbook.getWorksheet(_this.bjdModelInfo.sheetList[0].code); // 获取第一个工作表
-         let cellA4Value = '';
+         let cellA4Value = ''; // 获取用户代码
          if(typeof worksheet.getCell("A4").value  != "object"){
            cellA4Value = worksheet.getCell("A4").value.match(/[(（](.*?)[)）]/)[1]; // 获取指定单元格数据
          }else {
            let str = worksheet.getCell("A4").value.richText.map(e=> e.text).join('');
            cellA4Value = str.match(/[(（](.*?)[)）]/)[1]; // 获取指定单元格数据
          }
+         // location名称
+         let locationName = _this.fileInfo.location === 'CN'?'国内直发':'海外仓';
          // 1 先遍历每一行 以此得到所需表格数据
          let endRowNums = 0;
          worksheet.eachRow({ includeEmpty: true }, function(row, rowNumber) {
@@ -246,8 +268,10 @@ export default {
            });
            headData[i] = result;
          });
+         // 在第一行插入location 表头
          const tableData = [];
-         for (let i = 7; i <= endRowNums; i++) {
+         let startRowNums = _this.fileInfo.location === 'CN'?7:8; // 开始行 国内为7行 国外是8行
+         for (let i = startRowNums; i <= endRowNums; i++) {
            let rowList = worksheet.getRow(i).values || '';
            let obj = {};
            for (let j = 0; j < headData.length; j++) {
@@ -260,7 +284,7 @@ export default {
            }
            tableData.push(obj);
          }
-         _this.exportFilteredData(headData, tableData, cellA4Value);
+         _this.exportFilteredData(headData, tableData, cellA4Value, locationName);
        }else {
          _this.bjdModelInfo.binary = _this.fileBuff;
          let t = setTimeout(()=>{
@@ -334,9 +358,14 @@ export default {
       };
       reader.readAsArrayBuffer(file);
     },
-    exportFilteredData(headCloum, data, cellA4Value) {
+    exportFilteredData(headCloum, data, cellA4Value, locationName) {
       let _this = this;
       let headData = [
+        {
+          header: "location",
+          key: "location",
+          width: 14
+        },
         {
           header: "商品信息",
           key: "spInfo",
@@ -378,13 +407,18 @@ export default {
           width: 14
         },
         {
-          header: "定制费",
-          key: "Operation_Fee",
+          header: "操作费",
+          key: "Operating_cost",
           width: 14
         },
         {
-          header: "税费",
-          key: 'TAX_($1)',
+          header: "续件费",
+          key: "Renewal_Fee",
+          width: 14
+        },
+        {
+          header: "定制费",
+          key: "Operation_Fee",
           width: 14
         },
         {
@@ -571,7 +605,11 @@ export default {
       data.forEach((e) => {
         let obj = {};
         headData.forEach((item) => {
-          obj[item.key] = e[item.key];
+          if(item.key === 'location'){
+            obj[item.key] = locationName;
+          }else {
+            obj[item.key] = e[item.key];
+          }
         });
         dataEndRes.push(obj)
       });
@@ -752,7 +790,7 @@ export default {
 
               }
             }
-            const imgbase64 = await _this.urlToBase64(cellObjs.imgList);
+           const imgbase64 = await _this.urlToBase64(cellObjs.imgList);
             if(imgbase64){
               const imageId = workbook.addImage({
                 base64: imgbase64,
@@ -1016,6 +1054,7 @@ export default {
     },
     urlToBase64(urlList) {
       let _this = this;
+
        if(urlList.length > 0){
          return new Promise( async (resolve) => {
            let obj = {pic: null};
@@ -1378,11 +1417,21 @@ export default {
       });
     },
 
+    // 1688报价单组件
+    getIsLoadingStatus(status){
+      this.loading = status;
+    }
+
+
   }
 };
 </script>
 
 <style scoped lang="scss">
+.tolboxs1-h3{
+  display: flex;
+  align-items: center;
+}
 .upload-demo{
   margin-top: 8px;
 }
@@ -1396,5 +1445,8 @@ export default {
     box-sizing: border-box;
     padding: 8px;
   }
+}
+.boxlocation{
+  margin-left: 8px;
 }
 </style>
