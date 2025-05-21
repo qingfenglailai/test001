@@ -24,7 +24,17 @@
   </div>
 <!--  Excel报价单解析-->
   <div class="tolboxs-1" style="box-sizing: border-box; border: 1px solid #cccc;margin-top: 20px;">
-    <h3>Excel报价单解析</h3>
+    <div class="tolboxs1-h3">
+      <h3>Excel报价单解析</h3>
+      <el-select v-model="fileInfo.location" placeholder="请选择" size="small" class="boxlocation">
+        <el-option
+          v-for="item in locationOptions"
+          :key="item.value"
+          :label="item.label"
+          :value="item.value">
+        </el-option>
+      </el-select>
+    </div>
 <!--    <input type="file" id="excelFileInput" accept=".xls,.xlsx">-->
     <el-upload
       class="upload-demo"
@@ -45,17 +55,7 @@
       </div>
       <div class="el-upload__tip" style="color: #409eff;" slot="tip">{{ fileInfo.name }}</div>
     </el-upload>
-    <div>
-      <el-select v-model="fileInfo.location" placeholder="请选择" size="small" class="boxlocation">
-        <el-option
-          v-for="item in locationOptions"
-          :key="item.value"
-          :label="item.label"
-          :value="item.value">
-        </el-option>
-      </el-select>
       <button @click="readExcelFileUpload">转换 Excel 文件</button>
-    </div>
   </div>
 <!--excel图片转换-->
   <div class="tolboxs-1" style="box-sizing: border-box; border: 1px solid #cccc;margin-top: 20px;">
@@ -1428,6 +1428,10 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.tolboxs1-h3{
+  display: flex;
+  align-items: center;
+}
 .upload-demo{
   margin-top: 8px;
 }
@@ -1443,6 +1447,6 @@ export default {
   }
 }
 .boxlocation{
-  margin-right: 8px;
+  margin-left: 8px;
 }
 </style>
