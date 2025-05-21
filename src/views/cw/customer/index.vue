@@ -1916,7 +1916,6 @@ export default {
           this.$message.success("查询成功");
         }).catch(err=>{
           this.loading = false;
-          rowItem.shopId = '/';
         });
 
       }
@@ -1930,6 +1929,8 @@ export default {
       bindJuShop(params).then(res => {
         this.$message.success("绑定成功");
         this.choiseStore(this.parentTableItem);
+      }).catch(err=>{
+        rowItem.shopId = '/';
       });
     },
     // 获取商户列表
