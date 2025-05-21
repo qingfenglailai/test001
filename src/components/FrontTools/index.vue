@@ -22,7 +22,7 @@
     <input type="file" id="htmlFileInput" accept=".html">
     <button @click="exportToExcel">导出为 Excel</button>
   </div>
-
+<!--  Excel报价单解析-->
   <div class="tolboxs-1" style="box-sizing: border-box; border: 1px solid #cccc;margin-top: 20px;">
     <h3>Excel报价单解析</h3>
 <!--    <input type="file" id="excelFileInput" accept=".xls,.xlsx">-->
@@ -41,10 +41,21 @@
       <div class="el-upload__tip" slot="tip">只能上传.xlsx
         <span>请把用户代码放到括号中;如 <span style="color: red;">Client's name：(E1034)-s </span></span>
 <!--        <p style="color: red;">重量请把（kg）等单位去掉 只保留weight 等 关键词</p>-->
+        <p>导出前请选择对应的 “ <span style="color: red;">Location</span> ”值，默认是“<span style="color: red;">国内直发</span>” </p>
       </div>
       <div class="el-upload__tip" style="color: #409eff;" slot="tip">{{ fileInfo.name }}</div>
     </el-upload>
-    <button @click="readExcelFileUpload">转换 Excel 文件</button>
+    <div>
+      <el-select v-model="fileInfo.location" placeholder="请选择" size="small" class="boxlocation">
+        <el-option
+          v-for="item in locationOptions"
+          :key="item.value"
+          :label="item.label"
+          :value="item.value">
+        </el-option>
+      </el-select>
+      <button @click="readExcelFileUpload">转换 Excel 文件</button>
+    </div>
   </div>
 <!--excel图片转换-->
   <div class="tolboxs-1" style="box-sizing: border-box; border: 1px solid #cccc;margin-top: 20px;">
@@ -67,8 +78,9 @@
     </el-upload>
     <button @click="readExcelFileUploadToImg">转换</button>
   </div>
-
-  // 多个excel sheet弹框选择 适用于excel报价单转换
+<!-- 报价单解析带图片解析 -->
+<!--  // 多个excel sheet弹框选择 适用于excel报价单转换-->
+<!--  <excelTo1688 @isLoading="getIsLoadingStatus"></excelTo1688>-->
   <el-dialog
     :title="bjdModelInfo.title"
     :visible.sync="bjdModelInfo.show"
@@ -90,9 +102,12 @@
 </div>
 </template>
 <script>
+// import excelTo1688
+//   from "@/components/FrontTools/excelFiles/excelTo1688.vue";
 const ExcelJS = require('exceljs');
 export default {
   name: "index",
+  // components:{excelTo1688},
   data(){
     return{
       loading: false,
@@ -103,11 +118,16 @@ export default {
       }, // html转excel
       fileInfo: {
         name: '',
+        location: 'CN'
       }, // 报价单转excel
       fileInfoToImg: {
         name: '',
         fileBuffToImg: null
-      }, // 报价单转excel
+      }, // excel图片转换
+      locationOptions: [
+        { label: '国内直发', value: 'CN'},
+        { label: '海外仓', value: 'US'},
+      ],
       bjdModelInfo: {
         title: '请选择要导出Sheet',
         show: false,
@@ -210,13 +230,15 @@ export default {
        });
        if(_this.bjdModelInfo.sheetList.length === 1){
          const worksheet = workbook.getWorksheet(_this.bjdModelInfo.sheetList[0].code); // 获取第一个工作表
-         let cellA4Value = '';
+         let cellA4Value = ''; // 获取用户代码
          if(typeof worksheet.getCell("A4").value  != "object"){
            cellA4Value = worksheet.getCell("A4").value.match(/[(（](.*?)[)）]/)[1]; // 获取指定单元格数据
          }else {
            let str = worksheet.getCell("A4").value.richText.map(e=> e.text).join('');
            cellA4Value = str.match(/[(（](.*?)[)）]/)[1]; // 获取指定单元格数据
          }
+         // location名称
+         let locationName = _this.fileInfo.location === 'CN'?'国内直发':'海外仓';
          // 1 先遍历每一行 以此得到所需表格数据
          let endRowNums = 0;
          worksheet.eachRow({ includeEmpty: true }, function(row, rowNumber) {
@@ -246,8 +268,10 @@ export default {
            });
            headData[i] = result;
          });
+         // 在第一行插入location 表头
          const tableData = [];
-         for (let i = 7; i <= endRowNums; i++) {
+         let startRowNums = _this.fileInfo.location === 'CN'?7:8; // 开始行 国内为7行 国外是8行
+         for (let i = startRowNums; i <= endRowNums; i++) {
            let rowList = worksheet.getRow(i).values || '';
            let obj = {};
            for (let j = 0; j < headData.length; j++) {
@@ -260,7 +284,7 @@ export default {
            }
            tableData.push(obj);
          }
-         _this.exportFilteredData(headData, tableData, cellA4Value);
+         _this.exportFilteredData(headData, tableData, cellA4Value, locationName);
        }else {
          _this.bjdModelInfo.binary = _this.fileBuff;
          let t = setTimeout(()=>{
@@ -334,9 +358,14 @@ export default {
       };
       reader.readAsArrayBuffer(file);
     },
-    exportFilteredData(headCloum, data, cellA4Value) {
+    exportFilteredData(headCloum, data, cellA4Value, locationName) {
       let _this = this;
       let headData = [
+        {
+          header: "location",
+          key: "location",
+          width: 14
+        },
         {
           header: "商品信息",
           key: "spInfo",
@@ -378,13 +407,18 @@ export default {
           width: 14
         },
         {
-          header: "定制费",
-          key: "Operation_Fee",
+          header: "操作费",
+          key: "Operating_cost",
           width: 14
         },
         {
-          header: "税费",
-          key: 'TAX_($1)',
+          header: "续件费",
+          key: "Renewal_Fee",
+          width: 14
+        },
+        {
+          header: "定制费",
+          key: "Operation_Fee",
           width: 14
         },
         {
@@ -571,7 +605,11 @@ export default {
       data.forEach((e) => {
         let obj = {};
         headData.forEach((item) => {
-          obj[item.key] = e[item.key];
+          if(item.key === 'location'){
+            obj[item.key] = locationName;
+          }else {
+            obj[item.key] = e[item.key];
+          }
         });
         dataEndRes.push(obj)
       });
@@ -631,6 +669,7 @@ export default {
         alert("请选择一个 HTML 文件");
         return;
       }
+      _this.loading = true;
       var reader = new FileReader();
       reader.onload = async function(e) {
         var htmlContent = e.target.result;
@@ -719,13 +758,23 @@ export default {
       let _this = this;
       const workbook = new ExcelJS.Workbook();
       const worksheet = workbook.addWorksheet("Sheet1");
-      worksheet.getColumn("AE").width = 80;
 
       // 获取特定行并设置行高
       let lengs = table.rows.length; // 包含head_row 0, body_row
       for (let i = 1; i < lengs; i++) {
         const row = worksheet.getRow((i + 1));
         row.height = 110; // 设置第5行的高度为42.5
+      }
+      // 循环html表头获取图片位置 增加图片列的整体宽度
+      for (let row of table.rows) {
+        if(row.rowIndex === 0){
+          for (let cell of row.cells){
+            if(cell.textContent === '图片' || cell.textContent === 'img'){
+              let colNum = cell.cellIndex + 1;
+              worksheet.getColumn(colNum).width = 80;
+            }
+          }
+        }
       }
       // 遍历表格行和列
       for (let row of table.rows) {
@@ -741,44 +790,61 @@ export default {
 
               }
             }
-            const imageId = workbook.addImage({
-              base64: await _this.urlToBase64(cellObjs.imgList),
-              extension: "png"
-            });
-            let excelXY = worksheet.getCell(row.rowIndex + 1, cell.cellIndex + 1).address;
-            const cell222 = worksheet.getCell(excelXY);
-            // 设置图片属性，使其填充整个单元格
-            // imageId.range = {
-            //     s: { c: 0, r: 0 }, // 单元格起始位置（从0开始计数）
-            //     e: { c: cell222.col, r: cell222.row }, // 单元格结束位置
-            // };
-            worksheet.addImage(imageId, {
-              tl: {
-                col: cell.cellIndex,
-                row: row.rowIndex ,
-              },
-              ext: {
-                width: 100 * imgElementList.length,
-                height: 100
-              },
-              editAs: "oneCell"
-            });
+           const imgbase64 = await _this.urlToBase64(cellObjs.imgList);
+            if(imgbase64){
+              const imageId = workbook.addImage({
+                base64: imgbase64,
+                extension: "png"
+              });
+              worksheet.addImage(imageId, {
+                tl: {
+                  col: cell.cellIndex,
+                  row: row.rowIndex ,
+                },
+                ext: {
+                  width: 100 * (imgElementList.length?imgElementList.length:1),
+                  height: 100
+                },
+                editAs: "oneCell"
+              });
+            }
           } else {
             worksheet.getCell(row.rowIndex + 1, cell.cellIndex + 1).value = cell.textContent;
           }
         }
       }
+
+      workbook.xlsx.writeBuffer().then(buffer => {
+        _this.loading = false;
+        const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        let lenName = _this.fileInfo.name.split('.');
+        let fileNm = lenName.splice(0, lenName.length - 1);
+        a.download =  _this.fileInfo.name? "htmlTo" + fileNm + '.xlsx'  : 'htmlToExcel.xlsx';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+        _this.loading = false;
+      }).catch(err=>{
+        console.error(err);
+        _this.loading = false;
+        _this.$message.error(err);
+      });
+
       // 导出 Excel 文件
-      const buffer = await workbook.xlsx.writeBuffer();
-      const blob = new Blob([buffer], { type: "application/octet-stream" });
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "output.xlsx";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      window.URL.revokeObjectURL(url);
+      // const buffer = await workbook.xlsx.writeBuffer();
+      // const blob = new Blob([buffer], { type: "application/octet-stream" });
+      // const url = window.URL.createObjectURL(blob);
+      // const a = document.createElement("a");
+      // a.href = url;
+      // a.download = "output.xlsx";
+      // document.body.appendChild(a);
+      // a.click();
+      // document.body.removeChild(a);
+      // window.URL.revokeObjectURL(url);
     },
     // vue 框架导出
     async creatExcelByVue(list){
@@ -973,6 +1039,7 @@ export default {
         }
       })
       // 导出 Excel 文件
+      _this.loading = false;
       const buffer = await workbook.xlsx.writeBuffer();
       const blob = new Blob([buffer], { type: "application/octet-stream" });
       const url = window.URL.createObjectURL(blob);
@@ -987,6 +1054,7 @@ export default {
     },
     urlToBase64(urlList) {
       let _this = this;
+
        if(urlList.length > 0){
          return new Promise( async (resolve) => {
            let obj = {pic: null};
@@ -1349,6 +1417,12 @@ export default {
       });
     },
 
+    // 1688报价单组件
+    getIsLoadingStatus(status){
+      this.loading = status;
+    }
+
+
   }
 };
 </script>
@@ -1367,5 +1441,8 @@ export default {
     box-sizing: border-box;
     padding: 8px;
   }
+}
+.boxlocation{
+  margin-right: 8px;
 }
 </style>
