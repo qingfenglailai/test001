@@ -237,9 +237,9 @@
         <el-button type="primary" size="mini" @click="handleToggleSenior">{{
             isSeniorFlg ? "收起高级检索" : "展开高级搜索"
           }}</el-button>
-          <el-tooltip content="运费利润率小于等于5%或者大于50%" effect="dark" placement="top">
+          <!-- <el-tooltip content="运费利润率小于等于5%或者大于50%" effect="dark" placement="top">
             <el-link class="abnormal-profit-rate" @click="searchFilter">异常利润</el-link>
-          </el-tooltip>
+          </el-tooltip> -->
       </el-form-item>
     </el-form>
     <el-dialog
@@ -593,10 +593,5 @@ export default {
   ::v-deep .el-divider {
     margin: 8px 0 !important;
   }
-}
-.abnormal-profit-rate {
-  color: red;
-  margin-left: 10px;
-  text-decoration: none;
 }
 </style>
