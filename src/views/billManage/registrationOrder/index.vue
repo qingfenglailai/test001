@@ -382,9 +382,8 @@
                 v-model="row.opConfirmFlag"
                 :disabled="!isButtonFlg"
                 @change="oprateConfirmHandle(row)"
-              ></el-checkbox>
-<!--              <br/>-->
-<!--              <span v-if="row.opConfirmDt">{{row.opConfirmDt.substring(5) }}</span>-->
+              ></el-checkbox><br/>
+            <span v-if="row.opConfirmDt">{{row.opConfirmDt.substring(5) }}</span>
             </template>
           </el-table-column>
           <el-table-column
@@ -400,8 +399,8 @@
                 :disabled="!isButtonFlg"
                 @change="accountConfirmHandle(row)"
               ></el-checkbox>
-<!--              <br/>-->
-<!--              <span v-if="row.financeConfirmDt">{{row.financeConfirmDt.substring(5) }}</span>-->
+             <br/>
+             <span v-if="row.financeConfirmDt">{{row.financeConfirmDt.substring(5) }}</span>
             </template>
           </el-table-column>
           <el-table-column prop="gmtCreateName" label="创建人" align="center"></el-table-column>

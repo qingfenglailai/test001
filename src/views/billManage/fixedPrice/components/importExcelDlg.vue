@@ -2,13 +2,24 @@
   <el-dialog :title="'导入'" :visible="show" append-to-body :before-close="close" width="900px">
     <div class="block">
       <div style="margin-bottom: 20px;margin-left: 50px;">
-        注意：请下载指定excel模板《<el-link type="primary" :underline="false" @click="templateExport()">下载导入模板</el-link>》导入
+        <!-- 注意：请下载指定excel模板《<el-link type="primary" :underline="false" @click="templateExport()">下载导入模板</el-link>》导入 -->
       </div>
       <el-form label-width="120px" ref="form">
         <el-form-item class="custom-form-item" label="客户" prop="name">
           <el-select size="small" v-model="formData.cusId" filterable clearable>
             <el-option :value="item.id" :label="item.cusCode" v-for="item in customerList" :key="item.id"></el-option>
           </el-select>
+        </el-form-item>
+        <el-form-item>
+          <div style="margin-bottom: 20px;">
+            <el-radio-group v-model="formData.importType" class="radio-group-horizontal">
+              <el-radio v-for="(item,index) in importList" :key="index" :label="item.type">{{ item.name }}</el-radio>
+            </el-radio-group>
+            <div style="margin-top: 15px;">
+              <el-link type="primary" :underline="false" @click="templateExport(importList[0].type)" style="margin-left: 0px;">{{ importList[0].downloadTxt }}</el-link>
+              <el-link type="primary" :underline="false" @click="templateExport(importList[1].type)" style="margin-left: 60px;">{{ importList[1].downloadTxt }}<span style="color: #606266;margin-left: 50px">模板于2025-05-21更新，请注意下载最新模板</span> </el-link>
+            </div>
+          </div>
         </el-form-item>
         <el-form-item class="custom-form-item" label="上传文件">
           <el-upload class="upload-demo" :auto-upload="false" :limit="1" accept=".xls, .xlsx" ref="uploadRefAdd"
@@ -48,13 +59,18 @@ export default {
   },
   data() {
     return {
-      uploadFileUrl: process.env.VUE_APP_BASE_API + "/system/fixedPrice/import", // 上传服务器地址
+      importList:[
+        {type: 0, name: '新增', downloadTxt: '导入模板'},
+        {type: 1, name: '更新', downloadTxt: '更新模板'}
+      ],
+      uploadFileUrl: process.env.VUE_APP_BASE_API + "/system/fixedPrice/import?type=", // 上传服务器地址
       headers: {
         Token: getToken(),
       },
       fileList: [],
       formData: {
-        cusId: ''
+        cusId: '',
+        importType: 0
       },
       cloneFormData: null,
       rules: {
@@ -72,9 +88,9 @@ export default {
     handleChange(file, fileList) {
       this.fileList = fileList;
     },
-    async templateExport() {
-      const data = await exportTemplateTpl()
-      var name = "一口价模板";
+    async templateExport(type) {
+      const data = await exportTemplateTpl(type)
+      var name = type === 0 ? "一口价新增模板" : "一口价更新模板";
       let blob = new Blob([data], {
         type: 'application/vnd.ms-excel'
       }); // 构造一个blob对象来处理数据，并设置文件类型
@@ -124,7 +140,7 @@ export default {
       });
 
       // 发送自定义上传请求
-      axios.post(this.uploadFileUrl, formData, { headers, timeout: 0 })
+      axios.post(this.uploadFileUrl + this.formData.importType, formData, { headers, timeout: 0 })
         .then(response => {
           console.log(response);
           if (response.data.code == 200) {
@@ -167,6 +183,22 @@ export default {
 };
 </script>
 <style lang="scss" scoped>
+.radio-group-horizontal {
+  display: flex;
+  flex-direction: row;
+  gap: 30px;
+  .radio-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    .desc-text {
+      display: inline-block;
+      line-height: 1.4;
+    }
+  }
+}
+
 .section {
   margin-bottom: 40px;
 

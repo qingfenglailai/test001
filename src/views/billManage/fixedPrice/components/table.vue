@@ -10,7 +10,7 @@
       <el-button type="primary" size="mini" @click="batchUpdate()" plain>批量修改</el-button>
       <el-button type="primary" size="mini" @click="batchReCalc()"
         :loading="batchReCalcLoading" plain>重算产品费</el-button>
-      <el-button type="primary" size="mini" plain @click="importExcel()">导入</el-button>
+      <el-button type="primary" size="mini" plain @click="importExcel()">导入/更新</el-button>
       <el-button type="primary" size="mini" plain @click="exportExcel()">导出</el-button>
       <el-dropdown size="mini" type="primary"  class="dropbox" @command="handleDropCom">
         <el-button type="primary" size="mini" plain >
@@ -26,6 +26,12 @@
 
       <el-button type="warning" size="mini" @click="batchUpdateCacnel()"
                  :loading="batchCancelLoading" plain>一键失效</el-button>
+
+      <el-tooltip content="运费利润率小于等于5%或者大于50%" effect="dark" placement="top">
+        <el-button type="danger" plain size="mini"  @click="searchFilter">异常利润</el-button>
+     </el-tooltip>
+
+
       <el-badge :value="expireTotal" :max="99" class="margin-left15">
         <el-button type="text" @click="handleGetCostStatus">即将过期报价</el-button>
       </el-badge>
@@ -770,6 +776,8 @@ export default {
         // return this.$message.warning('请先选择行');
         if(this.isObjectEmpty(sc)){
           return this.$message.warning('请选择条件或者勾选数据再操作');
+        }else{
+          sc.Status = '0';
         }
       }
 
@@ -1857,7 +1865,14 @@ export default {
         });
       }
       return arr;
-    }
+    },
+    // 异常利润
+    searchFilter(){
+      var sp = this.$parent.$refs.searchComponent.searchParams;
+      this.searchCondition = sp;
+      this.searchCondition.overProfit = true
+      this.search(this.searchCondition)
+    },
   }
 };
 </script>
