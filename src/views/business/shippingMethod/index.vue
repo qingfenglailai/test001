@@ -143,7 +143,7 @@
         <!-- <el-table-column label="承运商英文名" align="center" prop="smCarrierName" width="100"/> -->
         <!-- <el-table-column label="承运商中文名" align="center" prop="smCarrierNameCn" width="100"/> -->
         <el-table-column label="轨迹地址" align="center" prop="url" />
-        <el-table-column label="抛比系数" align="center" min-width="100">
+        <el-table-column label="抛比系数" align="center" min-width="100" show-overflow-tooltip>
           <template slot="header" slot-scope="scope">
             <span>抛比系数</span>
             <el-tooltip placement="top">
