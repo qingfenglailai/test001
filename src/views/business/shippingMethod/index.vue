@@ -161,6 +161,7 @@
           <template slot-scope="scope">
             <editableCell
             :inputValue="scope.row.volumeRateCoef"
+            :isClear ="true"
             @hdBlur="handleChBlur($event, scope.row)"
             @addDefault="defaultHandle(scope.row)"
           ></editableCell>
@@ -594,9 +595,10 @@ export default {
       this.coefForm.volumeRateCoef = "DEFAULT:";
     },
     submitForm2() {
-      if(this.coefForm.volumeRateCoef && this.coefForm.volumeRateCoef !== "DEFAULT:"){
+      if(this.coefForm.volumeRateCoef === "DEFAULT:"){
+        return this.$message.warning("请输入抛比系数")
+      }
         const formattedInfo = this.coefForm.volumeRateCoef.replace(/：/g, ':').replace(/；/g, ';').toUpperCase();
-       
         let params = {
           ids: this.mulselectionIds,
           volumeRateCoef: formattedInfo
@@ -610,7 +612,6 @@ export default {
             this.loadingDe = false;
           });
         })
-      }
     },
   }
 };
