@@ -12,9 +12,11 @@
         :disabled="disabled"
         :autosize="autosize"
         :autofocus="autofocus"
+        :clearable="isClear"
         @input="handleInput"
         @change="handleChange"
         @blur="handleBlur"
+        @clear="handleClear"
       />
     </div>
     <div v-if="cellType === 'select'">
@@ -125,6 +127,11 @@ export default {
     optionData:{
       type: Array,
       default: ()=>[]
+    },
+    // 清空
+    isClear:{
+      type: Boolean,
+      default: false
     }
   },
 
@@ -145,6 +152,7 @@ export default {
       deep:true,
       immediate: true
     },
+    // 是否开启编辑
     isEditBout:{
       handler(ne, oe){
         this.editable = ne;
@@ -251,8 +259,11 @@ export default {
     },
     handleSubCancel(){
       this.editable = false;
-    }
-
+    },
+    // 清除输入框内容
+    handleClear(){
+      this.$emit('handleClear')
+    },
   },
   mounted() {
 
