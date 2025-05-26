@@ -123,6 +123,7 @@
         :data="secondList"
         :row-class-name="rowActive"
         @selection-change="handleSelectionChange"
+        max-height="500"
       >
         <el-table-column type="selection" width="55"> </el-table-column>
         <el-table-column
