@@ -194,8 +194,9 @@ export default {
             }
           }
         }
-
+        this.$emit('addDefault');
       })
+
     },
     handleBlur(){
       // 当出现isEditButton = true 时 由按钮关闭
