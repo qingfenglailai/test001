@@ -3,7 +3,7 @@
   <div class="tolboxs">
     <div class="tolboxs-1" style="box-sizing: border-box; border: 1px solid #cccc;margin-top: 20px;">
       <div style="display: flex;align-items: center;">
-        <h3>报价单1688解析</h3>
+        <h3>报价单生成</h3>
         <el-select v-model="fileInfo.location" placeholder="请选择" size="small" class="boxlocation">
           <el-option
             v-for="item in locationOptions"
@@ -549,6 +549,9 @@ export default {
             row.yb = row.shipping_country;
             row.shipping_country = 'AU';
           }
+          if(['AUS-1','AUS-2','AUS-3','AUS-4'].includes(row.shipping_country.toLocaleUpperCase())){
+            row.shipping_country = `AU${row.shipping_country.split('-').pop()}`;
+          }
 
         }
 
@@ -557,36 +560,34 @@ export default {
         if(typeof row.shipping_channel != 'object'){
           let cpspcont = row.shipping_channel;
           if(row.shipping_channel){
-            row.shipping_channel = row.shipping_channel.split(rsl)[0].match(/\((.*?)\)/)?row.shipping_channel.split(rsl)[0].match(/\((.*?)\)/)[1]: row.shipping_channel.split(rsl)[0];
+            let strspchancel = row.shipping_channel.split(rsl)[0].match(/\((.*?)\)/)?row.shipping_channel.split(rsl)[0].match(/\((.*?)\)/)[1]: row.shipping_channel.split(rsl)[0];
+            row.shipping_channel = strspchancel.split('-').pop();
             // 时效获取
-            let strBySx = cpspcont.split(rsl).join('');
-            const regexSx = /\(([^()]*)\)|\（([^()]*)\）/g;
-            let rgstr = strBySx.match(regexSx);
-            row.shipping_channel_sx = rgstr?rgstr.pop().replace(/^\s+|\s+$/g,''):'';
-
+            let strBySx = cpspcont.split(rsl).join('').replace(' ','');
+            let rgstr = _this.extractBracketContent(strBySx);
+            row.shipping_channel_sx = Array.isArray(rgstr)?rgstr.pop():rgstr;
           }else {
             row.shipping_channel="";
           }
         }else if(row.shipping_channel && row.shipping_channel.result){
           let cpspcont = row.shipping_channel.result;
-          row.shipping_channel = row.shipping_channel.result.split(rsl)[0].match(/\((.*?)\)/)?row.shipping_channel.result.split(rsl)[0].match(/\((.*?)\)/)[1]: row.shipping_channel.result.split(rsl)[0];
+          let strspchancel = row.shipping_channel.result.split(rsl)[0].match(/\((.*?)\)/)?row.shipping_channel.result.split(rsl)[0].match(/\((.*?)\)/)[1]: row.shipping_channel.result.split(rsl)[0];
+          row.shipping_channel = strspchancel.split('-').pop();
           // 时效获取
-          let strBySx = cpspcont.split(rsl).join('');
-          const regexSx = /\(([^()]*)\)|\（([^()]*)\）/g;
-          let rgstr = strBySx.match(regexSx);
-          row.shipping_channel_sx = rgstr?rgstr.pop().replace(/^\s+|\s+$/g,''):'';
+          let strBySx = cpspcont.split(rsl).join('').replace(' ','');
+          let rgstr = _this.extractBracketContent(strBySx);
+          row.shipping_channel_sx = Array.isArray(rgstr)?rgstr.pop():rgstr;
         }else {
           if(row.shipping_channel){
             row.shipping_channel = row.shipping_channel.richText.map(e=> e.text.replace(/\s+/g, '\n')).join('');
             let cpspcont = row.shipping_channel;
             let obnewRowShip = row.shipping_channel.split('\n').filter(e=> e != '');
-            row.shipping_channel = obnewRowShip[0].match(/\((.*?)\)/)?obnewRowShip[0].match(/\((.*?)\)/)[1]: obnewRowShip[0];
+            let strspchancel = obnewRowShip[0].match(/\((.*?)\)/)?obnewRowShip[0].match(/\((.*?)\)/)[1]: obnewRowShip[0];
+            row.shipping_channel = strspchancel.split('-').pop();
             // 时效获取
-            let strBySx = cpspcont.split(rsl).join('');
-            const regexSx = /\(([^()]*)\)|\（([^()]*)\）/g;
-            let rgstr = strBySx.match(regexSx);
-            row.shipping_channel_sx = rgstr?rgstr.pop().replace(/^\s+|\s+$/g,''):'';
-
+            let strBySx = cpspcont.split(rsl).join('').replace(' ','');
+            let rgstr = _this.extractBracketContent(strBySx);
+            row.shipping_channel_sx = Array.isArray(rgstr)?rgstr.pop():rgstr;
           }else {
             row.shipping_channel = '';
           }
@@ -793,6 +794,20 @@ export default {
         // 查找数组中是否有与当前对象属性完全相同的对象
         return arr.findIndex(item => JSON.stringify(item) === JSON.stringify(row)) === index;
       });
+    },
+    // 提取括号内容的工具函数
+    extractBracketContent(str) {
+      // 匹配所有中文括号和英文括号
+      const regex = /[（(](.*?)[)）]/g;  // 添加 g 标志以匹配所有出现的括号
+      const matches = str.matchAll(regex);
+      const results = [];
+
+      for (const match of matches) {
+        results.push(match[1]);
+      }
+
+      // 如果找到括号内容，返回内容数组，否则返回原字符串
+      return results.length > 0 ? results : str;
     },
   }
 };
