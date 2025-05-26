@@ -609,7 +609,7 @@
       <el-table-column label="订单重量(kg)" align="center" width="120">
         <template slot-scope="scope">
           <div v-if="scope.row.isEditing">
-            <img v-if="scope.row.weightType === '1'"  style="width:14px;height:14px;vertical-align: text-bottom;margin-right: 2px;margin-bottom: 2px;" src="../../../../assets/images/pzIcon.png"></img>
+            <img v-if="scope.row.weightType === 1"  style="width:14px;height:14px;vertical-align: text-bottom;margin-right: 2px;margin-bottom: 2px;" src="../../../../assets/images/pzIcon.png"></img>
             <el-input
               style="width: 80px"
               type="number"
@@ -620,7 +620,7 @@
             ></el-input>
             </div>
           <div v-else>
-            <img v-if="scope.row.weightType === '1'"  style="width:14px;height:14px;vertical-align: text-bottom;margin-right: 2px;margin-bottom: 2px;" src="../../../../assets/images/pzIcon.png"></img>
+            <img v-if="scope.row.weightType === 1"  style="width:14px;height:14px;vertical-align: text-bottom;margin-right: 2px;margin-bottom: 2px;" src="../../../../assets/images/pzIcon.png"></img>
             <span >{{ scope.row.weight }}</span>
           </div>
 
