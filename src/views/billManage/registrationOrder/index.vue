@@ -354,6 +354,22 @@
                 v-model="row.remark2"
               ></el-input> </template
           ></el-table-column>
+          <!-- <el-table-column
+            label="结算状态"
+            align="center"
+            prop="balanceStatus"
+            width="130"
+          >
+            <template slot-scope="{ row }">
+              {{
+                row.balanceStatus == ""
+                  ? ""
+                  : row.balanceStatus == "0"
+                  ? "已下载"
+                  : "已结算"
+              }}
+            </template>
+          </el-table-column> -->
           <el-table-column
             label="订单下载"
             align="center"
