@@ -1,6 +1,6 @@
 <!--可编辑输入框-->
 <template>
-  <div class="width100" style="cursor: pointer;display: flex;align-items: center;">
+  <div style="cursor: pointer;display: flex;align-items: center;justify-content: center;">
     <div v-if="cellType === 'input'">
       <el-input
         ref="inputRef"
@@ -202,8 +202,9 @@ export default {
             }
           }
         }
-
+        this.$emit('addDefault');
       })
+
     },
     handleBlur(){
       // 当出现isEditButton = true 时 由按钮关闭
