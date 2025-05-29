@@ -178,49 +178,6 @@ export default {
         return;
       }
       const workbook = new ExcelJS.Workbook();
-
-/****************************************** 获取excel中单元格嵌入图片 ******************************************************************/
-     // const zip = new JSZip();
-     // const zipContent = binary;
-     // const loadedZip = await zip.loadAsync(zipContent);
-     //
-     // // 提取图片资源
-     // const cellImagesXml = await loadedZip.file("xl/cellimages.xml").async("text");
-     // const parser = new DOMParser();
-     // const xmlDoc = parser.parseFromString(cellImagesXml, "application/xml");
-     // console.log(cellImagesXml,'xmlDoc');
-     // const imagesMap = {};
-     // xmlDoc.querySelectorAll("cellImage").forEach((cellImage) => {
-     //   const name = cellImage.querySelector("cNvPr").getAttribute("name");
-     //   const embed = cellImage.querySelector("blip").getAttribute("r:embed");
-     //   imagesMap[name] = embed;
-     // });
-     // // 解析 cellimages.xml.rels 文件，获取rId与图片文件名的映射关系
-     // const cellImagesRelsXml = await loadedZip.file("xl/_rels/cellimages.xml.rels").async("text");
-     // const relsXmlDoc = parser.parseFromString(cellImagesRelsXml, "application/xml");
-     //
-     // const imagePathsMap = {};
-     // relsXmlDoc.querySelectorAll("Relationship").forEach((relationship) => {
-     //   const id = relationship.getAttribute("Id");
-     //   const target = relationship.getAttribute("Target");
-     //   imagePathsMap[id] = target;
-     // });
-     //
-     // // 获取图片文件名与DISPIMG图片ID的对应关系
-     // const dispImgMap = {};
-     // for (const [dispImgId, embedId] of Object.entries(imagesMap)) {
-     //   const imagePath = imagePathsMap[embedId];
-     //   dispImgMap[dispImgId] = imagePath;
-     // }
-     // // 读取图片文件
-     // const imagesData = {};
-     // for (const [dispImgId, imagePath] of Object.entries(dispImgMap)) {
-     //   const imageBase64 = await loadedZip.file(`xl/${imagePath}`).async("base64");
-     //   imagesData[dispImgId] = imageBase64;
-     // }
-     // console.log("DISPIMG图片ID与图片数据的对应关系：", imagesData);
-     // return
-     /********************************************* end ***************************************************************/
      workbook.xlsx.load(binary).then(() => {
        this.bjdModelInfo.sheetList = [];
        workbook.eachSheet(function(worksheet, sheetId) {
@@ -265,7 +222,7 @@ export default {
              const content = p1 || p2; // 提取中文或英文括号内的内容
              return `(${content.replace(/_/g, '')})`; // 去除下划线并返回处理后的内容
            });
-           headData[i] = result;
+           headData[i] = result.toLocaleLowerCase();
          });
          // 在第一行插入location 表头
          const tableData = [];
@@ -340,12 +297,8 @@ export default {
             let rowList = worksheet.getRow(i).values || '';
             let obj = {};
             for (let j = 0; j < headData.length; j++) {
-              let m = headData[j];
+              let m = headData[j].toLocaleLowerCase(); // 统一转为小写
               obj[m] = rowList[j+1];
-              // for(let k = 0; k < .length; k++){
-              //     let n = rowList[k];
-              //
-              // }
             }
             tableData.push(obj);
           }
@@ -372,17 +325,17 @@ export default {
         },
         {
           header: "发货渠道",
-          key: "Shipping_Channel",
+          key: "shipping_channel",
           width: 14
         },
         {
           header: '重量',
-          key: 'Weight_(kg)',
+          key: 'weight_(kg)',
           width: 14
         },
         {
           header: "国家代码",
-          key: "Shipping_country",
+          key: "shipping_country",
           width: 14
         },
         {
@@ -397,65 +350,65 @@ export default {
         },
         {
           header: "产品费",
-          key: "Product_Price",
+          key: "product_price",
           width: 14
         },
         {
           header: "打包费",
-          key: "Packing_Fee",
+          key: "packing_fee",
           width: 14
         },
         {
           header: "操作费",
-          key: "Operating_cost",
+          key: "operating_cost",
           width: 14
         },
         {
           header: "续件费",
-          key: "Renewal_Fee",
+          key: "renewal_fee",
           width: 14
         },
         {
           header: "定制费",
-          key: "Operation_Fee",
+          key: "operation_fee",
           width: 14
         },
         {
           header: "税费",
-          key: "TAX",
+          key: "tax",
           width: 14
         },
         {
           header: "税费",
-          key: "TAX_Fee",
+          key: "tax_fee",
           width: 14
         },
         {
           header: "运费",
-          key: "Shipping_Fee",
+          key: "shipping_fee",
           width: 14
         }
       ];
       data.forEach((e)=>{
         e.USD = '';
         e.YB = '';
-        e.Product_Price = e.Product_Price === '/'?'':e.Product_Price;
-        if(typeof e.Product_Price === 'object'){
-          e.Product_Price = e.Product_Price?e.Product_Price.result:0;
+        e.product_price = e.product_price === '/'?'':e.product_price;
+        if(typeof e.product_price === 'object'){
+          e.product_price = e.product_price?e.product_price.result:0;
         }
       });
       // 处理表格数据 当rowkey = number 时如果是数字需要拼接K + 数字
       let regex = /\d+(\.\d+)?/g; // 匹配数字
       for (let i = 0; i < data.length; i++) {
         let row = data[i];
-        row.Number = row.Number + '';
+        row.number = row.number + '';
         // 数量当默认excel列 有* 号时 自动取值 *后面数字
-        if(row.Quantity && typeof row.Quantity === 'number'){
-          row.Quantity = row.Quantity + 'pc';
+        if(row.quantity && typeof row.quantity === 'number'){
+          row.quantity = row.quantity + 'pc';
         }
         // 当出现如k1 + k2时候才分为两条 注意: 此刻Quantity也要切分
-        if(row.Number.split('+').length > 1){
-          let dst = row.Number.split('+');
+        if(row.number.split('+').length > 1){
+          let dst = row.number.split('+');
           dst.forEach((e,i) =>{
             if (!isNaN(e)) {
               dst[i] = cellA4Value +"K" + e;
@@ -463,85 +416,85 @@ export default {
               dst[i] = cellA4Value + e;
             }
           })
-          row.Number = dst.join('+');
+          row.number = dst.join('+');
         }else {
-          if (typeof Number(row.Number) === "number") {
-            row.Number = cellA4Value + (row.Number.indexOf('K') != -1?'':'K') + row.Number;
+          if (typeof Number(row.number) === "number") {
+            row.number = cellA4Value + (row.number.indexOf('K') != -1?'':'K') + row.number;
           }else {
-            row.Number = cellA4Value + row.Number;
+            row.number = cellA4Value + row.number;
           }
         }
 
         // 国家有UK的自动替换成GB 国家是AU1、AU2、AU3、AU4的，统一设置为国家为AU,邮编为对应的AU1、AU2、AU3、AU4
-        if(row.Shipping_country && typeof row.Shipping_country === 'string'){
-          if( row.Shipping_country.indexOf('UK') != -1){
-          row.Shipping_country = 'GB';
+        if(row.shipping_country && typeof row.shipping_country === 'string'){
+          if( row.shipping_country.indexOf('UK') != -1){
+          row.shipping_country = 'GB';
           }
-          if(['AU1','AU2','AU3','AU4'].includes(row.Shipping_country)){
-            row.YB = row.Shipping_country;
-            row.Shipping_country = 'AU';
+          if(['AU1','AU2','AU3','AU4'].includes(row.shipping_country)){
+            row.YB = row.shipping_country;
+            row.shipping_country = 'AU';
           }
 
         }
 
         // 数据基础格式为f5 \n (（3-12 workdays）)
-        if(typeof row.Shipping_Channel != 'object'){
+        if(typeof row.shipping_channel != 'object'){
           const rsl = /\n|\s/;
-          if(row.Shipping_Channel){
-            row.Shipping_Channel = row.Shipping_Channel.split(rsl)[0].match(/\((.*?)\)/)?row.Shipping_Channel.split(rsl)[0].match(/\((.*?)\)/)[1]: row.Shipping_Channel.split(rsl)[0];
+          if(row.shipping_channel){
+            row.shipping_channel = row.shipping_channel.split(rsl)[0].match(/\((.*?)\)/)?row.shipping_channel.split(rsl)[0].match(/\((.*?)\)/)[1]: row.shipping_channel.split(rsl)[0];
           }else {
-            row.Shipping_Channel="";
+            row.shipping_channel="";
           }
-        }else if(row.Shipping_Channel && row.Shipping_Channel.result){
-          row.Shipping_Channel = row.Shipping_Channel.result.split(rsl)[0].match(/\((.*?)\)/)?row.Shipping_Channel.result.split(rsl)[0].match(/\((.*?)\)/)[1]: row.Shipping_Channel.result.split(rsl)[0];
+        }else if(row.shipping_channel && row.shipping_channel.result){
+          row.shipping_channel = row.shipping_channel.result.split(rsl)[0].match(/\((.*?)\)/)?row.shipping_channel.result.split(rsl)[0].match(/\((.*?)\)/)[1]: row.shipping_channel.result.split(rsl)[0];
         }else {
-          if(row.Shipping_Channel){
-            row.Shipping_Channel = row.Shipping_Channel.richText.map(e=> e.text.replace(/\s+/g, '\n')).join('');
-            let obnewRowShip = row.Shipping_Channel.split('\n').filter(e=> e != '');
-            row.Shipping_Channel = obnewRowShip[0].match(/\((.*?)\)/)?obnewRowShip[0].match(/\((.*?)\)/)[1]: obnewRowShip[0];
+          if(row.shipping_channel){
+            row.shipping_channel = row.shipping_channel.richText.map(e=> e.text.replace(/\s+/g, '\n')).join('');
+            let obnewRowShip = row.shipping_channel.split('\n').filter(e=> e != '');
+            row.shipping_channel = obnewRowShip[0].match(/\((.*?)\)/)?obnewRowShip[0].match(/\((.*?)\)/)[1]: obnewRowShip[0];
           }else {
-            row.Shipping_Channel = '';
+            row.shipping_channel = '';
           }
         }
 
         // 处理定制费
-        if(row.Operation_Fee && typeof row.Operation_Fee === 'object'){
-          row.Operation_Fee = (row.Operation_Fee && row.Operation_Fee.result) ? (Math.round(row.Operation_Fee.result * 100) / 100) : 0;
+        if(row.operation_fee && typeof row.operation_fee === 'object'){
+          row.operation_fee = (row.operation_fee && row.operation_fee.result) ? (Math.round(row.operation_fee.result * 100) / 100) : 0;
         }else{
-          row.Operation_Fee = (row.Operation_Fee) ? (Math.round(row.Operation_Fee * 100) / 100) : 0;
+          row.operation_fee = (row.operation_fee) ? (Math.round(row.operation_fee * 100) / 100) : 0;
         }
 
-        // row.Shipping_Fee = (row.Shipping_Fee && row.Shipping_Fee.result) ? row.Shipping_Fee.result.toFixed(2) : 0; // Math.round(num * 100) / 100
+        // row.shipping_fee = (row.shipping_fee && row.shipping_fee.result) ? row.shipping_fee.result.toFixed(2) : 0; // Math.round(num * 100) / 100
 
-        if(row.Shipping_Fee && typeof row.Shipping_Fee === 'object'){
-          row.Shipping_Fee = (row.Shipping_Fee && row.Shipping_Fee.result) ? (Math.round(row.Shipping_Fee.result * 100) / 100) : 0;
+        if(row.shipping_fee && typeof row.shipping_fee === 'object'){
+          row.shipping_fee = (row.shipping_fee && row.shipping_fee.result) ? (Math.round(row.shipping_fee.result * 100) / 100) : 0;
         }else{
-          row.Shipping_Fee = (row.Shipping_Fee) ? (Math.round(row.Shipping_Fee * 100) / 100) : 0;
+          row.shipping_fee = (row.shipping_fee) ? (Math.round(row.shipping_fee * 100) / 100) : 0;
         }
 
         // 处理Quantity 数量 有/ 如1box/2pacs时 自动去/后面的值; 否则直接取数字
-        if (row.Quantity && typeof row.Quantity === 'string' && row.Quantity.indexOf("/") !== -1 ) {
-          let datstr = row.Quantity.split("/")[1];
+        if (row.quantity && typeof row.quantity === 'string' && row.quantity.indexOf("/") !== -1 ) {
+          let datstr = row.quantity.split("/")[1];
           if(datstr.includes('box') || datstr.includes('bag')){
-            let strdae =  row.Quantity.split("/")[0];
-            row.Quantity = strdae?strdae.match(regex).join('+'):'';
+            let strdae =  row.quantity.split("/")[0];
+            row.quantity = strdae?strdae.match(regex).join('+'):'';
           }else {
-            row.Quantity = datstr?datstr.match(regex).join('+'):'';
+            row.quantity = datstr?datstr.match(regex).join('+'):'';
           }
 
-        }else if(row.Quantity && typeof row.Quantity === 'string' && row.Quantity.indexOf("+") !== -1){
-          let datstr = row.Quantity.split("+")[1];
-          row.Quantity = datstr?datstr.match(regex).join('+'):'';
-        }else if(row.Quantity && typeof row.Quantity === 'object'){
-          let strobj = row.Quantity.richText?row.Quantity.richText[0].text : '';
-          row.Quantity = strobj?strobj.match(regex).join('+'):'';
+        }else if(row.quantity && typeof row.quantity === 'string' && row.quantity.indexOf("+") !== -1){
+          let datstr = row.quantity.split("+")[1];
+          row.quantity = datstr?datstr.match(regex).join('+'):'';
+        }else if(row.quantity && typeof row.quantity === 'object'){
+          let strobj = row.quantity.richText?row.quantity.richText[0].text : '';
+          row.quantity = strobj?strobj.match(regex).join('+'):'';
         } else {
-          row.Quantity = row.Quantity?(row.Quantity.match(regex)?row.Quantity.match(regex).join('+'):''):'';
+          row.quantity = row.quantity?(row.quantity.match(regex)?row.quantity.match(regex).join('+'):''):'';
         }
 
-        if(row.Number.split('+').length > 1){
-          let dstnumber = row.Number.split('+');
-          let dstquantity = row.Quantity.split('+');
+        if(row.number.split('+').length > 1){
+          let dstnumber = row.number.split('+');
+          let dstquantity = row.quantity.split('+');
           if(dstquantity.length > 1 && dstnumber.length === dstquantity.length){
             dstnumber.forEach((e, i)=>{
               let iteme = e + '';
@@ -562,24 +515,24 @@ export default {
               }
             })
           }
-          row.Number = dstnumber.join(';');
-          row.spInfo = row.Number;
+          row.number = dstnumber.join(';');
+          row.spInfo = row.number;
         }else {
-          let iteme = row.Number + '';
-          row.spInfo = row.Number + "*" + row.Quantity;
+          let iteme = row.number + '';
+          row.spInfo = row.number + "*" + row.quantity;
           if(iteme.indexOf('*') === -1){
-            row.spInfo = row.Number + "*" + row.Quantity;
+            row.spInfo = row.number + "*" + row.quantity;
           }else {
-            row.spInfo = row.Number;
+            row.spInfo = row.number;
           }
         }
 
-        if(row.TAX && typeof row.TAX === 'object'){
-          if(row.TAX.formula){
-            if(row.TAX.formula.includes('ROUND')){
-              row.TAX = row.TAX.result?(Math.round(eval(row.TAX.result) * 100) / 100):0;
+        if(row.tax && typeof row.tax === 'object'){
+          if(row.tax.formula){
+            if(row.tax.formula.includes('ROUND')){
+              row.tax = row.tax.result?(Math.round(eval(row.tax.result) * 100) / 100):0;
             }else {
-              row.TAX = row.TAX.formula?(Math.round(eval(row.TAX.formula) * 100) / 100):0;
+              row.tax = row.tax.formula?(Math.round(eval(row.tax.formula) * 100) / 100):0;
             }
           }
 
