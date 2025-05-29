@@ -1015,18 +1015,9 @@
             @click="edit(scope.row)"
             >{{ scope.row.isEditing ? "保存" : "编辑" }}</el-button
           >
-
-          <el-popconfirm
-            title="是否确认生成一口价模板？"
-            style="margin: 0 6px"
-            v-show="!scope.row.isAbandon && scope.row.isFirstAppear"
-            @confirm="fixedPriceGenerateByItem(scope.row, 'confirm')"
-            @cancel="fixedPriceGenerateByItem(scope.row, 'cancel')"
-          >
-            <el-button slot="reference" size="mini" type="text"
-              >生成一口价模板</el-button
+            <el-button slot="reference" size="mini" type="text" @click="fixedPriceGenerateByItem(scope.row)"
+              >生成一口价</el-button
             >
-          </el-popconfirm>
           <el-button
             v-show="!scope.row.isAbandon && !scope.row.billed"
             size="mini"
@@ -1602,33 +1593,39 @@ export default {
         this.$message.warning("请选择要生成一口价的订单");
         return;
       } else {
-        const fixedPriceParams =
-          this.multipleSelection == ""
-            ? params
-            : { ids: this.multipleSelection.split(",") };
-        fixedPriceGenerateApi(fixedPriceParams).then(res => {
-          this.$message.success("生成一口价成功");
-          this.handleQuery();
-        });
+        this.$confirm("是否确认生成一口价模板?", "提示", {
+            confirmButtonText: "确定",
+            cancelButtonText: "取消",
+            type: "warning"
+          })
+          .then(() => {
+            const fixedPriceParams =
+            this.multipleSelection == ""
+                ? params
+                : { ids: this.multipleSelection.split(",") };
+              fixedPriceGenerateApi(fixedPriceParams).then(res => {
+                this.$message.success("生成一口价成功");
+                this.handleQuery();
+              });
+            });
       }
     },
     // 表格里面生成一口价
-    fixedPriceGenerateByItem(item, type) {
-      switch (type) {
-        case "confirm":
-          let prams = {
+    fixedPriceGenerateByItem(item) {
+      this.$confirm("是否确认生成一口价模板?", "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      })
+        .then(() => {
+          let params = {
             ids: [item.id]
           };
-          fixedPriceGenerateApi(prams).then(res => {
+          fixedPriceGenerateApi(params).then(res => {
             this.$message.success("生成一口价成功");
             this.handleQuery();
-          });
-          break;
-        case "cancel":
-          break;
-        default:
-          return;
-      }
+          })
+        })
     },
     // 税费计算
     updateTax(row) {
