@@ -1016,7 +1016,7 @@
             >{{ scope.row.isEditing ? "保存" : "编辑" }}</el-button
           >
             <el-button slot="reference" size="mini" type="text" @click="fixedPriceGenerateByItem(scope.row)"
-              >生成一口价模板</el-button
+              >生成一口价</el-button
             >
           <el-button
             v-show="!scope.row.isAbandon && !scope.row.billed"
