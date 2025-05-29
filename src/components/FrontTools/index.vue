@@ -102,8 +102,7 @@
 </div>
 </template>
 <script>
-// import excelTo1688
-//   from "@/components/FrontTools/excelFiles/excelTo1688.vue";
+// import excelTo1688 from "@/components/FrontTools/excelFiles/excelTo1688.vue";
 const ExcelJS = require('exceljs');
 export default {
   name: "index",
@@ -1365,6 +1364,7 @@ export default {
           let str = worksheet.getCell("A4").value.richText.map(e=> e.text).join('');
           cellA4Value = str.match(/[(（](.*?)[)）]/)[1]; // 获取指定单元格数据
         }
+        let locationName = _this.fileInfo.location === 'CN'?'国内直发':'海外仓';
         // 1 先遍历每一行 以此得到所需表格数据
         let endRowNums = 0;
         worksheet.eachRow({ includeEmpty: true }, function(row, rowNumber) {
@@ -1408,7 +1408,7 @@ export default {
           }
           tableData.push(obj);
         }
-        _this.exportFilteredData(headData, tableData, cellA4Value);
+        _this.exportFilteredData(headData, tableData, cellA4Value, locationName);
         _this.bjdModelInfo.binary = null;
         _this.bjdModelInfo.show = false;
         // 可以在这里处理数据，例如显示在表格中或发送到后端

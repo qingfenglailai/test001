@@ -64,3 +64,13 @@ export function updateHeadSendFlag(data) {
     data: data
   })
 }
+
+
+// 抛比系数设置
+export function updateVolumeRateCoef(data) {
+  return request({
+    url: '/admin/shippingMethod/updateVolumeRateCoef',
+    method: 'post',
+    data: data
+  })
+}

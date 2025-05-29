@@ -86,7 +86,7 @@
       @pagination="getList"
     />
     <!-- 详情弹窗 -->
-    <el-dialog :title="title" :visible.sync="open" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" append-to-body width="65%">
       <el-form
         :model="dialogParams"
         ref="dialogFormRef"
@@ -112,12 +112,18 @@
             >批量设置等级</el-button
           >
         </el-form-item>
+        <el-form-item>
+          <el-button type="primary" size="mini" @click="mulSetCoef"
+            >批量设置抛比系数</el-button
+          >
+        </el-form-item>
       </el-form>
       <el-table
         v-loading="loadingDe"
         :data="secondList"
         :row-class-name="rowActive"
         @selection-change="handleSelectionChange"
+        max-height="500"
       >
         <el-table-column type="selection" width="55"> </el-table-column>
         <el-table-column
@@ -138,6 +144,30 @@
         <!-- <el-table-column label="承运商英文名" align="center" prop="smCarrierName" width="100"/> -->
         <!-- <el-table-column label="承运商中文名" align="center" prop="smCarrierNameCn" width="100"/> -->
         <el-table-column label="轨迹地址" align="center" prop="url" />
+        <el-table-column label="抛比系数" align="center" min-width="100" show-overflow-tooltip>
+          <template slot="header" slot-scope="scope">
+            <span>抛比系数</span>
+            <el-tooltip placement="top">
+              <div slot="content">
+                格式要求为：DEFAULT:8000;GB:6000;AU:5000，<br/>
+                其中DEFAULT为默认值，未设置国家的都按照该值，<br/>
+                无抛重系数的可不设置
+              </div>
+              <i
+              class="el-icon-question"
+              style="cursor: pointer;color: #909399;margin-left: 5px;"
+              ></i>
+            </el-tooltip>
+          </template>
+          <template slot-scope="scope">
+            <editableCell
+            :inputValue="scope.row.volumeRateCoef"
+            :isClear ="true"
+            @hdBlur="handleChBlur($event, scope.row)"
+            @addDefault="defaultHandle(scope.row)"
+          ></editableCell>
+          </template>
+        </el-table-column>
         <el-table-column label="设置渠道等级" align="center" prop="scCode">
           <template slot-scope="scope">
             <el-select
@@ -159,7 +189,6 @@
         <el-table-column
           label="标发方式"
           align="center"
-          prop="scCode"
           width="150"
         >
           <template slot="header" slot-scope="scope">
@@ -258,6 +287,25 @@
         >
       </div>
     </el-dialog>
+    <!--详情弹窗里面的批量设置抛比系数  -->
+    <el-dialog
+      title="批量设置抛比系数"
+      :visible.sync="openCoef"
+      width="500px"
+      append-to-body
+    >
+      <el-form ref="CoefFormRef" :model="coefForm" >
+        <el-form-item>
+          <el-input size="mini" clearable v-model="coefForm.volumeRateCoef"></el-input>
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button size="small" @click="cancel2">取 消</el-button>
+        <el-button size="small" type="primary" @click="submitForm2"
+          >确 定</el-button
+        >
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -268,13 +316,17 @@ import {
   updateShippingMethod,
   syncShippingMethod,
   updateShippingLevel,
-  updateHeadSendFlag
+  updateHeadSendFlag,
+  updateVolumeRateCoef
 } from "@/api/business/shippingMethod";
+import editableCell from "@/components/PageComponents/editableCell.vue";
 import { Checkbox } from "element-ui";
 
 export default {
   name: "ShippingMethod",
-  components: {},
+  components: {
+    editableCell
+  },
   data() {
     return {
       loadingDe: false, // 详情弹窗加载
@@ -300,6 +352,7 @@ export default {
       open: false,
       openForm: false,
       openlevel: false,
+      openCoef: false,
       // 查询参数
       queryParams: {
         current: 1,
@@ -320,6 +373,9 @@ export default {
       },
       levelForm: {
         shippingLevel: ""
+      },
+      coefForm:{
+        volumeRateCoef: 'DEFAULT:'
       },
       mulselectionIds: ""
     };
@@ -449,9 +505,16 @@ export default {
         this.secondList = res.data;
       });
     },
+    // 验证勾选
+    isValidField(val){
+      if(Array.isArray(val)){
+        return val.length > 0
+      }
+      return val !== null && val !== undefined && val !== '';
+    },
     // 批量設置等級
     mulSetLevel() {
-      if (!this.mulselectionIds) {
+      if (!this.isValidField(this.mulselectionIds)) {
         return this.$message({
           type: "warning",
           message: "请选择渠道"
@@ -489,7 +552,68 @@ export default {
       }).then(res => {
         this.$message.success("设置标发方式成功");
       });
-    }
+    },
+    // 抛比系数设置
+    handleChBlur(info, rowItem) {
+      if(rowItem.volumeRateCoef ===  "DEFAULT:" || info ===  "DEFAULT:"){
+         rowItem.volumeRateCoef = ''
+      }
+      if(info !==  "DEFAULT:"){
+        rowItem.volumeRateCoef = info
+      }
+      // 用户输入中文冒号和分号转化英文冒号和分号，小写转大写
+      const formattedInfo = info ? info.replace(/：/g, ':').replace(/；/g, ';').toUpperCase() : info;
+      let params = {
+        ids: [rowItem.id],
+        volumeRateCoef: formattedInfo
+      };
+      if(params.volumeRateCoef === "DEFAULT:"){
+        params.volumeRateCoef = ""
+        return
+      }
+      updateVolumeRateCoef(params)
+        .then(res => {
+          this.$message.success("设置抛比系数成功");
+        })
+    },
+    // 设置默认值
+    defaultHandle(row){
+      row.volumeRateCoef === "" ?  row.volumeRateCoef ='DEFAULT:': row.volumeRateCoef = row.volumeRateCoef
+    },
+    // 批量设置抛比系数
+    mulSetCoef(){
+      this.coefForm.volumeRateCoef = "DEFAULT:"
+      if (!this.isValidField(this.mulselectionIds)) {
+        return this.$message({
+          type: "warning",
+          message: "请选择渠道"
+        });
+      }
+      this.openCoef = true;
+    },
+    cancel2() {
+      this.openCoef = false;
+      this.coefForm.volumeRateCoef = "DEFAULT:";
+    },
+    submitForm2() {
+      if(this.coefForm.volumeRateCoef === "DEFAULT:"){
+        return this.$message.warning("请输入抛比系数")
+      }
+        const formattedInfo = this.coefForm.volumeRateCoef.replace(/：/g, ':').replace(/；/g, ';').toUpperCase();
+        let params = {
+          ids: this.mulselectionIds,
+          volumeRateCoef: formattedInfo
+        }
+        updateVolumeRateCoef(params).then(res => {
+          this.$message.success("设置抛比系数成功");
+          this.openCoef = false;
+          this.loadingDe = true;
+          detailShippingMethod({ key: this.dialogParams.shipMethod }).then(dt => {
+            this.secondList = dt.data;
+            this.loadingDe = false;
+          });
+        })
+    },
   }
 };
 </script>

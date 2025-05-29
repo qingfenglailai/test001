@@ -247,15 +247,15 @@
         <el-button type="primary" plain size="mini" @click="exportExcel()"
           >导出</el-button
         >
-        <el-button type="primary" plain size="mini" @click="importExcel()"
+        <!-- <el-button type="primary" plain size="mini" @click="importExcel()"
           >导入</el-button
-        >
+        > -->
         <el-button type="primary" plain size="mini" @click="importNewPollExcel"
           >导入新单号</el-button
         >
-        <el-button type="primary" plain size="mini" @click="afterSalesImport"
+        <!-- <el-button type="primary" plain size="mini" @click="afterSalesImport"
           >易仓售后导入</el-button
-        >
+        > -->
 
         <el-button
           type="primary"

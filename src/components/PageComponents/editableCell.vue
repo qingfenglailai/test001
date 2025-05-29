@@ -1,6 +1,6 @@
 <!--可编辑输入框-->
 <template>
-  <div class="width100" style="cursor: pointer;display: flex;align-items: center;">
+  <div style="cursor: pointer;display: flex;align-items: center;justify-content: center;">
     <div v-if="cellType === 'input'">
       <el-input
         ref="inputRef"
@@ -12,9 +12,11 @@
         :disabled="disabled"
         :autosize="autosize"
         :autofocus="autofocus"
+        :clearable="isClear"
         @input="handleInput"
         @change="handleChange"
         @blur="handleBlur"
+        @clear="handleClear"
       />
     </div>
     <div v-if="cellType === 'select'">
@@ -125,6 +127,11 @@ export default {
     optionData:{
       type: Array,
       default: ()=>[]
+    },
+    // 清空
+    isClear:{
+      type: Boolean,
+      default: false
     }
   },
 
@@ -145,6 +152,7 @@ export default {
       deep:true,
       immediate: true
     },
+    // 是否开启编辑
     isEditBout:{
       handler(ne, oe){
         this.editable = ne;
@@ -194,8 +202,9 @@ export default {
             }
           }
         }
-
+        this.$emit('addDefault');
       })
+
     },
     handleBlur(){
       // 当出现isEditButton = true 时 由按钮关闭
@@ -251,8 +260,11 @@ export default {
     },
     handleSubCancel(){
       this.editable = false;
-    }
-
+    },
+    // 清除输入框内容
+    handleClear(){
+      this.$emit('handleClear')
+    },
   },
   mounted() {
 

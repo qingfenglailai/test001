@@ -106,23 +106,7 @@
                 :label="item.nickName"></el-option>
             </el-select>
           </el-form-item>
-          <el-form-item label="账单员" >
-            <el-select
-              size="small"
-              style="width: 180px"
-              v-model="queryParams.zdyIds"
-              clearable filterable reserve-keyword collapse-tags
-              placeholder="请选择" multiple
-              @change="handleQuery"
-            >
-              <el-option
-                v-for="(item,index) in creatNameListOption"
-                :key="index"
-                :value="item.userId"
-                :label="item.nickName"></el-option>
-            </el-select>
-          </el-form-item>
-          <el-form-item label="财务" v-if="isSeniorFlg">
+          <el-form-item label="财务">
             <el-select
               size="small"
               style="width: 180px"
@@ -139,6 +123,23 @@
                 :label="item.nickName"></el-option>
             </el-select>
           </el-form-item>
+          <el-form-item label="账单员" v-if="isSeniorFlg">
+            <el-select
+              size="small"
+              style="width: 180px"
+              v-model="queryParams.zdyIds"
+              clearable filterable reserve-keyword collapse-tags
+              placeholder="请选择" multiple
+              @change="handleQuery"
+            >
+              <el-option
+                v-for="(item,index) in creatNameListOption"
+                :key="index"
+                :value="item.userId"
+                :label="item.nickName"></el-option>
+            </el-select>
+          </el-form-item>
+         
           <el-form-item label="业务开发" v-if="isSeniorFlg">
             <el-select
               size="small"
@@ -353,6 +354,22 @@
                 v-model="row.remark2"
               ></el-input> </template
           ></el-table-column>
+          <!-- <el-table-column
+            label="结算状态"
+            align="center"
+            prop="balanceStatus"
+            width="130"
+          >
+            <template slot-scope="{ row }">
+              {{
+                row.balanceStatus == ""
+                  ? ""
+                  : row.balanceStatus == "0"
+                  ? "已下载"
+                  : "已结算"
+              }}
+            </template>
+          </el-table-column> -->
           <el-table-column
             label="订单下载"
             align="center"
