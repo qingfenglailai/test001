@@ -2188,6 +2188,6 @@ export default {
   position: absolute;
   right: 10px;
   top: 0;
-  z-index: 99999;
+  z-index: 999;
 }
 </style>

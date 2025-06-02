@@ -360,7 +360,7 @@
       >
         <template slot-scope="scope">
           <!-- <p>{{ scope.row.plateSku }}</p> -->
-          <el-link 
+          <el-link
             type="primary"
             :href="scope.row.productUrlPlate"
             target="_blank">
@@ -2117,6 +2117,6 @@ export default {
   position: absolute;
   right: 10px;
   top: 0;
-  z-index: 99999;
+  z-index: 999;
 }
 </style>
