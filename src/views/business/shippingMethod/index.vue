@@ -538,7 +538,10 @@ export default {
         this.$message.success("批量设置等级成功");
         this.openlevel = false;
         this.loadingDe = true;
-        detailShippingMethod({ key: this.dialogParams.shipMethod }).then(dt => {
+        detailShippingMethod({
+            key: this.dialogParams.shipMethod,
+            spCode: this.dialogParams.spCode
+          }).then(dt => {
           this.secondList = dt.data;
           this.loadingDe = false;
         });
@@ -608,7 +611,10 @@ export default {
           this.$message.success("设置抛比系数成功");
           this.openCoef = false;
           this.loadingDe = true;
-          detailShippingMethod({ key: this.dialogParams.shipMethod }).then(dt => {
+          detailShippingMethod({
+            key: this.dialogParams.shipMethod,
+            spCode: this.dialogParams.spCode
+          }).then(dt => {
             this.secondList = dt.data;
             this.loadingDe = false;
           });
