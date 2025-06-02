@@ -110,7 +110,15 @@
       <el-table-column label="最终重量(kg)" align="center" prop="weight" min-width="120px" show-overflow-tooltip :key="columns[8].key" v-if="columns[8].visible">
         <template slot-scope="scope">
           <img v-if="scope.row.weightType == '1'"  style="width:14px;height:14px;vertical-align: text-bottom;margin-right: 2px;margin-bottom: 2px;" src="../../../../assets/images/pzIcon.png"></img>
-          {{ scope.row.weight }}
+          <span v-if="scope.row.costStatus != 0">
+            {{ scope.row.weight }}
+          </span>
+          <span v-if="scope.row.costStatus == 0">
+          {{ scope.row.beforeWeight }}
+          <span class="afterChange" v-if="scope.row.weightChange != scope.row.weigth && scope.row.weightChange != null && scope.row.weightChange !=''">
+            <br /> 改为: {{ scope.row.weightChange }}
+          </span>
+        </span>
         </template>
       </el-table-column>
       <el-table-column label="发货方式" align="center" prop="smCode" min-width="140px" show-overflow-tooltip :key="columns[9].key" v-if="columns[9].visible">
