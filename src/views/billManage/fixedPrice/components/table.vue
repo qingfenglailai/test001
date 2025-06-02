@@ -115,7 +115,7 @@
           </span>
           <span v-if="scope.row.costStatus == 0">
           {{ scope.row.beforeWeight }}
-          <span class="afterChange" v-if="scope.row.weightChange != scope.row.weigth && scope.row.weightChange != null && scope.row.weightChange !=''">
+          <span class="afterChange" v-if="scope.row.weightChange != scope.row.beforeWeight && scope.row.weightChange != null && scope.row.weightChange !=''">
             <br /> 改为: {{ scope.row.weightChange }}
           </span>
         </span>
