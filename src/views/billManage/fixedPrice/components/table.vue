@@ -587,10 +587,14 @@ export default {
     let tableColumns = localStorage.getItem("fiexePriceColumns");
     if (tableColumns) {
       let columnsBylocal = JSON.parse(tableColumns);
-      this.columns = columnsBylocal;
-      this.$nextTick(()=>{
-        this.resizeTableHeight();
-      })
+      const routName = this.$route.name;
+      if(columnsBylocal[routName]){
+        this.columns = columnsBylocal[routName];
+        this.$nextTick(()=>{
+          this.resizeTableHeight();
+        })
+      }
+
     }
   },
   mounted() {
