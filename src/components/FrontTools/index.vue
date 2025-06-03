@@ -447,6 +447,7 @@ export default {
             row.shipping_channel="";
           }
         }else if(row.shipping_channel && row.shipping_channel.result){
+          const rsl = /\n|\s/;
           row.shipping_channel = row.shipping_channel.result.split(rsl)[0].match(/\((.*?)\)/)?row.shipping_channel.result.split(rsl)[0].match(/\((.*?)\)/)[1]: row.shipping_channel.result.split(rsl)[0];
         }else {
           if(row.shipping_channel){
