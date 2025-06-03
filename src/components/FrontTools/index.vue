@@ -188,10 +188,11 @@ export default {
          const worksheet = workbook.getWorksheet(_this.bjdModelInfo.sheetList[0].code); // 获取第一个工作表
          let cellA4Value = ''; // 获取用户代码
          if(typeof worksheet.getCell("A4").value  != "object"){
-           cellA4Value = worksheet.getCell("A4").value.match(/[(（](.*?)[)）]/)[1]; // 获取指定单元格数据
+           // cellA4Value = worksheet.getCell("A4").value.match(/[(（](.*?)[)）]/)[1]; // 获取指定单元格数据
+           cellA4Value = _this.extractBracketContent(worksheet.getCell("A4").value)[0]; // 获取指定单元格数据
          }else {
            let str = worksheet.getCell("A4").value.richText.map(e=> e.text).join('');
-           cellA4Value = str.match(/[(（](.*?)[)）]/)[1]; // 获取指定单元格数据
+           cellA4Value = _this.extractBracketContent(str)[0]; // 获取指定单元格数据
          }
          // location名称
          let locationName = _this.fileInfo.location === 'CN'?'国内直发':'海外仓';
@@ -1312,10 +1313,10 @@ export default {
         const worksheet = workbook.getWorksheet(_this.bjdModelInfo.sheetId); // 获取第一个工作表
         let cellA4Value = '';
         if(typeof worksheet.getCell("A4").value  != "object"){
-          cellA4Value = worksheet.getCell("A4").value.match(/\((.*?)\)/)[1]; // 获取指定单元格数据
+          cellA4Value = _this.extractBracketContent(worksheet.getCell("A4").value)[0];
         }else {
           let str = worksheet.getCell("A4").value.richText.map(e=> e.text).join('');
-          cellA4Value = str.match(/[(（](.*?)[)）]/)[1]; // 获取指定单元格数据
+          cellA4Value = _this.extractBracketContent(str)[0]; // 获取指定单元格数据
         }
         let locationName = _this.fileInfo.location === 'CN'?'国内直发':'海外仓';
         // 1 先遍历每一行 以此得到所需表格数据
@@ -1373,8 +1374,21 @@ export default {
     // 1688报价单组件
     getIsLoadingStatus(status){
       this.loading = status;
-    }
+    },
+    // 提取括号内容的工具函数
+    extractBracketContent(str) {
+      // 匹配所有中文括号和英文括号
+      const regex = /[（(](.*?)[)）]/g;  // 添加 g 标志以匹配所有出现的括号
+      const matches = str.matchAll(regex);
+      const results = [];
 
+      for (const match of matches) {
+        results.push(match[1]);
+      }
+
+      // 如果找到括号内容，返回内容数组，否则返回原字符串
+      return results.length > 0 ? results : str;
+    },
 
   }
 };
