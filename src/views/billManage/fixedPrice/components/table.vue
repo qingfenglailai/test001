@@ -12,7 +12,7 @@
         :loading="batchReCalcLoading" plain>重算产品费</el-button>
       <el-button type="primary" size="mini" plain @click="importExcel()">导入/更新</el-button>
       <el-button type="primary" size="mini" plain @click="exportExcel()">导出</el-button>
-      <el-dropdown size="mini" type="primary"  class="dropbox" @command="handleDropCom">
+      <el-dropdown size="mini" type="primary"  class="dropbox" @command="handleDropCom" v-if="!exportCustLoading">
         <el-button type="primary" size="mini" plain >
           导出客户一口价<i class="el-icon-arrow-down el-icon--right" style="font-size: 12px;"></i>
         </el-button>
@@ -22,7 +22,7 @@
         </el-dropdown-menu>
       </el-dropdown>
 
-<!--      <el-button type="primary" size="mini" @click="exportCustomerExcel()" :loading="exportCustLoading">导出客户一口价</el-button>-->
+      <el-button type="primary" plain size="mini" v-if="exportCustLoading" class="lodbtnbox"   :loading="exportCustLoading">正在导出</el-button>
 
       <el-button type="warning" size="mini" @click="batchUpdateCacnel()"
                  :loading="batchCancelLoading" plain>一键失效</el-button>
@@ -1022,6 +1022,7 @@ export default {
       window.URL.revokeObjectURL(href); //释放掉blob对象
     },
     resolveBlob(res) {
+      let _this = this;
       const aLink = document.createElement('a');
       const blob = new Blob([res.data], {
           type: 'text/html'  // 明确指定MIME类型
@@ -1036,6 +1037,7 @@ export default {
           document.body.removeChild(aLink);  // 清理DOM
       } finally {
           URL.revokeObjectURL(url);  // 释放URL对象
+        _this.exportCustLoading = false;
       }
     },
     downLoadZip(data) {
@@ -1048,6 +1050,7 @@ export default {
           responseType: 'blob',
           headers: { 'Token': getToken() }
         }).then(res => {
+          this.exportCustLoading = true;
           this.resolveBlob(res)
         })
       },
@@ -1223,7 +1226,6 @@ export default {
                     let pclist2 = e.pic ? e.pic.split(";") : [];
                     const validUrls = await Promise.all(pclist2.map(url => _this.checkImage(url)));
                     const imgPcList = validUrls.filter(item => item);
-
                     // 获取图片数据
                     await _this.getImgs(imgPcList, e);
                   } catch(err) {
@@ -1250,7 +1252,6 @@ export default {
               setTimeout(() => {
                 try {
                   const { processedData: bodytable, rowHeights } = _this.processMerge(processedListArr, mergeColumns);
-
                   // 计算表格高度
                   let tbheight = {}; // 表格每行高度
                   Object.keys(rowHeights).forEach(key => {
@@ -1423,11 +1424,9 @@ export default {
                       fontSize: 4
                     }
                   };
-
                   try {
                     // 创建PDF并计算实际高度
                     const pdfDocGenerator = pdfMake.createPdf(docDefinition);
-
                     pdfDocGenerator.getBuffer(function(buffer) {
                       try {
                         // 计算内容高度
@@ -1449,7 +1448,6 @@ export default {
 
                         // 更新页面高度
                         docDefinition.pageSize.height = pageHeight;
-
                         // 生成最终PDF并下载
                         pdfMake.createPdf(docDefinition).download(`${fileName}_${e}.pdf`);
 
@@ -1651,7 +1649,7 @@ export default {
           if (mergeColumns.includes(col)) {
             // 当前列需要合并
             if (rowIndex === mergeGroup.startRow) { // 如果是合并组的第一行
-              if (col === 'pic' && row[col]) {
+              if (col === 'pic' && row[col] && row[col].includes('data:image/png;base64,')) {
                 // 处理图片
                 newRow.push({
                   image: row[col],
@@ -1768,7 +1766,6 @@ export default {
         this.exportToPDF(query);
       }else{
         this.downLoadZip(query);
-        this.exportCustLoading = false;
       }
 
     },
@@ -2201,5 +2198,10 @@ export default {
   right: 10px;
   top: 0;
   z-index: 999;
+}
+.lodbtnbox{
+  ::v-deep .el-icon-loading{
+    font-size: 12px;
+  }
 }
 </style>
