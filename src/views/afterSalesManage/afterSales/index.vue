@@ -335,20 +335,25 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="售后类型" align="center" prop="type" width="100">
+      <el-table-column label="售后类型" align="center" prop="type" width="120">
         <template slot-scope="{ row }">
           <div style="cursor: pointer" @click="toDetail(row)">
             <p
               :style="{
-                backgroundColor: getTypeColor(row.type),
+                backgroundColor: getTypeColor(row.type,row.typeSec),
                 borderRadius: '4px',
-
                 marginBottom: '4px'
               }"
             >
+              <!-- {{
+                getDictLabel(row.type, typeOptions, "dictValue", "dictLabel")
+              }} -->
+             <span v-if="row.typeSec && row.typeSec === 'Redo_Replace_Track'">只替换单号</span>
+             <span v-else>
               {{
                 getDictLabel(row.type, typeOptions, "dictValue", "dictLabel")
               }}
+             </span>
             </p>
             <p
               style="padding: 0; margin: 0"
@@ -438,7 +443,7 @@
               :src="fulFillImgObj[scope.row.fulfillStatus]"
               alt=""
               v-if="
-                ['Redo', 'Resend'].includes(scope.row.type) &&
+                ['Redo','Resend'].includes(scope.row.type) &&
                 ['FS', 'FF', 'DF'].includes(scope.row.fulfillStatus)
               "
               :title="
@@ -1275,7 +1280,7 @@
         <!-- 产品信息 -->
         <div
           class="proInfoCon"
-          v-show="addBaseForm.type !== 'Redo' && addBaseForm.type !== 'Resend'"
+          v-show="addBaseForm.type !== 'Redo' && addBaseForm.type !== 'Redo_Replace_Track' && addBaseForm.type !== 'Resend'"
         >
           <p class="dividerTitClass">
             <span class="blueIcon"></span>
@@ -1367,7 +1372,7 @@
           </el-table>
         </div>
         <!-- 订单信息变更 -->
-        <div v-show="addBaseForm.type == 'Redo'">
+        <div v-show="addBaseForm.type == 'Redo' || addBaseForm.type == 'Redo_Replace_Track'">
           <p class="dividerTitClass">
             <span class="blueIcon"></span>
             产品信息
@@ -1440,7 +1445,7 @@
             </el-table> -->
             <p
               style="display: flex; align-items: center; margin: 20px 0 30px 0"
-              v-show="addBaseForm.type == 'Redo'"
+              v-show="addBaseForm.type == 'Redo' || addBaseForm.type == 'Redo_Replace_Track'"
             >
               <span style="width: 60px; margin-right: 10px">地址信息</span>
               <el-input
@@ -1456,7 +1461,7 @@
             </p>
             <p
               style="display: flex; align-items: center; margin: 20px 0 30px 0"
-              v-show="addBaseForm.type == 'Redo'"
+              v-show="addBaseForm.type == 'Redo' || addBaseForm.type == 'Redo_Replace_Track'"
             >
               <span style="width: 60px; margin-right: 10px">渠道提示</span>
               <el-input
@@ -3004,8 +3009,11 @@ export default {
         this.addBaseForm.deptTo = res.data.deptTo.includes("[")
           ? JSON.parse(res.data.deptTo)
           : [res.data.deptTo];
-        console.log(this.addBaseForm.deptTo, "部门详情");
+        // console.log(this.addBaseForm.deptTo, "部门详情");
         // Object.assign(this.addBaseForm, res.data);
+        if(res.data.typeSec && res.data.typeSec === 'Redo_Replace_Track'){
+          this.addBaseForm.type = 'Redo_Replace_Track'
+        }
         this.addBaseForm.items = res.data.orderAfterSaleItemDTOS;
         this.updateProTableData = res.data.orderAfterSaleItemDTOS;
         this.operationLogList = res.data.orderAfterSaleLogDTOS;
@@ -3309,7 +3317,6 @@ export default {
     },
     // 查看已经售后单
     lookHasAfterSale() {
-      console.log(this.addBaseForm.orderNo, "caicaikan ");
       // this.queryParams.orderNo = this.addBaseForm.orderNo;
       this.handleCommand("orderNo");
       this.queryParams.codeValue = this.addBaseForm.orderNo;
@@ -3321,7 +3328,7 @@ export default {
     creatAfterSales(formName, funcName) {
       this.$refs[formName].validate(valid => {
         if (valid) {
-          if (this.addBaseForm.type == "Redo") {
+          if (this.addBaseForm.type == "Redo" || this.addBaseForm.type == "Redo_Replace_Track") {
             this.addBaseForm.items = this.updateProTableData;
           }
           this.addBaseForm.items.map(item => {
@@ -3484,7 +3491,7 @@ export default {
           h(
             "span",
             null,
-            "手动标发仅支持rodo和resend类型系统已经自动过滤不满足条件的售后单，请确定要手动标发这 "
+            "手动标发仅支持redo和resend类型系统已经自动过滤不满足条件的售后单，请确定要手动标发这 "
           ),
           h(
             "span",
@@ -3566,7 +3573,7 @@ export default {
         this.afterSaleInvenList = res.data;
       });
     },
-    getTypeColor(type) {
+    getTypeColor(type,typeSec) {
       switch (type) {
         case "Refund":
           return "#ade4ff";
@@ -3577,6 +3584,9 @@ export default {
         case "Resend":
           return "#a6c4f6";
         case "Redo":
+          if (typeSec === "Redo_Replace_Track") {
+            return "#e7b4ff"; 
+          }
           return "#ace2c5";
         case "FreeResend":
           return "#ffcea3";
