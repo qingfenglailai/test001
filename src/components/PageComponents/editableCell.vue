@@ -177,10 +177,12 @@ export default {
         if(this.defaultTxt && !this.inputValue){
           this.inputValue2 = '';
         }
+        if(this.defaultTxt === '/' && this.inputValue === '/'){
+          this.inputValue2 = '';
+        }
         if(this.rowItemObj){
           this.oldResult = JSON.parse(JSON.stringify(this.rowItemObj));
         }
-
         // 如果开启了iscopy自动选中输入框内容并复制到剪贴板
         if(this.isCopy){
           this.$refs.inputRef.select();
