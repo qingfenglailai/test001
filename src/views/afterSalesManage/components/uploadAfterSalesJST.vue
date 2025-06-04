@@ -542,7 +542,7 @@ export default {
     },
     // 复制
     handleCopeInfo(data){
-      let str = data.join(';');
+      let str = data.join(',');
       if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard
           .writeText(str)
@@ -553,11 +553,17 @@ export default {
             this.$message.error("复制失败: " + err);
           });
       } else {
+        const textArea = document.createElement("textarea");
+        textArea.value = str;
+        document.body.appendChild(textArea);
+        textArea.select();
         try {
           document.execCommand("copy");
           this.$message.success("复制成功");
         } catch (err) {
           this.$message.error("复制失败: " + err);
+        } finally {
+          document.body.removeChild(textArea);
         }
       }
     }
