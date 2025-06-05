@@ -77,7 +77,7 @@
               <el-option :value="false" label="否"></el-option>
             </el-select>
           </el-form-item>
-          <el-form-item label="财务组确认" >
+          <el-form-item label="财务组确认">
             <el-select
               size="small"
               style="width: 180px"
@@ -90,20 +90,25 @@
               <el-option :value="false" label="否"></el-option>
             </el-select>
           </el-form-item>
-          <el-form-item label="创建人" >
+          <el-form-item label="创建人">
             <el-select
               size="small"
               style="width: 180px"
               v-model="queryParams.createIds"
-              clearable filterable reserve-keyword collapse-tags multiple
+              clearable
+              filterable
+              reserve-keyword
+              collapse-tags
+              multiple
               placeholder="请选择"
               @change="handleQuery"
             >
               <el-option
-                v-for="(item,index) in creatNameListOption"
+                v-for="(item, index) in creatNameListOption"
                 :key="index"
                 :value="item.userId"
-                :label="item.nickName"></el-option>
+                :label="item.nickName"
+              ></el-option>
             </el-select>
           </el-form-item>
           <el-form-item label="财务">
@@ -112,15 +117,19 @@
               style="width: 180px"
               v-model="queryParams.cwIds"
               clearable
-              filterable reserve-keyword collapse-tags multiple
+              filterable
+              reserve-keyword
+              collapse-tags
+              multiple
               placeholder="请选择"
               @change="handleQuery"
             >
               <el-option
-                v-for="(item,index) in cwListOption"
+                v-for="(item, index) in cwListOption"
                 :key="index"
                 :value="item.userId"
-                :label="item.nickName"></el-option>
+                :label="item.nickName"
+              ></el-option>
             </el-select>
           </el-form-item>
           <el-form-item label="账单员" v-if="isSeniorFlg">
@@ -128,32 +137,42 @@
               size="small"
               style="width: 180px"
               v-model="queryParams.zdyIds"
-              clearable filterable reserve-keyword collapse-tags
-              placeholder="请选择" multiple
+              clearable
+              filterable
+              reserve-keyword
+              collapse-tags
+              placeholder="请选择"
+              multiple
               @change="handleQuery"
             >
               <el-option
-                v-for="(item,index) in creatNameListOption"
+                v-for="(item, index) in creatNameListOption"
                 :key="index"
                 :value="item.userId"
-                :label="item.nickName"></el-option>
+                :label="item.nickName"
+              ></el-option>
             </el-select>
           </el-form-item>
-         
+
           <el-form-item label="业务开发" v-if="isSeniorFlg">
             <el-select
               size="small"
               style="width: 180px"
               v-model="queryParams.kfIds"
-              clearable filterable reserve-keyword collapse-tags multiple
+              clearable
+              filterable
+              reserve-keyword
+              collapse-tags
+              multiple
               placeholder="请选择"
               @change="handleQuery"
             >
               <el-option
-                v-for="(item,index) in kfListOption"
+                v-for="(item, index) in kfListOption"
                 :key="index"
                 :value="item.userId"
-                :label="item.nickName"></el-option>
+                :label="item.nickName"
+              ></el-option>
             </el-select>
           </el-form-item>
           <el-form-item label="业务维护" v-if="isSeniorFlg">
@@ -161,15 +180,20 @@
               size="small"
               style="width: 180px"
               v-model="queryParams.ywIds"
-              clearable filterable reserve-keyword collapse-tags multiple
+              clearable
+              filterable
+              reserve-keyword
+              collapse-tags
+              multiple
               placeholder="请选择"
               @change="handleQuery"
             >
               <el-option
-                v-for="(item,index) in ywListOption"
+                v-for="(item, index) in ywListOption"
                 :key="index"
                 :value="item.userId"
-                :label="item.nickName"></el-option>
+                :label="item.nickName"
+              ></el-option>
             </el-select>
           </el-form-item>
           <el-form-item label="排序方式" v-if="isSeniorFlg">
@@ -207,8 +231,8 @@
               >重置</el-button
             >
             <el-button type="primary" size="mini" @click="handleToggleSenior">{{
-                isSeniorFlg ? "收起高级检索" : "展开高级搜索"
-              }}</el-button>
+              isSeniorFlg ? "收起高级检索" : "展开高级搜索"
+            }}</el-button>
           </el-form-item>
         </el-form>
         <!--  v-hasPermi="['registration:button:add']" -->
@@ -219,8 +243,12 @@
             plain
             @click="addOrderData"
             v-if="isButtonFlg"
-          >新增</el-button>
-          <span class="optionbox-btn-rd">出账单量： <span class="optionbox-btn-rd2">{{ sumSaleNum }}</span></span>
+            >新增</el-button
+          >
+          <span class="optionbox-btn-rd"
+            >出账单量：
+            <span class="optionbox-btn-rd2">{{ sumSaleNum }}</span></span
+          >
         </div>
         <!-- 表格 -->
         <el-table
@@ -262,20 +290,26 @@
               <el-select
                 v-else
                 v-model="row.cusCode"
-                size="mini" filterable clearable
+                size="mini"
+                filterable
+                clearable
                 @change="handleSelectChange(row)"
                 style="width: 100%"
               >
-              <el-option
-                v-for="item in merchantOptions"
-                :key="item.id"
-                :label="item.cusCode"
-                :value="item.cusCode"
-              />
+                <el-option
+                  v-for="item in merchantOptions"
+                  :key="item.id"
+                  :label="item.cusCode"
+                  :value="item.cusCode"
+                />
               </el-select>
-              <p class="pd0-mg0 zdbz-title"
-                 @click="handleOpenRmerk(row)"
-                 v-if="row.billRemark">账单备注</p>
+              <p
+                class="pd0-mg0 zdbz-title"
+                @click="handleOpenRmerk(row)"
+                v-if="row.billRemark"
+              >
+                账单备注
+              </p>
             </template>
           </el-table-column>
           <el-table-column
@@ -286,21 +320,35 @@
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-              <span style="display: inline-block; min-width: 90px"
-                >订单数: {{ row.orderNum }}
-              </span>
-              <span v-if="isButtonFlg">
-                <i
-                  style="margin: 0 6px; cursor: pointer; color: #409eff"
-                  class="el-icon-edit-outline"
-                  @click="editOrder(row)"
-                ></i>
-                <i
-                  style="cursor: pointer; color: #409eff"
-                  class="el-icon-document-copy"
-                  @click="copyOrder(row.orders)"
-                ></i>
-              </span>
+              <div>
+                <span style="display: inline-block; min-width: 90px"
+                  >订单数: {{ row.orderNum }}
+                </span>
+                <span v-if="isButtonFlg" style="display: inline-block;width: 40px;">
+                  <i
+                    style="margin: 0 6px; cursor: pointer; color: #409eff"
+                    class="el-icon-edit-outline"
+                    @click="editOrder(row)"
+                  ></i>
+                  <i
+                    style="cursor: pointer; color: #409eff"
+                    class="el-icon-document-copy"
+                    @click="copyOrder(row.orders)"
+                  ></i>
+                </span>
+              </div>
+              <!-- <div>  后端还没对接
+                <span style="display: inline-block; min-width: 90px; color: #f56c6c;"
+                  >差异数: 0 {{ row.hhh }}
+                </span>
+                <span  v-if="isButtonFlg" style="display: inline-block;width: 40px;">
+                  <i
+                    style="margin: 0 0 0 6px;cursor: pointer; color: #409eff"
+                    class="el-icon-document-copy"
+                    @click="copyOrder(row.hh)"
+                  ></i>
+                </span>
+              </div> -->
             </template>
           </el-table-column>
           <el-table-column
@@ -399,8 +447,11 @@
                 v-model="row.opConfirmFlag"
                 :disabled="!isButtonFlg"
                 @change="oprateConfirmHandle(row)"
-              ></el-checkbox><br/>
-            <span v-if="row.opConfirmDt">{{row.opConfirmDt.substring(5) }}</span>
+              ></el-checkbox
+              ><br />
+              <span v-if="row.opConfirmDt">{{
+                row.opConfirmDt.substring(5)
+              }}</span>
             </template>
           </el-table-column>
           <el-table-column
@@ -416,25 +467,53 @@
                 :disabled="!isButtonFlg"
                 @change="accountConfirmHandle(row)"
               ></el-checkbox>
-             <br/>
-             <span v-if="row.financeConfirmDt">{{row.financeConfirmDt.substring(5) }}</span>
+              <br />
+              <span v-if="row.financeConfirmDt">{{
+                row.financeConfirmDt.substring(5)
+              }}</span>
             </template>
           </el-table-column>
-          <el-table-column prop="gmtCreateName" label="创建人" align="center"></el-table-column>
-          <el-table-column prop="financeConfirmName" label="账单员" align="center"></el-table-column>
+          <el-table-column
+            prop="gmtCreateName"
+            label="创建人"
+            align="center"
+          ></el-table-column>
+          <el-table-column
+            prop="financeConfirmName"
+            label="账单员"
+            align="center"
+          ></el-table-column>
           <el-table-column prop="cwList" label="财务" align="center">
             <template slot-scope="{ row }">
-              <p class="pd0-mg0" v-for="(item, index) in row.cwList" :key="index">{{ item }}</p>
+              <p
+                class="pd0-mg0"
+                v-for="(item, index) in row.cwList"
+                :key="index"
+              >
+                {{ item }}
+              </p>
             </template>
           </el-table-column>
           <el-table-column prop="ywList" label="业务维护" align="center">
             <template slot-scope="{ row }">
-              <p class="pd0-mg0" v-for="(item, index) in row.ywList" :key="index">{{ item }}</p>
+              <p
+                class="pd0-mg0"
+                v-for="(item, index) in row.ywList"
+                :key="index"
+              >
+                {{ item }}
+              </p>
             </template>
           </el-table-column>
-          <el-table-column prop="kfList"  label="业务开发" align="center">
+          <el-table-column prop="kfList" label="业务开发" align="center">
             <template slot-scope="{ row }">
-              <p class="pd0-mg0" v-for="(item, index) in row.kfList" :key="index">{{ item }}</p>
+              <p
+                class="pd0-mg0"
+                v-for="(item, index) in row.kfList"
+                :key="index"
+              >
+                {{ item }}
+              </p>
             </template>
           </el-table-column>
           <el-table-column
@@ -506,9 +585,7 @@ import moment from "moment";
 import MulSearchDialog from "@/views/billManage/billDetails/components/mulSearchDialog.vue";
 import editableCell from "@/components/PageComponents/editableCell.vue";
 import store from "@/store";
-import {
-  listUser
-} from "@/api/system/user";
+import { listUser } from "@/api/system/user";
 export default {
   name: "Registration",
   components: { MulSearchDialog, editableCell },
@@ -535,7 +612,7 @@ export default {
         cwIds: [], // 财务
         zdyIds: [], // 账单员
         createIds: [], // 创建人
-        sortAsc: true, // 是否正序 默认true,或者不传
+        sortAsc: true // 是否正序 默认true,或者不传
       },
       cloneQueryParams: {},
       merchantOptions: [],
@@ -554,7 +631,7 @@ export default {
       rowData: {},
       isCalendarVisible: true,
       afterSaleOrders: "",
-      sumSaleNum: 0, // 出账总量
+      sumSaleNum: 0 // 出账总量
     };
   },
   computed: {
@@ -578,7 +655,7 @@ export default {
 
         return isExit;
       }
-    },
+    }
   },
   methods: {
     getList() {
@@ -588,12 +665,12 @@ export default {
           new Date(this.queryParams.opDate).getTime()
         ).format("YYYY-MM-DD");
       }
-// 从永久缓存中获取排序方式
-      const sortMethods = localStorage.getItem('userSortMethod');
-      if(!sortMethods){
+      // 从永久缓存中获取排序方式
+      const sortMethods = localStorage.getItem("userSortMethod");
+      if (!sortMethods) {
         this.queryParams.sortAsc = true;
-      }else{
-        this.queryParams.sortAsc = sortMethods === 'ascending'? true : false;
+      } else {
+        this.queryParams.sortAsc = sortMethods === "ascending" ? true : false;
       }
       listOperateRegistrationApi(this.queryParams).then(res => {
         this.getSumcountByParams(this.queryParams);
@@ -644,7 +721,7 @@ export default {
         orders: "",
         remark1: "",
         remark2: "",
-        isSelecting: true, // 新增行时默认显示下拉框
+        isSelecting: true // 新增行时默认显示下拉框
       });
     },
     handleDblClick(row) {
@@ -828,37 +905,37 @@ export default {
       }
     },
     // 获取按当前条件统计总量
-    getSumcountByParams(params){
-      getRegistrationSumSaleNum(params).then(res=>{
-        this.sumSaleNum = res.data?res.data:0;
-      })
+    getSumcountByParams(params) {
+      getRegistrationSumSaleNum(params).then(res => {
+        this.sumSaleNum = res.data ? res.data : 0;
+      });
     },
     // 高级检索按钮展开/收起
     handleToggleSenior() {
       this.isSeniorFlg = !this.isSeniorFlg;
       this.$nextTick(() => {
-       this.layoutTableHeight();
+        this.layoutTableHeight();
       });
     },
     // 排序方法sortmethods
-    handleQueryBySort(info){
-      localStorage.setItem('userSortMethod', info?'ascending':'descending');
+    handleQueryBySort(info) {
+      localStorage.setItem("userSortMethod", info ? "ascending" : "descending");
       this.queryParams.sortAsc = info;
       this.handleQuery();
     },
-    tableSortMethod({ column, prop, order }){
-      localStorage.setItem('userSortMethod', column.order);
+    tableSortMethod({ column, prop, order }) {
+      localStorage.setItem("userSortMethod", column.order);
       switch (column.order) {
         case "ascending": // 升序
-         this.queryParams.sortAsc = true;
+          this.queryParams.sortAsc = true;
           this.handleQuery();
-        break;
+          break;
         case "descending": // 降序
           this.queryParams.sortAsc = false;
           this.handleQuery();
-        break;
+          break;
         default:
-         return
+          return;
       }
     },
     // 日历切换
@@ -876,9 +953,9 @@ export default {
       }, 400);
     },
     // 获取检索option数据
-    getDictOptionData(){
+    getDictOptionData() {
       // 获取用户数据
-      listUser({}).then(res=>{
+      listUser({}).then(res => {
         // 财务deptId：106  业务开发： 204 业务维护 205
         this.creatNameListOption = res.rows || []; // 创建人
         this.financeConNameListOption = res.rows || []; // 账单员option
@@ -899,11 +976,10 @@ export default {
         //   })
         //
         // }
-
-      })
+      });
     },
     // 账单备注
-    handleOpenRmerk(item){
+    handleOpenRmerk(item) {
       this.$notify({
         title: `${item.cusCode}`,
         message: `${item.billRemark}`,
@@ -912,21 +988,25 @@ export default {
       });
     },
     // 日历-日期选择
-    handleCureChange(){
+    handleCureChange() {
       let _this = this;
       this.$nextTick(() => {
         // 点击上个月
         // 点击今天
-        let currBtn = document.querySelector('.el-calendar__button-group .el-button-group>button:nth-child(2)');
-        currBtn.addEventListener('click', () => {
+        let currBtn = document.querySelector(
+          ".el-calendar__button-group .el-button-group>button:nth-child(2)"
+        );
+        currBtn.addEventListener("click", () => {
           _this.caleOpDate = new Date();
-          this.queryParams.opDate = _this.parseTime(_this.caleOpDate, '{y}-{m}-{d}');
+          this.queryParams.opDate = _this.parseTime(
+            _this.caleOpDate,
+            "{y}-{m}-{d}"
+          );
           this.handleQuery();
-        })
+        });
         // 点击下个月
-
-      })
-    },
+      });
+    }
   },
   mounted() {
     this.handleCureChange();
@@ -934,9 +1014,9 @@ export default {
     this.getList();
     this.getMerchantOptions();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
-    window.onresize = ()=>{
+    window.onresize = () => {
       this.layoutTableHeight();
-    }
+    };
   }
 };
 </script>
@@ -966,33 +1046,33 @@ export default {
 .calendarDiv {
   transition: width 0.3s ease;
 }
-.registbox{
+.registbox {
   width: 100%;
   display: flex;
   justify-content: space-between;
-  .registbox-6{
+  .registbox-6 {
     width: 308px;
-    ::v-deep .el-calendar__title{
+    ::v-deep .el-calendar__title {
       font-size: 14px !important;
     }
-    ::v-deep .el-calendar-table .el-calendar-day{
+    ::v-deep .el-calendar-table .el-calendar-day {
       height: 40px !important;
     }
   }
-  .registbox-18{
+  .registbox-18 {
     width: calc(100% - 308px);
   }
 }
-.optionbox-btn{
+.optionbox-btn {
   margin: 0 0 10px 20px;
   display: flex;
   justify-content: space-between;
-  .optionbox-btn-rd{
+  .optionbox-btn-rd {
     font-size: 13px;
   }
-  .optionbox-btn-rd2{
+  .optionbox-btn-rd2 {
     font-size: 14px;
-    color: #F59A23;
+    color: #f59a23;
     font-weight: bold;
   }
 }
@@ -1003,15 +1083,15 @@ export default {
 }
 </style>
 <style lang="scss">
-.tablecell-box{
+.tablecell-box {
   padding: 2px 0 !important;
-  .cell{
+  .cell {
     line-height: 23px !important;
   }
 }
-.zdbz-title{
+.zdbz-title {
   font-size: 13px;
-  color: #409EFF;
+  color: #409eff;
   cursor: pointer;
 }
 </style>

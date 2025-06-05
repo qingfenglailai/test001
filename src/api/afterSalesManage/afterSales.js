@@ -245,5 +245,6 @@ export function getDeptToList() {
     { value: "订单", label: "订单" },
     { value: "质量原因", label: "质量原因" },
     { value: "采购部门", label: "采购部门" },
+    { value: "IT部门", label: "IT部门" },
   ]
 }
