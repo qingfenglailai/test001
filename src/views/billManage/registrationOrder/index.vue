@@ -762,18 +762,31 @@ export default {
       } else {
         const params = {
           id: data.id,
-          opConfirmFlag: data.opConfirmFlag
+          opConfirmFlag: data.opConfirmFlag,
+          afterSaleNum: data.orderNum
         };
         opConfirmApi(params).then(res => {
-          if (data.opConfirmFlag) {
-            this.$message.success("订单已确认");
-            syncSaleOrderNumApi({ id: params.id }).then(res => {
-              this.getList();
-            });
-          } else {
-            this.$message.success("订单确认已取消");
-            this.getList();
+          const result = res.data; //null:成功，1:已被操作，2:订单数已更新
+          switch (result.type) {
+            case 1:
+              this.$message.warning("订单状态已经更新，请重新查询列表数据");
+              break;
+            case 2:
+              this.$message.warning("订单数有更新，请重新查询列表数据");
+              break;
+            default:
+              if (data.opConfirmFlag) {
+                this.$message.success("订单已确认");
+                syncSaleOrderNumApi({ id: params.id }).then(res => {
+                  this.getList();
+                });
+              } else {
+                this.$message.success("订单确认已取消");
+                this.getList();
+              }
+              return
           }
+
         });
       }
     },
@@ -781,15 +794,28 @@ export default {
     accountConfirmHandle(data) {
       const params = {
         id: data.id,
-        financeConfirmFlag: data.financeConfirmFlag
+        financeConfirmFlag: data.financeConfirmFlag,
+        afterSaleNum: data.orderNum
       };
       financeConfirmApi(params).then(res => {
-        if (data.financeConfirmFlag) {
-          this.$message.success("财务已确认");
-        } else {
-          this.$message.success("财务确认已取消");
+        const result = res.data; //null:成功，1:已被操作，2:订单数已更新
+        switch (result.type) {
+          case 1:
+            this.$message.warning("订单状态已经更新，请重新查询列表数据");
+            break;
+          case 2:
+            this.$message.warning("订单数有更新，请重新查询列表数据");
+            break;
+          default:
+            if (data.financeConfirmFlag) {
+              this.$message.success("财务已确认");
+            } else {
+              this.$message.success("财务确认已取消");
+            }
+            this.getList();
+            return
         }
-        this.getList();
+
       });
     },
     editOrder(data) {
