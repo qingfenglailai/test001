@@ -10,7 +10,7 @@
       <div class="section baseinfo">
         <div class="section-title">基础信息</div>
         <div class="section-content">
-          <div style="position: relative;">
+          <div style="position: relative">
             <el-form-item label="客户" prop="cusId">
               <el-select
                 class="select"
@@ -29,9 +29,21 @@
                 ></el-option>
               </el-select>
             </el-form-item>
-            <span style=" position: absolute; right: -160px;top:8px;color:#E6A23C;">无客户请选择yangping</span>
+            <span
+              style="
+                position: absolute;
+                right: -160px;
+                top: 8px;
+                color: #e6a23c;
+              "
+              >无客户请选择yangping</span
+            >
           </div>
-          <el-form-item label="店铺" prop="hhh" v-show="formData.costType !== 0" >
+          <el-form-item
+            label="店铺"
+            prop="hhh"
+            v-show="formData.costType !== 0"
+          >
             <el-select
               class="select"
               size="small"
@@ -55,14 +67,22 @@
               <el-radio :label="2">手工订单</el-radio>
             </el-radio-group>
           </el-form-item>
-          <el-form-item label="费用名称" prop="costName"  v-show="formData.costType === 0">
+          <el-form-item
+            label="费用名称"
+            prop="costName"
+            v-show="formData.costType === 0"
+          >
             <el-input
               v-model.trim="formData.costName"
               size="small"
               placeholder="请输入英文费用名称"
             ></el-input>
           </el-form-item>
-          <el-form-item label="收款金额" prop="costFee" v-show="formData.costType === 0">
+          <el-form-item
+            label="收款金额"
+            prop="costFee"
+            v-show="formData.costType === 0"
+          >
             <div class="flex-wrap">
               <InputNumber
                 v-model="formData.costFee"
@@ -83,40 +103,46 @@
           </el-form-item>
           <div class="flex-wrap" v-show="formData.costType !== 0">
             <el-col :span="16">
-              <el-form-item label="发货仓库" prop="hhh" >
-              <el-select
-                class="select"
-                size="small"
-                v-model="formData.hhh"
-                placeholder="请选择发货仓库"
-                filterable
-                clearable
-              >
-                <el-option
-                  :label="item.wmsName"
-                  :value="item.wmsId"
-                  v-for="item in warehouseList"
-                  :key="item.wmsId"
-                ></el-option>
-              </el-select>
-            </el-form-item>
+              <el-form-item label="发货仓库" prop="hhh">
+                <el-select
+                  class="select"
+                  size="small"
+                  v-model="formData.hhh"
+                  placeholder="请选择发货仓库"
+                  filterable
+                  clearable
+                >
+                  <el-option
+                    :label="item.wmsName"
+                    :value="item.wmsId"
+                    v-for="item in warehouseList"
+                    :key="item.wmsId"
+                  ></el-option>
+                </el-select>
+              </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item label="币种" label-width="40px"  prop="hhh">
-              <el-select size="small" v-model="formData.costCurrency" placeholder="请选择">
-                <el-option
-                  v-for="item in currencyList"
-                  :value="item"
-                  :label="item"
-                  :key="item"
-                ></el-option>
-              </el-select>
-            </el-form-item>
+              <el-form-item label="币种" label-width="40px" prop="hhh">
+                <el-select
+                  size="small"
+                  v-model="formData.costCurrency"
+                  placeholder="请选择"
+                >
+                  <el-option
+                    v-for="item in currencyList"
+                    :value="item"
+                    :label="item"
+                    :key="item"
+                  ></el-option>
+                </el-select>
+              </el-form-item>
             </el-col>
-         
-            
           </div>
-          <el-form-item label="线上单号" prop="hhh" v-show="formData.costType !== 0">
+          <el-form-item
+            label="线上单号"
+            prop="hhh"
+            v-show="formData.costType !== 0"
+          >
             <el-input
               v-model.trim="formData.hhh"
               placeholder="请输入线上单号"
@@ -132,6 +158,120 @@
               :rows="5"
             ></el-input>
           </el-form-item>
+        </div>
+      </div>
+      <div class="section orderDetail" v-if="formData.costType !== 0">
+        <div class="section-title">订单详情</div>
+        <div class="section-content">
+          <el-form-item label="收货人姓名" prop="hhh">
+            <el-input
+              v-model.trim="formData.hhh"
+              size="small"
+              placeholder="请输入"
+              clearable
+            ></el-input>
+          </el-form-item>
+          <div class="flex-wrap">
+            <el-col :span="12">
+              <el-form-item label="手机" prop="hhh">
+                <el-input
+                  v-model.trim="formData.hhh"
+                  size="small"
+                  placeholder="请输入"
+                  clearable
+                ></el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="固话" label-width="70px" prop="hhh">
+                <el-input
+                  v-model.trim="formData.hhh"
+                  size="small"
+                  placeholder="请输入"
+                  clearable
+                ></el-input>
+              </el-form-item>
+            </el-col>
+          </div>
+          <div class="flex-wrap">
+            <el-col :span="12">
+              <el-form-item label="邮编" prop="hhh">
+                <el-input
+                  v-model.trim="formData.hhh"
+                  size="small"
+                  placeholder="请输入"
+                  clearable
+                ></el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="收货邮箱" label-width="70px" prop="hhh">
+                <el-input
+                  v-model.trim="formData.hhh"
+                  size="small"
+                  placeholder="请输入"
+                  clearable
+                ></el-input>
+              </el-form-item>
+            </el-col>
+          </div>
+          <div class="flex-wrap">
+            <el-col :span="9">
+              <el-form-item label="国家" prop="hhh">
+                <el-select
+                    v-model="formData.countryCodes"
+                    placeholder="请选择国家"
+                    size="small"
+                    :filter-method="countryDataFilter"
+                    clearable
+                    collapse-tags
+                    filterable
+                  >
+                  <el-option
+                    v-for="item in bindCountryList"
+                    :key="item.countryCode"
+                    :label="item.countryCode"
+                    :value="item.countryCode"
+                  >
+                    <span style="float: right; color: #8492a6; font-size: 13px">{{
+                      item.countryNameCN
+                    }}</span>
+                    <span style="float: left">{{ item.countryCode }}</span>
+                  </el-option>
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="5">
+              <el-form-item label="省份" label-width="40px" prop="hhh">
+                <el-input
+                  v-model.trim="formData.hhh"
+                  size="small"
+                  placeholder="请输入"
+                  clearable
+                ></el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="5">
+              <el-form-item label="城市" label-width="40px" prop="hhh">
+                <el-input
+                  v-model.trim="formData.hhh"
+                  size="small"
+                  placeholder="请输入"
+                  clearable
+                ></el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="5">
+              <el-form-item label="区县" label-width="40px" prop="hhh">
+                <el-input
+                  v-model.trim="formData.hhh"
+                  size="small"
+                  placeholder="请输入"
+                  clearable
+                ></el-input>
+              </el-form-item>
+            </el-col>
+          </div>
         </div>
       </div>
       <div class="section" v-if="formData.costType !== 0">
@@ -187,7 +327,11 @@
               :show-overflow-tooltip="true"
             >
               <template slot-scope="{ row }">
-                <InputNumber :min="0" :decimalLength="0" v-model="row.demoNum"></InputNumber>
+                <InputNumber
+                  :min="0"
+                  :decimalLength="0"
+                  v-model="row.demoNum"
+                ></InputNumber>
               </template>
             </el-table-column>
             <el-table-column
@@ -232,7 +376,12 @@
 </template>
 <script>
 import { listDistinctCode } from "@/api/system/customer";
-import { systemBkdUpdate, systemBkdAdd,getStoreByCustomerIdApi } from "@/api/billManage/noBillingFee";
+import {
+  systemBkdUpdate,
+  systemBkdAdd,
+  getStoreByCustomerIdApi
+} from "@/api/billManage/noBillingFee";
+import { listCountry } from "@/api/product/country";
 import InputNumber from "@/components/InputNumber";
 import _ from "lodash";
 
@@ -282,18 +431,20 @@ export default {
       saveLoading: false,
       currencyList: [],
       maxHeight: 400,
-      storeList:  [],// 商家对应的店铺列表
+      storeList: [], // 商家对应的店铺列表
+      bindCountryList: [], // 过滤国家列表
+      countryList: [], // 国家列表
     };
   },
   watch: {
-    'formData.costType': {
+    "formData.costType": {
       handler(newVal) {
         if (newVal === 1) {
-          this.formData.remark = '自动备注样品单';
+          this.formData.remark = "自动备注样品单";
         } else if (newVal === 2) {
-          this.formData.remark = '自动备注手工订单';
+          this.formData.remark = "自动备注手工订单";
         } else {
-          this.formData.remark = '';
+          this.formData.remark = "";
         }
       },
       immediate: true
@@ -314,6 +465,7 @@ export default {
   },
   created() {
     this.listDistinctCode();
+    this.getCountry();
     this.cloneFormData = _.cloneDeep(this.formData);
   },
   mounted() {},
@@ -361,8 +513,8 @@ export default {
       });
     },
     // 选择客户获取对应的绑定店铺列表
-    changeCus(data){
-      console.log(data,'hhh');
+    changeCus(data) {
+      console.log(data, "hhh");
       // getStoreByCustomerId(data).then(res => {
       //   this.storeList = res.data;
       // });
@@ -375,7 +527,28 @@ export default {
       }
       this.formData.detail.splice(index, 1);
     },
-
+    // 获取国家
+    async getCountry() {
+      const resp = await listCountry();
+      this.countryList = resp.data;
+      this.bindCountryList = resp.data;
+    },
+    //国家过滤
+    countryDataFilter(val) {
+      this.value = val;
+      if (val) {
+        this.bindCountryList = this.countryList.filter(item => {
+          if (
+            item.countryNameCN.indexOf(val) > -1 ||
+            item.countryCode.toUpperCase().indexOf(val.toUpperCase()) > -1
+          ) {
+            return true;
+          }
+        });
+      } else {
+        this.bindCountryList = this.countryList;
+      }
+    },
     save() {
       this.$refs["form"].validate(valid => {
         if (!valid) {
@@ -437,7 +610,7 @@ export default {
     },
     close() {
       this.$emit("update:show", false);
-    }
+    },
   }
 };
 </script>
@@ -446,6 +619,10 @@ export default {
   margin-bottom: 40px;
   &.baseinfo {
     width: 600px;
+    margin-top: -20px;
+  }
+  &.orderDetail{
+    width: 800px;
     margin-top: -20px;
   }
   .section-title {
@@ -478,7 +655,7 @@ export default {
 .flex-wrap {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 15px;
 }
 .select {
   width: 100%;
