@@ -1,8 +1,9 @@
 <template>
   <el-input
     type="number"
+    :size="size"
     v-model="value2"
-      @blur="hanleInput"
+    @blur="hanleInput"
     @input="handleKeyboardInput"
     :min="min"
   >
@@ -25,6 +26,10 @@ export default {
     min: {
       type: Number,
       default: 0
+    },
+    size: {
+      type: String,
+      default: "small"
     },
     // 数字类型
     numberType:{
