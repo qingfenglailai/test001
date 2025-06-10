@@ -2,7 +2,7 @@
 const path = require('path')
 const defaultSettings = require('./src/settings.js')
 // const WorkboxPlugin = require('workbox-webpack-plugin')
-
+const CompressionWebpackPlugin = require('compression-webpack-plugin'); // 添加压缩
 function resolve(dir) {
   return path.join(__dirname, dir)
 }
@@ -64,64 +64,37 @@ module.exports = {
       chunkFilename: `assert/css/css[name].${timeStamp}.css`
     },
   },
-  configureWebpack: {
-    name: name,
-    resolve: {
-      alias: {
-        '@': resolve('src')
-      }
-    },
-    output: { // 输出 添加时间戳到打包编译后的js文件名称
-      filename: `assert/js/js[name].${timeStamp}.js`,
-      chunkFilename: `assert/js/js[name].${timeStamp}.js`,
-    },
-    plugins: [
+  configureWebpack: config => {
+    config.output = config.output || {};
+    config.output.filename = `assert/js/js[name].${timeStamp}.js`;
+    config.output.chunkFilename = `assert/js/js[name].${timeStamp}.js`;
+  
+    // 其它配置
+    config.name = name;
+    config.resolve = config.resolve || {};
+    config.resolve.alias = {
+      ...(config.resolve.alias || {}),
+      '@': resolve('src')
+    };
+    config.plugins = [
+      ...(config.plugins || []),
       new webpack.ProvidePlugin({
         'window.Quill': 'quill/dist/quill.js',
         'Quill': 'quill/dist/quill.js'
-      }),
-      // // 添加 Workbox 插件
-      // new WorkboxPlugin.GenerateSW({
-      //     clientsClaim: true,
-      //     skipWaiting: true,
-      //     runtimeCaching: [
-      //       {
-      //         urlPattern: /^https:\/\/fonts\.googleapis\.com/,
-      //         handler: 'CacheFirst',
-      //         options: {
-      //           cacheName: 'google-fonts-stylesheets',
-      //           expiration: {
-      //             maxEntries: 30,
-      //             maxAgeSeconds: 30 * 24 * 60 * 60 // 30 Days
-      //           }
-      //         }
-      //       },
-      //       {
-      //         urlPattern: /^https:\/\/fonts\.gstatic\.com/,
-      //         handler: 'CacheFirst',
-      //         options: {
-      //           cacheName: 'google-fonts-webfonts',
-      //           expiration: {
-      //             maxEntries: 30,
-      //             maxAgeSeconds: 30 * 24 * 60 * 60 // 30 Days
-      //           }
-      //         }
-      //       },
-      //       {
-      //         urlPattern: /^https:\/\/cdnjs\.cloudflare\.com/,
-      //         handler: 'CacheFirst',
-      //         options: {
-      //           cacheName: 'cdn-assets',
-      //           expiration: {
-      //             maxEntries: 30,
-      //             maxAgeSeconds: 30 * 24 * 60 * 60 // 30 Days
-      //           }
-      //         }
-      //       }
-      //     ]
-      // })
-    ]
+      })
+    ];
+  
+    if (process.env.NODE_ENV === 'production') {
+      config.plugins.push(
+        new CompressionWebpackPlugin({
+          test: /\.(js|css|html|svg|vue)$/,
+          threshold: 5120,
+          deleteOriginalAssets: false
+        })
+      );
+    }
   },
+
   chainWebpack(config) {
     config.plugins.delete('preload') // TODO: need test
     config.plugins.delete('prefetch') // TODO: need test
