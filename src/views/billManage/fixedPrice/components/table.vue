@@ -1261,10 +1261,29 @@ export default {
                   clintInfo[0][0].text = `Client\'s name: (${e})`;
                   clintInfo[0][5].text = `Quotation validity period: ${getDayTime()}`;
 
+                  /**************************** 计算内容高度 *********************************/
+                   // 计算内容高度
+                   let contentHeight = 0;
+                   Object.values(tbheight).forEach(h => {
+                     contentHeight += h || 0;
+                   });
+
+                   // 计算总高度
+                   const headerHeight = 150;
+                   const footerHeight = 180;
+                   const margins = 100;
+                   const totalHeight = headerHeight + contentHeight + footerHeight + margins;
+
+                   // 设置页面高度
+                   const minHeight = 845;
+                   let pageHeight = Math.max(minHeight, totalHeight);
+                   let pageHeight2 = pageHeight * 1.5; // 安全系数
+                  /*************************** end **********************************/
+
                   // 创建文档定义
                   const docDefinition = {
                     compress: true, // 启用压缩
-                    pageSize: { width: 596, height: 845 }, // 先使用默认高度
+                    pageSize: { width: 596, height: pageHeight2 }, // 先使用默认高度
                     pageOrientation: "A4",
                     pageMargins: [20, 40, 110, 40],
                     content: [
@@ -1429,25 +1448,6 @@ export default {
                     const pdfDocGenerator = pdfMake.createPdf(docDefinition);
                     pdfDocGenerator.getBuffer(function(buffer) {
                       try {
-                        // 计算内容高度
-                        let contentHeight = 0;
-                        Object.values(tbheight).forEach(h => {
-                          contentHeight += h || 0;
-                        });
-
-                        // 计算总高度
-                        const headerHeight = 150;
-                        const footerHeight = 180;
-                        const margins = 100;
-                        const totalHeight = headerHeight + contentHeight + footerHeight + margins;
-
-                        // 设置页面高度
-                        const minHeight = 845;
-                        let pageHeight = Math.max(minHeight, totalHeight);
-                        pageHeight = pageHeight * 1.6; // 安全系数
-
-                        // 更新页面高度
-                        docDefinition.pageSize.height = pageHeight;
                         // 生成最终PDF并下载
                         pdfMake.createPdf(docDefinition).download(`${fileName}_${e}.pdf`);
 
