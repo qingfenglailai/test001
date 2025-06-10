@@ -587,6 +587,7 @@ export default {
         document.body.removeChild(a);
         window.URL.revokeObjectURL(url);
         _this.loading = false;
+        _this.bjdModelInfo.binary = null;
       }).catch(err=>{
         console.error(err);
         _this.$message.error(err);
@@ -1354,7 +1355,7 @@ export default {
           let rowList = worksheet.getRow(i).values || '';
           let obj = {};
           for (let j = 0; j < headData.length; j++) {
-            let m = headData[j];
+            let m = headData[j].toLocaleLowerCase(); // 统一转为小写
             obj[m] = rowList[j+1];
             // for(let k = 0; k < .length; k++){
             //     let n = rowList[k];
@@ -1364,7 +1365,6 @@ export default {
           tableData.push(obj);
         }
         _this.exportFilteredData(headData, tableData, cellA4Value, locationName);
-        _this.bjdModelInfo.binary = null;
         _this.bjdModelInfo.show = false;
         // 可以在这里处理数据，例如显示在表格中或发送到后端
       }).catch((error) => {
