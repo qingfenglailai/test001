@@ -41,13 +41,13 @@
           </div>
           <el-form-item
             label="店铺"
-            prop="hhh"
+            prop="storeId"
             v-show="formData.costType !== 0"
           >
             <el-select
               class="select"
               size="small"
-              v-model="formData.hhh"
+              v-model="formData.storeId"
               placeholder="请选择店铺"
               filterable
               clearable
@@ -103,11 +103,11 @@
           </el-form-item>
           <div class="flex-wrap" v-show="formData.costType !== 0">
             <el-col :span="16">
-              <el-form-item label="发货仓库" prop="hhh">
+              <el-form-item label="发货仓库" prop="ShippingWarehouseId">
                 <el-select
                   class="select"
                   size="small"
-                  v-model="formData.hhh"
+                  v-model="formData.ShippingWarehouseId"
                   placeholder="请选择发货仓库"
                   filterable
                   clearable
@@ -122,7 +122,7 @@
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item label="币种" label-width="40px" prop="hhh">
+              <el-form-item label="币种" label-width="40px" prop="costCurrency">
                 <el-select
                   size="small"
                   v-model="formData.costCurrency"
@@ -140,11 +140,11 @@
           </div>
           <el-form-item
             label="线上单号"
-            prop="hhh"
+            prop="onlineOrderNumber"
             v-show="formData.costType !== 0"
           >
             <el-input
-              v-model.trim="formData.hhh"
+              v-model.trim="formData.onlineOrderNumber"
               placeholder="请输入线上单号"
               size="small"
               clearable
@@ -163,9 +163,9 @@
       <div class="section orderDetail" v-if="formData.costType !== 0">
         <div class="section-title">订单详情</div>
         <div class="section-content">
-          <el-form-item label="收货人姓名" prop="hhh">
+          <el-form-item label="收货人姓名" prop="fullName">
             <el-input
-              v-model.trim="formData.hhh"
+              v-model.trim="formData.bkdOrderDetailCommand.fullName"
               size="small"
               placeholder="请输入"
               clearable
@@ -173,9 +173,9 @@
           </el-form-item>
           <div class="flex-wrap">
             <el-col :span="12">
-              <el-form-item label="手机" prop="hhh">
+              <el-form-item label="手机" prop="mobilePhone">
                 <el-input
-                  v-model.trim="formData.hhh"
+                  v-model.trim="formData.bkdOrderDetailCommand.mobilePhone"
                   size="small"
                   placeholder="请输入"
                   clearable
@@ -183,9 +183,9 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="固话" label-width="70px" prop="hhh">
+              <el-form-item label="固话" label-width="70px" prop="phone">
                 <el-input
-                  v-model.trim="formData.hhh"
+                  v-model.trim="formData.bkdOrderDetailCommand.phone"
                   size="small"
                   placeholder="请输入"
                   clearable
@@ -195,9 +195,9 @@
           </div>
           <div class="flex-wrap">
             <el-col :span="12">
-              <el-form-item label="邮编" prop="hhh">
+              <el-form-item label="邮编" prop="postCode">
                 <el-input
-                  v-model.trim="formData.hhh"
+                  v-model.trim="formData.bkdOrderDetailCommand.postCode"
                   size="small"
                   placeholder="请输入"
                   clearable
@@ -205,9 +205,9 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="收货邮箱" label-width="70px" prop="hhh">
+              <el-form-item label="收货邮箱" label-width="70px" prop="receiverEmail">
                 <el-input
-                  v-model.trim="formData.hhh"
+                  v-model.trim="formData.bkdOrderDetailCommand.receiverEmail"
                   size="small"
                   placeholder="请输入"
                   clearable
@@ -217,9 +217,9 @@
           </div>
           <div class="flex-wrap">
             <el-col :span="9">
-              <el-form-item label="国家" prop="hhh">
+              <el-form-item label="国家" prop="country">
                 <el-select
-                  v-model="formData.countryCodes"
+                  v-model="formData.bkdOrderDetailCommand.country"
                   placeholder="请选择国家"
                   size="small"
                   :filter-method="countryDataFilter"
@@ -243,9 +243,9 @@
               </el-form-item>
             </el-col>
             <el-col :span="5">
-              <el-form-item label="省份" label-width="40px" prop="hhh">
+              <el-form-item label="省份" label-width="40px" prop="province">
                 <el-input
-                  v-model.trim="formData.hhh"
+                  v-model.trim="formData.bkdOrderDetailCommand.province"
                   size="small"
                   placeholder="请输入"
                   clearable
@@ -253,9 +253,9 @@
               </el-form-item>
             </el-col>
             <el-col :span="5">
-              <el-form-item label="城市" label-width="40px" prop="hhh">
+              <el-form-item label="城市" label-width="40px" prop="city">
                 <el-input
-                  v-model.trim="formData.hhh"
+                  v-model.trim="formData.bkdOrderDetailCommand.city"
                   size="small"
                   placeholder="请输入"
                   clearable
@@ -263,9 +263,9 @@
               </el-form-item>
             </el-col>
             <el-col :span="5">
-              <el-form-item label="区县" label-width="40px" prop="hhh">
+              <el-form-item label="区县" label-width="40px" prop="district">
                 <el-input
-                  v-model.trim="formData.hhh"
+                  v-model.trim="formData.bkdOrderDetailCommand.district"
                   size="small"
                   placeholder="请输入"
                   clearable
@@ -273,9 +273,9 @@
               </el-form-item>
             </el-col>
           </div>
-          <el-form-item label="地址" prop="hhh">
+          <el-form-item label="地址" prop="adress">
             <el-input
-              v-model.trim="formData.hhh"
+              v-model.trim="formData.bkdOrderDetailCommand.adress"
               placeholder="请输入"
               type="textarea"
               :rows="3"
@@ -305,7 +305,7 @@
 
             <el-table-column
               label="SKU编码"
-              prop="hhh"
+              prop="sku"
               align="center"
               min-width="150"
               :show-overflow-tooltip="true"
@@ -314,7 +314,7 @@
                 <el-input
                   size="small"
                   placeholder="请输入"
-                  v-model.trim="row.hhh"
+                  v-model.trim="row.sku"
                 ></el-input>
               </template>
             </el-table-column>
@@ -373,7 +373,7 @@
             </el-table-column>
             <el-table-column
               label="总重量"
-              prop="hhh"
+              prop="sumProductWeight"
               align="center"
               min-width="120"
               :show-overflow-tooltip="true"
@@ -381,13 +381,13 @@
               <template slot-scope="{ row }">
                 <InputNumber
                   :decimalLength="3"
-                  v-model="row.hhh"
+                  v-model="row.sumProductWeight"
                 ></InputNumber>
               </template>
             </el-table-column>
             <el-table-column
               label="申报金额"
-              prop="hhh"
+              prop="declaredPrice"
               align="center"
               min-width="120"
               :show-overflow-tooltip="true"
@@ -396,13 +396,13 @@
                 <el-input
                   size="small"
                   placeholder="请输入"
-                  v-model.trim="row.hhh"
+                  v-model.trim="row.declaredPrice"
                 ></el-input>
               </template>
             </el-table-column>
             <el-table-column
               label="长(cm)"
-              prop="hhh"
+              prop="length"
               align="center"
               min-width="120"
               :show-overflow-tooltip="true"
@@ -410,13 +410,13 @@
               <template slot-scope="{ row }">
                 <InputNumber
                   :decimalLength="2"
-                  v-model="row.hhh"
+                  v-model="row.length"
                 ></InputNumber>
               </template>
             </el-table-column>
             <el-table-column
               label="宽(cm)"
-              prop="hhh"
+              prop="width"
               align="center"
               min-width="120"
               :show-overflow-tooltip="true"
@@ -424,13 +424,13 @@
               <template slot-scope="{ row }">
                 <InputNumber
                   :decimalLength="2"
-                  v-model="row.hhh"
+                  v-model="row.width"
                 ></InputNumber>
               </template>
             </el-table-column>
             <el-table-column
               label="高(cm)"
-              prop="hhh"
+              prop="height"
               align="center"
               min-width="120"
               :show-overflow-tooltip="true"
@@ -438,7 +438,7 @@
               <template slot-scope="{ row }">
                 <InputNumber
                   :decimalLength="2"
-                  v-model="row.hhh"
+                  v-model="row.height"
                 ></InputNumber>
               </template>
             </el-table-column>
@@ -508,22 +508,78 @@ export default {
           {
             demoName: "",
             demoNum: "",
-            demoPrice: ""
+            demoPrice: "",
+            height:"",
+            width:"",
+            length:"",
+            sumProductWeight:"",
+            sku:"",
+            height:"",
           }
         ],
+        bkdOrderDetailCommand:{
+          adress: '',
+          city: '',
+          country: '',
+          district: '',
+          fullName: '',
+          mobilePhone: '',
+          phone: '',
+          postCode: '',
+          province: '',
+          receiverEmail: '',
+        },
         remark: ""
       },
       cloneFormData: null,
       rules: {
         cusId: [{ required: true, message: "请选择客户", trigger: "change" }],
+        // costName: [
+        //   { required: true, message: "请填写费用名称", trigger: "blur" },
+        //   { max: 100, message: "最大字符限制：100", trigger: "blur" }
+        // ],
+        // costFee: [
+        //   { required: true, message: "请填写金额", trigger: "blur" },
+
+        //   { validator: this.validatePassCostFee, trigger: "change" }
+        // ]
         costName: [
-          { required: true, message: "请填写费用名称", trigger: "blur" },
-          { max: 100, message: "最大字符限制：100", trigger: "blur" }
+          { 
+            validator: (rule, value, callback) => {
+              if (this.formData.costType === 0) {
+                if (!value) {
+                  callback(new Error("请填写费用名称"));
+                } else if (value.length > 100) {
+                  callback(new Error("最大字符限制：100"));
+                } else {
+                  callback();
+                }
+              } else {
+                callback();
+              }
+            }, 
+            trigger: "blur" 
+          }
         ],
         costFee: [
-          { required: true, message: "请填写金额", trigger: "blur" },
-
-          { validator: this.validatePassCostFee, trigger: "change" }
+          { 
+            validator: (rule, value, callback) => {
+              if (this.formData.costType === 0) {
+                if (!value && value !== 0) {
+                  callback(new Error("请填写金额"));
+                } else if (value <= 0) {
+                  callback(new Error("金额需大于0!"));
+                } else if (!this.formData.costCurrency) {
+                  callback(new Error("请选择币种!"));
+                } else {
+                  callback();
+                }
+              } else {
+                callback();
+              }
+            }, 
+            trigger: "change" 
+          }
         ]
       },
       saveLoading: false,
@@ -602,7 +658,13 @@ export default {
       this.formData.detail.push({
         demoName: "",
         demoNum: "",
-        demoPrice: ""
+        demoPrice: "",
+        height:"",
+        width:"",
+        length:"",
+        sumProductWeight:"",
+        sku:"",
+        height:"",
       });
     },
     listDistinctCode() {
@@ -615,18 +677,23 @@ export default {
       const params = { 
         customerId : data 
       };
-      // getStoreByCustomerId(params).then(res => {
-      //   console.log(res.data,'kehubangdingde dianppuliebiao ');
-      //   this.storeList = res.data;
-      // });
+      getStoreByCustomerIdApi(params).then(res => {
+        this.storeList = res.data;
+      });
     },
 
     remove(index) {
       if (this.formData.detail.length === 1) {
-        this.$message.error("至少保留一项信息");
+        this.$message.warning("至少保留一项信息");
         return;
       }
-      this.formData.detail.splice(index, 1);
+      this.$confirm("是否确认删除该条数据?", "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      }).then(() => {
+        this.formData.detail.splice(index, 1);
+      })
     },
     // 获取国家
     async getCountry() {
@@ -677,7 +744,7 @@ export default {
         if (costType === 1) {
           // 验证detail
           const result = detail.every(v => {
-            if (!(v.demoName && v.demoNum && v.demoPrice)) {
+            if (!(v.sku && v.demoNum)) {
               this.$message.error("请完善表单信息");
               return false;
             } else if (v.demoNum < 0 || v.demoPrice < 0) {
