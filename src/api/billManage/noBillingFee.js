@@ -45,12 +45,13 @@ export function systemBkdDetail(id) {
 }
 
 // 点击客户获取店铺
-// export function getStoreByCustomerIdApi(customerId) {
-//   return request({
-//     url: "system/store/getStoreByCustomerId/" + customerId,
-//     method: "get"
-//   });
-// }
+export function getStoreByCustomerIdApi(query) {
+  return request({
+    url: "/admin/store/getByCustomerId",
+    method: "get",
+    params: query
+  });
+}
 
 // 发货仓库列表
 export function getWarehouseListApi() {
