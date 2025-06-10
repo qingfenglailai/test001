@@ -43,3 +43,19 @@ export function systemBkdDetail(id) {
     method: "get"
   });
 }
+
+// 点击客户获取店铺
+// export function getStoreByCustomerIdApi(customerId) {
+//   return request({
+//     url: "system/store/getStoreByCustomerId/" + customerId,
+//     method: "get"
+//   });
+// }
+
+// 发货仓库列表
+export function getWarehouseListApi() {
+  return request({
+    url: "admin/inventory/getWareHouseFromJu",
+    method: "get"
+  });
+}

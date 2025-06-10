@@ -4,6 +4,15 @@
       <el-button type="primary" size="mini" @click="edit('add')"
         >新增不开单费用</el-button
       >
+      <el-button type="primary" size="mini" @click="importSamplesOrHandmad"
+        >导入样品或者手工单</el-button
+      >
+      <el-button type="primary" size="mini" @click="notifyOrder"
+        >通知订单组做单</el-button
+      >
+      <el-button type="primary" size="mini" @click="importNewOrder"
+        >导入新订单号</el-button
+      >
     </div>
     <el-tabs v-model="costStatus" @tab-click="costStatusChange">
       <el-tab-pane label="全部" name="-1"></el-tab-pane>
@@ -195,6 +204,7 @@
       :data="editDialogData.data"
       :type="editDialogData.type"
       :customerList="customerList"
+      :warehouseList="warehouseList"
       @save="search"
     ></EditDialog>
   </div>
@@ -230,7 +240,8 @@ export default {
     };
   },
   props: {
-    customerList: Array
+    customerList: Array,
+    warehouseList: Array,
   },
   methods: {
     remove(id) {
@@ -299,10 +310,25 @@ export default {
         data: type === "edit" ? data : null
       };
     },
-
     paginationChange() {
       this.search();
+    },
+    // 导入样品或者手工单
+    importSamplesOrHandmad(){
+      console.log('导入样品或者手工单');
+      
+    },
+    // 通知订单组做单
+    notifyOrder(){
+      console.log('通知订单组做单');
+
+    },
+    // 导入新订单号
+    importNewOrder(){
+      console.log('导入新订单号');
+      
     }
+
   }
 };
 </script>
