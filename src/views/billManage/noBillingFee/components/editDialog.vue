@@ -4,7 +4,7 @@
     :visible="show"
     append-to-body
     :before-close="close"
-    width="900px"
+    width="1200px"
   >
     <el-form ref="form" :model="formData" :rules="rules" label-width="100px">
       <div class="section baseinfo">
@@ -53,10 +53,10 @@
               clearable
             >
               <el-option
-                :label="item.hhh"
-                :value="item.hhh"
+                :label="item.name"
+                :value="item.shopId"
                 v-for="item in storeList"
-                :key="item.hhh"
+                :key="item.shopId"
               ></el-option>
             </el-select>
           </el-form-item>
@@ -219,23 +219,24 @@
             <el-col :span="9">
               <el-form-item label="国家" prop="hhh">
                 <el-select
-                    v-model="formData.countryCodes"
-                    placeholder="请选择国家"
-                    size="small"
-                    :filter-method="countryDataFilter"
-                    clearable
-                    collapse-tags
-                    filterable
-                  >
+                  v-model="formData.countryCodes"
+                  placeholder="请选择国家"
+                  size="small"
+                  :filter-method="countryDataFilter"
+                  clearable
+                  collapse-tags
+                  filterable
+                >
                   <el-option
                     v-for="item in bindCountryList"
                     :key="item.countryCode"
                     :label="item.countryCode"
                     :value="item.countryCode"
                   >
-                    <span style="float: right; color: #8492a6; font-size: 13px">{{
-                      item.countryNameCN
-                    }}</span>
+                    <span
+                      style="float: right; color: #8492a6; font-size: 13px"
+                      >{{ item.countryNameCN }}</span
+                    >
                     <span style="float: left">{{ item.countryCode }}</span>
                   </el-option>
                 </el-select>
@@ -272,6 +273,14 @@
               </el-form-item>
             </el-col>
           </div>
+          <el-form-item label="地址" prop="hhh">
+            <el-input
+              v-model.trim="formData.hhh"
+              placeholder="请输入"
+              type="textarea"
+              :rows="3"
+            ></el-input>
+          </el-form-item>
         </div>
       </div>
       <div class="section" v-if="formData.costType !== 0">
@@ -295,33 +304,38 @@
             />
 
             <el-table-column
-              label="样品名称"
-              prop="demoName"
-              min-width="120"
+              label="SKU编码"
+              prop="hhh"
+              align="center"
+              min-width="150"
               :show-overflow-tooltip="true"
             >
               <template slot-scope="{ row }">
                 <el-input
                   size="small"
                   placeholder="请输入"
+                  v-model.trim="row.hhh"
+                ></el-input>
+              </template>
+            </el-table-column>
+            <el-table-column
+              label="样品名称"
+              prop="demoName"
+              align="center"
+              min-width="150"
+              :show-overflow-tooltip="true"
+            >
+              <template slot-scope="{ row }">
+                <el-input
+                  size="small"
+                  placeholder="请输入英文名称"
                   v-model.trim="row.demoName"
                 ></el-input>
               </template>
             </el-table-column>
-
-            <el-table-column
-              label="单价"
-              align="center"
-              prop="demoPrice"
-              min-width="120"
-              :show-overflow-tooltip="true"
-            >
-              <template slot-scope="{ row }">
-                <InputNumber :min="0" v-model="row.demoPrice"></InputNumber>
-              </template>
-            </el-table-column>
             <el-table-column
               label="数量"
+              align="center"
               prop="demoNum"
               min-width="120"
               :show-overflow-tooltip="true"
@@ -335,13 +349,97 @@
               </template>
             </el-table-column>
             <el-table-column
+              label="单价"
+              align="center"
+              prop="demoPrice"
+              min-width="120"
+              :show-overflow-tooltip="true"
+            >
+              <template slot-scope="{ row }">
+                <InputNumber :min="0" v-model="row.demoPrice"></InputNumber>
+              </template>
+            </el-table-column>
+
+            <el-table-column
               label="总金额"
               prop="amount"
+              align="center"
               min-width="120"
               :show-overflow-tooltip="true"
             >
               <template slot-scope="{ row }">
                 {{ (row.demoNum * row.demoPrice).toFixed(2) }}
+              </template>
+            </el-table-column>
+            <el-table-column
+              label="总重量"
+              prop="hhh"
+              align="center"
+              min-width="120"
+              :show-overflow-tooltip="true"
+            >
+              <template slot-scope="{ row }">
+                <InputNumber
+                  :decimalLength="3"
+                  v-model="row.hhh"
+                ></InputNumber>
+              </template>
+            </el-table-column>
+            <el-table-column
+              label="申报金额"
+              prop="hhh"
+              align="center"
+              min-width="120"
+              :show-overflow-tooltip="true"
+            >
+              <template slot-scope="{ row }">
+                <el-input
+                  size="small"
+                  placeholder="请输入"
+                  v-model.trim="row.hhh"
+                ></el-input>
+              </template>
+            </el-table-column>
+            <el-table-column
+              label="长(cm)"
+              prop="hhh"
+              align="center"
+              min-width="120"
+              :show-overflow-tooltip="true"
+            >
+              <template slot-scope="{ row }">
+                <InputNumber
+                  :decimalLength="2"
+                  v-model="row.hhh"
+                ></InputNumber>
+              </template>
+            </el-table-column>
+            <el-table-column
+              label="宽(cm)"
+              prop="hhh"
+              align="center"
+              min-width="120"
+              :show-overflow-tooltip="true"
+            >
+              <template slot-scope="{ row }">
+                <InputNumber
+                  :decimalLength="2"
+                  v-model="row.hhh"
+                ></InputNumber>
+              </template>
+            </el-table-column>
+            <el-table-column
+              label="高(cm)"
+              prop="hhh"
+              align="center"
+              min-width="120"
+              :show-overflow-tooltip="true"
+            >
+              <template slot-scope="{ row }">
+                <InputNumber
+                  :decimalLength="2"
+                  v-model="row.hhh"
+                ></InputNumber>
               </template>
             </el-table-column>
 
@@ -433,7 +531,7 @@ export default {
       maxHeight: 400,
       storeList: [], // 商家对应的店铺列表
       bindCountryList: [], // 过滤国家列表
-      countryList: [], // 国家列表
+      countryList: [] // 国家列表
     };
   },
   watch: {
@@ -514,8 +612,11 @@ export default {
     },
     // 选择客户获取对应的绑定店铺列表
     changeCus(data) {
-      console.log(data, "hhh");
-      // getStoreByCustomerId(data).then(res => {
+      const params = { 
+        customerId : data 
+      };
+      // getStoreByCustomerId(params).then(res => {
+      //   console.log(res.data,'kehubangdingde dianppuliebiao ');
       //   this.storeList = res.data;
       // });
     },
@@ -610,7 +711,7 @@ export default {
     },
     close() {
       this.$emit("update:show", false);
-    },
+    }
   }
 };
 </script>
@@ -618,11 +719,11 @@ export default {
 .section {
   margin-bottom: 40px;
   &.baseinfo {
-    width: 600px;
+    width: 700px;
     margin-top: -20px;
   }
-  &.orderDetail{
-    width: 800px;
+  &.orderDetail {
+    width: 900px;
     margin-top: -20px;
   }
   .section-title {
