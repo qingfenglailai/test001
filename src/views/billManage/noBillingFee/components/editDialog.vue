@@ -51,12 +51,13 @@
               placeholder="请选择店铺"
               filterable
               clearable
+              @change="changeStore"
             >
               <el-option
                 :label="item.name"
-                :value="item.shopId"
+                :value="item.id"
                 v-for="item in storeList"
-                :key="item.shopId"
+                :key="item.id"
               ></el-option>
             </el-select>
           </el-form-item>
@@ -103,11 +104,11 @@
           </el-form-item>
           <div class="flex-wrap" v-show="formData.costType !== 0">
             <el-col :span="16">
-              <el-form-item label="发货仓库" prop="ShippingWarehouseId">
+              <el-form-item label="发货仓库" prop="shippingWarehouseId">
                 <el-select
                   class="select"
                   size="small"
-                  v-model="formData.ShippingWarehouseId"
+                  v-model="formData.shippingWarehouseId"
                   placeholder="请选择发货仓库"
                   filterable
                   clearable
@@ -477,7 +478,9 @@ import { listDistinctCode } from "@/api/system/customer";
 import {
   systemBkdUpdate,
   systemBkdAdd,
-  getStoreByCustomerIdApi
+  getStoreByCustomerIdApi,
+  getCurrencyByStoreIdApi,
+  getDefaultCurrencyByCusApi
 } from "@/api/billManage/noBillingFee";
 import { listCountry } from "@/api/product/country";
 import InputNumber from "@/components/InputNumber";
@@ -504,6 +507,9 @@ export default {
         costName: "",
         costType: 0,
         cusId: "",
+        storeId: "",
+        shippingWarehouseId: "",
+        onlineOrderNumber:  "",
         detail: [
           {
             demoName: "",
@@ -515,6 +521,7 @@ export default {
             sumProductWeight:"",
             sku:"",
             height:"",
+            declaredPrice: "",
           }
         ],
         bkdOrderDetailCommand:{
@@ -615,6 +622,28 @@ export default {
       } else {
         this.reset();
       }
+    },
+    'formData.shippingWarehouseId': {
+      handler(newVal) {
+        let sku = "";
+        console.log(newVal,'qusiba ');
+        
+        if([14563783,14563803].includes(newVal)){
+          sku = "SAMPLE-HZ";
+        } else if([14564094].includes(newVal)){
+          sku = "SAMPLE-DG";
+        } else if([''].includes(newVal)){
+          sku = "";
+        } 
+        else {
+          sku = "SAMPLE";
+        }
+        this.formData.detail.forEach((item, index) => {
+          this.$set(this.formData.detail[index], 'sku', sku);
+        });
+      },
+      immediate: true,
+      deep: true
     }
   },
   created() {
@@ -633,13 +662,19 @@ export default {
       const sums = [];
       let nums = 0;
       let totals = 0;
+      let demoPrices = 0;
+      let productWeights = 0;
       data.forEach(v => {
         nums += v.demoNum * 1;
+        demoPrices +=  v.demoPrice * 1;
+        productWeights += v.sumProductWeight * 1;
         totals += v.demoNum * v.demoPrice;
       });
-      sums[0] = "总计";
+      sums[0] = "合计";
       sums[3] = nums;
-      sums[4] = totals.toFixed(2);
+      sums[4] = demoPrices.toFixed(2);
+      sums[5] = totals.toFixed(2);
+      sums[6] = productWeights.toFixed(3);
       this.formData.costFee = totals.toFixed(2);
       return sums;
     },
@@ -655,6 +690,17 @@ export default {
       }
     },
     add() {
+      let sku = "";
+      const warehouseId = this.formData.shippingWarehouseId;
+      if(warehouseId){
+        if([14563783,14563803].includes(warehouseId)){
+          sku = "SAMPLE-HZ";
+        } else if([14564094].includes(warehouseId)){
+          sku = "SAMPLE-DG";
+        } else {
+          sku = "SAMPLE";
+        }
+      }
       this.formData.detail.push({
         demoName: "",
         demoNum: "",
@@ -663,7 +709,7 @@ export default {
         width:"",
         length:"",
         sumProductWeight:"",
-        sku:"",
+        sku:sku,
         height:"",
       });
     },
@@ -672,16 +718,31 @@ export default {
         this.currencyList = res.data;
       });
     },
-    // 选择客户获取对应的绑定店铺列表
+    // 选择客户获取对应的绑定店铺列表,
     changeCus(data) {
       const params = { 
         customerId : data 
       };
       getStoreByCustomerIdApi(params).then(res => {
+        this.formData.storeId = "";
         this.storeList = res.data;
       });
+      getDefaultCurrencyByCusApi(params).then(res => {
+        this.formData.costCurrency = res.data;
+      })
     },
-
+    // 选择店铺获取对应的币种
+    changeStore(data){
+      const params = {
+        storeId: data 
+      };
+      if(!params.storeId){
+        return 
+      }
+      getCurrencyByStoreIdApi(params).then(res => {
+        this.formData.costCurrency = res.data;
+      });
+    },
     remove(index) {
       if (this.formData.detail.length === 1) {
         this.$message.warning("至少保留一项信息");
@@ -730,7 +791,11 @@ export default {
           costType,
           cusId,
           detail,
-          remark
+          remark,
+          storeId,
+          bkdOrderDetailCommand,
+          shippingWarehouseId,
+          onlineOrderNumber
         } = this.formData;
 
         let params = {
@@ -739,9 +804,12 @@ export default {
           costName,
           costType,
           cusId,
-          remark
+          remark,
+          storeId,
+          shippingWarehouseId,
+          onlineOrderNumber,
         };
-        if (costType === 1) {
+        if (costType !== 0) {
           // 验证detail
           const result = detail.every(v => {
             if (!(v.sku && v.demoNum)) {
@@ -757,12 +825,13 @@ export default {
             return;
           }
           params.detail = detail;
+          params.bkdOrderDetailCommand = bkdOrderDetailCommand;
         }
         let handler = this.type === "add" ? systemBkdAdd : systemBkdUpdate;
         if (this.type === "edit") {
           params.id = id;
         }
-
+        console.log("确认的参数", params);
         // 发送请求
         this.saveLoading = true;
         handler(params)
