@@ -65,7 +65,7 @@
             class="confirmBtn"
             type="text"
             icon="el-icon-download"
-            @click="detailExport(scope.row)"
+            @click="detailExport(scope.row, scope.row.validTplId)"
             >导出</el-button
           >
           <el-popconfirm confirm-button-text="确定" cancel-button-text="取消" icon="el-icon-info"
@@ -687,9 +687,13 @@ export default {
     handleChange2(file, fileList) {
       this.fileList2 = fileList;
     },
-    async detailExport(item){
-      console.log(item)
-      const data = await exportTpl(item.id)
+    async detailExport(item, validTplId){
+      // console.log(item)
+      let id = item.id;
+      if (validTplId) {
+        id = validTplId;
+      }
+      const data = await exportTpl(id)
       console.log(data)
       let blob = new Blob([data], {
         type: 'application/vnd.ms-excel'
