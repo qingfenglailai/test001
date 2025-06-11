@@ -53,6 +53,24 @@ export function getStoreByCustomerIdApi(query) {
   });
 }
 
+// 根据店铺id查询币种
+export function getCurrencyByStoreIdApi(query) {
+  return request({
+    url: "/admin/store/currency/getByStoreId",
+    method: "get",
+    params: query
+  });
+}
+
+// 根据客户查询币种
+export function getDefaultCurrencyByCusApi(query) {
+  return request({
+    url: "/system/customer/getDefaultCurrencyByCustomerId",
+    method: "get",
+    params: query
+  });
+}
+
 // 发货仓库列表
 export function getWarehouseListApi() {
   return request({
