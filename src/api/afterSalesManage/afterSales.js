@@ -4,8 +4,8 @@ import request from '@/utils/request'
 export function listAfterSalesApi(query) {
   return request({
     url: '/admin/afterSale/page',
-    method: 'get',
-    params: query
+    method: 'post',
+    data: query
   })
 }
 
@@ -57,8 +57,8 @@ export function reviewAfterSalesApi(formData) {
 export function exportAfterSalesApi(query) {
   return request({
     url: '/admin/afterSale/outputExcel',
-    method: 'get',
-    params: query,
+    method: 'post',
+    data: query,
     responseType: 'blob',
     timeout: 60000
   })
