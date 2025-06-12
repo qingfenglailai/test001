@@ -74,10 +74,29 @@ export function getDefaultCurrencyByCusApi(query) {
 // 发货仓库列表
 export function getWarehouseListApi() {
   return request({
-    url: "admin/inventory/getWareHouseFromJu",
+    url: "/admin/inventory/getWareHouseFromJu",
     method: "get"
   });
 }
+
+// 列表新订单号编辑更新
+export function newOrderNoUpdateApi(data) {
+  return request({
+    url: "/system/bkd/edit/newOrderNo",
+    method: "post",
+    data
+  });
+}
+
+// 通知订单
+export function notifyOperateApi(data) {
+  return request({
+    url: "/system/bkd/notice/makeOrder",
+    method: "post",
+    data
+  });
+}
+
 
 // 导入样品手工单 excel模板
 export function downloadTemplateBkdMb() {

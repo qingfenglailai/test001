@@ -38,12 +38,14 @@
       <el-table-column
         label="客户"
         prop="cusName"
-        min-width="120px"
+        width="130px"
+        align="center"
         show-overflow-tooltip
       >
       </el-table-column>
       <el-table-column
         label="费用类型"
+        align="center"
         prop="costTypeText"
         min-width="120px"
         show-overflow-tooltip
@@ -51,6 +53,7 @@
       </el-table-column>
       <el-table-column
         label="费用名称"
+        align="center"
         prop="costName"
         min-width="140px"
         show-overflow-tooltip
@@ -58,6 +61,7 @@
       </el-table-column>
       <el-table-column
         label="币种"
+        align="center"
         prop="costCurrency"
         min-width="120px"
         show-overflow-tooltip
@@ -66,7 +70,7 @@
       <el-table-column
         label="收款金额"
         prop="costFee"
-        min-width="140px"
+        min-width="120px"
         show-overflow-tooltip
       >
         <template slot-scope="{ row }">
@@ -114,16 +118,19 @@
             </el-table> -->
             <table class="detail-table">
               <tr>
+                <th width="200">SKU编码</th>
                 <th width="200">样品名称</th>
-                <th width="100">单价</th>
-                <th width="100">数量</th>
-                <th width="100">总金额</th>
+                <th width="200">总金额</th>
+                <th width="200">总重量</th>
+                <th width="200">申报金额</th>
               </tr>
               <tr v-for="(item, i) in row.detail" :key="i">
+                <td>{{ item.sku }}</td>
                 <td>{{ item.demoName }}</td>
-                <td>{{ item.demoPrice }}</td>
-                <td>{{ item.demoNum }}</td>
                 <td>{{ (item.demoNum * item.demoPrice).toFixed(2) }}</td>
+                <td>{{ item.sumProductWeight }}</td>
+                <td>{{ item.declaredPrice }}</td>
+
               </tr>
             </table>
             <el-button slot="reference" type="text" size="mini"
@@ -133,7 +140,22 @@
         </template>
       </el-table-column>
       <el-table-column
+        label="新订单号"
+        prop="newOrderNo"
+        min-width="140px"
+        align="center"
+        show-overflow-tooltip
+      >
+      <template slot-scope="{ row }">
+        <editableCell
+            :inputValue="row.newOrderNo"
+            @hdBlur="handleChBlur($event, row)"
+          ></editableCell>
+      </template>
+      </el-table-column>
+      <el-table-column
         label="备注"
+        align="center"
         prop="remark"
         min-width="140px"
         show-overflow-tooltip
@@ -141,6 +163,7 @@
       </el-table-column>
       <el-table-column
         label="创建人"
+        align="center"
         prop="gmtCreateName"
         min-width="120px"
         show-overflow-tooltip
@@ -176,18 +199,29 @@
       </el-table-column>
 
       <el-table-column
-        label="操作"
-        align="center"
-        width="160px"
-        fixed="right"
+        label="订单员/通知时间"
+        prop="gmtBalance"
+        min-width="160px"
         show-overflow-tooltip
       >
+      <template slot-scope="{ row }">
+        <span>{{row.orderOperator}}</span><br/>
+        <span>{{row.noticeTime}}</span>
+      </template>
+      </el-table-column>
+
+      <el-table-column
+        label="操作"
+        align="center"
+        width="180px"
+        fixed="right"
+      >
         <template slot-scope="{ row }">
+          <el-button v-if="row.costStatus === 1" size="small" type="text" @click="look(row.id)">查看</el-button>
           <template v-if="row.costStatus === 0">
-            <div>
-              <el-button type="text" @click="edit('edit', row)">编辑</el-button>
-              <el-button type="text" @click="remove(row.id)">删除</el-button>
-            </div>
+              <el-button size="small" type="text" @click="edit('edit', row)">编辑</el-button>
+              <el-button style="width: 60px;" size="small" type="text" @click="notifyOperate(row.id)">{{row.notice ? '已通知做单':'通知做单'}}</el-button>
+              <el-button size="small" type="text" @click="remove(row.id)">删除</el-button>
           </template>
         </template>
       </el-table-column>
@@ -230,11 +264,12 @@
 </template>
 <script>
 import EditDialog from "./editDialog";
+import editableCell from "@/components/PageComponents/editableCell.vue";
 import importSamplesOrders
   from "@/views/billManage/noBillingFee/components/importSamplesOrders.vue";
 import importNewsOrders
   from "@/views/billManage/noBillingFee/components/importNewsOrders.vue";
-import { systemBkdPage, systemBkdDelete, notifyMakeOrder } from "@/api/billManage/noBillingFee";
+import { systemBkdPage, systemBkdDelete, notifyMakeOrder,newOrderNoUpdateApi,notifyOperateApi } from "@/api/billManage/noBillingFee";
 import _ from "lodash";
 export default {
   name: "Table",
@@ -242,6 +277,7 @@ export default {
     EditDialog,
     importSamplesOrders,
     importNewsOrders,
+    editableCell,
   },
   data() {
     return {
@@ -323,7 +359,7 @@ export default {
       systemBkdPage(data)
         .then(res => {
           const costStatusMap = { 0: "待入账", 1: "已入账" };
-          const costTypeMap = { 0: "其他费用", 1: "样品" };
+          const costTypeMap = { 0: "其他费用", 1: "样品单", 2:'手工订单' };
           this.tableData = res.data.records.map(v => {
             return {
               ...v,
@@ -376,7 +412,31 @@ export default {
       // })
 
     },
-
+    // 新订单号更新
+    handleChBlur(info, rowItem) {
+      let params = {
+        newOrderNo: info,
+        id: rowItem.id
+      };
+      newOrderNoUpdateApi(params)
+        .then(res => {
+          this.$message.success("新订单号编辑成功");
+          this.search();
+        })
+        .catch(err => {
+          this.$message.error(JSON.stringify(err));
+        });
+    },
+    // 通知做单
+    notifyOperate(rowItem) {
+      const params = {
+        bkdIds: [rowItem]
+      };
+      notifyOperateApi(params).then(res => {
+        this.$message.success("通知成功");
+        this.search();
+      });
+    }
   }
 };
 </script>
