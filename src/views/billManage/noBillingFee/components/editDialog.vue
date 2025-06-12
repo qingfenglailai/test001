@@ -4,8 +4,7 @@
     :visible="show"
     append-to-body
     :before-close="close"
-    width="1200px"
-  >
+    width="1200px">
     <el-form ref="form" :model="formData" :rules="rules" label-width="100px">
       <div class="section baseinfo">
         <div class="section-title">基础信息</div>
