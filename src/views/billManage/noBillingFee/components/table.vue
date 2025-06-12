@@ -220,7 +220,7 @@
           <el-button v-if="row.costStatus === 1" size="small" type="text" @click="getDetailByItem(row)">查看</el-button>
           <template v-if="row.costStatus === 0">
               <el-button size="small" type="text" @click="edit('edit', row)">编辑</el-button>
-              <el-button style="width: 60px;" size="small" type="text" @click="notifyOperate(row.id)">{{row.notice ? '已通知做单':'通知做单'}}</el-button>
+              <el-button v-if="row.costType !== 0" style="width: 60px;" size="small" type="text" @click="notifyOperate(row.id)">{{row.notice ? '已通知做单':'通知做单'}}</el-button>
               <el-button size="small" type="text" @click="remove(row.id)">删除</el-button>
           </template>
         </template>
