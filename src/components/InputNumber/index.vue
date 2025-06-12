@@ -4,6 +4,8 @@
     :size="size"
     v-model="value2"
     @blur="hanleInput"
+    :disabled="disabled"
+    :readonly="readonly"
     @input="handleKeyboardInput"
     :min="min"
   >
@@ -35,7 +37,15 @@ export default {
     numberType:{
       type: String,
       default: ''
-    }
+    },
+    disabled:{
+      type: Boolean,
+      default: false
+    },
+    readonly:{
+      type: Boolean,
+      default: false
+    },
   },
   watch: {
     value: {
