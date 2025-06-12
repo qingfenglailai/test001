@@ -79,7 +79,7 @@
             placement="bottom"
             width="520"
             trigger="click"
-            v-if="row.costType === 1"
+            v-if="row.costType !== 0"
           >
             <!-- <el-table :data="row.detail" size="mini">
               <el-table-column
