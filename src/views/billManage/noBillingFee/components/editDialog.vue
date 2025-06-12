@@ -625,17 +625,12 @@ export default {
     },
     'formData.shippingWarehouseId': {
       handler(newVal) {
-        let sku = "";
-        console.log(newVal,'qusiba ');
-        
+        let sku = "SAMPLE";
         if([14563783,14563803].includes(newVal)){
           sku = "SAMPLE-HZ";
         } else if([14564094].includes(newVal)){
           sku = "SAMPLE-DG";
-        } else if([''].includes(newVal)){
-          sku = "";
-        } 
-        else {
+        } else {
           sku = "SAMPLE";
         }
         this.formData.detail.forEach((item, index) => {
@@ -690,15 +685,13 @@ export default {
       }
     },
     add() {
-      let sku = "";
+      let sku = "SAMPLE";
       const warehouseId = this.formData.shippingWarehouseId;
       if(warehouseId){
         if([14563783,14563803].includes(warehouseId)){
           sku = "SAMPLE-HZ";
         } else if([14564094].includes(warehouseId)){
           sku = "SAMPLE-DG";
-        } else {
-          sku = "SAMPLE";
         }
       }
       this.formData.detail.push({
