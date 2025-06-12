@@ -254,7 +254,13 @@
       width="35%"
       :before-close="handleNotifyOrderClose">
       <div class="notifybox">
-        <p class="notifybox-p">已经自动过滤 <span class="notifybox-p-num">{{ notifyOrdsModel.count }}</span> 条不满足条件单的单据，确定要继续通知操作做单吗？</p>
+        <p class="notifybox-p">
+          <span v-if="notifyOrdsModel.count > 0">
+            已经自动过滤
+          <span class="notifybox-p-num" >{{ notifyOrdsModel.count }} </span>
+            条不满足条件单的单据，
+          </span>
+         确定要继续通知操作做单吗？</p>
       </div>
       <span slot="footer" class="dialog-footer">
     <el-button @click="handleNotifyOrderClose">取 消</el-button>
@@ -394,10 +400,16 @@ export default {
       this.impSamOrdsModel.show = true
 
     },
-    // 通知订单组做单
+    // 通知订单组做单-批量
     notifyOrder(){
-     this.notifyOrdsModel.show = true;
-
+      if(this.selected.length === 0){
+        this.$message.warning("请选择要通知做单的数据");
+        return
+      }
+      // 费用类型为其他费用的讲自动过滤，并弹出提示过滤条数
+      let filterArr = this.selected.filter(item=>item.costType == 0);
+      this.notifyOrdsModel.count = filterArr.length;
+      this.notifyOrdsModel.show = true;
     },
     // 导入新订单号
     importNewOrder(){
@@ -407,12 +419,19 @@ export default {
     // 通知做单弹框关闭和提交
     handleNotifyOrderClose(){
       this.notifyOrdsModel.show = false;
+      this.notifyOrdsModel.count = 0;
     },
     handleNotifyOrderSubmit(){
-      // notifyOperateApi().then(res=>{
-      //   this.$message.success("通知做单成功");
-      //   this.notifyOrdsModel.show = false;
-      // })
+      let filterArr = this.selected.filter(item=>item.costType == 0);
+      let ids = filterArr.map(item=>item.id);
+      notifyOperateApi({
+        bkdIds: ids
+      }).then(res => {
+        this.handleNotifyOrderClose();
+        this.$message.success("通知成功");
+        this.search();
+
+      });
 
     },
     // 新订单号更新
