@@ -655,9 +655,9 @@ export default {
       handler(newVal) {
         if (this.formData) {
           if (newVal === 1) {
-            this.formData.remark = "自动备注样品单";
+            this.formData.remark = "样品单";
           } else if (newVal === 2) {
-            this.formData.remark = "自动备注手工订单";
+            this.formData.remark = "手工订单";
           } else {
             this.formData.remark = "";
           }
