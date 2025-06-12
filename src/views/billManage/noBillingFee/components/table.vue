@@ -256,15 +256,15 @@
       <div class="notifybox">
         <p class="notifybox-p">
           <span v-if="notifyOrdsModel.count > 0">
-            已经自动过滤
+            已自动过滤
           <span class="notifybox-p-num" >{{ notifyOrdsModel.count }} </span>
             条不满足条件单的单据，
           </span>
-         确定要继续通知操作做单吗？</p>
+         确定要通知操作做单吗？</p>
       </div>
       <span slot="footer" class="dialog-footer">
-    <el-button @click="handleNotifyOrderClose">取 消</el-button>
-    <el-button type="primary" @click="handleNotifyOrderSubmit">确 定</el-button>
+    <el-button size="small" @click="handleNotifyOrderClose">取 消</el-button>
+    <el-button  size="small" type="primary" @click="handleNotifyOrderSubmit">确 定</el-button>
   </span>
     </el-dialog>
   </div>

@@ -848,6 +848,9 @@ export default {
       }
       getCurrencyByStoreIdApi(params).then(res => {
         this.formData.costCurrency = res.data;
+        if(res.data == ''){
+          this.formData.costCurrency = this.defaultCurrencyByCustomer;
+        }
       });
     },
     // 切换仓库获取sku默认值
