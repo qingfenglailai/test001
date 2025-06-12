@@ -121,6 +121,7 @@
                   filterable
                   :disabled="isDetail"
                   clearable
+                  @change="changeWarehouse"
                 >
                   <el-option
                     :label="item.wmsName"
@@ -679,25 +680,6 @@ export default {
       deep: true,
       immediate: true
     },
-    "formData.shippingWarehouseId": {
-      handler(newVal) {
-        let sku = "SAMPLE";
-        if ([14563783, 14563803].includes(newVal)) {
-          sku = "SAMPLE-HZ";
-        } else if ([14564094].includes(newVal)) {
-          sku = "SAMPLE-DG";
-        } else {
-          sku = "SAMPLE";
-        }
-        if (this.formData) {
-          this.formData.detail.forEach((item, index) => {
-            this.$set(this.formData.detail[index], "sku", sku);
-          });
-        }
-      },
-      immediate: true,
-      deep: true
-    }
   },
   computed: {
     isDetail() {
@@ -868,6 +850,23 @@ export default {
         this.formData.costCurrency = res.data;
       });
     },
+    // 切换仓库获取sku默认值
+    changeWarehouse(data) {
+      let sku = "SAMPLE";
+      if ([14563783, 14563803].includes(data)) {
+        sku = "SAMPLE-HZ";
+      } else if ([14564094].includes(data)) {
+        sku = "SAMPLE-DG";
+      } else {
+        sku = "SAMPLE";
+      }
+      if (this.formData) {
+        this.formData.detail.forEach((item, index) => {
+          this.$set(this.formData.detail[index], "sku", sku);
+        });
+      }
+    },
+    // 切换发货仓库
     remove(index) {
       if (this.formData.detail.length === 1) {
         this.$message.warning("至少保留一项信息");
