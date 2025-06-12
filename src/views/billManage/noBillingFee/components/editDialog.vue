@@ -551,7 +551,7 @@ export default {
             width:"",
             length:"",
             sumProductWeight:"",
-            sku:"",
+            sku:"SAMPLE",
             declaredPrice: "",
           }
         ],
@@ -715,7 +715,7 @@ export default {
               width:"",
               length:"",
               sumProductWeight:"",
-              sku:"",
+              sku:"SAMPLE",
               declaredPrice: "",
             }
           ],
@@ -783,6 +783,8 @@ export default {
           sku = "SAMPLE-HZ";
         } else if([14564094].includes(warehouseId)){
           sku = "SAMPLE-DG";
+        } else{
+          sku = "SAMPLE";
         }
       }
       this.formData.detail.push({
