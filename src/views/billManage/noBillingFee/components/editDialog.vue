@@ -670,7 +670,7 @@ export default {
         if (val) {
           if (this.type === "edit" || this.type === "detail") {
             this.getDetailById(this.data);
-            this.changeStore(this.data.cusId);
+            this.changeCus(this.data.cusId);
           } else {
             this.reset();
           }
