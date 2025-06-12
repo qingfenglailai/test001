@@ -132,12 +132,3 @@ export function importNewNumber(data) {
     data
   });
 }
-
-// 通知做单
-export function notifyMakeOrder(data) {
-  return request({
-    url: "system/bkd/notice/makeOrder",
-    method: "get",
-    params: data
-  });
-}

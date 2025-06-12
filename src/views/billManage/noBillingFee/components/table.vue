@@ -269,8 +269,7 @@ import importSamplesOrders
   from "@/views/billManage/noBillingFee/components/importSamplesOrders.vue";
 import importNewsOrders
   from "@/views/billManage/noBillingFee/components/importNewsOrders.vue";
-import { systemBkdPage, systemBkdDelete, notifyMakeOrder,newOrderNoUpdateApi,notifyOperateApi } from "@/api/billManage/noBillingFee";
-import _ from "lodash";
+import { systemBkdPage, systemBkdDelete,newOrderNoUpdateApi,notifyOperateApi } from "@/api/billManage/noBillingFee";
 export default {
   name: "Table",
   components: {
@@ -406,7 +405,7 @@ export default {
       this.notifyOrdsModel.show = false;
     },
     handleNotifyOrderSubmit(){
-      // notifyMakeOrder().then(res=>{
+      // notifyOperateApi().then(res=>{
       //   this.$message.success("通知做单成功");
       //   this.notifyOrdsModel.show = false;
       // })
