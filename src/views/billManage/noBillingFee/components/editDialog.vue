@@ -5,7 +5,8 @@
     append-to-body
     :before-close="close"
     v-loading="formLoad"
-    width="1200px">
+    width="1200px"
+  >
     <el-form ref="form" :model="formData" :rules="rules" label-width="100px">
       <div class="section baseinfo">
         <div class="section-title">基础信息</div>
@@ -93,9 +94,13 @@
                 size="small"
                 placeholder="请输入收款金额"
                 :min="0"
-                :disabled="isDetail?true:(formData.costType !== 0)"
+                :disabled="isDetail ? true : formData.costType !== 0"
               ></InputNumber>
-              <el-select size="small" v-model="formData.costCurrency"  :disabled="isDetail">
+              <el-select
+                size="small"
+                v-model="formData.costCurrency"
+                :disabled="isDetail"
+              >
                 <el-option
                   v-for="item in currencyList"
                   :value="item"
@@ -217,7 +222,11 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="收货邮箱" label-width="70px" prop="receiverEmail">
+              <el-form-item
+                label="收货邮箱"
+                label-width="70px"
+                prop="receiverEmail"
+              >
                 <el-input
                   v-model.trim="formData.bkdOrderDetailCommand.receiverEmail"
                   size="small"
@@ -377,7 +386,11 @@
               :show-overflow-tooltip="true"
             >
               <template slot-scope="{ row }">
-                <InputNumber :min="0" v-model="row.demoPrice"  :disabled="isDetail"></InputNumber>
+                <InputNumber
+                  :min="0"
+                  v-model="row.demoPrice"
+                  :disabled="isDetail"
+                ></InputNumber>
               </template>
             </el-table-column>
 
@@ -492,8 +505,15 @@
       </div>
     </el-form>
     <div slot="footer">
-      <el-button type="default" size="mini" @click="close">{{ isDetail?'关闭':'取消' }}</el-button>
-      <el-button type="primary" size="mini" @click="save" v-if="!isDetail" :loading="saveLoading"
+      <el-button type="default" size="mini" @click="close">{{
+        isDetail ? "关闭" : "取消"
+      }}</el-button>
+      <el-button
+        type="primary"
+        size="mini"
+        @click="save"
+        v-if="!isDetail"
+        :loading="saveLoading"
         >确认</el-button
       >
     </div>
@@ -525,7 +545,7 @@ export default {
       type: String,
       default: "add"
     },
-    title:{
+    title: {
       type: String,
       default: "新增不开单费用"
     }
@@ -541,31 +561,31 @@ export default {
         cusId: "",
         storeId: "",
         shippingWarehouseId: "",
-        onlineOrderNumber:  "",
+        onlineOrderNumber: "",
         detail: [
           {
             demoName: "",
             demoNum: "",
             demoPrice: "",
-            height:"",
-            width:"",
-            length:"",
-            sumProductWeight:"",
-            sku:"SAMPLE",
-            declaredPrice: "",
+            height: "",
+            width: "",
+            length: "",
+            sumProductWeight: "",
+            sku: "SAMPLE",
+            declaredPrice: ""
           }
         ],
-        bkdOrderDetailCommand:{
-          adress: '',
-          city: '',
-          country: '',
-          district: '',
-          fullName: '',
-          mobilePhone: '',
-          phone: '',
-          postCode: '',
-          province: '',
-          receiverEmail: '',
+        bkdOrderDetailCommand: {
+          adress: "",
+          city: "",
+          country: "",
+          district: "",
+          fullName: "",
+          mobilePhone: "",
+          phone: "",
+          postCode: "",
+          province: "",
+          receiverEmail: ""
         },
         remark: ""
       },
@@ -627,13 +647,13 @@ export default {
       storeList: [], // 商家对应的店铺列表
       bindCountryList: [], // 过滤国家列表
       countryList: [], // 国家列表
-      defaultCurrencyByCustomer: '', // 新增字段，用于保存客户的默认币种
+      defaultCurrencyByCustomer: "" // 新增字段，用于保存客户的默认币种
     };
   },
   watch: {
     "formData.costType": {
       handler(newVal) {
-        if(this.formData){
+        if (this.formData) {
           if (newVal === 1) {
             this.formData.remark = "自动备注样品单";
           } else if (newVal === 2) {
@@ -645,13 +665,13 @@ export default {
       },
       immediate: true
     },
-    show:{
-      handler(val){
+    show: {
+      handler(val) {
         if (val) {
           if (this.type === "edit" || this.type === "detail") {
             this.getDetailById(this.data);
             this.changeStore(this.data.cusId);
-          }else {
+          } else {
             this.reset();
           }
         }
@@ -659,31 +679,30 @@ export default {
       deep: true,
       immediate: true
     },
-    'formData.shippingWarehouseId': {
+    "formData.shippingWarehouseId": {
       handler(newVal) {
         let sku = "SAMPLE";
-        if([14563783,14563803].includes(newVal)){
+        if ([14563783, 14563803].includes(newVal)) {
           sku = "SAMPLE-HZ";
-        } else if([14564094].includes(newVal)){
+        } else if ([14564094].includes(newVal)) {
           sku = "SAMPLE-DG";
         } else {
           sku = "SAMPLE";
         }
-        if(this.formData){
+        if (this.formData) {
           this.formData.detail.forEach((item, index) => {
-            this.$set(this.formData.detail[index], 'sku', sku);
+            this.$set(this.formData.detail[index], "sku", sku);
           });
         }
-
       },
       immediate: true,
       deep: true
     }
   },
-  computed:{
-    isDetail(){
+  computed: {
+    isDetail() {
       let flag = false;
-      if(this.type === 'detail'){
+      if (this.type === "detail") {
         flag = true;
       }
       return flag;
@@ -695,7 +714,7 @@ export default {
   },
   methods: {
     reset() {
-      this.$nextTick(()=>{
+      this.$nextTick(() => {
         this.$refs.form.resetFields();
         Object.assign(this.formData, {
           costCurrency: "",
@@ -705,43 +724,59 @@ export default {
           cusId: "",
           storeId: "",
           shippingWarehouseId: "",
-          onlineOrderNumber:  "",
+          onlineOrderNumber: "",
           detail: [
             {
               demoName: "",
               demoNum: "",
               demoPrice: "",
-              height:"",
-              width:"",
-              length:"",
-              sumProductWeight:"",
-              sku:"SAMPLE",
-              declaredPrice: "",
+              height: "",
+              width: "",
+              length: "",
+              sumProductWeight: "",
+              sku: "SAMPLE",
+              declaredPrice: ""
             }
           ],
-          bkdOrderDetailCommand:{
-            adress: '',
-            city: '',
-            country: '',
-            district: '',
-            fullName: '',
-            mobilePhone: '',
-            phone: '',
-            postCode: '',
-            province: '',
-            receiverEmail: '',
+          bkdOrderDetailCommand: {
+            adress: "",
+            city: "",
+            country: "",
+            district: "",
+            fullName: "",
+            mobilePhone: "",
+            phone: "",
+            postCode: "",
+            province: "",
+            receiverEmail: ""
           },
           remark: ""
         });
-      })
+      });
     },
     // 获取详情
-    getDetailById(obj){
+    getDetailById(obj) {
       this.formLoad = true;
-      systemBkdDetail(obj.id).then(res=>{
+      systemBkdDetail(obj.id).then(res => {
         this.formLoad = false;
-        Object.assign(this.formData, res.data);
-      })
+        if (!res.data.bkdOrderDetailCommand) {
+          this.formData.bkdOrderDetailCommand = {
+            adress: "",
+              city: "",
+              country: "",
+              district: "",
+              fullName: "",
+              mobilePhone: "",
+              phone: "",
+              postCode: "",
+              province: "",
+              receiverEmail: ""
+          }
+        } else {
+          Object.assign(this.formData, res.data);
+        }
+        
+      });
     },
     getSummaries(param) {
       const { columns, data } = param;
@@ -752,7 +787,7 @@ export default {
       let productWeights = 0;
       data.forEach(v => {
         nums += v.demoNum * 1;
-        demoPrices +=  v.demoPrice * 1;
+        demoPrices += v.demoPrice * 1;
         productWeights += v.sumProductWeight * 1;
         totals += v.demoNum * v.demoPrice;
       });
@@ -778,12 +813,12 @@ export default {
     add() {
       let sku = "SAMPLE";
       const warehouseId = this.formData.shippingWarehouseId;
-      if(warehouseId){
-        if([14563783,14563803].includes(warehouseId)){
+      if (warehouseId) {
+        if ([14563783, 14563803].includes(warehouseId)) {
           sku = "SAMPLE-HZ";
-        } else if([14564094].includes(warehouseId)){
+        } else if ([14564094].includes(warehouseId)) {
           sku = "SAMPLE-DG";
-        } else{
+        } else {
           sku = "SAMPLE";
         }
       }
@@ -791,11 +826,11 @@ export default {
         demoName: "",
         demoNum: "",
         demoPrice: "",
-        height:"",
-        width:"",
-        length:"",
-        sumProductWeight:"",
-        sku:sku,
+        height: "",
+        width: "",
+        length: "",
+        sumProductWeight: "",
+        sku: sku
       });
     },
     listDistinctCode() {
@@ -805,11 +840,11 @@ export default {
     },
     // 选择客户获取对应的绑定店铺列表,
     changeCus(data) {
-      if(!data){
-        return
+      if (!data) {
+        return;
       }
       const params = {
-        customerId : data
+        customerId: data
       };
       getStoreByCustomerIdApi(params).then(res => {
         this.formData.storeId = "";
@@ -818,16 +853,16 @@ export default {
       getDefaultCurrencyByCusApi(params).then(res => {
         this.formData.costCurrency = res.data;
         this.defaultCurrencyByCustomer = res.data;
-      })
+      });
     },
     // 选择店铺获取对应的币种
-    changeStore(data){
+    changeStore(data) {
       const params = {
         storeId: data
       };
-      if(!params.storeId){
+      if (!params.storeId) {
         this.formData.costCurrency = this.defaultCurrencyByCustomer;
-        return
+        return;
       }
       getCurrencyByStoreIdApi(params).then(res => {
         this.formData.costCurrency = res.data;
@@ -844,7 +879,7 @@ export default {
         type: "warning"
       }).then(() => {
         this.formData.detail.splice(index, 1);
-      })
+      });
     },
     // 获取国家
     async getCountry() {
@@ -897,7 +932,7 @@ export default {
           remark,
           storeId,
           shippingWarehouseId,
-          onlineOrderNumber,
+          onlineOrderNumber
         };
         if (costType !== 0) {
           // 验证detail
@@ -921,7 +956,6 @@ export default {
         if (this.type === "edit") {
           params.id = id;
         }
-        console.log("确认的参数", params);
         // 发送请求
         this.saveLoading = true;
         handler(params)
