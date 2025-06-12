@@ -626,7 +626,8 @@ export default {
       maxHeight: 400,
       storeList: [], // 商家对应的店铺列表
       bindCountryList: [], // 过滤国家列表
-      countryList: [] // 国家列表
+      countryList: [], // 国家列表
+      defaultCurrencyByCustomer: '', // 新增字段，用于保存客户的默认币种
     };
   },
   watch: {
@@ -649,6 +650,7 @@ export default {
         if (val) {
           if (this.type === "edit" || this.type === "detail") {
             this.getDetailById(this.data);
+            this.changeStore(this.data.cusId);
           }else {
             this.reset();
           }
@@ -813,6 +815,7 @@ export default {
       });
       getDefaultCurrencyByCusApi(params).then(res => {
         this.formData.costCurrency = res.data;
+        this.defaultCurrencyByCustomer = res.data; 
       })
     },
     // 选择店铺获取对应的币种
@@ -821,6 +824,7 @@ export default {
         storeId: data
       };
       if(!params.storeId){
+        this.formData.costCurrency = this.defaultCurrencyByCustomer;
         return
       }
       getCurrencyByStoreIdApi(params).then(res => {
