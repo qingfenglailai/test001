@@ -1,9 +1,10 @@
 <template>
   <el-dialog
-    :title="type === 'edit' ? '编辑不开单费用' : '新增不开单费用'"
+    :title="title"
     :visible="show"
     append-to-body
     :before-close="close"
+    v-loading="formLoad"
     width="1200px">
     <el-form ref="form" :model="formData" :rules="rules" label-width="100px">
       <div class="section baseinfo">
@@ -18,6 +19,7 @@
                 placeholder="请选择客户"
                 filterable
                 clearable
+                :disabled="isDetail"
                 @change="changeCus"
               >
                 <el-option
@@ -49,6 +51,7 @@
               v-model="formData.storeId"
               placeholder="请选择店铺"
               filterable
+              :disabled="isDetail"
               clearable
               @change="changeStore"
             >
@@ -61,7 +64,7 @@
             </el-select>
           </el-form-item>
           <el-form-item label="费用类型" prop="costType">
-            <el-radio-group v-model="formData.costType">
+            <el-radio-group v-model="formData.costType" :disabled="isDetail">
               <el-radio :label="0">其他费用</el-radio>
               <el-radio :label="1">样品单</el-radio>
               <el-radio :label="2">手工订单</el-radio>
@@ -75,6 +78,7 @@
             <el-input
               v-model.trim="formData.costName"
               size="small"
+              :readonly="isDetail"
               placeholder="请输入英文费用名称"
             ></el-input>
           </el-form-item>
@@ -89,9 +93,9 @@
                 size="small"
                 placeholder="请输入收款金额"
                 :min="0"
-                :disabled="formData.costType !== 0"
+                :disabled="isDetail?true:(formData.costType !== 0)"
               ></InputNumber>
-              <el-select size="small" v-model="formData.costCurrency">
+              <el-select size="small" v-model="formData.costCurrency"  :disabled="isDetail">
                 <el-option
                   v-for="item in currencyList"
                   :value="item"
@@ -110,6 +114,7 @@
                   v-model="formData.shippingWarehouseId"
                   placeholder="请选择发货仓库"
                   filterable
+                  :disabled="isDetail"
                   clearable
                 >
                   <el-option
@@ -127,6 +132,7 @@
                   size="small"
                   v-model="formData.costCurrency"
                   placeholder="请选择"
+                  :disabled="isDetail"
                 >
                   <el-option
                     v-for="item in currencyList"
@@ -147,6 +153,7 @@
               v-model.trim="formData.onlineOrderNumber"
               placeholder="请输入线上单号"
               size="small"
+              :readonly="isDetail"
               clearable
             ></el-input>
           </el-form-item>
@@ -155,6 +162,7 @@
               v-model.trim="formData.remark"
               placeholder="请输入"
               type="textarea"
+              :readonly="isDetail"
               :rows="5"
             ></el-input>
           </el-form-item>
@@ -168,6 +176,7 @@
               v-model.trim="formData.bkdOrderDetailCommand.fullName"
               size="small"
               placeholder="请输入"
+              :readonly="isDetail"
               clearable
             ></el-input>
           </el-form-item>
@@ -177,6 +186,7 @@
                 <el-input
                   v-model.trim="formData.bkdOrderDetailCommand.mobilePhone"
                   size="small"
+                  :readonly="isDetail"
                   placeholder="请输入"
                   clearable
                 ></el-input>
@@ -187,6 +197,7 @@
                 <el-input
                   v-model.trim="formData.bkdOrderDetailCommand.phone"
                   size="small"
+                  :readonly="isDetail"
                   placeholder="请输入"
                   clearable
                 ></el-input>
@@ -199,6 +210,7 @@
                 <el-input
                   v-model.trim="formData.bkdOrderDetailCommand.postCode"
                   size="small"
+                  :readonly="isDetail"
                   placeholder="请输入"
                   clearable
                 ></el-input>
@@ -209,6 +221,7 @@
                 <el-input
                   v-model.trim="formData.bkdOrderDetailCommand.receiverEmail"
                   size="small"
+                  :readonly="isDetail"
                   placeholder="请输入"
                   clearable
                 ></el-input>
@@ -222,6 +235,7 @@
                   v-model="formData.bkdOrderDetailCommand.country"
                   placeholder="请选择国家"
                   size="small"
+                  :disabled="isDetail"
                   :filter-method="countryDataFilter"
                   clearable
                   collapse-tags
@@ -247,6 +261,7 @@
                 <el-input
                   v-model.trim="formData.bkdOrderDetailCommand.province"
                   size="small"
+                  :readonly="isDetail"
                   placeholder="请输入"
                   clearable
                 ></el-input>
@@ -257,6 +272,7 @@
                 <el-input
                   v-model.trim="formData.bkdOrderDetailCommand.city"
                   size="small"
+                  :readonly="isDetail"
                   placeholder="请输入"
                   clearable
                 ></el-input>
@@ -267,6 +283,7 @@
                 <el-input
                   v-model.trim="formData.bkdOrderDetailCommand.district"
                   size="small"
+                  :readonly="isDetail"
                   placeholder="请输入"
                   clearable
                 ></el-input>
@@ -278,6 +295,7 @@
               v-model.trim="formData.bkdOrderDetailCommand.adress"
               placeholder="请输入"
               type="textarea"
+              :readonly="isDetail"
               :rows="3"
             ></el-input>
           </el-form-item>
@@ -286,7 +304,7 @@
       <div class="section" v-if="formData.costType !== 0">
         <div class="section-title">样品明细</div>
         <div class="section-content">
-          <div class="btns-bar">
+          <div class="btns-bar" v-if="!isDetail">
             <el-button type="primary" size="mini" @click="add" plain
               >添加样品</el-button
             >
@@ -313,6 +331,7 @@
               <template slot-scope="{ row }">
                 <el-input
                   size="small"
+                  :readonly="isDetail"
                   placeholder="请输入"
                   v-model.trim="row.sku"
                 ></el-input>
@@ -328,6 +347,7 @@
               <template slot-scope="{ row }">
                 <el-input
                   size="small"
+                  :readonly="isDetail"
                   placeholder="请输入英文名称"
                   v-model.trim="row.demoName"
                 ></el-input>
@@ -344,6 +364,7 @@
                 <InputNumber
                   :min="0"
                   :decimalLength="0"
+                  :disabled="isDetail"
                   v-model="row.demoNum"
                 ></InputNumber>
               </template>
@@ -356,7 +377,7 @@
               :show-overflow-tooltip="true"
             >
               <template slot-scope="{ row }">
-                <InputNumber :min="0" v-model="row.demoPrice"></InputNumber>
+                <InputNumber :min="0" v-model="row.demoPrice"  :disabled="isDetail"></InputNumber>
               </template>
             </el-table-column>
 
@@ -381,6 +402,7 @@
               <template slot-scope="{ row }">
                 <InputNumber
                   :decimalLength="3"
+                  :disabled="isDetail"
                   v-model="row.sumProductWeight"
                 ></InputNumber>
               </template>
@@ -396,6 +418,7 @@
                 <el-input
                   size="small"
                   placeholder="请输入"
+                  :readonly="isDetail"
                   v-model.trim="row.declaredPrice"
                 ></el-input>
               </template>
@@ -410,6 +433,7 @@
               <template slot-scope="{ row }">
                 <InputNumber
                   :decimalLength="2"
+                  :disabled="isDetail"
                   v-model="row.length"
                 ></InputNumber>
               </template>
@@ -424,6 +448,7 @@
               <template slot-scope="{ row }">
                 <InputNumber
                   :decimalLength="2"
+                  :disabled="isDetail"
                   v-model="row.width"
                 ></InputNumber>
               </template>
@@ -438,6 +463,7 @@
               <template slot-scope="{ row }">
                 <InputNumber
                   :decimalLength="2"
+                  :disabled="isDetail"
                   v-model="row.height"
                 ></InputNumber>
               </template>
@@ -455,6 +481,7 @@
                   size="mini"
                   type="text"
                   icon="el-icon-delete"
+                  :disabled="isDetail"
                   @click="remove(scope.$index)"
                   >删除</el-button
                 >
@@ -465,8 +492,8 @@
       </div>
     </el-form>
     <div slot="footer">
-      <el-button type="default" size="mini" @click="close">取消</el-button>
-      <el-button type="primary" size="mini" @click="save" :loading="saveLoading"
+      <el-button type="default" size="mini" @click="close">{{ isDetail?'关闭':'取消' }}</el-button>
+      <el-button type="primary" size="mini" @click="save" v-if="!isDetail" :loading="saveLoading"
         >确认</el-button
       >
     </div>
@@ -479,7 +506,8 @@ import {
   systemBkdAdd,
   getStoreByCustomerIdApi,
   getCurrencyByStoreIdApi,
-  getDefaultCurrencyByCusApi
+  getDefaultCurrencyByCusApi,
+  systemBkdDetail
 } from "@/api/billManage/noBillingFee";
 import { listCountry } from "@/api/product/country";
 import InputNumber from "@/components/InputNumber";
@@ -496,10 +524,15 @@ export default {
     type: {
       type: String,
       default: "add"
+    },
+    title:{
+      type: String,
+      default: "新增不开单费用"
     }
   },
   data() {
     return {
+      formLoad: false,
       formData: {
         costCurrency: "",
         costFee: "",
@@ -614,8 +647,8 @@ export default {
     show:{
       handler(val){
         if (val) {
-          if (this.type === "edit") {
-            Object.assign(this.formData, this.data);
+          if (this.type === "edit" || this.type === "detail") {
+            this.getDetailById(this.data);
           }else {
             this.reset();
           }
@@ -643,6 +676,15 @@ export default {
       },
       immediate: true,
       deep: true
+    }
+  },
+  computed:{
+    isDetail(){
+      let flag = false;
+      if(this.type === 'detail'){
+        flag = true;
+      }
+      return flag;
     }
   },
   created() {
@@ -689,6 +731,14 @@ export default {
           },
           remark: ""
         });
+      })
+    },
+    // 获取详情
+    getDetailById(obj){
+      this.formLoad = true;
+      systemBkdDetail(obj.id).then(res=>{
+        this.formLoad = false;
+        Object.assign(this.formData, res.data);
       })
     },
     getSummaries(param) {

@@ -217,7 +217,7 @@
         fixed="right"
       >
         <template slot-scope="{ row }">
-          <el-button v-if="row.costStatus === 1" size="small" type="text" @click="look(row.id)">查看</el-button>
+          <el-button v-if="row.costStatus === 1" size="small" type="text" @click="getDetailByItem(row)">查看</el-button>
           <template v-if="row.costStatus === 0">
               <el-button size="small" type="text" @click="edit('edit', row)">编辑</el-button>
               <el-button style="width: 60px;" size="small" type="text" @click="notifyOperate(row.id)">{{row.notice ? '已通知做单':'通知做单'}}</el-button>
@@ -239,6 +239,7 @@
       :type="editDialogData.type"
       :customerList="customerList"
       :warehouseList="warehouseList"
+      :title="editDialogData.title"
       @save="search"
     ></EditDialog>
 
@@ -294,7 +295,8 @@ export default {
 
       editDialogData: {
         show: false,
-        data: null
+        data: null,
+        title: '新增不开单费用',
       },
       selected: [],
       impSamOrdsModel:{
@@ -380,7 +382,8 @@ export default {
       this.editDialogData = {
         show: true,
         type,
-        data: type === "edit" ? data : {}
+        data: type === "edit" ? data : {},
+        title: type === "edit" ? '编辑不开单费用' : '新增不开单费用'
       };
     },
     paginationChange() {
@@ -436,6 +439,15 @@ export default {
         this.$message.success("通知成功");
         this.search();
       });
+    },
+    // 查看详情
+    getDetailByItem(rowItem){
+      this.editDialogData = {
+        show: true,
+        type: 'detail',
+        data: rowItem,
+        title: '查看不开单费用详情'
+      };
     }
   }
 };
