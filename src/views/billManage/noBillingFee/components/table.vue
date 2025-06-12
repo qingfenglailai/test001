@@ -270,6 +270,7 @@ import importSamplesOrders
 import importNewsOrders
   from "@/views/billManage/noBillingFee/components/importNewsOrders.vue";
 import { systemBkdPage, systemBkdDelete,newOrderNoUpdateApi,notifyOperateApi } from "@/api/billManage/noBillingFee";
+// import _ from "lodash";
 export default {
   name: "Table",
   components: {
@@ -375,11 +376,11 @@ export default {
     handleSelectionChange(selection) {
       this.selected = selection;
     },
-    edit(type = "edit", data) {
+    edit(type, data) {
       this.editDialogData = {
         show: true,
         type,
-        data: type === "edit" ? data : null
+        data: type === "edit" ? data : {}
       };
     },
     paginationChange() {

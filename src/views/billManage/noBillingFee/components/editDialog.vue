@@ -520,7 +520,6 @@ export default {
             length:"",
             sumProductWeight:"",
             sku:"",
-            height:"",
             declaredPrice: "",
           }
         ],
@@ -538,7 +537,6 @@ export default {
         },
         remark: ""
       },
-      cloneFormData: null,
       rules: {
         cusId: [{ required: true, message: "请选择客户", trigger: "change" }],
         // costName: [
@@ -551,7 +549,8 @@ export default {
         //   { validator: this.validatePassCostFee, trigger: "change" }
         // ]
         costName: [
-          { 
+          {
+            required: true,
             validator: (rule, value, callback) => {
               if (this.formData.costType === 0) {
                 if (!value) {
@@ -564,12 +563,13 @@ export default {
               } else {
                 callback();
               }
-            }, 
-            trigger: "blur" 
+            },
+            trigger: "blur"
           }
         ],
         costFee: [
-          { 
+          {
+            required: true,
             validator: (rule, value, callback) => {
               if (this.formData.costType === 0) {
                 if (!value && value !== 0) {
@@ -584,8 +584,8 @@ export default {
               } else {
                 callback();
               }
-            }, 
-            trigger: "change" 
+            },
+            trigger: "change"
           }
         ]
       },
@@ -600,28 +600,30 @@ export default {
   watch: {
     "formData.costType": {
       handler(newVal) {
-        if (newVal === 1) {
-          this.formData.remark = "自动备注样品单";
-        } else if (newVal === 2) {
-          this.formData.remark = "自动备注手工订单";
-        } else {
-          this.formData.remark = "";
+        if(this.formData){
+          if (newVal === 1) {
+            this.formData.remark = "自动备注样品单";
+          } else if (newVal === 2) {
+            this.formData.remark = "自动备注手工订单";
+          } else {
+            this.formData.remark = "";
+          }
         }
       },
       immediate: true
     },
-    show(val) {
-      if (val) {
-        this.$refs.form && this.$refs.form.resetFields();
-        if (this.type === "edit") {
-          this.formData = {
-            ...this.formData,
-            ...this.data
-          };
+    show:{
+      handler(val){
+        if (val) {
+          if (this.type === "edit") {
+            Object.assign(this.formData, this.data);
+          }else {
+            this.reset();
+          }
         }
-      } else {
-        this.reset();
-      }
+      },
+      deep: true,
+      immediate: true
     },
     'formData.shippingWarehouseId': {
       handler(newVal) {
@@ -633,9 +635,12 @@ export default {
         } else {
           sku = "SAMPLE";
         }
-        this.formData.detail.forEach((item, index) => {
-          this.$set(this.formData.detail[index], 'sku', sku);
-        });
+        if(this.formData){
+          this.formData.detail.forEach((item, index) => {
+            this.$set(this.formData.detail[index], 'sku', sku);
+          });
+        }
+
       },
       immediate: true,
       deep: true
@@ -644,16 +649,51 @@ export default {
   created() {
     this.listDistinctCode();
     this.getCountry();
-    this.cloneFormData = _.cloneDeep(this.formData);
   },
-  mounted() {},
   methods: {
     reset() {
-      this.formData = _.cloneDeep(this.cloneFormData);
+      this.$nextTick(()=>{
+        this.$refs.form.resetFields();
+        Object.assign(this.formData, {
+          costCurrency: "",
+          costFee: "",
+          costName: "",
+          costType: 0,
+          cusId: "",
+          storeId: "",
+          shippingWarehouseId: "",
+          onlineOrderNumber:  "",
+          detail: [
+            {
+              demoName: "",
+              demoNum: "",
+              demoPrice: "",
+              height:"",
+              width:"",
+              length:"",
+              sumProductWeight:"",
+              sku:"",
+              declaredPrice: "",
+            }
+          ],
+          bkdOrderDetailCommand:{
+            adress: '',
+            city: '',
+            country: '',
+            district: '',
+            fullName: '',
+            mobilePhone: '',
+            phone: '',
+            postCode: '',
+            province: '',
+            receiverEmail: '',
+          },
+          remark: ""
+        });
+      })
     },
     getSummaries(param) {
       const { columns, data } = param;
-      console.log(columns, data);
       const sums = [];
       let nums = 0;
       let totals = 0;
@@ -703,7 +743,6 @@ export default {
         length:"",
         sumProductWeight:"",
         sku:sku,
-        height:"",
       });
     },
     listDistinctCode() {
@@ -713,8 +752,11 @@ export default {
     },
     // 选择客户获取对应的绑定店铺列表,
     changeCus(data) {
-      const params = { 
-        customerId : data 
+      if(!data){
+        return
+      }
+      const params = {
+        customerId : data
       };
       getStoreByCustomerIdApi(params).then(res => {
         this.formData.storeId = "";
@@ -727,10 +769,10 @@ export default {
     // 选择店铺获取对应的币种
     changeStore(data){
       const params = {
-        storeId: data 
+        storeId: data
       };
       if(!params.storeId){
-        return 
+        return
       }
       getCurrencyByStoreIdApi(params).then(res => {
         this.formData.costCurrency = res.data;
@@ -839,6 +881,7 @@ export default {
       });
     },
     close() {
+      this.reset();
       this.$emit("update:show", false);
     }
   }
