@@ -78,3 +78,47 @@ export function getWarehouseListApi() {
     method: "get"
   });
 }
+
+// 导入样品手工单 excel模板
+export function downloadTemplateBkdMb() {
+  return request({
+    url: "system/bkd/down/Template",
+    method: "get",
+    responseType: "blob"
+  });
+}
+// 导入样品或者手工单
+export function importSampleOrManualOrder(data) {
+  return request({
+    url: "system/bkd/import/order",
+    method: "post",
+    data
+  });
+}
+
+// 导入新单号 模板
+export function downloadNewNumberTemplate() {
+  return request({
+    url: "system/bkd/down/orderNoTemplate",
+    method: "get",
+    responseType: "blob"
+  });
+}
+
+// 导入新单号
+export function importNewNumber(data) {
+  return request({
+    url: "system/bkd/import/newOrderNo",
+    method: "post",
+    data
+  });
+}
+
+// 通知做单
+export function notifyMakeOrder(data) {
+  return request({
+    url: "system/bkd/notice/makeOrder",
+    method: "get",
+    params: data
+  });
+}

@@ -207,17 +207,41 @@
       :warehouseList="warehouseList"
       @save="search"
     ></EditDialog>
+
+  <!-- 导入样品或者手工单 弹框-->
+    <importSamplesOrders :show.sync="impSamOrdsModel.show"></importSamplesOrders>
+  <!--导入新单号 弹框-->
+    <importNewsOrders :show.sync="impNewOrdsModel.show"></importNewsOrders>
+    <!--  通知做单-->
+    <el-dialog
+      title="通知做单"
+      :visible.sync="notifyOrdsModel.show"
+      width="35%"
+      :before-close="handleNotifyOrderClose">
+      <div class="notifybox">
+        <p class="notifybox-p">已经自动过滤 <span class="notifybox-p-num">{{ notifyOrdsModel.count }}</span> 条不满足条件单的单据，确定要继续通知操作做单吗？</p>
+      </div>
+      <span slot="footer" class="dialog-footer">
+    <el-button @click="handleNotifyOrderClose">取 消</el-button>
+    <el-button type="primary" @click="handleNotifyOrderSubmit">确 定</el-button>
+  </span>
+    </el-dialog>
   </div>
 </template>
 <script>
 import EditDialog from "./editDialog";
-
-import { systemBkdPage, systemBkdDelete } from "@/api/billManage/noBillingFee";
+import importSamplesOrders
+  from "@/views/billManage/noBillingFee/components/importSamplesOrders.vue";
+import importNewsOrders
+  from "@/views/billManage/noBillingFee/components/importNewsOrders.vue";
+import { systemBkdPage, systemBkdDelete, notifyMakeOrder } from "@/api/billManage/noBillingFee";
 import _ from "lodash";
 export default {
   name: "Table",
   components: {
-    EditDialog
+    EditDialog,
+    importSamplesOrders,
+    importNewsOrders,
   },
   data() {
     return {
@@ -236,7 +260,20 @@ export default {
         show: false,
         data: null
       },
-      selected: []
+      selected: [],
+      impSamOrdsModel:{
+        show: false,
+        form: {}
+      }, // 导入样品或者手工单 model弹框
+      impNewOrdsModel:{
+        show: false,
+        form: {}
+      }, //导入新单号 model弹框
+      notifyOrdsModel:{
+        show: false,
+        form: {},
+        count: 0, // 过滤数
+      }, // 通知订单组 model弹框
     };
   },
   props: {
@@ -315,19 +352,30 @@ export default {
     },
     // 导入样品或者手工单
     importSamplesOrHandmad(){
-      console.log('导入样品或者手工单');
-      
+      this.impSamOrdsModel.show = true
+
     },
     // 通知订单组做单
     notifyOrder(){
-      console.log('通知订单组做单');
+     this.notifyOrdsModel.show = true;
 
     },
     // 导入新订单号
     importNewOrder(){
-      console.log('导入新订单号');
-      
-    }
+     this.impNewOrdsModel.show = true;
+
+    },
+    // 通知做单弹框关闭和提交
+    handleNotifyOrderClose(){
+      this.notifyOrdsModel.show = false;
+    },
+    handleNotifyOrderSubmit(){
+      // notifyMakeOrder().then(res=>{
+      //   this.$message.success("通知做单成功");
+      //   this.notifyOrdsModel.show = false;
+      // })
+
+    },
 
   }
 };
@@ -401,5 +449,15 @@ export default {
 .show-more {
   display: block;
   margin: -20px auto 0;
+}
+.notifybox{
+  .notifybox-p{
+    margin-bottom: 6px;
+  }
+  .notifybox-p-num{
+    font-size: 15px;
+    font-weight: bold;
+    color: #409eff;
+  }
 }
 </style>
