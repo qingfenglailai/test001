@@ -9,7 +9,7 @@
     width="800px"
   >
     <div class="tips">
-      注意：请通过下载指定excel模板《<el-link type="primary" @click="handleExcelOutEx">下载导入模板</el-link>》导入
+      注意：请通过下载指定excel模板《<el-link type="primary" @click="handleExcelOutEx"  style="vertical-align: baseline;">下载导入模板</el-link>》导入
     </div>
     <el-form
       ref="form"
@@ -18,7 +18,7 @@
       label-width="80px"
       class="form"
     >
-      <el-form-item label="上传文件" prop="title">
+      <el-form-item label="上传文件" prop="title" style="padding-top: 14px;margin-bottom: -10px;">
         <el-upload
           ref="upload"
           action=""
