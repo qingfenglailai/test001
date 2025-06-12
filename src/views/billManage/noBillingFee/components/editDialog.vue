@@ -817,7 +817,7 @@ export default {
       });
       getDefaultCurrencyByCusApi(params).then(res => {
         this.formData.costCurrency = res.data;
-        this.defaultCurrencyByCustomer = res.data; 
+        this.defaultCurrencyByCustomer = res.data;
       })
     },
     // 选择店铺获取对应的币种
