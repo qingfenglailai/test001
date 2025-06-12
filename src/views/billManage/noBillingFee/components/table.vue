@@ -422,7 +422,7 @@ export default {
       this.notifyOrdsModel.count = 0;
     },
     handleNotifyOrderSubmit(){
-      let filterArr = this.selected.filter(item=>item.costType == 0);
+      let filterArr = this.selected.filter(item=>item.costType !== 0);
       let ids = filterArr.map(item=>item.id);
       notifyOperateApi({
         bkdIds: ids
