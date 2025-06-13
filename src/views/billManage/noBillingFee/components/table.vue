@@ -252,8 +252,9 @@
       title="通知做单"
       :visible.sync="notifyOrdsModel.show"
       width="35%"
+      :close-on-click-modal="!notifyOrdsModel.loading"
       :before-close="handleNotifyOrderClose">
-      <div class="notifybox">
+      <div class="notifybox" >
         <p class="notifybox-p">
           <span v-if="notifyOrdsModel.count > 0">
             已自动过滤
@@ -263,8 +264,8 @@
          确定要通知操作做单吗？</p>
       </div>
       <span slot="footer" class="dialog-footer">
-    <el-button size="small" @click="handleNotifyOrderClose">取 消</el-button>
-    <el-button  size="small" type="primary" @click="handleNotifyOrderSubmit">确 定</el-button>
+    <el-button size="small" @click="handleNotifyOrderClose" :disabled="notifyOrdsModel.loading">取 消</el-button>
+    <el-button  size="small" type="primary" :loading="notifyOrdsModel.loading" @click="handleNotifyOrderSubmit">确 定</el-button>
   </span>
     </el-dialog>
   </div>
@@ -317,6 +318,7 @@ export default {
         show: false,
         form: {},
         count: 0, // 过滤数
+        loading: false,
       }, // 通知订单组 model弹框
     };
   },
@@ -424,9 +426,11 @@ export default {
     handleNotifyOrderSubmit(){
       let filterArr = this.selected.filter(item=>item.costType !== 0);
       let ids = filterArr.map(item=>item.id);
+      this.notifyOrdsModel.loading = true;
       notifyOperateApi({
         bkdIds: ids
       }).then(res => {
+        this.notifyOrdsModel.loading = false;
         this.handleNotifyOrderClose();
         this.$message.success("通知成功");
         this.search();
