@@ -43,7 +43,8 @@ export default {
       });
     },
     search(searchParams = {}) {
-      this.$refs.table.handQuery(searchParams);
+      this.$refs.table.paginationData.page = 1;
+      this.$refs.table.search(searchParams);
     }
   }
 };
