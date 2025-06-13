@@ -1,8 +1,11 @@
 <template>
   <el-input
     type="number"
+    :size="size"
     v-model="value2"
-      @blur="hanleInput"
+    @blur="hanleInput"
+    :disabled="disabled"
+    :readonly="readonly"
     @input="handleKeyboardInput"
     :min="min"
   >
@@ -26,11 +29,23 @@ export default {
       type: Number,
       default: 0
     },
+    size: {
+      type: String,
+      default: "small"
+    },
     // 数字类型
     numberType:{
       type: String,
       default: ''
-    }
+    },
+    disabled:{
+      type: Boolean,
+      default: false
+    },
+    readonly:{
+      type: Boolean,
+      default: false
+    },
   },
   watch: {
     value: {

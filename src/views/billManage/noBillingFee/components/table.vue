@@ -4,6 +4,15 @@
       <el-button type="primary" size="mini" @click="edit('add')"
         >新增不开单费用</el-button
       >
+      <el-button type="primary" size="mini" @click="importSamplesOrHandmad"
+        >导入样品或者手工单</el-button
+      >
+      <el-button type="primary" size="mini" @click="notifyOrder"
+        >通知订单组做单</el-button
+      >
+      <el-button type="primary" size="mini" @click="importNewOrder"
+        >导入新订单号</el-button
+      >
     </div>
     <el-tabs v-model="costStatus" @tab-click="costStatusChange">
       <el-tab-pane label="全部" name="-1"></el-tab-pane>
@@ -29,12 +38,14 @@
       <el-table-column
         label="客户"
         prop="cusName"
-        min-width="120px"
+        width="130px"
+        align="center"
         show-overflow-tooltip
       >
       </el-table-column>
       <el-table-column
         label="费用类型"
+        align="center"
         prop="costTypeText"
         min-width="120px"
         show-overflow-tooltip
@@ -42,6 +53,7 @@
       </el-table-column>
       <el-table-column
         label="费用名称"
+        align="center"
         prop="costName"
         min-width="140px"
         show-overflow-tooltip
@@ -49,6 +61,7 @@
       </el-table-column>
       <el-table-column
         label="币种"
+        align="center"
         prop="costCurrency"
         min-width="120px"
         show-overflow-tooltip
@@ -57,7 +70,7 @@
       <el-table-column
         label="收款金额"
         prop="costFee"
-        min-width="140px"
+        min-width="120px"
         show-overflow-tooltip
       >
         <template slot-scope="{ row }">
@@ -66,7 +79,7 @@
             placement="bottom"
             width="520"
             trigger="click"
-            v-if="row.costType === 1"
+            v-if="row.costType !== 0"
           >
             <!-- <el-table :data="row.detail" size="mini">
               <el-table-column
@@ -105,16 +118,19 @@
             </el-table> -->
             <table class="detail-table">
               <tr>
+                <th width="200">SKU编码</th>
                 <th width="200">样品名称</th>
-                <th width="100">单价</th>
-                <th width="100">数量</th>
-                <th width="100">总金额</th>
+                <th width="200">总金额</th>
+                <th width="200">总重量</th>
+                <th width="200">申报金额</th>
               </tr>
               <tr v-for="(item, i) in row.detail" :key="i">
+                <td>{{ item.sku }}</td>
                 <td>{{ item.demoName }}</td>
-                <td>{{ item.demoPrice }}</td>
-                <td>{{ item.demoNum }}</td>
                 <td>{{ (item.demoNum * item.demoPrice).toFixed(2) }}</td>
+                <td>{{ item.sumProductWeight }}</td>
+                <td>{{ item.declaredPrice }}</td>
+
               </tr>
             </table>
             <el-button slot="reference" type="text" size="mini"
@@ -124,7 +140,37 @@
         </template>
       </el-table-column>
       <el-table-column
+        label="新订单号"
+        prop="newOrderNo"
+        min-width="140px"
+        align="center"
+        show-overflow-tooltip
+      >
+
+      <template slot="header" slot-scope="scope">
+          <span>新订单号</span>
+          <el-tooltip placement="top">
+            <div slot="content">
+              双击单元格可编辑新订单号
+            </div>
+            <i
+            class="el-icon-question"
+            style="cursor: pointer;color: #909399;margin-left: 5px;"
+            ></i>
+          </el-tooltip>
+        </template>
+      <template slot-scope="{ row }">
+        <editableCell
+            v-if="row.costType !== 0"
+            :inputValue="row.newOrderNo"
+            @hdBlur="handleChBlur($event, row)"
+          ></editableCell>
+          <span v-else>--</span>
+      </template>
+      </el-table-column>
+      <el-table-column
         label="备注"
+        align="center"
         prop="remark"
         min-width="140px"
         show-overflow-tooltip
@@ -132,6 +178,7 @@
       </el-table-column>
       <el-table-column
         label="创建人"
+        align="center"
         prop="gmtCreateName"
         min-width="120px"
         show-overflow-tooltip
@@ -167,18 +214,29 @@
       </el-table-column>
 
       <el-table-column
-        label="操作"
-        align="center"
-        width="160px"
-        fixed="right"
+        label="订单员/通知时间"
+        prop="gmtBalance"
+        min-width="160px"
         show-overflow-tooltip
       >
+      <template slot-scope="{ row }">
+        <span>{{row.orderOperator}}</span><br/>
+        <span>{{row.noticeTime}}</span>
+      </template>
+      </el-table-column>
+
+      <el-table-column
+        label="操作"
+        align="center"
+        width="180px"
+        fixed="right"
+      >
         <template slot-scope="{ row }">
+          <el-button v-if="row.costStatus === 1" size="small" type="text" @click="getDetailByItem(row)">查看</el-button>
           <template v-if="row.costStatus === 0">
-            <div>
-              <el-button type="text" @click="edit('edit', row)">编辑</el-button>
-              <el-button type="text" @click="remove(row.id)">删除</el-button>
-            </div>
+              <el-button size="small" type="text" @click="edit('edit', row)">编辑</el-button>
+              <el-button v-if="row.costType !== 0" style="width: 60px;" size="small" type="text" @click="notifyOperate(row.id)">{{row.notice ? '已通知做单':'通知做单'}}</el-button>
+              <el-button size="small" type="text" @click="remove(row.id)">删除</el-button>
           </template>
         </template>
       </el-table-column>
@@ -195,19 +253,54 @@
       :data="editDialogData.data"
       :type="editDialogData.type"
       :customerList="customerList"
-      @save="search"
+      :warehouseList="warehouseList"
+      :title="editDialogData.title"
+      @save="handQuery"
     ></EditDialog>
+
+  <!-- 导入样品或者手工单 弹框-->
+    <importSamplesOrders :show.sync="impSamOrdsModel.show"></importSamplesOrders>
+  <!--导入新单号 弹框-->
+    <importNewsOrders :show.sync="impNewOrdsModel.show"></importNewsOrders>
+    <!--  通知做单-->
+    <el-dialog
+      title="通知做单"
+      :visible.sync="notifyOrdsModel.show"
+      width="35%"
+      :close-on-click-modal="!notifyOrdsModel.loading"
+      :before-close="handleNotifyOrderClose">
+      <div class="notifybox" >
+        <p class="notifybox-p">
+          <span v-if="notifyOrdsModel.count > 0">
+            已自动过滤
+          <span class="notifybox-p-num" >{{ notifyOrdsModel.count }} </span>
+            条不满足条件单的单据，
+          </span>
+         确定要通知操作做单吗？</p>
+      </div>
+      <span slot="footer" class="dialog-footer">
+    <el-button size="small" @click="handleNotifyOrderClose" :disabled="notifyOrdsModel.loading">取 消</el-button>
+    <el-button  size="small" type="primary" :loading="notifyOrdsModel.loading" @click="handleNotifyOrderSubmit">确 定</el-button>
+  </span>
+    </el-dialog>
   </div>
 </template>
 <script>
 import EditDialog from "./editDialog";
-
-import { systemBkdPage, systemBkdDelete } from "@/api/billManage/noBillingFee";
-import _ from "lodash";
+import editableCell from "@/components/PageComponents/editableCell.vue";
+import importSamplesOrders
+  from "@/views/billManage/noBillingFee/components/importSamplesOrders.vue";
+import importNewsOrders
+  from "@/views/billManage/noBillingFee/components/importNewsOrders.vue";
+import { systemBkdPage, systemBkdDelete,newOrderNoUpdateApi,notifyOperateApi } from "@/api/billManage/noBillingFee";
+// import _ from "lodash";
 export default {
   name: "Table",
   components: {
-    EditDialog
+    EditDialog,
+    importSamplesOrders,
+    importNewsOrders,
+    editableCell,
   },
   data() {
     return {
@@ -224,13 +317,29 @@ export default {
 
       editDialogData: {
         show: false,
-        data: null
+        data: null,
+        title: '新增不开单费用',
       },
-      selected: []
+      selected: [],
+      impSamOrdsModel:{
+        show: false,
+        form: {}
+      }, // 导入样品或者手工单 model弹框
+      impNewOrdsModel:{
+        show: false,
+        form: {}
+      }, //导入新单号 model弹框
+      notifyOrdsModel:{
+        show: false,
+        form: {},
+        count: 0, // 过滤数
+        loading: false,
+      }, // 通知订单组 model弹框
     };
   },
   props: {
-    customerList: Array
+    customerList: Array,
+    warehouseList: Array,
   },
   methods: {
     remove(id) {
@@ -245,7 +354,7 @@ export default {
               type: "success",
               message: "已删除!"
             });
-            this.search();
+            this.handQuery();
           });
         })
         .catch(() => {
@@ -256,7 +365,7 @@ export default {
         });
     },
     costStatusChange() {
-      this.search();
+      this.handQuery();
     },
     search(params) {
       if (params) {
@@ -275,7 +384,7 @@ export default {
       systemBkdPage(data)
         .then(res => {
           const costStatusMap = { 0: "待入账", 1: "已入账" };
-          const costTypeMap = { 0: "其他费用", 1: "样品" };
+          const costTypeMap = { 0: "其他费用", 1: "样品单", 2:'手工订单' };
           this.tableData = res.data.records.map(v => {
             return {
               ...v,
@@ -289,19 +398,98 @@ export default {
           this.tableLoading = false;
         });
     },
+    handQuery() {
+      this.paginationData.page = 1;
+      this.search();
+    },
     handleSelectionChange(selection) {
       this.selected = selection;
     },
-    edit(type = "edit", data) {
+    edit(type, data) {
       this.editDialogData = {
         show: true,
         type,
-        data: type === "edit" ? data : null
+        data: type === "edit" ? data : {},
+        title: type === "edit" ? '编辑不开单费用' : '新增不开单费用'
       };
     },
-
     paginationChange() {
       this.search();
+    },
+    // 导入样品或者手工单
+    importSamplesOrHandmad(){
+      this.impSamOrdsModel.show = true
+
+    },
+    // 通知订单组做单-批量
+    notifyOrder(){
+      if(this.selected.length === 0){
+        this.$message.warning("请选择要通知做单的数据");
+        return
+      }
+      // 费用类型为其他费用的讲自动过滤，并弹出提示过滤条数
+      let filterArr = this.selected.filter(item=>item.costType == 0);
+      this.notifyOrdsModel.count = filterArr.length;
+      this.notifyOrdsModel.show = true;
+    },
+    // 导入新订单号
+    importNewOrder(){
+     this.impNewOrdsModel.show = true;
+
+    },
+    // 通知做单弹框关闭和提交
+    handleNotifyOrderClose(){
+      this.notifyOrdsModel.show = false;
+      this.notifyOrdsModel.count = 0;
+    },
+    handleNotifyOrderSubmit(){
+      let filterArr = this.selected.filter(item=>item.costType !== 0);
+      let ids = filterArr.map(item=>item.id);
+      this.notifyOrdsModel.loading = true;
+      notifyOperateApi({
+        bkdIds: ids
+      }).then(res => {
+        this.notifyOrdsModel.loading = false;
+        this.handleNotifyOrderClose();
+        this.$message.success("通知成功");
+        this.handQuery();
+
+      });
+
+    },
+    // 新订单号更新
+    handleChBlur(info, rowItem) {
+      let params = {
+        newOrderNo: info,
+        id: rowItem.id
+      };
+      newOrderNoUpdateApi(params)
+        .then(res => {
+          this.$message.success("新订单号编辑成功");
+          this.handQuery();
+        })
+        .catch(err => {
+          this.$message.error(JSON.stringify(err));
+        });
+    },
+    // 通知做单
+    notifyOperate(rowItem) {
+      const params = {
+        bkdIds: [rowItem]
+      };
+      notifyOperateApi(params).then(res => {
+        this.$message.success("通知成功");
+        this.handQuery();
+      });
+    },
+    // 查看详情
+    getDetailByItem(rowItem){
+      this.editDialogData = {
+        show: true,
+        type: 'detail',
+        data: rowItem,
+        title: '查看不开单费用详情'
+      };
     }
   }
 };
@@ -375,5 +563,15 @@ export default {
 .show-more {
   display: block;
   margin: -20px auto 0;
+}
+.notifybox{
+  .notifybox-p{
+    margin-bottom: 6px;
+  }
+  .notifybox-p-num{
+    font-size: 15px;
+    font-weight: bold;
+    color: #409eff;
+  }
 }
 </style>
