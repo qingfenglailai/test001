@@ -148,9 +148,11 @@
       >
       <template slot-scope="{ row }">
         <editableCell
+            v-if="row.costType !== 0"
             :inputValue="row.newOrderNo"
             @hdBlur="handleChBlur($event, row)"
           ></editableCell>
+          <span v-else>--</span>
       </template>
       </el-table-column>
       <el-table-column
@@ -240,7 +242,7 @@
       :customerList="customerList"
       :warehouseList="warehouseList"
       :title="editDialogData.title"
-      @save="search"
+      @save="handQuery"
     ></EditDialog>
 
   <!-- 导入样品或者手工单 弹框-->
@@ -339,7 +341,7 @@ export default {
               type: "success",
               message: "已删除!"
             });
-            this.search();
+            this.handQuery();
           });
         })
         .catch(() => {
@@ -350,7 +352,7 @@ export default {
         });
     },
     costStatusChange() {
-      this.search();
+      this.handQuery();
     },
     search(params) {
       if (params) {
@@ -382,6 +384,10 @@ export default {
         .finally(() => {
           this.tableLoading = false;
         });
+    },
+    handQuery() {
+      this.paginationData.page = 1;
+      this.search();
     },
     handleSelectionChange(selection) {
       this.selected = selection;
@@ -433,7 +439,7 @@ export default {
         this.notifyOrdsModel.loading = false;
         this.handleNotifyOrderClose();
         this.$message.success("通知成功");
-        this.search();
+        this.handQuery();
 
       });
 
@@ -447,7 +453,7 @@ export default {
       newOrderNoUpdateApi(params)
         .then(res => {
           this.$message.success("新订单号编辑成功");
-          this.search();
+          this.handQuery();
         })
         .catch(err => {
           this.$message.error(JSON.stringify(err));
@@ -460,7 +466,7 @@ export default {
       };
       notifyOperateApi(params).then(res => {
         this.$message.success("通知成功");
-        this.search();
+        this.handQuery();
       });
     },
     // 查看详情

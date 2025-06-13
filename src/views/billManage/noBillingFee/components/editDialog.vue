@@ -65,7 +65,7 @@
             </el-select>
           </el-form-item>
           <el-form-item label="费用类型" prop="costType">
-            <el-radio-group v-model="formData.costType" :disabled="isDetail">
+            <el-radio-group v-model="formData.costType" :disabled="isDetail"  @change="handleCostTypeChange">
               <el-radio :label="0">其他费用</el-radio>
               <el-radio :label="1">样品单</el-radio>
               <el-radio :label="2">手工订单</el-radio>
@@ -652,20 +652,6 @@ export default {
     };
   },
   watch: {
-    "formData.costType": {
-      handler(newVal) {
-        if (this.formData) {
-          if (newVal === 1) {
-            this.formData.remark = "样品单";
-          } else if (newVal === 2) {
-            this.formData.remark = "手工订单";
-          } else {
-            this.formData.remark = "";
-          }
-        }
-      },
-      immediate: true
-    },
     show: {
       handler(val) {
         if (val) {
@@ -754,9 +740,9 @@ export default {
               province: "",
               receiverEmail: ""
           }
-        } else {
-          Object.assign(this.formData, res.data);
-        }
+        } 
+        Object.assign(this.formData, res.data);
+        console.log(this.formData,'都去死吧');
         
       });
     },
@@ -869,6 +855,17 @@ export default {
         });
       }
     },
+    // 切换费用类型
+    handleCostTypeChange(data){
+      console.log(data,'切换费用类型');
+        if (data === 1) {
+          this.formData.remark = "样品单";
+        } else if (data === 2) {
+          this.formData.remark = "手工订单";
+        } else {
+          this.formData.remark = "";
+        }
+    },
     // 切换发货仓库
     remove(index) {
       if (this.formData.detail.length === 1) {
@@ -939,10 +936,14 @@ export default {
         if (costType !== 0) {
           // 验证detail
           const result = detail.every(v => {
-            if (!(v.sku && v.demoNum)) {
-              this.$message.error("请完善表单信息");
+            if (!(v.sku)) {
+              this.$message.error("请填写Sku编码");
               return false;
-            } else if (v.demoNum < 0 || v.demoPrice < 0) {
+            } else if(!v.demoNum){
+              this.$message.error("请填写样品数量");
+              return false;
+            }
+             else if (v.demoNum < 0 || v.demoPrice < 0) {
               this.$message.error("金额或数据不能为负数");
               return false;
             }
