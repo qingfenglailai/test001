@@ -338,6 +338,10 @@
               min-width="150"
               :show-overflow-tooltip="true"
             >
+            <template slot="header">
+              <span style="color: #F56C6C; margin-right: 4px">*</span>
+              <span>SKU编码</span>
+            </template>
               <template slot-scope="{ row }">
                 <el-input
                   size="small"
@@ -370,6 +374,10 @@
               min-width="120"
               :show-overflow-tooltip="true"
             >
+            <template slot="header">
+              <span style="color: #F56C6C; margin-right: 4px">*</span>
+              <span>数量</span>
+            </template>
               <template slot-scope="{ row }">
                 <InputNumber
                   :min="0"
