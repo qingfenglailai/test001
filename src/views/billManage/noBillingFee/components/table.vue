@@ -148,9 +148,11 @@
       >
       <template slot-scope="{ row }">
         <editableCell
+            v-if="row.costType !== 0"
             :inputValue="row.newOrderNo"
             @hdBlur="handleChBlur($event, row)"
           ></editableCell>
+          <span v-else>--</span>
       </template>
       </el-table-column>
       <el-table-column
