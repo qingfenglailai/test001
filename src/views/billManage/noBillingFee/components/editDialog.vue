@@ -936,10 +936,14 @@ export default {
         if (costType !== 0) {
           // 验证detail
           const result = detail.every(v => {
-            if (!(v.sku && v.demoNum)) {
-              this.$message.error("请完善表单信息");
+            if (!(v.sku)) {
+              this.$message.error("请填写Sku编码");
               return false;
-            } else if (v.demoNum < 0 || v.demoPrice < 0) {
+            } else if(!v.demoNum){
+              this.$message.error("请填写样品数量");
+              return false;
+            }
+             else if (v.demoNum < 0 || v.demoPrice < 0) {
               this.$message.error("金额或数据不能为负数");
               return false;
             }
