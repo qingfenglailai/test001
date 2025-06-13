@@ -7,6 +7,7 @@
     append-to-body
     :before-close = "close"
     width="800px"
+    :close-on-click-modal="!loading"
   >
     <div class="tips">
       注意：请通过下载指定excel模板《<el-link type="primary" @click="handleExcelOutEx"  style="vertical-align: baseline;">下载导入模板</el-link>》导入
@@ -25,13 +26,13 @@
           :file-list="fileList"
           accept=".xlsx"
           :auto-upload="false"
+          :disabled="loading"
           :before-upload="handleBeforeUpload"
           :on-error="handleUploadError"
           :on-change = "handleImportSuccess"
         >
           <el-button
             slot="trigger"
-            :loading="loading"
             size="small"
             type="primary"
           >选取文件</el-button
@@ -62,8 +63,8 @@
       </div>
     </template>
     <span slot="footer" class="dialog-footer2">
-      <el-button size="small" @click="close">放弃导入</el-button>
-      <el-button type="primary" size="small" @click="handleImportUpdate">确认导入</el-button>
+      <el-button size="small" :disabled="loading" @click="close">放弃导入</el-button>
+      <el-button type="primary" :loading="loading" size="small" @click="handleImportUpdate">确认导入</el-button>
     </span>
   </el-dialog>
     <!-- 导入重复弹框-->
@@ -71,11 +72,12 @@
       :title="repeatObj.title"
       :visible.sync="repeatObj.isShow"
       :width="repeatObj.width"
+      :close-on-click-modal="!loading1"
       :before-close="handleCloseRepeat">
       <div class="fail-info" v-html="repeatObj.info"></div>
       <span slot="footer" class="dialog-footer2">
-        <el-button size="small" @click="handleCloseRepeat">关 闭</el-button>
-        <el-button type="primary" size="small" @click="handleRepeatSub(1, repeatObj.modelType)">过滤重复后导入</el-button>
+        <el-button size="small" :disabled="loading1" @click="handleCloseRepeat">关 闭</el-button>
+        <el-button type="primary" size="small" :loading="loading1" @click="handleRepeatSub(1, repeatObj.modelType)">过滤重复后导入</el-button>
 
       </span>
     </el-dialog>
@@ -100,6 +102,7 @@ export default {
   data() {
     return {
       loading: false,
+      loading1: false,
       formData: {
         importDataType: 0, //导入的数据过滤类型 0:首次导入，1：重复记录过滤重复导入
       },
@@ -162,6 +165,7 @@ export default {
       this.repeatObj.isShow = false;
       this.repeatObj.rptData = [];
       this.loading = false;
+      this.loading1 = false;
     },
     // 处理售后重复按钮
     handleRepeatSub(btType, repeatType){
@@ -170,14 +174,16 @@ export default {
           if(repeatType === 1){
             this.repeatObj.formData.set("importDataType", 1);
           } // 内容重复
+          this.loading1 = true;
           importNewNumber(this.repeatObj.formData).then(res=>{
+            this.loading1 = false;
             this.resultInfo = res.data;
             this.$message.success("上传成功");
             this.loading = false;
             this.handleCloseRepeat();
             this.close();
           }).catch(err=>{
-            this.loading = false;
+            this.loading1 = false;
             this.handleCloseRepeat();
           })
           break;
@@ -195,7 +201,9 @@ export default {
       formData.append("file", this.fileBuff);
       formData.append("importDataType", this.formData.importDataType);
       this.repeatObj.formData = formData;
+      this.loading = true;
       importNewNumber(this.repeatObj.formData).then(res=>{
+        this.loading = false;
         if(res.data === 0 || res.data === null){
           this.close();
           this.$message.success("上传成功");
