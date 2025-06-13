@@ -200,14 +200,14 @@ export default {
       this.loading = true;
       importSampleOrManualOrder(this.repeatObj.formData).then(res=>{
         this.loading = false;
-         if(res.data === 0 || res.data === null){
+        if(res.data.errorDTOList && res.data.errorDTOList.length > 0){
+          this.resultInfo = res.data;
+          return
+        }
+         if(res.data.duplicateCount === 0 || res.data.duplicateCount === null){
            this.close();
            this.$message.success("上传成功");
          }else {
-           if(res.data.errorDTOList && res.data.errorDTOList.length > 0){
-            this.resultInfo = res.data;
-             return
-           }
            this.repeatObj.isShow = true;
            this.repeatObj.rptData = res.data;
            this.repeatObj.info = `导入数据中存在 <span style="color:#F56C6C;">${res.data.duplicateCount}</span> 条重复数据，请确认是否要过滤导入`
