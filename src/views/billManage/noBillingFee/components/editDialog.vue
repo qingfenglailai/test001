@@ -65,7 +65,7 @@
             </el-select>
           </el-form-item>
           <el-form-item label="费用类型" prop="costType">
-            <el-radio-group v-model="formData.costType" :disabled="isDetail">
+            <el-radio-group v-model="formData.costType" :disabled="isDetail"  @change="handleCostTypeChange">
               <el-radio :label="0">其他费用</el-radio>
               <el-radio :label="1">样品单</el-radio>
               <el-radio :label="2">手工订单</el-radio>
@@ -652,20 +652,6 @@ export default {
     };
   },
   watch: {
-    "formData.costType": {
-      handler(newVal) {
-        if (this.formData) {
-          if (newVal === 1) {
-            this.formData.remark = "样品单";
-          } else if (newVal === 2) {
-            this.formData.remark = "手工订单";
-          } else {
-            this.formData.remark = "";
-          }
-        }
-      },
-      immediate: true
-    },
     show: {
       handler(val) {
         if (val) {
@@ -868,6 +854,17 @@ export default {
           this.$set(this.formData.detail[index], "sku", sku);
         });
       }
+    },
+    // 切换费用类型
+    handleCostTypeChange(data){
+      console.log(data,'切换费用类型');
+        if (data === 1) {
+          this.formData.remark = "样品单";
+        } else if (data === 2) {
+          this.formData.remark = "手工订单";
+        } else {
+          this.formData.remark = "";
+        }
     },
     // 切换发货仓库
     remove(index) {
