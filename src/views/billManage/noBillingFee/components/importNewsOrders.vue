@@ -74,7 +74,7 @@
       :width="repeatObj.width"
       :close-on-click-modal="!loading1"
       :before-close="handleCloseRepeat">
-      <div class="fail-info" v-html="repeatObj.info"></div>
+      <div class="fail-info2" v-html="repeatObj.info"></div>
       <span slot="footer" class="dialog-footer2">
         <el-button size="small" :disabled="loading1" @click="handleCloseRepeat">关 闭</el-button>
         <el-button type="primary" size="small" :loading="loading1" @click="handleRepeatSub(1, repeatObj.modelType)">过滤重复后导入</el-button>
@@ -208,9 +208,13 @@ export default {
           this.close();
           this.$message.success("上传成功");
         }else {
+          if(res.data.errorDTOList && res.data.errorDTOList.length > 0){
+            this.resultInfo = res.data;
+            return
+          }
           this.repeatObj.isShow = true;
           this.repeatObj.rptData = res.data;
-          this.repeatObj.info = `导入数据中存在 <span style="color:#F56C6C;">${res.data}</span> 条重复数据，请确认是否要过滤导入`
+          this.repeatObj.info = `导入数据中存在 <span style="color:#F56C6C;">${res.data.duplicateCount}</span> 条重复数据，请确认是否要过滤导入`
         }
       }).catch(err=>{
         this.loading = false;
@@ -225,5 +229,36 @@ export default {
   lang="scss">
 .tips {
   margin-bottom: 10px;
+}
+.section {
+  margin-bottom: 40px;
+  .section-title {
+    font-size: 16px;
+    line-height: 40px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    &::before {
+      content: "";
+      display: block;
+      width: 4px;
+      height: 14px;
+      background: #409eff;
+      border-radius: 1px;
+      margin-right: 10px;
+    }
+  }
+  .btns-bar {
+    margin-bottom: 10px;
+  }
+}
+.success-text {
+  color: #67c23a;
+}
+.error-text {
+  color: #f56c6c;
+}
+.fail-info {
+  color: #f56c6c;
 }
 </style>
