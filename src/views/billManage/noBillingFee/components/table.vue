@@ -146,6 +146,19 @@
         align="center"
         show-overflow-tooltip
       >
+
+      <template slot="header" slot-scope="scope">
+          <span>新订单号</span>
+          <el-tooltip placement="top">
+            <div slot="content">
+              双击单元格可编辑新订单号
+            </div>
+            <i
+            class="el-icon-question"
+            style="cursor: pointer;color: #909399;margin-left: 5px;"
+            ></i>
+          </el-tooltip>
+        </template>
       <template slot-scope="{ row }">
         <editableCell
             v-if="row.costType !== 0"

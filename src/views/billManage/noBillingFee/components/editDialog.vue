@@ -57,7 +57,7 @@
               @change="changeStore"
             >
               <el-option
-                :label="item.name"
+                :label="item.codeName"
                 :value="item.id"
                 v-for="item in storeList"
                 :key="item.id"
