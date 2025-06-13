@@ -740,9 +740,9 @@ export default {
               province: "",
               receiverEmail: ""
           }
-        } else {
-          Object.assign(this.formData, res.data);
-        }
+        } 
+        Object.assign(this.formData, res.data);
+        console.log(this.formData,'都去死吧');
         
       });
     },
