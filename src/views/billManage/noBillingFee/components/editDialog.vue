@@ -663,6 +663,8 @@ export default {
     show: {
       handler(val) {
         if (val) {
+          this.formLoad = false;
+          this.saveLoading = false;
           if (this.type === "edit" || this.type === "detail") {
             this.getDetailById(this.data);
             this.changeCus(this.data.cusId);
@@ -736,22 +738,22 @@ export default {
       systemBkdDetail(obj.id).then(res => {
         this.formLoad = false;
         if (!res.data.bkdOrderDetailCommand) {
-          this.formData.bkdOrderDetailCommand = {
+          res.data.bkdOrderDetailCommand = {
             adress: "",
-              city: "",
-              country: "",
-              district: "",
-              fullName: "",
-              mobilePhone: "",
-              phone: "",
-              postCode: "",
-              province: "",
-              receiverEmail: ""
+            city: "",
+            country: "",
+            district: "",
+            fullName: "",
+            mobilePhone: "",
+            phone: "",
+            postCode: "",
+            province: "",
+            receiverEmail: ""
           }
-        } 
+        }
         Object.assign(this.formData, res.data);
-        console.log(this.formData,'都去死吧');
-        
+      }).catch(err=>{
+        this.formLoad = false;
       });
     },
     getSummaries(param) {
@@ -971,16 +973,20 @@ export default {
         this.saveLoading = true;
         handler(params)
           .then(() => {
+            this.formLoad = false;
+            this.saveLoading = false;
             this.$message.success("保存成功！");
             this.close();
             this.$emit("save");
-          })
-          .finally(() => {
-            this.saveLoading = false;
-          });
+          }).catch(err=>{
+           this.formLoad = false;
+           this.saveLoading = false;
+        })
       });
     },
     close() {
+      this.formLoad = false;
+      this.saveLoading = false;
       this.reset();
       this.$emit("update:show", false);
     }
