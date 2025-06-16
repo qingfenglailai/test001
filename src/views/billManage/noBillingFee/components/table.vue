@@ -77,36 +77,29 @@
           <div>{{ row.costFee }}</div>
           <el-popover
             placement="bottom"
-            width="520"
             trigger="click"
             v-if="row.costType !== 0"
           >
-            <!-- <el-table :data="row.detail" size="mini">
+            <el-table :data="row.detail" size="mini" max-height="200px">
+              <el-table-column
+                label="SKU编码"
+                prop="sku"
+                min-width="120"
+                align="center"
+                :show-overflow-tooltip="true"
+              >
+              </el-table-column>
               <el-table-column
                 label="样品名称"
-                prop="demoName"
-                min-width="120"
-                :show-overflow-tooltip="true"
-              >
-              </el-table-column>
-
-              <el-table-column
-                label="单价"
                 align="center"
-                prop="demoPrice"
-                min-width="120"
-                :show-overflow-tooltip="true"
-              >
-              </el-table-column>
-              <el-table-column
-                label="数量"
-                prop="demoNum"
+                prop="demoName"
                 min-width="120"
                 :show-overflow-tooltip="true"
               >
               </el-table-column>
               <el-table-column
                 label="总金额"
+                align="center"
                 prop="amount"
                 min-width="120"
                 :show-overflow-tooltip="true"
@@ -115,27 +108,45 @@
                   {{ (row.demoNum * row.demoPrice).toFixed(2) }}
                 </template>
               </el-table-column>
-            </el-table> -->
-            <table class="detail-table">
-              <tr>
-                <th width="200">SKU编码</th>
-                <th width="200">样品名称</th>
-                <th width="200">总金额</th>
-                <th width="200">总重量</th>
-                <th width="200">申报金额</th>
-              </tr>
-              <tr v-for="(item, i) in row.detail" :key="i">
-                <td>{{ item.sku }}</td>
-                <td>{{ item.demoName }}</td>
-                <td>{{ (item.demoNum * item.demoPrice).toFixed(2) }}</td>
-                <td>{{ item.sumProductWeight }}</td>
-                <td>{{ item.declaredPrice }}</td>
-
-              </tr>
-            </table>
+              <el-table-column
+                label="总重量"
+                align="center"
+                prop="sumProductWeight"
+                min-width="120"
+                :show-overflow-tooltip="true"
+              >
+              </el-table-column>
+              <el-table-column
+                label="申报金额"
+                prop="declaredPrice"
+                min-width="120"
+                align="center"
+                :show-overflow-tooltip="true"
+              >
+              </el-table-column>
+            </el-table>
+            <!-- 
+              <table class="detail-table">
+                <tr>
+                  <th width="200">SKU编码</th>
+                  <th width="200">样品名称</th>
+                  <th width="200">总金额</th>
+                  <th width="200">总重量</th>
+                  <th width="200">申报金额</th>
+                </tr>
+                  <tr v-for="(item, i) in row.detail" :key="i">
+                    <td>{{ item.sku }}</td>
+                    <td>{{ item.demoName }}</td>
+                    <td>{{ (item.demoNum * item.demoPrice).toFixed(2) }}</td>
+                    <td>{{ item.sumProductWeight }}</td>
+                    <td>{{ item.declaredPrice }}</td>
+                  </tr>
+              </table> -->
             <el-button slot="reference" type="text" size="mini"
               >查看明细</el-button
             >
+           
+           
           </el-popover>
         </template>
       </el-table-column>
