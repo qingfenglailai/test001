@@ -28,7 +28,7 @@
           ></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="新订单号">
+      <el-form-item label="物流单号">
         <el-select size="small" v-model="searchParams.newOrderNoExist" clearable  @change="search">
           <el-option
             :value="item.value"
