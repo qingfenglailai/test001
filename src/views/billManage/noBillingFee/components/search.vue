@@ -8,6 +8,7 @@
           filterable
           multiple
           clearable
+          @change="search"
         >
           <el-option
             :value="item.id"
@@ -18,7 +19,7 @@
         </el-select>
       </el-form-item>
       <el-form-item label="费用类型">
-        <el-select size="small" v-model="searchParams.costType" clearable>
+        <el-select size="small" v-model="searchParams.costType" clearable @change="search">
           <el-option
             :value="item.value"
             :label="item.label"
@@ -28,7 +29,7 @@
         </el-select>
       </el-form-item>
       <el-form-item label="新订单号">
-        <el-select size="small" v-model="searchParams.newOrderNoExist" clearable>
+        <el-select size="small" v-model="searchParams.newOrderNoExist" clearable  @change="search">
           <el-option
             :value="item.value"
             :label="item.label"
@@ -69,6 +70,7 @@
           collapse-tags
           multiple
           clearable
+          @change="search"
         >
           <el-option
             v-for="item in createByOptions"
@@ -170,6 +172,7 @@ export default {
 
       this.searchParams.dtBegin = dayjs(startDate).format("YYYY-MM-DD");
       this.searchParams.dtEnd = dayjs(endDate).format("YYYY-MM-DD");
+      this.search();
     },
     filterSearchParams(searchParams) {
       let result = {};
@@ -187,6 +190,7 @@ export default {
     },
     reset() {
       this.searchParams = _.cloneDeep(this.cloneSearchParams);
+      this.rangeDate =[];
       this.search();
     },
     getCreateByOptions() {
