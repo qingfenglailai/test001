@@ -11,7 +11,7 @@
         >通知订单组做单</el-button
       >
       <el-button type="primary" size="mini" @click="importNewOrder"
-        >导入新订单号</el-button
+        >导入物流单号</el-button
       >
     </div>
     <el-tabs v-model="costStatus" @tab-click="costStatusChange">
@@ -151,7 +151,7 @@
         </template>
       </el-table-column>
       <el-table-column
-        label="新订单号"
+        label="物流单号"
         prop="newOrderNo"
         min-width="140px"
         align="center"
@@ -159,10 +159,10 @@
       >
 
       <template slot="header" slot-scope="scope">
-          <span>新订单号</span>
+          <span>物流单号</span>
           <el-tooltip placement="top">
             <div slot="content">
-              双击单元格可编辑新订单号
+              双击单元格可编辑物流单号
             </div>
             <i
             class="el-icon-question"
@@ -443,7 +443,7 @@ export default {
       this.notifyOrdsModel.count = filterArr.length;
       this.notifyOrdsModel.show = true;
     },
-    // 导入新订单号
+    // 导入物流单号
     importNewOrder(){
      this.impNewOrdsModel.show = true;
 
@@ -468,7 +468,7 @@ export default {
       });
 
     },
-    // 新订单号更新
+    // 物流单号更新
     handleChBlur(info, rowItem) {
       let params = {
         newOrderNo: info,
@@ -476,7 +476,7 @@ export default {
       };
       newOrderNoUpdateApi(params)
         .then(res => {
-          this.$message.success("新订单号编辑成功");
+          this.$message.success("物流单号编辑成功");
           this.handQuery();
         })
         .catch(err => {
