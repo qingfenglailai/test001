@@ -14,7 +14,7 @@
       <el-button type="primary" size="mini" plain @click="exportExcel()">导出</el-button>
       <el-dropdown size="mini" type="primary"  class="dropbox" @command="handleDropCom" v-if="!exportCustLoading">
         <el-button type="primary" size="mini" plain >
-          导出客户一口价<i class="el-icon-arrow-down el-icon--right" style="font-size: 12px;"></i>
+          导出客户报价<i class="el-icon-arrow-down el-icon--right" style="font-size: 12px;"></i>
         </el-button>
         <el-dropdown-menu slot="dropdown">
           <el-dropdown-item command="html">导出HTML</el-dropdown-item>
@@ -222,7 +222,7 @@
           </span>
         </template>
       </el-table-column>
-      <el-table-column label="备货产品费" align="center" width="120" :key="columns[13].key" v-if="columns[13].visible">
+      <el-table-column label="报价产品费" align="center" width="120" :key="columns[13].key" v-if="columns[13].visible">
         <template slot-scope="scope">
           <span >{{ scope.row.stockedProductFee }}</span>
           <span v-if="scope.row.costStatus == 0">
@@ -502,7 +502,7 @@ export default {
         { key: 10, label: `运费模板|有效期`, visible: true },
         { key: 11, label: `币种`, visible: true },
         { key: 12, label: `产品费`, visible: true },
-        { key: 13, label: `备货产品费`, visible: true },
+        { key: 13, label: `报价产品费`, visible: true },
         { key: 14, label: `打包费`, visible: true },
         { key: 15, label: `定制费`, visible: true },
         { key: 16, label: `操作费`, visible: true },
