@@ -69,20 +69,8 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="审核时间" label-width="100px">
-        <el-date-picker
-          v-model="dateRange2"
-          size="small"
-          style="width: 240px"
-          value-format="yyyy-MM-dd"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          @change="handleQuery"
-        ></el-date-picker>
-      </el-form-item>
-      <el-form-item v-if="isSeniorFlg">
+
+      <el-form-item >
         <div class="display-flex">
           <div style="width: 130px; text-align: right">
             <el-dropdown @command="handleCommand">
@@ -111,6 +99,19 @@
             />
           </div>
         </div>
+      </el-form-item>
+      <el-form-item label="审核时间" label-width="100px" v-if="isSeniorFlg">
+        <el-date-picker
+          v-model="dateRange2"
+          size="small"
+          style="width: 240px"
+          value-format="yyyy-MM-dd"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+          @change="handleQuery"
+        ></el-date-picker>
       </el-form-item>
       <el-form-item
         label-width="160px"
@@ -3585,7 +3586,7 @@ export default {
           return "#a6c4f6";
         case "Redo":
           if (typeSec === "Redo_Replace_Track") {
-            return "#e7b4ff"; 
+            return "#e7b4ff";
           }
           return "#ace2c5";
         case "FreeResend":
