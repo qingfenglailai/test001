@@ -887,7 +887,9 @@ export default {
         "createBy",
         "modifyBy",
         "note",
-        "selection1"
+        "selection1",
+        "operateCost",
+        "stepCost",
       ], // 合并单元格列
       mergeColumnsQuality: [
         "volume",
@@ -1312,7 +1314,7 @@ export default {
           let isFlg = this.checkRequiredFields(params2, [
             "current",
             "size",
-            "queryType"
+            "queryType",
           ]);
           let isEmtMultiple2 = true;
           if (this.multipleSelection.length > 0) {
@@ -1323,7 +1325,6 @@ export default {
             this.$message.warning("请先选择报价单或填写检索条件");
             return;
           }
-
           if (isEmtMultiple2) {
             this.$message.warning("请先选择报价单");
             return;
@@ -1366,7 +1367,8 @@ export default {
           let isFlg2 = this.checkRequiredFields(params3, [
             "current",
             "size",
-            "queryType"
+            "queryType",
+            "status",
           ]);
           let isEmtMultiple3 = true;
           if (this.multipleSelection.length > 0) {
@@ -1377,7 +1379,7 @@ export default {
             this.$message.warning("请先选择报价单或填写检索条件");
             return;
           }
-
+          
           // if (isEmtMultiple3) {
           //   this.$message.warning("请先选择报价单");
           //   return;
@@ -1438,7 +1440,7 @@ export default {
               delete params[key];
             }
           }
-          let excludeFields = ["current", "size", "queryType"];
+          let excludeFields =  ["current", "size", "queryType", "status"];
           let result = this.checkRequiredFields(params, excludeFields);
           if (this.multipleSelection.length == 0 && !result) {
             this.$message.warning("请选择要推送BS的订单");
@@ -1466,7 +1468,7 @@ export default {
               delete mulparams[key];
             }
           }
-          const mulExcludeFields = ["current", "size", "queryType"];
+          const mulExcludeFields = ["current", "size", "queryType", "status"];
           const mulResult = this.checkRequiredFields(
             mulparams,
             mulExcludeFields
@@ -1537,6 +1539,8 @@ export default {
         "volume",
         "weight",
         "productFee",
+        "operateCost",
+        "stepCost",
       ];
       if (containkey.includes(key)) {
         const updatedRows = this.quotationList.filter(
@@ -1548,7 +1552,6 @@ export default {
         this.quotationList = [...this.quotationList, ...updatedRows];
         delete row.countryCode;
       }
-      console.log(row, '传给后台的更新数据');
       updateSingle(row).then(() => {
         this.$message.success("编辑成功");
         this.handleQuery();
@@ -2117,8 +2120,6 @@ export default {
       this.queryParams.image = info.file;
     },
     clearImgHandle(info) {
-      console.log(info,'这是一道难题');
-
       this.queryParams.image = info;
     },
     getInputInfo(info) {

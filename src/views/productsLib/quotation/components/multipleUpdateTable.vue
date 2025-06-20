@@ -33,6 +33,22 @@
           <template slot="append">%</template>
         </el-input>
       </el-form-item>
+
+      <el-form-item label="操作费">
+        <el-input
+          clearable
+          @input="handleInput($event, 'operateCost')"
+          v-model="formData.operateCost"
+        ></el-input>
+      </el-form-item>
+      <el-form-item label="续件费">
+        <el-input
+          clearable
+          @input="handleInput($event, 'stepCost')"
+          v-model="formData.stepCost"
+        ></el-input>
+      </el-form-item>
+      
       <el-form-item label="打包费">
         <el-input
           class="no-spinner"
@@ -150,7 +166,7 @@ export default {
     width: {
       type: String,
       default: "600px"
-    },
+    }
   },
   data() {
     return {
@@ -165,7 +181,9 @@ export default {
         declaredPrice: "", // 申报金额
         shippingFeeProfitRates: "", // 运费利润率
         shippingChannel: "", // 发货方式
-        shippingTimeliness: "" // 发货时效
+        shippingTimeliness: "", // 发货时效
+        stepCost: "", // 续件费
+        operateCost:"", // 操作费
       },
       rules: {},
       packingMethodOption: [], // 打包方式option
@@ -185,8 +203,8 @@ export default {
   methods: {
     handleSave() {
       // this.saveLoading = true;
-        let params = {...this.formData}
-        this.$emit("saveUpdate", params);
+      let params = { ...this.formData };
+      this.$emit("saveUpdate", params);
     },
     handleClose() {
       this.$emit("update:show", false);
