@@ -77,7 +77,20 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="1688链接">
+      <el-form-item label="Location">
+        <el-select
+          v-model="queryParams.location" class="width100"
+          placeholder="请选择"
+          clearable size="small" @change="handleQuery">
+          <el-option
+            v-for="item in locationTypeOptions"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="1688链接"  v-if="isSeniorFlg">
         <searchByImg
           ref="searchByImgRef"
           :input-value="queryParams.productUrl1688"
@@ -949,7 +962,8 @@ export default {
         "8%",
         "10%",
         "8%"
-      ]
+      ],
+      locationTypeOptions:[],// location 海外仓/国内仓
     };
   },
   mounted() {
@@ -965,6 +979,7 @@ export default {
     this.getProType();
     this.getProAttribute();
     this.getShipMethodOptions();
+    this.getDictData();
   },
   methods: {
     // 单元格合并
@@ -2125,6 +2140,12 @@ export default {
     getInputInfo(info) {
       this.queryParams.productUrl1688 = info;
       this.handleQuery();
+    },
+    // 获取location字典
+    getDictData() {
+      this.getDicts('location_type').then(res=>{
+        this.locationTypeOptions = res.data;
+      });
     },
   }
 };
