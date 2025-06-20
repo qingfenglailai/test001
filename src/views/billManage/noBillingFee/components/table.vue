@@ -2,7 +2,7 @@
   <div>
     <div class="actions">
       <el-button type="primary" size="mini" @click="edit('add')"
-        >新增不开单费用</el-button
+        >新增不开单及样品单</el-button
       >
       <el-button type="primary" size="mini" @click="importSamplesOrHandmad"
         >导入样品或者手工单</el-button
@@ -329,7 +329,7 @@ export default {
       editDialogData: {
         show: false,
         data: null,
-        title: '新增不开单费用',
+        title: '新增不开单及样品单',
       },
       selected: [],
       impSamOrdsModel:{
@@ -421,7 +421,7 @@ export default {
         show: true,
         type,
         data: type === "edit" ? data : {},
-        title: type === "edit" ? '编辑不开单费用' : '新增不开单费用'
+        title: type === "edit" ? '编辑不开单及样品单' : '新增不开单及样品单'
       };
     },
     paginationChange() {
