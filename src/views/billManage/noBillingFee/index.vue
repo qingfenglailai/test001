@@ -1,7 +1,10 @@
 <template>
   <div class="app-container">
     <Search ref="searchbox" @search="search" :customerList="customerList" />
-    <Table ref="table" :customerList="customerList" :warehouseList="warehouseList"></Table>
+    <Table ref="table" :customerList="customerList"
+    :warehouseList="warehouseList"
+    :queryForm="queryForm"
+    ></Table>
   </div>
 </template>
 
@@ -20,7 +23,8 @@ export default {
   data() {
     return {
       customerList: [],
-      warehouseList:[]
+      warehouseList:[],
+      queryForm: null
     };
   },
   created() {
@@ -37,13 +41,10 @@ export default {
           })
           if(newVal && paramArrayList.length > 0){
             this.$refs.searchbox.searchParams.cusIds = [newVal.cusId];
-            this.$refs.table.costStatus =  '0';
             this.$refs.table.paginationData.page = 1;
-            this.$refs.table.search(this.$refs.searchbox.searchParams);
-          }else {
-            this.$refs.searchbox.searchParams.cusIds = [];
-            this.$refs.table.costStatus =  '-1';
-            this.search();
+            const urlParams = this.$refs.searchbox.searchParams;
+            urlParams.costStatus = newVal.costStatus;
+            this.queryForm = urlParams;
           }
         })
 
