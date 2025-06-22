@@ -125,7 +125,7 @@
               >
               </el-table-column>
             </el-table>
-            <!-- 
+            <!--
               <table class="detail-table">
                 <tr>
                   <th width="200">SKU编码</th>
@@ -145,8 +145,8 @@
             <el-button slot="reference" type="text" size="mini"
               >查看明细</el-button
             >
-           
-           
+
+
           </el-popover>
         </template>
       </el-table-column>

@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <Search @search="search" :customerList="customerList" />
+    <Search ref="searchbox" @search="search" :customerList="customerList" />
     <Table ref="table" :customerList="customerList" :warehouseList="warehouseList"></Table>
   </div>
 </template>
@@ -27,8 +27,30 @@ export default {
     this.getCustomerList();
     this.getWarehouseList();
   },
-  mounted() {
-    this.search();
+
+  watch:{
+    "$route.query":{
+      handler(newVal,oldVal){
+        this.$nextTick(()=>{
+          const paramArrayList = Object.getOwnPropertyNames(newVal).filter(e=>{
+            return e !== '__ob__';
+          })
+          if(newVal && paramArrayList.length > 0){
+            this.$refs.searchbox.searchParams.cusIds = [newVal.cusId];
+            this.$refs.table.costStatus =  '0';
+            this.$refs.table.paginationData.page = 1;
+            this.$refs.table.search(this.$refs.searchbox.searchParams);
+          }else {
+            this.$refs.searchbox.searchParams.cusIds = [];
+            this.$refs.table.costStatus =  '-1';
+            this.search();
+          }
+        })
+
+      },
+      deep:true,
+      immediate:true
+    }
   },
   methods: {
     getCustomerList() {
