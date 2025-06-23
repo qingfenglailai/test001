@@ -352,7 +352,7 @@
             </template>
           </el-table-column>
           <el-table-column
-            label="其他订单"
+            label="其他账单"
             align="center"
             prop="cusCode"
             min-width="150"
