@@ -352,12 +352,21 @@
             </template>
           </el-table-column>
           <el-table-column
-            label="其他账单"
             align="center"
             prop="cusCode"
             min-width="150"
             :show-overflow-tooltip="true"
           >
+            <template #header>
+              <span class="tablehead-tit">其他账单
+                   <el-tooltip
+                     class="item"
+                     effect="dark">
+                     <div slot="content"> 售后数：操作组确认时，当前客户待审核且有物流单号的售后条数<br/>不开单数：操作组确认时，当前客户待入账的不开单条数</div>
+                           <i class="el-icon-question tablehead-tit-icon"></i>
+                    </el-tooltip>
+                </span>
+            </template>
             <template slot-scope="{ row }">
               <p class="pd0-mg0">
                 <el-link type="primary" @click="toOrderDetial(row)">
@@ -1132,6 +1141,11 @@ export default {
 .formbox-sty {
   .el-form-item {
     margin-bottom: 5px !important;
+  }
+}
+.tablehead-tit{
+  .tablehead-tit-icon{
+    cursor: pointer;
   }
 }
 </style>
