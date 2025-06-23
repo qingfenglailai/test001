@@ -358,16 +358,19 @@ export default {
   },
   watch:{
     "queryForm":{
-      handler(newVal){
+      handler(newVal) {
         let _this = this;
-        if(newVal && newVal.cusIds.length > 0){
+        if (newVal && newVal.cusIds.length > 0) {
           Object.assign(this.searchParams, newVal);
-          if(this.$refs.tabsREF && newVal.costStatus == 0){
+          if (this.$refs.tabsREF && newVal.costStatus == 0) {
             // 模拟点击事件
-let t = setTimeout(()=>{
-  clearTimeout(t);
-  _this.$refs.tabsREF.$children[0].$el.children[0].childNodes[0].childNodes[2].click();
-},800)
+            let t = setTimeout(() => {
+              clearTimeout(t);
+              _this.$refs.tabsREF.$children[0].$el.children[0].childNodes[0].childNodes[2].click();
+              _this.$router.replace({
+                query: {}
+              });
+            }, 800);
           }
         }
 

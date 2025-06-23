@@ -2316,16 +2316,12 @@ export default {
     },
     $route: {
       handler(newVal, oldVal) {
-        if (newVal.query.afterSaleOrders) {
-          this.handleCommand("afterSaleOrderNo");
-          // this.activeName = "2";
-          // this.$nextTick(() => {
-          //   this.handleClick({ name: "2" });
-          // });
-          this.queryParams.codeValue = newVal.query.afterSaleOrders;
+        if (newVal.query.cusId) {
+          const paramsUrl = newVal.query;
+          this.queryParams.cusIds = [paramsUrl.cusId];
+          this.queryParams.hasNewTrack = '1'
           this.isSeniorFlg = false;
-          this.handleQuery();
-          // newVal.query.afterSaleOrders = ''
+          this.handleClick({name: paramsUrl.status})
           this.$router.replace({
             query: {}
           });
@@ -2503,6 +2499,7 @@ export default {
     // tab切换表格
     handleClick(tab) {
       this.queryParams.status = tab.name;
+      this.activeName = tab.name;
       this.handleQuery();
     },
     // 多选

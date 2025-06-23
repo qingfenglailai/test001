@@ -906,7 +906,10 @@ export default {
       this.$router.push({
         path: "/afterSalesManage/AfterSales",
         query: {
-          afterSaleOrders: this.afterSaleOrders
+          // afterSaleOrders: this.afterSaleOrders,
+          cusId: data.cusId,
+          hasNewTrack: '1', //新物流单号是否存在，默认是
+          status: '2' // 待审核
         }
       });
     },
