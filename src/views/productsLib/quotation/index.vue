@@ -77,7 +77,20 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="1688链接">
+      <el-form-item label="Location">
+        <el-select
+          v-model="queryParams.location" class="width100"
+          placeholder="请选择"
+          clearable size="small" @change="handleQuery">
+          <el-option
+            v-for="item in locationTypeOptions"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="1688链接"  v-if="isSeniorFlg">
         <searchByImg
           ref="searchByImgRef"
           :input-value="queryParams.productUrl1688"
@@ -887,7 +900,9 @@ export default {
         "createBy",
         "modifyBy",
         "note",
-        "selection1"
+        "selection1",
+        "operateCost",
+        "stepCost",
       ], // 合并单元格列
       mergeColumnsQuality: [
         "volume",
@@ -947,7 +962,8 @@ export default {
         "8%",
         "10%",
         "8%"
-      ]
+      ],
+      locationTypeOptions:[],// location 海外仓/国内仓
     };
   },
   mounted() {
@@ -963,6 +979,7 @@ export default {
     this.getProType();
     this.getProAttribute();
     this.getShipMethodOptions();
+    this.getDictData();
   },
   methods: {
     // 单元格合并
@@ -1312,7 +1329,7 @@ export default {
           let isFlg = this.checkRequiredFields(params2, [
             "current",
             "size",
-            "queryType"
+            "queryType",
           ]);
           let isEmtMultiple2 = true;
           if (this.multipleSelection.length > 0) {
@@ -1323,7 +1340,6 @@ export default {
             this.$message.warning("请先选择报价单或填写检索条件");
             return;
           }
-
           if (isEmtMultiple2) {
             this.$message.warning("请先选择报价单");
             return;
@@ -1366,7 +1382,8 @@ export default {
           let isFlg2 = this.checkRequiredFields(params3, [
             "current",
             "size",
-            "queryType"
+            "queryType",
+            "status",
           ]);
           let isEmtMultiple3 = true;
           if (this.multipleSelection.length > 0) {
@@ -1377,7 +1394,7 @@ export default {
             this.$message.warning("请先选择报价单或填写检索条件");
             return;
           }
-
+          
           // if (isEmtMultiple3) {
           //   this.$message.warning("请先选择报价单");
           //   return;
@@ -1438,7 +1455,7 @@ export default {
               delete params[key];
             }
           }
-          let excludeFields = ["current", "size", "queryType"];
+          let excludeFields =  ["current", "size", "queryType", "status"];
           let result = this.checkRequiredFields(params, excludeFields);
           if (this.multipleSelection.length == 0 && !result) {
             this.$message.warning("请选择要推送BS的订单");
@@ -1466,7 +1483,7 @@ export default {
               delete mulparams[key];
             }
           }
-          const mulExcludeFields = ["current", "size", "queryType"];
+          const mulExcludeFields = ["current", "size", "queryType", "status"];
           const mulResult = this.checkRequiredFields(
             mulparams,
             mulExcludeFields
@@ -1537,6 +1554,8 @@ export default {
         "volume",
         "weight",
         "productFee",
+        "operateCost",
+        "stepCost",
       ];
       if (containkey.includes(key)) {
         const updatedRows = this.quotationList.filter(
@@ -1548,7 +1567,6 @@ export default {
         this.quotationList = [...this.quotationList, ...updatedRows];
         delete row.countryCode;
       }
-      console.log(row, '传给后台的更新数据');
       updateSingle(row).then(() => {
         this.$message.success("编辑成功");
         this.handleQuery();
@@ -2117,13 +2135,17 @@ export default {
       this.queryParams.image = info.file;
     },
     clearImgHandle(info) {
-      console.log(info,'这是一道难题');
-
       this.queryParams.image = info;
     },
     getInputInfo(info) {
       this.queryParams.productUrl1688 = info;
       this.handleQuery();
+    },
+    // 获取location字典
+    getDictData() {
+      this.getDicts('location_type').then(res=>{
+        this.locationTypeOptions = res.data;
+      });
     },
   }
 };
