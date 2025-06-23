@@ -705,11 +705,12 @@
                 collapse-tags
                 size="small"
                 placeholder="订单申报金额算法"
-
               >
                 <el-option :value="3" label="按照商品重量申报"></el-option>
                 <el-option :value="2" label="按照商品数量申报"></el-option>
                 <el-option :value="1" label="ERP设置的申报金额"></el-option>
+                <el-option :value="4" label="申报金额为0（不收税）"></el-option>
+                
               </el-select>
             </el-form-item>
           </el-col>
