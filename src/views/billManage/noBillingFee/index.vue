@@ -1,7 +1,10 @@
 <template>
   <div class="app-container">
-    <Search @search="search" :customerList="customerList" />
-    <Table ref="table" :customerList="customerList" :warehouseList="warehouseList"></Table>
+    <Search ref="searchbox" @search="search" :customerList="customerList" />
+    <Table ref="table" :customerList="customerList"
+    :warehouseList="warehouseList"
+    :queryForm="queryForm"
+    ></Table>
   </div>
 </template>
 
@@ -20,15 +23,35 @@ export default {
   data() {
     return {
       customerList: [],
-      warehouseList:[]
+      warehouseList:[],
+      queryForm: null
     };
   },
   created() {
     this.getCustomerList();
     this.getWarehouseList();
   },
-  mounted() {
-    this.search();
+
+  watch:{
+    "$route.query":{
+      handler(newVal,oldVal){
+        this.$nextTick(()=>{
+          const paramArrayList = Object.getOwnPropertyNames(newVal).filter(e=>{
+            return e !== '__ob__';
+          })
+          if(newVal && paramArrayList.length > 0){
+            this.$refs.searchbox.searchParams.cusIds = [newVal.cusId];
+            this.$refs.table.paginationData.page = 1;
+            const urlParams = this.$refs.searchbox.searchParams;
+            urlParams.costStatus = newVal.costStatus;
+            this.queryForm = urlParams;
+          }
+        })
+
+      },
+      deep:true,
+      immediate:true
+    }
   },
   methods: {
     getCustomerList() {

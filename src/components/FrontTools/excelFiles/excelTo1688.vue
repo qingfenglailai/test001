@@ -351,13 +351,18 @@ export default {
           width: 14
         },
         {
-          header: "产品图片1",
+          header: "产品图片",
           key: "product_picture",
           width: 14
         },
         {
-          header: "产品图片2",
+          header: "产品图片1",
           key: "more_details",
+          width: 14
+        },
+        {
+          header: "产品图片2",
+          key: "product_picture_other",
           width: 14
         },
         {
@@ -381,12 +386,12 @@ export default {
           width: 14
         },
         {
-          header: '抛重',
-          key: 'volume_(kg)',
+          header: "定制费",
+          key: "operation_fee",
           width: 14
         },
         {
-          header: '重量',
+          header: '重量(KG)',
           key: 'weight_(kg)',
           width: 14
         },
@@ -406,13 +411,13 @@ export default {
           width: 14
         },
         {
-          header: "产品利润",
-          key: "product_cost",
+          header: "操作费",
+          key: "operating_cost",
           width: 14
         },
         {
-          header: "采购价",
-          key: "product_cgj",
+          header: "续件费",
+          key: "renewal_fee",
           width: 14
         },
         {
@@ -427,7 +432,7 @@ export default {
           width: 14
         },
         {
-          header: "国家代码",
+          header: "国家",
           key: "shipping_country",
           width: 14
         },
@@ -439,12 +444,6 @@ export default {
         {
           header: "申报金额",
           key: "submit_money",
-          width: 14
-        },
-
-        {
-          header: "邮编",
-          key: "yb",
           width: 14
         },
         {
@@ -478,32 +477,31 @@ export default {
           width: 14
         },
         {
-          header: "报价备注",
+          header: "备注",
           key: "note",
           width: 14
         },
 
-        {
-          header: "操作费",
-          key: "operating_cost",
-          width: 14
-        },
-        {
-          header: "续件费",
-          key: "renewal_fee",
-          width: 14
-        },
-        {
-          header: "定制费",
-          key: "operation_fee",
-          width: 14
-        },
-
-        {
-          header: "税费",
-          key: "tax_fee",
-          width: 14
-        },
+        // {
+        //   header: "产品利润",
+        //   key: "product_cost",
+        //   width: 14
+        // },
+        // {
+        //   header: "采购价",
+        //   key: "product_cgj",
+        //   width: 14
+        // },
+        // {
+        //   header: "邮编",
+        //   key: "yb",
+        //   width: 14
+        // },
+        // {
+        //   header: "税费",
+        //   key: "tax_fee",
+        //   width: 14
+        // },
 
       ];
       data.forEach((e)=>{

@@ -14,7 +14,7 @@
         >导入物流单号</el-button
       >
     </div>
-    <el-tabs v-model="costStatus" @tab-click="costStatusChange">
+    <el-tabs v-model="costStatus" ref="tabsREF" @tab-click="costStatusChange">
       <el-tab-pane label="全部" name="-1"></el-tab-pane>
       <el-tab-pane label="待入账" name="0"></el-tab-pane>
       <el-tab-pane label="已入账" name="1"></el-tab-pane>
@@ -125,7 +125,7 @@
               >
               </el-table-column>
             </el-table>
-            <!-- 
+            <!--
               <table class="detail-table">
                 <tr>
                   <th width="200">SKU编码</th>
@@ -145,8 +145,8 @@
             <el-button slot="reference" type="text" size="mini"
               >查看明细</el-button
             >
-           
-           
+
+
           </el-popover>
         </template>
       </el-table-column>
@@ -351,6 +351,36 @@ export default {
   props: {
     customerList: Array,
     warehouseList: Array,
+    queryForm:{
+      type: Object,
+      default: null
+    },
+  },
+  watch:{
+    "queryForm":{
+      handler(newVal){
+        let _this = this;
+        if(newVal && newVal.cusIds.length > 0){
+          Object.assign(this.searchParams, newVal);
+          if(this.$refs.tabsREF && newVal.costStatus == 0){
+            // 模拟点击事件
+let t = setTimeout(()=>{
+  clearTimeout(t);
+  _this.$refs.tabsREF.$children[0].$el.children[0].childNodes[0].childNodes[2].click();
+},800)
+          }
+        }
+
+      },
+      deep:true,
+    }
+  },
+  created(){
+    // 有地址栏参数时，不执行默认的查询
+    if(this.$route.query && this.$route.query.cusId){
+      return
+    }
+    this.search();
   },
   methods: {
     remove(id) {
@@ -375,7 +405,10 @@ export default {
           });
         });
     },
-    costStatusChange() {
+
+    // 状态tabs点击切换
+    costStatusChange(info) {
+      this.costStatus = info.name;
       this.handQuery();
     },
     search(params) {
@@ -390,6 +423,8 @@ export default {
       };
       if (this.costStatus !== "-1") {
         data.costStatus = this.costStatus;
+      }else {
+        delete data.costStatus;
       }
       this.tableLoading = true;
       systemBkdPage(data)
@@ -413,6 +448,7 @@ export default {
       this.paginationData.page = 1;
       this.search();
     },
+
     handleSelectionChange(selection) {
       this.selected = selection;
     },
