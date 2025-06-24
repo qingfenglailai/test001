@@ -5,7 +5,7 @@
         <el-select size="small" v-model="searchParams.cusIds"
                    class="inpsele-search-width"
                    collapse-tags filterable multiple clearable @change="search">
-          <el-option :value="item.id" :label="item.cusNickName" v-for="item in customerList" :key="item.id"></el-option>
+          <el-option :value="item.id" :label="item.cusCode" v-for="item in customerList" :key="item.id"></el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="">
