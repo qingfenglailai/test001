@@ -925,7 +925,7 @@ export default {
     // 不开单跳转
     toBkOrderDetial(data){
       if (data.bkdWaitingCreditOrderNum === 0) {
-        return this.$message.warning("该订单暂无售后单");
+        return this.$message.warning("该订单暂无不开单");
       }
       if (data.bkdWaitingCreditOrderNum == null) {
         return this.$message.warning("请先订单确认");
