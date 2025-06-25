@@ -896,11 +896,11 @@ export default {
         "productNameEn",
         "packingMethodPicUrl",
 
-        // "volume",
-        // "weight",
-        // "productFee",
-        // "customizeFee",
-        // "packingFee",
+        "volume",
+        "weight",
+        "productFee",
+        "customizeFee",
+        "packingFee",
 
         "productUrl1688",
         "quotationBy",
