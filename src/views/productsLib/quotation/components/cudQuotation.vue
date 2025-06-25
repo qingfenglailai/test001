@@ -26,12 +26,13 @@
           <div class="section-title">基础信息</div>
           <el-row>
             <el-col :span="24">
-              <el-form-item label="报价编号" prop="quotationNo">
+              <el-form-item label="报价编号" prop="quotationNo" v-if="isEdit">
                 <el-input
                   v-model="formData.quotationNo"
                   size="small"
                   placeholder="请输入报价编号"
                   clearable
+                  disabled
                   class="edpwidth"
                 ></el-input>
               </el-form-item>
@@ -743,10 +744,17 @@ export default {
       unitOptions: [], // 单位option
       currenOptions: [], // 币种option
       cuntryOptions: [], // 国家option
-      countryList: [] // 国家option 检索用
+      countryList: [], // 国家option 检索用
+      isEdit: false,
     };
   },
   mounted() {
+    console.log(this.$route.query.id,'shifou you oid');
+    if(this.$route.query.id){
+      this.isEdit = true;
+    } else {
+      this.isEdit = false;
+    }
     this.getDictData();
   },
   methods: {
