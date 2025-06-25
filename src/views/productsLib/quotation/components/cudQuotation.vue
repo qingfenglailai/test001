@@ -653,6 +653,7 @@ export default {
   components: { imgUpload },
   data() {
     return {
+      cusOptions: [], // 客户列表Option
       modelImgInfo: {
         show: false,
         form: {
