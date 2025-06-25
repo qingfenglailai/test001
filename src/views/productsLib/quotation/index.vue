@@ -1394,7 +1394,7 @@ export default {
             this.$message.warning("请先选择报价单或填写检索条件");
             return;
           }
-          
+
           // if (isEmtMultiple3) {
           //   this.$message.warning("请先选择报价单");
           //   return;
