@@ -29,6 +29,7 @@
               <el-form-item label="报价编号" prop="bjbh">
                 <el-input
                   v-model="formData.bjbh"
+                  size="small"
                   placeholder="请输入报价编号"
                   clearable
                   class="edpwidth"
@@ -39,6 +40,7 @@
               <el-form-item label="客户代码" prop="khdm">
                 <el-input
                   v-model="formData.khdm"
+                  size="small"
                   placeholder="请输入客户代码"
                   clearable
                   class="edpwidth"
@@ -54,9 +56,10 @@
                   class="edpwidth"
                   clearable
                   filterable
+                  size="small"
                 >
                   <el-option
-                    v-for="item in businessOption"
+                    v-for="item in businessOptions"
                     :key="item.id"
                     :label="item.cusCode"
                     :value="item.id"
@@ -71,6 +74,7 @@
                   placeholder="请输入产品链接"
                   clearable
                   class="edpwidth"
+                  size="small"
                 >
                   <el-button
                     slot="append"
@@ -88,6 +92,7 @@
               <el-form-item label="平台SKU" prop="ptsku">
                 <el-input
                   v-model="formData.ptsku"
+                  size="small"
                   placeholder="请输入平台SKU"
                   clearable
                   class="edpwidth"
@@ -98,6 +103,7 @@
               <el-form-item label="目标价格" prop="mbjg">
                 <el-input
                   v-model="formData.mbjg"
+                  size="small"
                   placeholder="请输入目标价格"
                   clearable
                   class="width100"
@@ -108,6 +114,7 @@
               <el-form-item label="日均单量" prop="rjdl">
                 <el-input
                   v-model="formData.rjdl"
+                  size="small"
                   placeholder="请输入日均单量"
                   clearable
                   class="width100"
@@ -118,8 +125,9 @@
                 <el-form-item label="是否需要税费" prop="sfsf">
                   <el-select
                     v-model="formData.sfsf"
+                    size="small"
                     placeholder="是否需要税费"
-                    class="edpwidth"
+                    class="width100"
                     clearable
                   >
                     <el-option key="0" label="否" value="0"></el-option>
@@ -131,13 +139,14 @@
               <el-form-item label="合作方式" prop="hzfs">
                 <el-select
                   v-model="formData.hzfs"
+                  size="small"
                   placeholder="请选择业合作方式"
-                  class="edpwidth"
+                  class="width100"
                   clearable
                   filterable
                 >
                   <el-option
-                    v-for="item in collaborationModeOption"
+                    v-for="item in collaborationModeOptions"
                     :key="item.dictValue"
                     :label="item.dictLabel"
                     :value="item.dictValue"
@@ -164,10 +173,23 @@
           <div class="section-title">报价信息</div>
           <el-row>
             <el-col :span="24">
-              <el-form-item label="款式编号" prop="ksbh">
+              <el-form-item label="Location" prop="location">
+                <el-select v-model="formData.location" clearable placeholder="请选择" size="small" class="edpwidth">
+                  <el-option
+                    v-for="item in locationOptions"
+                    :key="item.dictValue"
+                    :label="item.dictLabel"
+                    :value="item.dictValue">
+                  </el-option>
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="款式代号" prop="ksbh">
                 <el-input
                   v-model="formData.ksbh"
-                  placeholder="请输入款式编号"
+                  size="small"
+                  placeholder="请输入款式代号"
                   clearable
                   class="edpwidth"
                 ></el-input>
@@ -180,6 +202,7 @@
               <el-form-item label="采购链接" prop="cglj">
                 <el-input
                   v-model="formData.cglj"
+                  size="small"
                   placeholder="请输入采购链接"
                   clearable
                   class="edpwidth"
@@ -192,10 +215,11 @@
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item label="中文标题" prop="zwbt">
+              <el-form-item label="英文标题" prop="ywbt">
                 <el-input
-                  v-model="formData.zwbt"
-                  placeholder="请输入中文标题"
+                  v-model="formData.ywbt"
+                  size="small"
+                  placeholder="请输入英文标题"
                   clearable
                   class="edpwidth"
                 >
@@ -203,10 +227,11 @@
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item label="英文标题" prop="ywbt">
+              <el-form-item label="中文标题" prop="zwbt">
                 <el-input
-                  v-model="formData.ywbt"
-                  placeholder="请输入英文标题"
+                  v-model="formData.zwbt"
+                  size="small"
+                  placeholder="请输入中文标题"
                   clearable
                   class="edpwidth"
                 >
@@ -244,39 +269,10 @@
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item label="产品属性" prop="cpsx">
-                <el-checkbox-group v-model="formData.cpsx">
-                  <el-checkbox
-                    v-for="(item, index) in productAttriOption"
-                    :key="index"
-                    :label="item.dictValue"
-                    >{{ item.dictLabel }}</el-checkbox
-                  >
-                </el-checkbox-group>
-              </el-form-item>
-            </el-col>
-            <el-col :span="24">
-              <el-form-item label="打包方式" prop="dbfs">
-                <el-select
-                  v-model="formData.dbfs"
-                  placeholder="请选择业打包方式"
-                  class="edpwidth"
-                  clearable
-                  filterable
-                >
-                  <el-option
-                    v-for="item in packingMethodOption"
-                    :key="item.dictValue"
-                    :label="item.dictLabel"
-                    :value="item.dictValue"
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            <el-col :span="24">
               <el-form-item label="多属性" prop="dsx">
                 <el-input
                   v-model="formData.dsx"
+                  size="small"
                   placeholder="请输入多属性"
                   clearable
                   class="edpwidth"
@@ -285,49 +281,12 @@
                 <el-button class="mglf8" type="text">查看详细属性</el-button>
               </el-form-item>
             </el-col>
-
-            <el-col :span="12">
-              <el-form-item label="数量" prop="bjsl">
-                <el-select
-                  v-model="formData.bjsl"
-                  placeholder="请选择数量"
-                  class="width100"
-                  multiple
-                  clearable
-                  filterable
-                >
-                  <el-option
-                    v-for="item in quantityOption"
-                    :key="item.dictValue"
-                    :label="item.dictLabel"
-                    :value="item.dictValue"
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            <el-col :span="12">
-              <el-form-item label="单位" prop="bjdw">
-                <el-select
-                  v-model="formData.bjdw"
-                  placeholder="请选择单位"
-                  class="width100"
-                  clearable
-                  filterable
-                >
-                  <el-option
-                    v-for="item in unitOption"
-                    :key="item.dictValue"
-                    :label="item.dictLabel"
-                    :value="item.dictValue"
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
-
+            
             <el-col :span="8">
-              <el-form-item label="尺寸（cm）" prop="length">
+              <el-form-item label="尺寸(cm)" prop="length">
                 <el-input
                   v-model="formData.length"
+                  size="small"
                   type="number"
                   placeholder="长"
                   clearable
@@ -339,6 +298,7 @@
               <el-form-item prop="width">
                 <el-input
                   v-model="formData.width"
+                  size="small"
                   type="number"
                   placeholder="宽"
                   clearable
@@ -351,17 +311,88 @@
                 <el-input
                   v-model="formData.height"
                   type="number"
+                  size="small"
                   placeholder="高"
                   clearable
                   class="width100"
                 />
               </el-form-item>
             </el-col>
-
+            <el-col :span="24">
+              <el-form-item label="产品属性" prop="cpsx">
+                <el-checkbox-group v-model="formData.cpsx">
+                  <el-checkbox
+                    v-for="(item, index) in productAttriOptions"
+                    :key="index"
+                    :label="item.dictValue"
+                    >{{ item.dictLabel }}</el-checkbox
+                  >
+                </el-checkbox-group>
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="打包方式" prop="dbfs">
+                <el-select
+                  v-model="formData.dbfs"
+                  size="small"
+                  placeholder="请选择业打包方式"
+                  class="edpwidth"
+                  clearable
+                  filterable
+                >
+                  <el-option
+                    v-for="item in packingMethodOptions"
+                    :key="item.dictValue"
+                    :label="item.dictLabel"
+                    :value="item.dictValue"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="数量" prop="bjsl">
+                <el-select
+                  v-model="formData.bjsl"
+                  placeholder="请选择数量"
+                  size="small"
+                  class="width100"
+                  multiple
+                  clearable
+                  filterable
+                >
+                  <el-option
+                    v-for="item in quantityOptions"
+                    :key="item.dictValue"
+                    :label="item.dictLabel"
+                    :value="item.dictValue"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="单位" prop="bjdw">
+                <el-select
+                  v-model="formData.bjdw"
+                  size="small"
+                  placeholder="请选择单位"
+                  class="width100"
+                  clearable
+                  filterable
+                >
+                  <el-option
+                    v-for="item in unitOptions"
+                    :key="item.dictValue"
+                    :label="item.dictLabel"
+                    :value="item.dictValue"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
             <el-col :span="12">
               <el-form-item label="重量（Kg）" prop="bjzl">
                 <el-input
                   v-model="formData.bjzl"
+                  size="small"
                   type="number"
                   placeholder="请输入重量"
                   clearable
@@ -373,6 +404,7 @@
               <el-form-item label="抛重（Kg）" prop="bjpz">
                 <el-input
                   v-model="formData.bjpz"
+                  size="small"
                   type="number"
                   placeholder="请输入抛重"
                   clearable
@@ -384,13 +416,14 @@
               <el-form-item label="币种" prop="bjbz">
                 <el-select
                   v-model="formData.bjbz"
+                  size="small"
                   placeholder="请选择币种"
                   class="edpwidth"
                   clearable
                   filterable
                 >
                   <el-option
-                    v-for="item in currenOption"
+                    v-for="item in currenOptions"
                     :key="item.dictValue"
                     :label="item.dictLabel"
                     :value="item.dictValue"
@@ -403,6 +436,7 @@
                 <el-input
                   v-model="formData.gnyf"
                   type="number"
+                  size="small"
                   placeholder="请输入国内运费"
                   clearable
                   class="width100"
@@ -415,6 +449,7 @@
               <el-form-item label="起批数量" prop="qpl">
                 <el-input-number
                   v-model="formData.qpl"
+                  size="small"
                   class="width100"
                   controls-position="right"
                   :min="2"
@@ -425,6 +460,7 @@
               <el-form-item label="产品利润率" prop="cplr">
                 <el-input
                   v-model="formData.cplr"
+                  size="small"
                   type="number"
                   placeholder="请输入国内运费"
                   clearable
@@ -445,7 +481,7 @@
                   style="margin-right: 5px"
                 >
                   <el-input
-                    v-model="formData.bjcpf"
+                    v-model="formData.bjcpf"size="small"
                     type="number"
                     placeholder="请输入产品费"
                     clearable
@@ -453,7 +489,7 @@
                     <template slot="prepend">{{
                       getDictLabel(
                         item,
-                        quantityOption,
+                        quantityOptions,
                         "dictValue",
                         "dictLabel"
                       )
@@ -471,6 +507,7 @@
                 >
                   <el-input
                     v-model="formData.bjdbf"
+                    size="small"
                     type="number"
                     placeholder="请输入打包费"
                     clearable
@@ -478,7 +515,7 @@
                     <template slot="prepend">{{
                       getDictLabel(
                         item,
-                        quantityOption,
+                        quantityOptions,
                         "dictValue",
                         "dictLabel"
                       )
@@ -491,6 +528,7 @@
               <el-form-item label="运费利润率" prop="yflrl">
                 <el-input
                   v-model="formData.yflrl"
+                  size="small"
                   type="number"
                   placeholder="请输入运费利润率"
                   clearable
@@ -504,13 +542,14 @@
               <el-form-item label="国家" prop="bjgj">
                 <el-select
                   v-model="formData.bjgj"
+                  size="small"
                   placeholder="请选择国家"
                   class="edpwidth"
                   clearable
                   filterable
                 >
                   <el-option
-                    v-for="item in cuntryOption"
+                    v-for="item in cuntryOptions"
                     :key="item.dictValue"
                     :label="item.dictLabel"
                     :value="item.dictValue"
@@ -537,7 +576,7 @@
                     :label="
                       getDictLabel(
                         item,
-                        quantityOption,
+                        quantityOptions,
                         'dictValue',
                         'dictLabel'
                       )
@@ -677,17 +716,18 @@ export default {
         bjbz2: "" //报价备注
       },
       rules: {},
-      businessOption: [], // 业务开发人员
-      collaborationModeOption: [], // 合作方式option
-      productAttriOption: [], // 产品属性option
-      packingMethodOption: [], // 包装方式option
-      quantityOption: [
+      businessOptions: [], // 业务开发人员
+      collaborationModeOptions: [], // 合作方式option
+      productAttriOptions: [], // 产品属性option
+      packingMethodOptions: [], // 包装方式option
+      locationOptions: [], // location
+      quantityOptions: [
         { dictLabel: "1pc", dictValue: "1" },
         { dictLabel: "2pc", dictValue: "2" }
       ], // 数量option
-      unitOption: [], // 单位option
-      currenOption: [], // 币种option
-      cuntryOption: [] // 国家option
+      unitOptions: [], // 单位option
+      currenOptions: [], // 币种option
+      cuntryOptions: [] // 国家option
     };
   },
   mounted() {
@@ -729,13 +769,16 @@ export default {
     // 字典数据
     getDictData() {
       this.getDicts("collaboration_mode").then(res => {
-        this.collaborationModeOption = res.data || [];
+        this.collaborationModeOptions = res.data || [];
+      });
+      this.getDicts("location_type").then(res => {
+        this.locationOptions = res.data || [];
       });
       this.getDicts("product_attribute").then(res => {
-        this.productAttriOption = res.data || [];
+        this.productAttriOptions = res.data || [];
       });
       this.getDicts("packing_method").then(res => {
-        this.packingMethodOption = res.data || [];
+        this.packingMethodOptions = res.data || [];
       });
     }
   }
