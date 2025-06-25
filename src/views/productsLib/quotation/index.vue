@@ -216,6 +216,13 @@
           type="primary"
           plain
           size="mini"
+          @click="handleTableOperate('add','')"
+          >新增报价单</el-button
+        >
+        <el-button
+          type="primary"
+          plain
+          size="mini"
           @click="handleButtonByType('1')"
           >导入更新报价</el-button
         >
@@ -1520,6 +1527,13 @@ export default {
     // 表格操作按钮
     handleTableOperate(type, item) {
       switch (type) {
+        case "add":
+          this.$router.push({
+            path: "/productsLib/cudQuotation",
+            query: {
+              id: ''
+            }
+          });
         case "edit": //编辑
           this.$router.push({
             path: "/productsLib/cudQuotation",
