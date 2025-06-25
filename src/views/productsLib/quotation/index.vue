@@ -1096,6 +1096,59 @@ export default {
         }
       }
 
+      // 合并操作列 操作列29
+      if(columnIndex === 29){
+        if (row.mergnum) {
+          const value = row[column.property];
+          // 如果是第一行，直接开始计算向下合并
+          if (rowIndex === 0) {
+            let count = 1;
+            // 向下查找相同值的数量
+            for (let i = 1; i < table.length; i++) {
+              if (
+                table[i][column.property] === value &&
+                row.mergnum === table[i].mergnum
+              ) {
+                count++;
+              } else {
+                break;
+              }
+            }
+            return {
+              rowspan: count,
+              colspan: 1
+            };
+          } else {
+            // 不是第一行，需要检查与上一行是否相同
+            const prevValue = table[rowIndex - 1][column.property];
+            const prevObj = table[rowIndex - 1];
+            // 图片按前面 plateSku 判断 相同了在合并
+            if (value === prevValue && row.mergnum === prevObj.mergnum) {
+              return {
+                rowspan: 0,
+                colspan: 0
+              };
+            } else {
+              // 与上一行不同，计算向下合并的数量
+              let count = 1;
+              for (let i = rowIndex + 1; i < table.length; i++) {
+                if (
+                  table[i][column.property] === value &&
+                  row.mergnum === table[i].mergnum
+                ) {
+                  count++;
+                } else {
+                  break;
+                }
+              }
+              return {
+                rowspan: count,
+                colspan: 1
+              };
+            }
+          }
+        }
+      }
 
       // 其他列不合并
       return {
@@ -1401,7 +1454,7 @@ export default {
             this.$message.warning("请先选择报价单或填写检索条件");
             return;
           }
-          
+
           // if (isEmtMultiple3) {
           //   this.$message.warning("请先选择报价单");
           //   return;
