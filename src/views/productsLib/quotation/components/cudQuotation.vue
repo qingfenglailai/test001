@@ -26,9 +26,9 @@
           <div class="section-title">基础信息</div>
           <el-row>
             <el-col :span="24">
-              <el-form-item label="报价编号" prop="bjbh">
+              <el-form-item label="报价编号" prop="quotationNo">
                 <el-input
-                  v-model="formData.bjbh"
+                  v-model="formData.quotationNo"
                   size="small"
                   placeholder="请输入报价编号"
                   clearable
@@ -51,9 +51,9 @@
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item label="业务开发人员" prop="ywkf">
+              <el-form-item label="业务开发人员" prop="busUserId">
                 <el-select
-                  v-model="formData.ywkf"
+                  v-model="formData.busUserId"
                   placeholder="请选择业务开发人员"
                   class="edpwidth"
                   clearable
@@ -70,10 +70,10 @@
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item label="产品链接" prop="cplj">
+              <el-form-item label="产品链接" prop="productUrlPlate">
                 <el-input
-                  v-model="formData.cplj"
-                  placeholder="请输入产品链接"
+                  v-model="formData.productUrlPlate"
+                  placeholder="请输入需要报价的产品链接"
                   clearable
                   class="edpwidth"
                   size="small"
@@ -91,9 +91,9 @@
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item label="平台SKU" prop="ptsku">
+              <el-form-item label="平台SKU" prop="plateSku">
                 <el-input
-                  v-model="formData.ptsku"
+                  v-model="formData.plateSku"
                   size="small"
                   placeholder="请输入平台SKU"
                   clearable
@@ -102,9 +102,9 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="目标价格" prop="mbjg">
+              <el-form-item label="目标价格" prop="targetPrice">
                 <el-input
-                  v-model="formData.mbjg"
+                  v-model="formData.targetPrice"
                   size="small"
                   placeholder="请输入目标价格"
                   clearable
@@ -113,9 +113,9 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="日均单量" prop="rjdl">
+              <el-form-item label="日均单量" prop="dailyverageOrders">
                 <el-input
-                  v-model="formData.rjdl"
+                  v-model="formData.dailyverageOrders"
                   size="small"
                   placeholder="请输入日均单量"
                   clearable
@@ -124,23 +124,23 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-                <el-form-item label="是否需要税费" prop="sfsf">
+                <el-form-item label="是否需要税费" prop="taxesRequired">
                   <el-select
-                    v-model="formData.sfsf"
+                    v-model="formData.taxesRequired"
                     size="small"
                     placeholder="是否需要税费"
                     class="width100"
                     clearable
                   >
-                    <el-option key="0" label="否" value="0"></el-option>
-                    <el-option key="1" label="是" value="1"></el-option>
+                    <el-option key="0" label="否" value="false"></el-option>
+                    <el-option key="1" label="是" value="true"></el-option>
                   </el-select>
                 </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="合作方式" prop="hzfs">
+              <el-form-item label="合作方式" prop="cooperationTypeId">
                 <el-select
-                  v-model="formData.hzfs"
+                  v-model="formData.cooperationTypeId"
                   size="small"
                   placeholder="请选择业合作方式"
                   class="width100"
@@ -157,14 +157,16 @@
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item label="其他描述" prop="qtms">
+              <el-form-item label="其他描述" prop="otherDes">
                 <el-input
                   type="textarea"
                   clearable
                   class="edpwidth"
                   :autosize="{ minRows: 3, maxRows: 8 }"
                   placeholder="请输入其他描述"
-                  v-model="formData.qtms"
+                  v-model="formData.otherDes"
+                  :maxlength="1000"
+                  show-word-limit
                 >
                 </el-input>
               </el-form-item>
@@ -205,7 +207,7 @@
                 <el-input
                   v-model="formData.cglj"
                   size="small"
-                  placeholder="请输入采购链接"
+                  placeholder="请输入1688链接"
                   clearable
                   class="edpwidth"
                 >
@@ -688,20 +690,20 @@ export default {
       ],
       currentPoint: "ProductBaseInfo",
       formData: {
-        bjbh: "",
-        khdm: "",
-        ywkf: "",
-        cplj: "",
+        quotationNo: "",
+        cusCode: "",
+        busUserId: "",
+        productUrlPlate: "", // 平台链接
         isArrayProduct: false,
-        ptsku: "",
-        mbjg: "",
-        rjdl: "",
-        sfsf: "0",
-        hzfs: "",
-        qtms: "", // 其他描述
+        plateSku: "",
+        targetPrice: "",
+        dailyverageOrders: "",
+        taxesRequired: "false",
+        cooperationTypeId: "",
+        otherDes: "", // 其他描述
 
         ksbh: "", // 款式编号
-        cglj: "", // 产品链接
+        cglj: "", // 1688链接
         zwbt: "", // 中文标题
         ywbt: "", // 英文标题
         cptp: [], // 产品图片
