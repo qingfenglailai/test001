@@ -38,13 +38,15 @@
             </el-col>
             <el-col :span="24">
               <el-form-item label="客户代码" prop="khdm">
-                <el-input
-                  v-model="formData.khdm"
-                  size="small"
-                  placeholder="请输入客户代码"
-                  clearable
-                  class="edpwidth"
-                ></el-input>
+             <el-select v-model="formData.khdm" filterable placeholder="请输入客户代码"
+                        clearable class="edpwidth" allow-create>
+               <el-option
+                 v-for="item in cusOptions"
+                 :key="item.value"
+                 :label="item.label"
+                 :value="item.value">
+               </el-option>
+             </el-select>
                 <span class="fitem-span">合作中</span>
               </el-form-item>
             </el-col>
@@ -281,7 +283,7 @@
                 <el-button class="mglf8" type="text">查看详细属性</el-button>
               </el-form-item>
             </el-col>
-            
+
             <el-col :span="8">
               <el-form-item label="尺寸(cm)" prop="length">
                 <el-input
@@ -547,13 +549,20 @@
                   class="edpwidth"
                   clearable
                   filterable
+                  multiple reserve-keyword
+                  :filter-method="countryDataFilter"
                 >
                   <el-option
                     v-for="item in cuntryOptions"
-                    :key="item.dictValue"
-                    :label="item.dictLabel"
-                    :value="item.dictValue"
-                  />
+                    :key="item.countryCode"
+                    :label="item.countryCode"
+                    :value="item.countryCode"
+                  >
+            <span style="float: right; color: #8492a6; font-size: 13px">{{
+                item.countryNameCN
+              }}</span>
+                    <span style="float: left">{{ item.countryCode }}</span>
+                  </el-option>
                 </el-select>
               </el-form-item>
             </el-col>
@@ -648,6 +657,9 @@
 <script>
 import imgUpload from "@/components/ImgUpload/index.vue";
 import { getDictLabel } from "../../../../utils/rice";
+import {
+  listCountry
+} from "@/api/product/country";
 export default {
   name: "cudQuotation",
   components: { imgUpload },
@@ -728,7 +740,8 @@ export default {
       ], // 数量option
       unitOptions: [], // 单位option
       currenOptions: [], // 币种option
-      cuntryOptions: [] // 国家option
+      cuntryOptions: [], // 国家option
+      countryList: [] // 国家option 检索用
     };
   },
   mounted() {
@@ -767,6 +780,24 @@ export default {
         padding: "0"
       };
     },
+    //国家编码和中文筛选
+    countryDataFilter(val) {
+      this.value = val;
+      if (val) {
+        //val存在
+        this.cuntryOptions = this.countryList.filter(item => {
+          if (
+            item.countryNameCN.indexOf(val) > -1 ||
+            item.countryCode.toUpperCase().indexOf(val.toUpperCase()) > -1
+          ) {
+            return true;
+          }
+        });
+      } else {
+        //val为空时，还原数组
+        this.cuntryOptions = this.countryList;
+      }
+    },
     // 字典数据
     getDictData() {
       this.getDicts("collaboration_mode").then(res => {
@@ -780,6 +811,11 @@ export default {
       });
       this.getDicts("packing_method").then(res => {
         this.packingMethodOptions = res.data || [];
+      });
+      // 获取国家
+      listCountry().then(res => {
+        this.cuntryOptions = res.data;
+        this.countryList = res.data;
       });
     }
   }
