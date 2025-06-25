@@ -82,10 +82,11 @@
                   <el-button
                     slot="append"
                     icon="el-icon-s-promotion"
+                    @click="openUrl(formData.productUrlPlate)"
                   ></el-button>
                 </el-input>
                 <span class="fitem-span">
-                  <el-checkbox v-model="formData.isArrayProduct"
+                  <el-checkbox v-model="formData.acceptSimilarProducts"
                     >是否接受类似产品</el-checkbox
                   >
                 </span>
@@ -695,7 +696,7 @@ export default {
         cusCode: "",
         busUserId: "",
         productUrlPlate: "", // 平台链接
-        isArrayProduct: false,
+        acceptSimilarProducts: false,
         plateSku: "",
         targetPrice: "",
         dailyverageOrders: "",
@@ -749,7 +750,6 @@ export default {
     };
   },
   mounted() {
-    console.log(this.$route.query.id,'shifou you oid');
     if(this.$route.query.id){
       this.isEdit = true;
     } else {
@@ -827,8 +827,16 @@ export default {
         this.cuntryOptions = res.data;
         this.countryList = res.data;
       });
-    }
-  }
+    },
+    // 平台产品链接跳转
+    openUrl(data){
+      if (data) {
+        window.open(data, '_blank');
+      } else {
+        return this.$message.warning('链接为空，无法跳转');
+      }
+    },
+  },
 };
 </script>
 
