@@ -157,7 +157,7 @@
               </tr>
             </table>
             </div>
-            <el-button slot="reference" type="text" size="mini"
+            <el-button v-if="row.otTypeCn != 'No Billing'" slot="reference" type="text" size="mini"
               >查看明细</el-button
             >
           </el-popover>
