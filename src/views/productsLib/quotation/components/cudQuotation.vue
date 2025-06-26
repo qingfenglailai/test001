@@ -392,7 +392,7 @@
                 </el-select>
               </el-form-item>
             </el-col>
-            <el-col :span="12">
+            <el-col :span="24">
               <el-form-item label="重量（Kg）" prop="bjzl">
                 <el-input
                   v-model="formData.bjzl"
@@ -400,11 +400,12 @@
                   type="number"
                   placeholder="请输入重量"
                   clearable
-                  class="width100"
+                  class="width80"
                 />
+                <span class="mglf8">附件重量：{{ formData.zlfjzl }}</span>
               </el-form-item>
             </el-col>
-            <el-col :span="12">
+            <el-col :span="24">
               <el-form-item label="抛重（Kg）" prop="bjpz">
                 <el-input
                   v-model="formData.bjpz"
@@ -412,8 +413,9 @@
                   type="number"
                   placeholder="请输入抛重"
                   clearable
-                  class="width100"
+                  class="width80"
                 />
+                <span class="mglf8">附件重量：{{ formData.pzfjzl  }}</span>
               </el-form-item>
             </el-col>
             <el-col :span="24">
@@ -553,6 +555,7 @@
                   filterable
                   multiple reserve-keyword
                   :filter-method="countryDataFilter"
+                  @change="handleCallByCountry"
                 >
                   <el-option
                     v-for="item in cuntryOptions"
@@ -658,9 +661,8 @@
 </template>
 <script>
 import imgUpload from "@/components/ImgUpload/index.vue";
-import { getDictLabel } from "../../../../utils/rice";
 import {
-  listCountry
+  listCountry, getCalcAllByCountry
 } from "@/api/product/country";
 export default {
   name: "cudQuotation",
@@ -708,17 +710,19 @@ export default {
         ywbt: "", // 英文标题
         cptp: [], // 产品图片
         cpcm: [], // 产品尺码
-        cpsx: [], // 产品属性
-        dbfs: "", // 打包方式
+        cpsx: ['1'], // 产品属性
+        dbfs: "1", // 打包方式
         dsx: "", // 多属性
-        bjsl: ["1", "2"], // 报价数量
-        bjdw: "", // 单位
+        bjsl: ["1"], // 报价数量
+        bjdw: "1", // 单位
         length: "",
         width: "",
         height: "", // 高度
         volume: 0, // 体积
         bjzl: "", // 报价重量
+        zlfjzl: '0', //报价重量附加重量
         bjpz: "", // 报价抛重
+        pzfjzl: '0', //抛重附加重量
         bjbz: "", // 报价币种
         gnyf: "", // 国内运费
         qpl: "", // 起批量
@@ -737,20 +741,26 @@ export default {
       packingMethodOptions: [], // 包装方式option
       locationOptions: [], // location
       quantityOptions: [
-        { dictLabel: "1pc", dictValue: "1" },
-        { dictLabel: "2pc", dictValue: "2" }
+        { dictLabel: "1", dictValue: "1" },
+        { dictLabel: "2", dictValue: "2" },
+        { dictLabel: "3", dictValue: "3" },
+        { dictLabel: "4", dictValue: "4" },
+        { dictLabel: "5", dictValue: "5" },
+        { dictLabel: "6", dictValue: "6" },
+        { dictLabel: "7", dictValue: "7" },
+        { dictLabel: "8", dictValue: "8" },
       ], // 数量option
       unitOptions: [], // 单位option
       currenOptions: [], // 币种option
       cuntryOptions: [], // 国家option
-      countryList: [] // 国家option 检索用
+      countryList: [], // 国家option 检索用,
+      costListByCountryWeight: null, // 按国家重量批量试算运费
     };
   },
   mounted() {
     this.getDictData();
   },
   methods: {
-    getDictLabel,
     jumpAnchorPoint(point) {
       const target = this.$refs[point];
       console.log(target);
@@ -800,6 +810,33 @@ export default {
         this.cuntryOptions = this.countryList;
       }
     },
+    //批量试算运费
+    handleCallByCountry(val){
+      // 如果重量入参不存在时，禁止调用；实重和抛重进行比较，取最大值
+      if(!this.formData.zlfjzl || !this.formData.pzfjzl){
+        this.$message.warning('请获取附加重量信息');
+        return;
+      }
+      let maxNumbers = Math.max(Number(this.formData.zlfjzl), Number(this.formData.pzfjzl));
+      getCalcAllByCountry({
+        countryCode: val,
+        weight: maxNumbers
+      }).then(res=>{
+        this.costListByCountryWeight = res.data;
+      }).catch(err=>{
+        this.costListByCountryWeight = null;
+      })
+      // 运费table插入行
+      this.creatTableRows(val, this.costListByCountryWeight)
+    },
+    creatTableRows(rows, costList){
+      if(rows.length === 0){
+        this.formData.bjyf = [];
+        return
+      }
+
+    },
+
     // 字典数据
     getDictData() {
       this.getDicts("collaboration_mode").then(res => {
@@ -813,6 +850,9 @@ export default {
       });
       this.getDicts("packing_method").then(res => {
         this.packingMethodOptions = res.data || [];
+      });
+      this.getDicts("product_unit").then(res => {
+        this.unitOptions = res.data || [];
       });
       // 获取国家
       listCountry().then(res => {
@@ -970,5 +1010,8 @@ export default {
   ::v-deep .el-form-item__content {
     margin-left: 0 !important;
   }
+}
+.width80{
+  width: 80%;
 }
 </style>
