@@ -368,13 +368,13 @@
                 </span>
             </template>
             <template slot-scope="{ row }">
-              <p class="pd0-mg0">
+              <p class="pd0-mg0" v-if="row.afterSaleNum && row.afterSaleNum > 0">
                 <el-link type="primary" @click="toOrderDetial(row)">
                   <span v-show="row.id">售后数:</span>
                   {{ row.afterSaleNum }}</el-link
                 >
               </p>
-              <p class="pd0-mg0">
+              <p class="pd0-mg0" v-if="row.bkdWaitingCreditOrderNum && row.bkdWaitingCreditOrderNum > 0">
                 <el-link type="primary" @click="toBkOrderDetial(row)">
                   <span v-show="row.id">不开单:</span>
                   {{ row.bkdWaitingCreditOrderNum }}</el-link
