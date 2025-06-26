@@ -26,12 +26,13 @@
           <div class="section-title">基础信息</div>
           <el-row>
             <el-col :span="24">
-              <el-form-item label="报价编号" prop="quotationNo">
+              <el-form-item label="报价编号" prop="quotationNo" v-if="isEdit">
                 <el-input
                   v-model="formData.quotationNo"
                   size="small"
                   placeholder="请输入报价编号"
                   clearable
+                  disabled
                   class="edpwidth"
                 ></el-input>
               </el-form-item>
@@ -81,10 +82,11 @@
                   <el-button
                     slot="append"
                     icon="el-icon-s-promotion"
+                    @click="openUrl(formData.productUrlPlate)"
                   ></el-button>
                 </el-input>
                 <span class="fitem-span">
-                  <el-checkbox v-model="formData.isArrayProduct"
+                  <el-checkbox v-model="formData.acceptSimilarProducts"
                     >是否接受类似产品</el-checkbox
                   >
                 </span>
@@ -696,7 +698,7 @@ export default {
         cusCode: "",
         busUserId: "",
         productUrlPlate: "", // 平台链接
-        isArrayProduct: false,
+        acceptSimilarProducts: false,
         plateSku: "",
         targetPrice: "",
         dailyverageOrders: "",
@@ -753,11 +755,17 @@ export default {
       unitOptions: [], // 单位option
       currenOptions: [], // 币种option
       cuntryOptions: [], // 国家option
-      countryList: [], // 国家option 检索用,
+      countryList: [], // 国家option 检索用
+      isEdit: false,
       costListByCountryWeight: null, // 按国家重量批量试算运费
     };
   },
   mounted() {
+    if(this.$route.query.id){
+      this.isEdit = true;
+    } else {
+      this.isEdit = false;
+    }
     this.getDictData();
   },
   methods: {
@@ -859,8 +867,16 @@ export default {
         this.cuntryOptions = res.data;
         this.countryList = res.data;
       });
-    }
-  }
+    },
+    // 平台产品链接跳转
+    openUrl(data){
+      if (data) {
+        window.open(data, '_blank');
+      } else {
+        return this.$message.warning('链接为空，无法跳转');
+      }
+    },
+  },
 };
 </script>
 
