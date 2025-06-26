@@ -384,9 +384,7 @@
         <template slot-scope="scope">
           <!-- <p>{{ scope.row.plateSku }}</p> -->
           <el-link
-            type="primary"
-            :href="scope.row.productUrlPlate"
-            target="_blank">
+            type="primary" @click="handleOpenSkuUrl(scope.row.productUrlPlate)">
             {{ scope.row.plateSku }}
           </el-link>
           <!-- <el-link
@@ -1522,7 +1520,15 @@ export default {
           return;
       }
     },
-
+    // 平台SKU点击跳转
+    handleOpenSkuUrl(urlInfo){
+      if(urlInfo){
+        const urlList = urlInfo.split(';');
+        urlList.forEach((item)=>{
+          window.open(item);
+        })
+      }
+    },
     // tabs切换
     handleTabsClick(tab) {
       // this.activeName = tab.name;
