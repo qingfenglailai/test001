@@ -40,12 +40,12 @@
             <el-col :span="24">
               <el-form-item label="客户代码" prop="khdm">
              <el-select v-model="formData.khdm" filterable placeholder="请输入客户代码"
-                        clearable class="edpwidth" allow-create>
+                        clearable class="edpwidth" allow-create @change="getListCurrency">
                <el-option
                  v-for="item in cusOptions"
                  :key="item.value"
-                 :label="item.label"
-                 :value="item.value">
+                 :label="item.cusCode"
+                 :value="item.cusCode">
                </el-option>
              </el-select>
                 <span class="fitem-span">合作中</span>
@@ -365,6 +365,7 @@
                   multiple
                   clearable
                   filterable
+
                 >
                   <el-option
                     v-for="item in quantityOptions"
@@ -432,9 +433,9 @@
                 >
                   <el-option
                     v-for="item in currenOptions"
-                    :key="item.dictValue"
-                    :label="item.dictLabel"
-                    :value="item.dictValue"
+                    :value="item"
+                    :label="item"
+                    :key="item"
                   />
                 </el-select>
               </el-form-item>
@@ -482,54 +483,40 @@
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item label="产品费" class="cpbox-flex">
-                <div
-                  v-for="(item, index) in formData.bjsl"
-                  :key="index"
-                  style="margin-right: 5px"
-                >
-                  <el-input
-                    v-model="formData.bjcpf"size="small"
-                    type="number"
-                    placeholder="请输入产品费"
-                    clearable
-                  >
-                    <template slot="prepend">{{
-                      getDictLabel(
-                        item,
-                        quantityOptions,
-                        "dictValue",
-                        "dictLabel"
-                      )
-                    }}</template>
-                  </el-input>
-                </div>
+              <el-form-item label="产品费" class="cpbox-flex-grid">
+                <el-row :gutter="2">
+                  <el-col :span="8"  v-for="(item, index) in formData.bjsl"
+                          :key="index">
+                    <el-input
+                      v-model="formData.bjcpf" size="small"
+                      type="number"
+                      placeholder="请输入产品费"
+                      style="width: 100%;"
+                      clearable
+                    >
+                      <template slot="prepend">{{ item }}{{ getDictLabel(formData.bjdw, unitOptions, 'dictValue', 'dictLabel') }}</template>
+                    </el-input>
+                  </el-col>
+                </el-row>
+
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item label="打包费" class="cpbox-flex">
-                <div
-                  v-for="(item, index) in formData.bjsl"
-                  :key="index"
-                  style="margin-right: 5px"
-                >
-                  <el-input
-                    v-model="formData.bjdbf"
-                    size="small"
-                    type="number"
-                    placeholder="请输入打包费"
-                    clearable
-                  >
-                    <template slot="prepend">{{
-                      getDictLabel(
-                        item,
-                        quantityOptions,
-                        "dictValue",
-                        "dictLabel"
-                      )
-                    }}</template>
-                  </el-input>
-                </div>
+              <el-form-item label="打包费" class="cpbox-flex-grid">
+                <el-row :gutter="2">
+                  <el-col :span="8"  v-for="(item, index) in formData.bjsl"
+                          :key="index">
+                    <el-input
+                      v-model="formData.bjdbf"
+                      size="small"
+                      type="number"
+                      placeholder="请输入打包费"
+                      clearable style="width: 100%;"
+                    >
+                      <template slot="prepend">{{ item }}{{ getDictLabel(formData.bjdw, unitOptions, 'dictValue', 'dictLabel') }}</template>
+                    </el-input>
+                  </el-col>
+                </el-row>
               </el-form-item>
             </el-col>
             <el-col :span="24">
@@ -577,35 +564,82 @@
               <el-form-item label="运费" class="formcontbox">
                 <el-table
                   :data="formData.bjyf"
+                  ref="yfTableRef"
                   :header-cell-style="setHeadCellStyle"
                   style="width: 100%"
+                  :span-method="spanMethod"
+                  :row-class-name="rowClassName"
                 >
-                  <el-table-column prop="date" label="国家" width="100">
+                  <el-table-column prop="dataCountry" label="国家" width="100">
+                    <template slot-scope="scope">
+                      <span>{{ scope.row.dataCountry }}</span>
+                      <!--- 支持分区 -->
+                      <span v-if="['AU','CA','US','AR'].includes(scope.row.dataCountry)">
+                        <i class="el-icon-share icons" style="font-size: 16px;"
+                           @click="handleCountryPartition(scope.row, scope.$index)"></i>
+                      </span>
+                    </template>
                   </el-table-column>
-                  <el-table-column prop="name" label="发货方式" width="120">
+                  <el-table-column prop="dataFhfs" label="发货方式" width="180">
+                    <template slot-scope="scope">
+                       <div class="display-flex  fhbox-1">
+                         <el-select v-model="scope.row.dataFhfs" placeholder="请选择发货方式" clearable  filterable size="small" >
+                           <el-option
+                             v-for="item in shipMethodOptions"
+                             :key="item.smCode"
+                             :label="item.smNameCn + '(' + item.smCode + ')'"
+                             :value="item.smCode"
+                           />
+                         </el-select>
+                         <el-popover
+                           placement="top-start"
+                           width="500"
+                           trigger="click"
+                           ref="popRef"
+                           @show="handleShowPopover(scope.row)"
+                           >
+                           <template #default>
+                             <channelSelector :dataList="scope.row.otherListByCountry"
+                             :valueInfo="scope.row.dataFhfs"
+                                              @changeSelectorConfirm="changeSelectorConfirm($event, scope.row)"
+                             ></channelSelector>
+                           </template>
+                           <i class="el-icon-truck icons" slot="reference"></i>
+                         </el-popover>
+                       </div>
+                    </template>
                   </el-table-column>
-                  <el-table-column prop="name" label="时效" width="120">
+                  <el-table-column prop="dataFhsx" label="时效" width="120">
                   </el-table-column>
                   <el-table-column
                     v-for="(item, index) in formData.bjsl"
                     :key="index"
                     :label="
+                    item +
                       getDictLabel(
-                        item,
-                        quantityOptions,
+                        formData.bjdw,
+                        unitOptions,
                         'dictValue',
                         'dictLabel'
                       )
                     "
                   >
-                    <el-table-column prop="province" label="申报价" width="120">
+                    <el-table-column prop="dataSbj" label="申报价" width="120">
                     </el-table-column>
-                    <el-table-column prop="city" label="税费" width="120">
+                    <el-table-column prop="dataSf" label="税费" width="120">
                     </el-table-column>
-                    <el-table-column prop="address" label="运费" width="120">
+                    <el-table-column prop="dataYf" label="运费" width="120">
                     </el-table-column>
-                    <el-table-column prop="zip" label="总费用" width="120">
+                    <el-table-column prop="dataZfy" label="总费用" width="120">
                     </el-table-column>
+                  </el-table-column>
+                  <el-table-column
+                    fixed="right"
+                    label="操作"
+                    width="55">
+                    <template slot-scope="scope">
+                      <el-button type="text" size="small" @click="handleDelTableRow(scope.row, scope.$index)">删除</el-button>
+                    </template>
                   </el-table-column>
                 </el-table>
               </el-form-item>
@@ -666,9 +700,17 @@ import imgUpload from "@/components/ImgUpload/index.vue";
 import {
   listCountry, getCalcAllByCountry
 } from "@/api/product/country";
+import {
+  listCurrencyApi2,
+  listMerchantApi,
+  listShippingMethodApi
+} from "@/api/pub/pubApi";
+import { listDistinctCode} from "@/api/system/customer";
+import channelSelector
+  from "@/views/productsLib/quotation/components/ChannelSelector.vue";
 export default {
   name: "cudQuotation",
-  components: { imgUpload },
+  components: { imgUpload,channelSelector },
   data() {
     return {
       cusOptions: [], // 客户列表Option
@@ -758,6 +800,7 @@ export default {
       countryList: [], // 国家option 检索用
       isEdit: false,
       costListByCountryWeight: null, // 按国家重量批量试算运费
+      shipMethodOptions: [], // 发货方式list
     };
   },
   mounted() {
@@ -766,7 +809,9 @@ export default {
     } else {
       this.isEdit = false;
     }
+    this.getMerchantOptions();
     this.getDictData();
+    this.getShipMethodOptions();
   },
   methods: {
     jumpAnchorPoint(point) {
@@ -779,7 +824,11 @@ export default {
       target.scrollIntoView({ behavior: "smooth" });
     },
     back() {},
-    save() {},
+    save() {
+      // 筛除运费中的au，ca等国家行（标题行）
+      const bjyfNew = this.formData.bjyf.filter((e)=> !e.isTitle);
+      console.log(bjyfNew);
+    },
     // 通过URL地址上传
     uploadByURL(formItem) {
       this.modelImgInfo.show = true;
@@ -834,17 +883,122 @@ export default {
       }).catch(err=>{
         this.costListByCountryWeight = null;
       })
-      // 运费table插入行
-      this.creatTableRows(val, this.costListByCountryWeight)
+      this.creatTableRows(val)
     },
-    creatTableRows(rows, costList){
+    //运费发货方式 pover 隐藏方法
+    changeSelectorConfirm(item,rows){
+      if(item.type === 'confirm'){
+        rows.dataFhfs = item.value.smCode;
+      }
+      this.$refs.popRef && this.$refs.popRef.doClose();
+    },
+    // 运费table插入行
+    creatTableRows(rows){
       if(rows.length === 0){
         this.formData.bjyf = [];
         return
       }
+      this.formData.bjyf = [];
+      rows.forEach((e,i)=>{
+        const dataObj = {
+          dataCountry: e,
+          dataFhfs: '',
+          dataFhsx: '3-12 workdays',
+          isTitle: ['AU','CA','US','AR'].includes(e)?true:false,
+        };
+        this.formData.bjyf.push(dataObj)
+      })
 
     },
+    // 指定国家表格行分区插入
+    handleCountryPartition(row,rowIndex){
+      const partitionList = {};
+      if(this.costListByCountryWeight){
 
+        for(let i in this.costListByCountryWeight){
+          const items = this.costListByCountryWeight[i];
+          if(i.includes(row.dataCountry) && i !== row.dataCountry){
+            partitionList[i] = {
+              dataCountry: i,
+              dataFhfs: '',
+              dataFhsx: '3-12 workdays',
+              otherListByCountry: items,
+              isTitle: ['AU','CA','US','AR'].includes(i)?true:false,
+            };
+          }
+        }
+      }
+      if(Object.getOwnPropertyNames(partitionList).length === 0){
+        this.$message.warning('当前国家下暂无分区');
+        return
+      }
+      // 先删除当前行，再在rowIndex位置插入partitionList
+      // this.formData.bjyf.splice(rowIndex, 1);
+      this.formData.bjyf.splice(rowIndex + 1, 0, ...Object.values(partitionList));
+      // this.handleQuantityChange();
+    },
+
+    // 推荐运费模板pover 打开时用
+    handleShowPopover(row){
+      if(this.costListByCountryWeight){
+        Object.keys(this.costListByCountryWeight).forEach((e)=>{
+          if(e === row.dataCountry){
+            const dataListCount = this.costListByCountryWeight[e];
+            row.otherListByCountry = dataListCount.filter(e=> e.smName);
+          }
+        })
+      }
+    },
+    // 运费表格列删除
+    handleDelTableRow(row,rowIndex){
+      this.formData.bjyf.splice(rowIndex, 1);
+    },
+    // 运费表格合并
+    spanMethod({ row, column, rowIndex, columnIndex }) {
+      if (row.isTitle) {
+        const nums = this.$refs.yfTableRef.columns.length;
+        if (columnIndex === 0) {
+          return [1, nums];
+        } else {
+          // 其他列隐藏
+          return [0, 0];
+        }
+      }
+    },
+    // 表格数量列变化时 表格重绘
+    handleQuantityChange(){
+      let _this = this;
+      let t = setTimeout(()=>{
+        clearTimeout(t);
+        _this.$refs.yfTableRef.doLayout();
+      },600)
+    },
+    rowClassName({ row }) {
+      return row.isTitle ? 'table-title-row' : '';
+    },
+    // 获取币种列表 依据客户代码获取客户币种
+    getListCurrency(cusCodes){
+      listCurrencyApi2({
+        cusCode: cusCodes
+      }).then(res=>{
+        this.formData.bjbz = res.data;
+      })
+    },
+    // 获取商户列表和币种列表
+    getMerchantOptions() {
+      listMerchantApi().then(res => {
+        this.cusOptions = res.data;
+      });
+      listDistinctCode().then(res=>{
+        this.currenOptions = res.data;
+      })
+    },
+    // 获取发货渠道列表
+    getShipMethodOptions(){
+      listShippingMethodApi().then(res => {
+        this.shipMethodOptions = res.data;
+      })
+    },
     // 字典数据
     getDictData() {
       this.getDicts("collaboration_mode").then(res => {
@@ -1022,6 +1176,12 @@ export default {
     align-items: center;
   }
 }
+.cpbox-flex-grid{
+  ::v-deep .el-form-item__content {
+    display: grid;
+    align-items: center;
+  }
+}
 .formcontbox {
   ::v-deep .el-form-item__content {
     margin-left: 0 !important;
@@ -1029,5 +1189,24 @@ export default {
 }
 .width80{
   width: 80%;
+}
+.icons{
+  margin-left: 5px;
+  font-size: 22px;
+  color: #409eff;
+  cursor: pointer;
+}
+.fhbox-1{
+  align-items: center;
+}
+/* 让标题行的单元格有完整边框和特殊样式 */
+.table-title-row td {
+  border-top: 1px solid #ebeef5 !important;
+  border-bottom: 1px solid #ebeef5 !important;
+  border-left: 1px solid #ebeef5 !important;
+  border-right: 1px solid #ebeef5 !important;
+  background: #f5f7fa !important;
+  font-weight: bold;
+  color: #409EFF;
 }
 </style>
