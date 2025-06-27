@@ -32,7 +32,13 @@ export function listCurrencyApi(storeId) {
     method: 'get',
   })
 }
-
+export function listCurrencyApi2(params) {
+  return request({
+    url: `/system/customer/getDefaultCurrencyByStoreId`,
+    method: 'get',
+    params
+  })
+}
 // 运费模板
 export function listShipTplApi() {
   return request({
