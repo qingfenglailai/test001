@@ -180,7 +180,8 @@
           <el-row>
             <el-col :span="24">
               <el-form-item label="Location" prop="location">
-                <el-select v-model="formData.location" clearable placeholder="请选择" size="small" class="edpwidth">
+                <el-select v-model="formData.location" clearable placeholder="请选择"
+                           size="small" class="edpwidth" @change="handleChangeLocation">
                   <el-option
                     v-for="item in locationOptions"
                     :key="item.dictValue"
@@ -421,7 +422,7 @@
                 <span class="mglf8">附件重量：{{ formData.pzfjzl  }}</span>
               </el-form-item>
             </el-col>
-            <el-col :span="24">
+            <el-col :span="12">
               <el-form-item label="币种" prop="bjbz">
                 <el-select
                   v-model="formData.bjbz"
@@ -438,6 +439,18 @@
                     :key="item"
                   />
                 </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="采购价" prop="bjcgj">
+                <el-input
+                  v-model="formData.bjcgj" size="small"
+                  type="number"
+                  placeholder="请输入采购价"
+                  clearable
+                >
+                  <template slot="append">{{ formData.bjbz }}</template>
+                </el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
@@ -488,7 +501,7 @@
                   <el-col :span="8"  v-for="(item, index) in formData.bjsl"
                           :key="index">
                     <el-input
-                      v-model="formData.bjcpf" size="small"
+                      v-model="formData.bjcpf[index]" size="small"
                       type="number"
                       placeholder="请输入产品费"
                       style="width: 100%;"
@@ -507,10 +520,44 @@
                   <el-col :span="8"  v-for="(item, index) in formData.bjsl"
                           :key="index">
                     <el-input
-                      v-model="formData.bjdbf"
+                      v-model="formData.bjdbf[index]"
                       size="small"
                       type="number"
                       placeholder="请输入打包费"
+                      clearable style="width: 100%;"
+                    >
+                      <template slot="prepend">{{ item }}{{ getDictLabel(formData.bjdw, unitOptions, 'dictValue', 'dictLabel') }}</template>
+                    </el-input>
+                  </el-col>
+                </el-row>
+              </el-form-item>
+            </el-col>
+            <!--操作费-->
+            <el-col :span="12" v-if="formData.location !== 'CN'">
+              <el-form-item label="操作费" prop="bjczf">
+                <el-input
+                  v-model="formData.bjczf"
+                  type="number"
+                  size="small"
+                  placeholder="请输入操作费"
+                  clearable
+                  class="width100"
+                >
+                  <template slot="append">RMB</template>
+                </el-input>
+              </el-form-item>
+            </el-col>
+            <!--续件费-->
+            <el-col :span="24" v-if="formData.location !== 'CN'">
+              <el-form-item label="续件费" class="cpbox-flex-grid">
+                <el-row :gutter="2">
+                  <el-col :span="8"  v-for="(item, index) in formData.bjsl"
+                          :key="index">
+                    <el-input
+                      v-model="formData.bjxjf[index]"
+                      size="small"
+                      type="number"
+                      placeholder="请输入续件费"
                       clearable style="width: 100%;"
                     >
                       <template slot="prepend">{{ item }}{{ getDictLabel(formData.bjdw, unitOptions, 'dictValue', 'dictLabel') }}</template>
@@ -565,8 +612,8 @@
                 <el-table
                   :data="formData.bjyf"
                   ref="yfTableRef"
+                  class="tftable-box"
                   :header-cell-style="setHeadCellStyle"
-                  style="width: 100%"
                   :span-method="spanMethod"
                   :row-class-name="rowClassName"
                 >
@@ -636,6 +683,7 @@
                   <el-table-column
                     fixed="right"
                     label="操作"
+                    prop="settab"
                     width="55">
                     <template slot-scope="scope">
                       <el-button type="text" size="small" @click="handleDelTableRow(scope.row, scope.$index)">删除</el-button>
@@ -748,6 +796,7 @@ export default {
         cooperationTypeId: "",
         otherDes: "", // 其他描述
 
+        location:'CN', //Location
         ksbh: "", // 款式编号
         cglj: "", // 1688链接
         zwbt: "", // 中文标题
@@ -767,12 +816,15 @@ export default {
         zlfjzl: '0', //报价重量附加重量
         bjpz: "", // 报价抛重
         pzfjzl: '0', //抛重附加重量
-        bjbz: "", // 报价币种
+        bjbz: "USD", // 报价币种
+        bjcgj: "", // 报价采购价
         gnyf: "", // 国内运费
         qpl: "", // 起批量
         cplr: "", // 产品利润
-        bjcpf: "", // 报价产品费
-        bjdbf: "", // 报价打包费
+        bjcpf: [""], // 报价产品费
+        bjdbf: [""], // 报价打包费
+        bjczf:'', // 报价操作费
+        bjxjf: [''], // 报价续件费
         yflrl: "", // 运费利润
         bjgj: "", // 报价国家
         bjyf: [], // 报价运费
@@ -827,7 +879,7 @@ export default {
     save() {
       // 筛除运费中的au，ca等国家行（标题行）
       const bjyfNew = this.formData.bjyf.filter((e)=> !e.isTitle);
-      console.log(bjyfNew);
+      console.log(this.formData);
     },
     // 通过URL地址上传
     uploadByURL(formItem) {
@@ -953,7 +1005,7 @@ export default {
     handleDelTableRow(row,rowIndex){
       this.formData.bjyf.splice(rowIndex, 1);
     },
-    // 运费表格合并
+    // 运费表格合并-为了生成分区国家的分组表头
     spanMethod({ row, column, rowIndex, columnIndex }) {
       if (row.isTitle) {
         const nums = this.$refs.yfTableRef.columns.length;
@@ -965,13 +1017,10 @@ export default {
         }
       }
     },
-    // 表格数量列变化时 表格重绘
-    handleQuantityChange(){
-      let _this = this;
-      let t = setTimeout(()=>{
-        clearTimeout(t);
-        _this.$refs.yfTableRef.doLayout();
-      },600)
+    // Location 切换
+    handleChangeLocation(val){
+      this.formData.bjczf = '';
+      this.formData.bjxjf =  [''];
     },
     rowClassName({ row }) {
       return row.isTitle ? 'table-title-row' : '';
@@ -1208,5 +1257,11 @@ export default {
   background: #f5f7fa !important;
   font-weight: bold;
   color: #409EFF;
+}
+.tftable-box{
+  width: 100%;
+::v-deep .el-table__fixed-right{
+  background: #ffffff !important;
+}
 }
 </style>
