@@ -26,7 +26,15 @@
          </el-col>
          <el-col :span="24">
            <el-form-item label="客户代码" prop="khdm">
-             <el-input v-model="formData.khdm" placeholder="请输入客户代码" clearable class="edpwidth"></el-input>
+
+             <el-select v-model="formData.khdm" filterable placeholder="请输入客户代码"  clearable class="edpwidth" allow-create>
+               <el-option
+                 v-for="item in cusOptions"
+                 :key="item.value"
+                 :label="item.label"
+                 :value="item.value">
+               </el-option>
+             </el-select>
              <span class="fitem-span">合作中</span>
            </el-form-item>
          </el-col>
@@ -434,6 +442,7 @@ export default {
   components:{imgUpload},
   data(){
     return {
+      cusOptions: [], // 客户列表Option
       modelImgInfo:{
         show: false,
         form:{
