@@ -5,6 +5,7 @@
     append-to-body
     :before-close="close"
     v-loading="formLoad"
+    :close-on-click-modal="false"
     width="1200px"
   >
     <el-form ref="form" :model="formData" :rules="rules" label-width="100px">
