@@ -85,6 +85,18 @@
             ></el-input>
           </el-form-item>
           <el-form-item
+            label="数量"
+            prop="quantity"
+            v-show="formData.costType === 0"
+          >
+            <el-input
+              v-model.trim="formData.quantity"
+              size="small"
+              :readonly="isDetail"
+              placeholder="请填写数量"
+            ></el-input>
+          </el-form-item>
+          <el-form-item
             label="收款金额"
             prop="costFee"
             v-show="formData.costType === 0"
@@ -567,6 +579,7 @@ export default {
         costCurrency: "",
         costFee: "",
         costName: "",
+        quantity:"",
         costType: 0,
         cusId: "",
         storeId: "",
@@ -619,6 +632,25 @@ export default {
                   callback(new Error("请填写费用名称"));
                 } else if (value.length > 100) {
                   callback(new Error("最大字符限制：100"));
+                } else {
+                  callback();
+                }
+              } else {
+                callback();
+              }
+            },
+            trigger: "blur"
+          }
+        ],
+        quantity: [
+          {
+            required: true,
+            validator: (rule, value, callback) => {
+              if (this.formData.costType === 0) {
+                if (!value) {
+                  callback(new Error("请填写数量"));
+                } else if (!Number.isInteger(Number(value)) || Number(value) < 0) {
+                  callback(new Error("请填写整数"));
                 } else {
                   callback();
                 }
@@ -699,6 +731,7 @@ export default {
           costCurrency: "",
           costFee: "",
           costName: "",
+          quantity: "",
           costType: 0,
           cusId: "",
           storeId: "",
@@ -923,6 +956,7 @@ export default {
           costCurrency,
           costFee,
           costName,
+          quantity,
           costType,
           cusId,
           detail,
@@ -937,6 +971,7 @@ export default {
           costCurrency,
           costFee,
           costName,
+          quantity,
           costType,
           cusId,
           remark,
