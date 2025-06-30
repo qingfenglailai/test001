@@ -109,7 +109,17 @@ export default {
         this.columns[item].visible = !data.includes(key);
       }
       // 把隐藏的列信息存入localstore
-      localStorage.setItem("fiexePriceColumns", JSON.stringify(this.columns));
+      const routName = this.$route.name;
+      const fiexePriceColumns = JSON.parse(localStorage.getItem("fiexePriceColumns"));
+      if (fiexePriceColumns) {
+        fiexePriceColumns[routName] = this.columns;
+        localStorage.setItem("fiexePriceColumns", JSON.stringify(fiexePriceColumns));
+      } else {
+        const obj = {};
+        obj[routName] = this.columns;
+        localStorage.setItem("fiexePriceColumns", JSON.stringify(obj));
+      }
+      // localStorage.setItem("fiexePriceColumns", JSON.stringify(this.columns));
       this.$emit('rightBarChangeById');
       this.$message.success('设置成功');
     },

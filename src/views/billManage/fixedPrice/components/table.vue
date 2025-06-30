@@ -14,7 +14,7 @@
       <el-button type="primary" size="mini" plain @click="exportExcel()">导出</el-button>
       <el-dropdown size="mini" type="primary"  class="dropbox" @command="handleDropCom" v-if="!exportCustLoading">
         <el-button type="primary" size="mini" plain >
-          导出客户一口价<i class="el-icon-arrow-down el-icon--right" style="font-size: 12px;"></i>
+          导出客户报价<i class="el-icon-arrow-down el-icon--right" style="font-size: 12px;"></i>
         </el-button>
         <el-dropdown-menu slot="dropdown">
           <el-dropdown-item command="html">导出HTML</el-dropdown-item>
@@ -222,7 +222,7 @@
           </span>
         </template>
       </el-table-column>
-      <el-table-column label="备货产品费" align="center" width="120" :key="columns[13].key" v-if="columns[13].visible">
+      <el-table-column label="报价产品费" align="center" width="120" :key="columns[13].key" v-if="columns[13].visible">
         <template slot-scope="scope">
           <span >{{ scope.row.stockedProductFee }}</span>
           <span v-if="scope.row.costStatus == 0">
@@ -502,7 +502,7 @@ export default {
         { key: 10, label: `运费模板|有效期`, visible: true },
         { key: 11, label: `币种`, visible: true },
         { key: 12, label: `产品费`, visible: true },
-        { key: 13, label: `备货产品费`, visible: true },
+        { key: 13, label: `报价产品费`, visible: true },
         { key: 14, label: `打包费`, visible: true },
         { key: 15, label: `定制费`, visible: true },
         { key: 16, label: `操作费`, visible: true },
@@ -595,10 +595,14 @@ export default {
     let tableColumns = localStorage.getItem("fiexePriceColumns");
     if (tableColumns) {
       let columnsBylocal = JSON.parse(tableColumns);
-      this.columns = columnsBylocal;
-      this.$nextTick(()=>{
-        this.resizeTableHeight();
-      })
+      const routName = this.$route.name;
+      if(columnsBylocal[routName]){
+        this.columns = columnsBylocal[routName];
+        this.$nextTick(()=>{
+          this.resizeTableHeight();
+        })
+      }
+
     }
   },
   mounted() {
@@ -1257,10 +1261,29 @@ export default {
                   clintInfo[0][0].text = `Client\'s name: (${e})`;
                   clintInfo[0][5].text = `Quotation validity period: ${getDayTime()}`;
 
+                  /**************************** 计算内容高度 *********************************/
+                   // 计算内容高度
+                   let contentHeight = 0;
+                   Object.values(tbheight).forEach(h => {
+                     contentHeight += h || 0;
+                   });
+
+                   // 计算总高度
+                   const headerHeight = 150;
+                   const footerHeight = 180;
+                   const margins = 100;
+                   const totalHeight = headerHeight + contentHeight + footerHeight + margins;
+
+                   // 设置页面高度
+                   const minHeight = 845;
+                   let pageHeight = Math.max(minHeight, totalHeight);
+                   let pageHeight2 = pageHeight * 1.5; // 安全系数
+                  /*************************** end **********************************/
+
                   // 创建文档定义
                   const docDefinition = {
                     compress: true, // 启用压缩
-                    pageSize: { width: 596, height: 845 }, // 先使用默认高度
+                    pageSize: { width: 596, height: pageHeight2 }, // 先使用默认高度
                     pageOrientation: "A4",
                     pageMargins: [20, 40, 110, 40],
                     content: [
@@ -1425,25 +1448,6 @@ export default {
                     const pdfDocGenerator = pdfMake.createPdf(docDefinition);
                     pdfDocGenerator.getBuffer(function(buffer) {
                       try {
-                        // 计算内容高度
-                        let contentHeight = 0;
-                        Object.values(tbheight).forEach(h => {
-                          contentHeight += h || 0;
-                        });
-
-                        // 计算总高度
-                        const headerHeight = 150;
-                        const footerHeight = 180;
-                        const margins = 100;
-                        const totalHeight = headerHeight + contentHeight + footerHeight + margins;
-
-                        // 设置页面高度
-                        const minHeight = 845;
-                        let pageHeight = Math.max(minHeight, totalHeight);
-                        pageHeight = pageHeight * 1.6; // 安全系数
-
-                        // 更新页面高度
-                        docDefinition.pageSize.height = pageHeight;
                         // 生成最终PDF并下载
                         pdfMake.createPdf(docDefinition).download(`${fileName}_${e}.pdf`);
 

@@ -29,6 +29,7 @@
         <div class="el-upload__tip" slot="tip">只能上传.xlsx
           <span>请把用户代码放到括号中;如 <span style="color: red;">Client's name：(E1034)-s </span></span>
           <p>导出前请选择对应的 “ <span style="color: red;">Location</span> ”值，默认是“<span style="color: red;">国内直发</span>” </p>
+          <p>注意：1688链接需要导出时，表头命名成 <span style="color: red;">link1688</span>; 产品链接命名成 <span style="color: red;">product url</span></p>
         </div>
         <div class="el-upload__tip" style="color: #409eff;" slot="tip">{{ fileInfo.name }}</div>
       </el-upload>
@@ -141,6 +142,7 @@ export default {
             e = e+'';
           }
           headData[i] = e.replace(/\s+/g, "_");
+          headData[i] = headData[i].replaceAll('/', "_");
           const result = headData[i].replace(regex2, (match, p1, p2) => {
             const content = p1 || p2; // 提取中文或英文括号内的内容
             return `(${content.replace(/_/g, '')})`; // 去除下划线并返回处理后的内容
@@ -354,8 +356,13 @@ export default {
           width: 14
         },
         {
-          header: "产品图片2",
+          header: "产品图片1",
           key: "more_details",
+          width: 14
+        },
+        {
+          header: "产品图片2",
+          key: "product_picture_other",
           width: 14
         },
         {
@@ -379,12 +386,12 @@ export default {
           width: 14
         },
         {
-          header: '抛重',
-          key: 'volume_(kg)',
+          header: "定制费",
+          key: "operation_fee",
           width: 14
         },
         {
-          header: '重量',
+          header: '重量(KG)',
           key: 'weight_(kg)',
           width: 14
         },
@@ -404,13 +411,13 @@ export default {
           width: 14
         },
         {
-          header: "产品利润",
-          key: "product_cost",
+          header: "操作费",
+          key: "operating_cost",
           width: 14
         },
         {
-          header: "采购价",
-          key: "product_cgj",
+          header: "续件费",
+          key: "renewal_fee",
           width: 14
         },
         {
@@ -425,7 +432,7 @@ export default {
           width: 14
         },
         {
-          header: "国家代码",
+          header: "国家",
           key: "shipping_country",
           width: 14
         },
@@ -437,12 +444,6 @@ export default {
         {
           header: "申报金额",
           key: "submit_money",
-          width: 14
-        },
-
-        {
-          header: "邮编",
-          key: "yb",
           width: 14
         },
         {
@@ -467,7 +468,7 @@ export default {
         },
         {
           header: "1688链接",
-          key: "1688_url",
+          key: "link1688",
           width: 14
         },
         {
@@ -476,32 +477,31 @@ export default {
           width: 14
         },
         {
-          header: "报价备注",
+          header: "备注",
           key: "note",
           width: 14
         },
 
-        {
-          header: "操作费",
-          key: "operating_cost",
-          width: 14
-        },
-        {
-          header: "续件费",
-          key: "renewal_fee",
-          width: 14
-        },
-        {
-          header: "定制费",
-          key: "operation_fee",
-          width: 14
-        },
-
-        {
-          header: "税费",
-          key: "tax_fee",
-          width: 14
-        },
+        // {
+        //   header: "产品利润",
+        //   key: "product_cost",
+        //   width: 14
+        // },
+        // {
+        //   header: "采购价",
+        //   key: "product_cgj",
+        //   width: 14
+        // },
+        // {
+        //   header: "邮编",
+        //   key: "yb",
+        //   width: 14
+        // },
+        // {
+        //   header: "税费",
+        //   key: "tax_fee",
+        //   width: 14
+        // },
 
       ];
       data.forEach((e)=>{
@@ -540,7 +540,7 @@ export default {
           }
         }
 
-        // 国家有UK的自动替换成GB 国家是AU1、AU2、AU3、AU4的，统一设置为国家为AU,邮编为对应的AU1、AU2、AU3、AU4
+        // 国家有UK的自动替换成GB 国家是AU1、AU2、AU3、AU4的，统一设置为国家为AU,邮编为对应的AU1、AU2、AU3、AU4；AU(1)括号剔除
         if(row.shipping_country && typeof row.shipping_country === 'string'){
           if( row.shipping_country.indexOf('UK') != -1){
             row.shipping_country = 'GB';
@@ -551,6 +551,11 @@ export default {
           }
           if(['AUS-1','AUS-2','AUS-3','AUS-4'].includes(row.shipping_country.toLocaleUpperCase())){
             row.shipping_country = `AU${row.shipping_country.split('-').pop()}`;
+          }
+          // 如果字符中可以匹配到中文或者英文括号
+          if(/[（|）|(|)]/.test(row.shipping_country)){
+            const str = row.shipping_country.replace(/[（|）|(|)]/g, '');
+            row.shipping_country = str;
           }
 
         }
@@ -565,7 +570,8 @@ export default {
             // 时效获取
             let strBySx = cpspcont.split(rsl).join('').replace(' ','');
             let rgstr = _this.extractBracketContent(strBySx);
-            row.shipping_channel_sx = Array.isArray(rgstr)?rgstr.pop():rgstr;
+            let str2 = Array.isArray(rgstr)?rgstr.pop():rgstr;
+            row.shipping_channel_sx = str2.replace(row.shipping_channel, '');
           }else {
             row.shipping_channel="";
           }
@@ -576,7 +582,8 @@ export default {
           // 时效获取
           let strBySx = cpspcont.split(rsl).join('').replace(' ','');
           let rgstr = _this.extractBracketContent(strBySx);
-          row.shipping_channel_sx = Array.isArray(rgstr)?rgstr.pop():rgstr;
+          let str2 =Array.isArray(rgstr)?rgstr.pop():rgstr;
+          row.shipping_channel_sx = str2.replace(row.shipping_channel, '');
         }else {
           if(row.shipping_channel){
             row.shipping_channel = row.shipping_channel.richText.map(e=> e.text.replace(/\s+/g, '\n')).join('');
@@ -587,7 +594,8 @@ export default {
             // 时效获取
             let strBySx = cpspcont.split(rsl).join('').replace(' ','');
             let rgstr = _this.extractBracketContent(strBySx);
-            row.shipping_channel_sx = Array.isArray(rgstr)?rgstr.pop():rgstr;
+            let str2 = Array.isArray(rgstr)?rgstr.pop():rgstr;
+            row.shipping_channel_sx = str2.replace(row.shipping_channel, '');
           }else {
             row.shipping_channel = '';
           }
@@ -600,12 +608,29 @@ export default {
           row.operation_fee = (row.operation_fee) ? (Math.round(row.operation_fee * 100) / 100) : 0;
         }
 
-        // row.shipping_fee = (row.shipping_fee && row.shipping_fee.result) ? row.shipping_fee.result.toFixed(2) : 0; // Math.round(num * 100) / 100
-        // 运费
+        // 打包方式如果是图片或者其他的 统一默认为空
+        if(row.product_packaging && typeof row.product_packaging === 'object'){
+          if(row.product_packaging.result.includes('=DISPIMG')){
+            row.product_packaging = '';
+          }
+        }
+
+        // 运费 row.shipping_fee = (row.shipping_fee && row.shipping_fee.result) ? row.shipping_fee.result.toFixed(2) : 0; // Math.round(num * 100) / 100
         if(row.shipping_fee && typeof row.shipping_fee === 'object'){
           row.shipping_fee = (row.shipping_fee && row.shipping_fee.result) ? (Math.round(row.shipping_fee.result * 100) / 100) : 0;
         }else{
           row.shipping_fee = (row.shipping_fee) ? (Math.round(row.shipping_fee * 100) / 100) : 0;
+        }
+        //产品属性 根据Yes/No判断，No时产品属性默认‘普货’，yes展示现在的字段内容
+        if(row.product_type && typeof row.product_type === 'string'){
+          if(row.yes_no.toLowerCase() === 'no'){
+            row.product_type = '普货';
+          }
+          if(row.yes_no.toLowerCase() === '/'){
+            row.product_type = '普货';
+          }
+        }else if(row.product_type && typeof row.product_type === 'object'){
+          const str = row.product_type.result;
         }
 
         // 处理Quantity 数量 有/ 如1box/2pacs时 自动取/后面的值; 否则直接取数字
@@ -637,6 +662,16 @@ export default {
           row.quantity = row.quantity?(row.quantity.match(regex)?row.quantity.match(regex).join('+'):''):'';
           row.unit = cpInfos?(cpInfos.match(regex)?cpInfos.split(cpInfos.match(regex))[1]:''):'';
           // row.packing_method = _this.packMethods[row.unit] || '';
+        }
+        // 处理1688链接
+        if(row.link1688 && typeof row.link1688 === 'object'){
+          let str = row.link1688.text;
+          row.link1688 = str;
+        }
+        // 处理产品链接
+        if(row.product_url && typeof row.product_url === 'object'){
+          let str = row.product_url.text;
+          row.product_url = str;
         }
 
         if(row.number.split('+').length > 1){
@@ -713,6 +748,8 @@ export default {
         }
 
       }
+      // console.log(data, 'data3333');
+      // return
       const workbook = new ExcelJS.Workbook();
       const worksheet = workbook.addWorksheet("sheet1");
       // 定义表头

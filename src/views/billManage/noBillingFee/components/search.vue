@@ -8,6 +8,7 @@
           filterable
           multiple
           clearable
+          @change="search"
         >
           <el-option
             :value="item.id"
@@ -18,11 +19,21 @@
         </el-select>
       </el-form-item>
       <el-form-item label="费用类型">
-        <el-select size="small" v-model="searchParams.costType" clearable>
+        <el-select size="small" v-model="searchParams.costType" clearable @change="search">
           <el-option
             :value="item.value"
             :label="item.label"
             v-for="item in costTypeOptions"
+            :key="item.value"
+          ></el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="物流单号">
+        <el-select size="small" v-model="searchParams.newOrderNoExist" clearable  @change="search">
+          <el-option
+            :value="item.value"
+            :label="item.label"
+            v-for="item in newOrderNoExistOptions"
             :key="item.value"
           ></el-option>
         </el-select>
@@ -39,6 +50,7 @@
         <el-date-picker
           type="daterange"
           align="right"
+          style="width: 300px;"
           range-separator="至"
           start-placeholder="开始日期"
           end-placeholder="结束日期"
@@ -49,6 +61,26 @@
         >
         </el-date-picker>
       </el-form-item>
+      <el-form-item label="创建人">
+        <el-select
+          size="small"
+          v-model="searchParams.createBy"
+          filterable
+          class="inpsele-search-width"
+          collapse-tags
+          multiple
+          clearable
+          @change="search"
+        >
+          <el-option
+            v-for="item in createByOptions"
+            :key="item.userId"
+            :label="item.nickName"
+            :value="item.nickName"
+          />
+        </el-select>
+      </el-form-item>
+
 
       <el-form-item>
         <el-button
@@ -67,6 +99,7 @@
 </template>
 <script>
 import _ from "lodash";
+import { listUser } from "@/api/system/user";
 
 import dayjs from "dayjs";
 export default {
@@ -78,7 +111,9 @@ export default {
         costType: "",
         dtType: 0,
         dtEnd: "",
-        dtBegin: ""
+        dtBegin: "",
+        newOrderNoExist: null,
+        createBy:"",
       },
       costTypeOptions: [
         {
@@ -86,10 +121,25 @@ export default {
           value: 0
         },
         {
-          label: "样品",
+          label: "样品单",
           value: 1
+        },
+        {
+          label: "手工订单",
+          value: 2
         }
       ],
+      newOrderNoExistOptions:[
+        {
+          label: "有",
+          value: true
+        },
+        {
+          label: "无",
+          value: false
+        },
+      ],
+      createByOptions:[], // 创建人
       rangeDate: [],
       dtTypeOptions: [
         {
@@ -109,6 +159,7 @@ export default {
   },
   created() {
     this.cloneSearchParams = _.cloneDeep(this.searchParams);
+    this.getCreateByOptions()
   },
   methods: {
     dateRangeChange(res) {
@@ -121,8 +172,8 @@ export default {
 
       this.searchParams.dtBegin = dayjs(startDate).format("YYYY-MM-DD");
       this.searchParams.dtEnd = dayjs(endDate).format("YYYY-MM-DD");
+      this.search();
     },
-
     filterSearchParams(searchParams) {
       let result = {};
       Object.keys(searchParams).forEach(key => {
@@ -139,8 +190,15 @@ export default {
     },
     reset() {
       this.searchParams = _.cloneDeep(this.cloneSearchParams);
+      this.rangeDate =[];
       this.search();
-    }
+    },
+    getCreateByOptions() {
+      listUser().then(response => {
+          this.createByOptions = response.rows;
+        }
+      );
+    },
   }
 };
 </script>

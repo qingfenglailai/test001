@@ -352,17 +352,34 @@
             </template>
           </el-table-column>
           <el-table-column
-            label="售后"
             align="center"
             prop="cusCode"
             min-width="150"
             :show-overflow-tooltip="true"
           >
+            <template #header>
+              <span class="tablehead-tit">其他账单
+                   <el-tooltip
+                     class="item"
+                     effect="dark">
+                     <div slot="content"> 售后数：操作组确认时，当前客户待审核且有物流单号的售后条数<br/>不开单数：操作组确认时，当前客户待入账的不开单条数</div>
+                           <i class="el-icon-question tablehead-tit-icon"></i>
+                    </el-tooltip>
+                </span>
+            </template>
             <template slot-scope="{ row }">
-              <el-link type="primary" @click="toOrderDetial(row)">
-                <span v-show="row.id">售后数:</span>
-                {{ row.afterSaleNum }}</el-link
-              >
+              <p class="pd0-mg0">
+                <el-link type="primary" @click="toOrderDetial(row)">
+                  <span v-show="row.id">售后数:</span>
+                  {{ row.afterSaleNum }}</el-link
+                >
+              </p>
+              <p class="pd0-mg0">
+                <el-link type="primary" @click="toBkOrderDetial(row)">
+                  <span v-show="row.id">不开单:</span>
+                  {{ row.bkdWaitingCreditOrderNum }}</el-link
+                >
+              </p>
             </template>
           </el-table-column>
           <el-table-column
@@ -762,18 +779,31 @@ export default {
       } else {
         const params = {
           id: data.id,
-          opConfirmFlag: data.opConfirmFlag
+          opConfirmFlag: data.opConfirmFlag,
+          afterSaleNum: data.orderNum
         };
         opConfirmApi(params).then(res => {
-          if (data.opConfirmFlag) {
-            this.$message.success("订单已确认");
-            syncSaleOrderNumApi({ id: params.id }).then(res => {
-              this.getList();
-            });
-          } else {
-            this.$message.success("订单确认已取消");
-            this.getList();
+          const result = res.data; //null:成功，1:已被操作，2:订单数已更新
+          switch (result.type) {
+            case 1:
+              this.$message.warning("订单状态已经更新，请重新查询列表数据");
+              break;
+            case 2:
+              this.$message.warning("订单数有更新，请重新查询列表数据");
+              break;
+            default:
+              if (data.opConfirmFlag) {
+                this.$message.success("订单已确认");
+                syncSaleOrderNumApi({ id: params.id }).then(res => {
+                  this.getList();
+                });
+              } else {
+                this.$message.success("订单确认已取消");
+                this.getList();
+              }
+              return
           }
+
         });
       }
     },
@@ -781,15 +811,28 @@ export default {
     accountConfirmHandle(data) {
       const params = {
         id: data.id,
-        financeConfirmFlag: data.financeConfirmFlag
+        financeConfirmFlag: data.financeConfirmFlag,
+        afterSaleNum: data.orderNum
       };
       financeConfirmApi(params).then(res => {
-        if (data.financeConfirmFlag) {
-          this.$message.success("财务已确认");
-        } else {
-          this.$message.success("财务确认已取消");
+        const result = res.data; //null:成功，1:已被操作，2:订单数已更新
+        switch (result.type) {
+          case 1:
+            this.$message.warning("订单状态已经更新，请重新查询列表数据");
+            break;
+          case 2:
+            this.$message.warning("订单数有更新，请重新查询列表数据");
+            break;
+          default:
+            if (data.financeConfirmFlag) {
+              this.$message.success("财务已确认");
+            } else {
+              this.$message.success("财务确认已取消");
+            }
+            this.getList();
+            return
         }
-        this.getList();
+
       });
     },
     editOrder(data) {
@@ -872,7 +915,26 @@ export default {
       this.$router.push({
         path: "/afterSalesManage/AfterSales",
         query: {
-          afterSaleOrders: this.afterSaleOrders
+          // afterSaleOrders: this.afterSaleOrders,
+          cusId: data.cusId,
+          hasNewTrack: '1', //新物流单号是否存在，默认是
+          status: '2' // 待审核
+        }
+      });
+    },
+    // 不开单跳转
+    toBkOrderDetial(data){
+      if (data.bkdWaitingCreditOrderNum === 0) {
+        return this.$message.warning("该订单暂无不开单");
+      }
+      if (data.bkdWaitingCreditOrderNum == null) {
+        return this.$message.warning("请先订单确认");
+      }
+      this.$router.push({
+        path: "/Bill/noBillingFee",
+        query: {
+          cusId: data.cusId,
+          costStatus: 0,
         }
       });
     },
@@ -1079,6 +1141,11 @@ export default {
 .formbox-sty {
   .el-form-item {
     margin-bottom: 5px !important;
+  }
+}
+.tablehead-tit{
+  .tablehead-tit-icon{
+    cursor: pointer;
   }
 }
 </style>

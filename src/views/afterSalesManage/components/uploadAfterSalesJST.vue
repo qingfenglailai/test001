@@ -150,6 +150,7 @@
                 :http-request="upload"
                 :before-upload="handleBeforeUpload"
                 :on-error="handleUploadError"
+                accept="application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
               >
                 <el-button
                   slot="trigger"
@@ -186,8 +187,6 @@
         </div>
       </template>
     </el-dialog>
-
-
     <!-- 售后原因设置弹窗 -->
     <el-dialog
       :visible.sync="afterSalesReaVisible"
@@ -214,6 +213,22 @@
         >
       </span>
     </el-dialog>
+    <!-- 导入重复弹框-->
+    <el-dialog
+      :title="repeatObj.title"
+      :visible.sync="repeatObj.isShow"
+      :width="repeatObj.width"
+      :before-close="handleCloseRepeat">
+      <div class="fail-info">{{ repeatObj.info }}
+        <el-button type="text" size="small" @click="handleCopeInfo(repeatObj.rptData)">复制</el-button>
+      </div>
+      <span slot="footer" class="dialog-footer2">
+        <el-button type="primary" size="small" @click="handleRepeatSub(1, repeatObj.modelType)">过滤重复后导入</el-button>
+        <el-button type="primary" size="small" @click="handleRepeatSub(2, repeatObj.modelType)">直接导入</el-button>
+        <el-button size="small" @click="handleCloseRepeat">关 闭</el-button>
+      </span>
+    </el-dialog>
+
   </div>
 
 
@@ -255,6 +270,8 @@ export default {
         redeliveryFee: 0, // 额外费用
         resendFee: 0, // 自定以补发费用
         deductInventory: false, // 退库存
+        importDataType: 0, //导入的数据过滤类型 0:首次导入，1：重复记录过滤重复导入 2：直接导入
+        importType: 0, //已有的数据过滤类型 0:首次导入，1：重复记录过滤重复导入 2：直接导入
       },
       rules: {
         type: [
@@ -288,7 +305,16 @@ export default {
       afterReissueFeeTypeList: [], // 售后补发费用类型
 
       afterSalesReaVisible: false, //
-      afterSalesReaReasons: ''
+      afterSalesReaReasons: '',
+      repeatObj:{
+        title: '',
+        width: '30%',
+        isShow: false,
+        modelType: 1,  //导入提示框类型 1：excel文件内容重复提示 2：excel文件内容已创建重复提示
+        info: '',
+        formData: null,
+        rptData: [], // 重复数据，用于复制
+      }, // 导入重复弹框
     };
   },
   watch: {
@@ -299,13 +325,14 @@ export default {
       }else {
        this.$nextTick(()=>{
          Object.keys(this.formData).forEach(key => {
-           if(['redeliveryFee', 'resendFee'].includes(key)){
+           if(['redeliveryFee', 'resendFee', 'importDataType', 'importType'].includes(key)){
              this.formData[key] = 0;
            }else{
              this.formData[key] = '';
            }
          })
          this.$refs.form.resetFields();
+         this.handleCloseRepeat();
        })
       }
     }
@@ -351,16 +378,26 @@ export default {
           formData.append("resendFeeType", this.formData.resendFeeType);
           formData.append("redeliveryFee", this.formData.redeliveryFee);
           formData.append("resendFee", this.formData.resendFee);
+          formData.append("importDataType", this.formData.importDataType);
+          formData.append("importType", this.formData.importType);
           this.loading = true;
           importAfterSaleFromJushuitan(formData)
             .then(res => {
-              this.resultInfo = res.data;
-              this.$message.success("上传成功");
-              // this.close();
-            })
-            .finally(() => {
-              this.loading = false;
-            });
+               // res.data.importPrompts 有内容表示重复
+              if(res.data.importPrompts){
+                this.repeatObj.isShow = true;
+                this.repeatObj.info = res.data.importPrompts;
+                this.repeatObj.rptData = res.data.duplicateOrderNos || [];
+                this.repeatObj.title = '导入重复数据';
+                this.repeatObj.modelType = res.data.type;
+                this.repeatObj.formData = formData;
+              }else {
+                this.resultInfo = res.data;
+                this.$message.success("上传成功");
+              }
+            }).catch(err=>{
+            this.loading = false;
+          })
         }
       })
 
@@ -452,6 +489,84 @@ export default {
         this.getReasonOptions();
       });
     },
+    // 关闭售后导入重复处理弹窗
+    handleCloseRepeat(){
+      this.repeatObj.info = '';
+      this.repeatObj.modelType = 1;
+      this.repeatObj.formData = null;
+      this.repeatObj.isShow = false;
+      this.repeatObj.rptData = [];
+      this.fileList = [];
+      this.loading = false;
+    },
+    // 处理售后重复按钮
+    handleRepeatSub(btType, repeatType){
+      switch (btType) {
+        case 1:
+          if(repeatType === 1){
+            this.repeatObj.formData.set("importDataType", 1);
+          } // 内容重复
+          if(repeatType === 2){
+            this.repeatObj.formData.set("importType", 1);
+          } // 与库里数据重复
+          importAfterSaleFromJushuitan(this.repeatObj.formData).then(res=>{
+            this.resultInfo = res.data;
+            this.$message.success("上传成功");
+            this.loading = false;
+            this.handleCloseRepeat();
+          }).catch(err=>{
+            this.loading = false;
+            this.handleCloseRepeat();
+          })
+          break;
+        case 2:
+          if(repeatType === 1){
+            this.repeatObj.formData.set("importDataType", 2);
+          } // 内容重复
+          if(repeatType === 2){
+            this.repeatObj.formData.set("importType", 2);
+          } // 与库里数据重复
+          importAfterSaleFromJushuitan(this.repeatObj.formData).then(res=>{
+            this.resultInfo = res.data;
+            this.$message.success("上传成功");
+            this.loading = false;
+            this.handleCloseRepeat();
+          }).catch(err=>{
+            this.loading = false;
+            this.handleCloseRepeat();
+          })
+          break;
+        default:
+          return
+      }
+    },
+    // 复制
+    handleCopeInfo(data){
+      let str = data.join(',');
+      if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard
+          .writeText(str)
+          .then(() => {
+            this.$message.success("复制成功");
+          })
+          .catch(err => {
+            this.$message.error("复制失败: " + err);
+          });
+      } else {
+        const textArea = document.createElement("textarea");
+        textArea.value = str;
+        document.body.appendChild(textArea);
+        textArea.select();
+        try {
+          document.execCommand("copy");
+          this.$message.success("复制成功");
+        } catch (err) {
+          this.$message.error("复制失败: " + err);
+        } finally {
+          document.body.removeChild(textArea);
+        }
+      }
+    }
   }
 };
 </script>
@@ -496,5 +611,10 @@ export default {
 }
 .cobox-right{
   text-align: right;
+}
+.dialog-footer2{
+  .el-button{
+    font-weight: 400;
+  }
 }
 </style>

@@ -705,11 +705,12 @@
                 collapse-tags
                 size="small"
                 placeholder="订单申报金额算法"
-
               >
                 <el-option :value="3" label="按照商品重量申报"></el-option>
                 <el-option :value="2" label="按照商品数量申报"></el-option>
                 <el-option :value="1" label="ERP设置的申报金额"></el-option>
+                <el-option :value="4" label="申报金额为0（不收税）"></el-option>
+                
               </el-select>
             </el-form-item>
           </el-col>
@@ -1078,9 +1079,8 @@
               <EditableCell
                 :inputValue="scope.row.shopId"
                 :default-txt="'/'"
-                :isEditButton="true"
+                isClear
                 @hdBlur="handleDpBlur($event, scope.row)"
-                @hdSubComfirm="handleDpConfirm($event, scope.row)"
               ></EditableCell>
               <p style="padding: 0; margin: 0">{{ scope.row.codeName }}</p>
             </template>
@@ -1905,7 +1905,7 @@ export default {
       return { padding: "0" };
     },
 
-    // 所有店铺列表中根据JST编号查询名称
+    // 所有店铺列表中根据JST编号查询名称 解除绑定单号 17391535
     handleDpBlur(info, rowItem) {
       if(info && info !== '/'){
         this.loading = true;
@@ -1913,26 +1913,58 @@ export default {
           rowItem.codeName = res.data;
           rowItem.shopId = info;
           this.loading = false;
-          this.$message.success("查询成功");
+          this.isEditBout = false;
+          // 绑定单号
+          let params = {
+            codeName: rowItem.codeName,
+            id: rowItem.id,
+            shopId: rowItem.shopId
+          };
+          bindJuShop(params).then(res => {
+            this.$message.success("绑定成功");
+            this.choiseStore(this.parentTableItem);
+          }).catch(err=>{
+            rowItem.shopId = '';
+          });
+
         }).catch(err=>{
           this.loading = false;
+          rowItem.shopId = '/';
         });
 
+      }else {
+        if(info === '' || info === '/'){
+          if (rowItem.shopId && rowItem.shopId !== '/') {
+            // 解除绑定单号
+            let params = {
+              codeName: rowItem.codeName,
+              id: rowItem.id,
+              shopId: ''
+            };
+            bindJuShop(params).then(res => {
+              rowItem.shopId = '';
+              this.$message.success("解除绑定成功");
+              this.choiseStore(this.parentTableItem);
+            })
+          }
+
+
+        }
       }
     },
-    handleDpConfirm(info, rowItem) {
-      let params = {
-        codeName: rowItem.codeName,
-        id: rowItem.id,
-        shopId: rowItem.shopId
-      };
-      bindJuShop(params).then(res => {
-        this.$message.success("绑定成功");
-        this.choiseStore(this.parentTableItem);
-      }).catch(err=>{
-        rowItem.shopId = '/';
-      });
-    },
+    // handleDpConfirm(info, rowItem) {
+    //   let params = {
+    //     codeName: rowItem.codeName,
+    //     id: rowItem.id,
+    //     shopId: rowItem.shopId
+    //   };
+    //   bindJuShop(params).then(res => {
+    //     this.$message.success("绑定成功");
+    //     this.choiseStore(this.parentTableItem);
+    //   }).catch(err=>{
+    //     rowItem.shopId = '/';
+    //   });
+    // },
     // 获取商户列表
     getMerchantOptions() {
       listMerchantApi().then(res => {

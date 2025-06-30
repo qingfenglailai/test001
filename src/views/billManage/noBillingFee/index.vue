@@ -1,7 +1,10 @@
 <template>
   <div class="app-container">
-    <Search @search="search" :customerList="customerList" />
-    <Table ref="table" :customerList="customerList"></Table>
+    <Search ref="searchbox" @search="search" :customerList="customerList" />
+    <Table ref="table" :customerList="customerList"
+    :warehouseList="warehouseList"
+    :queryForm="queryForm"
+    ></Table>
   </div>
 </template>
 
@@ -10,6 +13,7 @@ import Search from "./components/search";
 import Table from "./components/table";
 
 import { getCustomerList } from "@/api/system/customer";
+import { getWarehouseListApi } from "@/api/billManage/noBillingFee";
 export default {
   name: "NoBillingFee",
   components: {
@@ -18,14 +22,36 @@ export default {
   },
   data() {
     return {
-      customerList: []
+      customerList: [],
+      warehouseList:[],
+      queryForm: null
     };
   },
   created() {
     this.getCustomerList();
+    this.getWarehouseList();
   },
-  mounted() {
-    this.search();
+
+  watch:{
+    "$route.query":{
+      handler(newVal,oldVal){
+        this.$nextTick(()=>{
+          const paramArrayList = Object.getOwnPropertyNames(newVal).filter(e=>{
+            return e !== '__ob__';
+          })
+          if(newVal && paramArrayList.length > 0){
+            this.$refs.searchbox.searchParams.cusIds = [newVal.cusId];
+            this.$refs.table.paginationData.page = 1;
+            const urlParams = this.$refs.searchbox.searchParams;
+            urlParams.costStatus = newVal.costStatus;
+            this.queryForm = urlParams;
+          }
+        })
+
+      },
+      deep:true,
+      immediate:true
+    }
   },
   methods: {
     getCustomerList() {
@@ -33,7 +59,14 @@ export default {
         this.customerList = res.data;
       });
     },
+    // 获取仓库列表
+    getWarehouseList() {
+      getWarehouseListApi().then(res => {
+        this.warehouseList = res.data;
+      });
+    },
     search(searchParams = {}) {
+      this.$refs.table.paginationData.page = 1;
       this.$refs.table.search(searchParams);
     }
   }
