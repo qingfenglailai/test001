@@ -649,7 +649,7 @@ export default {
               if (this.formData.costType === 0) {
                 if (!value) {
                   callback(new Error("请填写数量"));
-                } else if (!Number.isInteger(Number(value)) || Number(value) < 0) {
+                } else if (!Number.isInteger(Number(value)) || Number(value) <= 0) {
                   callback(new Error("请填写整数"));
                 } else {
                   callback();
