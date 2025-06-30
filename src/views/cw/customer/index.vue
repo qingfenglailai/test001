@@ -223,7 +223,6 @@
           </span>
         </template>
       </el-table-column>
-      <!-- <el-table-column label="业务员" align="center" prop="busUserName" min-width="200" /> -->
       <el-table-column
         label="关联商户状态"
         align="center"
@@ -235,7 +234,6 @@
           <span v-else>未关联</span>
         </template>
       </el-table-column>
-      <!-- <el-table-column label="商户邮箱" align="center" prop="merchantEmail" width="150" /> -->
       <el-table-column
         label="操作"
         fixed="right"
@@ -1150,6 +1148,53 @@
                   :value="item"
                 >
                 </el-option>
+                <el-option disabled label="确定" value="confirm-button">
+                  <el-button type="primary" size="mini" @click.native="handleConfirm(scope.row)">确定</el-button>
+                </el-option>
+              </el-select>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="排除提交订单"
+            align="center"
+            prop="currency"
+            width="160"
+          >
+            <template slot="header">
+              <span>排除提交订单</span>
+              <el-tooltip placement="top">
+                <div slot="content">
+                  该设置仅限订单组操作，设置后，该店铺对应国家的订单不提交到聚水潭
+                </div>
+                <i
+                class="el-icon-question"
+                style="cursor: pointer;color: #909399;margin-left: 5px;"
+                ></i>
+              </el-tooltip>
+            </template>
+            <template slot-scope="scope">
+              <el-select
+                v-model="scope.row.countries"
+                placeholder="请选择国家"
+                size="small"
+                :filter-method="countryDataFilter"
+                clearable
+                multiple
+                collapse-tags
+                filterable
+                @change="selectExcCountriseSet(scope.row)"
+              >
+                <el-option
+                  v-for="item in bindCountryList"
+                  :key="item.countryCode"
+                  :label="item.countryCode"
+                  :value="item.countryCode"
+                >
+                  <span style="float: right; color: #8492a6; font-size: 13px">{{
+                    item.countryNameCN
+                  }}</span>
+                  <span style="float: left">{{ item.countryCode }}</span>
+                </el-option>
               </el-select>
             </template>
           </el-table-column>
@@ -1238,7 +1283,7 @@ import {
   pushSet,
   emailSet
 } from "@/api/business/merchant";
-import { listByMerchantIds, currencySet } from "@/api/business/store";
+import { listByMerchantIds, currencySet,excCountriseSet } from "@/api/business/store";
 import { shipTplV3GetAll } from "@/api/freight/shippingv3.js";
 import { deepClone } from "@/utils/index.js";
 import { listCountry } from "@/api/product/country";
@@ -1252,6 +1297,7 @@ export default {
   data() {
     return {
       countryList: [], //国家列表
+      bindCountryList: [], //商户列表那边的绑定国家列表
       channelOptions: [], // 渠道列表
       channelProps: {
         multiple: true,
@@ -1471,7 +1517,6 @@ export default {
       });
     },
     selectCurrencySet(row) {
-      console.log(row);
       currencySet({ currency: row.currency, id: row.id }).then(res => {
         if (res.code === 200) {
           this.$message({
@@ -1871,14 +1916,44 @@ export default {
       }
       return "";
     },
-    /**
-     * 获取国家列表
-     * **/
+    // 获取国家列表
     getListCountry() {
       listCountry().then(res => {
         this.countryList = res.data;
+        this.bindCountryList = res.data;
       });
     },
+    // 过滤国家列表
+    countryDataFilter(val) {
+      this.value = val;
+      if (val) {
+        this.bindCountryList = this.countryList.filter(item => {
+          if (
+            item.countryNameCN.indexOf(val) > -1 ||
+            item.countryCode.toUpperCase().indexOf(val.toUpperCase()) > -1
+          ) {
+            return true;
+          }
+        });
+      } else {
+        this.bindCountryList = this.countryList;
+      }
+    },
+    // 设置排除提交订单的国家
+    selectExcCountriseSet(val) {
+      let params = {
+        id:val.id,
+        countries:val.countries
+      }
+      // excCountriseSet(params).then(res => {
+      //   console.log('排除成功');
+      // })
+    },
+
+    handleConfirm(val) {
+      
+    },
+
     /**
      * 获取发货渠道列表
      * **/
