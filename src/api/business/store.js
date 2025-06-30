@@ -33,6 +33,7 @@ export function forbidStore(storeId) {
   })
 }
 
+// 店铺列表货币设置
 export function currencySet(cmd){
   return request({
     url:`/admin/store/currencySet`,
@@ -61,5 +62,14 @@ export function listByCustomerId(params) {
     url: '/admin/store/listByCustomerId',
     method: 'get',
     params
+  })
+}
+
+// 排除国家提交订到到聚水潭
+export function excCountriseSet(data){
+  return request({
+    url:`/admin/store/excCountriseSet`,
+    method: 'post',
+    data: data
   })
 }
