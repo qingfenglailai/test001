@@ -1148,9 +1148,6 @@
                   :value="item"
                 >
                 </el-option>
-                <el-option disabled label="确定" value="confirm-button">
-                  <el-button type="primary" size="mini" @click.native="handleConfirm(scope.row)">确定</el-button>
-                </el-option>
               </el-select>
             </template>
           </el-table-column>
