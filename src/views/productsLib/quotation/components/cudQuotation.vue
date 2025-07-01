@@ -1,452 +1,771 @@
 <!--报价单新增/编辑/详情-->
 <template>
-<div class="width100 edit-page2">
-  <div class="anchor-points">
-    <template v-for="item in components">
-      <div
-        class="point"
-        :class="{ actived: currentPoint === item.compName }"
-        v-if="item.anchorPoint"
-        :key="item.compName"
-        @click="jumpAnchorPoint(item.compName)"
+  <div class="width100 edit-page2">
+    <div class="anchor-points">
+      <template v-for="item in components">
+        <div
+          class="point"
+          :class="{ actived: currentPoint === item.compName }"
+          v-if="item.anchorPoint"
+          :key="item.compName"
+          @click="jumpAnchorPoint(item.compName)"
+        >
+          {{ item.name }}
+        </div>
+      </template>
+    </div>
+    <div class="main">
+      <el-form
+        :model="formData"
+        :rules="rules"
+        ref="ruleForm"
+        label-width="100px"
+        class="demo-ruleForm"
       >
-        {{ item.name }}
-      </div>
-    </template>
-  </div>
-  <div class="main">
-    <el-form :model="formData" :rules="rules" ref="ruleForm" label-width="100px" class="demo-ruleForm">
-     <div ref="ProductBaseInfo">
-       <div class="section-title">基础信息</div>
-       <el-row>
-         <el-col :span="24">
-           <el-form-item label="报价编号" prop="bjbh">
-             <el-input v-model="formData.bjbh" placeholder="请输入报价编号" clearable class="edpwidth"></el-input>
-           </el-form-item>
-         </el-col>
-         <el-col :span="24">
-           <el-form-item label="客户代码" prop="khdm">
-
-             <el-select v-model="formData.khdm" filterable placeholder="请输入客户代码"  clearable class="edpwidth" allow-create>
-               <el-option
-                 v-for="item in cusOptions"
-                 :key="item.value"
-                 :label="item.label"
-                 :value="item.value">
-               </el-option>
-             </el-select>
-             <span class="fitem-span">合作中</span>
-           </el-form-item>
-         </el-col>
-         <el-col :span="24">
-           <el-form-item label="业务开发人员" prop="ywkf">
-             <el-select
-               v-model="formData.ywkf"
-               placeholder="请选择业务开发人员"
-               class="edpwidth"
-               clearable
-               filterable>
-               <el-option
-                 v-for="item in businessOption"
-                 :key="item.id"
-                 :label="item.cusCode"
-                 :value="item.id"
-               />
-             </el-select>
-           </el-form-item>
-         </el-col>
-         <el-col :span="24">
-           <el-form-item label="产品链接" prop="cplj">
-             <el-input v-model="formData.cplj" placeholder="请输入产品链接" clearable class="edpwidth">
-               <el-button slot="append" icon="el-icon-s-promotion"></el-button>
-             </el-input>
-             <span class="fitem-span">
-              <el-checkbox v-model="formData.isArrayProduct">是否接受类似产品</el-checkbox>
-            </span>
-           </el-form-item>
-         </el-col>
-         <el-col :span="24">
-           <el-form-item label="平台SKU" prop="ptsku">
-             <el-input v-model="formData.ptsku" placeholder="请输入平台SKU" clearable class="edpwidth"></el-input>
-           </el-form-item>
-         </el-col>
-         <el-col :span="12">
-           <el-form-item label="目标价格" prop="mbjg">
-             <el-input v-model="formData.mbjg" placeholder="请输入目标价格" clearable class="width100"></el-input>
-           </el-form-item>
-         </el-col>
-         <el-col :span="12">
-           <el-form-item label="日均单量" prop="rjdl">
-             <el-input v-model="formData.rjdl" placeholder="请输入日均单量" clearable class="width100"></el-input>
-           </el-form-item>
-         </el-col>
-         <el-col :span="12">
-           <el-form-item label="是否需要税费" prop="sfsf">
-             <el-radio-group v-model="formData.sfsf">
-               <el-radio :label="0">否</el-radio>
-               <el-radio :label="1">是</el-radio>
-             </el-radio-group>
-           </el-form-item>
-         </el-col>
-         <el-col :span="24">
-           <el-form-item label="合作方式" prop="hzfs">
-             <el-select
-               v-model="formData.hzfs"
-               placeholder="请选择业合作方式"
-               class="edpwidth"
-               clearable
-               filterable>
-               <el-option
-                 v-for="item in hzfsOption"
-                 :key="item.id"
-                 :label="item.cusCode"
-                 :value="item.id"
-               />
-             </el-select>
-           </el-form-item>
-         </el-col>
-         <el-col :span="24">
-           <el-form-item label="其他描述" prop="qtms">
-             <el-input
-               type="textarea" clearable  class="edpwidth"
-               :autosize="{ minRows: 3, maxRows: 8}"
-               placeholder="请输入其他描述"
-               v-model="formData.qtms">
-             </el-input>
-           </el-form-item>
-         </el-col>
-       </el-row>
-     </div>
-      <div ref="QuotationInfo">
-        <div class="section-title">报价信息</div>
-        <el-row>
-          <el-col :span="24">
-            <el-form-item label="款式编号" prop="ksbh">
-              <el-input v-model="formData.ksbh" placeholder="请输入款式编号" clearable class="edpwidth"></el-input>
-              <span class="fitem-span" style="color:#F56C6C;">已存在K1260</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="采购链接" prop="cglj">
-              <el-input v-model="formData.cglj" placeholder="请输入采购链接" clearable class="edpwidth">
-                <template slot="append">解析</template>
-              </el-input>
-              <p class="fitem-span pd0-mg0" style="color:#F56C6C;">商品不存在或者商品异常会员撤销</p>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="中文标题" prop="zwbt">
-              <el-input v-model="formData.zwbt" placeholder="请输入中文标题" clearable class="edpwidth">
-              </el-input>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="英文标题" prop="ywbt">
-              <el-input v-model="formData.ywbt" placeholder="请输入英文标题" clearable class="edpwidth">
-              </el-input>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="产品图片" prop="cptp">
-              <imgUpload v-model="formData.cptp" isSetFirst
-                         :limit="10"></imgUpload>
-              <el-button type="text" @click="uploadByURL(formData.cptp)">使用URL地址上传</el-button>
-              <span class="imgtipbox">您最多可以上传 10 张图片，格式为 JPG、JPEG、PNG、HELF</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="尺码表" prop="cpcm">
-              <imgUpload v-model="formData.cpcm" isSetFirst
-                         :limit="10"></imgUpload>
-              <el-button type="text" @click="uploadByURL(formData.cpcm)">使用URL地址上传</el-button>
-              <span class="imgtipbox">您最多可以上传 2 张图片，格式为 JPG、JPEG、PNG、HELF</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="产品属性" prop="cpsx">
-              <el-checkbox-group v-model="formData.cpsx">
-                <el-checkbox
-                  v-for="(item, index) in productAttriOption" :key="index"
-                  :label="item.dictValue">{{ item.dictLabel }}</el-checkbox>
-              </el-checkbox-group>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="打包方式" prop="dbfs">
-              <el-select
-                v-model="formData.dbfs"
-                placeholder="请选择业打包方式"
-                class="edpwidth"
-                clearable
-                filterable>
-                <el-option
-                  v-for="item in packingMethodOption"
-                  :key="item.dictValue"
-                  :label="item.dictLabel"
-                  :value="item.dictValue"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="多属性" prop="dsx">
-              <el-input v-model="formData.dsx" placeholder="请输入多属性" clearable class="edpwidth">
-              </el-input>
-              <el-button class="mglf8" type="text">查看详细属性</el-button>
-            </el-form-item>
-          </el-col>
-
-          <el-col :span="12">
-            <el-form-item label="数量" prop="bjsl">
-              <el-select
-                v-model="formData.bjsl"
-                placeholder="请选择数量"
-                class="width100"
-                multiple
-                clearable
-                filterable>
-                <el-option
-                  v-for="item in quantityOption"
-                  :key="item.dictValue"
-                  :label="item.dictLabel"
-                  :value="item.dictValue"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="单位" prop="bjdw">
-              <el-select
-                v-model="formData.bjdw"
-                placeholder="请选择单位"
-                class="width100"
-                clearable
-                filterable>
-                <el-option
-                  v-for="item in unitOption"
-                  :key="item.dictValue"
-                  :label="item.dictLabel"
-                  :value="item.dictValue"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
-
-          <el-col :span="8">
-            <el-form-item label="尺寸（cm）" prop="length">
-              <el-input v-model="formData.length" type="number" placeholder="长" clearable class="width100" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item  prop="width">
-              <el-input v-model="formData.width" type="number" placeholder="宽" clearable class="width100" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item  prop="height">
-              <el-input v-model="formData.height" type="number" placeholder="高" clearable class="width100" />
-            </el-form-item>
-          </el-col>
-
-          <el-col :span="12">
-            <el-form-item label="重量（Kg）" prop="bjzl">
-              <el-input v-model="formData.bjzl" type="number" placeholder="请输入重量" clearable class="width100" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="抛重（Kg）" prop="bjpz">
-              <el-input v-model="formData.bjpz" type="number" placeholder="请输入抛重" clearable class="width100" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="币种" prop="bjbz">
-              <el-select
-                v-model="formData.bjbz"
-                placeholder="请选择币种"
-                class="edpwidth"
-                clearable
-                filterable>
-                <el-option
-                  v-for="item in currenOption"
-                  :key="item.dictValue"
-                  :label="item.dictLabel"
-                  :value="item.dictValue"
-                />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="国内运费" prop="gnyf">
-              <el-input v-model="formData.gnyf" type="number" placeholder="请输入国内运费" clearable class="width100" >
-                <template slot="append">RMB</template>
-              </el-input>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="起批数量" prop="qpl">
-              <el-input-number v-model="formData.qpl" class="width100" controls-position="right" :min="2"></el-input-number>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="产品利润率" prop="cplr">
-              <el-input v-model="formData.cplr" type="number" placeholder="请输入国内运费" clearable style="width: 65%" >
-                <template slot="append">%</template>
-              </el-input>
-              <span class="imgtipbox">（1688最高价格+国内价格）/汇率*（1+产品利润率）</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="产品费" class="cpbox-flex">
-              <div v-for="(item,index) in formData.bjsl" :key="index" style="margin-right: 5px;">
-                <el-input v-model="formData.bjcpf" type="number"
-                          placeholder="请输入产品费" clearable >
-                  <template slot="prepend">{{ getDictLabel(item,quantityOption,'dictValue', 'dictLabel') }}</template>
+        <div ref="ProductBaseInfo">
+          <div class="section-title">基础信息</div>
+          <el-row>
+            <el-col :span="24">
+              <el-form-item label="报价编号" prop="quotationNo" v-if="isEdit">
+                <el-input
+                  v-model="formData.quotationNo"
+                  size="small"
+                  placeholder="请输入报价编号"
+                  clearable
+                  disabled
+                  class="edpwidth"
+                ></el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="客户代码" prop="khdm">
+                <el-select v-model="formData.khdm" filterable placeholder="请输入客户代码"
+                            clearable class="edpwidth" allow-create @change="getListCurrency">
+                  <el-option
+                    v-for="item in cusOptions"
+                    :key="item.value"
+                    :label="item.cusCode"
+                    :value="item.cusCode">
+                  </el-option>
+                </el-select>
+                <span class="fitem-span">合作中</span>
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="业务开发人员" prop="busUserId">
+                <el-select
+                  v-model="formData.busUserId"
+                  placeholder="请选择业务开发人员"
+                  class="edpwidth"
+                  clearable
+                  filterable
+                  size="small"
+                >
+                  <el-option
+                    v-for="item in businessOptions"
+                    :key="item.id"
+                    :label="item.cusCode"
+                    :value="item.id"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="产品链接" prop="productUrlPlate">
+                <el-input
+                  v-model="formData.productUrlPlate"
+                  placeholder="请输入需要报价的产品链接"
+                  clearable
+                  class="edpwidth"
+                  size="small"
+                >
+                  <el-button
+                    slot="append"
+                    icon="el-icon-s-promotion"
+                    @click="openUrl(formData.productUrlPlate)"
+                  ></el-button>
                 </el-input>
-              </div>
-
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="打包费" class="cpbox-flex">
-              <div v-for="(item,index) in formData.bjsl" :key="index" style="margin-right: 5px;">
-                <el-input v-model="formData.bjdbf" type="number"
-                          placeholder="请输入打包费" clearable >
-                  <template slot="prepend">{{ getDictLabel(item,quantityOption,'dictValue', 'dictLabel') }}</template>
+                <span class="fitem-span">
+                  <el-checkbox v-model="formData.acceptSimilarProducts"
+                    >是否接受类似产品</el-checkbox
+                  >
+                </span>
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="平台SKU" prop="plateSku">
+                <el-input
+                  v-model="formData.plateSku"
+                  size="small"
+                  placeholder="请输入平台SKU"
+                  clearable
+                  class="edpwidth"
+                ></el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="目标价格" prop="targetPrice">
+                <el-input
+                  v-model="formData.targetPrice"
+                  size="small"
+                  placeholder="请输入目标价格"
+                  clearable
+                  class="width100"
+                ></el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="日均单量" prop="dailyverageOrders">
+                <el-input
+                  v-model="formData.dailyverageOrders"
+                  size="small"
+                  placeholder="请输入日均单量"
+                  clearable
+                  class="width100"
+                ></el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+                <el-form-item label="是否需要税费" prop="taxesRequired">
+                  <el-select
+                    v-model="formData.taxesRequired"
+                    size="small"
+                    placeholder="是否需要税费"
+                    class="width100"
+                    clearable
+                  >
+                    <el-option key="0" label="否" value="false"></el-option>
+                    <el-option key="1" label="是" value="true"></el-option>
+                  </el-select>
+                </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="合作方式" prop="cooperationTypeId">
+                <el-select
+                  v-model="formData.cooperationTypeId"
+                  size="small"
+                  placeholder="请选择业合作方式"
+                  class="width100"
+                  clearable
+                  filterable
+                >
+                  <el-option
+                    v-for="item in collaborationModeOptions"
+                    :key="item.dictValue"
+                    :label="item.dictLabel"
+                    :value="item.dictValue"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="其他描述" prop="otherDes">
+                <el-input
+                  type="textarea"
+                  clearable
+                  class="edpwidth"
+                  :autosize="{ minRows: 3, maxRows: 8 }"
+                  placeholder="请输入其他描述"
+                  v-model="formData.otherDes"
+                  :maxlength="1000"
+                  show-word-limit
+                >
                 </el-input>
-              </div>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="运费利润率" prop="yflrl">
-              <el-input v-model="formData.yflrl" type="number" placeholder="请输入运费利润率" clearable class="edpwidth" >
-                <template slot="append">%</template>
-              </el-input>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="国家" prop="bjgj">
-              <el-select
-                v-model="formData.bjgj"
-                placeholder="请选择国家"
-                class="edpwidth"
-                clearable
-                filterable>
-                <el-option
-                  v-for="item in cuntryOption"
-                  :key="item.dictValue"
-                  :label="item.dictLabel"
-                  :value="item.dictValue"
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </div>
+        <div ref="QuotationInfo">
+          <div class="section-title">报价信息</div>
+          <el-row>
+            <el-col :span="24">
+              <el-form-item label="Location" prop="location">
+                <el-select v-model="formData.location" clearable placeholder="请选择"
+                           size="small" class="edpwidth" @change="handleChangeLocation">
+                  <el-option
+                    v-for="item in locationOptions"
+                    :key="item.dictValue"
+                    :label="item.dictLabel"
+                    :value="item.dictValue">
+                  </el-option>
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="款式代号" prop="ksbh">
+                <el-input
+                  v-model="formData.ksbh"
+                  size="small"
+                  placeholder="请输入款式代号"
+                  clearable
+                  class="edpwidth"
+                ></el-input>
+                <span class="fitem-span" style="color: #f56c6c"
+                  >已存在K1260</span
+                >
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="采购链接" prop="cglj">
+                <el-input
+                  v-model="formData.cglj"
+                  size="small"
+                  placeholder="请输入1688链接"
+                  clearable
+                  class="edpwidth"
+                >
+                  <template slot="append">解析</template>
+                </el-input>
+                <p class="fitem-span pd0-mg0" style="color: #f56c6c">
+                  商品不存在或者商品异常会员撤销
+                </p>
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="英文标题" prop="ywbt">
+                <el-input
+                  v-model="formData.ywbt"
+                  size="small"
+                  placeholder="请输入英文标题"
+                  clearable
+                  class="edpwidth"
+                >
+                </el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="中文标题" prop="zwbt">
+                <el-input
+                  v-model="formData.zwbt"
+                  size="small"
+                  placeholder="请输入中文标题"
+                  clearable
+                  class="edpwidth"
+                >
+                </el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="产品图片" prop="cptp">
+                <imgUpload
+                  v-model="formData.cptp"
+                  isSetFirst
+                  :limit="10"
+                ></imgUpload>
+                <el-button type="text" @click="uploadByURL(formData.cptp)"
+                  >使用URL地址上传</el-button
+                >
+                <span class="imgtipbox"
+                  >您最多可以上传 10 张图片，格式为 JPG、JPEG、PNG、HELF</span
+                >
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="尺码表" prop="cpcm">
+                <imgUpload
+                  v-model="formData.cpcm"
+                  isSetFirst
+                  :limit="10"
+                ></imgUpload>
+                <el-button type="text" @click="uploadByURL(formData.cpcm)"
+                  >使用URL地址上传</el-button
+                >
+                <span class="imgtipbox"
+                  >您最多可以上传 2 张图片，格式为 JPG、JPEG、PNG、HELF</span
+                >
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="多属性" prop="dsx">
+                <el-input
+                  v-model="formData.dsx"
+                  size="small"
+                  placeholder="请输入多属性"
+                  clearable
+                  class="edpwidth"
+                >
+                </el-input>
+                <el-button class="mglf8" type="text">查看详细属性</el-button>
+              </el-form-item>
+            </el-col>
+
+            <el-col :span="8">
+              <el-form-item label="尺寸(cm)" prop="length">
+                <el-input
+                  v-model="formData.length"
+                  size="small"
+                  type="number"
+                  placeholder="长"
+                  clearable
+                  class="width100"
                 />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="运费" class="formcontbox">
-              <el-table
-                :data="formData.bjyf"
-                :header-cell-style="setHeadCellStyle"
-                style="width: 100%">
-                <el-table-column
-                  prop="date"
-                  label="国家"
-                  width="100">
-                </el-table-column>
-                <el-table-column
-                  prop="name"
-                  label="发货方式"
-                  width="120">
-                </el-table-column>
-                <el-table-column
-                  prop="name"
-                  label="时效"
-                  width="120">
-                </el-table-column>
-                <el-table-column
-                  v-for="(item,index) in formData.bjsl" :key="index"
-                  :label="getDictLabel(item,quantityOption,'dictValue', 'dictLabel')" >
-                  <el-table-column
-                    prop="province"
-                    label="申报价"
-                    width="120">
-                  </el-table-column>
-                  <el-table-column
-                    prop="city"
-                    label="税费"
-                    width="120">
-                  </el-table-column>
-                  <el-table-column
-                    prop="address"
-                    label="运费"
-                    width="120">
-                  </el-table-column>
-                  <el-table-column
-                    prop="zip"
-                    label="总费用"
-                    width="120">
-                  </el-table-column>
-                </el-table-column>
-              </el-table>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="报价备注">
-              <el-input v-model="formData.bjbz2" type="textarea"
-                        :rows="5"
-                        class="edpwidth"
-                        placeholder="请输入报价备注" clearable></el-input>
-            </el-form-item>
-          </el-col>
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item prop="width">
+                <el-input
+                  v-model="formData.width"
+                  size="small"
+                  type="number"
+                  placeholder="宽"
+                  clearable
+                  class="width100"
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item prop="height">
+                <el-input
+                  v-model="formData.height"
+                  type="number"
+                  size="small"
+                  placeholder="高"
+                  clearable
+                  class="width100"
+                />
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="产品属性" prop="cpsx">
+                <el-checkbox-group v-model="formData.cpsx">
+                  <el-checkbox
+                    v-for="(item, index) in productAttriOptions"
+                    :key="index"
+                    :label="item.dictValue"
+                    >{{ item.dictLabel }}</el-checkbox
+                  >
+                </el-checkbox-group>
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="打包方式" prop="dbfs">
+                <el-select
+                  v-model="formData.dbfs"
+                  size="small"
+                  placeholder="请选择业打包方式"
+                  class="edpwidth"
+                  clearable
+                  filterable
+                >
+                  <el-option
+                    v-for="item in packingMethodOptions"
+                    :key="item.dictValue"
+                    :label="item.dictLabel"
+                    :value="item.dictValue"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="数量" prop="bjsl">
+                <el-select
+                  v-model="formData.bjsl"
+                  placeholder="请选择数量"
+                  size="small"
+                  class="width100"
+                  multiple
+                  clearable
+                  filterable
 
-        </el-row>
-      </div>
-    </el-form>
-  </div>
+                >
+                  <el-option
+                    v-for="item in quantityOptions"
+                    :key="item.dictValue"
+                    :label="item.dictLabel"
+                    :value="item.dictValue"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="单位" prop="bjdw">
+                <el-select
+                  v-model="formData.bjdw"
+                  size="small"
+                  placeholder="请选择单位"
+                  class="width100"
+                  clearable
+                  filterable
+                >
+                  <el-option
+                    v-for="item in unitOptions"
+                    :key="item.dictValue"
+                    :label="item.dictLabel"
+                    :value="item.dictValue"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="重量（Kg）" prop="bjzl">
+                <el-input
+                  v-model="formData.bjzl"
+                  size="small"
+                  type="number"
+                  placeholder="请输入重量"
+                  clearable
+                  class="width80"
+                />
+                <span class="mglf8">附加重：{{ formData.zlfjzl }}</span>
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="抛重（Kg）" prop="bjpz">
+                <el-input
+                  v-model="formData.bjpz"
+                  size="small"
+                  type="number"
+                  placeholder="请输入抛重"
+                  clearable
+                  class="width80"
+                />
+                <span class="mglf8">附加重：{{ formData.pzfjzl  }}</span>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="币种" prop="bjbz">
+                <el-select
+                  v-model="formData.bjbz"
+                  size="small"
+                  placeholder="请选择币种"
+                  class="edpwidth"
+                  clearable
+                  filterable
+                >
+                  <el-option
+                    v-for="item in currenOptions"
+                    :value="item"
+                    :label="item"
+                    :key="item"
+                  />
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="采购价" prop="bjcgj">
+                <el-input
+                  v-model="formData.bjcgj" size="small"
+                  type="number"
+                  placeholder="请输入采购价"
+                  clearable
+                >
+                  <template slot="append">{{ formData.bjbz }}</template>
+                </el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="国内运费" prop="gnyf">
+                <el-input
+                  v-model="formData.gnyf"
+                  type="number"
+                  size="small"
+                  placeholder="请输入国内运费"
+                  clearable
+                  class="width100"
+                >
+                  <template slot="append">RMB</template>
+                </el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="起批数量" prop="qpl">
+                <el-input-number
+                  v-model="formData.qpl"
+                  size="small"
+                  class="width100"
+                  controls-position="right"
+                  :min="2"
+                ></el-input-number>
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="产品利润率" prop="cplr">
+                <el-input
+                  v-model="formData.cplr"
+                  size="small"
+                  type="number"
+                  placeholder="请输入国内运费"
+                  clearable
+                  style="width: 65%"
+                >
+                  <template slot="append">%</template>
+                </el-input>
+                <span class="imgtipbox"
+                  >（1688最高价格+国内价格）/汇率*（1+产品利润率）</span
+                >
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="产品费" class="cpbox-flex-grid">
+                <el-row :gutter="2">
+                  <el-col :span="8"  v-for="(item, index) in formData.bjsl"
+                          :key="index">
+                    <el-input
+                      v-model="formData.bjcpf[index]" size="small"
+                      type="number"
+                      placeholder="请输入产品费"
+                      style="width: 100%;"
+                      clearable
+                    >
+                      <template slot="prepend">{{ item }}{{ getDictLabel(formData.bjdw, unitOptions, 'dictValue', 'dictLabel') }}</template>
+                    </el-input>
+                  </el-col>
+                </el-row>
 
-  <div class="footer">
-    <el-button type="default" @click="back">返回列表</el-button>
-    <el-button type="primary" @click="save"
-    >保存</el-button
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="打包费" class="cpbox-flex-grid">
+                <el-row :gutter="2">
+                  <el-col :span="8"  v-for="(item, index) in formData.bjsl"
+                          :key="index">
+                    <el-input
+                      v-model="formData.bjdbf[index]"
+                      size="small"
+                      type="number"
+                      placeholder="请输入打包费"
+                      clearable style="width: 100%;"
+                    >
+                      <template slot="prepend">{{ item }}{{ getDictLabel(formData.bjdw, unitOptions, 'dictValue', 'dictLabel') }}</template>
+                    </el-input>
+                  </el-col>
+                </el-row>
+              </el-form-item>
+            </el-col>
+            <!--操作费-->
+            <el-col :span="12" v-if="formData.location !== 'CN'">
+              <el-form-item label="操作费" prop="bjczf">
+                <el-input
+                  v-model="formData.bjczf"
+                  type="number"
+                  size="small"
+                  placeholder="请输入操作费"
+                  clearable
+                  class="width100"
+                >
+                  <template slot="append">RMB</template>
+                </el-input>
+              </el-form-item>
+            </el-col>
+            <!--续件费-->
+            <el-col :span="24" v-if="formData.location !== 'CN'">
+              <el-form-item label="续件费" class="cpbox-flex-grid">
+                <el-row :gutter="2">
+                  <el-col :span="8"  v-for="(item, index) in formData.bjsl"
+                          :key="index">
+                    <el-input
+                      v-model="formData.bjxjf[index]"
+                      size="small"
+                      type="number"
+                      placeholder="请输入续件费"
+                      clearable style="width: 100%;"
+                    >
+                      <template slot="prepend">{{ item }}{{ getDictLabel(formData.bjdw, unitOptions, 'dictValue', 'dictLabel') }}</template>
+                    </el-input>
+                  </el-col>
+                </el-row>
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="运费利润率" prop="yflrl">
+                <el-input
+                  v-model="formData.yflrl"
+                  size="small"
+                  type="number"
+                  placeholder="请输入运费利润率"
+                  clearable
+                  class="edpwidth"
+                >
+                  <template slot="append">%</template>
+                </el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="国家" prop="bjgj">
+                <el-select
+                  v-model="formData.bjgj"
+                  size="small"
+                  placeholder="请选择国家"
+                  class="edpwidth"
+                  clearable
+                  filterable
+                  multiple reserve-keyword
+                  :filter-method="countryDataFilter"
+                  @change="handleCallByCountry"
+                >
+                  <el-option
+                    v-for="item in cuntryOptions"
+                    :key="item.countryCode"
+                    :label="item.countryCode"
+                    :value="item.countryCode"
+                  >
+            <span style="float: right; color: #8492a6; font-size: 13px">{{
+                item.countryNameCN
+              }}</span>
+                    <span style="float: left">{{ item.countryCode }}</span>
+                  </el-option>
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="运费" class="formcontbox">
+                <el-table
+                  :data="formData.bjyf"
+                  ref="yfTableRef"
+                  class="tftable-box"
+                  :header-cell-style="setHeadCellStyle"
+                  :span-method="spanMethod"
+                  :row-class-name="rowClassName"
+                >
+                  <el-table-column prop="dataCountry" label="国家" width="100">
+                    <template slot-scope="scope">
+                      <span>{{ scope.row.dataCountry }}</span>
+                      <!--- 支持分区 -->
+                      <span v-if="['AU','CA','US','AR'].includes(scope.row.dataCountry)">
+                        <i class="el-icon-share icons" style="font-size: 16px;"
+                           @click="handleCountryPartition(scope.row, scope.$index)"></i>
+                      </span>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="dataFhfs" label="发货方式" width="180">
+                    <template slot-scope="scope">
+                       <div class="display-flex  fhbox-1">
+                         <el-select v-model="scope.row.dataFhfs" placeholder="请选择发货方式" clearable  filterable size="small" >
+                           <el-option
+                             v-for="item in shipMethodOptions"
+                             :key="item.smCode"
+                             :label="item.smNameCn + '(' + item.smCode + ')'"
+                             :value="item.smCode"
+                           />
+                         </el-select>
+                         <el-popover
+                           placement="top-start"
+                           width="500"
+                           trigger="click"
+                           ref="popRef"
+                           @show="handleShowPopover(scope.row)"
+                           >
+                           <template #default>
+                             <channelSelector :dataList="scope.row.otherListByCountry"
+                             :valueInfo="scope.row.dataFhfs"
+                                              @changeSelectorConfirm="changeSelectorConfirm($event, scope.row)"
+                             ></channelSelector>
+                           </template>
+                           <i class="el-icon-truck icons" slot="reference"></i>
+                         </el-popover>
+                       </div>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="dataFhsx" label="时效" width="120">
+                  </el-table-column>
+                  <el-table-column
+                    v-for="(item, index) in formData.bjsl"
+                    :key="index"
+                    :label="
+                    item +
+                      getDictLabel(
+                        formData.bjdw,
+                        unitOptions,
+                        'dictValue',
+                        'dictLabel'
+                      )
+                    "
+                  >
+                    <el-table-column prop="dataSbj" label="申报价" width="120">
+                    </el-table-column>
+                    <el-table-column prop="dataSf" label="税费" width="120">
+                    </el-table-column>
+                    <el-table-column prop="dataYf" label="运费" width="120">
+                    </el-table-column>
+                    <el-table-column prop="dataZfy" label="总费用" width="120">
+                    </el-table-column>
+                  </el-table-column>
+                  <el-table-column
+                    fixed="right"
+                    label="操作"
+                    prop="settab"
+                    width="55">
+                    <template slot-scope="scope">
+                      <el-button type="text" size="small" @click="handleDelTableRow(scope.row, scope.$index)">删除</el-button>
+                    </template>
+                  </el-table-column>
+                </el-table>
+              </el-form-item>
+            </el-col>
+            <el-col :span="24">
+              <el-form-item label="报价备注">
+                <el-input
+                  v-model="formData.bjbz2"
+                  type="textarea"
+                  :rows="5"
+                  class="edpwidth"
+                  placeholder="请输入报价备注"
+                  clearable
+                ></el-input>
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </div>
+      </el-form>
+    </div>
+
+    <div class="footer">
+      <el-button type="default" @click="back">返回列表</el-button>
+      <el-button type="primary" @click="save">保存</el-button>
+    </div>
+
+    <el-dialog
+      :visible.sync="modelImgInfo.show"
+      title="使用URL地址上传"
+      width="500"
+      append-to-body
+      :before-close="handleCloseModeImg"
     >
+      <el-form
+        ref="modelImgInfoForm"
+        :model="modelImgInfo.form"
+        label-width="80px"
+      >
+        <el-form-item label="图片地址">
+          <el-input
+            v-model="modelImgInfo.form.imgurl"
+            type="textarea"
+            :rows="5"
+            placeholder="请输入图片地址"
+            clearable
+          ></el-input>
+        </el-form-item>
+      </el-form>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="handleCloseModeImg">取 消</el-button>
+        <el-button type="primary" @click="handleSaveModeImg">确 定</el-button>
+      </span>
+    </el-dialog>
   </div>
-
-
-  <el-dialog
-    :visible.sync="modelImgInfo.show"
-    title="使用URL地址上传"
-    width="500"
-    append-to-body
-    :before-close="handleCloseModeImg"
-  >
-<el-form ref="modelImgInfoForm" :model="modelImgInfo.form" label-width="80px">
-  <el-form-item label="图片地址">
-    <el-input v-model="modelImgInfo.form.imgurl" type="textarea"
-              :rows="5"
-              placeholder="请输入图片地址" clearable></el-input>
-  </el-form-item>
-</el-form>
-    <span slot="footer" class="dialog-footer">
-      <el-button @click="handleCloseModeImg">取 消</el-button>
-      <el-button type="primary" @click="handleSaveModeImg">确 定</el-button>
-    </span>
-  </el-dialog>
-</div>
 </template>
 <script>
-import imgUpload
-  from "@/components/ImgUpload/index.vue";
+import imgUpload from "@/components/ImgUpload/index.vue";
 import {
-  getDictLabel
-} from "../../../../utils/rice";
+  listCountry, getCalcAllByCountry
+} from "@/api/product/country";
+import {
+  listCurrencyApi2,
+  listMerchantApi,
+  listShippingMethodApi
+} from "@/api/pub/pubApi";
+import { listDistinctCode} from "@/api/system/customer";
+import channelSelector
+  from "@/views/productsLib/quotation/components/ChannelSelector.vue";
 export default {
   name: "cudQuotation",
-  components:{imgUpload},
-  data(){
+  components: { imgUpload,channelSelector },
+  data() {
     return {
       cusOptions: [], // 客户列表Option
-      modelImgInfo:{
+      modelImgInfo: {
         show: false,
-        form:{
-          imgurl:''
+        form: {
+          imgurl: ""
         }
       },
       components: [
@@ -461,70 +780,93 @@ export default {
           key: "quota",
           name: "报价信息",
           anchorPoint: true
-        },
+        }
       ],
-      currentPoint: 'ProductBaseInfo',
+      currentPoint: "ProductBaseInfo",
       formData: {
-        bjbh: '',
-        khdm: '',
-        ywkf: '',
-        cplj:'',
-        isArrayProduct: false,
-        ptsku:'',
-        mbjg:'',
-        rjdl:'',
-        sfsf: 0,
-        hzfs: '',
-        qtms: '',// 其他描述
+        quotationNo: "",
+        cusCode: "",
+        busUserId: "",
+        productUrlPlate: "", // 平台链接
+        acceptSimilarProducts: false,
+        plateSku: "",
+        targetPrice: "",
+        dailyverageOrders: "",
+        taxesRequired: "false",
+        cooperationTypeId: "",
+        otherDes: "", // 其他描述
 
-        ksbh: '',// 款式编号
-        cglj: '',// 产品链接
-        zwbt: '',// 中文标题
-        ywbt: '', // 英文标题
-        cptp:[], // 产品图片
-        cpcm: [],// 产品尺码
-        cpsx: [], // 产品属性
-        dbfs:'', // 打包方式
-        dsx:'', // 多属性
-        bjsl:['1','2'], // 报价数量
-        bjdw:'', // 单位
-        length: '',
-        width: '',
-        height: '',// 高度
+        location:'CN', //Location
+        ksbh: "", // 款式编号
+        cglj: "", // 1688链接
+        zwbt: "", // 中文标题
+        ywbt: "", // 英文标题
+        cptp: [], // 产品图片
+        cpcm: [], // 产品尺码
+        cpsx: ['1'], // 产品属性
+        dbfs: "1", // 打包方式
+        dsx: "", // 多属性
+        bjsl: ["1"], // 报价数量
+        bjdw: "1", // 单位
+        length: "",
+        width: "",
+        height: "", // 高度
         volume: 0, // 体积
-        bjzl:'', // 报价重量
-        bjpz:'', // 报价抛重
-        bjbz:'', // 报价币种
-        gnyf:'', // 国内运费
-        qpl:'', // 起批量
-        cplr:'', // 产品利润
-        bjcpf: '', // 报价产品费
-        bjdbf: '',// 报价打包费
-        yflrl:'', // 运费利润
-        bjgj:'', // 报价国家
+        bjzl: "", // 报价重量
+        zlfjzl: '0', //报价重量附加重量
+        bjpz: "", // 报价抛重
+        pzfjzl: '0', //抛重附加重量
+        bjbz: "USD", // 报价币种
+        bjcgj: "", // 报价采购价
+        gnyf: "", // 国内运费
+        qpl: "", // 起批量
+        cplr: "", // 产品利润
+        bjcpf: [""], // 报价产品费
+        bjdbf: [""], // 报价打包费
+        bjczf:'', // 报价操作费
+        bjxjf: [''], // 报价续件费
+        yflrl: "", // 运费利润
+        bjgj: "", // 报价国家
         bjyf: [], // 报价运费
-        bjbz2: '', //报价备注
+        bjbz2: "" //报价备注
       },
-      rules:{},
-      businessOption: [], // 业务开发人员
-      hzfsOption: [], // 合作方式option
-      productAttriOption: [], // 产品属性option
-      packingMethodOption: [], // 包装方式option
-      quantityOption: [
-        {dictLabel: '1pc', dictValue: '1'},
-        {dictLabel: '2pc', dictValue: '2'},
+      rules: {},
+      businessOptions: [], // 业务开发人员
+      collaborationModeOptions: [], // 合作方式option
+      productAttriOptions: [], // 产品属性option
+      packingMethodOptions: [], // 包装方式option
+      locationOptions: [], // location
+      quantityOptions: [
+        { dictLabel: "1", dictValue: "1" },
+        { dictLabel: "2", dictValue: "2" },
+        { dictLabel: "3", dictValue: "3" },
+        { dictLabel: "4", dictValue: "4" },
+        { dictLabel: "5", dictValue: "5" },
+        { dictLabel: "6", dictValue: "6" },
+        { dictLabel: "7", dictValue: "7" },
+        { dictLabel: "8", dictValue: "8" },
       ], // 数量option
-      unitOption: [], // 单位option
-      currenOption: [], // 币种option
-      cuntryOption: [], // 国家option
-    }
+      unitOptions: [], // 单位option
+      currenOptions: [], // 币种option
+      cuntryOptions: [], // 国家option
+      countryList: [], // 国家option 检索用
+      isEdit: false,
+      costListByCountryWeight: null, // 按国家重量批量试算运费
+      shipMethodOptions: [], // 发货方式list
+    };
   },
   mounted() {
+    if(this.$route.query.id){
+      this.isEdit = true;
+    } else {
+      this.isEdit = false;
+    }
+    this.getMerchantOptions();
     this.getDictData();
+    this.getShipMethodOptions();
   },
   methods: {
-    getDictLabel,
-    jumpAnchorPoint(point){
+    jumpAnchorPoint(point) {
       const target = this.$refs[point];
       console.log(target);
       if (!target) {
@@ -533,45 +875,215 @@ export default {
       this.currentPoint = point;
       target.scrollIntoView({ behavior: "smooth" });
     },
-    back(){},
-    save(){},
+    back() {},
+    save() {
+      // 筛除运费中的au，ca等国家行（标题行）
+      const bjyfNew = this.formData.bjyf.filter((e)=> !e.isTitle);
+      console.log(this.formData);
+    },
     // 通过URL地址上传
-    uploadByURL(formItem){
+    uploadByURL(formItem) {
       this.modelImgInfo.show = true;
     },
-    handleCloseModeImg(){
-      this.modelImgInfo.form.imgurl = '';
+    handleCloseModeImg() {
+      this.modelImgInfo.form.imgurl = "";
       this.modelImgInfo.show = false;
     },
-    handleSaveModeImg(){
-      if(!this.modelImgInfo.form.imgurl){
-        this.$message.error('请输入图片地址');
+    handleSaveModeImg() {
+      if (!this.modelImgInfo.form.imgurl) {
+        this.$message.error("请输入图片地址");
+        return;
+      }
+    },
+
+    setHeadCellStyle({ row, column, rowIndex, columnIndex }) {
+      return {
+        padding: "0"
+      };
+    },
+    //国家编码和中文筛选
+    countryDataFilter(val) {
+      this.value = val;
+      if (val) {
+        //val存在
+        this.cuntryOptions = this.countryList.filter(item => {
+          if (
+            item.countryNameCN.indexOf(val) > -1 ||
+            item.countryCode.toUpperCase().indexOf(val.toUpperCase()) > -1
+          ) {
+            return true;
+          }
+        });
+      } else {
+        //val为空时，还原数组
+        this.cuntryOptions = this.countryList;
+      }
+    },
+    //批量试算运费
+    handleCallByCountry(val){
+      // 如果重量入参不存在时，禁止调用；实重和抛重进行比较，取最大值
+      if(!this.formData.zlfjzl || !this.formData.pzfjzl){
+        this.$message.warning('请获取附加重量信息');
+        return;
+      }
+      let maxNumbers = Math.max(Number(this.formData.zlfjzl), Number(this.formData.pzfjzl));
+      getCalcAllByCountry({
+        countryCode: val,
+        weight: maxNumbers
+      }).then(res=>{
+        this.costListByCountryWeight = res.data;
+      }).catch(err=>{
+        this.costListByCountryWeight = null;
+      })
+      this.creatTableRows(val)
+    },
+    //运费发货方式 pover 隐藏方法
+    changeSelectorConfirm(item,rows){
+      if(item.type === 'confirm'){
+        rows.dataFhfs = item.value.smCode;
+      }
+      this.$refs.popRef && this.$refs.popRef.doClose();
+    },
+    // 运费table插入行
+    creatTableRows(rows){
+      if(rows.length === 0){
+        this.formData.bjyf = [];
         return
       }
+      this.formData.bjyf = [];
+      rows.forEach((e,i)=>{
+        const dataObj = {
+          dataCountry: e,
+          dataFhfs: '',
+          dataFhsx: '3-12 workdays',
+          isTitle: ['AU','CA','US','AR'].includes(e)?true:false,
+        };
+        this.formData.bjyf.push(dataObj)
+      })
+
+    },
+    // 指定国家表格行分区插入
+    handleCountryPartition(row,rowIndex){
+      const partitionList = {};
+      if(this.costListByCountryWeight){
+
+        for(let i in this.costListByCountryWeight){
+          const items = this.costListByCountryWeight[i];
+          if(i.includes(row.dataCountry) && i !== row.dataCountry){
+            partitionList[i] = {
+              dataCountry: i,
+              dataFhfs: '',
+              dataFhsx: '3-12 workdays',
+              otherListByCountry: items,
+              isTitle: ['AU','CA','US','AR'].includes(i)?true:false,
+            };
+          }
+        }
+      }
+      if(Object.getOwnPropertyNames(partitionList).length === 0){
+        this.$message.warning('当前国家下暂无分区');
+        return
+      }
+      // 先删除当前行，再在rowIndex位置插入partitionList
+      // this.formData.bjyf.splice(rowIndex, 1);
+      this.formData.bjyf.splice(rowIndex + 1, 0, ...Object.values(partitionList));
+      // this.handleQuantityChange();
     },
 
-    setHeadCellStyle({row, column, rowIndex, columnIndex}){
-      return {
-        padding: '0',
+    // 推荐运费模板pover 打开时用
+    handleShowPopover(row){
+      if(this.costListByCountryWeight){
+        Object.keys(this.costListByCountryWeight).forEach((e)=>{
+          if(e === row.dataCountry){
+            const dataListCount = this.costListByCountryWeight[e];
+            row.otherListByCountry = dataListCount.filter(e=> e.smName);
+          }
+        })
       }
     },
+    // 运费表格列删除
+    handleDelTableRow(row,rowIndex){
+      this.formData.bjyf.splice(rowIndex, 1);
+    },
+    // 运费表格合并-为了生成分区国家的分组表头
+    spanMethod({ row, column, rowIndex, columnIndex }) {
+      if (row.isTitle) {
+        const nums = this.$refs.yfTableRef.columns.length;
+        if (columnIndex === 0) {
+          return [1, nums];
+        } else {
+          // 其他列隐藏
+          return [0, 0];
+        }
+      }
+    },
+    // Location 切换
+    handleChangeLocation(val){
+      this.formData.bjczf = '';
+      this.formData.bjxjf =  [''];
+    },
+    rowClassName({ row }) {
+      return row.isTitle ? 'table-title-row' : '';
+    },
+    // 获取币种列表 依据客户代码获取客户币种
+    getListCurrency(cusCodes){
+      listCurrencyApi2({
+        cusCode: cusCodes
+      }).then(res=>{
+        this.formData.bjbz = res.data;
+      })
+    },
+    // 获取商户列表和币种列表
+    getMerchantOptions() {
+      listMerchantApi().then(res => {
+        this.cusOptions = res.data;
+      });
+      listDistinctCode().then(res=>{
+        this.currenOptions = res.data;
+      })
+    },
+    // 获取发货渠道列表
+    getShipMethodOptions(){
+      listShippingMethodApi().then(res => {
+        this.shipMethodOptions = res.data;
+      })
+    },
     // 字典数据
-    getDictData(){
+    getDictData() {
+      this.getDicts("collaboration_mode").then(res => {
+        this.collaborationModeOptions = res.data || [];
+      });
+      this.getDicts("location_type").then(res => {
+        this.locationOptions = res.data || [];
+      });
       this.getDicts("product_attribute").then(res => {
-        this.productAttriOption = res.data || [];
+        this.productAttriOptions = res.data || [];
       });
       this.getDicts("packing_method").then(res => {
-        this.packingMethodOption = res.data || [];
+        this.packingMethodOptions = res.data || [];
+      });
+      this.getDicts("product_unit").then(res => {
+        this.unitOptions = res.data || [];
+      });
+      // 获取国家
+      listCountry().then(res => {
+        this.cuntryOptions = res.data;
+        this.countryList = res.data;
       });
     },
-
+    // 平台产品链接跳转
+    openUrl(data){
+      if (data) {
+        window.open(data, '_blank');
+      } else {
+        return this.$message.warning('链接为空，无法跳转');
+      }
+    },
   },
 };
 </script>
 
-<style
-  scoped
-  lang="scss">
+<style scoped lang="scss">
 .edit-page2 {
   padding: 32px 200px 112px 32px;
 
@@ -671,12 +1183,12 @@ export default {
     padding-right: 20px;
     z-index: 0;
   }
-  .edpwidth{
+  .edpwidth {
     width: 80%;
   }
-  .fitem-span{
+  .fitem-span {
     margin-left: 10px;
-    color: #409EFF;
+    color: #409eff;
   }
 }
 .section-title {
@@ -699,24 +1211,57 @@ export default {
     margin-top: -2px;
   }
 }
-.imgtipbox{
-  color: #F56C6C;
+.imgtipbox {
+  color: #f56c6c;
   font-size: 12px;
   float: right;
 }
-.mglf8{
+.mglf8 {
   margin-left: 5px;
 }
-.cpbox-flex{
-  ::v-deep .el-form-item__content{
+.cpbox-flex {
+  ::v-deep .el-form-item__content {
     display: flex;
     align-items: center;
   }
-
 }
-.formcontbox{
-  ::v-deep .el-form-item__content{
+.cpbox-flex-grid{
+  ::v-deep .el-form-item__content {
+    display: grid;
+    align-items: center;
+  }
+}
+.formcontbox {
+  ::v-deep .el-form-item__content {
     margin-left: 0 !important;
   }
+}
+.width80{
+  width: 80%;
+}
+.icons{
+  margin-left: 5px;
+  font-size: 22px;
+  color: #409eff;
+  cursor: pointer;
+}
+.fhbox-1{
+  align-items: center;
+}
+/* 让标题行的单元格有完整边框和特殊样式 */
+.table-title-row td {
+  border-top: 1px solid #ebeef5 !important;
+  border-bottom: 1px solid #ebeef5 !important;
+  border-left: 1px solid #ebeef5 !important;
+  border-right: 1px solid #ebeef5 !important;
+  background: #f5f7fa !important;
+  font-weight: bold;
+  color: #409EFF;
+}
+.tftable-box{
+  width: 100%;
+::v-deep .el-table__fixed-right{
+  background: #ffffff !important;
+}
 }
 </style>
