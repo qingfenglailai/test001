@@ -39,15 +39,15 @@
             </el-col>
             <el-col :span="24">
               <el-form-item label="客户代码" prop="khdm">
-             <el-select v-model="formData.khdm" filterable placeholder="请输入客户代码"
-                        clearable class="edpwidth" allow-create @change="getListCurrency">
-               <el-option
-                 v-for="item in cusOptions"
-                 :key="item.value"
-                 :label="item.cusCode"
-                 :value="item.cusCode">
-               </el-option>
-             </el-select>
+                <el-select v-model="formData.khdm" filterable placeholder="请输入客户代码"
+                            clearable class="edpwidth" allow-create @change="getListCurrency">
+                  <el-option
+                    v-for="item in cusOptions"
+                    :key="item.value"
+                    :label="item.cusCode"
+                    :value="item.cusCode">
+                  </el-option>
+                </el-select>
                 <span class="fitem-span">合作中</span>
               </el-form-item>
             </el-col>
@@ -406,7 +406,7 @@
                   clearable
                   class="width80"
                 />
-                <span class="mglf8">附件重量：{{ formData.zlfjzl }}</span>
+                <span class="mglf8">附加重：{{ formData.zlfjzl }}</span>
               </el-form-item>
             </el-col>
             <el-col :span="24">
@@ -419,7 +419,7 @@
                   clearable
                   class="width80"
                 />
-                <span class="mglf8">附件重量：{{ formData.pzfjzl  }}</span>
+                <span class="mglf8">附加重：{{ formData.pzfjzl  }}</span>
               </el-form-item>
             </el-col>
             <el-col :span="12">
