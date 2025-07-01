@@ -1171,7 +1171,8 @@
             </template>
             <template slot-scope="scope">
               <el-select
-                v-model="scope.row.countries"
+                v-model="scope.row.excludedCountries"
+                ref="selectCountries"
                 placeholder="请选择国家"
                 size="small"
                 :filter-method="countryDataFilter"
@@ -1179,6 +1180,8 @@
                 multiple
                 collapse-tags
                 filterable
+                popper-append-to-body
+                :popper-class="'custom-select-popper'"
                 @change="selectExcCountriseSet(scope.row)"
               >
                 <el-option
@@ -1192,6 +1195,10 @@
                   }}</span>
                   <span style="float: left">{{ item.countryCode }}</span>
                 </el-option>
+                 <!-- 自定义确定按钮 -->
+                <div class="select-footer">
+                  <el-button type="primary" size="mini" @click="sureExcCountriseSet(scope.row)">确定</el-button>
+                </div>
               </el-select>
             </template>
           </el-table-column>
@@ -1419,7 +1426,8 @@ export default {
 
       warhouseFreightAlgList: [], // 仓库运费算法option
       parentTableItem: null, //
-      merchantOptions: []
+      merchantOptions: [],
+      excCountriseSetRow: {}, // 排除国家提交订单参数
     };
   },
   created() {
@@ -1938,19 +1946,21 @@ export default {
     },
     // 设置排除提交订单的国家
     selectExcCountriseSet(val) {
+      this.excCountriseSetRow = val;
+    },
+    sureExcCountriseSet() {
       let params = {
-        id:val.id,
-        countries:val.countries
+        id:this.excCountriseSetRow.id,
+        excludedCountries:this.excCountriseSetRow.excludedCountries
       }
-      // excCountriseSet(params).then(res => {
-      //   console.log('排除成功');
-      // })
+      excCountriseSet(params).then(res => {
+        this.$message.success('排除提交订单成功');
+        this.$refs.selectCountries.blur();
+        // listByMerchantIds([this.excCountriseSetRow.merchantId]).then(dt => {
+        //   this.storeList = dt.data;
+        // });
+      })
     },
-
-    handleConfirm(val) {
-      
-    },
-
     /**
      * 获取发货渠道列表
      * **/
@@ -2019,8 +2029,6 @@ export default {
               this.choiseStore(this.parentTableItem);
             })
           }
-
-
         }
       }
     },
@@ -2131,5 +2139,15 @@ export default {
   font-size: 13px;
 }
 
+/* 排除国家提交订单固定底部按钮 */
+.custom-select-popper .select-footer {
+  position: sticky;
+  bottom: 0;
+  background-color: #fff;
+  z-index: 1;
+  padding: 8px;
+  text-align: center;
+  border-top: 1px solid #eee;
+}
 
 </style>
