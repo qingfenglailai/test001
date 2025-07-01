@@ -38,9 +38,9 @@
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item label="客户代码" prop="khdm">
+              <el-form-item label="客户代码" prop="cusCode">
                 <el-select
-                  v-model="formData.khdm"
+                  v-model="formData.cusCode"
                   filterable
                   placeholder="请输入客户代码"
                   clearable
@@ -56,7 +56,7 @@
                   >
                   </el-option>
                 </el-select>
-                <span class="fitem-span">合作中</span>
+                <span class="fitem-span">已成交</span>
               </el-form-item>
             </el-col>
             <el-col :span="24">
@@ -208,16 +208,20 @@
             </el-col>
             <el-col :span="24">
               <el-form-item label="款式代号" prop="ksbh">
-                <el-input
-                  v-model="formData.ksbh"
-                  size="small"
-                  placeholder="请输入款式代号"
-                  clearable
-                  class="edpwidth"
-                ></el-input>
-                <span class="fitem-span" style="color: #f56c6c"
-                  >已存在K1260</span
-                >
+                <div style="display: flex;">
+                  <span style="width: 12%">{{formData.cusCode}}</span>
+                  <el-input
+                    v-model="formData.ksbh"
+                    size="small"
+                    placeholder="请输入款式代号"
+                    clearable
+                    style="width: 68%"
+                  ></el-input>
+                  <span class="fitem-span" style="color: #f56c6c;"
+                    >已存在K1260</span
+                  >
+                </div>
+                
               </el-form-item>
             </el-col>
             <el-col :span="24">
@@ -229,7 +233,12 @@
                   clearable
                   class="edpwidth"
                 >
-                  <template slot="append">解析</template>
+                  <!-- <template slot="append">解析</template> -->
+                  <el-button
+                    slot="append"
+                    type="primary"
+                    @click="analyze1688(formData.cglj)"
+                  >解析</el-button>
                 </el-input>
                 <p class="fitem-span pd0-mg0" style="color: #f56c6c">
                   商品不存在或者商品异常会员撤销
@@ -286,7 +295,7 @@
                   >使用URL地址上传</el-button
                 >
                 <span class="imgtipbox"
-                  >您最多可以上传 2 张图片，格式为 JPG、JPEG、PNG、HELF</span
+                  >您最多可以上传 5 张图片，格式为 JPG、JPEG、PNG、HELF</span
                 >
               </el-form-item>
             </el-col>
@@ -312,7 +321,7 @@
                   type="number"
                   placeholder="长"
                   clearable
-                  class="width100"
+                  class="edpwidth"
                 />
               </el-form-item>
             </el-col>
@@ -324,7 +333,7 @@
                   type="number"
                   placeholder="宽"
                   clearable
-                  class="width100"
+                   class="edpwidth"
                 />
               </el-form-item>
             </el-col>
@@ -336,7 +345,7 @@
                   size="small"
                   placeholder="高"
                   clearable
-                  class="width100"
+                   class="edpwidth"
                 />
               </el-form-item>
             </el-col>
@@ -1166,6 +1175,11 @@ export default {
       } else {
         return this.$message.warning("链接为空，无法跳转");
       }
+    },
+    // 解析采购链接
+    analyze1688(data){
+      console.log(data,"解析采购链接");
+      
     }
   }
 };
