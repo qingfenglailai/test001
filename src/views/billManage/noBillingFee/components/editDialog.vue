@@ -859,14 +859,16 @@ export default {
       const params = {
         customerId: data
       };
-      getStoreByCustomerIdApi(params).then(res => {
-        this.formData.storeId = "";
-        this.storeList = res.data;
-      });
-      getDefaultCurrencyByCusApi(params).then(res => {
-        this.formData.costCurrency = res.data;
-        this.defaultCurrencyByCustomer = res.data;
-      });
+      if(this.formData.costType == 1){
+        getStoreByCustomerIdApi(params).then(res => {
+          this.formData.storeId = "";
+          this.storeList = res.data;
+        });
+        getDefaultCurrencyByCusApi(params).then(res => {
+          this.formData.costCurrency = res.data;
+          this.defaultCurrencyByCustomer = res.data;
+        });
+      }
     },
     // 选择店铺获取对应的币种
     changeStore(data) {
