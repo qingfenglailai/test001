@@ -808,7 +808,8 @@ export default {
       sums[4] = demoPrices.toFixed(2);
       sums[5] = totals.toFixed(2);
       sums[6] = productWeights.toFixed(3);
-      this.formData.costFee = totals.toFixed(2);
+      // this.formData.costFee = totals.toFixed(2);
+      this.formData.amount = totals.toFixed(2);
       return sums;
     },
     validatePassCostFee(rule, value, callback) {
