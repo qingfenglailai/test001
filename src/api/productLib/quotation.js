@@ -119,9 +119,10 @@ export function downQuotationFile(data) {
 }
 
 // 根据客户获取客户信息
-export function getCustomerByCode(cusCode) {
+export function getCustomerByCode(query) {
   return request({
-    url: "/admin/quotation/getCustomerByCode" + cusCode,
+    url: "/admin/quotation/getCustomerByCode" ,
     method: "get",
+    params: query
   });
 }

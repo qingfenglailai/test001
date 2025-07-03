@@ -71,9 +71,9 @@
                 >
                   <el-option
                     v-for="item in businessOptions"
-                    :key="item.id"
-                    :label="item.cusCode"
-                    :value="item.id"
+                    :key="item.userId"
+                    :label="item.nickName"
+                    :value="item.userId"
                   />
                 </el-select>
               </el-form-item>
@@ -1124,9 +1124,9 @@ export default {
     },
     //  依据客户代码获取客户币种，获取是否成交与否，该客户的最大的款式代号，客户的操作费
     changeCusCode(cusCodes) {
-      console.log(cusCodes,'选择的客户代码');
-      getCustomerByCode(cusCodes).then(res => {
+      getCustomerByCode({cusCode:cusCodes}).then(res => {
         console.log(res, '获取客户信息');
+        this.businessOptions = res.data.businessMans;
       })
     },
     // 获取商户列表和币种列表
