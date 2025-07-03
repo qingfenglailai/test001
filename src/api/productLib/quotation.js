@@ -117,3 +117,11 @@ export function downQuotationFile(data) {
     responseType: "blob"
   });
 }
+
+// 根据客户获取客户信息
+export function getCustomerByCode(cusCode) {
+  return request({
+    url: "/admin/quotation/getCustomerByCode" + cusCode,
+    method: "get",
+  });
+}

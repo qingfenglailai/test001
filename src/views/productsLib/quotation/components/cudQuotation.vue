@@ -386,7 +386,7 @@
                   v-model="formData.quantity"
                   placeholder="请选择数量"
                   size="small"
-                  class="width100"
+                  class="edpwidth"
                   multiple
                   clearable
                   filterable
@@ -406,7 +406,7 @@
                   v-model="formData.quantityUnit"
                   size="small"
                   placeholder="请选择单位"
-                  class="width100"
+                  class="edpwidth"
                   clearable
                   filterable
                 >
@@ -839,8 +839,8 @@
 <script>
 import imgUpload from "@/components/ImgUpload/index.vue";
 import { listCountry, getCalcAllByCountry } from "@/api/product/country";
+import { getCustomerByCode} from "@/api/productLib/quotation";
 import {
-  listCurrencyApi2,
   listMerchantApi,
   listShippingMethodApi
 } from "@/api/pub/pubApi";
@@ -1125,11 +1125,9 @@ export default {
     //  依据客户代码获取客户币种，获取是否成交与否，该客户的最大的款式代号，客户的操作费
     changeCusCode(cusCodes) {
       console.log(cusCodes,'选择的客户代码');
-      // listCurrencyApi2({
-      //   cusCode: cusCodes
-      // }).then(res => {
-      //   this.formData.currency = res.data;
-      // });
+      getCustomerByCode(cusCodes).then(res => {
+        console.log(res, '获取客户信息');
+      })
     },
     // 获取商户列表和币种列表
     getMerchantOptions() {
@@ -1180,7 +1178,6 @@ export default {
     // 解析采购链接
     analyze1688(data){
       console.log(data,"解析采购链接");
-      
     }
   }
 };
