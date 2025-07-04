@@ -144,4 +144,13 @@ export function analysisUrl(params) {
   });
 }
 
+// 新增编辑报价管理
+export function addOrUpdate(data) {
+  return request({
+    url: "/admin/quotation/addOrUpdate",
+    method: "post",
+    data
+  });
+}
+
 

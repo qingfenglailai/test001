@@ -142,8 +142,8 @@
                   class="width100"
                   clearable
                 >
-                  <el-option key="0" label="否" value="false"></el-option>
-                  <el-option key="1" label="是" value="true"></el-option>
+                  <el-option key="0" label="否" :value="false"></el-option>
+                  <el-option key="1" label="是" :value="true"></el-option>
                 </el-select>
               </el-form-item>
             </el-col>
@@ -684,14 +684,14 @@
                   :span-method="spanMethod"
                   :row-class-name="rowClassName"
                 >
-                  <el-table-column prop="dataCountry" label="国家" width="100">
+                  <el-table-column prop="countryCode" label="国家" width="100">
                     <template slot-scope="scope">
-                      <span>{{ scope.row.dataCountry }}</span>
+                      <span>{{ scope.row.countryCode }}</span>
                       <!--- 支持分区 -->
                       <span
                         v-if="
                           ['AU', 'CA', 'US', 'AR'].includes(
-                            scope.row.dataCountry
+                            scope.row.countryCode
                           )
                         "
                       >
@@ -705,11 +705,11 @@
                       </span>
                     </template>
                   </el-table-column>
-                  <el-table-column prop="dataFhfs" label="发货方式" width="180">
+                  <el-table-column prop="shippingChannel" label="发货方式" width="180">
                     <template slot-scope="scope">
                       <div class="display-flex fhbox-1">
                         <el-select
-                          v-model="scope.row.dataFhfs"
+                          v-model="scope.row.shippingChannel"
                           placeholder="请选择发货方式"
                           clearable
                           filterable
@@ -732,7 +732,7 @@
                           <template #default>
                             <channelSelector
                               :dataList="scope.row.otherListByCountry"
-                              :valueInfo="scope.row.dataFhfs"
+                              :valueInfo="scope.row.shippingChannel"
                               @changeSelectorConfirm="
                                 changeSelectorConfirm($event, scope.row)
                               "
@@ -743,30 +743,40 @@
                       </div>
                     </template>
                   </el-table-column>
-                  <el-table-column prop="dataFhsx" label="时效" width="120">
+                  <el-table-column prop="shippingTimeliness" label="时效" width="120">
                   </el-table-column>
-                  <el-table-column
-                    v-for="(item, index) in formData.quantitys"
-                    :key="index"
-                    :label="
-                      item +
-                      getDictLabel(
+
+                  <template v-for="(batch, batchIdx) in formData.quantitys">
+                    <el-table-column :key="batch" :label="`${batch}${getDictLabel(
                         formData.quantityUnit,
                         unitOptions,
                         'dictValue',
                         'dictLabel'
-                      )
-                    "
-                  >
-                    <el-table-column prop="dataSbj" label="申报价" width="120">
+                      )}`">
+                      <el-table-column
+                        :prop="'batches['+batchIdx+'].declaredPrice'"
+                        label="申报价"
+                        width="80"
+                      />
+                      <el-table-column
+                        :prop="'batches['+batchIdx+'].tax'"
+                        label="税费"
+                        width="80"
+                      />
+                      <el-table-column
+                        :prop="'batches['+batchIdx+'].shippingFee'"
+                        label="运费"
+                        width="80"
+                      />
+                      <el-table-column
+                        :prop="'batches['+batchIdx+'].totalFee'"
+                        label="总费用"
+                        width="80"
+                      />
                     </el-table-column>
-                    <el-table-column prop="dataSf" label="税费" width="120">
-                    </el-table-column>
-                    <el-table-column prop="dataYf" label="运费" width="120">
-                    </el-table-column>
-                    <el-table-column prop="dataZfy" label="总费用" width="120">
-                    </el-table-column>
-                  </el-table-column>
+                  </template>
+
+
                   <el-table-column
                     fixed="right"
                     label="操作"
@@ -844,7 +854,7 @@ import {
   listMerchantApi,
   listShippingMethodApi
 } from "@/api/pub/pubApi";
-import {getDetailInfoById, analysisUrl} from "@/api/productLib/quotation.js";
+import {getDetailInfoById, analysisUrl, addOrUpdate} from "@/api/productLib/quotation.js";
 import { listDistinctCode } from "@/api/system/customer";
 import channelSelector from "@/views/productsLib/quotation/components/ChannelSelector.vue";
 export default {
@@ -883,7 +893,7 @@ export default {
         plateSku: "",
         targetPrice: "",
         dailyverageOrders: "",
-        taxesRequired: "false",
+        taxesRequired: false,
         cooperationTypeId: "",
         otherDes: "", // 其他描述
 
@@ -967,6 +977,25 @@ export default {
       }
       getDetailInfoById({id: urlParams.id}).then(res=>{
         if(res.data){
+          // 处理运费表格 quotationShippingFeeResultDTOS
+          res.data.quantitys = [1,2];
+          this.formData.bjyf = [];
+
+
+          const aaaa = JSON.parse(JSON.stringify(res.data.quotationShippingFeeResultDTOS[0]));
+          res.data.quotationShippingFeeResultDTOS.push(aaaa);
+
+          res.data.quotationShippingFeeResultDTOS.forEach((e,i) => {
+            e.quantity = (i + 1);
+            e.quotationShippingFeeDTOList.forEach(e2 => {
+              e2.declaredPrice = new Date().getTime() + e2.declaredPrice * i;
+              e2.shippingFee = new Date().getTime() + e2.shippingFee * i;
+              e2.totalFee = new Date().getTime() + e2.totalFee * i;
+            })
+          })
+          this.formData.bjyf = this.setQuotationSpFeeToNew(res.data.quotationShippingFeeResultDTOS);
+
+
           Object.assign(this.formData, res.data);
         }
       })
@@ -987,6 +1016,7 @@ export default {
       // 筛除运费中的au，ca等国家行（标题行）
       const bjyfNew = this.formData.bjyf.filter(e => !e.isTitle);
       console.log(this.formData);
+      // addOrUpdate(this.formData){}
     },
     // 通过URL地址上传
     uploadByURL(formItem) {
@@ -1052,7 +1082,7 @@ export default {
     //运费发货方式 pover 隐藏方法
     changeSelectorConfirm(item, rows) {
       if (item.type === "confirm") {
-        rows.dataFhfs = item.value.smCode;
+        rows.shippingChannel = item.value.smCode;
       }
       this.$refs.popRef && this.$refs.popRef.doClose();
     },
@@ -1065,9 +1095,9 @@ export default {
       this.formData.bjyf = [];
       rows.forEach((e, i) => {
         const dataObj = {
-          dataCountry: e,
-          dataFhfs: "",
-          dataFhsx: "3-12 workdays",
+          countryCode: e,
+          shippingChannel: "",
+          shippingTimeliness: "3-12 workdays",
           isTitle: ["AU", "CA", "US", "AR"].includes(e) ? true : false
         };
         this.formData.bjyf.push(dataObj);
@@ -1079,11 +1109,11 @@ export default {
       if (this.costListByCountryWeight) {
         for (let i in this.costListByCountryWeight) {
           const items = this.costListByCountryWeight[i];
-          if (i.includes(row.dataCountry) && i !== row.dataCountry) {
+          if (i.includes(row.countryCode) && i !== row.countryCode) {
             partitionList[i] = {
-              dataCountry: i,
-              dataFhfs: "",
-              dataFhsx: "3-12 workdays",
+              countryCode: i,
+              shippingChannel: "",
+              shippingTimeliness: "3-12 workdays",
               otherListByCountry: items,
               isTitle: ["AU", "CA", "US", "AR"].includes(i) ? true : false
             };
@@ -1108,7 +1138,7 @@ export default {
     handleShowPopover(row) {
       if (this.costListByCountryWeight) {
         Object.keys(this.costListByCountryWeight).forEach(e => {
-          if (e === row.dataCountry) {
+          if (e === row.countryCode) {
             const dataListCount = this.costListByCountryWeight[e];
             row.otherListByCountry = dataListCount.filter(e => e.smName);
           }
@@ -1200,7 +1230,50 @@ export default {
       analysisUrl({url: data}).then(res=>{
         console.log(res.data);
       })
+    },
+    // 处理运费表格逻辑
+    setQuotationSpFeeToNew(data){
+      const arrs = [];
+      if(!data){
+        return
+      }
+      let rowLen = data[0].quotationShippingFeeDTOList.length;
+      const jcinfo = data[0].quotationShippingFeeDTOList;
+      for(let i = 0; i < rowLen; i++){
+        let obj = {
+          countryCode: jcinfo[0].countryCode,
+          shippingChannel: jcinfo[0].shippingChannel,
+          shippingTimeliness: jcinfo[0].shippingTimeliness,
+          batches: []
+        };
+        data.forEach((e,ix)=>{
+          obj.batches.push(e.quotationShippingFeeDTOList[i])
+        })
+        arrs.push(obj);
+      }
+      return arrs;
+
+    },
+    // 逆向处理运费表格
+    setQuotationSpFeeToOld(data){
+      if(!data){
+        return;
+      }
+      const arrs = [];
+      const dtaLen = data[0].batches.length;
+      for(let i = 0; i < dtaLen; i++){
+        let obj = {
+          quantity: (i + 1), // 数量
+          quotationShippingFeeDTOList: []
+        }
+        data.forEach((e,ix)=>{
+          obj.quotationShippingFeeDTOList.push(e.batches[i])
+        })
+
+        arrs.push(obj)
+      }
     }
+/*************************** methods ending **********************************/
   }
 };
 </script>
