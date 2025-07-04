@@ -71,9 +71,9 @@
                 >
                   <el-option
                     v-for="item in businessOptions"
-                    :key="item.id"
-                    :label="item.cusCode"
-                    :value="item.id"
+                    :key="item.userId"
+                    :label="item.nickName"
+                    :value="item.userId"
                   />
                 </el-select>
               </el-form-item>
@@ -386,7 +386,7 @@
                   v-model="formData.quantitys"
                   placeholder="请选择数量"
                   size="small"
-                  class="width100"
+                  class="edpwidth"
                   multiple
                   clearable
                   filterable
@@ -406,7 +406,7 @@
                   v-model="formData.quantityUnit"
                   size="small"
                   placeholder="请选择单位"
-                  class="width100"
+                  class="edpwidth"
                   clearable
                   filterable
                 >
@@ -839,8 +839,8 @@
 <script>
 import imgUpload from "@/components/ImgUpload/index.vue";
 import { listCountry, getCalcAllByCountry } from "@/api/product/country";
+import { getCustomerByCode} from "@/api/productLib/quotation";
 import {
-  listCurrencyApi2,
   listMerchantApi,
   listShippingMethodApi
 } from "@/api/pub/pubApi";
@@ -1141,12 +1141,10 @@ export default {
     },
     //  依据客户代码获取客户币种，获取是否成交与否，该客户的最大的款式代号，客户的操作费
     changeCusCode(cusCodes) {
-      console.log(cusCodes,'选择的客户代码');
-      // listCurrencyApi2({
-      //   cusCode: cusCodes
-      // }).then(res => {
-      //   this.formData.currency = res.data;
-      // });
+      getCustomerByCode({cusCode:cusCodes}).then(res => {
+        console.log(res, '获取客户信息');
+        this.businessOptions = res.data.businessMans;
+      })
     },
     // 获取商户列表和币种列表
     getMerchantOptions() {

@@ -118,6 +118,14 @@ export function downQuotationFile(data) {
   });
 }
 
+// 根据客户获取客户信息
+export function getCustomerByCode(query) {
+  return request({
+    url: "/admin/quotation/getCustomerByCode" ,
+    method: "get",
+    params: query
+  });
+}
 // 报价单详情
 export function getDetailInfoById(params) {
   return request({
