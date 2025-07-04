@@ -208,8 +208,8 @@
             </el-col>
             <el-col :span="24">
               <el-form-item label="款式代号" prop="styleCode">
-                <div style="display: flex;">
-                  <span style="width: 12%">{{formData.cusCode}}</span>
+                <div style="display: flex">
+                  <span style="width: 12%">{{ formData.cusCode }}</span>
                   <el-input
                     v-model="formData.styleCode"
                     size="small"
@@ -217,11 +217,10 @@
                     clearable
                     style="width: 68%"
                   ></el-input>
-                  <span class="fitem-span" style="color: #f56c6c;"
-                    >已存在K1260</span
+                  <span class="fitem-span" style="color: #f56c6c"
+                    >已存在{{formData.latsStyleCode ==='' ? 0 : formData.latsStyleCode}}</span
                   >
                 </div>
-                
               </el-form-item>
             </el-col>
             <el-col :span="24">
@@ -238,7 +237,8 @@
                     slot="append"
                     type="primary"
                     @click="analyze1688(formData.productUrl1688)"
-                  >解析</el-button>
+                    >解析</el-button
+                  >
                 </el-input>
                 <p class="fitem-span pd0-mg0" style="color: #f56c6c">
                   商品不存在或者商品异常会员撤销
@@ -276,7 +276,9 @@
                   isSetFirst
                   :limit="10"
                 ></imgUpload>
-                <el-button type="text" @click="uploadByURL(formData.productImgUrls)"
+                <el-button
+                  type="text"
+                  @click="uploadByURL(formData.productImgUrls)"
                   >使用URL地址上传</el-button
                 >
                 <span class="imgtipbox"
@@ -312,43 +314,38 @@
                 <el-button class="mglf8" type="text">查看详细属性</el-button>
               </el-form-item>
             </el-col>
+            <el-col :span="24">
+              <div class="colbox-item">
+                <el-form-item label="尺寸(cm)" prop="length">
+                  <el-input
+                    v-model="formData.length"
+                    size="small"
+                    type="number"
+                    placeholder="长"
+                    clearable
+                  />
+                </el-form-item>
+                <el-form-item prop="width">
+                  <el-input
+                    v-model="formData.width"
+                    size="small"
+                    type="number"
+                    placeholder="宽"
+                    clearable
+                  />
+                </el-form-item>
+                <el-form-item prop="height">
+                  <el-input
+                    v-model="formData.height"
+                    type="number"
+                    size="small"
+                    placeholder="高"
+                    clearable
+                  />
+                </el-form-item>
+              </div>
+            </el-col>
 
-            <el-col :span="8">
-              <el-form-item label="尺寸(cm)" prop="length">
-                <el-input
-                  v-model="formData.length"
-                  size="small"
-                  type="number"
-                  placeholder="长"
-                  clearable
-                  class="edpwidth"
-                />
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item prop="width">
-                <el-input
-                  v-model="formData.width"
-                  size="small"
-                  type="number"
-                  placeholder="宽"
-                  clearable
-                   class="edpwidth"
-                />
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item prop="height">
-                <el-input
-                  v-model="formData.height"
-                  type="number"
-                  size="small"
-                  placeholder="高"
-                  clearable
-                   class="edpwidth"
-                />
-              </el-form-item>
-            </el-col>
             <el-col :span="24">
               <el-form-item label="产品属性" prop="productAttr">
                 <el-checkbox-group v-model="formData.productAttr">
@@ -380,44 +377,44 @@
                 </el-select>
               </el-form-item>
             </el-col>
-            <el-col :span="12">
-              <el-form-item label="数量" prop="quantity">
-                <el-select
-                  v-model="formData.quantity"
-                  placeholder="请选择数量"
-                  size="small"
-                  class="edpwidth"
-                  multiple
-                  clearable
-                  filterable
-                >
-                  <el-option
-                    v-for="item in quantityOptions"
-                    :key="item.dictValue"
-                    :label="item.dictLabel"
-                    :value="item.dictValue"
-                  />
-                </el-select>
-              </el-form-item>
-            </el-col>
-            <el-col :span="12">
-              <el-form-item label="单位" prop="quantityUnit">
-                <el-select
-                  v-model="formData.quantityUnit"
-                  size="small"
-                  placeholder="请选择单位"
-                  class="edpwidth"
-                  clearable
-                  filterable
-                >
-                  <el-option
-                    v-for="item in unitOptions"
-                    :key="item.dictValue"
-                    :label="item.dictLabel"
-                    :value="item.dictValue"
-                  />
-                </el-select>
-              </el-form-item>
+            <el-col :span="24">
+              <div class="colbox-item">
+                <el-form-item label="数量" prop="quantity" >
+                  <el-select
+                    v-model="formData.quantity"
+                    placeholder="请选择数量"
+                    size="small"
+                    multiple
+                    clearable
+                    filterable
+                    style="width: 260px;"
+                  >
+                    <el-option
+                      v-for="item in quantityOptions"
+                      :key="item.dictValue"
+                      :label="item.dictLabel"
+                      :value="item.dictValue"
+                    />
+                  </el-select>
+                </el-form-item>
+                <el-form-item label="单位" prop="quantityUnit" >
+                  <el-select
+                    v-model="formData.quantityUnit"
+                    size="small"
+                    placeholder="请选择单位"
+                    clearable
+                    filterable
+                    style="width: 260px;"
+                  >
+                    <el-option
+                      v-for="item in unitOptions"
+                      :key="item.dictValue"
+                      :label="item.dictLabel"
+                      :value="item.dictValue"
+                    />
+                  </el-select>
+                </el-form-item>
+              </div>
             </el-col>
             <el-col :span="24">
               <el-form-item label="重量(Kg)" prop="packageWeight">
@@ -429,7 +426,9 @@
                   clearable
                   class="width80"
                 />
-                <span class="mglf8">附加重：{{ formData.packageFinalWeight }}</span>
+                <span class="mglf8"
+                  >附加重：{{ formData.packageFinalWeight }}</span
+                >
               </el-form-item>
             </el-col>
             <el-col :span="24">
@@ -442,65 +441,68 @@
                   clearable
                   class="width80"
                 />
-                <span class="mglf8">附加重：{{ formData.volumeFinalWeight }}</span>
-              </el-form-item>
-            </el-col>
-            <el-col :span="12">
-              <el-form-item label="币种" prop="currency">
-                <el-select
-                  v-model="formData.currency"
-                  size="small"
-                  placeholder="请选择币种"
-                  class="edpwidth"
-                  clearable
-                  filterable
+                <span class="mglf8"
+                  >附加重：{{ formData.volumeFinalWeight }}</span
                 >
-                  <el-option
-                    v-for="item in currenOptions"
-                    :value="item"
-                    :label="item"
-                    :key="item"
-                  />
-                </el-select>
               </el-form-item>
             </el-col>
-            <el-col :span="12">
-              <el-form-item label="采购价" prop="productPrice">
-                <el-input
-                  v-model="formData.productPrice"
-                  size="small"
-                  type="number"
-                  placeholder="请输入采购价"
-                  clearable
-                >
-                  <template slot="append">{{ formData.currency }}</template>
-                </el-input>
-              </el-form-item>
+            <el-col :span="24">
+              <div class="colbox-item">
+                <el-form-item label="币种" prop="currency">
+                  <el-select
+                    v-model="formData.currency"
+                    size="small"
+                    placeholder="请选择币种"
+                    clearable
+                    filterable
+                    style="width: 260px;"
+                  >
+                    <el-option
+                      v-for="item in currenOptions"
+                      :value="item"
+                      :label="item"
+                      :key="item"
+                    />
+                  </el-select>
+                </el-form-item>
+                <el-form-item label="采购价" prop="productPrice">
+                  <el-input
+                    v-model="formData.productPrice"
+                    size="small"
+                    type="number"
+                    placeholder="请输入采购价"
+                    clearable
+                    style="width: 260px;"
+                  >
+                    <template slot="append">{{ formData.currency }}</template>
+                  </el-input>
+                </el-form-item>
+              </div>
             </el-col>
-            <el-col :span="12">
-              <el-form-item label="国内运费" prop="gnyf">
-                <el-input
-                  v-model="formData.gnyf"
-                  type="number"
-                  size="small"
-                  placeholder="请输入国内运费"
-                  clearable
-                  class="width100"
-                >
-                  <template slot="append">RMB</template>
-                </el-input>
-              </el-form-item>
-            </el-col>
-            <el-col :span="12">
-              <el-form-item label="起批数量" prop="qpl">
-                <el-input-number
-                  v-model="formData.qpl"
-                  size="small"
-                  class="width100"
-                  controls-position="right"
-                  :min="2"
-                ></el-input-number>
-              </el-form-item>
+            <el-col :span="24">
+              <div class="colbox-item">
+                <el-form-item label="国内运费" prop="gnyf">
+                  <el-input
+                    v-model="formData.gnyf"
+                    type="number"
+                    size="small"
+                    placeholder="请输入国内运费"
+                    clearable
+                    style="width: 260px;"
+                  >
+                    <template slot="append">RMB</template>
+                  </el-input>
+                </el-form-item>
+                <el-form-item label="起批数量" prop="qpl">
+                  <el-input-number
+                    v-model="formData.qpl"
+                    size="small"
+                    controls-position="right"
+                    :min="2"
+                     style="width: 260px;"
+                  ></el-input-number>
+                </el-form-item>
+              </div>
             </el-col>
             <el-col :span="24">
               <el-form-item label="产品利润率" prop="productFeeProfitRate">
@@ -839,11 +841,8 @@
 <script>
 import imgUpload from "@/components/ImgUpload/index.vue";
 import { listCountry, getCalcAllByCountry } from "@/api/product/country";
-import { getCustomerByCode} from "@/api/productLib/quotation";
-import {
-  listMerchantApi,
-  listShippingMethodApi
-} from "@/api/pub/pubApi";
+import { getCustomerByCode } from "@/api/productLib/quotation";
+import { listMerchantApi, listShippingMethodApi } from "@/api/pub/pubApi";
 import { listDistinctCode } from "@/api/system/customer";
 import channelSelector from "@/views/productsLib/quotation/components/ChannelSelector.vue";
 export default {
@@ -1012,7 +1011,10 @@ export default {
     //批量试算运费
     handleCallByCountry(val) {
       // 如果重量入参不存在时，禁止调用；实重和抛重进行比较，取最大值
-      if (!this.formData.packageFinalWeight || !this.formData.volumeFinalWeight) {
+      if (
+        !this.formData.packageFinalWeight ||
+        !this.formData.volumeFinalWeight
+      ) {
         this.$message.warning("请获取附加重量信息");
         return;
       }
@@ -1124,10 +1126,10 @@ export default {
     },
     //  依据客户代码获取客户币种，获取是否成交与否，该客户的最大的款式代号，客户的操作费
     changeCusCode(cusCodes) {
-      getCustomerByCode({cusCode:cusCodes}).then(res => {
-        console.log(res, '获取客户信息');
+      getCustomerByCode({ cusCode: cusCodes }).then(res => {
+        console.log(res, "获取客户信息");
         this.businessOptions = res.data.businessMans;
-      })
+      });
     },
     // 获取商户列表和币种列表
     getMerchantOptions() {
@@ -1176,8 +1178,8 @@ export default {
       }
     },
     // 解析采购链接
-    analyze1688(data){
-      console.log(data,"解析采购链接");
+    analyze1688(data) {
+      console.log(data, "解析采购链接");
     }
   }
 };
@@ -1281,7 +1283,7 @@ export default {
     border-top: 1px solid #ddd;
     background: #fff;
     padding-right: 20px;
-    z-index: 0;
+    z-index: 999;
   }
   .edpwidth {
     width: 80%;
@@ -1363,5 +1365,10 @@ export default {
   ::v-deep .el-table__fixed-right {
     background: #ffffff !important;
   }
+}
+.colbox-item {
+  display: flex;
+  justify-content: space-between;
+  width: calc(80% + 20px);
 }
 </style>
