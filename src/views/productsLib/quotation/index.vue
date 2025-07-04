@@ -1540,14 +1540,16 @@ export default {
           this.$router.push({
             path: "/productsLib/cudQuotation",
             query: {
-              id: ''
+              id: '',
+              type: "add"
             }
           });
         case "edit": //编辑
           this.$router.push({
             path: "/productsLib/cudQuotation",
             query: {
-              id: item.quotationNo
+              id: item.id,
+              type: "edit"
             }
           });
           break;
@@ -1555,7 +1557,14 @@ export default {
           this.modelCopyInfo.show = true;
           this.modelCopyInfo.item = item;
           break;
-        case "detail": //编辑
+        case "detail": // 详情
+          this.$router.push({
+            path: "/productsLib/cudQuotation",
+            query: {
+              id: item.id,
+              type: "detail"
+            }
+          });
           break;
         default:
           return;

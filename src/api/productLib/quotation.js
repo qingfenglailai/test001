@@ -117,3 +117,23 @@ export function downQuotationFile(data) {
     responseType: "blob"
   });
 }
+
+// 报价单详情
+export function getDetailInfoById(params) {
+  return request({
+    url: "/admin/quotation/detail",
+    method: 'get',
+    params
+  });
+}
+
+// 解析1688 地址
+export function analysisUrl(params) {
+  return request({
+    url: "/admin/quotation/analysis/url",
+    method: 'get',
+    params
+  });
+}
+
+

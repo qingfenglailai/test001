@@ -218,10 +218,11 @@
                     style="width: 68%"
                   ></el-input>
                   <span class="fitem-span" style="color: #f56c6c;"
+                        v-if="formData.styleCode"
                     >已存在K1260</span
                   >
                 </div>
-                
+
               </el-form-item>
             </el-col>
             <el-col :span="24">
@@ -356,8 +357,7 @@
                     v-for="(item, index) in productAttriOptions"
                     :key="index"
                     :label="item.dictValue"
-                    >{{ item.dictLabel }}</el-checkbox
-                  >
+                    >{{ item.dictLabel }}</el-checkbox>
                 </el-checkbox-group>
               </el-form-item>
             </el-col>
@@ -381,9 +381,9 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="数量" prop="quantity">
+              <el-form-item label="数量" prop="quantitys">
                 <el-select
-                  v-model="formData.quantity"
+                  v-model="formData.quantitys"
                   placeholder="请选择数量"
                   size="small"
                   class="width100"
@@ -524,7 +524,7 @@
                 <el-row :gutter="2">
                   <el-col
                     :span="8"
-                    v-for="(item, index) in formData.quantity"
+                    v-for="(item, index) in formData.quantitys"
                     :key="index"
                   >
                     <el-input
@@ -556,7 +556,7 @@
                 <el-row :gutter="2">
                   <el-col
                     :span="8"
-                    v-for="(item, index) in formData.quantity"
+                    v-for="(item, index) in formData.quantitys"
                     :key="index"
                   >
                     <el-input
@@ -604,7 +604,7 @@
                 <el-row :gutter="2">
                   <el-col
                     :span="8"
-                    v-for="(item, index) in formData.quantity"
+                    v-for="(item, index) in formData.quantitys"
                     :key="index"
                   >
                     <el-input
@@ -746,7 +746,7 @@
                   <el-table-column prop="dataFhsx" label="时效" width="120">
                   </el-table-column>
                   <el-table-column
-                    v-for="(item, index) in formData.quantity"
+                    v-for="(item, index) in formData.quantitys"
                     :key="index"
                     :label="
                       item +
@@ -844,6 +844,7 @@ import {
   listMerchantApi,
   listShippingMethodApi
 } from "@/api/pub/pubApi";
+import {getDetailInfoById, analysisUrl} from "@/api/productLib/quotation.js";
 import { listDistinctCode } from "@/api/system/customer";
 import channelSelector from "@/views/productsLib/quotation/components/ChannelSelector.vue";
 export default {
@@ -896,7 +897,7 @@ export default {
         productAttr: ["1"], // 产品属性
         packingMethod: "1", // 打包方式
         multiAttr: "", // 多属性
-        quantity: ["1"], // 报价数量
+        quantitys: [1], // 报价数量
         quantityUnit: "1", // 单位
         length: "",
         width: "",
@@ -927,14 +928,14 @@ export default {
       packingMethodOptions: [], // 包装方式option
       locationOptions: [], // location
       quantityOptions: [
-        { dictLabel: "1", dictValue: "1" },
-        { dictLabel: "2", dictValue: "2" },
-        { dictLabel: "3", dictValue: "3" },
-        { dictLabel: "4", dictValue: "4" },
-        { dictLabel: "5", dictValue: "5" },
-        { dictLabel: "6", dictValue: "6" },
-        { dictLabel: "7", dictValue: "7" },
-        { dictLabel: "8", dictValue: "8" }
+        { dictLabel: "1", dictValue: 1 },
+        { dictLabel: "2", dictValue: 2 },
+        { dictLabel: "3", dictValue: 3 },
+        { dictLabel: "4", dictValue: 4 },
+        { dictLabel: "5", dictValue: 5 },
+        { dictLabel: "6", dictValue: 6 },
+        { dictLabel: "7", dictValue: 7 },
+        { dictLabel: "8", dictValue: 8 }
       ], // 数量option
       unitOptions: [], // 单位option
       currenOptions: [], // 币种option
@@ -954,8 +955,24 @@ export default {
     this.getMerchantOptions();
     this.getDictData();
     this.getShipMethodOptions();
+    this.getDetailById();
   },
   methods: {
+    // 根据ID获取详情
+    getDetailById(){
+      const urlParams = this.$route.query;
+      if(urlParams === null || urlParams.id === null){
+        this.$message.warning('请通过报价单ID进行查询')
+        return
+      }
+      getDetailInfoById({id: urlParams.id}).then(res=>{
+        if(res.data){
+          Object.assign(this.formData, res.data);
+        }
+      })
+
+    },
+
     jumpAnchorPoint(point) {
       const target = this.$refs[point];
       console.log(target);
@@ -1179,8 +1196,12 @@ export default {
     },
     // 解析采购链接
     analyze1688(data){
-      console.log(data,"解析采购链接");
-      
+      if(!data){
+        return this.$message.warning("链接为空，无法解析");
+      }
+      analysisUrl({url: data}).then(res=>{
+        console.log(res.data);
+      })
     }
   }
 };
