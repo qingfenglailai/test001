@@ -1540,10 +1540,10 @@ export default {
           this.$router.push({
             path: "/productsLib/cudQuotation",
             query: {
-              id: '',
               type: "add"
             }
           });
+          break;
         case "edit": //编辑
           this.$router.push({
             path: "/productsLib/cudQuotation",

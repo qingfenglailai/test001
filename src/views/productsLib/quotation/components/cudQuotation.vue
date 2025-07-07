@@ -1,6 +1,6 @@
 <!--报价单新增/编辑/详情-->
 <template>
-  <div class="width100 edit-page2">
+  <div class="width100 edit-page2" v-loading="loadings">
     <div class="anchor-points">
       <template v-for="item in components">
         <div
@@ -217,8 +217,8 @@
                     clearable
                     style="width: 68%"
                   ></el-input>
-                  <span class="fitem-span" v-if="formData.styleCode" style="color: #f56c6c"
-                    >已存在{{formData.latsStyleCode ==='' ? 0 : formData.latsStyleCode}}</span
+                  <span class="fitem-span" v-if="formData.latsStyleCode" style="color: #f56c6c"
+                    >已存在{{formData.latsStyleCode}}</span
                   >
                 </div>
               </el-form-item>
@@ -239,15 +239,15 @@
                     @click="analyze1688(formData.productUrl1688)"
                   >解析</el-button>
                 </el-input>
-                <p class="fitem-span pd0-mg0" style="color: #f56c6c">
-                  商品不存在或者商品异常会员撤销
+                <p class="fitem-span pd0-mg0" style="color: #f56c6c" v-if="errorInfo.cgError">
+                  {{ errorInfo.cgError }}
                 </p>
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item label="英文标题" prop="productNameEn">
+              <el-form-item label="英文标题" prop="subject">
                 <el-input
-                  v-model="formData.productNameEn"
+                  v-model="formData.subject"
                   size="small"
                   placeholder="请输入英文标题"
                   clearable
@@ -257,9 +257,9 @@
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item label="中文标题" prop="productNameCn">
+              <el-form-item label="中文标题" prop="subjectTrans">
                 <el-input
-                  v-model="formData.productNameCn"
+                  v-model="formData.subjectTrans"
                   size="small"
                   placeholder="请输入中文标题"
                   clearable
@@ -269,15 +269,15 @@
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item label="产品图片" prop="productImgUrls">
+              <el-form-item label="产品图片" prop="images">
                 <imgUpload
-                  v-model="formData.productImgUrls"
+                  v-model="formData.images"
                   isSetFirst
                   :limit="10"
                 ></imgUpload>
                 <el-button
                   type="text"
-                  @click="uploadByURL(formData.productImgUrls)"
+                  @click="uploadByURL('images')"
                   >使用URL地址上传</el-button
                 >
                 <span class="imgtipbox"
@@ -286,13 +286,13 @@
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item label="尺码表" prop="cpcm">
+              <el-form-item label="尺码表" prop="sizeImgUrls">
                 <imgUpload
-                  v-model="formData.cpcm"
+                  v-model="formData.sizeImgUrls"
                   isSetFirst
-                  :limit="10"
+                  :limit="5"
                 ></imgUpload>
-                <el-button type="text" @click="uploadByURL(formData.cpcm)"
+                <el-button type="text" @click="uploadByURL('sizeImgUrls')"
                   >使用URL地址上传</el-button
                 >
                 <span class="imgtipbox"
@@ -310,7 +310,20 @@
                   class="edpwidth"
                 >
                 </el-input>
-                <el-button class="mglf8" type="text">查看详细属性</el-button>
+
+                <el-popover
+                  width="350"
+                  v-if="deClassInfoObj.productMultiColumnHeadDTO.length > 0"
+                  trigger="click">
+                  <el-table :data="deClassInfoObj.rows" height="350">
+                    <el-table-column
+v-for="(item,index) in deClassInfoObj.productMultiColumnHeadDTO"
+:key="index"
+                      :property="item.key"
+                      :label="item.lable"></el-table-column>
+                  </el-table>
+                  <el-button class="mglf8" type="text"  slot="reference" @click="creatClassTableBy1688">查看详细属性</el-button>
+                </el-popover>
               </el-form-item>
             </el-col>
             <el-col :span="24">
@@ -479,9 +492,9 @@
             </el-col>
             <el-col :span="24">
               <div class="colbox-item">
-                <el-form-item label="国内运费" prop="gnyf">
+                <el-form-item label="国内运费" prop="domesticShippingCosts">
                   <el-input
-                    v-model="formData.gnyf"
+                    v-model="formData.domesticShippingCosts"
                     type="number"
                     size="small"
                     placeholder="请输入国内运费"
@@ -491,12 +504,12 @@
                     <template slot="append">RMB</template>
                   </el-input>
                 </el-form-item>
-                <el-form-item label="起批数量" prop="qpl">
+                <el-form-item label="起批数量" prop="minOrderQuantity">
                   <el-input-number
-                    v-model="formData.qpl"
+                    v-model="formData.minOrderQuantity"
                     size="small"
                     controls-position="right"
-                    :min="2"
+                    :min="0"
                      style="width: 260px;"
                   ></el-input-number>
                 </el-form-item>
@@ -553,34 +566,16 @@
             </el-col>
             <el-col :span="24">
               <el-form-item label="打包费" class="cpbox-flex-grid">
-                <el-row :gutter="2">
-                  <el-col
-                    :span="8"
-                    v-for="(item, index) in formData.quantitys"
-                    :key="index"
-                  >
-                    <el-input
-                      v-model="formData.packingFee[index]"
-                      size="small"
-                      type="number"
-                      placeholder="请输入打包费"
-                      clearable
-                      style="width: 100%"
-                    >
-                      <template slot="prepend"
-                        >{{ item
-                        }}{{
-                          getDictLabel(
-                            formData.quantityUnit,
-                            unitOptions,
-                            "dictValue",
-                            "dictLabel"
-                          )
-                        }}</template
-                      >
-                    </el-input>
-                  </el-col>
-                </el-row>
+                <el-input
+                  v-model="formData.packingFee"
+                  size="small"
+                  type="number"
+                  placeholder="请输入打包费"
+                  clearable
+                  style="width: 100%"
+                >
+                  <template slot="append">RMB</template>
+                </el-input>
               </el-form-item>
             </el-col>
             <!--操作费-->
@@ -608,7 +603,7 @@
                     :key="index"
                   >
                     <el-input
-                      v-model="formData.bjxjf[index]"
+                      v-model="formData.stepCosts[index]"
                       size="small"
                       type="number"
                       placeholder="请输入续件费"
@@ -632,9 +627,9 @@
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item label="运费利润率" prop="yflrl">
+              <el-form-item label="运费利润率" prop="shippingFeeProfitRate">
                 <el-input
-                  v-model="formData.yflrl"
+                  v-model="formData.shippingFeeProfitRate"
                   size="small"
                   type="number"
                   placeholder="请输入运费利润率"
@@ -646,9 +641,9 @@
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item label="国家" prop="bjgj">
+              <el-form-item label="国家" prop="countryCode">
                 <el-select
-                  v-model="formData.bjgj"
+                  v-model="formData.countryCode"
                   size="small"
                   placeholder="请选择国家"
                   class="edpwidth"
@@ -778,7 +773,7 @@
 
 
                   <el-table-column
-                    fixed="right"
+                    :fixed="formData.quantitys.length > 1 ? 'right' : false"
                     label="操作"
                     prop="settab"
                     width="55"
@@ -862,11 +857,13 @@ export default {
   components: { imgUpload, channelSelector },
   data() {
     return {
+      loadings: false,
       cusOptions: [], // 客户列表Option
       modelImgInfo: {
         show: false,
         form: {
-          imgurl: ""
+          imgurl: "",
+          imgType: 'images', // 图片url来源是产品图片还是尺码表
         }
       },
       components: [
@@ -900,15 +897,15 @@ export default {
         location: "CN", //Location
         styleCode: "", // 款式代号
         productUrl1688: "", // 1688链接
-        productNameCn: "", // 中文标题
-        productNameEn: "", // 英文标题
-        productImgUrls: [], // 产品图片
-        cpcm: [], // 产品尺码
+        subjectTrans: "", // 中文标题
+        subject: "", // 英文标题
+        images: [], // 产品图片
+        sizeImgUrls: [], // 产品尺码
         productAttr: ["1"], // 产品属性
         packingMethod: "1", // 打包方式
         multiAttr: "", // 多属性
         quantitys: [1], // 报价数量
-        quantityUnit: "1", // 单位
+        quantityUnit: "pc", // 单位
         length: "",
         width: "",
         height: "", // 高度
@@ -919,15 +916,15 @@ export default {
         volumeFinalWeight: "0", //抛重附加重量
         currency: "USD", // 报价币种
         productPrice: "", // 报价采购价
-        gnyf: "", // 国内运费
-        qpl: "", // 起批量
+        domesticShippingCosts: "", // 国内运费
+        minOrderQuantity: "", // 起批量
         productFeeProfitRate: "", // 产品利润
         productFees: [""], // 报价产品费
-        packingFee: [""], // 报价打包费
+        packingFee: '', // 报价打包费
         operateCost: "", // 报价操作费
-        bjxjf: [""], // 报价续件费
-        yflrl: "", // 运费利润
-        bjgj: "", // 报价国家
+        stepCosts: [""], // 报价续件费
+        shippingFeeProfitRate: "", // 运费利润
+        countryCode: "", // 报价国家
         bjyf: [], // 报价运费
         note: "" //报价备注
       },
@@ -953,19 +950,28 @@ export default {
       countryList: [], // 国家option 检索用
       isEdit: false,
       costListByCountryWeight: null, // 按国家重量批量试算运费
-      shipMethodOptions: [] // 发货方式list
+      shipMethodOptions: [], // 发货方式list
+      errorInfo: {
+        cgError: ''
+      },
+      deClassInfoObj: {
+        productMultiColumnHeadDTO: [], // 表头信息
+        rows: [], // 表格数据
+      }, // 详细属性表格
+      pageType: 'add', // 页面类型
     };
   },
   mounted() {
+    this.pageType = this.$route.query.type;
     if (this.$route.query.id) {
       this.isEdit = true;
+      this.getDetailById();
     } else {
       this.isEdit = false;
     }
     this.getMerchantOptions();
     this.getDictData();
     this.getShipMethodOptions();
-    this.getDetailById();
   },
   methods: {
     // 根据ID获取详情
@@ -975,7 +981,9 @@ export default {
         this.$message.warning('请通过报价单ID进行查询')
         return
       }
+      this.loadings = true;
       getDetailInfoById({id: urlParams.id}).then(res=>{
+        this.loadings = false;
         if(res.data){
           // 处理运费表格 quotationShippingFeeResultDTOS
           res.data.quantitys = [1,2];
@@ -1015,12 +1023,18 @@ export default {
     save() {
       // 筛除运费中的au，ca等国家行（标题行）
       const bjyfNew = this.formData.bjyf.filter(e => !e.isTitle);
-      console.log(this.formData);
-      // addOrUpdate(this.formData){}
+      const listYf = this.setQuotationSpFeeToOld(bjyfNew);
+      this.formData.quotationShippingFeeResultDTOS = listYf;
+      this.loadings = true;
+      addOrUpdate(this.formData).then(res=>{
+        this.loadings = false;
+        this.$message.success(this.pageType==='add' ? '新增成功' : '修改成功');
+      })
     },
     // 通过URL地址上传
-    uploadByURL(formItem) {
+    uploadByURL(type) {
       this.modelImgInfo.show = true;
+      this.modelImgInfo.form.imgType = type;
     },
     handleCloseModeImg() {
       this.modelImgInfo.form.imgurl = "";
@@ -1031,6 +1045,18 @@ export default {
         this.$message.error("请输入图片地址");
         return;
       }
+      switch (this.modelImgInfo.form.imgType) {
+        case 'images': // 产品图片
+          this.formData.images.push(this.modelImgInfo.form.imgurl);
+          break;
+        case 'sizeImgUrls':
+          this.formData.sizeImgUrls.push(this.modelImgInfo.form.imgurl);
+          break;
+        default:
+          return;
+      }
+this.handleCloseModeImg();
+
     },
 
     setHeadCellStyle({ row, column, rowIndex, columnIndex }) {
@@ -1072,7 +1098,7 @@ export default {
       );
       getCalcAllByCountry({
         countryCode: val,
-        weight: maxNumbers
+        packageWeight: maxNumbers
       })
         .then(res => {
           this.costListByCountryWeight = res.data;
@@ -1098,6 +1124,17 @@ export default {
       this.formData.bjyf = [];
       rows.forEach((e, i) => {
         const dataObj = {
+          batches:[
+            {
+              declaredPrice: 0,
+              tax: 0,
+              shippingFee: 0,
+              totalFee: 0,
+              countryCode: e,
+              shippingChannel: "",
+              shippingTimeliness: "3-12 workdays",
+            }
+          ],
           countryCode: e,
           shippingChannel: "",
           shippingTimeliness: "3-12 workdays",
@@ -1114,6 +1151,17 @@ export default {
           const items = this.costListByCountryWeight[i];
           if (i.includes(row.countryCode) && i !== row.countryCode) {
             partitionList[i] = {
+              batches:[
+                {
+                  declaredPrice: 0,
+                  tax: 0,
+                  shippingFee: 0,
+                  totalFee: 0,
+                  countryCode:i,
+                  shippingChannel: "",
+                  shippingTimeliness: '3-12 workdays',
+                }
+              ],
               countryCode: i,
               shippingChannel: "",
               shippingTimeliness: "3-12 workdays",
@@ -1167,7 +1215,7 @@ export default {
     // Location 切换
     handleChangeLocation(val) {
       this.formData.operateCost = "";
-      this.formData.bjxjf = [""];
+      this.formData.stepCosts = [""];
     },
     rowClassName({ row }) {
       return row.isTitle ? "table-title-row" : "";
@@ -1175,8 +1223,15 @@ export default {
     //  依据客户代码获取客户币种，获取是否成交与否，该客户的最大的款式代号，客户的操作费
     changeCusCode(cusCodes) {
       getCustomerByCode({ cusCode: cusCodes }).then(res => {
-        console.log(res, "获取客户信息");
         this.businessOptions = res.data.businessMans;
+        this.formData.latsStyleCode = res.data.latsStyleCode;
+        if(!this.formData.latsStyleCode){
+          this.formData.styleCode = 'K1'
+        }else {
+          // 从数字部分分离数字和非数字部分，数字自动加1 填充
+          const str = this.formData.latsStyleCode.toUpperCase();
+          this.formData.styleCode = 'K' + (Number(str.split('K').pop()) + 1);
+        }
       });
     },
     // 获取商户列表和币种列表
@@ -1230,8 +1285,14 @@ export default {
       if(!data){
         return this.$message.warning("链接为空，无法解析");
       }
+      this.loadings = true;
       analysisUrl({url: data}).then(res=>{
-        console.log(res.data);
+        this.loadings = false;
+        Object.assign(this.formData, res.data);
+        this.deClassInfoObj = res.data.productMultiColumnDTO;
+      }).catch(err=>{
+        this.$message.error(err.message);
+        this.errorInfo.cgError = err.message;
       })
     },
     // 处理运费表格逻辑
@@ -1247,7 +1308,16 @@ export default {
           countryCode: jcinfo[0].countryCode,
           shippingChannel: jcinfo[0].shippingChannel,
           shippingTimeliness: jcinfo[0].shippingTimeliness,
-          batches: []
+          batches:[
+            { declaredPrice: 0,
+              tax: 0,
+              shippingFee: 0,
+              totalFee: 0,
+              countryCode:jcinfo[0].countryCode,
+              shippingChannel: jcinfo[0].shippingChannel,
+              shippingTimeliness: jcinfo[0].shippingTimeliness,
+            }
+          ],
         };
         data.forEach((e,ix)=>{
           obj.batches.push(e.quotationShippingFeeDTOList[i])
@@ -1275,7 +1345,13 @@ export default {
 
         arrs.push(obj)
       }
-    }
+      return arrs;
+    },
+    // 1688查看属性
+    creatClassTableBy1688(){
+
+    },
+
 /*************************** methods ending **********************************/
   }
 };
@@ -1453,13 +1529,16 @@ export default {
   border-left: 1px solid #ebeef5 !important;
   border-right: 1px solid #ebeef5 !important;
   background: #f5f7fa !important;
-  font-weight: bold;
+  font-packageWeight: bold;
   color: #409eff;
 }
 .tftable-box {
   width: 100%;
   ::v-deep .el-table__fixed-right {
     background: #ffffff !important;
+  }
+  ::v-deep .el-table__header-wrapper{
+    background: #F5F7FA !important;
   }
 }
 .colbox-item {
