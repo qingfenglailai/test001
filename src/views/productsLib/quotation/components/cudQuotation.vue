@@ -56,7 +56,7 @@
                   >
                   </el-option>
                 </el-select>
-                <span class="fitem-span">已成交</span>
+                <span class="fitem-span">{{filled ? '已成交':'未成交'}}</span>
               </el-form-item>
             </el-col>
             <el-col :span="24">
@@ -111,60 +111,60 @@
                 ></el-input>
               </el-form-item>
             </el-col>
-            <el-col :span="12">
-              <el-form-item label="目标价格" prop="targetPrice">
-                <el-input
-                  v-model="formData.targetPrice"
-                  size="small"
-                  placeholder="请输入目标价格"
-                  clearable
-                  class="width100"
-                ></el-input>
-              </el-form-item>
+            <el-col :span="24">
+              <div class="colbox-item">
+                  <el-form-item label="目标价格" prop="targetPrice">
+                    <el-input
+                      v-model="formData.targetPrice"
+                      size="small"
+                      placeholder="请输入目标价格"
+                      clearable
+                      style="width: 260px;"
+                    ></el-input>
+                  </el-form-item>
+                  <el-form-item label="日均单量" prop="dailyverageOrders">
+                    <el-input
+                      v-model="formData.dailyverageOrders"
+                      size="small"
+                      placeholder="请输入日均单量"
+                      clearable
+                      style="width: 260px;"
+                    ></el-input>
+                  </el-form-item>
+              </div>
             </el-col>
-            <el-col :span="12">
-              <el-form-item label="日均单量" prop="dailyverageOrders">
-                <el-input
-                  v-model="formData.dailyverageOrders"
-                  size="small"
-                  placeholder="请输入日均单量"
-                  clearable
-                  class="width100"
-                ></el-input>
-              </el-form-item>
-            </el-col>
-            <el-col :span="12">
-              <el-form-item label="是否需要税费" prop="taxesRequired">
-                <el-select
-                  v-model="formData.taxesRequired"
-                  size="small"
-                  placeholder="是否需要税费"
-                  class="width100"
-                  clearable
-                >
-                  <el-option key="0" label="否" :value="false"></el-option>
-                  <el-option key="1" label="是" :value="true"></el-option>
-                </el-select>
-              </el-form-item>
-            </el-col>
-            <el-col :span="12">
-              <el-form-item label="合作方式" prop="cooperationTypeId">
-                <el-select
-                  v-model="formData.cooperationTypeId"
-                  size="small"
-                  placeholder="请选择业合作方式"
-                  class="width100"
-                  clearable
-                  filterable
-                >
-                  <el-option
-                    v-for="item in collaborationModeOptions"
-                    :key="item.dictValue"
-                    :label="item.dictLabel"
-                    :value="item.dictValue"
-                  />
-                </el-select>
-              </el-form-item>
+            <el-col :span="24">
+              <div class="colbox-item">
+                <el-form-item label="是否需要税费" prop="taxesRequired">
+                  <el-select
+                    v-model="formData.taxesRequired"
+                    size="small"
+                    placeholder="是否需要税费"
+                    style="width: 260px;"
+                    clearable
+                  >
+                    <el-option key="0" label="否" :value="false"></el-option>
+                    <el-option key="1" label="是" :value="true"></el-option>
+                  </el-select>
+                </el-form-item>
+                <el-form-item label="合作方式" prop="cooperationTypeId">
+                  <el-select
+                    v-model="formData.cooperationTypeId"
+                    size="small"
+                    placeholder="请选择业合作方式"
+                     style="width: 260px;"
+                    clearable
+                    filterable
+                  >
+                    <el-option
+                      v-for="item in collaborationModeOptions"
+                      :key="item.dictValue"
+                      :label="item.dictLabel"
+                      :value="item.dictValue"
+                    />
+                  </el-select>
+                </el-form-item>
+              </div>
             </el-col>
             <el-col :span="24">
               <el-form-item label="其他描述" prop="otherDes">
@@ -951,6 +951,8 @@ export default {
       isEdit: false,
       costListByCountryWeight: null, // 按国家重量批量试算运费
       shipMethodOptions: [], // 发货方式list
+      filled: false, // 客户是否已成交
+      exchangeRate: '', // 汇率
       errorInfo: {
         cgError: ''
       },
@@ -1224,6 +1226,10 @@ this.handleCloseModeImg();
     changeCusCode(cusCodes) {
       getCustomerByCode({ cusCode: cusCodes }).then(res => {
         this.businessOptions = res.data.businessMans;
+        this.filled = res.data.filled
+        this.formData.currency = res.data.currency;
+        this.exchangeRate = res.data.exchangeRate;
+        this.formData.operateCost = res.data.foreignOpFee;
         this.formData.latsStyleCode = res.data.latsStyleCode;
         if(!this.formData.latsStyleCode){
           this.formData.styleCode = 'K1'
