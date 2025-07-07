@@ -56,7 +56,7 @@
                   >
                   </el-option>
                 </el-select>
-                <span class="fitem-span">已成交</span>
+                <span class="fitem-span">{{filled ? '已成交':'未成交'}}</span>
               </el-form-item>
             </el-col>
             <el-col :span="24">
@@ -218,7 +218,7 @@
                     style="width: 68%"
                   ></el-input>
                   <span class="fitem-span" v-if="formData.styleCode" style="color: #f56c6c"
-                    >已存在{{formData.latsStyleCode ==='' ? 0 : formData.latsStyleCode}}</span
+                    ></span
                   >
                 </div>
               </el-form-item>
@@ -953,7 +953,9 @@ export default {
       countryList: [], // 国家option 检索用
       isEdit: false,
       costListByCountryWeight: null, // 按国家重量批量试算运费
-      shipMethodOptions: [] // 发货方式list
+      shipMethodOptions: [], // 发货方式list
+      filled: false, // 客户是否已成交
+      exchangeRate: '', // 汇率
     };
   },
   mounted() {
@@ -1177,6 +1179,10 @@ export default {
       getCustomerByCode({ cusCode: cusCodes }).then(res => {
         console.log(res, "获取客户信息");
         this.businessOptions = res.data.businessMans;
+        this.filled = res.data.filled
+        this.formData.currency = res.data.currency;
+        this.exchangeRate = res.data.exchangeRate;
+        this.formData.operateCost = res.data.foreignOpFee;
       });
     },
     // 获取商户列表和币种列表
