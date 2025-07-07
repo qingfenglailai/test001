@@ -1100,7 +1100,7 @@ this.handleCloseModeImg();
       );
       getCalcAllByCountry({
         countryCode: val,
-        packageWeight: maxNumbers
+        weight: maxNumbers
       })
         .then(res => {
           this.costListByCountryWeight = res.data;
