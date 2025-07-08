@@ -1216,7 +1216,11 @@ this.handleCloseModeImg();
     },
     // Location 切换
     handleChangeLocation(val) {
-      this.formData.operateCost = "";
+      if(val === 'CN'){
+        this.formData.operateCost = "";
+      }else if(val === 'US' &&  !this.formData.operateCost){
+        this.formData.operateCost = '0.41';
+      }
       this.formData.stepCosts = [""];
     },
     rowClassName({ row }) {
