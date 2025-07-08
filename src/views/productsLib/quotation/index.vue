@@ -323,6 +323,16 @@
         </template>
       </el-table-column>
       <el-table-column
+        label="Location"
+        prop="location"
+        width="120"
+        align="center"
+      >
+      <template slot-scope="scope">
+        {{scope.row.location === 'US'? '海外仓' : '国内直发'}}
+      </template>
+      </el-table-column>
+      <el-table-column
         label="款式"
         align="center"
         prop="styleCode"
@@ -405,6 +415,7 @@
         align="center"
         prop="productNameEn"
         width="160"
+        :show-overflow-tooltip="true"
         ><template slot-scope="scope">
           <editableCell
             :inputValue="scope.row.productNameEn"
@@ -438,11 +449,11 @@
         show-overflow-tooltip
       >
         <template slot-scope="scope">
-          <!-- <p>{{ scope.row.volume }}</p> -->
-          <editableCell
+          <p>{{ scope.row.volume }}</p>
+          <!-- <editableCell
             :inputValue="scope.row.volume"
             @hdBlur="handleTbRowsBlur($event, scope.row, 'volume')"
-          ></editableCell>
+          ></editableCell> -->
           <p>{{ scope.row.volumeFinal }}</p>
         </template>
       </el-table-column>
@@ -472,7 +483,7 @@
         label="产品费"
         align="center"
         prop="productFee"
-        width="220"
+        width="110"
       >
         <template slot-scope="scope">
           <editableCell
@@ -490,6 +501,32 @@
               handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')
             "
           ></editableCell> -->
+        </template>
+      </el-table-column>
+      <el-table-column
+        label="操作费"
+        align="center"
+        prop="operateCost"
+        width="110"
+      >
+        <template slot-scope="scope">
+          <editableCell
+            :inputValue="scope.row.operateCost"
+            @hdBlur="handleTbRowsBlur($event, scope.row, 'operateCost')"
+          ></editableCell>
+        </template>
+      </el-table-column>
+      <el-table-column
+        label="续件费"
+        align="center"
+        prop="stepCost"
+        width="110"
+      >
+        <template slot-scope="scope">
+          <editableCell
+            :inputValue="scope.row.stepCost"
+            @hdBlur="handleTbRowsBlur($event, scope.row, 'stepCost')"
+          ></editableCell>
         </template>
       </el-table-column>
       <el-table-column
@@ -537,7 +574,7 @@
       <el-table-column
         label="发货渠道"
         align="center"
-        width="120"
+        width="160"
         prop="shippingChannel"
         show-overflow-tooltip
       >
@@ -841,6 +878,7 @@ export default {
       multipleSelection: [], // 多选框选中的数据
       mergeColumns: [
         "quotationNo",
+        "location",
         "styleCode",
         "cusCode",
         "productAttr",
@@ -1356,7 +1394,7 @@ export default {
             this.$message.warning("请先选择报价单或填写检索条件");
             return;
           }
-          
+
           // if (isEmtMultiple3) {
           //   this.$message.warning("请先选择报价单");
           //   return;
