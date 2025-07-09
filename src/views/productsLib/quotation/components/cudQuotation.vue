@@ -1410,7 +1410,11 @@ export default {
       return arrs;
     },
     // 1688查看属性
-    creatClassTableBy1688() {}
+    creatClassTableBy1688() {},
+    // 计算产品费
+    calcProductFee() {
+      
+    }
 
     /*************************** methods ending **********************************/
   }
