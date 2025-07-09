@@ -317,7 +317,7 @@
         show-overflow-tooltip
       >
         <template slot-scope="scope">
-          <p>{{ scope.row.quotationNo }}</p>
+          <p class="text-overflow">{{ scope.row.quotationNo }}</p>
           <!-- <p>{{ scope.row.status === 0 ? "待报价" :(scope.row.status === 1 ? "待确认" : "已报价")  }} </p> -->
           <p>{{ statusMap[scope.row.status] }}</p>
         </template>
@@ -2176,5 +2176,10 @@ export default {
   right: 10px;
   top: 0;
   z-index: 999;
+}
+.text-overflow{
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
 }
 </style>
