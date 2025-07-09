@@ -498,7 +498,7 @@
           <!-- <p>
             {{ scope.row.productPrice }} * (1 +
             {{ scope.row.productFeeProfitRate }} % ) /
-            {{ scope.row.exchangeRate }}
+            {{ scope.row.shippingFeeExchangeRage }}
           </p>
           <editableCell
             :inputValue="scope.row.productFeeProfitRate"
@@ -589,6 +589,14 @@
         </template>
       </el-table-column>
       <el-table-column
+        label="运费模板"
+        align="center"
+        width="160"
+        prop="shipTplName"
+        show-overflow-tooltip
+      >
+      </el-table-column>
+      <el-table-column
         label="运费"
         align="center"
         prop="shippingFee"
@@ -603,7 +611,7 @@
           <p>
             {{ scope.row.shippingFeeOriginal }} * (1 +
             {{ scope.row.shippingFeeProfitRate }} % ) /
-            {{ scope.row.exchangeRate }}
+            {{ scope.row.shippingFeeExchangeRage }}
           </p>
           <!-- <p>{{ scope.row.shippingFeeProfitRate }} %</p> -->
           <editableCell
@@ -1293,7 +1301,7 @@ export default {
     },
     // 重置搜索
     resetQuery() {
-      this.queryParams = this.cloneQueryParams;
+      this.queryParams = this._.cloneDeep(this.cloneQueryParams);
       this.handleCommand("1");
       this.queryParams.productUrl1688 = "";
       if (this.$refs.searchByImgRef) {

@@ -485,7 +485,7 @@ v-for="(item,index) in deClassInfoObj.productMultiColumnHeadDTO"
                     clearable
                     style="width: 260px;"
                   >
-                    <template slot="append">{{ formData.currency }}</template>
+                    <template slot="append">RMB</template>
                   </el-input>
                 </el-form-item>
               </div>
@@ -534,6 +534,12 @@ v-for="(item,index) in deClassInfoObj.productMultiColumnHeadDTO"
             </el-col>
             <el-col :span="24">
               <el-form-item label="产品费" class="cpbox-flex-grid">
+                <template #label>
+                  <span>产品费</span>
+                  <el-tooltip content="产品费=（采购价+国内运费）/汇率*（1+产品利润率）" placement="top">
+                    <i class="el-icon-question" style="margin-left: 5px; cursor: pointer;"></i>
+                  </el-tooltip>
+                </template>
                 <el-row :gutter="2">
                   <el-col
                     :span="8"
@@ -549,16 +555,11 @@ v-for="(item,index) in deClassInfoObj.productMultiColumnHeadDTO"
                       clearable
                     >
                       <template slot="prepend"
-                        >{{ item
-                        }}{{
-                          getDictLabel(
-                            formData.quantityUnit,
-                            unitOptions,
-                            "dictValue",
-                            "dictLabel"
-                          )
-                        }}</template
-                      >
+                        >{{ item }}
+                        {{
+                          getDictLabel(formData.quantityUnit,unitOptions,"dictValue","dictLabel")
+                        }}
+                        </template>
                     </el-input>
                   </el-col>
                 </el-row>
@@ -572,14 +573,13 @@ v-for="(item,index) in deClassInfoObj.productMultiColumnHeadDTO"
                   type="number"
                   placeholder="请输入打包费"
                   clearable
-                  style="width: 100%"
+                  class="edpwidth"
                 >
-                  <template slot="append">RMB</template>
                 </el-input>
               </el-form-item>
             </el-col>
             <!--操作费-->
-            <el-col :span="12" v-if="formData.location !== 'CN'">
+            <el-col :span="24" v-if="formData.location !== 'CN'">
               <el-form-item label="操作费" prop="operateCost">
                 <el-input
                   v-model="formData.operateCost"
@@ -587,9 +587,8 @@ v-for="(item,index) in deClassInfoObj.productMultiColumnHeadDTO"
                   size="small"
                   placeholder="请输入操作费"
                   clearable
-                  class="width100"
+                  class="edpwidth"
                 >
-                  <template slot="append">RMB</template>
                 </el-input>
               </el-form-item>
             </el-col>
@@ -916,9 +915,9 @@ export default {
         volumeFinalWeight: "0", //抛重附加重量
         currency: "USD", // 报价币种
         productPrice: "", // 报价采购价
-        domesticShippingCosts: "", // 国内运费
+        domesticShippingCosts: "7", // 国内运费
         minOrderQuantity: "", // 起批量
-        productFeeProfitRate: "", // 产品利润
+        productFeeProfitRate: "15", // 产品利润率
         productFees: [""], // 报价产品费
         packingFee: '', // 报价打包费
         operateCost: "", // 报价操作费
@@ -1216,7 +1215,11 @@ this.handleCloseModeImg();
     },
     // Location 切换
     handleChangeLocation(val) {
-      this.formData.operateCost = "";
+      if(val === 'CN'){
+        this.formData.operateCost = "";
+      }else if(val === 'US' &&  !this.formData.operateCost){
+        this.formData.operateCost = '0.41';
+      }
       this.formData.stepCosts = [""];
     },
     rowClassName({ row }) {
@@ -1225,12 +1228,14 @@ this.handleCloseModeImg();
     //  依据客户代码获取客户币种，获取是否成交与否，该客户的最大的款式代号，客户的操作费
     changeCusCode(cusCodes) {
       getCustomerByCode({ cusCode: cusCodes }).then(res => {
+        this.formData.busUserId = '';
         this.businessOptions = res.data.businessMans;
-        this.filled = res.data.filled
-        this.formData.currency = res.data.currency;
-        this.exchangeRate = res.data.exchangeRate;
-        this.formData.operateCost = res.data.foreignOpFee;
-        this.formData.latsStyleCode = res.data.latsStyleCode;
+        this.filled = res.data.filled // 已成交未成交
+        this.formData.currency = res.data.currency; // 客户默认币种
+        this.exchangeRate = res.data.exchangeRate; // 客户初始汇率
+        this.formData.operateCost = res.data.foreignOpFee; // 客户操作费
+        this.formData.latsStyleCode = res.data.latsStyleCode; // 款式代号
+        // 款式最大代号相关计算
         if(!this.formData.latsStyleCode){
           this.formData.styleCode = 'K1'
         }else {
@@ -1239,6 +1244,12 @@ this.handleCloseModeImg();
           this.formData.styleCode = 'K' + (Number(str.split('K').pop()) + 1);
         }
       });
+      // 打包费，币种为美元的默认0.5，币种为EUR默认为0.46，其他货币默认0.5
+      if(this.formData.currency === 'EUR') {
+        this.formData.packingFee = 0.46
+      } else {
+        this.formData.packingFee = 0.5
+      }
     },
     // 获取商户列表和币种列表
     getMerchantOptions() {
