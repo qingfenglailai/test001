@@ -149,9 +149,9 @@
                     <el-option key="1" label="是" :value="true"></el-option>
                   </el-select>
                 </el-form-item>
-                <el-form-item label="合作方式" prop="cooperationTypeId">
+                <el-form-item label="合作方式" prop="cooperationType">
                   <el-select
-                    v-model="formData.cooperationTypeId"
+                    v-model="formData.cooperationType"
                     size="small"
                     placeholder="请选择业合作方式"
                     style="width: 260px"
@@ -931,7 +931,7 @@ export default {
         targetPrice: "",
         dailyverageOrders: "",
         taxesRequired: false,
-        cooperationTypeId: "",
+        cooperationType: "",
         otherDes: "", // 其他描述
 
         location: "CN", //Location

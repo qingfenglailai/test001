@@ -708,7 +708,7 @@
                 <el-option :value="2" label="按照商品数量申报"></el-option>
                 <el-option :value="1" label="ERP设置的申报金额"></el-option>
                 <el-option :value="4" label="申报金额为0（不收税）"></el-option>
-                
+
               </el-select>
             </el-form-item>
           </el-col>
@@ -1155,7 +1155,7 @@
             label="排除提交订单"
             align="center"
             prop="currency"
-            width="160"
+            width="180"
           >
             <template slot="header">
               <span>排除提交订单</span>
@@ -1206,12 +1206,19 @@
             label="入驻时间"
             align="center"
             prop="activeTime"
-            width="200"
+            width="180"
           >
             <template slot-scope="scope">
               <span>{{
                 parseTime(scope.row.gmtCreate, "{y}-{m}-{d} {h}:{i}:{s}")
               }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="操作"
+            width="120">
+            <template slot-scope="scope">
+              <el-button type="text" size="small" @click="handleCopyUrl(scope.row)">复制退货登记链接</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -2051,6 +2058,35 @@ export default {
         this.merchantOptions = res.data;
       });
     },
+
+    // 复制退货地址链接
+    handleCopyUrl(row) {
+      const text  = `https://prelink.dropshipchinapro.com/merchant/#/registrationreturn?storeName=${row.name}`;
+      // 1. 优先用现代API
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => {
+          this.$message ? this.$message.success('已复制！') : alert('已复制！');
+        }, () => {
+          this.fallbackCopyTextToClipboard(text);
+        });
+      } else {
+        // 2. 兼容老浏览器
+        this.fallbackCopyTextToClipboard(text);
+      }
+    },
+    fallbackCopyTextToClipboard(text) {
+      const input = document.createElement('input');
+      input.value = text;
+      document.body.appendChild(input);
+      input.select();
+      try {
+        document.execCommand('copy');
+        this.$message ? this.$message.success('已复制！') : alert('已复制！');
+      } catch (err) {
+        this.$message ? this.$message.error('复制失败！') : alert('复制失败！');
+      }
+      document.body.removeChild(input);
+    }
   }
 };
 </script>
