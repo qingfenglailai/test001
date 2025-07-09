@@ -424,6 +424,12 @@
         </template>
       </el-table-column>
       <el-table-column
+        label="币种"
+        align="center"
+        prop="currency"
+        show-overflow-tooltip
+      />
+      <el-table-column
         label="产品属性/尺寸"
         align="center"
         prop="productAttr"
@@ -472,12 +478,7 @@
           <p>{{ scope.row.weightFinal }}</p>
         </template>
       </el-table-column>
-      <el-table-column
-        label="币种"
-        align="center"
-        prop="currency"
-        show-overflow-tooltip
-      />
+ 
       <el-table-column
         label="定制费"
         align="center"
