@@ -434,7 +434,12 @@
           <p class="pd0-mg0">{{ scope.row.size }}</p>
         </template>
       </el-table-column>
-
+      <el-table-column
+        label="币种"
+        align="center"
+        prop="currency"
+        show-overflow-tooltip
+      />
       <el-table-column
         label="数量"
         align="center"
