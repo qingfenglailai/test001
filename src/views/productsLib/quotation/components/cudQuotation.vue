@@ -1413,8 +1413,17 @@ export default {
     creatClassTableBy1688() {},
     // 计算产品费
     calcProductFee() {
-      
-    }
+      // const { productPrice, domesticShippingCosts, exchangeRate, productFeeProfitRate, quantitys } = this.formData;
+      // if (!productPrice || !domesticShippingCosts || !productFeeProfitRate) {
+      //   this.$message.warning("请填写完整的计算条件");
+      //   return;
+      // }
+      // const baseFee =
+      //   (parseFloat(productPrice) + parseFloat(domesticShippingCosts)) /
+      //   parseFloat(exchangeRate) *
+      //   (1 + parseFloat(productFeeProfitRate) / 100);
+      //   this.formData.productFees = baseFee;
+      }
 
     /*************************** methods ending **********************************/
   }
