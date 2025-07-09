@@ -555,16 +555,11 @@ v-for="(item,index) in deClassInfoObj.productMultiColumnHeadDTO"
                       clearable
                     >
                       <template slot="prepend"
-                        >{{ item
-                        }}{{
-                          getDictLabel(
-                            formData.quantityUnit,
-                            unitOptions,
-                            "dictValue",
-                            "dictLabel"
-                          )
-                        }}</template
-                      >
+                        >{{ item }}
+                        {{
+                          getDictLabel(formData.quantityUnit,unitOptions,"dictValue","dictLabel")
+                        }}
+                        </template>
                     </el-input>
                   </el-col>
                 </el-row>
@@ -1233,6 +1228,7 @@ this.handleCloseModeImg();
     //  依据客户代码获取客户币种，获取是否成交与否，该客户的最大的款式代号，客户的操作费
     changeCusCode(cusCodes) {
       getCustomerByCode({ cusCode: cusCodes }).then(res => {
+        this.formData.busUserId = '';
         this.businessOptions = res.data.businessMans;
         this.filled = res.data.filled // 已成交未成交
         this.formData.currency = res.data.currency; // 客户默认币种
