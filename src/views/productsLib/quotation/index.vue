@@ -509,7 +509,7 @@
           <!-- <p>
             {{ scope.row.productPrice }} * (1 +
             {{ scope.row.productFeeProfitRate }} % ) /
-            {{ scope.row.shippingFeeExchangeRage }}
+            {{ scope.row.shippingFeeExchangeRate }}
           </p>
           <editableCell
             :inputValue="scope.row.productFeeProfitRate"
@@ -577,14 +577,14 @@
             :inputValue="scope.row.tax"
             @hdBlur="handleTbRowsBlur($event, scope.row, 'tax')"
           ></editableCell>
-          <p>
+          <!-- <p>
             {{ scope.row.declaredPrice }} * ({{ scope.row.taxRate }} % ) /
             {{ scope.row.taxExchangeRate }}
           </p>
           <editableCell
             :inputValue="scope.row.declaredPrice"
             @hdBlur="handleTbRowsBlur($event, scope.row, 'declaredPrice')"
-          ></editableCell>
+          ></editableCell> -->
         </template>
       </el-table-column>
       <el-table-column
@@ -622,7 +622,7 @@
           <p>
             {{ scope.row.shippingFeeOriginal }} * (1 +
             {{ scope.row.shippingFeeProfitRate }} % ) /
-            {{ scope.row.shippingFeeExchangeRage }}
+            {{ scope.row.shippingFeeExchangeRate }}
           </p>
           <!-- <p>{{ scope.row.shippingFeeProfitRate }} %</p> -->
           <editableCell
