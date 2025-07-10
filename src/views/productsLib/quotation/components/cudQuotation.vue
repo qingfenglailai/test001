@@ -1458,6 +1458,7 @@ export default {
         this.formData.exchangeRate = res.data;
         this.calcProductFee();
       });
+      this.calcStepCost();
     },
     // 计算产品费
     calcProductFee() {
