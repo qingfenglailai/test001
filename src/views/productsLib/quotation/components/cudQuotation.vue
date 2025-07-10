@@ -1474,9 +1474,9 @@ export default {
       console.log(parseFloat(exchangeRate), "汇率");
       console.log(parseFloat(productFeeProfitRate), "产品利润率");
       const baseFee =
-        ((parseFloat(productPrice) + parseFloat(domesticShippingCosts)) /
+        (((parseFloat(productPrice) + parseFloat(domesticShippingCosts)) /
           parseFloat(exchangeRate)) *
-        (1 + parseFloat(productFeeProfitRate) / 100);
+        (1 + parseFloat(productFeeProfitRate) / 100)).toFixed(2);
         this.formData.productFees = this.formData.productFees.map(q => {
           return {
             qus: q.qus,
