@@ -509,7 +509,7 @@
           <!-- <p>
             {{ scope.row.productPrice }} * (1 +
             {{ scope.row.productFeeProfitRate }} % ) /
-            {{ scope.row.shippingFeeExchangeRage }}
+            {{ scope.row.shippingFeeExchangeRate }}
           </p>
           <editableCell
             :inputValue="scope.row.productFeeProfitRate"
@@ -622,7 +622,7 @@
           <p>
             {{ scope.row.shippingFeeOriginal }} * (1 +
             {{ scope.row.shippingFeeProfitRate }} % ) /
-            {{ scope.row.shippingFeeExchangeRage }}
+            {{ scope.row.shippingFeeExchangeRate }}
           </p>
           <!-- <p>{{ scope.row.shippingFeeProfitRate }} %</p> -->
           <editableCell
