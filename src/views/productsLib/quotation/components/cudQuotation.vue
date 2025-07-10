@@ -1480,7 +1480,7 @@ export default {
         this.formData.productFees = this.formData.productFees.map(q => {
           return {
             qus: q.qus,
-            cost: baseFee * q.qus
+            cost:(baseFee * q.qus).toFixed(2)
           };
         });
     },
@@ -1509,6 +1509,7 @@ export default {
       }));
       // 进行产品费排序
       this.formData.productFees.sort((a, b) => a.qus - b.qus);
+
       // 续件费 必须location为海外仓时才可以操作
       if(this.formData.location !== 'CN'){
         const feeMap2 = {};
@@ -1521,6 +1522,7 @@ export default {
         }));
         // 进行续件费排序
         this.formData.stepCosts.sort((a, b) => a.qus - b.qus);
+        this.calcStepCost();
       }
 
      // 产品费重新计算
@@ -1531,17 +1533,18 @@ export default {
       const params = {
         currency: this.formData.currency,
         cusCode: this.formData.cusCode,
-        qty: this.formData.quantitys
+        qtys: this.formData.quantitys
       }
       if(!this.formData.currency || !this.formData.cusCode || !this.formData.quantitys){
         return;
       }
-      // getStepCostApi(params).then(res => {
-      //   console.log(res.data, '续建费返回jieguo');
-      // })
+      getStepCostApi(params).then(res => {
+        this.formData.stepCosts = res.data.map(item => ({
+          cost: item.stepCost,
+          qus: item.qty
+        }));
+      })
     }
-
-
     /*************************** methods ending **********************************/
   }
 };

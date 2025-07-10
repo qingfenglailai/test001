@@ -163,11 +163,11 @@ export function getExchangeRateApi(params) {
 }
 
 // 获取续件费
-export function getStepCostApi(params) {
+export function getStepCostApi(query) {
   return request({
     url: "/admin/quotation/stepCost",
     method: 'get',
-    params
+    params: query
   });
 }
 
