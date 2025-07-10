@@ -1413,7 +1413,7 @@ export default {
     creatClassTableBy1688() {},
     // 计算产品费
     calcProductFee() {
-      
+
     }
 
     /*************************** methods ending **********************************/
