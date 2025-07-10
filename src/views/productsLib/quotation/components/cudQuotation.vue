@@ -339,7 +339,6 @@
                     class="mglf8"
                     type="text"
                     slot="reference"
-                    @click="creatClassTableBy1688"
                     >查看详细属性</el-button
                   >
                 </el-popover>
@@ -574,11 +573,11 @@
                 <el-row :gutter="2">
                   <el-col
                     :span="8"
-                    v-for="(item, index) in formData.quantitys"
+                    v-for="(item, index) in formData.productFees"
                     :key="index"
                   >
                     <el-input
-                      v-model="formData.productFees[index]"
+                      v-model="item.cost"
                       size="small"
                       type="number"
                       placeholder="请输入产品费"
@@ -586,7 +585,7 @@
                       clearable
                     >
                       <template slot="prepend"
-                        >{{ item }}
+                        >{{ item.qus }}
                         {{
                           getDictLabel(
                             formData.quantityUnit,
@@ -634,11 +633,11 @@
                 <el-row :gutter="2">
                   <el-col
                     :span="8"
-                    v-for="(item, index) in formData.quantitys"
+                    v-for="(item, index) in formData.stepCosts"
                     :key="index"
                   >
                     <el-input
-                      v-model="formData.stepCosts[index]"
+                      v-model="item.cost"
                       size="small"
                       type="number"
                       placeholder="请输入续件费"
@@ -646,7 +645,7 @@
                       style="width: 100%"
                     >
                       <template slot="prepend"
-                        >{{ item
+                        >{{ item.qus
                         }}{{
                           getDictLabel(
                             formData.quantityUnit,
@@ -968,10 +967,14 @@ export default {
         domesticShippingCosts: "7", // 国内运费
         minOrderQuantity: "", // 起批量
         productFeeProfitRate: "15", // 产品利润率
-        productFees: [""], // 报价产品费
+        productFees: [
+          {qus: 1, cost: ''}
+        ], // 报价产品费
         packingFee: "", // 报价打包费
         operateCost: "", // 报价操作费
-        stepCosts: [""], // 报价续件费
+        stepCosts: [
+          {qus: 1, cost: ''}
+        ], // 报价续件费
         shippingFeeProfitRate: "", // 运费利润
         countryCode: "", // 报价国家
         bjyf: [], // 报价运费
@@ -1009,7 +1012,7 @@ export default {
         productMultiColumnHeadDTO: [], // 表头信息
         rows: [] // 表格数据
       }, // 详细属性表格
-      pageType: "add" // 页面类型
+      pageType: "add", // 页面类型
     };
   },
   mounted() {
@@ -1270,10 +1273,26 @@ export default {
     handleChangeLocation(val) {
       if (val === "CN") {
         this.formData.operateCost = "";
+        // 国内默认初始化
+        this.formData.stepCosts = [
+          {qus: 1, cost: ''}
+        ];
+        return
       } else if (val === "US" && !this.formData.operateCost) {
         this.formData.operateCost = "0.41";
       }
-      this.formData.stepCosts = [""];
+      // 根据当前数量勾选自动调整
+      const feeMap2 = {};
+      this.formData.stepCosts.forEach(item => {
+        feeMap2[item.qus] = item.cost;
+      });
+      this.formData.stepCosts = this.formData.quantitys.map(q => ({
+        qus: q,
+        cost: feeMap2[q] !== undefined ? feeMap2[q] : ''
+      }));
+      // 进行产品费排序
+      this.formData.stepCosts.sort((a, b) => a.qus - b.qus);
+
     },
     rowClassName({ row }) {
       return row.isTitle ? "table-title-row" : "";
@@ -1425,8 +1444,6 @@ export default {
       }
       return arrs;
     },
-    // 1688查看属性
-    creatClassTableBy1688() {},
     // 切换币种获取新的汇率
     currencyChange(val) {
       const params = {
@@ -1460,10 +1477,9 @@ export default {
         ((parseFloat(productPrice) + parseFloat(domesticShippingCosts)) /
           parseFloat(exchangeRate)) *
         (1 + parseFloat(productFeeProfitRate) / 100);
-      this.formData.productFees = this.formData.quantitys.map(q => {
-        return baseFee * q;
-      });
-      console.log(this.formData.productFees, "产品费");
+        this.formData.productFees = this.formData.productFees.map(q => {
+          return (baseFee * q.qus);
+        });
     },
     // 修改采购价,运费，产品利润率，切换币种重新计算产品费
     calcChange(val, attr) {
@@ -1471,17 +1487,45 @@ export default {
       this.calcProductFee();
     },
     // 切换数量
-    quantityChange(val) {
+    quantityChange(newQuantitys) {
+      // 数量最少要有一个
+      if(newQuantitys.length === 0){
+        this.$message.warning("数量不能为空");
+        this.formData.quantitys = [1];
+        this.quantityChange([1]);
+        return;
+      }
+      // 产品费处理
+      const feeMap = {};
+      this.formData.productFees.forEach(item => {
+        feeMap[item.qus] = item.cost;
+      });
+      this.formData.productFees = newQuantitys.map(q => ({
+        qus: q,
+        cost: feeMap[q] !== undefined ? feeMap[q] : ''
+      }));
+      // 进行产品费排序
+      this.formData.productFees.sort((a, b) => a.qus - b.qus);
+      // 续件费 必须location为海外仓时才可以操作
+      if(this.formData.location !== 'CN'){
+        const feeMap2 = {};
+        this.formData.stepCosts.forEach(item => {
+          feeMap2[item.qus] = item.cost;
+        });
+        this.formData.stepCosts = newQuantitys.map(q => ({
+          qus: q,
+          cost: feeMap2[q] !== undefined ? feeMap2[q] : ''
+        }));
+        // 进行产品费排序
+        this.formData.stepCosts.sort((a, b) => a.qus - b.qus);
+      }
+
+
+
+     // 产品费重新计算
       this.calcProductFee();
     },
-    // 1688查看属性
-    creatClassTableBy1688() {
-      const { productAttributes } = this.formData;
-      const arr = [];
-      productAttributes.forEach((e, i) => {
-        const obj = {};
-      });
-    }
+
 
     /*************************** methods ending **********************************/
   }
