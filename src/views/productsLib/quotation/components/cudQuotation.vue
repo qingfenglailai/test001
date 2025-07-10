@@ -890,7 +890,8 @@ import imgUpload from "@/components/ImgUpload/index.vue";
 import { listCountry, getCalcAllByCountry } from "@/api/product/country";
 import {
   getCustomerByCodeApi,
-  getExchangeRateApi
+  getExchangeRateApi,
+  getStepCostApi
 } from "@/api/productLib/quotation";
 import { listMerchantApi, listShippingMethodApi } from "@/api/pub/pubApi";
 import {
@@ -1278,8 +1279,11 @@ export default {
           {qus: 1, cost: ''}
         ];
         return
-      } else if (val === "US" && !this.formData.operateCost) {
-        this.formData.operateCost = "0.41";
+      } else if (val === "US") {
+        if(!this.formData.operateCost){
+          this.formData.operateCost = "0.41";
+        }
+        this.calcStepCost();
       }
       // 根据当前数量勾选自动调整
       const feeMap2 = {};
@@ -1469,10 +1473,6 @@ export default {
         // this.formData.productFees[0]= 0;
         return;
       }
-      console.log(parseFloat(productPrice), "产品价");
-      console.log(parseFloat(domesticShippingCosts), "运费");
-      console.log(parseFloat(exchangeRate), "汇率");
-      console.log(parseFloat(productFeeProfitRate), "产品利润率");
       const baseFee =
         (((parseFloat(productPrice) + parseFloat(domesticShippingCosts)) /
           parseFloat(exchangeRate)) *
@@ -1519,15 +1519,27 @@ export default {
           qus: q,
           cost: feeMap2[q] !== undefined ? feeMap2[q] : ''
         }));
-        // 进行产品费排序
+        // 进行续件费排序
         this.formData.stepCosts.sort((a, b) => a.qus - b.qus);
       }
-
-
 
      // 产品费重新计算
       this.calcProductFee();
     },
+    // 计算续件费
+    calcStepCost(){
+      const params = {
+        currency: this.formData.currency,
+        cusCode: this.formData.cusCode,
+        qty: this.formData.quantitys
+      }
+      if(!this.formData.currency || !this.formData.cusCode || !this.formData.quantitys){
+        return;
+      }
+      // getStepCostApi(params).then(res => {
+      //   console.log(res.data, '续建费返回jieguo');
+      // })
+    }
 
 
     /*************************** methods ending **********************************/
