@@ -89,14 +89,14 @@
           v-model="formData.tax"
         ></el-input>
       </el-form-item>
-      <el-form-item label="申报金额">
+      <!-- <el-form-item label="申报金额">
         <el-input
           class="no-spinner"
           clearable
           @input="handleInput($event, 'declaredPrice')"
           v-model="formData.declaredPrice"
         ></el-input>
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="运费利润率">
         <el-input
           class="no-spinner"
