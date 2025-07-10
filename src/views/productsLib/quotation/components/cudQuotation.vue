@@ -1478,7 +1478,10 @@ export default {
           parseFloat(exchangeRate)) *
         (1 + parseFloat(productFeeProfitRate) / 100);
         this.formData.productFees = this.formData.productFees.map(q => {
-          return (baseFee * q.qus);
+          return {
+            qus: q.qus,
+            cost: baseFee * q.qus
+          };
         });
     },
     // 修改采购价,运费，产品利润率，切换币种重新计算产品费

@@ -483,7 +483,7 @@
           <p>{{ scope.row.weightFinal }}</p>
         </template>
       </el-table-column>
- 
+
       <el-table-column
         label="定制费"
         align="center"
