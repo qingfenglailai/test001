@@ -981,7 +981,11 @@ export default {
         note: "", //报价备注
         exchangeRate: "" // 汇率
       },
-      rules: {},
+      rules: {
+        cusCode:[
+          { required: true, message: "请选择客户", trigger: "change" }
+        ]
+      },
       businessOptions: [], // 业务开发人员
       collaborationModeOptions: [], // 合作方式option
       productAttriOptions: [], // 产品属性option
@@ -1040,22 +1044,7 @@ export default {
         this.loadings = false;
         if (res.data) {
           // 处理运费表格 quotationShippingFeeResultDTOS
-          res.data.quantitys = [1, 2];
           this.formData.bjyf = [];
-
-          const aaaa = JSON.parse(
-            JSON.stringify(res.data.quotationShippingFeeResultDTOS[0])
-          );
-          res.data.quotationShippingFeeResultDTOS.push(aaaa);
-
-          res.data.quotationShippingFeeResultDTOS.forEach((e, i) => {
-            e.quantity = i + 1;
-            e.quotationShippingFeeDTOList.forEach(e2 => {
-              e2.declaredPrice = new Date().getTime() + e2.declaredPrice * i;
-              e2.shippingFee = new Date().getTime() + e2.shippingFee * i;
-              e2.totalFee = new Date().getTime() + e2.totalFee * i;
-            });
-          });
           this.formData.bjyf = this.setQuotationSpFeeToNew(
             res.data.quotationShippingFeeResultDTOS
           );
@@ -1075,19 +1064,33 @@ export default {
       this.currentPoint = point;
       target.scrollIntoView({ behavior: "smooth" });
     },
-    back() {},
+    back() {
+      this.$router.push(
+        {
+          path: '/productsLib/quotation'
+        }
+      )
+    },
     save() {
       // 筛除运费中的au，ca等国家行（标题行）
       const bjyfNew = this.formData.bjyf.filter(e => !e.isTitle);
       const listYf = this.setQuotationSpFeeToOld(bjyfNew);
       this.formData.quotationShippingFeeResultDTOS = listYf;
       this.loadings = true;
-      addOrUpdate(this.formData).then(res => {
-        this.loadings = false;
-        this.$message.success(
-          this.pageType === "add" ? "新增成功" : "修改成功"
-        );
+      this.$refs['ruleForm'].validate((valid) => {
+        if (valid) {
+          addOrUpdate(this.formData).then(res => {
+            this.loadings = false;
+            this.$message.success(
+              this.pageType === "add" ? "新增成功" : "修改成功"
+            );
+          });
+        } else {
+          this.loadings = false;
+          return false;
+        }
       });
+
     },
     // 通过URL地址上传
     uploadByURL(type) {
@@ -1178,27 +1181,43 @@ export default {
         this.formData.bjyf = [];
         return;
       }
-      this.formData.bjyf = [];
-      rows.forEach((e, i) => {
-        const dataObj = {
-          batches: [
-            {
-              declaredPrice: 0,
-              tax: 0,
-              shippingFee: 0,
-              totalFee: 0,
-              countryCode: e,
-              shippingChannel: "",
-              shippingTimeliness: "3-12 workdays"
-            }
-          ],
-          countryCode: e,
-          shippingChannel: "",
-          shippingTimeliness: "3-12 workdays",
-          isTitle: ["AU", "CA", "US", "AR"].includes(e) ? true : false
-        };
-        this.formData.bjyf.push(dataObj);
-      });
+      let batchMap = {};
+      // 数组删除多余项
+        this.formData.bjyf.forEach((item, index)=>{
+          if(!rows.includes(item.countryCode)){
+            this.formData.bjyf.splice(index, 1);
+          }
+        })
+      this.formData.bjyf.forEach(item=>{
+        batchMap[item.countryCode] = item;
+      })
+      rows.forEach(item => {
+        if(!batchMap[item]){
+           const obj = {
+             countryCode: item,
+             shippingChannel: "",
+             shippingTimeliness: "3-12 workdays",
+             isTitle: ["AU", "CA", "US", "AR"].includes(item) ? true : false,
+             batches: []
+           };
+           // 插入对应数量
+           for (let i = 0; i < this.formData.quantitys.length; i++) {
+             obj.batches.push(
+               {
+                 quantity: this.formData.quantitys[i],
+                 declaredPrice: 0,
+                 tax: 0,
+                 shippingFee: 0,
+                 totalFee: 0,
+                 countryCode: item,
+                 shippingChannel: "",
+                 shippingTimeliness: "3-12 workdays"
+               }
+             )
+           }
+           this.formData.bjyf.push(obj);
+        }
+      })
     },
     // 指定国家表格行分区插入
     handleCountryPartition(row, rowIndex) {
@@ -1208,8 +1227,17 @@ export default {
           const items = this.costListByCountryWeight[i];
           if (i.includes(row.countryCode) && i !== row.countryCode) {
             partitionList[i] = {
-              batches: [
+              batches: [],
+              countryCode: i,
+              shippingChannel: "",
+              shippingTimeliness: "3-12 workdays",
+              otherListByCountry: items,
+              isTitle: ["AU", "CA", "US", "AR"].includes(i) ? true : false
+            };
+            for (let j = 0; j < this.formData.quantitys.length; j++) {
+              partitionList[i].batches.push(
                 {
+                  quantity: this.formData.quantitys[j],
                   declaredPrice: 0,
                   tax: 0,
                   shippingFee: 0,
@@ -1218,13 +1246,8 @@ export default {
                   shippingChannel: "",
                   shippingTimeliness: "3-12 workdays"
                 }
-              ],
-              countryCode: i,
-              shippingChannel: "",
-              shippingTimeliness: "3-12 workdays",
-              otherListByCountry: items,
-              isTitle: ["AU", "CA", "US", "AR"].includes(i) ? true : false
-            };
+              )
+            }
           }
         }
       }
@@ -1395,52 +1418,43 @@ export default {
     // 处理运费表格逻辑
     setQuotationSpFeeToNew(data) {
       const arrs = [];
-      if (!data) {
+      if (!data || data.length === 0) {
         return;
       }
-      let rowLen = data[0].quotationShippingFeeDTOList.length;
-      const jcinfo = data[0].quotationShippingFeeDTOList;
+      let rowLen = data[0].quotationShippingFeeDTOList.length; // 获取表格行数
       for (let i = 0; i < rowLen; i++) {
-        let obj = {
-          countryCode: jcinfo[0].countryCode,
-          shippingChannel: jcinfo[0].shippingChannel,
-          shippingTimeliness: jcinfo[0].shippingTimeliness,
-          batches: [
-            {
-              declaredPrice: 0,
-              tax: 0,
-              shippingFee: 0,
-              totalFee: 0,
-              countryCode: jcinfo[0].countryCode,
-              shippingChannel: jcinfo[0].shippingChannel,
-              shippingTimeliness: jcinfo[0].shippingTimeliness
-            }
-          ]
-        };
-        data.forEach((e, ix) => {
-          obj.batches.push(e.quotationShippingFeeDTOList[i]);
-        });
-        arrs.push(obj);
+        const newObj = {};
+        for(let j = 0; j < data.length; j++){
+          const itms = data[j];
+          itms.quotationShippingFeeDTOList[i].quantity = itms.quantity;
+          newObj.countryCode = itms.quotationShippingFeeDTOList[i].countryCode;
+          newObj.shippingChannel = itms.quotationShippingFeeDTOList[i].shippingChannel;
+          newObj.shippingTimeliness = itms.quotationShippingFeeDTOList[i].shippingTimeliness;
+          newObj.batches = [];
+          newObj.batches.push(itms.quotationShippingFeeDTOList[i]);
+        }
+        arrs.push(newObj);
       }
       return arrs;
     },
     // 逆向处理运费表格
     setQuotationSpFeeToOld(data) {
-      if (!data) {
+      if (!data || data.length === 0) {
         return;
       }
       const arrs = [];
       const dtaLen = data[0].batches.length;
       for (let i = 0; i < dtaLen; i++) {
-        let obj = {
-          quantity: i + 1, // 数量
+        const newObj = {
+          quantity: 1,
           quotationShippingFeeDTOList: []
         };
-        data.forEach((e, ix) => {
-          obj.quotationShippingFeeDTOList.push(e.batches[i]);
-        });
-
-        arrs.push(obj);
+        for(let j = 0; j < data.length; j++){
+          const itms = data[j];
+         newObj.quantity = itms.batches[i].quantity;
+         newObj.quotationShippingFeeDTOList.push(itms.batches[i]);
+        }
+        arrs.push(newObj);
       }
       return arrs;
     },
@@ -1498,6 +1512,33 @@ export default {
         this.quantityChange([1]);
         return;
       }
+      // 运费插入列
+      this.formData.bjyf.forEach(row => {
+        // 1. 缓存原有batches
+        const batchMap = {};
+        row.batches.forEach(batch => {
+          batchMap[batch.quantity] = { ...batch };
+        });
+        row.batches = newQuantitys.map(q => {
+          if (batchMap[q]) {
+            return { ...batchMap[q], quantity: q }; // 保留原有内容
+          } else {
+            return {
+              declaredPrice: 0,
+              tax: 0,
+              shippingFee: 0,
+              totalFee: 0,
+              quantity: q,
+              countryCode: row.countryCode,
+              shippingChannel: row.shippingChannel,
+              shippingTimeliness: row.shippingTimeliness,
+            };
+          }
+        });
+
+
+      })
+
       // 产品费处理
       const feeMap = {};
       this.formData.productFees.forEach(item => {
