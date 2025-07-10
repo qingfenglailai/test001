@@ -47,6 +47,7 @@
                   class="edpwidth"
                   allow-create
                   @change="changeCusCode"
+                  @clear="clearCusCode"
                 >
                   <el-option
                     v-for="item in cusOptions"
@@ -57,7 +58,7 @@
                   </el-option>
                 </el-select>
                 <span class="fitem-span">{{
-                  filled ? "已成交" : "未成交"
+                  filled === "" ? "" : filled ? "已成交" : "未成交"
                 }}</span>
               </el-form-item>
             </el-col>
@@ -505,7 +506,7 @@
                     placeholder="请输入采购价"
                     clearable
                     style="width: 260px"
-                    @change="calcChange($event,'productPrice')"
+                    @change="calcChange($event, 'productPrice')"
                   >
                     <template slot="append">RMB</template>
                   </el-input>
@@ -522,7 +523,7 @@
                     placeholder="请输入国内运费"
                     clearable
                     style="width: 260px"
-                    @change="calcChange($event,'domesticShippingCosts')"
+                    @change="calcChange($event, 'domesticShippingCosts')"
                   >
                     <template slot="append">RMB</template>
                   </el-input>
@@ -547,7 +548,7 @@
                   placeholder="请输入国内运费"
                   clearable
                   class="edpwidth"
-                  @change="calcChange($event,'productFeeProfitRate')"
+                  @change="calcChange($event, 'productFeeProfitRate')"
                 >
                   <template slot="append">%</template>
                 </el-input>
@@ -975,7 +976,7 @@ export default {
         countryCode: "", // 报价国家
         bjyf: [], // 报价运费
         note: "", //报价备注
-        exchangeRate: "", // 汇率
+        exchangeRate: "" // 汇率
       },
       rules: {},
       businessOptions: [], // 业务开发人员
@@ -1000,7 +1001,7 @@ export default {
       isEdit: false,
       costListByCountryWeight: null, // 按国家重量批量试算运费
       shipMethodOptions: [], // 发货方式list
-      filled: false, // 客户是否已成交
+      filled: "", // 客户是否已成交
       errorInfo: {
         cgError: ""
       },
@@ -1279,29 +1280,35 @@ export default {
     },
     //  依据客户代码获取客户币种，获取是否成交与否，该客户的最大的款式代号，客户的操作费
     changeCusCode(cusCodes) {
-      getCustomerByCodeApi({ cusCode: cusCodes }).then(res => {
-        this.formData.busUserId = "";
-        this.businessOptions = res.data.businessMans;
-        this.filled = res.data.filled; // 已成交未成交
-        this.formData.currency = res.data.currency; // 客户默认币种
-        this.formData.exchangeRate = res.data.exchangeRate; // 客户初始汇率
-        this.formData.operateCost = res.data.foreignOpFee; // 客户操作费
-        this.formData.latsStyleCode = res.data.latsStyleCode; // 款式代号
-        // 款式最大代号相关计算
-        if (!this.formData.latsStyleCode) {
-          this.formData.styleCode = "K1";
+      if (cusCodes) {
+        getCustomerByCodeApi({ cusCode: cusCodes }).then(res => {
+          this.formData.busUserId = "";
+          this.businessOptions = res.data.businessMans;
+          this.filled = res.data.filled; // 已成交未成交
+          this.formData.currency = res.data.currency; // 客户默认币种
+          this.formData.exchangeRate = res.data.exchangeRate; // 客户初始汇率
+          this.formData.operateCost = res.data.foreignOpFee; // 客户操作费
+          this.formData.latsStyleCode = res.data.latsStyleCode; // 款式代号
+          // 款式最大代号相关计算
+          if (!this.formData.latsStyleCode) {
+            this.formData.styleCode = "K1";
+          } else {
+            // 从数字部分分离数字和非数字部分，数字自动加1 填充
+            const str = this.formData.latsStyleCode.toUpperCase();
+            this.formData.styleCode = "K" + (Number(str.split("K").pop()) + 1);
+          }
+        });
+        // 打包费，币种为美元的默认0.5，币种为EUR默认为0.46，其他货币默认0.5
+        if (this.formData.currency === "EUR") {
+          this.formData.packingFee = 0.46;
         } else {
-          // 从数字部分分离数字和非数字部分，数字自动加1 填充
-          const str = this.formData.latsStyleCode.toUpperCase();
-          this.formData.styleCode = "K" + (Number(str.split("K").pop()) + 1);
+          this.formData.packingFee = 0.5;
         }
-      });
-      // 打包费，币种为美元的默认0.5，币种为EUR默认为0.46，其他货币默认0.5
-      if (this.formData.currency === "EUR") {
-        this.formData.packingFee = 0.46;
-      } else {
-        this.formData.packingFee = 0.5;
       }
+    },
+    // 清空客户，清空成交状态
+    clearCusCode() {
+      this.filled = "";
     },
     // 获取商户列表和币种列表
     getMerchantOptions() {
@@ -1445,23 +1452,23 @@ export default {
         // this.formData.productFees[0]= 0;
         return;
       }
-      console.log(parseFloat(productPrice), '产品价');
-      console.log(parseFloat(domesticShippingCosts), '运费');
-      console.log(parseFloat(exchangeRate), '汇率');
-      console.log(parseFloat(productFeeProfitRate), '产品利润率');
+      console.log(parseFloat(productPrice), "产品价");
+      console.log(parseFloat(domesticShippingCosts), "运费");
+      console.log(parseFloat(exchangeRate), "汇率");
+      console.log(parseFloat(productFeeProfitRate), "产品利润率");
       const baseFee =
         ((parseFloat(productPrice) + parseFloat(domesticShippingCosts)) /
           parseFloat(exchangeRate)) *
         (1 + parseFloat(productFeeProfitRate) / 100);
-        this.formData.productFees = this.formData.quantitys.map(q => {
-          return (baseFee * q);
-        });
-        console.log( this.formData.productFees,'产品费');
+      this.formData.productFees = this.formData.quantitys.map(q => {
+        return baseFee * q;
+      });
+      console.log(this.formData.productFees, "产品费");
     },
     // 修改采购价,运费，产品利润率，切换币种重新计算产品费
-    calcChange(val,attr) {
+    calcChange(val, attr) {
       this.formData[attr] = val;
-      this.calcProductFee()
+      this.calcProductFee();
     },
     // 切换数量
     quantityChange(val) {
