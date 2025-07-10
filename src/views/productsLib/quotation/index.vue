@@ -450,7 +450,12 @@
         align="center"
         prop="quantity"
         show-overflow-tooltip
-      />
+        >
+        <template slot-scope="scope">
+          {{scope.row.quantity}}
+          {{scope.row.quantityUnit}}
+        </template>
+      </el-table-column>
       <el-table-column
         label="抛重/最终(kg)"
         align="center"
@@ -910,12 +915,6 @@ export default {
         "productNameEn",
         "packingMethodPicUrl",
         "currency",
-
-        "volume",
-        "weight",
-        "productFee",
-        "customizeFee",
-        "packingFee",
 
         "productUrl1688",
         "quotationBy",
