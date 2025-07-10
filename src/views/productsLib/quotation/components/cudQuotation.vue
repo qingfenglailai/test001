@@ -974,7 +974,8 @@ export default {
         shippingFeeProfitRate: "", // 运费利润
         countryCode: "", // 报价国家
         bjyf: [], // 报价运费
-        note: "" //报价备注
+        note: "", //报价备注
+        exchangeRate: "", // 汇率
       },
       rules: {},
       businessOptions: [], // 业务开发人员
@@ -1000,7 +1001,6 @@ export default {
       costListByCountryWeight: null, // 按国家重量批量试算运费
       shipMethodOptions: [], // 发货方式list
       filled: false, // 客户是否已成交
-      exchangeRate: "", // 汇率
       errorInfo: {
         cgError: ""
       },
@@ -1284,7 +1284,7 @@ export default {
         this.businessOptions = res.data.businessMans;
         this.filled = res.data.filled; // 已成交未成交
         this.formData.currency = res.data.currency; // 客户默认币种
-        this.exchangeRate = res.data.exchangeRate; // 客户初始汇率
+        this.formData.exchangeRate = res.data.exchangeRate; // 客户初始汇率
         this.formData.operateCost = res.data.foreignOpFee; // 客户操作费
         this.formData.latsStyleCode = res.data.latsStyleCode; // 款式代号
         // 款式最大代号相关计算
