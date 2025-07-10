@@ -216,6 +216,13 @@
           type="primary"
           plain
           size="mini"
+          @click="handleTableOperate('add','')"
+          >新增报价单</el-button
+        >
+        <el-button
+          type="primary"
+          plain
+          size="mini"
           @click="handleButtonByType('1')"
           >导入更新报价</el-button
         >
@@ -443,7 +450,12 @@
         align="center"
         prop="quantity"
         show-overflow-tooltip
-      />
+        >
+        <template slot-scope="scope">
+          {{scope.row.quantity}}
+          {{scope.row.quantityUnit}}
+        </template>
+      </el-table-column>
       <el-table-column
         label="抛重/最终(kg)"
         align="center"
@@ -476,7 +488,7 @@
           <p>{{ scope.row.weightFinal }}</p>
         </template>
       </el-table-column>
- 
+
       <el-table-column
         label="定制费"
         align="center"
@@ -687,6 +699,7 @@
         fixed="right"
         label="操作"
         align="center"
+        prop="czlist"
         width="200"
         class-name="small-padding fixed-width"
       >
@@ -903,12 +916,6 @@ export default {
         "packingMethodPicUrl",
         "currency",
 
-        // "volume",
-        // "weight",
-        // "productFee",
-        // "customizeFee",
-        // "packingFee",
-
         "productUrl1688",
         "quotationBy",
         "createBy",
@@ -917,6 +924,7 @@ export default {
         "selection1",
         "operateCost",
         "stepCost",
+        "czlist"
       ], // 合并单元格列
       mergeColumnsQuality: [
         "volume",
@@ -1102,6 +1110,7 @@ export default {
           }
         }
       }
+
 
 
       // 其他列不合并
@@ -1542,11 +1551,20 @@ export default {
     // 表格操作按钮
     handleTableOperate(type, item) {
       switch (type) {
+        case "add":
+          this.$router.push({
+            path: "/productsLib/cudQuotation",
+            query: {
+              type: "add"
+            }
+          });
+          break;
         case "edit": //编辑
           this.$router.push({
             path: "/productsLib/cudQuotation",
             query: {
-              id: item.quotationNo
+              id: item.id,
+              type: "edit"
             }
           });
           break;
@@ -1554,7 +1572,14 @@ export default {
           this.modelCopyInfo.show = true;
           this.modelCopyInfo.item = item;
           break;
-        case "detail": //编辑
+        case "detail": // 详情
+          this.$router.push({
+            path: "/productsLib/cudQuotation",
+            query: {
+              id: item.id,
+              type: "detail"
+            }
+          });
           break;
         default:
           return;
