@@ -429,6 +429,12 @@
         </template>
       </el-table-column>
       <el-table-column
+        label="币种"
+        align="center"
+        prop="currency"
+        show-overflow-tooltip
+      />
+      <el-table-column
         label="产品属性/尺寸"
         align="center"
         prop="productAttr"
@@ -439,12 +445,6 @@
           <p class="pd0-mg0">{{ scope.row.size }}</p>
         </template>
       </el-table-column>
-      <el-table-column
-        label="币种"
-        align="center"
-        prop="currency"
-        show-overflow-tooltip
-      />
       <el-table-column
         label="数量"
         align="center"
@@ -483,6 +483,7 @@
           <p>{{ scope.row.weightFinal }}</p>
         </template>
       </el-table-column>
+ 
       <el-table-column
         label="定制费"
         align="center"
@@ -823,6 +824,7 @@ import {
   getDayTime,
   getPackMethodImg
 } from "@/api/productLib/testindex";
+import { curry } from "lodash";
 export default {
   name: "Quotation",
   computed: {
@@ -907,6 +909,7 @@ export default {
         "quantity",
         "productNameEn",
         "packingMethodPicUrl",
+        "currency",
 
         "volume",
         "weight",

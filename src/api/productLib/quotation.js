@@ -119,7 +119,7 @@ export function downQuotationFile(data) {
 }
 
 // 根据客户获取客户信息
-export function getCustomerByCode(query) {
+export function getCustomerByCodeApi(query) {
   return request({
     url: "/admin/quotation/getCustomerByCode" ,
     method: "get",
@@ -150,6 +150,15 @@ export function addOrUpdate(data) {
     url: "/admin/quotation/addOrUpdate",
     method: "post",
     data
+  });
+}
+
+// 获取新的汇率
+export function getExchangeRateApi(params) {
+  return request({
+    url: "/admin/quotation/getExchangeRate",
+    method: 'get',
+    params
   });
 }
 
