@@ -418,6 +418,7 @@
                     clearable
                     filterable
                     style="width: 260px"
+                    @change="quantityChange"
                   >
                     <el-option
                       v-for="item in quantityOptions"
@@ -486,6 +487,7 @@
                     clearable
                     filterable
                     style="width: 260px"
+                    @change="currencyChange"
                   >
                     <el-option
                       v-for="item in currenOptions"
@@ -503,6 +505,7 @@
                     placeholder="请输入采购价"
                     clearable
                     style="width: 260px"
+                    @change="calcChange($event,'productPrice')"
                   >
                     <template slot="append">RMB</template>
                   </el-input>
@@ -519,6 +522,7 @@
                     placeholder="请输入国内运费"
                     clearable
                     style="width: 260px"
+                    @change="calcChange($event,'domesticShippingCosts')"
                   >
                     <template slot="append">RMB</template>
                   </el-input>
@@ -542,13 +546,14 @@
                   type="number"
                   placeholder="请输入国内运费"
                   clearable
-                  style="width: 65%"
+                  class="edpwidth"
+                  @change="calcChange($event,'productFeeProfitRate')"
                 >
                   <template slot="append">%</template>
                 </el-input>
-                <span class="imgtipbox"
+                <!-- <span class="imgtipbox"
                   >（1688最高价格+国内价格）/汇率*（1+产品利润率）</span
-                >
+                > -->
               </el-form-item>
             </el-col>
             <el-col :span="24">
@@ -883,7 +888,10 @@
 <script>
 import imgUpload from "@/components/ImgUpload/index.vue";
 import { listCountry, getCalcAllByCountry } from "@/api/product/country";
-import { getCustomerByCode } from "@/api/productLib/quotation";
+import {
+  getCustomerByCodeApi,
+  getExchangeRateApi
+} from "@/api/productLib/quotation";
 import { listMerchantApi, listShippingMethodApi } from "@/api/pub/pubApi";
 import {
   getDetailInfoById,
@@ -1049,6 +1057,7 @@ export default {
           );
 
           Object.assign(this.formData, res.data);
+          this.calcProductFee();
         }
       });
     },
@@ -1270,7 +1279,7 @@ export default {
     },
     //  依据客户代码获取客户币种，获取是否成交与否，该客户的最大的款式代号，客户的操作费
     changeCusCode(cusCodes) {
-      getCustomerByCode({ cusCode: cusCodes }).then(res => {
+      getCustomerByCodeApi({ cusCode: cusCodes }).then(res => {
         this.formData.busUserId = "";
         this.businessOptions = res.data.businessMans;
         this.filled = res.data.filled; // 已成交未成交
@@ -1411,19 +1420,61 @@ export default {
     },
     // 1688查看属性
     creatClassTableBy1688() {},
+    // 切换币种获取新的汇率
+    currencyChange(val) {
+      const params = {
+        cusCode: this.formData.cusCode,
+        currencyTarget: val
+      };
+      getExchangeRateApi(params).then(res => {
+        this.formData.exchangeRate = res.data;
+        this.calcProductFee();
+      });
+    },
     // 计算产品费
     calcProductFee() {
-      // const { productPrice, domesticShippingCosts, exchangeRate, productFeeProfitRate, quantitys } = this.formData;
-      // if (!productPrice || !domesticShippingCosts || !productFeeProfitRate) {
-      //   this.$message.warning("请填写完整的计算条件");
-      //   return;
-      // }
-      // const baseFee =
-      //   (parseFloat(productPrice) + parseFloat(domesticShippingCosts)) /
-      //   parseFloat(exchangeRate) *
-      //   (1 + parseFloat(productFeeProfitRate) / 100);
-      //   this.formData.productFees = baseFee;
+      const {
+        productPrice,
+        domesticShippingCosts,
+        exchangeRate,
+        productFeeProfitRate,
+        quantitys
+      } = this.formData;
+      if (!productPrice || !domesticShippingCosts || !productFeeProfitRate) {
+        // this.$message.warning("请填写完整的计算条件");
+        // this.formData.productFees[0]= 0;
+        return;
       }
+      console.log(parseFloat(productPrice), '产品价');
+      console.log(parseFloat(domesticShippingCosts), '运费');
+      console.log(parseFloat(exchangeRate), '汇率');
+      console.log(parseFloat(productFeeProfitRate), '产品利润率');
+      const baseFee =
+        ((parseFloat(productPrice) + parseFloat(domesticShippingCosts)) /
+          parseFloat(exchangeRate)) *
+        (1 + parseFloat(productFeeProfitRate) / 100);
+        this.formData.productFees = this.formData.quantitys.map(q => {
+          return (baseFee * q);
+        });
+        console.log( this.formData.productFees,'产品费');
+    },
+    // 修改采购价,运费，产品利润率，切换币种重新计算产品费
+    calcChange(val,attr) {
+      this.formData[attr] = val;
+      this.calcProductFee()
+    },
+    // 切换数量
+    quantityChange(val) {
+      this.calcProductFee();
+    },
+    // 1688查看属性
+    creatClassTableBy1688() {
+      const { productAttributes } = this.formData;
+      const arr = [];
+      productAttributes.forEach((e, i) => {
+        const obj = {};
+      });
+    }
 
     /*************************** methods ending **********************************/
   }
