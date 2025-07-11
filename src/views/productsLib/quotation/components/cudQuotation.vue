@@ -1375,7 +1375,9 @@ export default {
           this.filled = res.data.filled; // 已成交未成交
           this.formData.currency = res.data.currency; // 客户默认币种
           this.formData.exchangeRate = res.data.exchangeRate; // 客户初始汇率
-          this.formData.operateCost = res.data.foreignOpFee; // 客户操作费
+          if(this.formData.location !== 'CN'){
+            this.formData.operateCost = res.data.foreignOpFee; // 客户操作费
+          }
           this.formData.latsStyleCode = res.data.latsStyleCode; // 款式代号
           // 款式最大代号相关计算
           if (!this.formData.latsStyleCode) {
