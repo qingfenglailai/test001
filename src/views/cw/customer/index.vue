@@ -2061,7 +2061,7 @@ export default {
 
     // 复制退货地址链接
     handleCopyUrl(row) {
-      const text  = `${process.env.VUE_APP_RETURN_URL}merchant/#/registrationreturn?storeName=${row.name}`;
+      const text  = `${process.env.VUE_APP_RETURN_URL}#/registrationreturn?storeName=${row.name}`;
       // 1. 优先用现代API
       if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(text).then(() => {
