@@ -117,3 +117,58 @@ export function downQuotationFile(data) {
     responseType: "blob"
   });
 }
+
+// 根据客户获取客户信息
+export function getCustomerByCodeApi(query) {
+  return request({
+    url: "/admin/quotation/getCustomerByCode" ,
+    method: "get",
+    params: query
+  });
+}
+// 报价单详情
+export function getDetailInfoById(params) {
+  return request({
+    url: "/admin/quotation/detail",
+    method: 'get',
+    params
+  });
+}
+
+// 解析1688 地址
+export function analysisUrl(params) {
+  return request({
+    url: "/admin/quotation/analysis/url",
+    method: 'get',
+    params
+  });
+}
+
+// 新增编辑报价管理
+export function addOrUpdate(data) {
+  return request({
+    url: "/admin/quotation/addOrUpdate",
+    method: "post",
+    data
+  });
+}
+
+// 获取新的汇率
+export function getExchangeRateApi(params) {
+  return request({
+    url: "/admin/quotation/getExchangeRate",
+    method: 'get',
+    params
+  });
+}
+
+// 获取续件费
+export function getStepCostApi(query) {
+  return request({
+    url: "/admin/quotation/stepCost",
+    method: 'get',
+    params: query
+  });
+}
+
+

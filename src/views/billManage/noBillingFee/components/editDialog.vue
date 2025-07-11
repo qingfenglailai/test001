@@ -178,7 +178,7 @@
           </el-form-item>
           <el-form-item label="备注" prop="remark">
             <el-input
-              v-model.trim="formData.remark"
+              v-model="formData.remark"
               placeholder="请输入"
               type="textarea"
               :readonly="isDetail"

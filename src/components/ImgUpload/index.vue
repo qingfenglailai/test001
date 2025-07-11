@@ -1,5 +1,6 @@
 <template>
   <div class="component-upload-image">
+
     <el-upload
       ref="imguploadRef"
       :action="uploadImgUrl"
@@ -164,22 +165,22 @@ export default {
     },
 
     // 设为首图
-    handleSetFirstImg(item, list){
+    handleSetFirstImg(item, list) {
       let index2 = 0;
-    for(let i = 0;i < list.length; i++){
-      let obj = list[i];
-      if(item.url === obj.url){
-        item.isFirest = !item.isFirest;
-        index2 = i;
-        break;
+      for (let i = 0; i < list.length; i++) {
+        let obj = list[i];
+        if (item.url === obj.url) {
+          item.isFirest = !item.isFirest;
+          index2 = i;
+          break;
+        }
       }
-    }
-    list.forEach((e,i)=>{
-      if(i !== index2){
-        e.isFirest = false;
-      }
-    })
-
+      list.forEach((e, i) => {
+        if(i !== index2){
+          e.isFirest = false;
+        }
+      });
+      this.$forceUpdate();
     },
 
     handleUploadSuccess(res, file, fileList) {
