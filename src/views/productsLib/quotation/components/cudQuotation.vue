@@ -976,7 +976,7 @@ export default {
         stepCosts: [
           {qus: 1, cost: ''}
         ], // 报价续件费
-        shippingFeeProfitRate: "", // 运费利润
+        shippingFeeProfitRate: "15", // 运费利润
         countryCode: "", // 报价国家
         bjyf: [], // 报价运费
         note: "", //报价备注
@@ -1302,24 +1302,12 @@ export default {
           {qus: 1, cost: ''}
         ];
         return
-      } else if (val === "US") {
+      } else {
         if(!this.formData.operateCost){
           this.formData.operateCost = "0.41";
         }
         this.calcStepCost();
       }
-      // 根据当前数量勾选自动调整
-      const feeMap2 = {};
-      this.formData.stepCosts.forEach(item => {
-        feeMap2[item.qus] = item.cost;
-      });
-      this.formData.stepCosts = this.formData.quantitys.map(q => ({
-        qus: q,
-        cost: feeMap2[q] !== undefined ? feeMap2[q] : ''
-      }));
-      // 进行产品费排序
-      this.formData.stepCosts.sort((a, b) => a.qus - b.qus);
-
     },
     rowClassName({ row }) {
       return row.isTitle ? "table-title-row" : "";
@@ -1536,10 +1524,7 @@ export default {
             };
           }
         });
-
-
       })
-
       // 产品费处理
       const feeMap = {};
       this.formData.productFees.forEach(item => {
@@ -1553,19 +1538,11 @@ export default {
       this.formData.productFees.sort((a, b) => a.qus - b.qus);
 
       // 续件费 必须location为海外仓时才可以操作
-      if(this.formData.location !== 'CN'){
-        const feeMap2 = {};
-        this.formData.stepCosts.forEach(item => {
-          feeMap2[item.qus] = item.cost;
-        });
-        this.formData.stepCosts = newQuantitys.map(q => ({
-          qus: q,
-          cost: feeMap2[q] !== undefined ? feeMap2[q] : ''
-        }));
-        // 进行续件费排序
-        this.formData.stepCosts.sort((a, b) => a.qus - b.qus);
+      if(this.formData.location === 'CN'){
+        this.formData.stepCosts = [{cost:0,qus:1}];
+       } else {
         this.calcStepCost();
-      }
+       }
 
      // 产品费重新计算
       this.calcProductFee();
@@ -1578,9 +1555,10 @@ export default {
         qtys: this.formData.quantitys
       }
       if(!this.formData.currency || !this.formData.cusCode || !this.formData.quantitys){
-        return;
+        return this.$message.warning('请检查币种,客户是否有选择');
       }
       getStepCostApi(params).then(res => {
+        res.data.sort((a, b) => a.qty - b.qty);
         this.formData.stepCosts = res.data.map(item => ({
           cost: item.stepCost,
           qus: item.qty
