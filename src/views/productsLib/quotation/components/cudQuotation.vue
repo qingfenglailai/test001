@@ -44,6 +44,7 @@
                   filterable
                   placeholder="请输入客户代码"
                   clearable
+                  :disabled="isDisabled"
                   class="edpwidth"
                   allow-create
                   @change="changeCusCode"
@@ -69,6 +70,7 @@
                   placeholder="请选择业务开发人员"
                   class="edpwidth"
                   clearable
+                  :disabled="isDisabled"
                   filterable
                   size="small"
                 >
@@ -88,15 +90,17 @@
                   placeholder="请输入需要报价的产品链接"
                   clearable
                   class="edpwidth"
+                  :readonly="isDisabled"
                   size="small"
                 >
                   <el-button
                     slot="append"
+                    v-if="!isDisabled"
                     icon="el-icon-s-promotion"
                     @click="openUrl(formData.productUrlPlate)"
                   ></el-button>
                 </el-input>
-                <span class="fitem-span">
+                <span class="fitem-span" v-if="!isDisabled">
                   <el-checkbox v-model="formData.acceptSimilarProducts"
                     >是否接受类似产品</el-checkbox
                   >
@@ -110,6 +114,7 @@
                   size="small"
                   placeholder="请输入平台SKU"
                   clearable
+                  :readonly="isDisabled"
                   class="edpwidth"
                 ></el-input>
               </el-form-item>
@@ -122,6 +127,7 @@
                     size="small"
                     placeholder="请输入目标价格"
                     clearable
+                    :readonly="isDisabled"
                     style="width: 260px"
                   ></el-input>
                 </el-form-item>
@@ -131,6 +137,7 @@
                     size="small"
                     placeholder="请输入日均单量"
                     clearable
+                    :readonly="isDisabled"
                     style="width: 260px"
                   ></el-input>
                 </el-form-item>
@@ -144,6 +151,7 @@
                     size="small"
                     placeholder="是否需要税费"
                     style="width: 260px"
+                    :disabled="isDisabled"
                     clearable
                   >
                     <el-option key="0" label="否" :value="false"></el-option>
@@ -157,6 +165,7 @@
                     placeholder="请选择业合作方式"
                     style="width: 260px"
                     clearable
+                    :disabled="isDisabled"
                     filterable
                   >
                     <el-option
@@ -180,6 +189,7 @@
                   v-model="formData.otherDes"
                   :maxlength="1000"
                   show-word-limit
+                  :readonly="isDisabled"
                 >
                 </el-input>
               </el-form-item>
@@ -197,6 +207,7 @@
                   placeholder="请选择"
                   size="small"
                   class="edpwidth"
+                  :disabled="isDisabled"
                   @change="handleChangeLocation"
                 >
                   <el-option
@@ -218,6 +229,7 @@
                     size="small"
                     placeholder="请输入款式代号"
                     clearable
+                    :readonly="isDisabled"
                     style="width: 68%"
                   ></el-input>
                   <span
@@ -236,12 +248,14 @@
                   size="small"
                   placeholder="请输入1688链接"
                   clearable
+                  :readonly="isDisabled"
                   class="edpwidth"
                 >
                   <!-- <template slot="append">解析</template> -->
                   <el-button
                     slot="append"
                     type="primary"
+                    v-if="!isDisabled"
                     @click="analyze1688(formData.productUrl1688)"
                     >解析</el-button
                   >
@@ -263,6 +277,7 @@
                   placeholder="请输入英文标题"
                   clearable
                   class="edpwidth"
+                  :readonly="isDisabled"
                 >
                 </el-input>
               </el-form-item>
@@ -275,6 +290,7 @@
                   placeholder="请输入中文标题"
                   clearable
                   class="edpwidth"
+                  :readonly="isDisabled"
                 >
                 </el-input>
               </el-form-item>
@@ -285,11 +301,12 @@
                   v-model="formData.images"
                   isSetFirst
                   :limit="10"
+                  :disabled="isDisabled"
                 ></imgUpload>
-                <el-button type="text" @click="uploadByURL('images')"
+                <el-button type="text" @click="uploadByURL('images')" v-if="!isDisabled"
                   >使用URL地址上传</el-button
                 >
-                <span class="imgtipbox"
+                <span class="imgtipbox" v-if="!isDisabled"
                   >您最多可以上传 10 张图片，格式为 JPG、JPEG、PNG、HELF</span
                 >
               </el-form-item>
@@ -300,11 +317,12 @@
                   v-model="formData.sizeImgUrls"
                   isSetFirst
                   :limit="5"
+                  :disabled="isDisabled"
                 ></imgUpload>
-                <el-button type="text" @click="uploadByURL('sizeImgUrls')"
+                <el-button type="text" @click="uploadByURL('sizeImgUrls')" v-if="!isDisabled"
                   >使用URL地址上传</el-button
                 >
-                <span class="imgtipbox"
+                <span class="imgtipbox" v-if="!isDisabled"
                   >您最多可以上传 5 张图片，格式为 JPG、JPEG、PNG、HELF</span
                 >
               </el-form-item>
@@ -317,12 +335,13 @@
                   placeholder="请输入多属性"
                   clearable
                   class="edpwidth"
+                  :readonly="isDisabled"
                 >
                 </el-input>
 
                 <el-popover
                   width="350"
-                  v-if="deClassInfoObj.productMultiColumnHeadDTO.length > 0"
+                  v-if="deClassInfoObj && deClassInfoObj.productMultiColumnHeadDTO.length > 0"
                   trigger="click"
                 >
                   <el-table :data="deClassInfoObj.rows" height="350">
@@ -353,6 +372,7 @@
                     type="number"
                     placeholder="长"
                     clearable
+                    :readonly="isDisabled"
                   />
                 </el-form-item>
                 <el-form-item prop="width">
@@ -362,6 +382,7 @@
                     type="number"
                     placeholder="宽"
                     clearable
+                    :readonly="isDisabled"
                   />
                 </el-form-item>
                 <el-form-item prop="height">
@@ -371,6 +392,7 @@
                     size="small"
                     placeholder="高"
                     clearable
+                    :readonly="isDisabled"
                   />
                 </el-form-item>
               </div>
@@ -378,7 +400,7 @@
 
             <el-col :span="24">
               <el-form-item label="产品属性" prop="productAttr">
-                <el-checkbox-group v-model="formData.productAttr">
+                <el-checkbox-group v-model="formData.productAttr" :disabled="isDisabled">
                   <el-checkbox
                     v-for="(item, index) in productAttriOptions"
                     :key="index"
@@ -397,6 +419,7 @@
                   class="edpwidth"
                   clearable
                   filterable
+                  :disabled="isDisabled"
                 >
                   <el-option
                     v-for="item in packingMethodOptions"
@@ -417,6 +440,7 @@
                     multiple
                     clearable
                     filterable
+                    :disabled="isDisabled"
                     style="width: 260px"
                     @change="quantityChange"
                   >
@@ -435,6 +459,7 @@
                     placeholder="请选择单位"
                     clearable
                     filterable
+                    :disabled="isDisabled"
                     style="width: 260px"
                   >
                     <el-option
@@ -456,6 +481,7 @@
                   placeholder="请输入重量"
                   clearable
                   class="width80"
+                  :readonly="isDisabled"
                 />
                 <span class="mglf8"
                   >附加重：{{ formData.packageFinalWeight }}</span
@@ -471,6 +497,7 @@
                   placeholder="请输入抛重"
                   clearable
                   class="width80"
+                  :readonly="isDisabled"
                 />
                 <span class="mglf8"
                   >附加重：{{ formData.volumeFinalWeight }}</span
@@ -486,6 +513,7 @@
                     placeholder="请选择币种"
                     clearable
                     filterable
+                    :disabled="isDisabled"
                     style="width: 260px"
                     @change="currencyChange"
                   >
@@ -504,6 +532,7 @@
                     type="number"
                     placeholder="请输入采购价"
                     clearable
+                    :readonly="isDisabled"
                     style="width: 260px"
                     @change="calcChange($event, 'productPrice')"
                   >
@@ -521,6 +550,7 @@
                     size="small"
                     placeholder="请输入国内运费"
                     clearable
+                    :readonly="isDisabled"
                     style="width: 260px"
                     @change="calcChange($event, 'domesticShippingCosts')"
                   >
@@ -533,6 +563,7 @@
                     size="small"
                     controls-position="right"
                     :min="0"
+                    :disabled="isDisabled"
                     style="width: 260px"
                   ></el-input-number>
                 </el-form-item>
@@ -547,6 +578,7 @@
                   placeholder="请输入国内运费"
                   clearable
                   class="edpwidth"
+                  :readonly="isDisabled"
                   @change="calcChange($event, 'productFeeProfitRate')"
                 >
                   <template slot="append">%</template>
@@ -583,6 +615,7 @@
                       placeholder="请输入产品费"
                       style="width: 100%"
                       clearable
+                      :readonly="isDisabled"
                     >
                       <template slot="prepend"
                         >{{ item.qus }}
@@ -609,6 +642,7 @@
                   placeholder="请输入打包费"
                   clearable
                   class="edpwidth"
+                  :readonly="isDisabled"
                 >
                 </el-input>
               </el-form-item>
@@ -623,6 +657,7 @@
                   placeholder="请输入操作费"
                   clearable
                   class="edpwidth"
+                  :readonly="isDisabled"
                 >
                 </el-input>
               </el-form-item>
@@ -642,6 +677,7 @@
                       type="number"
                       placeholder="请输入续件费"
                       clearable
+                      :readonly="isDisabled"
                       style="width: 100%"
                     >
                       <template slot="prepend"
@@ -669,6 +705,7 @@
                   placeholder="请输入运费利润率"
                   clearable
                   class="edpwidth"
+                  :readonly="isDisabled"
                 >
                   <template slot="append">%</template>
                 </el-input>
@@ -687,6 +724,7 @@
                   reserve-keyword
                   :filter-method="countryDataFilter"
                   @change="handleCallByCountry"
+                  :disabled="isDisabled"
                 >
                   <el-option
                     v-for="item in cuntryOptions"
@@ -726,6 +764,7 @@
                       >
                         <i
                           class="el-icon-share icons"
+                          v-if="!isDisabled"
                           style="font-size: 16px"
                           @click="
                             handleCountryPartition(scope.row, scope.$index)
@@ -747,6 +786,7 @@
                           clearable
                           filterable
                           size="small"
+                          :disabled="isDisabled"
                         >
                           <el-option
                             v-for="item in shipMethodOptions"
@@ -756,6 +796,7 @@
                           />
                         </el-select>
                         <el-popover
+                          v-if="!isDisabled"
                           placement="top-start"
                           width="500"
                           trigger="click"
@@ -817,6 +858,7 @@
                   </template>
 
                   <el-table-column
+                    v-if="!isDisabled"
                     :fixed="formData.quantitys.length > 1 ? 'right' : false"
                     label="操作"
                     prop="settab"
@@ -842,6 +884,7 @@
                   :rows="5"
                   class="edpwidth"
                   placeholder="请输入报价备注"
+                  :readonly="isDisabled"
                   clearable
                 ></el-input>
               </el-form-item>
@@ -853,7 +896,7 @@
 
     <div class="footer">
       <el-button type="default" @click="back">返回列表</el-button>
-      <el-button type="primary" @click="save">保存</el-button>
+      <el-button type="primary" v-if="!isDisabled" @click="save">保存</el-button>
     </div>
 
     <el-dialog
@@ -1020,6 +1063,16 @@ export default {
       pageType: "add", // 页面类型
     };
   },
+  computed: {
+    isDisabled(){
+      let isEixt = false;
+      const pageType = this.$route.query.type
+      if(pageType === 'detail'){
+        isEixt = true;
+      }
+      return isEixt;
+    },
+  },
   mounted() {
     this.pageType = this.$route.query.type;
     if (this.$route.query.id) {
@@ -1052,6 +1105,7 @@ export default {
 
           Object.assign(this.formData, res.data);
           this.calcProductFee();
+          this.analyze1688ByDetail(res.data.productUrl1688);
         }
       });
     },
@@ -1321,7 +1375,9 @@ export default {
           this.filled = res.data.filled; // 已成交未成交
           this.formData.currency = res.data.currency; // 客户默认币种
           this.formData.exchangeRate = res.data.exchangeRate; // 客户初始汇率
-          this.formData.operateCost = res.data.foreignOpFee; // 客户操作费
+          if(this.formData.location !== 'CN'){
+            this.formData.operateCost = res.data.foreignOpFee; // 客户操作费
+          }
           this.formData.latsStyleCode = res.data.latsStyleCode; // 款式代号
           // 款式最大代号相关计算
           if (!this.formData.latsStyleCode) {
@@ -1407,6 +1463,19 @@ export default {
           this.errorInfo.cgError = err.message;
         });
     },
+    // 详情1688链接获取数据
+    analyze1688ByDetail(url) {
+      if (!url) {
+        return this.$message.warning("链接为空，无法解析");
+      }
+      analysisUrl({ url: url })
+        .then(res => {
+          this.deClassInfoObj = res.data?res.data.productMultiColumnDTO : null;
+        })
+        .catch(err => {
+          this.$message.error(err.message);
+        });
+    },
     // 处理运费表格逻辑
     setQuotationSpFeeToNew(data) {
       const arrs = [];
@@ -1415,18 +1484,26 @@ export default {
       }
       let rowLen = data[0].quotationShippingFeeDTOList.length; // 获取表格行数
       for (let i = 0; i < rowLen; i++) {
-        const newObj = {};
+        const newObj = {
+          batches: [],
+        };
         for(let j = 0; j < data.length; j++){
           const itms = data[j];
           itms.quotationShippingFeeDTOList[i].quantity = itms.quantity;
           newObj.countryCode = itms.quotationShippingFeeDTOList[i].countryCode;
           newObj.shippingChannel = itms.quotationShippingFeeDTOList[i].shippingChannel;
           newObj.shippingTimeliness = itms.quotationShippingFeeDTOList[i].shippingTimeliness;
-          newObj.batches = [];
+          itms.quotationShippingFeeDTOList.forEach(eso => {
+            eso.declaredPrice = eso.declaredPrice || 0;
+            eso.tax = eso.tax || 0;
+            eso.shippingFee = eso.shippingFee || 0;
+            eso.totalFee = eso.totalFee || 0;
+          })
           newObj.batches.push(itms.quotationShippingFeeDTOList[i]);
         }
         arrs.push(newObj);
       }
+      console.log(arrs);
       return arrs;
     },
     // 逆向处理运费表格
