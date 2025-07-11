@@ -48,7 +48,7 @@
       class="el-upload--picture-card"
     >
       <img class="thumb" :src="file.url" alt="" />
-      <div class="actions">
+      <div class="actions" v-if="!disabled">
         <i title="设为首图"  v-if="isSetFirst"
            @click="handleSetFirstImg(file, innerFileList)"
            class=" icon" :class="file.isFirest?'el-icon-star-on':'el-icon-star-off'"></i>
