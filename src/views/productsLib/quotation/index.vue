@@ -1807,7 +1807,7 @@ export default {
         { title: "Renewal Fee", dataKey: "stepCost"},
 
         { title: "Packing method", dataKey: "packingMethod" },
-        { title: "Packing fee", dataKey: "packageFee" },
+        { title: "Packing fee", dataKey: "packingFee" },
         { title: "Shipping country", dataKey: "countryCode" },
         { title: "TAX Fee", dataKey: "tax" },
         { title: "Shipping channel", dataKey: "shippingChannel" },
@@ -1932,12 +1932,12 @@ export default {
             const footSpan = getTableFootKH();
             const clintInfo = getClinetInfoKH();
             clintInfo[0][0].text = `Client\'s name: (${e})`;
-            clintInfo[0][7].text = `Quotation validity period: ${getDayTime()}`;
+            clintInfo[0][8].text = `Quotation validity period: ${getDayTime()}`;
             const tableDataSet = [...bodytable, ...footSpan];
             docDefinition = {
               pageSize: "A4",
               pageOrientation: "portrait",
-              pageMargins: [20, 40, 190, 40], //  [left, top, right, bottom]
+              pageMargins: [20, 40, 230, 40], //  [left, top, right, bottom]
               // header: { text: 'Header', fontSize: 14, bold: true }, // 页眉
               // footer: { text: 'Footer', fontSize: 10 }, // 页脚
               content: [
@@ -2010,11 +2010,11 @@ export default {
                         // 假设第 3 列（索引为 2）的右侧边框宽度为 0
                         return 0;
                       }
-                      if (i === 6) {
+                      if (i === 7) {
                         // 假设第 3 列（索引为 2）的右侧边框宽度为 0
                         return 0;
                       }
-                      return 0.5; // 垂直边框宽度
+                      return 0.55; // 垂直边框宽度
                     },
                     hLineColor: function (i, node) {
                       return "#F8CBAD"; // 水平边框颜色（蓝色）
@@ -2151,7 +2151,7 @@ export default {
                   r => r.mergnum === mergeNum
                 ).length;
                 newRow.push({
-                  image: dbfsImg[row[col]],
+                  image: dbfsImg[row[col].toUpperCase()],
                   rowSpan: span,
                   width: 25,
                   height: 20,
