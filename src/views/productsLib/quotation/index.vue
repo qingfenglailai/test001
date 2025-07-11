@@ -1270,6 +1270,8 @@ export default {
 
       // 输出合成后的图片地址
       row.productUrlPlate = combinedImageUrl;
+      // 图片高度保存 用于导出pdf使用
+      row.imgHeight = canvas.height;
     },
     // 检查图片是否加载成功
     checkImage(url) {
@@ -1937,7 +1939,7 @@ export default {
             docDefinition = {
               pageSize: "A4",
               pageOrientation: "portrait",
-              pageMargins: [20, 40, 230, 40], //  [left, top, right, bottom]
+              pageMargins: [20, 40, 225, 40], //  [left, top, right, bottom]
               // header: { text: 'Header', fontSize: 14, bold: true }, // 页眉
               // footer: { text: 'Footer', fontSize: 10 }, // 页脚
               content: [
@@ -2116,78 +2118,103 @@ export default {
       });
     },
     // 处理pdf合并逻辑
-    processMerge(tableData, mergeColumns) {
-      const dbfsImg = getPackMethodImg();
-      const processedData = [];
-      const rowSpans = {}; // 用于记录当前行的合并状态
-      tableData.forEach((row, rowIndex) => {
-        const newRow = [];
-        const mergeNum = row.mergnum;
+// 处理pdf合并逻辑
+processMerge(tableData, mergeColumns) {
 
-        // 遍历所有列
-        const allColumns = Object.keys(row);
-        allColumns.forEach((col, colIndex) => {
-          if (mergeColumns.includes(col)) {
-            // 当前列需要合并
-            if (
-              rowIndex === 0 ||
-              row.mergnum !== tableData[rowIndex - 1].mergnum
-            ) {
-              // 如果是第一行，或者当前行的合并组与上一行不同
-              if (col === "productUrlPlate" && row[col]) {
-                const span = tableData.filter(
-                  r => r.mergnum === mergeNum
-                ).length;
-                newRow.push({
-                  image: row[col],
-                  rowSpan: span,
-                  width: 32,
-                  height: row["imgLen"] ? (row["imgLen"] === 2 ? 25 : 30) : 30,
-                  style: "tableCell",
-                  marginTop: 2 * span
-                });
-              } else if (col === "packingMethod" && row[col]) {
-                const span = tableData.filter(
-                  r => r.mergnum === mergeNum
-                ).length;
-                newRow.push({
-                  image: dbfsImg[row[col].toUpperCase()],
-                  rowSpan: span,
-                  width: 25,
-                  height: 20,
-                  style: "tableCell",
-                  marginTop: 5 * span
-                });
-              } else {
-                const span = tableData.filter(
-                  r => r.mergnum === mergeNum
-                ).length;
-                newRow.push({
-                  text: row[col],
-                  style: "tableCell",
-                  rowSpan: span,
-                  marginTop: 5 * span
-                });
-              }
-            } else {
-              // 如果当前行与上一行属于同一合并组，则跳过当前单元格
-              newRow.push("");
-            }
+  const dbfsImg = getPackMethodImg();
+  const processedData = [];
+  const defaultCellHeight = 12;
+
+  // 计算合并组信息
+  const mergeGroups = {};
+  tableData.forEach((row, rowIndex) => {
+    row.imgHeight = 35;
+    const mergeNum = row.mergnum;
+    if (!mergeGroups[mergeNum]) {
+      mergeGroups[mergeNum] = {
+        startRow: rowIndex,
+        span: 1
+      };
+    } else {
+      mergeGroups[mergeNum].span++;
+    }
+  });
+
+  tableData.forEach((row, rowIndex) => {
+    const newRow = [];
+    const mergeNum = row.mergnum;
+    const mergeGroup = mergeGroups[mergeNum];
+    const allColumns = Object.keys(row);
+    allColumns.forEach((col, colIndex) => {
+      if (mergeColumns.includes(col)) {
+        if (rowIndex === mergeGroup.startRow) {
+          // 计算合并行的最大高度
+          const mergedBaseHeight = mergeGroup.span * defaultCellHeight; // 合并行数 × 12
+          const imgHeight = row.imgHeight || defaultCellHeight; // 获取图片实际高度
+          const maxHeight = Math.max(mergedBaseHeight, imgHeight * mergeGroup.span); // 取最大值
+
+          if (col === "productUrlPlate" && row[col]) {
+            // 图片单元格 - 也要计算marginTop
+            const currentImgHeight = imgHeight;
+            const marginTop = Math.max(0, (maxHeight - currentImgHeight) / 2);
+
+            newRow.push({
+              image: row[col],
+              rowSpan: mergeGroup.span,
+              width: 32,
+              height: currentImgHeight,
+              style: "tableCell",
+              marginTop: marginTop
+            });
+          } else if (col === "packingMethod" && row[col]) {
+            // 包装方法图片单元格 - 也要计算marginTop
+            const packingImgHeight = 20;
+            const marginTop = Math.max(0, (maxHeight - packingImgHeight) / 2);
+
+            newRow.push({
+              image: dbfsImg[row[col].toUpperCase()],
+              rowSpan: mergeGroup.span,
+              width: 25,
+              height: packingImgHeight,
+              style: "tableCell",
+              marginTop: marginTop
+            });
           } else {
-            if (!["mainImgUrl", "mergnum", "imgLen"].includes(col)) {
-              // 当前列不需要合并，直接添加数据
-              newRow.push({
-                text: row[col],
-                style: "tableCell",
-                margin: [0, 0, 0, 0]
-              });
-            }
+            // 文本单元格 - 按最大高度计算marginTop
+            const textHeight = defaultCellHeight;
+            const marginTop = Math.max(0, (maxHeight - textHeight) / 2);
+
+            newRow.push({
+              text: row[col],
+              style: "tableCell",
+              rowSpan: mergeGroup.span,
+              marginTop: marginTop
+            });
           }
-        });
-        processedData.push(newRow);
-      });
-      return processedData;
-    },
+        } else {
+          newRow.push({ text: "" });
+        }
+      } else {
+        if (!["mainImgUrl", "mergnum", "imgLen", "imgHeight"].includes(col)) {
+          const mergedBaseHeight = mergeGroup.span * defaultCellHeight;
+          const imgHeight = row.imgHeight || defaultCellHeight;
+          const maxHeight = Math.max(mergedBaseHeight, imgHeight);
+
+          const cellContentHeight = defaultCellHeight;
+          const marginTop = Math.max(0, (maxHeight - cellContentHeight) / 2);
+
+          newRow.push({
+            text: row[col],
+            style: "tableCell",
+            marginTop: marginTop
+          });
+        }
+      }
+    });
+    processedData.push(newRow);
+  });
+  return processedData;
+},
     // 1688input   imag
     getImgBySearch(info) {
       this.queryParams.image = info.file;
