@@ -1134,6 +1134,12 @@ export default {
       const listYf = this.setQuotationSpFeeToOld(bjyfNew);
       this.formData.quotationShippingFeeResultDTOS = listYf;
       this.loadings = true;
+      if(this.formData.location === 'CN'){
+        this.formData.operateCost = '';
+        this.formData.stepCosts = [{qus: 1, cost: ''}];
+      }
+      console.log(this.formData.operateCost,'caozuofe');
+      
       this.$refs['ruleForm'].validate((valid) => {
         if (valid) {
           addOrUpdate(this.formData).then(res => {
@@ -1360,9 +1366,9 @@ export default {
         ];
         return
       } else {
-        if(!this.formData.operateCost){
-          this.formData.operateCost = "0.41";
-        }
+      //  if(!this.formData.operateCost){
+      //    this.formData.operateCost = "0.41";
+      //  }
         this.calcStepCost();
       }
     },
@@ -1378,9 +1384,9 @@ export default {
           this.filled = res.data.filled; // 已成交未成交
           this.formData.currency = res.data.currency; // 客户默认币种
           this.formData.exchangeRate = res.data.exchangeRate; // 客户初始汇率
-          if(this.formData.location !== 'CN'){
+          // if(this.formData.location !== 'CN'){
             this.formData.operateCost = res.data.foreignOpFee; // 客户操作费
-          }
+          // }
           this.formData.latsStyleCode = res.data.latsStyleCode; // 款式代号
           // 款式最大代号相关计算
           if (!this.formData.latsStyleCode) {
