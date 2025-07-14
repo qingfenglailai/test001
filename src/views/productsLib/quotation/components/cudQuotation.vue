@@ -982,7 +982,7 @@ export default {
         plateSku: "",
         targetPrice: "",
         dailyverageOrders: "",
-        taxesRequired: false,
+        taxesRequired: true,
         cooperationType: "",
         otherDes: "", // 其他描述
 
