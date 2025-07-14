@@ -1140,8 +1140,6 @@ export default {
         this.formData.operateCost = '';
         this.formData.stepCosts = [{qus: 1, cost: ''}];
       }
-      console.log(this.formData.operateCost,'caozuofe');
-      
       this.$refs['ruleForm'].validate((valid) => {
         if (valid) {
           addOrUpdate(this.formData).then(res => {
