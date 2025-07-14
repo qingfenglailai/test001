@@ -302,6 +302,7 @@
                   isSetFirst
                   :limit="10"
                   :disabled="isDisabled"
+                  @change="handleImgChange($event, 'images')"
                 ></imgUpload>
                 <el-button type="text" @click="uploadByURL('images')" v-if="!isDisabled"
                   >使用URL地址上传</el-button
@@ -318,6 +319,7 @@
                   isSetFirst
                   :limit="5"
                   :disabled="isDisabled"
+                  @change="handleImgChange($event, 'sizeImgUrls')"
                 ></imgUpload>
                 <el-button type="text" @click="uploadByURL('sizeImgUrls')" v-if="!isDisabled"
                   >使用URL地址上传</el-button
@@ -929,7 +931,7 @@
   </div>
 </template>
 <script>
-import imgUpload from "@/components/ImgUpload/index.vue";
+import imgUpload from "@/components/ImgUpload/indexByCud.vue";
 import { listCountry, getCalcAllByCountry } from "@/api/product/country";
 import {
   getCustomerByCodeApi,
@@ -1506,7 +1508,6 @@ export default {
         }
         arrs.push(newObj);
       }
-      console.log(arrs);
       return arrs;
     },
     // 逆向处理运费表格
@@ -1644,7 +1645,12 @@ export default {
           qus: item.qty
         }));
       })
-    }
+    },
+    // 产品图片
+    handleImgChange(imgList, formItem){
+      this.formData[formItem] = imgList;
+    },
+
     /*************************** methods ending **********************************/
   }
 };
