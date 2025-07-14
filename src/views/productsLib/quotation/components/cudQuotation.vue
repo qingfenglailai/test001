@@ -270,9 +270,9 @@
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item label="英文标题" prop="subject">
+              <el-form-item label="英文标题" prop="subjectTrans">
                 <el-input
-                  v-model="formData.subject"
+                  v-model="formData.subjectTrans"
                   size="small"
                   placeholder="请输入英文标题"
                   clearable
@@ -283,9 +283,9 @@
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item label="中文标题" prop="subjectTrans">
+              <el-form-item label="中文标题" prop="subject">
                 <el-input
-                  v-model="formData.subjectTrans"
+                  v-model="formData.subject"
                   size="small"
                   placeholder="请输入中文标题"
                   clearable
@@ -982,7 +982,7 @@ export default {
         plateSku: "",
         targetPrice: "",
         dailyverageOrders: "",
-        taxesRequired: false,
+        taxesRequired: true,
         cooperationType: "",
         otherDes: "", // 其他描述
 
@@ -993,8 +993,8 @@ export default {
         subject: "", // 英文标题
         images: [], // 产品图片
         sizeImgUrls: [], // 产品尺码
-        productAttr: ["1"], // 产品属性
-        packingMethod: "1", // 打包方式
+        productAttr: ["普货"], // 产品属性
+        packingMethod: "opp", // 打包方式
         multiAttr: "", // 多属性
         quantitys: [1], // 报价数量
         quantityUnit: "pc", // 单位
@@ -1043,7 +1043,9 @@ export default {
         { dictLabel: "5", dictValue: 5 },
         { dictLabel: "6", dictValue: 6 },
         { dictLabel: "7", dictValue: 7 },
-        { dictLabel: "8", dictValue: 8 }
+        { dictLabel: "8", dictValue: 8 },
+        { dictLabel: "9", dictValue: 9 },
+        { dictLabel: "10", dictValue: 10 },
       ], // 数量option
       unitOptions: [], // 单位option
       currenOptions: [], // 币种option
@@ -1139,6 +1141,7 @@ export default {
             this.$message.success(
               this.pageType === "add" ? "新增成功" : "修改成功"
             );
+            this.back();
           });
         } else {
           this.loadings = false;
