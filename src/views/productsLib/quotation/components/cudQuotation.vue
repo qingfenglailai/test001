@@ -1029,7 +1029,8 @@ export default {
         countryCode: "", // 报价国家
         bjyf: [], // 报价运费
         note: "", //报价备注
-        exchangeRate: "" // 汇率
+        exchangeRate: "", // 汇率
+        exchangeRMBRate:'', // 人民币汇率
       },
       rules: {
         cusCode:[
@@ -1402,6 +1403,7 @@ export default {
           this.filled = res.data.filled; // 已成交未成交
           this.formData.currency = res.data.currency; // 客户默认币种
           this.formData.exchangeRate = res.data.exchangeRate; // 客户初始汇率
+          this.formData.exchangeRMBRate = res.data.exchangeRMBRate; // RMB 对其他币种汇率
           // if(this.formData.location !== 'CN'){
             this.formData.operateCost = res.data.foreignOpFee; // 客户操作费
           // }
@@ -1575,7 +1577,8 @@ export default {
         currencyTarget: val
       };
       getExchangeRateApi(params).then(res => {
-        this.formData.exchangeRate = res.data;
+        this.formData.exchangeRate = res.data.exchangeRate;
+        this.formData.exchangeRMBRate = res.data.exchangeRMBRate;
         this.calcProductFee();
       });
       this.calcStepCost();
@@ -1588,6 +1591,7 @@ export default {
         productPrice,
         domesticShippingCosts,
         exchangeRate,
+        exchangeRMBRate,
         productFeeProfitRate,
         quantitys
       } = this.formData;
@@ -1598,7 +1602,7 @@ export default {
       }
       const baseFee =
         (((parseFloat(productPrice) + parseFloat(domesticShippingCosts)) /
-          parseFloat(exchangeRate)) *
+          parseFloat(exchangeRMBRate)) *
         (1 + parseFloat(productFeeProfitRate) / 100)).toFixed(2);
         this.formData.productFees = this.formData.productFees.map(q => {
           return {
