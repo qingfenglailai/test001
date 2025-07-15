@@ -1544,8 +1544,8 @@ export default {
         currencyTarget: val
       };
       getExchangeRateApi(params).then(res => {
-        this.formData.exchangeRate = res.data;
-        this.formData.exchangeRMBRate = res.data;
+        this.formData.exchangeRate = res.data.exchangeRate;
+        this.formData.exchangeRMBRate = res.data.exchangeRMBRate;
         this.calcProductFee();
       });
       this.calcStepCost();
