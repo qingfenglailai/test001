@@ -171,4 +171,31 @@ export function getStepCostApi(query) {
   });
 }
 
+/***
+ 计算最终附加重量
+ @location: location值
+ @weight: 重量值
+ ***/
+export function getFinallCecal(query) {
+  return request({
+    url: "/system/tpl/compute/finalWeight",
+    method: 'get',
+    params: query
+  });
+}
 
+/***
+ 报价单获取申报金额
+ @countryCodes: 国家编码
+ @currency:币种
+ @cusCode: 客户编码
+ @packageWeight: 包裹重量
+ @qtys:批次数量
+ ***/
+export function getDeclareAmountApi(data) {
+  return request({
+    url: "/admin/quotation/calcDeclaredPrice",
+    method: 'post',
+    data
+  });
+}

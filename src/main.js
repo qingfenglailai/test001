@@ -32,7 +32,7 @@ import './permission' // permission control
 import { getDicts } from "@/api/system/dict/data";
 import { getConfigKey } from "@/api/system/config";
 import { parseTime, resetForm, addDateRange, selectDictLabel, selectDictLabels, download,downloadNew,
-  exportFile,checkRequiredFields,convertArraysToStrings,updateDateRange, handleTree, getDictLabel, isQueryParamEmpty } from "@/utils/rice";
+  exportFile,checkRequiredFields,convertArraysToStrings,updateDateRange, handleTree, getDictLabel, isQueryParamEmpty, myToFixed } from "@/utils/rice";
 import Pagination from "@/components/Pagination";
 // 自定义表格工具扩展
 import RightToolbar from "@/components/RightToolbar"
@@ -53,6 +53,7 @@ Vue.prototype.checkRequiredFields = checkRequiredFields
 Vue.prototype.convertArraysToStrings = convertArraysToStrings
 Vue.prototype.updateDateRange = updateDateRange
 Vue.prototype.handleTree = handleTree
+Vue.prototype.myToFixed = myToFixed
 Vue.prototype.getDictLabel = getDictLabel
 Vue.prototype.isQueryParamEmpty = isQueryParamEmpty
 Vue.prototype._ = Lodash // Lodash 全局

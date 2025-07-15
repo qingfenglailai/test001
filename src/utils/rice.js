@@ -292,3 +292,13 @@ export function isQueryParamEmpty(queryParams, outParams) {
   // 如果所有值都满足空状态条件
   return true;
 }
+
+// utils.js
+export function myToFixed(num, n) {
+  if (typeof n !== 'number' || n < 0) n = 0;
+  num = Number(num);
+  if (isNaN(num)) return 'NaN';
+  let factor = Math.pow(10, n);
+  let result = Math.round(num * factor) / factor;
+  return result.toFixed(n);
+}

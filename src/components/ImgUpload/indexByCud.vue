@@ -25,7 +25,7 @@
       :key="index"
       class="el-upload--picture-card"
     >
-      <img class="thumb" :src="file.url" alt="" />
+      <img class="thumb" :src="file.url" alt="" referrerpolicy="no-referrer" />
       <div class="actions" v-if="!disabled">
         <i title="设为首图"  v-if="isSetFirst"
            @click="handleSetFirstImg(file, innerFileList)"
