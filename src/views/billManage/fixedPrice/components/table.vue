@@ -956,6 +956,7 @@ export default {
       var ts = this.$refs['table'].selection;
       this.ids = [];
       this.searchCondition = sc;
+      this.searchCondition.Status = this.costStatus;
       ts.forEach(m => {
         this.ids.push(m.id);
       })
