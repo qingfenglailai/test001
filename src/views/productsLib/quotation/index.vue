@@ -651,7 +651,7 @@
             type="primary"
             :href="scope.row.productUrl1688"
             target="_blank"
-            >{{ scope.row.productUrl1688 }}</el-link
+            >1688链接</el-link
           >
         </template>
       </el-table-column>
