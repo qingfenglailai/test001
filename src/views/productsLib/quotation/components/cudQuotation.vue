@@ -616,7 +616,6 @@
                       v-model="item.cost"
                       size="small"
                       type="number"
-                      placeholder="请输入产品费"
                       style="width: 100%"
                       clearable
                       :readonly="isDisabled"
@@ -1143,8 +1142,6 @@ export default {
       const bjyfNew = this.formData.bjyf.filter(e => !e.isTitle);
       const listYf = this.setQuotationSpFeeToOld(bjyfNew);
       this.formData.quotationShippingFeeResultDTOS = listYf;
-      console.log(this.formData);
-      return
       this.loadings = true;
       if(this.formData.location === 'CN'){
         this.formData.operateCost = '';
@@ -1397,20 +1394,20 @@ export default {
     },
     // Location 切换
     handleChangeLocation(val) {
-      if (val === "CN") {
-        this.formData.operateCost = "";
-        // 国内默认初始化
-        this.formData.stepCosts = [
-          {qus: 1, cost: ''}
-        ];
-        return
-      } else {
-      //  if(!this.formData.operateCost){
-      //    this.formData.operateCost = "0.41";
-      //  }
+      if(val === "US"){
         this.calcStepCost();
         this.handleCalcShippingFee();
       }
+      // if (val === "CN") {
+      //   this.formData.operateCost = "";
+      //   // 国内默认初始化
+      //   this.formData.stepCosts = [
+      //     {qus: 1, cost: ''}
+      //   ];
+      //   return
+      // } else {
+      //   this.calcStepCost();
+      // }
     },
     rowClassName({ row }) {
       return row.isTitle ? "table-title-row" : "";
@@ -1747,7 +1744,6 @@ export default {
         console.log('申报价格更新失败');
         return ;
       }
-
       let params = {
         countryCodes: this.formData.bjyf.map(e=> e.countryCode), // 国家
         currency: this.formData.currency, // 币种
