@@ -29,7 +29,7 @@
       <div class="actions" v-if="!disabled">
         <i title="设为首图"  v-if="isSetFirst"
            @click="handleSetFirstImg(file, innerFileList)"
-           class=" icon" :class="file.isFirest?'el-icon-star-on':'el-icon-star-off'"></i>
+           class=" icon" :class="file.firest?'el-icon-star-on':'el-icon-star-off'"></i>
         <i
           class="el-icon-zoom-in icon"
           @click="handlePictureCardPreview(file)"
@@ -37,7 +37,7 @@
 
         <i class="el-icon-delete icon" @click="handleRemove(file)"></i>
       </div>
-      <div class="acton-first" v-if="file.isFirest">首图</div>
+      <div class="acton-first" v-if="file.firest">首图</div>
     </div>
     <el-dialog
       :visible.sync="dialogVisible"
@@ -103,30 +103,30 @@ export default {
         if(val){
           let fileList = this.fileList;
           if (typeof fileList === "string") {
-            const imgList = fileList ? [{ name: fileList, url: fileList,isFirest: false }] : [];
+            const imgList = fileList ? [{ name: fileList, url: fileList,firest: false }] : [];
+
             this.innerFileList = imgList;
           }else if (Array.isArray(fileList)){
             // 格式化
             const imgList =  fileList.map(item => {
               // 如果已经有 name 和 url，直接返回
               if (item && typeof item === 'object' && 'name' in item && 'url' in item) {
-                if(!item.isFirest){
-                  item.isFirest = false;
+                if(!item.firest){
+                  item.firest = false;
                 }
                 return item;
               }
               // 否则格式化为 {name: '', url: ''}
               return {
-                name: item && item.name ? item.name : item,
+                name: item && item.name ? item.name : item.url,
                 url: item && item.url ? item.url : item,
-                isFirest: false
+                firest: item && item.firest ? item.firest : false
               };
             });
             this.innerFileList = imgList;
 
           }
           if (JSON.stringify(val) !== JSON.stringify(this.innerFileList)) {
-            console.log(1111);
             this.$emit('change', this.innerFileList);
           }
         }
@@ -151,14 +151,14 @@ export default {
       for (let i = 0; i < list.length; i++) {
         let obj = list[i];
         if (item.url === obj.url) {
-          item.isFirest = !item.isFirest;
+          item.firest = !item.firest;
           index2 = i;
           break;
         }
       }
       list.forEach((e, i) => {
         if(i !== index2){
-          e.isFirest = false;
+          e.firest = false;
         }
       });
       this.$forceUpdate();
@@ -168,7 +168,7 @@ export default {
       fileList.forEach(item=>{
         if(item.response && item.response.code === 200){
           item.url = item.response.data;
-          item.isFirest = false;
+          item.firest = false;
           delete item.response;
           delete item.raw;
         }

@@ -1108,15 +1108,16 @@ export default {
       getDetailInfoById({ id: urlParams.id }).then(res => {
         this.loadings = false;
         if (res.data) {
-          // 处理运费表格 quotationShippingFeeResultDTOS
+          // 处理运费表格 quotationShippingFeesCommandList
           this.formData.bjyf = [];
           this.formData.bjyf = this.setQuotationSpFeeToNew(
-            res.data.quotationShippingFeeResultDTOS
+            res.data.quotationShippingFeesCommandList
           );
-
           Object.assign(this.formData, res.data);
           this.calcProductFee();
-          this.analyze1688ByDetail(res.data.productUrl1688);
+          this.currencyChange(this.formData.currency, true); // 获取汇率
+          this.analyze1688ByDetail(res.data.productUrl1688); // 获取产品属性
+          this.handleCallByCountry(this.formData.countryCode, true); // 获取运费模板运费
         }
       });
     },
@@ -1141,7 +1142,7 @@ export default {
       // 筛除运费中的au，ca等国家行（标题行）
       const bjyfNew = this.formData.bjyf.filter(e => !e.isTitle);
       const listYf = this.setQuotationSpFeeToOld(bjyfNew);
-      this.formData.quotationShippingFeeResultDTOS = listYf;
+      this.formData.quotationShippingFeesCommandList = listYf;
       this.loadings = true;
       if(this.formData.location === 'CN'){
         this.formData.operateCost = '';
@@ -1214,7 +1215,8 @@ export default {
       }
     },
     // 国家change事件 批量试算运费
-    handleCallByCountry(val) {
+    // isDetail true 只进行pover弹框赋值
+    handleCallByCountry(val, isDetail) {
       if(val.length === 0){
         return;
       }
@@ -1223,7 +1225,7 @@ export default {
         !this.formData.packageFinalWeight ||
         !this.formData.volumeFinalWeight
       ) {
-        this.$message.warning("请获取附加重量信息");
+        !isDetail && this.$message.warning("请获取附加重量信息");
         return;
       }
       let maxNumbers = Math.max(
@@ -1237,12 +1239,12 @@ export default {
         .then(res => {
           this.costListByCountryWeight = res.data;
           // 运费重计算
-          this.handleCalcShippingFee();
+          !isDetail && this.handleCalcShippingFee();
         })
         .catch(err => {
           this.costListByCountryWeight = null;
         });
-      this.creatTableRows(val);
+      !isDetail && this.creatTableRows(val);
     },
     //运费发货方式 pover 隐藏方法
     changeSelectorConfirm(item, rows, index) {
@@ -1374,6 +1376,8 @@ export default {
             row.otherListByCountry = dataListCount.filter(e => e.smName);
           }
         });
+      }else {
+        this.$message.warning('推荐运费模板正在加载中，请稍后查看')
       }
     },
     // 运费表格列删除
@@ -1514,14 +1518,15 @@ export default {
         if(res.data && res.data.images){
           res.data.images.forEach((e,i)=>{
             if(i === 0){
-              res.data.images[i] =  {isFirest: true, url: e, name: e}
+              res.data.images[i] =  {firest: true, url: e, name: e}
             }else {
-              res.data.images[i] = {isFirest: false, url: e, name: e}
+              res.data.images[i] = {firest: false, url: e, name: e}
             }
           })
         }
           Object.assign(this.formData, res.data);
           this.deClassInfoObj = res.data.productMultiColumnDTO;
+          this.calcProductFee()
         })
         .catch(err => {
           this.$message.error(err.message);
@@ -1545,7 +1550,7 @@ export default {
     setQuotationSpFeeToNew(data) {
       const arrs = [];
       if (!data || data.length === 0) {
-        return;
+        return arrs;
       }
       let rowLen = data[0].quotationShippingFeeDTOList.length; // 获取表格行数
       for (let i = 0; i < rowLen; i++) {
@@ -1591,8 +1596,8 @@ export default {
       }
       return arrs;
     },
-    // 切换币种获取新的汇率
-    currencyChange(val) {
+    // 切换币种获取新的汇率 isDetail true 只获取汇率
+    currencyChange(val, isDetail) {
       const params = {
         cusCode: this.formData.cusCode,
         currencyTarget: val
@@ -1600,13 +1605,13 @@ export default {
       getExchangeRateApi(params).then(res => {
         this.formData.exchangeRate = res.data.exchangeRate;
         this.formData.exchangeRMBRate = res.data.exchangeRMBRate;
-        this.calcProductFee();
+        !isDetail && this.calcProductFee();
         // 计算续件费
-        this.calcStepCost();
+        !isDetail && this.calcStepCost();
         // 运费表格申报加
-        this.getDeclaredPriceByTable();
+        !isDetail && this.getDeclaredPriceByTable();
         // 运费表格整体change
-        this.handleCalcShippingFee();
+        !isDetail && this.handleCalcShippingFee();
       });
 
     },
@@ -1623,16 +1628,20 @@ export default {
       if (!productPrice || !domesticShippingCosts || !productFeeProfitRate) {
         // this.$message.warning("请填写完整的计算条件");
         // this.formData.productFees[0]= 0;
+        console.log('产品费计算字段缺失');
         return;
       }
+
       const baseFee =
         (((parseFloat(productPrice) + parseFloat(domesticShippingCosts)) /
           parseFloat(exchangeRMBRate)) *
         (1 + parseFloat(productFeeProfitRate) / 100)).toFixed(2);
+         // baseFee 详情可能为NaN
+      console.log('cpf解析成功');
         this.formData.productFees = this.formData.productFees.map(q => {
           return {
             qus: q.qus,
-            cost:(baseFee * q.qus).toFixed(2)
+            cost: !isNaN(baseFee)?((baseFee * q.qus).myToFixed(2)): q.cost
           };
         });
     },
@@ -1805,6 +1814,7 @@ export default {
         })
         if(!isExit){
           row.batches.forEach(batch=>{
+            batch.shippingChannel = row.shippingChannel;
             batch.shippingFee = 0;
             // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费
             // 获取当前数量下的产品费， 续件费
@@ -1833,6 +1843,7 @@ export default {
         getCalcAllByShipMethods(params).then(res=> {
           const result = res.data;
           row.batches.forEach(batch=>{
+            batch.shippingChannel = row.shippingChannel;
             //运费 = 对应数量的商品的运费模板预估运费*（1 + 运费利润率 %）/ 汇率
             batch.shippingFee = (((result[batch.quantity].fee * 1) * (1 + Number(this.formData.shippingFeeProfitRate) / 100)) / (result[batch.quantity].exchangeRate / 100)).myToFixed(2);
 
