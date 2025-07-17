@@ -1505,6 +1505,10 @@ export default {
       analysisUrl({ url: data })
         .then(res => {
           this.loadings = false;
+          if(!res.data){
+            this.errorInfo.cgError = ('采购链接解析失败')
+            return
+          }
           res.data.packageWeight = res.data.weight || 0;
           // 图片数组初始化
         if(res.data && res.data.images){
@@ -1516,7 +1520,6 @@ export default {
             }
           })
         }
-          console.log(res.data);
           Object.assign(this.formData, res.data);
           this.deClassInfoObj = res.data.productMultiColumnDTO;
         })
