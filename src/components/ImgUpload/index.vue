@@ -187,7 +187,6 @@ export default {
       this.$emit(
         "change",
         fileList.map(v => {
-          console.log(v);
           if (v.response) {
             return v.response.data;
           } else {

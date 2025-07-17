@@ -370,6 +370,7 @@
             :src="scope.row.mainImgUrl"
             :ref="'imgViewRef' + scope.$index"
             fit="fill"
+            referrerPolicy = "no-referrer"
             :preview-src-list="[scope.row.mainImgUrl]"
           />
           <p class="pd0-mg0">

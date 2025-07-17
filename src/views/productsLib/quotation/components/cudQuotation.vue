@@ -314,13 +314,13 @@
             </el-col>
             <el-col :span="24">
               <el-form-item label="尺码表" prop="sizeImgUrls">
-                <imgUpload
+                <imgUpload2
                   v-model="formData.sizeImgUrls"
                   isSetFirst
                   :limit="5"
                   :disabled="isDisabled"
                   @change="handleImgChange($event, 'sizeImgUrls')"
-                ></imgUpload>
+                ></imgUpload2>
                 <el-button type="text" @click="uploadByURL('sizeImgUrls')" v-if="!isDisabled"
                   >使用URL地址上传</el-button
                 >
@@ -441,6 +441,7 @@
                     size="small"
                     multiple
                     clearable
+                    allow-create
                     filterable
                     :disabled="isDisabled"
                     style="width: 260px"
@@ -934,6 +935,7 @@
 </template>
 <script>
 import imgUpload from "@/components/ImgUpload/indexByCud.vue";
+import imgUpload2 from "@/components/ImgUpload/index.vue";
 import { listCountry, getCalcAllByCountry } from "@/api/product/country";
 import {
   getCustomerByCodeApi,
@@ -954,7 +956,7 @@ import { listDistinctCode } from "@/api/system/customer";
 import channelSelector from "@/views/productsLib/quotation/components/ChannelSelector.vue";
 export default {
   name: "cudQuotation",
-  components: { imgUpload, channelSelector },
+  components: { imgUpload, channelSelector, imgUpload2 },
   data() {
     return {
       loadings: false,
@@ -1114,8 +1116,7 @@ export default {
             res.data.quotationShippingFeesCommandList
           );
           Object.assign(this.formData, res.data);
-          this.calcProductFee();
-          this.currencyChange(this.formData.currency, true); // 获取汇率
+          this.changeCusCode(this.formData.cusCode, true); // 获取汇率
           this.analyze1688ByDetail(res.data.productUrl1688); // 获取产品属性
           this.handleCallByCountry(this.formData.countryCode, true); // 获取运费模板运费
         }
@@ -1416,37 +1417,40 @@ export default {
     rowClassName({ row }) {
       return row.isTitle ? "table-title-row" : "";
     },
-    //  依据客户代码获取客户币种，获取是否成交与否，该客户的最大的款式代号，客户的操作费
-    changeCusCode(cusCodes) {
+    // 依据客户代码获取客户币种，获取是否成交与否，该客户的最大的款式代号，客户的操作费 isDetail = true 详情时只获取部分数据
+    changeCusCode(cusCodes, isDetail) {
       if (cusCodes) {
         getCustomerByCodeApi({ cusCode: cusCodes }).then(res => {
-          this.formData.busUserId = "";
+          !isDetail && (this.formData.busUserId = "");
           this.businessOptions = res.data.businessMans;
           this.filled = res.data.filled; // 已成交未成交
           this.formData.currency = res.data.currency; // 客户默认币种
           this.formData.exchangeRate = res.data.exchangeRate; // 客户初始汇率
           this.formData.exchangeRMBRate = res.data.exchangeRMBRate; // RMB 对其他币种汇率
           // if(this.formData.location !== 'CN'){
-            this.formData.operateCost = res.data.foreignOpFee; // 客户操作费
+          !isDetail && (this.formData.operateCost = res.data.foreignOpFee); // 客户操作费
           // }
-          this.formData.latsStyleCode = res.data.latsStyleCode; // 款式代号
+          !isDetail && (this.formData.latsStyleCode = res.data.latsStyleCode); // 款式代号
           // 款式最大代号相关计算
-          if (!this.formData.latsStyleCode) {
-            this.formData.styleCode = "K1";
-          } else {
-            // 从数字部分分离数字和非数字部分，数字自动加1 填充
-            const str = this.formData.latsStyleCode.toUpperCase();
-            this.formData.styleCode = "K" + (Number(str.split("K").pop()) + 1);
+          if(!isDetail){
+            if (!this.formData.latsStyleCode) {
+              this.formData.styleCode = "K1";
+            } else {
+              // 从数字部分分离数字和非数字部分，数字自动加1 填充
+              const str = this.formData.latsStyleCode.toUpperCase();
+              this.formData.styleCode = "K" + (Number(str.split("K").pop()) + 1);
+            }
+            // 打包费，币种为美元的默认0.5，币种为EUR默认为0.46，其他货币默认0.5
+            if (this.formData.currency === "EUR") {
+              this.formData.packingFee = 0.46;
+            } else {
+              this.formData.packingFee = 0.5;
+            }
+            // 运费表格申报加
+            !isDetail && this.getDeclaredPriceByTable();
           }
+          isDetail && this.calcProductFee(); //详情获取对应汇率后再执行重算
         });
-        // 打包费，币种为美元的默认0.5，币种为EUR默认为0.46，其他货币默认0.5
-        if (this.formData.currency === "EUR") {
-          this.formData.packingFee = 0.46;
-        } else {
-          this.formData.packingFee = 0.5;
-        }
-        // 运费表格申报加
-        this.getDeclaredPriceByTable();
 
       }
     },
@@ -1637,7 +1641,6 @@ export default {
           parseFloat(exchangeRMBRate)) *
         (1 + parseFloat(productFeeProfitRate) / 100)).toFixed(2);
          // baseFee 详情可能为NaN
-      console.log('cpf解析成功');
         this.formData.productFees = this.formData.productFees.map(q => {
           return {
             qus: q.qus,
