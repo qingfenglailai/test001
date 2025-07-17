@@ -791,6 +791,7 @@
                           filterable
                           size="small"
                           :disabled="isDisabled"
+                          @change="handleShippCel($event, scope.row)"
                         >
                           <el-option
                             v-for="item in shipMethodOptions"
@@ -804,7 +805,7 @@
                           placement="top-start"
                           width="500"
                           trigger="click"
-                          :ref="`popRef${scope.$index}`"
+                          :ref="`popRef${scope.row.countryCode}`"
                           @show="handleShowPopover(scope.row)"
                         >
                           <template #default>
@@ -946,7 +947,9 @@ import {
   analysisUrl,
   addOrUpdate,
   getFinallCecal,
-  getDeclareAmountApi
+  getDeclareAmountApi,
+  getCalcAllByShipMethods,
+  getCalcWithCountryQty
 } from "@/api/productLib/quotation.js";
 import { listDistinctCode } from "@/api/system/customer";
 import channelSelector from "@/views/productsLib/quotation/components/ChannelSelector.vue";
@@ -1026,7 +1029,7 @@ export default {
           {qus: 1, cost: ''}
         ], // 报价续件费
         shippingFeeProfitRate: "15", // 运费利润
-        countryCode: "", // 报价国家
+        countryCode: [], // 报价国家
         bjyf: [], // 报价运费
         note: "", //报价备注
         exchangeRate: "", // 汇率
@@ -1213,8 +1216,11 @@ export default {
         this.cuntryOptions = this.countryList;
       }
     },
-    //批量试算运费
+    // 国家change事件 批量试算运费
     handleCallByCountry(val) {
+      if(val.length === 0){
+        return;
+      }
       // 如果重量入参不存在时，禁止调用；实重和抛重进行比较，取最大值
       if (
         !this.formData.packageFinalWeight ||
@@ -1233,6 +1239,8 @@ export default {
       })
         .then(res => {
           this.costListByCountryWeight = res.data;
+          // 运费重计算
+          this.handleCalcShippingFee();
         })
         .catch(err => {
           this.costListByCountryWeight = null;
@@ -1243,15 +1251,26 @@ export default {
     changeSelectorConfirm(item, rows, index) {
       if (item.type === "confirm") {
         rows.shippingChannel = item.value.smCode;
-        this.calcFeeByItemRow(rows, item.value)
+        this.calcFeeByItemRow(rows, item.value);
+        this.handleShippCel(item.value.smCode, rows)
       }
-      const strRef = `popRef${index}`;
-      this.$refs[strRef].doClose();
+      this.simulateDocumentClick();
+    },
+    // 运费发货方式 pover 模拟点击其他空白处关闭
+    simulateDocumentClick() {
+      // 创建一个 click 事件
+      const event = new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        view: window
+      });
+      // 派发到 document 上
+      document.dispatchEvent(event);
     },
     // 运费表格行计算费用
     calcFeeByItemRow(row, itemObj) {
       row.batches.forEach((obj)=>{
-        obj.shippingFee = itemObj.fee;
+        obj.shippingFeeYb = Number(itemObj.fee || 0).myToFixed(2);
 
       })
     },
@@ -1298,6 +1317,7 @@ export default {
            this.formData.bjyf.push(obj);
         }
       })
+
       // 获取申报价格
       this.getDeclaredPriceByTable()
 
@@ -1389,6 +1409,7 @@ export default {
       //    this.formData.operateCost = "0.41";
       //  }
         this.calcStepCost();
+        this.handleCalcShippingFee();
       }
     },
     rowClassName({ row }) {
@@ -1580,10 +1601,14 @@ export default {
         this.formData.exchangeRate = res.data.exchangeRate;
         this.formData.exchangeRMBRate = res.data.exchangeRMBRate;
         this.calcProductFee();
+        // 计算续件费
+        this.calcStepCost();
+        // 运费表格申报加
+        this.getDeclaredPriceByTable();
+        // 运费表格整体change
+        this.handleCalcShippingFee();
       });
-      this.calcStepCost();
-      // 运费表格申报加
-      this.getDeclaredPriceByTable();
+
     },
     // 计算产品费
     calcProductFee() {
@@ -1672,6 +1697,8 @@ export default {
       this.calcProductFee();
       // 运费表格申报加
       this.getDeclaredPriceByTable();
+      // 运费重计算
+      this.handleCalcShippingFee();
     },
     // 计算续件费
     calcStepCost(){
@@ -1701,6 +1728,8 @@ export default {
           weight: info,
         }).then(res=>{
            this.formData[formItem] = res.data || 0;
+           // 刷新运费获取模板
+          this.handleCallByCountry(this.formData.countryCode);
         })
       }
     },
@@ -1715,6 +1744,7 @@ export default {
       }
       // 参数必填校验，否则提示对应值
       if(!this.formData.currency || !this.formData.cusCode || !this.formData.packageWeight || !this.formData.quantitys){
+        console.log('申报价格更新失败');
         return ;
       }
 
@@ -1740,15 +1770,15 @@ export default {
                        batch.declaredPrice = item.price;
                        if(this.formData.exchangeRate){
                          // 处理税费 税费=对应数量的申报价*税率/汇率(不用除100)
-                         batch.tax = this.myToFixed((batch.declaredPrice * (objB.taxRate / 100)) / this.formData.exchangeRate, 2);
-                         //运费 = 对应数量的商品的运费模板预估运费*（1+运费利润率 %）/汇率
-                         batch.shippingFee = this.myToFixed((batch.shippingFee * (1 + this.formData.shippingFeeProfitRate / 100)) / this.formData.exchangeRate, 2);
-                         // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费
-                         // 获取当前数量下的产品费， 续件费
-                          const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
-                          const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
-                          const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
-                         batch.totalFee = this.myToFixed(totalFinallNum, 2);
+                         batch.tax = ((batch.declaredPrice * (objB.taxRate / 100)) / this.formData.exchangeRate).myToFixed(2)
+                         // //运费 = 对应数量的商品的运费模板预估运费*（1+运费利润率 %）/汇率
+                         // batch.shippingFee = ((batch.shippingFee * (1 + this.formData.shippingFeeProfitRate / 100)) / this.formData.exchangeRate).myToFixed(2);
+                         // // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费
+                         // // 获取当前数量下的产品费， 续件费
+                         //  const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
+                         //  const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
+                         //  const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+                         // batch.totalFee = totalFinallNum.myToFixed(2);
                        }
 
 
@@ -1760,8 +1790,126 @@ export default {
            }
          }
        })
-    }
+    },
+    // 发货方式change
+    handleShippCel(val, row){
+      // 从运费模板中获取模板运费 还有tplID 计算数量下的运费/总费用
+      if(this.costListByCountryWeight && val){
+        const costItemList = this.costListByCountryWeight[row.countryCode] || [];
+        let tplId = '';
+        let isExit = false; // 如果勾选模板是不可达的运费默认 0 直接
+        costItemList.forEach((e)=>{
+          if(e.smCode === val && e.canReach){
+            tplId = e.tplId;
+            isExit = true;
+          }
+        })
+        if(!isExit){
+          row.batches.forEach(batch=>{
+            batch.shippingFee = 0;
+            // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费
+            // 获取当前数量下的产品费， 续件费
+             const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
+             const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
+             const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+            batch.totalFee = totalFinallNum.myToFixed(2);
+          })
+          console.log('当前模板不可达');
+          return;
+        }
 
+        if(!tplId || !this.formData.packageFinalWeight || !this.formData.quantitys || !this.formData.location || !this.formData.currency || !this.formData.volumeFinalWeight){
+          this.$message.warning('获取数量预估运费失败.')
+          return
+        }
+        let params = {
+          countryCode: row.countryCode, // 国家
+          currency: this.formData.currency, // 币种
+          weight: this.formData.packageFinalWeight, // 包裹重量
+          volume: this.formData.volumeFinalWeight, // 包裹重量
+          qtys: this.formData.quantitys, // 数量
+          shipTplId: tplId, // 运费模板id
+          location: this.formData.location, // 仓库
+        }
+        getCalcAllByShipMethods(params).then(res=> {
+          const result = res.data;
+          row.batches.forEach(batch=>{
+            //运费 = 对应数量的商品的运费模板预估运费*（1 + 运费利润率 %）/ 汇率
+            batch.shippingFee = (((result[batch.quantity].fee * 1) * (1 + Number(this.formData.shippingFeeProfitRate) / 100)) / (result[batch.quantity].exchangeRate / 100)).myToFixed(2);
+
+            // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费
+            // 获取当前数量下的产品费， 续件费
+            const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
+            const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
+            const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+            batch.totalFee = totalFinallNum.myToFixed(2);
+
+          })
+        })
+
+      }
+    },
+    // 数量/国家等批量change 计算运费
+    handleCalcShippingFee(){
+      if(this.formData.bjyf.length > 0){
+        const listArr = this.formData.bjyf.filter(e=> e.shippingChannel);
+        if(listArr.length === 0){
+          return
+        }
+        let params = [];
+        listArr.forEach((e)=>{
+          let obj = {
+            countryCode: e.countryCode,
+            location: this.formData.location,
+            qtys: this.formData.quantitys,
+            currency: this.formData.currency,
+            weight: this.formData.packageFinalWeight,
+            volume: this.formData.volumeFinalWeight,
+          };
+          if(e.shippingChannel){
+            const abs =  this.costListByCountryWeight[e.countryCode].filter(os=>{
+              return (os.smCode === e.shippingChannel && os.canReach);
+            })
+            if(abs.length > 0){
+              obj.shipTplId = abs[0].tplId;
+            }else{
+              obj.shipTplId = '';
+            }
+          }
+          params.push(obj);
+        })
+
+          params = params.filter(obj =>
+            Object.values(obj).every(val => val !== '' && val !== null && val !== undefined)
+          );
+        if(params.length === 0){
+          console.log('批量获取预估运费失败，没有可计算的参数');
+          return;
+        }
+          getCalcWithCountryQty(params).then(res=>{
+            const result = res.data;
+            this.formData.bjyf.forEach(row=>{
+              const qutObj = result[row.countryCode];
+              if(qutObj && Object.getOwnPropertyNames(qutObj).length > 0){
+                row.batches.forEach(batch=>{
+                  //运费 = 对应数量的商品的运费模板预估运费*（1 + 运费利润率 %）/ 汇率
+                  batch.shippingFee = (((qutObj[batch.quantity].fee * 1) * (1 + Number(this.formData.shippingFeeProfitRate) / 100)) / (qutObj[batch.quantity].exchangeRate / 100)).myToFixed(2);
+
+                  // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费
+                  // 获取当前数量下的产品费， 续件费
+                  const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
+                  const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
+                  const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+                  batch.totalFee = totalFinallNum.myToFixed(2);
+
+                })
+              }
+            })
+          })
+
+
+      }
+    },
     /*************************** methods ending **********************************/
   }
 };

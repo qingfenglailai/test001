@@ -293,12 +293,14 @@ export function isQueryParamEmpty(queryParams, outParams) {
   return true;
 }
 
-// utils.js
-export function myToFixed(num, n) {
-  if (typeof n !== 'number' || n < 0) n = 0;
-  num = Number(num);
-  if (isNaN(num)) return 'NaN';
-  let factor = Math.pow(10, n);
-  let result = Math.round(num * factor) / factor;
-  return result.toFixed(n);
+// 增加自定义的toFiexd方法, 解决精度问题
+if (!Number.prototype.myToFixed) {
+  Number.prototype.myToFixed = function (n) {
+    if (typeof n !== 'number' || n < 0) n = 0;
+    let num = Number(this);
+    if (isNaN(num)) return 'NaN';
+    let factor = Math.pow(10, n);
+    let result = Math.round(num * factor) / factor;
+    return result.toFixed(n);
+  }
 }

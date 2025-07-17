@@ -199,3 +199,44 @@ export function getDeclareAmountApi(data) {
     data
   });
 }
+
+/***
+ 获取根据发货方式获取对应数量的预估运费和汇率
+ @weight:实重：
+ @volume:抛重：
+ @countryCode国家：
+ @shipTplId
+ @currency 币种
+ @qtys:数量：[1,2,3,4],
+ @location:location值
+ ****/
+export function getCalcAllByShipMethods(data) {
+  return request({
+    url: "/system/shipTplV3/calcWithQty",
+    method: 'post',
+    data: data
+  });
+}
+
+/***
+ // 批量获取运费表格对应数量的预估运费和汇率
+ [
+ {
+ @countryCode: "AD",
+ @currency: "USD",
+ @weight: "0,
+ @volume: "0",
+ @qtys: [1],
+ @shipTplId: "123",
+ @location: "CN"
+ }
+   ...
+ ]
+ **/
+export function getCalcWithCountryQty(data) {
+  return request({
+    url: "/system/shipTplV3/calcWithCountryQty",
+    method: 'post',
+    data: data
+  });
+}
