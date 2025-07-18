@@ -1087,6 +1087,8 @@ export default {
     },
   },
   mounted() {
+    window.addEventListener('scroll', this.handleScroll, true);
+
     this.pageType = this.$route.query.type;
     if (this.$route.query.id) {
       this.isEdit = true;
@@ -1122,15 +1124,35 @@ export default {
         }
       });
     },
-
-    jumpAnchorPoint(point) {
-      const target = this.$refs[point];
-      console.log(target);
-      if (!target) {
-        return;
+    handleScroll() {
+      // 你的锚点列表
+      const anchorList = this.components.filter(item => item.anchorPoint);
+      let scrollTop = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop;
+      let current = anchorList[0].compName;
+      for (let i = 0; i < anchorList.length; i++) {
+        const refName = anchorList[i].compName;
+        const el = this.$refs[refName];
+        if (el) {
+          // 兼容 ref 可能是数组
+          const dom = Array.isArray(el) ? el[0] : el;
+          const offsetTop = dom.getBoundingClientRect().top + window.pageYOffset;
+          if (scrollTop + 100 >= offsetTop) { // 100为偏移量，可根据实际调整
+            current = refName;
+          }
+        }
       }
-      this.currentPoint = point;
-      target.scrollIntoView({ behavior: "smooth" });
+      this.currentPoint = current;
+    },
+    jumpAnchorPoint(refName) {
+      const el = this.$refs[refName];
+      if (el) {
+        const dom = Array.isArray(el) ? el[0] : el;
+        window.scrollTo({
+          top: dom.getBoundingClientRect().top + window.pageYOffset - 80, // 80为顶部偏移量
+          behavior: 'smooth'
+        });
+        this.currentPoint = refName;
+      }
     },
     back() {
       this.$router.push(
@@ -1924,7 +1946,10 @@ export default {
       }
     },
     /*************************** methods ending **********************************/
-  }
+  },
+  beforeDestroy() {
+    window.removeEventListener('scroll', this.handleScroll, true);
+  },
 };
 </script>
 
