@@ -370,6 +370,7 @@
             :src="scope.row.mainImgUrl"
             :ref="'imgViewRef' + scope.$index"
             fit="fill"
+            referrerPolicy = "no-referrer"
             :preview-src-list="[scope.row.mainImgUrl]"
           />
           <p class="pd0-mg0">
@@ -651,7 +652,7 @@
             type="primary"
             :href="scope.row.productUrl1688"
             target="_blank"
-            >{{ scope.row.productUrl1688 }}</el-link
+            >1688链接</el-link
           >
         </template>
       </el-table-column>

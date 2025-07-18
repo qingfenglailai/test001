@@ -292,3 +292,15 @@ export function isQueryParamEmpty(queryParams, outParams) {
   // 如果所有值都满足空状态条件
   return true;
 }
+
+// 增加自定义的toFiexd方法, 解决精度问题
+if (!Number.prototype.myToFixed) {
+  Number.prototype.myToFixed = function (n) {
+    if (typeof n !== 'number' || n < 0) n = 0;
+    let num = Number(this);
+    if (isNaN(num)) return 'NaN';
+    let factor = Math.pow(10, n);
+    let result = Math.round(num * factor) / factor;
+    return result.toFixed(n);
+  }
+}

@@ -171,4 +171,72 @@ export function getStepCostApi(query) {
   });
 }
 
+/***
+ 计算最终附加重量
+ @location: location值
+ @weight: 重量值
+ ***/
+export function getFinallCecal(query) {
+  return request({
+    url: "/system/tpl/compute/finalWeight",
+    method: 'get',
+    params: query
+  });
+}
 
+/***
+ 报价单获取申报金额
+ @countryCodes: 国家编码
+ @currency:币种
+ @cusCode: 客户编码
+ @packageWeight: 包裹重量
+ @qtys:批次数量
+ ***/
+export function getDeclareAmountApi(data) {
+  return request({
+    url: "/admin/quotation/calcDeclaredPrice",
+    method: 'post',
+    data
+  });
+}
+
+/***
+ 获取根据发货方式获取对应数量的预估运费和汇率
+ @weight:实重：
+ @volume:抛重：
+ @countryCode国家：
+ @shipTplId
+ @currency 币种
+ @qtys:数量：[1,2,3,4],
+ @location:location值
+ ****/
+export function getCalcAllByShipMethods(data) {
+  return request({
+    url: "/system/shipTplV3/calcWithQty",
+    method: 'post',
+    data: data
+  });
+}
+
+/***
+ // 批量获取运费表格对应数量的预估运费和汇率
+ [
+ {
+ @countryCode: "AD",
+ @currency: "USD",
+ @weight: "0,
+ @volume: "0",
+ @qtys: [1],
+ @shipTplId: "123",
+ @location: "CN"
+ }
+   ...
+ ]
+ **/
+export function getCalcWithCountryQty(data) {
+  return request({
+    url: "/system/shipTplV3/calcWithCountryQty",
+    method: 'post',
+    data: data
+  });
+}

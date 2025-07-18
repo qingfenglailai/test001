@@ -645,7 +645,8 @@
       </el-table-column>
       <el-table-column label="最终重量(kg)" align="center" width="120" :key="columns[12].key" v-if="columns[12].visible">
         <template slot-scope="scope">
-          <el-input
+          <span>{{ scope.row.weightFinal }}</span>
+          <!-- <el-input
             style="width: 80px"
             type="number"
             class="no-spinner"
@@ -654,7 +655,7 @@
             v-model="scope.row.weightFinal"
             @change="edit(scope.row)"
           ></el-input>
-          <span v-else>{{ scope.row.weightFinal }}</span>
+          <span v-else>{{ scope.row.weightFinal }}</span> -->
         </template>
       </el-table-column>
       <el-table-column

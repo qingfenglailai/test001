@@ -22,6 +22,7 @@
         >
           {{ channel.smName }} --- {{ channel.smCode }}
           <span class="mgl-8" v-if="!channel.canReach">不可达</span>
+          <span class="feeclass-span">运费：{{ channel.fee }}</span>
         </el-radio>
       </el-radio-group>
     </div>
@@ -149,5 +150,8 @@ watch:{
 }
 .mgl-8{
   margin-left: 8px;
+}
+.feeclass-span{
+  float: right;margin-right: 8px;color: #cccccc;font-size: 13px;
 }
 </style>

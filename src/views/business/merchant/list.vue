@@ -27,6 +27,7 @@
     </el-form>
     <div style="margin: 0 0  16px 0;">
       <el-button type="primary" size="mini" @click="addMerchant">新增商户</el-button>
+      <el-button type="primary" size="mini" @click="syncJSTStore">同步聚水潭店铺</el-button>
     </div>
     <el-table v-loading="loading" :data="noticeList" @selection-change="handleSelectionChange" :row-class-name="rowActive">
       <el-table-column label="序号" type="index" show-overflow-tooltip width="50"/>
@@ -181,7 +182,7 @@
 </template>
 
 <script>
-import { listMerchant, getMerchant, activeMerchant, forbidMerchant, pushSet, emailSet,fulfillApi,downOrderApi,subOrderApi } from "@/api/business/merchant";
+import { listMerchant, getMerchant, activeMerchant, forbidMerchant, pushSet, emailSet,fulfillApi,downOrderApi,subOrderApi,syncJSTStoreApi } from "@/api/business/merchant";
 import { listByMerchantId } from "@/api/business/store";
 import newMerchantDialog from "./components/newMerchantDialog";
 
@@ -317,6 +318,13 @@ export default {
     },
     addMerchant(){
       this.newMerchantDialogData.show = true
+    },
+    // 同步聚水潭店铺
+    syncJSTStore(){
+      this.$message({type: 'success',message: '同步中，请稍后'})
+      syncJSTStoreApi().then(res=>{
+        this.$message({type: 'success',message: '同步成功'});
+      })
     },
     // 商户激活操作更新增加客户代码
     // confirmEnabelHandle(customEnabelFormRef) {
