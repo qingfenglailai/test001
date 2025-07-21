@@ -222,15 +222,15 @@
             </el-col>
             <el-col :span="24">
               <el-form-item label="款式代号" prop="styleCode">
-                <div style="display: flex">
-                  <span style="width: 12%">{{ formData.cusCode }}</span>
+                <div style="display: flex; width: 80%">
+                  <span style="min-width: 12%;margin-right: 5px;">{{ formData.cusCode }}</span>
                   <el-input
                     v-model="formData.styleCode"
                     size="small"
                     placeholder="请输入款式代号"
                     clearable
                     :readonly="isDisabled"
-                    style="width: 68%"
+                    style="flex: 1"
                   ></el-input>
                   <span
                     class="fitem-span"
@@ -755,7 +755,7 @@
                   :span-method="spanMethod"
                   :row-class-name="rowClassName"
                 >
-                  <el-table-column prop="countryCode" label="国家" width="100">
+                  <el-table-column prop="countryCode" label="国家" width="80">
                     <template slot-scope="scope">
                       <span>{{ scope.row.countryCode }}</span>
                       <!--- 支持分区 -->
@@ -780,7 +780,7 @@
                   <el-table-column
                     prop="shippingChannel"
                     label="发货方式"
-                    width="180"
+                    width="260"
                   >
                     <template slot-scope="scope">
                       <div class="display-flex fhbox-1">
@@ -2103,7 +2103,7 @@ export default {
 }
 .formcontbox {
   ::v-deep .el-form-item__content {
-    margin-left: 0 !important;
+    //margin-left: 0 !important;
   }
 }
 .width80 {
