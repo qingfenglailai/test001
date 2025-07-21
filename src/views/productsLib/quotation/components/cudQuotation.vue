@@ -1870,7 +1870,7 @@ export default {
           row.batches.forEach(batch=>{
             batch.shippingChannel = row.shippingChannel;
             //运费 = 对应数量的商品的运费模板预估运费*（1 + 运费利润率 %）/ 汇率
-            batch.shippingFee = (((result[batch.quantity].fee * 1) * (1 + Number(this.formData.shippingFeeProfitRate) / 100)) / (result[batch.quantity].exchangeRate / 100)).myToFixed(2);
+            batch.shippingFee = (((result[batch.quantity].fee * 1) * (1 + Number(this.formData.shippingFeeProfitRate) / 100)) / (result[batch.quantity].exchangeRate)).myToFixed(2);
 
             // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费
             // 获取当前数量下的产品费， 续件费
@@ -1928,7 +1928,7 @@ export default {
               if(qutObj && Object.getOwnPropertyNames(qutObj).length > 0){
                 row.batches.forEach(batch=>{
                   //运费 = 对应数量的商品的运费模板预估运费*（1 + 运费利润率 %）/ 汇率
-                  batch.shippingFee = (((qutObj[batch.quantity].fee * 1) * (1 + Number(this.formData.shippingFeeProfitRate) / 100)) / (qutObj[batch.quantity].exchangeRate / 100)).myToFixed(2);
+                  batch.shippingFee = (((qutObj[batch.quantity].fee * 1) * (1 + Number(this.formData.shippingFeeProfitRate) / 100)) / (qutObj[batch.quantity].exchangeRate)).myToFixed(2);
 
                   // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费
                   // 获取当前数量下的产品费， 续件费
