@@ -1831,14 +1831,17 @@ export default {
         const costItemList = this.costListByCountryWeight[row.countryCode] || [];
         let tplId = '';
         let isExit = false; // 如果勾选模板是不可达的运费默认 0 直接
+        let shipFeeCalc = 0; // 获取试算运费
         costItemList.forEach((e)=>{
           if(e.smCode === val && e.canReach){
             tplId = e.tplId;
+            shipFeeCalc = e.fee || 0;
             isExit = true;
           }
         })
         if(!isExit){
           row.batches.forEach(batch=>{
+            batch.shipFeeCalc = (shipFeeCalc * 1).myToFixed(2);
             batch.shippingChannel = row.shippingChannel;
             batch.shippingFee = 0;
             // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费
@@ -1868,6 +1871,7 @@ export default {
         getCalcAllByShipMethods(params).then(res=> {
           const result = res.data;
           row.batches.forEach(batch=>{
+            batch.shipFeeCalc = (shipFeeCalc * 1).myToFixed(2);
             batch.shippingChannel = row.shippingChannel;
             //运费 = 对应数量的商品的运费模板预估运费*（1 + 运费利润率 %）/ 汇率
             batch.shippingFee = (((result[batch.quantity].fee * 1) * (1 + Number(this.formData.shippingFeeProfitRate) / 100)) / (result[batch.quantity].exchangeRate)).myToFixed(2);
