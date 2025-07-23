@@ -20,10 +20,27 @@ export function saveOrderDataApi(data) {
   })
 }
 
-// 财务组确认
+// 财务组确认(单条)
 export function financeConfirmApi(query) {
   return request({
     url: '/system/operateRegistration/financeConfirm',
+    method: 'get',
+    params: query
+  })
+}
+// 财务组确认(多条)
+export function financeConfirmMulApi(data) {
+  return request({
+    url: '/system/operateRegistration/batchFinanceConfirm',
+    method: 'post',
+    data
+  })
+}
+
+// 检查一个月内的操作组已确认财务未确认的记录
+export function checkNotFinanceConfirmedMonthlyApi(query) {
+  return request({
+    url: '/system/operateRegistration/checkNotFinanceConfirmedMonthly',
     method: 'get',
     params: query
   })
