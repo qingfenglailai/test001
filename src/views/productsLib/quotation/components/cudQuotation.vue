@@ -752,7 +752,6 @@
                   ref="yfTableRef"
                   class="tftable-box"
                   :header-cell-style="setHeadCellStyle"
-                  :span-method="spanMethod"
                   :row-class-name="rowClassName"
                 >
                   <el-table-column prop="countryCode" label="国家" width="80">
@@ -936,7 +935,7 @@
 <script>
 import imgUpload from "@/components/ImgUpload/indexByCud.vue";
 import imgUpload2 from "@/components/ImgUpload/index.vue";
-import { listCountry, getCalcAllByCountry } from "@/api/product/country";
+import { listCountry, getCalcAllByCountry, getCountryPartition } from "@/api/product/country";
 import {
   getCustomerByCodeApi,
   getExchangeRateApi,
@@ -1157,14 +1156,16 @@ export default {
     back() {
       this.$router.push(
         {
-          path: '/productsLib/quotation'
+          path: '/productsLib/quotation',
+          query: {
+            t: new Date().getTime() // 添加时间戳参数，确保每次请求都是新的
+          }
         }
       )
     },
     save() {
-      // 筛除运费中的au，ca等国家行（标题行）
-      const bjyfNew = this.formData.bjyf.filter(e => !e.isTitle);
-      const listYf = this.setQuotationSpFeeToOld(bjyfNew);
+
+      const listYf = this.setQuotationSpFeeToOld(this.formData.bjyf);
       this.formData.quotationShippingFeesCommandList = listYf;
       this.loadings = true;
       if(this.formData.location === 'CN'){
@@ -1318,7 +1319,6 @@ export default {
              countryCode: item,
              shippingChannel: "",
              shippingTimeliness: "3-12 workdays",
-             isTitle: ["AU", "CA", "US", "AR"].includes(item) ? true : false,
              batches: []
            };
            // 插入对应数量
@@ -1347,47 +1347,41 @@ export default {
     // 指定国家表格行分区插入
     handleCountryPartition(row, rowIndex) {
       const partitionList = {};
-      if (this.costListByCountryWeight) {
-        for (let i in this.costListByCountryWeight) {
-          const items = this.costListByCountryWeight[i];
-          if (i.includes(row.countryCode) && i !== row.countryCode) {
-            partitionList[i] = {
+      const countryData = getCountryPartition();
+      for (let i in countryData){
+        const items = countryData[i];
+        if (i === row.countryCode) {
+          items.forEach((os=>{
+            partitionList[os] = {
               batches: [],
-              countryCode: i,
+              countryCode: os,
               shippingChannel: "",
               shippingTimeliness: "3-12 workdays",
-              otherListByCountry: items,
-              isTitle: ["AU", "CA", "US", "AR"].includes(i) ? true : false
             };
             for (let j = 0; j < this.formData.quantitys.length; j++) {
-              partitionList[i].batches.push(
+              partitionList[os].batches.push(
                 {
                   quantity: this.formData.quantitys[j],
                   declaredPrice: 0,
                   tax: 0,
                   shippingFee: 0,
                   totalFee: 0,
-                  countryCode: i,
+                  countryCode: os,
                   shippingChannel: "",
                   shippingTimeliness: "3-12 workdays"
                 }
               )
             }
-          }
+          }))
+        break;
         }
       }
       if (Object.getOwnPropertyNames(partitionList).length === 0) {
         this.$message.warning("当前国家下暂无分区");
         return;
       }
-      // 先删除当前行，再在rowIndex位置插入partitionList
-      // this.formData.bjyf.splice(rowIndex, 1);
-      this.formData.bjyf.splice(
-        rowIndex + 1,
-        0,
-        ...Object.values(partitionList)
-      );
-      // this.handleQuantityChange();
+      // 在当前行位置的下一行插入partitionList
+      this.formData.bjyf.splice(rowIndex + 1, 0, ...Object.values(partitionList));
     },
 
     // 推荐运费模板pover 打开时用
@@ -1407,18 +1401,7 @@ export default {
     handleDelTableRow(row, rowIndex) {
       this.formData.bjyf.splice(rowIndex, 1);
     },
-    // 运费表格合并-为了生成分区国家的分组表头
-    spanMethod({ row, column, rowIndex, columnIndex }) {
-      if (row.isTitle) {
-        const nums = this.$refs.yfTableRef.columns.length;
-        if (columnIndex === 0) {
-          return [1, nums];
-        } else {
-          // 其他列隐藏
-          return [0, 0];
-        }
-      }
-    },
+
     // Location 切换
     handleChangeLocation(val) {
       if(val === "US"){
@@ -1865,8 +1848,8 @@ export default {
         let params = {
           countryCode: row.countryCode, // 国家
           currency: this.formData.currency, // 币种
-          weight: this.formData.packageFinalWeight, // 包裹重量
-          volume: this.formData.volumeFinalWeight, // 包裹重量
+          weight: this.formData.packageWeight, // 包裹重量
+          volume: this.formData.volumeWeight, // 包裹重量
           qtys: this.formData.quantitys, // 数量
           shipTplId: tplId, // 运费模板id
           location: this.formData.location, // 仓库

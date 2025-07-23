@@ -1006,6 +1006,9 @@ export default {
     this.getShipMethodOptions();
     this.getDictData();
   },
+  activated() {
+    this.handleQuery();
+  },
   methods: {
     // 单元格合并
     arraySpanMethod(params, table) {
