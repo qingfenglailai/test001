@@ -2,7 +2,7 @@
   <div class="app-container">
     <div class="registbox">
       <div class="registbox-6">
-        <el-calendar v-model="caleOpDate">
+        <el-calendar v-model="caleOpDate" v-show="isTransLR">
           <template slot="dateCell" slot-scope="{ data }">
             <p class="calendar-day" @click="handleDateSelect(data)">
               <span :class="data.isSelected ? 'is-selected' : ''">{{
@@ -11,6 +11,10 @@
             </p>
           </template>
         </el-calendar>
+        <div class="trapezoid-icon trsbox-btn" @click="handleChangeLR">
+          <i class="trs-icon"
+             :class="isTransLR?'el-icon-arrow-left':'el-icon-arrow-right'"></i>
+        </div>
       </div>
       <div class="registbox-18">
         <!-- 查询表单 -->
@@ -368,13 +372,13 @@
                 </span>
             </template>
             <template slot-scope="{ row }">
-              <p class="pd0-mg0">
+              <p class="pd0-mg0" v-if="row.afterSaleNum && row.afterSaleNum > 0">
                 <el-link type="primary" @click="toOrderDetial(row)">
                   <span v-show="row.id">售后数:</span>
                   {{ row.afterSaleNum }}</el-link
                 >
               </p>
-              <p class="pd0-mg0">
+              <p class="pd0-mg0" v-if="row.bkdWaitingCreditOrderNum && row.bkdWaitingCreditOrderNum > 0">
                 <el-link type="primary" @click="toBkOrderDetial(row)">
                   <span v-show="row.id">不开单:</span>
                   {{ row.bkdWaitingCreditOrderNum }}</el-link
@@ -609,6 +613,7 @@ export default {
   props: {},
   data() {
     return {
+      isTransLR: true, // 是否日历伸缩
       caleOpDate: new Date(),
       isSeniorFlg: false, // 是否展开高级搜索
       total: 0,
@@ -1068,7 +1073,25 @@ export default {
         });
         // 点击下个月
       });
-    }
+    },
+    // 日历左右伸缩
+    handleChangeLR(){
+      this.isTransLR = !this.isTransLR;
+      let doms = document.getElementsByClassName('registbox-6');
+      let doms2 = document.getElementsByClassName('registbox-18');
+      switch (this.isTransLR) {
+        case true:
+          doms[0].style.width = '308px';
+          doms2[0].style.width = 'calc(100% - 308px)';
+          break;
+        case false: // 收缩
+          doms[0].style.width = '0px';
+          doms2[0].style.width = '100%';
+          break;
+        default:
+          return
+      }
+    },
   },
   mounted() {
     this.handleCureChange();
@@ -1113,6 +1136,7 @@ export default {
   display: flex;
   justify-content: space-between;
   .registbox-6 {
+    position: relative;
     width: 308px;
     ::v-deep .el-calendar__title {
       font-size: 14px !important;
@@ -1120,6 +1144,7 @@ export default {
     ::v-deep .el-calendar-table .el-calendar-day {
       height: 40px !important;
     }
+
   }
   .registbox-18 {
     width: calc(100% - 308px);
@@ -1160,5 +1185,34 @@ export default {
   font-size: 13px;
   color: #409eff;
   cursor: pointer;
+}
+
+.trsbox-btn{
+  position: absolute;
+  top: calc(50% - 30px);
+  right: -10px;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  .trs-icon{
+    color: #ffffff;
+    font-size: 22px;
+
+  }
+}
+.trapezoid-icon {
+  width: 16px;
+  height: 60px;
+  background: #cccccc;
+  border-top-right-radius: 12px;
+  border-bottom-right-radius: 12px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.trapezoid-icon:hover {
+  background: #66b1ff;
 }
 </style>

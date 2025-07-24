@@ -198,17 +198,19 @@ export default {
          let locationName = _this.fileInfo.location === 'CN'?'国内直发':'海外仓';
          // 1 先遍历每一行 以此得到所需表格数据
          let endRowNums = 0;
-         worksheet.eachRow({ includeEmpty: true }, function(row, rowNumber) {
-           try {
+         try {
+           worksheet.eachRow({ includeEmpty: true }, function(row, rowNumber) {
              row.values.forEach(e => {
                if (e === "This quotation is based on the basic packaging. If you change or upgrade the packaging, the cost needs to be updated." || e === "This quotation does not include remote area charges. Orders in remote areas are subject to additional charges.") {
-                 throw new Error("end");
+                 throw new Error(JSON.stringify({'end': rowNumber}));
                }
              });
-           } catch (e) {
-             endRowNums = rowNumber - 1;
-           }
-         });
+           })
+         }
+         catch(error){
+           const errObj = JSON.parse(error.message);
+           endRowNums = errObj.end - 1;
+         }
          // 所需数据的行区间
          let headData = worksheet.getRow(6).values.filter(e => {
            return e;
@@ -1323,17 +1325,19 @@ export default {
         let locationName = _this.fileInfo.location === 'CN'?'国内直发':'海外仓';
         // 1 先遍历每一行 以此得到所需表格数据
         let endRowNums = 0;
-        worksheet.eachRow({ includeEmpty: true }, function(row, rowNumber) {
-          try {
+        try {
+          worksheet.eachRow({ includeEmpty: true }, function(row, rowNumber) {
             row.values.forEach(e => {
               if (e === "This quotation is based on the basic packaging. If you change or upgrade the packaging, the cost needs to be updated." || e === "This quotation does not include remote area charges. Orders in remote areas are subject to additional charges.") {
-                throw new Error("end");
+                throw new Error(JSON.stringify({'end': rowNumber}));
               }
             });
-          } catch (e) {
-            endRowNums = rowNumber - 1;
-          }
-        });
+          })
+        }
+        catch(error){
+          const errObj = JSON.parse(error.message);
+          endRowNums = errObj.end - 1;
+        }
         // 所需数据的行区间
         let headData = worksheet.getRow(6).values.filter(e => {
           return e;

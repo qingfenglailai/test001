@@ -1,5 +1,6 @@
 <template>
   <div class="component-upload-image">
+
     <el-upload
       ref="imguploadRef"
       :action="uploadImgUrl"
@@ -47,7 +48,7 @@
       class="el-upload--picture-card"
     >
       <img class="thumb" :src="file.url" alt="" />
-      <div class="actions">
+      <div class="actions" v-if="!disabled">
         <i title="设为首图"  v-if="isSetFirst"
            @click="handleSetFirstImg(file, innerFileList)"
            class=" icon" :class="file.isFirest?'el-icon-star-on':'el-icon-star-off'"></i>
@@ -164,29 +165,28 @@ export default {
     },
 
     // 设为首图
-    handleSetFirstImg(item, list){
+    handleSetFirstImg(item, list) {
       let index2 = 0;
-    for(let i = 0;i < list.length; i++){
-      let obj = list[i];
-      if(item.url === obj.url){
-        item.isFirest = !item.isFirest;
-        index2 = i;
-        break;
+      for (let i = 0; i < list.length; i++) {
+        let obj = list[i];
+        if (item.url === obj.url) {
+          item.isFirest = !item.isFirest;
+          index2 = i;
+          break;
+        }
       }
-    }
-    list.forEach((e,i)=>{
-      if(i !== index2){
-        e.isFirest = false;
-      }
-    })
-
+      list.forEach((e, i) => {
+        if(i !== index2){
+          e.isFirest = false;
+        }
+      });
+      this.$forceUpdate();
     },
 
     handleUploadSuccess(res, file, fileList) {
       this.$emit(
         "change",
         fileList.map(v => {
-          console.log(v);
           if (v.response) {
             return v.response.data;
           } else {

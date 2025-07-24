@@ -46,7 +46,7 @@ export function cancelAfterSalesApi(ids) {
 // 售后单审核
 export function reviewAfterSalesApi(formData) {
   return request({
-    url: `/admin/afterSale/review/${formData.ids}`,
+    url: `/admin/afterSale/review`,
     method: 'post',
     data: formData,
     Headers: { 'Content-Type': 'application/x-www-form-urlencoded'}

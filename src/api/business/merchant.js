@@ -96,3 +96,11 @@ export function addMerchantApi(data) {
     data: data
   })
 }
+
+// 同步聚水潭店铺
+export function syncJSTStoreApi() {
+  return request({
+    url: '/admin/merchant/syncJuStore',
+    method: 'get'
+  })
+}
