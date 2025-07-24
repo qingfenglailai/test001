@@ -98,8 +98,8 @@
       </el-table-column>
     </el-table>
     <!-- 启动确认框 -->
-    <!-- <el-dialog 
-    :visible.sync="confirmEnabel" 
+    <!-- <el-dialog
+    :visible.sync="confirmEnabel"
     class="custom-dialog"
     @closed="handleClose"
     >
@@ -116,7 +116,7 @@
         <el-button size="small" type="primary" @click="confirmEnabelHandle('customEnabelFormRef')">确 定</el-button>
       </div>
     </el-dialog> -->
-    
+
 
     <pagination
       v-show="total>0"
