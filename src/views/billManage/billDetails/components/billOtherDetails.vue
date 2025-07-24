@@ -84,7 +84,7 @@
     <div style="margin: 0 0 10px 0;">
       <el-button type="primary" plain size="mini" @click="generateBill">生成账单</el-button>
       <el-button type="primary" plain size="mini" @click="generateBillNewData">获取最新账单数据</el-button>
-      <el-button type="primary" plain size="mini" @click="markInvalidHandle(multipleSelection)">标记无效</el-button>
+      <el-button type="primary" plain size="mini" @click="markInvalidHandle">标记无效</el-button>
       <el-button type="primary" plain size="mini" @click="exportBill">导出</el-button>
     </div>
     <!-- 列表切换 -->
@@ -200,7 +200,7 @@
 
 import { listUser } from "@/api/system/user";
 import { getCustomerList } from "@/api/system/customer";
-import { systemBalanceOtherPage, systemBalanceOtherCreateBill, cancelBillApi, activeBillApi, changeBillPriceApi, generalNewBillDataApi, exportDataApi } from "@/api/billManage/billBalanceOther";
+import { systemBalanceOtherPage, systemBalanceOtherCreateBill, cancelOrderGxApi, activeBillApi, changeBillPriceApi, generalNewBillDataGxApi, exportDataApi } from "@/api/billManage/billBalanceOther";
 import { row } from "mathjs";
 import dayjs from "dayjs";
 
@@ -288,6 +288,32 @@ export default {
     }
   },
   methods: {
+    checkValidAction() {
+      // 1. 检查勾选
+      const hasSelection = this.multipleSelection && this.multipleSelection.length > 0;
+      // 2. 检查检索条件（排除分页相关）
+      const excludeKeys = ['current', 'size', 'page', 'limit', 'noType', 'otTimeType'];
+      const params = this.searchParams;
+      let hasQuery = false;
+      for (let key in params) {
+        if (excludeKeys.includes(key)) continue;
+        const val = params[key];
+        if (Array.isArray(val) && val.length > 0) {
+          hasQuery = true; break;
+        }
+        if (typeof val === 'string' && val.trim() !== '') {
+          hasQuery = true; break;
+        }
+        if (val !== null && val !== undefined && val !== '' && !Array.isArray(val)) {
+          hasQuery = true; break;
+        }
+      }
+      // 优先用检索条件
+      if (hasQuery) return { valid: true, useSelection: false };
+      if (hasSelection) return { valid: true, useSelection: true };
+      return { valid: false };
+    },
+
     handleCommand(command,p1){
         this.labelObj[p1] = command.label
         this.searchParams[p1] = command.value
@@ -382,20 +408,21 @@ export default {
         current: page,
         size
       };
-      var str = '';
-      if (this.multipleSelection.length == 0) {
-        str = '当前将按照搜索条件生成账单，是否确认？'
-        var dt = this.filterSearchParams(this.searchParams)
-        console.log(dt)
-        if(JSON.stringify(dt) == '{}'){
-          this.$message.warning('请填写搜索条件')
-          return;
-        }
-      } else {
-        str = '当前将按照所选订单生成账单，是否确认？'
-        var ids = this.multipleSelection;
-        data.ids = ids.split(',')
+      const check = this.checkValidAction();
+      if (!check.valid) {
+        this.$message.warning('请先填写检索条件或勾选数据');
+        return;
       }
+      let str = '';
+      let ids = [];
+      if (check.useSelection) {
+        str = '当前将按照所选订单生成账单，是否确认？';
+        ids = this.multipleSelection;
+        data.ids = ids.split(',');
+      } else {
+        str = '当前将按照搜索条件生成账单，是否确认？';
+      }
+
       var that = this
       this.$confirm(str, {
         confirmButtonText: "确定",
@@ -410,26 +437,35 @@ export default {
           });
           that.search();
         }).finally(()=>{
-          this.tableLoading = false;
+          that.tableLoading = false;
         })
       });
     },
     generateBillNewData() {
-      if (this.multipleSelection.length == 0) {
-        this.$message.warning('请选择要操作的订单')
+      const check = this.checkValidAction();
+      if (!check.valid) {
+        this.$message.warning('请先填写检索条件或勾选数据');
         return;
       }
-      var ids = this.multipleSelection;
-      console.log(ids)
-      var target = JSON.stringify(ids.split(','))
+      let str = '';
+      const data = { ...this.searchParams };
+      let ids = [];
+      if (check.useSelection) {
+        str = '当前将按照所选订单获取最新账单数据，是否确认？';
+         ids = this.multipleSelection;
+        data.ids = ids.split(',');
+      } else {
+        str = '当前将按照搜索条件获取最新账单数据，是否确认？';
+      }
+
       var that = this
-      this.$confirm('是否确认获取最新账单数据？', {
+      this.$confirm(str, {
         confirmButtonText: "确定",
         cancelButtonText: "取消",
         type: "warning"
       }).then(function () {
         that.tableLoading = true;
-        generalNewBillDataApi(target).then(resp => {
+        generalNewBillDataGxApi(data).then(resp => {
           that.$message({
             type: "success",
             message: resp.msg
@@ -516,43 +552,56 @@ export default {
       const data = {
         ...this.searchParams
       };
-      var str = '';
-      if (this.multipleSelection.length == 0) {
-        str = '当前将按照搜索条件导出账单，是否确认？'
-      } else {
-        str = '当前将按照所选订单导出账单，是否确认？'
-        var ids = this.multipleSelection;
-        var target = ids.split(',')
-        data.ids = target;
+      const check = this.checkValidAction();
+      if (!check.valid) {
+        this.$message.warning('请先填写检索条件或勾选数据');
+        return;
       }
-      if (this.multipleSelection.length == 0) {
-        this.$message.warning('请选择要导出的账单')
+      let str = '';
+      let ids = [];
+      if (check.useSelection) {
+        str = '当前将按照所选订单导出数据，是否确认？';
+        ids = this.multipleSelection;
+        data.ids = ids.split(',');
       } else {
+        str = '当前将按照搜索条件导出数据，是否确认？';
+      }
+
+
+      const that = this
+      that.$confirm(str, {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      }).then(function () {
+        exportDataApi(data).then(res => {
+          that.exportFile(res, '账单明细-其他.xlsx', 'application/vnd.ms-excel')
+        })
+      })
+    },
+    markInvalidHandle(){
+      const check = this.checkValidAction();
+      if (!check.valid) {
+        this.$message.warning('请先填写检索条件或勾选数据');
+        return;
+      }
+      let str = '';
+      const data = { ...this.searchParams };
+      let ids = [];
+      if (check.useSelection) {
+        str = '当前将按照所选订单标记无效，是否确认？';
+        ids = this.multipleSelection;
+        data.ids = ids.split(',');
+      } else {
+        str = '当前将按照搜索条件将订单标记无效，是否确认？';
+      }
         const that = this
         that.$confirm(str, {
           confirmButtonText: "确定",
           cancelButtonText: "取消",
           type: "warning"
-        }).then(function () {
-          exportDataApi(data).then(res => {
-            that.exportFile(res, '账单明细-其他.xlsx', 'application/vnd.ms-excel')
-          })
-        })
-      }
-    },
-    markInvalidHandle(data){
-        if(data.length == 0 || !data){
-          this.$message.warning('请选择要标记无效的订单')
-          return
-        }
-        var target = JSON.stringify(data.split(','))
-        const that = this
-        that.$confirm('是否确认将所选结算订单标记无效?', {
-          confirmButtonText: "确定",
-          cancelButtonText: "取消",
-          type: "warning"
         }) .then(function() {
-          cancelBillApi(target).then(res => {
+          cancelOrderGxApi(data).then(res => {
             that.$message.success('订单标记无效成功！')
             that.search()
           })

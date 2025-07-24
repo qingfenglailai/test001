@@ -25,6 +25,24 @@ export function generalNewBillDataApi(data) {
     timeout: 600000
   });
 }
+// 生成最新账单-GX
+export function generalNewBillDataGxApi(data) {
+  return request({
+    url: "system/billBalanceOther/other/generalNewBillData",
+    method: "post",
+    data,
+    timeout: 600000
+  });
+}
+// 其他取消订单-GX
+export function cancelOrderGxApi(data) {
+  return request({
+    url: "system/billBalanceOther/other/cancelBill",
+    method: "post",
+    data
+  });
+}
+
 
 export function changeBillPriceApi(data) {
   return request({
