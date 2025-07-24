@@ -1006,6 +1006,9 @@ export default {
     this.getShipMethodOptions();
     this.getDictData();
   },
+  activated() {
+    this.handleQuery();
+  },
   methods: {
     // 单元格合并
     arraySpanMethod(params, table) {
@@ -1199,11 +1202,11 @@ export default {
       });
     },
     // 多张图片合成
-    getImgs(list, row) {
+    getImgs(list, row, targetProperty = 'productUrlPlate') {
       let _this = this;
       if (list.length === 0) {
         row.imgLen = 0;
-        row.productUrlPlate = "";
+        row[targetProperty] = "";
         return;
       }
       let imageUrls = list;
@@ -1220,12 +1223,12 @@ export default {
           loadedCount++;
           if (loadedCount === list.length) {
             // 所有图片加载完成后，合成图片
-            await _this.combineImages(images, row);
+            await _this.combineImages(images, row, targetProperty);
           }
         };
       });
     },
-    combineImages(images, row) {
+    combineImages(images, row, targetProperty = 'productUrlPlate') {
       let _this = this;
       // 创建一个 canvas 元素 默认一列3个 行数自动判定
       let len = images.length;
@@ -1270,9 +1273,13 @@ export default {
       const combinedImageUrl = canvas.toDataURL("image/png");
 
       // 输出合成后的图片地址
-      row.productUrlPlate = combinedImageUrl;
+      row[targetProperty] = combinedImageUrl;
       // 图片高度保存 用于导出pdf使用
-      row.imgHeight = canvas.height;
+      if (targetProperty === 'productUrlPlate') {
+        row.imgHeight = canvas.height;
+      } else if (targetProperty === 'moreDetailUrlPlate') {
+        row.moreDetailImgHeight = canvas.height;
+      }
     },
     // 检查图片是否加载成功
     checkImage(url) {
@@ -1868,6 +1875,45 @@ export default {
               );
               row.productUrlPlate = arr2.join(",");
               prevRow.productUrlPlate = arr2.join(",");
+
+              // 合并 moreDetail 字段（如果内容为图片，去重合并）
+              let isImg = url => /\.(jpg|jpeg|png|gif|webp|svg|bmp|ico)(\?.*)?$/i.test(url);
+              let prevDetailList = prevRow.moreDetail
+                ? prevRow.moreDetail.split(";")
+                : [];
+              let rowDetailList = row.moreDetail
+                ? row.moreDetail.split(";")
+                : [];
+              // 判断是否都是图片
+              let allImg = prevDetailList.concat(rowDetailList).every(url => isImg(url));
+              if (allImg) {
+                let merged = rowDetailList.concat(prevDetailList);
+                let unique = merged.filter(
+                  (item, idx) => merged.indexOf(item) === idx
+                );
+                row.moreDetail = unique.join(",");
+                prevRow.moreDetail = unique.join(",");
+              }
+
+            }
+          }
+        }
+        // 当 listArr 只有一条时，处理 moreDetail
+        if (listArr.length === 1) {
+          let singleRow = listArr[0];
+          if (singleRow.moreDetail) {
+            // 判断 moreDetail 是否为图片URL格式
+            const isImageUrl = /\.(jpg|jpeg|png|gif|webp|svg|bmp|ico)(\?.*)?$/i.test(singleRow.moreDetail);
+            if (isImageUrl) {
+              // 如果是图片，检查是否包含多个图片（用;分隔）
+              if (singleRow.moreDetail.includes(';')) {
+                // 多个图片用;分隔，需要处理成数组格式
+                let moreDetailList = singleRow.moreDetail.split(';');
+                // 过滤空值
+                moreDetailList = moreDetailList.filter(url => url && url.trim() !== '');
+                // 重新组合，保持;分隔符
+                singleRow.moreDetail = moreDetailList.join(',');
+              }
             }
           }
         }
@@ -1911,6 +1957,50 @@ export default {
           const imgPcList = validUrls.filter(item => item);
           // 获取图片数据
           await _this.getImgs(imgPcList, e);
+
+          // 处理 moreDetail 图片（如果存在且为图片格式）
+          if (e.moreDetail) {
+            // 判断 moreDetail 是否为图片URL格式
+            const isImageUrl = /\.(jpg|jpeg|png|gif|webp|svg|bmp|ico)(\?.*)?$/i.test(e.moreDetail);
+            if (isImageUrl) {
+              let moreDetailList = e.moreDetail.split(",");
+              for (let i = 0; i < moreDetailList.length; i++) {
+                const url = moreDetailList[i];
+                if (url && url.includes("/noimg")) {
+                  moreDetailList[i] = "";
+                }
+                const containsAny = proxyList.some(item => url.includes(item));
+                if (url.indexOf("?") === -1) {
+                  if (containsAny) {
+                    moreDetailList[i] = url ? url + "?width=300&height=300" : "";
+                  } else {
+                    moreDetailList[i] = url
+                      ? url + "?x-oss-process=image/resize,m_pad,w_300,h_300"
+                      : "";
+                  }
+                } else {
+                  if (containsAny) {
+                    moreDetailList[i] = url
+                      ? url.split("?")[0] + "?width=300&height=300"
+                      : "";
+                  } else {
+                    moreDetailList[i] = url
+                      ? url.split("?")[0] +
+                      "?x-oss-process=image/resize,m_pad,w_300,h_300"
+                      : "";
+                  }
+                }
+              }
+              moreDetailList = moreDetailList.filter(url => url);
+              e.moreDetail = moreDetailList.join(";");
+              let moreDetailList2 = e.moreDetail.split(";");
+              const validMoreDetailUrls = await Promise.all(
+                moreDetailList2.map(url => _this.checkImage(url))
+              );
+              const validMoreDetailList = validMoreDetailUrls.filter(item => item);
+              await _this.getImgs(validMoreDetailList, e, 'moreDetail');
+            }
+          }
           // 返回处理后的对象
           return e;
         });
@@ -2177,6 +2267,19 @@ processMerge(tableData, mergeColumns) {
               rowSpan: mergeGroup.span,
               width: 25,
               height: packingImgHeight,
+              style: "tableCell",
+              marginTop: marginTop
+            });
+          } else if (col === "moreDetail" && row[col]) {
+            // 包装方法图片单元格 - 也要计算marginTop
+            const currentImgHeight = imgHeight;
+            const marginTop = Math.max(0, (maxHeight - currentImgHeight) / 2);
+
+            newRow.push({
+              image: row[col],
+              rowSpan: mergeGroup.span,
+              width: 25,
+              height: currentImgHeight,
               style: "tableCell",
               marginTop: marginTop
             });

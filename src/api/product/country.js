@@ -16,3 +16,21 @@ export function getCalcAllByCountry(data) {
     data
   })
 }
+
+// 国家分区
+/****
+ AU、CA、US、AR
+ AU：AU1、AU2、AU3、AU4
+ CA:CA1、CA2、CA3
+ US:US1--US9
+ AR:AR1、AR2、AR3、AR4
+ ***/
+const countryPartition = {
+  AU: ['AU1', 'AU2', 'AU3', 'AU4'],
+  CA: ['CA1', 'CA2', 'CA3'],
+  US: ['US1', 'US2', 'US3', 'US4', 'US5', 'US6', 'US7', 'US8', 'US9'],
+  AR: ['AR1', 'AR2', 'AR3', 'AR4']
+}
+export function getCountryPartition() {
+  return countryPartition
+}
