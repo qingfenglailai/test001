@@ -216,6 +216,7 @@
           type="primary"
           plain
           size="mini"
+          v-hasPermi="['quotation:manage:add']"
           @click="handleTableOperate('add','')"
           >新增报价单</el-button
         >
@@ -224,6 +225,7 @@
           plain
           size="mini"
           @click="handleButtonByType('1')"
+          v-hasPermi="['quotation:manage:import']"
           >导入更新报价</el-button
         >
         <el-button
@@ -231,6 +233,7 @@
           plain
           :loading="bgLoading1"
           size="mini"
+          v-hasPermi="['quotation:manage:output']"
           @click="handleButtonByType('2')"
           >导出报价</el-button
         >
@@ -239,6 +242,7 @@
           plain
           size="mini"
           :loading="bgLoading2"
+          v-hasPermi="['quotation:manage:outpeo']"
           @click="handleButtonByType('3')"
           >导出客户报价</el-button
         >
@@ -246,6 +250,7 @@
           type="primary"
           plain
           size="mini"
+          v-hasPermi="['quotation:manage:delete']"
           @click="handleButtonByType('4')"
           >删除报价</el-button
         >
@@ -253,6 +258,7 @@
           type="primary"
           plain
           size="mini"
+          v-hasPermi="['quotation:manage:tobs']"
           @click="handleButtonByType('5')"
           >推送给BS确认</el-button
         >
@@ -260,6 +266,7 @@
           type="primary"
           plain
           size="mini"
+          v-hasPermi="['quotation:manage:batmod']"
           @click="handleButtonByType('6')"
           >批量修改</el-button
         >
@@ -708,18 +715,21 @@
           <el-button
             size="mini"
             type="text"
+            v-hasPermi="['quotation:manage:edit']"
             @click="handleTableOperate('edit', scope.row)"
             >编辑</el-button
           >
           <el-button
             size="mini"
             type="text"
+            v-hasPermi="['quotation:manage:copy']"
             @click="handleTableOperate('copy', scope.row)"
             >复制</el-button
           >
           <el-button
             size="mini"
             type="text"
+            v-hasPermi="['quotation:manage:detail']"
             @click="handleTableOperate('detail', scope.row)"
             >详情</el-button
           >

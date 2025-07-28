@@ -65,6 +65,9 @@ const user = {
                 }
               })
             }
+            if(res.permissions && typeof res.permissions === 'string'){
+              res.permissions = res.permissions === '*.*.*'?['*:*:*']:[res.permissions];
+            }
             commit('SET_PERMISSIONS', res.permissions || ['*:*:*'])
           } else {
             commit('SET_ROLES', ['ROLE_DEFAULT'])
