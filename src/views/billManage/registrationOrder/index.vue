@@ -978,10 +978,9 @@ export default {
     },
     // 订单编辑确认
     saveWaitBillOrder(data) {
-      console.log(data, "提交的订单");
       // this.orderNos = data.replace(/[，\n]/g, ",").split(",");
       this.orderNos = [
-        ...new Set(data.replace(/[，\n]/g, ",").split(","))
+        ...new Set(data.replace(/[，\n]/g, ",").split(",").filter(e=> e))
       ].join(",");
       this.rowData.orders = this.orderNos;
       this.$message.warning("订单提交需要些时间，耐心等待");
