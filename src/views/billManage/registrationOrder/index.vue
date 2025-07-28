@@ -12,8 +12,10 @@
           </template>
         </el-calendar>
         <div class="trapezoid-icon trsbox-btn" @click="handleChangeLR">
-          <i class="trs-icon"
-             :class="isTransLR?'el-icon-arrow-left':'el-icon-arrow-right'"></i>
+          <i
+            class="trs-icon"
+            :class="isTransLR ? 'el-icon-arrow-left' : 'el-icon-arrow-right'"
+          ></i>
         </div>
       </div>
       <div class="registbox-18">
@@ -328,7 +330,10 @@
                 <span style="display: inline-block; min-width: 90px"
                   >订单数: {{ row.orderNum }}
                 </span>
-                <span v-if="isButtonFlg" style="display: inline-block;width: 40px;">
+                <span
+                  v-if="isButtonFlg"
+                  style="display: inline-block; width: 40px"
+                >
                   <i
                     style="margin: 0 6px; cursor: pointer; color: #409eff"
                     class="el-icon-edit-outline"
@@ -362,23 +367,33 @@
             :show-overflow-tooltip="true"
           >
             <template #header>
-              <span class="tablehead-tit">其他账单
-                   <el-tooltip
-                     class="item"
-                     effect="dark">
-                     <div slot="content"> 售后数：操作组确认时，当前客户待审核且有物流单号的售后条数<br/>不开单数：操作组确认时，当前客户待入账的不开单条数</div>
-                           <i class="el-icon-question tablehead-tit-icon"></i>
-                    </el-tooltip>
-                </span>
+              <span class="tablehead-tit"
+                >其他账单
+                <el-tooltip class="item" effect="dark">
+                  <div slot="content">
+                    售后数：操作组确认时，当前客户待审核且有物流单号的售后条数<br />不开单数：操作组确认时，当前客户待入账的不开单条数
+                  </div>
+                  <i class="el-icon-question tablehead-tit-icon"></i>
+                </el-tooltip>
+              </span>
             </template>
             <template slot-scope="{ row }">
-              <p class="pd0-mg0" v-if="row.afterSaleNum && row.afterSaleNum > 0">
+              <p
+                class="pd0-mg0"
+                v-if="row.afterSaleNum && row.afterSaleNum > 0"
+              >
                 <el-link type="primary" @click="toOrderDetial(row)">
                   <span v-show="row.id">售后数:</span>
                   {{ row.afterSaleNum }}</el-link
                 >
               </p>
-              <p class="pd0-mg0" v-if="row.bkdWaitingCreditOrderNum && row.bkdWaitingCreditOrderNum > 0">
+              <p
+                class="pd0-mg0"
+                v-if="
+                  row.bkdWaitingCreditOrderNum &&
+                  row.bkdWaitingCreditOrderNum > 0
+                "
+              >
                 <el-link type="primary" @click="toBkOrderDetial(row)">
                   <span v-show="row.id">不开单:</span>
                   {{ row.bkdWaitingCreditOrderNum }}</el-link
@@ -588,6 +603,15 @@
       :show.sync="waitBillOrderDialogData.show"
       @save="saveWaitBillOrder"
     ></MulSearchDialog>
+    <!-- 财务确认弹窗 -->
+    <FinanceConfirmDialog
+      :visible.sync="financeConfirmDialog.visible"
+      :current-row="financeConfirmDialog.currentRow"
+      :unconfirmed-data="financeConfirmDialog.unconfirmedData"
+      @confirm-current="handleConfirmCurrent"
+      @confirm-all="handleConfirmAll"
+      @close="handleConfirmCancel"
+    />
   </div>
 </template>
 
@@ -604,12 +628,13 @@ import {
 } from "@/api/registration/registrationOrder";
 import moment from "moment";
 import MulSearchDialog from "@/views/billManage/billDetails/components/mulSearchDialog.vue";
+import FinanceConfirmDialog from "./components/FinanceConfirmDialog.vue"; // 财务确认查询弹窗
 import editableCell from "@/components/PageComponents/editableCell.vue";
 import store from "@/store";
 import { listUser } from "@/api/system/user";
 export default {
   name: "Registration",
-  components: { MulSearchDialog, editableCell },
+  components: { MulSearchDialog, editableCell, FinanceConfirmDialog },
   props: {},
   data() {
     return {
@@ -653,7 +678,14 @@ export default {
       rowData: {},
       isCalendarVisible: true,
       afterSaleOrders: "",
-      sumSaleNum: 0 // 出账总量
+      sumSaleNum: 0, // 出账总量
+      // 财务确认弹窗数据
+      financeConfirmDialog: {
+        visible: false,
+        currentRow: {},
+        unconfirmedData: [],
+      },
+      iding: '', // 原始id
     };
   },
   computed: {
@@ -806,20 +838,72 @@ export default {
                 this.$message.success("订单确认已取消");
                 this.getList();
               }
-              return
+              return;
           }
-
         });
       }
     },
     // 財務确认
-    accountConfirmHandle(data) {
+    // accountConfirmHandle(data) {
+    //   const params = {
+    //     id: data.id,
+    //     financeConfirmFlag: data.financeConfirmFlag,
+    //     afterSaleNum: data.orderNum
+    //   };
+    //   financeConfirmApi(params).then(res => {
+    //     const result = res.data; //null:成功，1:已被操作，2:订单数已更新
+    //     switch (result.type) {
+    //       case 1:
+    //         this.$message.warning("订单状态已经更新，请重新查询列表数据");
+    //         break;
+    //       case 2:
+    //         this.$message.warning("订单数有更新，请重新查询列表数据");
+    //         break;
+    //       default:
+    //         if (data.financeConfirmFlag) {
+    //           this.$message.success("财务已确认");
+    //         } else {
+    //           this.$message.success("财务确认已取消");
+    //         }
+    //         this.getList();
+    //         return
+    //     }
+
+    //   });
+    // },
+    // ---------------------------财务确认新逻辑--------------------------------------
+    async accountConfirmHandle(data) {
+      this.iding  = data.id; // 存下操作id
+      if (!data.financeConfirmFlag) {
+        this.executeFinanceConfirm(data);
+        return;
+      }
+      const checkResult = await checkNotFinanceConfirmedMonthlyApi({
+        cusCode: data.cusCode,
+        id: data.id
+      });
+      const unconfirmedData = checkResult.data || [];
+      if (unconfirmedData.length > 0) {
+        this.showFinanceConfirmDialog(data, unconfirmedData);
+      } else {
+        this.executeFinanceConfirm(data);
+      }
+    },
+    // 显示财务确认弹窗并赋值
+    showFinanceConfirmDialog(currentRow, unconfirmedData) {
+      this.financeConfirmDialog.currentRow = currentRow;
+      this.financeConfirmDialog.unconfirmedData = unconfirmedData;
+      this.financeConfirmDialog.visible = true;
+    },
+    // 执行财务确认（单条确认）
+    async executeFinanceConfirm(data) {
       const params = {
         id: data.id,
         financeConfirmFlag: data.financeConfirmFlag,
         afterSaleNum: data.orderNum
       };
-      financeConfirmApi(params).then(res => {
+      try {
+        const res = await financeConfirmApi(params);
         const result = res.data; //null:成功，1:已被操作，2:订单数已更新
         switch (result.type) {
           case 1:
@@ -835,11 +919,52 @@ export default {
               this.$message.success("财务确认已取消");
             }
             this.getList();
-            return
+            return;
         }
-
-      });
+      } catch (error) {
+        console.error("财务确认失败:", error);
+        this.$message.error("财务确认失败，请重试");
+        throw error;
+      }
     },
+    // 仅确认当前 - 调用单条确认接口
+    async handleConfirmCurrent(data) {
+      try {
+        await this.executeFinanceConfirm(data);
+        this.financeConfirmDialog.visible = false;
+      } catch (error) {
+        console.error("确认失败:", error);
+      }
+    },
+    // 全部确认 - 调用批量确认接口
+    async handleConfirmAll({ currentRow, unconfirmedData }) {
+      try {
+        const confirmParams = {
+          ids: [currentRow.id, ...unconfirmedData.map(item => item.id)], // 当前记录ID + 未确认记录ID数组
+          financeConfirmFlag: true,
+          afterSaleNum: currentRow.orderNum
+        };
+        // 调用批量确认接口
+        await financeConfirmMulApi(confirmParams);
+        this.$message.success("批量确认成功");
+        this.financeConfirmDialog.visible = false;
+        this.getList();
+      } catch (error) {
+        console.error("批量确认失败:", error);
+        this.$message.error("批量确认失败，请重试");
+      }
+    },
+    // 取消确认 - 直接关闭弹窗，不做任何处理
+    handleConfirmCancel() {
+      this.financeConfirmDialog.visible = false;
+      const item = this.tableData.find(item => item.id === this.iding);
+      if (item) {
+          item.financeConfirmFlag = !item.financeConfirmFlag;
+      }
+    },
+
+    // -------------------------------------------------------------------------
+
     editOrder(data) {
       this.waitBillOrderDialogData.show = true;
       if ("id" in data) {
@@ -921,13 +1046,13 @@ export default {
         query: {
           // afterSaleOrders: this.afterSaleOrders,
           cusId: data.cusId,
-          hasNewTrack: '1', //新物流单号是否存在，默认是
-          status: '2' // 待审核
+          hasNewTrack: "1", //新物流单号是否存在，默认是
+          status: "2" // 待审核
         }
       });
     },
     // 不开单跳转
-    toBkOrderDetial(data){
+    toBkOrderDetial(data) {
       if (data.bkdWaitingCreditOrderNum === 0) {
         return this.$message.warning("该订单暂无不开单");
       }
@@ -938,7 +1063,7 @@ export default {
         path: "/Bill/noBillingFee",
         query: {
           cusId: data.cusId,
-          costStatus: 0,
+          costStatus: 0
         }
       });
     },
@@ -1074,23 +1199,23 @@ export default {
       });
     },
     // 日历左右伸缩
-    handleChangeLR(){
+    handleChangeLR() {
       this.isTransLR = !this.isTransLR;
-      let doms = document.getElementsByClassName('registbox-6');
-      let doms2 = document.getElementsByClassName('registbox-18');
+      let doms = document.getElementsByClassName("registbox-6");
+      let doms2 = document.getElementsByClassName("registbox-18");
       switch (this.isTransLR) {
         case true:
-          doms[0].style.width = '308px';
-          doms2[0].style.width = 'calc(100% - 308px)';
+          doms[0].style.width = "308px";
+          doms2[0].style.width = "calc(100% - 308px)";
           break;
         case false: // 收缩
-          doms[0].style.width = '0px';
-          doms2[0].style.width = '100%';
+          doms[0].style.width = "0px";
+          doms2[0].style.width = "100%";
           break;
         default:
-          return
+          return;
       }
-    },
+    }
   },
   mounted() {
     this.handleCureChange();
@@ -1149,7 +1274,6 @@ export default {
     td{
       position: relative;
     }
-
   }
   .registbox-18 {
     width: calc(100% - 308px);
@@ -1173,8 +1297,8 @@ export default {
     margin-bottom: 5px !important;
   }
 }
-.tablehead-tit{
-  .tablehead-tit-icon{
+.tablehead-tit {
+  .tablehead-tit-icon {
     cursor: pointer;
   }
 }
@@ -1192,7 +1316,7 @@ export default {
   cursor: pointer;
 }
 
-.trsbox-btn{
+.trsbox-btn {
   position: absolute;
   top: calc(50% - 30px);
   right: -10px;
@@ -1202,10 +1326,9 @@ export default {
   justify-content: center;
   cursor: pointer;
 
-  .trs-icon{
+  .trs-icon {
     color: #ffffff;
     font-size: 22px;
-
   }
 }
 .trapezoid-icon {
