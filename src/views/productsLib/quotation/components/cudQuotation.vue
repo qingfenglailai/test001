@@ -1002,7 +1002,7 @@ export default {
         subject: "", // 英文标题
         images: [], // 产品图片
         sizeImgUrls: [], // 产品尺码
-        productAttr: ["普货"], // 产品属性
+        productAttr: ["Common"], // 产品属性
         packingMethod: "opp", // 打包方式
         multiAttr: "", // 多属性
         quantitys: [1], // 报价数量

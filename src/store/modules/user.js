@@ -58,7 +58,14 @@ const user = {
           const avatar = user.avatar == "" ? require("@/assets/images/profile.jpg") : ((user.avatar.includes('http') || user.avatar.includes('https'))?user.avatar:process.env.VUE_APP_BASE_API + user.avatar);
           if (res.roles && res.roles.length > 0) { // 验证返回的roles是否是一个非空数组
             commit('SET_ROLES', res.roles)
-            commit('SET_PERMISSIONS', [res.permissions === '*.*.*'?'*:*:*':res.permissions])
+            if(res.permissions && Array.isArray(res.permissions)){
+              res.permissions.forEach((e,i)=>{
+                if(e === '*.*.*'){
+                  res.permissions[i] =  '*:*:*';
+                }
+              })
+            }
+            commit('SET_PERMISSIONS', res.permissions || ['*:*:*'])
           } else {
             commit('SET_ROLES', ['ROLE_DEFAULT'])
           }

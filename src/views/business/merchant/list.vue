@@ -27,7 +27,7 @@
     </el-form>
     <div style="margin: 0 0  16px 0;">
       <el-button type="primary" size="mini" @click="addMerchant">新增商户</el-button>
-      <el-button type="primary" size="mini" @click="syncJSTStore">同步聚水潭店铺</el-button>
+<!--      <el-button type="primary" size="mini" @click="syncJSTStore">同步聚水潭店铺</el-button>-->
     </div>
     <el-table v-loading="loading" :data="noticeList" @selection-change="handleSelectionChange" :row-class-name="rowActive">
       <el-table-column label="序号" type="index" show-overflow-tooltip width="50"/>
@@ -98,8 +98,8 @@
       </el-table-column>
     </el-table>
     <!-- 启动确认框 -->
-    <!-- <el-dialog 
-    :visible.sync="confirmEnabel" 
+    <!-- <el-dialog
+    :visible.sync="confirmEnabel"
     class="custom-dialog"
     @closed="handleClose"
     >
@@ -116,7 +116,7 @@
         <el-button size="small" type="primary" @click="confirmEnabelHandle('customEnabelFormRef')">确 定</el-button>
       </div>
     </el-dialog> -->
-    
+
 
     <pagination
       v-show="total>0"
