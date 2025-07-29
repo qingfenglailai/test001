@@ -1827,6 +1827,7 @@ export default {
         if(!isExit){
           row.batches.forEach(batch=>{
             batch.shipTplId = tplId;
+            batch.shippingFeeExchangeRate = this.formData.exchangeRMBRate || 0; // 汇率
             batch.shippingFeeOriginal = (shippingFeeOriginal * 1).myToFixed(2);
             batch.shippingChannel = row.shippingChannel;
             batch.shippingFee = 0;
@@ -1858,6 +1859,7 @@ export default {
           const result = res.data;
           row.batches.forEach(batch=>{
             batch.shipTplId = tplId;
+            batch.shippingFeeExchangeRate = result[batch.quantity].exchangeRate; // 汇率
             batch.shippingFeeOriginal = (shippingFeeOriginal * 1).myToFixed(2);
             batch.shippingChannel = row.shippingChannel;
             //运费 = 对应数量的商品的运费模板预估运费*（1 + 运费利润率 %）/ 汇率
