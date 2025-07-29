@@ -99,7 +99,7 @@ export default {
 };
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .calendar-day {
   display: flex;
   justify-content: center;
@@ -139,4 +139,5 @@ export default {
     width: calc(100% - 308px);
   }
 }
+
 </style>
