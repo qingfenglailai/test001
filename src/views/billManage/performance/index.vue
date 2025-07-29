@@ -163,6 +163,17 @@
             >
           </el-form-item>
         </el-form>
+        <div style="margin-top: 20px;">
+          <el-button  size="mini" type="primary" >新增</el-button>
+          <el-button  size="mini" type="primary" >导出</el-button>
+          <el-button  size="mini" type="primary" >添加Balnce</el-button>
+          <el-button  size="mini" type="primary" >生成美元</el-button>
+          <el-button  size="mini" type="primary" >确认账单</el-button>
+          <el-button  size="mini" type="primary" >取消确认</el-button>
+          <el-button  size="mini" type="primary" plain>CNY</el-button>
+          <el-button  size="mini" type="primary" plain>USD</el-button>
+          <el-button  size="mini" type="primary" plain>原币</el-button>
+        </div>
       </div>
     </div>
   </div>
@@ -281,9 +292,9 @@ export default {
     },
     changeCus(data) {
       this.queryParams.dp = "";
-    //   listByCustomerIds({ cusIds: data }).then(res => {
-    //     this.storeOptions = res.data || [];
-    //   });
+      //   listByCustomerIds({ cusIds: data }).then(res => {
+      //     this.storeOptions = res.data || [];
+      //   });
       this.handleQuery();
     }
   }
