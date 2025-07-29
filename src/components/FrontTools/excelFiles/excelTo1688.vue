@@ -904,30 +904,60 @@ export default {
       // 处理more_details字段中的多张图片，分配到不同的产品图片字段
       dataEndRes.forEach((row) => {
         try {
-          if (row.more_details && typeof row.more_details === 'string' && row.more_details.includes(';')) {
-            // 将more_details中的图片按分号分割
-            let imageUrls = row.more_details.split(';').filter(url => url.trim() !== '');
+          // 定义可用的额外图片字段
+          const additionalImageFields = [
+            'product_picture_2', 'product_picture_3', 'product_picture_4',
+            'product_picture_5', 'product_picture_6', 'product_picture_7',
+            'product_picture_8', 'product_picture_9'
+          ];
 
-            // 将第一张图片保留在more_details中
-            if (imageUrls.length > 0) {
-              row.more_details = imageUrls[0];
+          let currentFieldIndex = 0; // 当前可用字段的索引
 
-              // 将剩余的图片分配到product_picture_2到product_picture_9字段
-              const additionalImageFields = [
-                'product_picture_2', 'product_picture_3', 'product_picture_4',
-                'product_picture_5', 'product_picture_6', 'product_picture_7',
-                'product_picture_8', 'product_picture_9'
-              ];
+          // 处理product_picture字段的多张图片
+          if (row.product_picture && typeof row.product_picture === 'string' && row.product_picture.includes(';')) {
+            // 将product_picture中的图片按分号分割
+            let productImageUrls = row.product_picture.split(';').filter(url => url.trim() !== '');
 
-              for (let i = 1; i < imageUrls.length && i - 1 < additionalImageFields.length; i++) {
-                const fieldKey = additionalImageFields[i - 1];
-                row[fieldKey] = imageUrls[i];
+            if (productImageUrls.length > 1) {
+              // 第一张图片保留在product_picture中
+              row.product_picture = productImageUrls[0];
+
+              // 将剩余的图片分配到产品图片2-9字段
+              for (let i = 1; i < productImageUrls.length && currentFieldIndex < additionalImageFields.length; i++) {
+                const fieldKey = additionalImageFields[currentFieldIndex];
+                row[fieldKey] = productImageUrls[i];
+                currentFieldIndex++;
               }
             }
           }
+
+          // 处理more_details字段的多张图片
+          if (row.more_details && typeof row.more_details === 'string' && row.more_details.includes(';')) {
+            // 将more_details中的图片按分号分割
+            let moreDetailsImageUrls = row.more_details.split(';').filter(url => url.trim() !== '');
+
+            if (moreDetailsImageUrls.length > 1) {
+              // 第一张图片保留在more_details中
+              row.more_details = moreDetailsImageUrls[0];
+
+              // 将剩余的图片分配到剩余的产品图片字段（从当前索引开始）
+              for (let i = 1; i < moreDetailsImageUrls.length && currentFieldIndex < additionalImageFields.length; i++) {
+                const fieldKey = additionalImageFields[currentFieldIndex];
+                row[fieldKey] = moreDetailsImageUrls[i];
+                currentFieldIndex++;
+              }
+            }
+          } else if (row.more_details && typeof row.more_details === 'string' && !row.more_details.includes(';')) {
+            // 如果more_details只有一张图片且不包含分号，保持原样
+            // 不需要额外处理
+          }
+
         } catch (error) {
           console.warn('处理图片分配失败，已跳过该行:', error);
-          // 出现错误时，确保more_details字段至少是空字符串
+          // 出现错误时，确保相关字段至少是空字符串
+          if (!row.product_picture || typeof row.product_picture !== 'string') {
+            row.product_picture = '';
+          }
           if (!row.more_details || typeof row.more_details !== 'string') {
             row.more_details = '';
           }
