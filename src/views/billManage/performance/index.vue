@@ -37,7 +37,7 @@
               filterable
               reserve-keyword
               size="small"
-              @change="handleQuery"
+              @change="changeCus"
             >
               <el-option
                 v-for="item in merchantOptions"
@@ -47,9 +47,9 @@
               />
             </el-select>
           </el-form-item>
-          <el-form-item label="店铺" prop="storeIds">
+          <el-form-item label="店铺" prop="dp">
             <el-select
-              v-model="queryParams.storeIds"
+              v-model="queryParams.dp"
               placeholder="请选择店铺"
               clearable
               style="width: 200px"
@@ -161,9 +161,6 @@
             <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
               >重置</el-button
             >
-            <!-- <el-button type="primary" size="mini" @click="handleToggleSenior">{{
-              isSeniorFlg ? "收起高级检索" : "展开高级搜索"
-            }}</el-button> -->
           </el-form-item>
         </el-form>
       </div>
@@ -173,6 +170,7 @@
 
 <script>
 import { listMerchantApi, listStoreApi } from "@/api/pub/pubApi";
+import { listByCustomerIds } from "@/api/business/store"; // 客户获取店铺
 import { listUser } from "@/api/system/user";
 import moment from "moment";
 export default {
@@ -192,6 +190,7 @@ export default {
         size: 100,
         cusCode: "",
         cw: "",
+        dp: "",
         ywts: "",
         zdzt: "",
         zdsj1: "",
@@ -279,6 +278,13 @@ export default {
       listStoreApi().then(res => {
         this.storeOptions = res.data;
       });
+    },
+    changeCus(data) {
+      this.queryParams.dp = "";
+    //   listByCustomerIds({ cusIds: data }).then(res => {
+    //     this.storeOptions = res.data || [];
+    //   });
+      this.handleQuery();
     }
   }
 };
