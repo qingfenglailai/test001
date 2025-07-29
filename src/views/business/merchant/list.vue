@@ -27,7 +27,7 @@
     </el-form>
     <div style="margin: 0 0  16px 0;">
       <el-button type="primary" size="mini" @click="addMerchant">新增商户</el-button>
-<!--      <el-button type="primary" size="mini" @click="syncJSTStore">同步聚水潭店铺</el-button>-->
+      <el-button type="primary" size="mini" @click="syncJSTStore">同步聚水潭店铺</el-button>
     </div>
     <el-table v-loading="loading" :data="noticeList" @selection-change="handleSelectionChange" :row-class-name="rowActive">
       <el-table-column label="序号" type="index" show-overflow-tooltip width="50"/>
