@@ -19,13 +19,152 @@
         </div>
       </div>
       <div class="registbox-18">
-        
+        <el-form
+          :model="queryParams"
+          ref="queryFormRef"
+          :inline="true"
+          class="formbox-sty"
+          label-width="75px"
+        >
+          <el-form-item label="客户" prop="cusCode">
+            <el-select
+              v-model="queryParams.cusCode"
+              placeholder="请选择客户"
+              clearable
+              style="width: 200px"
+              multiple
+              collapse-tags
+              filterable
+              reserve-keyword
+              size="small"
+              @change="handleQuery"
+            >
+              <el-option
+                v-for="item in merchantOptions"
+                :key="item.id"
+                :label="item.cusCode"
+                :value="item.id"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="店铺" prop="storeIds">
+            <el-select
+              v-model="queryParams.storeIds"
+              placeholder="请选择店铺"
+              clearable
+              style="width: 200px"
+              multiple
+              collapse-tags
+              filterable
+              reserve-keyword
+              size="small"
+              @change="handleQuery"
+            >
+              <el-option
+                v-for="item in storeOptions"
+                :key="item.id"
+                :label="item.codeName"
+                :value="item.id"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="财务">
+            <el-select
+              size="small"
+              style="width: 200px"
+              v-model="queryParams.cw"
+              clearable
+              filterable
+              reserve-keyword
+              collapse-tags
+              multiple
+              placeholder="请选择"
+              @change="handleQuery"
+            >
+              <el-option
+                v-for="(item, index) in cwListOption"
+                :key="index"
+                :value="item.userId"
+                :label="item.nickName"
+              ></el-option>
+            </el-select>
+          </el-form-item>
+          <el-form-item label="有无提示">
+            <el-select
+              size="small"
+              style="width: 150px"
+              v-model="queryParams.ywts"
+              clearable
+              placeholder="请选择"
+              @change="handleQuery"
+            >
+              <el-option :value="true" label="有提示信息"></el-option>
+              <el-option :value="false" label="无提示信息"></el-option>
+            </el-select>
+          </el-form-item>
+          <el-form-item label="账单状态">
+            <el-select
+              size="small"
+              style="width: 150px"
+              v-model="queryParams.zdzt"
+              clearable
+              placeholder="请选择"
+              @change="handleQuery"
+            >
+              <el-option :value="true" label="已确认"></el-option>
+              <el-option :value="false" label="未确认"></el-option>
+            </el-select>
+          </el-form-item>
+          <el-form-item label="期末金额">
+            <el-input size="small" v-model="queryParams.qmye1"  style="width: 100px"></el-input> 至 
+            <el-input size="small" v-model="queryParams.qmye2"  style="width: 100px"></el-input>
+          </el-form-item>
+          <el-form-item label="账单时间" prop="">
+            <div class="display-flex" style="margin-left: 3px">
+              <el-date-picker
+                v-model="queryParams.zdsj1"
+                style="width: 180px"
+                size="small"
+                placeholder="开始时间"
+                value-format="yyyy-MM-dd"
+                type="date"
+              ></el-date-picker>
+              <span style="box-sizing: border-box; margin: 0 6px">-</span>
+              <el-date-picker
+                v-model="queryParams.zdsj2"
+                style="width: 180px"
+                size="small"
+                placeholder="结束时间"
+                value-format="yyyy-MM-dd"
+                type="date"
+                @change="handleQuery"
+              ></el-date-picker>
+            </div>
+          </el-form-item>
+          <el-form-item style="margin-right: 0">
+            <el-button
+              type="primary"
+              icon="el-icon-search"
+              size="mini"
+              @click="handleQuery"
+              >搜索</el-button
+            >
+            <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
+              >重置</el-button
+            >
+            <!-- <el-button type="primary" size="mini" @click="handleToggleSenior">{{
+              isSeniorFlg ? "收起高级检索" : "展开高级搜索"
+            }}</el-button> -->
+          </el-form-item>
+        </el-form>
       </div>
     </div>
   </div>
 </template>
 
 <script>
+import { listMerchantApi, listStoreApi } from "@/api/pub/pubApi";
+import { listUser } from "@/api/system/user";
 import moment from "moment";
 export default {
   name: "Performance",
@@ -42,16 +181,35 @@ export default {
         rl: moment(new Date().getTime()).format("YYYY-MM-DD"),
         current: 1,
         size: 100,
+        cusCode: "",
+        cw: "",
+        ywts: "",
+        zdzt: "",
+        zdsj1: '',
+        zdsj2: '',
+        qmye1: '',
+        qmye2: ''
       },
       cloneQueryParams: {},
+      merchantOptions: [], // 商户option
+      storeOptions: [], // 店铺option
+      cwListOption: [] // 财务option
     };
   },
   mounted() {
     this.handleCureChange();
+    this.getMerchantOptions();
+    this.getDictOptionData();
+    this.getStoreOptions();
+    this.cloneQueryParams = this._.cloneDeep(this.queryParams);
   },
   methods: {
-    handleQuery() {
-        
+    // 查询
+    handleQuery() {},
+    // 重置
+    resetQuery() {
+      this.queryParams = this._.cloneDeep(this.cloneQueryParams);
+      this.handleQuery();
     },
     // 日历左右伸缩
     handleChangeLR() {
@@ -95,6 +253,24 @@ export default {
       this.queryParams.rl = day.day;
       this.handleQuery();
     },
+    // 获取商户列表
+    getMerchantOptions() {
+      listMerchantApi().then(res => {
+        this.merchantOptions = res.data;
+      });
+    },
+    // 获取字典信息
+    getDictOptionData() {
+      listUser({}).then(res => {
+        this.cwListOption = res.rows || []; // 财务
+      });
+    },
+    // 获取店铺列表
+    getStoreOptions() {
+      listStoreApi().then(res => {
+        this.storeOptions = res.data;
+      });
+    }
   }
 };
 </script>
@@ -139,5 +315,4 @@ export default {
     width: calc(100% - 308px);
   }
 }
-
 </style>
