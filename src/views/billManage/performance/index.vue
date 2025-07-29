@@ -116,8 +116,17 @@
             </el-select>
           </el-form-item>
           <el-form-item label="期末金额">
-            <el-input size="small" v-model="queryParams.qmye1"  style="width: 100px"></el-input> 至 
-            <el-input size="small" v-model="queryParams.qmye2"  style="width: 100px"></el-input>
+            <el-input
+              size="small"
+              v-model="queryParams.qmye1"
+              style="width: 100px"
+            ></el-input>
+            至
+            <el-input
+              size="small"
+              v-model="queryParams.qmye2"
+              style="width: 100px"
+            ></el-input>
           </el-form-item>
           <el-form-item label="账单时间" prop="">
             <div class="display-flex" style="margin-left: 3px">
@@ -185,10 +194,10 @@ export default {
         cw: "",
         ywts: "",
         zdzt: "",
-        zdsj1: '',
-        zdsj2: '',
-        qmye1: '',
-        qmye2: ''
+        zdsj1: "",
+        zdsj2: "",
+        qmye1: "",
+        qmye2: ""
       },
       cloneQueryParams: {},
       merchantOptions: [], // 商户option
