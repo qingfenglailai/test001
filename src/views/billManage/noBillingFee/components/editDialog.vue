@@ -106,7 +106,6 @@
                 v-model="formData.costFee"
                 size="small"
                 placeholder="请输入收款金额"
-                :min="0"
                 :disabled="isDetail ? true : formData.costType !== 0"
               ></InputNumber>
               <el-select
@@ -668,8 +667,6 @@ export default {
               if (this.formData.costType === 0) {
                 if (!value && value !== 0) {
                   callback(new Error("请填写金额"));
-                } else if (value <= 0) {
-                  callback(new Error("金额需大于0!"));
                 } else if (!this.formData.costCurrency) {
                   callback(new Error("请选择币种!"));
                 } else {
