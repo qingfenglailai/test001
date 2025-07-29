@@ -290,7 +290,7 @@ export default {
   methods: {
     checkValidAction() {
       // 1. 检查勾选
-      const hasSelection = this.multipleSelection && this.multipleSelection.length > 0;
+      const hasSelection = (this.multipleSelection && this.multipleSelection.length > 0);
       // 2. 检查检索条件（排除分页相关）
       const excludeKeys = ['current', 'size', 'page', 'limit', 'noType', 'otTimeType'];
       const params = this.searchParams;
@@ -309,9 +309,9 @@ export default {
         }
       }
       // 优先用检索条件
-      if (hasQuery) return { valid: true, useSelection: false };
-      if (hasSelection) return { valid: true, useSelection: true };
-      return { valid: false };
+      // if (hasQuery) return { valid: true, useSelection: false };
+      // if (hasSelection) return { valid: true, useSelection: true };
+      return {  valid: hasQuery?true:false, useSelection: hasSelection?true:false };
     },
 
     handleCommand(command,p1){
@@ -319,11 +319,9 @@ export default {
         this.searchParams[p1] = command.value
       },
     clkRateChange(row){
-      console.log('row')
       row.isRateEdit = true
     },
     clkChange(row){
-      console.log('item')
       row.isRateEdit = false
       this.calc(row)
     },
@@ -356,7 +354,6 @@ export default {
       this.search()
     },
     changeDetailFee(row, item){
-      console.log(item.otFee)
       if(parseFloat(item.otFee)<0 || parseFloat(item.otFee) > 100000000){
         this.$message.error('请输入正确的金额')
         return;
@@ -379,7 +376,7 @@ export default {
       );
     },
     handleSelectionChange(data) {
-      this.multipleSelection = data.map(item => item.id).join(',')
+      this.multipleSelection = data;
     },
     edit(row){
         if(row.isEditing){
@@ -417,8 +414,8 @@ export default {
       let ids = [];
       if (check.useSelection) {
         str = '当前将按照所选订单生成账单，是否确认？';
-        ids = this.multipleSelection;
-        data.ids = ids.split(',');
+        ids = this.multipleSelection.map(item => item.id);
+        data.ids = ids;
       } else {
         str = '当前将按照搜索条件生成账单，是否确认？';
       }
@@ -452,8 +449,8 @@ export default {
       let ids = [];
       if (check.useSelection) {
         str = '当前将按照所选订单获取最新账单数据，是否确认？';
-         ids = this.multipleSelection;
-        data.ids = ids.split(',');
+         ids = this.multipleSelection.map(item => item.id);
+        data.ids = ids;
       } else {
         str = '当前将按照搜索条件获取最新账单数据，是否确认？';
       }
@@ -553,7 +550,7 @@ export default {
         ...this.searchParams
       };
       const check = this.checkValidAction();
-      if (!check.valid) {
+      if (!check.valid && !check.useSelection) {
         this.$message.warning('请先填写检索条件或勾选数据');
         return;
       }
@@ -561,13 +558,11 @@ export default {
       let ids = [];
       if (check.useSelection) {
         str = '当前将按照所选订单导出数据，是否确认？';
-        ids = this.multipleSelection;
-        data.ids = ids.split(',');
+        ids = this.multipleSelection.map(item => item.id);
+        data.ids = ids;
       } else {
         str = '当前将按照搜索条件导出数据，是否确认？';
       }
-
-
       const that = this
       that.$confirm(str, {
         confirmButtonText: "确定",
@@ -590,8 +585,8 @@ export default {
       let ids = [];
       if (check.useSelection) {
         str = '当前将按照所选订单标记无效，是否确认？';
-        ids = this.multipleSelection;
-        data.ids = ids.split(',');
+        ids = this.multipleSelection.map(item => item.id);
+        data.ids = ids
       } else {
         str = '当前将按照搜索条件将订单标记无效，是否确认？';
       }
