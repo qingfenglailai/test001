@@ -78,21 +78,18 @@
             type="text"
             icon="el-icon-view"
             @click="detail(scope.row)"
-            v-hasPermi="['system:notice:edit']"
           >商铺列表</el-button>
           <el-button v-if="!scope.row.active"
             size="mini"
             type="text"
             icon="el-icon-unlock"
             @click="handleActive(scope.row)"
-            v-hasPermi="['system:notice:edit']"
           >启用</el-button>
           <el-button v-if="scope.row.active"
             size="mini"
             type="text"
             icon="el-icon-lock"
             @click="handleInActive(scope.row)"
-            v-hasPermi="['system:notice:remove']"
           >禁用</el-button>
         </template>
       </el-table-column>

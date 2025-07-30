@@ -51,7 +51,6 @@
           icon="el-icon-plus"
           size="mini"
           @click="handleAdd"
-          v-hasPermi="['system:ca te:add']"
           >新增</el-button
         >
       </el-col>
@@ -101,7 +100,6 @@
             type="text"
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
-            v-hasPermi="['system:cate:edit']"
             >修改</el-button
           >
           <el-button
@@ -109,7 +107,6 @@
             type="text"
             icon="el-icon-plus"
             @click="handleAdd(scope.row)"
-            v-hasPermi="['system:cate:add']"
             >新增</el-button
           >
           <el-button
@@ -118,7 +115,6 @@
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
-            v-hasPermi="['system:cate:remove']"
             >删除</el-button
           >
         </template>

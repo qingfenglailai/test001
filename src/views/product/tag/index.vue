@@ -49,7 +49,6 @@
           size="mini"
           :disabled="multiple"
           @click="handleDeleteAll"
-          v-hasPermi="['shop:tag:remove']"
           >删除</el-button
         >
       </el-col>
