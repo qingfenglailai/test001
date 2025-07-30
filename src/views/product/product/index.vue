@@ -74,15 +74,15 @@
       </el-col>
       <el-col :span="1.5">
         <el-button type="primary" plain icon="el-icon-plus" size="mini" @click="handleAdd"
-          v-hasPermi="['system:tpl:add']">新增商品</el-button>
+          >新增商品</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button type="primary" plain icon="el-icon-plus" size="mini" @click="handleAdd1688"
-          v-hasPermi="['system:tpl:add']">速卖通商品解析</el-button>
+          >速卖通商品解析</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button type="primary" plain icon="el-icon-top" size="mini" @click="toTop"
-          v-hasPermi="['system:tpl:add']">置顶</el-button>
+          >置顶</el-button>
       </el-col>
       <div class="ship_value">
         <div class="label">

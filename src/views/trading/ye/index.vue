@@ -26,11 +26,11 @@
       <el-table-column label="操作" fixed="right" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button size="mini" type="text" icon="el-icon-view" @click="detail(scope.row)"
-            v-hasPermi="['system:notice:edit']">查看详情</el-button>
+            >查看详情</el-button>
           <el-button size="mini" type="text" icon="el-icon-plus" @click="handleUpdate(scope.row, true)"
-            v-hasPermi="['system:notice:edit']">增加余额</el-button>
+            >增加余额</el-button>
           <el-button size="mini" type="text" icon="el-icon-minus" @click="handleUpdate(scope.row, false)"
-            v-hasPermi="['system:notice:remove']">扣减余额</el-button>
+            >扣减余额</el-button>
         </template>
       </el-table-column>
     </el-table>
