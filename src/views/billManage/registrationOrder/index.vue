@@ -624,9 +624,7 @@ import {
   opConfirmApi,
   syncSaleOrderNumApi,
   deleteRegistrationApi,
-  getRegistrationSumSaleNum,
-  financeConfirmMulApi,
-  checkNotFinanceConfirmedMonthlyApi
+  getRegistrationSumSaleNum
 } from "@/api/registration/registrationOrder";
 import moment from "moment";
 import MulSearchDialog from "@/views/billManage/billDetails/components/mulSearchDialog.vue";
