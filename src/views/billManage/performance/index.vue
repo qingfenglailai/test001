@@ -163,17 +163,211 @@
             >
           </el-form-item>
         </el-form>
-        <div style="margin-top: 20px;">
-          <el-button  size="mini" type="primary" >新增</el-button>
-          <el-button  size="mini" type="primary" >导出</el-button>
-          <el-button  size="mini" type="primary" >添加Balnce</el-button>
-          <el-button  size="mini" type="primary" >生成美元</el-button>
-          <el-button  size="mini" type="primary" >确认账单</el-button>
-          <el-button  size="mini" type="primary" >取消确认</el-button>
-          <el-button  size="mini" type="primary" plain>CNY</el-button>
-          <el-button  size="mini" type="primary" plain>USD</el-button>
-          <el-button  size="mini" type="primary" plain>原币</el-button>
+        <div style="margin: 20px 0">
+          <el-button size="mini" type="primary">新增</el-button>
+          <el-button size="mini" type="primary">导出</el-button>
+          <el-button size="mini" type="primary">添加Balnce</el-button>
+          <el-button size="mini" type="primary">生成美元</el-button>
+          <el-button size="mini" type="primary">确认账单</el-button>
+          <el-button size="mini" type="primary">取消确认</el-button>
+          <el-button size="mini" type="primary" plain>CNY</el-button>
+          <el-button size="mini" type="primary" plain>USD</el-button>
+          <el-button size="mini" type="primary" plain>原币</el-button>
         </div>
+        <!-- 表格 -->
+        <el-table
+          v-loading="loading"
+          :data="tableData"
+          ref="mainTableRef"
+          :height="tableHeight"
+          :cell-class-name="'tablecell-box'"
+        >
+          <el-table-column
+            label="账单时间"
+            align="center"
+            prop="zdsj"
+            width="120"
+            :show-overflow-tooltip="true"
+          />
+          <el-table-column
+            label="客户"
+            align="center"
+            prop="cusCode"
+            width="150"
+            :show-overflow-tooltip="true"
+            fixed
+          >
+            <template slot-scope="{ row }">
+              <editableCell
+                v-if="row.id"
+                :cellType="'select'"
+                :inputValue="row.cusCode"
+                :optionData="merchantOptions"
+                :rowItemObj="row"
+                :rowKeyName="'cusCode'"
+                @hdChange="handleChBlur($event, row)"
+              ></editableCell>
+              <el-select
+                v-else
+                v-model="row.cusCode"
+                size="mini"
+                filterable
+                clearable
+                @change="handleSelectChange(row)"
+                style="width: 100%"
+              >
+                <el-option
+                  v-for="item in merchantOptions"
+                  :key="item.id"
+                  :label="item.cusCode"
+                  :value="item.cusCode"
+                />
+              </el-select>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="店铺"
+            align="center"
+            prop="dp"
+            :show-overflow-tooltip="true"
+          />
+          <el-table-column
+            label="币种"
+            align="center"
+            prop="bz"
+            width="110"
+            :show-overflow-tooltip="true"
+          />
+          <el-table-column
+            label="单量"
+            align="center"
+            prop="dl"
+            width="110"
+            :show-overflow-tooltip="true"
+          >
+            <template slot-scope="{ row }"> </template>
+          </el-table-column>
+          <el-table-column
+            label="期初余额"
+            align="center"
+            prop="qcye"
+            width="110"
+            :show-overflow-tooltip="true"
+          >
+            <template slot-scope="{ row }"> </template>
+          </el-table-column>
+          <el-table-column
+            label="充值金额"
+            align="center"
+            prop="czje"
+            width="110"
+            :show-overflow-tooltip="true"
+          >
+            <template slot-scope="{ row }"> </template>
+          </el-table-column>
+          <el-table-column
+            label="返点"
+            align="center"
+            prop="fd"
+            width="110"
+            :show-overflow-tooltip="true"
+          />
+          <el-table-column
+            label="退款金额"
+            align="center"
+            prop="tkje"
+            width="110"
+            :show-overflow-tooltip="true"
+          >
+            <template slot-scope="{ row }"> </template>
+          </el-table-column>
+          <el-table-column
+            label="产品费?"
+            align="center"
+            prop="cpf"
+            width="110"
+            :show-overflow-tooltip="true"
+          >
+            <template slot-scope="{ row }"> </template>
+          </el-table-column>
+          <el-table-column
+            label="运费?"
+            align="center"
+            prop="yf"
+            width="110"
+            :show-overflow-tooltip="true"
+          >
+            <template slot-scope="{ row }"> </template>
+          </el-table-column>
+          <el-table-column
+            label="佣金"
+            align="center"
+            prop="yj"
+            width="110"
+            :show-overflow-tooltip="true"
+          >
+            <template slot-scope="{ row }"> </template>
+          </el-table-column>
+          <el-table-column
+            label="期末余额"
+            align="center"
+            prop="qmye"
+            width="110"
+            :show-overflow-tooltip="true"
+          >
+            <template slot-scope="{ row }"> </template>
+          </el-table-column>
+          <el-table-column
+            label="确认人/确认时间"
+            align="center"
+            prop=""
+            width="160"
+            :show-overflow-tooltip="true"
+          >
+            <template slot-scope="{ row }">
+                {{row.qrr}}<br/>
+                {{row.qrsj}}
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="修改人/修改时间"
+            align="center"
+            prop=""
+            width="160"
+            :show-overflow-tooltip="true"
+          >
+            <template slot-scope="{ row }">
+                {{row.xgr}}<br/>
+                {{row.xgsj}}
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="提示信息"
+            align="center"
+            prop="tsxx"
+            width="110"
+            :show-overflow-tooltip="true"
+          />
+          <el-table-column
+            label="账单状态"
+            align="center"
+            prop="zdzt"
+            width="110"
+            :show-overflow-tooltip="true"
+          >
+            <template slot-scope="{ row }"> </template>
+          </el-table-column>
+          <el-table-column
+            label="操作"
+            align="center"
+            width="110"
+            :show-overflow-tooltip="true"
+          >
+            <template slot-scope="{ row }">
+                <el-button type="text" @click="deleteRow(row)">删除</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
       </div>
     </div>
   </div>
@@ -195,6 +389,7 @@ export default {
       total: 0,
       pageSizes: [100, 200, 300],
       loading: false,
+      tableHeight: 600,
       queryParams: {
         rl: moment(new Date().getTime()).format("YYYY-MM-DD"),
         current: 1,
@@ -221,8 +416,14 @@ export default {
     this.getDictOptionData();
     this.getStoreOptions();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
+    window.onresize = () => {
+      this.layoutTableHeight();
+    };
   },
   methods: {
+    getList() {
+      this.loading = true;
+    },
     // 查询
     handleQuery() {},
     // 重置
@@ -296,12 +497,46 @@ export default {
       //     this.storeOptions = res.data || [];
       //   });
       this.handleQuery();
+    },
+    // 表格高度自适应
+    layoutTableHeight() {
+      let _this = this;
+      let t = setTimeout(() => {
+        clearTimeout(t);
+        let hnum = _this.$refs.queryFormRef.$el.offsetHeight;
+        _this.tableHeight = `calc(100vh - ${220 + hnum}px)`;
+        _this.$refs.mainTableRef.doLayout();
+      }, 400);
+    },
+    handleSelectChange(row) {
+      row.isSelecting = false; // 选择后隐藏下拉框
+      this.handleChBlur(row.cusCode, row); // 调用保存逻辑
+    },
+    // 表格编辑客户
+    handleChBlur(info, rowItem) {
+      if (rowItem.id) {
+        // rowItem.cusCode = info;
+        // hhhhhhApi(rowItem).then(res => {
+        //   this.$message.success("客户修改成功");
+        //   this.getList();
+        // });
+      }
+    },
+    // 删除
+    deleteRow(row) {
+        
     }
   }
 };
 </script>
 
 <style lang="scss" scoped>
+.tablecell-box {
+  padding: 2px 0 !important;
+  .cell {
+    line-height: 23px !important;
+  }
+}
 .calendar-day {
   display: flex;
   justify-content: center;
