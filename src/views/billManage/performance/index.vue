@@ -170,9 +170,27 @@
           <el-button size="mini" type="primary">生成美元</el-button>
           <el-button size="mini" type="primary">确认账单</el-button>
           <el-button size="mini" type="primary">取消确认</el-button>
-          <el-button size="mini" type="primary" plain>CNY</el-button>
-          <el-button size="mini" type="primary" plain>USD</el-button>
-          <el-button size="mini" type="primary" plain>原币</el-button>
+          <el-button
+            size="mini"
+            type="primary"
+            plain
+            @click="changeCurrency('CNY')"
+            >CNY</el-button
+          >
+          <el-button
+            size="mini"
+            type="primary"
+            plain
+            @click="changeCurrency('USD')"
+            >USD</el-button
+          >
+          <el-button
+            size="mini"
+            type="primary"
+            plain
+            @click="changeCurrency('DEFAULT')"
+            >原币</el-button
+          >
         </div>
         <!-- 表格 -->
         <el-table
@@ -293,7 +311,8 @@
                 >产品费
                 <el-tooltip class="item" placement="top">
                   <div slot="content">
-                    采购单及不开单费用，账单中Total Daily Orders Purchase Cost字段
+                    采购单及不开单费用，账单中Total Daily Orders Purchase
+                    Cost字段
                   </div>
                   <i class="el-icon-question tablehead-tit-icon"></i>
                 </el-tooltip>
@@ -378,11 +397,12 @@
             width="110"
             :show-overflow-tooltip="true"
           >
-            <template slot-scope="{ row }"> 
-                <span :class="row.status === 1 ? 'confirmedStyle' : 'pendingStyle'">
-                    {{row.status === 1 ? '已确认' :  '待确认'}}
-                </span>
-                
+            <template slot-scope="{ row }">
+              <span
+                :class="row.status === 1 ? 'confirmedStyle' : 'pendingStyle'"
+              >
+                {{ row.status === 1 ? "已确认" : "待确认" }}
+              </span>
             </template>
           </el-table-column>
           <el-table-column
@@ -414,10 +434,17 @@
 import { listMerchantApi, listStoreApi } from "@/api/pub/pubApi";
 import { listByCustomerIds } from "@/api/business/store"; // 客户获取店铺
 import { listUser } from "@/api/system/user";
-import { performanceListApi, batchConfirmApi, batchUnConfirmApi, amountAndRateApi } from "@/api/billManage/performance";
+import {
+  performanceListApi,
+  batchConfirmApi,
+  batchUnConfirmApi,
+  amountAndRateApi
+} from "@/api/billManage/performance";
+import editableCell from "@/components/PageComponents/editableCell.vue";
 import moment from "moment";
 export default {
   name: "Performance",
+  components: { editableCell },
   props: {},
   data() {
     return {
@@ -441,7 +468,8 @@ export default {
         performanceDateFrom: "",
         performanceDateTo: "",
         balanceEndFrom: "",
-        balanceEndTo: ""
+        balanceEndTo: "",
+        currency: "DEFAULT" // 币种
       },
       cloneQueryParams: {},
       merchantOptions: [], // 商户option
@@ -479,12 +507,16 @@ export default {
         this.loading = false;
         this.layoutTableHeight();
       });
-
     },
     // 查询
     handleQuery() {
-        this.queryParams.current = 1;
-        this.getList();
+      this.queryParams.current = 1;
+      this.getList();
+    },
+    // 币种切换
+    changeCurrency(data) {
+      this.queryParams.currency = data;
+      this.handleQuery();
     },
     // 重置
     resetQuery() {
@@ -553,9 +585,9 @@ export default {
     },
     changeCus(data) {
       this.queryParams.storeIds = "";
-        listByCustomerIds({ cusIds: data }).then(res => {
-          this.storeOptions = res.data || [];
-        });
+      listByCustomerIds({ cusIds: data }).then(res => {
+        this.storeOptions = res.data || [];
+      });
       this.handleQuery();
     },
     // 表格高度自适应
@@ -633,10 +665,10 @@ export default {
   .registbox-18 {
     width: calc(100% - 308px);
     .confirmedStyle {
-        color: #409eff;
+      color: #409eff;
     }
-    .pendingStyle{
-        color: green;
+    .pendingStyle {
+      color: green;
     }
   }
 }
