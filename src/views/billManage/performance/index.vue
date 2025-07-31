@@ -288,6 +288,17 @@
             width="110"
             :show-overflow-tooltip="true"
           >
+            <template #header>
+              <span class="tablehead-tit"
+                >产品费
+                <el-tooltip class="item" placement="top">
+                  <div slot="content">
+                    采购单及不开单费用，账单中Total Daily Orders Purchase Cost字段
+                  </div>
+                  <i class="el-icon-question tablehead-tit-icon"></i>
+                </el-tooltip>
+              </span>
+            </template>
             <template slot-scope="{ row }"> </template>
           </el-table-column>
           <el-table-column
@@ -297,6 +308,18 @@
             width="110"
             :show-overflow-tooltip="true"
           >
+            <template #header>
+              <span class="tablehead-tit"
+                >运费
+                <el-tooltip class="item" placement="top">
+                  <div slot="content">
+                    采购单及不开单费用，账单中Total Daily Orders Fulfillment
+                    Cost（China）字段
+                  </div>
+                  <i class="el-icon-question tablehead-tit-icon"></i>
+                </el-tooltip>
+              </span>
+            </template>
             <template slot-scope="{ row }"> </template>
           </el-table-column>
           <el-table-column
@@ -325,8 +348,8 @@
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-                {{row.qrr}}<br/>
-                {{row.qrsj}}
+              {{ row.qrr }}<br />
+              {{ row.qrsj }}
             </template>
           </el-table-column>
           <el-table-column
@@ -337,8 +360,8 @@
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-                {{row.xgr}}<br/>
-                {{row.xgsj}}
+              {{ row.xgr }}<br />
+              {{ row.xgsj }}
             </template>
           </el-table-column>
           <el-table-column
@@ -364,7 +387,7 @@
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-                <el-button type="text" @click="deleteRow(row)">删除</el-button>
+              <el-button type="text" @click="deleteRow(row)">删除</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -523,9 +546,7 @@ export default {
       }
     },
     // 删除
-    deleteRow(row) {
-        
-    }
+    deleteRow(row) {}
   }
 };
 </script>
