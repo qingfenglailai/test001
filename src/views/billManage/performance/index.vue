@@ -658,7 +658,20 @@ export default {
       }
     },
     // 确认账单
-    batchConfirmHandle() {},
+    batchConfirmHandle() {
+      this.$confirm("确认后，客户将在商户端能看到他的账单数据，请确认是否继续？", "账单确认", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning",
+        buttonSize: "mini" 
+      }).then(() => {
+        batchConfirmApi(this.queryParams).then(res => {
+          this.$message.success("确认账单成功");
+        }).catch(err => {
+          this.$message.error("确认账单失败");
+        })
+      })
+    },
     // 取消账单
     batchUnConfirmHandle() {},
     // 表格勾选
