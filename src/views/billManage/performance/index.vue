@@ -167,9 +167,15 @@
           <el-button size="mini" type="primary">新增</el-button>
           <el-button size="mini" type="primary">导出</el-button>
           <el-button size="mini" type="primary">添加Balnce</el-button>
-          <el-button size="mini" type="primary" @click="turnToUsdHandle">生成美元</el-button>
-          <el-button size="mini" type="primary" @click="batchConfirmHandle">确认账单</el-button>
-          <el-button size="mini" type="primary" @click="batchUnConfirmHandle">取消确认</el-button>
+          <el-button size="mini" type="primary" @click="turnToUsdHandle"
+            >生成美元</el-button
+          >
+          <el-button size="mini" type="primary" @click="batchConfirmHandle"
+            >确认账单</el-button
+          >
+          <el-button size="mini" type="primary" @click="batchUnConfirmHandle"
+            >取消确认</el-button
+          >
           <el-button
             size="mini"
             type="primary"
@@ -199,7 +205,13 @@
           ref="mainTableRef"
           :height="tableHeight"
           :cell-class-name="'tablecell-box'"
+          @selection-change="handleSelectionChange"
         >
+          <el-table-column
+            type="selection"
+            fixed="left"
+            width="55"
+          ></el-table-column>
           <el-table-column
             label="账单时间"
             align="center"
@@ -458,7 +470,7 @@ export default {
       loading: false,
       tableHeight: 600,
       queryParams: {
-        performanceDate: moment(new Date().getTime()).format("YYYY-MM-DD"),
+        performanceDate: moment(new Date().getTime()).format("YYYY-MM-DD"), // 左侧日历字段
         current: 1,
         size: 100,
         cusIds: "",
@@ -470,7 +482,8 @@ export default {
         performanceDateTo: "",
         balanceEndFrom: "",
         balanceEndTo: "",
-        currency: "DEFAULT" // 币种
+        currency: "DEFAULT", // 币种
+        ids: ""
       },
       cloneQueryParams: {},
       merchantOptions: [], // 商户option
@@ -622,15 +635,13 @@ export default {
       
     },
     // 确认账单
-    batchConfirmHandle() {
-      
-    },
+    batchConfirmHandle() {},
     // 取消账单
-    batchUnConfirmHandle() {
-      
+    batchUnConfirmHandle() {},
+    // 表格勾选
+    handleSelectionChange(val) {
+      this.queryParams.ids = val.map(item => item.id);
     }
-
-
   }
 };
 </script>
