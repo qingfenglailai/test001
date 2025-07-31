@@ -67,11 +67,11 @@ export function listByCustomerId(params) {
 }
 
 // 根据客户筛选店铺（客户多选版本）
-export function listByCustomerIds(params) {
+export function listByCustomerIds(data) {
   return request({
     url: '/admin/store/listByCustomerIds',
-    method: 'get',
-    params
+    method: 'post',
+    data: data
   })
 }
 

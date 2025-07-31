@@ -35,3 +35,12 @@ export function amountAndRateApi(data) {
     data
   });
 }
+
+// 生成美元
+export function turnToUsdApi(data) {
+  return request({
+    url: "/admin/performance/turnToUsd",
+    method: "post",
+    data
+  });
+}

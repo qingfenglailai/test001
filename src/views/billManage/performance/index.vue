@@ -167,9 +167,9 @@
           <el-button size="mini" type="primary">新增</el-button>
           <el-button size="mini" type="primary">导出</el-button>
           <el-button size="mini" type="primary">添加Balnce</el-button>
-          <el-button size="mini" type="primary">生成美元</el-button>
-          <el-button size="mini" type="primary">确认账单</el-button>
-          <el-button size="mini" type="primary">取消确认</el-button>
+          <el-button size="mini" type="primary" @click="turnToUsdHandle">生成美元</el-button>
+          <el-button size="mini" type="primary" @click="batchConfirmHandle">确认账单</el-button>
+          <el-button size="mini" type="primary" @click="batchUnConfirmHandle">取消确认</el-button>
           <el-button
             size="mini"
             type="primary"
@@ -438,7 +438,8 @@ import {
   performanceListApi,
   batchConfirmApi,
   batchUnConfirmApi,
-  amountAndRateApi
+  amountAndRateApi,
+  turnToUsdApi
 } from "@/api/billManage/performance";
 import editableCell from "@/components/PageComponents/editableCell.vue";
 import moment from "moment";
@@ -585,7 +586,7 @@ export default {
     },
     changeCus(data) {
       this.queryParams.storeIds = "";
-      listByCustomerIds({ cusIds: data }).then(res => {
+      listByCustomerIds(data).then(res => {
         this.storeOptions = res.data || [];
       });
       this.handleQuery();
@@ -615,7 +616,21 @@ export default {
       }
     },
     // 删除
-    deleteRow(row) {}
+    deleteRow(row) {},
+    // 生成美元
+    turnToUsdHandle() {
+      
+    },
+    // 确认账单
+    batchConfirmHandle() {
+      
+    },
+    // 取消账单
+    batchUnConfirmHandle() {
+      
+    }
+
+
   }
 };
 </script>
