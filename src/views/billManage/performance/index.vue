@@ -437,6 +437,11 @@
           :limit.sync="queryParams.size"
           @pagination="getList"
         />
+        <!-- 取消确认对话框 -->
+        <CancelConfirmDialog
+          :visible.sync="showCancelDialog"
+          @confirm="handleCancelConfirm"
+        />
       </div>
     </div>
   </div>
@@ -454,10 +459,11 @@ import {
   turnToUsdApi
 } from "@/api/billManage/performance";
 import editableCell from "@/components/PageComponents/editableCell.vue";
+import CancelConfirmDialog from "./components/cancelConfirmDialog.vue";
 import moment from "moment";
 export default {
   name: "Performance",
-  components: { editableCell },
+  components: { editableCell,CancelConfirmDialog },
   props: {},
   data() {
     return {
@@ -469,6 +475,7 @@ export default {
       pageSizes: [100, 200, 300],
       loading: false,
       tableHeight: 600,
+      showCancelDialog: false, // 取消确认弹窗show
       queryParams: {
         performanceDate: moment(new Date().getTime()).format("YYYY-MM-DD"), // 左侧日历字段
         current: 1,
@@ -483,7 +490,8 @@ export default {
         balanceEndFrom: "",
         balanceEndTo: "",
         currency: "DEFAULT", // 币种
-        ids: ""
+        ids: "",
+        remark: "" // 取消原因
       },
       cloneQueryParams: {},
       merchantOptions: [], // 商户option
@@ -646,34 +654,56 @@ export default {
       } else {
         const usdParams = params;
         turnToUsdApi(usdParams)
-        .then(res => {
-          this.$message.success("生成美元成功");
-          this.handleQuery();
-          this.$refs.mainTableRef.clearSelection();
-          this.queryParams.ids = "";
-        })
-        .catch(err => {
-          this.$message.error("生成美元失败");
-        });
+          .then(res => {
+            this.$message.success("生成美元成功");
+            this.handleQuery();
+            this.$refs.mainTableRef.clearSelection();
+            this.queryParams.ids = "";
+          })
+          .catch(err => {
+            this.$message.error("生成美元失败");
+          });
       }
     },
     // 确认账单
     batchConfirmHandle() {
-      this.$confirm("确认后，客户将在商户端能看到他的账单数据，请确认是否继续？", "账单确认", {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
-        type: "warning",
-        buttonSize: "mini" 
-      }).then(() => {
-        batchConfirmApi(this.queryParams).then(res => {
-          this.$message.success("确认账单成功");
-        }).catch(err => {
-          this.$message.error("确认账单失败");
-        })
-      })
+      this.$confirm(
+        "确认后，客户将在商户端能看到他的账单数据，请确认是否继续？",
+        "账单确认",
+        {
+          confirmButtonText: "确定",
+          cancelButtonText: "取消",
+          type: "warning",
+          buttonSize: "mini"
+        }
+      ).then(() => {
+        batchConfirmApi(this.queryParams)
+          .then(res => {
+            this.$message.success("确认账单成功");
+          })
+          .catch(err => {
+            this.$message.error("确认账单失败");
+          });
+      });
     },
     // 取消账单
-    batchUnConfirmHandle() {},
+    batchUnConfirmHandle() {
+      this.showCancelDialog = true;
+    },
+    handleCancelConfirm(reason){
+      this.queryParams.remark = reason;
+      batchUnConfirmApi(this.queryParams)
+        .then(res => {
+          this.$message.success("取消账单成功");
+          this.handleQuery();
+          this.$refs.mainTableRef.clearSelection();
+          this.queryParams.ids = "";
+          this.showCancelDialog = false;
+        })
+        .catch(err => {
+          this.$message.error("取消账单失败");
+        });
+    },
     // 表格勾选
     handleSelectionChange(val) {
       this.queryParams.ids = val.map(item => item.id);
