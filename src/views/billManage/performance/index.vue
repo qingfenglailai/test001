@@ -26,9 +26,9 @@
           class="formbox-sty"
           label-width="75px"
         >
-          <el-form-item label="客户" prop="cusCode">
+          <el-form-item label="客户" prop="cusIds">
             <el-select
-              v-model="queryParams.cusCode"
+              v-model="queryParams.cusIds"
               placeholder="请选择客户"
               clearable
               style="width: 200px"
@@ -47,9 +47,9 @@
               />
             </el-select>
           </el-form-item>
-          <el-form-item label="店铺" prop="dp">
+          <el-form-item label="店铺" prop="storeIds">
             <el-select
-              v-model="queryParams.dp"
+              v-model="queryParams.storeIds"
               placeholder="请选择店铺"
               clearable
               style="width: 200px"
@@ -72,7 +72,7 @@
             <el-select
               size="small"
               style="width: 200px"
-              v-model="queryParams.cw"
+              v-model="queryParams.financeMen"
               clearable
               filterable
               reserve-keyword
@@ -93,7 +93,7 @@
             <el-select
               size="small"
               style="width: 150px"
-              v-model="queryParams.ywts"
+              v-model="queryParams.hasRemark"
               clearable
               placeholder="请选择"
               @change="handleQuery"
@@ -106,32 +106,32 @@
             <el-select
               size="small"
               style="width: 150px"
-              v-model="queryParams.zdzt"
+              v-model="queryParams.status"
               clearable
               placeholder="请选择"
               @change="handleQuery"
             >
-              <el-option :value="true" label="已确认"></el-option>
-              <el-option :value="false" label="未确认"></el-option>
+              <el-option :value="1" label="已确认"></el-option>
+              <el-option :value="0" label="待确认"></el-option>
             </el-select>
           </el-form-item>
           <el-form-item label="期末金额">
             <el-input
               size="small"
-              v-model="queryParams.qmye1"
+              v-model="queryParams.balanceEndFrom"
               style="width: 100px"
             ></el-input>
             至
             <el-input
               size="small"
-              v-model="queryParams.qmye2"
+              v-model="queryParams.balanceEndTo"
               style="width: 100px"
             ></el-input>
           </el-form-item>
           <el-form-item label="账单时间" prop="">
             <div class="display-flex" style="margin-left: 3px">
               <el-date-picker
-                v-model="queryParams.zdsj1"
+                v-model="queryParams.performanceDateFrom"
                 style="width: 180px"
                 size="small"
                 placeholder="开始时间"
@@ -140,7 +140,7 @@
               ></el-date-picker>
               <span style="box-sizing: border-box; margin: 0 6px">-</span>
               <el-date-picker
-                v-model="queryParams.zdsj2"
+                v-model="queryParams.performanceDateTo"
                 style="width: 180px"
                 size="small"
                 placeholder="结束时间"
@@ -185,7 +185,7 @@
           <el-table-column
             label="账单时间"
             align="center"
-            prop="zdsj"
+            prop="performanceDate"
             width="120"
             :show-overflow-tooltip="true"
           />
@@ -228,20 +228,20 @@
           <el-table-column
             label="店铺"
             align="center"
-            prop="dp"
+            prop="storeIds"
             :show-overflow-tooltip="true"
           />
           <el-table-column
             label="币种"
             align="center"
-            prop="bz"
+            prop="currency"
             width="110"
             :show-overflow-tooltip="true"
           />
           <el-table-column
             label="单量"
             align="center"
-            prop="dl"
+            prop="orderNum"
             width="110"
             :show-overflow-tooltip="true"
           >
@@ -250,7 +250,7 @@
           <el-table-column
             label="期初余额"
             align="center"
-            prop="qcye"
+            prop="balanceStart"
             width="110"
             :show-overflow-tooltip="true"
           >
@@ -259,7 +259,7 @@
           <el-table-column
             label="充值金额"
             align="center"
-            prop="czje"
+            prop="paymentDeposit"
             width="110"
             :show-overflow-tooltip="true"
           >
@@ -268,14 +268,14 @@
           <el-table-column
             label="返点"
             align="center"
-            prop="fd"
+            prop="rebateAmount"
             width="110"
             :show-overflow-tooltip="true"
           />
           <el-table-column
             label="退款金额"
             align="center"
-            prop="tkje"
+            prop="refundAmount"
             width="110"
             :show-overflow-tooltip="true"
           >
@@ -284,7 +284,7 @@
           <el-table-column
             label="产品费?"
             align="center"
-            prop="cpf"
+            prop="purchaseCost"
             width="110"
             :show-overflow-tooltip="true"
           >
@@ -304,7 +304,7 @@
           <el-table-column
             label="运费?"
             align="center"
-            prop="yf"
+            prop="shippingCost"
             width="110"
             :show-overflow-tooltip="true"
           >
@@ -325,7 +325,7 @@
           <el-table-column
             label="佣金"
             align="center"
-            prop="yj"
+            prop="commissionAmount"
             width="110"
             :show-overflow-tooltip="true"
           >
@@ -334,7 +334,7 @@
           <el-table-column
             label="期末余额"
             align="center"
-            prop="qmye"
+            prop="balanceEnd"
             width="110"
             :show-overflow-tooltip="true"
           >
@@ -348,8 +348,8 @@
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-              {{ row.qrr }}<br />
-              {{ row.qrsj }}
+              {{ row.confirmBy }}<br />
+              {{ row.confirmAt }}
             </template>
           </el-table-column>
           <el-table-column
@@ -360,25 +360,30 @@
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-              {{ row.xgr }}<br />
-              {{ row.xgsj }}
+              {{ row.modifyBy }}<br />
+              {{ row.gmtModified }}
             </template>
           </el-table-column>
           <el-table-column
             label="提示信息"
             align="center"
-            prop="tsxx"
+            prop="remark"
             width="110"
             :show-overflow-tooltip="true"
           />
           <el-table-column
             label="账单状态"
             align="center"
-            prop="zdzt"
+            prop="status"
             width="110"
             :show-overflow-tooltip="true"
           >
-            <template slot-scope="{ row }"> </template>
+            <template slot-scope="{ row }"> 
+                <span :class="row.status === 1 ? 'confirmedStyle' : 'pendingStyle'">
+                    {{row.status === 1 ? '已确认' :  '待确认'}}
+                </span>
+                
+            </template>
           </el-table-column>
           <el-table-column
             label="操作"
@@ -391,6 +396,15 @@
             </template>
           </el-table-column>
         </el-table>
+        <!-- 分页 -->
+        <pagination
+          v-show="total > 0"
+          :total="total"
+          :page.sync="queryParams.current"
+          :page-sizes="pageSizes"
+          :limit.sync="queryParams.size"
+          @pagination="getList"
+        />
       </div>
     </div>
   </div>
@@ -400,6 +414,7 @@
 import { listMerchantApi, listStoreApi } from "@/api/pub/pubApi";
 import { listByCustomerIds } from "@/api/business/store"; // 客户获取店铺
 import { listUser } from "@/api/system/user";
+import { performanceListApi, batchConfirmApi, batchUnConfirmApi, amountAndRateApi } from "@/api/billManage/performance";
 import moment from "moment";
 export default {
   name: "Performance",
@@ -410,22 +425,23 @@ export default {
       caleOpDate: new Date(),
       isSeniorFlg: false, // 是否展开高级搜索
       total: 0,
+      tableData: [],
       pageSizes: [100, 200, 300],
       loading: false,
       tableHeight: 600,
       queryParams: {
-        rl: moment(new Date().getTime()).format("YYYY-MM-DD"),
+        performanceDate: moment(new Date().getTime()).format("YYYY-MM-DD"),
         current: 1,
         size: 100,
-        cusCode: "",
-        cw: "",
-        dp: "",
-        ywts: "",
-        zdzt: "",
-        zdsj1: "",
-        zdsj2: "",
-        qmye1: "",
-        qmye2: ""
+        cusIds: "",
+        storeIds: "",
+        financeMen: "",
+        hasRemark: "",
+        status: "",
+        performanceDateFrom: "",
+        performanceDateTo: "",
+        balanceEndFrom: "",
+        balanceEndTo: ""
       },
       cloneQueryParams: {},
       merchantOptions: [], // 商户option
@@ -446,9 +462,30 @@ export default {
   methods: {
     getList() {
       this.loading = true;
+      if (this.queryParams.performanceDate != null) {
+        this.queryParams.performanceDate = moment(
+          new Date(this.queryParams.performanceDate).getTime()
+        ).format("YYYY-MM-DD");
+      }
+      performanceListApi(this.queryParams).then(res => {
+        this.tableData = res.data.records;
+        this.tableData = res.data.records.map(item => {
+          return {
+            ...item,
+            performanceDate: moment(item.performanceDate).format("YYYY-MM-DD")
+          };
+        });
+        this.total = Number(res.data.total);
+        this.loading = false;
+        this.layoutTableHeight();
+      });
+
     },
     // 查询
-    handleQuery() {},
+    handleQuery() {
+        this.queryParams.current = 1;
+        this.getList();
+    },
     // 重置
     resetQuery() {
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
@@ -483,7 +520,7 @@ export default {
         );
         currBtn.addEventListener("click", () => {
           _this.caleOpDate = new Date();
-          this.queryParams.rl = _this.parseTime(
+          this.queryParams.performanceDate = _this.parseTime(
             _this.caleOpDate,
             "{y}-{m}-{d}"
           );
@@ -493,7 +530,7 @@ export default {
       });
     },
     handleDateSelect(day) {
-      this.queryParams.rl = day.day;
+      this.queryParams.performanceDate = day.day;
       this.handleQuery();
     },
     // 获取商户列表
@@ -515,21 +552,21 @@ export default {
       });
     },
     changeCus(data) {
-      this.queryParams.dp = "";
-      //   listByCustomerIds({ cusIds: data }).then(res => {
-      //     this.storeOptions = res.data || [];
-      //   });
+      this.queryParams.storeIds = "";
+        listByCustomerIds({ cusIds: data }).then(res => {
+          this.storeOptions = res.data || [];
+        });
       this.handleQuery();
     },
     // 表格高度自适应
     layoutTableHeight() {
-      let _this = this;
-      let t = setTimeout(() => {
-        clearTimeout(t);
-        let hnum = _this.$refs.queryFormRef.$el.offsetHeight;
-        _this.tableHeight = `calc(100vh - ${220 + hnum}px)`;
-        _this.$refs.mainTableRef.doLayout();
-      }, 400);
+      // let _this = this;
+      // let t = setTimeout(() => {
+      //   clearTimeout(t);
+      //   let hnum = _this.$refs.queryFormRef.$el.offsetHeight;
+      //   _this.tableHeight = `calc(100vh - ${220 + hnum}px)`;
+      //   _this.$refs.mainTableRef.doLayout();
+      // }, 400);
     },
     handleSelectChange(row) {
       row.isSelecting = false; // 选择后隐藏下拉框
@@ -595,6 +632,12 @@ export default {
   }
   .registbox-18 {
     width: calc(100% - 308px);
+    .confirmedStyle {
+        color: #409eff;
+    }
+    .pendingStyle{
+        color: green;
+    }
   }
 }
 </style>
