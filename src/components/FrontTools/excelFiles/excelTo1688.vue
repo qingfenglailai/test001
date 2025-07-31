@@ -354,13 +354,13 @@ export default {
       let _this = this;
       let headData = [
         {
-          header: "location",
-          key: "location",
+          header: "报价编号",
+          key: "bjbh_sp",
           width: 14
         },
         {
-          header: "报价编号",
-          key: "bjbh_sp",
+          header: "location",
+          key: "location",
           width: 14
         },
         {
@@ -454,12 +454,17 @@ export default {
           width: 14
         },
         {
+          header: "抛重（kg）",
+          key: "volume_(kg)",
+          width: 14
+        },
+        {
           header: "定制费",
           key: "operation_fee",
           width: 14
         },
         {
-          header: '重量(KG)',
+          header: '重量（kg）',
           key: 'weight_(kg)',
           width: 14
         },
@@ -509,11 +514,11 @@ export default {
           key: "tax",
           width: 14
         },
-        {
-          header: "申报金额",
-          key: "submit_money",
-          width: 14
-        },
+        // {
+        //   header: "申报金额",
+        //   key: "submit_money",
+        //   width: 14
+        // },
         {
           header: "发货渠道",
           key: "shipping_channel",
@@ -617,6 +622,15 @@ export default {
           }
         }
 
+        // 处理抛重和重量 ‘/’ 默认为0
+        if(row['volume_(kg)'] && typeof row['volume_(kg)'] === 'string' && row['volume_(kg)'] === '/'){
+          row['volume_(kg)'] = 0;
+        }
+
+        if(row['weight_(kg)'] && typeof row['weight_(kg)'] === 'string' && row['weight_(kg)'] === '/'){
+          row['weight_(kg)'] = 0;
+        }
+
         // 国家有UK的自动替换成GB 国家是AU1、AU2、AU3、AU4的，统一设置为国家为AU,邮编为对应的AU1、AU2、AU3、AU4；AU(1)括号剔除
         if (row.shipping_country && typeof row.shipping_country === 'string') {
           if (row.shipping_country.indexOf('UK') != -1) {
@@ -698,13 +712,13 @@ export default {
         } else {
           row.shipping_fee = (row.shipping_fee) ? (Math.round(row.shipping_fee * 100) / 100) : 0;
         }
-        //产品属性 根据Yes/No判断，No时产品属性默认‘普货’，yes展示现在的字段内容
+        //产品属性 根据Yes/No判断，No时产品属性默认‘Common’，yes展示现在的字段内容
         if (row.product_type && typeof row.product_type === 'string') {
           if (row.yes_no.toLowerCase() === 'no') {
-            row.product_type = '普货';
+            row.product_type = 'Common';
           }
           if (row.yes_no.toLowerCase() === '/') {
-            row.product_type = '普货';
+            row.product_type = 'Common';
           }
         } else if (row.product_type && typeof row.product_type === 'object') {
           const str = row.product_type.result;

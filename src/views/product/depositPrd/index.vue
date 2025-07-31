@@ -54,7 +54,6 @@
           icon="el-icon-plus"
           size="mini"
           @click="handleAdd"
-          v-hasPermi="['system:tpl:add']"
           >新增寄存商品</el-button
         >
       </el-col>
@@ -65,7 +64,6 @@
           icon="el-icon-plus"
           size="mini"
           @click="handleAddTemplate"
-          v-hasPermi="['system:tpl:add']"
           >选择产品商品</el-button
         >
       </el-col>
@@ -145,7 +143,6 @@
             type="text"
             icon="el-icon-detail"
             @click="handleUpdate(scope.row)"
-            v-hasPermi="['system:tpl:edit']"
             >查看</el-button
           >
           <el-button

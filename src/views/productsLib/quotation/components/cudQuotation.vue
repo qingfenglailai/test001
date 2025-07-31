@@ -304,7 +304,7 @@
                   :disabled="isDisabled"
                   @change="handleImgChange($event, 'images')"
                 ></imgUpload>
-                <el-button type="text" @click="uploadByURL('images')" v-if="!isDisabled"
+                <el-button type="text" @click="uploadByURL('images')" v-if="!isDisabled && formData.images.length < 10"
                   >使用URL地址上传</el-button
                 >
                 <span class="imgtipbox" v-if="!isDisabled"
@@ -321,7 +321,7 @@
                   :disabled="isDisabled"
                   @change="handleImgChange($event, 'sizeImgUrls')"
                 ></imgUpload2>
-                <el-button type="text" @click="uploadByURL('sizeImgUrls')" v-if="!isDisabled"
+                <el-button type="text" @click="uploadByURL('sizeImgUrls')" v-if="!isDisabled && formData.sizeImgUrls.length < 5"
                   >使用URL地址上传</el-button
                 >
                 <span class="imgtipbox" v-if="!isDisabled"
@@ -1814,11 +1814,11 @@ export default {
         const costItemList = this.costListByCountryWeight[row.countryCode] || [];
         let tplId = '';
         let isExit = false; // 如果勾选模板是不可达的运费默认 0 直接
-        let shipFeeCalc = 0; // 获取试算运费
+        let shippingFeeOriginal = 0; // 获取试算运费
         costItemList.forEach((e)=>{
           if(e.smCode === val){
             tplId = e.tplId;
-            shipFeeCalc = e.fee || 0;
+            shippingFeeOriginal = e.fee || 0;
             if(e.canReach){
               isExit = true;
             }
@@ -1827,7 +1827,8 @@ export default {
         if(!isExit){
           row.batches.forEach(batch=>{
             batch.shipTplId = tplId;
-            batch.shipFeeCalc = (shipFeeCalc * 1).myToFixed(2);
+            batch.shippingFeeExchangeRate = this.formData.exchangeRMBRate || 0; // 汇率
+            batch.shippingFeeOriginal = (shippingFeeOriginal * 1).myToFixed(2);
             batch.shippingChannel = row.shippingChannel;
             batch.shippingFee = 0;
             // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费
@@ -1858,7 +1859,8 @@ export default {
           const result = res.data;
           row.batches.forEach(batch=>{
             batch.shipTplId = tplId;
-            batch.shipFeeCalc = (shipFeeCalc * 1).myToFixed(2);
+            batch.shippingFeeExchangeRate = result[batch.quantity].exchangeRate; // 汇率
+            batch.shippingFeeOriginal = (shippingFeeOriginal * 1).myToFixed(2);
             batch.shippingChannel = row.shippingChannel;
             //运费 = 对应数量的商品的运费模板预估运费*（1 + 运费利润率 %）/ 汇率
             batch.shippingFee = (((result[batch.quantity].fee * 1) * (1 + Number(this.formData.shippingFeeProfitRate) / 100)) / (result[batch.quantity].exchangeRate)).myToFixed(2);
