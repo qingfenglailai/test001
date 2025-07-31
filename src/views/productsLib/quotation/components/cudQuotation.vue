@@ -304,7 +304,7 @@
                   :disabled="isDisabled"
                   @change="handleImgChange($event, 'images')"
                 ></imgUpload>
-                <el-button type="text" @click="uploadByURL('images')" v-if="!isDisabled"
+                <el-button type="text" @click="uploadByURL('images')" v-if="!isDisabled && formData.images.length < 10"
                   >使用URL地址上传</el-button
                 >
                 <span class="imgtipbox" v-if="!isDisabled"
@@ -321,7 +321,7 @@
                   :disabled="isDisabled"
                   @change="handleImgChange($event, 'sizeImgUrls')"
                 ></imgUpload2>
-                <el-button type="text" @click="uploadByURL('sizeImgUrls')" v-if="!isDisabled"
+                <el-button type="text" @click="uploadByURL('sizeImgUrls')" v-if="!isDisabled && formData.sizeImgUrls.length < 5"
                   >使用URL地址上传</el-button
                 >
                 <span class="imgtipbox" v-if="!isDisabled"
