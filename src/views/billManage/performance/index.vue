@@ -632,7 +632,30 @@ export default {
     deleteRow(row) {},
     // 生成美元
     turnToUsdHandle() {
-      
+      const params = Object.assign({}, this.queryParams);
+      // this.updateDateRange(params, "occurDateTimeStart", "occurDateTimeEnd");
+      for (const key in params) {
+        if (params[key] == "") {
+          delete params[key];
+        }
+      }
+      const excludeFields = ["current", "size", "currency", "performanceDate"];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (!result) {
+        this.$message.warning("请选择要生成美元的账单");
+      } else {
+        const usdParams = params;
+        turnToUsdApi(usdParams)
+        .then(res => {
+          this.$message.success("生成美元成功");
+          this.handleQuery();
+          this.$refs.mainTableRef.clearSelection();
+          this.queryParams.ids = "";
+        })
+        .catch(err => {
+          this.$message.error("生成美元失败");
+        });
+      }
     },
     // 确认账单
     batchConfirmHandle() {},
