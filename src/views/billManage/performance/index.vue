@@ -163,6 +163,205 @@
             >
           </el-form-item>
         </el-form>
+
+        <!-- 环比数据 -->
+        <div class="dashboard-container">
+          <el-row :gutter="16" class="dashboard-row">
+            <el-col>
+              <div class="cardTitle">
+                <i class="el-icon-s-order"></i> 单量
+              </div>
+              <div class="row-data">{{ amountAndRateData.orderNum }}</div>
+              <div>
+                <p style="display: inline-block">
+                  <span
+                    style="color: #fe5500"
+                    v-if="amountAndRateData.orderNumPercent < 0"
+                  >
+                    <i class="el-icon-caret-bottom"></i>
+                    {{ amountAndRateData.orderNumPercent }} %
+                  </span>
+                  <span style="color: #67c23a" v-else>
+                    <i class="el-icon-caret-top"></i>
+                    {{ amountAndRateData.orderNumPercent }} %
+                  </span>
+                </p>
+                <p class="comparison-text">
+                  环比<span>{{ amountAndRateData.percentType }}</span>
+                </p>
+              </div>
+            </el-col>
+            <el-col>
+              <div class="cardTitle">
+                <i class="el-icon-s-order"></i> 充值金额
+              </div>
+              <div class="row-data">{{ amountAndRateData.paymentDeposit }}</div>
+              <div>
+                <p style="display: inline-block">
+                  <span
+                    style="color: #fe5500"
+                    v-if="amountAndRateData.paymentDepositPercent < 0"
+                  >
+                    <i class="el-icon-caret-bottom"></i>
+                    {{ amountAndRateData.paymentDepositPercent }} %
+                  </span>
+                  <span style="color: #67c23a" v-else>
+                    <i class="el-icon-caret-top"></i>
+                    {{ amountAndRateData.paymentDepositPercent }} %
+                  </span>
+                </p>
+                <p class="comparison-text">
+                  环比<span>{{ amountAndRateData.percentType }}</span>
+                </p>
+              </div>
+            </el-col>
+            <el-col>
+              <div class="cardTitle">
+                <i class="el-icon-s-order"></i> 会员返点
+              </div>
+              <div class="row-data">{{ amountAndRateData.rebateAmount }}</div>
+              <div>
+                <p style="display: inline-block">
+                  <span
+                    style="color: #fe5500"
+                    v-if="amountAndRateData.rebateAmountPercent < 0"
+                  >
+                    <i class="el-icon-caret-bottom"></i>
+                    {{ amountAndRateData.rebateAmountPercent }} %
+                  </span>
+                  <span style="color: #67c23a" v-else>
+                    <i class="el-icon-caret-top"></i>
+                    {{ amountAndRateData.rebateAmountPercent }} %
+                  </span>
+                </p>
+                <p class="comparison-text">
+                  环比<span>{{ amountAndRateData.percentType }}</span>
+                </p>
+              </div>
+            </el-col>
+            <el-col>
+              <div class="cardTitle">
+                <i class="el-icon-s-order"></i> 退款金额
+              </div>
+              <div class="row-data">{{ amountAndRateData.refundAmount }}</div>
+              <div>
+                <p style="display: inline-block">
+                  <span
+                    style="color: #fe5500"
+                    v-if="amountAndRateData.refundAmountPercent < 0"
+                  >
+                    <i class="el-icon-caret-bottom"></i>
+                    {{ amountAndRateData.refundAmountPercent }} %
+                  </span>
+                  <span style="color: #67c23a" v-else>
+                    <i class="el-icon-caret-top"></i>
+                    {{ amountAndRateData.refundAmountPercent }} %
+                  </span>
+                </p>
+                <p class="comparison-text">
+                  环比<span>{{ amountAndRateData.percentType }}</span>
+                </p>
+              </div>
+            </el-col>
+            <el-col>
+              <div class="cardTitle">
+                <i class="el-icon-s-order"></i> 产品费
+              </div>
+              <div class="row-data">{{ amountAndRateData.purchaseCost }}</div>
+              <div>
+                <p style="display: inline-block">
+                  <span
+                    style="color: #fe5500"
+                    v-if="amountAndRateData.purchaseCostPercent < 0"
+                  >
+                    <i class="el-icon-caret-bottom"></i>
+                    {{ amountAndRateData.purchaseCostPercent }} %
+                  </span>
+                  <span style="color: #67c23a" v-else>
+                    <i class="el-icon-caret-top"></i>
+                    {{ amountAndRateData.purchaseCostPercent }} %
+                  </span>
+                </p>
+                <p class="comparison-text">
+                  环比<span>{{ amountAndRateData.percentType }}</span>
+                </p>
+              </div>
+            </el-col>
+            <el-col>
+              <div class="cardTitle">
+                <i class="el-icon-s-order"></i> 运费
+              </div>
+              <div class="row-data">{{ amountAndRateData.shippingCost }}</div>
+              <div>
+                <p style="display: inline-block">
+                  <span
+                    style="color: #fe5500"
+                    v-if="amountAndRateData.shippingCostPercent < 0"
+                  >
+                    <i class="el-icon-caret-bottom"></i>
+                    {{ amountAndRateData.shippingCostPercent }} %
+                  </span>
+                  <span style="color: #67c23a" v-else>
+                    <i class="el-icon-caret-top"></i>
+                    {{ amountAndRateData.shippingCostPercent }} %
+                  </span>
+                </p>
+                <p class="comparison-text">
+                  环比<span>{{ amountAndRateData.percentType }}</span>
+                </p>
+              </div>
+            </el-col>
+            <el-col>
+              <div class="cardTitle">
+                <i class="el-icon-s-order"></i> 佣金
+              </div>
+              <div class="row-data">{{ amountAndRateData.commissionAmount }}</div>
+              <div>
+                <p style="display: inline-block">
+                  <span
+                    style="color: #fe5500"
+                    v-if="amountAndRateData.commissionAmountPercent < 0"
+                  >
+                    <i class="el-icon-caret-bottom"></i>
+                    {{ amountAndRateData.commissionAmountPercent }} %
+                  </span>
+                  <span style="color: #67c23a" v-else>
+                    <i class="el-icon-caret-top"></i>
+                    {{ amountAndRateData.commissionAmountPercent }} %
+                  </span>
+                </p>
+                <p class="comparison-text">
+                  环比<span>{{ amountAndRateData.percentType }}</span>
+                </p>
+              </div>
+            </el-col>
+            <el-col>
+              <div class="cardTitle">
+                <i class="el-icon-s-order"></i> 期末金额
+              </div>
+              <div class="row-data">{{ amountAndRateData.balanceEnd }}</div>
+              <div>
+                <p style="display: inline-block">
+                  <span
+                    style="color: #fe5500"
+                    v-if="amountAndRateData.balanceEndPercent < 0"
+                  >
+                    <i class="el-icon-caret-bottom"></i>
+                    {{ amountAndRateData.balanceEndPercent }} %
+                  </span>
+                  <span style="color: #67c23a" v-else>
+                    <i class="el-icon-caret-top"></i>
+                    {{ amountAndRateData.balanceEndPercent }} %
+                  </span>
+                </p>
+                <p class="comparison-text">
+                  环比<span>{{ amountAndRateData.percentType }}</span>
+                </p>
+              </div>
+            </el-col>
+          </el-row>
+        </div>
+
         <div style="margin: 20px 0">
           <el-button size="mini" type="primary" @click="handleCreatRow">新增</el-button>
           <el-button size="mini" type="primary" @click="handleExoout">导出</el-button>
@@ -264,11 +463,12 @@
           >
             <template slot-scope="scope">
               <span class="text-ov-158">{{ scope.row.storesStr }}</span>
-              <i class="el-icon-edit"
-                 :class="`${ scope.row.storesStr?'mglf5':''}`"
-                 v-if="scope.row.status != 1"
-                 style="color: #409EFF;cursor: pointer"
-                 @click="handleEditStore(scope.row, scope.$index)"
+              <i
+                class="el-icon-edit"
+                :class="`${scope.row.storesStr ? 'mglf5' : ''}`"
+                v-if="scope.row.status != 1"
+                style="color: #409eff; cursor: pointer"
+                @click="handleEditStore(scope.row, scope.$index)"
               ></i>
             </template>
           </el-table-column>
@@ -319,7 +519,9 @@
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-            <span :class="isArrowColor(row.paymentDeposit)">{{ isArrowGe(row.paymentDeposit) }}</span>
+              <span :class="isArrowColor(row.paymentDeposit)">{{
+                isArrowGe(row.paymentDeposit)
+              }}</span>
               <editableCell
                 class="costfee-box"
                 :class="isArrowColor(row.paymentDeposit)"
@@ -337,7 +539,9 @@
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-              <span :class="isArrowColor(row.rebateAmount)">{{ isArrowGe(row.rebateAmount) }}{{ row.rebateAmount  }}</span>
+              <span :class="isArrowColor(row.rebateAmount)"
+                >{{ isArrowGe(row.rebateAmount) }}{{ row.rebateAmount }}</span
+              >
             </template>
           </el-table-column>
           <el-table-column
@@ -348,7 +552,9 @@
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-              <span :class="isArrowColor(row.refundAmount)">{{ isArrowGe(row.refundAmount) }}</span>
+              <span :class="isArrowColor(row.refundAmount)">{{
+                isArrowGe(row.refundAmount)
+              }}</span>
               <editableCell
                 class="costfee-box"
                 :class="isArrowColor(row.refundAmount)"
@@ -378,7 +584,9 @@
               </span>
             </template>
             <template slot-scope="{ row }">
-              <span :class="isArrowColor(row.purchaseCost)">{{ isArrowGe(row.purchaseCost) }}</span>
+              <span :class="isArrowColor(row.purchaseCost)">{{
+                isArrowGe(row.purchaseCost)
+              }}</span>
               <editableCell
                 class="costfee-box"
                 :class="isArrowColor(row.purchaseCost)"
@@ -408,7 +616,9 @@
               </span>
             </template>
             <template slot-scope="{ row }">
-              <span :class="isArrowColor(row.shippingCost)">{{ isArrowGe(row.shippingCost) }}</span>
+              <span :class="isArrowColor(row.shippingCost)">{{
+                isArrowGe(row.shippingCost)
+              }}</span>
               <editableCell
                 class="costfee-box"
                 :class="isArrowColor(row.shippingCost)"
@@ -426,7 +636,9 @@
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-              <span :class="isArrowColor(row.commissionAmount)">{{ isArrowGe(row.commissionAmount) }}</span>
+              <span :class="isArrowColor(row.commissionAmount)">{{
+                isArrowGe(row.commissionAmount)
+              }}</span>
               <editableCell
                 class="costfee-box"
                 :class="isArrowColor(row.commissionAmount)"
@@ -444,7 +656,9 @@
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-              <span :class="isArrowColor(row.balanceEnd)">{{ isArrowGe(row.balanceEnd) }}{{ row.balanceEnd  }}</span>
+              <span :class="isArrowColor(row.balanceEnd)"
+                >{{ isArrowGe(row.balanceEnd) }}{{ row.balanceEnd }}</span
+              >
             </template>
           </el-table-column>
           <el-table-column
@@ -558,8 +772,7 @@ import {
 } from "@/api/billManage/performance";
 import CancelConfirmDialog from "./components/cancelConfirmDialog.vue";
 import moment from "moment";
-import StoreSelector
-  from "@/views/billManage/performance/components/StoreSelector.vue";
+import StoreSelector from "@/views/billManage/performance/components/StoreSelector.vue";
 import editableCell from "@/components/PageComponents/editableCell.vue";
 import InputNumber
   from "@/components/InputNumber/index.vue";
@@ -569,7 +782,11 @@ export default {
   name: "Performance",
   components: {
     InputNumber,
-    StoreSelector, editableCell, CancelConfirmDialog, AddBalance},
+    StoreSelector,
+    editableCell,
+    CancelConfirmDialog,
+    AddBalance
+  },
   props: {},
   data() {
     return {
@@ -577,8 +794,8 @@ export default {
       selectedIndexes: [], // 多选下标
       modelStoreInfo: {
         show: false,
-        cusId: '',
-        currentSelectedStores: [], // 当前已选店铺
+        cusId: "",
+        currentSelectedStores: [] // 当前已选店铺
       }, // 店铺弹框信息
       rowItem: null, // 当前行数据
       rowItemIndex: -1, // 当前行下标
@@ -615,7 +832,8 @@ export default {
       cloneQueryParams: {},
       merchantOptions: [], // 商户option
       storeOptions: [], // 店铺option
-      cwListOption: [] // 财务option
+      cwListOption: [], // 财务option
+      amountAndRateData: {} // 环比数据
     };
   },
   mounted() {
@@ -624,29 +842,30 @@ export default {
     this.getDictOptionData();
     this.getStoreOptions();
     this.getList();
+    this.getAmountAndRate();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
     window.onresize = () => {
       this.layoutTableHeight();
     };
   },
-  computed:{
+  computed: {
     // 用于计算当前值的上升和下降
-    isArrowColor(){
-      return (costFee) => {
-        if(!costFee || costFee == 0){
-          return 'costfee-down'
+    isArrowColor() {
+      return costFee => {
+        if (!costFee || costFee == 0) {
+          return "costfee-down";
         }
-        return costFee > 0 ? 'costfee-up' : 'costfee-down'
-      }
+        return costFee > 0 ? "costfee-up" : "costfee-down";
+      };
     },
-    isArrowGe(){
-      return (costFee) => {
-        if(!costFee || costFee == 0){
-          return ''
+    isArrowGe() {
+      return costFee => {
+        if (!costFee || costFee == 0) {
+          return "";
         }
-        return costFee > 0 ? '+' : '-'
-      }
-    },
+        return costFee > 0 ? "+" : "-";
+      };
+    }
   },
   methods: {
     getList() {
@@ -669,10 +888,27 @@ export default {
         this.layoutTableHeight();
       });
     },
+    // 获取环比数据
+    getAmountAndRate() {
+      if (this.queryParams.performanceDate != null) {
+        this.queryParams.performanceDate = moment(
+          new Date(this.queryParams.performanceDate).getTime()
+        ).format("YYYY-MM-DD");
+      }
+      amountAndRateApi(this.queryParams).then(res => {
+        this.amountAndRateData = res.data || {}; // 启用数据赋值
+      });
+    },
+    // 获取箭头图标
+    getArrowIcon(percent) {
+      return percent > 0 ? "el-icon-arrow-up" : "el-icon-arrow-down";
+    },
+
     // 查询
     handleQuery() {
       this.queryParams.current = 1;
       this.getList();
+      this.getAmountAndRate();
     },
     // 币种切换
     changeCurrency(data) {
@@ -727,23 +963,23 @@ export default {
       this.handleQuery();
     },
     // 表格新增行
-    handleCreatRow(){
+    handleCreatRow() {
       const times = this.parseTime(this.caleOpDate, "{y}-{m}-{d}");
       const Obj = {
-        "performanceDate": times,
-        "balanceStart": 0, // 期初余额
-        "commissionAmount": 0, // 佣金金额
-        "cusCode": "", // 客户编码
-        "cusId": 0, // 客户id
-        "orderNum": 0, // 订单数
-        "paymentDeposit": 0, // 充值金额
-        "purchaseCost": 0, // 产品费
-        "rebateAmount": 0, // 返点金额
-        "refundAmount": 0, // 退款金额
-        "shippingCost": 0, // 运费
-        "storeIds": [],
-        "stores": [],
-        "storesStr": ''
+        performanceDate: times,
+        balanceStart: 0, // 期初余额
+        commissionAmount: 0, // 佣金金额
+        cusCode: "", // 客户编码
+        cusId: 0, // 客户id
+        orderNum: 0, // 订单数
+        paymentDeposit: 0, // 充值金额
+        purchaseCost: 0, // 产品费
+        rebateAmount: 0, // 返点金额
+        refundAmount: 0, // 退款金额
+        shippingCost: 0, // 运费
+        storeIds: [],
+        stores: [],
+        storesStr: ""
       };
       this.tableData.unshift(Obj);
     },
@@ -764,7 +1000,6 @@ export default {
           this.$message.error('修改失败：',err.msg);
         })
       }
-
     },
     // 金额修改
     updateTableCost(row){
@@ -814,14 +1049,16 @@ export default {
     // 表格编辑客户
     handleSelectChange(row) {
       row.isSelecting = false; // 选择后隐藏下拉框
-
-      this.merchantOptions.forEach(e=>{
-        if(e.cusCode === row.cusCode){
+      this.merchantOptions.forEach(e => {
+        if (e.cusCode === row.cusCode) {
           row.cusId = e.id;
           this.modelStoreInfo.cusId = e.id;
         }
-      })
-      this.handleChBlur(row.cusCode, row); // 调用保存逻辑
+      });
+      addPerformanceApi(row).then(res => {
+        this.$message.success("新增成功");
+        this.handleQuery();
+      });
     },
     // 表格编辑客户
     handleChBlur(info, rowItem) {
@@ -832,11 +1069,16 @@ export default {
         }
       })
       if (rowItem.id) {
-        // rowItem.cusCode = info;
-        // hhhhhhApi(rowItem).then(res => {
-        //   this.$message.success("客户修改成功");
-        //   this.getList();
-        // });
+        const matchedMerchant = this.merchantOptions.find(
+          item => item.cusCode === info
+        );
+        if (matchedMerchant) {
+          rowItem.cusId = matchedMerchant.id;
+        }
+        updatePerformanceApi(rowItem).then(res => {
+          this.$message.success("客户修改成功");
+          this.handleQuery();
+        });
       }
     },
     // 删除
@@ -856,12 +1098,12 @@ export default {
         }).catch(err=>{
           this.$message.error('删除失败：',err.msg);
         })
-      }).catch(() => {
-        this.$message({
-          type: 'info',
-          message: '已取消删除'
+        .catch(() => {
+          this.$message({
+            type: "info",
+            message: "已取消删除"
+          });
         });
-      });
     },
     // 店铺修改弹框
     handleEditStore(row, index){
@@ -872,7 +1114,7 @@ export default {
       this.modelStoreInfo.cusId = row.cusId;
       this.modelStoreInfo.currentSelectedStores = row.storeIds;
       this.rowItem = row;
-      this.rowItemIndex = index
+      this.rowItemIndex = index;
       this.modelStoreInfo.show = true;
     },
     // 店铺修改弹框-确认选择
@@ -936,7 +1178,6 @@ export default {
             this.queryParams.ids = "";
             this.handleQuery();
             this.$refs.mainTableRef.clearSelection();
-
           })
           .catch(err => {
             this.$message.error("确认账单失败");
@@ -947,7 +1188,7 @@ export default {
     batchUnConfirmHandle() {
       this.showCancelDialog = true;
     },
-    handleCancelConfirm(reason){
+    handleCancelConfirm(reason) {
       this.queryParams.remark = reason;
       batchUnConfirmApi(this.queryParams)
         .then(res => {
@@ -963,7 +1204,7 @@ export default {
     },
     // 表格勾选
     handleSelectionChange(val) {
-      this.multipleSelection = val
+      this.multipleSelection = val;
       this.queryParams.ids = val.map(item => item.id);
       // 获取选中行的下标集合
       this.selectedIndexes = val.map(selectedRow => {
@@ -1113,10 +1354,10 @@ export default {
     }
   }
 }
-.mglf5{
+.mglf5 {
   margin-left: 5px;
 }
-.text-ov-158{
+.text-ov-158 {
   max-width: 158px;
   display: inline-block;
   text-overflow: ellipsis;
@@ -1126,13 +1367,38 @@ export default {
 }
 
 .costfee-up {
-  color: #00AAAA;
+  color: #00aaaa;
 }
 .costfee-down {
-  color: #EC808D;
+  color: #ec808d;
 }
-.costfee-box{
+.costfee-box {
   display: inline-block !important;
   vertical-align: top !important;
+}
+.dashboard-container {
+  margin-top: 20px;
+  padding: 15px 20px;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  .dashboard-row {
+    display: flex;
+    justify-content: space-around;
+  }
+  .row-data {
+    font-size: 32px;
+    margin: 8px 6px 0 8px;
+    color: #666;
+  }
+  .cardTitle{
+    color: #606266;
+    font-size: 14px;
+  }
+  .comparison-text {
+    display: inline-block;
+    font-size: 14px;
+    color: #ccc;
+    margin-left: 6px;
+  }
 }
 </style>
