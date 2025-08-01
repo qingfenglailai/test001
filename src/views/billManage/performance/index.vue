@@ -785,23 +785,29 @@ export default {
     // 表格编辑客户
     handleSelectChange(row) {
       row.isSelecting = false; // 选择后隐藏下拉框
-
       this.merchantOptions.forEach(e=>{
         if(e.cusCode === row.cusCode){
           row.cusId = e.id;
           this.modelStoreInfo.cusId = e.id;
         }
       })
-      this.handleChBlur(row.cusCode, row); // 调用保存逻辑
+      addPerformanceApi(row).then(res => {
+          this.$message.success("新增成功");
+          this.handleQuery();
+        });
     },
     // 表格编辑客户
     handleChBlur(info, rowItem) {
       if (rowItem.id) {
-        // rowItem.cusCode = info;
-        // hhhhhhApi(rowItem).then(res => {
-        //   this.$message.success("客户修改成功");
-        //   this.getList();
-        // });
+        
+        const matchedMerchant = this.merchantOptions.find(item => item.cusCode === info);
+        if (matchedMerchant) {
+          rowItem.cusId = matchedMerchant.id;
+        }
+        updatePerformanceApi(rowItem).then(res => {
+          this.$message.success("客户修改成功");
+          this.handleQuery();
+        });
       }
     },
     // 删除
@@ -891,7 +897,6 @@ export default {
             this.queryParams.ids = "";
             this.handleQuery();
             this.$refs.mainTableRef.clearSelection();
-
           })
           .catch(err => {
             this.$message.error("确认账单失败");
