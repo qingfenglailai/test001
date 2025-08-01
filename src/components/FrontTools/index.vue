@@ -446,7 +446,12 @@ export default {
 
           Object.keys(contryASC).forEach((e)=>{
             if(row.shipping_country.includes(e)){
-                row.YB = row.shipping_country;
+              if(row.shipping_country){
+                const flag =  /\d/.test(row.shipping_country);
+                if(flag){
+                  row.YB = row.shipping_country;
+                }
+              }
                 row.shipping_country = e;
             }
           })
