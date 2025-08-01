@@ -165,7 +165,7 @@
         </el-form>
 
         <!-- 环比数据 -->
-        <div class="dashboard-container">
+        <!-- <div class="dashboard-container">
           <el-row :gutter="16" class="dashboard-row">
             <el-col>
               <div class="cardTitle">
@@ -360,12 +360,45 @@
               </div>
             </el-col>
           </el-row>
-        </div>
+        </div> -->
 
+        <!-- --------------------------------------------- -->
+        <div class="dashboard-container">
+          <el-row :gutter="16" class="dashboard-row">
+            <el-col v-for="item in dashboardConfig" :key="item.key" :span="3">
+              <div class="dashboard-card">
+                <div class="card-title">
+                  <i :class="item.icon"></i>
+                  {{ item.title }}
+                </div>
+                <div class="card-value">{{ getFieldValue(item.key) }}</div>
+                <div class="card-trend">
+                  <span
+                    class="trend-percent"
+                    :class="getTrendClass(item.percentKey)"
+                  >
+                    <i :class="getTrendIcon(item.percentKey)"></i>
+                    {{ Math.abs(getFieldValue(item.percentKey)) }}%
+                  </span>
+                  <span class="trend-text">
+                    环比{{ amountAndRateData.percentType || "昨日" }}
+                  </span>
+                </div>
+              </div>
+            </el-col>
+          </el-row>
+        </div>
+        <!-- ------------------------------------------------------------ -->
         <div style="margin: 20px 0">
-          <el-button size="mini" type="primary" @click="handleCreatRow">新增</el-button>
-          <el-button size="mini" type="primary" @click="handleExoout">导出</el-button>
-          <el-button size="mini" type="primary" @click="handleAddBalance">添加Balnce</el-button>
+          <el-button size="mini" type="primary" @click="handleCreatRow"
+            >新增</el-button
+          >
+          <el-button size="mini" type="primary" @click="handleExoout"
+            >导出</el-button
+          >
+          <el-button size="mini" type="primary" @click="handleAddBalance"
+            >添加Balnce</el-button
+          >
           <el-button size="mini" type="primary" @click="turnToUsdHandle"
             >生成美元</el-button
           >
@@ -502,11 +535,12 @@
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-              <InputNumber v-if="(!row.id || row.firstRecord) && row.status != 1"
-                           v-model="row.balanceStart"
-                           size="small"
-                           placeholder="请输入期初余额"
-                           @input="updateTableCost(row)"
+              <InputNumber
+                v-if="(!row.id || row.firstRecord) && row.status != 1"
+                v-model="row.balanceStart"
+                size="small"
+                placeholder="请输入期初余额"
+                @input="updateTableCost(row)"
               ></InputNumber>
               <span v-else> {{ row.balanceStart }}</span>
             </template>
@@ -713,9 +747,12 @@
             width="110"
           >
             <template slot-scope="{ row, $index }">
-              <el-button type="text"
-                         v-if="row.status != 1"
-                         @click="deleteRow(row, $index)">删除</el-button>
+              <el-button
+                type="text"
+                v-if="row.status != 1"
+                @click="deleteRow(row, $index)"
+                >删除</el-button
+              >
             </template>
           </el-table-column>
         </el-table>
@@ -751,7 +788,6 @@
       @confirm="handleBalacnConfirm"
     ></AddBalance>
   </div>
-
 </template>
 
 <script>
@@ -774,10 +810,8 @@ import CancelConfirmDialog from "./components/cancelConfirmDialog.vue";
 import moment from "moment";
 import StoreSelector from "@/views/billManage/performance/components/StoreSelector.vue";
 import editableCell from "@/components/PageComponents/editableCell.vue";
-import InputNumber
-  from "@/components/InputNumber/index.vue";
-import AddBalance
-  from "@/views/billManage/performance/components/AddBalance.vue";
+import InputNumber from "@/components/InputNumber/index.vue";
+import AddBalance from "@/views/billManage/performance/components/AddBalance.vue";
 export default {
   name: "Performance",
   components: {
@@ -833,7 +867,57 @@ export default {
       merchantOptions: [], // 商户option
       storeOptions: [], // 店铺option
       cwListOption: [], // 财务option
-      amountAndRateData: {} // 环比数据
+      amountAndRateData: {}, // 环比数据
+      dashboardConfig: [
+        {
+          key: "orderNum",
+          percentKey: "orderNumPercent",
+          title: "单量",
+          icon: "el-icon-s-order"
+        },
+        {
+          key: "paymentDeposit",
+          percentKey: "paymentDepositPercent",
+          title: "充值金额",
+          icon: "el-icon-s-order"
+        },
+        {
+          key: "rebateAmount",
+          percentKey: "rebateAmountPercent",
+          title: "会员返点",
+          icon: "el-icon-s-order"
+        },
+        {
+          key: "refundAmount",
+          percentKey: "refundAmountPercent",
+          title: "退款金额",
+          icon: "el-icon-s-order"
+        },
+        {
+          key: "purchaseCost",
+          percentKey: "purchaseCostPercent",
+          title: "产品费",
+          icon: "el-icon-s-order"
+        },
+        {
+          key: "shippingCost",
+          percentKey: "shippingCostPercent",
+          title: "运费",
+          icon: "el-icon-s-order"
+        },
+        {
+          key: "commissionAmount",
+          percentKey: "commissionAmountPercent",
+          title: "佣金",
+          icon: "el-icon-s-order"
+        },
+        {
+          key: "balanceEnd",
+          percentKey: "balanceEndPercent",
+          title: "期末金额",
+          icon: "el-icon-s-order"
+        }
+      ]
     };
   },
   mounted() {
@@ -890,6 +974,7 @@ export default {
     },
     // 获取环比数据
     getAmountAndRate() {
+      this.loading = true;
       if (this.queryParams.performanceDate != null) {
         this.queryParams.performanceDate = moment(
           new Date(this.queryParams.performanceDate).getTime()
@@ -897,11 +982,24 @@ export default {
       }
       amountAndRateApi(this.queryParams).then(res => {
         this.amountAndRateData = res.data || {}; // 启用数据赋值
+        this.loading = false;
       });
     },
-    // 获取箭头图标
-    getArrowIcon(percent) {
-      return percent > 0 ? "el-icon-arrow-up" : "el-icon-arrow-down";
+    // 获取字段值
+    getFieldValue(key) {
+      return this.amountAndRateData[key] || 0;
+    },
+
+    // 获取趋势样式类
+    getTrendClass(percentKey) {
+      const value = this.getFieldValue(percentKey);
+      return value < 0 ? "trend-down" : "trend-up";
+    },
+
+    // 获取趋势图标
+    getTrendIcon(percentKey) {
+      const value = this.getFieldValue(percentKey);
+      return value < 0 ? "el-icon-caret-bottom" : "el-icon-caret-top";
     },
 
     // 查询
@@ -984,31 +1082,37 @@ export default {
       this.tableData.unshift(Obj);
     },
     // 表格保存
-    creatTableData(row){
-      if(!row.id){
-        addPerformanceApi(row).then(res=>{
-          this.$message.success('创建成功');
-          this.getList();
-        }).catch(err=>{
-          this.$message.error('创建失败：',err.msg);
-        })
-      }else{
-        updatePerformanceApi(row).then(res=>{
-          this.$message.success('修改成功');
-          this.getList();
-        }).catch(err=>{
-          this.$message.error('修改失败：',err.msg);
-        })
+    creatTableData(row) {
+      if (!row.id) {
+        addPerformanceApi(row)
+          .then(res => {
+            this.$message.success("创建成功");
+            this.getList();
+          })
+          .catch(err => {
+            this.$message.error("创建失败：", err.msg);
+          });
+      } else {
+        updatePerformanceApi(row)
+          .then(res => {
+            this.$message.success("修改成功");
+            this.getList();
+          })
+          .catch(err => {
+            this.$message.error("修改失败：", err.msg);
+          });
       }
     },
     // 金额修改
-    updateTableCost(row){
-      updateAmountApi(row).then(res=>{
-        this.$message.success('修改成功');
-        this.getList();
-      }).catch(err=>{
-        this.$message.error('修改失败')
-      })
+    updateTableCost(row) {
+      updateAmountApi(row)
+        .then(res => {
+          this.$message.success("修改成功");
+          this.getList();
+        })
+        .catch(err => {
+          this.$message.error("修改失败");
+        });
     },
 
     // 获取商户列表
@@ -1062,12 +1166,12 @@ export default {
     },
     // 表格编辑客户
     handleChBlur(info, rowItem) {
-      this.merchantOptions.forEach(e=>{
-        if(e.cusCode === info){
+      this.merchantOptions.forEach(e => {
+        if (e.cusCode === info) {
           rowItem.cusId = e.id;
           this.modelStoreInfo.cusId = e.id;
         }
-      })
+      });
       if (rowItem.id) {
         const matchedMerchant = this.merchantOptions.find(
           item => item.cusCode === info
@@ -1085,33 +1189,35 @@ export default {
     deleteRow(row, index) {
       if (!row.id) {
         this.tableData.splice(index, 1);
-        return
+        return;
       }
-      this.$confirm('此操作将永久删除该数据, 是否继续?', '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
+      this.$confirm("此操作将永久删除该数据, 是否继续?", "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
       }).then(() => {
-        deletePerformanceApi(row.id).then(res => {
-          this.$message.success('删除成功');
-          this.getList();
-        }).catch(err => {
-          this.$message.error('删除失败：', err.msg);
-        })
+        deletePerformanceApi(row.id)
+          .then(res => {
+            this.$message.success("删除成功");
+            this.getList();
+          })
+          .catch(err => {
+            this.$message.error("删除失败：", err.msg);
+          })
           .catch(() => {
             this.$message({
               type: "info",
               message: "已取消删除"
             });
           });
-      })
+      });
     },
     // 店铺修改弹框
-    handleEditStore(row, index){
-      if(!row.cusId){
-        this.$message.warning('请先选择客户');
-        return
-      };
+    handleEditStore(row, index) {
+      if (!row.cusId) {
+        this.$message.warning("请先选择客户");
+        return;
+      }
       this.modelStoreInfo.cusId = row.cusId;
       this.modelStoreInfo.currentSelectedStores = row.storeIds;
       this.rowItem = row;
@@ -1121,17 +1227,20 @@ export default {
     // 店铺修改弹框-确认选择
     handleStoreConfirm(list) {
       this.tableData[this.rowItemIndex].storeIds = list.map(item => item.id);
-      this.tableData[this.rowItemIndex].stores = list.map(item => item.codeName);
-      this.tableData[this.rowItemIndex].storesStr = this.tableData[this.rowItemIndex].stores.join(',');
+      this.tableData[this.rowItemIndex].stores = list.map(
+        item => item.codeName
+      );
+      this.tableData[this.rowItemIndex].storesStr =
+        this.tableData[this.rowItemIndex].stores.join(",");
       this.creatTableData(this.tableData[this.rowItemIndex]);
     },
     // editTableCell 组件 失去焦点
-    handleChBlurByCost(info, row, key){
+    handleChBlurByCost(info, row, key) {
       row[key] = info;
-      if(['orderNum'].includes(key)){
-        this.creatTableData(row)
-      }else {
-        this.updateTableCost(row)
+      if (["orderNum"].includes(key)) {
+        this.creatTableData(row);
+      } else {
+        this.updateTableCost(row);
       }
     },
     // 生成美元
@@ -1213,54 +1322,55 @@ export default {
       });
     },
     // 添加balance
-    handleAddBalance(){
-      if(this.multipleSelection.length == 0){
-        this.$message.warning('请先勾选数据');
-        return
+    handleAddBalance() {
+      if (this.multipleSelection.length == 0) {
+        this.$message.warning("请先勾选数据");
+        return;
       }
-      if(this.multipleSelection.length > 1){
-        this.$message.warning('只能勾选一条数据');
+      if (this.multipleSelection.length > 1) {
+        this.$message.warning("只能勾选一条数据");
         return;
       }
       const Objs = this.multipleSelection[0];
-      if(Objs.status == 1){
-        this.$message.warning('已确认的账单不能添加balance');
+      if (Objs.status == 1) {
+        this.$message.warning("已确认的账单不能添加balance");
         return;
       }
 
       this.balacnModelInfo.show = true;
     },
     // 添加balance-确认
-    handleBalacnConfirm(result){
+    handleBalacnConfirm(result) {
       const feeInfo = result.data;
       const Indexes = this.selectedIndexes[0];
       // 自动填充到当前勾选行的 充值金额 产品费 退款金额 运费
-      this.tableData[Indexes].paymentDeposit = feeInfo.value1 + '';
-      this.tableData[Indexes].refundAmount = feeInfo.value2 + '';
-      this.tableData[Indexes].purchaseCost = feeInfo.value3 + '';
-      this.tableData[Indexes].shippingCost = feeInfo.value4 + '';
-      this.updateTableCost(this.tableData[Indexes])
+      this.tableData[Indexes].paymentDeposit = feeInfo.value1 + "";
+      this.tableData[Indexes].refundAmount = feeInfo.value2 + "";
+      this.tableData[Indexes].purchaseCost = feeInfo.value3 + "";
+      this.tableData[Indexes].shippingCost = feeInfo.value4 + "";
+      this.updateTableCost(this.tableData[Indexes]);
     },
     // 导出账单
-    handleExoout(){
+    handleExoout() {
       // 定义需要检查的字段列表
       const fieldsToCheck = [
-        'cusIds',           // 客户
-        'storeIds',         // 店铺
-        'financeMen',       // 财务
-        'hasRemark',        // 有无提示
-        'status',           // 账单状态
-        'balanceEndFrom',   // 期末金额起始
-        'balanceEndTo',     // 期末金额结束
-        'performanceDateFrom', // 账单时间起始
-        'performanceDateTo'    // 账单时间结束
+        "cusIds", // 客户
+        "storeIds", // 店铺
+        "financeMen", // 财务
+        "hasRemark", // 有无提示
+        "status", // 账单状态
+        "balanceEndFrom", // 期末金额起始
+        "balanceEndTo", // 期末金额结束
+        "performanceDateFrom", // 账单时间起始
+        "performanceDateTo" // 账单时间结束
       ];
 
       const hasFormData = this.checkFormFields(this.queryParams, fieldsToCheck);
-      const hasSelection = this.multipleSelection && this.multipleSelection.length > 0;
+      const hasSelection =
+        this.multipleSelection && this.multipleSelection.length > 0;
       // 如果既没有勾选数据，也没有填写检索条件，则提示用户
       if (!hasSelection && !hasFormData) {
-        this.$message.warning('请勾选表格数据或填写检索条件后再导出');
+        this.$message.warning("请勾选表格数据或填写检索条件后再导出");
         return;
       }
 
@@ -1273,17 +1383,26 @@ export default {
       }
       // 清理空值参数
       for (const key in exportParams) {
-        if (exportParams[key] === "" || exportParams[key] === null || exportParams[key] === undefined) {
+        if (
+          exportParams[key] === "" ||
+          exportParams[key] === null ||
+          exportParams[key] === undefined
+        ) {
           delete exportParams[key];
         }
       }
-      exportPerformanceApi(exportParams).then(res=>{
-        this.exportFile(res, "performance账单.xlsx", "application/vnd.ms-excel");
-        this.$message.success('导出成功');
-      }).catch(err=>{
-        this.$message.error('导出失败');
-      })
-
+      exportPerformanceApi(exportParams)
+        .then(res => {
+          this.exportFile(
+            res,
+            "performance账单.xlsx",
+            "application/vnd.ms-excel"
+          );
+          this.$message.success("导出成功");
+        })
+        .catch(err => {
+          this.$message.error("导出失败");
+        });
     },
     // 通用表单字段检查方法
     checkFormFields(formData, fields) {
@@ -1298,7 +1417,7 @@ export default {
         // 检查其他类型：排除空字符串、null、undefined
         return value !== "" && value !== null && value !== undefined;
       });
-    },
+    }
   }
 };
 </script>
@@ -1377,29 +1496,91 @@ export default {
   display: inline-block !important;
   vertical-align: top !important;
 }
+
 .dashboard-container {
-  margin-top: 20px;
-  padding: 15px 20px;
-  border: 1px solid #eee;
-  border-radius: 8px;
+  margin-top: 15px;
   .dashboard-row {
+    margin: 0 !important;
     display: flex;
-    justify-content: space-around;
+    flex-wrap: nowrap; // 强制不换行
   }
-  .row-data {
-    font-size: 32px;
-    margin: 8px 6px 0 8px;
-    color: #666;
+  
+  .dashboard-card {
+    padding: 16px;
+    background: #fff;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0; // 防止内容溢出
   }
-  .cardTitle{
-    color: #606266;
-    font-size: 14px;
+  
+  .card-title {
+    display: flex;
+    align-items: center;
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 8px;
+    
+    i {
+      margin-right: 4px;
+      font-size: 14px;
+      color: #666;
+    }
   }
-  .comparison-text {
-    display: inline-block;
-    font-size: 14px;
-    color: #ccc;
-    margin-left: 6px;
+  
+  .card-value {
+    font-size: 20px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
+  
+  .card-trend {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+  }
+  
+  .trend-percent {
+    display: flex;
+    align-items: center;
+    font-weight: 500;
+    
+    i {
+      margin-right: 2px;
+      font-size: 12px;
+    }
+    
+    &.trend-up {
+      color: #67c23a;
+    }
+    
+    &.trend-down {
+      color: #f56c6c;
+    }
+  }
+  
+  .trend-text {
+    color: #999;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  
+// 响应式设计
+@media (max-width: 1200px) {
+  .dashboard-container .card-value {
+    font-size: 16px;
+  }
+  .dashboard-container .card-title {
+    font-size: 11px;
+  }
+}
 }
 </style>
