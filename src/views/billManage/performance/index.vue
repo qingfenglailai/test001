@@ -647,7 +647,7 @@ export default {
           delete params[key];
         }
       }
-      const excludeFields = ["current", "size", "currency", "performanceDate"];
+      const excludeFields = ["current", "size", "currency"];
       const result = this.checkRequiredFields(params, excludeFields);
       if (!result) {
         this.$message.warning("请选择要生成美元的账单");
@@ -680,6 +680,10 @@ export default {
         batchConfirmApi(this.queryParams)
           .then(res => {
             this.$message.success("确认账单成功");
+            this.queryParams.ids = "";
+            this.handleQuery();
+            this.$refs.mainTableRef.clearSelection();
+           
           })
           .catch(err => {
             this.$message.error("确认账单失败");
