@@ -1083,7 +1083,7 @@ export default {
     },
     // 删除
     deleteRow(row, index) {
-      if(!row.id){
+      if (!row.id) {
         this.tableData.splice(index, 1);
         return
       }
@@ -1092,18 +1092,19 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        deletePerformanceApi(row.id).then(res=>{
+        deletePerformanceApi(row.id).then(res => {
           this.$message.success('删除成功');
           this.getList();
-        }).catch(err=>{
-          this.$message.error('删除失败：',err.msg);
+        }).catch(err => {
+          this.$message.error('删除失败：', err.msg);
         })
-        .catch(() => {
-          this.$message({
-            type: "info",
-            message: "已取消删除"
+          .catch(() => {
+            this.$message({
+              type: "info",
+              message: "已取消删除"
+            });
           });
-        });
+      })
     },
     // 店铺修改弹框
     handleEditStore(row, index){
