@@ -167,12 +167,36 @@
           <el-button size="mini" type="primary" @click="handleCreatRow">新增</el-button>
           <el-button size="mini" type="primary">导出</el-button>
           <el-button size="mini" type="primary">添加Balnce</el-button>
-          <el-button size="mini" type="primary">生成美元</el-button>
-          <el-button size="mini" type="primary">确认账单</el-button>
-          <el-button size="mini" type="primary">取消确认</el-button>
-          <el-button size="mini" type="primary" plain>CNY</el-button>
-          <el-button size="mini" type="primary" plain>USD</el-button>
-          <el-button size="mini" type="primary" plain>原币</el-button>
+          <el-button size="mini" type="primary" @click="turnToUsdHandle"
+            >生成美元</el-button
+          >
+          <el-button size="mini" type="primary" @click="batchConfirmHandle"
+            >确认账单</el-button
+          >
+          <el-button size="mini" type="primary" @click="batchUnConfirmHandle"
+            >取消确认</el-button
+          >
+          <el-button
+            size="mini"
+            type="primary"
+            plain
+            @click="changeCurrency('CNY')"
+            >CNY</el-button
+          >
+          <el-button
+            size="mini"
+            type="primary"
+            plain
+            @click="changeCurrency('USD')"
+            >USD</el-button
+          >
+          <el-button
+            size="mini"
+            type="primary"
+            plain
+            @click="changeCurrency('DEFAULT')"
+            >原币</el-button
+          >
         </div>
         <!-- 表格 -->
         <el-table
@@ -185,8 +209,9 @@
         >
           <el-table-column
             type="selection"
-            width="55">
-          </el-table-column>
+            fixed="left"
+            width="55"
+          ></el-table-column>
           <el-table-column
             label="账单时间"
             align="center"
@@ -333,7 +358,8 @@
                 >产品费
                 <el-tooltip class="item" placement="top">
                   <div slot="content">
-                    采购单及不开单费用，账单中Total Daily Orders Purchase Cost字段
+                    采购单及不开单费用，账单中Total Daily Orders Purchase
+                    Cost字段
                   </div>
                   <i class="el-icon-question tablehead-tit-icon"></i>
                 </el-tooltip>
@@ -444,10 +470,11 @@
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-                <span :class="row.status === 1 ? 'confirmedStyle' : 'pendingStyle'">
-                    {{row.status === 1 ? '已确认' :  '待确认'}}
-                </span>
-
+              <span
+                :class="row.status === 1 ? 'confirmedStyle' : 'pendingStyle'"
+              >
+                {{ row.status === 1 ? "已确认" : "待确认" }}
+              </span>
             </template>
           </el-table-column>
           <el-table-column
@@ -457,7 +484,6 @@
             width="110"
           >
             <template slot-scope="{ row }">
-<!--              <el-button type="text" @click="creatTableData(row)">保存</el-button>-->
               <el-button type="text"
                          v-if="row.status != 1"
                          @click="deleteRow(row)">删除</el-button>
@@ -472,6 +498,11 @@
           :page-sizes="pageSizes"
           :limit.sync="queryParams.size"
           @pagination="getList"
+        />
+        <!-- 取消确认对话框 -->
+        <CancelConfirmDialog
+          :visible.sync="showCancelDialog"
+          @confirm="handleCancelConfirm"
         />
       </div>
     </div>
@@ -494,10 +525,13 @@ import {
   batchConfirmApi,
   batchUnConfirmApi,
   amountAndRateApi,
+  turnToUsdApi,
   addPerformanceApi,
   updatePerformanceApi,
   deletePerformanceApi
 } from "@/api/billManage/performance";
+import editableCell from "@/components/PageComponents/editableCell.vue";
+import CancelConfirmDialog from "./components/cancelConfirmDialog.vue";
 import moment from "moment";
 import StoreSelector
   from "@/views/billManage/performance/components/StoreSelector.vue";
@@ -508,7 +542,7 @@ export default {
   name: "Performance",
   components: {
     InputNumber,
-    StoreSelector, editableCell},
+    StoreSelector, editableCell, CancelConfirmDialog},
   props: {},
   data() {
     return {
@@ -529,12 +563,12 @@ export default {
       pageSizes: [100, 200, 300],
       loading: false,
       tableHeight: 600,
+      showCancelDialog: false, // 取消确认弹窗show
       queryParams: {
-        performanceDate: moment(new Date().getTime()).format("YYYY-MM-DD"),
+        performanceDate: moment(new Date().getTime()).format("YYYY-MM-DD"), // 左侧日历字段
         current: 1,
         size: 100,
         cusIds: "",
-        currency: 'DEFAULT',
         storeIds: "",
         financeMen: "",
         hasRemark: "",
@@ -542,7 +576,10 @@ export default {
         performanceDateFrom: "",
         performanceDateTo: "",
         balanceEndFrom: "",
-        balanceEndTo: ""
+        balanceEndTo: "",
+        currency: "DEFAULT", // 币种
+        ids: "",
+        remark: "" // 取消原因
       },
       cloneQueryParams: {},
       merchantOptions: [], // 商户option
@@ -600,12 +637,16 @@ export default {
         this.loading = false;
         this.layoutTableHeight();
       });
-
     },
     // 查询
     handleQuery() {
-        this.queryParams.current = 1;
-        this.getList();
+      this.queryParams.current = 1;
+      this.getList();
+    },
+    // 币种切换
+    changeCurrency(data) {
+      this.queryParams.currency = data;
+      this.handleQuery();
     },
     // 重置
     resetQuery() {
@@ -731,9 +772,9 @@ export default {
     },
     changeCus(data) {
       this.queryParams.storeIds = "";
-        listByCustomerIds({ cusIds: data }).then(res => {
-          this.storeOptions = res.data || [];
-        });
+      listByCustomerIds(data).then(res => {
+        this.storeOptions = res.data || [];
+      });
       this.handleQuery();
     },
     // 表格高度自适应
@@ -810,6 +851,80 @@ export default {
       console.log(info, row);
       row[key] = info;
     },
+    // 生成美元
+    turnToUsdHandle() {
+      const params = Object.assign({}, this.queryParams);
+      // this.updateDateRange(params, "occurDateTimeStart", "occurDateTimeEnd");
+      for (const key in params) {
+        if (params[key] == "") {
+          delete params[key];
+        }
+      }
+      const excludeFields = ["current", "size", "currency"];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (!result) {
+        this.$message.warning("请选择要生成美元的账单");
+      } else {
+        const usdParams = params;
+        turnToUsdApi(usdParams)
+          .then(res => {
+            this.$message.success("生成美元成功");
+            this.handleQuery();
+            this.$refs.mainTableRef.clearSelection();
+            this.queryParams.ids = "";
+          })
+          .catch(err => {
+            this.$message.error("生成美元失败");
+          });
+      }
+    },
+    // 确认账单
+    batchConfirmHandle() {
+      this.$confirm(
+        "确认后，客户将在商户端能看到他的账单数据，请确认是否继续？",
+        "账单确认",
+        {
+          confirmButtonText: "确定",
+          cancelButtonText: "取消",
+          type: "warning",
+          buttonSize: "mini"
+        }
+      ).then(() => {
+        batchConfirmApi(this.queryParams)
+          .then(res => {
+            this.$message.success("确认账单成功");
+            this.queryParams.ids = "";
+            this.handleQuery();
+            this.$refs.mainTableRef.clearSelection();
+
+          })
+          .catch(err => {
+            this.$message.error("确认账单失败");
+          });
+      });
+    },
+    // 取消账单
+    batchUnConfirmHandle() {
+      this.showCancelDialog = true;
+    },
+    handleCancelConfirm(reason){
+      this.queryParams.remark = reason;
+      batchUnConfirmApi(this.queryParams)
+        .then(res => {
+          this.$message.success("取消账单成功");
+          this.handleQuery();
+          this.$refs.mainTableRef.clearSelection();
+          this.queryParams.ids = "";
+          this.showCancelDialog = false;
+        })
+        .catch(err => {
+          this.$message.error("取消账单失败");
+        });
+    },
+    // 表格勾选
+    handleSelectionChange(val) {
+      this.queryParams.ids = val.map(item => item.id);
+    }
   }
 };
 </script>
@@ -859,10 +974,10 @@ export default {
   .registbox-18 {
     width: calc(100% - 308px);
     .confirmedStyle {
-        color: #409eff;
+      color: #409eff;
     }
-    .pendingStyle{
-        color: green;
+    .pendingStyle {
+      color: green;
     }
   }
 }
