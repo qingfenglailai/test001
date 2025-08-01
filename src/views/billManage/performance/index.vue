@@ -165,8 +165,8 @@
         </el-form>
         <div style="margin: 20px 0">
           <el-button size="mini" type="primary" @click="handleCreatRow">新增</el-button>
-          <el-button size="mini" type="primary">导出</el-button>
-          <el-button size="mini" type="primary">添加Balnce</el-button>
+          <el-button size="mini" type="primary" @click="handleExoout">导出</el-button>
+          <el-button size="mini" type="primary" @click="handleAddBalance">添加Balnce</el-button>
           <el-button size="mini" type="primary" @click="turnToUsdHandle"
             >生成美元</el-button
           >
@@ -217,6 +217,7 @@
             align="center"
             prop="performanceDate"
             width="120"
+            fixed
             :show-overflow-tooltip="true"
           />
           <el-table-column
@@ -263,7 +264,9 @@
           >
             <template slot-scope="scope">
               <span class="text-ov-158">{{ scope.row.storesStr }}</span>
-              <i class="el-icon-edit" :class="`${ scope.row.storesStr?'mglf5':''}`"
+              <i class="el-icon-edit"
+                 :class="`${ scope.row.storesStr?'mglf5':''}`"
+                 v-if="scope.row.status != 1"
                  style="color: #409EFF;cursor: pointer"
                  @click="handleEditStore(scope.row, scope.$index)"
               ></i>
@@ -283,27 +286,34 @@
             width="110"
             :show-overflow-tooltip="true"
           >
-            <template slot-scope="{ row }"> </template>
+            <template slot-scope="{ row }">
+              <editableCell
+                :inputValue="row.orderNum"
+                :readonly="row.status === 1"
+                @hdBlur="handleChBlurByCost($event, row, 'orderNum')"
+              ></editableCell>
+            </template>
           </el-table-column>
           <el-table-column
             label="期初余额"
-            align="center"
+            align="right"
             prop="balanceStart"
             width="110"
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-              <InputNumber v-if="!row.id || row.firstRecord"
+              <InputNumber v-if="(!row.id || row.firstRecord) && row.status != 1"
                            v-model="row.balanceStart"
                            size="small"
                            placeholder="请输入期初余额"
+                           @input="updateTableCost(row)"
               ></InputNumber>
               <span v-else> {{ row.balanceStart }}</span>
             </template>
           </el-table-column>
           <el-table-column
             label="充值金额"
-            align="center"
+            align="right"
             prop="paymentDeposit"
             width="110"
             :show-overflow-tooltip="true"
@@ -314,6 +324,7 @@
                 class="costfee-box"
                 :class="isArrowColor(row.paymentDeposit)"
                 :inputValue="row.paymentDeposit"
+                :readonly="row.status === 1"
                 @hdBlur="handleChBlurByCost($event, row, 'paymentDeposit')"
               ></editableCell>
             </template>
@@ -331,7 +342,7 @@
           </el-table-column>
           <el-table-column
             label="退款金额"
-            align="center"
+            align="right"
             prop="refundAmount"
             width="110"
             :show-overflow-tooltip="true"
@@ -342,13 +353,14 @@
                 class="costfee-box"
                 :class="isArrowColor(row.refundAmount)"
                 :inputValue="row.refundAmount"
+                :readonly="row.status === 1"
                 @hdBlur="handleChBlurByCost($event, row, 'refundAmount')"
               ></editableCell>
             </template>
           </el-table-column>
           <el-table-column
             label="产品费?"
-            align="center"
+            align="right"
             prop="purchaseCost"
             width="110"
             :show-overflow-tooltip="true"
@@ -371,13 +383,14 @@
                 class="costfee-box"
                 :class="isArrowColor(row.purchaseCost)"
                 :inputValue="row.purchaseCost"
+                :readonly="row.status === 1"
                 @hdBlur="handleChBlurByCost($event, row, 'purchaseCost')"
               ></editableCell>
             </template>
           </el-table-column>
           <el-table-column
             label="运费?"
-            align="center"
+            align="right"
             prop="shippingCost"
             width="110"
             :show-overflow-tooltip="true"
@@ -400,13 +413,14 @@
                 class="costfee-box"
                 :class="isArrowColor(row.shippingCost)"
                 :inputValue="row.shippingCost"
+                :readonly="row.status === 1"
                 @hdBlur="handleChBlurByCost($event, row, 'shippingCost')"
               ></editableCell>
             </template>
           </el-table-column>
           <el-table-column
             label="佣金"
-            align="center"
+            align="right"
             prop="commissionAmount"
             width="110"
             :show-overflow-tooltip="true"
@@ -417,13 +431,14 @@
                 class="costfee-box"
                 :class="isArrowColor(row.commissionAmount)"
                 :inputValue="row.commissionAmount"
+                :readonly="row.status === 1"
                 @hdBlur="handleChBlurByCost($event, row, 'commissionAmount')"
               ></editableCell>
             </template>
           </el-table-column>
           <el-table-column
             label="期末余额"
-            align="center"
+            align="right"
             prop="balanceEnd"
             width="110"
             :show-overflow-tooltip="true"
@@ -483,10 +498,10 @@
             align="center"
             width="110"
           >
-            <template slot-scope="{ row }">
+            <template slot-scope="{ row, $index }">
               <el-button type="text"
                          v-if="row.status != 1"
-                         @click="deleteRow(row)">删除</el-button>
+                         @click="deleteRow(row, $index)">删除</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -509,11 +524,20 @@
     <!--  勾选店铺 -->
     <StoreSelector
       :visible.sync="modelStoreInfo.show"
-      v-model="modelStoreInfo.currentSelectedStores"
+      :value="modelStoreInfo.currentSelectedStores"
       :cusId="modelStoreInfo.cusId"
+      :rowItemInfo="rowItem"
       @confirm="handleStoreConfirm"
+      @cancel="getList"
     ></StoreSelector>
+
+    <!--  添加balance-->
+    <AddBalance
+      :visible.sync="balacnModelInfo.show"
+      @confirm="handleBalacnConfirm"
+    ></AddBalance>
   </div>
+
 </template>
 
 <script>
@@ -528,7 +552,9 @@ import {
   turnToUsdApi,
   addPerformanceApi,
   updatePerformanceApi,
-  deletePerformanceApi
+  deletePerformanceApi,
+  updateAmountApi,
+  exportPerformanceApi
 } from "@/api/billManage/performance";
 import CancelConfirmDialog from "./components/cancelConfirmDialog.vue";
 import moment from "moment";
@@ -537,15 +563,18 @@ import StoreSelector
 import editableCell from "@/components/PageComponents/editableCell.vue";
 import InputNumber
   from "@/components/InputNumber/index.vue";
+import AddBalance
+  from "@/views/billManage/performance/components/AddBalance.vue";
 export default {
   name: "Performance",
   components: {
     InputNumber,
-    StoreSelector, editableCell, CancelConfirmDialog},
+    StoreSelector, editableCell, CancelConfirmDialog, AddBalance},
   props: {},
   data() {
     return {
       multipleSelection: [], // 多选
+      selectedIndexes: [], // 多选下标
       modelStoreInfo: {
         show: false,
         cusId: '',
@@ -553,6 +582,9 @@ export default {
       }, // 店铺弹框信息
       rowItem: null, // 当前行数据
       rowItemIndex: -1, // 当前行下标
+      balacnModelInfo: {
+        show: false
+      },
 
       isTransLR: true, // 是否日历伸缩
       caleOpDate: new Date(),
@@ -717,18 +749,6 @@ export default {
     },
     // 表格保存
     creatTableData(row){
-      if(!row.cusCode){
-        this.$message.warning('请先选择客户');
-        return
-      };
-      if(!row.storeIds.length){
-        this.$message.warning('请先选择店铺');
-        return
-      };
-      if(!row.balanceStart){
-        this.$message.warning('请先填写期初余额');
-        return
-      }
       if(!row.id){
         addPerformanceApi(row).then(res=>{
           this.$message.success('创建成功');
@@ -746,6 +766,15 @@ export default {
       }
 
     },
+    // 金额修改
+    updateTableCost(row){
+      updateAmountApi(row).then(res=>{
+        this.$message.success('修改成功');
+        this.getList();
+      }).catch(err=>{
+        this.$message.error('修改失败')
+      })
+    },
 
     // 获取商户列表
     getMerchantOptions() {
@@ -759,7 +788,7 @@ export default {
         this.cwListOption = res.rows || []; // 财务
       });
     },
-    // 获取店铺列表
+    // 检索条件：获取店铺列表
     getStoreOptions() {
       listStoreApi().then(res => {
         this.storeOptions = res.data;
@@ -796,6 +825,12 @@ export default {
     },
     // 表格编辑客户
     handleChBlur(info, rowItem) {
+      this.merchantOptions.forEach(e=>{
+        if(e.cusCode === info){
+          rowItem.cusId = e.id;
+          this.modelStoreInfo.cusId = e.id;
+        }
+      })
       if (rowItem.id) {
         // rowItem.cusCode = info;
         // hhhhhhApi(rowItem).then(res => {
@@ -805,7 +840,11 @@ export default {
       }
     },
     // 删除
-    deleteRow(row) {
+    deleteRow(row, index) {
+      if(!row.id){
+        this.tableData.splice(index, 1);
+        return
+      }
       this.$confirm('此操作将永久删除该数据, 是否继续?', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
@@ -826,10 +865,12 @@ export default {
     },
     // 店铺修改弹框
     handleEditStore(row, index){
-      if(!row.cusCode){
+      if(!row.cusId){
         this.$message.warning('请先选择客户');
         return
       };
+      this.modelStoreInfo.cusId = row.cusId;
+      this.modelStoreInfo.currentSelectedStores = row.storeIds;
       this.rowItem = row;
       this.rowItemIndex = index
       this.modelStoreInfo.show = true;
@@ -837,14 +878,18 @@ export default {
     // 店铺修改弹框-确认选择
     handleStoreConfirm(list) {
       this.tableData[this.rowItemIndex].storeIds = list.map(item => item.id);
-      this.tableData[this.rowItemIndex].stores = list.map(item => item.name);
+      this.tableData[this.rowItemIndex].stores = list.map(item => item.codeName);
       this.tableData[this.rowItemIndex].storesStr = this.tableData[this.rowItemIndex].stores.join(',');
-      console.log(this.tableData);
+      this.creatTableData(this.tableData[this.rowItemIndex]);
     },
-    // 费用
+    // editTableCell 组件 失去焦点
     handleChBlurByCost(info, row, key){
-      console.log(info, row);
       row[key] = info;
+      if(['orderNum'].includes(key)){
+        this.creatTableData(row)
+      }else {
+        this.updateTableCost(row)
+      }
     },
     // 生成美元
     turnToUsdHandle() {
@@ -920,7 +965,98 @@ export default {
     handleSelectionChange(val) {
       this.multipleSelection = val
       this.queryParams.ids = val.map(item => item.id);
-    }
+      // 获取选中行的下标集合
+      this.selectedIndexes = val.map(selectedRow => {
+        return this.tableData.findIndex(row => row === selectedRow);
+      });
+    },
+    // 添加balance
+    handleAddBalance(){
+      if(this.multipleSelection.length == 0){
+        this.$message.warning('请先勾选数据');
+        return
+      }
+      if(this.multipleSelection.length > 1){
+        this.$message.warning('只能勾选一条数据');
+        return;
+      }
+      const Objs = this.multipleSelection[0];
+      if(Objs.status == 1){
+        this.$message.warning('已确认的账单不能添加balance');
+        return;
+      }
+
+      this.balacnModelInfo.show = true;
+    },
+    // 添加balance-确认
+    handleBalacnConfirm(result){
+      const feeInfo = result.data;
+      const Indexes = this.selectedIndexes[0];
+      // 自动填充到当前勾选行的 充值金额 产品费 退款金额 运费
+      this.tableData[Indexes].paymentDeposit = feeInfo.value1 + '';
+      this.tableData[Indexes].refundAmount = feeInfo.value2 + '';
+      this.tableData[Indexes].purchaseCost = feeInfo.value3 + '';
+      this.tableData[Indexes].shippingCost = feeInfo.value4 + '';
+      this.updateTableCost(this.tableData[Indexes])
+    },
+    // 导出账单
+    handleExoout(){
+      // 定义需要检查的字段列表
+      const fieldsToCheck = [
+        'cusIds',           // 客户
+        'storeIds',         // 店铺
+        'financeMen',       // 财务
+        'hasRemark',        // 有无提示
+        'status',           // 账单状态
+        'balanceEndFrom',   // 期末金额起始
+        'balanceEndTo',     // 期末金额结束
+        'performanceDateFrom', // 账单时间起始
+        'performanceDateTo'    // 账单时间结束
+      ];
+
+      const hasFormData = this.checkFormFields(this.queryParams, fieldsToCheck);
+      const hasSelection = this.multipleSelection && this.multipleSelection.length > 0;
+      // 如果既没有勾选数据，也没有填写检索条件，则提示用户
+      if (!hasSelection && !hasFormData) {
+        this.$message.warning('请勾选表格数据或填写检索条件后再导出');
+        return;
+      }
+
+      // 构建导出参数
+      const exportParams = { ...this.queryParams };
+
+      // 如果有勾选数据，优先使用勾选的数据
+      if (hasSelection) {
+        exportParams.ids = this.multipleSelection.map(item => item.id);
+      }
+      // 清理空值参数
+      for (const key in exportParams) {
+        if (exportParams[key] === "" || exportParams[key] === null || exportParams[key] === undefined) {
+          delete exportParams[key];
+        }
+      }
+      exportPerformanceApi(exportParams).then(res=>{
+        this.exportFile(res, "performance账单.xlsx", "application/vnd.ms-excel");
+        this.$message.success('导出成功');
+      }).catch(err=>{
+        this.$message.error('导出失败');
+      })
+
+    },
+    // 通用表单字段检查方法
+    checkFormFields(formData, fields) {
+      return fields.some(field => {
+        const value = formData[field];
+
+        // 检查数组类型
+        if (Array.isArray(value)) {
+          return value.length > 0;
+        }
+
+        // 检查其他类型：排除空字符串、null、undefined
+        return value !== "" && value !== null && value !== undefined;
+      });
+    },
   }
 };
 </script>

@@ -86,3 +86,12 @@ export function turnToUsdApi(data) {
     data
   });
 }
+
+// 更新金额
+export function updateAmountApi(data) {
+  return request({
+    url: "/admin/performance/updateAmount",
+    method: "post",
+    data
+  });
+}

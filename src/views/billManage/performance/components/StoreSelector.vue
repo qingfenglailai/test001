@@ -57,17 +57,17 @@
             class="store-item"
             :class="{
               'selected': isSelected(store),
-              'disabled': !store.enable
+              'disabled': !store.performanceEnable
             }"
           >
             <el-checkbox
               :label="store.id"
-              :disabled="!store.enable"
+              :disabled="!store.performanceEnable"
               class="store-checkbox"
             >
               <div class="store-info">
                 <div class="store-name">{{ store.codeName }}</div>
-                <div class="store-status" v-if="!store.enable">
+                <div class="store-status" v-if="!store.performanceEnable">
                   <el-tag type="info" size="mini" effect="plain">
                     已禁用
                   </el-tag>
@@ -108,7 +108,7 @@
 </template>
 
 <script>
-import {getShopListApiByCus } from "@/api/billManage/performance.js";
+import {getShopListApiByCus, updatePerformanceApi } from "@/api/billManage/performance.js";
 
 export default {
   name: 'StoreSelector',
@@ -135,7 +135,12 @@ export default {
     maxSelect: {
       type: Number,
       default: 10
-    }
+    },
+    // 当前行对象
+    rowItemInfo: {
+      type: Object,
+      default: null
+    },
   },
   data() {
     return {
@@ -164,7 +169,6 @@ export default {
         this.dialogVisible = val
         if (val) {
           this.getStoreOptions(this.cusId);
-          this.selectedStoreIds = [...this.value]
         }
       },
       immediate: true
@@ -175,9 +179,14 @@ export default {
   },
   methods: {
     // 获取店铺列表
-    getStoreOptions(cusId) {
+    getStoreOptions(cusId, isRefsh = false) {
       getShopListApiByCus(cusId).then(res => {
         this.storeList = res.data;
+        if(!isRefsh){
+          this.selectedStoreIds = [...this.value];
+          this.selectedStores = this.storeList.filter(store => this.selectedStoreIds.includes(store.id));
+        }
+
       });
     },
     // 搜索处理
@@ -214,8 +223,22 @@ export default {
       const index = this.selectedStores.findIndex(item => item.id === store.id)
       if (index > -1) {
         this.selectedStores.splice(index, 1)
-        this.selectedStoreIds = this.selectedStores.map(s => s.id)
+        this.selectedStoreIds = this.selectedStores.map(s => s.id);
       }
+      if(!this.rowItemInfo || Object.getOwnPropertyNames(this.rowItemInfo).length === 0){
+        return;
+      }
+      let  params = {
+        id: this.rowItemInfo.id,
+        cusId: this.rowItemInfo.cusId,
+        storeIds: this.selectedStoreIds,
+        stores: this.selectedStores.map(e=> e.codeName)
+      }
+      updatePerformanceApi(params).then(res=>{
+        this.getStoreOptions(this.cusId, true);
+      }).catch(err=>{
+        this.$message.error('店铺修改失败')
+      })
     },
 
     // 判断是否已选择
@@ -240,7 +263,8 @@ export default {
 
     // 关闭弹框
     handleClose() {
-      this.handleCancel()
+      this.handleCancel();
+      this.$emit('cancel', false)
     }
   }
 }
