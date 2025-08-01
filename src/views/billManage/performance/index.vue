@@ -530,7 +530,6 @@ import {
   updatePerformanceApi,
   deletePerformanceApi
 } from "@/api/billManage/performance";
-import editableCell from "@/components/PageComponents/editableCell.vue";
 import CancelConfirmDialog from "./components/cancelConfirmDialog.vue";
 import moment from "moment";
 import StoreSelector
@@ -694,10 +693,6 @@ export default {
     handleDateSelect(day) {
       this.queryParams.performanceDate = day.day;
       this.handleQuery();
-    },
-    // 表格勾选
-    handleSelectionChange(list){
-      this.multipleSelection = list
     },
     // 表格新增行
     handleCreatRow(){
@@ -923,6 +918,7 @@ export default {
     },
     // 表格勾选
     handleSelectionChange(val) {
+      this.multipleSelection = val
       this.queryParams.ids = val.map(item => item.id);
     }
   }
