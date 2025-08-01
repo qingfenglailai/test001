@@ -772,9 +772,10 @@ export default {
             dstnumber.forEach((e, i) => {
               let iteme = e + '';
               if (iteme.indexOf('*') === -1) {
-                dstnumber[i] = e + "*" + dstquantity[i];
+                dstnumber[i] = e
+                // dstnumber[i] = e + "*" + dstquantity[i];
               } else {
-                dstnumber[i] = e;
+                dstnumber[i] = e?e.split('*')[0]: '';
               }
             })
           }
@@ -782,9 +783,10 @@ export default {
             dstnumber.forEach((e, i) => {
               let iteme = e + '';
               if (iteme.indexOf('*') === -1) {
-                dstnumber[i] = e + "*" + dstquantity;
+                dstnumber[i] = e
+                // dstnumber[i] = e + "*" + dstquantity;
               } else {
-                dstnumber[i] = e;
+                dstnumber[i] = e?e.split('*')[0]: '';
               }
             })
           }
@@ -792,11 +794,12 @@ export default {
           row.spInfo = row.number;
         } else {
           let iteme = row.number + '';
-          row.spInfo = row.number + "*" + row.quantity;
+          // row.spInfo = row.number + "*" + row.quantity;
           if (iteme.indexOf('*') === -1) {
-            row.spInfo = row.number + "*" + row.quantity;
+            row.spInfo = row.number
+            // row.spInfo = row.number + "*" + row.quantity;
           } else {
-            row.spInfo = row.number;
+            row.spInfo = row.number?row.number.split('*')[0]: '';
           }
         }
 
