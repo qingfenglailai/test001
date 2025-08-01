@@ -164,7 +164,7 @@
           </el-form-item>
         </el-form>
         <div style="margin: 20px 0">
-          <el-button size="mini" type="primary">新增</el-button>
+          <el-button size="mini" type="primary" @click="handleCreatRow">新增</el-button>
           <el-button size="mini" type="primary">导出</el-button>
           <el-button size="mini" type="primary">添加Balnce</el-button>
           <el-button size="mini" type="primary">生成美元</el-button>
@@ -181,7 +181,12 @@
           ref="mainTableRef"
           :height="tableHeight"
           :cell-class-name="'tablecell-box'"
+          @selection-change="handleSelectionChange"
         >
+          <el-table-column
+            type="selection"
+            width="55">
+          </el-table-column>
           <el-table-column
             label="账单时间"
             align="center"
@@ -229,8 +234,16 @@
             label="店铺"
             align="center"
             prop="storeIds"
-            :show-overflow-tooltip="true"
-          />
+            width="200"
+          >
+            <template slot-scope="scope">
+              <span class="text-ov-158">{{ scope.row.storesStr }}</span>
+              <i class="el-icon-edit" :class="`${ scope.row.storesStr?'mglf5':''}`"
+                 style="color: #409EFF;cursor: pointer"
+                 @click="handleEditStore(scope.row, scope.$index)"
+              ></i>
+            </template>
+          </el-table-column>
           <el-table-column
             label="币种"
             align="center"
@@ -254,7 +267,14 @@
             width="110"
             :show-overflow-tooltip="true"
           >
-            <template slot-scope="{ row }"> </template>
+            <template slot-scope="{ row }">
+              <InputNumber v-if="!row.id || row.firstRecord"
+                           v-model="row.balanceStart"
+                           size="small"
+                           placeholder="请输入期初余额"
+              ></InputNumber>
+              <span v-else> {{ row.balanceStart }}</span>
+            </template>
           </el-table-column>
           <el-table-column
             label="充值金额"
@@ -263,7 +283,15 @@
             width="110"
             :show-overflow-tooltip="true"
           >
-            <template slot-scope="{ row }"> </template>
+            <template slot-scope="{ row }">
+            <span :class="isArrowColor(row.paymentDeposit)">{{ isArrowGe(row.paymentDeposit) }}</span>
+              <editableCell
+                class="costfee-box"
+                :class="isArrowColor(row.paymentDeposit)"
+                :inputValue="row.paymentDeposit"
+                @hdBlur="handleChBlurByCost($event, row, 'paymentDeposit')"
+              ></editableCell>
+            </template>
           </el-table-column>
           <el-table-column
             label="返点"
@@ -271,7 +299,11 @@
             prop="rebateAmount"
             width="110"
             :show-overflow-tooltip="true"
-          />
+          >
+            <template slot-scope="{ row }">
+              <span :class="isArrowColor(row.rebateAmount)">{{ isArrowGe(row.rebateAmount) }}{{ row.rebateAmount  }}</span>
+            </template>
+          </el-table-column>
           <el-table-column
             label="退款金额"
             align="center"
@@ -279,7 +311,15 @@
             width="110"
             :show-overflow-tooltip="true"
           >
-            <template slot-scope="{ row }"> </template>
+            <template slot-scope="{ row }">
+              <span :class="isArrowColor(row.refundAmount)">{{ isArrowGe(row.refundAmount) }}</span>
+              <editableCell
+                class="costfee-box"
+                :class="isArrowColor(row.refundAmount)"
+                :inputValue="row.refundAmount"
+                @hdBlur="handleChBlurByCost($event, row, 'refundAmount')"
+              ></editableCell>
+            </template>
           </el-table-column>
           <el-table-column
             label="产品费?"
@@ -299,7 +339,15 @@
                 </el-tooltip>
               </span>
             </template>
-            <template slot-scope="{ row }"> </template>
+            <template slot-scope="{ row }">
+              <span :class="isArrowColor(row.purchaseCost)">{{ isArrowGe(row.purchaseCost) }}</span>
+              <editableCell
+                class="costfee-box"
+                :class="isArrowColor(row.purchaseCost)"
+                :inputValue="row.purchaseCost"
+                @hdBlur="handleChBlurByCost($event, row, 'purchaseCost')"
+              ></editableCell>
+            </template>
           </el-table-column>
           <el-table-column
             label="运费?"
@@ -320,7 +368,15 @@
                 </el-tooltip>
               </span>
             </template>
-            <template slot-scope="{ row }"> </template>
+            <template slot-scope="{ row }">
+              <span :class="isArrowColor(row.shippingCost)">{{ isArrowGe(row.shippingCost) }}</span>
+              <editableCell
+                class="costfee-box"
+                :class="isArrowColor(row.shippingCost)"
+                :inputValue="row.shippingCost"
+                @hdBlur="handleChBlurByCost($event, row, 'shippingCost')"
+              ></editableCell>
+            </template>
           </el-table-column>
           <el-table-column
             label="佣金"
@@ -329,7 +385,15 @@
             width="110"
             :show-overflow-tooltip="true"
           >
-            <template slot-scope="{ row }"> </template>
+            <template slot-scope="{ row }">
+              <span :class="isArrowColor(row.commissionAmount)">{{ isArrowGe(row.commissionAmount) }}</span>
+              <editableCell
+                class="costfee-box"
+                :class="isArrowColor(row.commissionAmount)"
+                :inputValue="row.commissionAmount"
+                @hdBlur="handleChBlurByCost($event, row, 'commissionAmount')"
+              ></editableCell>
+            </template>
           </el-table-column>
           <el-table-column
             label="期末余额"
@@ -338,12 +402,13 @@
             width="110"
             :show-overflow-tooltip="true"
           >
-            <template slot-scope="{ row }"> </template>
+            <template slot-scope="{ row }">
+              <span :class="isArrowColor(row.balanceEnd)">{{ isArrowGe(row.balanceEnd) }}{{ row.balanceEnd  }}</span>
+            </template>
           </el-table-column>
           <el-table-column
             label="确认人/确认时间"
             align="center"
-            prop=""
             width="160"
             :show-overflow-tooltip="true"
           >
@@ -378,21 +443,24 @@
             width="110"
             :show-overflow-tooltip="true"
           >
-            <template slot-scope="{ row }"> 
+            <template slot-scope="{ row }">
                 <span :class="row.status === 1 ? 'confirmedStyle' : 'pendingStyle'">
                     {{row.status === 1 ? '已确认' :  '待确认'}}
                 </span>
-                
+
             </template>
           </el-table-column>
           <el-table-column
             label="操作"
+            fixed="right"
             align="center"
             width="110"
-            :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-              <el-button type="text" @click="deleteRow(row)">删除</el-button>
+<!--              <el-button type="text" @click="creatTableData(row)">保存</el-button>-->
+              <el-button type="text"
+                         v-if="row.status != 1"
+                         @click="deleteRow(row)">删除</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -407,6 +475,13 @@
         />
       </div>
     </div>
+    <!--  勾选店铺 -->
+    <StoreSelector
+      :visible.sync="modelStoreInfo.show"
+      v-model="modelStoreInfo.currentSelectedStores"
+      :cusId="modelStoreInfo.cusId"
+      @confirm="handleStoreConfirm"
+    ></StoreSelector>
   </div>
 </template>
 
@@ -414,13 +489,38 @@
 import { listMerchantApi, listStoreApi } from "@/api/pub/pubApi";
 import { listByCustomerIds } from "@/api/business/store"; // 客户获取店铺
 import { listUser } from "@/api/system/user";
-import { performanceListApi, batchConfirmApi, batchUnConfirmApi, amountAndRateApi } from "@/api/billManage/performance";
+import {
+  performanceListApi,
+  batchConfirmApi,
+  batchUnConfirmApi,
+  amountAndRateApi,
+  addPerformanceApi,
+  updatePerformanceApi,
+  deletePerformanceApi
+} from "@/api/billManage/performance";
 import moment from "moment";
+import StoreSelector
+  from "@/views/billManage/performance/components/StoreSelector.vue";
+import editableCell from "@/components/PageComponents/editableCell.vue";
+import InputNumber
+  from "@/components/InputNumber/index.vue";
 export default {
   name: "Performance",
+  components: {
+    InputNumber,
+    StoreSelector, editableCell},
   props: {},
   data() {
     return {
+      multipleSelection: [], // 多选
+      modelStoreInfo: {
+        show: false,
+        cusId: '',
+        currentSelectedStores: [], // 当前已选店铺
+      }, // 店铺弹框信息
+      rowItem: null, // 当前行数据
+      rowItemIndex: -1, // 当前行下标
+
       isTransLR: true, // 是否日历伸缩
       caleOpDate: new Date(),
       isSeniorFlg: false, // 是否展开高级搜索
@@ -434,6 +534,7 @@ export default {
         current: 1,
         size: 100,
         cusIds: "",
+        currency: 'DEFAULT',
         storeIds: "",
         financeMen: "",
         hasRemark: "",
@@ -454,10 +555,30 @@ export default {
     this.getMerchantOptions();
     this.getDictOptionData();
     this.getStoreOptions();
+    this.getList();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
     window.onresize = () => {
       this.layoutTableHeight();
     };
+  },
+  computed:{
+    // 用于计算当前值的上升和下降
+    isArrowColor(){
+      return (costFee) => {
+        if(!costFee || costFee == 0){
+          return 'costfee-down'
+        }
+        return costFee > 0 ? 'costfee-up' : 'costfee-down'
+      }
+    },
+    isArrowGe(){
+      return (costFee) => {
+        if(!costFee || costFee == 0){
+          return ''
+        }
+        return costFee > 0 ? '+' : '-'
+      }
+    },
   },
   methods: {
     getList() {
@@ -533,6 +654,63 @@ export default {
       this.queryParams.performanceDate = day.day;
       this.handleQuery();
     },
+    // 表格勾选
+    handleSelectionChange(list){
+      this.multipleSelection = list
+    },
+    // 表格新增行
+    handleCreatRow(){
+      const times = this.parseTime(this.caleOpDate, "{y}-{m}-{d}");
+      const Obj = {
+        "performanceDate": times,
+        "balanceStart": 0, // 期初余额
+        "commissionAmount": 0, // 佣金金额
+        "cusCode": "", // 客户编码
+        "cusId": 0, // 客户id
+        "orderNum": 0, // 订单数
+        "paymentDeposit": 0, // 充值金额
+        "purchaseCost": 0, // 产品费
+        "rebateAmount": 0, // 返点金额
+        "refundAmount": 0, // 退款金额
+        "shippingCost": 0, // 运费
+        "storeIds": [],
+        "stores": [],
+        "storesStr": ''
+      };
+      this.tableData.unshift(Obj);
+    },
+    // 表格保存
+    creatTableData(row){
+      if(!row.cusCode){
+        this.$message.warning('请先选择客户');
+        return
+      };
+      if(!row.storeIds.length){
+        this.$message.warning('请先选择店铺');
+        return
+      };
+      if(!row.balanceStart){
+        this.$message.warning('请先填写期初余额');
+        return
+      }
+      if(!row.id){
+        addPerformanceApi(row).then(res=>{
+          this.$message.success('创建成功');
+          this.getList();
+        }).catch(err=>{
+          this.$message.error('创建失败：',err.msg);
+        })
+      }else{
+        updatePerformanceApi(row).then(res=>{
+          this.$message.success('修改成功');
+          this.getList();
+        }).catch(err=>{
+          this.$message.error('修改失败：',err.msg);
+        })
+      }
+
+    },
+
     // 获取商户列表
     getMerchantOptions() {
       listMerchantApi().then(res => {
@@ -568,8 +746,16 @@ export default {
       //   _this.$refs.mainTableRef.doLayout();
       // }, 400);
     },
+    // 表格编辑客户
     handleSelectChange(row) {
       row.isSelecting = false; // 选择后隐藏下拉框
+
+      this.merchantOptions.forEach(e=>{
+        if(e.cusCode === row.cusCode){
+          row.cusId = e.id;
+          this.modelStoreInfo.cusId = e.id;
+        }
+      })
       this.handleChBlur(row.cusCode, row); // 调用保存逻辑
     },
     // 表格编辑客户
@@ -583,7 +769,47 @@ export default {
       }
     },
     // 删除
-    deleteRow(row) {}
+    deleteRow(row) {
+      this.$confirm('此操作将永久删除该数据, 是否继续?', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        deletePerformanceApi(row.id).then(res=>{
+          this.$message.success('删除成功');
+          this.getList();
+        }).catch(err=>{
+          this.$message.error('删除失败：',err.msg);
+        })
+      }).catch(() => {
+        this.$message({
+          type: 'info',
+          message: '已取消删除'
+        });
+      });
+    },
+    // 店铺修改弹框
+    handleEditStore(row, index){
+      if(!row.cusCode){
+        this.$message.warning('请先选择客户');
+        return
+      };
+      this.rowItem = row;
+      this.rowItemIndex = index
+      this.modelStoreInfo.show = true;
+    },
+    // 店铺修改弹框-确认选择
+    handleStoreConfirm(list) {
+      this.tableData[this.rowItemIndex].storeIds = list.map(item => item.id);
+      this.tableData[this.rowItemIndex].stores = list.map(item => item.name);
+      this.tableData[this.rowItemIndex].storesStr = this.tableData[this.rowItemIndex].stores.join(',');
+      console.log(this.tableData);
+    },
+    // 费用
+    handleChBlurByCost(info, row, key){
+      console.log(info, row);
+      row[key] = info;
+    },
   }
 };
 </script>
@@ -639,5 +865,27 @@ export default {
         color: green;
     }
   }
+}
+.mglf5{
+  margin-left: 5px;
+}
+.text-ov-158{
+  max-width: 158px;
+  display: inline-block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.costfee-up {
+  color: #00AAAA;
+}
+.costfee-down {
+  color: #EC808D;
+}
+.costfee-box{
+  display: inline-block !important;
+  vertical-align: top !important;
 }
 </style>

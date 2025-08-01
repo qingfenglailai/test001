@@ -35,3 +35,45 @@ export function amountAndRateApi(data) {
     data
   });
 }
+
+
+// 获取客户对应的可编辑店铺数据 post
+export function getShopListApiByCus(cusId) {
+  return request({
+    url: `/admin/performance/listEnableStore/${cusId}`,
+    method: "post",
+  });
+}
+// 新增保存行数据
+export function addPerformanceApi(data) {
+  return request({
+    url: "/admin/performance/create",
+    method: "post",
+    data
+  });
+}
+// 更新行数据
+export function updatePerformanceApi(data) {
+  return request({
+    url: "/admin/performance/updateStoreOrCus",
+    method: "post",
+    data
+  });
+}
+
+// 导出当前表格数据
+export function exportPerformanceApi(data) {
+  return request({
+    url: "/admin/performance/export",
+    method: "post",
+    data,
+    responseType: "blob"
+  });
+}
+// 删除当前行
+export function deletePerformanceApi(id) {
+  return request({
+    url: `/admin/performance/delete/${id}`,
+    method: "post",
+  });
+}
