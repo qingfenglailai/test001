@@ -390,22 +390,22 @@
         </div>
         <!-- ------------------------------------------------------------ -->
         <div style="margin: 20px 0">
-          <el-button size="mini" type="primary" @click="handleCreatRow"
+          <el-button size="mini" type="primary" @click="handleCreatRow" v-hasPermi="['quotation:manage:add']"
             >新增</el-button
           >
-          <el-button size="mini" type="primary" @click="handleExoout"
+          <el-button size="mini" type="primary" @click="handleExoout" v-hasPermi="['quotation:manage:export']"
             >导出</el-button
           >
-          <el-button size="mini" type="primary" @click="handleAddBalance"
+          <el-button size="mini" type="primary" @click="handleAddBalance" v-hasPermi="['quotation:manage:copyBalance']"
             >添加Balnce</el-button
           >
-          <el-button size="mini" type="primary" @click="turnToUsdHandle"
+          <el-button size="mini" type="primary" @click="turnToUsdHandle" v-hasPermi="['quotation:manage:turnToUsd']"
             >生成美元</el-button
           >
-          <el-button size="mini" type="primary" @click="batchConfirmHandle"
+          <el-button size="mini" type="primary" @click="batchConfirmHandle" v-hasPermi="['quotation:manage:confirm']"
             >确认账单</el-button
           >
-          <el-button size="mini" type="primary" @click="batchUnConfirmHandle"
+          <el-button size="mini" type="primary" @click="batchUnConfirmHandle" v-hasPermi="['quotation:manage:cancel']"
             >取消确认</el-button
           >
           <el-button
@@ -779,6 +779,7 @@
                 type="text"
                 v-if="row.status != 1"
                 @click="deleteRow(row, $index)"
+                v-permission="['performance:button:delete']"
                 >删除</el-button
               >
             </template>
