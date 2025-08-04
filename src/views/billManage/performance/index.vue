@@ -468,6 +468,7 @@
                 :optionData="merchantOptions"
                 :rowItemObj="row"
                 :rowKeyName="'cusCode'"
+                isSelectBlur
                 @hdChange="handleChBlur($event, row)"
               ></editableCell>
               <el-select
@@ -1504,7 +1505,7 @@ export default {
     display: flex;
     flex-wrap: nowrap; // 强制不换行
   }
-  
+
   .dashboard-card {
     padding: 16px;
     background: #fff;
@@ -1516,21 +1517,21 @@ export default {
     justify-content: space-between;
     min-width: 0; // 防止内容溢出
   }
-  
+
   .card-title {
     display: flex;
     align-items: center;
     font-size: 12px;
     color: #999;
     margin-bottom: 8px;
-    
+
     i {
       margin-right: 4px;
       font-size: 14px;
       color: #666;
     }
   }
-  
+
   .card-value {
     font-size: 20px;
     font-weight: bold;
@@ -1540,39 +1541,39 @@ export default {
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  
+
   .card-trend {
     display: flex;
     align-items: center;
     justify-content: space-between;
     font-size: 11px;
   }
-  
+
   .trend-percent {
     display: flex;
     align-items: center;
     font-weight: 500;
-    
+
     i {
       margin-right: 2px;
       font-size: 12px;
     }
-    
+
     &.trend-up {
       color: #67c23a;
     }
-    
+
     &.trend-down {
       color: #f56c6c;
     }
   }
-  
+
   .trend-text {
     color: #999;
     font-size: 10px;
     white-space: nowrap;
   }
-  
+
 // 响应式设计
 @media (max-width: 1200px) {
   .dashboard-container .card-value {

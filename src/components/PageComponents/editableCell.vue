@@ -32,7 +32,7 @@
         :filterable="isFilterable"
         :size="size"
         @change="handleChangeBySelect"
-
+        @visible-change="handleVisibleChange"
       >
         <el-option
           v-for="item in optionData"
@@ -132,6 +132,11 @@ export default {
     isClear:{
       type: Boolean,
       default: false
+    },
+    // 是否开启下拉不改值失 焦问题
+    isSelectBlur:{
+      type: Boolean,
+      default: false
     }
   },
 
@@ -165,6 +170,7 @@ export default {
       editable: false, // 是否可编辑
       inputValue2: '',
       oldResult: null,
+      initialValue: '', // 下拉框打开时的初始值
     }
   },
 
@@ -266,6 +272,21 @@ export default {
     // 清除输入框内容
     handleClear(){
       this.$emit('handleClear')
+    },
+    // 处理下拉勾选不改变值 失焦问题
+    handleVisibleChange(visible){
+      if(!this.isSelectBlur){
+        return
+      }
+      if (visible) {
+        // 下拉框打开时记录初始值
+        this.initialValue = this.inputValue2;
+      } else {
+        // 下拉框关闭时处理
+        if (this.inputValue2 === this.initialValue) {
+          this.handleBlurBySelect();
+        }
+      }
     },
   },
   mounted() {
