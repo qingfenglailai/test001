@@ -1170,13 +1170,13 @@ export default {
     },
     // 表格高度自适应
     layoutTableHeight() {
-      // let _this = this;
-      // let t = setTimeout(() => {
-      //   clearTimeout(t);
-      //   let hnum = _this.$refs.queryFormRef.$el.offsetHeight;
-      //   _this.tableHeight = `calc(100vh - ${220 + hnum}px)`;
-      //   _this.$refs.mainTableRef.doLayout();
-      // }, 400);
+      let _this = this;
+      let t = setTimeout(() => {
+        clearTimeout(t);
+        let hnum = _this.$refs.queryFormRef.$el.offsetHeight;
+        _this.tableHeight = `calc(100vh - ${385 + hnum}px)`;
+        _this.$refs.mainTableRef.doLayout();
+      }, 400);
     },
     // 表格编辑客户
     handleSelectChange(row) {
