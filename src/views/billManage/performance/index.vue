@@ -496,14 +496,41 @@
             width="200"
           >
             <template slot-scope="scope">
-              <span class="text-ov-158">{{ scope.row.storesStr }}</span>
-              <i
-                class="el-icon-edit"
-                :class="`${scope.row.storesStr ? 'mglf5' : ''}`"
-                v-if="scope.row.status != 1"
-                style="color: #409eff; cursor: pointer"
-                @click="handleEditStore(scope.row, scope.$index)"
-              ></i>
+              <el-popover
+                placement="top"
+                trigger="hover"
+                popper-class="store-list-popover"
+                :disabled="!scope.row.stores || scope.row.stores.length === 0"
+              >
+                <div>
+                  <p style="margin: 6px 0; font-weight: 600">店铺账单</p>
+                  <div class="store-list-body">
+                    <div
+                      v-for="(store, index) in scope.row.stores || []"
+                      :key="index"
+                      class="store-item"
+                    >
+                      {{ store }}
+                    </div>
+                    <div
+                      v-if="!scope.row.stores || scope.row.stores.length === 0"
+                      class="no-store"
+                    >
+                      暂无绑定店铺
+                    </div>
+                  </div>
+                </div>
+                <div slot="reference">
+                  <span class="text-ov-158">{{ scope.row.storesStr }}</span>
+                  <i
+                    class="el-icon-edit"
+                    :class="`${scope.row.storesStr ? 'mglf5' : ''}`"
+                    v-if="scope.row.status != 1"
+                    style="color: #409eff; cursor: pointer"
+                    @click="handleEditStore(scope.row, scope.$index)"
+                  ></i>
+                </div>
+              </el-popover>
             </template>
           </el-table-column>
           <el-table-column
@@ -1574,14 +1601,44 @@ export default {
     white-space: nowrap;
   }
 
-// 响应式设计
-@media (max-width: 1200px) {
-  .dashboard-container .card-value {
-    font-size: 16px;
-  }
-  .dashboard-container .card-title {
-    font-size: 11px;
+  // 响应式设计
+  @media (max-width: 1200px) {
+    .dashboard-container .card-value {
+      font-size: 16px;
+    }
+    .dashboard-container .card-title {
+      font-size: 11px;
+    }
   }
 }
+
+.store-list-popover {
+  .store-item {
+    padding: 6px 4px 6px 0;
+  }
+  .store-list-body {
+    max-height: 120px; // 设置最大高度
+    overflow-y: auto; // 垂直滚动
+    overflow-x: hidden; // 隐藏水平滚动
+
+    // 自定义滚动条样式
+    &::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 2px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: #c1c1c1;
+      border-radius: 2px;
+
+      &:hover {
+        background: #a8a8a8;
+      }
+    }
+  }
 }
 </style>
