@@ -38,10 +38,11 @@ export function amountAndRateApi(data) {
 
 
 // 获取客户对应的可编辑店铺数据 post
-export function getShopListApiByCus(cusId) {
+export function getShopListApiByCus(cusId,params) {
   return request({
     url: `/admin/performance/listEnableStore/${cusId}`,
-    method: "post",
+    method: "get",
+    params
   });
 }
 // 新增保存行数据
