@@ -472,6 +472,7 @@
                 :permission="['performance:button:update']"
                 :rowItemObj="row"
                 :rowKeyName="'cusCode'"
+                :readonly="row.status === 1"
                 isSelectBlur
                 @hdChange="handleChBlur($event, row)"
               ></editableCell>
@@ -1375,6 +1376,7 @@ export default {
       batchUnConfirmApi(this.queryParams)
         .then(res => {
           this.$message.success("取消账单成功");
+          this.queryParams.ids = "";
           this.handleQuery();
           this.$refs.mainTableRef.clearSelection();
           this.queryParams.ids = "";
