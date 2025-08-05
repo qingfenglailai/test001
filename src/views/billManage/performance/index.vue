@@ -390,22 +390,22 @@
         </div>
         <!-- ------------------------------------------------------------ -->
         <div style="margin: 20px 0">
-          <el-button size="mini" type="primary" @click="handleCreatRow" v-hasPermi="['quotation:manage:add']"
+          <el-button size="mini" type="primary" @click="handleCreatRow" v-hasPermi="['performance:button:add']"
             >新增</el-button
           >
-          <el-button size="mini" type="primary" @click="handleExoout" v-hasPermi="['quotation:manage:export']"
+          <el-button size="mini" type="primary" @click="handleExoout" v-hasPermi="['performance:button:export']"
             >导出</el-button
           >
-          <el-button size="mini" type="primary" @click="handleAddBalance" v-hasPermi="['quotation:manage:copyBalance']"
+          <el-button size="mini" type="primary" @click="handleAddBalance" v-hasPermi="['performance:button:copyBalance']"
             >添加Balnce</el-button
           >
-          <el-button size="mini" type="primary" @click="turnToUsdHandle" v-hasPermi="['quotation:manage:turnToUsd']"
+          <el-button size="mini" type="primary" @click="turnToUsdHandle" v-hasPermi="['performance:button:turnToUsd']"
             >生成美元</el-button
           >
-          <el-button size="mini" type="primary" @click="batchConfirmHandle" v-hasPermi="['quotation:manage:confirm']"
+          <el-button size="mini" type="primary" @click="batchConfirmHandle" v-hasPermi="['performance:button:confirm']"
             >确认账单</el-button
           >
-          <el-button size="mini" type="primary" @click="batchUnConfirmHandle" v-hasPermi="['quotation:manage:cancel']"
+          <el-button size="mini" type="primary" @click="batchUnConfirmHandle" v-hasPermi="['performance:button:cancel']"
             >取消确认</el-button
           >
           <el-button
@@ -466,6 +466,7 @@
                 :cellType="'select'"
                 :inputValue="row.cusCode"
                 :optionData="merchantOptions"
+                :permission="['performance:button:update']"
                 :rowItemObj="row"
                 :rowKeyName="'cusCode'"
                 isSelectBlur
@@ -525,7 +526,7 @@
                   <i
                     class="el-icon-edit"
                     :class="`${scope.row.storesStr ? 'mglf5' : ''}`"
-                    v-if="scope.row.status != 1"
+                    v-if="scope.row.status != 1 && hasEditPermission"
                     style="color: #409eff; cursor: pointer"
                     @click="handleEditStore(scope.row, scope.$index)"
                   ></i>
@@ -550,7 +551,10 @@
             <template slot-scope="{ row }">
               <editableCell
                 :inputValue="row.orderNum"
+                :permission="['performance:button:update']"
                 :readonly="row.status === 1"
+                :type="'number'"
+                :minNumber="0"
                 @hdBlur="handleChBlurByCost($event, row, 'orderNum')"
               ></editableCell>
             </template>
@@ -564,7 +568,7 @@
           >
             <template slot-scope="{ row }">
               <InputNumber
-                v-if="(!row.id || row.firstRecord) && row.status != 1"
+                v-if="(!row.id || row.firstRecord) && row.status != 1 && hasEditPermission"
                 v-model="row.balanceStart"
                 size="small"
                 placeholder="请输入期初余额"
@@ -587,7 +591,10 @@
               <editableCell
                 class="costfee-box"
                 :class="isArrowColor(row.paymentDeposit)"
+                :permission="['performance:button:update']"
                 :inputValue="row.paymentDeposit"
+                :type="'number'"
+                :minNumber="0"
                 :readonly="row.status === 1"
                 @hdBlur="handleChBlurByCost($event, row, 'paymentDeposit')"
               ></editableCell>
@@ -621,6 +628,9 @@
                 class="costfee-box"
                 :class="isArrowColor(row.refundAmount)"
                 :inputValue="row.refundAmount"
+                :type="'number'"
+                :minNumber="0"
+                :permission="['performance:button:update']"
                 :readonly="row.status === 1"
                 @hdBlur="handleChBlurByCost($event, row, 'refundAmount')"
               ></editableCell>
@@ -646,14 +656,17 @@
               </span>
             </template>
             <template slot-scope="{ row }">
-              <span :class="isArrowColor(row.purchaseCost)">{{
+              <span :class="isArrowColor(row.purchaseCost, 'revert')">{{
                 isArrowGe(row.purchaseCost)
               }}</span>
               <editableCell
                 class="costfee-box"
-                :class="isArrowColor(row.purchaseCost)"
+                :class="isArrowColor(row.purchaseCost, 'revert')"
                 :inputValue="row.purchaseCost"
+                :permission="['performance:button:update']"
                 :readonly="row.status === 1"
+                :type="'number'"
+                :minNumber="0"
                 @hdBlur="handleChBlurByCost($event, row, 'purchaseCost')"
               ></editableCell>
             </template>
@@ -678,14 +691,17 @@
               </span>
             </template>
             <template slot-scope="{ row }">
-              <span :class="isArrowColor(row.shippingCost)">{{
+              <span :class="isArrowColor(row.shippingCost, 'revert')">{{
                 isArrowGe(row.shippingCost)
               }}</span>
               <editableCell
                 class="costfee-box"
-                :class="isArrowColor(row.shippingCost)"
+                :class="isArrowColor(row.shippingCost, 'revert')"
+                :permission="['performance:button:update']"
                 :inputValue="row.shippingCost"
                 :readonly="row.status === 1"
+                :type="'number'"
+                :minNumber="0"
                 @hdBlur="handleChBlurByCost($event, row, 'shippingCost')"
               ></editableCell>
             </template>
@@ -705,7 +721,10 @@
                 class="costfee-box"
                 :class="isArrowColor(row.commissionAmount)"
                 :inputValue="row.commissionAmount"
+                :permission="['performance:button:update']"
                 :readonly="row.status === 1"
+                :type="'number'"
+                :minNumber="0"
                 @hdBlur="handleChBlurByCost($event, row, 'commissionAmount')"
               ></editableCell>
             </template>
@@ -719,7 +738,7 @@
           >
             <template slot-scope="{ row }">
               <span :class="isArrowColor(row.balanceEnd)"
-                >{{ isArrowGe(row.balanceEnd) }}{{ row.balanceEnd }}</span
+                >{{ row.balanceEnd }}</span
               >
             </template>
           </el-table-column>
@@ -779,7 +798,7 @@
                 type="text"
                 v-if="row.status != 1"
                 @click="deleteRow(row, $index)"
-                v-permission="['performance:button:delete']"
+                v-hasPermi="['performance:button:delete']"
                 >删除</el-button
               >
             </template>
@@ -841,6 +860,7 @@ import StoreSelector from "@/views/billManage/performance/components/StoreSelect
 import editableCell from "@/components/PageComponents/editableCell.vue";
 import InputNumber from "@/components/InputNumber/index.vue";
 import AddBalance from "@/views/billManage/performance/components/AddBalance.vue";
+import store from "@/store";
 export default {
   name: "Performance",
   components: {
@@ -964,9 +984,12 @@ export default {
   computed: {
     // 用于计算当前值的上升和下降
     isArrowColor() {
-      return costFee => {
+      return (costFee, isRevert) => {
         if (!costFee || costFee == 0) {
-          return "costfee-down";
+          return "";
+        }
+        if(isRevert){
+          return costFee > 0 ? "costfee-down" : "costfee-up";
         }
         return costFee > 0 ? "costfee-up" : "costfee-down";
       };
@@ -978,9 +1001,23 @@ export default {
         }
         return costFee > 0 ? "+" : "-";
       };
-    }
+    },
+    // 检查是否有编辑权限
+    hasEditPermission() {
+      const permissions = this.getPermissions();
+      const isfirsPreList = Array.isArray(permissions) ? permissions : [permissions];
+      for(let i = 0; i < isfirsPreList.length; i++){
+        if(isfirsPreList[i] === '*:*:*' || isfirsPreList[i] === 'performance:button:update'){
+          return true;
+        }
+      }
+    },
   },
   methods: {
+    // 获取当前客户权限
+    getPermissions(){
+      return store.state.user.permissions || ['*:*:*'];
+    },
     getList() {
       this.loading = true;
       if (this.queryParams.performanceDate != null) {
