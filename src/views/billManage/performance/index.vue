@@ -1518,8 +1518,10 @@ export default {
   display: flex;
   justify-content: center;
   align-items: center;
+  width: 100%;
   height: 100%;
   margin: 0 auto;
+  cursor: pointer;
 }
 .is-selected {
   color: #fff;
@@ -1531,6 +1533,7 @@ export default {
   text-align: center;
   line-height: 20px;
   transition: background-color 0.7s ease;
+  pointer-events: none;
 }
 .calendarDiv {
   transition: width 0.3s ease;
@@ -1547,6 +1550,11 @@ export default {
     }
     ::v-deep .el-calendar-table .el-calendar-day {
       height: 40px !important;
+      padding: 0 !important;
+      position: relative;
+    }
+    td{
+      position: relative;
     }
   }
   .registbox-18 {
@@ -1698,4 +1706,5 @@ export default {
     }
   }
 }
+
 </style>
