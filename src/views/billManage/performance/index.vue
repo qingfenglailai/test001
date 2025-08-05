@@ -1206,6 +1206,7 @@ export default {
     },
     changeCus(data) {
       this.queryParams.storeIds = "";
+      this.storeOptions = [];
       listByCustomerIds(data).then(res => {
         this.storeOptions = res.data || [];
       });
