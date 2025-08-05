@@ -1552,10 +1552,10 @@ export default {
   .registbox-18 {
     width: calc(100% - 308px);
     .confirmedStyle {
-      color: #409eff;
+      color: #67c23a;
     }
     .pendingStyle {
-      color: green;
+      color: #ec808d;
     }
   }
 }
