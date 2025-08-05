@@ -411,21 +411,24 @@
           <el-button
             size="mini"
             type="primary"
-            plain
+            :type="queryParams.currency === 'CNY' ? 'primary' : 'primary'"
+            :plain="queryParams.currency !== 'CNY'"
             @click="changeCurrency('CNY')"
             >CNY</el-button
           >
           <el-button
             size="mini"
             type="primary"
-            plain
+            :type="queryParams.currency === 'USD' ? 'primary' : 'primary'"
+            :plain="queryParams.currency !== 'USD'"
             @click="changeCurrency('USD')"
             >USD</el-button
           >
           <el-button
             size="mini"
             type="primary"
-            plain
+            :type="queryParams.currency === 'DEFAULT' ? 'primary' : 'primary'"
+            :plain="queryParams.currency !== 'DEFAULT'"
             @click="changeCurrency('DEFAULT')"
             >原币</el-button
           >
@@ -469,6 +472,7 @@
                 :permission="['performance:button:update']"
                 :rowItemObj="row"
                 :rowKeyName="'cusCode'"
+                :readonly="row.status === 1 || queryParams.currency !== 'DEFAULT'"
                 isSelectBlur
                 @hdChange="handleChBlur($event, row)"
               ></editableCell>
@@ -526,7 +530,7 @@
                   <i
                     class="el-icon-edit"
                     :class="`${scope.row.storesStr ? 'mglf5' : ''}`"
-                    v-if="scope.row.status != 1 && hasEditPermission"
+                    v-if="scope.row.status != 1 && queryParams.currency == 'DEFAULT' && hasEditPermission"
                     style="color: #409eff; cursor: pointer"
                     @click="handleEditStore(scope.row, scope.$index)"
                   ></i>
@@ -552,7 +556,7 @@
               <editableCell
                 :inputValue="row.orderNum"
                 :permission="['performance:button:update']"
-                :readonly="row.status === 1"
+                :readonly="row.status === 1 || queryParams.currency !== 'DEFAULT'"
                 :type="'number'"
                 :minNumber="0"
                 @hdBlur="handleChBlurByCost($event, row, 'orderNum')"
@@ -568,7 +572,7 @@
           >
             <template slot-scope="{ row }">
               <InputNumber
-                v-if="(!row.id || row.firstRecord) && row.status != 1 && hasEditPermission"
+                v-if="(!row.id || row.firstRecord) &&  row.status != 1 && queryParams.currency == 'DEFAULT'  && hasEditPermission"
                 v-model="row.balanceStart"
                 size="small"
                 placeholder="请输入期初余额"
@@ -595,7 +599,7 @@
                 :inputValue="row.paymentDeposit"
                 :type="'number'"
                 :minNumber="0"
-                :readonly="row.status === 1"
+                :readonly="row.status === 1 || queryParams.currency !== 'DEFAULT' "
                 @hdBlur="handleChBlurByCost($event, row, 'paymentDeposit')"
               ></editableCell>
             </template>
@@ -631,7 +635,7 @@
                 :type="'number'"
                 :minNumber="0"
                 :permission="['performance:button:update']"
-                :readonly="row.status === 1"
+                :readonly="row.status === 1 || queryParams.currency !== 'DEFAULT'"
                 @hdBlur="handleChBlurByCost($event, row, 'refundAmount')"
               ></editableCell>
             </template>
@@ -664,7 +668,7 @@
                 :class="isArrowColor(row.purchaseCost, 'revert')"
                 :inputValue="row.purchaseCost"
                 :permission="['performance:button:update']"
-                :readonly="row.status === 1"
+                :readonly="row.status === 1 || queryParams.currency !== 'DEFAULT'"
                 :type="'number'"
                 :minNumber="0"
                 @hdBlur="handleChBlurByCost($event, row, 'purchaseCost')"
@@ -699,7 +703,7 @@
                 :class="isArrowColor(row.shippingCost, 'revert')"
                 :permission="['performance:button:update']"
                 :inputValue="row.shippingCost"
-                :readonly="row.status === 1"
+                :readonly="row.status === 1 || queryParams.currency !== 'DEFAULT'"
                 :type="'number'"
                 :minNumber="0"
                 @hdBlur="handleChBlurByCost($event, row, 'shippingCost')"
@@ -722,7 +726,7 @@
                 :class="isArrowColor(row.commissionAmount)"
                 :inputValue="row.commissionAmount"
                 :permission="['performance:button:update']"
-                :readonly="row.status === 1"
+                :readonly="row.status === 1 || queryParams.currency !== 'DEFAULT'"
                 :type="'number'"
                 :minNumber="0"
                 @hdBlur="handleChBlurByCost($event, row, 'commissionAmount')"
@@ -796,7 +800,7 @@
             <template slot-scope="{ row, $index }">
               <el-button
                 type="text"
-                v-if="row.status != 1"
+                v-if="row.status != 1 && queryParams.currency == 'DEFAULT'"
                 @click="deleteRow(row, $index)"
                 v-hasPermi="['performance:button:delete']"
                 >删除</el-button
@@ -1083,6 +1087,8 @@ export default {
     resetQuery() {
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
       this.handleQuery();
+      this.storeOptions = [];
+      this.getStoreOptions();
     },
     // 日历左右伸缩
     handleChangeLR() {
@@ -1128,6 +1134,7 @@ export default {
     },
     // 表格新增行
     handleCreatRow() {
+      this.queryParams.currency = "DEFAULT";
       const times = this.parseTime(this.caleOpDate, "{y}-{m}-{d}");
       const Obj = {
         performanceDate: times,
@@ -1204,6 +1211,7 @@ export default {
     },
     changeCus(data) {
       this.queryParams.storeIds = "";
+      this.storeOptions = [];
       listByCustomerIds(data).then(res => {
         this.storeOptions = res.data || [];
       });
@@ -1336,6 +1344,7 @@ export default {
         turnToUsdApi(usdParams)
           .then(res => {
             this.$message.success("生成美元成功");
+            this.queryParams.ids = "";
             this.handleQuery();
             this.$refs.mainTableRef.clearSelection();
             this.queryParams.ids = "";
@@ -1378,6 +1387,7 @@ export default {
       batchUnConfirmApi(this.queryParams)
         .then(res => {
           this.$message.success("取消账单成功");
+          this.queryParams.ids = "";
           this.handleQuery();
           this.$refs.mainTableRef.clearSelection();
           this.queryParams.ids = "";
