@@ -150,14 +150,14 @@ export default {
     // 权限标识
     permission: {
       type: [String, Array],
-      default: ()=> ['*:*:*']
+      default: ()=> null
     },
   },
 
   computed: {
     // 检查是否有编辑权限
     hasEditPermission() {
-      if (!this.permission) return false;
+      if (!this.permission) return true;
       const permissions = this.getPermissions();
       // 如果 permissions 权限信息是 字符串的'*:*:*' 或者 数组类型中包含'*:*:*' 默认返回true
       const isfirsPreList = Array.isArray(permissions) ? permissions : [permissions];
