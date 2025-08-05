@@ -38,7 +38,7 @@
     </div>
 
     <!-- 店铺列表 -->
-    <div class="store-list-container">
+    <div class="store-list-container" v-loading="isloading">
       <div class="store-list-header">
         <span class="header-text">选择店铺</span>
         <span class="store-count">共 {{ filteredStores.length }} 个店铺</span>
@@ -139,6 +139,7 @@ export default {
   },
   data() {
     return {
+      isloading: false,
       dialogVisible: false,
       searchKeyword: '',
       loading: false,
@@ -175,13 +176,20 @@ export default {
   methods: {
     // 获取店铺列表
     getStoreOptions(cusId, isRefsh = false) {
-      getShopListApiByCus(cusId).then(res => {
+      this.isloading = true;
+      getShopListApiByCus(cusId,{
+        performanceDate: this.rowItemInfo.performanceDate,
+      }).then(res => {
+        this.isloading = false;
         this.storeList = res.data;
         if(!isRefsh){
           this.selectedStoreIds = [...this.value];
           this.selectedStores = this.storeList.filter(store => this.selectedStoreIds.includes(store.id));
         }
 
+      }).catch(err=>{
+        this.storeList = [];
+        this.isloading = false;
       });
     },
     // 搜索处理
