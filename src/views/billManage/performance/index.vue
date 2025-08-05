@@ -472,7 +472,7 @@
                 :permission="['performance:button:update']"
                 :rowItemObj="row"
                 :rowKeyName="'cusCode'"
-                :readonly="row.status === 1"
+                :readonly="row.status === 1 || queryParams.currency !== 'DEFAULT'"
                 isSelectBlur
                 @hdChange="handleChBlur($event, row)"
               ></editableCell>
@@ -530,7 +530,7 @@
                   <i
                     class="el-icon-edit"
                     :class="`${scope.row.storesStr ? 'mglf5' : ''}`"
-                    v-if="scope.row.status != 1 && hasEditPermission"
+                    v-if="scope.row.status != 1 && queryParams.currency == 'DEFAULT' && hasEditPermission"
                     style="color: #409eff; cursor: pointer"
                     @click="handleEditStore(scope.row, scope.$index)"
                   ></i>
@@ -556,7 +556,7 @@
               <editableCell
                 :inputValue="row.orderNum"
                 :permission="['performance:button:update']"
-                :readonly="row.status === 1"
+                :readonly="row.status === 1 || queryParams.currency !== 'DEFAULT'"
                 :type="'number'"
                 :minNumber="0"
                 @hdBlur="handleChBlurByCost($event, row, 'orderNum')"
@@ -572,7 +572,7 @@
           >
             <template slot-scope="{ row }">
               <InputNumber
-                v-if="(!row.id || row.firstRecord) && row.status != 1 && hasEditPermission"
+                v-if="(!row.id || row.firstRecord) &&  row.status != 1 && queryParams.currency == 'DEFAULT'  && hasEditPermission"
                 v-model="row.balanceStart"
                 size="small"
                 placeholder="请输入期初余额"
@@ -599,7 +599,7 @@
                 :inputValue="row.paymentDeposit"
                 :type="'number'"
                 :minNumber="0"
-                :readonly="row.status === 1"
+                :readonly="row.status === 1 || queryParams.currency !== 'DEFAULT' "
                 @hdBlur="handleChBlurByCost($event, row, 'paymentDeposit')"
               ></editableCell>
             </template>
@@ -635,7 +635,7 @@
                 :type="'number'"
                 :minNumber="0"
                 :permission="['performance:button:update']"
-                :readonly="row.status === 1"
+                :readonly="row.status === 1 || queryParams.currency !== 'DEFAULT'"
                 @hdBlur="handleChBlurByCost($event, row, 'refundAmount')"
               ></editableCell>
             </template>
@@ -668,7 +668,7 @@
                 :class="isArrowColor(row.purchaseCost, 'revert')"
                 :inputValue="row.purchaseCost"
                 :permission="['performance:button:update']"
-                :readonly="row.status === 1"
+                :readonly="row.status === 1 || queryParams.currency !== 'DEFAULT'"
                 :type="'number'"
                 :minNumber="0"
                 @hdBlur="handleChBlurByCost($event, row, 'purchaseCost')"
@@ -703,7 +703,7 @@
                 :class="isArrowColor(row.shippingCost, 'revert')"
                 :permission="['performance:button:update']"
                 :inputValue="row.shippingCost"
-                :readonly="row.status === 1"
+                :readonly="row.status === 1 || queryParams.currency !== 'DEFAULT'"
                 :type="'number'"
                 :minNumber="0"
                 @hdBlur="handleChBlurByCost($event, row, 'shippingCost')"
@@ -726,7 +726,7 @@
                 :class="isArrowColor(row.commissionAmount)"
                 :inputValue="row.commissionAmount"
                 :permission="['performance:button:update']"
-                :readonly="row.status === 1"
+                :readonly="row.status === 1 || queryParams.currency !== 'DEFAULT'"
                 :type="'number'"
                 :minNumber="0"
                 @hdBlur="handleChBlurByCost($event, row, 'commissionAmount')"
@@ -800,7 +800,7 @@
             <template slot-scope="{ row, $index }">
               <el-button
                 type="text"
-                v-if="row.status != 1"
+                v-if="row.status != 1 && queryParams.currency == 'DEFAULT'"
                 @click="deleteRow(row, $index)"
                 v-hasPermi="['performance:button:delete']"
                 >删除</el-button
@@ -1134,6 +1134,7 @@ export default {
     },
     // 表格新增行
     handleCreatRow() {
+      this.queryParams.currency = "DEFAULT";
       const times = this.parseTime(this.caleOpDate, "{y}-{m}-{d}");
       const Obj = {
         performanceDate: times,
