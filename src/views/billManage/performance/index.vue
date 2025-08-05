@@ -411,21 +411,24 @@
           <el-button
             size="mini"
             type="primary"
-            plain
+            :type="queryParams.currency === 'CNY' ? 'primary' : 'primary'"
+            :plain="queryParams.currency !== 'CNY'"
             @click="changeCurrency('CNY')"
             >CNY</el-button
           >
           <el-button
             size="mini"
             type="primary"
-            plain
+            :type="queryParams.currency === 'USD' ? 'primary' : 'primary'"
+            :plain="queryParams.currency !== 'USD'"
             @click="changeCurrency('USD')"
             >USD</el-button
           >
           <el-button
             size="mini"
             type="primary"
-            plain
+            :type="queryParams.currency === 'DEFAULT' ? 'primary' : 'primary'"
+            :plain="queryParams.currency !== 'DEFAULT'"
             @click="changeCurrency('DEFAULT')"
             >原币</el-button
           >
@@ -1083,6 +1086,8 @@ export default {
     resetQuery() {
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
       this.handleQuery();
+      this.storeOptions = [];
+      this.getStoreOptions();
     },
     // 日历左右伸缩
     handleChangeLR() {
