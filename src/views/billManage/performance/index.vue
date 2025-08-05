@@ -397,7 +397,7 @@
             >导出</el-button
           >
           <el-button size="mini" type="primary" @click="handleAddBalance" v-hasPermi="['performance:button:copyBalance']"
-            >添加Balnce</el-button
+            >添加Balance</el-button
           >
           <el-button size="mini" type="primary" @click="turnToUsdHandle" v-hasPermi="['performance:button:turnToUsd']"
             >生成美元</el-button
@@ -561,7 +561,7 @@
           </el-table-column>
           <el-table-column
             label="期初余额"
-            align="right"
+            align="center"
             prop="balanceStart"
             width="110"
             :show-overflow-tooltip="true"
@@ -579,7 +579,7 @@
           </el-table-column>
           <el-table-column
             label="充值金额"
-            align="right"
+            align="center"
             prop="paymentDeposit"
             width="110"
             :show-overflow-tooltip="true"
@@ -615,7 +615,7 @@
           </el-table-column>
           <el-table-column
             label="退款金额"
-            align="right"
+            align="center"
             prop="refundAmount"
             width="110"
             :show-overflow-tooltip="true"
@@ -638,7 +638,7 @@
           </el-table-column>
           <el-table-column
             label="产品费?"
-            align="right"
+            align="center"
             prop="purchaseCost"
             width="110"
             :show-overflow-tooltip="true"
@@ -673,7 +673,7 @@
           </el-table-column>
           <el-table-column
             label="运费?"
-            align="right"
+            align="center"
             prop="shippingCost"
             width="110"
             :show-overflow-tooltip="true"
@@ -708,7 +708,7 @@
           </el-table-column>
           <el-table-column
             label="佣金"
-            align="right"
+            align="center"
             prop="commissionAmount"
             width="110"
             :show-overflow-tooltip="true"
@@ -731,7 +731,7 @@
           </el-table-column>
           <el-table-column
             label="期末余额"
-            align="right"
+            align="center"
             prop="balanceEnd"
             width="110"
             :show-overflow-tooltip="true"
@@ -827,7 +827,7 @@
       :cusId="modelStoreInfo.cusId"
       :rowItemInfo="rowItem"
       @confirm="handleStoreConfirm"
-      @cancel="getList"
+      @cancel="handleStoreCancel"
     ></StoreSelector>
 
     <!--  添加balance-->
@@ -1169,11 +1169,14 @@ export default {
           });
       }
     },
-    // 金额修改
-    updateTableCost(row) {
+    // 金额修改 isBalance 开启后需要默认删除入参中的ids
+    updateTableCost(row, isBalance) {
       updateAmountApi(row)
         .then(res => {
           this.$message.success("修改成功");
+          if(isBalance){
+            delete this.queryParams.ids;
+          }
           this.getList();
         })
         .catch(err => {
@@ -1232,6 +1235,9 @@ export default {
     },
     // 表格编辑客户
     handleChBlur(info, rowItem) {
+      if(!info){
+        rowItem.cusId = '';
+      }
       this.merchantOptions.forEach(e => {
         if (e.cusCode === info) {
           rowItem.cusId = e.id;
@@ -1299,6 +1305,9 @@ export default {
       this.tableData[this.rowItemIndex].storesStr =
         this.tableData[this.rowItemIndex].stores.join(",");
       this.creatTableData(this.tableData[this.rowItemIndex]);
+    },
+    handleStoreCancel(){
+      this.modelStoreInfo.show = false;
     },
     // editTableCell 组件 失去焦点
     handleChBlurByCost(info, row, key) {
@@ -1414,7 +1423,7 @@ export default {
       this.tableData[Indexes].refundAmount = feeInfo.value2 + "";
       this.tableData[Indexes].purchaseCost = feeInfo.value3 + "";
       this.tableData[Indexes].shippingCost = feeInfo.value4 + "";
-      this.updateTableCost(this.tableData[Indexes]);
+      this.updateTableCost(this.tableData[Indexes], 'isBalance');
     },
     // 导出账单
     handleExoout() {
