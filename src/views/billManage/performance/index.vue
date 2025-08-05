@@ -1334,6 +1334,7 @@ export default {
         turnToUsdApi(usdParams)
           .then(res => {
             this.$message.success("生成美元成功");
+            this.queryParams.ids = "";
             this.handleQuery();
             this.$refs.mainTableRef.clearSelection();
             this.queryParams.ids = "";
