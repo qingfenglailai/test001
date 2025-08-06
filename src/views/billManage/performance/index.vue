@@ -1038,8 +1038,7 @@ export default {
     this.getMerchantOptions();
     this.getDictOptionData();
     this.getStoreOptions();
-    this.getList();
-    this.getAmountAndRate();
+    this.handleQuery();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
     window.onresize = () => {
       this.layoutTableHeight();
@@ -1228,7 +1227,7 @@ export default {
         addPerformanceApi(row)
           .then(res => {
             this.$message.success("创建成功");
-            this.getList();
+            this.handleQuery();
           })
           .catch(err => {
             this.$message.error("创建失败：", err.msg);
@@ -1237,7 +1236,7 @@ export default {
         updatePerformanceApi(row)
           .then(res => {
             this.$message.success("修改成功");
-            this.getList();
+            this.handleQuery();
           })
           .catch(err => {
             this.$message.error("修改失败：", err.msg);
@@ -1252,7 +1251,7 @@ export default {
           if (isBalance) {
             delete this.queryParams.ids;
           }
-          this.getList();
+          this.handleQuery();
         })
         .catch(err => {
           this.$message.error("修改失败");
@@ -1348,7 +1347,7 @@ export default {
           .then(res => {
             this.$message.success("删除成功");
             delete this.queryParams.ids;
-            this.getList();
+            this.handleQuery();
           })
           .catch(err => {
             this.$message.error("删除失败：", err.msg);
