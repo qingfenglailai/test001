@@ -391,7 +391,7 @@
                       <i :class="getTrendIcon(item.percentKey)"></i>
                       {{ Math.abs(getFieldValue(item.percentKey)) }}%
                     </span>
-                    
+
                   </div>
                   <span class="trend-text">
                     环比{{ amountAndRateData.percentType || "昨日" }}
@@ -612,7 +612,7 @@
             label="期初余额"
             align="center"
             prop="balanceStart"
-            width="110"
+            width="130"
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
@@ -635,7 +635,7 @@
             label="充值金额"
             align="center"
             prop="paymentDeposit"
-            width="110"
+            width="130"
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
@@ -673,7 +673,7 @@
             label="退款金额"
             align="center"
             prop="refundAmount"
-            width="110"
+            width="130"
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
@@ -698,7 +698,7 @@
             label="产品费?"
             align="center"
             prop="purchaseCost"
-            width="110"
+            width="130"
             :show-overflow-tooltip="true"
           >
             <template #header>
@@ -715,7 +715,7 @@
             </template>
             <template slot-scope="{ row }">
               <span :class="isArrowColor(row.purchaseCost, 'revert')">{{
-                isArrowGe(row.purchaseCost)
+                isArrowGe(row.purchaseCost, 'revert')
               }}</span>
               <editableCell
                 class="costfee-box"
@@ -735,7 +735,7 @@
             label="运费?"
             align="center"
             prop="shippingCost"
-            width="110"
+            width="130"
             :show-overflow-tooltip="true"
           >
             <template #header>
@@ -752,7 +752,7 @@
             </template>
             <template slot-scope="{ row }">
               <span :class="isArrowColor(row.shippingCost, 'revert')">{{
-                isArrowGe(row.shippingCost)
+                isArrowGe(row.shippingCost, 'revert')
               }}</span>
               <editableCell
                 class="costfee-box"
@@ -772,7 +772,7 @@
             label="佣金"
             align="center"
             prop="commissionAmount"
-            width="110"
+            width="130"
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
@@ -797,7 +797,7 @@
             label="期末余额"
             align="center"
             prop="balanceEnd"
-            width="110"
+            width="130"
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
@@ -1059,9 +1059,12 @@ export default {
       };
     },
     isArrowGe() {
-      return costFee => {
+      return (costFee, isRevert) => {
         if (!costFee || costFee == 0) {
           return "";
+        }
+        if (isRevert) {
+          return costFee > 0 ? "-" : "+";
         }
         return costFee > 0 ? "+" : "-";
       };
