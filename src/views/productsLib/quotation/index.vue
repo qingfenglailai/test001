@@ -656,11 +656,15 @@
       >
         <template slot-scope="scope">
           <el-link
+           v-if="scope.row.productUrl1688"
             type="primary"
             :href="scope.row.productUrl1688"
             target="_blank"
-            >1688链接</el-link
+            >
+            1688链接
+            </el-link
           >
+          <span v-else>  -- </span>
         </template>
       </el-table-column>
       <el-table-column
