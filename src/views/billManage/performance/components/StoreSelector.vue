@@ -17,6 +17,7 @@
         :key="store.id"
         closable
         effect="light"
+        class="tag-item"
         size="medium"
         @close="removeStore(store)"
       >
@@ -272,7 +273,7 @@ export default {
 
   .el-dialog__body {
     padding: 24px;
-    max-height: 500px;
+    min-height: 300px;
     overflow: hidden;
   }
 
@@ -290,6 +291,13 @@ export default {
   background: rgba(245, 247, 250, 0.5);
   border-radius: 8px;
   border: 1px solid #e1e8ed;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  .tag-item {
+    margin: 0; /* 重置默认边距 */
+  }
 
   .store-tag {
     margin: 4px 8px 4px 0;
