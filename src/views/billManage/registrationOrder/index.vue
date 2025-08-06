@@ -1240,6 +1240,7 @@ export default {
   display: flex;
   justify-content: center;
   align-items: center;
+  width: 100%;
   height: 100%;
   margin: 0 auto;
 }
@@ -1269,6 +1270,11 @@ export default {
     }
     ::v-deep .el-calendar-table .el-calendar-day {
       height: 40px !important;
+      padding: 0 !important;
+      position: relative;
+    }
+    td{
+      position: relative;
     }
   }
   .registbox-18 {
