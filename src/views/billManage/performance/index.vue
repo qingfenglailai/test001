@@ -1278,11 +1278,15 @@ export default {
     },
     changeCus(data) {
       this.queryParams.storeIds = "";
-      this.storeOptions = [];
-      listByCustomerIds(data).then(res => {
-        this.storeOptions = res.data || [];
-      });
-      this.handleQuery();
+      let that = this
+      let t = setTimeout(() => {
+        clearTimeout(t);
+        that.storeOptions = [];
+        listByCustomerIds(data).then(res => {
+          that.storeOptions = res.data || [];
+        });
+        that.handleQuery();
+      },200)
     },
     // 表格高度自适应
     layoutTableHeight() {
