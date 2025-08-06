@@ -1828,8 +1828,12 @@ export default {
     },
 
     // 采购备注
-    handleHoverPopver(item) {
-      quotationPurchaseNoteById(item.cusId).then(res => {
+    handleHoverPopver() {
+      if(!this.queryParams.cusCodes || this.queryParams.cusCodes.length === 0){
+        return;
+      }
+      const items = this.merchantOptions.find(e=> e.cusCode === this.queryParams.cusCodes[0]);
+      quotationPurchaseNoteById(items.id).then(res => {
         if (res.data) {
           this.popoverContent = res.data.purchaseNote;
         } else {

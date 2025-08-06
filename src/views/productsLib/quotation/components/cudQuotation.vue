@@ -1428,6 +1428,12 @@ export default {
         getCustomerByCodeApi({ cusCode: cusCodes }).then(res => {
           !isDetail && (this.formData.busUserId = "");
           this.businessOptions = res.data.businessMans;
+          // 修改后默认自动填充第一个
+          if(this.businessOptions.length > 0){
+            !isDetail && (this.formData.busUserId = this.businessOptions[0].userId);
+          }
+
+
           this.filled = res.data.filled; // 已成交未成交
           this.formData.currency = res.data.currency; // 客户默认币种
           this.formData.exchangeRate = res.data.exchangeRate; // 客户初始汇率
@@ -1462,6 +1468,7 @@ export default {
     // 清空客户，清空成交状态
     clearCusCode() {
       this.filled = "";
+      this.formData.busUserId = '';
     },
     // 获取商户列表和币种列表
     getMerchantOptions() {
@@ -1545,7 +1552,7 @@ export default {
     // 详情1688链接获取数据
     analyze1688ByDetail(url) {
       if (!url) {
-        return this.$message.warning("链接为空，无法解析");
+       return;
       }
       analysisUrl({ url: url })
         .then(res => {
