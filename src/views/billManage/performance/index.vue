@@ -1347,6 +1347,7 @@ export default {
         deletePerformanceApi(row.id)
           .then(res => {
             this.$message.success("删除成功");
+            delete this.queryParams.ids;
             this.getList();
           })
           .catch(err => {
