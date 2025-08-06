@@ -382,13 +382,17 @@
                 </div>
                 <div class="card-value">{{ getFieldValue(item.key) }}</div>
                 <div class="card-trend">
-                  <span
+                  <div
                     class="trend-percent"
                     :class="getTrendClass(item.percentKey)"
                   >
-                    <i :class="getTrendIcon(item.percentKey)"></i>
-                    {{ Math.abs(getFieldValue(item.percentKey)) }}%
-                  </span>
+                    <span v-if="getFieldValue(item.percentKey) === '--'" style="color: #999;"> -- </span>
+                    <span v-else>
+                      <i :class="getTrendIcon(item.percentKey)"></i>
+                      {{ Math.abs(getFieldValue(item.percentKey)) }}%
+                    </span>
+                    
+                  </div>
                   <span class="trend-text">
                     环比{{ amountAndRateData.percentType || "昨日" }}
                   </span>
