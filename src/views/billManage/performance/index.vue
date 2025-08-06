@@ -68,7 +68,7 @@
               />
             </el-select>
           </el-form-item>
-          <el-form-item label="财务">
+          <el-form-item label="确认财务">
             <el-select
               size="small"
               style="width: 200px"
@@ -368,7 +368,9 @@
             <el-col v-for="item in dashboardConfig" :key="item.key" :span="3">
               <div class="dashboard-card">
                 <div class="card-title">
-                  <i :class="item.icon"></i>
+                  <!-- <i :class="item.icon"></i> -->
+                  <i v-if="item.icon.startsWith('el-icon-')" :class="item.icon"></i>
+                  <svg-icon v-else :icon-class="item.icon" style="margin-right: 4px;font-size: 10px;" />
                   {{ item.title }}
                 </div>
                 <div class="card-value">{{ getFieldValue(item.key) }}</div>
@@ -747,7 +749,7 @@
             </template>
           </el-table-column>
           <el-table-column
-            label="确认人/确认时间"
+            label="确认财务/确认时间"
             align="center"
             width="160"
             :show-overflow-tooltip="true"
@@ -926,49 +928,49 @@ export default {
           key: "orderNum",
           percentKey: "orderNumPercent",
           title: "单量",
-          icon: "el-icon-s-order"
+          icon: "el-icon-document"
         },
         {
           key: "paymentDeposit",
           percentKey: "paymentDepositPercent",
           title: "充值金额",
-          icon: "el-icon-s-order"
+          icon: "money"
         },
         {
           key: "rebateAmount",
           percentKey: "rebateAmountPercent",
           title: "会员返点",
-          icon: "el-icon-s-order"
+          icon: "el-icon-present"
         },
         {
           key: "refundAmount",
           percentKey: "refundAmountPercent",
           title: "退款金额",
-          icon: "el-icon-s-order"
+          icon: "el-icon-refresh-left"
         },
         {
           key: "purchaseCost",
           percentKey: "purchaseCostPercent",
           title: "产品费",
-          icon: "el-icon-s-order"
+          icon: "el-icon-shopping-bag-1"
         },
         {
           key: "shippingCost",
           percentKey: "shippingCostPercent",
           title: "运费",
-          icon: "el-icon-s-order"
+          icon: "el-icon-truck"
         },
         {
           key: "commissionAmount",
           percentKey: "commissionAmountPercent",
           title: "佣金",
-          icon: "el-icon-s-order"
+          icon: "el-icon-coin"
         },
         {
           key: "balanceEnd",
           percentKey: "balanceEndPercent",
           title: "期末金额",
-          icon: "el-icon-s-order"
+          icon: "el-icon-bank-card"
         }
       ]
     };
