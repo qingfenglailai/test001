@@ -369,8 +369,15 @@
               <div class="dashboard-card">
                 <div class="card-title">
                   <!-- <i :class="item.icon"></i> -->
-                  <i v-if="item.icon.startsWith('el-icon-')" :class="item.icon"></i>
-                  <svg-icon v-else :icon-class="item.icon" style="margin-right: 4px;font-size: 10px;" />
+                  <i
+                    v-if="item.icon.startsWith('el-icon-')"
+                    :class="item.icon"
+                  ></i>
+                  <svg-icon
+                    v-else
+                    :icon-class="item.icon"
+                    style="margin-right: 4px; font-size: 10px"
+                  />
                   {{ item.title }}
                 </div>
                 <div class="card-value">{{ getFieldValue(item.key) }}</div>
@@ -392,22 +399,46 @@
         </div>
         <!-- ------------------------------------------------------------ -->
         <div style="margin: 20px 0">
-          <el-button size="mini" type="primary" @click="handleCreatRow" v-hasPermi="['performance:button:add']"
+          <el-button
+            size="mini"
+            type="primary"
+            @click="handleCreatRow"
+            v-hasPermi="['performance:button:add']"
             >新增</el-button
           >
-          <el-button size="mini" type="primary" @click="handleExoout" v-hasPermi="['performance:button:export']"
+          <el-button
+            size="mini"
+            type="primary"
+            @click="handleExoout"
+            v-hasPermi="['performance:button:export']"
             >导出</el-button
           >
-          <el-button size="mini" type="primary" @click="handleAddBalance" v-hasPermi="['performance:button:copyBalance']"
+          <el-button
+            size="mini"
+            type="primary"
+            @click="handleAddBalance"
+            v-hasPermi="['performance:button:copyBalance']"
             >添加Balance</el-button
           >
-          <el-button size="mini" type="primary" @click="turnToUsdHandle" v-hasPermi="['performance:button:turnToUsd']"
+          <el-button
+            size="mini"
+            type="primary"
+            @click="turnToUsdHandle"
+            v-hasPermi="['performance:button:turnToUsd']"
             >生成美元</el-button
           >
-          <el-button size="mini" type="primary" @click="batchConfirmHandle" v-hasPermi="['performance:button:confirm']"
+          <el-button
+            size="mini"
+            type="primary"
+            @click="batchConfirmHandle"
+            v-hasPermi="['performance:button:confirm']"
             >确认账单</el-button
           >
-          <el-button size="mini" type="primary" @click="batchUnConfirmHandle" v-hasPermi="['performance:button:cancel']"
+          <el-button
+            size="mini"
+            type="primary"
+            @click="batchUnConfirmHandle"
+            v-hasPermi="['performance:button:cancel']"
             >取消确认</el-button
           >
           <el-button
@@ -474,7 +505,9 @@
                 :permission="['performance:button:update']"
                 :rowItemObj="row"
                 :rowKeyName="'cusCode'"
-                :readonly="row.status === 1 || queryParams.currency !== 'DEFAULT'"
+                :readonly="
+                  row.status === 1 || queryParams.currency !== 'DEFAULT'
+                "
                 isSelectBlur
                 @hdChange="handleChBlur($event, row)"
               ></editableCell>
@@ -532,7 +565,11 @@
                   <i
                     class="el-icon-edit"
                     :class="`${scope.row.storesStr ? 'mglf5' : ''}`"
-                    v-if="scope.row.status != 1 && queryParams.currency == 'DEFAULT' && hasEditPermission"
+                    v-if="
+                      scope.row.status != 1 &&
+                      queryParams.currency == 'DEFAULT' &&
+                      hasEditPermission
+                    "
                     style="color: #409eff; cursor: pointer"
                     @click="handleEditStore(scope.row, scope.$index)"
                   ></i>
@@ -558,7 +595,9 @@
               <editableCell
                 :inputValue="row.orderNum"
                 :permission="['performance:button:update']"
-                :readonly="row.status === 1 || queryParams.currency !== 'DEFAULT'"
+                :readonly="
+                  row.status === 1 || queryParams.currency !== 'DEFAULT'
+                "
                 :type="'number'"
                 :minNumber="0"
                 @hdBlur="handleChBlurByCost($event, row, 'orderNum')"
@@ -574,7 +613,12 @@
           >
             <template slot-scope="{ row }">
               <InputNumber
-                v-if="(!row.id || row.firstRecord) &&  row.status != 1 && queryParams.currency == 'DEFAULT'  && hasEditPermission"
+                v-if="
+                  (!row.id || row.firstRecord) &&
+                  row.status != 1 &&
+                  queryParams.currency == 'DEFAULT' &&
+                  hasEditPermission
+                "
                 v-model="row.balanceStart"
                 size="small"
                 placeholder="请输入期初余额"
@@ -601,7 +645,9 @@
                 :inputValue="row.paymentDeposit"
                 :type="'number'"
                 :minNumber="0"
-                :readonly="row.status === 1 || queryParams.currency !== 'DEFAULT' "
+                :readonly="
+                  row.status === 1 || queryParams.currency !== 'DEFAULT'
+                "
                 @hdBlur="handleChBlurByCost($event, row, 'paymentDeposit')"
               ></editableCell>
             </template>
@@ -637,7 +683,9 @@
                 :type="'number'"
                 :minNumber="0"
                 :permission="['performance:button:update']"
-                :readonly="row.status === 1 || queryParams.currency !== 'DEFAULT'"
+                :readonly="
+                  row.status === 1 || queryParams.currency !== 'DEFAULT'
+                "
                 @hdBlur="handleChBlurByCost($event, row, 'refundAmount')"
               ></editableCell>
             </template>
@@ -670,7 +718,9 @@
                 :class="isArrowColor(row.purchaseCost, 'revert')"
                 :inputValue="row.purchaseCost"
                 :permission="['performance:button:update']"
-                :readonly="row.status === 1 || queryParams.currency !== 'DEFAULT'"
+                :readonly="
+                  row.status === 1 || queryParams.currency !== 'DEFAULT'
+                "
                 :type="'number'"
                 :minNumber="0"
                 @hdBlur="handleChBlurByCost($event, row, 'purchaseCost')"
@@ -705,7 +755,9 @@
                 :class="isArrowColor(row.shippingCost, 'revert')"
                 :permission="['performance:button:update']"
                 :inputValue="row.shippingCost"
-                :readonly="row.status === 1 || queryParams.currency !== 'DEFAULT'"
+                :readonly="
+                  row.status === 1 || queryParams.currency !== 'DEFAULT'
+                "
                 :type="'number'"
                 :minNumber="0"
                 @hdBlur="handleChBlurByCost($event, row, 'shippingCost')"
@@ -728,7 +780,9 @@
                 :class="isArrowColor(row.commissionAmount)"
                 :inputValue="row.commissionAmount"
                 :permission="['performance:button:update']"
-                :readonly="row.status === 1 || queryParams.currency !== 'DEFAULT'"
+                :readonly="
+                  row.status === 1 || queryParams.currency !== 'DEFAULT'
+                "
                 :type="'number'"
                 :minNumber="0"
                 @hdBlur="handleChBlurByCost($event, row, 'commissionAmount')"
@@ -743,9 +797,9 @@
             :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
-              <span :class="isArrowColor(row.balanceEnd)"
-                >{{ row.balanceEnd }}</span
-              >
+              <span :class="isArrowColor(row.balanceEnd)">{{
+                row.balanceEnd
+              }}</span>
             </template>
           </el-table-column>
           <el-table-column
@@ -965,13 +1019,13 @@ export default {
           percentKey: "commissionAmountPercent",
           title: "佣金",
           icon: "el-icon-coin"
-        },
-        {
-          key: "balanceEnd",
-          percentKey: "balanceEndPercent",
-          title: "期末金额",
-          icon: "el-icon-bank-card"
         }
+        // {
+        //   key: "balanceEnd",
+        //   percentKey: "balanceEndPercent",
+        //   title: "期末金额",
+        //   icon: "el-icon-bank-card"
+        // }
       ]
     };
   },
@@ -994,7 +1048,7 @@ export default {
         if (!costFee || costFee == 0) {
           return "";
         }
-        if(isRevert){
+        if (isRevert) {
           return costFee > 0 ? "costfee-down" : "costfee-up";
         }
         return costFee > 0 ? "costfee-up" : "costfee-down";
@@ -1011,18 +1065,23 @@ export default {
     // 检查是否有编辑权限
     hasEditPermission() {
       const permissions = this.getPermissions();
-      const isfirsPreList = Array.isArray(permissions) ? permissions : [permissions];
-      for(let i = 0; i < isfirsPreList.length; i++){
-        if(isfirsPreList[i] === '*:*:*' || isfirsPreList[i] === 'performance:button:update'){
+      const isfirsPreList = Array.isArray(permissions)
+        ? permissions
+        : [permissions];
+      for (let i = 0; i < isfirsPreList.length; i++) {
+        if (
+          isfirsPreList[i] === "*:*:*" ||
+          isfirsPreList[i] === "performance:button:update"
+        ) {
           return true;
         }
       }
-    },
+    }
   },
   methods: {
     // 获取当前客户权限
-    getPermissions(){
-      return store.state.user.permissions || ['*:*:*'];
+    getPermissions() {
+      return store.state.user.permissions || ["*:*:*"];
     },
     getList() {
       this.loading = true;
@@ -1183,7 +1242,7 @@ export default {
       updateAmountApi(row)
         .then(res => {
           this.$message.success("修改成功");
-          if(isBalance){
+          if (isBalance) {
             delete this.queryParams.ids;
           }
           this.getList();
@@ -1245,8 +1304,8 @@ export default {
     },
     // 表格编辑客户
     handleChBlur(info, rowItem) {
-      if(!info){
-        rowItem.cusId = '';
+      if (!info) {
+        rowItem.cusId = "";
       }
       this.merchantOptions.forEach(e => {
         if (e.cusCode === info) {
@@ -1316,7 +1375,7 @@ export default {
         this.tableData[this.rowItemIndex].stores.join(",");
       this.creatTableData(this.tableData[this.rowItemIndex]);
     },
-    handleStoreCancel(){
+    handleStoreCancel() {
       this.modelStoreInfo.show = false;
     },
     // editTableCell 组件 失去焦点
@@ -1435,7 +1494,7 @@ export default {
       this.tableData[Indexes].refundAmount = feeInfo.value2 + "";
       this.tableData[Indexes].purchaseCost = feeInfo.value3 + "";
       this.tableData[Indexes].shippingCost = feeInfo.value4 + "";
-      this.updateTableCost(this.tableData[Indexes], 'isBalance');
+      this.updateTableCost(this.tableData[Indexes], "isBalance");
     },
     // 导出账单
     handleExoout() {
@@ -1555,7 +1614,7 @@ export default {
       padding: 0 !important;
       position: relative;
     }
-    td{
+    td {
       position: relative;
     }
   }
@@ -1597,6 +1656,7 @@ export default {
   .dashboard-row {
     margin: 0 !important;
     display: flex;
+    justify-content: space-between;
     flex-wrap: nowrap; // 强制不换行
   }
 
@@ -1605,6 +1665,7 @@ export default {
     background: #fff;
     border-radius: 4px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    width:170px;
     height: 120px;
     display: flex;
     flex-direction: column;
@@ -1708,5 +1769,4 @@ export default {
     }
   }
 }
-
 </style>
