@@ -1114,6 +1114,14 @@
       :paramsInfo="batchModifyInfo.formInfo"
       @handleClose="batchModifyClose"
     ></batchModify>
+    <!-- 批量生成一口价财务提示弹窗 -->
+    <!-- 生成一口价提示弹窗 -->
+    <FixedPriceTipDialog
+      :show.sync="fixedPriceTipDialog.show"
+      :tipData="fixedPriceTipDialog.tipData"
+      @confirm="handleFixedPriceTipConfirm"
+      @cancel="handleFixedPriceTipCancel"
+    />
   </div>
 </template>
 
@@ -1126,6 +1134,7 @@ import {
   activeBillApi,
   reCalcApi,
   fixedPriceGenerateApi,
+  fixedPriceGeneratePromptApi,
   createBillApi,
   exportBillApi,
   updateBillListApi,
@@ -1141,6 +1150,7 @@ import {
 import SyncOrdersDialog from "./syncOrdersDialog";
 import CreateBillDialog from "./createBillDialog";
 import MulSearchDialog from "./mulSearchDialog";
+import FixedPriceTipDialog from "./fixedPriceTipDialog.vue"; 
 import batchModify from "./batchModify.vue";
 import {quotationPurchaseNoteById} from  '@/api/productLib/quotation'
 import { handleTableLRMove } from "@/utils/index";
@@ -1150,7 +1160,8 @@ export default {
     SyncOrdersDialog,
     CreateBillDialog,
     MulSearchDialog,
-    batchModify
+    batchModify,
+    FixedPriceTipDialog, // 生成一口价财务提示
     // VirtualList
   },
   data() {
@@ -1285,6 +1296,11 @@ export default {
         { key: 35, label: `对账财务`, visible: true },
         { key: 36, label: `账单生成时间`, visible: true },
       ], // 表头
+      // 生成一口价提示弹窗数据
+      fixedPriceTipDialog: {
+        show: false,
+        tipData: []
+      },
     };
   },
   methods: {
@@ -1666,22 +1682,48 @@ export default {
         this.$message.warning("请选择要生成一口价的订单");
         return;
       } else {
-        this.$confirm("是否确认生成一口价模板?", "提示", {
-            confirmButtonText: "确定",
-            cancelButtonText: "取消",
-            type: "warning"
+          const fixedPriceParams =
+          this.multipleSelection == ""
+              ? params
+              : { ids: this.multipleSelection.split(",") };
+          fixedPriceGeneratePromptApi().then(res => {
+            if (res.data && res.data.length > 0) {
+              this.fixedPriceTipDialog.tipData = res.data;
+              this.fixedPriceTipDialog.show = true;
+            } else {
+              this.$message.warning("暂无数据");
+            }
           })
-          .then(() => {
-            const fixedPriceParams =
-            this.multipleSelection == ""
-                ? params
-                : { ids: this.multipleSelection.split(",") };
-              fixedPriceGenerateApi(fixedPriceParams).then(res => {
-                this.$message.success("生成一口价成功");
-                this.handleQuery();
-              });
-            });
+          
+            // fixedPriceGenerateApi(fixedPriceParams).then(res => {
+            //   this.$message.success("生成一口价成功");
+            //   this.handleQuery();
+            // });
       }
+    },
+    // 财务提示确认
+    handleFixedPriceTipConfirm() {
+      const params = Object.assign({}, this.queryParams);
+      for (const key in params) {
+        if (params[key] == "") {
+          delete params[key];
+        }
+      }
+      const fixedPriceParams =
+        this.multipleSelection == ""
+          ? params
+          : { ids: this.multipleSelection.split(",") };
+      
+      fixedPriceGenerateApi(fixedPriceParams).then(res => {
+        this.$message.success("生成一口价成功");
+        this.handleQuery();
+        this.fixedPriceTipDialog.show = false;
+      });
+    },
+    
+    // 处理生成一口价提示弹窗取消
+    handleFixedPriceTipCancel() {
+      this.fixedPriceTipDialog.show = false;
     },
     // 表格里面生成一口价
     fixedPriceGenerateByItem(item) {
