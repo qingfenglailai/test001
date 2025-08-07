@@ -1095,6 +1095,7 @@ export default {
     } else {
       this.isEdit = false;
     }
+    this.getBusinesOptions();
     this.getMerchantOptions();
     this.getDictData();
     this.getShipMethodOptions();
@@ -1423,14 +1424,20 @@ export default {
       return row.isTitle ? "table-title-row" : "";
     },
     // 依据客户代码获取客户币种，获取是否成交与否，该客户的最大的款式代号，客户的操作费 isDetail = true 详情时只获取部分数据
+    // 获取业务开发人员list
+    getBusinesOptions(){
+      getCustomerByCodeApi().then(res=>{
+        this.businessOptions = res.data.businessMans;
+      })
+    },
     changeCusCode(cusCodes, isDetail) {
       if (cusCodes) {
         getCustomerByCodeApi({ cusCode: cusCodes }).then(res => {
           !isDetail && (this.formData.busUserId = "");
-          this.businessOptions = res.data.businessMans;
+          // this.businessOptions = res.data.businessMans;
           // 修改后默认自动填充第一个
-          if(this.businessOptions.length > 0){
-            !isDetail && (this.formData.busUserId = this.businessOptions[0].userId);
+          if(res.data.businessMans.length > 0){
+            !isDetail && (this.formData.busUserId = res.data.businessMans[0].userId);
           }
 
 
