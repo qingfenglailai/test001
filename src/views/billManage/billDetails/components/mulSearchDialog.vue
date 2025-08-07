@@ -16,7 +16,7 @@
           type="textarea"
           :rows="5"
           :readonly="saveLoading"
-          v-model="formData.textareaVal"
+          v-model.trim="formData.textareaVal"
           ref="textareaRef"
         ></el-input>
         <el-link type="warning" :underline="false"
