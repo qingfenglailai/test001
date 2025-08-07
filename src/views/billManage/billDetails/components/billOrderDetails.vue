@@ -1686,7 +1686,7 @@ export default {
           this.multipleSelection == ""
               ? params
               : { ids: this.multipleSelection.split(",") };
-          fixedPriceGeneratePromptApi().then(res => {
+          fixedPriceGeneratePromptApi(fixedPriceParams).then(res => {
             if (res.data && res.data.length > 0) {
               this.fixedPriceTipDialog.tipData = res.data;
               this.fixedPriceTipDialog.show = true;
