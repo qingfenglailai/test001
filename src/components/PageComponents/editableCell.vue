@@ -46,7 +46,10 @@
       </el-select>
     </div>
 
-    <span v-if="!editable || readonly" class="cellspan-p display-inline-block" @dblclick="!readonly && hasEditPermission && handleDbClick()">{{ inputValue2  }}</span>
+    <span v-if="!editable || readonly" class="cellspan-p display-inline-block"
+          @dblclick="!readonly && hasEditPermission && handleDbClick()">
+              {{ formatSpanValue(inputValue2) }}
+    </span>
     <div v-if="isEditButton && editable" style="margin-left: 5px;">
       <i class="el-icon-success" style="color: #67C23A;" @click.stop="handleSubConfirm"></i>
       <i class="el-icon-error" style="color: #909399;" @click.stop="handleSubCancel"></i>
@@ -55,6 +58,7 @@
 </template>
 
 <script>
+import {moneyFilters } from '@/utils/formatMoney'
 import store from '@/store'
 export default {
   name: "EditableCell",
@@ -152,6 +156,21 @@ export default {
       type: [String, Array],
       default: ()=> null
     },
+    // 是否开启 span 格式化
+    isFormat:{
+      type: Boolean,
+      default: false
+    },
+    // 格式化类型，目前是用了的金额: money，后续可以再加
+    formatType:{
+      type: String,
+      default: ''
+    },
+    // 金额类型
+    moneyType: {
+      type: String,
+      default: 'money'
+    }
   },
 
   computed: {
@@ -204,6 +223,17 @@ export default {
     }
   },
   methods:{
+    // 格式化展示 span内容
+    formatSpanValue(val){
+      if(!this.isFormat){
+        return  val
+      }
+      // 格式方式为金额 默认基础格式
+      if(this.formatType === 'money'){
+        return  moneyFilters[this.moneyType](val)
+      }
+    },
+
     // 获取当前客户权限
     getPermissions(){
      return store.state.user.permissions || ['*:*:*'];
