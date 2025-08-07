@@ -380,7 +380,7 @@
                   />
                   {{ item.title }}
                 </div>
-                <div class="card-value">{{ getFieldValue(item.key) }}</div>
+                <div class="card-value">{{ getFieldValue(item.key) | formatMoneyJc(item) }}</div>
                 <div class="card-trend">
                   <div
                     class="trend-percent"
@@ -628,7 +628,7 @@
                 placeholder="请输入期初余额"
                 @input="updateTableCost(row)"
               ></InputNumber>
-              <span v-else> {{ row.balanceStart }}</span>
+              <span v-else> {{ formatAmount(row.balanceStart) }}</span>
             </template>
           </el-table-column>
           <el-table-column
@@ -648,6 +648,8 @@
                 :permission="['performance:button:update']"
                 :inputValue="row.paymentDeposit"
                 :type="'number'"
+                isFormat
+                :formatType="'money'"
                 :minNumber="0"
                 :readonly="
                   row.status === 1 || queryParams.currency !== 'DEFAULT'
@@ -686,6 +688,8 @@
                 :inputValue="row.refundAmount"
                 :type="'number'"
                 :minNumber="0"
+                isFormat
+                :formatType="'money'"
                 :permission="['performance:button:update']"
                 :readonly="
                   row.status === 1 || queryParams.currency !== 'DEFAULT'
@@ -721,6 +725,8 @@
                 class="costfee-box"
                 :class="isArrowColor(row.purchaseCost, 'revert')"
                 :inputValue="row.purchaseCost"
+                isFormat
+                :formatType="'money'"
                 :permission="['performance:button:update']"
                 :readonly="
                   row.status === 1 || queryParams.currency !== 'DEFAULT'
@@ -759,6 +765,8 @@
                 :class="isArrowColor(row.shippingCost, 'revert')"
                 :permission="['performance:button:update']"
                 :inputValue="row.shippingCost"
+                isFormat
+                :formatType="'money'"
                 :readonly="
                   row.status === 1 || queryParams.currency !== 'DEFAULT'
                 "
@@ -784,6 +792,8 @@
                 :class="isArrowColor(row.commissionAmount)"
                 :inputValue="row.commissionAmount"
                 :permission="['performance:button:update']"
+                isFormat
+                :formatType="'money'"
                 :readonly="
                   row.status === 1 || queryParams.currency !== 'DEFAULT'
                 "
@@ -802,7 +812,7 @@
           >
             <template slot-scope="{ row }">
               <span :class="isArrowColor(row.balanceEnd)">{{
-                row.balanceEnd
+                  formatAmount(row.balanceEnd)
               }}</span>
             </template>
           </el-table-column>
@@ -924,6 +934,9 @@ import StoreSelector from "@/views/billManage/performance/components/StoreSelect
 import editableCell from "@/components/PageComponents/editableCell.vue";
 import InputNumber from "@/components/InputNumber/index.vue";
 import AddBalance from "@/views/billManage/performance/components/AddBalance.vue";
+
+import {formatMoney} from "@/utils/formatMoney";
+
 import store from "@/store";
 export default {
   name: "Performance",
@@ -992,7 +1005,8 @@ export default {
           key: "paymentDeposit",
           percentKey: "paymentDepositPercent",
           title: "充值金额",
-          icon: "money"
+          icon: "money",
+          isMoney: true // 是否金额 金额采取formater
         },
         {
           key: "rebateAmount",
@@ -1004,25 +1018,29 @@ export default {
           key: "refundAmount",
           percentKey: "refundAmountPercent",
           title: "退款金额",
-          icon: "el-icon-refresh-left"
+          icon: "el-icon-refresh-left",
+          isMoney: true
         },
         {
           key: "purchaseCost",
           percentKey: "purchaseCostPercent",
           title: "产品费",
-          icon: "el-icon-shopping-bag-1"
+          icon: "el-icon-shopping-bag-1",
+          isMoney: true
         },
         {
           key: "shippingCost",
           percentKey: "shippingCostPercent",
           title: "运费",
-          icon: "el-icon-truck"
+          icon: "el-icon-truck",
+          isMoney: true
         },
         {
           key: "commissionAmount",
           percentKey: "commissionAmountPercent",
           title: "佣金",
-          icon: "el-icon-coin"
+          icon: "el-icon-coin",
+          isMoney: true
         }
         // {
         //   key: "balanceEnd",
@@ -1085,6 +1103,10 @@ export default {
     }
   },
   methods: {
+    // 格式化金额
+    formatAmount(amount) {
+      return formatMoney(amount)
+    },
     // 获取当前客户权限
     getPermissions() {
       return store.state.user.permissions || ["*:*:*"];
@@ -1574,6 +1596,17 @@ export default {
         // 检查其他类型：排除空字符串、null、undefined
         return value !== "" && value !== null && value !== undefined;
       });
+    }
+  },
+  filters:{
+    // 金额格式化
+    formatMoneyJc(val, item){
+      if(item.isMoney){
+        return formatMoney(val);
+      }else {
+        return val;
+      }
+
     }
   }
 };
