@@ -130,7 +130,7 @@ export default {
     // 最大选择数量
     maxSelect: {
       type: Number,
-      default: 10
+      default: 10000
     },
     // 当前行对象
     rowItemInfo: {
