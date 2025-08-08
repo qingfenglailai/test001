@@ -40,7 +40,7 @@ export function formatMoney(
     const absNum = Math.abs(num)
 
     // 保留指定小数位数
-    const fixedNum = absNum.toFixed(decimals)
+    const fixedNum = absNum.toFixed(decimals);
 
     // 分离整数部分和小数部分
     const parts = fixedNum.split('.')
@@ -69,6 +69,17 @@ export function formatMoney(
     return '0.00'
   }
 }
+
+/**
+ * 格式化纯数字
+ * @param {Number|String} amount - 数字
+ * @param {Number} decimals - 保留小数位数，默认2位
+ * @returns {String} 格式化后的字符串
+ */
+export function formatNumbers(amount, decimals = 0) {
+  return formatMoney(amount, decimals, '.', ',', '', '')
+}
+
 
 /**
  * 格式化人民币
@@ -144,6 +155,7 @@ export function formatMoneyIntelligent(amount, maxDecimals = 2) {
   }
 }
 
+
 // Vue 过滤器版本（用于模板中）
 export const moneyFilters = {
   // 基础金额格式化
@@ -159,7 +171,10 @@ export const moneyFilters = {
   // 整数金额格式化
   moneyInt: formatMoneyInteger,
   // 智能金额格式化
-  moneyAuto: formatMoneyIntelligent
+  moneyAuto: formatMoneyIntelligent,
+  // 数字格式化
+  numbers: formatNumbers
+
 }
 
 export default {

@@ -1426,7 +1426,7 @@ export default {
     // 依据客户代码获取客户币种，获取是否成交与否，该客户的最大的款式代号，客户的操作费 isDetail = true 详情时只获取部分数据
     // 获取业务开发人员list
     getBusinesOptions(){
-      getCustomerByCodeApi().then(res=>{
+      getCustomerByCodeApi({ cusCode: '' }).then(res=>{
         this.businessOptions = res.data.businessMans;
       })
     },
