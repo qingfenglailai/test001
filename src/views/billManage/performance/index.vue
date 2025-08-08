@@ -396,7 +396,6 @@
             align="center"
             prop="orderNum"
             width="110"
-            :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
               <editableCell
@@ -419,7 +418,6 @@
             align="center"
             prop="balanceStart"
             width="130"
-            :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
               <InputNumber
@@ -442,7 +440,6 @@
             align="center"
             prop="paymentDeposit"
             width="130"
-            :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
               <span :class="isArrowColor(row.paymentDeposit)">{{
@@ -470,7 +467,6 @@
             align="center"
             prop="rebateAmount"
             width="110"
-            :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
               <span :class="isArrowColor(row.rebateAmount)"
@@ -483,7 +479,6 @@
             align="center"
             prop="refundAmount"
             width="130"
-            :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
               <span :class="isArrowColor(row.refundAmount)">{{
@@ -511,7 +506,6 @@
             align="center"
             prop="purchaseCost"
             width="130"
-            :show-overflow-tooltip="true"
           >
             <template #header>
               <span class="tablehead-tit"
@@ -551,7 +545,6 @@
             align="center"
             prop="shippingCost"
             width="130"
-            :show-overflow-tooltip="true"
           >
             <template #header>
               <span class="tablehead-tit"
@@ -591,7 +584,6 @@
             align="center"
             prop="commissionAmount"
             width="130"
-            :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
               <span :class="isArrowColor(row.commissionAmount)">{{
@@ -619,7 +611,6 @@
             align="center"
             prop="balanceEnd"
             width="130"
-            :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
               <span :class="isArrowColor(row.balanceEnd)">{{
