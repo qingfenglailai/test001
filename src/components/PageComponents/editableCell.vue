@@ -170,6 +170,17 @@ export default {
     moneyType: {
       type: String,
       default: 'money'
+    },
+    // 小数位数 = 金额
+    pointObject:{
+      type: Object,
+      default: ()=>{
+        return {
+          isSet: false, // 是否设置
+          pointLength: 2, // 小数位数,
+          isPlenBySelf: false, // 是否自定义小数位数
+        }
+      }
     }
   },
 
@@ -216,6 +227,7 @@ export default {
   },
   data(){
     return {
+      isPointLength: true,
       editable: false, // 是否可编辑
       inputValue2: '',
       oldResult: null,
@@ -230,8 +242,34 @@ export default {
       }
       // 格式方式为金额 默认基础格式
       if(this.formatType === 'money'){
-        return  moneyFilters[this.moneyType](val)
+        if(this.pointObject.isSet){
+          const forms = JSON.parse(JSON.stringify(this.pointObject));
+          if(forms.isPlenBySelf){
+            const nums = this.formatNumber(val);
+            forms.pointLength = nums;
+          }
+          return  moneyFilters[this.moneyType](val, forms.pointLength)
+        }else {
+          return  moneyFilters[this.moneyType](val)
+        }
       }
+      if(this.formatType === 'number'){
+        if(this.pointObject.isSet){
+          const forms = JSON.parse(JSON.stringify(this.pointObject));
+          if(forms.isPlenBySelf){
+            const nums = this.formatNumber(val);
+            forms.pointLength = nums;
+          }
+          return  moneyFilters['numbers'](val, forms.pointLength)
+        }else {
+          return  moneyFilters['numbers'](val)
+        }
+      }
+    },
+// 获取小数点位数
+    formatNumber(num) {
+      const decimalPlaces = (num.toString().split(".")[1] || "").length;
+      return decimalPlaces;
     },
 
     // 获取当前客户权限

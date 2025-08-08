@@ -96,3 +96,16 @@ export function updateAmountApi(data) {
     data
   });
 }
+
+/**
+ * 期初余额查询 获取上一条记录
+ * cusId：客户id
+ * storeIds：店铺id
+ * **/
+export function getPreRecordApi(data) {
+  return request({
+    url: "/admin/performance/getPreRecord",
+    method: "post",
+    data
+  });
+}
