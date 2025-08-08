@@ -656,11 +656,15 @@
       >
         <template slot-scope="scope">
           <el-link
+           v-if="scope.row.productUrl1688"
             type="primary"
             :href="scope.row.productUrl1688"
             target="_blank"
-            >1688链接</el-link
+            >
+            1688链接
+            </el-link
           >
+          <span v-else>  -- </span>
         </template>
       </el-table-column>
       <el-table-column
@@ -1824,8 +1828,12 @@ export default {
     },
 
     // 采购备注
-    handleHoverPopver(item) {
-      quotationPurchaseNoteById(item.cusId).then(res => {
+    handleHoverPopver() {
+      if(!this.queryParams.cusCodes || this.queryParams.cusCodes.length === 0){
+        return;
+      }
+      const items = this.merchantOptions.find(e=> e.cusCode === this.queryParams.cusCodes[0]);
+      quotationPurchaseNoteById(items.id).then(res => {
         if (res.data) {
           this.popoverContent = res.data.purchaseNote;
         } else {

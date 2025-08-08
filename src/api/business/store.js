@@ -57,11 +57,21 @@ export function listNotBindApi() {
     method: 'get'
   })
 }
+// 根据客户筛选店铺（客户单选版本）
 export function listByCustomerId(params) {
   return request({
     url: '/admin/store/listByCustomerId',
     method: 'get',
     params
+  })
+}
+
+// 根据客户筛选店铺（客户多选版本）
+export function listByCustomerIds(data) {
+  return request({
+    url: '/admin/store/listByCustomerIds',
+    method: 'post',
+    data: data
   })
 }
 

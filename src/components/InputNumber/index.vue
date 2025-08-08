@@ -2,6 +2,7 @@
   <el-input
     type="number"
     :size="size"
+    title=""
     v-model="value2"
     @blur="hanleInput"
     :disabled="disabled"
