@@ -374,6 +374,7 @@
                     type="number"
                     placeholder="长"
                     clearable
+                    title=""
                     :readonly="isDisabled"
                   />
                 </el-form-item>
@@ -384,6 +385,7 @@
                     type="number"
                     placeholder="宽"
                     clearable
+                    title=""
                     :readonly="isDisabled"
                   />
                 </el-form-item>
@@ -394,6 +396,7 @@
                     size="small"
                     placeholder="高"
                     clearable
+                    title=""
                     :readonly="isDisabled"
                   />
                 </el-form-item>
@@ -483,6 +486,7 @@
                   type="number"
                   placeholder="请输入重量"
                   clearable
+                  title=""
                   class="width80"
                   :readonly="isDisabled"
                   @blur="handleGetFinalFee(formData.packageWeight, 'packageFinalWeight')"
@@ -501,6 +505,7 @@
                   placeholder="请输入抛重"
                   clearable
                   class="width80"
+                  title=""
                   :readonly="isDisabled"
                   @blur="handleGetFinalFee(formData.volumeWeight, 'volumeFinalWeight')"
                 />
@@ -537,6 +542,7 @@
                     type="number"
                     placeholder="请输入采购价"
                     clearable
+                    title=""
                     :readonly="isDisabled"
                     style="width: 260px"
                     @change="calcChange($event, 'productPrice')"
@@ -547,7 +553,7 @@
               </div>
             </el-col>
             <el-col :span="24">
-              <div class="colbox-item">
+<!--              <div class="colbox-item"  style="width: 260px">-->
                 <el-form-item label="国内运费" prop="domesticShippingCosts">
                   <el-input
                     v-model="formData.domesticShippingCosts"
@@ -555,24 +561,16 @@
                     size="small"
                     placeholder="请输入国内运费"
                     clearable
+                    title=""
                     :readonly="isDisabled"
-                    style="width: 260px"
+                    class="edpwidth"
                     @change="calcChange($event, 'domesticShippingCosts')"
                   >
                     <template slot="append">RMB</template>
                   </el-input>
+                  <span style="margin-left: 10px;">起批数量：{{ formData.minOrderQuantity || 1 }}</span>
                 </el-form-item>
-                <el-form-item label="起批数量" prop="minOrderQuantity">
-                  <el-input-number
-                    v-model="formData.minOrderQuantity"
-                    size="small"
-                    controls-position="right"
-                    :min="0"
-                    :disabled="isDisabled"
-                    style="width: 260px"
-                  ></el-input-number>
-                </el-form-item>
-              </div>
+<!--              </div>-->
             </el-col>
             <el-col :span="24">
               <el-form-item label="产品利润率" prop="productFeeProfitRate">
@@ -582,6 +580,7 @@
                   type="number"
                   placeholder="请输入国内运费"
                   clearable
+                  title=""
                   class="edpwidth"
                   :readonly="isDisabled"
                   @change="calcChange($event, 'productFeeProfitRate')"
@@ -617,6 +616,7 @@
                       v-model="item.cost"
                       size="small"
                       type="number"
+                      title=""
                       style="width: 100%"
                       clearable
                       :readonly="isDisabled"
@@ -645,6 +645,7 @@
                   type="number"
                   placeholder="请输入打包费"
                   clearable
+                  title=""
                   class="edpwidth"
                   :readonly="isDisabled"
                 >
@@ -658,6 +659,7 @@
                   v-model="formData.operateCost"
                   type="number"
                   size="small"
+                  title=""
                   placeholder="请输入操作费"
                   clearable
                   class="edpwidth"
@@ -681,6 +683,7 @@
                       type="number"
                       placeholder="请输入续件费"
                       clearable
+                      title=""
                       :readonly="isDisabled"
                       style="width: 100%"
                     >
@@ -708,6 +711,7 @@
                   type="number"
                   placeholder="请输入运费利润率"
                   clearable
+                  title=""
                   class="edpwidth"
                   :readonly="isDisabled"
                 >
