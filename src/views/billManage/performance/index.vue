@@ -165,203 +165,6 @@
         </el-form>
 
         <!-- 环比数据 -->
-        <!-- <div class="dashboard-container">
-          <el-row :gutter="16" class="dashboard-row">
-            <el-col>
-              <div class="cardTitle">
-                <i class="el-icon-s-order"></i> 单量
-              </div>
-              <div class="row-data">{{ amountAndRateData.orderNum }}</div>
-              <div>
-                <p style="display: inline-block">
-                  <span
-                    style="color: #fe5500"
-                    v-if="amountAndRateData.orderNumPercent < 0"
-                  >
-                    <i class="el-icon-caret-bottom"></i>
-                    {{ amountAndRateData.orderNumPercent }} %
-                  </span>
-                  <span style="color: #67c23a" v-else>
-                    <i class="el-icon-caret-top"></i>
-                    {{ amountAndRateData.orderNumPercent }} %
-                  </span>
-                </p>
-                <p class="comparison-text">
-                  环比<span>{{ amountAndRateData.percentType }}</span>
-                </p>
-              </div>
-            </el-col>
-            <el-col>
-              <div class="cardTitle">
-                <i class="el-icon-s-order"></i> 充值金额
-              </div>
-              <div class="row-data">{{ amountAndRateData.paymentDeposit }}</div>
-              <div>
-                <p style="display: inline-block">
-                  <span
-                    style="color: #fe5500"
-                    v-if="amountAndRateData.paymentDepositPercent < 0"
-                  >
-                    <i class="el-icon-caret-bottom"></i>
-                    {{ amountAndRateData.paymentDepositPercent }} %
-                  </span>
-                  <span style="color: #67c23a" v-else>
-                    <i class="el-icon-caret-top"></i>
-                    {{ amountAndRateData.paymentDepositPercent }} %
-                  </span>
-                </p>
-                <p class="comparison-text">
-                  环比<span>{{ amountAndRateData.percentType }}</span>
-                </p>
-              </div>
-            </el-col>
-            <el-col>
-              <div class="cardTitle">
-                <i class="el-icon-s-order"></i> 会员返点
-              </div>
-              <div class="row-data">{{ amountAndRateData.rebateAmount }}</div>
-              <div>
-                <p style="display: inline-block">
-                  <span
-                    style="color: #fe5500"
-                    v-if="amountAndRateData.rebateAmountPercent < 0"
-                  >
-                    <i class="el-icon-caret-bottom"></i>
-                    {{ amountAndRateData.rebateAmountPercent }} %
-                  </span>
-                  <span style="color: #67c23a" v-else>
-                    <i class="el-icon-caret-top"></i>
-                    {{ amountAndRateData.rebateAmountPercent }} %
-                  </span>
-                </p>
-                <p class="comparison-text">
-                  环比<span>{{ amountAndRateData.percentType }}</span>
-                </p>
-              </div>
-            </el-col>
-            <el-col>
-              <div class="cardTitle">
-                <i class="el-icon-s-order"></i> 退款金额
-              </div>
-              <div class="row-data">{{ amountAndRateData.refundAmount }}</div>
-              <div>
-                <p style="display: inline-block">
-                  <span
-                    style="color: #fe5500"
-                    v-if="amountAndRateData.refundAmountPercent < 0"
-                  >
-                    <i class="el-icon-caret-bottom"></i>
-                    {{ amountAndRateData.refundAmountPercent }} %
-                  </span>
-                  <span style="color: #67c23a" v-else>
-                    <i class="el-icon-caret-top"></i>
-                    {{ amountAndRateData.refundAmountPercent }} %
-                  </span>
-                </p>
-                <p class="comparison-text">
-                  环比<span>{{ amountAndRateData.percentType }}</span>
-                </p>
-              </div>
-            </el-col>
-            <el-col>
-              <div class="cardTitle">
-                <i class="el-icon-s-order"></i> 产品费
-              </div>
-              <div class="row-data">{{ amountAndRateData.purchaseCost }}</div>
-              <div>
-                <p style="display: inline-block">
-                  <span
-                    style="color: #fe5500"
-                    v-if="amountAndRateData.purchaseCostPercent < 0"
-                  >
-                    <i class="el-icon-caret-bottom"></i>
-                    {{ amountAndRateData.purchaseCostPercent }} %
-                  </span>
-                  <span style="color: #67c23a" v-else>
-                    <i class="el-icon-caret-top"></i>
-                    {{ amountAndRateData.purchaseCostPercent }} %
-                  </span>
-                </p>
-                <p class="comparison-text">
-                  环比<span>{{ amountAndRateData.percentType }}</span>
-                </p>
-              </div>
-            </el-col>
-            <el-col>
-              <div class="cardTitle">
-                <i class="el-icon-s-order"></i> 运费
-              </div>
-              <div class="row-data">{{ amountAndRateData.shippingCost }}</div>
-              <div>
-                <p style="display: inline-block">
-                  <span
-                    style="color: #fe5500"
-                    v-if="amountAndRateData.shippingCostPercent < 0"
-                  >
-                    <i class="el-icon-caret-bottom"></i>
-                    {{ amountAndRateData.shippingCostPercent }} %
-                  </span>
-                  <span style="color: #67c23a" v-else>
-                    <i class="el-icon-caret-top"></i>
-                    {{ amountAndRateData.shippingCostPercent }} %
-                  </span>
-                </p>
-                <p class="comparison-text">
-                  环比<span>{{ amountAndRateData.percentType }}</span>
-                </p>
-              </div>
-            </el-col>
-            <el-col>
-              <div class="cardTitle">
-                <i class="el-icon-s-order"></i> 佣金
-              </div>
-              <div class="row-data">{{ amountAndRateData.commissionAmount }}</div>
-              <div>
-                <p style="display: inline-block">
-                  <span
-                    style="color: #fe5500"
-                    v-if="amountAndRateData.commissionAmountPercent < 0"
-                  >
-                    <i class="el-icon-caret-bottom"></i>
-                    {{ amountAndRateData.commissionAmountPercent }} %
-                  </span>
-                  <span style="color: #67c23a" v-else>
-                    <i class="el-icon-caret-top"></i>
-                    {{ amountAndRateData.commissionAmountPercent }} %
-                  </span>
-                </p>
-                <p class="comparison-text">
-                  环比<span>{{ amountAndRateData.percentType }}</span>
-                </p>
-              </div>
-            </el-col>
-            <el-col>
-              <div class="cardTitle">
-                <i class="el-icon-s-order"></i> 期末金额
-              </div>
-              <div class="row-data">{{ amountAndRateData.balanceEnd }}</div>
-              <div>
-                <p style="display: inline-block">
-                  <span
-                    style="color: #fe5500"
-                    v-if="amountAndRateData.balanceEndPercent < 0"
-                  >
-                    <i class="el-icon-caret-bottom"></i>
-                    {{ amountAndRateData.balanceEndPercent }} %
-                  </span>
-                  <span style="color: #67c23a" v-else>
-                    <i class="el-icon-caret-top"></i>
-                    {{ amountAndRateData.balanceEndPercent }} %
-                  </span>
-                </p>
-                <p class="comparison-text">
-                  环比<span>{{ amountAndRateData.percentType }}</span>
-                </p>
-              </div>
-            </el-col>
-          </el-row>
-        </div> -->
-
         <!-- --------------------------------------------- -->
         <div class="dashboard-container">
           <el-row :gutter="16" class="dashboard-row">
@@ -380,7 +183,7 @@
                   />
                   {{ item.title }}
                 </div>
-                <div class="card-value">{{ getFieldValue(item.key) | formatMoneyJc(item) }}</div>
+                <div class="card-value">{{ getFieldValue(item.key) | formatMoneyJc(item, 0) }}</div>
                 <div class="card-trend">
                   <div
                     class="trend-percent"
@@ -593,7 +396,6 @@
             align="center"
             prop="orderNum"
             width="110"
-            :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
               <editableCell
@@ -602,6 +404,9 @@
                 :readonly="
                   row.status === 1 || queryParams.currency !== 'DEFAULT'
                 "
+                isFormat
+                :formatType="'number'"
+                :pointLength="0"
                 :type="'number'"
                 :minNumber="0"
                 @hdBlur="handleChBlurByCost($event, row, 'orderNum')"
@@ -613,7 +418,6 @@
             align="center"
             prop="balanceStart"
             width="130"
-            :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
               <InputNumber
@@ -628,7 +432,7 @@
                 placeholder="请输入期初余额"
                 @input="updateTableCost(row)"
               ></InputNumber>
-              <span v-else> {{ formatAmount(row.balanceStart) }}</span>
+              <span v-else> {{ formatAmount(row.balanceStart, 'isSelfPoint') }}</span>
             </template>
           </el-table-column>
           <el-table-column
@@ -636,7 +440,6 @@
             align="center"
             prop="paymentDeposit"
             width="130"
-            :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
               <span :class="isArrowColor(row.paymentDeposit)">{{
@@ -649,6 +452,7 @@
                 :inputValue="row.paymentDeposit"
                 :type="'number'"
                 isFormat
+                :pointObject="{isSet: true, isPlenBySelf: true}"
                 :formatType="'money'"
                 :minNumber="0"
                 :readonly="
@@ -663,7 +467,6 @@
             align="center"
             prop="rebateAmount"
             width="110"
-            :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
               <span :class="isArrowColor(row.rebateAmount)"
@@ -676,7 +479,6 @@
             align="center"
             prop="refundAmount"
             width="130"
-            :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
               <span :class="isArrowColor(row.refundAmount)">{{
@@ -690,6 +492,7 @@
                 :minNumber="0"
                 isFormat
                 :formatType="'money'"
+                :pointObject="{isSet: true, isPlenBySelf: true}"
                 :permission="['performance:button:update']"
                 :readonly="
                   row.status === 1 || queryParams.currency !== 'DEFAULT'
@@ -703,7 +506,6 @@
             align="center"
             prop="purchaseCost"
             width="130"
-            :show-overflow-tooltip="true"
           >
             <template #header>
               <span class="tablehead-tit"
@@ -727,6 +529,7 @@
                 :inputValue="row.purchaseCost"
                 isFormat
                 :formatType="'money'"
+                :pointObject="{isSet: true, isPlenBySelf: true}"
                 :permission="['performance:button:update']"
                 :readonly="
                   row.status === 1 || queryParams.currency !== 'DEFAULT'
@@ -742,7 +545,6 @@
             align="center"
             prop="shippingCost"
             width="130"
-            :show-overflow-tooltip="true"
           >
             <template #header>
               <span class="tablehead-tit"
@@ -767,6 +569,7 @@
                 :inputValue="row.shippingCost"
                 isFormat
                 :formatType="'money'"
+                :pointObject="{isSet: true, isPlenBySelf: true}"
                 :readonly="
                   row.status === 1 || queryParams.currency !== 'DEFAULT'
                 "
@@ -781,7 +584,6 @@
             align="center"
             prop="commissionAmount"
             width="130"
-            :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
               <span :class="isArrowColor(row.commissionAmount)">{{
@@ -794,6 +596,7 @@
                 :permission="['performance:button:update']"
                 isFormat
                 :formatType="'money'"
+                :pointObject="{isSet: true, isPlenBySelf: true}"
                 :readonly="
                   row.status === 1 || queryParams.currency !== 'DEFAULT'
                 "
@@ -808,11 +611,10 @@
             align="center"
             prop="balanceEnd"
             width="130"
-            :show-overflow-tooltip="true"
           >
             <template slot-scope="{ row }">
               <span :class="isArrowColor(row.balanceEnd)">{{
-                  formatAmount(row.balanceEnd)
+                  formatAmount(row.balanceEnd, 'isSelfPoint')
               }}</span>
             </template>
           </el-table-column>
@@ -926,7 +728,8 @@ import {
   updatePerformanceApi,
   deletePerformanceApi,
   updateAmountApi,
-  exportPerformanceApi
+  exportPerformanceApi,
+  getPreRecordApi
 } from "@/api/billManage/performance";
 import CancelConfirmDialog from "./components/cancelConfirmDialog.vue";
 import moment from "moment";
@@ -935,7 +738,7 @@ import editableCell from "@/components/PageComponents/editableCell.vue";
 import InputNumber from "@/components/InputNumber/index.vue";
 import AddBalance from "@/views/billManage/performance/components/AddBalance.vue";
 
-import {formatMoney} from "@/utils/formatMoney";
+import {formatMoney, formatNumbers} from "@/utils/formatMoney";
 
 import store from "@/store";
 export default {
@@ -999,7 +802,8 @@ export default {
           key: "orderNum",
           percentKey: "orderNumPercent",
           title: "单量",
-          icon: "el-icon-document"
+          icon: "el-icon-document",
+          isNumber: true // 是否金额 金额采取formater
         },
         {
           key: "paymentDeposit",
@@ -1104,8 +908,22 @@ export default {
   },
   methods: {
     // 格式化金额
-    formatAmount(amount) {
-      return formatMoney(amount)
+    formatAmount(amount, isSelfPoint) {
+      if(!isSelfPoint){
+        return formatMoney(amount)
+      }else {
+        const nums = this.formatNumber(amount);
+        return formatMoney(amount, nums);
+      }
+
+    },
+    // 获取小数点位数
+    formatNumber(num) {
+      if(!num){
+        return 0
+      }
+      const decimalPlaces = (num.toString().split(".")[1] || "").length;
+      return decimalPlaces;
     },
     // 获取当前客户权限
     getPermissions() {
@@ -1224,7 +1042,7 @@ export default {
     // 表格新增行
     handleCreatRow() {
       this.queryParams.currency = "DEFAULT";
-      const times = this.parseTime(this.caleOpDate, "{y}-{m}-{d}");
+      const times = this.parseTime(new Date(), "{y}-{m}-{d}");
       const Obj = {
         performanceDate: times,
         balanceStart: 0, // 期初余额
@@ -1255,6 +1073,7 @@ export default {
             this.$message.error("创建失败：", err.msg);
           });
       } else {
+
         updatePerformanceApi(row)
           .then(res => {
             this.$message.success("修改成功");
@@ -1265,19 +1084,85 @@ export default {
           });
       }
     },
+    updateTableData(row) {
+      if (!row.id) {
+        addPerformanceApi(row)
+          .then(res => {
+            this.$message.success("创建成功");
+            this.handleQuery();
+          })
+          .catch(err => {
+            this.$message.error("创建失败：", err.msg);
+          });
+      } else {
+        getPreRecordApi({
+          id: row.id,
+          cusId: row.cusId,
+          storeIds: row.storeIds
+        }).then(res=>{
+          updatePerformanceApi(row)
+            .then(res222 => {
+               if(!res.data){
+                 this.$message.success("修改成功");
+                 this.handleQuery();
+               }else {
+                 row.balanceStart = res.data.balanceEnd;
+                 row.isFirstRecord = false;
+                 row.preId = res.data.id;
+                 updateAmountApi(row).then(res=>{
+                   this.handleQuery();
+                 }).catch(err=>{
+                   this.$message.error("修改期初余额失败");
+                 })
+               }
+            })
+            .catch(err => {
+              this.$message.error("修改失败：", err.msg);
+            });
+
+        })
+
+      }
+    },
     // 金额修改 isBalance 开启后需要默认删除入参中的ids
     updateTableCost(row, isBalance) {
-      updateAmountApi(row)
-        .then(res => {
-          this.$message.success("修改成功");
-          if (isBalance) {
-            delete this.queryParams.ids;
-          }
-          this.handleQuery();
+      // 没有row.id 说明是新增
+      if(!row.id){
+        return this.creatTableData(row)
+      }else {
+        getPreRecordApi({
+          id: row.id,
+          cusId: row.cusId,
+          storeIds: row.storeIds
+        }).then(res=>{
+         if(!res.data){
+           updateAmountApi(row).then(res=>{
+             this.$message.success("修改成功");
+             if (isBalance) {
+               delete this.queryParams.ids;
+             }
+             this.handleQuery();
+           }).catch(err=>{
+             this.$message.error("修改失败");
+           })
+         }else {
+           row.balanceStart = res.data.balanceEnd;
+           row.isFirstRecord = false;
+           row.preId = res.data.id;
+           updateAmountApi(row).then(res=>{
+             this.$message.success("修改成功");
+             if (isBalance) {
+               delete this.queryParams.ids;
+             }
+             this.handleQuery();
+           }).catch(err=>{
+             this.$message.error("修改失败");
+           })
+         }
         })
-        .catch(err => {
-          this.$message.error("修改失败");
-        });
+
+      }
+
     },
 
     // 获取商户列表
@@ -1329,10 +1214,32 @@ export default {
           this.modelStoreInfo.cusId = e.id;
         }
       });
-      addPerformanceApi(row).then(res => {
-        this.$message.success("新增成功");
-        this.handleQuery();
-      });
+      getPreRecordApi({
+        cusId: row.cusId,
+        storeIds: row.storeIds
+      }).then(res=>{
+        if(!res.data){
+          addPerformanceApi(row).then(res2 => {
+            this.$message.success("新增成功");
+            this.handleQuery();
+          });
+        }else {
+          row.balanceStart = res.data.balanceEnd;
+          row.isFirstRecord = false;
+          row.preId = res.data.id;
+          addPerformanceApi(row).then(res3 => {
+            this.$message.success("新增成功");
+            row.id = res3.data.id;
+            updateAmountApi(row).then(res4 =>{
+              this.handleQuery();
+            }).catch(err=>{
+              this.$message.error("修改期初余额失败");
+            })
+          });
+
+        }
+      })
+
     },
     // 表格编辑客户
     handleChBlur(info, rowItem) {
@@ -1352,10 +1259,30 @@ export default {
         if (matchedMerchant) {
           rowItem.cusId = matchedMerchant.id;
         }
-        updatePerformanceApi(rowItem).then(res => {
-          this.$message.success("客户修改成功");
-          this.handleQuery();
-        });
+
+        getPreRecordApi({
+          id: rowItem.id,
+          cusId: rowItem.cusId,
+          storeIds: rowItem.storeIds
+        }).then(res=>{
+          updatePerformanceApi(rowItem).then(res2 => {
+            if(!res.data){
+              this.$message.success("客户修改成功");
+              this.handleQuery();
+            }else{
+              rowItem.balanceStart = res.data.balanceEnd;
+              rowItem.isFirstRecord = false;
+              rowItem.preId = res.data.id;
+              updateAmountApi(rowItem).then(res=>{
+                this.handleQuery();
+              }).catch(err=>{
+                this.$message.error("修改期初余额失败");
+              })
+            }
+
+          });
+
+        })
       }
     },
     // 删除
@@ -1406,7 +1333,7 @@ export default {
       );
       this.tableData[this.rowItemIndex].storesStr =
         this.tableData[this.rowItemIndex].stores.join(",");
-      this.creatTableData(this.tableData[this.rowItemIndex]);
+      this.updateTableData(this.tableData[this.rowItemIndex]);
     },
     handleStoreCancel() {
       this.modelStoreInfo.show = false;
@@ -1603,6 +1530,8 @@ export default {
     formatMoneyJc(val, item){
       if(item.isMoney){
         return formatMoney(val);
+      }else if(item.isNumber){
+        return formatNumbers(val);
       }else {
         return val;
       }
