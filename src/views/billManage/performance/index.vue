@@ -928,6 +928,9 @@ export default {
     },
     // 获取小数点位数
     formatNumber(num) {
+      if(!num){
+        return 0
+      }
       const decimalPlaces = (num.toString().split(".")[1] || "").length;
       return decimalPlaces;
     },
