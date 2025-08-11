@@ -222,10 +222,10 @@
 </template>
 
 <script>
-import BenefitsDialog from '@/views/membershipManagement/components/BenefitsDialog.vue'
-import BenefitsSelector from '@/views/membershipManagement/components/BenefitsSelector.vue'
+import BenefitsDialog from '@/views/membershipManage/components/BenefitsDialog.vue'
+import BenefitsSelector from '@/views/membershipManage/components/BenefitsSelector.vue'
 import Customerselector
-  from "@/views/membershipManagement/components/Customerselector.vue";
+  from "@/views/membershipManage/components/Customerselector.vue";
 
 import { memberLevelPage, memberLevelDelete, addOrUpdate,memberLevelBindCustomer,memberLevelSelectedBenefit } from '@/api/memberLevelManage/memberLevel'
 import {
@@ -287,7 +287,18 @@ export default {
         this.tableData = res.data.records
       }).catch(err=>{
         this.isLoading= false;
-        this.tableData = [];
+        const sss = {
+          levelCode: `LVX${1}`,
+          levelZhName: `尊享${1}`,
+          levelEnName: `Enjoy${1}`,
+          monthAmountMax: 0,
+          rebateRate: 0,
+          applyCustomerType: 0,
+          selectedBenefits: [],
+          selectedCustomerIds: []
+        };
+        console.log(2222233);
+        this.tableData = [sss];
       })
     },
 // 获取客户list
@@ -381,6 +392,15 @@ export default {
       if (this.currentEditingRow) {
         this.$set(this.currentEditingRow, 'selectedBenefits', [...selectedBenefits])
       }
+
+      // 如果勾选权益中有返点金额时，要此权益配置下的对应等级的返点比例 回填到当前表格行的返点比例中
+      console.log(selectedBenefits, 'selectedBenefits');
+      if(selectedBenefits.length>0){
+        selectedBenefits.forEach((item)=>{
+          if(!item.rebateRate){}
+        })
+      }
+      return
       this.showBenefitsSelector = false;
       let isEditFlag = true;
       try {
