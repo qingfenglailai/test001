@@ -98,7 +98,7 @@
                     <li v-for="(item, index) in scope.row.selectedBenefits" :key="index">{{ item.benefitName }}</li>
                   </ul>
                 </template>
-                <span class="benefits-text">已选择{{ scope.row.selectedBenefits.length }}权益</span>
+                <span class="benefits-text">已选择 <span class="title-colors">{{ scope.row.selectedBenefits.length }}</span> 权益</span>
               </el-tooltip>
               <span v-else class="benefits-text">未选择权益</span>
             </div>
@@ -135,7 +135,7 @@
               </el-radio-group>
               <div v-if="scope.row.applyCustomerType === 1" style="margin-left: 10px;">
                 <span style="margin-right: 10px;">已选
-                  <span>{{ scope.row.selectedCustomerIds.length }}</span>个客户</span>
+                  <span class="title-colors">{{ scope.row.selectedCustomerIds.length }}</span>个客户</span>
                 <el-button type="text"
                            @click="openCustomerSelector(scope.row, scope.$index)">修改</el-button>
               </div>
@@ -153,7 +153,7 @@
                   </ul>
                 </template>
                 <span style="margin-right: 10px;">已选
-                  <span>{{ scope.row.selectedCustomerIds.length }}</span>个客户</span>
+                  <span class="title-colors">{{ scope.row.selectedCustomerIds.length }}</span>个客户</span>
               </el-tooltip>
 
             </div>
@@ -184,6 +184,8 @@
         </el-button>
       </div>
     </div>
+
+
 
     <!-- 权益概览弹框 -->
     <BenefitsDialog
@@ -241,7 +243,8 @@ export default {
       queryParams: {
         current: 1,
         size: 999
-      }
+      },
+      totals: 0
     }
   },
   computed: {
@@ -270,7 +273,8 @@ export default {
       this.isLoading = true;
       memberLevelPage(this.queryParams).then(res=>{
         this.isLoading= false;
-        this.tableData = res.data.records
+        this.tableData = res.data.records;
+        this.totals = Number(res.data.total);
       }).catch(err=>{
         this.isLoading= false;
         const sss = {
@@ -627,6 +631,14 @@ export default {
 }
 .rediobox{
   flex-direction: unset !important;
+}
+.tablepagebox{
+  text-align: right;
+}
+.title-colors{
+  color: #409EFF;
+  box-sizing: border-box;
+  border-bottom: 1px solid #409EFF;
 }
 </style>
 <style lang="scss">

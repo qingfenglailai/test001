@@ -35,13 +35,14 @@
         <el-table-column prop="id" label="编号" width="100" />
         <el-table-column prop="benefitName" label="权益名称" min-width="120" >
           <template slot-scope="scope">
-           <el-input v-if="!scope.row.id"
-             v-model="scope.row.benefitName" clearable></el-input>
+            <span v-if="!scope.row.id" style="display: flex;align-items: center;">
+              <el-input v-model="scope.row.benefitName" size="small" clearable></el-input>
+            </span>
             <span v-else> {{ scope.row.benefitName }} </span>
           </template>
         </el-table-column>
         <el-table-column prop="benefitTypeName" label="权益类型" min-width="120" />
-        <el-table-column prop="enDescription" label="商户端定义描述"  show-overflow-tooltip min-width="180" >
+        <el-table-column prop="enDescription" label="商户端英文描述"  show-overflow-tooltip min-width="180" >
           <template slot-scope="scope">
             <el-input v-if="!scope.row.id"
                       v-model="scope.row.enDescription" clearable></el-input>
@@ -97,7 +98,7 @@
         <el-form-item label="权益名称：" prop="benefitName">
           <span>{{ cashRebateForm.benefitName }}</span>
         </el-form-item>
-        <el-form-item label="商户端定义描述：">
+        <el-form-item label="商户端英文描述：">
           <el-input
             v-model="cashRebateForm.enDescription"
             type="textarea"
@@ -162,7 +163,7 @@
         <el-form-item label="权益名称：">
           <span>{{ discountForm.benefitName }}</span>
         </el-form-item>
-        <el-form-item label="商户端定义描述：">
+        <el-form-item label="商户端英文描述：">
           <el-input
             v-model="discountForm.enDescription"
             type="textarea"
@@ -202,7 +203,7 @@
         <el-form-item label="权益名称：">
           <span>{{ shippingForm.benefitName }}</span>
         </el-form-item>
-        <el-form-item label="商户端定义描述：">
+        <el-form-item label="商户端英文描述：">
           <el-input
             v-model="shippingForm.enDescription"
             type="textarea"
@@ -228,7 +229,7 @@
         <el-form-item label="权益名称：">
           <span>{{ giftCardForm.benefitName }}</span>
         </el-form-item>
-        <el-form-item label="商户端定义描述：">
+        <el-form-item label="商户端英文描述：">
           <el-input
             v-model="giftCardForm.enDescription"
             type="textarea"
@@ -263,19 +264,21 @@
     <el-dialog
       :title="commonForm.benefitName"
       :visible.sync="commonDialogVisible"
-      width="500px"
+      width="550px"
       @close="resetCommonForm"
     >
       <el-form :model="commonForm" ref="commonForm" label-width="140px" :rules="formRules">
         <el-form-item label="权益名称：" prop="benefitName">
-          <el-input
-            v-if="commonForm.benefitTypeCode === 'exclusive_benefits'"
-            v-model="commonForm.benefitName"
-            placeholder="请输入权益名称" clearable
-          />
+          <span v-if="commonForm.benefitTypeCode === 'exclusive_benefits'" style="display: flex;align-items: center;">
+              <el-input
+                size="small"
+                v-model="commonForm.benefitName"
+                placeholder="请输入权益名称" clearable
+              />
+          </span>
           <span v-else >{{ commonForm.benefitName }}</span>
         </el-form-item>
-        <el-form-item label="商户端定义描述：">
+        <el-form-item label="商户端英文描述：">
           <el-input
             v-model="commonForm.enDescription"
             type="textarea"
@@ -417,7 +420,7 @@ export default {
     // 添加自定义权益
     addCustomBenefit() {
       const newBenefit = {
-        benefitName: `权益名称`,
+        benefitName: `自定义权益-`,
         benefitType: 'exclusive_benefits',
         benefitTypeName: '自定义',
         enDescription: '自定义权益',
@@ -425,7 +428,6 @@ export default {
       }
 // 查到表格第一行
       this.tableData.unshift(newBenefit);
-
     },
 
     // 编辑权益
@@ -688,15 +690,12 @@ export default {
 
     // 新增保存
     addSaveCommon(item) {
-      this.$refs['commonForm'].validate((valid) => {
-        if (valid) {
-          addMemberBenefit(item).then(res=>{
-            this.$message.success('新增成功');
-            this.handleSearch();
-          })
-        }else {
-          return false
-        }
+      if(!item.benefitName){
+        return this.$message.warning('请输入权益名称');
+      }
+      addMemberBenefit(item).then(res=>{
+        this.$message.success('新增成功');
+        this.handleSearch();
       })
 
     },
