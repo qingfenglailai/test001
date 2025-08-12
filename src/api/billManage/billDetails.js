@@ -107,3 +107,12 @@ export function batchUpdate(data) {
     data:data
   })
 }
+
+// 批量生成一口价财务提示
+export function fixedPriceGeneratePromptApi(data) {
+  return request({
+    url: '/admin/billOrder/fixedPriceGeneratePrompt',
+    method: 'post',
+    data
+  })
+}

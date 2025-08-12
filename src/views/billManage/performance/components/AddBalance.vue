@@ -61,7 +61,7 @@
       <!-- 粘贴提示 -->
       <div class="paste-hint" v-if="showPasteHint">
         <i class="el-icon-info"></i>
-        支持从Excel/表格复制多列数据粘贴，将自动分配到对应列
+        支持从Excel/表格复制多列数据粘贴，将自动分配到对应列。支持正数和负数输入，空值自动填充为0
       </div>
     </div>
 
@@ -177,7 +177,9 @@ export default {
         } else {
           // 单列数据处理
           const cleanValue = this.cleanNumericValue(pastedText);
-          this.$set(this.formData, field, cleanValue);
+          // 如果清理后的值为空，则填充为'0'
+          const finalValue = cleanValue && cleanValue !== '' && cleanValue !== '-' && cleanValue !== '.' ? cleanValue : '0';
+          this.$set(this.formData, field, finalValue);
         }
       } catch (error) {
         this.$message.error('粘贴处理失败，请重试');
@@ -206,9 +208,9 @@ export default {
         values = [pastedText];
       }
 
-      // 确保有4个位置，空位用空字符串填充
+      // 确保有4个位置，空位用'0'填充
       while (values.length < 4) {
-        values.push('');
+        values.push('0');
       }
 
       // 只取前4列
@@ -221,8 +223,10 @@ export default {
       // 按位置一一对应填充
       values.forEach((value, index) => {
         const cleanValue = this.cleanNumericValue(value);
-        this.$set(this.formData, fields[index], cleanValue);
-        if (cleanValue !== '0') {
+        // 如果清理后的值为空，则填充为'0'
+        const finalValue = cleanValue && cleanValue !== '' && cleanValue !== '-' && cleanValue !== '.' ? cleanValue : '0';
+        this.$set(this.formData, fields[index], finalValue);
+        if (finalValue !== '0') {
           filledCount++;
         }
       });
@@ -230,7 +234,7 @@ export default {
 
     // 清理数值，只保留数字、小数点和负号
     cleanNumericValue(value) {
-      if (!value || value.trim() === '') return '0';
+      if (!value || value.trim() === '') return '';
 
       // 移除所有非数字字符，保留小数点、负号和逗号
       let cleaned = String(value).replace(/[^0-9.\-,]/g, '');
@@ -253,9 +257,14 @@ export default {
         }
       }
 
-      // 如果为空或只有符号，返回0
-      if (!cleaned || cleaned === '-' || cleaned === '.') {
-        return '0';
+      // 如果为空或只有小数点，返回空字符串
+      if (!cleaned || cleaned === '.') {
+        return '';
+      }
+
+      // 如果只是负号，保留负号（允许用户继续输入）
+      if (cleaned === '-') {
+        return '-';
       }
 
       return cleaned;
@@ -286,7 +295,13 @@ export default {
       // 转换为数值类型
       Object.keys(result).forEach(key => {
         const value = result[key];
-        result[key] = value ? parseFloat(value) || 0 : 0;
+        // 处理空字符串、单独的负号或无效值
+        if (!value || value === '-' || value === '.') {
+          result[key] = 0;
+        } else {
+          const numValue = parseFloat(value);
+          result[key] = isNaN(numValue) ? 0 : numValue;
+        }
       });
 
       this.$emit('confirm', {
@@ -414,3 +429,4 @@ export default {
   }
 }
 </style>
+
