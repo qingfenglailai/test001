@@ -251,6 +251,7 @@
             v-if="isButtonFlg"
             >新增</el-button
           >
+          <div class="spacer"></div> <!-- 占位元素 -->
           <span class="optionbox-btn-rd"
             >出账单量：
             <span class="optionbox-btn-rd2">{{ sumSaleNum }}</span></span
@@ -1285,6 +1286,9 @@ export default {
   margin: 0 0 10px 20px;
   display: flex;
   justify-content: space-between;
+  .spacer{
+    flex: 1;
+  }
   .optionbox-btn-rd {
     font-size: 13px;
   }
