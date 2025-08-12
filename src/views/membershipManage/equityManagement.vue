@@ -266,9 +266,14 @@
       width="500px"
       @close="resetCommonForm"
     >
-      <el-form :model="commonForm" ref="commonForm" label-width="140px">
-        <el-form-item label="权益名称：">
-          <span>{{ commonForm.benefitName }}</span>
+      <el-form :model="commonForm" ref="commonForm" label-width="140px" :rules="formRules">
+        <el-form-item label="权益名称：" prop="benefitName">
+          <el-input
+            v-if="commonForm.benefitTypeCode === 'exclusive_benefits'"
+            v-model="commonForm.benefitName"
+            placeholder="请输入权益名称" clearable
+          />
+          <span v-else >{{ commonForm.benefitName }}</span>
         </el-form-item>
         <el-form-item label="商户端定义描述：">
           <el-input
@@ -289,7 +294,6 @@
 
 <script>
 import {getMemberBenefitList, updateStatus, editMemberBenefit, getMemberBenefitDetail, addMemberBenefit} from '@/api/memberLevelManage/memberBenefit'
-import { memberLevelPage  } from '@/api/memberLevelManage/memberLevel'
 export default {
   name: 'equityManagement',
   data() {
@@ -369,13 +373,17 @@ export default {
         ]
       },
       levelToObjId: {}, // 等级编码和id映射
+      formRules:{
+        benefitName:[
+          { required: true, message: '请输入权益名称', trigger: 'blur' }
+        ]
+      }
     }
   },
 
   mounted() {
     this.getDictData();
     this.handleSearch();
-    this.getLevels();
   },
   methods: {
     // 获取字典数据
@@ -383,31 +391,6 @@ export default {
       this.getDicts("equity_type").then(res => {
         this.benefitTypeOptions = res.data;
       });
-    },
-    // 获取等级列表
-    getLevels() {
-      memberLevelPage({
-        current: 1,
-        size: 999
-      }).then(res=>{
-        if(res.data.records && res.data.records.length > 0){
-          res.data.records.forEach(item=>{
-            item.code = item.levelCode;
-            item.name = item.levelCode;
-          })
-        }
-        this.levels = res.data.records;
-        let levelRadiao = {}; // 返点比例
-        let levelRadiaoBoolean = {}; // 勾选性标记
-        this.levels.forEach(item=>{
-          levelRadiao[item.code] = 0;
-          levelRadiaoBoolean[item.code] = false;
-          this.levelToObjId[item.code] = item.id;
-        })
-        this.giftCardForm.selectedLevels = levelRadiaoBoolean;
-        this.cashRebateForm.rebateRatio = levelRadiao;
-        this.discountForm.rebateRatio = levelRadiao;
-      })
     },
 
     // 搜索
@@ -461,6 +444,14 @@ export default {
             result.memberLevelBenefitCommands.forEach((item, index)=>{
               result.rebateRatio[item.levelCode] = item.rebateRate;
             })
+            this.levels = result.memberLevelBenefitCommands.map(item=>{
+              return {
+                code: item.levelCode,
+                name: item.levelCode
+              }
+            })
+          }else {
+              this.levels = [];
           }
           Object.assign(this.cashRebateForm, result);
           this.cashRebateDialogVisible = true;
@@ -471,6 +462,15 @@ export default {
             result.memberLevelBenefitCommands.forEach((item, index)=>{
               result.rebateRatio[item.levelCode] = item.rebateRate;
             })
+            this.levels = result.memberLevelBenefitCommands.map(item=>{
+              return {
+                code: item.levelCode,
+                name: item.levelCode
+              }
+            })
+
+          }else {
+            this.levels = [];
           }
           Object.assign(this.discountForm, result);
           this.discountDialogVisible = true;
@@ -481,6 +481,16 @@ export default {
             result.memberLevelBenefitCommands.forEach((item)=>{
               result.selectedLevels[item.levelCode] = (item.giveAway === 1 ? true : false);
             })
+
+            this.levels = result.memberLevelBenefitCommands.map(item=>{
+              return {
+                code: item.levelCode,
+                name: item.levelCode
+              }
+            })
+
+          }else {
+            this.levels = [];
           }
          Object.assign(this.giftCardForm, result);
           this.giftCardDialogVisible = true;
@@ -662,19 +672,33 @@ export default {
 
     // 修改保存通用
     saveCommon() {
-      editMemberBenefit(this.commonForm).then(res=>{
-        this.commonDialogVisible = false
-        this.$message.success('修改成功');
-        this.handleSearch();
-      })
+      this.$refs['commonForm'].validate((valid) => {
+        if (valid) {
+          editMemberBenefit(this.commonForm).then(res=>{
+            this.commonDialogVisible = false
+            this.$message.success('修改成功');
+            this.handleSearch();
+          })
+        } else {
+          console.log('error submit!!');
+          return false;
+        }
+      });
     },
 
     // 新增保存
     addSaveCommon(item) {
-      addMemberBenefit(item).then(res=>{
-        this.$message.success('新增成功');
-        this.handleSearch();
+      this.$refs['commonForm'].validate((valid) => {
+        if (valid) {
+          addMemberBenefit(item).then(res=>{
+            this.$message.success('新增成功');
+            this.handleSearch();
+          })
+        }else {
+          return false
+        }
       })
+
     },
     // 取消 不保存当前行
     deleteRowsCommon(item, index){
