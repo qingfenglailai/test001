@@ -1,15 +1,6 @@
 <!--会员等级-->
 <template>
   <div class="app-container membership-levels">
-    <!-- 将标题改为按钮 -->
-    <el-button
-      @click="showBenefitsDialog = false"
-      type="text"
-      class="title-button"
-    >
-      会员权益概览
-    </el-button>
-
     <div class="table-container">
       <!-- 编辑按钮移到表格上方 -->
       <div class="table-header-actions">
@@ -17,7 +8,7 @@
           v-if="!isEditing"
           v-hasPermi="['member:manage:edit']"
           @click="startEdit"
-          type="warning"
+          type="primary"
           size="small"
         >
           编辑
@@ -28,7 +19,9 @@
         </div>
       </div>
 
-      <el-table :data="tableData" border style="width: 100%" v-loading="isLoading">
+      <el-table :data="tableData"
+                max-height="650px"
+                style="width: 100%" v-loading="isLoading">
         <el-table-column prop="levelEnName" label="等级名称" >
           <template slot-scope="scope">
             <div class="level-cell">
@@ -129,14 +122,7 @@
 
         <el-table-column label="返点比例 (%)" >
           <template slot-scope="scope">
-            <el-input
-              v-if="isEditing"
-              v-model.number="scope.row.rebateRate"
-              size="mini"
-              type="number"
-              step="0.1"
-            />
-            <span v-else>{{ scope.row.rebateRate }}</span>
+            <span >{{ scope.row.rebateRate || '--' }}</span>
           </template>
         </el-table-column>
 
@@ -297,7 +283,6 @@ export default {
           selectedBenefits: [],
           selectedCustomerIds: []
         };
-        console.log(2222233);
         this.tableData = [sss];
       })
     },
@@ -316,7 +301,10 @@ export default {
     cancelEdit() {
       this.isEditing = false
       // 恢复原始数据
-      this.tableData = JSON.parse(JSON.stringify(this.originalData))
+      // this.tableData = JSON.parse(JSON.stringify(this.originalData))
+      memberLevelPage(this.queryParams).then(res=>{
+        this.tableData = res.data.records;
+      })
     },
 
     saveEdit() {
@@ -325,6 +313,11 @@ export default {
         this.tableData.forEach(item=>{
           item.benefitIds = item.selectedBenefits.map(benefit=>benefit.id);
           item.customerIds = item.selectedCustomerIds;
+          // 如果适用客户 applyCustomerType = 0 时，customerIds = []
+          if(item.applyCustomerType === 0){
+            item.customerIds = [];
+            item.selectedCustomerIds = [];
+          }
         });
         addOrUpdate({
           memberLevelCommands:this.tableData
@@ -393,14 +386,6 @@ export default {
         this.$set(this.currentEditingRow, 'selectedBenefits', [...selectedBenefits])
       }
 
-      // 如果勾选权益中有返点金额时，要此权益配置下的对应等级的返点比例 回填到当前表格行的返点比例中
-      console.log(selectedBenefits, 'selectedBenefits');
-      if(selectedBenefits.length>0){
-        selectedBenefits.forEach((item)=>{
-          if(!item.rebateRate){}
-        })
-      }
-      return
       this.showBenefitsSelector = false;
       let isEditFlag = true;
       try {
@@ -445,7 +430,7 @@ export default {
         return
       }
 
-      const currentAmount = parseFloat(currentRow.monthAmountMax)
+      const currentAmount = parseFloat(currentRow.monthAmountMax);
 
       if (isNaN(currentAmount)) {
         return
@@ -458,7 +443,7 @@ export default {
           const upperAmount = parseFloat(upperRow.monthAmountMax)
           if (!isNaN(upperAmount) && currentAmount <= upperAmount) {
             // 当前值应该大于上面的值，如果不是，则调整当前值
-            currentRow.monthAmountMax = upperAmount + 0.1
+            currentRow.monthAmountMax = (upperAmount + 0.1).toFixed(2)
             this.$message.warning(`金额已自动调整为 ${currentRow.monthAmountMax}，确保大于上级金额`)
             break
           }
@@ -472,7 +457,7 @@ export default {
           const lowerAmount = parseFloat(lowerRow.monthAmountMax)
           if (!isNaN(lowerAmount) && currentAmount >= lowerAmount) {
             // 下面的值应该大于当前值，如果不是，则调整下面的值
-            lowerRow.monthAmountMax = currentAmount + 0.1
+            lowerRow.monthAmountMax = (currentAmount + 0.1).toFixed(2)
             this.$message.warning(`下级金额已自动调整为 ${lowerRow.monthAmountMax}`)
             // 递归验证下面的值
             this.validateAmount(i)
@@ -501,14 +486,14 @@ export default {
       } catch (err){
         isEditFlag = false;
       }
-      if(this.currentEditingRow.id && isEditFlag){
+      if(this.currentEditingRow.id && isEditFlag && this.currentEditingRow.applyCustomerType === 1){
         const params = {
           "customerIds": this.currentEditingRow.selectedCustomerIds,
           "levelId": this.currentEditingRow.id
         }
         memberLevelBindCustomer(params).then(res=>{
           this.$message.success('客户选择成功');
-          this.getList();
+          // this.getList();
           this.currentEditingRow = null;
           this.currentEditingIndex = -1;
         }).catch(err=>{

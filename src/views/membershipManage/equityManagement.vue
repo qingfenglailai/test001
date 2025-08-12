@@ -31,11 +31,11 @@
 
     <!-- 表格区域 -->
     <div class="table-section">
-      <el-table :data="tableData" border stripe height="65vh">
+      <el-table :data="tableData" stripe max-height="650px">
         <el-table-column prop="id" label="编号" width="100" />
         <el-table-column prop="benefitName" label="权益名称" min-width="120" >
           <template slot-scope="scope">
-           <el-input v-if="scope.row.id"
+           <el-input v-if="!scope.row.id"
              v-model="scope.row.benefitName" clearable></el-input>
             <span v-else> {{ scope.row.benefitName }} </span>
           </template>
@@ -43,7 +43,7 @@
         <el-table-column prop="benefitTypeName" label="权益类型" min-width="120" />
         <el-table-column prop="enDescription" label="商户端定义描述"  show-overflow-tooltip min-width="180" >
           <template slot-scope="scope">
-            <el-input v-if="scope.row.id"
+            <el-input v-if="!scope.row.id"
                       v-model="scope.row.enDescription" clearable></el-input>
             <span v-else> {{ scope.row.enDescription }} </span>
           </template>
@@ -66,12 +66,21 @@
         </el-table-column>
         <el-table-column label="操作" width="120" fixed="right">
           <template slot-scope="scope">
-            <el-button type="text"
-                       v-hasPermi="['equity:manage:edit']"
-                       @click="editBenefit(scope.row)">编辑</el-button>
-            <el-button type="text"
-                       v-hasPermi="['equity:manage:setting']"
-                       @click="settingBenefit(scope.row)">{{ scope.row.status === 1?'失效':'激活' }}</el-button>
+            <div v-if="scope.row.id">
+              <el-button type="text"
+                         v-hasPermi="['equity:manage:edit']"
+                         @click="editBenefit(scope.row)">编辑</el-button>
+              <el-button type="text"
+                         v-hasPermi="['equity:manage:setting']"
+                         @click="settingBenefit(scope.row)">{{ scope.row.status === 1?'失效':'激活' }}</el-button>
+            </div>
+
+           <div v-else>
+             <el-button type="text"
+                        @click="addSaveCommon(scope.row)">保存</el-button>
+             <el-button type="text"
+                        @click="deleteRowsCommon(scope.row, scope.$index)">取消</el-button>
+           </div>
           </template>
         </el-table-column>
       </el-table>
@@ -425,21 +434,21 @@ export default {
     // 添加自定义权益
     addCustomBenefit() {
       const newBenefit = {
-        benefitName: `自定义权益-${this.customBenefitCounter - 10}`,
+        benefitName: `权益名称`,
         benefitType: 'exclusive_benefits',
-        merchantDescription: '自定义权益',
-        status: 0,
+        benefitTypeName: '自定义',
+        enDescription: '自定义权益',
+        status: 1,
       }
+// 查到表格第一行
+      this.tableData.unshift(newBenefit);
 
-      this.tableData.push(newBenefit)
-
-      this.$message.success('添加成功')
     },
 
     // 编辑权益
     editBenefit(row) {
       const benefitCode = row.id + '';
-      const benefitType = row.benefitType;
+      const benefitType = row.benefitTypeCode;
       getMemberBenefitDetail({
         id: benefitCode
       }).then(res=>{
@@ -447,20 +456,32 @@ export default {
         // 根据权益编号和类型打开不同弹框
         if (benefitCode === '1000001' && benefitType !== 'exclusive_benefits') {
           // 金额返现弹框
+          if(result.memberLevelBenefitCommands && result.memberLevelBenefitCommands.length > 0){
+            result.rebateRatio = {};
+            result.memberLevelBenefitCommands.forEach((item, index)=>{
+              result.rebateRatio[item.levelCode] = item.rebateRate;
+            })
+          }
           Object.assign(this.cashRebateForm, result);
           this.cashRebateDialogVisible = true;
         } else if (benefitCode === '1000005') {
           // 美国仓退件优惠弹框
+          if(result.memberLevelBenefitCommands && result.memberLevelBenefitCommands.length > 0){
+            result.rebateRatio = {};
+            result.memberLevelBenefitCommands.forEach((item, index)=>{
+              result.rebateRatio[item.levelCode] = item.rebateRate;
+            })
+          }
           Object.assign(this.discountForm, result);
           this.discountDialogVisible = true;
         } else if (benefitCode === '1000008') {
           // 赠送密邮卡弹框
-          if(result.memberLevelBenefitCommands && result.memberLevelBenefitCommands > 0){
-            result.memberLevelBenefitCommands.forEach((item, index)=>{
-              item.giveAway = item.giveAway === 1 ? true : false;
+          if(result.memberLevelBenefitCommands && result.memberLevelBenefitCommands.length > 0){
+            result.selectedLevels = {};
+            result.memberLevelBenefitCommands.forEach((item)=>{
+              result.selectedLevels[item.levelCode] = (item.giveAway === 1 ? true : false);
             })
           }
-
          Object.assign(this.giftCardForm, result);
           this.giftCardDialogVisible = true;
         } else if (['1000002', '1000003', '1000004', '1000006', '1000007', '1000009'].includes(benefitCode) || benefitType === 'exclusive_benefits') {
@@ -531,6 +552,9 @@ export default {
     saveCashRebate() {
       this.$refs.cashRebateForm.validate((valid) => {
         if (valid) {
+          if(this.levels.length === 0){
+            return this.$message.error('请先添加会员等级')
+          }
            const forms = JSON.parse(JSON.stringify(this.cashRebateForm));
            forms.firstRebateMonth = 1;
            forms.firstRebateDay = 10;
@@ -565,6 +589,9 @@ export default {
     saveDiscount() {
       this.$refs.discountForm.validate((valid) => {
         if (valid) {
+          if(this.levels.length === 0){
+            return this.$message.error('请先添加会员等级')
+          }
           const forms = JSON.parse(JSON.stringify(this.discountForm));
           forms.firstRebateMonth = 1;
           forms.firstRebateDay = 10;
@@ -597,7 +624,6 @@ export default {
 
     // 保存发货权益
     saveShipping() {
-      console.log('保存发货权益:', this.shippingForm);
       editMemberBenefit(this.shippingForm).then(res=>{
         this.shippingDialogVisible = false
         this.$message.success('权益修改成功')
@@ -608,6 +634,9 @@ export default {
 
     // 保存赠送密邮卡
     saveGiftCard() {
+      if(this.levels.length === 0){
+        return this.$message.error('请先添加会员等级')
+      }
       const forms = JSON.parse(JSON.stringify(this.giftCardForm));
       if(forms.memberLevelBenefitCommands && forms.memberLevelBenefitCommands.length > 0 ) {
         forms.memberLevelBenefitCommands.forEach(item => {
@@ -624,20 +653,32 @@ export default {
         }
 
       }
-      console.log('保存赠送密邮卡:', forms);
-
-      this.giftCardDialogVisible = false
-      this.$message.success('保存成功')
+      editMemberBenefit(forms).then(res=>{
+        this.giftCardDialogVisible = false
+        this.$message.success('权益修改成功')
+        this.handleSearch();
+      })
     },
 
-    // 保存通用
+    // 修改保存通用
     saveCommon() {
       editMemberBenefit(this.commonForm).then(res=>{
         this.commonDialogVisible = false
         this.$message.success('修改成功');
         this.handleSearch();
       })
+    },
 
+    // 新增保存
+    addSaveCommon(item) {
+      addMemberBenefit(item).then(res=>{
+        this.$message.success('新增成功');
+        this.handleSearch();
+      })
+    },
+    // 取消 不保存当前行
+    deleteRowsCommon(item, index){
+      this.tableData.splice(index, 1);
     },
 
     // 重置表单
