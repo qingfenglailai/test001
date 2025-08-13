@@ -3,7 +3,12 @@
     <!-- 数据看板 -->
     <div class="dashboard-container">
       <el-row :gutter="20" class="dashboard-row">
-        <el-col v-for="item in dashboardConfig" :key="item.key" :span="5">
+        <el-col
+          v-for="item in dashboardConfig"
+          :key="item.key"
+          style="padding: 0 16px 0 0"
+          :span="5"
+        >
           <div class="dashboard-card">
             <div class="card-title">
               <i v-if="item.icon.startsWith('el-icon-')" :class="item.icon"></i>
@@ -109,7 +114,12 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="返点流水号" prop="" label-width="85px" v-if="isSeniorFlg">
+      <el-form-item
+        label="返点流水号"
+        prop=""
+        label-width="85px"
+        v-if="isSeniorFlg"
+      >
         <el-input
           v-model.trim="queryParams.fdlsh"
           placeholder="回车可以批量搜索"
@@ -138,8 +148,13 @@
           ></el-option>
         </el-select>
       </el-form-item>
-     
-      <el-form-item label="最新会员等级" prop="" label-width="100px" v-if="isSeniorFlg">
+
+      <el-form-item
+        label="最新会员等级"
+        prop=""
+        label-width="100px"
+        v-if="isSeniorFlg"
+      >
         <el-select
           v-model="queryParams.hydj"
           placeholder="请选择"
@@ -159,7 +174,12 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="会员等级变化" prop="" label-width="100px" v-if="isSeniorFlg">
+      <el-form-item
+        label="会员等级变化"
+        prop=""
+        label-width="100px"
+        v-if="isSeniorFlg"
+      >
         <el-select
           v-model="queryParams.hydjbh"
           placeholder="请选择"
@@ -177,7 +197,7 @@
           />
         </el-select>
       </el-form-item>
-     
+
       <el-form-item label="返点状态" prop="fdzt" v-if="isSeniorFlg">
         <el-select
           v-model="queryParams.fdzt"
@@ -211,6 +231,15 @@
       </el-form-item>
     </el-form>
     <!-- 功能按钮 -->
+    <div style="margin: 15px 0">
+      <el-button type="primary" plain size="mini" @click="exportFlow"
+        >导出</el-button
+      >
+      <el-button type="primary" plain size="mini" @click="batchReview"
+        >批量审核</el-button
+      >
+      <p class="currencyTip">币种: USD</p>
+    </div>
     <!-- 列表 -->
     <!-- 多选搜索组件弹窗 -->
     <MulSearchDialog
@@ -219,18 +248,29 @@
       labelText="请输入返点流水号"
       @save="saveMulSearch"
     ></MulSearchDialog>
+    <!-- 批量审核弹窗 -->
+    <batch-review-dialog
+      :visible="batchReviewDialogData.show"
+      :customer-count="batchReviewDialogData.cusCount"
+      :total-amount="batchReviewDialogData.totalAmount"
+      @cancel="handleCancel"
+      @approve="handleApprove"
+      @cancel-distribution="handleCancelDistribution"
+    />
   </div>
 </template>
 
 <script>
 import MulSearchDialog from "../../../billManage/billDetails/components/mulSearchDialog.vue";
+import BatchReviewDialog from "./cmp/batchReviewDialog.vue";
 import { listMerchantApi } from "@/api/pub/pubApi";
 import { listUser } from "@/api/system/user";
 
 export default {
   name: "",
   components: {
-    MulSearchDialog
+    MulSearchDialog,
+    BatchReviewDialog
   },
   props: {},
   data() {
@@ -262,28 +302,28 @@ export default {
           month: "7",
           title: "月待审核会员返点总金额",
           icon: "el-icon-document",
-          isNumber: true // 是否金额 金额采取formater
+          isMoney: true // 是否金额 金额采取formater
         },
         {
           key: "hh1",
           month: "7",
           title: "月应返点",
           icon: "money",
-          isNumber: true // 是否金额 金额采取formater
+          isMoney: true // 是否金额 金额采取formater
         },
         {
           key: "hh2",
           month: "7",
           title: "月待第一次返点",
           icon: "el-icon-present",
-          isNumber: true // 是否金额 金额采取formater
+          isMoney: true // 是否金额 金额采取formater
         },
         {
           key: "hh3",
           month: "7",
           title: "月待二次返点",
           icon: "el-icon-present",
-          isNumber: true // 是否金额 金额采取formater
+          isMoney: true // 是否金额 金额采取formater
         }
       ],
       dashboardData: [], // 返点看板数据
@@ -307,7 +347,13 @@ export default {
         { value: 3, label: "不变" }
       ], // 等级变更option
       equityFlowStatusOptions: [], // 权益流水状态option字典
-      rebateStatusOptions: [] // 返点状态option字典
+      rebateStatusOptions: [], // 返点状态option字典
+      multipleSelection: [], // 多选
+      batchReviewDialogData: {
+        show: false,
+        cusCount: 0,
+        totalAmount: 0
+      }
     };
   },
   mounted() {
@@ -401,6 +447,77 @@ export default {
         // _this.$refs.mainTableRef.doLayout();
       }, 400);
     },
+    // 列表勾选
+    handleSelectionChange(data) {
+      this.multipleSelection = data.map(item => item.id);
+    },
+    // 导出
+    exportFlow() {
+      const params = { ...this.queryParams };
+      for (const key in params) {
+        if (params[key] == "") {
+          delete params[key];
+        }
+      }
+      const excludeFields = ["current", "size"];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (this.multipleSelection.length == 0 && !result) {
+        this.$message.warning("请勾选或者按照条件筛选需要导出的数据");
+      } else {
+        const exportParams =
+          this.multipleSelection.length == 0
+            ? params
+            : { ids: this.multipleSelection };
+        const that = this;
+        that
+          .$confirm("是否确认导出所选流水数据?", {
+            confirmButtonText: "确定",
+            cancelButtonText: "取消",
+            type: "warning"
+          })
+          .then(function () {
+            console.log("调用导出接口");
+            // hhhApi(exportParams).then(res => {
+            //   that.exportFile(res, "流水.xlsx", "application/vnd.ms-excel");
+            // });
+          });
+      }
+    },
+    // 批量审核
+    batchReview() {
+      const params = { ...this.queryParams };
+      for (const key in params) {
+        if (params[key] == "") {
+          delete params[key];
+        }
+      }
+      const excludeFields = ["current", "size"];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (this.multipleSelection.length == 0 && !result) {
+        this.$message.warning("请勾选或者按照条件筛选需要审核的数据");
+      } else {
+        const reviewParams =
+          this.multipleSelection.length == 0
+            ? params
+            : { ids: this.multipleSelection };
+        console.log("调用获取批量审核数据接口");
+        // hhhApi(reviewParams).then(res => {
+        this.batchReviewDialogData.show = true;
+        // });
+      }
+    },
+    // 审核取消
+    handleCancel() {
+      this.batchReviewDialogData.show = false;
+    },
+    // 审核通过
+    handleApprove(data) {
+      console.log(data.description, "审核通过");
+    },
+    // 取消发放
+    handleCancelDistribution(data) {
+      console.log(data.description, "取消发放");
+    }
   }
 };
 </script>
@@ -449,4 +566,12 @@ export default {
     white-space: nowrap;
   }
 }
+.currencyTip {
+    display: inline-block;
+    margin: 4px 0 0 10px;
+    font-size: 16px;
+    vertical-align: bottom;
+    color: #f56c6c;
+    font-weight: bold;
+  }
 </style>
