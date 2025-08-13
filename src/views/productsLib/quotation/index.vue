@@ -260,7 +260,7 @@
           size="mini"
           v-hasPermi="['quotation:manage:tobs']"
           @click="handleButtonByType('5')"
-          >推送给BS确认</el-button
+          >BS确认</el-button
         >
         <el-button
           type="primary"
