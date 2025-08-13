@@ -1866,7 +1866,7 @@ export default {
             batch.shippingFeeOriginal = (shippingFeeOriginal * 1).myToFixed(2);
             batch.shippingChannel = row.shippingChannel;
             batch.shippingFee = 0;
-            // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费
+            // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费
             // 获取当前数量下的产品费， 续件费
              const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
              const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
@@ -1900,7 +1900,7 @@ export default {
             //运费 = 对应数量的商品的运费模板预估运费*（1 + 运费利润率 %）/ 汇率
             batch.shippingFee = (((result[batch.quantity].fee * 1) * (1 + Number(this.formData.shippingFeeProfitRate) / 100)) / (result[batch.quantity].exchangeRate)).myToFixed(2);
 
-            // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费
+            // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费
             // 获取当前数量下的产品费， 续件费
             const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
             const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
