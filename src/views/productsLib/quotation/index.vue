@@ -502,7 +502,14 @@
         align="center"
         prop="customizeFee"
         show-overflow-tooltip
-      />
+      >
+        <template slot-scope="scope">
+          <editableCell
+            :inputValue="scope.row.customizeFee"
+            @hdBlur="handleTbRowsBlur($event, scope.row, 'customizeFee')"
+          ></editableCell>
+      </template>
+    </el-table-column>
       <el-table-column
         label="产品费"
         align="center"
@@ -1684,6 +1691,7 @@ export default {
         "productFee",
         "operateCost",
         "stepCost",
+        "customizeFee",
       ];
       if (containkey.includes(key)) {
         const updatedRows = this.quotationList.filter(
