@@ -170,7 +170,6 @@
           @click="addCustomLevel"
           type="text"
           style="color: #F56C6C;"
-          :disabled="!canAddCustomLevel"
         >
           + 添加自定义等级
         </el-button>
@@ -256,7 +255,7 @@ export default {
     },
     // 是否可以添加自定义等级
     canAddCustomLevel() {
-      return this.maxCustomLevelNumber < 10 // 最多允许10个自定义等级
+      return this.maxCustomLevelNumber < 100 // 最多允许10个自定义等级
     },
     // 是否可以删除自定义等级
     canDeleteCustomLevel() {
