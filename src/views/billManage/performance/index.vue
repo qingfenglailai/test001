@@ -384,13 +384,7 @@
               </el-popover>
             </template>
           </el-table-column>
-          <el-table-column
-            label="币种"
-            align="center"
-            prop="currency"
-            width="110"
-            :show-overflow-tooltip="true"
-          />
+
           <el-table-column
             label="单量"
             align="center"
@@ -442,9 +436,6 @@
             width="130"
           >
             <template slot-scope="{ row }">
-              <span :class="isArrowColor(row.paymentDeposit)">{{
-                isArrowGe(row.paymentDeposit)
-              }}</span>
               <editableCell
                 class="costfee-box"
                 :class="isArrowColor(row.paymentDeposit)"
@@ -454,7 +445,6 @@
                 isFormat
                 :pointObject="{isSet: true, isPlenBySelf: true}"
                 :formatType="'money'"
-                :minNumber="0"
                 :readonly="
                   row.status === 1 || queryParams.currency !== 'DEFAULT'
                 "
@@ -462,18 +452,7 @@
               ></editableCell>
             </template>
           </el-table-column>
-          <el-table-column
-            label="返点"
-            align="center"
-            prop="rebateAmount"
-            width="110"
-          >
-            <template slot-scope="{ row }">
-              <span :class="isArrowColor(row.rebateAmount)"
-                >{{ isArrowGe(row.rebateAmount) }}{{ row.rebateAmount }}</span
-              >
-            </template>
-          </el-table-column>
+
           <el-table-column
             label="退款金额"
             align="center"
@@ -481,15 +460,11 @@
             width="130"
           >
             <template slot-scope="{ row }">
-              <span :class="isArrowColor(row.refundAmount)">{{
-                isArrowGe(row.refundAmount)
-              }}</span>
               <editableCell
                 class="costfee-box"
                 :class="isArrowColor(row.refundAmount)"
                 :inputValue="row.refundAmount"
                 :type="'number'"
-                :minNumber="0"
                 isFormat
                 :formatType="'money'"
                 :pointObject="{isSet: true, isPlenBySelf: true}"
@@ -520,12 +495,9 @@
               </span>
             </template>
             <template slot-scope="{ row }">
-              <span :class="isArrowColor(row.purchaseCost, 'revert')">{{
-                isArrowGe(row.purchaseCost, 'revert')
-              }}</span>
               <editableCell
                 class="costfee-box"
-                :class="isArrowColor(row.purchaseCost, 'revert')"
+                :class="isArrowColor(row.purchaseCost)"
                 :inputValue="row.purchaseCost"
                 isFormat
                 :formatType="'money'"
@@ -535,7 +507,6 @@
                   row.status === 1 || queryParams.currency !== 'DEFAULT'
                 "
                 :type="'number'"
-                :minNumber="0"
                 @hdBlur="handleChBlurByCost($event, row, 'purchaseCost')"
               ></editableCell>
             </template>
@@ -559,12 +530,9 @@
               </span>
             </template>
             <template slot-scope="{ row }">
-              <span :class="isArrowColor(row.shippingCost, 'revert')">{{
-                isArrowGe(row.shippingCost, 'revert')
-              }}</span>
               <editableCell
                 class="costfee-box"
-                :class="isArrowColor(row.shippingCost, 'revert')"
+                :class="isArrowColor(row.shippingCost)"
                 :permission="['performance:button:update']"
                 :inputValue="row.shippingCost"
                 isFormat
@@ -574,7 +542,6 @@
                   row.status === 1 || queryParams.currency !== 'DEFAULT'
                 "
                 :type="'number'"
-                :minNumber="0"
                 @hdBlur="handleChBlurByCost($event, row, 'shippingCost')"
               ></editableCell>
             </template>
@@ -586,9 +553,6 @@
             width="130"
           >
             <template slot-scope="{ row }">
-              <span :class="isArrowColor(row.commissionAmount)">{{
-                isArrowGe(row.commissionAmount)
-              }}</span>
               <editableCell
                 class="costfee-box"
                 :class="isArrowColor(row.commissionAmount)"
@@ -601,7 +565,6 @@
                   row.status === 1 || queryParams.currency !== 'DEFAULT'
                 "
                 :type="'number'"
-                :minNumber="0"
                 @hdBlur="handleChBlurByCost($event, row, 'commissionAmount')"
               ></editableCell>
             </template>
@@ -616,6 +579,24 @@
               <span :class="isArrowColor(row.balanceEnd)">{{
                   formatAmount(row.balanceEnd, 'isSelfPoint')
               }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="币种"
+            align="center"
+            prop="currency"
+            width="110"
+            :show-overflow-tooltip="true"
+          />
+          <el-table-column
+            label="返点"
+            align="center"
+            prop="rebateAmount"
+            width="110"
+          >
+            <template slot-scope="{ row }">
+              <span :class="isArrowColor(row.rebateAmount)"
+              >{{ row.rebateAmount }}</span>
             </template>
           </el-table-column>
           <el-table-column
@@ -884,10 +865,11 @@ export default {
         if (!costFee || costFee == 0) {
           return "";
         }
+        const ovj = costFee + '';
         if (isRevert) {
-          return costFee > 0 ? "-" : "+";
+          return costFee > 0 ? (ovj.includes('-') ? "" : "-") : '+';
         }
-        return costFee > 0 ? "+" : "-";
+        return costFee > 0 ? "+" : (ovj.includes('-') ? "" : "-");
       };
     },
     // 检查是否有编辑权限
