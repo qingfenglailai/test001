@@ -356,14 +356,20 @@ export default {
     // 删除自定义等级（只能删除最后一个）
     deleteCustomLevel() {
       const creatForm  =  this.tableData[this.tableData.length-1];
-      this.$confirm('此操作将永久删除该等级, 是否继续?', '提示', {
+      this.$confirm(`此操作将永久删除 ${creatForm.levelCode} 该等级, 是否继续?`, '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
+        if(!creatForm.id){
+          const idIndex = this.tableData.findIndex(item=>item.levelCode === creatForm.levelCode);
+          this.tableData.splice(idIndex,1);
+          this.$message.success(`已删除自定义等级 ${creatForm.levelCode}`);
+          return
+        }
         const idIndex = creatForm.id;
         memberLevelDelete(idIndex).then(res=>{
-          this.$message.success(`已删除自定义等级 LVX${creatForm.levelCode}`)
+          this.$message.success(`已删除自定义等级 ${creatForm.levelCode}`)
           this.getList();
         })
 

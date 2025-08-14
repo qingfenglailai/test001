@@ -145,6 +145,16 @@
             </div>
           </div>
         </el-form-item>
+        <el-form-item label="有效期：" prop="validityMonth">
+          <el-select v-model="cashRebateForm.validityMonth" placeholder="请选择有效期" class="width100">
+            <el-option
+              v-for="item in validityMonthOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value">
+            </el-option>
+          </el-select>
+        </el-form-item>
       </el-form>
       <div slot="footer">
         <el-button @click="cashRebateDialogVisible = false">取消</el-button>
@@ -308,7 +318,7 @@ export default {
         current: 1,
         size: 999
       },
-
+      validityMonthOptions: [],
       // 权益类型选项
       benefitTypeOptions: [],
 
@@ -331,6 +341,7 @@ export default {
         enDescription: '',
         //  {   LV1: '0.3' }
         rebateRatio: {},
+        validityMonth: 6, // 有效期
         firstRebateRate: '50',
         remaingRebatesRate: '50'
       },
@@ -367,6 +378,9 @@ export default {
       cashRebateRules: {
         benefitName: [
           { required: true, message: '请输入权益名称', trigger: 'blur' }
+        ],
+        validityMonth: [
+          { required: true, message: '请选择有效期', trigger: 'change' }
         ]
       },
 
@@ -387,6 +401,14 @@ export default {
   mounted() {
     this.getDictData();
     this.handleSearch();
+    this.validityMonthOptions = [];
+    for(let i = 0; i < 12; i++){
+      let obj = {
+        value: i + 1,
+        label: i + 1 + '个月'
+      }
+      this.validityMonthOptions.push(obj);
+    }
   },
   methods: {
     // 获取字典数据
@@ -456,6 +478,9 @@ export default {
               this.levels = [];
           }
           Object.assign(this.cashRebateForm, result);
+          if(!this.cashRebateForm.validityMonth){
+            this.cashRebateForm.validityMonth = 6;
+          }
           this.cashRebateDialogVisible = true;
         } else if (benefitCode === '1000005') {
           // 美国仓退件优惠弹框
@@ -710,6 +735,7 @@ export default {
         benefitName: '',
         enDescription: '',
         rebateRatio: {},
+        validityMonth: 6, // 有效期
         firstRebateRate: '50',
         remaingRebatesRate: '50'
       }
