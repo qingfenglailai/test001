@@ -897,6 +897,19 @@
                 ></el-input>
               </el-form-item>
             </el-col>
+            <el-col :span="24">
+              <el-form-item label="采购备注">
+                <el-input
+                  v-model="formData.cgNote"
+                  type="textarea"
+                  :rows="5"
+                  class="edpwidth"
+                  placeholder="请输入采购备注"
+                  :readonly="isDisabled"
+                  clearable
+                ></el-input>
+              </el-form-item>
+            </el-col>
           </el-row>
         </div>
       </el-form>
@@ -1036,6 +1049,7 @@ export default {
         countryCode: [], // 报价国家
         bjyf: [], // 报价运费
         note: "", //报价备注
+        cgNote: "", //采购备注
         exchangeRate: "", // 汇率
         exchangeRMBRate:'', // 人民币汇率
       },
@@ -1411,8 +1425,8 @@ export default {
     handleChangeLocation(val) {
       if(val === "US"){
         this.calcStepCost();
-        this.handleCalcShippingFee();
       }
+      this.handleCalcShippingFee();
       // if (val === "CN") {
       //   this.formData.operateCost = "";
       //   // 国内默认初始化
@@ -1440,12 +1454,13 @@ export default {
           !isDetail && (this.formData.busUserId = "");
           // this.businessOptions = res.data.businessMans;
           // 修改后默认自动填充第一个
-          if(res.data.businessMans.length > 0){
+          this.filled = res.data.filled; // 已成交未成交
+          if(res.data.businessMans.length > 0 && res.data.filled){
             !isDetail && (this.formData.busUserId = res.data.businessMans[0].userId);
+          }else {
+            !isDetail && (this.formData.busUserId = '');
           }
 
-
-          this.filled = res.data.filled; // 已成交未成交
           this.formData.currency = res.data.currency; // 客户默认币种
           this.formData.exchangeRate = res.data.exchangeRate; // 客户初始汇率
           this.formData.exchangeRMBRate = res.data.exchangeRMBRate; // RMB 对其他币种汇率

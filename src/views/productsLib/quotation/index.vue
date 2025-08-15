@@ -277,6 +277,12 @@
 <!--          @click="handleButtonByType('7')"-->
 <!--          >导入报价需求</el-button-->
 <!--        >-->
+
+        <RightToolbar class="rbarButton-box-icon ml8"  :showRefresh="false" :search="false"
+                      :columns="columns"
+                      :showColumnsType = "'transfer'"
+                      @rightBarChangeById="rightBarChangeById"
+        ></RightToolbar>
       </div>
       <!--切换表格区 -->
       <div class="tabsrelave">
@@ -329,6 +335,7 @@
         fixed="left"
         width="140"
         show-overflow-tooltip
+        :key="columns[1].key" v-if="columns[1].visible"
       >
         <template slot-scope="scope">
           <p class="text-overflow">{{ scope.row.quotationNo }}</p>
@@ -341,6 +348,7 @@
         prop="location"
         width="120"
         align="center"
+        :key="columns[2].key" v-if="columns[2].visible"
       >
       <template slot-scope="scope">
         {{scope.row.location === 'US'? '海外仓' : '国内直发'}}
@@ -352,6 +360,7 @@
         prop="styleCode"
         width="140"
         show-overflow-tooltip
+        :key="columns[3].key" v-if="columns[3].visible"
       >
         <template slot-scope="scope">
           <editableCell
@@ -370,6 +379,7 @@
         align="center"
         width="140"
         prop="mainImgUrl"
+        :key="columns[4].key" v-if="columns[4].visible"
       >
         <template slot-scope="scope">
           <el-image
@@ -395,6 +405,7 @@
         align="center"
         width="160"
         prop="plateSku"
+        :key="columns[5].key" v-if="columns[5].visible"
       >
         <template slot-scope="scope">
           <!-- <p>{{ scope.row.plateSku }}</p> -->
@@ -415,6 +426,7 @@
         align="center"
         prop="productNameCn"
         width="160"
+        :key="columns[6].key" v-if="columns[6].visible"
       >
         <template slot-scope="scope">
           <editableCell
@@ -429,6 +441,7 @@
         prop="productNameEn"
         width="160"
         :show-overflow-tooltip="true"
+        :key="columns[7].key" v-if="columns[7].visible"
         ><template slot-scope="scope">
           <editableCell
             :inputValue="scope.row.productNameEn"
@@ -441,12 +454,14 @@
         align="center"
         prop="currency"
         show-overflow-tooltip
+        :key="columns[8].key" v-if="columns[8].visible"
       />
       <el-table-column
         label="产品属性/尺寸"
         align="center"
         prop="productAttr"
         width="140"
+        :key="columns[9].key" v-if="columns[9].visible"
       >
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.productAttr }}</p>
@@ -458,6 +473,7 @@
         align="center"
         prop="quantity"
         show-overflow-tooltip
+        :key="columns[10].key" v-if="columns[10].visible"
         >
         <template slot-scope="scope">
           {{scope.row.quantity}}
@@ -470,6 +486,7 @@
         prop="volume"
         width="140"
         show-overflow-tooltip
+        :key="columns[11].key" v-if="columns[11].visible"
       >
         <template slot-scope="scope">
           <p>{{ scope.row.volume }}</p>
@@ -486,6 +503,7 @@
         prop="weight"
         width="140"
         show-overflow-tooltip
+        :key="columns[12].key" v-if="columns[12].visible"
       >
         <template slot-scope="scope">
           <!-- <p>{{ scope.row.weight }}</p> -->
@@ -502,12 +520,14 @@
         align="center"
         prop="customizeFee"
         show-overflow-tooltip
+        :key="columns[13].key" v-if="columns[13].visible"
       />
       <el-table-column
         label="产品费"
         align="center"
         prop="productFee"
         width="110"
+        :key="columns[14].key" v-if="columns[14].visible"
       >
         <template slot-scope="scope">
           <editableCell
@@ -532,6 +552,7 @@
         align="center"
         prop="operateCost"
         width="110"
+        :key="columns[15].key" v-if="columns[15].visible"
       >
         <template slot-scope="scope">
           <editableCell
@@ -545,6 +566,7 @@
         align="center"
         prop="stepCost"
         width="110"
+        :key="columns[16].key" v-if="columns[16].visible"
       >
         <template slot-scope="scope">
           <editableCell
@@ -558,12 +580,14 @@
         align="center"
         prop="packingFee"
         show-overflow-tooltip
+        :key="columns[17].key" v-if="columns[17].visible"
       />
       <el-table-column
         label="打包方式"
         align="center"
         prop="packingMethodPicUrl"
         width="110"
+        :key="columns[18].key" v-if="columns[18].visible"
       >
         <template slot-scope="scope">
           <el-image
@@ -578,8 +602,12 @@
         align="center"
         prop="countryCode"
         show-overflow-tooltip
+        :key="columns[19].key" v-if="columns[19].visible"
       />
-      <el-table-column label="税费" align="center" prop="tax" width="180">
+      <el-table-column label="税费" align="center" prop="tax"
+                       width="180"
+                       :key="columns[20].key" v-if="columns[20].visible"
+      >
         <template slot-scope="scope">
           <editableCell
             :inputValue="scope.row.tax"
@@ -601,6 +629,7 @@
         width="160"
         prop="shippingChannel"
         show-overflow-tooltip
+        :key="columns[21].key" v-if="columns[21].visible"
       >
         <template slot-scope="scope">
           <span>{{ scope.row.shippingChannel }}</span>
@@ -613,6 +642,7 @@
         width="160"
         prop="shipTplName"
         show-overflow-tooltip
+        :key="columns[22].key" v-if="columns[22].visible"
       >
       </el-table-column>
       <el-table-column
@@ -620,6 +650,7 @@
         align="center"
         prop="shippingFee"
         width="220"
+        :key="columns[23].key" v-if="columns[23].visible"
       >
         <template slot-scope="scope">
           <!-- <p>{{ scope.row.shippingFee }}</p> -->
@@ -647,12 +678,14 @@
         align="center"
         prop="totalFee"
         show-overflow-tooltip
+        :key="columns[24].key" v-if="columns[24].visible"
       />
       <el-table-column
         label="1688链接"
         align="center"
         prop="productUrl1688"
         width="160"
+        :key="columns[25].key" v-if="columns[25].visible"
       >
         <template slot-scope="scope">
           <el-link
@@ -672,6 +705,7 @@
         align="center"
         prop="quotationBy"
         show-overflow-tooltip
+        :key="columns[26].key" v-if="columns[26].visible"
       />
       <el-table-column
         label="创建人/创建时间"
@@ -679,6 +713,7 @@
         prop="createBy"
         width="160"
         show-overflow-tooltip
+        :key="columns[27].key" v-if="columns[27].visible"
       >
         <template slot-scope="scope">
           <span>{{ scope.row.createBy }}</span
@@ -692,6 +727,7 @@
         prop="modifyBy"
         width="160"
         show-overflow-tooltip
+        :key="columns[28].key" v-if="columns[28].visible"
       >
         <template slot-scope="scope">
           <span>{{ scope.row.modifyBy }}</span
@@ -705,6 +741,7 @@
         prop="note"
         width="150"
         show-overflow-tooltip
+        :key="columns[29].key" v-if="columns[29].visible"
       />
 
       <el-table-column
@@ -1003,6 +1040,38 @@ export default {
         "8%"
       ],
       locationTypeOptions:[],// location 海外仓/国内仓
+      columns:[
+        { key: 0, label: `报价编号`, visible: true },
+        { key: 1, label: `Location`, visible: true },
+        { key: 2, label: `款式`, visible: true },
+        { key: 3, label: `客户`, visible: true },
+        { key: 4, label: `产品图片`, visible: true },
+        { key: 5, label: `平台SKU`, visible: true },
+        { key: 6, label: `产品中文名`, visible: true },
+        { key: 7, label: `产品英文名`, visible: true },
+        { key: 8, label: `币种`, visible: true },
+        { key: 9, label: `产品属性/尺寸`, visible: true },
+        { key: 10, label: `数量`, visible: true },
+        { key: 11, label: `抛重/最终(kg)`, visible: true },
+        { key: 12, label: `重量/最终(kg)`, visible: true },
+        { key: 13, label: `定制费`, visible: true },
+        { key: 14, label: `产品费`, visible: true },
+        { key: 15, label: `操作费`, visible: true },
+        { key: 16, label: `续件费`, visible: true },
+        { key: 17, label: `打包费`, visible: true },
+        { key: 18, label: `打包方式`, visible: true },
+        { key: 19, label: `国家`, visible: true },
+        { key: 20, label: `税费`, visible: true },
+        { key: 21, label: `发货渠道`, visible: true },
+        { key: 22, label: `运费模板`, visible: true },
+        { key: 23, label: `运费`, visible: true },
+        { key: 24, label: `总费用`, visible: true },
+        { key: 25, label: `1688链接`, visible: true },
+        { key: 26, label: `报价员`, visible: true },
+        { key: 27, label: `创建人/创建时间`, visible: true },
+        { key: 28, label: `修改人/修改时间`, visible: true },
+        { key: 29, label: `报价备注`, visible: true },
+      ], // 表头
     };
   },
   mounted() {
@@ -1019,6 +1088,20 @@ export default {
     this.getProAttribute();
     this.getShipMethodOptions();
     this.getDictData();
+    // 表格列的显隐控制根据缓存进行调整
+    let tableColumns = localStorage.getItem("fiexePriceColumns");
+    if (tableColumns) {
+      let columnsBylocal = JSON.parse(tableColumns);
+      const routName = this.$route.name;
+      if(columnsBylocal[routName]){
+        this.columns = columnsBylocal[routName];
+        this.$nextTick(()=>{
+          this.resetPageHeight();
+        })
+      }
+
+    }
+
   },
   activated() {
     this.handleQuery();
@@ -2496,6 +2579,11 @@ export default {
         this.locationTypeOptions = res.data;
       });
     },
+    rightBarChangeById(){
+      this.$nextTick(()=>{
+        this.$refs.table.doLayout()
+      })
+    }
   }
 };
 </script>
