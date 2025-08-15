@@ -1016,7 +1016,8 @@ export default {
         "selection1",
         "operateCost",
         "stepCost",
-        "czlist"
+        "czlist",
+        'internalNote'
       ], // 合并单元格列
       mergeColumnsQuality: [
         "volume",

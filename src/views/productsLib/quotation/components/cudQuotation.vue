@@ -987,7 +987,7 @@ import {
 import { listDistinctCode } from "@/api/system/customer";
 import channelSelector from "@/views/productsLib/quotation/components/ChannelSelector.vue";
 export default {
-  name: "cudQuotation",
+  name: "CudQuotation",
   components: { imgUpload, channelSelector, imgUpload2 },
   data() {
     return {
