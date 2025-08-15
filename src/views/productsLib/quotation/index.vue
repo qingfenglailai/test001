@@ -771,6 +771,14 @@
         show-overflow-tooltip
         :key="columns[29].key" v-if="columns[29].visible"
       />
+      <el-table-column
+        label="内部备注"
+        align="center"
+        prop="internalNote"
+        width="150"
+        show-overflow-tooltip
+        :key="columns[30].key" v-if="columns[30].visible"
+      />
 
       <el-table-column
         fixed="right"
@@ -909,7 +917,7 @@ import {
   getDayTime,
   getPackMethodImg
 } from "@/api/productLib/testindex";
-import { curry } from "lodash";
+
 export default {
   name: "Quotation",
   computed: {
@@ -1103,6 +1111,7 @@ export default {
         { key: 27, label: `创建人/创建时间`, visible: true },
         { key: 28, label: `修改人/修改时间`, visible: true },
         { key: 29, label: `报价备注`, visible: true },
+        { key: 30, label: `内部备注`, visible: true },
       ], // 表头
     };
   },
@@ -1126,6 +1135,21 @@ export default {
       let columnsBylocal = JSON.parse(tableColumns);
       const routName = this.$route.name;
       if(columnsBylocal[routName]){
+        // 比对两个columns，解决新增列
+       for(let i = 0; i < this.columns.length; i++){
+         let obj = this.columns[i];
+         let isFlg = false;
+         for(let j = 0; j < columnsBylocal[routName].length; j++){
+           let ob2 = columnsBylocal[routName][j];
+           if(obj.key === ob2.key){
+             isFlg = true;
+             break;
+           }
+         }
+         if(!isFlg){
+           columnsBylocal[routName].push(obj);
+         }
+       }
         this.columns = columnsBylocal[routName];
         this.$nextTick(()=>{
           this.resetPageHeight();

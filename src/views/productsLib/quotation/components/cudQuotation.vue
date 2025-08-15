@@ -914,13 +914,13 @@
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item label="采购备注">
+              <el-form-item label="内部备注">
                 <el-input
-                  v-model="formData.cgNote"
+                  v-model="formData.internalNote"
                   type="textarea"
                   :rows="5"
                   class="edpwidth"
-                  placeholder="请输入采购备注"
+                  placeholder="请输入内部备注"
                   :readonly="isDisabled"
                   clearable
                 ></el-input>
@@ -1066,7 +1066,7 @@ export default {
         countryCode: [], // 报价国家
         bjyf: [], // 报价运费
         note: "", //报价备注
-        cgNote: "", //采购备注
+        internalNote: "", //采购备注
         exchangeRate: "", // 汇率
         exchangeRMBRate:'', // 人民币汇率
       },
@@ -1439,11 +1439,29 @@ export default {
     },
 
     // Location 切换
-    handleChangeLocation(val) {
+    async handleChangeLocation(val) {
       if(val === "US"){
         this.calcStepCost();
       }
+      // 切换location 重新计算重量/ 抛重 附加中
+      if(this.formData.packageWeight){
+       await getFinallCecal({
+          location: this.formData.location,
+          weight: this.formData.packageWeight,
+        }).then(res=>{
+          this.formData['packageFinalWeight'] = res.data || 0;
+        })
+      }
+      if(this.formData.volumeWeight){
+       await getFinallCecal({
+          location: this.formData.location,
+          weight: this.formData.volumeWeight,
+        }).then(res=>{
+          this.formData['volumeFinalWeight'] = res.data || 0;
+        })
+      }
       this.handleCalcShippingFee();
+
       // if (val === "CN") {
       //   this.formData.operateCost = "";
       //   // 国内默认初始化
@@ -1835,8 +1853,8 @@ export default {
                      if(batch.quantity === item.qty){
                        batch.declaredPrice = item.price;
                        if(this.formData.exchangeRate){
-                         // 处理税费 税费=对应数量的申报价*税率/汇率(不用除100)
-                         batch.tax = ((batch.declaredPrice * (objB.taxRate / 100)) / this.formData.exchangeRate).myToFixed(2)
+                         // 处理税费 税费=对应数量的申报价*税率/汇率(不用除100) 是否需要税费，否直接置为0
+                         batch.tax = this.formData.taxesRequired? ((batch.declaredPrice * (objB.taxRate / 100)) / this.formData.exchangeRate).myToFixed(2) : 0;
                          // //运费 = 对应数量的商品的运费模板预估运费*（1+运费利润率 %）/汇率
                          // batch.shippingFee = ((batch.shippingFee * (1 + this.formData.shippingFeeProfitRate / 100)) / this.formData.exchangeRate).myToFixed(2);
                          // // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费
