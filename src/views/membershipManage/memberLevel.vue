@@ -68,8 +68,8 @@
             <div v-else class="upgrade-condition">
               <span>月消费金额</span>
               <el-input
-                v-if="isEditing"
-                v-model.number="scope.row.monthAmountMax"
+                v-if="isEditing && scope.row.levelCode !== 'LV0'"
+                v-model.number="scope.row.monthAmountMin"
                 @blur="validateAmount(scope.$index)"
                 @input="onAmountInput(scope.$index, $event)"
                 size="mini"
@@ -77,7 +77,8 @@
                 type="number"
                 step="0.1"
               />
-              <span v-else>{{ scope.row.monthAmountMax }}</span>
+              <span v-else-if="scope.row.levelCode === 'LV0'">小于 {{ scope.row.monthAmountMax }} </span>
+              <span v-else>{{ scope.row.monthAmountMin }}</span>
               <span>w美元</span>
             </div>
           </template>

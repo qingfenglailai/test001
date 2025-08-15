@@ -145,8 +145,9 @@
             </div>
           </div>
         </el-form-item>
-        <el-form-item label="有效期：" prop="validityMonth">
-          <el-select v-model="cashRebateForm.validityMonth" placeholder="请选择有效期" class="width100">
+        <el-form-item label="积分有效期：" prop="validityMonth">
+          <span>发放 </span>
+          <el-select v-model="cashRebateForm.validityMonth" placeholder="请选择有效期">
             <el-option
               v-for="item in validityMonthOptions"
               :key="item.value"
@@ -154,6 +155,7 @@
               :value="item.value">
             </el-option>
           </el-select>
+          <span> 后到期</span>
         </el-form-item>
       </el-form>
       <div slot="footer">
