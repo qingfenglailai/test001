@@ -652,6 +652,22 @@
                 </el-input>
               </el-form-item>
             </el-col>
+            <!-- 定制费 -->
+            <el-col :span="24">
+              <el-form-item label="定制费" class="cpbox-flex-grid">
+                <el-input
+                  v-model="formData.customizeFee"
+                  size="small"
+                  type="number"
+                  placeholder="请输入定制费"
+                  clearable
+                  title=""
+                  class="edpwidth"
+                  :readonly="isDisabled"
+                >
+                </el-input>
+              </el-form-item>
+            </el-col>
             <!--操作费-->
             <el-col :span="24" v-if="formData.location !== 'CN'">
               <el-form-item label="操作费" prop="operateCost">
@@ -1041,6 +1057,7 @@ export default {
           {qus: 1, cost: ''}
         ], // 报价产品费
         packingFee: "", // 报价打包费
+        customizeFee: 0, // 报价定制费
         operateCost: "", // 报价操作费
         stepCosts: [
           {qus: 1, cost: ''}
@@ -1864,11 +1881,11 @@ export default {
             batch.shippingFeeOriginal = (shippingFeeOriginal * 1).myToFixed(2);
             batch.shippingChannel = row.shippingChannel;
             batch.shippingFee = 0;
-            // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费
+            // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费
             // 获取当前数量下的产品费， 续件费
              const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
              const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
-             const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+             const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
             batch.totalFee = totalFinallNum.myToFixed(2);
           })
           console.log('当前模板不可达');
@@ -1898,11 +1915,11 @@ export default {
             //运费 = 对应数量的商品的运费模板预估运费*（1 + 运费利润率 %）/ 汇率
             batch.shippingFee = (((result[batch.quantity].fee * 1) * (1 + Number(this.formData.shippingFeeProfitRate) / 100)) / (result[batch.quantity].exchangeRate)).myToFixed(2);
 
-            // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费
+            // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费
             // 获取当前数量下的产品费， 续件费
             const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
             const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
-            const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+            const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
             batch.totalFee = totalFinallNum.myToFixed(2);
 
           })
@@ -1956,11 +1973,11 @@ export default {
                   //运费 = 对应数量的商品的运费模板预估运费*（1 + 运费利润率 %）/ 汇率
                   batch.shippingFee = (((qutObj[batch.quantity].fee * 1) * (1 + Number(this.formData.shippingFeeProfitRate) / 100)) / (qutObj[batch.quantity].exchangeRate)).myToFixed(2);
 
-                  // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费
+                  // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费
                   // 获取当前数量下的产品费， 续件费
                   const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
                   const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
-                  const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+                  const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
                   batch.totalFee = totalFinallNum.myToFixed(2);
 
                 })
