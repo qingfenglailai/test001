@@ -8,6 +8,9 @@
         v-model="inputValue2"
         :size="size"
         :type="type"
+        :min="type === 'number' ? minNumber : undefined"
+        :max="type === 'number' ? maxNumber : undefined"
+        :step="type === 'number' ? step : undefined"
         :readonly="readonly"
         :disabled="disabled"
         :autosize="autosize"
@@ -23,7 +26,7 @@
       <el-select
         ref="inputRef"
         v-model="inputValue2"
-        v-if="editable"
+        v-if="editable && hasEditPermission"
         placeholder="请选择"
         :disabled="disabled"
         clearable
@@ -32,7 +35,7 @@
         :filterable="isFilterable"
         :size="size"
         @change="handleChangeBySelect"
-
+        @visible-change="handleVisibleChange"
       >
         <el-option
           v-for="item in optionData"
@@ -43,7 +46,10 @@
       </el-select>
     </div>
 
-    <span v-if="!editable || readonly" class="cellspan-p display-inline-block" @dblclick="!readonly && handleDbClick()">{{ inputValue2  }}</span>
+    <span v-if="!editable || readonly" class="cellspan-p display-inline-block"
+          @dblclick="!readonly && hasEditPermission && handleDbClick()">
+              {{ formatSpanValue(inputValue2) }}
+    </span>
     <div v-if="isEditButton && editable" style="margin-left: 5px;">
       <i class="el-icon-success" style="color: #67C23A;" @click.stop="handleSubConfirm"></i>
       <i class="el-icon-error" style="color: #909399;" @click.stop="handleSubCancel"></i>
@@ -52,7 +58,8 @@
 </template>
 
 <script>
-
+import {moneyFilters } from '@/utils/formatMoney'
+import store from '@/store'
 export default {
   name: "EditableCell",
   props:{
@@ -75,6 +82,12 @@ export default {
     type:{
       type: String,
       default: 'text'
+    },
+    minNumber: Number,
+    maxNumber: Number,
+    step: {
+      type: [String, Number],
+      default: 0.1
     },
     autosize:{
       type: [Object, Boolean],
@@ -132,9 +145,61 @@ export default {
     isClear:{
       type: Boolean,
       default: false
+    },
+    // 是否开启下拉不改值失 焦问题
+    isSelectBlur:{
+      type: Boolean,
+      default: false
+    },
+    // 权限标识
+    permission: {
+      type: [String, Array],
+      default: ()=> null
+    },
+    // 是否开启 span 格式化
+    isFormat:{
+      type: Boolean,
+      default: false
+    },
+    // 格式化类型，目前是用了的金额: money，后续可以再加
+    formatType:{
+      type: String,
+      default: ''
+    },
+    // 金额类型
+    moneyType: {
+      type: String,
+      default: 'money'
+    },
+    // 小数位数 = 金额
+    pointObject:{
+      type: Object,
+      default: ()=>{
+        return {
+          isSet: false, // 是否设置
+          pointLength: 2, // 小数位数,
+          isPlenBySelf: false, // 是否自定义小数位数
+        }
+      }
     }
   },
 
+  computed: {
+    // 检查是否有编辑权限
+    hasEditPermission() {
+      if (!this.permission) return true;
+      const permissions = this.getPermissions();
+      // 如果 permissions 权限信息是 字符串的'*:*:*' 或者 数组类型中包含'*:*:*' 默认返回true
+      const isfirsPreList = Array.isArray(permissions) ? permissions : [permissions];
+      for(let i = 0; i < isfirsPreList.length; i++){
+        if(isfirsPreList[i] === '*:*:*'){
+          return true;
+        }
+      }
+      const requiredPermissions = Array.isArray(this.permission) ? this.permission : [this.permission]
+      return requiredPermissions.some(perm => permissions.includes(perm))
+    },
+  },
   watch:{
     inputValue:{
       handler(ne, oe){
@@ -162,13 +227,56 @@ export default {
   },
   data(){
     return {
+      isPointLength: true,
       editable: false, // 是否可编辑
       inputValue2: '',
       oldResult: null,
+      initialValue: '', // 下拉框打开时的初始值
     }
   },
-
   methods:{
+    // 格式化展示 span内容
+    formatSpanValue(val){
+      if(!this.isFormat){
+        return  val
+      }
+      // 格式方式为金额 默认基础格式
+      if(this.formatType === 'money'){
+        if(this.pointObject.isSet){
+          const forms = JSON.parse(JSON.stringify(this.pointObject));
+          if(forms.isPlenBySelf){
+            const nums = this.formatNumber(val);
+            forms.pointLength = nums;
+          }
+          return  moneyFilters[this.moneyType](val, forms.pointLength)
+        }else {
+          return  moneyFilters[this.moneyType](val)
+        }
+      }
+      if(this.formatType === 'number'){
+        if(this.pointObject.isSet){
+          const forms = JSON.parse(JSON.stringify(this.pointObject));
+          if(forms.isPlenBySelf){
+            const nums = this.formatNumber(val);
+            forms.pointLength = nums;
+          }
+          return  moneyFilters['numbers'](val, forms.pointLength)
+        }else {
+          return  moneyFilters['numbers'](val)
+        }
+      }
+    },
+// 获取小数点位数
+    formatNumber(num) {
+      const decimalPlaces = (num.toString().split(".")[1] || "").length;
+      return decimalPlaces;
+    },
+
+    // 获取当前客户权限
+    getPermissions(){
+     return store.state.user.permissions || ['*:*:*'];
+    },
+
     handleDbClick(){
       this.editable = true;
       let _this = this;
@@ -208,7 +316,11 @@ export default {
       })
 
     },
-    handleBlur(){
+    handleBlur(event){
+      // 失焦时进行最终验证和修正
+      if (this.type === 'number') {
+        this.validateAndCorrectValue(event.target.value)
+      }
       // 当出现isEditButton = true 时 由按钮关闭
       if(!this.isEditButton){
         this.editable = false;
@@ -217,7 +329,6 @@ export default {
         this.inputValue2 = this.defaultTxt;
 
       }
-
       // this.inputValue = this.inputValue2;
       this.$emit('hdBlur', this.inputValue2);
       // let rowInfoObj = this.rowItemObj;
@@ -227,6 +338,7 @@ export default {
     // 下拉失焦
     handleBlurBySelect(){
       // 当出现isEditButton = true 时 由按钮关闭
+
       if(!this.isEditButton){
         this.editable = false;
       }
@@ -236,15 +348,62 @@ export default {
       }
     },
     // input输入事件
-    handleInput(){
+    handleInput(value){
       // this.$emit('hdInput', this.inputValue2);
+      // 对于数字类型，实时验证
+      if (this.type === 'number') {
+        this.validateNumberRange(value)
+      }
+
       this.$emit('hdInput', {
         value: this.inputValue2,
         item: this.oldResult
       });
     },
+    validateNumberRange(value) {
+      const numValue = parseFloat(value)
+
+      if (isNaN(numValue)) return
+
+      // 检查范围但不立即修正，只给出提示
+      if (this.minNumber !== undefined && numValue < this.minNumber) {
+        this.$message.warning(`输入值不能小于 ${this.minNumber}`)
+      }
+
+      if (this.maxNumber !== undefined && numValue > this.maxNumber) {
+        this.$message.warning(`输入值不能大于 ${this.maxNumber}`)
+      }
+    },
+
+    validateAndCorrectValue(value) {
+      const numValue = parseFloat(value)
+
+      if (isNaN(numValue)) return
+
+      let correctedValue = numValue
+      let hasChanged = false
+
+      // 修正超出范围的值
+      if (this.minNumber !== undefined && numValue < this.minNumber) {
+        correctedValue = this.minNumber
+        hasChanged = true
+      }
+
+      if (this.maxNumber !== undefined && numValue > this.maxNumber) {
+        correctedValue = this.maxNumber
+        hasChanged = true
+      }
+      // 如果值被修正，更新输入框
+      if (hasChanged) {
+        this.inputValue2 = correctedValue + '';
+      }
+    },
     // input change事件
-    handleChange(){
+    handleChange(value){
+      if (this.type === 'number') {
+        this.validateNumberRange(value)
+      }
+
       this.$emit('hdChange', this.inputValue2);
     },
     // 下拉change
@@ -267,10 +426,23 @@ export default {
     handleClear(){
       this.$emit('handleClear')
     },
+    // 处理下拉勾选不改变值 失焦问题
+    handleVisibleChange(visible){
+      if(!this.isSelectBlur){
+        return
+      }
+      if (visible) {
+        // 下拉框打开时记录初始值
+        this.initialValue = this.inputValue2;
+      } else {
+        // 下拉框关闭时处理
+        if (this.inputValue2 === this.initialValue) {
+          this.handleBlurBySelect();
+        }
+      }
+    },
   },
-  mounted() {
 
-  }
 };
 </script>
 
@@ -281,5 +453,6 @@ export default {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  vertical-align: middle;
 }
 </style>

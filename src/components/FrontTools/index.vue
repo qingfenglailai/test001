@@ -102,6 +102,7 @@
 </div>
 </template>
 <script>
+import {getCountryPartition} from "@/api/product/country";
 import excelTo1688 from "@/components/FrontTools/excelFiles/excelTo1688.vue";
 const ExcelJS = require('exceljs');
 export default {
@@ -367,6 +368,11 @@ export default {
           width: 14
         },
         {
+          header: "操作费",
+          key: "processing_fee",
+          width: 14
+        },
+        {
           header: "续件费",
           key: "renewal_fee",
           width: 14
@@ -392,6 +398,7 @@ export default {
           width: 14
         }
       ];
+      const contryASC = getCountryPartition();
       data.forEach((e)=>{
         e.USD = '';
         e.YB = '';
@@ -430,13 +437,24 @@ export default {
 
         // 国家有UK的自动替换成GB 国家是AU1、AU2、AU3、AU4的，统一设置为国家为AU,邮编为对应的AU1、AU2、AU3、AU4
         if(row.shipping_country && typeof row.shipping_country === 'string'){
+          if(row.shipping_country.indexOf('-') != -1){
+            row.shipping_country = row.shipping_country.replace('-', '');
+          }
           if( row.shipping_country.indexOf('UK') != -1){
           row.shipping_country = 'GB';
           }
-          if(['AU1','AU2','AU3','AU4'].includes(row.shipping_country)){
-            row.YB = row.shipping_country;
-            row.shipping_country = 'AU';
-          }
+
+          Object.keys(contryASC).forEach((e)=>{
+            if(row.shipping_country.includes(e)){
+              if(row.shipping_country){
+                const flag =  /\d/.test(row.shipping_country);
+                if(flag){
+                  row.YB = row.shipping_country;
+                }
+              }
+                row.shipping_country = e;
+            }
+          })
 
         }
 

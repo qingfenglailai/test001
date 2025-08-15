@@ -37,7 +37,6 @@
           icon="el-icon-plus"
           size="mini"
           @click="handleAdd"
-          v-hasPermi="['system:ca te:add']"
           >新增</el-button
         >
       </el-col>
@@ -85,7 +84,6 @@
             type="text"
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
-            v-hasPermi="['system:cate:edit']"
             >修改</el-button
           >
         </template>
@@ -266,7 +264,7 @@ export default {
         var rl = response.data.rule.split(',')
         rl.forEach(el => {
           if (el!=null && el!='') {
-            this.dynamicTags.push(el)            
+            this.dynamicTags.push(el)
           }
         });
         this.open = true;

@@ -304,7 +304,7 @@
                   :disabled="isDisabled"
                   @change="handleImgChange($event, 'images')"
                 ></imgUpload>
-                <el-button type="text" @click="uploadByURL('images')" v-if="!isDisabled"
+                <el-button type="text" @click="uploadByURL('images')" v-if="!isDisabled && formData.images.length < 10"
                   >使用URL地址上传</el-button
                 >
                 <span class="imgtipbox" v-if="!isDisabled"
@@ -321,7 +321,7 @@
                   :disabled="isDisabled"
                   @change="handleImgChange($event, 'sizeImgUrls')"
                 ></imgUpload2>
-                <el-button type="text" @click="uploadByURL('sizeImgUrls')" v-if="!isDisabled"
+                <el-button type="text" @click="uploadByURL('sizeImgUrls')" v-if="!isDisabled && formData.sizeImgUrls.length < 5"
                   >使用URL地址上传</el-button
                 >
                 <span class="imgtipbox" v-if="!isDisabled"
@@ -374,6 +374,7 @@
                     type="number"
                     placeholder="长"
                     clearable
+                    title=""
                     :readonly="isDisabled"
                   />
                 </el-form-item>
@@ -384,6 +385,7 @@
                     type="number"
                     placeholder="宽"
                     clearable
+                    title=""
                     :readonly="isDisabled"
                   />
                 </el-form-item>
@@ -394,6 +396,7 @@
                     size="small"
                     placeholder="高"
                     clearable
+                    title=""
                     :readonly="isDisabled"
                   />
                 </el-form-item>
@@ -483,6 +486,7 @@
                   type="number"
                   placeholder="请输入重量"
                   clearable
+                  title=""
                   class="width80"
                   :readonly="isDisabled"
                   @blur="handleGetFinalFee(formData.packageWeight, 'packageFinalWeight')"
@@ -501,6 +505,7 @@
                   placeholder="请输入抛重"
                   clearable
                   class="width80"
+                  title=""
                   :readonly="isDisabled"
                   @blur="handleGetFinalFee(formData.volumeWeight, 'volumeFinalWeight')"
                 />
@@ -537,6 +542,7 @@
                     type="number"
                     placeholder="请输入采购价"
                     clearable
+                    title=""
                     :readonly="isDisabled"
                     style="width: 260px"
                     @change="calcChange($event, 'productPrice')"
@@ -547,7 +553,7 @@
               </div>
             </el-col>
             <el-col :span="24">
-              <div class="colbox-item">
+<!--              <div class="colbox-item"  style="width: 260px">-->
                 <el-form-item label="国内运费" prop="domesticShippingCosts">
                   <el-input
                     v-model="formData.domesticShippingCosts"
@@ -555,24 +561,16 @@
                     size="small"
                     placeholder="请输入国内运费"
                     clearable
+                    title=""
                     :readonly="isDisabled"
-                    style="width: 260px"
+                    class="edpwidth"
                     @change="calcChange($event, 'domesticShippingCosts')"
                   >
                     <template slot="append">RMB</template>
                   </el-input>
+                  <span style="margin-left: 10px;">起批数量：{{ formData.minOrderQuantity || 1 }}</span>
                 </el-form-item>
-                <el-form-item label="起批数量" prop="minOrderQuantity">
-                  <el-input-number
-                    v-model="formData.minOrderQuantity"
-                    size="small"
-                    controls-position="right"
-                    :min="0"
-                    :disabled="isDisabled"
-                    style="width: 260px"
-                  ></el-input-number>
-                </el-form-item>
-              </div>
+<!--              </div>-->
             </el-col>
             <el-col :span="24">
               <el-form-item label="产品利润率" prop="productFeeProfitRate">
@@ -582,6 +580,7 @@
                   type="number"
                   placeholder="请输入国内运费"
                   clearable
+                  title=""
                   class="edpwidth"
                   :readonly="isDisabled"
                   @change="calcChange($event, 'productFeeProfitRate')"
@@ -617,6 +616,7 @@
                       v-model="item.cost"
                       size="small"
                       type="number"
+                      title=""
                       style="width: 100%"
                       clearable
                       :readonly="isDisabled"
@@ -645,6 +645,7 @@
                   type="number"
                   placeholder="请输入打包费"
                   clearable
+                  title=""
                   class="edpwidth"
                   :readonly="isDisabled"
                 >
@@ -658,6 +659,7 @@
                   v-model="formData.operateCost"
                   type="number"
                   size="small"
+                  title=""
                   placeholder="请输入操作费"
                   clearable
                   class="edpwidth"
@@ -681,6 +683,7 @@
                       type="number"
                       placeholder="请输入续件费"
                       clearable
+                      title=""
                       :readonly="isDisabled"
                       style="width: 100%"
                     >
@@ -708,6 +711,7 @@
                   type="number"
                   placeholder="请输入运费利润率"
                   clearable
+                  title=""
                   class="edpwidth"
                   :readonly="isDisabled"
                 >
@@ -1095,6 +1099,7 @@ export default {
     } else {
       this.isEdit = false;
     }
+    this.getBusinesOptions();
     this.getMerchantOptions();
     this.getDictData();
     this.getShipMethodOptions();
@@ -1423,11 +1428,23 @@ export default {
       return row.isTitle ? "table-title-row" : "";
     },
     // 依据客户代码获取客户币种，获取是否成交与否，该客户的最大的款式代号，客户的操作费 isDetail = true 详情时只获取部分数据
+    // 获取业务开发人员list
+    getBusinesOptions(){
+      getCustomerByCodeApi({ cusCode: '' }).then(res=>{
+        this.businessOptions = res.data.businessMans;
+      })
+    },
     changeCusCode(cusCodes, isDetail) {
       if (cusCodes) {
         getCustomerByCodeApi({ cusCode: cusCodes }).then(res => {
           !isDetail && (this.formData.busUserId = "");
-          this.businessOptions = res.data.businessMans;
+          // this.businessOptions = res.data.businessMans;
+          // 修改后默认自动填充第一个
+          if(res.data.businessMans.length > 0){
+            !isDetail && (this.formData.busUserId = res.data.businessMans[0].userId);
+          }
+
+
           this.filled = res.data.filled; // 已成交未成交
           this.formData.currency = res.data.currency; // 客户默认币种
           this.formData.exchangeRate = res.data.exchangeRate; // 客户初始汇率
@@ -1462,6 +1479,7 @@ export default {
     // 清空客户，清空成交状态
     clearCusCode() {
       this.filled = "";
+      this.formData.busUserId = '';
     },
     // 获取商户列表和币种列表
     getMerchantOptions() {
@@ -1545,7 +1563,7 @@ export default {
     // 详情1688链接获取数据
     analyze1688ByDetail(url) {
       if (!url) {
-        return this.$message.warning("链接为空，无法解析");
+       return;
       }
       analysisUrl({ url: url })
         .then(res => {
@@ -1814,11 +1832,11 @@ export default {
         const costItemList = this.costListByCountryWeight[row.countryCode] || [];
         let tplId = '';
         let isExit = false; // 如果勾选模板是不可达的运费默认 0 直接
-        let shipFeeCalc = 0; // 获取试算运费
+        let shippingFeeOriginal = 0; // 获取试算运费
         costItemList.forEach((e)=>{
           if(e.smCode === val){
             tplId = e.tplId;
-            shipFeeCalc = e.fee || 0;
+            shippingFeeOriginal = e.fee || 0;
             if(e.canReach){
               isExit = true;
             }
@@ -1827,7 +1845,8 @@ export default {
         if(!isExit){
           row.batches.forEach(batch=>{
             batch.shipTplId = tplId;
-            batch.shipFeeCalc = (shipFeeCalc * 1).myToFixed(2);
+            batch.shippingFeeExchangeRate = this.formData.exchangeRMBRate || 0; // 汇率
+            batch.shippingFeeOriginal = (shippingFeeOriginal * 1).myToFixed(2);
             batch.shippingChannel = row.shippingChannel;
             batch.shippingFee = 0;
             // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费
@@ -1858,7 +1877,8 @@ export default {
           const result = res.data;
           row.batches.forEach(batch=>{
             batch.shipTplId = tplId;
-            batch.shipFeeCalc = (shipFeeCalc * 1).myToFixed(2);
+            batch.shippingFeeExchangeRate = result[batch.quantity].exchangeRate; // 汇率
+            batch.shippingFeeOriginal = (shippingFeeOriginal * 1).myToFixed(2);
             batch.shippingChannel = row.shippingChannel;
             //运费 = 对应数量的商品的运费模板预估运费*（1 + 运费利润率 %）/ 汇率
             batch.shippingFee = (((result[batch.quantity].fee * 1) * (1 + Number(this.formData.shippingFeeProfitRate) / 100)) / (result[batch.quantity].exchangeRate)).myToFixed(2);

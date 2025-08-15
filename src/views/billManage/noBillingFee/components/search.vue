@@ -64,7 +64,7 @@
       <el-form-item label="创建人">
         <el-select
           size="small"
-          v-model="searchParams.createBy"
+          v-model="searchParams.createBys"
           filterable
           class="inpsele-search-width"
           collapse-tags
@@ -113,7 +113,7 @@ export default {
         dtEnd: "",
         dtBegin: "",
         newOrderNoExist: null,
-        createBy:"",
+        createBys:"",
       },
       costTypeOptions: [
         {

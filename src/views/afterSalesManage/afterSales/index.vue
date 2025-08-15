@@ -346,10 +346,8 @@
                 marginBottom: '4px'
               }"
             >
-              <!-- {{
-                getDictLabel(row.type, typeOptions, "dictValue", "dictLabel")
-              }} -->
              <span v-if="row.typeSec && row.typeSec === 'Redo_Replace_Track'">只替换单号</span>
+             <span v-else-if="row.typeSec && row.typeSec === 'Redo_Express_Forward'">快递转发</span>
              <span v-else>
               {{
                 getDictLabel(row.type, typeOptions, "dictValue", "dictLabel")
@@ -1281,7 +1279,7 @@
         <!-- 产品信息 -->
         <div
           class="proInfoCon"
-          v-show="addBaseForm.type !== 'Redo' && addBaseForm.type !== 'Redo_Replace_Track' && addBaseForm.type !== 'Resend'"
+          v-show="addBaseForm.type !== 'Redo' && addBaseForm.type !== 'Redo_Replace_Track' && addBaseForm.type !== 'Redo_Express_Forward' && addBaseForm.type !== 'Resend'"
         >
           <p class="dividerTitClass">
             <span class="blueIcon"></span>
@@ -1373,7 +1371,7 @@
           </el-table>
         </div>
         <!-- 订单信息变更 -->
-        <div v-show="addBaseForm.type == 'Redo' || addBaseForm.type == 'Redo_Replace_Track'">
+        <div v-show="addBaseForm.type == 'Redo' || addBaseForm.type == 'Redo_Replace_Track' || addBaseForm.type == 'Redo_Express_Forward'">
           <p class="dividerTitClass">
             <span class="blueIcon"></span>
             产品信息
@@ -1446,7 +1444,7 @@
             </el-table> -->
             <p
               style="display: flex; align-items: center; margin: 20px 0 30px 0"
-              v-show="addBaseForm.type == 'Redo' || addBaseForm.type == 'Redo_Replace_Track'"
+              v-show="addBaseForm.type == 'Redo' || addBaseForm.type == 'Redo_Replace_Track' || addBaseForm.type == 'Redo_Express_Forward'"
             >
               <span style="width: 60px; margin-right: 10px">地址信息</span>
               <el-input
@@ -1462,7 +1460,7 @@
             </p>
             <p
               style="display: flex; align-items: center; margin: 20px 0 30px 0"
-              v-show="addBaseForm.type == 'Redo' || addBaseForm.type == 'Redo_Replace_Track'"
+              v-show="addBaseForm.type == 'Redo' || addBaseForm.type == 'Redo_Replace_Track' || addBaseForm.type == 'Redo_Express_Forward'"
             >
               <span style="width: 60px; margin-right: 10px">渠道提示</span>
               <el-input
@@ -3012,6 +3010,9 @@ export default {
         if(res.data.typeSec && res.data.typeSec === 'Redo_Replace_Track'){
           this.addBaseForm.type = 'Redo_Replace_Track'
         }
+        if(res.data.typeSec && res.data.typeSec === 'Redo_Express_Forward'){
+          this.addBaseForm.type = 'Redo_Express_Forward'
+        }
         this.addBaseForm.items = res.data.orderAfterSaleItemDTOS;
         this.updateProTableData = res.data.orderAfterSaleItemDTOS;
         this.operationLogList = res.data.orderAfterSaleLogDTOS;
@@ -3326,7 +3327,7 @@ export default {
     creatAfterSales(formName, funcName) {
       this.$refs[formName].validate(valid => {
         if (valid) {
-          if (this.addBaseForm.type == "Redo" || this.addBaseForm.type == "Redo_Replace_Track") {
+          if (this.addBaseForm.type == "Redo" || this.addBaseForm.type == "Redo_Replace_Track" || this.addBaseForm.type == "Redo_Express_Forward") {
             this.addBaseForm.items = this.updateProTableData;
           }
           this.addBaseForm.items.map(item => {
@@ -3584,6 +3585,9 @@ export default {
         case "Redo":
           if (typeSec === "Redo_Replace_Track") {
             return "#e7b4ff";
+          }
+          if (typeSec === "Redo_Express_Forward") {
+            return "#FFB5B3";
           }
           return "#ace2c5";
         case "FreeResend":

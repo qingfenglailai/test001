@@ -216,6 +216,7 @@
           type="primary"
           plain
           size="mini"
+          v-hasPermi="['quotation:manage:add']"
           @click="handleTableOperate('add','')"
           >新增报价单</el-button
         >
@@ -224,6 +225,7 @@
           plain
           size="mini"
           @click="handleButtonByType('1')"
+          v-hasPermi="['quotation:manage:import']"
           >导入更新报价</el-button
         >
         <el-button
@@ -231,6 +233,7 @@
           plain
           :loading="bgLoading1"
           size="mini"
+          v-hasPermi="['quotation:manage:output']"
           @click="handleButtonByType('2')"
           >导出报价</el-button
         >
@@ -239,6 +242,7 @@
           plain
           size="mini"
           :loading="bgLoading2"
+          v-hasPermi="['quotation:manage:outpeo']"
           @click="handleButtonByType('3')"
           >导出客户报价</el-button
         >
@@ -246,6 +250,7 @@
           type="primary"
           plain
           size="mini"
+          v-hasPermi="['quotation:manage:delete']"
           @click="handleButtonByType('4')"
           >删除报价</el-button
         >
@@ -253,6 +258,7 @@
           type="primary"
           plain
           size="mini"
+          v-hasPermi="['quotation:manage:tobs']"
           @click="handleButtonByType('5')"
           >推送给BS确认</el-button
         >
@@ -260,6 +266,7 @@
           type="primary"
           plain
           size="mini"
+          v-hasPermi="['quotation:manage:batmod']"
           @click="handleButtonByType('6')"
           >批量修改</el-button
         >
@@ -659,11 +666,15 @@
       >
         <template slot-scope="scope">
           <el-link
+           v-if="scope.row.productUrl1688"
             type="primary"
             :href="scope.row.productUrl1688"
             target="_blank"
-            >1688链接</el-link
+            >
+            1688链接
+            </el-link
           >
+          <span v-else>  -- </span>
         </template>
       </el-table-column>
       <el-table-column
@@ -718,18 +729,21 @@
           <el-button
             size="mini"
             type="text"
+            v-hasPermi="['quotation:manage:edit']"
             @click="handleTableOperate('edit', scope.row)"
             >编辑</el-button
           >
           <el-button
             size="mini"
             type="text"
+            v-hasPermi="['quotation:manage:copy']"
             @click="handleTableOperate('copy', scope.row)"
             >复制</el-button
           >
           <el-button
             size="mini"
             type="text"
+            v-hasPermi="['quotation:manage:detail']"
             @click="handleTableOperate('detail', scope.row)"
             >详情</el-button
           >
@@ -1240,55 +1254,105 @@ export default {
     },
     combineImages(images, row, targetProperty = 'productUrlPlate') {
       let _this = this;
-      // 创建一个 canvas 元素 默认一列3个 行数自动判定
       let len = images.length;
       if (len === 0) {
         return;
       }
-      row.imgLen = len; // 给出图片个数标记 用于处理图片展示情况
+      row.imgLen = len;
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
-      // 设置画布大小（这里假设所有图片都是相同大小的正方形）
-      let gridNum = len > 1 ? 2 : 1; // 宫格排列数 三列
-      let gutterNum = 10; // 宫格间隔大小
-      let cpy = Math.ceil(len / gridNum); // 行数;
-      const imageSizeX = images[0].width; // 或者使用 images[0].height，取决于图片的尺寸
-      const imageSizeY = images[0].height; // 或者使用 images[0].height，取决于图片
-      // 的尺寸
-      canvas.width = imageSizeX * gridNum + gridNum * gutterNum; // 假设合成后的图片是 2x2 的网格
-      canvas.height = imageSizeY * cpy + cpy * gutterNum;
+
+      // 设置画布大小 - 每行最多2个图片
+      let gridNum = len > 1 ? 2 : 1;
+      let gutterNum = 10;
+      let cpy = Math.ceil(len / gridNum);
+
+      // 找到所有图片中的最大宽度和高度作为统一尺寸
+      let maxWidth = 0;
+      let maxHeight = 0;
+      images.forEach(img => {
+        maxWidth = Math.max(maxWidth, img.width);
+        maxHeight = Math.max(maxHeight, img.height);
+      });
+
+      // 🔥 关键修改：根据图片类型和数量动态调整最大尺寸
+      let MAX_SIZE = 300; // 默认最大尺寸
+
+      if (targetProperty === 'productUrlPlate') {
+        // 产品主图固定高度45对应的尺寸
+        MAX_SIZE = 200; // 产品主图较小
+      } else if (targetProperty === 'moreDetailUrlPlate') {
+        // moreDetail根据数量调整：数量大于4张时，增大尺寸
+        if (len > 4) {
+          MAX_SIZE = Math.min(400, 250 + (len - 4) * 30); // 数量越多，尺寸越大，最大400px
+        } else {
+          MAX_SIZE = 250; // 4张及以下时的默认尺寸
+        }
+      }
+
+      // 限制最大尺寸，避免图片过大
+      if (maxWidth > MAX_SIZE || maxHeight > MAX_SIZE) {
+        const scale = Math.min(MAX_SIZE / maxWidth, MAX_SIZE / maxHeight);
+        maxWidth = Math.floor(maxWidth * scale);
+        maxHeight = Math.floor(maxHeight * scale);
+      }
+
+      const imageSizeX = maxWidth;
+      const imageSizeY = maxHeight;
+
+      // 计算画布大小
+      canvas.width = imageSizeX * gridNum + (gridNum + 1) * gutterNum;
+      canvas.height = imageSizeY * cpy + (cpy + 1) * gutterNum;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
       images.forEach((e, i) => {
         let py = Math.floor(i / gridNum);
         let px = Math.floor(i % gridNum);
-        if (e.width < imageSizeX || e.height < imageSizeY) {
-          const scale = Math.min(imageSizeX / e.width, imageSizeY / e.height);
-          const resizedWidth = e.width * scale;
-          const resizedHeight = e.height * scale;
-          ctx.drawImage(
-            e,
-            imageSizeX * px + px * gutterNum,
-            imageSizeY * py + py * gutterNum,
-            resizedWidth,
-            resizedHeight
-          );
-        } else {
-          ctx.drawImage(
-            e,
-            imageSizeX * px + px * gutterNum,
-            imageSizeY * py + py * gutterNum
-          );
-        }
-      });
-      // 将合成后的图片导出为新的图片地址
-      const combinedImageUrl = canvas.toDataURL("image/png");
 
-      // 输出合成后的图片地址
+        // 计算图片绘制位置
+        const drawX = gutterNum + px * (imageSizeX + gutterNum);
+        const drawY = gutterNum + py * (imageSizeY + gutterNum);
+
+        // 计算缩放后的图片尺寸
+        let drawWidth = e.width;
+        let drawHeight = e.height;
+
+        // 如果原图片超过限制尺寸，按比例缩放
+        if (e.width > MAX_SIZE || e.height > MAX_SIZE) {
+          const scale = Math.min(MAX_SIZE / e.width, MAX_SIZE / e.height);
+          drawWidth = Math.floor(e.width * scale);
+          drawHeight = Math.floor(e.height * scale);
+        }
+
+        // 计算图片在单元格中的居中位置
+        const imgCenterX = drawX + (imageSizeX - drawWidth) / 2;
+        const imgCenterY = drawY + (imageSizeY - drawHeight) / 2;
+
+        // 绘制图片，可能进行适当缩放
+        ctx.drawImage(
+          e,
+          imgCenterX,
+          imgCenterY,
+          drawWidth,
+          drawHeight
+        );
+      });
+
+      // 使用较低的质量导出，减小文件大小
+      const combinedImageUrl = canvas.toDataURL("image/jpeg", 0.7);
+
       row[targetProperty] = combinedImageUrl;
-      // 图片高度保存 用于导出pdf使用
+
+      // 🔥 关键修改：根据图片类型设置不同的高度策略
       if (targetProperty === 'productUrlPlate') {
-        row.imgHeight = canvas.height;
+        // 产品主图固定高度45
+        row.imgHeight = 45;
       } else if (targetProperty === 'moreDetailUrlPlate') {
-        row.moreDetailImgHeight = canvas.height;
+        // moreDetail根据实际canvas高度和图片数量设置
+        const baseHeight = 45;
+        const extraHeight = len > 4 ? (len - 4) * 15 : 0; // 超过4张时每张额外增加15px
+        row.moreDetailImgHeight = Math.min(canvas.height, baseHeight + extraHeight);
       }
     },
     // 检查图片是否加载成功
@@ -1774,8 +1838,12 @@ export default {
     },
 
     // 采购备注
-    handleHoverPopver(item) {
-      quotationPurchaseNoteById(item.cusId).then(res => {
+    handleHoverPopver() {
+      if(!this.queryParams.cusCodes || this.queryParams.cusCodes.length === 0){
+        return;
+      }
+      const items = this.merchantOptions.find(e=> e.cusCode === this.queryParams.cusCodes[0]);
+      quotationPurchaseNoteById(items.id).then(res => {
         if (res.data) {
           this.popoverContent = res.data.purchaseNote;
         } else {
@@ -1854,6 +1922,11 @@ export default {
           });
           listArr.push(obj);
         });
+        listArr.forEach((obj)=>{
+          if(obj.productAttr === '普货'){
+            obj.productAttr = 'Common';
+          }
+        })
 
         for (let i = 0; i < listArr.length; i++) {
           let row = listArr[i];
@@ -2214,121 +2287,208 @@ export default {
               }
             };
             pdfMake.createPdf(docDefinition).download(`报价单${e}.pdf`);
-          }, 400);
+          }, 800);
         });
       });
     },
     // 处理pdf合并逻辑
-// 处理pdf合并逻辑
-processMerge(tableData, mergeColumns) {
+    processMerge(tableData, mergeColumns) {
+      const dbfsImg = getPackMethodImg();
+      const processedData = [];
+      const defaultCellHeight = 12; // 单行文字高度
+      const lineHeight = 1.2; // 行高倍数
 
-  const dbfsImg = getPackMethodImg();
-  const processedData = [];
-  const defaultCellHeight = 12;
+      // 第一步：计算合并组信息和每组的最大内容高度
+      const mergeGroups = {};
+      tableData.forEach((row, rowIndex) => {
+        // 🔥 关键修改：产品主图默认高度设为45
+        row.imgHeight = row.imgHeight || 45;
+        const mergeNum = row.mergnum;
 
-  // 计算合并组信息
-  const mergeGroups = {};
-  tableData.forEach((row, rowIndex) => {
-    row.imgHeight = 35;
-    const mergeNum = row.mergnum;
-    if (!mergeGroups[mergeNum]) {
-      mergeGroups[mergeNum] = {
-        startRow: rowIndex,
-        span: 1
-      };
-    } else {
-      mergeGroups[mergeNum].span++;
-    }
-  });
-
-  tableData.forEach((row, rowIndex) => {
-    const newRow = [];
-    const mergeNum = row.mergnum;
-    const mergeGroup = mergeGroups[mergeNum];
-    const allColumns = Object.keys(row);
-    allColumns.forEach((col, colIndex) => {
-      if (mergeColumns.includes(col)) {
-        if (rowIndex === mergeGroup.startRow) {
-          // 计算合并行的最大高度
-          const mergedBaseHeight = mergeGroup.span * defaultCellHeight; // 合并行数 × 12
-          const imgHeight = row.imgHeight || defaultCellHeight; // 获取图片实际高度
-          const maxHeight = Math.max(mergedBaseHeight, imgHeight * mergeGroup.span); // 取最大值
-
-          if (col === "productUrlPlate" && row[col]) {
-            // 图片单元格 - 也要计算marginTop
-            const currentImgHeight = imgHeight;
-            const marginTop = Math.max(0, (maxHeight - currentImgHeight) / 2);
-
-            newRow.push({
-              image: row[col],
-              rowSpan: mergeGroup.span,
-              width: 32,
-              height: currentImgHeight,
-              style: "tableCell",
-              marginTop: marginTop
-            });
-          } else if (col === "packingMethod" && row[col]) {
-            // 包装方法图片单元格 - 也要计算marginTop
-            const packingImgHeight = 20;
-            const marginTop = Math.max(0, (maxHeight - packingImgHeight) / 2);
-
-            newRow.push({
-              image: dbfsImg[row[col].toUpperCase()],
-              rowSpan: mergeGroup.span,
-              width: 25,
-              height: packingImgHeight,
-              style: "tableCell",
-              marginTop: marginTop
-            });
-          } else if (col === "moreDetail" && row[col]) {
-            // 包装方法图片单元格 - 也要计算marginTop
-            const currentImgHeight = imgHeight;
-            const marginTop = Math.max(0, (maxHeight - currentImgHeight) / 2);
-
-            newRow.push({
-              image: row[col],
-              rowSpan: mergeGroup.span,
-              width: 25,
-              height: currentImgHeight,
-              style: "tableCell",
-              marginTop: marginTop
-            });
-          } else {
-            // 文本单元格 - 按最大高度计算marginTop
-            const textHeight = defaultCellHeight;
-            const marginTop = Math.max(0, (maxHeight - textHeight) / 2);
-
-            newRow.push({
-              text: row[col],
-              style: "tableCell",
-              rowSpan: mergeGroup.span,
-              marginTop: marginTop
-            });
-          }
+        if (!mergeGroups[mergeNum]) {
+          mergeGroups[mergeNum] = {
+            startRow: rowIndex,
+            span: 1,
+            maxContentHeight: 0, // 记录该组所有内容的最大高度
+            rows: [row] // 保存该组的所有行数据
+          };
         } else {
-          newRow.push({ text: "" });
+          mergeGroups[mergeNum].span++;
+          mergeGroups[mergeNum].rows.push(row);
         }
-      } else {
-        if (!["mainImgUrl", "mergnum", "imgLen", "imgHeight"].includes(col)) {
-          const mergedBaseHeight = mergeGroup.span * defaultCellHeight;
-          const imgHeight = row.imgHeight || defaultCellHeight;
-          const maxHeight = Math.max(mergedBaseHeight, imgHeight);
+      });
 
-          const cellContentHeight = defaultCellHeight;
-          const marginTop = Math.max(0, (maxHeight - cellContentHeight) / 2);
+      // 第二步：计算每个合并组的实际最大内容高度
+      Object.keys(mergeGroups).forEach(mergeNum => {
+        const group = mergeGroups[mergeNum];
+        let maxHeight = 0;
 
-          newRow.push({
-            text: row[col],
-            style: "tableCell",
-            marginTop: marginTop
+        // 检查该组中所有可能的内容高度
+        group.rows.forEach(row => {
+          // 产品图片高度 - 固定45
+          if (row.productUrlPlate && row.imgHeight) {
+            maxHeight = Math.max(maxHeight, 45);
+          }
+
+          // moreDetail图片高度 - 根据数量动态调整
+          if (row.moreDetail && row.moreDetailImgHeight) {
+            maxHeight = Math.max(maxHeight, row.moreDetailImgHeight);
+          }
+
+          // 包装方法图片固定高度
+          if (row.packingMethod) {
+            maxHeight = Math.max(maxHeight, 20);
+          }
+
+          // 🔥 关键修改：考虑文字内容的实际高度
+          // 计算每个文字字段的实际高度
+          Object.keys(row).forEach(key => {
+            if (!['productUrlPlate', 'moreDetail', 'packingMethod', 'mainImgUrl', 'mergnum', 'imgLen', 'imgHeight', 'moreDetailImgHeight'].includes(key)) {
+              const textContent = row[key] || '';
+              if (textContent && typeof textContent === 'string') {
+                // 估算文字行数（假设每行约20个字符）
+                const estimatedLines = Math.ceil(textContent.length / 20);
+                const textHeight = estimatedLines * defaultCellHeight * lineHeight;
+                maxHeight = Math.max(maxHeight, textHeight);
+              }
+            }
           });
-        }
-      }
-    });
-    processedData.push(newRow);
-  });
-  return processedData;
-},
+
+          // 基础文本行高度（考虑合并行数）
+          const baseTextHeight = group.span * defaultCellHeight;
+          maxHeight = Math.max(maxHeight, baseTextHeight);
+        });
+
+        // 🔥 关键修改：确保最小高度，并考虑padding
+        const minHeight = 30; // 最小行高
+        const padding = 6; // 上下padding
+        group.maxContentHeight = Math.max(maxHeight + padding, minHeight);
+      });
+
+      // 第三步：根据最大内容高度生成表格数据
+      tableData.forEach((row, rowIndex) => {
+        const newRow = [];
+        const mergeNum = row.mergnum;
+        const mergeGroup = mergeGroups[mergeNum];
+        const allColumns = Object.keys(row);
+
+        // 🔑 关键：使用该组的最大内容高度作为行高基准
+        const actualRowHeight = mergeGroup.maxContentHeight;
+
+        allColumns.forEach((col, colIndex) => {
+          if (mergeColumns.includes(col)) {
+            if (rowIndex === mergeGroup.startRow) {
+
+              if (col === "productUrlPlate" && row[col]) {
+                // 🔥 产品图片 - 固定高度45，根据实际行高计算垂直居中
+                const imgHeight = 45; // 固定高度
+                const marginTop = Math.max(0, (actualRowHeight - imgHeight) / 2);
+                console.log(imgHeight, '主图高度');
+                newRow.push({
+                  image: row[col],
+                  rowSpan: mergeGroup.span,
+                  width: 32,
+                  height: imgHeight,
+                  style: "tableCell",
+                  marginTop: marginTop
+                });
+
+              } else if (col === "packingMethod" && row[col]) {
+                // 包装方法图片 - 垂直居中
+                const packingImgHeight = 20;
+                const marginTop = Math.max(0, (actualRowHeight - packingImgHeight) / 2);
+
+                newRow.push({
+                  image: dbfsImg[row[col].toUpperCase()],
+                  rowSpan: mergeGroup.span,
+                  width: 25,
+                  height: packingImgHeight,
+                  style: "tableCell",
+                  marginTop: marginTop
+                });
+
+              } else if (col === "moreDetail" && row[col]) {
+                // 🔥 moreDetail图片 - 使用动态计算的高度，垂直居中
+                const moreDetailHeight = row.moreDetailImgHeight || 45;
+                const marginTop = Math.max(0, (actualRowHeight - moreDetailHeight) / 2);
+                console.log(moreDetailHeight, '详情图高度');
+                newRow.push({
+                  image: row[col],
+                  rowSpan: mergeGroup.span,
+                  width: 25,
+                  height: moreDetailHeight,
+                  style: "tableCell",
+                  marginTop: marginTop
+                });
+
+              } else {
+                // 🔥 文本内容 - 根据实际文字高度和行高垂直居中
+                const textContent = row[col] || '';
+                let textHeight = defaultCellHeight;
+
+                // 如果文字较长，计算实际需要的高度
+                if (textContent && typeof textContent === 'string' && textContent.length > 20) {
+                  const estimatedLines = Math.ceil(textContent.length / 20);
+                  textHeight = estimatedLines * defaultCellHeight * lineHeight;
+                }
+
+                const marginTop = Math.max(0, (actualRowHeight - textHeight) / 2);
+
+                newRow.push({
+                  text: textContent,
+                  style: "tableCell",
+                  rowSpan: mergeGroup.span,
+                  marginTop: marginTop
+                });
+              }
+            } else {
+              // 合并行的后续行
+              newRow.push({ text: "" });
+            }
+          } else {
+            // 🔥🔥 关键修改：非合并列根据合并行高度与最大高度关系决定marginTop
+            if (!["mainImgUrl", "mergnum", "imgLen", "imgHeight", "moreDetailImgHeight"].includes(col)) {
+              const textContent = row[col] || '';
+              let textHeight = defaultCellHeight;
+
+              // 如果文字较长，计算实际需要的高度
+              if (textContent && typeof textContent === 'string' && textContent.length > 20) {
+                const estimatedLines = Math.ceil(textContent.length / 20);
+                textHeight = estimatedLines * defaultCellHeight * lineHeight;
+              }
+
+              // 🔥 核心逻辑：根据合并行高度与最大高度的关系决定marginTop
+              // 计算合并行的总高度（合并行数 * 单元格默认高度12）
+              const mergedRowTotalHeight = mergeGroup.span * defaultCellHeight;
+              let marginTop = 0;
+
+              if (mergedRowTotalHeight <= actualRowHeight) {
+                // 情况1：合并行高度 ≤ 最大高度
+                // 不合并的行平分最大高度，并基于平分后的高度设置marginTop
+                const averageHeight = actualRowHeight / mergeGroup.span;
+                marginTop = Math.max(0, (averageHeight - textHeight) / 2);
+                console.log(`合并行高度${mergedRowTotalHeight} ≤ 最大高度${actualRowHeight}，平分高度${averageHeight}，marginTop=${marginTop}`);
+              } else {
+                // 情况2：合并行高度 > 最大高度
+                // 不合并的行不设置marginTop，保持默认位置
+                marginTop = 0;
+                console.log(`合并行高度${mergedRowTotalHeight} > 最大高度${actualRowHeight}，不设置marginTop`);
+              }
+
+              newRow.push({
+                text: textContent,
+                style: "tableCell",
+                marginTop: marginTop
+              });
+            }
+          }
+        });
+
+        processedData.push(newRow);
+      });
+
+      return processedData;
+    },
     // 1688input   imag
     getImgBySearch(info) {
       this.queryParams.image = info.file;
