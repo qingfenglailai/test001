@@ -1215,7 +1215,7 @@
             </template>
           </el-table-column>
           <el-table-column
-            label="账户主账单"
+            label="账单主账户"
             align="center"
             prop="masterAccount"
             width="180"
