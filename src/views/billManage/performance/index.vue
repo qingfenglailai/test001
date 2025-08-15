@@ -888,6 +888,24 @@ export default {
       }
     }
   },
+  watch: {
+    $route: {
+      handler(newVal, oldVal) {
+        if (newVal.query.cusId) {
+          const [year, month] = newVal.query.sj.split('-').map(Number);
+          const formatMonth = month < 10 ? `0${month}` : `${month}`;
+          this.queryParams.performanceDateFrom = `${year}-${formatMonth}-01`;
+          const lastDay = new Date(year, month, 0).getDate();
+          this.queryParams.performanceDateTo = `${year}-${formatMonth}-${lastDay}`;
+          this.handleQuery();
+          this.$router.replace({
+            query: {}
+          });
+        }
+      },
+      immediate: true
+    }
+  },
   methods: {
     // 格式化金额
     formatAmount(amount, isSelfPoint) {

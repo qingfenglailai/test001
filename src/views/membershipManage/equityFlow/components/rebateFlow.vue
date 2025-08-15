@@ -241,6 +241,332 @@
       <p class="currencyTip">币种: USD</p>
     </div>
     <!-- 列表 -->
+    <el-table
+      v-loading="loading"
+      :data="tableData"
+      ref="mainTableRef"
+      :height="tableHeight"
+      highlight-selection-row
+      @selection-change="handleSelectionChange"
+    >
+      <el-table-column type="selection" fixed="left" width="55" />
+      <el-table-column
+        label="时间"
+        align="center"
+        prop="sj"
+        width="120"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="返点流水号"
+        align="center"
+        prop="fdlsh"
+        width="120"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="客户代码"
+        align="center"
+        prop="khdm"
+        width="120"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="上月会员等级"
+        align="center"
+        width="120"
+        prop="sgyhydj"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="月总消费"
+        align="center"
+        prop="yzxf"
+        width="150"
+        :show-overflow-tooltip="true"
+      >
+        <template slot-scope="{ row }">
+          <editableCell
+            :inputValue="row.yzxf"
+            isFormat
+            :formatType="'money'"
+            :type="'number'"
+            @hdBlur="handleChBlur($event, row, 'yzxf')"
+          ></editableCell>
+          <el-link
+            style="font-size: 12px"
+            type="primary"
+            @click="toPerformance(row)"
+            >详情</el-link
+          >
+        </template>
+      </el-table-column>
+      <el-table-column
+        label="最新会员等级"
+        align="center"
+        prop="zxhydj"
+        width="120"
+        :show-overflow-tooltip="true"
+      >
+        <template slot-scope="{ row }">
+          {{ row.zxhydj }}
+          <i
+            v-if="row.hydjbh == -1"
+            style="color: #f56c6c; font-weight: bold"
+            class="el-icon-bottom"
+          ></i>
+          <i v-else-if="row.hydjbh == 1" style="color: #67c23a; font-weight: bold" class="el-icon-top"></i>
+          <i v-else></i>
+        </template>
+      </el-table-column>
+      <el-table-column
+        label="返点比例"
+        align="center"
+        prop="fdbl"
+        width="120"
+        :show-overflow-tooltip="true"
+      >
+        <template slot-scope="{ row }"> {{ row.fdbl }} % </template>
+      </el-table-column>
+      <el-table-column
+        label="会员返点总积分"
+        align="center"
+        prop="hyfdzjf"
+        width="120"
+        :show-overflow-tooltip="true"
+      >
+      <template slot-scope="{ row }">
+          {{ formatMoneyHandle(row.hyfdzjf) }}
+      </template>
+      </el-table-column>
+      <el-table-column
+        label="第一次返点"
+        align="center"
+        prop="dycfd"
+        width="120"
+        :show-overflow-tooltip="true"
+      >
+        <template slot-scope="{ row }">
+          {{ formatMoneyHandle(row.dycfd) }} <br/>
+          {{ row.dycfdsj }} <br/>
+          <span v-if="row.dycfdzt == 0">未发放</span>
+          <span v-else-if="row.dycfdzt == 1">已发放</span>
+          <span v-else-if="row.dycfdzt == 2">
+
+            <el-popover
+                placement="top"
+                trigger="hover"
+                popper-class="failure-reason-popover"
+                @show="handleShowFailureReason(row)"
+              >
+              <div v-if="row.isLoadingFailureReason" class="loading">
+                <i class="el-icon-loading"></i> 加载中...
+              </div>
+              <div v-else-if="row.failureReason" class="reason-text">
+                {{ row.failureReason }}
+              </div>
+              <div v-else class="no-reason">
+                暂无失败原因
+              </div>
+              <span slot="reference" style="color: #F56C6C;">发放失败!</span>
+            </el-popover>
+            
+          </span>
+          <span v-else>已过期</span>
+        </template>
+      </el-table-column>
+      <el-table-column
+        label="第二次返点"
+        align="center"
+        prop="decfd"
+        width="120"
+        :show-overflow-tooltip="true"
+      >
+        <template slot-scope="{ row }">
+          {{ formatMoneyHandle(row.decfd) }} <br />
+          {{ row.decfdsj }} <br />
+          {{ row.decfdzt }}
+        </template>
+      </el-table-column>
+      <el-table-column
+        label="发放记录"
+        align="center"
+        prop="ffjl"
+        width="120"
+        :show-overflow-tooltip="true"
+      >
+        <template slot-scope="{ row }">
+          <el-popover
+            placement="bottom"
+            trigger="click"
+            v-if="row.costType !== 0"
+          >
+            <el-table :data="ffdetailTableData" size="mini" max-height="200px">
+              <el-table-column
+                label=""
+                prop=""
+                min-width="120"
+                align="center"
+                :show-overflow-tooltip="true"
+              >
+              </el-table-column>
+              <el-table-column
+                label="积分(USD)"
+                align="center"
+                prop=""
+                min-width="120"
+                :show-overflow-tooltip="true"
+              >
+                <template slot-scope="{ row }">
+                  {{formatMoneyHandle(row.jfusd)}}
+                </template>
+              </el-table-column>
+              <el-table-column
+                label="实际积分（币种）/汇率"
+                align="center"
+                prop=""
+                min-width="160"
+                :show-overflow-tooltip="true"
+              >
+              <template slot-scope="{ row }">
+                {{formatMoneyHandle(row.sjjf)}} {{row.bz}} / {{row.hl}}
+              </template>
+              </el-table-column>
+              <el-table-column
+                label="预计发放时间"
+                align="center"
+                prop="yjffsj"
+                min-width="160"
+                :show-overflow-tooltip="true"
+              >
+              </el-table-column>
+              <el-table-column
+                label="实际发放时间"
+                align="center"
+                prop="sjffsj"
+                min-width="160"
+                :show-overflow-tooltip="true"
+              >
+              </el-table-column>
+              <el-table-column
+                label="到期时间"
+                align="center"
+                prop="dqsj"
+                min-width="160"
+                :show-overflow-tooltip="true"
+              >
+              </el-table-column>
+              <el-table-column
+                label="过期积分"
+                align="center"
+                prop="gqjf"
+                min-width="160"
+                :show-overflow-tooltip="true"
+              >
+              <template slot-scope="{ row }">
+                {{formatMoneyHandle(row.gqjf)}}
+              </template>
+              </el-table-column>
+              <el-table-column
+                label="状态"
+                align="center"
+                prop="zt"
+                min-width="120"
+                :show-overflow-tooltip="true"
+              >
+              </el-table-column>
+              <el-table-column
+                label="PerformanceID"
+                align="center"
+                prop=""
+                min-width="120"
+                :show-overflow-tooltip="true"
+              >
+              </el-table-column>
+            </el-table>
+            <el-link
+              slot="reference"
+              style="font-size: 12px"
+              type="primary"
+              @click="lookDetail(row)"
+              >查看详情</el-link
+            >
+          </el-popover>
+        </template>
+      </el-table-column>
+      <el-table-column
+        label="财务"
+        align="center"
+        prop="cw"
+        width="120"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="状态"
+        align="center"
+        prop="zt"
+        width="120"
+        :show-overflow-tooltip="true"
+      >
+        <template slot-scope="{ row }">
+          <span class="status-badge" :style="getStatusStyle(row.zt)">
+            {{ getStatusText(row.zt) }}
+          </span>
+        </template>
+      </el-table-column>
+      <el-table-column
+        label="说明信息"
+        align="center"
+        prop="smxx"
+        width="120"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="创建时间"
+        align="center"
+        prop="cjsj"
+        width="120"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        label="审核人/时间"
+        align="center"
+        prop="shr/shsj"
+        width="120"
+        :show-overflow-tooltip="true"
+      >
+        <template slot-scope="{ row }">
+          {{ row.shr }} <br />
+          {{ row.shsj }}
+        </template>
+      </el-table-column>
+      <el-table-column
+        label="操作"
+        align="center"
+        width="120"
+        :show-overflow-tooltip="true"
+      >
+        <template slot-scope="{ row }">
+          <el-button
+            v-if="row.zt == 0"
+            size="mini"
+            type="text"
+            @click="reviewHandle(row)"
+            >审核</el-button
+          >
+          <span v-else>--</span>
+        </template>
+      </el-table-column>
+    </el-table>
+    <!-- 分页 -->
+    <pagination
+      v-show="total > 0"
+      :total="total"
+      :page.sync="queryParams.current"
+      :page-sizes="pageSizes"
+      :limit.sync="queryParams.size"
+      @pagination="getList"
+    />
     <!-- 多选搜索组件弹窗 -->
     <MulSearchDialog
       mulTitle="批量查询"
@@ -263,24 +589,35 @@
 <script>
 import MulSearchDialog from "../../../billManage/billDetails/components/mulSearchDialog.vue";
 import BatchReviewDialog from "./cmp/batchReviewDialog.vue";
+import editableCell from "@/components/PageComponents/editableCell.vue";
 import { listMerchantApi } from "@/api/pub/pubApi";
 import { listUser } from "@/api/system/user";
+import {formatMoney} from "@/utils/formatMoney";
 
 export default {
   name: "",
   components: {
     MulSearchDialog,
-    BatchReviewDialog
+    BatchReviewDialog,
+    editableCell
   },
   props: {},
   data() {
     return {
-      total: 0,
+      total: 10,
       loading: false,
-      tableData: [],
+      tableData: [
+        { sj: "2025-02", zt: "0", cusId: 'jjg',hydjbh: 1,hyfdzjf: 100,dycfdzt: 2},
+        { sj: "2025-02", zt: "0", cusId: 'jjg',hydjbh: 0,hyfdzjf: 1000, dycfdzt: 1},
+        { sj: "2025-02", zt: "1", cusId: 'jjg' ,hydjbh: -1,hyfdzjf: 100,},
+        { sj: "2025-02", zt: "2", cusId: 'jjg',hydjbh: 1,hyfdzjf: 1080, },
+        { sj: "2025-02", zt: "3", cusId: 'jjg',hydjbh: 0, hyfdzjf: 11987,},
+        { sj: "2025-02", zt: "4", cusId: 'jjg',hydjbh: -1, hyfdzjf: 100,}
+      ],
+      ffdetailTableData: [], // 发放记录列表
       isSeniorFlg: false, // 是否展开高级搜索
       pageSizes: [100, 200, 300],
-      tableHeight: 600,
+      tableHeight: 420,
       queryParams: {
         current: 1,
         size: 100,
@@ -343,8 +680,8 @@ export default {
       memberLevelOptions: [], // 会员等级option
       levelChangeOptions: [
         { value: 1, label: "升级" },
-        { value: 2, label: "降级" },
-        { value: 3, label: "不变" }
+        { value: -1, label: "降级" },
+        { value: 0, label: "不变" }
       ], // 等级变更option
       equityFlowStatusOptions: [], // 权益流水状态option字典
       rebateStatusOptions: [], // 返点状态option字典
@@ -353,6 +690,14 @@ export default {
         show: false,
         cusCount: 0,
         totalAmount: 0
+      },
+      // 状态文案配置
+      statusConfig: {
+        0: { text: "待审核", color: "#F56C6C" },
+        1: { text: "审核通过", color: "#409EFF" },
+        2: { text: "部分发放", color: "#E6A23C" },
+        3: { text: "已完成", color: "#67C23A" },
+        4: { text: "已取消", color: "#909399" }
       }
     };
   },
@@ -368,7 +713,9 @@ export default {
     };
   },
   methods: {
-    getList() {},
+    getList() {
+      console.log(this.queryParams, "查询参数");
+    },
     handleQuery() {
       this.queryParams.current = 1;
       this.getList();
@@ -432,9 +779,7 @@ export default {
     handleToggleSenior() {
       this.isSeniorFlg = !this.isSeniorFlg;
       this.$nextTick(() => {
-        let hnum = this.$refs.queryFormRef.$el.offsetHeight;
-        this.tableHeight = `calc(100vh - ${231 + hnum}px)`;
-        // this.$refs.mainTableRef.doLayout();
+        this.layoutTableHeight();
       });
     },
     // 表格高度自适应
@@ -443,8 +788,8 @@ export default {
       let t = setTimeout(() => {
         clearTimeout(t);
         let hnum = _this.$refs.queryFormRef.$el.offsetHeight;
-        _this.tableHeight = `calc(100vh - ${231 + hnum}px)`;
-        // _this.$refs.mainTableRef.doLayout();
+        _this.tableHeight = `calc(100vh - ${450 + hnum}px)`;
+        _this.$refs.mainTableRef.doLayout();
       }, 400);
     },
     // 列表勾选
@@ -517,7 +862,60 @@ export default {
     // 取消发放
     handleCancelDistribution(data) {
       console.log(data.description, "取消发放");
-    }
+    },
+    // 列表表格编辑失焦
+    handleChBlur(info, row, key) {
+      // row[key] = info;
+      // this.updateTableCost(row);
+    },
+    // 查看发放记录详情
+    lookDetail(data) {
+      console.log(data, "查看发放记录详情");
+      this.ffdetailTableData = [
+        {sjffsj: "2025-08-10 00:00:00"}
+      ]
+    },
+    // 获取状态文本
+    getStatusText(status) {
+      return this.statusConfig[status]?.text || "未知状态";
+    },
+    // 获取状态样式
+    getStatusStyle(status) {
+      return {
+        color: this.statusConfig[status]?.color || "#E6A23C"
+      };
+    },
+    // 跳转performance页面
+    toPerformance(data) {
+      console.log(data.sj,data.khdm,'跳转前的转呗');
+      this.$router.push({
+        path: "/Bill/Performance",
+        query: {
+          sj: data.sj,
+          cusId: data.cusId
+        }
+      })
+    },
+    formatMoneyHandle(money) {
+      return formatMoney(money)
+    },
+    // 获取发放失败原因
+    handleShowFailureReason(row) {
+      // 如果已经有失败原因或正在加载，则不重复请求
+      if (row.failureReason !== undefined || row.isLoadingFailureReason) {
+        return
+      }
+      this.$set(row, 'isLoadingFailureReason', true)
+
+      // 调用API获取失败原因
+      // getFailureReasonApi(row.id)
+      //   .then(res => {
+      //     this.$set(row, 'failureReason', res.data.reason || res.data)
+      //   })
+      //   .finally(() => {
+      //     this.$set(row, 'isLoadingFailureReason', false)
+      //   })
+    },
   }
 };
 </script>
@@ -567,11 +965,14 @@ export default {
   }
 }
 .currencyTip {
-    display: inline-block;
-    margin: 4px 0 0 10px;
-    font-size: 16px;
-    vertical-align: bottom;
-    color: #f56c6c;
-    font-weight: bold;
-  }
+  display: inline-block;
+  margin: 4px 0 0 10px;
+  font-size: 16px;
+  vertical-align: bottom;
+  color: #f56c6c;
+  font-weight: bold;
+}
+.status-badge {
+  font-size: 12px;
+}
 </style>
