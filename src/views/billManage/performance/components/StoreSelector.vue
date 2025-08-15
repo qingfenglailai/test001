@@ -41,7 +41,18 @@
     <!-- 店铺列表 -->
     <div class="store-list-container" v-loading="isloading">
       <div class="store-list-header">
-        <span class="header-text">选择店铺</span>
+        <div class="header-left">
+          <span class="header-text">选择店铺</span>
+          <el-checkbox
+            v-model="selectAll"
+            :indeterminate="isIndeterminate"
+            :disabled="availableStores.length === 0"
+            @change="handleSelectAllChange"
+            class="select-all-checkbox"
+          >
+            全选
+          </el-checkbox>
+        </div>
         <span class="store-count">共 {{ filteredStores.length }} 个店铺</span>
       </div>
 
@@ -147,7 +158,10 @@ export default {
       selectedStores: [],
       selectedStoreIds: [], // 用于 checkbox-group 的 v-model
       // 店铺数据
-      storeList: []
+      storeList: [],
+      // 全选相关
+      selectAll: false,
+      isIndeterminate: false
     }
   },
   computed: {
@@ -158,6 +172,10 @@ export default {
       return this.storeList.filter(store =>
         store.codeName.toLowerCase().includes(this.searchKeyword.toLowerCase())
       )
+    },
+    // 可选择的店铺（排除禁用的）
+    availableStores() {
+      return this.filteredStores.filter(store => store.performanceEnable)
     }
   },
   watch: {
@@ -172,6 +190,20 @@ export default {
     },
     dialogVisible(val) {
       this.$emit('update:visible', val)
+    },
+    // 监听选中的店铺变化，更新全选状态
+    selectedStoreIds: {
+      handler() {
+        this.updateSelectAllStatus()
+      },
+      immediate: true
+    },
+    // 监听可选择店铺的变化
+    availableStores: {
+      handler() {
+        this.updateSelectAllStatus()
+      },
+      immediate: true
     }
   },
   methods: {
@@ -228,11 +260,11 @@ export default {
       if (index > -1) {
         this.selectedStores.splice(index, 1)
         this.selectedStoreIds = this.selectedStores.map(s => s.id);
-          this.filteredStores.forEach(store2 => {
-            if (store2.id === store.id) {
-              store2.performanceEnable = true;
-            }
-          })
+        this.filteredStores.forEach(store2 => {
+          if (store2.id === store.id) {
+            store2.performanceEnable = true;
+          }
+        })
       }
     },
 
@@ -260,6 +292,60 @@ export default {
     handleClose() {
       this.handleCancel();
       this.$emit('cancel', false)
+    },
+
+    // 处理全选checkbox的变化
+    handleSelectAllChange(checked) {
+      if (checked) {
+        // 全选：只添加当前可选择但未选中的店铺
+        const availableStoreIds = this.availableStores.map(store => store.id)
+        const currentSelectedIds = [...this.selectedStoreIds]
+
+        // 添加所有可选择但未选中的店铺
+        availableStoreIds.forEach(id => {
+          if (!currentSelectedIds.includes(id)) {
+            currentSelectedIds.push(id)
+          }
+        })
+
+        this.selectedStoreIds = currentSelectedIds
+        this.selectedStores = this.storeList.filter(store =>
+          this.selectedStoreIds.includes(store.id)
+        )
+      } else {
+        // 取消全选：只移除当前可选择的店铺，保留不可选择但已选中的店铺
+        const availableStoreIds = this.availableStores.map(store => store.id)
+        const remainingSelectedIds = this.selectedStoreIds.filter(id =>
+          !availableStoreIds.includes(id)
+        )
+
+        this.selectedStoreIds = remainingSelectedIds
+        this.selectedStores = this.storeList.filter(store =>
+          this.selectedStoreIds.includes(store.id)
+        )
+      }
+    },
+
+    // 更新全选状态
+    updateSelectAllStatus() {
+      const availableStoreIds = this.availableStores.map(store => store.id)
+      const selectedCount = this.selectedStoreIds.filter(id =>
+        availableStoreIds.includes(id)
+      ).length
+
+      if (selectedCount === 0) {
+        // 没有选中任何店铺
+        this.selectAll = false
+        this.isIndeterminate = false
+      } else if (selectedCount === availableStoreIds.length && availableStoreIds.length > 0) {
+        // 全部选中
+        this.selectAll = true
+        this.isIndeterminate = false
+      } else {
+        // 部分选中
+        this.selectAll = false
+        this.isIndeterminate = true
+      }
     }
   }
 }
@@ -357,10 +443,59 @@ export default {
     padding-bottom: 12px;
     border-bottom: 2px solid #f0f2f5;
 
-    .header-text {
-      font-size: 16px;
-      font-weight: 600;
-      color: #303133;
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+
+      .header-text {
+        font-size: 16px;
+        font-weight: 600;
+        color: #303133;
+      }
+
+      .select-all-checkbox {
+        ::v-deep .el-checkbox__label {
+          font-size: 14px;
+          font-weight: 500;
+          color: #606266;
+        }
+
+        ::v-deep .el-checkbox__input.is-checked .el-checkbox__inner {
+          background-color: #409eff;
+          border-color: #409eff;
+        }
+
+        ::v-deep .el-checkbox__input.is-indeterminate .el-checkbox__inner {
+          background-color: #409eff;
+          border-color: #409eff;
+
+          &:before {
+            content: '';
+            position: absolute;
+            display: block;
+            background-color: #fff;
+            height: 2px;
+            transform: scale(0.5);
+            left: 0;
+            right: 0;
+            top: 5px;
+          }
+        }
+
+        ::v-deep .el-checkbox__input.is-disabled .el-checkbox__inner {
+          background-color: #edf2fc;
+          border-color: #dcdfe6;
+          cursor: not-allowed;
+        }
+
+        &.is-disabled {
+          ::v-deep .el-checkbox__label {
+            color: #c0c4cc;
+            cursor: not-allowed;
+          }
+        }
+      }
     }
 
     .store-count {
