@@ -360,7 +360,7 @@
               placement="top"
               trigger="hover"
               popper-class="failure-reason-popover"
-              @show="handleShowFailureReason(row,'first')"
+              @show="handleShowFailureReason(row, 'first')"
             >
               <div v-if="row.isLoadingFirstFailureReason">
                 <i class="el-icon-loading"></i> 加载中...
@@ -368,8 +368,12 @@
               <div v-else-if="row.firstFailureReason">
                 {{ row.firstFailureReason }}
               </div>
-              <div v-else >暂无失败原因</div>
-              <span slot="reference" style="color: #f56c6c; cursor: pointer;font-size: 12px;">发放失败!</span>
+              <div v-else>暂无失败原因</div>
+              <span
+                slot="reference"
+                style="color: #f56c6c; cursor: pointer; font-size: 12px"
+                >发放失败!</span
+              >
             </el-popover>
           </span>
           <span v-else>已过期</span>
@@ -401,7 +405,11 @@
                 {{ row.secondFailureReason }}
               </div>
               <div v-else class="no-reason">暂无失败原因</div>
-              <span slot="reference" style="color: #f56c6c; cursor: pointer;font-size: 12px;">发放失败!</span>
+              <span
+                slot="reference"
+                style="color: #f56c6c; cursor: pointer; font-size: 12px"
+                >发放失败!</span
+              >
             </el-popover>
           </span>
           <span v-else>已过期</span>
@@ -614,7 +622,6 @@ import { listUser } from "@/api/system/user";
 import { formatMoney } from "@/utils/formatMoney";
 import { listCusMemberApi } from "@/api/memberManage/equityFlow";
 
-
 export default {
   name: "",
   components: {
@@ -637,7 +644,7 @@ export default {
           firstPointItemStatus: 2,
           lastPointItemStatus: 2,
           firstFailureReason: "原因1原因1原因1原因1",
-          secondFailureReason: "原因2原因2原因2原因2",
+          secondFailureReason: "原因2原因2原因2原因2"
         },
         {
           pointMonth: "2025-02",
@@ -648,12 +655,36 @@ export default {
           firstPointItemStatus: 2,
           lastPointItemStatus: 2,
           firstFailureReason: "99999",
-          secondFailureReason: "8888888",
+          secondFailureReason: "8888888"
         },
-        { pointMonth: "2025-02", status: "1", cusId: "jjg", memberChangeStatus: -1, rebatePointTotal: 100 },
-        { pointMonth: "2025-02", status: "2", cusId: "jjg", memberChangeStatus: 1, rebatePointTotal: 1080 },
-        { pointMonth: "2025-02", status: "3", cusId: "jjg", memberChangeStatus: 0, rebatePointTotal: 11987 },
-        { pointMonth: "2025-02", status: "4", cusId: "jjg", memberChangeStatus: -1, rebatePointTotal: 100 }
+        {
+          pointMonth: "2025-02",
+          status: "1",
+          cusId: "jjg",
+          memberChangeStatus: -1,
+          rebatePointTotal: 100
+        },
+        {
+          pointMonth: "2025-02",
+          status: "2",
+          cusId: "jjg",
+          memberChangeStatus: 1,
+          rebatePointTotal: 1080
+        },
+        {
+          pointMonth: "2025-02",
+          status: "3",
+          cusId: "jjg",
+          memberChangeStatus: 0,
+          rebatePointTotal: 11987
+        },
+        {
+          pointMonth: "2025-02",
+          status: "4",
+          cusId: "jjg",
+          memberChangeStatus: -1,
+          rebatePointTotal: 100
+        }
       ],
       ffdetailTableData: [], // 发放记录列表
       isSeniorFlg: false, // 是否展开高级搜索
@@ -710,7 +741,9 @@ export default {
           if (!this.queryParams.rebateDateFrom) {
             return false;
           }
-          return time.getTime() < new Date(this.queryParams.rebateDateFrom).getTime();
+          return (
+            time.getTime() < new Date(this.queryParams.rebateDateFrom).getTime()
+          );
         }
       },
       mulSearchDialogData: {
@@ -763,7 +796,6 @@ export default {
       //   this.loading = false;
       //   this.layoutTableHeight();
       // });
-
     },
     handleQuery() {
       this.queryParams.current = 1;
@@ -948,15 +980,18 @@ export default {
       return formatMoney(money);
     },
     // 获取发放失败原因
-    handleShowFailureReason(row,type) {
-      const loadingKey = `isLoading${type === 'first' ? 'First' : 'Second'}FailureReason`
-      const reasonKey = `${type === 'first' ? 'first' : 'second'}FailureReason`
+    handleShowFailureReason(row, type) {
+      const loadingKey = `isLoading${
+        type === "first" ? "First" : "Second"
+      }FailureReason`;
+      const reasonKey = `${type === "first" ? "first" : "second"}FailureReason`;
       // 如果已经有失败原因或正在加载，则不重复请求
       if (row[reasonKey] !== undefined || row[loadingKey]) {
-        return
+        return;
       }
-      const rebateId = type === 'first' ? row.firstPointItemId : row.lastPointItemId
-      this.$set(row, loadingKey, true)
+      const rebateId =
+        type === "first" ? row.firstPointItemId : row.lastPointItemId;
+      this.$set(row, loadingKey, true);
       // 调用API获取失败原因
       // getFailureReasonApi(rebateId)
       //   .then(res => {
