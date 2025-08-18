@@ -38,7 +38,7 @@
       <el-form-item label="时间" prop="">
         <div class="display-flex" style="margin-left: 3px">
           <el-date-picker
-            v-model="queryParams.sj1"
+            v-model="queryParams.rebateDateFrom"
             style="width: 180px"
             size="small"
             placeholder="开始时间"
@@ -47,7 +47,7 @@
           ></el-date-picker>
           <span style="box-sizing: border-box; margin: 0 6px">至</span>
           <el-date-picker
-            v-model="queryParams.sj2"
+            v-model="queryParams.rebateDateTo"
             style="width: 180px"
             size="small"
             placeholder="结束时间"
@@ -81,7 +81,7 @@
       <el-form-item label="财务">
         <el-select
           size="small"
-          v-model="queryParams.cw"
+          v-model="queryParams.financeMenIds"
           clearable
           filterable
           reserve-keyword
@@ -98,9 +98,9 @@
           ></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="状态" prop="zt">
+      <el-form-item label="状态" prop="status">
         <el-select
-          v-model="queryParams.zt"
+          v-model="queryParams.status"
           size="small"
           placeholder="请选择"
           clearable
@@ -121,17 +121,17 @@
         v-if="isSeniorFlg"
       >
         <el-input
-          v-model.trim="queryParams.fdlsh"
+          v-model.trim="queryParams.rebateCodes"
           placeholder="回车可以批量搜索"
           clearable
           size="small"
-          @keyup.enter.native="mulHandleQuery(queryParams.fdlsh)"
+          @keyup.enter.native="mulHandleQuery(queryParams.rebateCodes)"
         />
       </el-form-item>
       <el-form-item label="审核人" v-if="isSeniorFlg">
         <el-select
           size="small"
-          v-model="queryParams.shr"
+          v-model="queryParams.confirmByIds"
           clearable
           filterable
           reserve-keyword
@@ -156,7 +156,7 @@
         v-if="isSeniorFlg"
       >
         <el-select
-          v-model="queryParams.hydj"
+          v-model="queryParams.memberLevelCurrent"
           placeholder="请选择"
           clearable
           multiple
@@ -169,7 +169,7 @@
           <el-option
             v-for="item in memberLevelOptions"
             :key="item.id"
-            :label="item.cusCode"
+            :label="item.hydj"
             :value="item.id"
           />
         </el-select>
@@ -181,7 +181,7 @@
         v-if="isSeniorFlg"
       >
         <el-select
-          v-model="queryParams.hydjbh"
+          v-model="queryParams.memberChangeStatus"
           placeholder="请选择"
           clearable
           filterable
@@ -198,9 +198,9 @@
         </el-select>
       </el-form-item>
 
-      <el-form-item label="返点状态" prop="fdzt" v-if="isSeniorFlg">
+      <el-form-item label="返点状态" prop="pointItemStatus" v-if="isSeniorFlg">
         <el-select
-          v-model="queryParams.fdzt"
+          v-model="queryParams.pointItemStatus"
           size="small"
           placeholder="请选择"
           clearable
@@ -253,21 +253,21 @@
       <el-table-column
         label="时间"
         align="center"
-        prop="sj"
+        prop="pointMonth"
         width="120"
         :show-overflow-tooltip="true"
       />
       <el-table-column
         label="返点流水号"
         align="center"
-        prop="fdlsh"
+        prop="rebateCode"
         width="120"
         :show-overflow-tooltip="true"
       />
       <el-table-column
         label="客户代码"
         align="center"
-        prop="khdm"
+        prop="cusCode"
         width="120"
         :show-overflow-tooltip="true"
       />
@@ -275,23 +275,23 @@
         label="上月会员等级"
         align="center"
         width="120"
-        prop="sgyhydj"
+        prop="memberLevelPreMonth"
         :show-overflow-tooltip="true"
       />
       <el-table-column
         label="月总消费"
         align="center"
-        prop="yzxf"
+        prop="consumptionAmount"
         width="150"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
           <editableCell
-            :inputValue="row.yzxf"
+            :inputValue="row.consumptionAmount"
             isFormat
             :formatType="'money'"
             :type="'number'"
-            @hdBlur="handleChBlur($event, row, 'yzxf')"
+            @hdBlur="handleChBlur($event, row, 'consumptionAmount')"
           ></editableCell>
           <el-link
             style="font-size: 12px"
@@ -304,19 +304,19 @@
       <el-table-column
         label="最新会员等级"
         align="center"
-        prop="zxhydj"
+        prop="memberLevelCurrent"
         width="120"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
-          {{ row.zxhydj }}
+          {{ row.memberLevelCurrent }}
           <i
-            v-if="row.hydjbh == -1"
+            v-if="row.memberChangeStatus == -1"
             style="color: #f56c6c; font-weight: bold"
             class="el-icon-bottom"
           ></i>
           <i
-            v-else-if="row.hydjbh == 1"
+            v-else-if="row.memberChangeStatus == 1"
             style="color: #67c23a; font-weight: bold"
             class="el-icon-top"
           ></i>
@@ -326,41 +326,41 @@
       <el-table-column
         label="返点比例"
         align="center"
-        prop="fdbl"
+        prop="rebateRate"
         width="120"
         :show-overflow-tooltip="true"
       >
-        <template slot-scope="{ row }"> {{ row.fdbl }} % </template>
+        <template slot-scope="{ row }"> {{ row.rebateRate }} % </template>
       </el-table-column>
       <el-table-column
         label="会员返点总积分"
         align="center"
-        prop="hyfdzjf"
+        prop="rebatePointTotal"
         width="120"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
-          {{ formatMoneyHandle(row.hyfdzjf) }}
+          {{ formatMoneyHandle(row.rebatePointTotal) }}
         </template>
       </el-table-column>
       <el-table-column
         label="第一次返点"
         align="center"
-        prop="dycfd"
+        prop="firstPoint"
         width="120"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
-          {{ formatMoneyHandle(row.dycfd) }} <br />
-          {{ row.dycfdsj }} <br />
-          <span v-if="row.dycfdzt == 0">未发放</span>
-          <span v-else-if="row.dycfdzt == 1">已发放</span>
-          <span v-else-if="row.dycfdzt == 2">
+          {{ formatMoneyHandle(row.firstPoint) }} <br />
+          {{ row.firstPointTime }} <br />
+          <span v-if="row.firstPointItemStatus == 0">未发放</span>
+          <span v-else-if="row.firstPointItemStatus == 1">已发放</span>
+          <span v-else-if="row.firstPointItemStatus == 2">
             <el-popover
               placement="top"
               trigger="hover"
               popper-class="failure-reason-popover"
-              @show="handleShowFailureReason(row)"
+              @show="handleShowFailureReason(row,'first')"
             >
               <div v-if="row.isLoadingFirstFailureReason">
                 <i class="el-icon-loading"></i> 加载中...
@@ -378,16 +378,16 @@
       <el-table-column
         label="第二次返点"
         align="center"
-        prop="decfd"
+        prop="lastPoint"
         width="120"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
-          {{ formatMoneyHandle(row.decfd) }} <br />
-          {{ row.decfdsj }} <br />
-          <span v-if="row.decfdzt == 0">未发放</span>
-          <span v-else-if="row.decfdzt == 1">已发放</span>
-          <span v-else-if="row.decfdzt == 2">
+          {{ formatMoneyHandle(row.lastPoint) }} <br />
+          {{ row.lastPointTime }} <br />
+          <span v-if="row.lastPointItemStatus == 0">未发放</span>
+          <span v-else-if="row.lastPointItemStatus == 1">已发放</span>
+          <span v-else-if="row.lastPointItemStatus == 2">
             <el-popover
               placement="top"
               trigger="hover"
@@ -489,7 +489,7 @@
               <el-table-column
                 label="状态"
                 align="center"
-                prop="zt"
+                prop="status"
                 min-width="120"
                 :show-overflow-tooltip="true"
               >
@@ -516,47 +516,47 @@
       <el-table-column
         label="财务"
         align="center"
-        prop="cw"
+        prop="financeMen"
         width="120"
         :show-overflow-tooltip="true"
       />
       <el-table-column
         label="状态"
         align="center"
-        prop="zt"
+        prop="status"
         width="120"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
-          <span class="status-badge" :style="getStatusStyle(row.zt)">
-            {{ getStatusText(row.zt) }}
+          <span class="status-badge" :style="getStatusStyle(row.status)">
+            {{ getStatusText(row.status) }}
           </span>
         </template>
       </el-table-column>
       <el-table-column
         label="说明信息"
         align="center"
-        prop="smxx"
+        prop="note"
         width="120"
         :show-overflow-tooltip="true"
       />
       <el-table-column
         label="创建时间"
         align="center"
-        prop="cjsj"
+        prop="gmtCreate"
         width="120"
         :show-overflow-tooltip="true"
       />
       <el-table-column
         label="审核人/时间"
         align="center"
-        prop="shr/shsj"
+        prop=""
         width="120"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
-          {{ row.shr }} <br />
-          {{ row.shsj }}
+          {{ row.confirmBy }} <br />
+          {{ row.confirmAt }}
         </template>
       </el-table-column>
       <el-table-column
@@ -567,7 +567,7 @@
       >
         <template slot-scope="{ row }">
           <el-button
-            v-if="row.zt == 0"
+            v-if="row.status == 0"
             size="mini"
             type="text"
             @click="reviewHandle(row)"
@@ -612,6 +612,8 @@ import editableCell from "@/components/PageComponents/editableCell.vue";
 import { listMerchantApi } from "@/api/pub/pubApi";
 import { listUser } from "@/api/system/user";
 import { formatMoney } from "@/utils/formatMoney";
+import { listCusMemberApi } from "@/api/memberManage/equityFlow";
+
 
 export default {
   name: "",
@@ -627,31 +629,31 @@ export default {
       loading: false,
       tableData: [
         {
-          sj: "2025-02",
-          zt: "0",
+          pointMonth: "2025-02",
+          status: "0",
           cusId: "jjg",
-          hydjbh: 1,
-          hyfdzjf: 100,
-          dycfdzt: 2,
-          decfdzt: 2,
+          memberChangeStatus: 1,
+          rebatePointTotal: 100,
+          firstPointItemStatus: 2,
+          lastPointItemStatus: 2,
           firstFailureReason: "原因1原因1原因1原因1",
           secondFailureReason: "原因2原因2原因2原因2",
         },
         {
-          sj: "2025-02",
-          zt: "0",
+          pointMonth: "2025-02",
+          status: "0",
           cusId: "jjg",
-          hydjbh: 0,
-          hyfdzjf: 1000,
-          dycfdzt: 2,
-          decfdzt: 2,
+          memberChangeStatus: 0,
+          rebatePointTotal: 1000,
+          firstPointItemStatus: 2,
+          lastPointItemStatus: 2,
           firstFailureReason: "99999",
           secondFailureReason: "8888888",
         },
-        { sj: "2025-02", zt: "1", cusId: "jjg", hydjbh: -1, hyfdzjf: 100 },
-        { sj: "2025-02", zt: "2", cusId: "jjg", hydjbh: 1, hyfdzjf: 1080 },
-        { sj: "2025-02", zt: "3", cusId: "jjg", hydjbh: 0, hyfdzjf: 11987 },
-        { sj: "2025-02", zt: "4", cusId: "jjg", hydjbh: -1, hyfdzjf: 100 }
+        { pointMonth: "2025-02", status: "1", cusId: "jjg", memberChangeStatus: -1, rebatePointTotal: 100 },
+        { pointMonth: "2025-02", status: "2", cusId: "jjg", memberChangeStatus: 1, rebatePointTotal: 1080 },
+        { pointMonth: "2025-02", status: "3", cusId: "jjg", memberChangeStatus: 0, rebatePointTotal: 11987 },
+        { pointMonth: "2025-02", status: "4", cusId: "jjg", memberChangeStatus: -1, rebatePointTotal: 100 }
       ],
       ffdetailTableData: [], // 发放记录列表
       isSeniorFlg: false, // 是否展开高级搜索
@@ -660,16 +662,16 @@ export default {
       queryParams: {
         current: 1,
         size: 100,
-        sj1: "",
-        sj2: "",
-        fdlsh: "",
+        rebateDateFrom: "",
+        rebateDateTo: "",
+        rebateCodes: "",
         cusIds: "",
-        cw: "",
-        shr: "",
-        hydj: "",
-        hydjbh: "",
-        zt: "",
-        fdzt: ""
+        financeMenIds: "",
+        confirmByIds: "",
+        memberLevelCurrent: "",
+        memberChangeStatus: "",
+        status: "",
+        pointItemStatus: ""
       },
       cloneQueryParams: {},
       dashboardConfig: [
@@ -705,10 +707,10 @@ export default {
       dashboardData: [], // 返点看板数据
       endPickerOptions: {
         disabledDate: time => {
-          if (!this.queryParams.sj1) {
+          if (!this.queryParams.rebateDateFrom) {
             return false;
           }
-          return time.getTime() < new Date(this.queryParams.sj1).getTime();
+          return time.getTime() < new Date(this.queryParams.rebateDateFrom).getTime();
         }
       },
       mulSearchDialogData: {
@@ -754,6 +756,14 @@ export default {
   methods: {
     getList() {
       console.log(this.queryParams, "查询参数");
+      // this.loading = true;
+      // listCusMemberApi(this.queryParams).then(res => {
+      //   this.tableData = res.data.records;
+      //   this.total = Number(res.data.total);
+      //   this.loading = false;
+      //   this.layoutTableHeight();
+      // });
+
     },
     handleQuery() {
       this.queryParams.current = 1;
@@ -771,8 +781,8 @@ export default {
       const now = new Date();
       const startDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
       const endDate = new Date(now.getFullYear(), now.getMonth(), 0);
-      this.queryParams.sj1 = this.formatDate(startDate);
-      this.queryParams.sj2 = this.formatDate(endDate);
+      this.queryParams.rebateDateFrom = this.formatDate(startDate);
+      this.queryParams.rebateDateTo = this.formatDate(endDate);
     },
     // 格式化日期为 yyyy-MM 格式
     formatDate(date) {
@@ -785,11 +795,12 @@ export default {
       if (!val) {
         this.mulSearchDialogData.show = true;
       } else {
+        // this.queryParams.rebateCodes = val.replace(/[，\n]/g, ",");
         this.handleQuery();
       }
     },
     saveMulSearch(data) {
-      this.queryParams.number = data.replace(/[，\n]/g, ",");
+      this.queryParams.rebateCodes = data.replace(/[，\n]/g, ",");
       this.handleQuery();
       this.mulSearchDialogData.show = false;
     },
@@ -924,11 +935,11 @@ export default {
     },
     // 跳转performance页面
     toPerformance(data) {
-      console.log(data.sj, data.khdm, "跳转前的转呗");
+      console.log(data.pointMonth, data.cusId, "跳转前的准备");
       this.$router.push({
         path: "/Bill/Performance",
         query: {
-          sj: data.sj,
+          pointMonth: data.pointMonth,
           cusId: data.cusId
         }
       });
@@ -944,7 +955,7 @@ export default {
       if (row[reasonKey] !== undefined || row[loadingKey]) {
         return
       }
-      const rebateId = type === 'first' ? row.dycfdId : row.decfdId
+      const rebateId = type === 'first' ? row.firstPointItemId : row.lastPointItemId
       this.$set(row, loadingKey, true)
       // 调用API获取失败原因
       // getFailureReasonApi(rebateId)
