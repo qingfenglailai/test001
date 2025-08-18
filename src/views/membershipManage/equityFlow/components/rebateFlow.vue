@@ -287,6 +287,7 @@
       >
         <template slot-scope="{ row }">
           <editableCell
+            :readonly="row.status == '0'"
             :inputValue="row.consumptionAmount"
             isFormat
             :formatType="'money'"
@@ -606,6 +607,7 @@
       :visible="batchReviewDialogData.show"
       :customer-count="batchReviewDialogData.cusCount"
       :total-amount="batchReviewDialogData.totalAmount"
+      :detail-list="batchReviewDialogData.rebateDetailList"
       @cancel="handleCancel"
       @approve="handleApprove"
       @cancel-distribution="handleCancelDistribution"
@@ -644,7 +646,7 @@ export default {
           firstPointItemStatus: 2,
           lastPointItemStatus: 2,
           firstFailureReason: "原因1原因1原因1原因1",
-          secondFailureReason: "原因2原因2原因2原因2",
+          secondFailureReason: "原因2原因2原因2原因2"
         },
         {
           pointMonth: "2025-02",
@@ -688,7 +690,7 @@ export default {
       ],
       ffdetailTableData: [], // 发放记录列表
       isSeniorFlg: false, // 是否展开高级搜索
-      pageSizes: [100, 200, 300],
+      pageSizes: [30, 50, 100],
       tableHeight: 420,
       queryParams: {
         current: 1,
@@ -763,7 +765,8 @@ export default {
       batchReviewDialogData: {
         show: false,
         cusCount: 0,
-        totalAmount: 0
+        totalAmount: 0,
+        rebateDetailList: []
       },
       // 状态文案配置
       statusConfig: {
@@ -850,7 +853,7 @@ export default {
     },
     // 获取字典数据
     getDictData() {
-      this.getDicts("equity_flow_status").then(res => {
+      this.getDicts("points_flow_status").then(res => {
         this.equityFlowStatusOptions = res.data;
       });
       this.getDicts("rebate_status").then(res => {
@@ -932,6 +935,16 @@ export default {
         this.batchReviewDialogData.show = true;
         // });
       }
+    },
+    // 单个审核
+    reviewHandle(data) {
+      console.log("单个审核需要详情");
+      // this.batchReviewDialogData.show = true;
+      // this.batchReviewDialogData.rebateDetailList = [
+      //   {sj: '2015-6-1 00:00:00',hhh:'158'},
+      //   {sj: '2015-6-1 00:00:00',hhh:'158'},
+      //   {sj: '2015-6-1 00:00:00',hhh:'158'},
+      // ];
     },
     // 审核取消
     handleCancel() {

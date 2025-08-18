@@ -17,6 +17,12 @@
           <span class="label">返点总金额:</span>
           <span class="value highlight">{{ totalAmount }}</span> USD !
         </div>
+        <div class="info-item" v-show="detailList.length !== 0">
+          <span class="label">返点详情:</span>
+          <div v-for="item in detailList" :key="item.id">
+              {{item.sj}} 返 {{item.hhh}} USD 
+          </div>
+        </div>
       </div>
       <div class="reminder-section">
         <p>提醒:</p>
@@ -72,14 +78,17 @@ export default {
     totalAmount: {
       type: [String, Number],
       default: 0
+    },
+    detailList: {
+      type: Array,
+      default: () => []
     }
   },
   data() {
     return {
-        form: {
-            description: ""
-        },
-      
+      form: {
+        description: ""
+      }
     };
   },
   methods: {
@@ -90,10 +99,10 @@ export default {
     },
     // 审核通过
     handleApprove() {
-    //   if (!this.form.description.trim()) {
-    //     this.$message.warning("请输入审核说明");
-    //     return;
-    //   }
+      //   if (!this.form.description.trim()) {
+      //     this.$message.warning("请输入审核说明");
+      //     return;
+      //   }
       this.$emit("approve", {
         description: this.form.description
       });
@@ -102,10 +111,10 @@ export default {
 
     // 取消发放
     handleCancelIssuance() {
-        this.$emit("cancel-distribution", {
-            description: this.form.description
-        });
-        this.resetForm();
+      this.$emit("cancel-distribution", {
+        description: this.form.description
+      });
+      this.resetForm();
     },
 
     // 重置表单
@@ -165,7 +174,7 @@ export default {
     padding: 0 20px;
   }
   .el-form-item--medium .el-form-item__label {
-      line-height: 20px;
+    line-height: 20px;
   }
 }
 </style>
