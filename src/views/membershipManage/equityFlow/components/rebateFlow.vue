@@ -644,7 +644,7 @@ export default {
           firstPointItemStatus: 2,
           lastPointItemStatus: 2,
           firstFailureReason: "原因1原因1原因1原因1",
-          secondFailureReason: "原因2原因2原因2原因2"
+          secondFailureReason: "原因2原因2原因2原因2",
         },
         {
           pointMonth: "2025-02",
@@ -1053,7 +1053,7 @@ export default {
   display: inline-block;
   margin: 4px 0 0 10px;
   font-size: 16px;
-  vertical-align: bottom;
+  vertical-align: inherit;
   color: #f56c6c;
   font-weight: bold;
 }
