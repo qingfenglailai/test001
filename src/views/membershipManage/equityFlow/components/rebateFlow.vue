@@ -287,7 +287,7 @@
       >
         <template slot-scope="{ row }">
           <editableCell
-            :readonly="row.status == '0'"
+            :readonly="row.status !== '0'"
             :inputValue="row.consumptionAmount"
             isFormat
             :formatType="'money'"
