@@ -315,7 +315,11 @@
             style="color: #f56c6c; font-weight: bold"
             class="el-icon-bottom"
           ></i>
-          <i v-else-if="row.hydjbh == 1" style="color: #67c23a; font-weight: bold" class="el-icon-top"></i>
+          <i
+            v-else-if="row.hydjbh == 1"
+            style="color: #67c23a; font-weight: bold"
+            class="el-icon-top"
+          ></i>
           <i v-else></i>
         </template>
       </el-table-column>
@@ -335,9 +339,9 @@
         width="120"
         :show-overflow-tooltip="true"
       >
-      <template slot-scope="{ row }">
+        <template slot-scope="{ row }">
           {{ formatMoneyHandle(row.hyfdzjf) }}
-      </template>
+        </template>
       </el-table-column>
       <el-table-column
         label="第一次返点"
@@ -347,30 +351,26 @@
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
-          {{ formatMoneyHandle(row.dycfd) }} <br/>
-          {{ row.dycfdsj }} <br/>
+          {{ formatMoneyHandle(row.dycfd) }} <br />
+          {{ row.dycfdsj }} <br />
           <span v-if="row.dycfdzt == 0">未发放</span>
           <span v-else-if="row.dycfdzt == 1">已发放</span>
           <span v-else-if="row.dycfdzt == 2">
-
             <el-popover
-                placement="top"
-                trigger="hover"
-                popper-class="failure-reason-popover"
-                @show="handleShowFailureReason(row)"
-              >
-              <div v-if="row.isLoadingFailureReason" class="loading">
+              placement="top"
+              trigger="hover"
+              popper-class="failure-reason-popover"
+              @show="handleShowFailureReason(row)"
+            >
+              <div v-if="row.isLoadingFirstFailureReason">
                 <i class="el-icon-loading"></i> 加载中...
               </div>
-              <div v-else-if="row.failureReason" class="reason-text">
-                {{ row.failureReason }}
+              <div v-else-if="row.firstFailureReason">
+                {{ row.firstFailureReason }}
               </div>
-              <div v-else class="no-reason">
-                暂无失败原因
-              </div>
-              <span slot="reference" style="color: #F56C6C;">发放失败!</span>
+              <div v-else >暂无失败原因</div>
+              <span slot="reference" style="color: #f56c6c; cursor: pointer;font-size: 12px;">发放失败!</span>
             </el-popover>
-            
           </span>
           <span v-else>已过期</span>
         </template>
@@ -385,7 +385,26 @@
         <template slot-scope="{ row }">
           {{ formatMoneyHandle(row.decfd) }} <br />
           {{ row.decfdsj }} <br />
-          {{ row.decfdzt }}
+          <span v-if="row.decfdzt == 0">未发放</span>
+          <span v-else-if="row.decfdzt == 1">已发放</span>
+          <span v-else-if="row.decfdzt == 2">
+            <el-popover
+              placement="top"
+              trigger="hover"
+              popper-class="failure-reason-popover"
+              @show="handleShowFailureReason(row, 'second')"
+            >
+              <div v-if="row.isLoadingSecondFailureReason">
+                <i class="el-icon-loading"></i> 加载中...
+              </div>
+              <div v-else-if="row.secondFailureReason">
+                {{ row.secondFailureReason }}
+              </div>
+              <div v-else class="no-reason">暂无失败原因</div>
+              <span slot="reference" style="color: #f56c6c; cursor: pointer;font-size: 12px;">发放失败!</span>
+            </el-popover>
+          </span>
+          <span v-else>已过期</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -418,7 +437,7 @@
                 :show-overflow-tooltip="true"
               >
                 <template slot-scope="{ row }">
-                  {{formatMoneyHandle(row.jfusd)}}
+                  {{ formatMoneyHandle(row.jfusd) }}
                 </template>
               </el-table-column>
               <el-table-column
@@ -428,9 +447,9 @@
                 min-width="160"
                 :show-overflow-tooltip="true"
               >
-              <template slot-scope="{ row }">
-                {{formatMoneyHandle(row.sjjf)}} {{row.bz}} / {{row.hl}}
-              </template>
+                <template slot-scope="{ row }">
+                  {{ formatMoneyHandle(row.sjjf) }} {{ row.bz }} / {{ row.hl }}
+                </template>
               </el-table-column>
               <el-table-column
                 label="预计发放时间"
@@ -463,9 +482,9 @@
                 min-width="160"
                 :show-overflow-tooltip="true"
               >
-              <template slot-scope="{ row }">
-                {{formatMoneyHandle(row.gqjf)}}
-              </template>
+                <template slot-scope="{ row }">
+                  {{ formatMoneyHandle(row.gqjf) }}
+                </template>
               </el-table-column>
               <el-table-column
                 label="状态"
@@ -592,7 +611,7 @@ import BatchReviewDialog from "./cmp/batchReviewDialog.vue";
 import editableCell from "@/components/PageComponents/editableCell.vue";
 import { listMerchantApi } from "@/api/pub/pubApi";
 import { listUser } from "@/api/system/user";
-import {formatMoney} from "@/utils/formatMoney";
+import { formatMoney } from "@/utils/formatMoney";
 
 export default {
   name: "",
@@ -607,12 +626,32 @@ export default {
       total: 10,
       loading: false,
       tableData: [
-        { sj: "2025-02", zt: "0", cusId: 'jjg',hydjbh: 1,hyfdzjf: 100,dycfdzt: 2},
-        { sj: "2025-02", zt: "0", cusId: 'jjg',hydjbh: 0,hyfdzjf: 1000, dycfdzt: 1},
-        { sj: "2025-02", zt: "1", cusId: 'jjg' ,hydjbh: -1,hyfdzjf: 100,},
-        { sj: "2025-02", zt: "2", cusId: 'jjg',hydjbh: 1,hyfdzjf: 1080, },
-        { sj: "2025-02", zt: "3", cusId: 'jjg',hydjbh: 0, hyfdzjf: 11987,},
-        { sj: "2025-02", zt: "4", cusId: 'jjg',hydjbh: -1, hyfdzjf: 100,}
+        {
+          sj: "2025-02",
+          zt: "0",
+          cusId: "jjg",
+          hydjbh: 1,
+          hyfdzjf: 100,
+          dycfdzt: 2,
+          decfdzt: 2,
+          firstFailureReason: "原因1原因1原因1原因1",
+          secondFailureReason: "原因2原因2原因2原因2",
+        },
+        {
+          sj: "2025-02",
+          zt: "0",
+          cusId: "jjg",
+          hydjbh: 0,
+          hyfdzjf: 1000,
+          dycfdzt: 2,
+          decfdzt: 2,
+          firstFailureReason: "99999",
+          secondFailureReason: "8888888",
+        },
+        { sj: "2025-02", zt: "1", cusId: "jjg", hydjbh: -1, hyfdzjf: 100 },
+        { sj: "2025-02", zt: "2", cusId: "jjg", hydjbh: 1, hyfdzjf: 1080 },
+        { sj: "2025-02", zt: "3", cusId: "jjg", hydjbh: 0, hyfdzjf: 11987 },
+        { sj: "2025-02", zt: "4", cusId: "jjg", hydjbh: -1, hyfdzjf: 100 }
       ],
       ffdetailTableData: [], // 发放记录列表
       isSeniorFlg: false, // 是否展开高级搜索
@@ -871,9 +910,7 @@ export default {
     // 查看发放记录详情
     lookDetail(data) {
       console.log(data, "查看发放记录详情");
-      this.ffdetailTableData = [
-        {sjffsj: "2025-08-10 00:00:00"}
-      ]
+      this.ffdetailTableData = [{ sjffsj: "2025-08-10 00:00:00" }];
     },
     // 获取状态文本
     getStatusText(status) {
@@ -887,35 +924,37 @@ export default {
     },
     // 跳转performance页面
     toPerformance(data) {
-      console.log(data.sj,data.khdm,'跳转前的转呗');
+      console.log(data.sj, data.khdm, "跳转前的转呗");
       this.$router.push({
         path: "/Bill/Performance",
         query: {
           sj: data.sj,
           cusId: data.cusId
         }
-      })
+      });
     },
     formatMoneyHandle(money) {
-      return formatMoney(money)
+      return formatMoney(money);
     },
     // 获取发放失败原因
-    handleShowFailureReason(row) {
+    handleShowFailureReason(row,type) {
+      const loadingKey = `isLoading${type === 'first' ? 'First' : 'Second'}FailureReason`
+      const reasonKey = `${type === 'first' ? 'first' : 'second'}FailureReason`
       // 如果已经有失败原因或正在加载，则不重复请求
-      if (row.failureReason !== undefined || row.isLoadingFailureReason) {
+      if (row[reasonKey] !== undefined || row[loadingKey]) {
         return
       }
-      this.$set(row, 'isLoadingFailureReason', true)
-
+      const rebateId = type === 'first' ? row.dycfdId : row.decfdId
+      this.$set(row, loadingKey, true)
       // 调用API获取失败原因
-      // getFailureReasonApi(row.id)
+      // getFailureReasonApi(rebateId)
       //   .then(res => {
-      //     this.$set(row, 'failureReason', res.data.reason || res.data)
+      //     this.$set(row, reasonKey, res.data.reason || res.data)
       //   })
       //   .finally(() => {
-      //     this.$set(row, 'isLoadingFailureReason', false)
+      //     this.$set(row, loadingKey, false)
       //   })
-    },
+    }
   }
 };
 </script>
