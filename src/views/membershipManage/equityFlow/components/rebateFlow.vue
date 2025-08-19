@@ -604,11 +604,10 @@
     ></MulSearchDialog>
     <!-- 批量审核弹窗 -->
     <batch-review-dialog
-      :visible="batchReviewDialogData.show"
+      :visible.sync="batchReviewDialogData.show"
       :customer-count="batchReviewDialogData.cusCount"
       :total-amount="batchReviewDialogData.totalAmount"
-      :detail-list="batchReviewDialogData.rebateDetailList"
-      @cancel="handleCancel"
+      :detail-data="batchReviewDialogData.rebateDetailData"
       @approve="handleApprove"
       @cancel-distribution="handleCancelDistribution"
     />
@@ -638,6 +637,9 @@ export default {
       loading: false,
       tableData: [
         {
+          id:1,
+          firstPointItemId: "1",
+          lastPointItemId: "2",
           pointMonth: "2025-02",
           status: "0",
           cusId: "jjg",
@@ -645,10 +647,21 @@ export default {
           rebatePointTotal: 100,
           firstPointItemStatus: 2,
           lastPointItemStatus: 2,
+          lastPointTime: "2025-02-02",
+          lastPoint:158,
+          firstPoint:88,
+          firstPointTime: "2025-08-08",
           firstFailureReason: "原因1原因1原因1原因1",
           secondFailureReason: "原因2原因2原因2原因2"
         },
         {
+          id:2,
+          firstPointItemId: "1",
+          lastPointItemId: "2",
+          lastPointTime: "2025-03-02",
+          lastPoint:999,
+          firstPoint:666,
+          firstPointTime: "2025-08-08",
           pointMonth: "2025-02",
           status: "0",
           cusId: "jjg",
@@ -660,6 +673,7 @@ export default {
           secondFailureReason: "8888888"
         },
         {
+          id:3,
           pointMonth: "2025-02",
           status: "1",
           cusId: "jjg",
@@ -766,7 +780,7 @@ export default {
         show: false,
         cusCount: 0,
         totalAmount: 0,
-        rebateDetailList: []
+        rebateDetailData: {}
       },
       // 状态文案配置
       statusConfig: {
@@ -938,13 +952,8 @@ export default {
     },
     // 单个审核
     reviewHandle(data) {
-      console.log("单个审核需要详情");
-      // this.batchReviewDialogData.show = true;
-      // this.batchReviewDialogData.rebateDetailList = [
-      //   {sj: '2015-6-1 00:00:00',hhh:'158'},
-      //   {sj: '2015-6-1 00:00:00',hhh:'158'},
-      //   {sj: '2015-6-1 00:00:00',hhh:'158'},
-      // ];
+      this.batchReviewDialogData.show = true;
+      this.batchReviewDialogData.rebateDetailData = data;
     },
     // 审核取消
     handleCancel() {

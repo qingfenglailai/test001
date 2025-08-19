@@ -17,10 +17,13 @@
           <span class="label">返点总金额:</span>
           <span class="value highlight">{{ totalAmount }}</span> USD !
         </div>
-        <div class="info-item" v-show="detailList.length !== 0">
+        <div class="info-item" v-show="detailData.id">
           <span class="label">返点详情:</span>
-          <div v-for="item in detailList" :key="item.id">
-              {{item.sj}} 返 {{item.hhh}} USD 
+          <div v-show="detailData.firstPointItemId">
+            <span class="value1 highlight">{{detailData.firstPointTime}} </span> 返 <span class="value1 highlight">{{detailData.firstPoint}}</span>USD
+          </div>
+          <div v-show="detailData.lastPointItemId">
+            <span class="value1 highlight">{{detailData.lastPointTime}} </span> 返 <span class="value1 highlight">{{detailData.lastPoint}}</span>USD
           </div>
         </div>
       </div>
@@ -79,9 +82,9 @@ export default {
       type: [String, Number],
       default: 0
     },
-    detailList: {
-      type: Array,
-      default: () => []
+    detailData: {
+      type: Object,  // 改为 Object 类型
+      default: () => ({})  // 返回一个空对象
     }
   },
   data() {
@@ -94,7 +97,8 @@ export default {
   methods: {
     // 取消操作
     handleCancel() {
-      this.$emit("cancel");
+      // this.$emit("cancel");
+      this.$emit("update:visible", false);
       this.resetForm();
     },
     // 审核通过
@@ -122,7 +126,6 @@ export default {
       this.form.description = "";
     }
   },
-
   watch: {
     visible(newVal) {
       if (!newVal) {
@@ -158,6 +161,15 @@ export default {
           margin-right: 6px;
         }
       }
+      // .value1 {
+      //   &.highlight {
+      //     color: #e6a23c;
+      //     font-weight: 600;
+      //     font-size: 14px;
+      //     margin-right: 6px;
+      //   }
+      // }
+
     }
   }
   .reminder-section {
