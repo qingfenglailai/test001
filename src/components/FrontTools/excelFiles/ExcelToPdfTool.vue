@@ -2,11 +2,11 @@
   <div class="excel-pdf-tool">
     <el-card class="form-card">
       <div slot="header">
-        <span>Excel解析转PDF工具</span>
+        <span>生成新版报价单小工具</span>
       </div>
 
       <!-- 表单部分 -->
-      <el-form :model="formData" :rules="rules" ref="form" label-width="150px">
+      <el-form :model="formData" :rules="rules" ref="form" label-width="200px">
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="salesperson" prop="salesperson1">
@@ -49,26 +49,44 @@
           <el-col :span="12">
             <el-form-item label="币种" prop="currency">
               <el-select v-model="formData.currency" placeholder="请选择币种" style="width: 100%">
-                <el-option label="美元 (USD - $)" value="USD" />
-                <el-option label="欧元 (EUR - €)" value="EUR" />
-                <el-option label="英镑 (GBP - £)" value="GBP" />
-                <el-option label="日元 (JPY - ¥)" value="JPY" />
-                <el-option label="人民币 (CNY - ¥)" value="CNY" />
+                <el-option
+                  v-for="(item,index) in moneyOptions" :key="index"
+                  :label="item.label" :value="item.value" />
               </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="Quotation validity period" prop="clientId">
+              <el-date-picker
+                v-model="formData.timeData"
+                type="daterange"
+                align="right"
+                unlink-panels
+                range-separator="至"
+                start-placeholder="开始日期"
+                end-placeholder="结束日期"
+                class="width100"
+                :picker-options="pickerOptions">
+              </el-date-picker>
             </el-form-item>
           </el-col>
         </el-row>
 
         <el-form-item label="Excel文件" prop="excelFile">
           <el-upload
+            ref="uploadForm"
             class="upload-demo"
             drag
             action="#"
-            :limit="1"
+            :multiple="false"
             :before-upload="beforeExcelUpload"
             :on-change="handleExcelChange"
             :on-remove="handleExcelRemove"
             :auto-upload="false"
+            :disabled="loading"
             accept=".xlsx,.xls"
           >
             <i class="el-icon-upload"></i>
@@ -78,92 +96,31 @@
         </el-form-item>
 
         <el-form-item>
-          <el-button type="primary" @click="generatePDF(false)" :loading="loading" :disabled="excelLoading || rawTableData.length === 0">
-            <i class="el-icon-download"></i>
-            生成PDF
+          <!--          <el-button type="primary" @click="handleGeneratePDF" :loading="loading" :disabled="excelLoading || rawTableData.length === 0 || loading">-->
+          <!--            <i class="el-icon-download"></i>-->
+          <!--            {{ loading ? '生成中...' : '生成PDF' }}-->
+          <!--          </el-button>-->
+          <el-button type="success" @click="downloadPDFNative" :loading="loading" :disabled="excelLoading || rawTableData.length === 0 || loading">
+            <i class="el-icon-printer"></i>
+            {{ loading ? '生成中...' : '生成PDF' }}
           </el-button>
-          <el-button type="success" @click="generatePDF(true)" :loading="loading" :disabled="excelLoading || rawTableData.length === 0">
-            <i class="el-icon-view"></i>
-            预览图片
-          </el-button>
-          <el-button @click="resetForm" :disabled="excelLoading">重置</el-button>
+          <el-button @click="resetForm" :disabled="excelLoading || loading">重置</el-button>
           <span v-if="excelLoading" class="excel-loading-text">
             <i class="el-icon-loading"></i>
             正在解析Excel文件...
+          </span>
+          <span v-if="loading" class="pdf-loading-text">
+              <i class="el-icon-loading"></i>
+              正在生成PDF，请耐心等待...
           </span>
         </el-form-item>
       </el-form>
     </el-card>
 
-    <!-- 预览区域 -->
-    <div v-if="groupedTableData.length > 0" class="preview-section" v-show="true">
-      <el-card>
-        <div slot="header">
-          <span>数据预览 (共{{ processedTableData.length }}条记录，按Number分组为{{ groupedTableData.length }}个独立表格)</span>
-        </div>
-        <div class="preview-tables">
-          <div v-for="(group, groupIndex) in groupedTableData" :key="groupIndex" class="preview-group">
-            <h4>表格 {{ groupIndex + 1 }} - Number: {{ group.number }} ({{ group.rows.length }}行数据)</h4>
-            <div class="merged-info">
-              <strong>合并后的数据：</strong>
-              <ul>
-                <li>Number: {{ group.mergedData.number }}</li>
-                <li>Product Picture: {{ group.mergedData.product_picture ? '有图片' : '无图片' }}</li>
-                <li>Product Price: {{ formatMoneyValue(group.mergedData.product_price) || '无价格' }}</li>
-                <li>Size: {{ group.mergedData.size || '无尺寸' }}</li>
-                <li>Quantity: {{ group.mergedData.quantity || '0' }}</li>
-              </ul>
-            </div>
-            <el-table :data="group.rows" border style="width: 100%; margin-bottom: 20px;" size="small">
-              <el-table-column
-                v-for="column in displayColumns"
-                :key="column.key"
-                :prop="column.key"
-                :label="column.label"
-                min-width="100"
-                show-overflow-tooltip
-              >
-                <template slot-scope="scope">
-                  <div v-if="column.key === 'product_picture' && scope.row[column.key]">
-                    <template v-for="(item, itemIndex) in parseMultipleItems(scope.row[column.key])">
-                      <img v-if="isImageUrl(item)"
-                           :key="'preview-img-' + itemIndex"
-                           :src="getImageUrl(item)"
-                           alt="Product"
-                           style="max-width: 40px; max-height: 40px; object-fit: cover; border-radius: 4px; display: block; margin-bottom: 2px;"
-                           referrerpolicy="no-referrer"
-                           @error="$event.target.style.display='none'">
-                      <div v-else
-                           :key="'preview-text-' + itemIndex"
-                           style="font-size: 12px; margin-bottom: 2px;">{{ item }}</div>
-                    </template>
-                  </div>
-                  <div v-else-if="column.key === 'more_details' && scope.row[column.key]">
-                    <template v-for="(item, itemIndex) in parseMultipleItems(scope.row[column.key])">
-                      <img v-if="isImageUrl(item)"
-                           :key="'preview-detail-img-' + itemIndex"
-                           :src="getImageUrl(item)"
-                           alt="Details"
-                           style="max-width: 30px; max-height: 30px; object-fit: contain; border-radius: 4px; display: block; margin-bottom: 2px;"
-                           referrerpolicy="no-referrer"
-                           @error="$event.target.style.display='none'">
-                      <div v-else
-                           :key="'preview-detail-text-' + itemIndex"
-                           style="font-size: 12px; margin-bottom: 2px;">{{ item }}</div>
-                    </template>
-                  </div>
-                  <span v-else-if="isMoneyIcon.includes(column.key)">{{ formatMoneyValue(scope.row[column.key]) }}</span>
-                  <span v-else>{{ scope.row[column.key] || '' }}</span>
-                </template>
-              </el-table-column>
-            </el-table>
-          </div>
-        </div>
-      </el-card>
-    </div>
 
-    <!-- PDF预览 (A4纸张宽度: 210mm) -->
-    <div ref="pdfContent" class="pdf-content" v-show="htmlToview">
+
+    <!-- PDF内容 (A4纸张宽度: 210mm) -->
+    <div ref="pdfContent" class="pdf-content">
       <div class="pdf-page">
         <!-- 顶部区域 -->
         <div class="pdf-header">
@@ -226,9 +183,11 @@
                 <div class="table-header">
                   <div class="header-content">
                     <div class="left-section">
+
                       <div class="product-tag">
                         <span class="tag-text">Product Name</span>
                       </div>
+
                       <div class="header-text">
                         <div class="table-title">{{ group.mergedData.product_name || group.product_name || 'Product ' + group.number }}
 
@@ -236,6 +195,7 @@
                             <img src="./pdfimg/logo.png" referrerpolicy="no-referrer"  class="header-logo" alt="Logo">
                           </div>
                         </div>
+
                         <el-divider class="tbdivider"></el-divider>
                         <div class="table-subtitle">Detail Pricing</div>
                       </div>
@@ -267,13 +227,17 @@
                   </thead>
                   <tbody>
                   <tr v-for="(row, rowIndex) in group.rows" :key="rowIndex">
-                    <!-- 合并单元格的列 -->
+                    <!-- Number列 - 总是合并整个表格 -->
                     <td v-if="rowIndex === 0" :rowspan="group.rows.length" class="col-number merged-cell">
                       {{ group.mergedData.number || (groupIndex + 1) }}
                     </td>
-                    <td v-if="rowIndex === 0" :rowspan="group.rows.length" class="col-picture merged-cell">
-                      <div v-if="group.mergedData.product_picture" class="product-image">
-                        <template v-for="(item, itemIndex) in parseMultipleItems(group.mergedData.product_picture)">
+
+                    <!-- Product Picture列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'product_picture', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'product_picture')"
+                        :class="getMergedCellClass(row, 'product_picture', 'col-picture')">
+                      <div v-if="row.product_picture" class="product-image">
+                        <template v-for="(item, itemIndex) in parseMultipleItems(row.product_picture)">
                           <img v-if="isImageUrl(item)"
                                :key="'img-' + itemIndex"
                                :src="getImageUrl(item)"
@@ -289,18 +253,28 @@
                           </div>
                         </template>
                       </div>
-                      <div v-else class="product-placeholder">
-                        <div class="placeholder-box">📦</div>
-                      </div>
+                      <div v-else class="product-placeholder"></div>
                     </td>
-                    <td v-if="rowIndex === 0" :rowspan="group.rows.length" class="col-price merged-cell">
-                      {{ formatMoneyValue(group.mergedData.product_price) }}
+
+                    <!-- Product Price列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'product_price', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'product_price')"
+                        :class="getMergedCellClass(row, 'product_price', 'col-price')">
+                      {{ formatMoneyValue(row.product_price) }}
                     </td>
-                    <td v-if="rowIndex === 0" :rowspan="group.rows.length" class="col-size merged-cell">
-                      {{ group.mergedData.size || '' }}
+
+                    <!-- Size列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'size', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'size')"
+                        :class="getMergedCellClass(row, 'size', 'col-size')">
+                      {{ row.size || '' }}
                     </td>
-                    <td v-if="rowIndex === 0" :rowspan="group.rows.length" class="col-quantity merged-cell">
-                      {{ group.mergedData.quantity || '' }}
+
+                    <!-- Quantity列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'quantity', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'quantity')"
+                        :class="getMergedCellClass(row, 'quantity', 'col-quantity')">
+                      {{ row.quantity || '' }}
                     </td>
 
                     <!-- 不合并的列，每行显示各自的数据 -->
@@ -311,8 +285,17 @@
                     <td class="col-customization-fee">{{ formatMoneyValue(row.customization_fee) }}</td>
                     <td class="col-shipping-fee">{{ formatMoneyValue(row.shipping_fee) }}</td>
                     <td class="col-total total-cell">{{ formatMoneyValue(row.total) }}</td>
-                    <td class="col-local-fulfillment fulfillment-cell">{{ formatMoneyValue(row.local_fulfillment) }}</td>
-                    <td class="col-more-details">
+                    <!-- Local Fulfillment列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'local_fulfillment', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'local_fulfillment')"
+                        :class="getMergedCellClass(row, 'local_fulfillment', 'col-local-fulfillment fulfillment-cell')">
+                      {{ formatMoneyValue(row.local_fulfillment) }}
+                    </td>
+
+                    <!-- More Details列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'more_details', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'more_details')"
+                        :class="getMergedCellClass(row, 'more_details', 'col-more-details')">
                       <div v-if="row.more_details" class="detail-container">
                         <template v-for="(item, itemIndex) in parseMultipleItems(row.more_details)">
                           <div v-if="isImageUrl(item)"
@@ -340,7 +323,8 @@
             </div>
           </div>
         </div>
-        <div></div>
+
+        <!-- 底部区域 -->
         <div class="otherboxs">
           <!-- Terms & Conditions -->
           <div class="terms-section">
@@ -421,9 +405,7 @@
       </div>
     </div>
 
-    <div v-if="viewImgData">
-      <img :src="viewImgData" alt="Preview" class="preview-img" />
-    </div>
+
   </div>
 </template>
 
@@ -433,23 +415,67 @@ import jsPDF from 'jspdf'
 import JSZip from 'jszip'
 import {uploadImageToOss} from "@/api/ossAli"
 import { toPng, toCanvas } from 'html-to-image'
-import { BDCodeObj } from './js/index'
+import { BDCodeObj,currencySymbolObj, currencySymbolOption } from './js/index'
+import print from 'print-js'
+
+import quopg2 from '@/components/FrontTools/excelFiles/pdfimg/quotation-02.png'
+import quopg4 from '@/components/FrontTools/excelFiles/pdfimg/quotation-04.png'
+import quopg3 from '@/components/FrontTools/excelFiles/pdfimg/quotation-03.png'
+import quopg6 from '@/components/FrontTools/excelFiles/pdfimg/quotation-06.png'
+import quopg5 from '@/components/FrontTools/excelFiles/pdfimg/quotation-05.png'
+import quopg7 from '@/components/FrontTools/excelFiles/pdfimg/quotation-07.png'
+import quopg8 from '@/components/FrontTools/excelFiles/pdfimg/quotation-08.png'
+import quopg9 from '@/components/FrontTools/excelFiles/pdfimg/quotation-09.png'
+import quopg10 from '@/components/FrontTools/excelFiles/pdfimg/quotation-10.png'
+import quopg11 from '@/components/FrontTools/excelFiles/pdfimg/quotation-11.png'
+import quopg12 from '@/components/FrontTools/excelFiles/pdfimg/quotation-12.png'
+import quopg13 from '@/components/FrontTools/excelFiles/pdfimg/quotation-13.png'
+import quopg14 from '@/components/FrontTools/excelFiles/pdfimg/quotation-14.png'
+import quopg15 from '@/components/FrontTools/excelFiles/pdfimg/quotation-15.png'
 export default {
   name: 'ExcelToPdfTool',
   data() {
     return {
+      moneyOptions: currencySymbolOption(), // 币种选项
+      dataTimeType: 'zh-CN', // 日期格式
+      pickerOptions: {
+        shortcuts: [{
+          text: '最近一周',
+          onClick(picker) {
+            const end = new Date();
+            const start = new Date();
+            start.setTime(start.getTime() - 3600 * 1000 * 24 * 7);
+            picker.$emit('pick', [start, end]);
+          }
+        }, {
+          text: '最近一个月',
+          onClick(picker) {
+            const end = new Date();
+            const start = new Date();
+            start.setTime(start.getTime() - 3600 * 1000 * 24 * 30);
+            picker.$emit('pick', [start, end]);
+          }
+        }, {
+          text: '最近三个月',
+          onClick(picker) {
+            const end = new Date();
+            const start = new Date();
+            start.setTime(start.getTime() - 3600 * 1000 * 24 * 90);
+            picker.$emit('pick', [start, end]);
+          }
+        }]
+      },
       salespersonOptions: BDCodeObj(), // 销售人员选项
-      htmlToview: true, // 预览html
-      viewImgData: null, // 预览pdfimg
       loading: false,
       excelLoading: false, // Excel解析loading状态
       formData: {
+        timeData: [], // 新增时间范围字段，默认为当前日期到往前一周
         salesperson1: '',
         salesperson: '',
         email: '',
         whatsapp: '',
-        preparedFor: 'Aliss',
-        clientId: 'JE520',
+        preparedFor: '',
+        clientId: '',
         currency: 'USD', // 新增币种字段
         excelFile: null
       },
@@ -484,49 +510,77 @@ export default {
         { key: 'more_details', label: 'More details', class: 'col-more-details' }
       ],
       // 需要合并的列配置
-      mergeColumns: ['number', 'product_picture','product_name', 'product_price', 'size', 'quantity'],
+      mergeColumns: ['number', 'product_picture', 'product_price', 'size', 'quantity', 'local_fulfillment', 'more_details'],
       // 需要添加货币符号的列
       isMoneyIcon: ['product_price', 'tax_fee', 'packing_fee', 'customization_fee', 'shipping_fee', 'total', 'local_fulfillment'],
       // number 对应的 product_name
       numberToProductName: {}, // number 对应的 product_picture
+      // 字段映射关系（新字段名 -> 原始字段名）
+      fieldKeyMapping: {},
     }
   },
   computed: {
     quotationDate() {
-      return new Date().toLocaleDateString('en-US', {
+      return new Date().toLocaleDateString(this.dataTimeType, {
         year: 'numeric',
         month: '2-digit',
         day: '2-digit'
       }).replace(/\//g,'')
     },
     validityPeriod() {
-      const today = new Date()
-      const lastSunday = new Date(today)
-      lastSunday.setDate(today.getDate() - today.getDay())
+      if (this.formData.timeData && this.formData.timeData.length === 2) {
+        const startDate = this.formData.timeData[0]
+        const endDate = this.formData.timeData[1]
 
-      return `${lastSunday.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit'
-      }).replace(/\//g,'')} - ${this.quotationDate}`
+        const formatDate = (date) => {
+          return date.toLocaleDateString(this.dataTimeType, {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+          }).replace(/\//g, '')
+        }
+
+        return `${formatDate(startDate)}-${formatDate(endDate)}`
+      }
+
+      // 如果没有选择日期，使用默认逻辑
+      const today = new Date()
+      const oneWeekAgo = new Date(today)
+      oneWeekAgo.setDate(today.getDate() - 7)
+
+      const formatDate = (date) => {
+        return date.toLocaleDateString(this.dataTimeType, {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).replace(/\//g, '')
+      }
+
+      return `${formatDate(oneWeekAgo)}-${formatDate(today)}`
     },
     // 获取货币符号
     currencySymbol() {
-      const symbols = {
-        'USD': '$',
-        'EUR': '€',
-        'GBP': '£',
-        'JPY': '¥',
-        'CNY': '¥'
-      }
+      const symbols = currencySymbolObj();
       return symbols[this.formData.currency] || '$'
     },
     processedTableData() {
       return this.rawTableData.map(row => {
         const processedRow = {};
+
+        // 首先复制所有原始数据
         this.displayColumns.forEach(column => {
           processedRow[column.key] = row[column.key] || ''
         })
+
+        // 然后处理带单位字段的映射，将带单位字段的值赋值给基础字段
+        Object.keys(this.fieldKeyMapping).forEach(unitFieldKey => {
+          const baseFieldKey = this.fieldKeyMapping[unitFieldKey]
+          if (row[unitFieldKey] !== undefined && row[unitFieldKey] !== '') {
+            // 将带单位字段的值赋值给基础字段
+            processedRow[baseFieldKey] = row[unitFieldKey]
+          }
+        })
+
         return processedRow
       })
     },
@@ -548,20 +602,179 @@ export default {
         numberGroups[number].push(row)
       })
 
-      // 为每个number组创建表格数据
+      // 为每个number组创建表格数据，并处理智能合并
       Object.keys(numberGroups).forEach(number => {
-        const rowsInGroup = numberGroups[number];
+        const rowsInGroup = numberGroups[number]
+        const smartMergedRows = this.processSmartMerging(rowsInGroup)
+
         groups.push({
           number: number,
-          rows: rowsInGroup,
-          mergedData: this.processMergedRows(rowsInGroup),
+          rows: smartMergedRows,
+          mergedData: this.processMergedRows(smartMergedRows),
           product_name: this.rawTableData.find(row => row.number === number)?.product_name || number,
         })
       })
       return groups
     }
   },
+  created() {
+    // 设置默认时间范围
+    this.formData.timeData = this.getDefaultTimeRange()
+  },
   methods: {
+    // 获取默认时间范围（当前日期到往前一周）
+    getDefaultTimeRange() {
+      const today = new Date()
+      const oneWeekAgo = new Date(today)
+      oneWeekAgo.setDate(today.getDate() - 7)
+      return [oneWeekAgo, today]
+    },
+
+    // 智能合并处理：为每列计算合并范围
+    processSmartMerging(rows) {
+      if (!rows || rows.length <= 1) return rows || []
+
+      // 为每行添加合并信息
+      const processedRows = rows.map((row, index) => {
+        // 确保row是一个对象
+        const safeRow = row && typeof row === 'object' ? row : {}
+        return {
+          ...safeRow,
+          _rowIndex: index,
+          _mergeInfo: {} // 存储每列的合并信息
+        }
+      })
+
+      // 为每个合并列计算合并范围
+      if (this.mergeColumns && Array.isArray(this.mergeColumns)) {
+        this.mergeColumns.forEach(columnKey => {
+          if (columnKey === 'number') return // number列总是合并整个表格
+
+          try {
+            this.calculateColumnMergeRanges(processedRows, columnKey)
+          } catch (error) {
+            console.warn(`计算列 ${columnKey} 的合并范围时出错:`, error)
+          }
+        })
+      }
+
+      return processedRows
+    },
+
+    // 计算指定列的合并范围
+    calculateColumnMergeRanges(rows, columnKey) {
+      if (!rows || rows.length === 0) return
+
+      let currentGroupStart = 0
+      let currentValue = this.getColumnValue(rows[0], columnKey)
+
+      for (let i = 1; i <= rows.length; i++) {
+        const nextValue = i < rows.length ? this.getColumnValue(rows[i], columnKey) : null
+
+        // 如果值不同或到达末尾，完成当前合并组
+        if (nextValue !== currentValue || i === rows.length) {
+          const groupSize = i - currentGroupStart
+
+          // 为这个合并组中的所有行设置合并信息
+          for (let j = currentGroupStart; j < i; j++) {
+            if (!rows[j]._mergeInfo) {
+              rows[j]._mergeInfo = {}
+            }
+            rows[j]._mergeInfo[columnKey] = {
+              isFirst: j === currentGroupStart,
+              rowspan: groupSize,
+              groupStart: currentGroupStart,
+              groupEnd: i - 1
+            }
+          }
+
+          // 开始新的合并组
+          if (i < rows.length) {
+            currentGroupStart = i
+            currentValue = nextValue
+          }
+        }
+      }
+    },
+
+    // 安全获取列值
+    getColumnValue(row, columnKey) {
+      if (!row || typeof row !== 'object') return ''
+      const value = row[columnKey]
+      if (value === null || value === undefined) return ''
+      return String(value).trim()
+    },
+
+    // 判断是否应该显示合并单元格
+    shouldShowMergedCell(row, columnKey, rowIndex) {
+      // 如果没有合并信息，则每行都显示（不合并）
+      if (!row._mergeInfo || !row._mergeInfo[columnKey]) {
+        return true
+      }
+
+      // 只有合并组的第一行才显示单元格
+      return row._mergeInfo[columnKey].isFirst
+    },
+
+    // 获取合并行数
+    getMergedRowspan(row, columnKey) {
+      if (!row._mergeInfo || !row._mergeInfo[columnKey]) {
+        return 1 // 不合并时rowspan为1
+      }
+
+      return row._mergeInfo[columnKey].rowspan
+    },
+
+    // 获取合并单元格的CSS类
+    getMergedCellClass(row, columnKey, baseClass) {
+      if (!row._mergeInfo || !row._mergeInfo[columnKey]) {
+        return baseClass // 不合并时使用基础类
+      }
+
+      // 合并时添加merged-cell类
+      return row._mergeInfo[columnKey].rowspan > 1 ? `${baseClass} merged-cell` : baseClass
+    },
+
+    // 防重复提交的PDF生成包装器
+    async handleGeneratePDF() {
+      // 防止重复点击
+      if (this.loading) {
+        console.log('PDF正在生成中，忽略重复点击')
+        this.$message.warning('PDF正在生成中，请稍候...')
+        return
+      }
+
+      // 立即设置loading状态，防止快速连续点击
+      this.loading = true
+
+      // 🕐 开始计时
+      const startTime = Date.now()
+      console.log('⏰ PDF导出开始时间:', new Date(startTime).toLocaleTimeString())
+
+      try {
+        await this.generatePDF()
+
+        // 🕐 计算总耗时
+        const endTime = Date.now()
+        const totalTime = endTime - startTime
+        const seconds = (totalTime / 1000).toFixed(2)
+        console.log('⏰ PDF导出完成时间:', new Date(endTime).toLocaleTimeString())
+        console.log(`🎯 PDF导出总耗时: ${seconds}秒 (${totalTime}ms)`)
+        this.$message.success(`🎉 PDF生成成功！耗时: ${seconds}秒`)
+
+      } catch (error) {
+        const endTime = Date.now()
+        const totalTime = endTime - startTime
+        const seconds = (totalTime / 1000).toFixed(2)
+        console.error('PDF生成失败:', error)
+        console.log(`❌ PDF导出失败，耗时: ${seconds}秒`)
+        this.$message.error('PDF生成失败: ' + (error.message || '未知错误'))
+      } finally {
+        // 确保loading状态被重置
+        this.loading = false
+      }
+    },
+
     handleSaleChange(val){
       if(this.salespersonOptions.length > 0){
         const items = this.salespersonOptions.find(item => item.code === val);
@@ -570,13 +783,55 @@ export default {
         this.formData.whatsapp = items.whatsAPP;
       }
     },
-    // 标准化字段名：转小写，空格转下划线，去除前后空格
+    // 标准化字段名：转小写，空格转下划线，去除前后空格，处理单位括号
     normalizeFieldName(fieldName) {
       if (!fieldName) return ''
-      return String(fieldName)
-        .trim()
-        .toLowerCase()
-        .replace(/\s+/g, '_')
+      let normalizedName = String(fieldName).trim().toLowerCase()
+
+      // 检查是否包含中文或英文括号内的单位
+      const unitRegex = /^(.+?)\s*[（(]([^）)]+)[）)]\s*$/
+      const match = normalizedName.match(unitRegex)
+
+      if (match) {
+        // 提取主字段名和单位
+        const mainField = match[1].trim().replace(/\s+/g, '_')
+        const unit = match[2].trim().replace(/\s+/g, '_')
+        return `${mainField}_${unit}`
+      }
+
+      // 没有单位的情况，按原逻辑处理
+      return normalizedName.replace(/\s+/g, '_')
+    },
+
+    // 动态调整displayColumns以兼容带单位的字段
+    adjustDisplayColumnsForUnits(originalHeaders, normalizedHeaders) {
+      // 创建一个映射，记录哪些字段有单位变化
+      const fieldMapping = {}
+
+      originalHeaders.forEach((original, index) => {
+        const normalized = normalizedHeaders[index]
+        if (original && normalized) {
+          // 检查是否是带单位的字段
+          const originalLower = original.toString().trim().toLowerCase()
+          const unitRegex = /^(.+?)\s*[（(]([^）)]+)[）)]\s*$/
+          const match = originalLower.match(unitRegex)
+
+          if (match) {
+            const baseField = match[1].trim().replace(/\s+/g, '_')
+            fieldMapping[baseField] = {
+              originalKey: baseField,
+              newKey: normalized,
+              originalLabel: original.toString().trim()
+            }
+          }
+        }
+      })
+
+      // 保存字段映射关系，用于数据处理（带单位字段名 -> 基础字段名）
+      this.fieldKeyMapping = {}
+      Object.values(fieldMapping).forEach(mapping => {
+        this.fieldKeyMapping[mapping.newKey] = mapping.originalKey
+      })
     },
 
     beforeExcelUpload(file) {
@@ -855,18 +1110,23 @@ export default {
 
           // 获取表头
           const headerRow = rows[0]
-          const headers = headerRow.map(header => {
-            // 处理表头，如果是对象则取字符串值
+          const originalHeaders = headerRow.map(header => {
+            // 获取原始表头文本
             if (typeof header === 'object' && header.result !== undefined) {
-              return this.normalizeFieldName(header.result || '')
+              return header.result || ''
             }
-            return this.normalizeFieldName(header || '')
+            return header || ''
           })
+
+          const headers = originalHeaders.map(header => this.normalizeFieldName(header))
 
           if (headers.length === 0) {
             this.$message.error('Excel文件表头为空!')
             return
           }
+
+          // 动态调整displayColumns以兼容带单位的字段
+          this.adjustDisplayColumnsForUnits(originalHeaders, headers)
 
           this.rawTableHeaders = headers
 
@@ -1001,7 +1261,10 @@ export default {
 
           if (dataRows.length > 0) {
             this.$message.success(`Excel文件解析成功! 共${dataRows.length}行数据，识别到${headers.length}个字段`)
-            console.log('解析后的数据:', dataRows)
+            // console.log('📊 解析后的表头:', headers)
+            // console.log('📊 原始表头:', originalHeaders)
+            // console.log('📊 解析后的数据:', dataRows.slice(0, 2)) // 只显示前2行数据
+
           } else {
             this.$message.error('Excel文件中没有找到有效数据!')
           }
@@ -1052,46 +1315,146 @@ export default {
 
         this.mergeColumns.forEach(columnKey => {
           if (columnKey !== 'number') {
-            // 找到该组中第一个有值的字段
-            let masterValue = ''
-            for (const item of group) {
-              if (item.row[columnKey] && item.row[columnKey].toString().trim() !== '') {
-                masterValue = item.row[columnKey].toString().trim()
-                break
-              }
-            }
-
-            // 将该值填充到组内所有空的字段
-            if (masterValue !== '') {
+            // 特殊处理图片字段：product_picture 和 more_details
+            if (columnKey === 'product_picture' || columnKey === 'more_details') {
+              // 收集该组中所有行的图片内容
+              const allImages = []
               group.forEach(item => {
-                if (!item.row[columnKey] || item.row[columnKey].toString().trim() === '') {
-                  item.row[columnKey] = masterValue
+                const value = item.row[columnKey]
+                if (value && typeof value === 'string' && value.trim() !== '') {
+                  // 按分号分割，获取所有图片
+                  const images = value.split(';').map(img => img.trim()).filter(img => img !== '')
+                  allImages.push(...images)
                 }
               })
+
+              // 去重处理
+              const uniqueImages = [...new Set(allImages)]
+              const mergedValue = uniqueImages.join(';')
+
+              console.log(`合并${columnKey}字段 (Number: ${number}):`)
+              console.log(`- 原始图片数量: ${allImages.length}`)
+              console.log(`- 去重后数量: ${uniqueImages.length}`)
+              console.log(`- 合并结果: ${mergedValue.substring(0, 100)}...`)
+
+              // 将合并后的值填充到组内所有行
+              if (mergedValue !== '') {
+                group.forEach(item => {
+                  item.row[columnKey] = mergedValue
+                })
+              }
+            } else {
+              // 其他字段的原有逻辑
+              // 找到该组中第一个有值的字段
+              let masterValue = ''
+              for (const item of group) {
+                if (item.row[columnKey] && item.row[columnKey].toString().trim() !== '') {
+                  masterValue = item.row[columnKey].toString().trim()
+                  break
+                }
+              }
+
+              // 将该值填充到组内所有空的字段
+              if (masterValue !== '') {
+                group.forEach(item => {
+                  if (!item.row[columnKey] || item.row[columnKey].toString().trim() === '') {
+                    item.row[columnKey] = masterValue
+                  }
+                })
+              }
             }
           }
         })
       })
 
       console.log('填充合并字段后的数据:', dataRows)
+
+      // 调试：检查图片合并结果
+      // this.debugImageMerging(dataRows)
+    },
+
+    // 调试图片合并结果
+    debugImageMerging(dataRows) {
+      console.log('=== 图片合并调试信息 ===')
+      const numberGroups = {}
+
+      // 按number分组检查
+      dataRows.forEach((row, index) => {
+        const number = row.number || 'unknown'
+        if (!numberGroups[number]) {
+          numberGroups[number] = []
+        }
+        numberGroups[number].push({ row, index: index + 1 })
+      })
+
+      Object.keys(numberGroups).forEach(number => {
+        const group = numberGroups[number]
+        if (group.length > 1) { // 只检查有多行的组
+          console.log(`\n📋 Number: ${number} (${group.length}行)`)
+
+          // 检查product_picture
+          const productPictures = group.map(item => item.row.product_picture).filter(p => p)
+          if (productPictures.length > 0) {
+            console.log(`🖼️  Product Pictures:`)
+            productPictures.forEach((pic, index) => {
+              const parts = pic.split(';').filter(p => p.trim())
+              console.log(`   行${group[index].index}: ${parts.length}个项目`)
+              parts.forEach((part, partIndex) => {
+                const isImg = this.isImageUrl(part)
+                console.log(`     ${partIndex + 1}. ${isImg ? '🖼️' : '📝'} ${part.substring(0, 50)}...`)
+              })
+            })
+          }
+
+          // 检查more_details
+          const moreDetails = group.map(item => item.row.more_details).filter(d => d)
+          if (moreDetails.length > 0) {
+            console.log(`📋 More Details:`)
+            moreDetails.forEach((detail, index) => {
+              const parts = detail.split(';').filter(p => p.trim())
+              console.log(`   行${group[index].index}: ${parts.length}个项目`)
+              parts.forEach((part, partIndex) => {
+                const isImg = this.isImageUrl(part)
+                console.log(`     ${partIndex + 1}. ${isImg ? '🖼️' : '📝'} ${part.substring(0, 50)}...`)
+              })
+            })
+          }
+        }
+      })
     },
 
     // 预加载图片到浏览器缓存
     async preloadImages() {
       const imageUrls = new Set()
 
-      // 收集所有图片URL
-      this.groupedTableData.forEach(group => {
-        if (group.mergedData.product_picture && this.isValidImageUrl(group.mergedData.product_picture)) {
-          imageUrls.add(group.mergedData.product_picture)
-        }
-
-        group.rows.forEach(row => {
-          if (row.more_details && this.isValidImageUrl(row.more_details)) {
-            imageUrls.add(row.more_details)
+      try {
+        // 收集所有图片URL
+        this.groupedTableData.forEach(group => {
+          // 处理产品图片
+          if (group.mergedData.product_picture) {
+            const pictures = this.parseMultipleItems(group.mergedData.product_picture)
+            pictures.forEach(pic => {
+              if (this.isValidImageUrl(pic)) {
+                imageUrls.add(pic)
+              }
+            })
           }
+
+          // 处理详情图片
+          group.rows.forEach(row => {
+            if (row.more_details) {
+              const details = this.parseMultipleItems(row.more_details)
+              details.forEach(detail => {
+                if (this.isValidImageUrl(detail)) {
+                  imageUrls.add(detail)
+                }
+              })
+            }
+          })
         })
-      })
+      } catch (error) {
+        console.warn('收集图片URL时出错:', error)
+      }
 
       console.log('开始预加载', imageUrls.size, '张图片...')
 
@@ -1126,7 +1489,7 @@ export default {
       console.log('图片预加载完成')
     },
 
-    async generatePDF(isPreview = false) {
+    async generatePDF() {
       // 验证表单
       const valid = await this.$refs.form.validate().catch(() => false)
       if (!valid) {
@@ -1139,7 +1502,19 @@ export default {
         return
       }
 
-      this.loading = true
+      console.log('🎯 开始PDF生成流程，数据量:', this.rawTableData.length)
+
+      // 移除内存检查，专注最大清晰度
+      console.log('🎯 使用最大清晰度模式，无内存限制')
+
+      // 大数据量提示（仅提示，不限制）
+      if (this.rawTableData.length > 100) {
+        console.log(`📊 处理 ${this.rawTableData.length} 行数据，使用最大清晰度模式`)
+        this.$message.info(`正在处理 ${this.rawTableData.length} 行数据，使用最大清晰度模式，请耐心等待...`)
+      }
+
+      // 移除超时限制，允许大文件完整生成
+      console.log('🚀 无超时限制模式，允许大文件完整生成')
 
       try {
         // 大数据量时显示详细进度
@@ -1147,380 +1522,311 @@ export default {
           this.$message.info(`正在处理 ${this.rawTableData.length} 条数据，请耐心等待...`)
         }
 
-        // 先预加载所有图片
+        // 📸 阶段1：预加载图片
+        const preloadStart = Date.now()
+        console.log('📸 阶段1：开始预加载图片...')
         await this.preloadImages()
+        const preloadTime = Date.now() - preloadStart
+        console.log(`📸 阶段1完成：图片预加载耗时 ${(preloadTime / 1000).toFixed(2)}秒`)
 
-        // 显示PDF内容用于截图，使用标准A4宽度
-        const pdfElement = this.$refs.pdfContent
+        // 🎨 阶段2：分区域渲染
+        const renderStart = Date.now()
+        console.log('🎨 阶段2：开始分区域渲染...')
+        await this.generatePDFWithSectionedRendering()
+        const renderTime = Date.now() - renderStart
+        console.log(`🎨 阶段2完成：分区域渲染耗时 ${(renderTime / 1000).toFixed(2)}秒`)
 
-        // 创建一个完全独立的高分辨率渲染容器
-        const tempContainer = document.createElement('div')
-        const containerWidth = 1588 // 使用2倍A4宽度确保高清渲染 (794 * 2)
-        tempContainer.style.cssText = `
-          position: absolute;
-          top: -99999px;
-          left: 0;
-          width: ${containerWidth}px;
-          height: auto;
-          margin: 0;
-          padding: 0;
-          border: none;
-          background: white;
-          font-family: 'Arial', sans-serif;
-          box-sizing: border-box;
-          overflow: visible;
-          z-index: -9999;
-          pointer-events: none;
-          transform: scale(1);
-          zoom: 1;
-          -webkit-font-smoothing: antialiased;
-          -moz-osx-font-smoothing: grayscale;
-          text-rendering: optimizeLegibility;
-        `
-        document.body.appendChild(tempContainer)
-
-        // 将PDF元素移动到临时容器中
-        const originalParent = pdfElement.parentNode
-        const originalNextSibling = pdfElement.nextSibling
-        tempContainer.appendChild(pdfElement)
-
-        // 重置PDF元素样式，使用高分辨率尺寸
-        pdfElement.style.cssText = `
-          display: block !important;
-          position: relative !important;
-          top: 0 !important;
-          left: 0 !important;
-          width: ${containerWidth}px !important;
-          min-width: ${containerWidth}px !important;
-          max-width: ${containerWidth}px !important;
-          height: auto !important;
-          margin: 0 !important;
-          padding: 0 !important;
-          border: none !important;
-          box-sizing: border-box !important;
-          overflow: visible !important;
-          transform: scale(1) !important;
-          zoom: 1 !important;
-          visibility: visible !important;
-          opacity: 1 !important;
-          background: white !important;
-          font-family: 'Arial', sans-serif !important;
-          -webkit-font-smoothing: antialiased !important;
-          -moz-osx-font-smoothing: grayscale !important;
-          text-rendering: optimizeLegibility !important;
-          font-feature-settings: "kern" 1 !important;
-        `
-
-        // 等待DOM更新
-        await this.$nextTick()
-
-        // 多次等待确保图片完全加载
-        console.log('开始等待图片加载...')
-        await this.waitForImages(pdfElement)
-
-        // 额外等待时间确保图片和底部内容渲染完成
-        await new Promise(resolve => setTimeout(resolve, 5000))
-        console.log('图片和内容加载等待完成')
-
-        // 强制触发重排以确保所有内容都被正确计算
-        pdfElement.style.display = 'none'
-        pdfElement.offsetHeight // 强制重排
-        pdfElement.style.display = 'block'
-        await this.$nextTick()
-
-        // 再次检查图片状态
-        const images = pdfElement.querySelectorAll('img')
-        let loadedCount = 0
-        let totalCount = images.length
-
-        images.forEach((img, index) => {
-          if (img.complete && img.naturalWidth > 0) {
-            loadedCount++
-            console.log(`图片 ${index + 1} 加载成功:`, img.src.substring(0, 100) + '...')
-          } else {
-            console.warn(`图片 ${index + 1} 加载失败:`, img.src.substring(0, 100) + '...')
-          }
-        })
-
-        console.log(`图片加载统计: ${loadedCount}/${totalCount} 张图片加载成功`)
-
-        // 强制刷新布局计算
-        pdfElement.offsetHeight // 触发重新计算
-
-        // 获取精确的内容尺寸 - 使用高分辨率
-        const rect = pdfElement.getBoundingClientRect()
-        const actualWidth = containerWidth // 使用高分辨率宽度
-        const actualHeight = pdfElement.scrollHeight || pdfElement.offsetHeight || rect.height
-
-        console.log('=== 内容尺寸详细检查 ===')
-        console.log('- 设置的CSS宽度:', pdfElement.style.width)
-        console.log('- scrollWidth:', pdfElement.scrollWidth)
-        console.log('- scrollHeight:', pdfElement.scrollHeight)
-        console.log('- clientWidth:', pdfElement.clientWidth)
-        console.log('- clientHeight:', pdfElement.clientHeight)
-        console.log('- offsetWidth:', pdfElement.offsetWidth)
-        console.log('- offsetHeight:', pdfElement.offsetHeight)
-        console.log('- getBoundingClientRect:', rect.width, 'x', rect.height)
-        console.log('- 最终使用尺寸:', actualWidth, 'x', actualHeight)
-
-        // 使用精确的高度计算
-        const fullHeight = actualHeight
-
-        console.log('=== PDF元素信息 ===')
-        console.log('- 固定宽度:', actualWidth, 'px')
-        console.log('- 内容高度:', fullHeight, 'px')
-        console.log('- 宽高比:', (fullHeight / actualWidth).toFixed(4))
-
-        // 使用html-to-image生成高清晰度canvas
-        console.log('开始使用html-to-image生成canvas...')
-        console.log('元素尺寸:', {
-          offsetWidth: pdfElement.offsetWidth,
-          offsetHeight: pdfElement.offsetHeight,
-          scrollWidth: pdfElement.scrollWidth,
-          scrollHeight: pdfElement.scrollHeight
-        })
-
-        // 根据数据量动态调整像素比，大幅提升清晰度
-        const dataCount = this.rawTableData.length
-        let pixelRatio = 4 // 默认使用4倍像素比确保清晰度
-        if (dataCount > 200) {
-          pixelRatio = 6 // 大数据量时使用6倍像素比
-          console.log('检测到大数据量(', dataCount, '条)，使用6倍像素比提升质量')
-        } else if (dataCount > 50) {
-          pixelRatio = 5 // 中等数据量使用5倍像素比
-          console.log('检测到中等数据量(', dataCount, '条)，使用5倍像素比')
-        } else {
-          console.log('检测到少量数据(', dataCount, '条)，使用4倍像素比')
-        }
-
-        // 使用精确尺寸生成高清图片
-        console.log('=== html-to-image配置 ===')
-        console.log('- 目标宽度:', actualWidth, 'px')
-        console.log('- 目标高度:', fullHeight, 'px')
-        console.log('- 像素比:', pixelRatio)
-        console.log('- 数据条数:', dataCount)
-
-        // 使用toCanvas方法直接生成超高清canvas
-        console.log('使用toCanvas方法生成超高清Canvas...')
-        const canvas = await toCanvas(pdfElement, {
-          backgroundColor: '#ffffff',
-          pixelRatio: pixelRatio, // 根据数据量动态调整像素比
-          quality: 1.0, // 始终使用最高质量
-          width: actualWidth, // 使用精确的A4宽度
-          height: fullHeight, // 使用实际内容高度
-          canvasWidth: actualWidth * pixelRatio, // Canvas实际宽度
-          canvasHeight: fullHeight * pixelRatio, // Canvas实际高度
-          style: {
-            // 强制超高质量渲染
-            imageRendering: 'high-quality',
-            imageRendering: '-webkit-optimize-contrast',
-            imageRendering: 'crisp-edges',
-            webkitFontSmoothing: 'antialiased',
-            mozOsxFontSmoothing: 'grayscale',
-            textRendering: 'optimizeLegibility',
-            fontFeatureSettings: '"kern" 1, "liga" 1',
-            // 确保图片和文字都不被压缩
-            imageCompression: 'none',
-            // 强制高分辨率文字渲染
-            fontSmooth: 'always',
-            textSizeAdjust: 'none',
-            // 禁用任何缩放
-            zoom: '1',
-            transform: 'scale(1)',
-            // 确保精确像素对齐
-            webkitTransform: 'translateZ(0)',
-            backfaceVisibility: 'hidden'
-          },
-          // 禁用任何内部压缩和优化
-          skipFonts: false,
-          useCORS: true,
-          allowTaint: false,
-          // Canvas特定的超高质量选项
-          filter: (node) => {
-            // 过滤掉可能影响质量的元素
-            if (node.tagName === 'SCRIPT' || node.tagName === 'STYLE') {
-              return false
-            }
-            return true
-          },
-          // 确保所有文本都以最高质量渲染
-          includeQueryParams: true,
-          fetchRequestInit: {
-            mode: 'cors',
-            credentials: 'same-origin'
-          }
-        }).catch(error => {
-          console.error('toCanvas生成失败，尝试使用toPng备用方案:', error)
-          // 如果toCanvas失败，使用toPng作为备用方案
-          return toPng(pdfElement, {
-            backgroundColor: '#ffffff',
-            pixelRatio: pixelRatio,
-            quality: 1.0,
-            width: actualWidth,
-            height: fullHeight,
-            canvasWidth: actualWidth * pixelRatio,
-            canvasHeight: fullHeight * pixelRatio,
-            style: {
-              imageRendering: 'high-quality',
-              imageRendering: '-webkit-optimize-contrast',
-              webkitFontSmoothing: 'antialiased',
-              mozOsxFontSmoothing: 'grayscale',
-              textRendering: 'optimizeLegibility',
-              fontFeatureSettings: '"kern" 1'
-            },
-            skipFonts: false,
-            useCORS: true,
-            allowTaint: false
-          }).then(dataUrl => {
-            // 将dataUrl转换为canvas
-            return new Promise((resolve, reject) => {
-              const img = new Image()
-              img.onload = () => {
-                const canvas = document.createElement('canvas')
-                const ctx = canvas.getContext('2d')
-                canvas.width = img.naturalWidth
-                canvas.height = img.naturalHeight
-                ctx.drawImage(img, 0, 0)
-                resolve(canvas)
-              }
-              img.onerror = (error) => {
-                console.error('图片加载失败:', error)
-                reject(new Error('图片转Canvas失败'))
-              }
-              img.src = dataUrl
-            })
-          })
-        })
-
-        console.log('Canvas生成成功，使用方法: toCanvas (更高清晰度)')
-
-        console.log('Canvas生成完成，尺寸:', canvas.width, 'x', canvas.height)
-        console.log('Canvas与目标尺寸对比:')
-        console.log('- 目标尺寸:', actualWidth * pixelRatio, 'x', fullHeight * pixelRatio, `(${pixelRatio}倍像素比)`)
-        console.log('- 实际Canvas:', canvas.width, 'x', canvas.height)
-        console.log('- 尺寸匹配:', canvas.width === actualWidth * pixelRatio && canvas.height === fullHeight * pixelRatio)
-
-        // 清理临时容器并恢复原始位置
-        if (originalNextSibling) {
-          originalParent.insertBefore(pdfElement, originalNextSibling)
-        } else {
-          originalParent.appendChild(pdfElement)
-        }
-        document.body.removeChild(tempContainer)
-
-        // 完全清除所有内联样式，恢复到原始状态
-        pdfElement.removeAttribute('style')
-
-        // 使用PNG格式获得最佳清晰度（测试预览）
-        const imgData2222 = canvas.toDataURL('image/png', 1.0) // 使用PNG格式，最高质量
-        this.viewImgData = imgData2222;
-        this.htmlToview = false;
-
-        // 如果只是预览，直接返回
-        if (isPreview) {
-          this.$message.success('图片预览生成成功!')
-          return
-        }
-        // 使用超高DPI计算A4纸张尺寸（确保最佳清晰度）
-        const dpi = dataCount > 100 ? 600 : 450 // 大数据量使用600 DPI，小数据量使用450 DPI
-        console.log('使用超高DPI:', dpi, '(数据条数:', dataCount, ')')
-        const a4WidthPx = Math.round(210 * dpi / 25.4) // 210mm转换为像素
-        const a4HeightPx = Math.round(297 * dpi / 25.4) // 297mm转换为像素
-
-        console.log('A4标准尺寸(像素):', a4WidthPx, 'x', a4HeightPx)
-
-        // 计算内容高度，保持A4宽度
-        const contentAspectRatio = canvas.height / canvas.width
-        const finalWidth = a4WidthPx
-        const finalHeight = Math.round(finalWidth * contentAspectRatio)
-
-        console.log('最终PDF尺寸(像素):', finalWidth, 'x', finalHeight)
-
-        // 计算mm尺寸
-        const finalWidthMm = 210 // A4宽度
-        const finalHeightMm = Math.round(finalWidthMm * contentAspectRatio)
-
-        // 创建PDF，使用自定义尺寸以适应内容高度，启用高质量模式
-        const pdf = new jsPDF({
-          orientation: 'portrait',
-          unit: 'mm', // 使用mm单位
-          format: [finalWidthMm, finalHeightMm], // 使用计算出的实际尺寸而不是固定的A4格式
-          compress: false, // 禁用PDF压缩以保持最佳质量
-          precision: 16 // 使用高精度浮点数
-        })
-
-        console.log('PDF页面尺寸(mm):', finalWidthMm, 'x', finalHeightMm)
-
-        // 使用PNG格式获得最佳清晰度，确保无损质量
-        const imgData = canvas.toDataURL('image/png', 1.0)
-        console.log('原始图片数据大小:', Math.round(imgData.length / 1024), 'KB')
-        console.log('Canvas原始尺寸:', canvas.width, 'x', canvas.height)
-
-        // 将canvas内容添加到PDF，使用无压缩模式保持最佳质量
-        // 对于大数据量，使用SLOW模式确保最佳质量；小数据量使用MEDIUM平衡性能
-        const compressionMode = dataCount > 100 ? 'NONE' : 'MEDIUM'
-        console.log('使用压缩模式:', compressionMode)
-
-        // 添加图片到PDF，使用精确的像素映射
-        pdf.addImage(imgData, 'PNG', 0, 0, finalWidthMm, finalHeightMm, undefined, compressionMode)
-
-        console.log('图片已按A4标准宽度添加到PDF')
-        console.log('最终PDF文件信息:')
-        console.log('- 页面尺寸:', finalWidthMm + 'mm x ' + finalHeightMm + 'mm')
-        console.log('- 图片分辨率:', canvas.width + 'x' + canvas.height)
-        console.log('- 像素密度:', Math.round(canvas.width / (finalWidthMm / 25.4)), 'DPI')
-        console.log('- 压缩模式:', compressionMode)
-
-        // 下载PDF
-        const fileName = `Quotation_${this.formData.clientId}_${Date.now()}.pdf`
-        pdf.save(fileName)
-
-        // 显示成功信息和质量提示
-        const qualityInfo = dataCount > 100 ? '(已优化为高质量模式)' : ''
-        this.$message.success(`PDF生成成功！${qualityInfo}`)
-
-        // PDF生成成功后恢复状态
-        this.viewImgData = null
-        this.htmlToview = true
+        console.log('✅ PDF生成完成')
+        console.log(`📊 各阶段耗时统计:`)
+        console.log(`  - 图片预加载: ${(preloadTime / 1000).toFixed(2)}秒`)
+        console.log(`  - 分区域渲染: ${(renderTime / 1000).toFixed(2)}秒`)
 
       } catch (error) {
-        this.$message.error('PDF生成失败!')
-        console.error('PDF generation error:', error)
+        console.error('❌ PDF生成失败:', error)
+
+        // 提供更详细的错误信息
+        let errorMessage = 'PDF生成失败'
+        if (error.message?.includes('toLowerCase')) {
+          errorMessage = '数据处理出错，可能是图片信息格式不正确'
+        } else if (error.message?.includes('Canvas')) {
+          errorMessage = 'PDF渲染失败，请检查数据内容'
+        } else if (error.message?.includes('14400')) {
+          errorMessage = 'PDF内容过大，请减少数据量'
+        }
+
+        this.$message.error(errorMessage)
+        throw error // 重新抛出错误供上层处理
+
       } finally {
-        this.loading = false
+        console.log('🔄 PDF生成流程结束')
       }
     },
 
-    // 改进的等待图片加载完成方法
+    // 切片生成PDF - 确保高清晰度
+    async generatePDFWithSectionedRendering() {
+      console.log('🎯 开始切片PDF生成')
+      const sectionRenderingStart = Date.now()
+
+      try {
+        await this.$nextTick()
+        await this.showAllTables()
+        await this.$nextTick()
+
+        await this.$nextTick()
+
+        console.log('📄 开始切片PDF生成...')
+
+        // 验证基础数据
+        if (!this.groupedTableData || this.groupedTableData.length === 0) {
+          throw new Error('没有可用的表格数据')
+        }
+
+        if (!this.formData.clientId) {
+          throw new Error('客户ID不能为空')
+        }
+
+        const pdfContent = this.$refs.pdfContent
+        if (!pdfContent) {
+          throw new Error('未找到PDF内容元素')
+        }
+
+        // 判断是否需要切片处理
+        const dataCount = this.rawTableData.length
+        const SLICE_THRESHOLD = 50 // 超过50行数据就切片处理
+
+        if (dataCount <= SLICE_THRESHOLD) {
+          // 小数据量直接生成
+          console.log(`📊 数据量较小(${dataCount}行)，直接高清生成`)
+          return await this.generateSinglePDF(pdfContent)
+        } else {
+          // 大数据量也直接生成，但使用较低的像素比确保性能
+          console.log(`📊 数据量较大(${dataCount}行)，使用优化像素比生成`)
+          this.$message.info(`检测到大数据量(${dataCount}行)，使用优化参数确保最佳效果，请耐心等待...`)
+          return await this.generateSinglePDF(pdfContent)
+        }
+
+      } catch (error) {
+        console.error('❌ PDF生成失败:', error)
+        this.$message.error('PDF生成失败: ' + error.message)
+        throw error
+      }
+    },
+
+    // 单个PDF生成（最大清晰度）
+    async generateSinglePDF(pdfContent) {
+      console.log('🎨 开始最大清晰度PDF生成')
+
+      // 移除内存检查，专注最大清晰度
+      console.log('🚀 无内存限制模式，追求最大清晰度')
+
+      // 等待图片加载
+      await this.waitForImages(pdfContent)
+      await new Promise(resolve => setTimeout(resolve, 3000)) // 增加等待时间确保图片完全加载
+
+      // 使用最大像素比确保最大清晰度
+      const pixelRatio = this.getOptimalPixelRatio()
+      console.log(`🎯 使用最大像素比: ${pixelRatio}x (数据量: ${this.rawTableData.length}行，无限制模式)`)
+
+      const renderOptions = {
+        backgroundColor: '#ffffff',
+        pixelRatio: pixelRatio,
+        quality: 1.0, // 最高质量
+        cacheBust: true,
+        useCORS: true,
+        allowTaint: true,
+        skipFonts: false,
+        // 移除内存和尺寸限制
+        width: pdfContent.offsetWidth * pixelRatio,
+        height: pdfContent.offsetHeight * pixelRatio,
+        style: {
+          'image-rendering': 'high-quality',
+          'image-rendering': '-webkit-optimize-contrast',
+          'image-rendering': 'crisp-edges',
+          '-webkit-font-smoothing': 'antialiased',
+          '-moz-osx-font-smoothing': 'grayscale',
+          'text-rendering': 'optimizeLegibility',
+          'font-feature-settings': '"kern" 1, "liga" 1',
+          'backface-visibility': 'hidden',
+          'transform': 'translateZ(0)',
+          'will-change': 'transform'
+        }
+      }
+
+      // 渲染为超高质量图片 - 移除所有降级逻辑
+      let dataUrl
+      let actualPixelRatio = pixelRatio
+
+      console.log('🎨 开始超高质量渲染，无内存限制...')
+      console.log(`📊 渲染参数: ${pdfContent.offsetWidth}x${pdfContent.offsetHeight}px, ${pixelRatio}x像素比`)
+      console.log(`📊 最终尺寸: ${pdfContent.offsetWidth * pixelRatio}x${pdfContent.offsetHeight * pixelRatio}px`)
+
+      try {
+        // 优先使用toCanvas，获得最佳质量
+        const canvas = await toCanvas(pdfContent, renderOptions)
+        dataUrl = canvas.toDataURL('image/png', 1.0)
+        console.log(`✅ toCanvas 超高质量渲染成功 (${actualPixelRatio}x)`)
+        console.log(`📊 生成图片大小: ${Math.round(dataUrl.length / 1024 / 1024)}MB`)
+      } catch (canvasError) {
+        console.log('🔄 toCanvas失败，尝试toPng:', canvasError.message)
+        // 即使失败也不降级像素比，保持最大清晰度
+        dataUrl = await toPng(pdfContent, renderOptions)
+        console.log(`✅ toPng 超高质量渲染成功 (${actualPixelRatio}x)`)
+        console.log(`📊 生成图片大小: ${Math.round(dataUrl.length / 1024 / 1024)}MB`)
+      }
+
+      if (!dataUrl || !dataUrl.startsWith('data:image/png')) {
+        throw new Error('PDF内容渲染失败')
+      }
+
+      // 创建并保存PDF
+      return await this.createAndSavePDF(dataUrl, pdfContent, actualPixelRatio)
+    },
+
+
+
+    // 创建并保存PDF的通用方法
+    async createAndSavePDF(dataUrl, pdfContent, pixelRatio) {
+      // 计算PDF尺寸
+      const a4WidthMm = 210
+      const aspectRatio = pdfContent.offsetHeight / pdfContent.offsetWidth
+      const pdfHeightMm = Math.round(a4WidthMm * aspectRatio)
+
+      console.log(`📄 PDF尺寸: ${a4WidthMm}x${pdfHeightMm}mm`)
+
+      // 创建最高质量PDF - 移除所有压缩和限制
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: [a4WidthMm, pdfHeightMm],
+        compress: false, // 禁用压缩确保最高质量
+        precision: 32, // 提高精度到32位
+        userUnit: 1.0,
+        putOnlyUsedFonts: true,
+        floatPrecision: 32, // 提高浮点精度
+        hotfixes: [], // 禁用热修复保持原始质量
+        // 移除文件大小限制
+        compress: false,
+        compressPdf: false
+      })
+
+      // 添加图片到PDF
+      try {
+        pdf.addImage(dataUrl, 'PNG', 0, 0, a4WidthMm, pdfHeightMm, undefined, 'NONE')
+        console.log('✅ 高质量图片已添加到PDF')
+      } catch (addImageError) {
+        console.error('❌ 添加图片到PDF失败:', addImageError)
+        throw new Error('添加图片到PDF失败: ' + addImageError.message)
+      }
+
+      // 保存PDF
+      const fileName = `Quotation_${this.formData.clientId}_${Date.now()}.pdf`
+      pdf.save(fileName)
+
+      const imageSizeKB = Math.round(dataUrl.length / 1024)
+
+      console.log('🎉 最大清晰度PDF生成完成!')
+      console.log(`📊 PDF统计信息:`)
+      console.log(`  - PDF尺寸: ${a4WidthMm}x${pdfHeightMm}mm`)
+      console.log(`  - 数据行数: ${this.rawTableData.length}`)
+      console.log(`  - 渲染像素比: ${pixelRatio}x (最大清晰度模式)`)
+      console.log(`  - 图片大小: ${imageSizeKB}KB`)
+      console.log(`  - PDF文件大小: 预计${Math.round(imageSizeKB/1024)}MB+`)
+      console.log(`  - 文件名: ${fileName}`)
+      console.log(`  - 模式: 无内存限制，最大清晰度`)
+
+      this.$message.success(`🎉 最大清晰度PDF生成成功！(${this.rawTableData.length}行数据，${pixelRatio}x像素比，无限制模式)`)
+
+      return fileName
+    },
+
+
+    // 显示所有表格
+    async showAllTables() {
+      console.log(`🔍 showAllTables: 恢复显示所有内容`)
+
+      // 恢复头部区域
+      const pdfHeader = document.querySelector('.pdf-content .pdf-header')
+      if (pdfHeader) {
+        pdfHeader.style.display = 'block'
+        pdfHeader.style.visibility = 'visible'
+        pdfHeader.style.opacity = '1'
+      }
+
+      // 恢复底部区域
+      const otherboxs = document.querySelector('.pdf-content .otherboxs')
+      if (otherboxs) {
+        otherboxs.style.display = 'block'
+        otherboxs.style.visibility = 'visible'
+        otherboxs.style.opacity = '1'
+      }
+
+      // 恢复表格区域容器
+      const tableSectionOutbox = document.querySelector('.pdf-content .table-section-outbox')
+      if (tableSectionOutbox) {
+        tableSectionOutbox.style.display = 'block'
+        tableSectionOutbox.style.visibility = 'visible'
+        tableSectionOutbox.style.opacity = '1'
+      }
+
+      // 恢复所有表格
+      const tableSection = document.querySelector('.pdf-content .table-section')
+      if (tableSection) {
+        const individualTables = tableSection.querySelectorAll('.individual-table')
+        console.log(`🔍 showAllTables: 恢复显示 ${individualTables.length} 个individual-table`)
+        individualTables.forEach(table => {
+          table.style.display = 'block'
+          table.style.visibility = 'visible'
+          table.style.opacity = '1'
+          // 确保所有子元素也恢复显示
+          const tableHeader = table.querySelector('.table-header-wrapper')
+          if (tableHeader) {
+            tableHeader.style.display = 'block'
+            tableHeader.style.visibility = 'visible'
+            tableHeader.style.opacity = '1'
+          }
+          const tableContainer = table.querySelector('.table-container')
+          if (tableContainer) {
+            tableContainer.style.display = 'block'
+            tableContainer.style.visibility = 'visible'
+            tableContainer.style.opacity = '1'
+          }
+        })
+      }
+      await this.$nextTick()
+    },
+
+
+
+
+    // 等待图片加载完成
     waitForImages(element) {
       const images = element.querySelectorAll('img');
-      console.log('找到', images.length, '张图片需要等待加载')
+      console.log('等待', images.length, '张图片加载完成')
 
       const promises = Array.from(images).map((img, index) => {
         return new Promise((resolve) => {
           if (img.complete && img.naturalWidth > 0) {
-            console.log(`图片 ${index + 1} 已加载完成:`, img.src.substring(0, 100) + '...')
             resolve()
           } else {
-            console.log(`等待图片 ${index + 1} 加载:`, img.src.substring(0, 100) + '...')
-
-            // 不设置crossOrigin属性避免跨域问题
-
             const timeout = setTimeout(() => {
-              console.warn(`图片 ${index + 1} 加载超时:`, img.src.substring(0, 100) + '...')
+              console.warn(`图片 ${index + 1} 加载超时，继续处理`)
               resolve()
-            }, 15000) // 15秒超时
+            }, 8000) // 8秒超时
+
+            const cleanup = () => {
+              clearTimeout(timeout)
+              img.onload = null
+              img.onerror = null
+            }
 
             img.onload = () => {
-              clearTimeout(timeout)
-              console.log(`图片 ${index + 1} 加载成功:`, img.src.substring(0, 100) + '...')
+              cleanup()
               resolve()
             }
 
-            img.onerror = (error) => {
-              clearTimeout(timeout)
-              console.error(`图片 ${index + 1} 加载失败:`, img.src.substring(0, 100) + '...', error)
-              resolve()
+            img.onerror = () => {
+              cleanup()
+              resolve() // 继续处理，不阻断流程
             }
           }
         })
@@ -1535,19 +1841,49 @@ export default {
       this.rawTableData = []
       this.rawTableHeaders = []
       this.excelLoading = false // 重置Excel loading状态
+      this.$refs.uploadForm.clearFiles();
+      // 重置displayColumns到原始状态
+      this.resetDisplayColumns()
+      // 清空字段映射
+      this.fieldKeyMapping = {}
+    },
+
+    // 重置displayColumns到原始状态
+    resetDisplayColumns() {
+      this.displayColumns = [
+        { key: 'number', label: 'Number', class: 'col-number' },
+        { key: 'product_picture', label: 'Product Picture', class: 'col-picture' },
+        { key: 'product_price', label: 'Product Price', class: 'col-price' },
+        { key: 'size', label: 'Size', class: 'col-size' },
+        { key: 'quantity', label: 'Quantity', class: 'col-quantity' },
+        { key: 'shipping_country', label: 'Shipping Country', class: 'col-shipping-country' },
+        { key: 'shipping_channel', label: 'Shipping Channel', class: 'col-shipping-channel' },
+        { key: 'tax_fee', label: 'Tax Fee', class: 'col-tax-fee' },
+        { key: 'packing_fee', label: 'Packing Fee', class: 'col-packing-fee' },
+        { key: 'customization_fee', label: 'Customization fee', class: 'col-customization-fee' },
+        { key: 'shipping_fee', label: 'Shipping Fee', class: 'col-shipping-fee' },
+        { key: 'total', label: 'Total', class: 'col-total' },
+        { key: 'local_fulfillment', label: 'Local Fulfillment (Start from)', class: 'col-local-fulfillment' },
+        { key: 'more_details', label: 'More details', class: 'col-more-details' }
+      ]
     },
 
     getImageUrl(url) {
-      if (!url) return '';
+      if (!url || typeof url !== 'string') return '';
 
-      // 如果已经是完整的URL
-      if (url.startsWith('http://') || url.startsWith('https://')) {
+      try {
+        // 如果已经是完整的URL
+        if (url.startsWith('http://') || url.startsWith('https://')) {
+          return url;
+        }
+
+        // 如果是相对路径或文件名，可以在这里添加处理逻辑
+        // 例如：拼接基础URL
         return url;
+      } catch (error) {
+        console.warn('获取图片URL时出错:', error);
+        return '';
       }
-
-      // 如果是相对路径或文件名，可以在这里添加处理逻辑
-      // 例如：拼接基础URL
-      return url;
     },
 
     handleImageError(event) {
@@ -1563,10 +1899,15 @@ export default {
 
     // 检查是否为有效的图片URL
     isValidImageUrl(url) {
-      if (!url) return false;
-      const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp'];
-      const lowerUrl = url.toLowerCase();
-      return imageExtensions.some(ext => lowerUrl.includes(ext)) || url.startsWith('http');
+      if (!url || typeof url !== 'string') return false;
+      try {
+        const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp'];
+        const lowerUrl = url.toLowerCase();
+        return imageExtensions.some(ext => lowerUrl.includes(ext)) || url.startsWith('http');
+      } catch (error) {
+        console.warn('检查图片URL时出错:', error);
+        return false;
+      }
     },
 
     // 处理合并的行数据
@@ -1586,15 +1927,20 @@ export default {
             // 收集所有非空的图片URL，用分号连接
             const validPictures = group
               .map(row => row[key])
-              .filter(pic => pic && pic.trim() !== '')
+              .filter(pic => pic && typeof pic === 'string' && pic.trim() !== '')
 
             if (validPictures.length > 0) {
-              // 如果有多个图片，合并它们（去重）
-              const allPictures = validPictures.join(';').split(';')
-                .map(pic => pic.trim())
-                .filter(pic => pic !== '')
-              const uniquePictures = [...new Set(allPictures)]
-              mergedRow[key] = uniquePictures.join(';')
+              try {
+                // 如果有多个图片，合并它们（去重）
+                const allPictures = validPictures.join(';').split(';')
+                  .map(pic => typeof pic === 'string' ? pic.trim() : '')
+                  .filter(pic => pic !== '')
+                const uniquePictures = [...new Set(allPictures)]
+                mergedRow[key] = uniquePictures.join(';')
+              } catch (error) {
+                console.warn('处理产品图片时出错:', error);
+                mergedRow[key] = ''
+              }
             } else {
               mergedRow[key] = ''
             }
@@ -1609,17 +1955,46 @@ export default {
           } else if (key === 'quantity') {
             // 数量求和
             const totalQuantity = group.reduce((sum, row) => {
-              const qty = parseFloat(row[key]) || 0
-              return sum + qty
+              const qty = row[key] || ''
+              return qty
             }, 0)
-            mergedRow[key] = totalQuantity > 0 ? totalQuantity.toString() : ''
+            mergedRow[key] = totalQuantity
+          } else if (key === 'local_fulfillment') {
+            // 取第一个非空的本地履行价格
+            const validFulfillment = group.find(row => row[key] && row[key] !== '')
+            mergedRow[key] = validFulfillment ? validFulfillment[key] : ''
           } else {
             mergedRow[key] = firstRow[key] || ''
           }
         } else {
-          // 不需要合并的列，取第一个非空值
-          const validValue = group.find(row => row[key] && row[key] !== '')
-          mergedRow[key] = validValue ? validValue[key] : ''
+          // 不需要合并的列，特殊处理图片字段
+          if (key === 'more_details') {
+            // more_details字段需要合并处理，即使不在mergeColumns中
+            const validDetails = group
+              .map(row => row[key])
+              .filter(detail => detail && typeof detail === 'string' && detail.trim() !== '')
+
+            if (validDetails.length > 0) {
+              try {
+                // 合并所有内容（去重）
+                const allDetails = validDetails.join(';').split(';')
+                  .map(detail => typeof detail === 'string' ? detail.trim() : '')
+                  .filter(detail => detail !== '')
+                const uniqueDetails = [...new Set(allDetails)]
+                mergedRow[key] = uniqueDetails.join(';')
+                console.log(`processMergedRows: ${key}合并后包含${uniqueDetails.length}个内容`)
+              } catch (error) {
+                console.warn(`处理${key}时出错:`, error);
+                mergedRow[key] = ''
+              }
+            } else {
+              mergedRow[key] = ''
+            }
+          } else {
+            // 其他不需要合并的列，取第一个非空值
+            const validValue = group.find(row => row[key] && row[key] !== '')
+            mergedRow[key] = validValue ? validValue[key] : ''
+          }
         }
       })
 
@@ -1646,17 +2021,1050 @@ export default {
 
     // 处理多图片/文本字符串，按分号分割为数组
     parseMultipleItems(value) {
-      if (!value || typeof value !== 'string') {
+      if (!value) {
         return []
       }
-      return value.split(';').filter(item => item.trim() !== '')
+      if (typeof value !== 'string') {
+        // 如果不是字符串，尝试转换
+        try {
+          value = String(value)
+        } catch (error) {
+          console.warn('转换值为字符串时出错:', error)
+          return []
+        }
+      }
+      try {
+        return value.split(';').filter(item => item && item.trim() !== '')
+      } catch (error) {
+        console.warn('解析多项数据时出错:', error);
+        return []
+      }
     },
 
     // 判断是否为图片URL
     isImageUrl(url) {
       if (!url || typeof url !== 'string') return false
-      return url.includes('http://') || url.includes('https://') || this.isValidImageUrl(url)
-    }
+      try {
+        return url.includes('http://') || url.includes('https://') || this.isValidImageUrl(url)
+      } catch (error) {
+        console.warn('判断图片URL时出错:', error);
+        return false;
+      }
+    },
+
+    // 最终调试方法：检查分组后的图片分布
+    debugFinalImageDistribution() {
+      console.log('=== 最终图片分布调试 ===')
+      console.log('分组数据数量:', this.groupedTableData.length)
+
+      this.groupedTableData.forEach((group, groupIndex) => {
+        console.log(`\n🔢 组 ${groupIndex + 1}: Number=${group.number} (${group.rows.length}行)`)
+
+        // 检查合并后的product_picture
+        if (group.mergedData.product_picture) {
+          const pics = this.parseMultipleItems(group.mergedData.product_picture)
+          // console.log(`🖼️  合并后的Product Picture: ${pics.length}个项目`)
+          pics.forEach((pic, index) => {
+            const isImg = this.isImageUrl(pic)
+            // console.log(`   ${index + 1}. ${isImg ? '🖼️图片' : '📝文本'}: ${pic.substring(0, 80)}...`)
+          })
+        } else {
+          // console.log('🖼️  Product Picture: 无')
+        }
+
+        // 检查每行的more_details
+        group.rows.forEach((row, rowIndex) => {
+          if (row.more_details) {
+            const details = this.parseMultipleItems(row.more_details)
+            console.log(`📋 第${rowIndex + 1}行 More Details: ${details.length}个项目`)
+            details.forEach((detail, index) => {
+              const isImg = this.isImageUrl(detail)
+              console.log(`   ${index + 1}. ${isImg ? '🖼️图片' : '📝文本'}: ${detail.substring(0, 80)}...`)
+            })
+          } else {
+            console.log(`📋 第${rowIndex + 1}行 More Details: 无`)
+          }
+        })
+      })
+
+      console.log('\n=== 调试完成 ===')
+    },
+
+    // 内存使用检查 - 已禁用，专注最大清晰度
+    checkMemoryUsage() {
+      console.log('🚀 内存检查已禁用，专注最大清晰度生成')
+      // 移除所有内存限制和警告
+    },
+
+
+
+    // 获取最佳像素比 - 最大清晰度
+    getOptimalPixelRatio() {
+      // 移除所有限制，始终使用最高像素比确保最大清晰度
+      return 5 // 所有数据量都使用5倍像素比，确保最大清晰度
+    },
+
+// 使用print-js导出PDF
+    async downloadPDFNative() {
+      // 验证数据
+      if (this.rawTableData.length === 0) {
+        this.$message.error('请先上传Excel文件!')
+        return
+      }
+      // 验证表单必填项
+      // 验证表单
+      const valid = await this.$refs.form.validate().catch(() => false)
+      if (!valid) {
+        this.$message.error('请完善表单信息!')
+        return
+      }
+      console.log('🖨️ 开始导出PDF')
+      try {
+        // 获取pdf-content容器
+        const pdfContent = this.$refs.pdfContent
+        if (!pdfContent) {
+          throw new Error('未找到PDF内容容器')
+        }
+
+        // 获取容器的实际高度，用于设置PDF页面高度
+        const containerHeight = pdfContent.scrollHeight
+        const containerWidth = pdfContent.offsetWidth
+        const hostUrl = window.location.origin;
+
+        console.log(`📏 容器尺寸: ${containerWidth}px × ${containerHeight}px`)
+
+        // 计算A4纸张比例的高度（以210mm宽度为基准）
+        const a4WidthMm = 210
+        const pixelToMm = a4WidthMm / containerWidth
+        const pdfHeightMm = containerHeight * pixelToMm
+
+        console.log(`📄 PDF尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(2)}mm`)
+
+        // 显示用户提示信息
+        this.$message({
+          message: `正在导出PDF，页面尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(0)}mm`,
+          type: 'info',
+          duration: 3000
+        })
+
+        // 使用print-js导出PDF
+        print({
+          printable: pdfContent,
+          type: 'html',
+          targetStyles: ['*'], // 包含所有样式
+          style: `
+            @page {
+              size: ${a4WidthMm}mm ${pdfHeightMm.toFixed(2)}mm;
+              margin: 0;
+              -webkit-print-color-adjust: exact;
+              color-adjust: exact;
+              print-color-adjust: exact;
+            }
+
+            /* 强制显示所有背景图片 */
+            * {
+              -webkit-print-color-adjust: exact !important;
+              color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+
+            /* PDF内容容器 - 完全按照原始样式 */
+            .pdf-content {
+              width: ${a4WidthMm}mm !important;
+              min-width: ${a4WidthMm}mm !important;
+              max-width: ${a4WidthMm}mm !important;
+              background: white !important;
+              font-family: 'Arial', sans-serif !important;
+              position: relative !important;
+              margin: 0 !important;
+              padding: 0 !important;
+              box-sizing: border-box !important;
+
+              /* 全局高清晰度渲染设置 */
+              -webkit-font-smoothing: antialiased !important;
+              -moz-osx-font-smoothing: grayscale !important;
+              text-rendering: optimizeLegibility !important;
+              font-feature-settings: "kern" 1 !important;
+              image-rendering: high-quality !important;
+              image-rendering: -webkit-optimize-contrast !important;
+              image-rendering: crisp-edges !important;
+              image-rendering: pixelated !important;
+
+              /* 强制硬件加速 */
+              backface-visibility: hidden !important;
+              transform: translateZ(0) !important;
+              will-change: transform !important;
+            }
+
+            .pdf-content .pdf-page {
+              width: 100% !important;
+              padding: 0 !important;
+              margin: 0 !important;
+              min-height: auto !important;
+              position: relative !important;
+              overflow: visible !important;
+              box-sizing: border-box !important;
+            }
+
+            /* 顶部区域样式 */
+            .pdf-content .pdf-header {
+              padding: 0 !important;
+              position: relative !important;
+              z-index: 2 !important;
+              background: url("${quopg2}") no-repeat top center !important;
+              background-size: 100% 100% !important;
+              height: 550px !important;
+              -webkit-print-color-adjust: exact !important;
+              color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+
+            /* 联系信息行 */
+            .pdf-content .contact-row {
+              position: absolute !important;
+              top: 40px !important;
+              left: 40px !important;
+              right: 50px !important;
+              margin-bottom: 0 !important;
+            }
+
+            .pdf-content .contact-info-top {
+              display: flex !important;
+              justify-content: space-between !important;
+              width: 75% !important;
+            }
+
+            .pdf-content .contact-item-top {
+              font-size: 12px !important;
+              color: #666 !important;
+              display: flex !important;
+              align-items: center !important;
+            }
+
+            .pdf-content .contact-item-top .label {
+              font-weight: 600 !important;
+              color: #666 !important;
+              margin-right: 3px !important;
+            }
+
+            .pdf-content .contact-item-top .value {
+              font-weight: 400 !important;
+              color: #666 !important;
+              border-bottom: 1px solid #666 !important;
+              padding-bottom: 3px !important;
+              min-width: 35px !important;
+              display: inline-block !important;
+            }
+
+            /* 主标题区域 */
+            .pdf-content .main-header {
+              position: absolute !important;
+              top: 120px !important;
+              left: 40px !important;
+              right: 50px !important;
+              display: flex !important;
+              align-items: flex-start !important;
+              justify-content: space-between !important;
+            }
+
+            .pdf-content .header-left {
+              flex: 1 !important;
+              max-width: 400px !important;
+            }
+
+            .pdf-content .quotation-title {
+              font-size: 46px !important;
+              font-weight: 900 !important;
+              color: #2c3e50 !important;
+              margin: 0 0 30px 0 !important;
+              line-height: 0.9 !important;
+              text-transform: uppercase !important;
+              letter-spacing: -2px !important;
+            }
+
+            .pdf-content .quotation-info .info-row {
+              font-size: 18px !important;
+              display: flex !important;
+              align-items: center !important;
+            }
+
+            .pdf-content .quotation-info .info-row .label {
+              font-weight: 600 !important;
+              margin-right: 10px !important;
+              color: #2c3e50 !important;
+            }
+
+            .pdf-content .quotation-info .info-row .value {
+              font-weight: 700 !important;
+              color: #2c3e50 !important;
+              font-size: 20px !important;
+            }
+
+            .pdf-content .divline {
+              margin: 2px 0 !important;
+              width: 80% !important;
+              background-color: rgba(0,0,0,0.3) !important;
+            }
+
+            .pdf-content .validity-period {
+              margin: 0 0 13px !important;
+              font-size: 13px !important;
+            }
+
+            .pdf-content .validity-label {
+              color: #666 !important;
+              font-weight: 500 !important;
+            }
+
+            .pdf-content .validity-value {
+              color: #666 !important;
+              font-weight: 400 !important;
+              margin-left: 8px !important;
+            }
+
+            .pdf-content .client-id-row {
+              margin: 13px 0 0 !important;
+              font-size: 16px !important;
+              display: flex !important;
+              align-items: center !important;
+            }
+
+            .pdf-content .client-label {
+              font-weight: 700 !important;
+              color: #F3C31D !important;
+              margin-right: 10px !important;
+            }
+
+            .pdf-content .client-value {
+              font-weight: 700 !important;
+              color: #F3C31D !important;
+              font-size: 18px !important;
+            }
+
+            .pdf-content .quotation-date {
+              margin-top: 20px !important;
+              display: flex !important;
+              align-items: center !important;
+            }
+
+            .pdf-content .date-label {
+              font-size: 14px !important;
+              color: white !important;
+              font-weight: 600 !important;
+              background: url("${quopg4}") no-repeat center / cover !important;
+              background-size: 100% 100% !important;
+              padding: 4px 16px !important;
+              margin-right: 0px !important;
+              box-sizing: border-box !important;
+              border: none !important;
+              -webkit-print-color-adjust: exact !important;
+              color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+
+            .pdf-content .date-value {
+              background: url("${quopg3}") no-repeat center / cover !important;
+              background-size: 100% 100% !important;
+              color: white !important;
+              padding: 6px 25px !important;
+              font-weight: 600 !important;
+              font-size: 16px !important;
+              box-sizing: border-box !important;
+              border: none !important;
+              -webkit-print-color-adjust: exact !important;
+              color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+
+            .pdf-content .header-right {
+              flex: 0 0 auto !important;
+              margin-left: 30px !important;
+            }
+
+            .pdf-content .image-container {
+              width: 200px !important;
+              height: 200px !important;
+              position: relative !important;
+            }
+
+            /* 表格区域样式 */
+            .pdf-content .table-section-outbox {
+              position: relative !important;
+              top: -85px !important;
+              background: #FFFFFF !important;
+              z-index: 9 !important;
+              border-top-left-radius: 40px !important;
+              border-top-right-radius: 40px !important;
+              overflow: visible !important;
+              box-sizing: border-box !important;
+              padding-top: 30px !important;
+              width: 100% !important;
+              min-height: auto !important;
+              box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1) !important;
+            }
+
+            .pdf-content .table-section {
+              margin: 0 0 15px !important;
+              padding: 0 !important;
+              width: 100% !important;
+              box-sizing: border-box !important;
+            }
+
+            .pdf-content .individual-table {
+              margin-bottom: 20px !important;
+              page-break-inside: avoid !important;
+              page-break-after: auto !important;
+            }
+
+            .pdf-content .individual-table:last-child {
+              margin-bottom: 0 !important;
+            }
+
+            .pdf-content .individual-table:not(:first-child) {
+              page-break-before: auto !important;
+            }
+
+            .pdf-content .table-header-wrapper {
+              background: white !important;
+              overflow: hidden !important;
+            }
+
+            .pdf-content .table-header {
+              background: white !important;
+              color: #2c3e50 !important;
+              padding: 10px 15px !important;
+              position: relative !important;
+            }
+
+            .pdf-content .header-content {
+              position: relative !important;
+              z-index: 2 !important;
+            }
+
+            .pdf-content .left-section .product-tag {
+              width: 120px !important;
+              background: url("${quopg6}") no-repeat center / cover !important;
+              background-size: 100% 100% !important;
+              color: white !important;
+              padding: 4px 8px 4px 16px !important;
+              font-size: 10px !important;
+              letter-spacing: 0.5px !important;
+              -webkit-print-color-adjust: exact !important;
+              color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+
+            .pdf-content .left-section .product-tag .tag-text {
+              margin-left: 8px !important;
+            }
+
+            .pdf-content .left-section .header-text .table-title {
+              font-size: 18px !important;
+              font-weight: 800 !important;
+              margin-bottom: 2px !important;
+              color: #2c3e50 !important;
+              letter-spacing: -0.5px !important;
+              position: relative !important;
+            }
+
+            .pdf-content .left-section .header-text .right-section {
+              position: absolute !important;
+              right: 0 !important;
+              top: 0 !important;
+            }
+
+            .pdf-content .left-section .header-text .right-section .header-logo {
+              width: 60px !important;
+              height: auto !important;
+              opacity: 0.8 !important;
+            }
+
+            .pdf-content .left-section .header-text .tbdivider {
+              margin: 5px 0 12px !important;
+              background-color: #ffffff !important;
+              border-top: 1px dashed #D4D4D4 !important;
+            }
+
+            .pdf-content .left-section .header-text .table-subtitle {
+              font-size: 16px !important;
+              color: #2c3e50 !important;
+              font-weight: 700 !important;
+            }
+
+            .pdf-content .table-container {
+              background: white !important;
+              overflow: visible !important;
+              width: 100% !important;
+              box-sizing: border-box !important;
+              padding: 0 15px !important;
+            }
+
+            .pdf-content .data-table {
+              width: 100% !important;
+              min-width: 100% !important;
+              border-collapse: separate !important;
+              border-spacing: 0 !important;
+              font-size: 7px !important;
+              table-layout: fixed !important;
+              box-sizing: border-box !important;
+              border-bottom: 1px solid #B7D1E2 !important;
+              -webkit-font-smoothing: antialiased !important;
+              -moz-osx-font-smoothing: grayscale !important;
+              text-rendering: optimizeLegibility !important;
+              font-feature-settings: "kern" 1 !important;
+            }
+
+            .pdf-content .data-table th {
+              background: linear-gradient(0, #084876, #27679B) !important;
+              font-weight: 700 !important;
+              color: white !important;
+              padding: 6px 2px !important;
+              box-sizing: border-box !important;
+              text-align: center !important;
+              font-size: 6px !important;
+              text-transform: uppercase !important;
+              letter-spacing: 0.1px !important;
+              line-height: 1.0 !important;
+              position: relative !important;
+              white-space: nowrap !important;
+              -webkit-print-color-adjust: exact !important;
+              color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+
+            .pdf-content .data-table th::after {
+              content: '' !important;
+              position: absolute !important;
+              bottom: -3px !important;
+              left: 50% !important;
+              transform: translateX(-50%) !important;
+              width: 0 !important;
+              height: 0 !important;
+              border-left: 6px solid transparent !important;
+              border-right: 6px solid transparent !important;
+              border-top: 5px solid #084876 !important;
+              z-index: 10 !important;
+            }
+
+            .pdf-content .data-table th:first-child {
+              border-left: 1px solid #1e4d72 !important;
+            }
+
+            .pdf-content .data-table th:last-child {
+              border-right: 1px solid #1e4d72 !important;
+            }
+
+            /* 表格列宽设置 */
+            .pdf-content .data-table th.col-number { width: 5% !important; border-right: 1px solid #B7D1E2 !important; }
+            .pdf-content .data-table th.col-picture { width: 6% !important; border-right: 1px solid #B7D1E2 !important; }
+            .pdf-content .data-table th.col-price { width: 7% !important; border-right: 1px solid #B7D1E2 !important; }
+            .pdf-content .data-table th.col-size { width: 5% !important; border-right: 1px solid #B7D1E2 !important; }
+            .pdf-content .data-table th.col-quantity { width: 6% !important; border-right: 1px solid #B7D1E2 !important; }
+            .pdf-content .data-table th.col-shipping-country { width: 8% !important; border-right: 1px solid #B7D1E2 !important; }
+            .pdf-content .data-table th.col-shipping-channel { width: 8% !important; border-right: 1px solid #B7D1E2 !important; }
+            .pdf-content .data-table th.col-tax-fee { width: 6% !important; border-right: 1px solid #B7D1E2 !important; }
+            .pdf-content .data-table th.col-packing-fee { width: 7% !important; border-right: 1px solid #B7D1E2 !important; }
+            .pdf-content .data-table th.col-customization-fee { width: 8% !important; border-right: 1px solid #B7D1E2 !important; }
+            .pdf-content .data-table th.col-shipping-fee { width: 7% !important; border-right: 1px solid #B7D1E2 !important; }
+            .pdf-content .data-table th.col-total {
+              width: 7% !important;
+              background: #F4C41E !important;
+              color: white !important;
+              font-weight: 800 !important;
+              transform: scale(1.1) translateY(-2px) !important;
+              box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25), 0 3px 6px rgba(0, 0, 0, 0.15) !important;
+              filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2)) !important;
+              z-index: 10 !important;
+              position: relative !important;
+              -webkit-print-color-adjust: exact !important;
+              color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+            .pdf-content .data-table th.col-total::after {
+              content: '' !important;
+              position: absolute !important;
+              bottom: -3px !important;
+              left: 50% !important;
+              transform: translateX(-50%) scale(1.2) !important;
+              width: 0 !important;
+              height: 0 !important;
+              border-left: 6px solid transparent !important;
+              border-right: 6px solid transparent !important;
+              border-top: 5px solid #F4C41E !important;
+              z-index: 999 !important;
+              pointer-events: none !important;
+            }
+            .pdf-content .data-table th.col-local-fulfillment {
+              width: 10% !important;
+              background: linear-gradient(0, #2D986F, #86D3B0) !important;
+              color: white !important;
+              border-right: 1px solid #B7D1E2 !important;
+              font-weight: 800 !important;
+              -webkit-print-color-adjust: exact !important;
+              color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+            .pdf-content .data-table th.col-local-fulfillment::after {
+              border-top: 5px solid #2D986F !important;
+              z-index: 15 !important;
+            }
+            .pdf-content .data-table th.col-more-details { width: 10% !important; }
+
+            /* 底部区域背景图 */
+            .pdf-content .otherboxs {
+              background: url("${quopg5}") no-repeat !important;
+              background-size: 100% 45% !important;
+              background-position: 100% 25% !important;
+              -webkit-print-color-adjust: exact !important;
+              color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+
+            /* 表格单元格样式 */
+            .pdf-content .data-table td {
+              padding: 10px 4px !important;
+              text-align: center !important;
+              border-right: 1px solid #B7D1E2 !important;
+              border-bottom: 0 !important;
+              border-top: 0 !important;
+              border-top: none !important;
+              vertical-align: middle !important;
+              font-size: 7px !important;
+              position: relative !important;
+              word-break: break-all !important;
+            }
+
+            .pdf-content .data-table td.merged-cell {
+              vertical-align: middle !important;
+              background: #f8f9fa !important;
+              border-left: 1px solid #B7D1E2 !important;
+              border-right: 1px solid #B7D1E2 !important;
+              border-top: none !important;
+              font-weight: 600 !important;
+            }
+
+            .pdf-content .data-table td.merged-cell:first-child {
+              border-left: 1px solid #B7D1E2 !important;
+            }
+
+            .pdf-content .data-table td.merged-cell:not(:first-child) {
+              border-left: none !important;
+            }
+
+            .pdf-content .data-table td.total-cell {
+              font-weight: 700 !important;
+              color: #1D5488 !important;
+              border-left: 1px solid #B7D1E2 !important;
+              border-right: 0 !important;
+              border-top: none !important;
+              transform: scale(1.1) translateY(1px) !important;
+              box-shadow: 0 5px 8px rgba(0, 0, 0, 0.10), 0 1px 6px rgba(0, 0, 0, 0.1) !important;
+              z-index: 10 !important;
+              position: relative !important;
+            }
+
+            .pdf-content .data-table td.total-cell:not(:first-child) {
+              border-left: none !important;
+            }
+
+            .pdf-content .data-table td.fulfillment-cell {
+              background: #d1ecf1 !important;
+              font-weight: 700 !important;
+              color: #0c5460 !important;
+              border-left: 0 !important;
+              border-right: 1px solid #B7D1E2 !important;
+              border-top: none !important;
+            }
+
+            .pdf-content .data-table td.fulfillment-cell:not(:first-child) {
+              border-left: none !important;
+            }
+
+            .pdf-content .data-table td .product-image {
+              display: flex !important;
+              flex-direction: column !important;
+              justify-content: center !important;
+              align-items: center !important;
+              gap: 2px !important;
+            }
+
+            .pdf-content .data-table td .product-image img {
+              width: 90% !important;
+              image-rendering: high-quality !important;
+              image-rendering: -webkit-optimize-contrast !important;
+              image-rendering: crisp-edges !important;
+              -webkit-backface-visibility: hidden !important;
+              backface-visibility: hidden !important;
+              object-fit: contain !important;
+              max-width: 100% !important;
+              height: auto !important;
+            }
+
+            .pdf-content .data-table td .product-image .product-text {
+              font-size: 6px !important;
+              color: #495057 !important;
+              text-align: center !important;
+              line-height: 1.2 !important;
+              max-width: 90% !important;
+              word-break: break-word !important;
+            }
+
+            .pdf-content .data-table td .product-placeholder {
+              display: flex !important;
+              justify-content: center !important;
+              align-items: center !important;
+            }
+
+            .pdf-content .data-table td .product-placeholder .placeholder-box {
+              width: 16px !important;
+              height: 16px !important;
+              background: #f8f9fa !important;
+              border: 1px dashed #ced4da !important;
+              border-radius: 3px !important;
+              display: flex !important;
+              align-items: center !important;
+              justify-content: center !important;
+              font-size: 10px !important;
+              color: #6c757d !important;
+            }
+
+            .pdf-content .data-table td .detail-container {
+              display: flex !important;
+              flex-direction: column !important;
+              justify-content: center !important;
+              align-items: center !important;
+              gap: 2px !important;
+            }
+
+            .pdf-content .data-table td .detail-image {
+              display: flex !important;
+              justify-content: center !important;
+              align-items: center !important;
+            }
+
+            .pdf-content .data-table td .detail-image img {
+              max-width: 100% !important;
+              height: auto !important;
+              image-rendering: high-quality !important;
+              image-rendering: -webkit-optimize-contrast !important;
+              image-rendering: crisp-edges !important;
+              -webkit-backface-visibility: hidden !important;
+              backface-visibility: hidden !important;
+              object-fit: contain !important;
+            }
+
+            .pdf-content .data-table td .detail-text {
+              display: flex !important;
+              justify-content: center !important;
+              align-items: center !important;
+            }
+
+            .pdf-content .data-table td .detail-text img {
+              width: 70% !important;
+            }
+
+            .pdf-content .data-table td .detail-text {
+              font-size: 6px !important;
+              color: #495057 !important;
+              font-weight: 600 !important;
+              text-align: center !important;
+              line-height: 1.0 !important;
+            }
+
+            .pdf-content .data-table tbody tr:nth-child(odd) td {
+              background: #ffffff !important;
+            }
+
+            .pdf-content .data-table tbody tr:nth-child(even) td {
+              background: #DFEEF9 !important;
+            }
+
+            .pdf-content .data-table tbody tr:nth-child(even) .col-total {
+              background: #FDF4D7 !important;
+            }
+
+            .pdf-content .data-table tbody tr:last-child td {
+              border-bottom: none !important;
+            }
+
+            /* Terms & Conditions样式 */
+            .pdf-content .terms-section {
+              margin: 0 20px 25px !important;
+              text-align: center !important;
+            }
+
+            .pdf-content .terms-section h3 {
+              font-size: 48px !important;
+              margin-bottom: 8px !important;
+              font-weight: 700 !important;
+            }
+
+            .pdf-content .terms-section p {
+              padding: 0 !important;
+              margin-top: 0 !important;
+              font-size: 13px !important;
+              color: #1C5388 !important;
+              font-weight: 700 !important;
+              margin-bottom: 25px !important;
+            }
+
+            .pdf-content .terms-content {
+              display: flex !important;
+              justify-content: center !important;
+              align-items: flex-start !important;
+              gap: 50px !important;
+            }
+
+            .pdf-content .qr-code .qr-placeholder {
+              width: 100px !important;
+              height: 100px !important;
+              background: white !important;
+              display: flex !important;
+              align-items: center !important;
+              justify-content: center !important;
+              border-radius: 8px !important;
+            }
+
+            .pdf-content .qr-code .qr-placeholder .qr-inner {
+              color: #1e4d72 !important;
+              font-size: 12px !important;
+              font-weight: 600 !important;
+              text-align: center !important;
+              line-height: 1.2 !important;
+            }
+
+            /* Contact Channels样式 */
+            .pdf-content .contact-section {
+              margin: 0 20px 25px !important;
+              text-align: left !important;
+            }
+
+            .pdf-content .contact-section h3 {
+              font-size: 24px !important;
+              margin-bottom: 30px !important;
+              color: #333 !important;
+              font-weight: 700 !important;
+              text-align: center !important;
+            }
+
+            .pdf-content .contact-content .contact-left {
+              padding: 0 !important;
+              display: flex !important;
+              align-items: flex-start !important;
+              justify-content: flex-start !important;
+              flex-direction: column !important;
+              gap: 20px !important;
+            }
+
+            .pdf-content .contact-content .contact-left .contact-item {
+              width: 100% !important;
+              display: flex !important;
+              align-items: center !important;
+              justify-content: center !important;
+              margin-bottom: 0 !important;
+            }
+
+            .pdf-content .contact-content .contact-left .contact-item .contact-icon {
+              margin-right: 8px !important;
+              width: 30px !important;
+              height: 30px !important;
+              border-radius: 50% !important;
+              display: inline-block !important;
+              background-color: #f7931e !important;
+            }
+
+            .pdf-content .contact-content .contact-left .contact-item .contact-icon1 {
+              background: url("${quopg7}") no-repeat center / cover !important;
+              background-size: 100% 100% !important;
+              -webkit-print-color-adjust: exact !important;
+              color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+
+            .pdf-content .contact-content .contact-left .contact-item .contact-icon2 {
+              background: url("${quopg8}") no-repeat center / cover !important;
+              background-size: 100% 100% !important;
+              -webkit-print-color-adjust: exact !important;
+              color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+
+            .pdf-content .contact-content .contact-left .contact-item .contact-icon3 {
+              background: url("${quopg9}") no-repeat center / cover !important;
+              background-size: 100% 100% !important;
+              -webkit-print-color-adjust: exact !important;
+              color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+
+            .pdf-content .contact-content .contact-left .contact-item .contact-details {
+              width: 268px !important;
+              display: flex !important;
+              flex-direction: row !important;
+              align-items: center !important;
+              gap: 2px !important;
+            }
+
+            .pdf-content .contact-content .contact-left .contact-item .contact-details .contact-label {
+              display: inline-block !important;
+              width: 108px !important;
+              font-weight: 600 !important;
+              color: #1e4d72 !important;
+              font-size: 16px !important;
+              margin-bottom: 0 !important;
+              white-space: nowrap !important;
+            }
+
+            .pdf-content .contact-content .contact-left .contact-item .contact-details .contact-value {
+              width: calc(100% - 108px) !important;
+              color: #1e4d72 !important;
+              font-size: 16px !important;
+              font-weight: 400 !important;
+              border-bottom: 2px solid #1e4d72 !important;
+              padding-bottom: 2px !important;
+              min-width: 150px !important;
+              display: inline-block !important;
+            }
+
+            /* Bottom Section样式 */
+            .pdf-content .bottom-section {
+              margin-top: 0 !important;
+              position: relative !important;
+              clear: both !important;
+              width: 100% !important;
+            }
+
+            .pdf-content .bottom-bg {
+              background: url('${quopg10}') no-repeat center / cover !important;
+              background-size: 100% 100% !important;
+              border-radius: 0 !important;
+              overflow: hidden !important;
+              position: relative !important;
+              height: 580px !important;
+              -webkit-print-color-adjust: exact !important;
+              color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+
+            .pdf-content .bottom-content {
+              position: relative !important;
+              z-index: 2 !important;
+              color: white !important;
+              padding: 25px 0 40px 85px !important;
+              box-sizing: border-box !important;
+            }
+
+            .pdf-content .bottom-content h2 {
+              font-size: 36px !important;
+              margin-bottom: 10px !important;
+              font-weight: 600 !important;
+              line-height: 1.5 !important;
+              text-shadow: 0 2px 4px rgba(0,0,0,0.3) !important;
+            }
+
+            .pdf-content .bottom-content p {
+              font-size: 18px !important;
+              font-weight: 500 !important;
+              letter-spacing: 1px !important;
+              margin-bottom: 30px !important;
+              opacity: 0.95 !important;
+              line-height: 1.3 !important;
+            }
+
+            .pdf-content .features .feature-item {
+              display: flex !important;
+              align-items: center !important;
+              margin-bottom: 15px !important;
+              font-size: 14px !important;
+            }
+
+            .pdf-content .features .feature-item:last-child {
+              margin-bottom: 0 !important;
+            }
+
+            .pdf-content .features .feature-item .feature-icon {
+              margin-right: 15px !important;
+              font-size: 18px !important;
+              width: 28px !important;
+              height: 20px !important;
+              flex-shrink: 0 !important;
+            }
+
+            .pdf-content .features .feature-item .feaico1 {
+              background: url("${quopg11}") no-repeat center / cover !important;
+              background-size: 100% 100% !important;
+              -webkit-print-color-adjust: exact !important;
+              color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+
+            .pdf-content .features .feature-item .feaico2 {
+              background: url("${quopg12}") no-repeat center / cover !important;
+              background-size: 100% 100% !important;
+              -webkit-print-color-adjust: exact !important;
+              color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+
+            .pdf-content .features .feature-item .feaico3 {
+              background: url("${quopg13}") no-repeat center / cover !important;
+              background-size: 100% 100% !important;
+              -webkit-print-color-adjust: exact !important;
+              color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+
+            .pdf-content .features .feature-item .feaico4 {
+              background: url("${quopg14}") no-repeat center / cover !important;
+              background-size: 100% 100% !important;
+              -webkit-print-color-adjust: exact !important;
+              color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+
+            .pdf-content .features .feature-item .feaico5 {
+              background: url("${quopg15}") no-repeat center / cover !important;
+              background-size: 100% 100% !important;
+              -webkit-print-color-adjust: exact !important;
+              color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+
+            .pdf-content .features .feature-item span {
+              font-weight: 600 !important;
+              line-height: 1.3 !important;
+            }
+
+            /* 图片高质量显示 */
+            .pdf-content img {
+              max-width: 100% !important;
+              height: auto !important;
+              -webkit-print-color-adjust: exact !important;
+              image-rendering: high-quality !important;
+              image-rendering: -webkit-optimize-contrast !important;
+              image-rendering: crisp-edges !important;
+            }
+          `,
+          scanStyles: false, // 不扫描现有样式，使用我们提供的样式
+          onPrintDialogClose: () => {
+            console.log('🖨️ 打印对话框已关闭')
+            this.$message.success('PDF导出完成！')
+          },
+          onError: (error) => {
+            console.error('❌ PDF导出失败:', error)
+            this.$message.error('PDF导出失败: ' + error.message)
+          }
+        })
+
+        console.log('✅ print-js PDF导出初始化完成')
+
+      } catch (error) {
+        console.error('❌ PDF导出失败:', error)
+        this.$message.error('PDF导出失败: ' + error.message)
+      }
+    },
+
+
   }
 }
 </script>
@@ -1673,6 +3081,17 @@ export default {
     margin-left: 15px;
     color: #409EFF;
     font-size: 14px;
+
+    .el-icon-loading {
+      margin-right: 5px;
+    }
+  }
+
+  .pdf-loading-text {
+    margin-left: 15px;
+    color: #E6A23C;
+    font-size: 14px;
+    font-weight: 600;
 
     .el-icon-loading {
       margin-right: 5px;
@@ -1711,100 +3130,37 @@ export default {
     }
   }
 
-  .preview-section {
-    margin-top: 20px;
 
-    .preview-tables {
-      max-height: 500px;
-      overflow-y: auto;
 
-      .preview-group {
-        margin-bottom: 30px;
 
-        h4 {
-          color: #1e4d72;
-          font-weight: 600;
-          margin-bottom: 10px;
-          padding-bottom: 5px;
-          border-bottom: 2px solid #f7931e;
-        }
-
-        .merged-info {
-          background: #f8f9fa;
-          padding: 10px 15px;
-          border-radius: 6px;
-          margin-bottom: 15px;
-          border-left: 4px solid #007bff;
-
-          strong {
-            color: #007bff;
-            display: block;
-            margin-bottom: 8px;
-          }
-
-          ul {
-            margin: 0;
-            padding-left: 20px;
-
-            li {
-              margin-bottom: 4px;
-              font-size: 13px;
-              color: #495057;
-            }
-          }
-        }
-      }
-    }
-  }
-
-  // PDF预览区域样式
-  .pdf-preview-container {
-    display: flex;
-    justify-content: center;
-    padding: 20px;
-    background: #f5f5f5;
-
-    .pdf-content {
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-      border-radius: 8px;
-      overflow: hidden;
-    }
-  }
 }
 
-// PDF样式 - 使用高分辨率A4纸张宽度
+// PDF样式 - 使用标准A4纸张宽度
 .pdf-content {
-  width: 420mm; // 使用2倍A4纸张宽度确保高清渲染
-  min-width: 420mm; // 确保最小宽度
-  max-width: 420mm; // 限制最大宽度
+  width: 210mm; // 标准A4纸张宽度
+  min-width: 210mm; // 确保最小宽度为A4宽度
+  max-width: 210mm; // 限制最大宽度为A4宽度
   background: white;
-  font-family: 'Arial', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  font-family: 'Arial', sans-serif;
   position: relative;
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 
-  // 超高清晰度渲染设置
+  // 全局高清晰度渲染设置
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  font-feature-settings: "kern" 1, "liga" 1;
+  font-feature-settings: "kern" 1;
   image-rendering: high-quality;
   image-rendering: -webkit-optimize-contrast;
   image-rendering: crisp-edges;
+  image-rendering: pixelated; // 防止图片被浏览器自动平滑
 
-  // 强制硬件加速和高质量渲染
+  // 强制硬件加速
   backface-visibility: hidden;
   transform: translateZ(0);
   will-change: transform;
-
-  // 确保文字清晰
-  font-smooth: always;
-  -webkit-text-size-adjust: none;
-  text-size-adjust: none;
-
-  // 禁用任何压缩或优化
-  image-orientation: from-image;
 
   .pdf-page {
     width: 100%;
@@ -1876,17 +3232,13 @@ export default {
         max-width: 400px; // 限制左侧内容宽度
 
         .quotation-title {
-          font-size: 92px; // 使用2倍字体大小适应高分辨率
+          font-size: 46px; // 根据设计图的大字体
           font-weight: 900;
           color: #2c3e50;
-          margin: 0 0 60px 0;
+          margin: 0 0 30px 0;
           line-height: 0.9;
           text-transform: uppercase;
-          letter-spacing: -4px;
-          // 高清文字渲染
-          -webkit-font-smoothing: antialiased;
-          -moz-osx-font-smoothing: grayscale;
-          text-rendering: optimizeLegibility;
+          letter-spacing: -2px;
         }
 
         .quotation-info {
@@ -2006,6 +3358,7 @@ export default {
     padding-top: 30px;
     width: 100%;
     min-height: auto; // 确保高度自适应
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1); // 添加阴影增强浮动效果
   }
   .table-section {
     margin: 0 0 15px; // 移除左右边距，只保留底部边距
@@ -2031,7 +3384,6 @@ export default {
 
     .table-header-wrapper {
       background: white;
-      border-radius: 8px 8px 0 0;
       overflow: hidden;
     }
 
@@ -2052,12 +3404,12 @@ export default {
             color: white;
             padding: 4px 8px 4px 16px; // 进一步减少padding
             font-size: 10px; // 进一步减小字体
-            text-transform: uppercase;
+            //text-transform: uppercase;
             letter-spacing: 0.5px;
 
             .tag-text {
               margin-left: 8px;
-              text-transform: uppercase;
+              //text-transform: uppercase;
             }
           }
 
@@ -2114,7 +3466,7 @@ export default {
       table-layout: fixed; // 固定表格布局，确保列宽按比例分配
       box-sizing: border-box;
       border-bottom: 1px solid #B7D1E2;
-
+      border-left: 1px solid #B7D1E2;// 确保左边框
       // 表格高清晰度设置
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -2125,19 +3477,15 @@ export default {
         background: linear-gradient(0, #084876, #27679B);
         font-weight: 700;
         color: white;
-        padding: 12px 4px; // 使用2倍padding适应高分辨率
+        padding: 6px 2px; // 进一步减少padding
         box-sizing: border-box;
         text-align: center;
-        font-size: 12px; // 使用2倍字体大小适应高分辨率
+        font-size: 6px; // 进一步减小字体
         text-transform: uppercase;
-        letter-spacing: 0.2px; // 调整字母间距
-        line-height: 1.2; // 调整行高
+        letter-spacing: 0.1px; // 进一步减少字母间距
+        line-height: 1.0; // 进一步减少行高
         position: relative;
         white-space: nowrap; // 防止文字换行
-        // 高清文字渲染
-        -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
-        text-rendering: optimizeLegibility;
         &::after {
           content: '';
           position: absolute;
@@ -2154,7 +3502,7 @@ export default {
 
 
         &:first-child {
-          border-left: 1px solid #1e4d72; // 确保左边框
+          border-left: 1px solid #1e4d72 !important;// 确保左边框
         }
 
         &:last-child {
@@ -2250,32 +3598,31 @@ export default {
       }
 
       td {
-        padding: 20px 8px; // 使用2倍padding适应高分辨率
+        padding: 10px 4px; // 进一步减少padding
         text-align: center;
-        border-right: 2px solid #B7D1E2; // 使用2倍边框宽度
+        border-right: 1px solid #B7D1E2; // 修复边框颜色，使用浅灰色
         border-bottom: 0;
         border-top: 0;
         border-top: none; // 移除顶部边框，避免与表头重叠
         vertical-align: middle;
-        font-size: 14px; // 使用2倍字体大小适应高分辨率
+        font-size: 7px; // 进一步减小字体
+        //background: white;
         position: relative;
         word-break: break-all;
-        // 高清文字渲染
-        -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
-        text-rendering: optimizeLegibility;
-        font-feature-settings: "kern" 1;
 
         &.merged-cell {
           vertical-align: middle;
           background: #f8f9fa;
-          border-left: 1px solid #B7D1E2; // 合并单元格使用蓝色左边框
-          border-right: 1px solid #B7D1E2; // 合并单元格使用蓝色右边框
+          box-sizing: border-box;
+          //border-left: 1px solid #B7D1E2; // 合并单元格使用蓝色左边框
+          //border-right: 1px solid #B7D1E2; // 合并单元格使用蓝色右边框
+          //border-bottom: 1px solid #B7D1E2; // 合并单元格使用蓝色右边框
+          //border-top: 1px solid #B7D1E2; // 合并单元格使用蓝色右边框
           border-top: none;
           font-weight: 600;
         }
         &.merged-cell:first-child{
-          border-left: 1px solid #B7D1E2; // 合并单元格使用蓝色左边框
+          //border-left: 1px solid #B7D1E2; // 合并单元格使用蓝色左边框
         }
         &.merged-cell:not(first-child){
           border-left: none;
@@ -2332,16 +3679,12 @@ export default {
           }
 
           .product-text {
-            font-size: 12px; // 使用2倍字体大小
+            font-size: 6px;
             color: #495057;
             text-align: center;
             line-height: 1.2;
             max-width: 90%;
             word-break: break-word;
-            // 高清文字渲染
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-            text-rendering: optimizeLegibility;
           }
         }
 
@@ -2401,15 +3744,11 @@ export default {
         }
 
         .detail-text {
-          font-size: 12px; // 使用2倍字体大小
+          font-size: 6px; // 进一步减小字体
           color: #495057;
           font-weight: 600;
           text-align: center;
-          line-height: 1.2;
-          // 高清文字渲染
-          -webkit-font-smoothing: antialiased;
-          -moz-osx-font-smoothing: grayscale;
-          text-rendering: optimizeLegibility;
+          line-height: 1.0; // 进一步减少行高
         }
       }
 
@@ -2662,15 +4001,7 @@ export default {
   }
 }
 
-// 预览图片样式
-.preview-img {
-  max-width: 100%;
-  height: auto;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  margin: 20px 0;
-}
+
 
 // 响应式
 @media print {
