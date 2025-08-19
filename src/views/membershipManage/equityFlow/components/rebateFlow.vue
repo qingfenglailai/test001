@@ -156,7 +156,7 @@
         v-if="isSeniorFlg"
       >
         <el-select
-          v-model="queryParams.memberLevelCurrent"
+          v-model="queryParams.levelId"
           placeholder="请选择"
           clearable
           multiple
@@ -485,6 +485,14 @@
               >
               </el-table-column>
               <el-table-column
+                label="积分抵扣"
+                align="center"
+                prop="jfdk"
+                min-width="160"
+                :show-overflow-tooltip="true"
+              >
+              </el-table-column>
+              <el-table-column
                 label="过期积分"
                 align="center"
                 prop="gqjf"
@@ -621,7 +629,7 @@ import editableCell from "@/components/PageComponents/editableCell.vue";
 import { listMerchantApi } from "@/api/pub/pubApi";
 import { listUser } from "@/api/system/user";
 import { formatMoney } from "@/utils/formatMoney";
-import { listCusMemberApi } from "@/api/memberManage/equityFlow";
+import { listCusMemberApi,getMemberLevelApi } from "@/api/memberManage/equityFlow";
 
 export default {
   name: "",
@@ -715,7 +723,7 @@ export default {
         cusIds: "",
         financeMenIds: "",
         confirmByIds: "",
-        memberLevelCurrent: "",
+        levelId: "",
         memberChangeStatus: "",
         status: "",
         pointItemStatus: ""

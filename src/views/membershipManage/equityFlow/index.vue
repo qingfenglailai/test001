@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <el-tabs class="el-tabs" v-model="activeTab" type="card">
-      <el-tab-pane label="返点流水" name="Rebate"></el-tab-pane>
+      <el-tab-pane label="返点积分流水" name="Rebate"></el-tab-pane>
       <el-tab-pane label="其他权益" name="Other"></el-tab-pane>
     </el-tabs>
     <component :is="currentTabComponent" :key="activeTab"></component>
@@ -37,5 +37,8 @@ export default {
 .el-tabs ::v-deep .el-tabs__header .el-tabs__item {
   width: 100px;
   text-align: center;
+}
+::v-deep .el-tabs .el-tabs__header .el-tabs__item{
+  width: 116px!important;
 }
 </style>
