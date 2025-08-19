@@ -22,7 +22,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="E-mail" prop="email">
-              <el-input v-model="formData.email" readonly placeholder="请输入邮箱地址"></el-input>
+              <el-input v-model="formData.email" placeholder="请输入邮箱地址"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
@@ -30,7 +30,7 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="WhatsApp" prop="whatsapp">
-              <el-input v-model="formData.whatsapp" readonly placeholder="请输入WhatsApp号码"></el-input>
+              <el-input v-model="formData.whatsapp" placeholder="请输入WhatsApp号码"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -1845,7 +1845,8 @@ export default {
       // 重置displayColumns到原始状态
       this.resetDisplayColumns()
       // 清空字段映射
-      this.fieldKeyMapping = {}
+      this.fieldKeyMapping = {};
+      this.formData.salesperson = '';
     },
 
     // 重置displayColumns到原始状态
@@ -2109,13 +2110,6 @@ export default {
       // 验证数据
       if (this.rawTableData.length === 0) {
         this.$message.error('请先上传Excel文件!')
-        return
-      }
-      // 验证表单必填项
-      // 验证表单
-      const valid = await this.$refs.form.validate().catch(() => false)
-      if (!valid) {
-        this.$message.error('请完善表单信息!')
         return
       }
       console.log('🖨️ 开始导出PDF')
