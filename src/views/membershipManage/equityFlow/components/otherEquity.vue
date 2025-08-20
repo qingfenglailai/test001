@@ -53,11 +53,11 @@
       </el-form-item>
       <el-form-item
         label="会员等级"
-        prop="levelId"
+        prop="levelIds"
         label-width="75px"
       >
         <el-select
-          v-model="queryParams.levelId"
+          v-model="queryParams.levelIds"
           placeholder="请选择"
           clearable
           multiple
@@ -106,6 +106,7 @@
           placeholder="请选择"
           clearable
           filterable
+          @change="handleQuery"
         >
           <el-option
             v-for="item in otherEquityStatusOptions"
@@ -165,15 +166,15 @@
       <el-table-column
         label="时间"
         align="center"
-        prop="sj"
+        prop="benefitEffectiveTime"
         width="120"
         :show-overflow-tooltip="true"
       />
       <el-table-column
         label="权益流水号"
         align="center"
-        prop="qylsh"
-        width="120"
+        prop="benefitNo"
+        width="160"
         :show-overflow-tooltip="true"
       />
       <el-table-column
@@ -187,18 +188,18 @@
         label="上月会员等级"
         align="center"
         width="120"
-        prop="syhydj"
+        prop="memberLevelPreMonth"
         :show-overflow-tooltip="true"
       />
-      <el-table-column
+      <!-- <el-table-column
         label="月总消费"
         align="center"
-        prop="yzxf"
+        prop="consumptionAmount"
         width="150"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
-          <div>{{formatMoneyHandle(row.yzxf)}}</div>
+          <div>{{formatMoneyHandle(row.consumptionAmount)}}</div>
           <el-link
             style="font-size: 12px"
             type="primary"
@@ -206,7 +207,7 @@
             >详情</el-link
           >
         </template>
-      </el-table-column>
+      </el-table-column> -->
       <el-table-column
         label="最新会员等级"
         align="center"
@@ -236,84 +237,87 @@
         width="120"
         :show-overflow-tooltip="true"
       >
-        <template slot-scope="{ row }"> {{ row.rebateRate }} % </template>
+        <template slot-scope="{ row }"> 
+          <span v-if="row.rebateRate">{{row.rebateRate}} %</span>
+          <i v-else class="el-icon-close iconClose"></i>
+        </template>
       </el-table-column>
       <el-table-column
         label="优先发货"
         align="center"
-        prop="yxfh"
+        prop="priorityShipping"
         width="120"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
-          <i  v-if="row.yxfh" class="el-icon-check iconCheck"></i>
+          <i  v-if="row.priorityShipping" class="el-icon-check iconCheck"></i>
           <i v-else class="el-icon-close iconClose"></i>
         </template>
       </el-table-column>
       <el-table-column
         label="周末发货一次"
         align="center"
-        prop="zmfhyc"
+        prop="shipsOnceWeekends"
         width="120"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
-          <i v-if="row.zmfhyc" class="el-icon-check iconCheck" ></i>
+          <i v-if="row.shipsOnceWeekends" class="el-icon-check iconCheck" ></i>
           <i v-else class="el-icon-close iconClose"></i>
         </template>
       </el-table-column>
       <el-table-column
         label="周末急事处理"
         align="center"
-        prop="zmjscl"
+        prop="handledOnWeekends"
         width="120"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
-          <i v-if="row.zmjscl" class="el-icon-check iconCheck"></i>
+          <i v-if="row.handledOnWeekends" class="el-icon-check iconCheck"></i>
           <i v-else class="el-icon-close iconClose"></i>
         </template>
       </el-table-column>
       <el-table-column
         label="美国仓退件优惠"
         align="center"
-        prop="mgctjyh"
+        prop="returnDiscountRate"
         width="120"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
           <div>
-            <i v-if="row.mgctjyh" class="el-icon-check iconCheck"></i>
+            <i v-if="row.returnDiscountRate" class="el-icon-check iconCheck"></i>
             <i v-else class="el-icon-close iconClose"></i>
           </div>
-          <span style="font-size: 12px;color:#67c23a;" v-show="row.mgctjyh">{{row.zk}}% off</span>
+          <span style="font-size: 12px;color:#67c23a;" v-show="row.returnDiscountRate">{{row.returnDiscountRate}}% off</span>
         </template>
       </el-table-column>
       <el-table-column
         label="仓储费折扣"
         align="center"
-        prop="ccfzk"
+        prop="discountsStoragefees"
         width="120"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
           <div>
-            <i v-if="row.ccfzk" class="el-icon-check iconCheck"></i>
+            <i v-if="row.discountsStoragefees" class="el-icon-check iconCheck"></i>
             <i v-else class="el-icon-close iconClose"></i>
           </div>
-          <span style="font-size: 12px;color:#67c23a;" v-show="row.ccfzk">3个月</span> 
+          <span style="font-size: 12px;color:#67c23a;" v-show="row.discountsStoragefees">3个月</span> 
         </template>
       </el-table-column>
       <el-table-column
         label="不定期验厂服务"
         align="center"
-        prop="bdqycfw"
+        prop="factoryInspectionService"
         width="120"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
           <div>
-            <i v-if="row.bdqycfw" class="el-icon-check iconCheck"></i>
+            <i v-if="row.factoryInspectionService" class="el-icon-check iconCheck"></i>
             <i v-else class="el-icon-close iconClose"></i>
           </div>
         </template>
@@ -321,44 +325,50 @@
       <el-table-column
         label="赠送感谢卡"
         align="center"
-        prop="gxk"
-        width="120"
+        prop="giveThankYouCard"
+        width="130"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
           <div>
-            <i v-if="row.gxk" class="el-icon-check iconCheck"></i>
-            <i v-else class="el-icon-close iconClose"></i>
+            <i v-show="row.giveThankYouCard && !row.thankCardExprietime"  class="el-icon-check iconCheck"></i>
+            <i v-show="!row.giveThankYouCard && !row.thankCardExprietime" class="el-icon-close iconClose "></i>
           </div>
-          <span style="font-size: 12px;color:#67c23a;" v-show="row.gxk">有效期: {{row.yxq}}</span>
+          <span style="font-size: 12px;color:#67c23a;" v-show="!row.giveThankYouCard && row.thankCardExprietime">有效期: {{row.thankCardExprietime}}</span>
         </template>
       </el-table-column>
       <el-table-column
         label="自定义权益"
         align="center"
-        prop="zdy"
+        prop="customBenefits"
         width="120"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
           <div>
-            <i v-if="row.zdy" class="el-icon-check iconCheck"></i>
+            <i v-if="row.customBenefits && row.customBenefits.length > 0" class="el-icon-check iconCheck"></i>
             <i v-else class="el-icon-close iconClose"></i>
           </div>
-          <span v-show="row.gxk" @click="lookDetail(row)">查看详情</span>
+          <el-link
+            v-show="row.customBenefits && row.customBenefits.length > 0"
+            style="font-size: 12px"
+            type="primary"
+            @click="lookDetail(row)"
+            >查看详情</el-link
+          >
         </template>
       </el-table-column>
       <el-table-column
         label="创建时间"
         align="center"
-        prop="cjsj"
+        prop="createTime"
         width="120"
         :show-overflow-tooltip="true"
       />
       <el-table-column
         label="生效时间"
         align="center"
-        prop="sxsj"
+        prop="effectiveTime"
         width="120"
         :show-overflow-tooltip="true"
       />
@@ -397,7 +407,7 @@
       @pagination="getList"
     />
     <!-- 取消发放弹窗 -->
-     <el-dialog
+    <el-dialog
       title="取消发放确认"
       :visible="cancelVisible"
       width="500px"
@@ -419,6 +429,24 @@
       labelText="请输入权益流水号"
       @save="saveMulSearch"
     ></MulSearchDialog>
+    <!-- 自定义权益弹窗 -->
+     <div class="customBenefitsStyle">
+      <el-dialog
+        title="自定义权益详情"
+        :visible="customBenefitsVisible"
+        width="500px"
+        :close-on-click-modal="false"
+        :close-on-press-escape="false"
+        >
+          <div style="margin: 5px 0;" v-for="(item,index) in customBenefitsData" :key="index">
+            <span>{{item}}</span>
+          </div>
+          <div slot="footer">
+            <el-button type="primary" @click="customBenefitsVisible = false" size="mini">好的</el-button>
+          </div>
+      </el-dialog>
+     </div>
+   
   </div>
 </template>
 
@@ -426,7 +454,7 @@
 import { listMerchantApi } from "@/api/pub/pubApi";
 import { formatMoney } from "@/utils/formatMoney";
 import MulSearchDialog from "../../../billManage/billDetails/components/mulSearchDialog.vue";
-import { otherBenefitApi,memberLevelApi,cancelOtherBenefitApi } from "@/api/memberManage/equityFlow";
+import { otherBenefitApi,memberLevelApi,cancelOtherBenefitApi,exportOtherBenefitApi } from "@/api/memberManage/equityFlow";
 
 export default {
   name: "",
@@ -439,7 +467,9 @@ export default {
       total: 10,
       loading: false,
       tableData: [
-        {id:1,yxfh:true,status:0,ccfzk:true,mgctjyh:true}
+        {id:1,priorityShipping:true,status:0,giveThankYouCard:false,thankCardExprietime:'2028-8-8',mgctjyh:true},
+        {id:1,priorityShipping:true,status:0,giveThankYouCard:true,thankCardExprietime:'',mgctjyh:true},
+        {id:1,priorityShipping:true,status:0,giveThankYouCard:false,thankCardExprietime:'',mgctjyh:true},
       ],
       isSeniorFlg: false, // 是否展开高级搜索
       pageSizes: [30, 50, 100],
@@ -449,7 +479,7 @@ export default {
         size: 100,
         rebateDateFrom: "",
         rebateDateTo: "",
-        levelId: "",
+        levelIds: "",
         cusIds: "",
         memberChangeStatus: "",
         otherBenefitStatus: "",
@@ -473,9 +503,9 @@ export default {
       otherEquityStatusOptions: [], //其他权益状态
       memberLevelOptions: [], // 会员等级option
       levelChangeOptions: [
-        { value: 1, label: "升级" },
-        { value: -1, label: "降级" },
-        { value: 0, label: "不变" }
+        { value: '1', label: "升级" },
+        { value: '-1', label: "降级" },
+        { value: '0', label: "不变" }
       ], // 等级变更option
       // 状态文案配置
       statusConfig: {
@@ -485,7 +515,9 @@ export default {
       },
       multipleSelection: [], // 多选
       cancelVisible: false, // 取消发放弹窗
+      customBenefitsVisible: false, // 自定义权益弹窗
       listId: "", // 取消发放id
+      customBenefitsData:[], // 自定义权益弹窗数据
     };
   },
   mounted() {
@@ -507,13 +539,13 @@ export default {
           delete params[key];
         }
       }
-      // this.loading = true;
-      // otherBenefitApi(params).then(res => {
-      //   this.tableData = res.data.records;
-      //   this.total = Number(res.data.total);
-      //   this.loading = false;
-      //   this.layoutTableHeight();
-      // });
+      this.loading = true;
+      otherBenefitApi(params).then(res => {
+        this.tableData = res.data.records;
+        this.total = Number(res.data.total);
+        this.loading = false;
+        this.layoutTableHeight();
+      });
     },
     handleQuery() {
       this.queryParams.current = 1;
@@ -554,12 +586,15 @@ export default {
       let t = setTimeout(() => {
         clearTimeout(t);
         let hnum = _this.$refs.queryFormRef.$el.offsetHeight;
-        _this.tableHeight = `calc(100vh - ${223 + hnum}px)`;
+        _this.tableHeight = `calc(100vh - ${300 + hnum}px)`;
         _this.$refs.mainTableRef.doLayout();
       }, 400);
     },
     handleSelectionChange(data) {
+      console.log(data,'e??????');
       this.multipleSelection = data.map(item => item.id);
+      console.log(this.multipleSelection,'eeeee');
+      
     },
     // 导出
     exportOtherEquity() {
@@ -587,9 +622,9 @@ export default {
           })
           .then(function () {
             console.log(exportParams,"调用导出接口");
-            // hhhApi(exportParams).then(res => {
-            //   that.exportFile(res, "流水.xlsx", "application/vnd.ms-excel");
-            // });
+            exportOtherBenefitApi(exportParams).then(res => {
+              that.exportFile(res, "其他权益.xlsx", "application/vnd.ms-excel");
+            });
           });
       }
     },
@@ -598,7 +633,8 @@ export default {
     },
     // 自定义权益查看详情
     lookDetail(row) {
-      console.log('自定义权益查看详情');
+      this.customBenefitsData = row.customBenefits;
+      this.customBenefitsVisible = true;
     },
     // 获取状态文本
     getStatusText(status) {
@@ -650,6 +686,17 @@ export default {
       this.handleQuery();
       this.mulSearchDialogData.show = false;
     },
+    // 跳转performance页面
+    toPerformance(data) {
+      console.log(data.benefitEffectiveTime, data.cusId, "跳转前的准备");
+      // this.$router.push({
+      //   path: "/Bill/Performance",
+      //   query: {
+      //     pointMonth: data.benefitEffectiveTime,
+      //     cusId: data.cusId
+      //   }
+      // });
+    },
   }
 };
 </script>
@@ -673,5 +720,10 @@ export default {
 }
 .status-badge {
   font-size: 12px;
+}
+.customBenefitsStyle {
+  ::v-deep .el-dialog__body{
+    padding: 5px 20px 5px 20px;
+  }
 }
 </style>

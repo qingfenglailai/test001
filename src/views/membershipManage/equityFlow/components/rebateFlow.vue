@@ -156,7 +156,7 @@
         v-if="isSeniorFlg"
       >
         <el-select
-          v-model="queryParams.levelId"
+          v-model="queryParams.levelIds"
           placeholder="请选择"
           clearable
           multiple
@@ -261,7 +261,7 @@
         label="返点流水号"
         align="center"
         prop="rebateCode"
-        width="120"
+        width="160"
         :show-overflow-tooltip="true"
       />
       <el-table-column
@@ -723,7 +723,7 @@ export default {
         cusIds: "",
         financeMenIds: "",
         confirmByIds: "",
-        levelId: "",
+        levelIds: "",
         memberChangeStatus: "",
         status: "",
         pointItemStatus: ""

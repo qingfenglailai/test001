@@ -35,3 +35,12 @@ export function cancelOtherBenefitApi(params) {
     params
   })
 }
+
+// 其他权益导出
+export function exportOtherBenefitApi(query) {
+  return request({
+    url: '/admin/otherBenefit/export',
+    method: 'post',
+    data: query
+  })
+}
