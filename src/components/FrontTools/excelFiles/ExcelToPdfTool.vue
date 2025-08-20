@@ -2221,7 +2221,7 @@ export default {
             }
 
             .pdf-content .left-section .product-tag {
-              width: 120px !important;
+              width: 86px !important;
               background: url("${quopg6}") no-repeat center / cover !important;
               background-size: 100% 100% !important;
               color: white !important;
@@ -2253,9 +2253,9 @@ export default {
             }
 
             .pdf-content .left-section .header-text .right-section .header-logo {
-              width: 60px !important;
+              width: 65px !important;
               height: auto !important;
-              opacity: 0.8 !important;
+              opacity: 1 !important;
             }
 
             .pdf-content .left-section .header-text .tbdivider {
@@ -3198,7 +3198,7 @@ export default {
         z-index: 2;
         .left-section {
           .product-tag {
-            width: 120px;
+            width: 106px;
             background: url("./pdfimg/quotation-06.png") no-repeat center / cover;
             background-size: 100% 100%;
             color: white;
@@ -3227,9 +3227,9 @@ export default {
               right: 0;
               top: 0;
               .header-logo {
-                width: 60px; // 进一步减小logo尺寸
+                width: 65px; // 进一步减小logo尺寸
                 height: auto;
-                opacity: 0.8;
+                opacity: 1;
               }
             }
             .tbdivider{
