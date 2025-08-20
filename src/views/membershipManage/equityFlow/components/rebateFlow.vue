@@ -169,7 +169,7 @@
           <el-option
             v-for="item in memberLevelOptions"
             :key="item.id"
-            :label="item.hydj"
+            :label="item.levelZhName"
             :value="item.id"
           />
         </el-select>
@@ -629,7 +629,7 @@ import editableCell from "@/components/PageComponents/editableCell.vue";
 import { listMerchantApi } from "@/api/pub/pubApi";
 import { listUser } from "@/api/system/user";
 import { formatMoney } from "@/utils/formatMoney";
-import { listCusMemberApi,getMemberLevelApi } from "@/api/memberManage/equityFlow";
+import { listCusMemberApi,memberLevelApi } from "@/api/memberManage/equityFlow";
 
 export default {
   name: "",
@@ -804,6 +804,7 @@ export default {
     this.handleQuery();
     this.setDefaultDateRange();
     this.getMerchantOptions();
+    this.getmMmberLevelOptions();
     this.getListUserOptions();
     this.getDictData();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
@@ -865,6 +866,12 @@ export default {
     getMerchantOptions() {
       listMerchantApi().then(res => {
         this.merchantOptions = res.data;
+      });
+    },
+    // 
+    getmMmberLevelOptions() {
+      memberLevelApi().then(res => {
+        this.memberLevelOptions = res.data;
       });
     },
     // 获取人员信息

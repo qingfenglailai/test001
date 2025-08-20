@@ -10,7 +10,7 @@ export function listCusMemberApi(query) {
 }
 
 // 会员等级
-export function getMemberLevelApi(params) {
+export function memberLevelApi(params) {
   return request({
     url: '/admin/memberLevel/list',
     method: 'get',

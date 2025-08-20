@@ -12,7 +12,7 @@
         <div class="display-flex" style="margin-left: 3px">
           <el-date-picker
             v-model="queryParams.rebateDateFrom"
-            style="width: 150px"
+            style="width: 180px"
             size="small"
             placeholder="开始时间"
             value-format="yyyy-MM"
@@ -21,7 +21,7 @@
           <span style="box-sizing: border-box; margin: 0 6px">至</span>
           <el-date-picker
             v-model="queryParams.rebateDateTo"
-            style="width: 150px"
+            style="width: 180px"
             size="small"
             placeholder="结束时间"
             value-format="yyyy-MM"
@@ -70,7 +70,7 @@
           <el-option
             v-for="item in memberLevelOptions"
             :key="item.id"
-            :label="item.levelId"
+            :label="item.levelZhName"
             :value="item.id"
           />
         </el-select>
@@ -79,6 +79,7 @@
         label="会员等级变化"
         prop="memberChangeStatus"
         label-width="100px"
+        v-if="isSeniorFlg"
       >
         <el-select
           v-model="queryParams.memberChangeStatus"
@@ -114,6 +115,20 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item
+        label="权益流水号"
+        prop=""
+        label-width="85px"
+        v-if="isSeniorFlg"
+      >
+        <el-input
+          v-model.trim="queryParams.benefitNos"
+          placeholder="回车可以批量搜索"
+          clearable
+          size="small"
+          @keyup.enter.native="mulHandleQuery(queryParams.benefitNos)"
+        />
+      </el-form-item>
       <el-form-item style="margin-right: 0">
         <el-button
           type="primary"
@@ -125,9 +140,9 @@
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
           >重置</el-button
         >
-        <!-- <el-button type="primary" size="mini" @click="handleToggleSenior">{{
+        <el-button type="primary" size="mini" @click="handleToggleSenior">{{
           isSeniorFlg ? "收起高级检索" : "展开高级搜索"
-        }}</el-button> -->
+        }}</el-button>
       </el-form-item>
     </el-form>
     <!-- 功能按钮 -->
@@ -267,8 +282,11 @@
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
-          <i v-if="row.mgctjyh" class="el-icon-check iconCheck"></i>
-          <i v-else class="el-icon-close iconClose"></i>
+          <div>
+            <i v-if="row.mgctjyh" class="el-icon-check iconCheck"></i>
+            <i v-else class="el-icon-close iconClose"></i>
+          </div>
+          <span style="font-size: 12px;color:#67c23a;" v-show="row.mgctjyh">{{row.zk}}% off</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -283,7 +301,7 @@
             <i v-if="row.ccfzk" class="el-icon-check iconCheck"></i>
             <i v-else class="el-icon-close iconClose"></i>
           </div>
-          <span v-show="row.ccfzk">{{row.ys}}</span> 个月
+          <span style="font-size: 12px;color:#67c23a;" v-show="row.ccfzk">3个月</span> 
         </template>
       </el-table-column>
       <el-table-column
@@ -312,7 +330,7 @@
             <i v-if="row.gxk" class="el-icon-check iconCheck"></i>
             <i v-else class="el-icon-close iconClose"></i>
           </div>
-          有效期:<span v-show="row.gxk">{{row.yxq}}</span>
+          <span style="font-size: 12px;color:#67c23a;" v-show="row.gxk">有效期: {{row.yxq}}</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -393,24 +411,35 @@
             >确认</el-button
           >
         </div>
-     </el-dialog>
+    </el-dialog>
+    <!-- 多选搜索组件弹窗 -->
+    <MulSearchDialog
+      mulTitle="批量查询"
+      :show.sync="mulSearchDialogData.show"
+      labelText="请输入权益流水号"
+      @save="saveMulSearch"
+    ></MulSearchDialog>
   </div>
 </template>
 
 <script>
 import { listMerchantApi } from "@/api/pub/pubApi";
 import { formatMoney } from "@/utils/formatMoney";
-import { otherBenefitApi,getMemberLevelApi,cancelOtherBenefitApi } from "@/api/memberManage/equityFlow";
+import MulSearchDialog from "../../../billManage/billDetails/components/mulSearchDialog.vue";
+import { otherBenefitApi,memberLevelApi,cancelOtherBenefitApi } from "@/api/memberManage/equityFlow";
 
 export default {
   name: "",
+  components: {
+    MulSearchDialog,
+  },
   props: {},
   data() {
     return {
       total: 10,
       loading: false,
       tableData: [
-        {id:1,yxfh:true,status:0}
+        {id:1,yxfh:true,status:0,ccfzk:true,mgctjyh:true}
       ],
       isSeniorFlg: false, // 是否展开高级搜索
       pageSizes: [30, 50, 100],
@@ -424,6 +453,10 @@ export default {
         cusIds: "",
         memberChangeStatus: "",
         otherBenefitStatus: "",
+        benefitNos: "",
+      },
+      mulSearchDialogData: {
+        show: false
       },
       cloneQueryParams: {},
       endPickerOptions: {
@@ -458,6 +491,7 @@ export default {
   mounted() {
     this.setDefaultDateRange();
     this.getMerchantOptions();
+    this.getmMmberLevelOptions();
     this.getDictData();
     this.handleQuery();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
@@ -467,14 +501,19 @@ export default {
   },
   methods: {
     getList() {
-      console.log(this.queryParams, "查询参数");
-      this.loading = true;
-      otherBenefitApi(this.queryParams).then(res => {
-        this.tableData = res.data.records;
-        this.total = Number(res.data.total);
-        this.loading = false;
-        this.layoutTableHeight();
-      });
+      const params = { ...this.queryParams };
+      for (const key in params) {
+        if (params[key] == "") {
+          delete params[key];
+        }
+      }
+      // this.loading = true;
+      // otherBenefitApi(params).then(res => {
+      //   this.tableData = res.data.records;
+      //   this.total = Number(res.data.total);
+      //   this.loading = false;
+      //   this.layoutTableHeight();
+      // });
     },
     handleQuery() {
       this.queryParams.current = 1;
@@ -488,6 +527,12 @@ export default {
     getMerchantOptions() {
       listMerchantApi().then(res => {
         this.merchantOptions = res.data;
+      });
+    },
+    // 获取会员等级
+    getmMmberLevelOptions() {
+      memberLevelApi().then(res => {
+        this.memberLevelOptions = res.data;
       });
     },
     // 获取字典信息
@@ -591,6 +636,19 @@ export default {
       const year = date.getFullYear();
       const month = String(date.getMonth() + 1).padStart(2, "0");
       return `${year}-${month}`;
+    },
+    // 批量搜索权益流水号
+    mulHandleQuery(val) {
+      if (!val) {
+        this.mulSearchDialogData.show = true;
+      } else {
+        this.handleQuery();
+      }
+    },
+    saveMulSearch(data) {
+      this.queryParams.benefitNos = data.replace(/[，\n]/g, ",");
+      this.handleQuery();
+      this.mulSearchDialogData.show = false;
     },
   }
 };
