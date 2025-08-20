@@ -209,33 +209,33 @@
                 <table class="data-table">
                   <thead>
                   <tr>
-                    <th class="col-number">Number</th>
-                    <th class="col-picture">Product<br>Picture</th>
-                    <th class="col-price">Product<br>Price</th>
-                    <th class="col-size">Size</th>
-                    <th class="col-quantity">Quantity</th>
-                    <th class="col-shipping-country">Shipping<br>Country</th>
-                    <th class="col-shipping-channel">Shipping<br>Channel</th>
-                    <th class="col-tax-fee">Tax<br>Fee</th>
-                    <th class="col-packing-fee">Packing<br>Fee</th>
-                    <th class="col-customization-fee">Customization<br>fee</th>
-                    <th class="col-shipping-fee">Shipping<br>Fee</th>
-                    <th class="col-total">Total</th>
-                    <th class="col-local-fulfillment">Local<br>Fulfillment<br>(Start from)</th>
-                    <th class="col-more-details">More<br>details</th>
+                    <th class="col-number" columKey="number">Number</th>
+                    <th class="col-picture" columKey="product_picture">Product<br>Picture</th>
+                    <th class="col-price" columKey="product_price">Product<br>Price</th>
+                    <th class="col-size" columKey="size">Size</th>
+                    <th class="col-quantity" columKey="quantity">Quantity</th>
+                    <th class="col-shipping-country" columKey="shipping_country">Shipping<br>Country</th>
+                    <th class="col-shipping-channel" columKey="shipping_channel">Shipping<br>Channel</th>
+                    <th class="col-tax-fee" columKey="tax_fee">Tax<br>Fee</th>
+                    <th class="col-packing-fee" columKey="packing_fee">Packing<br>Fee</th>
+                    <th class="col-customization-fee" columKey="customization_fee">Customization<br>fee</th>
+                    <th class="col-shipping-fee" columKey="shipping_fee">Shipping<br>Fee</th>
+                    <th class="col-total" columKey="total">Total</th>
+                    <th class="col-local-fulfillment" columKey="local_fulfillment">Local<br>Fulfillment<br>(Start from)</th>
+                    <th class="col-more-details" columKey="more_details">More<br>details</th>
                   </tr>
                   </thead>
                   <tbody>
                   <tr v-for="(row, rowIndex) in group.rows" :key="rowIndex">
                     <!-- Number列 - 总是合并整个表格 -->
-                    <td v-if="rowIndex === 0" :rowspan="group.rows.length" class="col-number merged-cell">
+                    <td v-if="rowIndex === 0" :rowspan="group.rows.length" class="col-number merged-cell" coluKey="number">
                       {{ group.mergedData.number || (groupIndex + 1) }}
                     </td>
 
                     <!-- Product Picture列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'product_picture', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'product_picture')"
-                        :class="getMergedCellClass(row, 'product_picture', 'col-picture')">
+                        :class="getMergedCellClass(row, 'product_picture', 'col-picture')" coluKey="product_picture">
                       <div v-if="row.product_picture" class="product-image">
                         <template v-for="(item, itemIndex) in parseMultipleItems(row.product_picture)">
                           <img v-if="isImageUrl(item)"
@@ -259,43 +259,43 @@
                     <!-- Product Price列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'product_price', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'product_price')"
-                        :class="getMergedCellClass(row, 'product_price', 'col-price')">
+                        :class="getMergedCellClass(row, 'product_price', 'col-price')" coluKey="product_price">
                       {{ formatMoneyValue(row.product_price) }}
                     </td>
 
                     <!-- Size列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'size', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'size')"
-                        :class="getMergedCellClass(row, 'size', 'col-size')">
+                        :class="getMergedCellClass(row, 'size', 'col-size')" coluKey="size">
                       {{ row.size || '' }}
                     </td>
 
                     <!-- Quantity列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'quantity', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'quantity')"
-                        :class="getMergedCellClass(row, 'quantity', 'col-quantity')">
+                        :class="getMergedCellClass(row, 'quantity', 'col-quantity')" coluKey="quantity">
                       {{ row.quantity || '' }}
                     </td>
 
                     <!-- 不合并的列，每行显示各自的数据 -->
-                    <td class="col-shipping-country">{{ row.shipping_country || '' }}</td>
-                    <td class="col-shipping-channel">{{ row.shipping_channel || '' }}</td>
-                    <td class="col-tax-fee">{{ formatMoneyValue(row.tax_fee) }}</td>
-                    <td class="col-packing-fee">{{ formatMoneyValue(row.packing_fee) }}</td>
-                    <td class="col-customization-fee">{{ formatMoneyValue(row.customization_fee) }}</td>
-                    <td class="col-shipping-fee">{{ formatMoneyValue(row.shipping_fee) }}</td>
-                    <td class="col-total total-cell">{{ formatMoneyValue(row.total) }}</td>
+                    <td class="col-shipping-country" coluKey="shipping_country">{{ row.shipping_country || '' }}</td>
+                    <td class="col-shipping-channel" coluKey="shipping_channel">{{ row.shipping_channel || '' }}</td>
+                    <td class="col-tax-fee" coluKey="tax_fee">{{ formatMoneyValue(row.tax_fee) }}</td>
+                    <td class="col-packing-fee" coluKey="packing_fee">{{ formatMoneyValue(row.packing_fee) }}</td>
+                    <td class="col-customization-fee" coluKey="customization_fee">{{ formatMoneyValue(row.customization_fee) }}</td>
+                    <td class="col-shipping-fee" coluKey="shipping_fee">{{ formatMoneyValue(row.shipping_fee) }}</td>
+                    <td class="col-total total-cell" coluKey="total">{{ formatMoneyValue(row.total) }}</td>
                     <!-- Local Fulfillment列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'local_fulfillment', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'local_fulfillment')"
-                        :class="getMergedCellClass(row, 'local_fulfillment', 'col-local-fulfillment fulfillment-cell')">
+                        :class="getMergedCellClass(row, 'local_fulfillment', 'col-local-fulfillment fulfillment-cell')" coluKey="local_fulfillment">
                       {{ formatMoneyValue(row.local_fulfillment) }}
                     </td>
 
                     <!-- More Details列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'more_details', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'more_details')"
-                        :class="getMergedCellClass(row, 'more_details', 'col-more-details')">
+                        :class="getMergedCellClass(row, 'more_details', 'col-more-details')" coluKey="more_details">
                       <div v-if="row.more_details" class="detail-container">
                         <template v-for="(item, itemIndex) in parseMultipleItems(row.more_details)">
                           <div v-if="isImageUrl(item)"
@@ -1265,6 +1265,13 @@ export default {
             // console.log('📊 原始表头:', originalHeaders)
             // console.log('📊 解析后的数据:', dataRows.slice(0, 2)) // 只显示前2行数据
 
+            // 应用表格单元格样式到预览
+            this.$nextTick(() => {
+              setTimeout(() => {
+                this.applyTableCellStyles()
+              }, 500)
+            })
+
           } else {
             this.$message.error('Excel文件中没有找到有效数据!')
           }
@@ -1371,56 +1378,6 @@ export default {
 
       // 调试：检查图片合并结果
       // this.debugImageMerging(dataRows)
-    },
-
-    // 调试图片合并结果
-    debugImageMerging(dataRows) {
-      console.log('=== 图片合并调试信息 ===')
-      const numberGroups = {}
-
-      // 按number分组检查
-      dataRows.forEach((row, index) => {
-        const number = row.number || 'unknown'
-        if (!numberGroups[number]) {
-          numberGroups[number] = []
-        }
-        numberGroups[number].push({ row, index: index + 1 })
-      })
-
-      Object.keys(numberGroups).forEach(number => {
-        const group = numberGroups[number]
-        if (group.length > 1) { // 只检查有多行的组
-          console.log(`\n📋 Number: ${number} (${group.length}行)`)
-
-          // 检查product_picture
-          const productPictures = group.map(item => item.row.product_picture).filter(p => p)
-          if (productPictures.length > 0) {
-            console.log(`🖼️  Product Pictures:`)
-            productPictures.forEach((pic, index) => {
-              const parts = pic.split(';').filter(p => p.trim())
-              console.log(`   行${group[index].index}: ${parts.length}个项目`)
-              parts.forEach((part, partIndex) => {
-                const isImg = this.isImageUrl(part)
-                console.log(`     ${partIndex + 1}. ${isImg ? '🖼️' : '📝'} ${part.substring(0, 50)}...`)
-              })
-            })
-          }
-
-          // 检查more_details
-          const moreDetails = group.map(item => item.row.more_details).filter(d => d)
-          if (moreDetails.length > 0) {
-            console.log(`📋 More Details:`)
-            moreDetails.forEach((detail, index) => {
-              const parts = detail.split(';').filter(p => p.trim())
-              console.log(`   行${group[index].index}: ${parts.length}个项目`)
-              parts.forEach((part, partIndex) => {
-                const isImg = this.isImageUrl(part)
-                console.log(`     ${partIndex + 1}. ${isImg ? '🖼️' : '📝'} ${part.substring(0, 50)}...`)
-              })
-            })
-          }
-        }
-      })
     },
 
     // 预加载图片到浏览器缓存
@@ -1560,279 +1517,6 @@ export default {
       } finally {
         console.log('🔄 PDF生成流程结束')
       }
-    },
-
-    // 切片生成PDF - 确保高清晰度
-    async generatePDFWithSectionedRendering() {
-      console.log('🎯 开始切片PDF生成')
-      const sectionRenderingStart = Date.now()
-
-      try {
-        await this.$nextTick()
-        await this.showAllTables()
-        await this.$nextTick()
-
-        await this.$nextTick()
-
-        console.log('📄 开始切片PDF生成...')
-
-        // 验证基础数据
-        if (!this.groupedTableData || this.groupedTableData.length === 0) {
-          throw new Error('没有可用的表格数据')
-        }
-
-        if (!this.formData.clientId) {
-          throw new Error('客户ID不能为空')
-        }
-
-        const pdfContent = this.$refs.pdfContent
-        if (!pdfContent) {
-          throw new Error('未找到PDF内容元素')
-        }
-
-        // 判断是否需要切片处理
-        const dataCount = this.rawTableData.length
-        const SLICE_THRESHOLD = 50 // 超过50行数据就切片处理
-
-        if (dataCount <= SLICE_THRESHOLD) {
-          // 小数据量直接生成
-          console.log(`📊 数据量较小(${dataCount}行)，直接高清生成`)
-          return await this.generateSinglePDF(pdfContent)
-        } else {
-          // 大数据量也直接生成，但使用较低的像素比确保性能
-          console.log(`📊 数据量较大(${dataCount}行)，使用优化像素比生成`)
-          this.$message.info(`检测到大数据量(${dataCount}行)，使用优化参数确保最佳效果，请耐心等待...`)
-          return await this.generateSinglePDF(pdfContent)
-        }
-
-      } catch (error) {
-        console.error('❌ PDF生成失败:', error)
-        this.$message.error('PDF生成失败: ' + error.message)
-        throw error
-      }
-    },
-
-    // 单个PDF生成（最大清晰度）
-    async generateSinglePDF(pdfContent) {
-      console.log('🎨 开始最大清晰度PDF生成')
-
-      // 移除内存检查，专注最大清晰度
-      console.log('🚀 无内存限制模式，追求最大清晰度')
-
-      // 等待图片加载
-      await this.waitForImages(pdfContent)
-      await new Promise(resolve => setTimeout(resolve, 3000)) // 增加等待时间确保图片完全加载
-
-      // 使用最大像素比确保最大清晰度
-      const pixelRatio = this.getOptimalPixelRatio()
-      console.log(`🎯 使用最大像素比: ${pixelRatio}x (数据量: ${this.rawTableData.length}行，无限制模式)`)
-
-      const renderOptions = {
-        backgroundColor: '#ffffff',
-        pixelRatio: pixelRatio,
-        quality: 1.0, // 最高质量
-        cacheBust: true,
-        useCORS: true,
-        allowTaint: true,
-        skipFonts: false,
-        // 移除内存和尺寸限制
-        width: pdfContent.offsetWidth * pixelRatio,
-        height: pdfContent.offsetHeight * pixelRatio,
-        style: {
-          'image-rendering': 'high-quality',
-          'image-rendering': '-webkit-optimize-contrast',
-          'image-rendering': 'crisp-edges',
-          '-webkit-font-smoothing': 'antialiased',
-          '-moz-osx-font-smoothing': 'grayscale',
-          'text-rendering': 'optimizeLegibility',
-          'font-feature-settings': '"kern" 1, "liga" 1',
-          'backface-visibility': 'hidden',
-          'transform': 'translateZ(0)',
-          'will-change': 'transform'
-        }
-      }
-
-      // 渲染为超高质量图片 - 移除所有降级逻辑
-      let dataUrl
-      let actualPixelRatio = pixelRatio
-
-      console.log('🎨 开始超高质量渲染，无内存限制...')
-      console.log(`📊 渲染参数: ${pdfContent.offsetWidth}x${pdfContent.offsetHeight}px, ${pixelRatio}x像素比`)
-      console.log(`📊 最终尺寸: ${pdfContent.offsetWidth * pixelRatio}x${pdfContent.offsetHeight * pixelRatio}px`)
-
-      try {
-        // 优先使用toCanvas，获得最佳质量
-        const canvas = await toCanvas(pdfContent, renderOptions)
-        dataUrl = canvas.toDataURL('image/png', 1.0)
-        console.log(`✅ toCanvas 超高质量渲染成功 (${actualPixelRatio}x)`)
-        console.log(`📊 生成图片大小: ${Math.round(dataUrl.length / 1024 / 1024)}MB`)
-      } catch (canvasError) {
-        console.log('🔄 toCanvas失败，尝试toPng:', canvasError.message)
-        // 即使失败也不降级像素比，保持最大清晰度
-        dataUrl = await toPng(pdfContent, renderOptions)
-        console.log(`✅ toPng 超高质量渲染成功 (${actualPixelRatio}x)`)
-        console.log(`📊 生成图片大小: ${Math.round(dataUrl.length / 1024 / 1024)}MB`)
-      }
-
-      if (!dataUrl || !dataUrl.startsWith('data:image/png')) {
-        throw new Error('PDF内容渲染失败')
-      }
-
-      // 创建并保存PDF
-      return await this.createAndSavePDF(dataUrl, pdfContent, actualPixelRatio)
-    },
-
-
-
-    // 创建并保存PDF的通用方法
-    async createAndSavePDF(dataUrl, pdfContent, pixelRatio) {
-      // 计算PDF尺寸
-      const a4WidthMm = 210
-      const aspectRatio = pdfContent.offsetHeight / pdfContent.offsetWidth
-      const pdfHeightMm = Math.round(a4WidthMm * aspectRatio)
-
-      console.log(`📄 PDF尺寸: ${a4WidthMm}x${pdfHeightMm}mm`)
-
-      // 创建最高质量PDF - 移除所有压缩和限制
-      const pdf = new jsPDF({
-        orientation: 'portrait',
-        unit: 'mm',
-        format: [a4WidthMm, pdfHeightMm],
-        compress: false, // 禁用压缩确保最高质量
-        precision: 32, // 提高精度到32位
-        userUnit: 1.0,
-        putOnlyUsedFonts: true,
-        floatPrecision: 32, // 提高浮点精度
-        hotfixes: [], // 禁用热修复保持原始质量
-        // 移除文件大小限制
-        compress: false,
-        compressPdf: false
-      })
-
-      // 添加图片到PDF
-      try {
-        pdf.addImage(dataUrl, 'PNG', 0, 0, a4WidthMm, pdfHeightMm, undefined, 'NONE')
-        console.log('✅ 高质量图片已添加到PDF')
-      } catch (addImageError) {
-        console.error('❌ 添加图片到PDF失败:', addImageError)
-        throw new Error('添加图片到PDF失败: ' + addImageError.message)
-      }
-
-      // 保存PDF
-      const fileName = `Quotation_${this.formData.clientId}_${Date.now()}.pdf`
-      pdf.save(fileName)
-
-      const imageSizeKB = Math.round(dataUrl.length / 1024)
-
-      console.log('🎉 最大清晰度PDF生成完成!')
-      console.log(`📊 PDF统计信息:`)
-      console.log(`  - PDF尺寸: ${a4WidthMm}x${pdfHeightMm}mm`)
-      console.log(`  - 数据行数: ${this.rawTableData.length}`)
-      console.log(`  - 渲染像素比: ${pixelRatio}x (最大清晰度模式)`)
-      console.log(`  - 图片大小: ${imageSizeKB}KB`)
-      console.log(`  - PDF文件大小: 预计${Math.round(imageSizeKB/1024)}MB+`)
-      console.log(`  - 文件名: ${fileName}`)
-      console.log(`  - 模式: 无内存限制，最大清晰度`)
-
-      this.$message.success(`🎉 最大清晰度PDF生成成功！(${this.rawTableData.length}行数据，${pixelRatio}x像素比，无限制模式)`)
-
-      return fileName
-    },
-
-
-    // 显示所有表格
-    async showAllTables() {
-      console.log(`🔍 showAllTables: 恢复显示所有内容`)
-
-      // 恢复头部区域
-      const pdfHeader = document.querySelector('.pdf-content .pdf-header')
-      if (pdfHeader) {
-        pdfHeader.style.display = 'block'
-        pdfHeader.style.visibility = 'visible'
-        pdfHeader.style.opacity = '1'
-      }
-
-      // 恢复底部区域
-      const otherboxs = document.querySelector('.pdf-content .otherboxs')
-      if (otherboxs) {
-        otherboxs.style.display = 'block'
-        otherboxs.style.visibility = 'visible'
-        otherboxs.style.opacity = '1'
-      }
-
-      // 恢复表格区域容器
-      const tableSectionOutbox = document.querySelector('.pdf-content .table-section-outbox')
-      if (tableSectionOutbox) {
-        tableSectionOutbox.style.display = 'block'
-        tableSectionOutbox.style.visibility = 'visible'
-        tableSectionOutbox.style.opacity = '1'
-      }
-
-      // 恢复所有表格
-      const tableSection = document.querySelector('.pdf-content .table-section')
-      if (tableSection) {
-        const individualTables = tableSection.querySelectorAll('.individual-table')
-        console.log(`🔍 showAllTables: 恢复显示 ${individualTables.length} 个individual-table`)
-        individualTables.forEach(table => {
-          table.style.display = 'block'
-          table.style.visibility = 'visible'
-          table.style.opacity = '1'
-          // 确保所有子元素也恢复显示
-          const tableHeader = table.querySelector('.table-header-wrapper')
-          if (tableHeader) {
-            tableHeader.style.display = 'block'
-            tableHeader.style.visibility = 'visible'
-            tableHeader.style.opacity = '1'
-          }
-          const tableContainer = table.querySelector('.table-container')
-          if (tableContainer) {
-            tableContainer.style.display = 'block'
-            tableContainer.style.visibility = 'visible'
-            tableContainer.style.opacity = '1'
-          }
-        })
-      }
-      await this.$nextTick()
-    },
-
-
-
-
-    // 等待图片加载完成
-    waitForImages(element) {
-      const images = element.querySelectorAll('img');
-      console.log('等待', images.length, '张图片加载完成')
-
-      const promises = Array.from(images).map((img, index) => {
-        return new Promise((resolve) => {
-          if (img.complete && img.naturalWidth > 0) {
-            resolve()
-          } else {
-            const timeout = setTimeout(() => {
-              console.warn(`图片 ${index + 1} 加载超时，继续处理`)
-              resolve()
-            }, 8000) // 8秒超时
-
-            const cleanup = () => {
-              clearTimeout(timeout)
-              img.onload = null
-              img.onerror = null
-            }
-
-            img.onload = () => {
-              cleanup()
-              resolve()
-            }
-
-            img.onerror = () => {
-              cleanup()
-              resolve() // 继续处理，不阻断流程
-            }
-          }
-        })
-      })
-
-      return Promise.all(promises)
     },
 
     resetForm() {
@@ -2053,57 +1737,151 @@ export default {
       }
     },
 
-    // 最终调试方法：检查分组后的图片分布
-    debugFinalImageDistribution() {
-      console.log('=== 最终图片分布调试 ===')
-      console.log('分组数据数量:', this.groupedTableData.length)
+    // 处理表格单元格样式的方法
+    async applyTableCellStyles() {
+      try {
+        await this.$nextTick()
 
-      this.groupedTableData.forEach((group, groupIndex) => {
-        console.log(`\n🔢 组 ${groupIndex + 1}: Number=${group.number} (${group.rows.length}行)`)
+        return new Promise((resolve) => {
+          const tables = document.querySelectorAll('.pdf-content .data-table')
 
-        // 检查合并后的product_picture
-        if (group.mergedData.product_picture) {
-          const pics = this.parseMultipleItems(group.mergedData.product_picture)
-          // console.log(`🖼️  合并后的Product Picture: ${pics.length}个项目`)
-          pics.forEach((pic, index) => {
-            const isImg = this.isImageUrl(pic)
-            // console.log(`   ${index + 1}. ${isImg ? '🖼️图片' : '📝文本'}: ${pic.substring(0, 80)}...`)
-          })
-        } else {
-          // console.log('🖼️  Product Picture: 无')
-        }
-
-        // 检查每行的more_details
-        group.rows.forEach((row, rowIndex) => {
-          if (row.more_details) {
-            const details = this.parseMultipleItems(row.more_details)
-            console.log(`📋 第${rowIndex + 1}行 More Details: ${details.length}个项目`)
-            details.forEach((detail, index) => {
-              const isImg = this.isImageUrl(detail)
-              console.log(`   ${index + 1}. ${isImg ? '🖼️图片' : '📝文本'}: ${detail.substring(0, 80)}...`)
-            })
-          } else {
-            console.log(`📋 第${rowIndex + 1}行 More Details: 无`)
+          if (tables.length === 0) {
+            resolve()
+            return
           }
+
+          tables.forEach((table, tableIndex) => {
+            const rows = table.querySelectorAll('tbody tr')
+            // 分析每列的合并情况
+            const columnMergedInfo = this.analyzeColumnMerging(table);
+
+            rows.forEach((row, rowIndex) => {
+              const cells = row.querySelectorAll('td');
+              cells.forEach((cell, cellIndex) => {
+                const keys = cell.getAttribute('coluKey');
+                // 1. 合并列下的所有单元格添加CSS类
+                if (columnMergedInfo[keys]) {
+                  cell.classList.add('merged-column-cell');
+                }
+              })
+            })
+            const lastRowCells = this.getLastCellInEachColumn(table)
+            lastRowCells.forEach(cell=>{
+              this.mergeColumns.forEach(oos=>{
+                if(oos === cell.columKey){
+                  cell.element.classList.add('last-merged-cell');
+                }
+              })
+            })
+
+
+
+          })
+
+          resolve()
+        })
+
+      } catch (error) {
+        // 静默处理错误
+      }
+    },
+    // 获取表格中每列的最后一个单元格
+    getLastCellInEachColumn(table) {
+      const rows = table.querySelectorAll('tbody tr')
+      if (rows.length === 0) return []
+
+      const columnLastCells = []
+      const columnCellMap = {} // 记录每列的所有单元格
+
+      // 遍历所有行，收集每列的单元格
+      rows.forEach((row, rowIndex) => {
+        const cells = row.querySelectorAll('td')
+        let currentColumnIndex = 0
+
+        cells.forEach((cell) => {
+
+          // 跳过被合并占用的列位置
+          while (columnCellMap[currentColumnIndex] &&
+          columnCellMap[currentColumnIndex].some(cellInfo =>
+            cellInfo.rowspan > rowIndex - cellInfo.startRow
+          )) {
+            currentColumnIndex++
+          }
+
+          // 获取单元格的rowspan和colspan
+          const rowspan = parseInt(cell.getAttribute('rowspan') || '1')
+          const colspan = parseInt(cell.getAttribute('colspan') || '1')
+
+          // 为当前单元格占用的所有列位置记录信息
+          for (let colOffset = 0; colOffset < colspan; colOffset++) {
+            const columnIndex = currentColumnIndex + colOffset
+
+            if (!columnCellMap[columnIndex]) {
+              columnCellMap[columnIndex] = []
+            }
+
+            columnCellMap[columnIndex].push({
+              element: cell,
+              rowIndex: rowIndex,
+              startRow: rowIndex,
+              rowspan: rowspan,
+              colspan: colspan,
+              isMainCell: colOffset === 0 // 标记是否是合并单元格的主单元格
+            })
+          }
+
+          currentColumnIndex += colspan
         })
       })
 
-      console.log('\n=== 调试完成 ===')
+      // 找出每列的最后一个单元格
+      Object.keys(columnCellMap).forEach(columnIndex => {
+        const cellsInColumn = columnCellMap[columnIndex]
+
+        if (cellsInColumn.length > 0) {
+          // 找到该列中行索引最大的单元格
+          const lastCell = cellsInColumn.reduce((latest, current) => {
+            const latestEndRow = latest.rowIndex + latest.rowspan - 1
+            const currentEndRow = current.rowIndex + current.rowspan - 1
+            return currentEndRow > latestEndRow ? current : latest
+          })
+
+          columnLastCells[parseInt(columnIndex)] = {
+            columKey:  lastCell.element.getAttribute('coluKey'),
+            element: lastCell.element,
+            columnIndex: parseInt(columnIndex),
+            rowIndex: lastCell.rowIndex,
+            endRowIndex: lastCell.rowIndex + lastCell.rowspan - 1,
+            rowspan: lastCell.rowspan,
+            colspan: lastCell.colspan,
+            isMainCell: lastCell.isMainCell
+          }
+        }
+      })
+
+      return columnLastCells
+    },
+    // 分析每列的合并情况
+    analyzeColumnMerging(table) {
+      const columnInfo = {}
+
+      // 获取表头，用于确定列的key
+      const headerRow = table.querySelector('thead tr')
+      const headerCells = headerRow ? headerRow.querySelectorAll('th') : [];
+      headerCells.forEach((cell, index) => {
+        const keys = cell.getAttribute('columKey');
+        columnInfo[keys] = false;
+        for(let i = 0; i < this.mergeColumns.length; i++){
+          const item = this.mergeColumns[i];
+          if(item === keys){
+            columnInfo[keys] = true;
+          }
+        }
+
+      })
+      return columnInfo
     },
 
-    // 内存使用检查 - 已禁用，专注最大清晰度
-    checkMemoryUsage() {
-      console.log('🚀 内存检查已禁用，专注最大清晰度生成')
-      // 移除所有内存限制和警告
-    },
-
-
-
-    // 获取最佳像素比 - 最大清晰度
-    getOptimalPixelRatio() {
-      // 移除所有限制，始终使用最高像素比确保最大清晰度
-      return 5 // 所有数据量都使用5倍像素比，确保最大清晰度
-    },
 
 // 使用print-js导出PDF
     async downloadPDFNative() {
@@ -2119,6 +1897,13 @@ export default {
         if (!pdfContent) {
           throw new Error('未找到PDF内容容器')
         }
+
+        // 应用表格单元格样式
+        await this.applyTableCellStyles()
+        await this.$nextTick()
+
+        // 等待一小段时间确保DOM完全更新
+        await new Promise(resolve => setTimeout(resolve, 100))
 
         // 获取容器的实际高度，用于设置PDF页面高度
         const containerHeight = pdfContent.scrollHeight
@@ -2502,6 +2287,7 @@ export default {
               table-layout: fixed !important;
               box-sizing: border-box !important;
               border-bottom: 1px solid #B7D1E2 !important;
+              border-left: 1px solid #B7D1E2 !important;
               -webkit-font-smoothing: antialiased !important;
               -moz-osx-font-smoothing: grayscale !important;
               text-rendering: optimizeLegibility !important;
@@ -2631,14 +2417,35 @@ export default {
             .pdf-content .data-table td.merged-cell {
               vertical-align: middle !important;
               background: #f8f9fa !important;
-              border-left: 1px solid #B7D1E2 !important;
-              border-right: 1px solid #B7D1E2 !important;
               border-top: none !important;
-              font-weight: 600 !important;
+
+            }
+
+            /* 新增：合并列的单元格样式 */
+            .pdf-content .data-table tbody tr td.merged-column-cell {
+              background: #ffffff !important;
+              border-bottom: 1px solid #B7D1E2 !important;
+            }
+
+            /* 新增：合并列最后一行单元格样式 */
+            .pdf-content .data-table tbody tr td.last-merged-cell {
+              border-bottom: 0 !important;
+            }
+
+            /* 确保合并列样式优先级更高 */
+            .pdf-content .data-table tbody tr:nth-child(odd) td.merged-column-cell,
+            .pdf-content .data-table tbody tr:nth-child(even) td.merged-column-cell {
+              background: #ffffff !important;
+              border-bottom: 1px solid #B7D1E2 !important;
+            }
+
+            .pdf-content .data-table tbody tr:nth-child(odd) td.last-merged-cell,
+            .pdf-content .data-table tbody tr:nth-child(even) td.last-merged-cell {
+              border-bottom: 0 !important;
             }
 
             .pdf-content .data-table td.merged-cell:first-child {
-              border-left: 1px solid #B7D1E2 !important;
+
             }
 
             .pdf-content .data-table td.merged-cell:not(:first-child) {
@@ -3041,8 +2848,7 @@ export default {
           `,
           scanStyles: false, // 不扫描现有样式，使用我们提供的样式
           onPrintDialogClose: () => {
-            console.log('🖨️ 打印对话框已关闭')
-            this.$message.success('PDF导出完成！')
+            console.log('🖨️ 打印对话框已关闭');
           },
           onError: (error) => {
             console.error('❌ PDF导出失败:', error)
@@ -3613,10 +3419,22 @@ export default {
           //border-bottom: 1px solid #B7D1E2; // 合并单元格使用蓝色右边框
           //border-top: 1px solid #B7D1E2; // 合并单元格使用蓝色右边框
           border-top: none;
-          font-weight: 600;
+
+        }
+
+        // 新增：合并列的单元格样式
+        &.merged-column-cell {
+          background: #ffffff !important;
+          border-bottom: 1px solid #B7D1E2 !important;
+        }
+
+        // 新增：合并列最后一行单元格样式
+        &.last-merged-cell {
+          border-bottom: 0 !important;
         }
         &.merged-cell:first-child{
-          //border-left: 1px solid #B7D1E2; // 合并单元格使用蓝色左边框
+          // 保留用于未来扩展
+          position: relative;
         }
         &.merged-cell:not(first-child){
           border-left: none;
@@ -3750,12 +3568,32 @@ export default {
         &:nth-child(odd) {
           td {
             background: #ffffff;
+
+            // 确保合并列样式优先级更高
+            &.merged-column-cell {
+              background: #ffffff !important;
+              border-bottom: 1px solid #B7D1E2 !important;
+            }
+
+            &.last-merged-cell {
+              border-bottom: 0 !important;
+            }
           }
         }
 
         &:nth-child(even) {
           td {
             background: #DFEEF9;
+
+            // 确保合并列样式优先级更高
+            &.merged-column-cell {
+              background: #ffffff !important;
+              border-bottom: 1px solid #B7D1E2 !important;
+            }
+
+            &.last-merged-cell {
+              border-bottom: 0 !important;
+            }
           }
           .col-total{
             background: #FDF4D7;
