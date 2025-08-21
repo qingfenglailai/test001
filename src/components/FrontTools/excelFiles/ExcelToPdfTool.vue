@@ -1089,8 +1089,10 @@ export default {
                     cellValue = String(cellValue)
                   }
                 }
-                // 对于字符串类型，保持原样
+                // 对于字符串类型，处理换行符
                 if (typeof cellValue === 'string') {
+                  // 保留换行符，将Excel的换行符转换为HTML可识别的换行符
+                  cellValue = cellValue.replace(/\r\n/g, '\n').replace(/\r/g, '\n')
                   rowData[colNumber - 1] = cellValue.trim()
                 } else {
                   // 对于对象类型（如公式），保留原对象
@@ -1231,10 +1233,15 @@ export default {
               }
             }
 
-            // 处理其他对象类型的字段，取result值
+            // 处理其他对象类型的字段，取result值并处理换行符
             Object.keys(row).forEach(key => {
               if (key !== 'product_picture' && key !== 'more_details' && typeof row[key] === 'object' && row[key] && row[key].result !== undefined) {
-                row[key] = row[key].result
+                let resultValue = row[key].result
+                // 如果result是字符串，处理换行符
+                if (typeof resultValue === 'string') {
+                  resultValue = resultValue.replace(/\r\n/g, '\n').replace(/\r/g, '\n')
+                }
+                row[key] = resultValue
               }
             })
           })
@@ -2340,8 +2347,8 @@ export default {
             .pdf-content .data-table th.col-price { width: 7% !important; border-right: 1px solid #B7D1E2 !important; }
             .pdf-content .data-table th.col-size { width: 5% !important; border-right: 1px solid #B7D1E2 !important; }
             .pdf-content .data-table th.col-quantity { width: 6% !important; border-right: 1px solid #B7D1E2 !important; }
-            .pdf-content .data-table th.col-shipping-country { width: 8% !important; border-right: 1px solid #B7D1E2 !important; }
-            .pdf-content .data-table th.col-shipping-channel { width: 8% !important; border-right: 1px solid #B7D1E2 !important; }
+            .pdf-content .data-table th.col-shipping-country { width: 6% !important; border-right: 1px solid #B7D1E2 !important; }
+            .pdf-content .data-table th.col-shipping-channel { width: 10% !important; border-right: 1px solid #B7D1E2 !important; }
             .pdf-content .data-table th.col-tax-fee { width: 6% !important; border-right: 1px solid #B7D1E2 !important; }
             .pdf-content .data-table th.col-packing-fee { width: 7% !important; border-right: 1px solid #B7D1E2 !important; }
             .pdf-content .data-table th.col-customization-fee { width: 8% !important; border-right: 1px solid #B7D1E2 !important; }
@@ -2412,6 +2419,11 @@ export default {
               font-size: 7px !important;
               position: relative !important;
               word-break: break-all !important;
+              /* 支持换行显示 */
+              white-space: pre-wrap !important;
+              line-height: 1.2 !important;
+              min-height: 20px !important;
+              height: auto !important;
             }
 
             .pdf-content .data-table td.merged-cell {
@@ -3331,11 +3343,11 @@ export default {
           border-right: 1px solid #B7D1E2;
         }
         &.col-shipping-country {
-          width: 8%; // 国家列稍大
+          width: 6%; // 国家列稍大
           border-right: 1px solid #B7D1E2;
         }
         &.col-shipping-channel {
-          width: 8%; // 渠道列稍大
+          width: 10%; // 渠道列稍大
           border-right: 1px solid #B7D1E2;
         }
         &.col-tax-fee {
@@ -3409,6 +3421,11 @@ export default {
         //background: white;
         position: relative;
         word-break: break-all;
+        // 支持换行显示
+        white-space: pre-wrap; // 保留换行符和空格
+        line-height: 1.2; // 设置行高
+        min-height: 20px; // 设置最小高度
+        height: auto; // 自动高度适应内容
 
         &.merged-cell {
           vertical-align: middle;
