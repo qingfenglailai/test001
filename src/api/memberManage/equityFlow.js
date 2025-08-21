@@ -9,6 +9,51 @@ export function listCusMemberApi(query) {
   })
 }
 
+// 批量审核
+export function batchConfirmApi(query) {
+  return request({
+    url: '/admin/cusMember/batchConfirm',
+    method: 'post',
+    data: query
+  })
+}
+
+// 单个审核
+export function singleConfirmApi(id) {
+  return request({
+    url:  `/admin/cusMember/confirmById/${id}`,
+    method: 'post',
+  })
+}
+
+// 会员积分汇总数据查询
+export function totalPointApi(params) {
+  return request({
+    url: '/admin/cusMember/getTotalPoint',
+    method: 'get',
+    params
+  })
+}
+
+// 根据积分ID查发放记录
+export function pointRecordApi(params) {
+  return request({
+    url: '/admin/cusMember/pointRecord',
+    method: 'get',
+    params
+  })
+}
+
+// 月总消费更新
+export function updateConsumptionAmountApi(data) {
+  return request({
+    url: '/admin/cusMember/updateConsumptionAmount',
+    method: 'post',
+    data
+  })
+}
+
+
 // 会员等级
 export function memberLevelApi(params) {
   return request({
