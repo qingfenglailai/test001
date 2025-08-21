@@ -362,14 +362,14 @@
         label="创建时间"
         align="center"
         prop="createTime"
-        width="120"
+        width="160"
         :show-overflow-tooltip="true"
       />
       <el-table-column
         label="生效时间"
         align="center"
         prop="effectiveTime"
-        width="120"
+        width="160"
         :show-overflow-tooltip="true"
       />
       <el-table-column

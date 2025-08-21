@@ -1,7 +1,8 @@
 <template>
   <el-dialog
-    title="批量审核"
-    :visible.sync="visible"
+    :title="dialogTitle"
+    :visible="visible"
+    :before-close="handleCancel"
     width="500px"
     :close-on-click-modal="false"
     :close-on-press-escape="false"
@@ -85,7 +86,12 @@ export default {
     detailData: {
       type: Object,  // 改为 Object 类型
       default: () => ({})  // 返回一个空对象
-    }
+    },
+    reviewType: {
+      type: String,
+      default: 'batch',
+      validator: value => ['single', 'batch'].includes(value)
+    },
   },
   data() {
     return {
@@ -93,6 +99,11 @@ export default {
         description: ""
       }
     };
+  },
+  computed: {
+    dialogTitle() {
+      return this.reviewType === 'single' ? '财务审核' : '批量审核';
+    }
   },
   methods: {
     // 取消操作
@@ -107,17 +118,29 @@ export default {
       //     this.$message.warning("请输入审核说明");
       //     return;
       //   }
-      this.$emit("approve", {
-        description: this.form.description
-      });
+      const params = {
+        description: this.form.description,
+        reviewType: this.reviewType,
+        operationType: 'approve'
+      }
+      if (this.reviewType === 'single') {
+        params.id = this.detailData.id;
+      }
+      this.$emit("approve",params);
       this.resetForm();
     },
 
     // 取消发放
     handleCancelIssuance() {
-      this.$emit("cancel-distribution", {
-        description: this.form.description
-      });
+      const params = {
+        description: this.form.description,
+        reviewType: this.reviewType,
+        operationType: 'cancel'
+      }
+      if (this.reviewType === 'single') {
+        params.id = this.detailData.id;
+      }
+      this.$emit("cancel-distribution", params);
       this.resetForm();
     },
 

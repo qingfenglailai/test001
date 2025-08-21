@@ -616,6 +616,7 @@
       :customer-count="batchReviewDialogData.cusCount"
       :total-amount="batchReviewDialogData.totalAmount"
       :detail-data="batchReviewDialogData.rebateDetailData"
+      :review-type ="batchReviewDialogData.type"
       @approve="handleApprove"
       @cancel-distribution="handleCancelDistribution"
     />
@@ -629,7 +630,7 @@ import editableCell from "@/components/PageComponents/editableCell.vue";
 import { listMerchantApi } from "@/api/pub/pubApi";
 import { listUser } from "@/api/system/user";
 import { formatMoney } from "@/utils/formatMoney";
-import { listCusMemberApi,memberLevelApi } from "@/api/memberManage/equityFlow";
+import { listCusMemberApi,memberLevelApi,batchConfirmOrCancelApi,totalPointApi,pointRecordApi,updateConsumptionAmountApi } from "@/api/memberManage/equityFlow";
 
 export default {
   name: "",
@@ -788,7 +789,8 @@ export default {
         show: false,
         cusCount: 0,
         totalAmount: 0,
-        rebateDetailData: {}
+        rebateDetailData: {},
+        type: "single"
       },
       // 状态文案配置
       statusConfig: {
@@ -814,6 +816,12 @@ export default {
   },
   methods: {
     getList() {
+      const params = { ...this.queryParams };
+      for (const key in params) {
+        if (params[key] == "") {
+          delete params[key];
+        }
+      }
       console.log(this.queryParams, "查询参数");
       // this.loading = true;
       // listCusMemberApi(this.queryParams).then(res => {
@@ -944,43 +952,62 @@ export default {
     },
     // 批量审核
     batchReview() {
-      const params = { ...this.queryParams };
-      for (const key in params) {
-        if (params[key] == "") {
-          delete params[key];
-        }
-      }
-      const excludeFields = ["current", "size"];
-      const result = this.checkRequiredFields(params, excludeFields);
-      if (this.multipleSelection.length == 0 && !result) {
+      // const params = { ...this.queryParams };
+      // for (const key in params) {
+      //   if (params[key] == "") {
+      //     delete params[key];
+      //   }
+      // }
+      // const excludeFields = ["current", "size"];
+      // const result = this.checkRequiredFields(params, excludeFields);
+      // if (this.multipleSelection.length == 0 && !result) {
+      //   this.$message.warning("请勾选或者按照条件筛选需要审核的数据");
+      // } else {
+      //   const reviewParams =
+      //     this.multipleSelection.length == 0
+      //       ? params
+      //       : { ids: this.multipleSelection };
+      //   // hhhApi(reviewParams).then(res => {
+      //   // this.batchReviewDialogData.show = true;
+      //   // });
+      // }
+      if (this.multipleSelection.length == 0) {
         this.$message.warning("请勾选或者按照条件筛选需要审核的数据");
       } else {
-        const reviewParams =
-          this.multipleSelection.length == 0
-            ? params
-            : { ids: this.multipleSelection };
-        console.log("调用获取批量审核数据接口");
-        // hhhApi(reviewParams).then(res => {
         this.batchReviewDialogData.show = true;
-        // });
+        this.batchReviewDialogData.type = 'batch';
       }
     },
     // 单个审核
     reviewHandle(data) {
       this.batchReviewDialogData.show = true;
+      this.batchReviewDialogData.type = 'single';
       this.batchReviewDialogData.rebateDetailData = data;
+    },
+    // 统一处理审核操作
+    handleReviewAction(data,confirmFlag,successMessage){
+      const params = {
+        ids: data.reviewType === 'single' ? [data.id] : this.multipleSelection,
+        note: data.description,
+        confirmFlag: confirmFlag
+      };
+      batchConfirmOrCancelApi(params).then((res) => {
+        this.$message.success(successMessage);
+        this.batchReviewDialogData.show = false;
+        this.handleQuery();
+      });
+    },
+    // 审核通过
+    handleApprove(data) {
+      this.handleReviewAction(data, true, "批量审核成功");
+    },
+    // 审核取消发放
+    handleCancelDistribution(data) {
+      this.handleReviewAction(data, false, "取消发放成功");
     },
     // 审核取消
     handleCancel() {
       this.batchReviewDialogData.show = false;
-    },
-    // 审核通过
-    handleApprove(data) {
-      console.log(data.description, "审核通过");
-    },
-    // 取消发放
-    handleCancelDistribution(data) {
-      console.log(data.description, "取消发放");
     },
     // 列表表格编辑失焦
     handleChBlur(info, row, key) {
