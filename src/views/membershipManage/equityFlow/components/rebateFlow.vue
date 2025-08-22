@@ -386,7 +386,7 @@
               <div v-if="row.isLoadingFirstFailureReason">
                 <i class="el-icon-loading"></i> 加载中...
               </div>
-              <div v-else-if="row.firstFailureReason">
+              <div class="failReaseClass" v-else-if="row.firstFailureReason">
                 {{ row.firstFailureReason }}
               </div>
               <div v-else>暂无失败原因</div>
@@ -422,7 +422,7 @@
               <div v-if="row.isLoadingSecondFailureReason">
                 <i class="el-icon-loading"></i> 加载中...
               </div>
-              <div v-else-if="row.secondFailureReason">
+              <div v-else-if="row.secondFailureReason" class="failReaseClass">
                 {{ row.secondFailureReason }}
               </div>
               <div v-else class="no-reason">暂无失败原因</div>
@@ -1171,5 +1171,39 @@ export default {
 }
 .monthStyle{
   font-size: 16px; font-weight: 600; color: #409eff;margin-right: 4px;
+}
+</style>
+<style lang="scss" >
+.failure-reason-popover {
+  // max-width: 180px !important;
+  .failReaseClass {
+    max-height: 100px;
+    max-width: 180px;
+    padding: 0 20px 0 10px;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    word-wrap: break-word;
+    line-height: 1.5;
+    white-space: normal;
+    
+    // 自定义滚动条样式
+    &::-webkit-scrollbar {
+      width: 4px;
+    }
+    
+    &::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 2px;
+    }
+    
+    &::-webkit-scrollbar-thumb {
+      background: #c1c1c1;
+      border-radius: 2px;
+      
+      &:hover {
+        background: #a8a8a8;
+      }
+    }
+  }
 }
 </style>
