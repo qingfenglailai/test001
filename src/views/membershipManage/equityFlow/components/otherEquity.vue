@@ -52,9 +52,9 @@
         </el-select>
       </el-form-item>
       <el-form-item
-        label="会员等级"
+        label="最新会员等级"
         prop="levelIds"
-        label-width="75px"
+        label-width="100x"
       >
         <el-select
           v-model="queryParams.levelIds"
@@ -414,7 +414,7 @@
       :close-on-click-modal="false"
       :close-on-press-escape="false"
       >
-        <div style="color: #f56c6c;">你将要取消该客户的会员权益，取消后，该会员商户端将显示最初级LV1的权益！</div>
+        <div style="color: #f56c6c;">你将要取消该客户的会员权益，取消后，该会员商户端将显示最初级LV0的权益！</div>
         <div slot="footer">
           <el-button @click="cancelVisible = false" size="mini">取消</el-button>
           <el-button type="primary" @click="confirmDistribution" size="mini"

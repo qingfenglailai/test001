@@ -3,26 +3,42 @@
     <!-- 数据看板 -->
     <div class="dashboard-container">
       <el-row :gutter="20" class="dashboard-row">
-        <el-col
-          v-for="item in dashboardConfig"
-          :key="item.key"
-          style="padding: 0 16px 0 0"
-          :span="5"
-        >
+        <el-col style="padding: 0 16px 0 0" :span="5">
           <div class="dashboard-card">
             <div class="card-title">
-              <i v-if="item.icon.startsWith('el-icon-')" :class="item.icon"></i>
-              <svg-icon
-                v-else
-                :icon-class="item.icon"
+              <i class="el-icon-document"></i>
+              <span class="monthStyle">{{dashboardData.preMonth}}</span> 月待审核会员返点总金额
+            </div>
+            <div class="card-value">$ {{ formatMoneyHandle(dashboardData.preMonthWaitConfirmPoint)}}</div>
+          </div>
+        </el-col>
+        <el-col style="padding: 0 16px 0 0" :span="5">
+          <div class="dashboard-card">
+            <div class="card-title">
+              <svg-icon icon-class="money"
                 style="margin-right: 4px; font-size: 10px"
               />
-              <span style="font-family: 2rem">{{
-                getFieldValue(item.month)
-              }}</span>
-              {{ item.title }}
+              <span class="monthStyle">{{dashboardData.currentMonth}}</span> 月应返点
             </div>
-            <div class="card-value">$ {{ getFieldValue(item.key) }}</div>
+            <div class="card-value">$ {{formatMoneyHandle(dashboardData.currentShouldPointTotal)}}</div>
+          </div>
+        </el-col>
+        <el-col style="padding: 0 16px 0 0" :span="5">
+          <div class="dashboard-card">
+            <div class="card-title">
+              <i class="el-icon-present"></i>
+              <span class="monthStyle">{{dashboardData.currentMonth}}</span> 月待第一次返点
+            </div>
+            <div class="card-value">$ {{formatMoneyHandle(dashboardData.currentFirstPointTotal)}}</div>
+          </div>
+        </el-col>
+        <el-col style="padding: 0 16px 0 0" :span="5">
+          <div class="dashboard-card">
+            <div class="card-title">
+              <i class="el-icon-present"></i>
+              <span class="monthStyle">{{dashboardData.currentMonth}}</span> 月待第二次返点
+            </div>
+            <div class="card-value">$ {{formatMoneyHandle(dashboardData.currentLastPointTotal)}}</div>
           </div>
         </el-col>
       </el-row>
@@ -292,7 +308,7 @@
             :readonly="row.status !== 0"
             :inputValue="row.consumptionAmount"
             isFormat
-            :pointObject="{isSet: true, isPlenBySelf: true}"
+            :pointObject="{ isSet: true, isPlenBySelf: true }"
             :formatType="'money'"
             :type="'number'"
             @hdBlur="handleChBlur($event, row, 'consumptionAmount')"
@@ -440,9 +456,9 @@
                 align="center"
                 :show-overflow-tooltip="true"
               >
-              <template slot-scope="{ row }">
-                 {{row.pointType == '1' ? '第一次返点' : '第二次返点'}}
-              </template>
+                <template slot-scope="{ row }">
+                  {{ row.pointType == "1" ? "第一次返点" : "第二次返点" }}
+                </template>
               </el-table-column>
               <el-table-column
                 label="积分(USD)"
@@ -463,7 +479,8 @@
                 :show-overflow-tooltip="true"
               >
                 <template slot-scope="{ row }">
-                  {{ formatMoneyHandle1(row.pointReal) }} {{ row.currency }} / {{ row.exchangeRate }}
+                  {{ formatMoneyHandle1(row.pointReal) }} {{ row.currency }} /
+                  {{ row.exchangeRate }}
                 </template>
               </el-table-column>
               <el-table-column
@@ -497,9 +514,9 @@
                 min-width="160"
                 :show-overflow-tooltip="true"
               >
-              <template slot-scope= "{ row }">
-                {{ formatMoneyHandle(row.consumedPoint) }}
-              </template>
+                <template slot-scope="{ row }">
+                  {{ formatMoneyHandle(row.consumedPoint) }}
+                </template>
               </el-table-column>
               <el-table-column
                 label="过期积分"
@@ -519,9 +536,9 @@
                 min-width="120"
                 :show-overflow-tooltip="true"
               >
-              <template slot-scope="{ row }">
-                {{ getStatusText(row.status) }}
-              </template>
+                <template slot-scope="{ row }">
+                  {{ getStatusText(row.status) }}
+                </template>
               </el-table-column>
               <el-table-column
                 label="PerformanceID"
@@ -628,7 +645,7 @@
       :customer-count="batchReviewDialogData.cusCount"
       :total-amount="batchReviewDialogData.totalAmount"
       :detail-data="batchReviewDialogData.rebateDetailData"
-      :review-type ="batchReviewDialogData.type"
+      :review-type="batchReviewDialogData.type"
       @approve="handleApprove"
       @cancel-distribution="handleCancelDistribution"
     />
@@ -642,7 +659,16 @@ import editableCell from "@/components/PageComponents/editableCell.vue";
 import { listMerchantApi } from "@/api/pub/pubApi";
 import { listUser } from "@/api/system/user";
 import { formatMoney } from "@/utils/formatMoney";
-import { listCusMemberApi,memberLevelApi,batchConfirmOrCancelApi,totalPointApi,pointRecordApi,updateConsumptionAmountApi,dataForBatchConfirmApi,failedMsgApi } from "@/api/memberManage/equityFlow";
+import {
+  listCusMemberApi,
+  memberLevelApi,
+  batchConfirmOrCancelApi,
+  totalPointApi,
+  pointRecordApi,
+  updateConsumptionAmountApi,
+  dataForBatchConfirmApi,
+  failedMsgApi
+} from "@/api/memberManage/equityFlow";
 
 export default {
   name: "",
@@ -658,7 +684,7 @@ export default {
       loading: false,
       tableData: [
         {
-          id:1,
+          id: 1,
           firstPointItemId: "1",
           lastPointItemId: "2",
           pointMonth: "2025-02",
@@ -669,19 +695,19 @@ export default {
           firstPointItemStatus: 2,
           lastPointItemStatus: 2,
           lastPointTime: "2025-02-02",
-          lastPoint:158,
-          firstPoint:88,
+          lastPoint: 158,
+          firstPoint: 88,
           firstPointTime: "2025-08-08",
           firstFailureReason: "原因1原因1原因1原因1",
           secondFailureReason: "原因2原因2原因2原因2"
         },
         {
-          id:2,
+          id: 2,
           firstPointItemId: "1",
           lastPointItemId: "2",
           lastPointTime: "2025-03-02",
-          lastPoint:999,
-          firstPoint:666,
+          lastPoint: 999,
+          firstPoint: 666,
           firstPointTime: "2025-08-08",
           pointMonth: "2025-02",
           status: "0",
@@ -694,7 +720,7 @@ export default {
           secondFailureReason: "8888888"
         },
         {
-          id:3,
+          id: 3,
           pointMonth: "2025-02",
           status: "1",
           cusId: "jjg",
@@ -732,7 +758,7 @@ export default {
         size: 100,
         rebateDateFrom: "",
         rebateDateTo: "",
-        rebateCodes: '',
+        rebateCodes: "",
         cusIds: [],
         financeMenIds: [],
         confirmByIds: [],
@@ -742,36 +768,6 @@ export default {
         pointItemStatus: ""
       },
       cloneQueryParams: {},
-      dashboardConfig: [
-        {
-          key: "preMonthWaitConfirmPoint",
-          month: "7",
-          title: "月待审核会员返点总金额",
-          icon: "el-icon-document",
-          isMoney: true // 是否金额 金额采取formater
-        },
-        {
-          key: "hh1",
-          month: "7",
-          title: "月应返点",
-          icon: "money",
-          isMoney: true // 是否金额 金额采取formater
-        },
-        {
-          key: "hh2",
-          month: "7",
-          title: "月待第一次返点",
-          icon: "el-icon-present",
-          isMoney: true // 是否金额 金额采取formater
-        },
-        {
-          key: "hh3",
-          month: "7",
-          title: "月待二次返点",
-          icon: "el-icon-present",
-          isMoney: true // 是否金额 金额采取formater
-        }
-      ],
       dashboardData: [], // 返点看板数据
       endPickerOptions: {
         disabledDate: time => {
@@ -790,9 +786,9 @@ export default {
       cwListOption: [], // 财务option
       memberLevelOptions: [], // 会员等级option
       levelChangeOptions: [
-        { value:'1', label: "升级" },
-        { value: '-1', label: "降级" },
-        { value: '0', label: "不变" }
+        { value: "1", label: "升级" },
+        { value: "-1", label: "降级" },
+        { value: "0", label: "不变" }
       ], // 等级变更option
       equityFlowStatusOptions: [], // 权益流水状态option字典
       rebateStatusOptions: [], // 返点状态option字典
@@ -835,7 +831,9 @@ export default {
           delete params[key];
         }
       }
-      console.log(this.queryParams, "查询参数");
+      if(params.rebateCodes){
+        params.rebateCodes = params.rebateCodes.replace(/[,，\s]+/g, ",").replace(/^,+|,+$/g, "");
+      }
       this.loading = true;
       listCusMemberApi(params).then(res => {
         this.tableData = res.data.records;
@@ -852,13 +850,10 @@ export default {
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
       this.handleQuery();
     },
-    getDashboardData(){
+    getDashboardData() {
       totalPointApi().then(res => {
         this.dashboardData = res.data;
-      })
-    },
-    getFieldValue(key) {
-      return this.dashboardData[key] || 0;
+      });
     },
     // 初始化默认时间范围为上个月
     setDefaultDateRange() {
@@ -880,11 +875,13 @@ export default {
         this.mulSearchDialogData.show = true;
       } else {
         // this.queryParams.rebateCodes = val.replace(/[，\n]/g, ",");
+        this.queryParams.rebateCodes = val.replace(/[,，\s]+/g, ",").replace(/^,+|,+$/g, "");
         this.handleQuery();
       }
     },
     saveMulSearch(data) {
-      this.queryParams.rebateCodes = data.replace(/[，\n]/g, ",");
+      // this.queryParams.rebateCodes = data.replace(/[，\n]/g, ",");
+      this.queryParams.rebateCodes = data.replace(/[,，\s]+/g, ",").replace(/^,+|,+$/g, "");
       this.handleQuery();
       this.mulSearchDialogData.show = false;
     },
@@ -894,7 +891,7 @@ export default {
         this.merchantOptions = res.data;
       });
     },
-    // 
+    //
     getmMmberLevelOptions() {
       memberLevelApi().then(res => {
         this.memberLevelOptions = res.data;
@@ -993,32 +990,31 @@ export default {
         this.$message.warning("请勾选或者按照条件筛选需要审核的数据");
       } else {
         this.batchReviewDialogData.show = true;
-        this.batchReviewDialogData.type = 'batch';
+        this.batchReviewDialogData.type = "batch";
         const params = { ids: this.multipleSelection };
         dataForBatchConfirmApi(params).then(res => {
-          console.log(res.data,'审核');
+          console.log(res.data, "审核");
           this.batchReviewDialogData.cusCount = res.data.cusCount;
           this.batchReviewDialogData.totalAmount = res.data.totalPoint;
-          
-        })
+        });
       }
     },
     // 单个审核
     reviewHandle(data) {
       this.batchReviewDialogData.show = true;
-      this.batchReviewDialogData.type = 'single';
+      this.batchReviewDialogData.type = "single";
       this.batchReviewDialogData.rebateDetailData = data;
       this.batchReviewDialogData.cusCount = data.cusCode;
       this.batchReviewDialogData.totalAmount = data.rebatePointTotal;
     },
     // 统一处理审核操作
-    handleReviewAction(data,confirmFlag,successMessage){
+    handleReviewAction(data, confirmFlag, successMessage) {
       const params = {
-        ids: data.reviewType === 'single' ? [data.id] : this.multipleSelection,
+        ids: data.reviewType === "single" ? [data.id] : this.multipleSelection,
         note: data.description,
         confirmFlag: confirmFlag
       };
-      batchConfirmOrCancelApi(params).then((res) => {
+      batchConfirmOrCancelApi(params).then(res => {
         this.$message.success(successMessage);
         this.batchReviewDialogData.show = false;
         this.handleQuery();
@@ -1040,17 +1036,17 @@ export default {
     handleChBlur(info, row, key) {
       row[key] = info;
       const params = {
-        consumptionAmount:row.consumptionAmount,
-        id: row.id,
-      }
-      updateConsumptionAmountApi(params).then((res) => {
+        consumptionAmount: row.consumptionAmount,
+        id: row.id
+      };
+      updateConsumptionAmountApi(params).then(res => {
         this.$message.success("月总消费更新成功");
         this.handleQuery();
-      })
+      });
     },
     // 查看发放记录详情
     lookDetail(data) {
-      pointRecordApi(data.id).then((res) => {
+      pointRecordApi(data.id).then(res => {
         this.ffdetailTableData = res.data;
       });
     },
@@ -1078,16 +1074,16 @@ export default {
     formatMoneyHandle(money) {
       return formatMoney(money, 4);
     },
-    formatMoneyHandle1(money){
+    formatMoneyHandle1(money) {
       return formatMoney(money, 2);
     },
     // 金额格式化
-    // formatMoneyHandle(money) {
+    // formatMoneyHandle3(money) {
     //   if (money === null || money === undefined || money === '') {
     //       return formatMoney(money, 4);
     //     }
     //     const moneyStr = money.toString();
-    //     const decimalPlaces = moneyStr.includes('.') ? moneyStr.split('.')[1].length : 4;
+    //     const decimalPlaces = moneyStr.includes('.') ? moneyStr.split('.')[1].length : 0;
     //     return formatMoney(money, decimalPlaces);
     // },
     // 获取发放失败原因
@@ -1106,11 +1102,11 @@ export default {
       // 调用API获取失败原因
       failedMsgApi(rebateId)
         .then(res => {
-          this.$set(row, reasonKey, res.data.content || res.data)
+          this.$set(row, reasonKey, res.data.content || res.data);
         })
         .finally(() => {
-          this.$set(row, loadingKey, false)
-        })
+          this.$set(row, loadingKey, false);
+        });
     }
   }
 };
@@ -1170,5 +1166,8 @@ export default {
 }
 .status-badge {
   font-size: 12px;
+}
+.monthStyle{
+  font-size: 16px; font-weight: 600; color: #409eff;margin-right: 4px;
 }
 </style>

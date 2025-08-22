@@ -15,22 +15,22 @@
           <span class="value highlight">{{ customerCount }} </span> <span v-show="reviewType == 'batch'">个</span> 
         </div>
         <div class="info-item">
-          <span class="label">返点总金额:</span>
-          <span class="value highlight">{{ totalAmount }}</span> USD !
+          <span class="label">返点总积分:</span>
+          <span class="value highlight">{{ totalAmount }}</span>
         </div>
         <div class="info-item" v-show="detailData.id">
           <span class="label">返点详情:</span>
           <div v-show="detailData.firstPointItemId">
-            <span class="value1 highlight">{{detailData.firstPointTime}} </span> 返 <span class="value1 highlight">{{detailData.firstPoint}}</span>USD
+            <span class="value1 highlight">{{detailData.firstPointTime}} </span> 返 <span class="value1 highlight">{{detailData.firstPoint}}</span>
           </div>
           <div v-show="detailData.lastPointItemId">
-            <span class="value1 highlight">{{detailData.lastPointTime}} </span> 返 <span class="value1 highlight">{{detailData.lastPoint}}</span>USD
+            <span class="value1 highlight">{{detailData.lastPointTime}} </span> 返 <span class="value1 highlight">{{detailData.lastPoint}}</span>
           </div>
         </div>
       </div>
       <div class="reminder-section">
         <p>提醒:</p>
-        <p>1.认真核对客户的返点金额</p>
+        <p>1.认真核对客户的返点积分</p>
         <p>2.审核后我们将按照时间准时给用户账户充值</p>
       </div>
       <div class="description-section">
