@@ -253,7 +253,7 @@
     >
       <el-table-column type="selection" fixed="left" width="55" />
       <el-table-column
-        label="时间"
+        label="来源时间"
         align="center"
         prop="pointMonth"
         width="120"

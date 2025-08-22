@@ -8,7 +8,7 @@
       class="formbox-sty"
       label-width="50px"
     >
-      <el-form-item label="时间" prop="" >
+      <el-form-item label="来源时间" prop="" label-width="85px" >
         <div class="display-flex" style="margin-left: 3px">
           <el-date-picker
             v-model="queryParams.rebateDateFrom"
@@ -164,7 +164,7 @@
     >
       <el-table-column type="selection" fixed="left" width="55" />
       <el-table-column
-        label="时间"
+        label="来源时间"
         align="center"
         prop="benefitEffectiveTime"
         width="120"
