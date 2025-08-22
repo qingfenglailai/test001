@@ -51,6 +51,16 @@ export function failedMsgApi(itemId) {
   })
 }
 
+// 积分返点导出
+export function exportCusMemberApi(query) {
+  return request({
+    url: '/admin/cusMember/export',
+    method: 'post',
+    data: query,
+    responseType: "blob", 
+  })
+}
+
 // 获取审核提示信息
 export function dataForBatchConfirmApi(query) {
   return request({

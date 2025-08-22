@@ -148,7 +148,7 @@
     </el-form>
     <!-- 功能按钮 -->
     <div style="margin: 15px 0">
-      <el-button type="primary" plain size="mini" @click="exportOtherEquity"
+      <el-button type="primary" plain size="mini" @click="exportOtherEquity" v-hasPermi="['other:button:export']"
         >导出</el-button
       >
       <p class="currencyTip">币种: USD</p>
@@ -393,7 +393,7 @@
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
-          <el-button v-show="row.status == '0'" type="text" size="mini" @click="cancelDistribution(row)">取消发放</el-button>
+          <el-button v-show="row.status == '0'" type="text" size="mini" @click="cancelDistribution(row)" v-hasPermi="['other:button:cancel']">取消发放</el-button>
         </template>
       </el-table-column>
     </el-table>

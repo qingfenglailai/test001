@@ -250,10 +250,10 @@
     </el-form>
     <!-- 功能按钮 -->
     <div style="margin: 15px 0">
-      <el-button type="primary" plain size="mini" @click="exportFlow"
+      <el-button type="primary" plain size="mini" @click="exportFlow" v-hasPermi="['point:button:export']"
         >导出</el-button
       >
-      <el-button type="primary" plain size="mini" @click="batchReview"
+      <el-button type="primary" plain size="mini" @click="batchReview" v-hasPermi="['point:button:batchReview']"
         >批量审核</el-button
       >
       <p class="currencyTip">币种: USD</p>
@@ -306,6 +306,7 @@
         <template slot-scope="{ row }">
           <editableCell
             :readonly="row.status !== 0"
+            :permission="['point:button:update']"
             :inputValue="row.consumptionAmount"
             isFormat
             :pointObject="{ isSet: true, isPlenBySelf: true }"
@@ -617,6 +618,7 @@
             size="mini"
             type="text"
             @click="reviewHandle(row)"
+            v-hasPermi="['point:button:review']"
             >审核</el-button
           >
           <span v-else>--</span>
@@ -667,7 +669,8 @@ import {
   pointRecordApi,
   updateConsumptionAmountApi,
   dataForBatchConfirmApi,
-  failedMsgApi
+  failedMsgApi,
+  exportCusMemberApi,
 } from "@/api/memberManage/equityFlow";
 
 export default {
@@ -952,16 +955,15 @@ export default {
             : { ids: this.multipleSelection };
         const that = this;
         that
-          .$confirm("是否确认导出所选流水数据?", {
+          .$confirm("是否确认导出所选积分返点流水数据?", {
             confirmButtonText: "确定",
             cancelButtonText: "取消",
             type: "warning"
           })
           .then(function () {
-            console.log("调用导出接口");
-            // hhhApi(exportParams).then(res => {
-            //   that.exportFile(res, "流水.xlsx", "application/vnd.ms-excel");
-            // });
+            exportCusMemberApi(exportParams).then(res => {
+              that.exportFile(res, "积分返点流水.xlsx", "application/vnd.ms-excel");
+            });
           });
       }
     },
