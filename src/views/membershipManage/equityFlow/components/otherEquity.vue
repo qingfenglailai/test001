@@ -539,6 +539,9 @@ export default {
           delete params[key];
         }
       }
+      if(params.benefitNos){
+        params.benefitNos = params.benefitNos.replace(/[,，\s]+/g, ",").replace(/^,+|,+$/g, "");
+      }
       this.loading = true;
       otherBenefitApi(params).then(res => {
         this.tableData = res.data.records;
@@ -678,11 +681,13 @@ export default {
       if (!val) {
         this.mulSearchDialogData.show = true;
       } else {
+        this.queryParams.benefitNos = val.replace(/[,，\s]+/g, ",").replace(/^,+|,+$/g, "");
         this.handleQuery();
       }
     },
     saveMulSearch(data) {
-      this.queryParams.benefitNos = data.replace(/[，\n]/g, ",");
+      // this.queryParams.benefitNos = data.replace(/[，\n]/g, ",");
+      this.queryParams.benefitNos = data.replace(/[,，\s]+/g, ",").replace(/^,+|,+$/g, "");
       this.handleQuery();
       this.mulSearchDialogData.show = false;
     },
@@ -707,7 +712,7 @@ export default {
   margin: 4px 0 0 10px;
   font-size: 16px;
   vertical-align: inherit;
-  color: #f56c6c;
+  color: #666;;
   font-weight: bold;
 }
 .iconCheck{

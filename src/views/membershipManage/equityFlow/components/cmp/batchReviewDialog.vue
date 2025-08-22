@@ -12,7 +12,7 @@
       <div class="customer-info">
         <div class="info-item">
           <span class="label">客户:</span>
-          <span class="value highlight">{{ customerCount }}</span> 个
+          <span class="value highlight">{{ customerCount }} </span> <span v-show="reviewType == 'batch'">个</span> 
         </div>
         <div class="info-item">
           <span class="label">返点总金额:</span>

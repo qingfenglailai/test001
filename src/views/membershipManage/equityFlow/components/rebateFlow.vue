@@ -35,7 +35,7 @@
       class="formbox-sty"
       label-width="70px"
     >
-      <el-form-item label="时间" prop="">
+      <el-form-item label="来源时间" prop="">
         <div class="display-flex" style="margin-left: 3px">
           <el-date-picker
             v-model="queryParams.rebateDateFrom"
@@ -105,6 +105,7 @@
           placeholder="请选择"
           clearable
           filterable
+          @change="handleQuery"
         >
           <el-option
             v-for="item in equityFlowStatusOptions"
@@ -205,6 +206,7 @@
           placeholder="请选择"
           clearable
           filterable
+          @change="handleQuery"
         >
           <el-option
             v-for="item in rebateStatusOptions"
@@ -287,9 +289,10 @@
       >
         <template slot-scope="{ row }">
           <editableCell
-            :readonly="row.status !== '0'"
+            :readonly="row.status !== 0"
             :inputValue="row.consumptionAmount"
             isFormat
+            :pointObject="{isSet: true, isPlenBySelf: true}"
             :formatType="'money'"
             :type="'number'"
             @hdBlur="handleChBlur($event, row, 'consumptionAmount')"
@@ -348,7 +351,7 @@
         label="第一次返点"
         align="center"
         prop="firstPoint"
-        width="120"
+        width="160"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
@@ -384,7 +387,7 @@
         label="第二次返点"
         align="center"
         prop="lastPoint"
-        width="120"
+        width="160"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
@@ -437,6 +440,9 @@
                 align="center"
                 :show-overflow-tooltip="true"
               >
+              <template slot-scope="{ row }">
+                 {{row.pointType == '1' ? '第一次返点' : '第二次返点'}}
+              </template>
               </el-table-column>
               <el-table-column
                 label="积分(USD)"
@@ -446,24 +452,24 @@
                 :show-overflow-tooltip="true"
               >
                 <template slot-scope="{ row }">
-                  {{ formatMoneyHandle(row.jfusd) }}
+                  {{ formatMoneyHandle(row.point) }}
                 </template>
               </el-table-column>
               <el-table-column
-                label="实际积分（币种）/汇率"
+                label="实际发放积分（币种）/汇率"
                 align="center"
                 prop=""
                 min-width="160"
                 :show-overflow-tooltip="true"
               >
                 <template slot-scope="{ row }">
-                  {{ formatMoneyHandle(row.sjjf) }} {{ row.bz }} / {{ row.hl }}
+                  {{ formatMoneyHandle1(row.pointReal) }} {{ row.currency }} / {{ row.exchangeRate }}
                 </template>
               </el-table-column>
               <el-table-column
                 label="预计发放时间"
                 align="center"
-                prop="yjffsj"
+                prop="issueTime"
                 min-width="160"
                 :show-overflow-tooltip="true"
               >
@@ -471,7 +477,7 @@
               <el-table-column
                 label="实际发放时间"
                 align="center"
-                prop="sjffsj"
+                prop="issueAt"
                 min-width="160"
                 :show-overflow-tooltip="true"
               >
@@ -479,7 +485,7 @@
               <el-table-column
                 label="到期时间"
                 align="center"
-                prop="dqsj"
+                prop="expireAt"
                 min-width="160"
                 :show-overflow-tooltip="true"
               >
@@ -487,20 +493,23 @@
               <el-table-column
                 label="积分抵扣"
                 align="center"
-                prop="jfdk"
+                prop="consumedPoint"
                 min-width="160"
                 :show-overflow-tooltip="true"
               >
+              <template slot-scope= "{ row }">
+                {{ formatMoneyHandle(row.consumedPoint) }}
+              </template>
               </el-table-column>
               <el-table-column
                 label="过期积分"
                 align="center"
-                prop="gqjf"
+                prop="expiredPoint"
                 min-width="160"
                 :show-overflow-tooltip="true"
               >
                 <template slot-scope="{ row }">
-                  {{ formatMoneyHandle(row.gqjf) }}
+                  {{ formatMoneyHandle(row.expiredPoint) }}
                 </template>
               </el-table-column>
               <el-table-column
@@ -510,11 +519,14 @@
                 min-width="120"
                 :show-overflow-tooltip="true"
               >
+              <template slot-scope="{ row }">
+                {{ getStatusText(row.status) }}
+              </template>
               </el-table-column>
               <el-table-column
                 label="PerformanceID"
                 align="center"
-                prop=""
+                prop="performanceId"
                 min-width="120"
                 :show-overflow-tooltip="true"
               >
@@ -561,14 +573,14 @@
         label="创建时间"
         align="center"
         prop="gmtCreate"
-        width="120"
+        width="150"
         :show-overflow-tooltip="true"
       />
       <el-table-column
         label="审核人/时间"
         align="center"
         prop=""
-        width="120"
+        width="150"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
@@ -630,7 +642,7 @@ import editableCell from "@/components/PageComponents/editableCell.vue";
 import { listMerchantApi } from "@/api/pub/pubApi";
 import { listUser } from "@/api/system/user";
 import { formatMoney } from "@/utils/formatMoney";
-import { listCusMemberApi,memberLevelApi,batchConfirmOrCancelApi,totalPointApi,pointRecordApi,updateConsumptionAmountApi } from "@/api/memberManage/equityFlow";
+import { listCusMemberApi,memberLevelApi,batchConfirmOrCancelApi,totalPointApi,pointRecordApi,updateConsumptionAmountApi,dataForBatchConfirmApi,failedMsgApi } from "@/api/memberManage/equityFlow";
 
 export default {
   name: "",
@@ -720,11 +732,11 @@ export default {
         size: 100,
         rebateDateFrom: "",
         rebateDateTo: "",
-        rebateCodes: "",
-        cusIds: "",
-        financeMenIds: "",
-        confirmByIds: "",
-        levelIds: "",
+        rebateCodes: '',
+        cusIds: [],
+        financeMenIds: [],
+        confirmByIds: [],
+        levelIds: [],
         memberChangeStatus: "",
         status: "",
         pointItemStatus: ""
@@ -732,7 +744,7 @@ export default {
       cloneQueryParams: {},
       dashboardConfig: [
         {
-          key: "name",
+          key: "preMonthWaitConfirmPoint",
           month: "7",
           title: "月待审核会员返点总金额",
           icon: "el-icon-document",
@@ -778,9 +790,9 @@ export default {
       cwListOption: [], // 财务option
       memberLevelOptions: [], // 会员等级option
       levelChangeOptions: [
-        { value: 1, label: "升级" },
-        { value: -1, label: "降级" },
-        { value: 0, label: "不变" }
+        { value:'1', label: "升级" },
+        { value: '-1', label: "降级" },
+        { value: '0', label: "不变" }
       ], // 等级变更option
       equityFlowStatusOptions: [], // 权益流水状态option字典
       rebateStatusOptions: [], // 返点状态option字典
@@ -803,12 +815,13 @@ export default {
     };
   },
   mounted() {
-    this.handleQuery();
     this.setDefaultDateRange();
     this.getMerchantOptions();
     this.getmMmberLevelOptions();
     this.getListUserOptions();
     this.getDictData();
+    this.getDashboardData();
+    this.handleQuery();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
     window.onresize = () => {
       this.layoutTableHeight();
@@ -823,13 +836,13 @@ export default {
         }
       }
       console.log(this.queryParams, "查询参数");
-      // this.loading = true;
-      // listCusMemberApi(this.queryParams).then(res => {
-      //   this.tableData = res.data.records;
-      //   this.total = Number(res.data.total);
-      //   this.loading = false;
-      //   this.layoutTableHeight();
-      // });
+      this.loading = true;
+      listCusMemberApi(params).then(res => {
+        this.tableData = res.data.records;
+        this.total = Number(res.data.total);
+        this.loading = false;
+        this.layoutTableHeight();
+      });
     },
     handleQuery() {
       this.queryParams.current = 1;
@@ -838,6 +851,11 @@ export default {
     resetQuery() {
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
       this.handleQuery();
+    },
+    getDashboardData(){
+      totalPointApi().then(res => {
+        this.dashboardData = res.data;
+      })
     },
     getFieldValue(key) {
       return this.dashboardData[key] || 0;
@@ -976,6 +994,13 @@ export default {
       } else {
         this.batchReviewDialogData.show = true;
         this.batchReviewDialogData.type = 'batch';
+        const params = { ids: this.multipleSelection };
+        dataForBatchConfirmApi(params).then(res => {
+          console.log(res.data,'审核');
+          this.batchReviewDialogData.cusCount = res.data.cusCount;
+          this.batchReviewDialogData.totalAmount = res.data.totalPoint;
+          
+        })
       }
     },
     // 单个审核
@@ -983,6 +1008,8 @@ export default {
       this.batchReviewDialogData.show = true;
       this.batchReviewDialogData.type = 'single';
       this.batchReviewDialogData.rebateDetailData = data;
+      this.batchReviewDialogData.cusCount = data.cusCode;
+      this.batchReviewDialogData.totalAmount = data.rebatePointTotal;
     },
     // 统一处理审核操作
     handleReviewAction(data,confirmFlag,successMessage){
@@ -1011,13 +1038,21 @@ export default {
     },
     // 列表表格编辑失焦
     handleChBlur(info, row, key) {
-      // row[key] = info;
-      // this.updateTableCost(row);
+      row[key] = info;
+      const params = {
+        consumptionAmount:row.consumptionAmount,
+        id: row.id,
+      }
+      updateConsumptionAmountApi(params).then((res) => {
+        this.$message.success("月总消费更新成功");
+        this.handleQuery();
+      })
     },
     // 查看发放记录详情
     lookDetail(data) {
-      console.log(data, "查看发放记录详情");
-      this.ffdetailTableData = [{ sjffsj: "2025-08-10 00:00:00" }];
+      pointRecordApi(data.id).then((res) => {
+        this.ffdetailTableData = res.data;
+      });
     },
     // 获取状态文本
     getStatusText(status) {
@@ -1041,8 +1076,20 @@ export default {
       });
     },
     formatMoneyHandle(money) {
-      return formatMoney(money);
+      return formatMoney(money, 4);
     },
+    formatMoneyHandle1(money){
+      return formatMoney(money, 2);
+    },
+    // 金额格式化
+    // formatMoneyHandle(money) {
+    //   if (money === null || money === undefined || money === '') {
+    //       return formatMoney(money, 4);
+    //     }
+    //     const moneyStr = money.toString();
+    //     const decimalPlaces = moneyStr.includes('.') ? moneyStr.split('.')[1].length : 4;
+    //     return formatMoney(money, decimalPlaces);
+    // },
     // 获取发放失败原因
     handleShowFailureReason(row, type) {
       const loadingKey = `isLoading${
@@ -1057,13 +1104,13 @@ export default {
         type === "first" ? row.firstPointItemId : row.lastPointItemId;
       this.$set(row, loadingKey, true);
       // 调用API获取失败原因
-      // getFailureReasonApi(rebateId)
-      //   .then(res => {
-      //     this.$set(row, reasonKey, res.data.reason || res.data)
-      //   })
-      //   .finally(() => {
-      //     this.$set(row, loadingKey, false)
-      //   })
+      failedMsgApi(rebateId)
+        .then(res => {
+          this.$set(row, reasonKey, res.data.content || res.data)
+        })
+        .finally(() => {
+          this.$set(row, loadingKey, false)
+        })
     }
   }
 };
@@ -1118,7 +1165,7 @@ export default {
   margin: 4px 0 0 10px;
   font-size: 16px;
   vertical-align: inherit;
-  color: #f56c6c;
+  color: #666;
   font-weight: bold;
 }
 .status-badge {

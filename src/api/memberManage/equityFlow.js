@@ -36,11 +36,27 @@ export function totalPointApi(params) {
 }
 
 // 根据ID查发放记录
-export function pointRecordApi(params) {
+export function pointRecordApi(rebateId) {
   return request({
-    url: '/admin/cusMember/pointRecord',
+    url: `/admin/cusMember/pointRecord/${rebateId}`,
     method: 'get',
-    params
+  })
+}
+
+// 返点失败获取失败原因
+export function failedMsgApi(itemId) {
+  return request({
+    url: `/admin/cusMember/getFailedMsg/${itemId}`,
+    method: 'get',
+  })
+}
+
+// 获取审核提示信息
+export function dataForBatchConfirmApi(query) {
+  return request({
+    url: '/admin/cusMember/getDataForBatchConfirm',
+    method: 'post',
+    data: query
   })
 }
 
