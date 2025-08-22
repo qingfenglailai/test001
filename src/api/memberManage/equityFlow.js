@@ -69,7 +69,6 @@ export function updateConsumptionAmountApi(data) {
   })
 }
 
-
 // 会员等级
 export function memberLevelApi(params) {
   return request({
@@ -102,6 +101,7 @@ export function exportOtherBenefitApi(query) {
   return request({
     url: '/admin/otherBenefit/export',
     method: 'post',
-    data: query
+    data: query,
+    responseType: "blob", 
   })
 }
