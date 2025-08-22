@@ -841,8 +841,8 @@ export default {
     this.getMerchantOptions();
     this.getDictOptionData();
     this.getStoreOptions();
-    this.handleQuery();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
+    this.handleQuery();
     window.onresize = () => {
       this.layoutTableHeight();
     };
