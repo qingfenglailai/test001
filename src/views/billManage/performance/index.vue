@@ -89,6 +89,26 @@
               ></el-option>
             </el-select>
           </el-form-item>
+          <el-form-item label="财务" label-width="60px">
+            <el-select
+              size="small"
+              v-model="queryParams.financeMenIds"
+              clearable
+              filterable
+              reserve-keyword
+              collapse-tags
+              multiple
+              placeholder="请选择"
+              @change="handleQuery"
+            >
+              <el-option
+                v-for="(item, index) in cwListOption"
+                :key="index"
+                :value="item.userId"
+                :label="item.nickName"
+              ></el-option>
+            </el-select>
+          </el-form-item>
           <el-form-item label="有无提示">
             <el-select
               size="small"
@@ -150,6 +170,30 @@
               ></el-date-picker>
             </div>
           </el-form-item>
+
+          <!-- 返点流水号、performanceId -->
+          <el-form-item label="">
+            <el-input
+              v-model="queryParams[keywordsType]"
+              placeholder="回车批量搜索"
+              clearable
+              size="small"
+              @keyup.enter.native="handleMulSearch(queryParams[keywordsType])"
+            >
+              <el-select
+                v-model="keywordsType"
+                slot="prepend"
+                placeholder="请选择"
+                style="width: 135px"
+              >
+                <el-option label="返点流水号" value="pointCode"></el-option>
+                <el-option label="Performance ID" value="id"></el-option></el-select
+            ></el-input>
+          </el-form-item>
+
+
+
+
           <el-form-item style="margin-right: 0">
             <el-button
               type="primary"
@@ -581,15 +625,38 @@
               }}</span>
             </template>
           </el-table-column>
+
+
+
+
+
+
           <el-table-column
-            label="币种"
+            label="余额扣款"
             align="center"
-            prop="currency"
-            width="110"
-            :show-overflow-tooltip="true"
-          />
+            prop="yekk"
+            width="130"
+          >
+            <template slot-scope="{ row }">
+              <span :class="isArrowColor(row.yekk)">{{
+                  formatAmount(row.yekk, 'isSelfPoint')
+              }}</span>
+            </template>
+          </el-table-column>
           <el-table-column
-            label="返点"
+            label="期初积分"
+            align="center"
+            prop="pointStart"
+            width="130"
+          >
+            <template slot-scope="{ row }">
+              <span :class="isArrowColor(row.pointStart)">{{
+                  formatAmount(row.pointStart, 'isSelfPoint')
+              }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="返点积分"
             align="center"
             prop="rebateAmount"
             width="110"
@@ -599,6 +666,57 @@
               >{{ row.rebateAmount }}</span>
             </template>
           </el-table-column>
+          <el-table-column
+            label="积分抵扣"
+            align="center"
+            prop="pointConsumed"
+            width="130"
+          >
+            <template slot-scope="{ row }">
+              <span :class="isArrowColor(row.pointConsumed)">{{
+                  formatAmount(row.pointConsumed, 'isSelfPoint')
+              }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="过期积分"
+            align="center"
+            prop="pointExpired"
+            width="130"
+          >
+            <template slot-scope="{ row }">
+              <span :class="isArrowColor(row.pointExpired)">{{
+                  formatAmount(row.pointExpired, 'isSelfPoint')
+              }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="期末积分"
+            align="center"
+            prop="pointEnd"
+            width="130"
+          >
+            <template slot-scope="{ row }">
+              <span :class="isArrowColor(row.pointEnd)">{{
+                  formatAmount(row.pointEnd, 'isSelfPoint')
+              }}</span>
+            </template>
+          </el-table-column>
+
+
+
+
+
+
+
+          <el-table-column
+            label="币种"
+            align="center"
+            prop="currency"
+            width="110"
+            :show-overflow-tooltip="true"
+          />
+        
           <el-table-column
             label="确认财务/确认时间"
             align="center"
@@ -692,6 +810,14 @@
       :visible.sync="balacnModelInfo.show"
       @confirm="handleBalacnConfirm"
     ></AddBalance>
+
+    <!-- 多选搜索组件弹窗 -->
+    <MulSearchDialog
+      mulTitle="批量查询"
+      :show.sync="mulSearchDialogData.show"
+      labelText="请输入查询内容"
+      @save="saveMulSearch"
+    ></MulSearchDialog>
   </div>
 </template>
 
@@ -713,6 +839,7 @@ import {
   getPreRecordApi
 } from "@/api/billManage/performance";
 import CancelConfirmDialog from "./components/cancelConfirmDialog.vue";
+import MulSearchDialog from "../billDetails/components/mulSearchDialog.vue";
 import moment from "moment";
 import StoreSelector from "@/views/billManage/performance/components/StoreSelector.vue";
 import editableCell from "@/components/PageComponents/editableCell.vue";
@@ -729,7 +856,8 @@ export default {
     StoreSelector,
     editableCell,
     CancelConfirmDialog,
-    AddBalance
+    AddBalance,
+    MulSearchDialog, // 多选弹框
   },
   props: {},
   data() {
@@ -763,6 +891,7 @@ export default {
         cusIds: "",
         storeIds: "",
         financeMen: "",
+        financeMenIds: "",
         hasRemark: "",
         status: "",
         performanceDateFrom: "",
@@ -771,8 +900,11 @@ export default {
         balanceEndTo: "",
         currency: "DEFAULT", // 币种
         ids: "",
-        remark: "" // 取消原因
+        remark: "", // 取消原因
+        pointCode: "", // 返点流水号
+        id: "", // performanceId
       },
+      keywordsType: "pointCode",
       cloneQueryParams: {},
       merchantOptions: [], // 商户option
       storeOptions: [], // 店铺option
@@ -833,7 +965,11 @@ export default {
         //   title: "期末金额",
         //   icon: "el-icon-bank-card"
         // }
-      ]
+      ],
+      // 批量查询弹窗
+      mulSearchDialogData: {
+        show: false
+      },
     };
   },
   mounted() {
@@ -931,12 +1067,21 @@ export default {
       return store.state.user.permissions || ["*:*:*"];
     },
     getList() {
-      this.loading = true;
       if (this.queryParams.performanceDate != null) {
         this.queryParams.performanceDate = moment(
           new Date(this.queryParams.performanceDate).getTime()
         ).format("YYYY-MM-DD");
       }
+      const keywordsType = this.keywordsType;
+      ["pointCode", "id"].forEach(key => {
+        if (key !== keywordsType && this.queryParams[key]) {
+          delete this.queryParams[key];
+        }
+      });
+      if(this.queryParams[this.keywordsType]){
+        this.queryParams[this.keywordsType] = this.queryParams[this.keywordsType].replace(/[,，\s]+/g, ",").replace(/^,+|,+$/g, "")
+      }
+      this.loading = true;
       performanceListApi(this.queryParams).then(res => {
         this.tableData = res.data.records;
         this.tableData = res.data.records.map(item => {
@@ -997,6 +1142,7 @@ export default {
       this.queryParams.cusIds ='';
       this.queryParams.performanceDateFrom ='';
       this.queryParams.performanceDateTo ='';
+      this.keywordsType = 'pointCode'
       this.handleQuery();
       this.storeOptions = [];
       this.getStoreOptions();
@@ -1467,6 +1613,7 @@ export default {
         "cusIds", // 客户
         "storeIds", // 店铺
         "financeMen", // 财务
+        "financeMenIds", // 财务id
         "hasRemark", // 有无提示
         "status", // 账单状态
         "balanceEndFrom", // 期末金额起始
@@ -1527,7 +1674,21 @@ export default {
         // 检查其他类型：排除空字符串、null、undefined
         return value !== "" && value !== null && value !== undefined;
       });
-    }
+    },
+    // 批量搜索返点流水号/performanceID 
+    handleMulSearch(val) {
+      if (!val) {
+        this.mulSearchDialogData.show = true;
+      } else {
+        this.queryParams[this.keywordsType] = val.replace(/[,，\s]+/g, ",").replace(/^,+|,+$/g, "");
+        this.handleQuery();
+      }
+    },
+    saveMulSearch(data) {
+      this.queryParams[this.keywordsType] = data.replace(/[,，\s]+/g, ",").replace(/^,+|,+$/g, "");
+      this.handleQuery();
+      this.mulSearchDialogData.show = false;
+    },
   },
   filters:{
     // 金额格式化
