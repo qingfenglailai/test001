@@ -1,15 +1,6 @@
 <!--会员等级-->
 <template>
   <div class="app-container membership-levels">
-    <!-- 将标题改为按钮 -->
-    <el-button
-      @click="showBenefitsDialog = false"
-      type="text"
-      class="title-button"
-    >
-      会员权益概览
-    </el-button>
-
     <div class="table-container">
       <!-- 编辑按钮移到表格上方 -->
       <div class="table-header-actions">
@@ -17,7 +8,7 @@
           v-if="!isEditing"
           v-hasPermi="['member:manage:edit']"
           @click="startEdit"
-          type="warning"
+          type="primary"
           size="small"
         >
           编辑
@@ -28,7 +19,9 @@
         </div>
       </div>
 
-      <el-table :data="tableData" border style="width: 100%" v-loading="isLoading">
+      <el-table :data="tableData"
+                max-height="650px"
+                style="width: 100%" v-loading="isLoading">
         <el-table-column prop="levelEnName" label="等级名称" >
           <template slot-scope="scope">
             <div class="level-cell">
@@ -75,8 +68,8 @@
             <div v-else class="upgrade-condition">
               <span>月消费金额</span>
               <el-input
-                v-if="isEditing"
-                v-model.number="scope.row.monthAmountMax"
+                v-if="isEditing && scope.row.levelCode !== 'LV0'"
+                v-model.number="scope.row.monthAmountMin"
                 @blur="validateAmount(scope.$index)"
                 @input="onAmountInput(scope.$index, $event)"
                 size="mini"
@@ -84,7 +77,8 @@
                 type="number"
                 step="0.1"
               />
-              <span v-else>{{ scope.row.monthAmountMax }}</span>
+              <span v-else-if="scope.row.levelCode === 'LV0'">小于 {{ scope.row.monthAmountMax }} </span>
+              <span v-else>{{ scope.row.monthAmountMin }}</span>
               <span>w美元</span>
             </div>
           </template>
@@ -105,7 +99,7 @@
                     <li v-for="(item, index) in scope.row.selectedBenefits" :key="index">{{ item.benefitName }}</li>
                   </ul>
                 </template>
-                <span class="benefits-text">已选择{{ scope.row.selectedBenefits.length }}权益</span>
+                <span class="benefits-text">已选择 <span class="title-colors">{{ scope.row.selectedBenefits.length }}</span> 权益</span>
               </el-tooltip>
               <span v-else class="benefits-text">未选择权益</span>
             </div>
@@ -129,14 +123,7 @@
 
         <el-table-column label="返点比例 (%)" >
           <template slot-scope="scope">
-            <el-input
-              v-if="isEditing"
-              v-model.number="scope.row.rebateRate"
-              size="mini"
-              type="number"
-              step="0.1"
-            />
-            <span v-else>{{ scope.row.rebateRate }}</span>
+            <span >{{ scope.row.rebateRate || '--' }}</span>
           </template>
         </el-table-column>
 
@@ -149,7 +136,7 @@
               </el-radio-group>
               <div v-if="scope.row.applyCustomerType === 1" style="margin-left: 10px;">
                 <span style="margin-right: 10px;">已选
-                  <span>{{ scope.row.selectedCustomerIds.length }}</span>个客户</span>
+                  <span class="title-colors">{{ scope.row.selectedCustomerIds.length }}</span>个客户</span>
                 <el-button type="text"
                            @click="openCustomerSelector(scope.row, scope.$index)">修改</el-button>
               </div>
@@ -167,7 +154,7 @@
                   </ul>
                 </template>
                 <span style="margin-right: 10px;">已选
-                  <span>{{ scope.row.selectedCustomerIds.length }}</span>个客户</span>
+                  <span class="title-colors">{{ scope.row.selectedCustomerIds.length }}</span>个客户</span>
               </el-tooltip>
 
             </div>
@@ -184,7 +171,6 @@
           @click="addCustomLevel"
           type="text"
           style="color: #F56C6C;"
-          :disabled="!canAddCustomLevel"
         >
           + 添加自定义等级
         </el-button>
@@ -198,6 +184,8 @@
         </el-button>
       </div>
     </div>
+
+
 
     <!-- 权益概览弹框 -->
     <BenefitsDialog
@@ -255,7 +243,8 @@ export default {
       queryParams: {
         current: 1,
         size: 999
-      }
+      },
+      totals: 0
     }
   },
   computed: {
@@ -267,7 +256,7 @@ export default {
     },
     // 是否可以添加自定义等级
     canAddCustomLevel() {
-      return this.maxCustomLevelNumber < 10 // 最多允许10个自定义等级
+      return this.maxCustomLevelNumber < 100 // 最多允许10个自定义等级
     },
     // 是否可以删除自定义等级
     canDeleteCustomLevel() {
@@ -284,7 +273,8 @@ export default {
       this.isLoading = true;
       memberLevelPage(this.queryParams).then(res=>{
         this.isLoading= false;
-        this.tableData = res.data.records
+        this.tableData = res.data.records;
+        this.totals = Number(res.data.total);
       }).catch(err=>{
         this.isLoading= false;
         const sss = {
@@ -297,7 +287,6 @@ export default {
           selectedBenefits: [],
           selectedCustomerIds: []
         };
-        console.log(2222233);
         this.tableData = [sss];
       })
     },
@@ -316,7 +305,10 @@ export default {
     cancelEdit() {
       this.isEditing = false
       // 恢复原始数据
-      this.tableData = JSON.parse(JSON.stringify(this.originalData))
+      // this.tableData = JSON.parse(JSON.stringify(this.originalData))
+      memberLevelPage(this.queryParams).then(res=>{
+        this.tableData = res.data.records;
+      })
     },
 
     saveEdit() {
@@ -325,6 +317,11 @@ export default {
         this.tableData.forEach(item=>{
           item.benefitIds = item.selectedBenefits.map(benefit=>benefit.id);
           item.customerIds = item.selectedCustomerIds;
+          // 如果适用客户 applyCustomerType = 0 时，customerIds = []
+          if(item.applyCustomerType === 0){
+            item.customerIds = [];
+            item.selectedCustomerIds = [];
+          }
         });
         addOrUpdate({
           memberLevelCommands:this.tableData
@@ -360,14 +357,20 @@ export default {
     // 删除自定义等级（只能删除最后一个）
     deleteCustomLevel() {
       const creatForm  =  this.tableData[this.tableData.length-1];
-      this.$confirm('此操作将永久删除该等级, 是否继续?', '提示', {
+      this.$confirm(`此操作将永久删除 ${creatForm.levelCode} 该等级, 是否继续?`, '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
+        if(!creatForm.id){
+          const idIndex = this.tableData.findIndex(item=>item.levelCode === creatForm.levelCode);
+          this.tableData.splice(idIndex,1);
+          this.$message.success(`已删除自定义等级 ${creatForm.levelCode}`);
+          return
+        }
         const idIndex = creatForm.id;
         memberLevelDelete(idIndex).then(res=>{
-          this.$message.success(`已删除自定义等级 LVX${creatForm.levelCode}`)
+          this.$message.success(`已删除自定义等级 ${creatForm.levelCode}`)
           this.getList();
         })
 
@@ -393,14 +396,6 @@ export default {
         this.$set(this.currentEditingRow, 'selectedBenefits', [...selectedBenefits])
       }
 
-      // 如果勾选权益中有返点金额时，要此权益配置下的对应等级的返点比例 回填到当前表格行的返点比例中
-      console.log(selectedBenefits, 'selectedBenefits');
-      if(selectedBenefits.length>0){
-        selectedBenefits.forEach((item)=>{
-          if(!item.rebateRate){}
-        })
-      }
-      return
       this.showBenefitsSelector = false;
       let isEditFlag = true;
       try {
@@ -445,7 +440,7 @@ export default {
         return
       }
 
-      const currentAmount = parseFloat(currentRow.monthAmountMax)
+      const currentAmount = parseFloat(currentRow.monthAmountMax);
 
       if (isNaN(currentAmount)) {
         return
@@ -458,7 +453,7 @@ export default {
           const upperAmount = parseFloat(upperRow.monthAmountMax)
           if (!isNaN(upperAmount) && currentAmount <= upperAmount) {
             // 当前值应该大于上面的值，如果不是，则调整当前值
-            currentRow.monthAmountMax = upperAmount + 0.1
+            currentRow.monthAmountMax = (upperAmount + 0.1).toFixed(2)
             this.$message.warning(`金额已自动调整为 ${currentRow.monthAmountMax}，确保大于上级金额`)
             break
           }
@@ -472,7 +467,7 @@ export default {
           const lowerAmount = parseFloat(lowerRow.monthAmountMax)
           if (!isNaN(lowerAmount) && currentAmount >= lowerAmount) {
             // 下面的值应该大于当前值，如果不是，则调整下面的值
-            lowerRow.monthAmountMax = currentAmount + 0.1
+            lowerRow.monthAmountMax = (currentAmount + 0.1).toFixed(2)
             this.$message.warning(`下级金额已自动调整为 ${lowerRow.monthAmountMax}`)
             // 递归验证下面的值
             this.validateAmount(i)
@@ -501,14 +496,14 @@ export default {
       } catch (err){
         isEditFlag = false;
       }
-      if(this.currentEditingRow.id && isEditFlag){
+      if(this.currentEditingRow.id && isEditFlag && this.currentEditingRow.applyCustomerType === 1){
         const params = {
           "customerIds": this.currentEditingRow.selectedCustomerIds,
           "levelId": this.currentEditingRow.id
         }
         memberLevelBindCustomer(params).then(res=>{
           this.$message.success('客户选择成功');
-          this.getList();
+          // this.getList();
           this.currentEditingRow = null;
           this.currentEditingIndex = -1;
         }).catch(err=>{
@@ -642,6 +637,14 @@ export default {
 }
 .rediobox{
   flex-direction: unset !important;
+}
+.tablepagebox{
+  text-align: right;
+}
+.title-colors{
+  color: #409EFF;
+  box-sizing: border-box;
+  border-bottom: 1px solid #409EFF;
 }
 </style>
 <style lang="scss">

@@ -79,9 +79,13 @@
       </el-form-item>
       <el-form-item label="Location">
         <el-select
-          v-model="queryParams.location" class="width100"
+          v-model="queryParams.location"
+          class="width100"
           placeholder="请选择"
-          clearable size="small" @change="handleQuery">
+          clearable
+          size="small"
+          @change="handleQuery"
+        >
           <el-option
             v-for="item in locationTypeOptions"
             :key="item.dictValue"
@@ -90,13 +94,13 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="1688链接"  v-if="isSeniorFlg">
+      <el-form-item label="1688链接" v-if="isSeniorFlg">
         <searchByImg
           ref="searchByImgRef"
           :input-value="queryParams.productUrl1688"
           @inputInfo="getInputInfo"
           @imgSrcHandle="getImgBySearch"
-          @clearImg = "clearImgHandle"
+          @clearImg="clearImgHandle"
           :placeholder="'请输入1688商品链接'"
           :is-clearable="true"
           :size="'small'"
@@ -217,7 +221,7 @@
           plain
           size="mini"
           v-hasPermi="['quotation:manage:add']"
-          @click="handleTableOperate('add','')"
+          @click="handleTableOperate('add', '')"
           >新增报价单</el-button
         >
         <el-button
@@ -260,7 +264,7 @@
           size="mini"
           v-hasPermi="['quotation:manage:tobs']"
           @click="handleButtonByType('5')"
-          >推送给BS确认</el-button
+          >BS确认</el-button
         >
         <el-button
           type="primary"
@@ -277,32 +281,40 @@
 <!--          @click="handleButtonByType('7')"-->
 <!--          >导入报价需求</el-button-->
 <!--        >-->
+
+        <RightToolbar class="rbarButton-box-icon ml8"  :showRefresh="false" :search="false"
+                      :columns="columns"
+                      :showColumnsType = "'transfer'"
+                      @rightBarChangeById="rightBarChangeById"
+        ></RightToolbar>
       </div>
       <!--切换表格区 -->
       <div class="tabsrelave">
-      <el-tabs v-model="queryParams.status" @tab-click="handleTabsClick">
-        <el-tab-pane
-          v-for="(item, index) in tabsMenus"
-          :key="index"
-          :label="item.label"
-          :name="item.name"
-        ></el-tab-pane>
-      </el-tabs>
-      <el-popover
-        v-if="isShowCgbz"
-        class="tabsrelave-box"
-        placement="top-start"
-        popper-class="poperbox"
-        trigger="hover"
-        @show="handleHoverPopver"
-      >
-        <template #default>
-          {{ popoverContent }}
-        </template>
-        <template #reference>
-          <el-button type="text" slot="reference"> {{ quotationList[0].cusCode + ': ' }}采购备注</el-button>
-        </template>
-      </el-popover>
+        <el-tabs v-model="queryParams.status" @tab-click="handleTabsClick">
+          <el-tab-pane
+            v-for="(item, index) in tabsMenus"
+            :key="index"
+            :label="item.label"
+            :name="item.name"
+          ></el-tab-pane>
+        </el-tabs>
+        <el-popover
+          v-if="isShowCgbz"
+          class="tabsrelave-box"
+          placement="top-start"
+          popper-class="poperbox"
+          trigger="hover"
+          @show="handleHoverPopver"
+        >
+          <template #default>
+            {{ popoverContent }}
+          </template>
+          <template #reference>
+            <el-button type="text" slot="reference">
+              {{ quotationList[0].cusCode + ": " }}采购备注</el-button
+            >
+          </template>
+        </el-popover>
       </div>
     </div>
     <el-table
@@ -329,6 +341,7 @@
         fixed="left"
         width="140"
         show-overflow-tooltip
+        :key="columns[1].key" v-if="columns[1].visible"
       >
         <template slot-scope="scope">
           <p class="text-overflow">{{ scope.row.quotationNo }}</p>
@@ -341,10 +354,11 @@
         prop="location"
         width="120"
         align="center"
+        :key="columns[2].key" v-if="columns[2].visible"
       >
-      <template slot-scope="scope">
-        {{scope.row.location === 'US'? '海外仓' : '国内直发'}}
-      </template>
+        <template slot-scope="scope">
+          {{ scope.row.location === "US" ? "海外仓" : "国内直发" }}
+        </template>
       </el-table-column>
       <el-table-column
         label="款式"
@@ -352,6 +366,7 @@
         prop="styleCode"
         width="140"
         show-overflow-tooltip
+        :key="columns[3].key" v-if="columns[3].visible"
       >
         <template slot-scope="scope">
           <editableCell
@@ -370,6 +385,7 @@
         align="center"
         width="140"
         prop="mainImgUrl"
+        :key="columns[4].key" v-if="columns[4].visible"
       >
         <template slot-scope="scope">
           <el-image
@@ -377,7 +393,7 @@
             :src="scope.row.mainImgUrl"
             :ref="'imgViewRef' + scope.$index"
             fit="fill"
-            referrerPolicy = "no-referrer"
+            referrerPolicy="no-referrer"
             :preview-src-list="[scope.row.mainImgUrl]"
           />
           <p class="pd0-mg0">
@@ -395,11 +411,14 @@
         align="center"
         width="160"
         prop="plateSku"
+        :key="columns[5].key" v-if="columns[5].visible"
       >
         <template slot-scope="scope">
           <!-- <p>{{ scope.row.plateSku }}</p> -->
           <el-link
-            type="primary" @click="handleOpenSkuUrl(scope.row.productUrlPlate)">
+            type="primary"
+            @click="handleOpenSkuUrl(scope.row.productUrlPlate)"
+          >
             {{ scope.row.plateSku }}
           </el-link>
           <!-- <el-link
@@ -415,6 +434,7 @@
         align="center"
         prop="productNameCn"
         width="160"
+        :key="columns[6].key" v-if="columns[6].visible"
       >
         <template slot-scope="scope">
           <editableCell
@@ -429,6 +449,7 @@
         prop="productNameEn"
         width="160"
         :show-overflow-tooltip="true"
+        :key="columns[7].key" v-if="columns[7].visible"
         ><template slot-scope="scope">
           <editableCell
             :inputValue="scope.row.productNameEn"
@@ -441,12 +462,14 @@
         align="center"
         prop="currency"
         show-overflow-tooltip
+        :key="columns[8].key" v-if="columns[8].visible"
       />
       <el-table-column
         label="产品属性/尺寸"
         align="center"
         prop="productAttr"
         width="140"
+        :key="columns[9].key" v-if="columns[9].visible"
       >
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.productAttr }}</p>
@@ -458,10 +481,11 @@
         align="center"
         prop="quantity"
         show-overflow-tooltip
+        :key="columns[10].key" v-if="columns[10].visible"
         >
         <template slot-scope="scope">
-          {{scope.row.quantity}}
-          {{scope.row.quantityUnit}}
+          {{ scope.row.quantity }}
+          {{ scope.row.quantityUnit }}
         </template>
       </el-table-column>
       <el-table-column
@@ -470,6 +494,7 @@
         prop="volume"
         width="140"
         show-overflow-tooltip
+        :key="columns[11].key" v-if="columns[11].visible"
       >
         <template slot-scope="scope">
           <p>{{ scope.row.volume }}</p>
@@ -486,6 +511,7 @@
         prop="weight"
         width="140"
         show-overflow-tooltip
+        :key="columns[12].key" v-if="columns[12].visible"
       >
         <template slot-scope="scope">
           <!-- <p>{{ scope.row.weight }}</p> -->
@@ -502,12 +528,21 @@
         align="center"
         prop="customizeFee"
         show-overflow-tooltip
-      />
+        :key="columns[13].key" v-if="columns[13].visible"
+      >
+        <template slot-scope="scope">
+          <editableCell
+            :inputValue="scope.row.customizeFee"
+            @hdBlur="handleTbRowsBlur($event, scope.row, 'customizeFee')"
+          ></editableCell>
+        </template>
+      </el-table-column>
       <el-table-column
         label="产品费"
         align="center"
         prop="productFee"
         width="110"
+        :key="columns[14].key" v-if="columns[14].visible"
       >
         <template slot-scope="scope">
           <editableCell
@@ -532,6 +567,7 @@
         align="center"
         prop="operateCost"
         width="110"
+        :key="columns[15].key" v-if="columns[15].visible"
       >
         <template slot-scope="scope">
           <editableCell
@@ -545,6 +581,7 @@
         align="center"
         prop="stepCost"
         width="110"
+        :key="columns[16].key" v-if="columns[16].visible"
       >
         <template slot-scope="scope">
           <editableCell
@@ -558,12 +595,14 @@
         align="center"
         prop="packingFee"
         show-overflow-tooltip
+        :key="columns[17].key" v-if="columns[17].visible"
       />
       <el-table-column
         label="打包方式"
         align="center"
         prop="packingMethodPicUrl"
         width="110"
+        :key="columns[18].key" v-if="columns[18].visible"
       >
         <template slot-scope="scope">
           <el-image
@@ -578,8 +617,12 @@
         align="center"
         prop="countryCode"
         show-overflow-tooltip
+        :key="columns[19].key" v-if="columns[19].visible"
       />
-      <el-table-column label="税费" align="center" prop="tax" width="180">
+      <el-table-column label="税费" align="center" prop="tax"
+                       width="180"
+                       :key="columns[20].key" v-if="columns[20].visible"
+      >
         <template slot-scope="scope">
           <editableCell
             :inputValue="scope.row.tax"
@@ -601,25 +644,42 @@
         width="160"
         prop="shippingChannel"
         show-overflow-tooltip
+        :key="columns[21].key" v-if="columns[21].visible"
       >
         <template slot-scope="scope">
           <span>{{ scope.row.shippingChannel }}</span>
           <span>( {{ scope.row.shippingTimeliness }} )</span>
         </template>
       </el-table-column>
-      <el-table-column
+      <!-- <el-table-column
         label="运费模板"
         align="center"
         width="160"
         prop="shipTplName"
         show-overflow-tooltip
       >
+      </el-table-column> -->
+      <el-table-column
+        label="运费模板"
+        align="center"
+        width="160"
+        prop="shipTplName"
+        show-overflow-tooltip
+        :key="columns[22].key" v-if="columns[22].visible"
+        :tooltip-options="{
+          placement: 'top',
+        }"
+      >
+        <template slot-scope="scope">
+          <span class="ship-template-text">{{ scope.row.shipTplName }}</span>
+        </template>
       </el-table-column>
       <el-table-column
         label="运费"
         align="center"
         prop="shippingFee"
         width="220"
+        :key="columns[23].key" v-if="columns[23].visible"
       >
         <template slot-scope="scope">
           <!-- <p>{{ scope.row.shippingFee }}</p> -->
@@ -647,24 +707,25 @@
         align="center"
         prop="totalFee"
         show-overflow-tooltip
+        :key="columns[24].key" v-if="columns[24].visible"
       />
       <el-table-column
         label="1688链接"
         align="center"
         prop="productUrl1688"
         width="160"
+        :key="columns[25].key" v-if="columns[25].visible"
       >
         <template slot-scope="scope">
           <el-link
-           v-if="scope.row.productUrl1688"
+            v-if="scope.row.productUrl1688"
             type="primary"
             :href="scope.row.productUrl1688"
             target="_blank"
-            >
-            1688链接
-            </el-link
           >
-          <span v-else>  -- </span>
+            1688链接
+          </el-link>
+          <span v-else> -- </span>
         </template>
       </el-table-column>
       <el-table-column
@@ -672,6 +733,7 @@
         align="center"
         prop="quotationBy"
         show-overflow-tooltip
+        :key="columns[26].key" v-if="columns[26].visible"
       />
       <el-table-column
         label="创建人/创建时间"
@@ -679,6 +741,7 @@
         prop="createBy"
         width="160"
         show-overflow-tooltip
+        :key="columns[27].key" v-if="columns[27].visible"
       >
         <template slot-scope="scope">
           <span>{{ scope.row.createBy }}</span
@@ -692,6 +755,7 @@
         prop="modifyBy"
         width="160"
         show-overflow-tooltip
+        :key="columns[28].key" v-if="columns[28].visible"
       >
         <template slot-scope="scope">
           <span>{{ scope.row.modifyBy }}</span
@@ -705,6 +769,15 @@
         prop="note"
         width="150"
         show-overflow-tooltip
+        :key="columns[29].key" v-if="columns[29].visible"
+      />
+      <el-table-column
+        label="内部备注"
+        align="center"
+        prop="internalNote"
+        width="150"
+        show-overflow-tooltip
+        :key="columns[30].key" v-if="columns[30].visible"
       />
 
       <el-table-column
@@ -844,14 +917,18 @@ import {
   getDayTime,
   getPackMethodImg
 } from "@/api/productLib/testindex";
-import { curry } from "lodash";
+
 export default {
   name: "Quotation",
   computed: {
     // 是否展示采购备注按钮
-    isShowCgbz(){
+    isShowCgbz() {
       let isflg = false;
-      if(this.quotationList.length > 0 && this.queryParams.cusCodes && this.queryParams.cusCodes.length === 1){
+      if (
+        this.quotationList.length > 0 &&
+        this.queryParams.cusCodes &&
+        this.queryParams.cusCodes.length === 1
+      ) {
         isflg = true;
       }
       return isflg;
@@ -939,14 +1016,15 @@ export default {
         "selection1",
         "operateCost",
         "stepCost",
-        "czlist"
+        "czlist",
+        'internalNote'
       ], // 合并单元格列
       mergeColumnsQuality: [
         "volume",
         "weight",
         "productFee",
         "customizeFee",
-        "packingFee",
+        "packingFee"
       ], // 数量之后的合并列
       quotationList: [], // 报价单列表
       modalImportUpdated: {
@@ -1003,6 +1081,39 @@ export default {
         "8%"
       ],
       locationTypeOptions:[],// location 海外仓/国内仓
+      columns:[
+        { key: 0, label: `报价编号`, visible: true },
+        { key: 1, label: `Location`, visible: true },
+        { key: 2, label: `款式`, visible: true },
+        { key: 3, label: `客户`, visible: true },
+        { key: 4, label: `产品图片`, visible: true },
+        { key: 5, label: `平台SKU`, visible: true },
+        { key: 6, label: `产品中文名`, visible: true },
+        { key: 7, label: `产品英文名`, visible: true },
+        { key: 8, label: `币种`, visible: true },
+        { key: 9, label: `产品属性/尺寸`, visible: true },
+        { key: 10, label: `数量`, visible: true },
+        { key: 11, label: `抛重/最终(kg)`, visible: true },
+        { key: 12, label: `重量/最终(kg)`, visible: true },
+        { key: 13, label: `定制费`, visible: true },
+        { key: 14, label: `产品费`, visible: true },
+        { key: 15, label: `操作费`, visible: true },
+        { key: 16, label: `续件费`, visible: true },
+        { key: 17, label: `打包费`, visible: true },
+        { key: 18, label: `打包方式`, visible: true },
+        { key: 19, label: `国家`, visible: true },
+        { key: 20, label: `税费`, visible: true },
+        { key: 21, label: `发货渠道`, visible: true },
+        { key: 22, label: `运费模板`, visible: true },
+        { key: 23, label: `运费`, visible: true },
+        { key: 24, label: `总费用`, visible: true },
+        { key: 25, label: `1688链接`, visible: true },
+        { key: 26, label: `报价员`, visible: true },
+        { key: 27, label: `创建人/创建时间`, visible: true },
+        { key: 28, label: `修改人/修改时间`, visible: true },
+        { key: 29, label: `报价备注`, visible: true },
+        { key: 30, label: `内部备注`, visible: true },
+      ], // 表头
     };
   },
   mounted() {
@@ -1019,6 +1130,35 @@ export default {
     this.getProAttribute();
     this.getShipMethodOptions();
     this.getDictData();
+    // 表格列的显隐控制根据缓存进行调整
+    let tableColumns = localStorage.getItem("fiexePriceColumns");
+    if (tableColumns) {
+      let columnsBylocal = JSON.parse(tableColumns);
+      const routName = this.$route.name;
+      if(columnsBylocal[routName]){
+        // 比对两个columns，解决新增列
+       for(let i = 0; i < this.columns.length; i++){
+         let obj = this.columns[i];
+         let isFlg = false;
+         for(let j = 0; j < columnsBylocal[routName].length; j++){
+           let ob2 = columnsBylocal[routName][j];
+           if(obj.key === ob2.key){
+             isFlg = true;
+             break;
+           }
+         }
+         if(!isFlg){
+           columnsBylocal[routName].push(obj);
+         }
+       }
+        this.columns = columnsBylocal[routName];
+        this.$nextTick(()=>{
+          this.resetPageHeight();
+        })
+      }
+
+    }
+
   },
   activated() {
     this.handleQuery();
@@ -1131,8 +1271,6 @@ export default {
         }
       }
 
-
-
       // 其他列不合并
       return {
         rowspan: 1,
@@ -1216,7 +1354,7 @@ export default {
       });
     },
     // 多张图片合成
-    getImgs(list, row, targetProperty = 'productUrlPlate') {
+    getImgs(list, row, targetProperty = "productUrlPlate") {
       let _this = this;
       if (list.length === 0) {
         row.imgLen = 0;
@@ -1230,7 +1368,7 @@ export default {
       list.forEach((url, index) => {
         const img = new Image();
         img.crossOrigin = "anonymous";
-        img.referrerPolicy = 'no-referrer';
+        img.referrerPolicy = "no-referrer";
         img.src = url;
         img.onload = async () => {
           images[index] = img;
@@ -1242,7 +1380,7 @@ export default {
         };
       });
     },
-    combineImages(images, row, targetProperty = 'productUrlPlate') {
+    combineImages(images, row, targetProperty = "productUrlPlate") {
       let _this = this;
       let len = images.length;
       if (len === 0) {
@@ -1268,10 +1406,10 @@ export default {
       // 🔥 关键修改：根据图片类型和数量动态调整最大尺寸
       let MAX_SIZE = 300; // 默认最大尺寸
 
-      if (targetProperty === 'productUrlPlate') {
+      if (targetProperty === "productUrlPlate") {
         // 产品主图固定高度45对应的尺寸
         MAX_SIZE = 200; // 产品主图较小
-      } else if (targetProperty === 'moreDetailUrlPlate') {
+      } else if (targetProperty === "moreDetailUrlPlate") {
         // moreDetail根据数量调整：数量大于4张时，增大尺寸
         if (len > 4) {
           MAX_SIZE = Math.min(400, 250 + (len - 4) * 30); // 数量越多，尺寸越大，最大400px
@@ -1293,7 +1431,7 @@ export default {
       // 计算画布大小
       canvas.width = imageSizeX * gridNum + (gridNum + 1) * gutterNum;
       canvas.height = imageSizeY * cpy + (cpy + 1) * gutterNum;
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       images.forEach((e, i) => {
@@ -1320,13 +1458,7 @@ export default {
         const imgCenterY = drawY + (imageSizeY - drawHeight) / 2;
 
         // 绘制图片，可能进行适当缩放
-        ctx.drawImage(
-          e,
-          imgCenterX,
-          imgCenterY,
-          drawWidth,
-          drawHeight
-        );
+        ctx.drawImage(e, imgCenterX, imgCenterY, drawWidth, drawHeight);
       });
 
       // 使用较低的质量导出，减小文件大小
@@ -1335,14 +1467,17 @@ export default {
       row[targetProperty] = combinedImageUrl;
 
       // 🔥 关键修改：根据图片类型设置不同的高度策略
-      if (targetProperty === 'productUrlPlate') {
+      if (targetProperty === "productUrlPlate") {
         // 产品主图固定高度45
         row.imgHeight = 45;
-      } else if (targetProperty === 'moreDetailUrlPlate') {
+      } else if (targetProperty === "moreDetailUrlPlate") {
         // moreDetail根据实际canvas高度和图片数量设置
         const baseHeight = 45;
         const extraHeight = len > 4 ? (len - 4) * 15 : 0; // 超过4张时每张额外增加15px
-        row.moreDetailImgHeight = Math.min(canvas.height, baseHeight + extraHeight);
+        row.moreDetailImgHeight = Math.min(
+          canvas.height,
+          baseHeight + extraHeight
+        );
       }
     },
     // 检查图片是否加载成功
@@ -1350,7 +1485,7 @@ export default {
       return new Promise((resolve, reject) => {
         const img = new Image();
         img.crossOrigin = "anonymous";
-        img.referrerPolicy = 'no-referrer';
+        img.referrerPolicy = "no-referrer";
         img.onload = () => resolve(url);
         img.onerror = () => resolve(false);
         img.src = url;
@@ -1428,7 +1563,7 @@ export default {
           let isFlg = this.checkRequiredFields(params2, [
             "current",
             "size",
-            "queryType",
+            "queryType"
           ]);
           let isEmtMultiple2 = true;
           if (this.multipleSelection.length > 0) {
@@ -1482,7 +1617,7 @@ export default {
             "current",
             "size",
             "queryType",
-            "status",
+            "status"
           ]);
           let isEmtMultiple3 = true;
           if (this.multipleSelection.length > 0) {
@@ -1507,11 +1642,11 @@ export default {
               this.bgLoading2 = true;
               outputForCusFile(params3).then(res => {
                 this.bgLoading2 = false;
-                Object.keys(res.data).forEach((itkey)=>{
-                  res.data[itkey].forEach((items => {
-                    items.styleCode = items.styleCode.replace(/;/g, '\n')
-                  }))
-                })
+                Object.keys(res.data).forEach(itkey => {
+                  res.data[itkey].forEach(items => {
+                    items.styleCode = items.styleCode.replace(/;/g, "\n");
+                  });
+                });
                 this.exportToPDF(res.data);
               });
             })
@@ -1559,7 +1694,7 @@ export default {
               delete params[key];
             }
           }
-          let excludeFields =  ["current", "size", "queryType", "status"];
+          let excludeFields = ["current", "size", "queryType", "status"];
           let result = this.checkRequiredFields(params, excludeFields);
           if (this.multipleSelection.length == 0 && !result) {
             this.$message.warning("请选择要推送BS的订单");
@@ -1611,12 +1746,12 @@ export default {
       }
     },
     // 平台SKU点击跳转
-    handleOpenSkuUrl(urlInfo){
-      if(urlInfo){
-        const urlList = urlInfo.split(';');
-        urlList.forEach((item)=>{
+    handleOpenSkuUrl(urlInfo) {
+      if (urlInfo) {
+        const urlList = urlInfo.split(";");
+        urlList.forEach(item => {
           window.open(item);
-        })
+        });
       }
     },
     // tabs切换
@@ -1684,6 +1819,7 @@ export default {
         "productFee",
         "operateCost",
         "stepCost",
+        "customizeFee"
       ];
       if (containkey.includes(key)) {
         const updatedRows = this.quotationList.filter(
@@ -1829,10 +1965,15 @@ export default {
 
     // 采购备注
     handleHoverPopver() {
-      if(!this.queryParams.cusCodes || this.queryParams.cusCodes.length === 0){
+      if (
+        !this.queryParams.cusCodes ||
+        this.queryParams.cusCodes.length === 0
+      ) {
         return;
       }
-      const items = this.merchantOptions.find(e=> e.cusCode === this.queryParams.cusCodes[0]);
+      const items = this.merchantOptions.find(
+        e => e.cusCode === this.queryParams.cusCodes[0]
+      );
       quotationPurchaseNoteById(items.id).then(res => {
         if (res.data) {
           this.popoverContent = res.data.purchaseNote;
@@ -1881,8 +2022,8 @@ export default {
         { title: "Quantity", dataKey: "quantity" },
         { title: "Product price", dataKey: "productPrice" },
 
-        { title: "Operation Fee", dataKey: "operateCost"},
-        { title: "Renewal Fee", dataKey: "stepCost"},
+        { title: "Operation Fee", dataKey: "operateCost" },
+        { title: "Renewal Fee", dataKey: "stepCost" },
 
         { title: "Packing method", dataKey: "packingMethod" },
         { title: "Packing fee", dataKey: "packingFee" },
@@ -1912,11 +2053,11 @@ export default {
           });
           listArr.push(obj);
         });
-        listArr.forEach((obj)=>{
-          if(obj.productAttr === '普货'){
-            obj.productAttr = 'Common';
+        listArr.forEach(obj => {
+          if (obj.productAttr === "普货") {
+            obj.productAttr = "Common";
           }
-        })
+        });
 
         for (let i = 0; i < listArr.length; i++) {
           let row = listArr[i];
@@ -1950,7 +2091,8 @@ export default {
               prevRow.productUrlPlate = arr2.join(",");
 
               // 合并 moreDetail 字段（如果内容为图片，去重合并）
-              let isImg = url => /\.(jpg|jpeg|png|gif|webp|svg|bmp|ico)(\?.*)?$/i.test(url);
+              let isImg = url =>
+                /\.(jpg|jpeg|png|gif|webp|svg|bmp|ico)(\?.*)?$/i.test(url);
               let prevDetailList = prevRow.moreDetail
                 ? prevRow.moreDetail.split(";")
                 : [];
@@ -1958,7 +2100,9 @@ export default {
                 ? row.moreDetail.split(";")
                 : [];
               // 判断是否都是图片
-              let allImg = prevDetailList.concat(rowDetailList).every(url => isImg(url));
+              let allImg = prevDetailList
+                .concat(rowDetailList)
+                .every(url => isImg(url));
               if (allImg) {
                 let merged = rowDetailList.concat(prevDetailList);
                 let unique = merged.filter(
@@ -1967,7 +2111,6 @@ export default {
                 row.moreDetail = unique.join(",");
                 prevRow.moreDetail = unique.join(",");
               }
-
             }
           }
         }
@@ -1976,16 +2119,21 @@ export default {
           let singleRow = listArr[0];
           if (singleRow.moreDetail) {
             // 判断 moreDetail 是否为图片URL格式
-            const isImageUrl = /\.(jpg|jpeg|png|gif|webp|svg|bmp|ico)(\?.*)?$/i.test(singleRow.moreDetail);
+            const isImageUrl =
+              /\.(jpg|jpeg|png|gif|webp|svg|bmp|ico)(\?.*)?$/i.test(
+                singleRow.moreDetail
+              );
             if (isImageUrl) {
               // 如果是图片，检查是否包含多个图片（用;分隔）
-              if (singleRow.moreDetail.includes(';')) {
+              if (singleRow.moreDetail.includes(";")) {
                 // 多个图片用;分隔，需要处理成数组格式
-                let moreDetailList = singleRow.moreDetail.split(';');
+                let moreDetailList = singleRow.moreDetail.split(";");
                 // 过滤空值
-                moreDetailList = moreDetailList.filter(url => url && url.trim() !== '');
+                moreDetailList = moreDetailList.filter(
+                  url => url && url.trim() !== ""
+                );
                 // 重新组合，保持;分隔符
-                singleRow.moreDetail = moreDetailList.join(',');
+                singleRow.moreDetail = moreDetailList.join(",");
               }
             }
           }
@@ -2034,7 +2182,10 @@ export default {
           // 处理 moreDetail 图片（如果存在且为图片格式）
           if (e.moreDetail) {
             // 判断 moreDetail 是否为图片URL格式
-            const isImageUrl = /\.(jpg|jpeg|png|gif|webp|svg|bmp|ico)(\?.*)?$/i.test(e.moreDetail);
+            const isImageUrl =
+              /\.(jpg|jpeg|png|gif|webp|svg|bmp|ico)(\?.*)?$/i.test(
+                e.moreDetail
+              );
             if (isImageUrl) {
               let moreDetailList = e.moreDetail.split(",");
               for (let i = 0; i < moreDetailList.length; i++) {
@@ -2045,7 +2196,9 @@ export default {
                 const containsAny = proxyList.some(item => url.includes(item));
                 if (url.indexOf("?") === -1) {
                   if (containsAny) {
-                    moreDetailList[i] = url ? url + "?width=300&height=300" : "";
+                    moreDetailList[i] = url
+                      ? url + "?width=300&height=300"
+                      : "";
                   } else {
                     moreDetailList[i] = url
                       ? url + "?x-oss-process=image/resize,m_pad,w_300,h_300"
@@ -2059,7 +2212,7 @@ export default {
                   } else {
                     moreDetailList[i] = url
                       ? url.split("?")[0] +
-                      "?x-oss-process=image/resize,m_pad,w_300,h_300"
+                        "?x-oss-process=image/resize,m_pad,w_300,h_300"
                       : "";
                   }
                 }
@@ -2070,8 +2223,10 @@ export default {
               const validMoreDetailUrls = await Promise.all(
                 moreDetailList2.map(url => _this.checkImage(url))
               );
-              const validMoreDetailList = validMoreDetailUrls.filter(item => item);
-              await _this.getImgs(validMoreDetailList, e, 'moreDetail');
+              const validMoreDetailList = validMoreDetailUrls.filter(
+                item => item
+              );
+              await _this.getImgs(validMoreDetailList, e, "moreDetail");
             }
           }
           // 返回处理后的对象
@@ -2333,12 +2488,24 @@ export default {
           // 🔥 关键修改：考虑文字内容的实际高度
           // 计算每个文字字段的实际高度
           Object.keys(row).forEach(key => {
-            if (!['productUrlPlate', 'moreDetail', 'packingMethod', 'mainImgUrl', 'mergnum', 'imgLen', 'imgHeight', 'moreDetailImgHeight'].includes(key)) {
-              const textContent = row[key] || '';
-              if (textContent && typeof textContent === 'string') {
+            if (
+              ![
+                "productUrlPlate",
+                "moreDetail",
+                "packingMethod",
+                "mainImgUrl",
+                "mergnum",
+                "imgLen",
+                "imgHeight",
+                "moreDetailImgHeight"
+              ].includes(key)
+            ) {
+              const textContent = row[key] || "";
+              if (textContent && typeof textContent === "string") {
                 // 估算文字行数（假设每行约20个字符）
                 const estimatedLines = Math.ceil(textContent.length / 20);
-                const textHeight = estimatedLines * defaultCellHeight * lineHeight;
+                const textHeight =
+                  estimatedLines * defaultCellHeight * lineHeight;
                 maxHeight = Math.max(maxHeight, textHeight);
               }
             }
@@ -2368,12 +2535,14 @@ export default {
         allColumns.forEach((col, colIndex) => {
           if (mergeColumns.includes(col)) {
             if (rowIndex === mergeGroup.startRow) {
-
               if (col === "productUrlPlate" && row[col]) {
                 // 🔥 产品图片 - 固定高度45，根据实际行高计算垂直居中
                 const imgHeight = 45; // 固定高度
-                const marginTop = Math.max(0, (actualRowHeight - imgHeight) / 2);
-                console.log(imgHeight, '主图高度');
+                const marginTop = Math.max(
+                  0,
+                  (actualRowHeight - imgHeight) / 2
+                );
+                console.log(imgHeight, "主图高度");
                 newRow.push({
                   image: row[col],
                   rowSpan: mergeGroup.span,
@@ -2382,11 +2551,13 @@ export default {
                   style: "tableCell",
                   marginTop: marginTop
                 });
-
               } else if (col === "packingMethod" && row[col]) {
                 // 包装方法图片 - 垂直居中
                 const packingImgHeight = 20;
-                const marginTop = Math.max(0, (actualRowHeight - packingImgHeight) / 2);
+                const marginTop = Math.max(
+                  0,
+                  (actualRowHeight - packingImgHeight) / 2
+                );
 
                 newRow.push({
                   image: dbfsImg[row[col].toUpperCase()],
@@ -2396,12 +2567,14 @@ export default {
                   style: "tableCell",
                   marginTop: marginTop
                 });
-
               } else if (col === "moreDetail" && row[col]) {
                 // 🔥 moreDetail图片 - 使用动态计算的高度，垂直居中
                 const moreDetailHeight = row.moreDetailImgHeight || 45;
-                const marginTop = Math.max(0, (actualRowHeight - moreDetailHeight) / 2);
-                console.log(moreDetailHeight, '详情图高度');
+                const marginTop = Math.max(
+                  0,
+                  (actualRowHeight - moreDetailHeight) / 2
+                );
+                console.log(moreDetailHeight, "详情图高度");
                 newRow.push({
                   image: row[col],
                   rowSpan: mergeGroup.span,
@@ -2410,19 +2583,25 @@ export default {
                   style: "tableCell",
                   marginTop: marginTop
                 });
-
               } else {
                 // 🔥 文本内容 - 根据实际文字高度和行高垂直居中
-                const textContent = row[col] || '';
+                const textContent = row[col] || "";
                 let textHeight = defaultCellHeight;
 
                 // 如果文字较长，计算实际需要的高度
-                if (textContent && typeof textContent === 'string' && textContent.length > 20) {
+                if (
+                  textContent &&
+                  typeof textContent === "string" &&
+                  textContent.length > 20
+                ) {
                   const estimatedLines = Math.ceil(textContent.length / 20);
                   textHeight = estimatedLines * defaultCellHeight * lineHeight;
                 }
 
-                const marginTop = Math.max(0, (actualRowHeight - textHeight) / 2);
+                const marginTop = Math.max(
+                  0,
+                  (actualRowHeight - textHeight) / 2
+                );
 
                 newRow.push({
                   text: textContent,
@@ -2437,12 +2616,24 @@ export default {
             }
           } else {
             // 🔥🔥 关键修改：非合并列根据合并行高度与最大高度关系决定marginTop
-            if (!["mainImgUrl", "mergnum", "imgLen", "imgHeight", "moreDetailImgHeight"].includes(col)) {
-              const textContent = row[col] || '';
+            if (
+              ![
+                "mainImgUrl",
+                "mergnum",
+                "imgLen",
+                "imgHeight",
+                "moreDetailImgHeight"
+              ].includes(col)
+            ) {
+              const textContent = row[col] || "";
               let textHeight = defaultCellHeight;
 
               // 如果文字较长，计算实际需要的高度
-              if (textContent && typeof textContent === 'string' && textContent.length > 20) {
+              if (
+                textContent &&
+                typeof textContent === "string" &&
+                textContent.length > 20
+              ) {
                 const estimatedLines = Math.ceil(textContent.length / 20);
                 textHeight = estimatedLines * defaultCellHeight * lineHeight;
               }
@@ -2457,12 +2648,16 @@ export default {
                 // 不合并的行平分最大高度，并基于平分后的高度设置marginTop
                 const averageHeight = actualRowHeight / mergeGroup.span;
                 marginTop = Math.max(0, (averageHeight - textHeight) / 2);
-                console.log(`合并行高度${mergedRowTotalHeight} ≤ 最大高度${actualRowHeight}，平分高度${averageHeight}，marginTop=${marginTop}`);
+                console.log(
+                  `合并行高度${mergedRowTotalHeight} ≤ 最大高度${actualRowHeight}，平分高度${averageHeight}，marginTop=${marginTop}`
+                );
               } else {
                 // 情况2：合并行高度 > 最大高度
                 // 不合并的行不设置marginTop，保持默认位置
                 marginTop = 0;
-                console.log(`合并行高度${mergedRowTotalHeight} > 最大高度${actualRowHeight}，不设置marginTop`);
+                console.log(
+                  `合并行高度${mergedRowTotalHeight} > 最大高度${actualRowHeight}，不设置marginTop`
+                );
               }
 
               newRow.push({
@@ -2492,10 +2687,15 @@ export default {
     },
     // 获取location字典
     getDictData() {
-      this.getDicts('location_type').then(res=>{
+      this.getDicts("location_type").then(res => {
         this.locationTypeOptions = res.data;
       });
     },
+    rightBarChangeById(){
+      this.$nextTick(()=>{
+        this.$refs.table.doLayout()
+      })
+    }
   }
 };
 </script>
@@ -2516,19 +2716,26 @@ export default {
     margin: 0 !important;
   }
 }
-.tabsrelave{
+.tabsrelave {
   position: relative;
 }
-.tabsrelave-box{
+.tabsrelave-box {
   display: inline-block;
   position: absolute;
   right: 10px;
   top: 0;
   z-index: 999;
 }
-.text-overflow{
+.text-overflow {
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
+}
+.ship-template-text {
+  display: inline-block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

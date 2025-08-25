@@ -119,9 +119,18 @@ export default {
     // 远程搜索方法
     remoteSearch(query) {
       if (query !== '') {
-        this.customerOptions = this.allCustomers.filter(customer => {
+
+        let arrsobj = [];
+        arrsobj = this.allCustomers.filter(customer => {
           return customer.cusCode.toLowerCase().includes(query.toLowerCase())
         })
+
+        this.selectedCustomerIds.forEach(item=>{
+          const obj = this.allCustomers.find(customer => customer.id === item);
+          arrsobj.push(obj);
+        })
+        this.customerOptions = arrsobj;
+
       } else {
         this.customerOptions = this.allCustomers;
       }
