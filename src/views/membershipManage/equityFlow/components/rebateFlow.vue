@@ -538,7 +538,7 @@
                 :show-overflow-tooltip="true"
               >
                 <template slot-scope="{ row }">
-                  {{ getStatusText(row.status) }}
+                  {{ getPointStatusText(row.status) }}
                 </template>
               </el-table-column>
               <el-table-column
@@ -810,6 +810,12 @@ export default {
         2: { text: "部分发放", color: "#E6A23C" },
         3: { text: "已完成", color: "#67C23A" },
         4: { text: "已取消", color: "#909399" }
+      },
+      pointStatusConfig: {
+        0: { text: "未发放", color: "#F56C6C" },
+        1: { text: "已发放", color: "#67C23A" },
+        3: { text: "已过期", color: "#909399" },
+        2: { text: "发放失败", color: "#F56C6C"}
       }
     };
   },
@@ -1056,6 +1062,11 @@ export default {
     getStatusText(status) {
       return this.statusConfig[status]?.text || "未知状态";
     },
+    // 获取返点状态文本
+    getPointStatusText(status) {
+      return this.pointStatusConfig[status]?.text || "未知状态";
+    },
+   
     // 获取状态样式
     getStatusStyle(status) {
       return {
