@@ -994,6 +994,9 @@ export default {
     // 重置
     resetQuery() {
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
+      this.queryParams.cusIds ='';
+      this.queryParams.performanceDateFrom ='';
+      this.queryParams.performanceDateTo ='';
       this.handleQuery();
       this.storeOptions = [];
       this.getStoreOptions();
