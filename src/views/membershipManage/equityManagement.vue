@@ -89,7 +89,7 @@
 
     <!-- 金额返现弹框 -->
     <el-dialog
-      title="金额返点"
+      title="返点积分"
       :visible.sync="cashRebateDialogVisible"
       width="600px"
       @close="resetCashRebateForm"
