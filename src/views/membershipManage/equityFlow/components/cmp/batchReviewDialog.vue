@@ -18,7 +18,7 @@
           <span class="label">返点总积分:</span>
           <span class="value highlight">{{ totalAmount }}</span>
         </div>
-        <div class="info-item" v-show="detailData.id">
+        <div class="info-item" v-show="reviewType === 'single'">
           <span class="label">返点详情:</span>
           <div v-show="detailData.firstPointItemId">
             <span class="value1 highlight">{{detailData.firstPointTime}} </span> 返 <span class="value1 highlight">{{detailData.firstPoint}}</span>
