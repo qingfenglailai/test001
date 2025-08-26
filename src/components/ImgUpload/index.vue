@@ -47,7 +47,7 @@
       :key="index"
       class="el-upload--picture-card"
     >
-      <img class="thumb" :src="file.url" alt="" />
+      <img class="thumb" :src="file.url" :referrerpolicy="referrerpolicy" alt="" />
       <div class="actions" v-if="!disabled">
         <i title="设为首图"  v-if="isSetFirst"
            @click="handleSetFirstImg(file, innerFileList)"
@@ -69,6 +69,7 @@
     >
       <img
         :src="previewUrl"
+        :referrerpolicy="referrerpolicy"
         style="display: block; max-width: 100%; margin: 0 auto"
       />
     </el-dialog>
@@ -117,6 +118,10 @@ export default {
     isSetFirst:{
       type: Boolean,
       default: false
+    },
+    referrerpolicy:{
+      type: String,
+      default: "no-referrer"
     }
   },
   computed: {
