@@ -9,7 +9,7 @@
       <el-form :model="formData" :rules="rules" ref="form" label-width="200px">
         <el-row :gutter="20">
           <el-col :span="12">
-            <el-form-item label="salesperson" prop="salesperson1">
+            <el-form-item label="BD" prop="salesperson1">
               <el-select v-model="formData.salesperson1" placeholder="请选择销售人员姓名" class="width100" @change="handleSaleChange">
                 <el-option
                   v-for="item in salespersonOptions"
@@ -128,7 +128,7 @@
           <div class="contact-row">
             <div class="contact-info-top">
                           <span class="contact-item-top">
-                            <span class="label">Salesperson:</span>
+                            <span class="label">BD:</span>
                             <span class="value">{{ formData.salesperson }}</span>
                           </span>
               <span class="contact-item-top">
@@ -348,7 +348,7 @@
                 <div class="contact-item">
                   <span class="contact-icon contact-icon1"></span>
                   <div class="contact-details">
-                    <div class="contact-label">Salesperson:</div>
+                    <div class="contact-label">BD:</div>
                     <div class="contact-value">{{ formData.salesperson }}</div>
                   </div>
                 </div>
@@ -1912,17 +1912,45 @@ export default {
         // 等待一小段时间确保DOM完全更新
         await new Promise(resolve => setTimeout(resolve, 100))
 
+        // 强制重新计算布局
+        pdfContent.style.display = 'block'
+        pdfContent.style.visibility = 'visible'
+
+        // 等待浏览器重新计算布局
+        await new Promise(resolve => setTimeout(resolve, 50))
+
         // 获取容器的实际高度，用于设置PDF页面高度
-        const containerHeight = pdfContent.scrollHeight
+        // 使用多种方法确保获取准确的内容高度
+        const scrollHeight = pdfContent.scrollHeight
+        const offsetHeight = pdfContent.offsetHeight
+        const clientHeight = pdfContent.clientHeight
+
+        // 获取所有子元素的边界框来计算真实内容高度
+        const rect = pdfContent.getBoundingClientRect()
+        const children = pdfContent.querySelectorAll('*')
+        let maxBottom = 0
+
+        children.forEach(child => {
+          const childRect = child.getBoundingClientRect()
+          const relativeBottom = childRect.bottom - rect.top
+          maxBottom = Math.max(maxBottom, relativeBottom)
+        })
+
+        // 选择最大的高度值
+        const containerHeight = Math.max(scrollHeight, offsetHeight, clientHeight, maxBottom)
         const containerWidth = pdfContent.offsetWidth
         const hostUrl = window.location.origin;
 
-        console.log(`📏 容器尺寸: ${containerWidth}px × ${containerHeight}px`)
+        // 添加一些额外的高度缓冲，避免内容被截断
+        const heightBuffer = 5 // 30px缓冲，确保底部不被截断
+        const adjustedHeight = containerHeight + heightBuffer
+
+        console.log(`📏 容器尺寸: ${containerWidth}px × ${containerHeight}px (调整后: ${adjustedHeight}px)`)
 
         // 计算A4纸张比例的高度（以210mm宽度为基准）
         const a4WidthMm = 210
         const pixelToMm = a4WidthMm / containerWidth
-        const pdfHeightMm = containerHeight * pixelToMm
+        const pdfHeightMm = adjustedHeight * pixelToMm
 
         console.log(`📄 PDF尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(2)}mm`)
 
@@ -1941,10 +1969,25 @@ export default {
           style: `
             @page {
               size: ${a4WidthMm}mm ${pdfHeightMm.toFixed(2)}mm;
-              margin: 0;
+              margin: 0 !important;
+              padding: 0 !important;
               -webkit-print-color-adjust: exact;
               color-adjust: exact;
               print-color-adjust: exact;
+            }
+
+            /* 重置浏览器默认的打印样式 */
+            html, body {
+              margin: 0 !important;
+              padding: 0 !important;
+              width: 100% !important;
+              height: 100% !important;
+            }
+
+            /* 确保打印内容完全填充页面 */
+            body > div {
+              margin: 0 !important;
+              padding: 0 !important;
             }
 
             /* 强制显示所有背景图片 */
@@ -1959,12 +2002,16 @@ export default {
               width: ${a4WidthMm}mm !important;
               min-width: ${a4WidthMm}mm !important;
               max-width: ${a4WidthMm}mm !important;
+              height: ${pdfHeightMm.toFixed(2)}mm !important;
               background: white !important;
               font-family: 'Arial', sans-serif !important;
-              position: relative !important;
+              position: absolute !important;
+              top: 0 !important;
+              left: 0 !important;
               margin: 0 !important;
               padding: 0 !important;
               box-sizing: border-box !important;
+              overflow: visible !important;
 
               /* 全局高清晰度渲染设置 */
               -webkit-font-smoothing: antialiased !important;
@@ -2017,7 +2064,7 @@ export default {
             .pdf-content .contact-info-top {
               display: flex !important;
               justify-content: space-between !important;
-              width: 75% !important;
+              width: 70% !important;
             }
 
             .pdf-content .contact-item-top {
@@ -2958,6 +3005,7 @@ export default {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  overflow: visible; // 确保内容完全显示
 
   // 全局高清晰度渲染设置
   -webkit-font-smoothing: antialiased;
@@ -3004,7 +3052,7 @@ export default {
       .contact-info-top {
         display: flex;
         justify-content: space-between;
-        width: 75%;
+        width: 70%;
         .contact-item-top {
           font-size: 12px; // 根据设计图调整字体大小
           color: #666;
