@@ -99,15 +99,20 @@
   </span>
   </el-dialog>
 
+<!--  导出新版pdf-->
+  <ExcelToPdfTool></ExcelToPdfTool>
+
 </div>
 </template>
 <script>
 import {getCountryPartition} from "@/api/product/country";
 import excelTo1688 from "@/components/FrontTools/excelFiles/excelTo1688.vue";
+import ExcelToPdfTool
+  from "@/components/FrontTools/excelFiles/ExcelToPdfTool.vue";
 const ExcelJS = require('exceljs');
 export default {
   name: "index",
-  components:{excelTo1688},
+  components:{excelTo1688, ExcelToPdfTool},
   data(){
     return{
       loading: false,

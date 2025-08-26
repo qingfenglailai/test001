@@ -116,3 +116,12 @@ export function saveCustomerProfit(data) {
     data
   })
 }
+
+// 设置店铺主账户
+export function masterAccountSet(data) {
+  return request({
+    url: '/admin/store/masterAccountSet',
+    method: 'post',
+    data
+  })
+}

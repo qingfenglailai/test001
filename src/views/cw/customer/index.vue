@@ -1266,6 +1266,16 @@
             </template>
           </el-table-column>
           <el-table-column
+            label="账单主账户"
+            align="center"
+            prop="masterAccount"
+            width="180"
+          >
+            <template slot-scope="scope">
+              <el-checkbox v-model="scope.row.masterAccount" @change="handleChangeIsMain($event, scope.row)"></el-checkbox>
+            </template>
+          </el-table-column>
+          <el-table-column
             label="操作"
             width="120">
             <template slot-scope="scope">
@@ -1330,7 +1340,8 @@ import {
   cancelBindMerchant,
   getBelong,
   getCodeNameByShopId,
-  bindJuShop
+  bindJuShop,
+  masterAccountSet
 } from "@/api/cw/customer.js";
 import {
   exchangeRateList,
@@ -2137,7 +2148,24 @@ export default {
         this.$message ? this.$message.error('复制失败！') : alert('复制失败！');
       }
       document.body.removeChild(input);
+    },
+    // 设置客户主账单
+    handleChangeIsMain(flg, row){
+      this.storeList.forEach(items=>{
+        this.$set(items,'masterAccount',false)
+      })
+      row.masterAccount = true;
+      if(row.id){
+        masterAccountSet({
+          id: row.id,
+          masterAccount: true
+        }).then(res=>{
+            this.$message.success('设置成功');
+        })
+      }
+
     }
+
   }
 };
 </script>
