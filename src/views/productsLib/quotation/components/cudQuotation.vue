@@ -652,6 +652,22 @@
                 </el-input>
               </el-form-item>
             </el-col>
+            <!-- 定制费 -->
+            <el-col :span="24">
+              <el-form-item label="定制费" class="cpbox-flex-grid">
+                <el-input
+                  v-model="formData.customizeFee"
+                  size="small"
+                  type="number"
+                  placeholder="请输入定制费"
+                  clearable
+                  title=""
+                  class="edpwidth"
+                  :readonly="isDisabled"
+                >
+                </el-input>
+              </el-form-item>
+            </el-col>
             <!--操作费-->
             <el-col :span="24" v-if="formData.location !== 'CN'">
               <el-form-item label="操作费" prop="operateCost">
@@ -897,6 +913,19 @@
                 ></el-input>
               </el-form-item>
             </el-col>
+            <el-col :span="24">
+              <el-form-item label="内部备注">
+                <el-input
+                  v-model="formData.internalNote"
+                  type="textarea"
+                  :rows="5"
+                  class="edpwidth"
+                  placeholder="请输入内部备注"
+                  :readonly="isDisabled"
+                  clearable
+                ></el-input>
+              </el-form-item>
+            </el-col>
           </el-row>
         </div>
       </el-form>
@@ -958,7 +987,7 @@ import {
 import { listDistinctCode } from "@/api/system/customer";
 import channelSelector from "@/views/productsLib/quotation/components/ChannelSelector.vue";
 export default {
-  name: "cudQuotation",
+  name: "CudQuotation",
   components: { imgUpload, channelSelector, imgUpload2 },
   data() {
     return {
@@ -1028,6 +1057,7 @@ export default {
           {qus: 1, cost: ''}
         ], // 报价产品费
         packingFee: "", // 报价打包费
+        customizeFee: 0, // 报价定制费
         operateCost: "", // 报价操作费
         stepCosts: [
           {qus: 1, cost: ''}
@@ -1036,6 +1066,7 @@ export default {
         countryCode: [], // 报价国家
         bjyf: [], // 报价运费
         note: "", //报价备注
+        internalNote: "", //采购备注
         exchangeRate: "", // 汇率
         exchangeRMBRate:'', // 人民币汇率
       },
@@ -1408,11 +1439,29 @@ export default {
     },
 
     // Location 切换
-    handleChangeLocation(val) {
+    async handleChangeLocation(val) {
       if(val === "US"){
         this.calcStepCost();
-        this.handleCalcShippingFee();
       }
+      // 切换location 重新计算重量/ 抛重 附加中
+      if(this.formData.packageWeight){
+       await getFinallCecal({
+          location: this.formData.location,
+          weight: this.formData.packageWeight,
+        }).then(res=>{
+          this.formData['packageFinalWeight'] = res.data || 0;
+        })
+      }
+      if(this.formData.volumeWeight){
+       await getFinallCecal({
+          location: this.formData.location,
+          weight: this.formData.volumeWeight,
+        }).then(res=>{
+          this.formData['volumeFinalWeight'] = res.data || 0;
+        })
+      }
+      this.handleCalcShippingFee();
+
       // if (val === "CN") {
       //   this.formData.operateCost = "";
       //   // 国内默认初始化
@@ -1440,12 +1489,13 @@ export default {
           !isDetail && (this.formData.busUserId = "");
           // this.businessOptions = res.data.businessMans;
           // 修改后默认自动填充第一个
-          if(res.data.businessMans.length > 0){
+          this.filled = res.data.filled; // 已成交未成交
+          if(res.data.businessMans.length > 0 && res.data.filled){
             !isDetail && (this.formData.busUserId = res.data.businessMans[0].userId);
+          }else {
+            !isDetail && (this.formData.busUserId = '');
           }
 
-
-          this.filled = res.data.filled; // 已成交未成交
           this.formData.currency = res.data.currency; // 客户默认币种
           this.formData.exchangeRate = res.data.exchangeRate; // 客户初始汇率
           this.formData.exchangeRMBRate = res.data.exchangeRMBRate; // RMB 对其他币种汇率
@@ -1803,8 +1853,8 @@ export default {
                      if(batch.quantity === item.qty){
                        batch.declaredPrice = item.price;
                        if(this.formData.exchangeRate){
-                         // 处理税费 税费=对应数量的申报价*税率/汇率(不用除100)
-                         batch.tax = ((batch.declaredPrice * (objB.taxRate / 100)) / this.formData.exchangeRate).myToFixed(2)
+                         // 处理税费 税费=对应数量的申报价*税率/汇率(不用除100) 是否需要税费，否直接置为0
+                         batch.tax = this.formData.taxesRequired? ((batch.declaredPrice * (objB.taxRate / 100)) / this.formData.exchangeRate).myToFixed(2) : 0;
                          // //运费 = 对应数量的商品的运费模板预估运费*（1+运费利润率 %）/汇率
                          // batch.shippingFee = ((batch.shippingFee * (1 + this.formData.shippingFeeProfitRate / 100)) / this.formData.exchangeRate).myToFixed(2);
                          // // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费
@@ -1849,11 +1899,11 @@ export default {
             batch.shippingFeeOriginal = (shippingFeeOriginal * 1).myToFixed(2);
             batch.shippingChannel = row.shippingChannel;
             batch.shippingFee = 0;
-            // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费
+            // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费
             // 获取当前数量下的产品费， 续件费
              const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
              const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
-             const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+             const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
             batch.totalFee = totalFinallNum.myToFixed(2);
           })
           console.log('当前模板不可达');
@@ -1883,11 +1933,11 @@ export default {
             //运费 = 对应数量的商品的运费模板预估运费*（1 + 运费利润率 %）/ 汇率
             batch.shippingFee = (((result[batch.quantity].fee * 1) * (1 + Number(this.formData.shippingFeeProfitRate) / 100)) / (result[batch.quantity].exchangeRate)).myToFixed(2);
 
-            // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费
+            // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费
             // 获取当前数量下的产品费， 续件费
             const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
             const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
-            const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+            const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
             batch.totalFee = totalFinallNum.myToFixed(2);
 
           })
@@ -1941,11 +1991,11 @@ export default {
                   //运费 = 对应数量的商品的运费模板预估运费*（1 + 运费利润率 %）/ 汇率
                   batch.shippingFee = (((qutObj[batch.quantity].fee * 1) * (1 + Number(this.formData.shippingFeeProfitRate) / 100)) / (qutObj[batch.quantity].exchangeRate)).myToFixed(2);
 
-                  // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费
+                  // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费
                   // 获取当前数量下的产品费， 续件费
                   const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
                   const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
-                  const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+                  const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
                   batch.totalFee = totalFinallNum.myToFixed(2);
 
                 })

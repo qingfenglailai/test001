@@ -21,7 +21,7 @@
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
-          <el-image :src="row.platformImage" class="img"></el-image>
+          <el-image :src="row.platformImage" referrerpolicy="no-referrer" class="img"></el-image>
         </template>
       </el-table-column>
       <el-table-column
@@ -52,6 +52,7 @@
           <el-image
             :src="row.localImage"
             class="img"
+            referrerpolicy="no-referrer"
             v-if="row.localImage"
           ></el-image>
         </template>
