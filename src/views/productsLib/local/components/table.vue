@@ -48,6 +48,7 @@
               class="product-img"
               :src="row.image"
               fit="cover"
+              referrerpolicy="no-referrer"
               :preview-src-list="[row.image]"
               v-if="column.prop === 'image'"
             >
