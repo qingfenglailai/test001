@@ -634,12 +634,12 @@
           <el-table-column
             label="余额扣款"
             align="center"
-            prop="yekk"
+            prop="balanceConsumed"
             width="130"
           >
             <template slot-scope="{ row }">
-              <span :class="isArrowColor(row.yekk)">{{
-                  formatAmount(row.yekk, 'isSelfPoint')
+              <span :class="isArrowColor(row.balanceConsumed)">{{
+                  formatAmount(row.balanceConsumed, 'isSelfPoint')
               }}</span>
             </template>
           </el-table-column>
@@ -658,12 +658,12 @@
           <el-table-column
             label="返点积分"
             align="center"
-            prop="rebateAmount"
+            prop="pointRebate"
             width="110"
           >
             <template slot-scope="{ row }">
-              <span :class="isArrowColor(row.rebateAmount)"
-              >{{ row.rebateAmount }}</span>
+              <span :class="isArrowColor(row.pointRebate)"
+              >{{ row.pointRebate }}</span>
             </template>
           </el-table-column>
           <el-table-column
@@ -1202,7 +1202,7 @@ export default {
         orderNum: 0, // 订单数
         paymentDeposit: 0, // 充值金额
         purchaseCost: 0, // 产品费
-        rebateAmount: 0, // 返点金额
+        pointRebate: 0, // 返点金额
         refundAmount: 0, // 退款金额
         shippingCost: 0, // 运费
         storeIds: [],
