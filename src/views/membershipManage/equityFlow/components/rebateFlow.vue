@@ -84,7 +84,7 @@
           filterable
           reserve-keyword
           size="small"
-          @change="handleQuery"
+          @change="debouncedHandleQuery"
         >
           <el-option
             v-for="item in merchantOptions"
@@ -104,7 +104,7 @@
           collapse-tags
           multiple
           placeholder="请选择"
-          @change="handleQuery"
+          @change="debouncedHandleQuery"
         >
           <el-option
             v-for="(item, index) in cwListOption"
@@ -155,7 +155,7 @@
           collapse-tags
           multiple
           placeholder="请选择"
-          @change="handleQuery"
+          @change="debouncedHandleQuery"
         >
           <el-option
             v-for="(item, index) in cwListOption"
@@ -181,7 +181,7 @@
           filterable
           reserve-keyword
           size="small"
-          @change="handleQuery"
+          @change="debouncedHandleQuery"
         >
           <el-option
             v-for="item in memberLevelOptions"
@@ -828,6 +828,8 @@ export default {
     this.getDashboardData();
     this.handleQuery();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
+    // 创建防抖查询方法，300ms延迟
+     this.debouncedHandleQuery = this.debounce(this.handleQuery, 300);
     window.onresize = () => {
       this.layoutTableHeight();
     };
@@ -1120,7 +1122,21 @@ export default {
         .finally(() => {
           this.$set(row, loadingKey, false);
         });
-    }
+    },
+    // 防抖工具方法
+    debounce(func, wait) {
+      let timeout;
+      return function executedFunction(...args) {
+        const later = () => {
+          clearTimeout(timeout);
+          func.apply(this, args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+      };
+    },
+
+
   }
 };
 </script>

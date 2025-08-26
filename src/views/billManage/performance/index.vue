@@ -186,7 +186,7 @@
                 placeholder="请选择"
                 style="width: 135px"
               >
-                <el-option label="返点流水号" value="pointCode"></el-option>
+                <el-option label="返点流水号" value="rebateCode"></el-option>
                 <el-option label="Performance ID" value="id"></el-option></el-select
             ></el-input>
           </el-form-item>
@@ -901,10 +901,10 @@ export default {
         currency: "DEFAULT", // 币种
         ids: "",
         remark: "", // 取消原因
-        pointCode: "", // 返点流水号
+        rebateCode: "", // 返点流水号
         id: "", // performanceId
       },
-      keywordsType: "pointCode",
+      keywordsType: "rebateCode",
       cloneQueryParams: {},
       merchantOptions: [], // 商户option
       storeOptions: [], // 店铺option
@@ -1073,7 +1073,7 @@ export default {
         ).format("YYYY-MM-DD");
       }
       const keywordsType = this.keywordsType;
-      ["pointCode", "id"].forEach(key => {
+      ["rebateCode", "id"].forEach(key => {
         if (key !== keywordsType && this.queryParams[key]) {
           delete this.queryParams[key];
         }
@@ -1142,7 +1142,7 @@ export default {
       this.queryParams.cusIds ='';
       this.queryParams.performanceDateFrom ='';
       this.queryParams.performanceDateTo ='';
-      this.keywordsType = 'pointCode'
+      this.keywordsType = 'rebateCode'
       this.handleQuery();
       this.storeOptions = [];
       this.getStoreOptions();
