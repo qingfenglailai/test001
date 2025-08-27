@@ -4,7 +4,10 @@
       <el-tab-pane label="返点积分流水" name="Rebate"></el-tab-pane>
       <el-tab-pane label="其他权益" name="Other"></el-tab-pane>
     </el-tabs>
-    <component :is="currentTabComponent" :key="activeTab"></component>
+    <keep-alive :include="keepAliveInclude">
+      <component :is="currentTabComponent"></component>
+    </keep-alive>
+    
   </div>
 </template>
 
@@ -19,7 +22,8 @@ export default {
   },
   data() {
     return {
-      activeTab: "Rebate"
+      activeTab: "Rebate",
+      keepAliveInclude: ["RebateFlow", "OtherEquity"]
     };
   },
   methods: {},

@@ -397,7 +397,8 @@
               >
             </el-popover>
           </span>
-          <span v-else>已过期</span>
+          <span v-else-if="row.firstPointItemStatus == 3">已过期</span>
+          <span v-else>已使用</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -433,7 +434,8 @@
               >
             </el-popover>
           </span>
-          <span v-else>已过期</span>
+          <span v-else-if="row.lastPointItemStatus == 3">已过期</span>
+          <span v-else>已使用</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -674,7 +676,7 @@ import {
 } from "@/api/memberManage/equityFlow";
 
 export default {
-  name: "",
+  name: "RebateFlow",
   components: {
     MulSearchDialog,
     BatchReviewDialog,
@@ -815,7 +817,8 @@ export default {
         0: { text: "未发放", color: "#F56C6C" },
         1: { text: "已发放", color: "#67C23A" },
         3: { text: "已过期", color: "#909399" },
-        2: { text: "发放失败", color: "#F56C6C"}
+        2: { text: "发放失败", color: "#F56C6C"},
+        4: { text: "已使用", color: "#F56C6C"},
       }
     };
   },
@@ -833,6 +836,11 @@ export default {
     window.onresize = () => {
       this.layoutTableHeight();
     };
+  },
+  activated() {
+    this.$nextTick(() => {
+      this.layoutTableHeight();
+    })
   },
   methods: {
     getList() {
@@ -1123,6 +1131,7 @@ export default {
           this.$set(row, loadingKey, false);
         });
     },
+    debouncedHandleQuery() {},
     // 防抖工具方法
     debounce(func, wait) {
       let timeout;

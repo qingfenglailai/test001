@@ -457,7 +457,7 @@ import MulSearchDialog from "../../../billManage/billDetails/components/mulSearc
 import { otherBenefitApi,memberLevelApi,cancelOtherBenefitApi,exportOtherBenefitApi } from "@/api/memberManage/equityFlow";
 
 export default {
-  name: "",
+  name: "OtherEquity",
   components: {
     MulSearchDialog,
   },
@@ -530,6 +530,11 @@ export default {
     window.onresize = () => {
       this.layoutTableHeight();
     };
+  },
+  activated() {
+    this.$nextTick(() => {
+      this.layoutTableHeight();
+    })
   },
   methods: {
     getList() {
