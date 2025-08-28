@@ -748,6 +748,18 @@
             :show-overflow-tooltip="true"
           />
           <el-table-column
+            label="PerformanceID/返现流水号"
+            align="center"
+            prop=""
+            width="190"
+            :show-overflow-tooltip="true"
+          >
+            <template slot-scope="{ row }">
+              <span>{{row.id}}</span><br/>
+              <span>{{row.rebateCode}}</span>
+            </template>
+          </el-table-column>
+          <el-table-column
             label="账单状态"
             align="center"
             prop="status"
