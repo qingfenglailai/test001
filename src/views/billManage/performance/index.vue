@@ -716,7 +716,7 @@
             width="110"
             :show-overflow-tooltip="true"
           />
-        
+
           <el-table-column
             label="确认财务/确认时间"
             align="center"
@@ -1271,6 +1271,7 @@ export default {
                  row.balanceStart = res.data.balanceEnd;
                  row.isFirstRecord = false;
                  row.preId = res.data.id;
+                 row.pointStart = res.data.pointEnd;
                  updateAmountApi(row).then(res=>{
                    this.handleQuery();
                  }).catch(err=>{
@@ -1311,6 +1312,7 @@ export default {
            row.balanceStart = res.data.balanceEnd;
            row.isFirstRecord = false;
            row.preId = res.data.id;
+           row.pointStart = res.data.pointEnd;
            updateAmountApi(row).then(res=>{
              this.$message.success("修改成功");
              if (isBalance) {
@@ -1389,6 +1391,7 @@ export default {
           row.balanceStart = res.data.balanceEnd;
           row.isFirstRecord = false;
           row.preId = res.data.id;
+          row.pointStart = res.data.pointEnd;
           addPerformanceApi(row).then(res3 => {
             this.$message.success("新增成功");
             row.id = res3.data.id;
@@ -1435,6 +1438,7 @@ export default {
               rowItem.balanceStart = res.data.balanceEnd;
               rowItem.isFirstRecord = false;
               rowItem.preId = res.data.id;
+              rowItem.pointStart = res.data.pointEnd;
               updateAmountApi(rowItem).then(res=>{
                 this.handleQuery();
               }).catch(err=>{
@@ -1687,7 +1691,7 @@ export default {
         return value !== "" && value !== null && value !== undefined;
       });
     },
-    // 批量搜索返点流水号/performanceID 
+    // 批量搜索返点流水号/performanceID
     handleMulSearch(val) {
       if (!val) {
         this.mulSearchDialogData.show = true;
