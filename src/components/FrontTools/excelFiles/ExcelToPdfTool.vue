@@ -59,6 +59,18 @@
 
         <el-row :gutter="20">
           <el-col :span="12">
+            <el-form-item label="Location" prop="location">
+              <el-select v-model="formData.location" placeholder="请选择发货地点" style="width: 100%">
+                <el-option label="国内直发" value="CN" />
+                <el-option label="海外仓" value="US" />
+                <el-option label="大货" value="DH" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row :gutter="20">
+          <el-col :span="12">
             <el-form-item label="Quotation validity period" prop="clientId">
               <el-date-picker
                 v-model="formData.timeData"
@@ -97,22 +109,24 @@
 
         <el-form-item>
           <!--          <el-button type="primary" @click="handleGeneratePDF" :loading="loading" :disabled="excelLoading || rawTableData.length === 0 || loading">-->
+<!--          :disabled="excelLoading || rawTableData.length === 0 || loading"-->
+
           <!--            <i class="el-icon-download"></i>-->
           <!--            {{ loading ? '生成中...' : '生成PDF' }}-->
           <!--          </el-button>-->
-          <el-button type="success" @click="downloadPDFNative" :loading="loading" :disabled="excelLoading || rawTableData.length === 0 || loading">
+          <el-button type="success" @click="handleGeneratePDFByLocation" :loading="loading" :disabled="excelLoading || rawTableData.length === 0 || loading">
             <i class="el-icon-printer"></i>
             {{ loading ? '生成中...' : '生成PDF' }}
           </el-button>
           <el-button @click="resetForm" :disabled="excelLoading || loading">重置</el-button>
           <span v-if="excelLoading" class="excel-loading-text">
-            <i class="el-icon-loading"></i>
-            正在解析Excel文件...
-          </span>
+                  <i class="el-icon-loading"></i>
+                  正在解析Excel文件...
+                </span>
           <span v-if="loading" class="pdf-loading-text">
-              <i class="el-icon-loading"></i>
-              正在生成PDF，请耐心等待...
-          </span>
+                    <i class="el-icon-loading"></i>
+                    正在生成PDF，请耐心等待...
+                </span>
         </el-form-item>
       </el-form>
     </el-card>
@@ -120,25 +134,26 @@
 
 
     <!-- PDF内容 (A4纸张宽度: 210mm) -->
-    <div ref="pdfContent" class="pdf-content">
+    <h3>{{ formData.location }}</h3>
+    <div ref="pdfContent" class="pdf-content" v-show="formData.location === 'CN'">
       <div class="pdf-page">
         <!-- 顶部区域 -->
         <div class="pdf-header">
           <!-- 联系信息行 -->
           <div class="contact-row">
             <div class="contact-info-top">
-                          <span class="contact-item-top">
-                            <span class="label">BD:</span>
-                            <span class="value">{{ formData.salesperson }}</span>
-                          </span>
+                                <span class="contact-item-top">
+                                  <span class="label">BD:</span>
+                                  <span class="value">{{ formData.salesperson }}</span>
+                                </span>
               <span class="contact-item-top">
-                            <span class="label">E-mail:</span>
-                            <span class="value">{{ formData.email }}</span>
-                          </span>
+                                  <span class="label">E-mail:</span>
+                                  <span class="value">{{ formData.email }}</span>
+                                </span>
               <span class="contact-item-top">
-                            <span class="label">WhatsApp:</span>
-                            <span class="value">{{ formData.whatsapp }}</span>
-                          </span>
+                                  <span class="label">WhatsApp:</span>
+                                  <span class="value">{{ formData.whatsapp }}</span>
+                                </span>
             </div>
           </div>
 
@@ -189,8 +204,8 @@
                       </div>
 
                       <div class="header-text">
-                        <div class="table-title">{{ group.mergedData.product_name || group.product_name || 'Product ' + group.number }}
-
+                        <div class="table-title">
+                          <div class="table-title-p1">{{ group.mergedData.product_name || group.product_name || 'Product ' + group.number }}</div>
                           <div class="right-section">
                             <img src="./pdfimg/logo.png" referrerpolicy="no-referrer"  class="header-logo" alt="Logo">
                           </div>
@@ -404,7 +419,483 @@
         </div>
       </div>
     </div>
+    <!-- 海外仓PDF内容 (A4纸张宽度: 210mm) -->
+    <div ref="pdfContentHwc" class="pdf-content-hwc" v-show="formData.location === 'US'">
+      <div class="pdf-page">
+        <!-- 顶部区域 -->
+        <div class="pdf-header">
+          <!-- 联系信息行 -->
+          <div class="contact-row">
+            <div class="contact-info-top">
+                                <span class="contact-item-top">
+                                  <span class="label">BD:</span>
+                                  <span class="value">{{ formData.salesperson }}</span>
+                                </span>
+              <span class="contact-item-top">
+                                  <span class="label">E-mail:</span>
+                                  <span class="value">{{ formData.email }}</span>
+                                </span>
+              <span class="contact-item-top">
+                                  <span class="label">WhatsApp:</span>
+                                  <span class="value">{{ formData.whatsapp }}</span>
+                                </span>
+            </div>
+          </div>
 
+          <!-- 主标题和内容区域 -->
+          <div class="main-header">
+            <div class="header-left">
+              <h1 class="quotation-title">QUOTATION</h1>
+              <div class="quotation-info">
+                <div class="info-row">
+                  <span class="label">Prepared for:</span>
+                  <span class="value">{{ formData.preparedFor }}</span>
+                </div>
+                <el-divider class="divline"></el-divider>
+                <div class="validity-period">
+                  <span class="validity-label">Quotation validity period:</span>
+                  <span class="validity-value">{{ validityPeriod }}</span>
+                </div>
+                <div class="client-id-row">
+                  <span class="client-label">Client ID:</span>
+                  <span class="client-value">{{ formData.clientId }}</span>
+                </div>
+                <div class="quotation-date">
+                  <span class="date-label">Quotation Date:</span>
+                  <span class="date-value">{{ quotationDate }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="header-right">
+              <div class="image-container">
+                <!-- 使用默认背景图，不需要额外的图片 -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 表格区域 -->
+        <div class="table-section-outbox">
+          <div class="table-section">
+            <!-- 为每个分组生成独立的表格 -->
+            <div v-for="(group, groupIndex) in groupedTableDataHwc" :key="groupIndex" class="individual-table">
+              <div class="table-header-wrapper">
+                <div class="table-header">
+                  <div class="header-content">
+                    <div class="left-section">
+
+                      <div class="product-tag" v-if="groupIndex === 0">
+                        <span class="tag-text">Product Name</span>
+                      </div>
+
+                      <div class="header-text">
+                        <div class="table-title">
+                          <div class="table-title-p1">{{ group.mergedData.product_name || group.product_name || 'Product ' + group.number }}</div>
+                          <span class="us-customer-text" v-if="groupIndex === 0">{{ cusTitleInfo }}</span>
+
+                          <div class="right-section">
+                            <img src="./pdfimg/logo.png" referrerpolicy="no-referrer"  class="header-logo" alt="Logo">
+                          </div>
+                        </div>
+
+                        <el-divider class="tbdivider"></el-divider>
+
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+
+              <div class="table-container">
+                <table class="data-table">
+                  <thead>
+                  <tr>
+                    <th class="col-number" columKey="number">Number</th>
+                    <th class="col-picture" columKey="product_picture">Product<br>Picture</th>
+                    <th class="col-size" columKey="size">Size<br>(cm)</th>
+                    <th class="col-shipping-channel" columKey="shipping_channel">Shipping<br>Channel</th>
+                    <th class="col-quantity" columKey="quantity">Quantity</th>
+                    <th class="col-packing-fee" columKey="packing_fee">Packing<br>Fee</th>
+                    <th class="col-processing-fee" columKey="processing_fee">Processing<br>fee</th>
+
+                    <th class="col-renewal-fee" columKey="renewal_fee">Renewal<br>Fee</th>
+                    <th class="col-shipping-country" columKey="shipping_country">Shipping<br>Country</th>
+                    <th class="col-shipping-fee" columKey="shipping_fee">Shipping<br>Fee</th>
+                    <th class="col-total" columKey="total">Total</th>
+                  </tr>
+                  </thead>
+                  <tbody>
+                  <tr v-for="(row, rowIndex) in group.rows" :key="rowIndex">
+                    <!-- Number列 - 总是合并整个表格 -->
+                    <td v-if="rowIndex === 0" :rowspan="group.rows.length" class="col-number merged-cell" coluKey="number">
+                      {{ group.mergedData.number || (groupIndex + 1) }}
+                    </td>
+
+                    <!-- Product Picture列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'product_picture', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'product_picture')"
+                        :class="getMergedCellClass(row, 'product_picture', 'col-picture')" coluKey="product_picture">
+                      <div v-if="row.product_picture" class="product-image">
+                        <template v-for="(item, itemIndex) in parseMultipleItems(row.product_picture)">
+                          <img v-if="isImageUrl(item)"
+                               :key="'img-' + itemIndex"
+                               :src="getImageUrl(item)"
+                               alt="Product"
+                               referrerpolicy="no-referrer"
+                               @error="handleImageError"
+                               :style="itemIndex > 0 ? 'margin-top: 2px;' : ''" />
+                          <div v-else
+                               :key="'text-' + itemIndex"
+                               class="product-text"
+                               :style="itemIndex > 0 ? 'margin-top: 2px;' : ''">
+                            {{ item }}
+                          </div>
+                        </template>
+                      </div>
+                      <div v-else class="product-placeholder"></div>
+                    </td>
+
+                    <!-- Size列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'size', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'size')"
+                        :class="getMergedCellClass(row, 'size', 'col-size')" coluKey="size">
+                      {{ row.size || '' }}
+                    </td>
+                    <!-- shipping_channel - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'shipping_channel', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'shipping_channel')"
+                        :class="getMergedCellClass(row, 'shipping_channel', 'col-shipping-channel')" coluKey="shipping_channel">{{ row.shipping_channel || '' }}</td>
+                    <!-- Quantity列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'quantity', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'quantity')"
+                        :class="getMergedCellClass(row, 'quantity', 'col-quantity')" coluKey="quantity">
+                      {{ row.quantity || '' }}
+                    </td>
+
+                    <!-- Packing Fee列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'packing_fee', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'packing_fee')"
+                        :class="getMergedCellClass(row, 'packing_fee', 'col-packing-fee')" coluKey="packing_fee">
+                      {{ formatMoneyValue(row.packing_fee) }}
+                    </td>
+
+                    <!-- processing Fee列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'processing_fee', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'processing_fee')"
+                        :class="getMergedCellClass(row, 'processing_fee', 'col-processing-fee')" coluKey="processing_fee">
+                      {{ formatMoneyValue(row.processing_fee) }}
+                    </td>
+
+                    <!-- Renewal Fee列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'renewal_fee', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'renewal_fee')"
+                        :class="getMergedCellClass(row, 'renewal_fee', 'col-renewal-fee')" coluKey="renewal_fee">
+                      {{ formatMoneyValue(row.renewal_fee) }}
+                    </td>
+
+                    <!-- 不合并的列，每行显示各自的数据 -->
+                    <td class="col-shipping-country" coluKey="shipping_country">{{ row.shipping_country || '' }}</td>
+                    <td class="col-shipping-fee" coluKey="shipping_fee">{{ formatMoneyValue(row.shipping_fee) }}</td>
+                    <td class="col-total total-cell" coluKey="total">{{ formatMoneyValue(row.total) }}</td>
+                  </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <el-divider class="tbdivider2"></el-divider>
+
+        <!-- 底部区域 -->
+        <div class="otherboxs">
+          <!-- Terms & Conditions -->
+          <div class="terms-section">
+            <h3>Terms & Conditions</h3>
+            <p>Make Sure to Check The Full Terms & Conditions</p>
+            <div class="terms-content">
+              <div class="qr-code">
+                <div class="qr-placeholder">
+                  <div class="qr-inner">
+                    <el-input placeholder="请输入内容" v-model="qrURLInfo" class="inpurlbox">
+                      <el-button slot="append" @click="openTermsLink">
+                        <img src="./pdfimg/quotation-17.png" class="pdfimgscbox" alt="">
+                      </el-button>
+                    </el-input>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Bottom Section -->
+          <div class="bottom-section">
+            <div class="bottom-bg">
+              <div class="bottom-content">
+                <h2><span class="tsboxtxt">DSCP</span> Smart<br>Fulfillment</h2>
+                <p>End fulfillment uncertainty</p>
+
+                <div class="features">
+                  <div class="feature-item">
+                    <div class="feature-icon feaico1"></div>
+                    <span>3-5 Days Delivery</span>
+                  </div>
+                  <div class="feature-item">
+                    <div class="feature-icon feaico2"></div>
+                    <span>3-6 Save $3-$6 Per Parcel</span>
+                  </div>
+                  <div class="feature-item">
+                    <div class="feature-icon feaico3"></div>
+                    <span>Hybrid Fulfillment</span>
+                  </div>
+                  <div class="feature-item">
+                    <div class="feature-icon feaico4"></div>
+                    <span>Overseas Twin Warehouse</span>
+                  </div>
+                  <div class="feature-item">
+                    <div class="feature-icon feaico5"></div>
+                    <span>No extra storage risk - Automatic<br>routing - Simple Integration</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- 大货PDF内容 (A4纸张宽度: 210mm) -->
+    <div ref="pdfContentDH" class="pdf-content-hwc" v-show="formData.location === 'DH'">
+      <div class="pdf-page">
+        <!-- 顶部区域 -->
+        <div class="pdf-header">
+          <!-- 联系信息行 -->
+          <div class="contact-row">
+            <div class="contact-info-top">
+                                <span class="contact-item-top">
+                                  <span class="label">BD:</span>
+                                  <span class="value">{{ formData.salesperson }}</span>
+                                </span>
+              <span class="contact-item-top">
+                                  <span class="label">E-mail:</span>
+                                  <span class="value">{{ formData.email }}</span>
+                                </span>
+              <span class="contact-item-top">
+                                  <span class="label">WhatsApp:</span>
+                                  <span class="value">{{ formData.whatsapp }}</span>
+                                </span>
+            </div>
+          </div>
+
+          <!-- 主标题和内容区域 -->
+          <div class="main-header">
+            <div class="header-left">
+              <h1 class="quotation-title">QUOTATION</h1>
+              <div class="quotation-info">
+                <div class="info-row">
+                  <span class="label">Prepared for:</span>
+                  <span class="value">{{ formData.preparedFor }}</span>
+                </div>
+                <el-divider class="divline"></el-divider>
+                <div class="validity-period">
+                  <span class="validity-label">Quotation validity period:</span>
+                  <span class="validity-value">{{ validityPeriod }}</span>
+                </div>
+                <div class="client-id-row">
+                  <span class="client-label">Client ID:</span>
+                  <span class="client-value">{{ formData.clientId }}</span>
+                </div>
+                <div class="quotation-date">
+                  <span class="date-label">Quotation Date:</span>
+                  <span class="date-value">{{ quotationDate }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="header-right">
+              <div class="image-container">
+                <!-- 使用默认背景图，不需要额外的图片 -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 表格区域 -->
+        <div class="table-section-outbox">
+          <div class="table-section">
+            <!-- 为每个分组生成独立的表格 -->
+            <div v-for="(group, groupIndex) in groupedTableDataDH" :key="groupIndex" class="individual-table">
+              <div class="table-header-wrapper">
+                <div class="table-header">
+                  <div class="header-content">
+                    <div class="left-section">
+
+                      <div class="product-tag" v-if="groupIndex === 0">
+                        <span class="tag-text">Product Name</span>
+                      </div>
+
+                      <div class="header-text">
+                        <div class="table-title">
+                          <div class="table-title-p1">
+                            {{ group.mergedData.product_name || group.product_name || 'Product ' + group.number }}
+                          </div>
+
+                          <span class="us-customer-text" v-if="groupIndex === 0">{{ cusTitleInfo }}</span>
+
+                          <div class="right-section">
+                            <img src="./pdfimg/logo.png" referrerpolicy="no-referrer"  class="header-logo" alt="Logo">
+                          </div>
+                        </div>
+
+                        <el-divider class="tbdivider"></el-divider>
+
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+
+              <div class="table-container">
+                <table class="data-table">
+                  <thead>
+                  <tr>
+                    <th class="col-number" columKey="number">Number</th>
+                    <th class="col-picture" columKey="product_picture">Product<br>Picture</th>
+                    <th class="col-quantity" columKey="quantity">Quantity</th>
+                    <th class="col-product-fee" columKey="product_fee">Product Fee</th>
+                    <th class="col-other-fee" columKey="the_cost_of_shipping_to_overseas_warehouses_in_the_us">The cost of shipping to overseas warehouses in the US</th>
+                    <th class="col-packing-fee" columKey="packing_fee">Packing<br>Fee</th>
+                    <th class="col-total" columKey="total">Total</th>
+                    <th class="col-note" columKey="note">Note</th>
+                  </tr>
+                  </thead>
+                  <tbody>
+                  <tr v-for="(row, rowIndex) in group.rows" :key="rowIndex">
+                    <!-- Number列 - 总是合并整个表格 -->
+                    <td v-if="rowIndex === 0" :rowspan="group.rows.length" class="col-number merged-cell" coluKey="number">
+                      {{ group.mergedData.number || (groupIndex + 1) }}
+                    </td>
+
+                    <!-- Product Picture列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'product_picture', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'product_picture')"
+                        :class="getMergedCellClass(row, 'product_picture', 'col-picture')" coluKey="product_picture">
+                      <div v-if="row.product_picture" class="product-image">
+                        <template v-for="(item, itemIndex) in parseMultipleItems(row.product_picture)">
+                          <img v-if="isImageUrl(item)"
+                               :key="'img-' + itemIndex"
+                               :src="getImageUrl(item)"
+                               alt="Product"
+                               referrerpolicy="no-referrer"
+                               @error="handleImageError"
+                               :style="itemIndex > 0 ? 'margin-top: 2px;' : ''" />
+                          <div v-else
+                               :key="'text-' + itemIndex"
+                               class="product-text"
+                               :style="itemIndex > 0 ? 'margin-top: 2px;' : ''">
+                            {{ item }}
+                          </div>
+                        </template>
+                      </div>
+                      <div v-else class="product-placeholder"></div>
+                    </td>
+                    <!-- Quantity列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'quantity', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'quantity')"
+                        :class="getMergedCellClass(row, 'quantity', 'col-quantity')" coluKey="quantity">
+                      {{ row.quantity || '' }}
+                    </td>
+
+                    <!-- Product Fee列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'product_fee', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'product_fee')"
+                        :class="getMergedCellClass(row, 'product_fee', 'col-product-fee')" coluKey="product_fee">
+                      {{ formatMoneyValue(row.product_fee) }}
+                    </td>
+
+                    <!-- processing Fee列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'the_cost_of_shipping_to_overseas_warehouses_in_the_us', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'the_cost_of_shipping_to_overseas_warehouses_in_the_us')"
+                        :class="getMergedCellClass(row, 'the_cost_of_shipping_to_overseas_warehouses_in_the_us', 'col-other-fee')" coluKey="the_cost_of_shipping_to_overseas_warehouses_in_the_us">
+                      {{ formatMoneyValue(row.the_cost_of_shipping_to_overseas_warehouses_in_the_us) }}
+                    </td>
+                    <!-- Packing Fee列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'packing_fee', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'packing_fee')"
+                        :class="getMergedCellClass(row, 'packing_fee', 'col-packing-fee')" coluKey="packing_fee">
+                      {{ formatMoneyValue(row.packing_fee) }}
+                    </td>
+                    <!-- 不合并的列，每行显示各自的数据 -->
+                    <td class="col-total total-cell" coluKey="total">{{ formatMoneyValue(row.total) }}</td>
+                    <!-- Note列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'note', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'note')"
+                        :class="getMergedCellClass(row, 'note', 'col-note')" coluKey="note">
+                      {{ row.note || '' }}
+                    </td>
+                  </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <el-divider class="tbdivider2"></el-divider>
+
+        <!-- 底部区域 -->
+        <div class="otherboxs">
+          <!-- Terms & Conditions -->
+          <div class="terms-section">
+            <h3>Terms & Conditions</h3>
+            <p>Make Sure to Check The Full Terms & Conditions</p>
+            <div class="terms-content">
+              <div class="qr-code">
+                <div class="qr-placeholder">
+                  <div class="qr-inner">
+                    <el-input placeholder="请输入内容" v-model="qrURLInfo" class="inpurlbox">
+                      <el-button slot="append" @click="openTermsLink">
+                        <img src="./pdfimg/quotation-17.png" class="pdfimgscbox" alt="">
+                      </el-button>
+                    </el-input>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Bottom Section -->
+          <div class="bottom-section">
+            <div class="bottom-bg">
+              <div class="bottom-content">
+                <h2><span class="tsboxtxt">DSCP</span> Smart<br>Fulfillment</h2>
+                <p>End fulfillment uncertainty</p>
+
+                <div class="features">
+                  <div class="feature-item">
+                    <div class="feature-icon feaico1"></div>
+                    <span>3-5 Days Delivery</span>
+                  </div>
+                  <div class="feature-item">
+                    <div class="feature-icon feaico2"></div>
+                    <span>3-6 Save $3-$6 Per Parcel</span>
+                  </div>
+                  <div class="feature-item">
+                    <div class="feature-icon feaico3"></div>
+                    <span>Hybrid Fulfillment</span>
+                  </div>
+                  <div class="feature-item">
+                    <div class="feature-icon feaico4"></div>
+                    <span>Overseas Twin Warehouse</span>
+                  </div>
+                  <div class="feature-item">
+                    <div class="feature-icon feaico5"></div>
+                    <span>No extra storage risk - Automatic<br>routing - Simple Integration</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
   </div>
 </template>
@@ -418,24 +909,27 @@ import { toPng, toCanvas } from 'html-to-image'
 import { BDCodeObj,currencySymbolObj, currencySymbolOption } from './js/index'
 import print from 'print-js'
 
-import quopg2 from '@/components/FrontTools/excelFiles/pdfimg/quotation-02.png'
+import quopg2 from '@/components/FrontTools/excelFiles/pdfimg/quotation-02.webp'
 import quopg4 from '@/components/FrontTools/excelFiles/pdfimg/quotation-04.png'
 import quopg3 from '@/components/FrontTools/excelFiles/pdfimg/quotation-03.png'
 import quopg6 from '@/components/FrontTools/excelFiles/pdfimg/quotation-06.png'
-import quopg5 from '@/components/FrontTools/excelFiles/pdfimg/quotation-05.png'
+import quopg5 from '@/components/FrontTools/excelFiles/pdfimg/quotation-05.webp'
 import quopg7 from '@/components/FrontTools/excelFiles/pdfimg/quotation-07.png'
 import quopg8 from '@/components/FrontTools/excelFiles/pdfimg/quotation-08.png'
 import quopg9 from '@/components/FrontTools/excelFiles/pdfimg/quotation-09.png'
-import quopg10 from '@/components/FrontTools/excelFiles/pdfimg/quotation-10.png'
+import quopg10 from '@/components/FrontTools/excelFiles/pdfimg/quotation-10.webp'
 import quopg11 from '@/components/FrontTools/excelFiles/pdfimg/quotation-11.png'
 import quopg12 from '@/components/FrontTools/excelFiles/pdfimg/quotation-12.png'
 import quopg13 from '@/components/FrontTools/excelFiles/pdfimg/quotation-13.png'
 import quopg14 from '@/components/FrontTools/excelFiles/pdfimg/quotation-14.png'
 import quopg15 from '@/components/FrontTools/excelFiles/pdfimg/quotation-15.png'
+import quopg16 from '@/components/FrontTools/excelFiles/pdfimg/quotation-16.png'
+import quopg17 from '@/components/FrontTools/excelFiles/pdfimg/quotation-17.png'
 export default {
   name: 'ExcelToPdfTool',
   data() {
     return {
+      cusTitleInfo: 'From US To US Customer', // 海外仓大货的标题
       moneyOptions: currencySymbolOption(), // 币种选项
       dataTimeType: 'zh-CN', // 日期格式
       pickerOptions: {
@@ -477,6 +971,7 @@ export default {
         preparedFor: '',
         clientId: '',
         currency: 'USD', // 新增币种字段
+        location: 'DH', // 新增发货地点字段，默认为国内直发
         excelFile: null
       },
       rules: {
@@ -488,7 +983,8 @@ export default {
         whatsapp: [{ required: true, message: '请输入WhatsApp号码', trigger: 'blur' }],
         preparedFor: [{ required: true, message: '请输入准备对象', trigger: 'blur' }],
         clientId: [{ required: true, message: '请输入客户ID', trigger: 'blur' }],
-        currency: [{ required: true, message: '请选择币种', trigger: 'change' }] // 新增币种规则
+        currency: [{ required: true, message: '请选择币种', trigger: 'change' }], // 新增币种规则
+        location: [{ required: true, message: '请选择发货地点', trigger: 'change' }] // 新增发货地点规则
       },
       rawTableData: [],
       rawTableHeaders: [],
@@ -509,14 +1005,43 @@ export default {
         { key: 'local_fulfillment', label: 'Local Fulfillment (Start from)', class: 'col-local-fulfillment' },
         { key: 'more_details', label: 'More details', class: 'col-more-details' }
       ],
+      displayColumnsHYC: [
+        { key: 'number', label: 'Number', class: 'col-number' },
+        { key: 'product_picture', label: 'Product Picture', class: 'col-picture' },
+        { key: 'size', label: 'Size', class: 'col-size' },
+        { key: 'shipping_channel', label: 'Shipping Channel', class: 'col-shipping-channel' },
+        { key: 'quantity', label: 'Quantity', class: 'col-quantity' },
+        { key: 'packing_fee', label: 'Packing Fee', class: 'col-packing-fee' },
+        { key: 'processing_fee', label: 'Processing Fee', class: 'col-processing-fee' },
+        { key: 'renewal_fee', label: 'Renewal fee', class: 'col-renewal-fee' },
+        { key: 'shipping_country', label: 'Shipping Country', class: 'col-shipping-country' },
+        { key: 'shipping_fee', label: 'Shipping Fee', class: 'col-shipping-fee' },
+        { key: 'total', label: 'Total', class: 'col-total' },
+      ],
+      displayColumnsDH: [
+        { key: 'number', label: 'Number', class: 'col-number' },
+        { key: 'product_picture', label: 'Product Picture', class: 'col-picture' },
+        { key: 'quantity', label: 'Quantity', class: 'col-quantity' },
+        { key: 'product_fee', label: 'Product Fee', class: 'col-product-fee' },
+        { key: 'the_cost_of_shipping_to_overseas_warehouses_in_the_us', label: 'The cost of shipping to overseas warehouses in the US', class: 'col-other-fee' },
+        { key: 'packing_fee', label: 'Packing Fee', class: 'col-packing-fee' },
+        { key: 'total', label: 'Total', class: 'col-total' },
+        { key: 'note', label: 'Note', class: 'col-note' },
+
+      ],
       // 需要合并的列配置
       mergeColumns: ['number', 'product_picture', 'product_price', 'size', 'quantity', 'local_fulfillment', 'more_details'],
+      // 海外仓需要合并的列配置
+      mergeColumnsHwc: ['number', 'product_picture', 'size', 'shipping_channel', 'quantity', 'packing_fee', 'processing_fee', 'renewal_fee'],
+      // 大货需要合并的列配置
+      mergeColumnsDH: ['number', 'product_picture',  'quantity', 'packing_fee', 'product_fee','the_cost_of_shipping_to_overseas_warehouses_in_the_us', 'note'],
       // 需要添加货币符号的列
-      isMoneyIcon: ['product_price', 'tax_fee', 'packing_fee', 'customization_fee', 'shipping_fee', 'total', 'local_fulfillment'],
+      isMoneyIcon: ['product_price', 'tax_fee', 'packing_fee', 'customization_fee', 'shipping_fee', 'total', 'local_fulfillment', 'processing_fee', 'renewal_fee'],
       // number 对应的 product_name
       numberToProductName: {}, // number 对应的 product_picture
       // 字段映射关系（新字段名 -> 原始字段名）
       fieldKeyMapping: {},
+      qrURLInfo: 'https://dropshipchinapro.com/',
     }
   },
   computed: {
@@ -584,6 +1109,48 @@ export default {
         return processedRow
       })
     },
+    processedTableDataHYC() {
+      return this.rawTableData.map(row => {
+        const processedRow = {};
+
+        // 首先复制所有原始数据
+        this.displayColumnsHYC.forEach(column => {
+          processedRow[column.key] = row[column.key] || ''
+        })
+
+        // 然后处理带单位字段的映射，将带单位字段的值赋值给基础字段
+        Object.keys(this.fieldKeyMapping).forEach(unitFieldKey => {
+          const baseFieldKey = this.fieldKeyMapping[unitFieldKey]
+          if (row[unitFieldKey] !== undefined && row[unitFieldKey] !== '') {
+            // 将带单位字段的值赋值给基础字段
+            processedRow[baseFieldKey] = row[unitFieldKey]
+          }
+        })
+
+        return processedRow
+      })
+    },
+    processedTableDataDH() {
+      return this.rawTableData.map(row => {
+        const processedRow = {};
+
+        // 首先复制所有原始数据
+        this.displayColumnsDH.forEach(column => {
+          processedRow[column.key] = row[column.key] || ''
+        })
+
+        // 然后处理带单位字段的映射，将带单位字段的值赋值给基础字段
+        Object.keys(this.fieldKeyMapping).forEach(unitFieldKey => {
+          const baseFieldKey = this.fieldKeyMapping[unitFieldKey]
+          if (row[unitFieldKey] !== undefined && row[unitFieldKey] !== '') {
+            // 将带单位字段的值赋值给基础字段
+            processedRow[baseFieldKey] = row[unitFieldKey]
+          }
+        })
+
+        return processedRow
+      })
+    },
     // 按number分组并处理合并的数据
     groupedTableData() {
       const groups = []
@@ -615,6 +1182,70 @@ export default {
         })
       })
       return groups
+    },
+    // 海外仓按number分组并处理合并的数据
+    groupedTableDataHwc() {
+      const groups = []
+      const processedData = this.processedTableDataHYC
+
+      if (processedData.length === 0) return groups
+
+      // 按number分组
+      const numberGroups = {}
+
+      processedData.forEach(row => {
+        const number = row.number || 'unknown'
+        if (!numberGroups[number]) {
+          numberGroups[number] = []
+        }
+        numberGroups[number].push(row)
+      })
+
+      // 为每个number组创建表格数据，并处理智能合并
+      Object.keys(numberGroups).forEach(number => {
+        const rowsInGroup = numberGroups[number]
+        const smartMergedRows = this.processSmartMergingHwc(rowsInGroup)
+
+        groups.push({
+          number: number,
+          rows: smartMergedRows,
+          mergedData: this.processMergedRowsHwc(smartMergedRows),
+          product_name: this.rawTableData.find(row => row.number === number)?.product_name || number,
+        })
+      })
+      return groups
+    },
+    // 大货按number分组并处理合并的数据
+    groupedTableDataDH() {
+      const groups = []
+      const processedData = this.processedTableDataDH
+
+      if (processedData.length === 0) return groups
+
+      // 按number分组
+      const numberGroups = {}
+
+      processedData.forEach(row => {
+        const number = row.number || 'unknown'
+        if (!numberGroups[number]) {
+          numberGroups[number] = []
+        }
+        numberGroups[number].push(row)
+      })
+
+      // 为每个number组创建表格数据，并处理智能合并
+      Object.keys(numberGroups).forEach(number => {
+        const rowsInGroup = numberGroups[number]
+        const smartMergedRows = this.processSmartMergingDH(rowsInGroup)
+
+        groups.push({
+          number: number,
+          rows: smartMergedRows,
+          mergedData: this.processMergedRowsDH(smartMergedRows),
+          product_name: this.rawTableData.find(row => row.number === number)?.product_name || number,
+        })
+      })
+      return groups
     }
   },
   created() {
@@ -628,6 +1259,67 @@ export default {
       const oneWeekAgo = new Date(today)
       oneWeekAgo.setDate(today.getDate() - 7)
       return [oneWeekAgo, today]
+    },
+
+    // 大货智能合并处理：为每列计算合并范围
+    processSmartMergingDH(rows) {
+      if (!rows || rows.length <= 1) return rows || []
+
+      // 为每行添加合并信息
+      const processedRows = rows.map((row, index) => {
+        // 确保row是一个对象
+        const safeRow = row && typeof row === 'object' ? row : {}
+        return {
+          ...safeRow,
+          _rowIndex: index,
+          _mergeInfo: {} // 存储每列的合并信息
+        }
+      })
+
+      // 为每个合并列计算合并范围
+      if (this.mergeColumnsDH && Array.isArray(this.mergeColumnsDH)) {
+        this.mergeColumnsDH.forEach(columnKey => {
+          if (columnKey === 'number') return // number列总是合并整个表格
+
+          try {
+            this.calculateColumnMergeRanges(processedRows, columnKey)
+          } catch (error) {
+            console.warn(`计算列 ${columnKey} 的合并范围时出错:`, error)
+          }
+        })
+      }
+
+      return processedRows
+    },
+    // 海外仓智能合并处理：为每列计算合并范围
+    processSmartMergingHwc(rows) {
+      if (!rows || rows.length <= 1) return rows || []
+
+      // 为每行添加合并信息
+      const processedRows = rows.map((row, index) => {
+        // 确保row是一个对象
+        const safeRow = row && typeof row === 'object' ? row : {}
+        return {
+          ...safeRow,
+          _rowIndex: index,
+          _mergeInfo: {} // 存储每列的合并信息
+        }
+      })
+
+      // 为每个合并列计算合并范围
+      if (this.mergeColumnsHwc && Array.isArray(this.mergeColumnsHwc)) {
+        this.mergeColumnsHwc.forEach(columnKey => {
+          if (columnKey === 'number') return // number列总是合并整个表格
+
+          try {
+            this.calculateColumnMergeRanges(processedRows, columnKey)
+          } catch (error) {
+            console.warn(`计算列 ${columnKey} 的合并范围时出错:`, error)
+          }
+        })
+      }
+
+      return processedRows
     },
 
     // 智能合并处理：为每列计算合并范围
@@ -775,6 +1467,28 @@ export default {
       }
     },
 
+    // 根据location调用不同的PDF生成方法
+    handleGeneratePDFByLocation() {
+      if (this.formData.location === 'CN') {
+        this.downloadPDFNative() // 国内直发
+      } else if (this.formData.location === 'US') {
+        this.downloadPDFNativeHwc() // 海外仓
+      }else {
+        this.downloadPDFNativeDH();
+        return
+        document.querySelectorAll('style').forEach(style => style.remove());
+        const styleElement = document.createElement('style')
+        styleElement.textContent = this.getHwcPrintStyles(210, 800, '')
+        document.head.appendChild(styleElement)
+
+      }
+    },
+
+    // 打开Terms链接
+    openTermsLink() {
+      window.open('https://dropshipchinapro.com/', '_blank')
+    },
+
     handleSaleChange(val){
       if(this.salespersonOptions.length > 0){
         const items = this.salespersonOptions.find(item => item.code === val);
@@ -848,7 +1562,13 @@ export default {
     handleExcelChange(file) {
       if (file.raw) {
         this.formData.excelFile = file.raw
-        this.parseExcel(file.raw)
+        if(this.formData.location === 'CN'){
+          this.parseExcel(file.raw)
+        }else if(this.formData.location === 'US'){
+          this.parseExcelHYC(file.raw)
+        }else {
+          this.parseExcelDH(file.raw)
+        }
       }
     },
 
@@ -1026,6 +1746,7 @@ export default {
       }
     },
 
+    //  国内直发Excel解析
     async parseExcel(file) {
       this.excelLoading = true // 开始Excel解析loading
       const reader = new FileReader()
@@ -1292,7 +2013,542 @@ export default {
       }
       reader.readAsArrayBuffer(file)
     },
+    // 海外仓Excel 解析
+    async parseExcelHYC(file) {
+      this.excelLoading = true // 开始Excel解析loading
+      const reader = new FileReader()
+      reader.onload = async (e) => {
+        try {
+          const workbook = new ExcelJS.Workbook()
+          await workbook.xlsx.load(e.target.result)
 
+          // 获取第一个工作表
+          const worksheet = workbook.worksheets[0]
+          if (!worksheet) {
+            this.$message.error('Excel文件中没有找到工作表!')
+            return
+          }
+
+          // 图片处理，添加错误处理确保程序继续运行
+          let imgDataList2 = {};
+          let imgDataList3 = [];
+
+          try {
+            const imgDataList = await this.getImgByExcelImgId(e.target.result); // excel解析得到的图片
+            imgDataList2 = await this.base64ToUrl(imgDataList, 'object'); // base64转url
+          } catch (error) {
+            console.warn('处理嵌入型图片失败，已跳过:', error);
+            this.$message.warning('部分嵌入型图片处理失败，已跳过');
+          }
+
+          try {
+            const imgDataByXf = await this.getImgByExcelImgId2(worksheet, workbook); // 获取excel悬浮图片
+            imgDataList3 = await this.base64ToUrl(imgDataByXf, 'arr'); // base64转url
+          } catch (error) {
+            console.warn('处理悬浮图片失败，已跳过:', error);
+            this.$message.warning('部分悬浮图片处理失败，已跳过');
+          }
+
+          // 将工作表转换为二维数组
+          const rows = []
+          worksheet.eachRow((row, rowNumber) => {
+            const rowData = []
+            row.eachCell((cell, colNumber) => {
+              let cellValue = cell.value
+
+              // 处理不同类型的单元格值
+              if (cellValue !== null && cellValue !== undefined) {
+                if (typeof cellValue === 'object') {
+                  if (cellValue.text) {
+                    // 富文本对象
+                    cellValue = cellValue.text
+                  } else if (cellValue.result !== undefined) {
+                    // 公式对象 - 保留原始对象，不要只取result
+                    // 这样我们可以后续提取DISPIMG公式中的ID
+                    cellValue = cellValue
+                  } else if (cellValue instanceof Date) {
+                    // 日期对象
+                    cellValue = cellValue.toLocaleDateString()
+                  } else if (cellValue.richText && Array.isArray(cellValue.richText)) {
+                    // 富文本数组
+                    cellValue = cellValue.richText.map(item => item.text).join('');
+                  } else {
+                    // 其他对象类型，尝试转换为字符串
+                    cellValue = String(cellValue)
+                  }
+                }
+                // 对于字符串类型，处理换行符
+                if (typeof cellValue === 'string') {
+                  // 保留换行符，将Excel的换行符转换为HTML可识别的换行符
+                  cellValue = cellValue.replace(/\r\n/g, '\n').replace(/\r/g, '\n')
+                  rowData[colNumber - 1] = cellValue.trim()
+                } else {
+                  // 对于对象类型（如公式），保留原对象
+                  rowData[colNumber - 1] = cellValue
+                }
+              } else {
+                rowData[colNumber - 1] = ''
+              }
+            })
+            rows.push(rowData)
+          })
+
+          if (rows.length === 0) {
+            this.$message.error('Excel文件为空!')
+            return
+          }
+
+          // 获取表头
+          const cusfomTitle = rows[0];
+          this.cusTitleInfo = cusfomTitle[0];
+          const headerRow = rows[1];
+          const originalHeaders = headerRow.map(header => {
+            // 获取原始表头文本
+            if (typeof header === 'object' && header.result !== undefined) {
+              return header.result || ''
+            }
+            return header || ''
+          })
+
+          const headers = originalHeaders.map(header => this.normalizeFieldName(header))
+
+          if (headers.length === 0) {
+            this.$message.error('Excel文件表头为空!')
+            return
+          }
+
+          // 动态调整displayColumns以兼容带单位的字段
+          this.adjustDisplayColumnsForUnits(originalHeaders, headers)
+
+          this.rawTableHeaders = headers
+          // 处理数据行
+          const dataRows = []
+          for (let i = 2; i < rows.length; i++) {
+            const row = rows[i]
+            const rowData = {}
+            let hasData = false
+
+            headers.forEach((header, index) => {
+              const cellValue = row[index] || ''
+              rowData[header] = cellValue
+              if (cellValue !== '' && cellValue !== null && cellValue !== undefined) {
+                hasData = true
+              }
+            })
+
+            // 只添加有数据的行
+            if (hasData) {
+              dataRows.push(rowData)
+            }
+          }
+
+          // 处理图片(嵌入型图片) - 改进的逻辑
+          dataRows.forEach((row, rowIndex) => {
+            // 处理 product_picture 字段
+            if (row.product_picture && typeof row.product_picture === 'object') {
+              try {
+                // 检查是否有公式
+                if (row.product_picture.formula && row.product_picture.formula.includes('DISPIMG')) {
+                  // 从公式中提取ID: =DISPIMG("ID_717301FF894341C9949CF2DF0DF72837",1)
+                  const idMatch = row.product_picture.formula.match(/DISPIMG\s*\(\s*["""]([^"""]+)["""]/)
+                  if (idMatch && idMatch[1]) {
+                    const imageId = idMatch[1]
+                    console.log('提取到product_picture图片ID:', imageId)
+                    // 在imgDataList2中查找对应的URL
+                    row.product_picture = imgDataList2[imageId] || ''
+                    if (!row.product_picture) {
+                      console.warn(`未找到ID为${imageId}的图片URL`)
+                    }
+                  } else {
+                    console.warn('无法从公式中提取图片ID:', row.product_picture.formula)
+                    row.product_picture = ''
+                  }
+                } else if (row.product_picture.result && typeof row.product_picture.result === 'string' && row.product_picture.result.includes('DISPIMG')) {
+                  // 从result中提取ID
+                  const idMatch = row.product_picture.result.match(/DISPIMG\s*\(\s*["""]([^"""]+)["""]/)
+                  if (idMatch && idMatch[1]) {
+                    const imageId = idMatch[1]
+                    console.log('从result提取到product_picture图片ID:', imageId)
+                    row.product_picture = imgDataList2[imageId] || ''
+                  } else {
+                    row.product_picture = ''
+                  }
+                } else {
+                  // 如果不是DISPIMG公式，取result值
+                  row.product_picture = row.product_picture.result || ''
+                }
+              } catch (error) {
+                console.warn('处理product_picture图片失败，已设为空:', error);
+                row.product_picture = ''
+              }
+            }
+
+            // 处理 more_details 字段
+            if (row.more_details && typeof row.more_details === 'object') {
+              try {
+                // 检查是否有公式
+                if (row.more_details.formula && row.more_details.formula.includes('DISPIMG')) {
+                  // 从公式中提取ID: =DISPIMG("ID_717301FF894341C9949CF2DF0DF72837",1)
+                  const idMatch = row.more_details.formula.match(/DISPIMG\s*\(\s*["""]([^"""]+)["""]/)
+                  if (idMatch && idMatch[1]) {
+                    const imageId = idMatch[1]
+                    console.log('提取到more_details图片ID:', imageId)
+                    // 在imgDataList2中查找对应的URL
+                    row.more_details = imgDataList2[imageId] || ''
+                    if (!row.more_details) {
+                      console.warn(`未找到ID为${imageId}的图片URL`)
+                    }
+                  } else {
+                    console.warn('无法从公式中提取图片ID:', row.more_details.formula)
+                    row.more_details = ''
+                  }
+                } else if (row.more_details.result && typeof row.more_details.result === 'string' && row.more_details.result.includes('DISPIMG')) {
+                  // 从result中提取ID
+                  const idMatch = row.more_details.result.match(/DISPIMG\s*\(\s*["""]([^"""]+)["""]/)
+                  if (idMatch && idMatch[1]) {
+                    const imageId = idMatch[1]
+                    console.log('从result提取到more_details图片ID:', imageId)
+                    row.more_details = imgDataList2[imageId] || ''
+                  } else {
+                    row.more_details = ''
+                  }
+                } else {
+                  // 如果不是DISPIMG公式，取result值
+                  row.more_details = row.more_details.result || ''
+                }
+              } catch (error) {
+                console.warn('处理more_details图片失败，已设为空:', error);
+                row.more_details = ''
+              }
+            }
+
+            // 处理其他对象类型的字段，取result值并处理换行符
+            Object.keys(row).forEach(key => {
+              if (key !== 'product_picture' && key !== 'more_details' && typeof row[key] === 'object' && row[key] && row[key].result !== undefined) {
+                let resultValue = row[key].result
+                // 如果result是字符串，处理换行符
+                if (typeof resultValue === 'string') {
+                  resultValue = resultValue.replace(/\r\n/g, '\n').replace(/\r/g, '\n')
+                }
+                row[key] = resultValue
+              }
+            })
+          })
+
+          // 处理悬浮图片 - 改进多图片处理逻辑
+          imgDataList3.forEach((item, index) => {
+            dataRows.forEach((row, i) => {
+              if (item.x - 2 === i) { // 假设数据从第2行开始
+                if (!row[item.keyName] || typeof row[item.keyName] !== 'string') {
+                  row[item.keyName] = '';
+                }
+                // 使用分号分隔多张图片
+                if (item.imgData) {
+                  row[item.keyName] = row[item.keyName] ? row[item.keyName] + ';' + item.imgData : item.imgData;
+                }
+              }
+            })
+          })
+
+          // 处理合并逻辑 - 填充空的number字段
+          // this.fillMergedNumbers(dataRows)
+
+          this.rawTableData = dataRows
+
+          if (dataRows.length > 0) {
+            this.$message.success(`Excel文件解析成功! 共${dataRows.length}行数据，识别到${headers.length}个字段`)
+            // console.log('📊 解析后的表头:', headers)
+            // console.log('📊 原始表头:', originalHeaders)
+            // console.log('📊 解析后的数据:', dataRows.slice(0, 2)) // 只显示前2行数据
+
+            // 应用表格单元格样式到预览
+            this.$nextTick(() => {
+              setTimeout(() => {
+                this.applyTableCellStyles()
+              }, 500)
+            })
+
+          } else {
+            this.$message.error('Excel文件中没有找到有效数据!')
+          }
+
+        } catch (error) {
+          this.$message.error('Excel文件解析失败: ' + error.message)
+          console.error('Excel parsing error:', error)
+        } finally {
+          this.excelLoading = false // 结束Excel解析loading
+        }
+      }
+      reader.readAsArrayBuffer(file)
+    },
+    // 大货Excel 解析
+    async parseExcelDH(file) {
+      this.excelLoading = true // 开始Excel解析loading
+      const reader = new FileReader()
+      reader.onload = async (e) => {
+        try {
+          const workbook = new ExcelJS.Workbook()
+          await workbook.xlsx.load(e.target.result)
+
+          // 获取第一个工作表
+          const worksheet = workbook.worksheets[0]
+          if (!worksheet) {
+            this.$message.error('Excel文件中没有找到工作表!')
+            return
+          }
+
+          // 图片处理，添加错误处理确保程序继续运行
+          let imgDataList2 = {};
+          let imgDataList3 = [];
+
+          try {
+            const imgDataList = await this.getImgByExcelImgId(e.target.result); // excel解析得到的图片
+            imgDataList2 = await this.base64ToUrl(imgDataList, 'object'); // base64转url
+          } catch (error) {
+            console.warn('处理嵌入型图片失败，已跳过:', error);
+            this.$message.warning('部分嵌入型图片处理失败，已跳过');
+          }
+
+          try {
+            const imgDataByXf = await this.getImgByExcelImgId2(worksheet, workbook); // 获取excel悬浮图片
+            imgDataList3 = await this.base64ToUrl(imgDataByXf, 'arr'); // base64转url
+          } catch (error) {
+            console.warn('处理悬浮图片失败，已跳过:', error);
+            this.$message.warning('部分悬浮图片处理失败，已跳过');
+          }
+
+          // 将工作表转换为二维数组
+          const rows = []
+          worksheet.eachRow((row, rowNumber) => {
+            const rowData = []
+            row.eachCell((cell, colNumber) => {
+              let cellValue = cell.value
+
+              // 处理不同类型的单元格值
+              if (cellValue !== null && cellValue !== undefined) {
+                if (typeof cellValue === 'object') {
+                  if (cellValue.text) {
+                    // 富文本对象
+                    cellValue = cellValue.text
+                  } else if (cellValue.result !== undefined) {
+                    // 公式对象 - 保留原始对象，不要只取result
+                    // 这样我们可以后续提取DISPIMG公式中的ID
+                    cellValue = cellValue
+                  } else if (cellValue instanceof Date) {
+                    // 日期对象
+                    cellValue = cellValue.toLocaleDateString()
+                  } else if (cellValue.richText && Array.isArray(cellValue.richText)) {
+                    // 富文本数组
+                    cellValue = cellValue.richText.map(item => item.text).join('');
+                  } else {
+                    // 其他对象类型，尝试转换为字符串
+                    cellValue = String(cellValue)
+                  }
+                }
+                // 对于字符串类型，处理换行符
+                if (typeof cellValue === 'string') {
+                  // 保留换行符，将Excel的换行符转换为HTML可识别的换行符
+                  cellValue = cellValue.replace(/\r\n/g, '\n').replace(/\r/g, '\n')
+                  rowData[colNumber - 1] = cellValue.trim()
+                } else {
+                  // 对于对象类型（如公式），保留原对象
+                  rowData[colNumber - 1] = cellValue
+                }
+              } else {
+                rowData[colNumber - 1] = ''
+              }
+            })
+            rows.push(rowData)
+          })
+
+          if (rows.length === 0) {
+            this.$message.error('Excel文件为空!')
+            return
+          }
+
+          // 获取表头
+          const cusfomTitle = rows[0];
+          this.cusTitleInfo = cusfomTitle[0];
+          const headerRow = rows[1];
+          const originalHeaders = headerRow.map(header => {
+            // 获取原始表头文本
+            if (typeof header === 'object' && header.result !== undefined) {
+              return header.result || ''
+            }
+            return header || ''
+          })
+
+          const headers = originalHeaders.map(header => this.normalizeFieldName(header))
+
+          if (headers.length === 0) {
+            this.$message.error('Excel文件表头为空!')
+            return
+          }
+
+          // 动态调整displayColumns以兼容带单位的字段
+          this.adjustDisplayColumnsForUnits(originalHeaders, headers)
+
+          this.rawTableHeaders = headers
+          // 处理数据行
+          const dataRows = []
+          for (let i = 2; i < rows.length; i++) {
+            const row = rows[i]
+            const rowData = {}
+            let hasData = false
+
+            headers.forEach((header, index) => {
+              const cellValue = row[index] || ''
+              rowData[header] = cellValue
+              if (cellValue !== '' && cellValue !== null && cellValue !== undefined) {
+                hasData = true
+              }
+            })
+
+            // 只添加有数据的行
+            if (hasData) {
+              dataRows.push(rowData)
+            }
+          }
+
+          // 处理图片(嵌入型图片) - 改进的逻辑
+          dataRows.forEach((row, rowIndex) => {
+            // 处理 product_picture 字段
+            if (row.product_picture && typeof row.product_picture === 'object') {
+              try {
+                // 检查是否有公式
+                if (row.product_picture.formula && row.product_picture.formula.includes('DISPIMG')) {
+                  // 从公式中提取ID: =DISPIMG("ID_717301FF894341C9949CF2DF0DF72837",1)
+                  const idMatch = row.product_picture.formula.match(/DISPIMG\s*\(\s*["""]([^"""]+)["""]/)
+                  if (idMatch && idMatch[1]) {
+                    const imageId = idMatch[1]
+                    console.log('提取到product_picture图片ID:', imageId)
+                    // 在imgDataList2中查找对应的URL
+                    row.product_picture = imgDataList2[imageId] || ''
+                    if (!row.product_picture) {
+                      console.warn(`未找到ID为${imageId}的图片URL`)
+                    }
+                  } else {
+                    console.warn('无法从公式中提取图片ID:', row.product_picture.formula)
+                    row.product_picture = ''
+                  }
+                } else if (row.product_picture.result && typeof row.product_picture.result === 'string' && row.product_picture.result.includes('DISPIMG')) {
+                  // 从result中提取ID
+                  const idMatch = row.product_picture.result.match(/DISPIMG\s*\(\s*["""]([^"""]+)["""]/)
+                  if (idMatch && idMatch[1]) {
+                    const imageId = idMatch[1]
+                    console.log('从result提取到product_picture图片ID:', imageId)
+                    row.product_picture = imgDataList2[imageId] || ''
+                  } else {
+                    row.product_picture = ''
+                  }
+                } else {
+                  // 如果不是DISPIMG公式，取result值
+                  row.product_picture = row.product_picture.result || ''
+                }
+              } catch (error) {
+                console.warn('处理product_picture图片失败，已设为空:', error);
+                row.product_picture = ''
+              }
+            }
+
+            // 处理 more_details 字段
+            if (row.more_details && typeof row.more_details === 'object') {
+              try {
+                // 检查是否有公式
+                if (row.more_details.formula && row.more_details.formula.includes('DISPIMG')) {
+                  // 从公式中提取ID: =DISPIMG("ID_717301FF894341C9949CF2DF0DF72837",1)
+                  const idMatch = row.more_details.formula.match(/DISPIMG\s*\(\s*["""]([^"""]+)["""]/)
+                  if (idMatch && idMatch[1]) {
+                    const imageId = idMatch[1]
+                    console.log('提取到more_details图片ID:', imageId)
+                    // 在imgDataList2中查找对应的URL
+                    row.more_details = imgDataList2[imageId] || ''
+                    if (!row.more_details) {
+                      console.warn(`未找到ID为${imageId}的图片URL`)
+                    }
+                  } else {
+                    console.warn('无法从公式中提取图片ID:', row.more_details.formula)
+                    row.more_details = ''
+                  }
+                } else if (row.more_details.result && typeof row.more_details.result === 'string' && row.more_details.result.includes('DISPIMG')) {
+                  // 从result中提取ID
+                  const idMatch = row.more_details.result.match(/DISPIMG\s*\(\s*["""]([^"""]+)["""]/)
+                  if (idMatch && idMatch[1]) {
+                    const imageId = idMatch[1]
+                    console.log('从result提取到more_details图片ID:', imageId)
+                    row.more_details = imgDataList2[imageId] || ''
+                  } else {
+                    row.more_details = ''
+                  }
+                } else {
+                  // 如果不是DISPIMG公式，取result值
+                  row.more_details = row.more_details.result || ''
+                }
+              } catch (error) {
+                console.warn('处理more_details图片失败，已设为空:', error);
+                row.more_details = ''
+              }
+            }
+
+            // 处理其他对象类型的字段，取result值并处理换行符
+            Object.keys(row).forEach(key => {
+              if (key !== 'product_picture' && key !== 'more_details' && typeof row[key] === 'object' && row[key] && row[key].result !== undefined) {
+                let resultValue = row[key].result
+                // 如果result是字符串，处理换行符
+                if (typeof resultValue === 'string') {
+                  resultValue = resultValue.replace(/\r\n/g, '\n').replace(/\r/g, '\n')
+                }
+                row[key] = resultValue
+              }
+            })
+          })
+
+          // 处理悬浮图片 - 改进多图片处理逻辑
+          imgDataList3.forEach((item, index) => {
+            dataRows.forEach((row, i) => {
+              if (item.x - 2 === i) { // 假设数据从第2行开始
+                if (!row[item.keyName] || typeof row[item.keyName] !== 'string') {
+                  row[item.keyName] = '';
+                }
+                // 使用分号分隔多张图片
+                if (item.imgData) {
+                  row[item.keyName] = row[item.keyName] ? row[item.keyName] + ';' + item.imgData : item.imgData;
+                }
+              }
+            })
+          })
+
+          // 处理合并逻辑 - 填充空的number字段
+          // this.fillMergedNumbers(dataRows)
+
+          this.rawTableData = dataRows
+
+          if (dataRows.length > 0) {
+            this.$message.success(`Excel文件解析成功! 共${dataRows.length}行数据，识别到${headers.length}个字段`)
+            // console.log('📊 解析后的表头:', headers)
+            // console.log('📊 原始表头:', originalHeaders)
+            // console.log('📊 解析后的数据:', dataRows.slice(0, 2)) // 只显示前2行数据
+
+            // 应用表格单元格样式到预览
+            this.$nextTick(() => {
+              setTimeout(() => {
+                this.applyTableCellStyles()
+              }, 500)
+            })
+
+          } else {
+            this.$message.error('Excel文件中没有找到有效数据!')
+          }
+
+        } catch (error) {
+          this.$message.error('Excel文件解析失败: ' + error.message)
+          console.error('Excel parsing error:', error)
+        } finally {
+          this.excelLoading = false // 结束Excel解析loading
+        }
+      }
+      reader.readAsArrayBuffer(file)
+    },
     // 填充合并的number字段
     fillMergedNumbers(dataRows) {
       // 第一步：填充空的number字段
@@ -1693,6 +2949,188 @@ export default {
       return mergedRow
     },
 
+    // 处理海外仓合并的行数据
+    processMergedRowsHwc(group) {
+      if (group.length === 0) return {}
+
+      const mergedRow = {}
+      const firstRow = group[0]
+
+      this.displayColumnsHYC.forEach(column => {
+        const key = column.key
+        if (this.mergeColumns.includes(key)) {
+          // 需要合并的列
+          if (key === 'number') {
+            mergedRow[key] = firstRow[key]
+          } else if (key === 'product_picture') {
+            // 收集所有非空的图片URL，用分号连接
+            const validPictures = group
+              .map(row => row[key])
+              .filter(pic => pic && typeof pic === 'string' && pic.trim() !== '')
+
+            if (validPictures.length > 0) {
+              try {
+                // 如果有多个图片，合并它们（去重）
+                const allPictures = validPictures.join(';').split(';')
+                  .map(pic => typeof pic === 'string' ? pic.trim() : '')
+                  .filter(pic => pic !== '')
+                const uniquePictures = [...new Set(allPictures)]
+                mergedRow[key] = uniquePictures.join(';')
+              } catch (error) {
+                console.warn('处理产品图片时出错:', error);
+                mergedRow[key] = ''
+              }
+            } else {
+              mergedRow[key] = ''
+            }
+          } else if (key === 'product_price') {
+            // 取第一个非空的价格
+            const validPrice = group.find(row => row[key] && row[key] !== '')
+            mergedRow[key] = validPrice ? validPrice[key] : ''
+          } else if (key === 'size') {
+            // 取第一个非空的尺寸
+            const validSize = group.find(row => row[key] && row[key] !== '')
+            mergedRow[key] = validSize ? validSize[key] : ''
+          } else if (key === 'quantity') {
+            // 数量求和
+            const totalQuantity = group.reduce((sum, row) => {
+              const qty = row[key] || ''
+              return qty
+            }, 0)
+            mergedRow[key] = totalQuantity
+          } else if (key === 'local_fulfillment') {
+            // 取第一个非空的本地履行价格
+            const validFulfillment = group.find(row => row[key] && row[key] !== '')
+            mergedRow[key] = validFulfillment ? validFulfillment[key] : ''
+          } else {
+            mergedRow[key] = firstRow[key] || ''
+          }
+        } else {
+          // 不需要合并的列，特殊处理图片字段
+          if (key === 'more_details') {
+            // more_details字段需要合并处理，即使不在mergeColumns中
+            const validDetails = group
+              .map(row => row[key])
+              .filter(detail => detail && typeof detail === 'string' && detail.trim() !== '')
+
+            if (validDetails.length > 0) {
+              try {
+                // 合并所有内容（去重）
+                const allDetails = validDetails.join(';').split(';')
+                  .map(detail => typeof detail === 'string' ? detail.trim() : '')
+                  .filter(detail => detail !== '')
+                const uniqueDetails = [...new Set(allDetails)]
+                mergedRow[key] = uniqueDetails.join(';')
+                console.log(`processMergedRows: ${key}合并后包含${uniqueDetails.length}个内容`)
+              } catch (error) {
+                console.warn(`处理${key}时出错:`, error);
+                mergedRow[key] = ''
+              }
+            } else {
+              mergedRow[key] = ''
+            }
+          } else {
+            // 其他不需要合并的列，取第一个非空值
+            const validValue = group.find(row => row[key] && row[key] !== '')
+            mergedRow[key] = validValue ? validValue[key] : ''
+          }
+        }
+      })
+
+      return mergedRow
+    },
+
+    // 处理大货合并的行数据
+    processMergedRowsDH(group) {
+      if (group.length === 0) return {}
+
+      const mergedRow = {}
+      const firstRow = group[0]
+
+      this.displayColumnsDH.forEach(column => {
+        const key = column.key
+        if (this.mergeColumns.includes(key)) {
+          // 需要合并的列
+          if (key === 'number') {
+            mergedRow[key] = firstRow[key]
+          } else if (key === 'product_picture') {
+            // 收集所有非空的图片URL，用分号连接
+            const validPictures = group
+              .map(row => row[key])
+              .filter(pic => pic && typeof pic === 'string' && pic.trim() !== '')
+
+            if (validPictures.length > 0) {
+              try {
+                // 如果有多个图片，合并它们（去重）
+                const allPictures = validPictures.join(';').split(';')
+                  .map(pic => typeof pic === 'string' ? pic.trim() : '')
+                  .filter(pic => pic !== '')
+                const uniquePictures = [...new Set(allPictures)]
+                mergedRow[key] = uniquePictures.join(';')
+              } catch (error) {
+                console.warn('处理产品图片时出错:', error);
+                mergedRow[key] = ''
+              }
+            } else {
+              mergedRow[key] = ''
+            }
+          } else if (key === 'product_price') {
+            // 取第一个非空的价格
+            const validPrice = group.find(row => row[key] && row[key] !== '')
+            mergedRow[key] = validPrice ? validPrice[key] : ''
+          } else if (key === 'size') {
+            // 取第一个非空的尺寸
+            const validSize = group.find(row => row[key] && row[key] !== '')
+            mergedRow[key] = validSize ? validSize[key] : ''
+          } else if (key === 'quantity') {
+            // 数量求和
+            const totalQuantity = group.reduce((sum, row) => {
+              const qty = row[key] || ''
+              return qty
+            }, 0)
+            mergedRow[key] = totalQuantity
+          } else if (key === 'local_fulfillment') {
+            // 取第一个非空的本地履行价格
+            const validFulfillment = group.find(row => row[key] && row[key] !== '')
+            mergedRow[key] = validFulfillment ? validFulfillment[key] : ''
+          } else {
+            mergedRow[key] = firstRow[key] || ''
+          }
+        } else {
+          // 不需要合并的列，特殊处理图片字段
+          if (key === 'more_details') {
+            // more_details字段需要合并处理，即使不在mergeColumns中
+            const validDetails = group
+              .map(row => row[key])
+              .filter(detail => detail && typeof detail === 'string' && detail.trim() !== '')
+
+            if (validDetails.length > 0) {
+              try {
+                // 合并所有内容（去重）
+                const allDetails = validDetails.join(';').split(';')
+                  .map(detail => typeof detail === 'string' ? detail.trim() : '')
+                  .filter(detail => detail !== '')
+                const uniqueDetails = [...new Set(allDetails)]
+                mergedRow[key] = uniqueDetails.join(';')
+                console.log(`processMergedRows: ${key}合并后包含${uniqueDetails.length}个内容`)
+              } catch (error) {
+                console.warn(`处理${key}时出错:`, error);
+                mergedRow[key] = ''
+              }
+            } else {
+              mergedRow[key] = ''
+            }
+          } else {
+            // 其他不需要合并的列，取第一个非空值
+            const validValue = group.find(row => row[key] && row[key] !== '')
+            mergedRow[key] = validValue ? validValue[key] : ''
+          }
+        }
+      })
+
+      return mergedRow
+    },
+
     formatMoneyValue(value) {
       if (value === null || value === undefined || value === '' || value === '0' || value === 0) {
         return ''
@@ -1750,7 +3188,8 @@ export default {
         await this.$nextTick()
 
         return new Promise((resolve) => {
-          const tables = document.querySelectorAll('.pdf-content .data-table')
+          // 同时查询国内直发和海外仓的表格
+          const tables = document.querySelectorAll('.pdf-content .data-table, .pdf-content-hwc .data-table')
 
           if (tables.length === 0) {
             resolve()
@@ -1774,7 +3213,11 @@ export default {
             })
             const lastRowCells = this.getLastCellInEachColumn(table)
             lastRowCells.forEach(cell=>{
-              this.mergeColumns.forEach(oos=>{
+              // 根据表格类型选择对应的合并列配置
+              const isHwcTable = table.closest('.pdf-content-hwc')
+              const mergeColumnsConfig = isHwcTable ? (this.formData.location === 'US'?this.mergeColumnsHwc : this.mergeColumnsDH): this.mergeColumns
+
+              mergeColumnsConfig.forEach(oos=>{
                 if(oos === cell.columKey){
                   cell.element.classList.add('last-merged-cell');
                 }
@@ -1875,11 +3318,16 @@ export default {
       // 获取表头，用于确定列的key
       const headerRow = table.querySelector('thead tr')
       const headerCells = headerRow ? headerRow.querySelectorAll('th') : [];
+
+      // 根据表格类型选择对应的合并列配置
+      const isHwcTable = table.closest('.pdf-content-hwc')
+      const mergeColumnsConfig = isHwcTable ? (this.formData.location === 'US'?this.mergeColumnsHwc:this.mergeColumnsDH) : this.mergeColumns
+
       headerCells.forEach((cell, index) => {
         const keys = cell.getAttribute('columKey');
         columnInfo[keys] = false;
-        for(let i = 0; i < this.mergeColumns.length; i++){
-          const item = this.mergeColumns[i];
+        for(let i = 0; i < mergeColumnsConfig.length; i++){
+          const item = mergeColumnsConfig[i];
           if(item === keys){
             columnInfo[keys] = true;
           }
@@ -1890,7 +3338,7 @@ export default {
     },
 
 
-// 使用print-js导出PDF
+    // 使用print-js导出PDF
     async downloadPDFNative() {
       // 验证数据
       if (this.rawTableData.length === 0) {
@@ -1966,945 +3414,7 @@ export default {
           printable: pdfContent,
           type: 'html',
           targetStyles: ['*'], // 包含所有样式
-          style: `
-            @page {
-              size: ${a4WidthMm}mm ${pdfHeightMm.toFixed(2)}mm;
-              margin: 0 !important;
-              padding: 0 !important;
-              -webkit-print-color-adjust: exact;
-              color-adjust: exact;
-              print-color-adjust: exact;
-            }
-
-            /* 重置浏览器默认的打印样式 */
-            html, body {
-              margin: 0 !important;
-              padding: 0 !important;
-              width: 100% !important;
-              height: 100% !important;
-            }
-
-            /* 确保打印内容完全填充页面 */
-            body > div {
-              margin: 0 !important;
-              padding: 0 !important;
-            }
-
-            /* 强制显示所有背景图片 */
-            * {
-              -webkit-print-color-adjust: exact !important;
-              color-adjust: exact !important;
-              print-color-adjust: exact !important;
-            }
-
-            /* PDF内容容器 - 完全按照原始样式 */
-            .pdf-content {
-              width: ${a4WidthMm}mm !important;
-              min-width: ${a4WidthMm}mm !important;
-              max-width: ${a4WidthMm}mm !important;
-              height: ${pdfHeightMm.toFixed(2)}mm !important;
-              background: white !important;
-              font-family: 'Arial', sans-serif !important;
-              position: absolute !important;
-              top: 0 !important;
-              left: 0 !important;
-              margin: 0 !important;
-              padding: 0 !important;
-              box-sizing: border-box !important;
-              overflow: visible !important;
-
-              /* 全局高清晰度渲染设置 */
-              -webkit-font-smoothing: antialiased !important;
-              -moz-osx-font-smoothing: grayscale !important;
-              text-rendering: optimizeLegibility !important;
-              font-feature-settings: "kern" 1 !important;
-              image-rendering: high-quality !important;
-              image-rendering: -webkit-optimize-contrast !important;
-              image-rendering: crisp-edges !important;
-              image-rendering: pixelated !important;
-
-              /* 强制硬件加速 */
-              backface-visibility: hidden !important;
-              transform: translateZ(0) !important;
-              will-change: transform !important;
-            }
-
-            .pdf-content .pdf-page {
-              width: 100% !important;
-              padding: 0 !important;
-              margin: 0 !important;
-              min-height: auto !important;
-              position: relative !important;
-              overflow: visible !important;
-              box-sizing: border-box !important;
-            }
-
-            /* 顶部区域样式 */
-            .pdf-content .pdf-header {
-              padding: 0 !important;
-              position: relative !important;
-              z-index: 2 !important;
-              background: url("${quopg2}") no-repeat top center !important;
-              background-size: 100% 100% !important;
-              height: 550px !important;
-              -webkit-print-color-adjust: exact !important;
-              color-adjust: exact !important;
-              print-color-adjust: exact !important;
-            }
-
-            /* 联系信息行 */
-            .pdf-content .contact-row {
-              position: absolute !important;
-              top: 40px !important;
-              left: 40px !important;
-              right: 50px !important;
-              margin-bottom: 0 !important;
-            }
-
-            .pdf-content .contact-info-top {
-              display: flex !important;
-              justify-content: space-between !important;
-              width: 70% !important;
-            }
-
-            .pdf-content .contact-item-top {
-              font-size: 12px !important;
-              color: #666 !important;
-              display: flex !important;
-              align-items: center !important;
-            }
-
-            .pdf-content .contact-item-top .label {
-              font-weight: 600 !important;
-              color: #666 !important;
-              margin-right: 3px !important;
-            }
-
-            .pdf-content .contact-item-top .value {
-              font-weight: 400 !important;
-              color: #666 !important;
-              border-bottom: 1px solid #666 !important;
-              padding-bottom: 3px !important;
-              min-width: 35px !important;
-              display: inline-block !important;
-            }
-
-            /* 主标题区域 */
-            .pdf-content .main-header {
-              position: absolute !important;
-              top: 120px !important;
-              left: 40px !important;
-              right: 50px !important;
-              display: flex !important;
-              align-items: flex-start !important;
-              justify-content: space-between !important;
-            }
-
-            .pdf-content .header-left {
-              flex: 1 !important;
-              max-width: 400px !important;
-            }
-
-            .pdf-content .quotation-title {
-              font-size: 46px !important;
-              font-weight: 900 !important;
-              color: #2c3e50 !important;
-              margin: 0 0 30px 0 !important;
-              line-height: 0.9 !important;
-              text-transform: uppercase !important;
-              letter-spacing: -2px !important;
-            }
-
-            .pdf-content .quotation-info .info-row {
-              font-size: 18px !important;
-              display: flex !important;
-              align-items: center !important;
-            }
-
-            .pdf-content .quotation-info .info-row .label {
-              font-weight: 600 !important;
-              margin-right: 10px !important;
-              color: #2c3e50 !important;
-            }
-
-            .pdf-content .quotation-info .info-row .value {
-              font-weight: 700 !important;
-              color: #2c3e50 !important;
-              font-size: 20px !important;
-            }
-
-            .pdf-content .divline {
-              margin: 2px 0 !important;
-              width: 80% !important;
-              background-color: rgba(0,0,0,0.3) !important;
-            }
-
-            .pdf-content .validity-period {
-              margin: 0 0 13px !important;
-              font-size: 13px !important;
-            }
-
-            .pdf-content .validity-label {
-              color: #666 !important;
-              font-weight: 500 !important;
-            }
-
-            .pdf-content .validity-value {
-              color: #666 !important;
-              font-weight: 400 !important;
-              margin-left: 8px !important;
-            }
-
-            .pdf-content .client-id-row {
-              margin: 13px 0 0 !important;
-              font-size: 16px !important;
-              display: flex !important;
-              align-items: center !important;
-            }
-
-            .pdf-content .client-label {
-              font-weight: 700 !important;
-              color: #F3C31D !important;
-              margin-right: 10px !important;
-            }
-
-            .pdf-content .client-value {
-              font-weight: 700 !important;
-              color: #F3C31D !important;
-              font-size: 18px !important;
-            }
-
-            .pdf-content .quotation-date {
-              margin-top: 20px !important;
-              display: flex !important;
-              align-items: center !important;
-            }
-
-            .pdf-content .date-label {
-              font-size: 14px !important;
-              color: white !important;
-              font-weight: 600 !important;
-              background: url("${quopg4}") no-repeat center / cover !important;
-              background-size: 100% 100% !important;
-              padding: 4px 16px !important;
-              margin-right: 0px !important;
-              box-sizing: border-box !important;
-              border: none !important;
-              -webkit-print-color-adjust: exact !important;
-              color-adjust: exact !important;
-              print-color-adjust: exact !important;
-            }
-
-            .pdf-content .date-value {
-              background: url("${quopg3}") no-repeat center / cover !important;
-              background-size: 100% 100% !important;
-              color: white !important;
-              padding: 6px 25px !important;
-              font-weight: 600 !important;
-              font-size: 16px !important;
-              box-sizing: border-box !important;
-              border: none !important;
-              -webkit-print-color-adjust: exact !important;
-              color-adjust: exact !important;
-              print-color-adjust: exact !important;
-            }
-
-            .pdf-content .header-right {
-              flex: 0 0 auto !important;
-              margin-left: 30px !important;
-            }
-
-            .pdf-content .image-container {
-              width: 200px !important;
-              height: 200px !important;
-              position: relative !important;
-            }
-
-            /* 表格区域样式 */
-            .pdf-content .table-section-outbox {
-              position: relative !important;
-              top: -85px !important;
-              background: #FFFFFF !important;
-              z-index: 9 !important;
-              border-top-left-radius: 40px !important;
-              border-top-right-radius: 40px !important;
-              overflow: visible !important;
-              box-sizing: border-box !important;
-              padding-top: 30px !important;
-              width: 100% !important;
-              min-height: auto !important;
-              box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1) !important;
-            }
-
-            .pdf-content .table-section {
-              margin: 0 0 15px !important;
-              padding: 0 !important;
-              width: 100% !important;
-              box-sizing: border-box !important;
-            }
-
-            .pdf-content .individual-table {
-              margin-bottom: 20px !important;
-              page-break-inside: avoid !important;
-              page-break-after: auto !important;
-            }
-
-            .pdf-content .individual-table:last-child {
-              margin-bottom: 0 !important;
-            }
-
-            .pdf-content .individual-table:not(:first-child) {
-              page-break-before: auto !important;
-            }
-
-            .pdf-content .table-header-wrapper {
-              background: white !important;
-              overflow: hidden !important;
-            }
-
-            .pdf-content .table-header {
-              background: white !important;
-              color: #2c3e50 !important;
-              padding: 10px 15px !important;
-              position: relative !important;
-            }
-
-            .pdf-content .header-content {
-              position: relative !important;
-              z-index: 2 !important;
-            }
-
-            .pdf-content .left-section .product-tag {
-              width: 86px !important;
-              background: url("${quopg6}") no-repeat center / cover !important;
-              background-size: 100% 100% !important;
-              color: white !important;
-              padding: 4px 8px 4px 16px !important;
-              font-size: 10px !important;
-              letter-spacing: 0.5px !important;
-              -webkit-print-color-adjust: exact !important;
-              color-adjust: exact !important;
-              print-color-adjust: exact !important;
-            }
-
-            .pdf-content .left-section .product-tag .tag-text {
-              margin-left: 8px !important;
-            }
-
-            .pdf-content .left-section .header-text .table-title {
-              font-size: 18px !important;
-              font-weight: 800 !important;
-              margin-bottom: 2px !important;
-              color: #2c3e50 !important;
-              letter-spacing: -0.5px !important;
-              position: relative !important;
-            }
-
-            .pdf-content .left-section .header-text .right-section {
-              position: absolute !important;
-              right: 0 !important;
-              top: 0 !important;
-            }
-
-            .pdf-content .left-section .header-text .right-section .header-logo {
-              width: 65px !important;
-              height: auto !important;
-              opacity: 1 !important;
-            }
-
-            .pdf-content .left-section .header-text .tbdivider {
-              margin: 5px 0 12px !important;
-              background-color: #ffffff !important;
-              border-top: 1px dashed #D4D4D4 !important;
-            }
-
-            .pdf-content .left-section .header-text .table-subtitle {
-              font-size: 16px !important;
-              color: #2c3e50 !important;
-              font-weight: 700 !important;
-            }
-
-            .pdf-content .table-container {
-              background: white !important;
-              overflow: visible !important;
-              width: 100% !important;
-              box-sizing: border-box !important;
-              padding: 0 15px !important;
-            }
-
-            .pdf-content .data-table {
-              width: 100% !important;
-              min-width: 100% !important;
-              border-collapse: separate !important;
-              border-spacing: 0 !important;
-              font-size: 7px !important;
-              table-layout: fixed !important;
-              box-sizing: border-box !important;
-              border-bottom: 1px solid #B7D1E2 !important;
-              border-left: 1px solid #B7D1E2 !important;
-              -webkit-font-smoothing: antialiased !important;
-              -moz-osx-font-smoothing: grayscale !important;
-              text-rendering: optimizeLegibility !important;
-              font-feature-settings: "kern" 1 !important;
-            }
-
-            .pdf-content .data-table th {
-              background: linear-gradient(0, #084876, #27679B) !important;
-              font-weight: 700 !important;
-              color: white !important;
-              padding: 6px 2px !important;
-              box-sizing: border-box !important;
-              text-align: center !important;
-              font-size: 6px !important;
-              text-transform: uppercase !important;
-              letter-spacing: 0.1px !important;
-              line-height: 1.0 !important;
-              position: relative !important;
-              white-space: nowrap !important;
-              -webkit-print-color-adjust: exact !important;
-              color-adjust: exact !important;
-              print-color-adjust: exact !important;
-            }
-
-            .pdf-content .data-table th::after {
-              content: '' !important;
-              position: absolute !important;
-              bottom: -3px !important;
-              left: 50% !important;
-              transform: translateX(-50%) !important;
-              width: 0 !important;
-              height: 0 !important;
-              border-left: 6px solid transparent !important;
-              border-right: 6px solid transparent !important;
-              border-top: 5px solid #084876 !important;
-              z-index: 10 !important;
-            }
-
-            .pdf-content .data-table th:first-child {
-              border-left: 1px solid #1e4d72 !important;
-            }
-
-            .pdf-content .data-table th:last-child {
-              border-right: 1px solid #1e4d72 !important;
-            }
-
-            /* 表格列宽设置 */
-            .pdf-content .data-table th.col-number { width: 5% !important; border-right: 1px solid #B7D1E2 !important; }
-            .pdf-content .data-table th.col-picture { width: 6% !important; border-right: 1px solid #B7D1E2 !important; }
-            .pdf-content .data-table th.col-price { width: 7% !important; border-right: 1px solid #B7D1E2 !important; }
-            .pdf-content .data-table th.col-size { width: 5% !important; border-right: 1px solid #B7D1E2 !important; }
-            .pdf-content .data-table th.col-quantity { width: 6% !important; border-right: 1px solid #B7D1E2 !important; }
-            .pdf-content .data-table th.col-shipping-country { width: 6% !important; border-right: 1px solid #B7D1E2 !important; }
-            .pdf-content .data-table th.col-shipping-channel { width: 10% !important; border-right: 1px solid #B7D1E2 !important; }
-            .pdf-content .data-table th.col-tax-fee { width: 6% !important; border-right: 1px solid #B7D1E2 !important; }
-            .pdf-content .data-table th.col-packing-fee { width: 7% !important; border-right: 1px solid #B7D1E2 !important; }
-            .pdf-content .data-table th.col-customization-fee { width: 8% !important; border-right: 1px solid #B7D1E2 !important; }
-            .pdf-content .data-table th.col-shipping-fee { width: 7% !important; border-right: 1px solid #B7D1E2 !important; }
-            .pdf-content .data-table th.col-total {
-              width: 7% !important;
-              background: #F4C41E !important;
-              color: white !important;
-              font-weight: 800 !important;
-              transform: scale(1.1) translateY(-2px) !important;
-              box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25), 0 3px 6px rgba(0, 0, 0, 0.15) !important;
-              filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2)) !important;
-              z-index: 10 !important;
-              position: relative !important;
-              -webkit-print-color-adjust: exact !important;
-              color-adjust: exact !important;
-              print-color-adjust: exact !important;
-            }
-            .pdf-content .data-table th.col-total::after {
-              content: '' !important;
-              position: absolute !important;
-              bottom: -3px !important;
-              left: 50% !important;
-              transform: translateX(-50%) scale(1.2) !important;
-              width: 0 !important;
-              height: 0 !important;
-              border-left: 6px solid transparent !important;
-              border-right: 6px solid transparent !important;
-              border-top: 5px solid #F4C41E !important;
-              z-index: 999 !important;
-              pointer-events: none !important;
-            }
-            .pdf-content .data-table th.col-local-fulfillment {
-              width: 10% !important;
-              background: linear-gradient(0, #2D986F, #86D3B0) !important;
-              color: white !important;
-              border-right: 1px solid #B7D1E2 !important;
-              font-weight: 800 !important;
-              -webkit-print-color-adjust: exact !important;
-              color-adjust: exact !important;
-              print-color-adjust: exact !important;
-            }
-            .pdf-content .data-table th.col-local-fulfillment::after {
-              border-top: 5px solid #2D986F !important;
-              z-index: 15 !important;
-            }
-            .pdf-content .data-table th.col-more-details { width: 10% !important; }
-
-            /* 底部区域背景图 */
-            .pdf-content .otherboxs {
-              background: url("${quopg5}") no-repeat !important;
-              background-size: 100% 45% !important;
-              background-position: 100% 25% !important;
-              -webkit-print-color-adjust: exact !important;
-              color-adjust: exact !important;
-              print-color-adjust: exact !important;
-            }
-
-            /* 表格单元格样式 */
-            .pdf-content .data-table td {
-              padding: 10px 4px !important;
-              text-align: center !important;
-              border-right: 1px solid #B7D1E2 !important;
-              border-bottom: 0 !important;
-              border-top: 0 !important;
-              border-top: none !important;
-              vertical-align: middle !important;
-              font-size: 7px !important;
-              position: relative !important;
-              word-break: break-all !important;
-              /* 支持换行显示 */
-              white-space: pre-wrap !important;
-              line-height: 1.2 !important;
-              min-height: 20px !important;
-              height: auto !important;
-            }
-
-            .pdf-content .data-table td.merged-cell {
-              vertical-align: middle !important;
-              background: #f8f9fa !important;
-              border-top: none !important;
-
-            }
-
-            /* 新增：合并列的单元格样式 */
-            .pdf-content .data-table tbody tr td.merged-column-cell {
-              background: #ffffff !important;
-              border-bottom: 1px solid #B7D1E2 !important;
-            }
-
-            /* 新增：合并列最后一行单元格样式 */
-            .pdf-content .data-table tbody tr td.last-merged-cell {
-              border-bottom: 0 !important;
-            }
-
-            /* 确保合并列样式优先级更高 */
-            .pdf-content .data-table tbody tr:nth-child(odd) td.merged-column-cell,
-            .pdf-content .data-table tbody tr:nth-child(even) td.merged-column-cell {
-              background: #ffffff !important;
-              border-bottom: 1px solid #B7D1E2 !important;
-            }
-
-            .pdf-content .data-table tbody tr:nth-child(odd) td.last-merged-cell,
-            .pdf-content .data-table tbody tr:nth-child(even) td.last-merged-cell {
-              border-bottom: 0 !important;
-            }
-
-            .pdf-content .data-table td.merged-cell:first-child {
-
-            }
-
-            .pdf-content .data-table td.merged-cell:not(:first-child) {
-              border-left: none !important;
-            }
-
-            .pdf-content .data-table td.total-cell {
-              font-weight: 700 !important;
-              color: #1D5488 !important;
-              border-left: 1px solid #B7D1E2 !important;
-              border-right: 0 !important;
-              border-top: none !important;
-              transform: scale(1.1) translateY(1px) !important;
-              box-shadow: 0 5px 8px rgba(0, 0, 0, 0.10), 0 1px 6px rgba(0, 0, 0, 0.1) !important;
-              z-index: 10 !important;
-              position: relative !important;
-            }
-
-            .pdf-content .data-table td.total-cell:not(:first-child) {
-              border-left: none !important;
-            }
-
-            .pdf-content .data-table td.fulfillment-cell {
-              background: #d1ecf1 !important;
-              font-weight: 700 !important;
-              color: #0c5460 !important;
-              border-left: 0 !important;
-              border-right: 1px solid #B7D1E2 !important;
-              border-top: none !important;
-            }
-
-            .pdf-content .data-table td.fulfillment-cell:not(:first-child) {
-              border-left: none !important;
-            }
-
-            .pdf-content .data-table td .product-image {
-              display: flex !important;
-              flex-direction: column !important;
-              justify-content: center !important;
-              align-items: center !important;
-              gap: 2px !important;
-            }
-
-            .pdf-content .data-table td .product-image img {
-              width: 90% !important;
-              image-rendering: high-quality !important;
-              image-rendering: -webkit-optimize-contrast !important;
-              image-rendering: crisp-edges !important;
-              -webkit-backface-visibility: hidden !important;
-              backface-visibility: hidden !important;
-              object-fit: contain !important;
-              max-width: 100% !important;
-              height: auto !important;
-            }
-
-            .pdf-content .data-table td .product-image .product-text {
-              font-size: 6px !important;
-              color: #495057 !important;
-              text-align: center !important;
-              line-height: 1.2 !important;
-              max-width: 90% !important;
-              word-break: break-word !important;
-            }
-
-            .pdf-content .data-table td .product-placeholder {
-              display: flex !important;
-              justify-content: center !important;
-              align-items: center !important;
-            }
-
-            .pdf-content .data-table td .product-placeholder .placeholder-box {
-              width: 16px !important;
-              height: 16px !important;
-              background: #f8f9fa !important;
-              border: 1px dashed #ced4da !important;
-              border-radius: 3px !important;
-              display: flex !important;
-              align-items: center !important;
-              justify-content: center !important;
-              font-size: 10px !important;
-              color: #6c757d !important;
-            }
-
-            .pdf-content .data-table td .detail-container {
-              display: flex !important;
-              flex-direction: column !important;
-              justify-content: center !important;
-              align-items: center !important;
-              gap: 2px !important;
-            }
-
-            .pdf-content .data-table td .detail-image {
-              display: flex !important;
-              justify-content: center !important;
-              align-items: center !important;
-            }
-
-            .pdf-content .data-table td .detail-image img {
-              max-width: 100% !important;
-              height: auto !important;
-              image-rendering: high-quality !important;
-              image-rendering: -webkit-optimize-contrast !important;
-              image-rendering: crisp-edges !important;
-              -webkit-backface-visibility: hidden !important;
-              backface-visibility: hidden !important;
-              object-fit: contain !important;
-            }
-
-            .pdf-content .data-table td .detail-text {
-              display: flex !important;
-              justify-content: center !important;
-              align-items: center !important;
-            }
-
-            .pdf-content .data-table td .detail-text img {
-              width: 70% !important;
-            }
-
-            .pdf-content .data-table td .detail-text {
-              font-size: 6px !important;
-              color: #495057 !important;
-              font-weight: 600 !important;
-              text-align: center !important;
-              line-height: 1.0 !important;
-            }
-
-            .pdf-content .data-table tbody tr:nth-child(odd) td {
-              background: #ffffff !important;
-            }
-
-            .pdf-content .data-table tbody tr:nth-child(even) td {
-              background: #DFEEF9 !important;
-            }
-
-            .pdf-content .data-table tbody tr:nth-child(even) .col-total {
-              background: #FDF4D7 !important;
-            }
-
-            .pdf-content .data-table tbody tr:last-child td {
-              border-bottom: none !important;
-            }
-
-            /* Terms & Conditions样式 */
-            .pdf-content .terms-section {
-              margin: 0 20px 25px !important;
-              text-align: center !important;
-            }
-
-            .pdf-content .terms-section h3 {
-              font-size: 48px !important;
-              margin-bottom: 8px !important;
-              font-weight: 700 !important;
-            }
-
-            .pdf-content .terms-section p {
-              padding: 0 !important;
-              margin-top: 0 !important;
-              font-size: 13px !important;
-              color: #1C5388 !important;
-              font-weight: 700 !important;
-              margin-bottom: 25px !important;
-            }
-
-            .pdf-content .terms-content {
-              display: flex !important;
-              justify-content: center !important;
-              align-items: flex-start !important;
-              gap: 50px !important;
-            }
-
-            .pdf-content .qr-code .qr-placeholder {
-              width: 100px !important;
-              height: 100px !important;
-              background: white !important;
-              display: flex !important;
-              align-items: center !important;
-              justify-content: center !important;
-              border-radius: 8px !important;
-            }
-
-            .pdf-content .qr-code .qr-placeholder .qr-inner {
-              color: #1e4d72 !important;
-              font-size: 12px !important;
-              font-weight: 600 !important;
-              text-align: center !important;
-              line-height: 1.2 !important;
-            }
-
-            /* Contact Channels样式 */
-            .pdf-content .contact-section {
-              margin: 0 20px 25px !important;
-              text-align: left !important;
-            }
-
-            .pdf-content .contact-section h3 {
-              font-size: 24px !important;
-              margin-bottom: 30px !important;
-              color: #333 !important;
-              font-weight: 700 !important;
-              text-align: center !important;
-            }
-
-            .pdf-content .contact-content .contact-left {
-              padding: 0 !important;
-              display: flex !important;
-              align-items: flex-start !important;
-              justify-content: flex-start !important;
-              flex-direction: column !important;
-              gap: 20px !important;
-            }
-
-            .pdf-content .contact-content .contact-left .contact-item {
-              width: 100% !important;
-              display: flex !important;
-              align-items: center !important;
-              justify-content: center !important;
-              margin-bottom: 0 !important;
-            }
-
-            .pdf-content .contact-content .contact-left .contact-item .contact-icon {
-              margin-right: 8px !important;
-              width: 30px !important;
-              height: 30px !important;
-              border-radius: 50% !important;
-              display: inline-block !important;
-              background-color: #f7931e !important;
-            }
-
-            .pdf-content .contact-content .contact-left .contact-item .contact-icon1 {
-              background: url("${quopg7}") no-repeat center / cover !important;
-              background-size: 100% 100% !important;
-              -webkit-print-color-adjust: exact !important;
-              color-adjust: exact !important;
-              print-color-adjust: exact !important;
-            }
-
-            .pdf-content .contact-content .contact-left .contact-item .contact-icon2 {
-              background: url("${quopg8}") no-repeat center / cover !important;
-              background-size: 100% 100% !important;
-              -webkit-print-color-adjust: exact !important;
-              color-adjust: exact !important;
-              print-color-adjust: exact !important;
-            }
-
-            .pdf-content .contact-content .contact-left .contact-item .contact-icon3 {
-              background: url("${quopg9}") no-repeat center / cover !important;
-              background-size: 100% 100% !important;
-              -webkit-print-color-adjust: exact !important;
-              color-adjust: exact !important;
-              print-color-adjust: exact !important;
-            }
-
-            .pdf-content .contact-content .contact-left .contact-item .contact-details {
-              width: 268px !important;
-              display: flex !important;
-              flex-direction: row !important;
-              align-items: center !important;
-              gap: 2px !important;
-            }
-
-            .pdf-content .contact-content .contact-left .contact-item .contact-details .contact-label {
-              display: inline-block !important;
-              width: 108px !important;
-              font-weight: 600 !important;
-              color: #1e4d72 !important;
-              font-size: 16px !important;
-              margin-bottom: 0 !important;
-              white-space: nowrap !important;
-            }
-
-            .pdf-content .contact-content .contact-left .contact-item .contact-details .contact-value {
-              width: calc(100% - 108px) !important;
-              color: #1e4d72 !important;
-              font-size: 16px !important;
-              font-weight: 400 !important;
-              border-bottom: 2px solid #1e4d72 !important;
-              padding-bottom: 2px !important;
-              min-width: 150px !important;
-              display: inline-block !important;
-            }
-
-            /* Bottom Section样式 */
-            .pdf-content .bottom-section {
-              margin-top: 0 !important;
-              position: relative !important;
-              clear: both !important;
-              width: 100% !important;
-            }
-
-            .pdf-content .bottom-bg {
-              background: url('${quopg10}') no-repeat center / cover !important;
-              background-size: 100% 100% !important;
-              border-radius: 0 !important;
-              overflow: hidden !important;
-              position: relative !important;
-              height: 580px !important;
-              -webkit-print-color-adjust: exact !important;
-              color-adjust: exact !important;
-              print-color-adjust: exact !important;
-            }
-
-            .pdf-content .bottom-content {
-              position: relative !important;
-              z-index: 2 !important;
-              color: white !important;
-              padding: 25px 0 40px 85px !important;
-              box-sizing: border-box !important;
-            }
-
-            .pdf-content .bottom-content h2 {
-              font-size: 36px !important;
-              margin-bottom: 10px !important;
-              font-weight: 600 !important;
-              line-height: 1.5 !important;
-              text-shadow: 0 2px 4px rgba(0,0,0,0.3) !important;
-            }
-
-            .pdf-content .bottom-content p {
-              font-size: 18px !important;
-              font-weight: 500 !important;
-              letter-spacing: 1px !important;
-              margin-bottom: 30px !important;
-              opacity: 0.95 !important;
-              line-height: 1.3 !important;
-            }
-
-            .pdf-content .features .feature-item {
-              display: flex !important;
-              align-items: center !important;
-              margin-bottom: 15px !important;
-              font-size: 14px !important;
-            }
-
-            .pdf-content .features .feature-item:last-child {
-              margin-bottom: 0 !important;
-            }
-
-            .pdf-content .features .feature-item .feature-icon {
-              margin-right: 15px !important;
-              font-size: 18px !important;
-              width: 28px !important;
-              height: 20px !important;
-              flex-shrink: 0 !important;
-            }
-
-            .pdf-content .features .feature-item .feaico1 {
-              background: url("${quopg11}") no-repeat center / cover !important;
-              background-size: 100% 100% !important;
-              -webkit-print-color-adjust: exact !important;
-              color-adjust: exact !important;
-              print-color-adjust: exact !important;
-            }
-
-            .pdf-content .features .feature-item .feaico2 {
-              background: url("${quopg12}") no-repeat center / cover !important;
-              background-size: 100% 100% !important;
-              -webkit-print-color-adjust: exact !important;
-              color-adjust: exact !important;
-              print-color-adjust: exact !important;
-            }
-
-            .pdf-content .features .feature-item .feaico3 {
-              background: url("${quopg13}") no-repeat center / cover !important;
-              background-size: 100% 100% !important;
-              -webkit-print-color-adjust: exact !important;
-              color-adjust: exact !important;
-              print-color-adjust: exact !important;
-            }
-
-            .pdf-content .features .feature-item .feaico4 {
-              background: url("${quopg14}") no-repeat center / cover !important;
-              background-size: 100% 100% !important;
-              -webkit-print-color-adjust: exact !important;
-              color-adjust: exact !important;
-              print-color-adjust: exact !important;
-            }
-
-            .pdf-content .features .feature-item .feaico5 {
-              background: url("${quopg15}") no-repeat center / cover !important;
-              background-size: 100% 100% !important;
-              -webkit-print-color-adjust: exact !important;
-              color-adjust: exact !important;
-              print-color-adjust: exact !important;
-            }
-
-            .pdf-content .features .feature-item span {
-              font-weight: 600 !important;
-              line-height: 1.3 !important;
-            }
-
-            /* 图片高质量显示 */
-            .pdf-content img {
-              max-width: 100% !important;
-              height: auto !important;
-              -webkit-print-color-adjust: exact !important;
-              image-rendering: high-quality !important;
-              image-rendering: -webkit-optimize-contrast !important;
-              image-rendering: crisp-edges !important;
-            }
-          `,
+          style: this.getPrintStyles(a4WidthMm, pdfHeightMm, hostUrl),
           scanStyles: false, // 不扫描现有样式，使用我们提供的样式
           onPrintDialogClose: () => {
             console.log('🖨️ 打印对话框已关闭');
@@ -2922,6 +3432,1381 @@ export default {
         this.$message.error('PDF导出失败: ' + error.message)
       }
     },
+
+    // 创建一个辅助方法来获取国内直发的打印样式
+    getPrintStyles(a4WidthMm, pdfHeightMm, hostUrl) {
+      return `
+                  @page {
+                    size: ${a4WidthMm}mm ${pdfHeightMm.toFixed(2)}mm;
+                    margin: 0 !important;
+                    padding: 0 !important;
+                    -webkit-print-color-adjust: exact;
+                    color-adjust: exact;
+                    print-color-adjust: exact;
+                  }
+
+                  /* 重置浏览器默认的打印样式 */
+                  html, body {
+                    margin: 0 !important;
+                    padding: 0 !important;
+                    width: 100% !important;
+                    height: 100% !important;
+                  }
+
+                  /* 确保打印内容完全填充页面 */
+                  body > div {
+                    margin: 0 !important;
+                    padding: 0 !important;
+                  }
+
+                  /* 强制显示所有背景图片 */
+                  * {
+                    -webkit-print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                  }
+
+                  /* PDF内容容器 - 完全按照原始样式 */
+                  .pdf-content {
+                    width: ${a4WidthMm}mm !important;
+                    min-width: ${a4WidthMm}mm !important;
+                    max-width: ${a4WidthMm}mm !important;
+                    height: ${pdfHeightMm.toFixed(2)}mm !important;
+                    background: white !important;
+                    font-family: 'Arial', sans-serif !important;
+                    position: absolute !important;
+                    top: 0 !important;
+                    left: 0 !important;
+                    margin: 0 !important;
+                    padding: 0 !important;
+                    box-sizing: border-box !important;
+                    overflow: visible !important;
+
+                    /* 全局高清晰度渲染设置 */
+                    -webkit-font-smoothing: antialiased !important;
+                    -moz-osx-font-smoothing: grayscale !important;
+                    text-rendering: optimizeLegibility !important;
+                    font-feature-settings: "kern" 1 !important;
+                    image-rendering: high-quality !important;
+                    image-rendering: -webkit-optimize-contrast !important;
+                    image-rendering: crisp-edges !important;
+                    image-rendering: pixelated !important;
+
+                    /* 强制硬件加速 */
+                    backface-visibility: hidden !important;
+                    transform: translateZ(0) !important;
+                    will-change: transform !important;
+                  }
+
+                  .pdf-content .pdf-page {
+                    width: 100% !important;
+                    padding: 0 !important;
+                    margin: 0 !important;
+                    min-height: auto !important;
+                    position: relative !important;
+                    overflow: visible !important;
+                    box-sizing: border-box !important;
+                  }
+
+                  /* 顶部区域样式 */
+                  .pdf-content .pdf-header {
+                    padding: 0 !important;
+                    position: relative !important;
+                    z-index: 2 !important;
+                    background: url("${quopg2}") no-repeat top center !important;
+                    background-size: 100% 100% !important;
+                    height: 550px !important;
+                    -webkit-print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                  }
+
+                  /* 联系信息行 */
+                  .pdf-content .contact-row {
+                    position: absolute !important;
+                    top: 40px !important;
+                    left: 40px !important;
+                    right: 50px !important;
+                    margin-bottom: 0 !important;
+                  }
+
+                  .pdf-content .contact-info-top {
+                    display: flex !important;
+                    justify-content: space-between !important;
+                    width: 70% !important;
+                  }
+
+                  .pdf-content .contact-item-top {
+                    font-size: 12px !important;
+                    color: #666 !important;
+                    display: flex !important;
+                    align-items: center !important;
+                  }
+
+                  .pdf-content .contact-item-top .label {
+                    font-weight: 600 !important;
+                    color: #666 !important;
+                    margin-right: 3px !important;
+                  }
+
+                  .pdf-content .contact-item-top .value {
+                    font-weight: 400 !important;
+                    color: #666 !important;
+                    border-bottom: 1px solid #666 !important;
+                    padding-bottom: 3px !important;
+                    min-width: 35px !important;
+                    display: inline-block !important;
+                  }
+
+                  /* 主标题区域 */
+                  .pdf-content .main-header {
+                    position: absolute !important;
+                    top: 120px !important;
+                    left: 40px !important;
+                    right: 50px !important;
+                    display: flex !important;
+                    align-items: flex-start !important;
+                    justify-content: space-between !important;
+                  }
+
+                  .pdf-content .header-left {
+                    flex: 1 !important;
+                    max-width: 400px !important;
+                  }
+
+                  .pdf-content .quotation-title {
+                    font-size: 46px !important;
+                    font-weight: 900 !important;
+                    color: #2c3e50 !important;
+                    margin: 0 0 30px 0 !important;
+                    line-height: 0.9 !important;
+                    text-transform: uppercase !important;
+                    letter-spacing: -2px !important;
+                  }
+
+                  .pdf-content .quotation-info .info-row {
+                    font-size: 18px !important;
+                    display: flex !important;
+                    align-items: center !important;
+                  }
+
+                  .pdf-content .quotation-info .info-row .label {
+                    font-weight: 600 !important;
+                    margin-right: 10px !important;
+                    color: #2c3e50 !important;
+                  }
+
+                  .pdf-content .quotation-info .info-row .value {
+                    font-weight: 700 !important;
+                    color: #2c3e50 !important;
+                    font-size: 20px !important;
+                  }
+
+                  .pdf-content .divline {
+                    margin: 2px 0 !important;
+                    width: 80% !important;
+                    background-color: rgba(0,0,0,0.3) !important;
+                  }
+
+                  .pdf-content .validity-period {
+                    margin: 0 0 13px !important;
+                    font-size: 13px !important;
+                  }
+
+                  .pdf-content .validity-label {
+                    color: #666 !important;
+                    font-weight: 500 !important;
+                  }
+
+                  .pdf-content .validity-value {
+                    color: #666 !important;
+                    font-weight: 400 !important;
+                    margin-left: 8px !important;
+                  }
+
+                  .pdf-content .client-id-row {
+                    margin: 13px 0 0 !important;
+                    font-size: 16px !important;
+                    display: flex !important;
+                    align-items: center !important;
+                  }
+
+                  .pdf-content .client-label {
+                    font-weight: 700 !important;
+                    color: #F3C31D !important;
+                    margin-right: 10px !important;
+                  }
+
+                  .pdf-content .client-value {
+                    font-weight: 700 !important;
+                    color: #F3C31D !important;
+                    font-size: 18px !important;
+                  }
+
+                  .pdf-content .quotation-date {
+                    margin-top: 20px !important;
+                    display: flex !important;
+                    align-items: center !important;
+                  }
+
+                  .pdf-content .date-label {
+                    font-size: 14px !important;
+                    color: white !important;
+                    font-weight: 600 !important;
+                    background: url("${quopg4}") no-repeat center / cover !important;
+                    background-size: 100% 100% !important;
+                    padding: 4px 16px !important;
+                    margin-right: 0px !important;
+                    box-sizing: border-box !important;
+                    border: none !important;
+                    -webkit-print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                  }
+
+                  .pdf-content .date-value {
+                    background: url("${quopg3}") no-repeat center / cover !important;
+                    background-size: 100% 100% !important;
+                    color: white !important;
+                    padding: 6px 25px !important;
+                    font-weight: 600 !important;
+                    font-size: 16px !important;
+                    box-sizing: border-box !important;
+                    border: none !important;
+                    -webkit-print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                  }
+
+                  .pdf-content .header-right {
+                    flex: 0 0 auto !important;
+                    margin-left: 30px !important;
+                  }
+
+                  .pdf-content .image-container {
+                    width: 200px !important;
+                    height: 200px !important;
+                    position: relative !important;
+                  }
+
+                  /* 表格区域样式 */
+                  .pdf-content .table-section-outbox {
+                    position: relative !important;
+                    top: -85px !important;
+                    background: #FFFFFF !important;
+                    z-index: 9 !important;
+                    border-top-left-radius: 40px !important;
+                    border-top-right-radius: 40px !important;
+                    overflow: visible !important;
+                    box-sizing: border-box !important;
+                    padding-top: 30px !important;
+                    width: 100% !important;
+                    min-height: auto !important;
+                    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1) !important;
+                  }
+
+                  .pdf-content .table-section {
+                    margin: 0 0 15px !important;
+                    padding: 0 !important;
+                    width: 100% !important;
+                    box-sizing: border-box !important;
+                  }
+
+                  .pdf-content .individual-table {
+                    margin-bottom: 20px !important;
+                    page-break-inside: avoid !important;
+                    page-break-after: auto !important;
+                  }
+
+                  .pdf-content .individual-table:last-child {
+                    margin-bottom: 0 !important;
+                  }
+
+                  .pdf-content .individual-table:not(:first-child) {
+                    page-break-before: auto !important;
+                  }
+
+                  .pdf-content .table-header-wrapper {
+                    background: white !important;
+                    overflow: hidden !important;
+                  }
+
+                  .pdf-content .table-header {
+                    background: white !important;
+                    color: #2c3e50 !important;
+                    padding: 10px 15px !important;
+                    position: relative !important;
+                  }
+
+                  .pdf-content .header-content {
+                    position: relative !important;
+                    z-index: 2 !important;
+                  }
+
+                  .pdf-content .left-section .product-tag {
+                    width: 86px !important;
+                    background: url("${quopg6}") no-repeat center / cover !important;
+                    background-size: 100% 100% !important;
+                    color: white !important;
+                    padding: 4px 8px 4px 16px !important;
+                    font-size: 10px !important;
+                    letter-spacing: 0.5px !important;
+                    -webkit-print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                  }
+
+                  .pdf-content .left-section .product-tag .tag-text {
+                    margin-left: 8px !important;
+                  }
+
+                  .pdf-content .left-section .header-text .table-title {
+                    font-size: 18px !important;
+                    font-weight: 800 !important;
+                    margin-bottom: 2px !important;
+                    color: #2c3e50 !important;
+                    letter-spacing: -0.5px !important;
+                    position: relative !important;
+                  }
+                  .table-title-p1{
+                    width: calc(100% - 70px);
+                  }
+                  .pdf-content .left-section .header-text .right-section {
+                    position: absolute !important;
+                    right: 0 !important;
+                    top: 0 !important;
+                  }
+
+                  .pdf-content .left-section .header-text .right-section .header-logo {
+                    width: 65px !important;
+                    height: auto !important;
+                    opacity: 1 !important;
+                  }
+
+                  .pdf-content .left-section .header-text .tbdivider {
+                    margin: 5px 0 12px !important;
+                    background-color: #ffffff !important;
+                    border-top: 1px dashed #D4D4D4 !important;
+                  }
+
+
+                  .pdf-content .left-section .header-text .table-subtitle {
+                    font-size: 16px !important;
+                    color: #2c3e50 !important;
+                    font-weight: 700 !important;
+                  }
+
+                  .pdf-content .table-container {
+                    background: white !important;
+                    overflow: visible !important;
+                    width: 100% !important;
+                    box-sizing: border-box !important;
+                    padding: 0 15px !important;
+                  }
+
+                  .pdf-content .data-table {
+                    width: 100% !important;
+                    min-width: 100% !important;
+                    border-collapse: separate !important;
+                    border-spacing: 0 !important;
+                    font-size: 7px !important;
+                    table-layout: fixed !important;
+                    box-sizing: border-box !important;
+                    border-bottom: 1px solid #B7D1E2 !important;
+                    border-left: 1px solid #B7D1E2 !important;
+                    -webkit-font-smoothing: antialiased !important;
+                    -moz-osx-font-smoothing: grayscale !important;
+                    text-rendering: optimizeLegibility !important;
+                    font-feature-settings: "kern" 1 !important;
+                  }
+
+                  .pdf-content .data-table th {
+                    background: linear-gradient(0, #084876, #27679B) !important;
+                    font-weight: 700 !important;
+                    color: white !important;
+                    padding: 6px 2px !important;
+                    box-sizing: border-box !important;
+                    text-align: center !important;
+                    font-size: 6px !important;
+                    text-transform: uppercase !important;
+                    letter-spacing: 0.1px !important;
+                    line-height: 1.0 !important;
+                    position: relative !important;
+                    white-space: nowrap !important;
+                    -webkit-print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                  }
+
+                  .pdf-content .data-table th::after {
+                    content: '' !important;
+                    position: absolute !important;
+                    bottom: -3px !important;
+                    left: 50% !important;
+                    transform: translateX(-50%) !important;
+                    width: 0 !important;
+                    height: 0 !important;
+                    border-left: 6px solid transparent !important;
+                    border-right: 6px solid transparent !important;
+                    border-top: 5px solid #084876 !important;
+                    z-index: 10 !important;
+                  }
+
+                  .pdf-content .data-table th:first-child {
+                    border-left: 1px solid #1e4d72 !important;
+                  }
+
+                  .pdf-content .data-table th:last-child {
+                    border-right: 1px solid #1e4d72 !important;
+                  }
+
+                  /* 表格列宽设置 */
+                  .pdf-content .data-table th.col-number { width: 5% !important; border-right: 1px solid #B7D1E2 !important; }
+                  .pdf-content .data-table th.col-picture { width: 6% !important; border-right: 1px solid #B7D1E2 !important; }
+                  .pdf-content .data-table th.col-price { width: 7% !important; border-right: 1px solid #B7D1E2 !important; }
+                  .pdf-content .data-table th.col-size { width: 5% !important; border-right: 1px solid #B7D1E2 !important; }
+                  .pdf-content .data-table th.col-quantity { width: 6% !important; border-right: 1px solid #B7D1E2 !important; }
+                  .pdf-content .data-table th.col-shipping-country { width: 6% !important; border-right: 1px solid #B7D1E2 !important; }
+                  .pdf-content .data-table th.col-shipping-channel { width: 10% !important; border-right: 1px solid #B7D1E2 !important; }
+                  .pdf-content .data-table th.col-tax-fee { width: 6% !important; border-right: 1px solid #B7D1E2 !important; }
+                  .pdf-content .data-table th.col-packing-fee { width: 7% !important; border-right: 1px solid #B7D1E2 !important; }
+                  .pdf-content .data-table th.col-customization-fee { width: 8% !important; border-right: 1px solid #B7D1E2 !important; }
+                  .pdf-content .data-table th.col-shipping-fee { width: 7% !important; border-right: 1px solid #B7D1E2 !important; }
+                  .pdf-content .data-table th.col-total {
+                    width: 7% !important;
+                    background: #F4C41E !important;
+                    color: white !important;
+                    font-weight: 800 !important;
+                    transform: scale(1.1) translateY(-2px) !important;
+                    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25), 0 3px 6px rgba(0, 0, 0, 0.15) !important;
+                    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2)) !important;
+                    z-index: 10 !important;
+                    position: relative !important;
+                    -webkit-print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                  }
+                  .pdf-content .data-table th.col-total::after {
+                    content: '' !important;
+                    position: absolute !important;
+                    bottom: -3px !important;
+                    left: 50% !important;
+                    transform: translateX(-50%) scale(1.2) !important;
+                    width: 0 !important;
+                    height: 0 !important;
+                    border-left: 6px solid transparent !important;
+                    border-right: 6px solid transparent !important;
+                    border-top: 5px solid #F4C41E !important;
+                    z-index: 999 !important;
+                    pointer-events: none !important;
+                  }
+                  .pdf-content .data-table th.col-local-fulfillment {
+                    width: 10% !important;
+                    background: linear-gradient(0, #2D986F, #86D3B0) !important;
+                    color: white !important;
+                    border-right: 1px solid #B7D1E2 !important;
+                    font-weight: 800 !important;
+                    -webkit-print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                  }
+                  .pdf-content .data-table th.col-local-fulfillment::after {
+                    border-top: 5px solid #2D986F !important;
+                    z-index: 15 !important;
+                  }
+                  .pdf-content .data-table th.col-more-details { width: 10% !important; }
+
+                  /* 底部区域背景图 */
+                  .pdf-content .otherboxs {
+                    background: url("${quopg5}") no-repeat !important;
+                    background-size: 100% 45% !important;
+                    background-position: 100% 25% !important;
+                    -webkit-print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                  }
+
+                  /* 表格单元格样式 */
+                  .pdf-content .data-table td {
+                    padding: 10px 4px !important;
+                    text-align: center !important;
+                    border-right: 1px solid #B7D1E2 !important;
+                    border-bottom: 0 !important;
+                    border-top: 0 !important;
+                    border-top: none !important;
+                    vertical-align: middle !important;
+                    font-size: 7px !important;
+                    position: relative !important;
+                    word-break: break-all !important;
+                    /* 支持换行显示 */
+                    white-space: pre-wrap !important;
+                    line-height: 1.2 !important;
+                    min-height: 20px !important;
+                    height: auto !important;
+                  }
+
+                  .pdf-content .data-table td.merged-cell {
+                    vertical-align: middle !important;
+                    background: #f8f9fa !important;
+                    border-top: none !important;
+
+                  }
+
+                  /* 新增：合并列的单元格样式 */
+                  .pdf-content .data-table tbody tr td.merged-column-cell {
+                    background: #ffffff !important;
+                    border-bottom: 1px solid #B7D1E2 !important;
+                  }
+
+                  /* 新增：合并列最后一行单元格样式 */
+                  .pdf-content .data-table tbody tr td.last-merged-cell {
+                    border-bottom: 0 !important;
+                  }
+
+                  /* 确保合并列样式优先级更高 */
+                  .pdf-content .data-table tbody tr:nth-child(odd) td.merged-column-cell,
+                  .pdf-content .data-table tbody tr:nth-child(even) td.merged-column-cell {
+                    background: #ffffff !important;
+                    border-bottom: 1px solid #B7D1E2 !important;
+                  }
+
+                  .pdf-content .data-table tbody tr:nth-child(odd) td.last-merged-cell,
+                  .pdf-content .data-table tbody tr:nth-child(even) td.last-merged-cell {
+                    border-bottom: 0 !important;
+                  }
+
+                  .pdf-content .data-table td.merged-cell:first-child {
+
+                  }
+
+                  .pdf-content .data-table td.merged-cell:not(:first-child) {
+                    border-left: none !important;
+                  }
+
+                  .pdf-content .data-table td.total-cell {
+                    font-weight: 700 !important;
+                    color: #1D5488 !important;
+                    border-left: none !important;
+                    border-right: 0 !important;
+                    border-top: none !important;
+                    transform: scale(1.1) translateY(1px) !important;
+                    box-shadow: 0 5px 8px rgba(0, 0, 0, 0.10), 0 1px 6px rgba(0, 0, 0, 0.1) !important;
+                    z-index: 10 !important;
+                    position: relative !important;
+                  }
+
+                  .pdf-content .data-table td.total-cell:not(:first-child) {
+                    border-left: none !important;
+                  }
+
+                  .pdf-content .data-table td.fulfillment-cell {
+                    background: #d1ecf1 !important;
+                    font-weight: 700 !important;
+                    color: #0c5460 !important;
+                    border-left: 0 !important;
+                    border-right: 1px solid #B7D1E2 !important;
+                    border-top: none !important;
+                  }
+
+                  .pdf-content .data-table td.fulfillment-cell:not(:first-child) {
+                    border-left: none !important;
+                  }
+
+                  .pdf-content .data-table td .product-image {
+                    display: flex !important;
+                    flex-direction: column !important;
+                    justify-content: center !important;
+                    align-items: center !important;
+                    gap: 2px !important;
+                  }
+
+                  .pdf-content .data-table td .product-image img {
+                    width: 90% !important;
+                    image-rendering: high-quality !important;
+                    image-rendering: -webkit-optimize-contrast !important;
+                    image-rendering: crisp-edges !important;
+                    -webkit-backface-visibility: hidden !important;
+                    backface-visibility: hidden !important;
+                    object-fit: contain !important;
+                    max-width: 100% !important;
+                    height: auto !important;
+                  }
+
+                  .pdf-content .data-table td .product-image .product-text {
+                    font-size: 6px !important;
+                    color: #495057 !important;
+                    text-align: center !important;
+                    line-height: 1.2 !important;
+                    max-width: 90% !important;
+                    word-break: break-word !important;
+                  }
+
+                  .pdf-content .data-table td .product-placeholder {
+                    display: flex !important;
+                    justify-content: center !important;
+                    align-items: center !important;
+                  }
+
+                  .pdf-content .data-table td .product-placeholder .placeholder-box {
+                    width: 16px !important;
+                    height: 16px !important;
+                    background: #f8f9fa !important;
+                    border: 1px dashed #ced4da !important;
+                    border-radius: 3px !important;
+                    display: flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    font-size: 10px !important;
+                    color: #6c757d !important;
+                  }
+
+                  .pdf-content .data-table td .detail-container {
+                    display: flex !important;
+                    flex-direction: column !important;
+                    justify-content: center !important;
+                    align-items: center !important;
+                    gap: 2px !important;
+                  }
+
+                  .pdf-content .data-table td .detail-image {
+                    display: flex !important;
+                    justify-content: center !important;
+                    align-items: center !important;
+                  }
+
+                  .pdf-content .data-table td .detail-image img {
+                    max-width: 100% !important;
+                    height: auto !important;
+                    image-rendering: high-quality !important;
+                    image-rendering: -webkit-optimize-contrast !important;
+                    image-rendering: crisp-edges !important;
+                    -webkit-backface-visibility: hidden !important;
+                    backface-visibility: hidden !important;
+                    object-fit: contain !important;
+                  }
+
+                  .pdf-content .data-table td .detail-text {
+                    display: flex !important;
+                    justify-content: center !important;
+                    align-items: center !important;
+                  }
+
+                  .pdf-content .data-table td .detail-text img {
+                    width: 70% !important;
+                  }
+
+                  .pdf-content .data-table td .detail-text {
+                    font-size: 6px !important;
+                    color: #495057 !important;
+                    font-weight: 600 !important;
+                    text-align: center !important;
+                    line-height: 1.0 !important;
+                  }
+
+                  .pdf-content .data-table tbody tr:nth-child(odd) td {
+                    background: #ffffff !important;
+                  }
+
+                  .pdf-content .data-table tbody tr:nth-child(even) td {
+                    background: #DFEEF9 !important;
+                  }
+
+                  .pdf-content .data-table tbody tr:nth-child(even) .col-total {
+                    background: #FDF4D7 !important;
+                  }
+
+                  .pdf-content .data-table tbody tr:last-child td {
+                    border-bottom: none !important;
+                  }
+
+                  /* Terms & Conditions样式 */
+                  .pdf-content .terms-section {
+                    margin: 0 20px 25px !important;
+                    text-align: center !important;
+                  }
+
+                  .pdf-content .terms-section h3 {
+                    font-size: 48px !important;
+                    margin-bottom: 8px !important;
+                    font-weight: 700 !important;
+                  }
+
+                  .pdf-content .terms-section p {
+                    padding: 0 !important;
+                    margin-top: 0 !important;
+                    font-size: 13px !important;
+                    color: #1C5388 !important;
+                    font-weight: 700 !important;
+                    margin-bottom: 25px !important;
+                  }
+
+                  .pdf-content .terms-content {
+                    display: flex !important;
+                    justify-content: center !important;
+                    align-items: flex-start !important;
+                    gap: 50px !important;
+                  }
+
+                  .pdf-content .qr-code .qr-placeholder {
+                    width: 100px !important;
+                    height: 100px !important;
+                    background: white !important;
+                    display: flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    border-radius: 8px !important;
+                  }
+
+                  .pdf-content .qr-code .qr-placeholder .qr-inner {
+                    color: #1e4d72 !important;
+                    font-size: 12px !important;
+                    font-weight: 600 !important;
+                    text-align: center !important;
+                    line-height: 1.2 !important;
+                  }
+
+                  /* Contact Channels样式 */
+                  .pdf-content .contact-section {
+                    margin: 0 20px 25px !important;
+                    text-align: left !important;
+                  }
+
+                  .pdf-content .contact-section h3 {
+                    font-size: 24px !important;
+                    margin-bottom: 30px !important;
+                    color: #333 !important;
+                    font-weight: 700 !important;
+                    text-align: center !important;
+                  }
+
+                  .pdf-content .contact-content .contact-left {
+                    padding: 0 !important;
+                    display: flex !important;
+                    align-items: flex-start !important;
+                    justify-content: flex-start !important;
+                    flex-direction: column !important;
+                    gap: 20px !important;
+                  }
+
+                  .pdf-content .contact-content .contact-left .contact-item {
+                    width: 100% !important;
+                    display: flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    margin-bottom: 0 !important;
+                  }
+
+                  .pdf-content .contact-content .contact-left .contact-item .contact-icon {
+                    margin-right: 8px !important;
+                    width: 30px !important;
+                    height: 30px !important;
+                    border-radius: 50% !important;
+                    display: inline-block !important;
+                    background-color: #f7931e !important;
+                  }
+
+                  .pdf-content .contact-content .contact-left .contact-item .contact-icon1 {
+                    background: url("${quopg7}") no-repeat center / cover !important;
+                    background-size: 100% 100% !important;
+                    -webkit-print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                  }
+
+                  .pdf-content .contact-content .contact-left .contact-item .contact-icon2 {
+                    background: url("${quopg8}") no-repeat center / cover !important;
+                    background-size: 100% 100% !important;
+                    -webkit-print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                  }
+
+                  .pdf-content .contact-content .contact-left .contact-item .contact-icon3 {
+                    background: url("${quopg9}") no-repeat center / cover !important;
+                    background-size: 100% 100% !important;
+                    -webkit-print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                  }
+
+                  .pdf-content .contact-content .contact-left .contact-item .contact-details {
+                    width: 268px !important;
+                    display: flex !important;
+                    flex-direction: row !important;
+                    align-items: center !important;
+                    gap: 2px !important;
+                  }
+
+                  .pdf-content .contact-content .contact-left .contact-item .contact-details .contact-label {
+                    display: inline-block !important;
+                    width: 108px !important;
+                    font-weight: 600 !important;
+                    color: #1e4d72 !important;
+                    font-size: 16px !important;
+                    margin-bottom: 0 !important;
+                    white-space: nowrap !important;
+                  }
+
+                  .pdf-content .contact-content .contact-left .contact-item .contact-details .contact-value {
+                    width: calc(100% - 108px) !important;
+                    color: #1e4d72 !important;
+                    font-size: 16px !important;
+                    font-weight: 400 !important;
+                    border-bottom: 2px solid #1e4d72 !important;
+                    padding-bottom: 2px !important;
+                    min-width: 150px !important;
+                    display: inline-block !important;
+                  }
+
+                  /* Bottom Section样式 */
+                  .pdf-content .bottom-section {
+                    margin-top: 0 !important;
+                    position: relative !important;
+                    clear: both !important;
+                    width: 100% !important;
+                  }
+
+                  .pdf-content .bottom-bg {
+                    background: url('${quopg10}') no-repeat center / cover !important;
+                    background-size: 100% 100% !important;
+                    border-radius: 0 !important;
+                    overflow: hidden !important;
+                    position: relative !important;
+                    height: 580px !important;
+                    -webkit-print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                  }
+
+                  .pdf-content .bottom-content {
+                    position: relative !important;
+                    z-index: 2 !important;
+                    color: white !important;
+                    padding: 25px 0 40px 85px !important;
+                    box-sizing: border-box !important;
+                  }
+
+                  .pdf-content .bottom-content h2 {
+                    font-size: 36px !important;
+                    margin-bottom: 10px !important;
+                    font-weight: 600 !important;
+                    line-height: 1.5 !important;
+                    text-shadow: 0 2px 4px rgba(0,0,0,0.3) !important;
+                  }
+
+                  .pdf-content .bottom-content p {
+                    font-size: 18px !important;
+                    font-weight: 500 !important;
+                    letter-spacing: 1px !important;
+                    margin-bottom: 30px !important;
+                    opacity: 0.95 !important;
+                    line-height: 1.3 !important;
+                  }
+
+                  .pdf-content .features .feature-item {
+                    display: flex !important;
+                    align-items: center !important;
+                    margin-bottom: 15px !important;
+                    font-size: 14px !important;
+                  }
+
+                  .pdf-content .features .feature-item:last-child {
+                    margin-bottom: 0 !important;
+                  }
+
+                  .pdf-content .features .feature-item .feature-icon {
+                    margin-right: 15px !important;
+                    font-size: 18px !important;
+                    width: 28px !important;
+                    height: 20px !important;
+                    flex-shrink: 0 !important;
+                  }
+
+                  .pdf-content .features .feature-item .feaico1 {
+                    background: url("${quopg11}") no-repeat center / cover !important;
+                    background-size: 100% 100% !important;
+                    -webkit-print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                  }
+
+                  .pdf-content .features .feature-item .feaico2 {
+                    background: url("${quopg12}") no-repeat center / cover !important;
+                    background-size: 100% 100% !important;
+                    -webkit-print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                  }
+
+                  .pdf-content .features .feature-item .feaico3 {
+                    background: url("${quopg13}") no-repeat center / cover !important;
+                    background-size: 100% 100% !important;
+                    -webkit-print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                  }
+
+                  .pdf-content .features .feature-item .feaico4 {
+                    background: url("${quopg14}") no-repeat center / cover !important;
+                    background-size: 100% 100% !important;
+                    -webkit-print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                  }
+
+                  .pdf-content .features .feature-item .feaico5 {
+                    background: url("${quopg15}") no-repeat center / cover !important;
+                    background-size: 100% 100% !important;
+                    -webkit-print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                  }
+
+                  .pdf-content .features .feature-item span {
+                    font-weight: 600 !important;
+                    line-height: 1.3 !important;
+                  }
+
+                  /* 图片高质量显示 */
+                  .pdf-content img {
+                    max-width: 100% !important;
+                    height: auto !important;
+                    -webkit-print-color-adjust: exact !important;
+                    image-rendering: high-quality !important;
+                    image-rendering: -webkit-optimize-contrast !important;
+                    image-rendering: crisp-edges !important;
+                  }
+                `
+    },
+
+    // 海外仓使用print-js导出PDF
+    async downloadPDFNativeHwc() {
+      // 验证数据
+      if (this.rawTableData.length === 0) {
+        this.$message.error('请先上传Excel文件!')
+        return
+      }
+      console.log('🖨️ 开始导出海外仓PDF')
+      try {
+        // 获取pdf-content-hwc容器
+        const pdfContent = this.$refs.pdfContentHwc
+        if (!pdfContent) {
+          throw new Error('未找到海外仓PDF内容容器')
+        }
+
+        // 应用表格单元格样式
+        await this.applyTableCellStyles()
+        await this.$nextTick()
+
+        // 等待一小段时间确保DOM完全更新
+        await new Promise(resolve => setTimeout(resolve, 100))
+
+        // 强制重新计算布局
+        pdfContent.style.display = 'block'
+        pdfContent.style.visibility = 'visible'
+
+        // 等待浏览器重新计算布局
+        await new Promise(resolve => setTimeout(resolve, 50))
+
+        // 获取容器的实际高度，用于设置PDF页面高度
+        const scrollHeight = pdfContent.scrollHeight
+        const offsetHeight = pdfContent.offsetHeight
+        const clientHeight = pdfContent.clientHeight
+
+        // 获取所有子元素的边界框来计算真实内容高度
+        const rect = pdfContent.getBoundingClientRect()
+        const children = pdfContent.querySelectorAll('*')
+        let maxBottom = 0
+
+        children.forEach(child => {
+          const childRect = child.getBoundingClientRect()
+          const relativeBottom = childRect.bottom - rect.top
+          maxBottom = Math.max(maxBottom, relativeBottom)
+        })
+
+        // 选择最大的高度值
+        const containerHeight = Math.max(scrollHeight, offsetHeight, clientHeight, maxBottom)
+        const containerWidth = pdfContent.offsetWidth
+        const hostUrl = window.location.origin;
+
+        // 添加一些额外的高度缓冲，避免内容被截断
+        const heightBuffer = 1 // 5px缓冲，确保底部不被截断
+        const adjustedHeight = containerHeight + heightBuffer
+
+        console.log(`📏 海外仓容器尺寸: ${containerWidth}px × ${containerHeight}px (调整后: ${adjustedHeight}px)`)
+
+        // 计算A4纸张比例的高度（以210mm宽度为基准）
+        const a4WidthMm = 210
+        const pixelToMm = a4WidthMm / containerWidth
+        const pdfHeightMm = adjustedHeight * pixelToMm
+
+        console.log(`📄 海外仓PDF尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(2)}mm`)
+
+        // 显示用户提示信息
+        this.$message({
+          message: `正在导出海外仓PDF，页面尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(0)}mm`,
+          type: 'info',
+          duration: 3000
+        })
+
+        // 使用print-js导出PDF
+        print({
+          printable: pdfContent,
+          type: 'html',
+          targetStyles: ['*'], // 包含所有样式
+          style: this.getHwcPrintStyles(a4WidthMm, pdfHeightMm, hostUrl),
+          scanStyles: false, // 不扫描现有样式，使用我们提供的样式
+          onPrintDialogClose: () => {
+            console.log('🖨️ 海外仓打印对话框已关闭');
+          },
+          onError: (error) => {
+            console.error('❌ 海外仓PDF导出失败:', error)
+            this.$message.error('海外仓PDF导出失败: ' + error.message)
+          }
+        })
+
+        console.log('✅ 海外仓print-js PDF导出初始化完成')
+
+      } catch (error) {
+        console.error('❌ 海外仓PDF导出失败:', error)
+        this.$message.error('海外仓PDF导出失败: ' + error.message)
+      }
+    },
+    // 大货使用print-js导出PDF
+    async downloadPDFNativeDH() {
+      // 验证数据
+      if (this.rawTableData.length === 0) {
+        this.$message.error('请先上传Excel文件!')
+        return
+      }
+      console.log('🖨️ 开始导出大货PDF')
+      try {
+        // 获取pdf-content-hwc容器
+        const pdfContent = this.$refs.pdfContentDH
+        if (!pdfContent) {
+          throw new Error('未找到大货PDF内容容器')
+        }
+
+        // 应用表格单元格样式
+        await this.applyTableCellStyles()
+        await this.$nextTick()
+
+        // 等待一小段时间确保DOM完全更新
+        await new Promise(resolve => setTimeout(resolve, 100))
+
+        // 强制重新计算布局
+        pdfContent.style.display = 'block'
+        pdfContent.style.visibility = 'visible'
+
+        // 等待浏览器重新计算布局
+        await new Promise(resolve => setTimeout(resolve, 50))
+
+        // 获取容器的实际高度，用于设置PDF页面高度
+        const scrollHeight = pdfContent.scrollHeight
+        const offsetHeight = pdfContent.offsetHeight
+        const clientHeight = pdfContent.clientHeight
+
+        // 获取所有子元素的边界框来计算真实内容高度
+        const rect = pdfContent.getBoundingClientRect()
+        const children = pdfContent.querySelectorAll('*')
+        let maxBottom = 0
+
+        children.forEach(child => {
+          const childRect = child.getBoundingClientRect()
+          const relativeBottom = childRect.bottom - rect.top
+          maxBottom = Math.max(maxBottom, relativeBottom)
+        })
+
+        // 选择最大的高度值
+        const containerHeight = Math.max(scrollHeight, offsetHeight, clientHeight, maxBottom)
+        const containerWidth = pdfContent.offsetWidth
+        const hostUrl = window.location.origin;
+
+        // 添加一些额外的高度缓冲，避免内容被截断
+        const heightBuffer = 1 // 5px缓冲，确保底部不被截断
+        const adjustedHeight = containerHeight + heightBuffer
+
+        console.log(`📏 大货容器尺寸: ${containerWidth}px × ${containerHeight}px (调整后: ${adjustedHeight}px)`)
+
+        // 计算A4纸张比例的高度（以210mm宽度为基准）
+        const a4WidthMm = 210
+        const pixelToMm = a4WidthMm / containerWidth
+        const pdfHeightMm = adjustedHeight * pixelToMm
+
+        console.log(`📄 大货PDF尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(2)}mm`)
+
+        // 显示用户提示信息
+        this.$message({
+          message: `正在导出大货PDF，页面尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(0)}mm`,
+          type: 'info',
+          duration: 3000
+        })
+
+        // 使用print-js导出PDF
+        print({
+          printable: pdfContent,
+          type: 'html',
+          targetStyles: ['*'], // 包含所有样式
+          style: this.getHwcPrintStyles(a4WidthMm, pdfHeightMm, hostUrl),
+          scanStyles: false, // 不扫描现有样式，使用我们提供的样式
+          onPrintDialogClose: () => {
+            console.log('🖨️ 大货打印对话框已关闭');
+          },
+          onError: (error) => {
+            console.error('❌ 大货PDF导出失败:', error)
+            this.$message.error('大货PDF导出失败: ' + error.message)
+          }
+        })
+
+        console.log('✅ 大货print-js PDF导出初始化完成')
+
+      } catch (error) {
+        console.error('❌ 大货PDF导出失败:', error)
+        this.$message.error('大货PDF导出失败: ' + error.message)
+      }
+    },
+
+    // 获取海外仓 / 大货打印样式 - 修复版本
+    getHwcPrintStyles(a4WidthMm, pdfHeightMm, hostUrl) {
+      // // 获取国内直发的完整样式，然后替换选择器
+      const domesticStyles = this.getPrintStyles(a4WidthMm, pdfHeightMm, hostUrl)
+      // 将所有 .pdf-content 替换为 .pdf-content-hwc
+      const hwcStyles = domesticStyles.replace(/\.pdf-content/g, '.pdf-content-hwc')
+
+      // 添加海外仓特有的样式
+      const hwcSpecificStyles = `
+              /* 海外仓特殊样式 - From US To US Customer */
+              .tbdivider2{
+                position: relative !important;
+                bottom: 55px !important;
+                left: 0 !important;
+                margin: 5px 0 12px !important;
+                background-color: #ffffff !important;
+                border-top: 1px dashed #D4D4D4 !important;
+                z-index: 999 !important;
+              }
+              .pdf-content-hwc .table-title .us-customer-text {
+                position: absolute !important;
+                left: 0 !important;
+                top: -16px !important;
+                display: inline-block !important;
+                font-size: 13px !important;
+                color: #1B5389 !important;
+                font-weight: 600 !important;
+                text-align: center !important;
+                padding: 2px 8px !important;
+                width: 100% !important;
+              }
+              /* 海外仓表格列宽重新设置（11列） */
+              .pdf-content-hwc .data-table th{ padding: 12px 2px !important; }
+              .pdf-content-hwc .data-table th.col-number { width: 6% !important; }
+              .pdf-content-hwc .data-table th.col-picture { width: 10% !important; }
+              .pdf-content-hwc .data-table th.col-size { width: 8% !important; }
+              .pdf-content-hwc .data-table th.col-shipping-channel { width: 12% !important; }
+              .pdf-content-hwc .data-table th.col-quantity { width: 8% !important; }
+              .pdf-content-hwc .data-table th.col-packing-fee { width: 9% !important; }
+              .pdf-content-hwc .data-table th.col-processing-fee { width: 10% !important; }
+              .pdf-content-hwc .data-table th.col-renewal-fee { width: 10% !important; }
+               .pdf-content-hwc .data-table th.col-shipping-country { width: 8% !important; }
+              .pdf-content-hwc .data-table th.col-shipping-fee { width: 9% !important; }
+              .pdf-content-hwc .data-table th.col-total { width: 10% !important; }
+
+              .pdf-content-hwc .data-table th.col-note { width: 10% !important; }
+              .pdf-content-hwc .data-table th.col-product-fee { width: 10% !important; border-right: 1px solid #B7D1E2 !important; }
+              .pdf-content-hwc .data-table th.col-other-fee { width: 30% !important; border-right: 1px solid #B7D1E2 !important; }
+
+              .pdf-content-hwc .data-table th.col-total::after{ display: none !important;}
+              .pdf-content-hwc .data-table th:last-child { border-right: 0 !important; }
+                          /* 海外仓二维码URL输入框样式 */
+              .pdf-content-hwc .terms-section{
+                  margin: 0 20px 135px !important;
+                  text-align: center;
+              }
+              .pdf-content-hwc .terms-section h3{
+                  margin: 0 !important;
+
+              }
+            .pdf-content-hwc .terms-section .terms-content .qr-code .qr-placeholder {
+              width: 350px !important;
+              height: 60px !important;
+              display: flex !important;
+              background: transparent !important;
+              align-items: center !important;
+              justify-content: center !important;
+              border-radius: 8px !important;
+            }
+
+            .pdf-content-hwc .terms-section .terms-content .qr-code .qr-placeholder .qr-inner {
+             width: 350px !important;
+              text-align: center !important;
+            }
+
+            .pdf-content-hwc .pdfimgscbox{
+              width: 15px !important;
+              vertical-align: middle !important;
+            }
+            .pdf-content-hwc .terms-section .terms-content .qr-code .qr-placeholder .qr-inner .inpurlbox {
+              width: 350px !important;
+              display: flex !important;
+            }
+
+            /* 输入框组样式 */
+            .pdf-content-hwc .terms-section .terms-content .qr-code .qr-placeholder .qr-inner .inpurlbox .el-input-group {
+              border-radius: 20px !important;
+              overflow: hidden !important;
+              box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+              display: flex !important;
+              align-items: stretch !important;
+            }
+
+            /* 输入框主体样式 */
+
+
+            .pdf-content-hwc .terms-section .terms-content .qr-code .qr-placeholder .qr-inner .inpurlbox .el-input__inner {
+              width: 289px !important;
+              border-radius: 20px 0 0 20px !important;
+              border-right: none !important;
+              height: 40px !important;
+              line-height: 40px !important;
+              background: transparent !important;
+              padding-left: 15px !important;
+              padding-right: 15px !important;
+              border: 2px solid #155585 !important;
+              font-weight: bold !important;
+              color: #333 !important;
+              font-size: 14px !important;
+              box-sizing: border-box !important;
+            }
+
+            /* 搜索按钮区域样式 */
+            .pdf-content-hwc .terms-section .terms-content .qr-code .qr-placeholder .qr-inner .inpurlbox .el-input-group__append {
+              width: unset !important;
+              background-color: #155585 !important;
+              border-color: #155585 !important;
+              border-radius: 0 20px 20px 0 !important;
+              padding: 0 30px !important;
+              border-left: none !important;
+              display: flex !important;
+              align-items: center !important;
+              justify-content: center !important;
+            }
+
+            .pdf-content-hwc .terms-section .terms-content .qr-code .qr-placeholder .qr-inner .inpurlbox .el-input-group__append .el-button {
+              background-color: transparent !important;
+              border: none !important;
+              color: white !important;
+              font-size: 16px !important;
+              padding: 0 !important;
+              margin: 0 !important;
+              height: 100% !important;
+              display: flex !important;
+              align-items: center !important;
+              justify-content: center !important;
+            }
+
+            .pdf-content-hwc .terms-section .terms-content .qr-code .qr-placeholder .qr-inner .inpurlbox .el-input-group__append .el-button .el-icon-search {
+              font-size: 18px !important;
+              color: white !important;
+            }
+
+            /* 确保输入框内容正确显示 */
+            .pdf-content-hwc .terms-section .terms-content .qr-code .qr-placeholder .qr-inner .inpurlbox .el-input__inner::placeholder {
+              color: #999 !important;
+            }
+
+              /* 海外仓底部区域样式 */
+              .pdf-content-hwc .bottom-section .bottom-bg {
+                background: url('${quopg10}') no-repeat center / cover !important;
+                background-size: 100% 100% !important;
+                border-radius: 0 !important;
+                overflow: hidden !important;
+                position: relative !important;
+                height: 580px !important;
+              }
+
+              .pdf-content-hwc .bottom-section .bottom-bg .bottom-content {
+                position: relative !important;
+                z-index: 2 !important;
+                color: white !important;
+                padding: 45px 0 40px 85px !important;
+                box-sizing: border-box !important;
+              }
+
+              .pdf-content-hwc .bottom-section .bottom-bg .bottom-content h2 {
+                font-size: 36px !important;
+                margin-bottom: 10px !important;
+                font-weight: 600 !important;
+                line-height: 1.5 !important;
+              }
+
+              .pdf-content-hwc .bottom-section .bottom-bg .bottom-content p {
+                box-sizing: border-box !important;
+                padding: 5px 15px !important;
+                background: url(${quopg16}) no-repeat !important;
+                background-size: 45% 100% !important;
+                font-size: 16px !important;
+                letter-spacing: 1px !important;
+                margin-bottom: 30px !important;
+              }
+
+              .pdf-content-hwc .bottom-section .bottom-bg .bottom-content .features .feature-item {
+                display: flex !important;
+                align-items: center !important;
+                margin-bottom: 15px !important;
+                font-size: 14px !important;
+              }
+
+              .pdf-content-hwc .bottom-section .bottom-bg .bottom-content .features .feature-item:last-child {
+                margin-bottom: 0 !important;
+              }
+
+              .pdf-content-hwc .bottom-section .bottom-bg .bottom-content .features .feature-item .feature-icon {
+                margin-right: 15px !important;
+                font-size: 18px !important;
+                width: 28px !important;
+                height: 20px !important;
+                flex-shrink: 0 !important;
+              }
+
+              .pdf-content-hwc .bottom-section .bottom-bg .bottom-content .features .feature-item .feature-icon.feaico1 {
+                background: url(${quopg11}) no-repeat center / cover !important;
+                background-size: 100% 100% !important;
+              }
+
+              .pdf-content-hwc .bottom-section .bottom-bg .bottom-content .features .feature-item .feature-icon.feaico2 {
+                background: url(${quopg12}) no-repeat center / cover !important;
+                background-size: 100% 100% !important;
+              }
+
+              .pdf-content-hwc .bottom-section .bottom-bg .bottom-content .features .feature-item .feature-icon.feaico3 {
+                background: url(${quopg13}) no-repeat center / cover !important;
+                background-size: 100% 100% !important;
+              }
+
+              .pdf-content-hwc .bottom-section .bottom-bg .bottom-content .features .feature-item .feature-icon.feaico4 {
+                background: url(${quopg14}) no-repeat center / cover !important;
+                background-size: 100% 100% !important;
+              }
+
+              .pdf-content-hwc .bottom-section .bottom-bg .bottom-content .features .feature-item .feature-icon.feaico5 {
+                background: url(${quopg15}) no-repeat center / cover !important;
+                background-size: 100% 100% !important;
+              }
+
+              .pdf-content-hwc .bottom-section .bottom-bg .bottom-content .features .feature-item span {
+                font-weight: 600 !important;
+                line-height: 1.3 !important;
+              }
+              .tsboxtxt{
+                 color: #FFB522;
+                }
+            `
+
+      // return hwcSpecificStyles
+      return hwcStyles + hwcSpecificStyles
+    },
+
+
 
 
   }
@@ -3037,7 +4922,7 @@ export default {
     padding: 0; // 移除所有padding，让背景图完全覆盖
     position: relative;
     z-index: 2;
-    background: url("./pdfimg/quotation-02.png") no-repeat top center;
+    background: url("./pdfimg/quotation-02.webp") no-repeat top center;
     background-size: 100% 100%;
     height: 550px;
 
@@ -3281,6 +5166,9 @@ export default {
               color: #2c3e50;
               letter-spacing: -0.5px;
               position: relative;
+              .table-title-p1{
+                width: calc(100% - 70px);
+              }
             }
             .right-section {
               position: absolute;
@@ -3508,7 +5396,7 @@ export default {
         &.total-cell {
           font-weight: 700;
           color: #1D5488;
-          border-left: 1px solid #B7D1E2; // 使用统一的边框颜色
+          border-left: none; // 使用统一的边框颜色
           border-right: 0 !important;
           border-top: none;
           // 强烈悬浮效果
@@ -3674,7 +5562,7 @@ export default {
   }
 
   .otherboxs{
-    background: url("./pdfimg/quotation-05.png")no-repeat;
+    background: url("./pdfimg/quotation-05.webp")no-repeat;
     background-size: 100% 45%;
     background-position: 100% 25%;
   }
@@ -3817,7 +5705,7 @@ export default {
     clear: both; // 确保清除浮动
     width: 100%; // 确保占满全宽
     .bottom-bg {
-      background: url('./pdfimg/quotation-10.png')no-repeat center / cover;
+      background: url('./pdfimg/quotation-10.webp')no-repeat center / cover;
       background-size: 100% 100%;
       border-radius: 0;
       overflow: hidden;
@@ -3900,12 +5788,856 @@ export default {
 
 
 
+// 海外仓PDF样式 - 使用标准A4纸张宽度
+.pdf-content-hwc {
+  width: 210mm; // 标准A4纸张宽度
+  min-width: 210mm; // 确保最小宽度为A4宽度
+  max-width: 210mm; // 限制最大宽度为A4宽度
+  background: white;
+  font-family: 'Arial', sans-serif;
+  position: relative;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  overflow: visible; // 确保内容完全显示
+
+  // 全局高清晰度渲染设置
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern" 1;
+  image-rendering: high-quality;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated; // 防止图片被浏览器自动平滑
+
+  // 强制硬件加速
+  backface-visibility: hidden;
+  transform: translateZ(0);
+  will-change: transform;
+
+  .pdf-page {
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    min-height: auto; // 高度自适应内容
+    position: relative;
+    overflow: visible; // 确保内容完全显示
+    box-sizing: border-box;
+  }
+
+  // 继承顶部区域样式
+  .pdf-header {
+    padding: 0;
+    position: relative;
+    z-index: 2;
+    background: url("./pdfimg/quotation-02.webp") no-repeat top center;
+    background-size: 100% 100%;
+    height: 550px;
+
+    .contact-row {
+      position: absolute;
+      top: 40px;
+      left: 40px;
+      right: 50px;
+      margin-bottom: 0;
+
+      .contact-info-top {
+        display: flex;
+        justify-content: space-between;
+        width: 70%;
+        .contact-item-top {
+          font-size: 12px;
+          color: #666;
+          display: flex;
+          align-items: center;
+
+          .label {
+            font-weight: 600;
+            color: #666;
+            margin-right: 3px;
+          }
+
+          .value {
+            font-weight: 400;
+            color: #666;
+            border-bottom: 1px solid #666;
+            padding-bottom: 3px;
+            min-width: 35px;
+            display: inline-block;
+          }
+        }
+      }
+    }
+
+    .main-header {
+      position: absolute;
+      top: 120px;
+      left: 40px;
+      right: 50px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+
+      .header-left {
+        flex: 1;
+        max-width: 400px;
+
+        .quotation-title {
+          font-size: 46px;
+          font-weight: 900;
+          color: #2c3e50;
+          margin: 0 0 30px 0;
+          line-height: 0.9;
+          text-transform: uppercase;
+          letter-spacing: -2px;
+        }
+
+        .quotation-info {
+          .info-row {
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+
+            .label {
+              font-weight: 600;
+              margin-right: 10px;
+              color: #2c3e50;
+            }
+
+            .value {
+              font-weight: 700;
+              color: #2c3e50;
+              font-size: 20px;
+            }
+          }
+          .divline{
+            margin: 2px 0;
+            width: 80%;
+            background-color: rgba(0,0,0,0.3);
+          }
+          .validity-period {
+            margin: 0 0 13px;
+            font-size: 13px;
+
+            .validity-label {
+              color: #666;
+              font-weight: 500;
+            }
+
+            .validity-value {
+              color: #666;
+              font-weight: 400;
+              margin-left: 8px;
+            }
+          }
+
+          .client-id-row {
+            margin: 13px 0 0;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+
+            .client-label {
+              font-weight: 700;
+              color: #F3C31D;
+              margin-right: 10px;
+            }
+
+            .client-value {
+              font-weight: 700;
+              color: #F3C31D;
+              font-size: 18px;
+            }
+          }
+
+          .quotation-date {
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+
+            .date-label {
+              font-size: 14px;
+              color: white;
+              font-weight: 600;
+              background: url("./pdfimg/quotation-04.png") no-repeat center / cover;
+              background-size: 100% 100%;
+              padding: 4px 16px;
+              margin-right: 0px;
+              box-sizing: border-box;
+              border: none;
+            }
+
+            .date-value {
+              background: url("./pdfimg/quotation-03.png") no-repeat center / cover;
+              background-size: 100% 100%;
+              color: white;
+              padding: 6px 25px;
+              font-weight: 600;
+              font-size: 16px;
+              box-sizing: border-box;
+              border: none;
+            }
+          }
+        }
+      }
+
+      .header-right {
+        flex: 0 0 auto;
+        margin-left: 30px;
+
+        .image-container {
+          width: 200px;
+          height: 200px;
+          position: relative;
+        }
+      }
+    }
+  }
+
+  // 表格区域样式
+  .tbdivider2{
+    position: relative;
+    bottom: 55px;
+    left: 0;
+    margin: 5px 0 12px;
+    background-color: #ffffff;
+    border-top: 1px dashed #D4D4D4;
+  }
+  .table-section-outbox{
+    position: relative;
+    top: -85px;
+    background: #FFFFFF;
+    z-index: 9;
+    border-top-left-radius: 40px;
+    border-top-right-radius: 40px;
+    overflow: visible;
+    box-sizing: border-box;
+    padding-top: 30px;
+    width: 100%;
+    min-height: auto;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+    padding-bottom: 5px;
+
+  }
+  .table-section {
+    margin: 0 0 15px;
+    padding: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .individual-table {
+    margin-bottom: 20px;
+    page-break-inside: avoid;
+    page-break-after: auto;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    &:not(:first-child) {
+      page-break-before: auto;
+    }
+
+    .table-header-wrapper {
+      background: white;
+      overflow: hidden;
+    }
+
+    .table-header {
+      background: white;
+      color: #2c3e50;
+      padding: 10px 15px;
+      position: relative;
+
+      .header-content {
+        position: relative;
+        z-index: 2;
+        .left-section {
+          .product-tag {
+            width: 106px;
+            background: url("./pdfimg/quotation-06.png") no-repeat center / cover;
+            background-size: 100% 100%;
+            color: white;
+            padding: 4px 8px 4px 16px;
+            font-size: 10px;
+            letter-spacing: 0.5px;
+
+            .tag-text {
+              margin-left: 8px;
+            }
+          }
+
+          .header-text {
+            .table-title {
+              font-size: 18px;
+              font-weight: 800;
+              margin-bottom: 2px;
+              color: #2c3e50;
+              letter-spacing: -0.5px;
+              position: relative;
+              .table-title-p1{
+                width: calc(100% - 70px);
+              }
+              // 海外仓特有的"From US To US Customer"文本
+              .us-customer-text {
+                position: absolute;
+                left: 0;
+                text-align: center;
+                width: 100%;
+                top: -16px;
+                display: inline-block;
+                font-size: 13px;
+                color: #1B5389;
+                font-weight: 600;
+                padding: 2px 8px;
+              }
+            }
+            .right-section {
+              position: absolute;
+              right: 0;
+              top: 0;
+              .header-logo {
+                width: 65px;
+                height: auto;
+                opacity: 1;
+              }
+            }
+            .tbdivider{
+              margin: 5px 0 12px;
+              background-color: #ffffff;
+              border-top: 1px dashed #D4D4D4;
+            }
+            .table-subtitle {
+              font-size: 16px;
+              color: #2c3e50;
+              font-weight: 700;
+            }
+          }
+        }
+      }
+    }
+
+    .table-container {
+      background: white;
+      overflow: visible;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0 15px;
+    }
+
+    .data-table {
+      width: 100%;
+      min-width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 7px;
+      table-layout: fixed;
+      box-sizing: border-box;
+      border-bottom: 1px solid #B7D1E2;
+      border-left: 1px solid #B7D1E2;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      font-feature-settings: "kern" 1;
+
+      th {
+        background: linear-gradient(0, #084876, #27679B);
+        font-weight: 700;
+        color: white;
+        padding: 12px 2px;
+        box-sizing: border-box;
+        text-align: center;
+        font-size: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.1px;
+        line-height: 1.0;
+        position: relative;
+        white-space: nowrap;
+        &::after {
+          content: '';
+          position: absolute;
+          bottom: -3px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 0;
+          height: 0;
+          border-left: 6px solid transparent;
+          border-right: 6px solid transparent;
+          border-top: 5px solid #084876;
+          z-index: 10;
+        }
+
+        &:first-child {
+          border-left: 1px solid #1e4d72 !important;
+        }
+
+        &:last-child {
+          border-right: 0;
+        }
+
+        // 海外仓表格列宽设置（11列）
+        &.col-number {
+          width: 6%;
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-picture {
+          width: 8%;
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-size {
+          width: 8%;
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-quantity {
+          width: 8%;
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-packing-fee {
+          width: 9%;
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-customization-fee {
+          width: 10%;
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-shipping-fee {
+          width: 9%;
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-more-details {
+          width: 10%;
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-shipping-country {
+          width: 8%;
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-shipping-channel {
+          width: 12%;
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-total {
+          width: 12%;
+          background: #F4C41E;
+          color: white;
+          font-weight: 800;
+          transform: scale(1.1) translateY(-2px);
+          box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25), 0 3px 6px rgba(0, 0, 0, 0.15);
+          filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+          z-index: 10;
+          position: relative;
+          &::after {
+            display: none;
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 0;
+            z-index: 0;
+            pointer-events: none;
+          }
+        }
+
+        &.col-other-fee {
+          width: 30%;
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-product-fee {
+          width: 10%;
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-note {
+          width: 10%;
+        }
+      }
+
+      // 继承所有表格单元格样式
+      td {
+        padding: 10px 4px;
+        text-align: center;
+        border-right: 1px solid #B7D1E2;
+        border-bottom: 0;
+        border-top: 0;
+        border-top: none;
+        vertical-align: middle;
+        font-size: 7px;
+        position: relative;
+        word-break: break-all;
+        white-space: pre-wrap;
+        line-height: 1.2;
+        min-height: 20px;
+        height: auto;
+
+        &.merged-cell {
+          vertical-align: middle;
+          background: #f8f9fa;
+          border-top: none;
+        }
+
+        &.merged-column-cell {
+          background: #ffffff !important;
+          border-bottom: 1px solid #B7D1E2 !important;
+        }
+
+        &.last-merged-cell {
+          border-bottom: 0 !important;
+        }
+
+        &.merged-cell:first-child{
+          position: relative;
+        }
+        &.merged-cell:not(first-child){
+          border-left: none;
+        }
+
+        &.total-cell {
+          font-weight: 700;
+          color: #1D5488;
+          border-left: none;
+          border-right: 0 !important;
+          border-top: none;
+          transform: scale(1.1) translateY(1px);
+          box-shadow: 0 5px 8px rgba(0, 0, 0, 0.10), 0 1px 6px rgba(0, 0, 0, 0.1);
+          z-index: 10;
+          position: relative;
+        }
+        &.total-cell:not(first-child){
+          border-left: none;
+        }
+
+        // 继承所有产品相关样式
+        .product-image {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          gap: 2px;
+
+          img {
+            width: 90%;
+            image-rendering: high-quality;
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: crisp-edges;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            object-fit: contain;
+            max-width: 100%;
+            height: auto;
+          }
+
+          .product-text {
+            font-size: 6px;
+            color: #495057;
+            text-align: center;
+            line-height: 1.2;
+            max-width: 90%;
+            word-break: break-word;
+          }
+        }
+
+        .product-placeholder {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+
+          .placeholder-box {
+            width: 16px;
+            height: 16px;
+            background: #f8f9fa;
+            border: 1px dashed #ced4da;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: #6c757d;
+          }
+        }
+
+        .detail-container {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          gap: 2px;
+        }
+
+        .detail-image {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+
+          img {
+            max-width: 100%;
+            height: auto;
+            image-rendering: high-quality;
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: crisp-edges;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            object-fit: contain;
+          }
+        }
+
+        .detail-text {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+
+          img {
+            width: 70%;
+          }
+        }
+
+        .detail-text {
+          font-size: 6px;
+          color: #495057;
+          font-weight: 600;
+          text-align: center;
+          line-height: 1.0;
+        }
+      }
+
+      tbody tr {
+        &:nth-child(odd) {
+          td {
+            background: #ffffff;
+
+            // 确保合并列样式优先级更高
+            &.merged-column-cell {
+              background: #ffffff !important;
+              border-bottom: 1px solid #B7D1E2 !important;
+            }
+
+            &.last-merged-cell {
+              border-bottom: 0 !important;
+            }
+          }
+        }
+
+        &:nth-child(even) {
+          td {
+            background: #DFEEF9;
+
+            // 确保合并列样式优先级更高
+            &.merged-column-cell {
+              background: #ffffff !important;
+              border-bottom: 1px solid #B7D1E2 !important;
+            }
+
+            &.last-merged-cell {
+              border-bottom: 0 !important;
+            }
+          }
+          .col-total{
+            background: #FDF4D7;
+          }
+        }
+
+        &:last-child td {
+          border-bottom: none;
+        }
+      }
+    }
+  }
+
+  .otherboxs{
+    background: url("./pdfimg/quotation-05.webp")no-repeat;
+    background-size: 100% 40%;
+    background-position: 100% 10%;
+  }
+  // Terms & Conditions样式 - 海外仓版本
+  .terms-section {
+    margin: 0 20px 135px;
+    text-align: center;
+
+    h3 {
+      margin-top: 0;
+      font-size: 48px;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    p {
+      padding: 0 !important;
+      margin-top: 0 !important;
+      font-size: 13px;
+      color: #1C5388;
+      font-weight: 700;
+      margin-bottom: 25px;
+    }
+
+    .terms-content {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 50px;
+
+      .qr-code {
+        .qr-placeholder {
+          width: 350px;
+          height: 60px;
+          display: flex;
+          background: transparent;
+          align-items: center;
+          justify-content: center;
+          border-radius: 8px;
+
+          .qr-inner {
+            width: 100%;
+            text-align: center;
+            // 二维码URL输入框样式
+            .inpurlbox {
+              width: 100%;
+              ::v-deep .el-input-group__append {
+                background-color: #155585;
+                border-color: #155585;
+                border-radius: 0 20px 20px 0;
+                padding: 0 30px;
+
+                .el-button {
+                  background-color: transparent;
+                  border: none;
+                  color: white;
+                  font-size: 16px;
+                  padding: 0;
+                  .el-icon-search{
+                    font-size: 18px;
+                  }
+                }
+              }
+              ::v-deep .el-input__inner {
+                border-radius: 20px 0 0 20px;
+                border-right: none;
+                height: 40px;
+                line-height: 40px;
+                background: transparent;
+                padding-left: 15px;
+                border: 2px solid #155585;
+                font-weight: bold;
+              }
+              ::v-deep .el-input-group {
+                border-radius: 20px;
+                overflow: hidden;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Bottom Section样式 - 海外仓版本
+  .bottom-section {
+    margin-top: 0;
+    position: relative;
+    clear: both;
+    width: 100%;
+    .bottom-bg {
+      background: url('./pdfimg/quotation-10.webp')no-repeat center / cover;
+      background-size: 100% 100%;
+      border-radius: 0;
+      overflow: hidden;
+      position: relative;
+      height: 580px;
+
+      .bottom-content {
+        position: relative;
+        z-index: 2;
+        color: white;
+        padding: 45px 0 40px 85px;
+        box-sizing: border-box;
+
+        h2 {
+          font-size: 36px;
+          margin-bottom: 10px;
+          font-weight: 600;
+          line-height: 1.5;
+          .tsboxtxt{
+            color: #FFB522;
+          }
+        }
+
+        p {
+          box-sizing: border-box;
+          padding: 5px 15px;
+          background: url("./pdfimg/quotation-16.png")no-repeat;
+          background-size: 45% 100%;
+          font-size: 16px;
+          letter-spacing: 1px;
+          margin-bottom: 30px;
+        }
+
+        .features {
+          .feature-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 14px;
+
+            &:last-child {
+              margin-bottom: 0;
+            }
+
+            .feature-icon {
+              margin-right: 15px;
+              font-size: 18px;
+              width: 28px;
+              height: 20px;
+              flex-shrink: 0;
+            }
+            .feaico1{
+              background: url("./pdfimg/quotation-11.png") no-repeat center / cover;
+              background-size: 100% 100%;
+            }
+            .feaico2{
+              background: url("./pdfimg/quotation-12.png") no-repeat center / cover;
+              background-size: 100% 100%;
+            }
+            .feaico3{
+              background: url("./pdfimg/quotation-13.png") no-repeat center / cover;
+              background-size: 100% 100%;
+            }
+            .feaico4{
+              background: url("./pdfimg/quotation-14.png") no-repeat center / cover;
+              background-size: 100% 100%;
+            }
+            .feaico5{
+              background: url("./pdfimg/quotation-15.png") no-repeat center / cover;
+              background-size: 100% 100%;
+            }
+
+            span {
+              font-weight: 600;
+              line-height: 1.3;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .pdfimgscbox{
+    width: 15px;
+    vertical-align: middle;
+  }
+
+}
+
 // 响应式
 @media print {
-  .pdf-content {
+  .no-print, nav, footer, aside { display: none !important; }
+  .pdf-content, .pdf-content-hwc {
     width: 100%;
     margin: 0;
     padding: 0;
   }
 }
 </style>
+
+
+
