@@ -1203,57 +1203,6 @@
             </template>
           </el-table-column>
           <el-table-column
-            label="排除提交订单"
-            align="center"
-            prop="currency"
-            width="180"
-          >
-            <template slot="header">
-              <span>排除提交订单</span>
-              <el-tooltip placement="top">
-                <div slot="content">
-                  该设置仅限订单组操作，设置后，该店铺对应国家的订单不提交到聚水潭
-                </div>
-                <i
-                class="el-icon-question"
-                style="cursor: pointer;color: #909399;margin-left: 5px;"
-                ></i>
-              </el-tooltip>
-            </template>
-            <template slot-scope="scope">
-              <el-select
-                v-model="scope.row.excludedCountries"
-                ref="selectCountries"
-                placeholder="请选择国家"
-                size="small"
-                :filter-method="countryDataFilter"
-                clearable
-                multiple
-                collapse-tags
-                filterable
-                popper-append-to-body
-                :popper-class="'custom-select-popper'"
-                @change="selectExcCountriseSet(scope.row)"
-              >
-                <el-option
-                  v-for="item in bindCountryList"
-                  :key="item.countryCode"
-                  :label="item.countryCode"
-                  :value="item.countryCode"
-                >
-                  <span style="float: right; color: #8492a6; font-size: 13px">{{
-                    item.countryNameCN
-                  }}</span>
-                  <span style="float: left">{{ item.countryCode }}</span>
-                </el-option>
-                 <!-- 自定义确定按钮 -->
-                <div class="select-footer">
-                  <el-button type="primary" size="mini" @click="sureExcCountriseSet(scope.row)">确定</el-button>
-                </div>
-              </el-select>
-            </template>
-          </el-table-column>
-          <el-table-column
             label="入驻时间"
             align="center"
             prop="activeTime"
