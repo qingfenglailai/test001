@@ -475,15 +475,31 @@
                 </template>
               </el-table-column>
               <el-table-column
-                label="实际发放积分（币种）/汇率"
+                label="实际发放积分（币种）| 汇率"
                 align="center"
                 prop=""
-                min-width="160"
+                min-width="250"
                 :show-overflow-tooltip="true"
               >
+                <template slot="header" slot-scope="{ row }">
+                    <span>实际发放积分（币种）| 汇率</span>
+                    <el-tooltip placement="top">
+                      <div slot="content">
+                        实际发放积分=积分（USD）/汇率
+                      </div>
+                      <i
+                      class="el-icon-question"
+                      style="cursor: pointer;color: #909399;margin-left: 4px;"
+                      ></i>
+                    </el-tooltip>
+                </template>
                 <template slot-scope="{ row }">
-                  {{ formatMoneyHandle1(row.pointReal) }} {{ row.currency }} /
-                  {{ row.exchangeRate }}
+                  <div>
+                    <span style="vertical-align: middle;">{{ formatMoneyHandle1(row.pointReal) }} {{ row.currency }}</span>
+                    |
+                    <span style="vertical-align: middle;">{{ row.exchangeRate }}</span> 
+                  </div>
+                
                 </template>
               </el-table-column>
               <el-table-column
