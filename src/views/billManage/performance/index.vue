@@ -982,6 +982,7 @@ export default {
       mulSearchDialogData: {
         show: false
       },
+      getStoreOptionsDebounce: null,
     };
   },
   mounted() {
@@ -1156,8 +1157,13 @@ export default {
       this.queryParams.performanceDateTo ='';
       this.keywordsType = 'rebateCode'
       this.handleQuery();
-      this.storeOptions = [];
-      this.getStoreOptions();
+      if(this.getStoreOptionsDebounce){
+        clearTimeout(this.getStoreOptionsDebounce);
+      }
+      this.getStoreOptionsDebounce = setTimeout(() => {
+        this.storeOptions = [];
+        this.getStoreOptions();
+      }, 300);
     },
     // 日历左右伸缩
     handleChangeLR() {
