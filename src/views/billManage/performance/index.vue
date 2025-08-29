@@ -983,6 +983,7 @@ export default {
         show: false
       },
       getStoreOptionsDebounce: null,
+      changeCusDebounce: null,
     };
   },
   mounted() {
@@ -1355,15 +1356,27 @@ export default {
     },
     changeCus(data) {
       this.queryParams.storeIds = "";
-      let that = this
-      let t = setTimeout(() => {
-        clearTimeout(t);
-        that.storeOptions = [];
+      // let that = this
+      // let t = setTimeout(() => {
+      //   clearTimeout(t);
+      //   that.storeOptions = [];
+      //   listByCustomerIds(data).then(res => {
+      //     that.storeOptions = res.data || [];
+      //   });
+      //   that.handleQuery();
+      // },200)}
+      if (this.changeCusDebounce) {
+        clearTimeout(this.changeCusDebounce);
+      }
+      this.handleQuery();
+      this.changeCusDebounce = setTimeout(() => {
         listByCustomerIds(data).then(res => {
-          that.storeOptions = res.data || [];
+          this.storeOptions = res.data || [];
+        }).catch(err => {
+          console.error("获取店铺选项失败:", err);
         });
-        that.handleQuery();
-      },200)
+        }, 300);
+      
     },
     // 表格高度自适应
     layoutTableHeight() {
