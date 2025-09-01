@@ -89,7 +89,7 @@
 
     <!-- 金额返现弹框 -->
     <el-dialog
-      title="金额返点"
+      title="返点积分"
       :visible.sync="cashRebateDialogVisible"
       width="600px"
       @close="resetCashRebateForm"
@@ -253,7 +253,7 @@
           <div class="gift-card-levels">
             <el-table :data="levels" border style="width: 100%">
               <el-table-column align="center" prop="name" label="等级" />
-              <el-table-column align="center" prop="code" label="等级编码" >
+              <el-table-column align="center" prop="code" label="是否赠送" >
                 <template slot-scope="scope">
                   <el-checkbox v-model="giftCardForm.selectedLevels[scope.row.code]"></el-checkbox>
                 </template>
