@@ -1155,7 +1155,7 @@
             label="排除提交订单"
             align="center"
             prop="currency"
-            width="160"
+            width="180"
           >
             <template slot="header">
               <span>排除提交订单</span>
