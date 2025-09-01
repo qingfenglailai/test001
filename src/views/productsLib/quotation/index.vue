@@ -361,16 +361,6 @@
         </template>
       </el-table-column>
       <el-table-column
-        label="Location"
-        prop="location"
-        width="120"
-        align="center"
-      >
-      <template slot-scope="scope">
-        {{scope.row.location === 'US'? '海外仓' : '国内直发'}}
-      </template>
-      </el-table-column>
-      <el-table-column
         label="款式"
         align="center"
         prop="styleCode"
