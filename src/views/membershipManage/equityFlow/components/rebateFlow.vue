@@ -495,7 +495,7 @@
                 </template>
                 <template slot-scope="{ row }">
                   <div>
-                    <span style="vertical-align: middle;">{{ formatMoneyHandle1(row.pointReal) }} {{ row.currency }}</span>
+                    <span style="vertical-align: middle;">{{ formatMoneyHandle(row.pointReal) }} {{ row.currency }}</span>
                     |
                     <span style="vertical-align: middle;">{{ row.exchangeRate }}</span> 
                   </div>
