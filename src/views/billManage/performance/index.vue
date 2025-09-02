@@ -902,7 +902,7 @@ export default {
         cusIds: "",
         storeIds: "",
         financeMen: "",
-        // financeMenIds: "",
+        financeMenIds: "",
         hasRemark: "",
         status: "",
         performanceDateFrom: "",
@@ -1647,7 +1647,7 @@ export default {
         "cusIds", // 客户
         "storeIds", // 店铺
         "financeMen", // 财务
-        // "financeMenIds", // 财务id
+        "financeMenIds", // 财务id
         "hasRemark", // 有无提示
         "status", // 账单状态
         "balanceEndFrom", // 期末金额起始
