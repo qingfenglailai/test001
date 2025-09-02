@@ -89,7 +89,7 @@
               ></el-option>
             </el-select>
           </el-form-item>
-          <!-- <el-form-item label="财务" label-width="60px">
+          <el-form-item label="财务" label-width="60px">
             <el-select
               size="small"
               v-model="queryParams.financeMenIds"
@@ -108,7 +108,7 @@
                 :label="item.nickName"
               ></el-option>
             </el-select>
-          </el-form-item> -->
+          </el-form-item>
           <el-form-item label="有无提示">
             <el-select
               size="small"
@@ -702,13 +702,6 @@
               }}</span>
             </template>
           </el-table-column>
-
-
-
-
-
-
-
           <el-table-column
             label="币种"
             align="center"
@@ -716,7 +709,13 @@
             width="110"
             :show-overflow-tooltip="true"
           />
-
+          <el-table-column
+            label="财务"
+            align="center"
+            prop="financeMen"
+            width="110"
+            :show-overflow-tooltip="true"
+          />
           <el-table-column
             label="确认财务/确认时间"
             align="center"
