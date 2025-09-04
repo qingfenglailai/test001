@@ -287,6 +287,7 @@
         align="center"
         prop="cusCode"
         width="120"
+        fixed="left"
         :show-overflow-tooltip="true"
       />
       <el-table-column
@@ -628,6 +629,7 @@
         label="操作"
         align="center"
         width="120"
+        fixed="right"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
@@ -1110,10 +1112,10 @@ export default {
         }
       });
     },
-    formatMoneyHandle(money) {
+    formatMoneyHandle1(money) {
       return formatMoney(money, 4);
     },
-    formatMoneyHandle1(money) {
+    formatMoneyHandle(money) {
       return formatMoney(money, 2);
     },
     // 金额格式化
