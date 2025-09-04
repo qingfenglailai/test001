@@ -382,6 +382,7 @@
           </el-table-column>
           <el-table-column
             label="店铺"
+            fixed
             align="center"
             prop="storeIds"
             width="200"
