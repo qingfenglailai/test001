@@ -89,7 +89,7 @@
               ></el-option>
             </el-select>
           </el-form-item>
-          <!-- <el-form-item label="财务" label-width="60px">
+          <el-form-item label="财务" label-width="60px">
             <el-select
               size="small"
               v-model="queryParams.financeMenIds"
@@ -108,7 +108,7 @@
                 :label="item.nickName"
               ></el-option>
             </el-select>
-          </el-form-item> -->
+          </el-form-item>
           <el-form-item label="有无提示">
             <el-select
               size="small"
@@ -382,6 +382,7 @@
           </el-table-column>
           <el-table-column
             label="店铺"
+            fixed
             align="center"
             prop="storeIds"
             width="200"
@@ -702,13 +703,6 @@
               }}</span>
             </template>
           </el-table-column>
-
-
-
-
-
-
-
           <el-table-column
             label="币种"
             align="center"
@@ -716,7 +710,13 @@
             width="110"
             :show-overflow-tooltip="true"
           />
-
+          <el-table-column
+            label="财务"
+            align="center"
+            prop="financeMen"
+            width="110"
+            :show-overflow-tooltip="true"
+          />
           <el-table-column
             label="确认财务/确认时间"
             align="center"
@@ -903,7 +903,7 @@ export default {
         cusIds: "",
         storeIds: "",
         financeMen: "",
-        // financeMenIds: "",
+        financeMenIds: "",
         hasRemark: "",
         status: "",
         performanceDateFrom: "",
@@ -1648,7 +1648,7 @@ export default {
         "cusIds", // 客户
         "storeIds", // 店铺
         "financeMen", // 财务
-        // "financeMenIds", // 财务id
+        "financeMenIds", // 财务id
         "hasRemark", // 有无提示
         "status", // 账单状态
         "balanceEndFrom", // 期末金额起始

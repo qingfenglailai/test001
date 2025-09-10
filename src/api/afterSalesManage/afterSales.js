@@ -240,11 +240,13 @@ export function getDeptToList() {
     { value: "系统", label: "系统" },
     { value: "物流", label: "物流" },
     { value: "业务维护", label: "业务维护" },
-    { value: "杭州仓库", label: "杭州仓库" },
-    { value: "东莞仓库", label: "东莞仓库" },
     { value: "订单", label: "订单" },
     { value: "质量原因", label: "质量原因" },
     { value: "采购部门", label: "采购部门" },
     { value: "IT部门", label: "IT部门" },
+    { value: "杭州质检", label: "杭州质检" },
+    { value: "杭州打包", label: "杭州打包" },
+    { value: "东莞质检", label: "东莞质检" },
+    { value: "东莞打包", label: "东莞打包" },
   ]
 }

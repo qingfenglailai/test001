@@ -168,6 +168,7 @@
         align="center"
         prop="benefitEffectiveTime"
         width="120"
+        fixed="left"
         :show-overflow-tooltip="true"
       />
       <el-table-column
@@ -182,6 +183,7 @@
         align="center"
         prop="cusCode"
         width="120"
+        fixed="left"
         :show-overflow-tooltip="true"
       />
       <el-table-column
@@ -390,6 +392,7 @@
         align="center"
         prop=""
         width="120"
+        fixed="right"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
