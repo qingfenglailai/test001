@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
-    <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
+    <el-row :gutter="10" class="mb8 " justify="space-between" align="middle" >
+      <el-col :span="16">
         <el-button
           type="primary"
           plain
@@ -11,7 +11,12 @@
           >新增汇率</el-button
         >
       </el-col>
-      </el-row>
+      <el-col :span="8" style="text-align: right;font-size: 14px;color: #515a6e;">
+        <el-button type="text" @click="handleRateRecord">实时汇率记录</el-button>
+        <span style="margin-left: 10px;">实时汇率更新时间：</span>
+        <span>{{updateTime}}</span>
+      </el-col>
+    </el-row>
     <el-table v-loading="loading" :data="rateList">
       <el-table-column
         label="序号"
@@ -217,7 +222,8 @@ import {
   exchangeRateList,
   exchangeRateAdd,
   exchangeRateEdit,
-  exchangeRateDel
+  exchangeRateDel,
+  updateTimeApi
 } from "@/api/freight/exchangeRate.js";
 export default {
   name: "exchangeRate",
@@ -251,11 +257,13 @@ export default {
       open: false,
       lastRate: "",
       title: '',
-      loadingBtn: false
+      loadingBtn: false,
+      updateTime: "", // 实时汇率时间
     };
   },
   created() {
     this.getList();
+    this.getUpdateTime();
   },
   methods: {
     isAlphabetic(str) {
@@ -393,8 +401,34 @@ export default {
         return item;
       });
       this.loading = false;
+    },
+    // 获取实时汇率
+    handleRateRecord() {
+      this.$router.push({
+        path: "/freight/realTimeExchangeRate",
+        query: {
+        }
+      });
+    },
+    // 获取实时汇率更新时间
+    getUpdateTime() {
+      updateTimeApi().then(res => {
+        this.updateTime = res.data.gmtModifiedStr;
+      });
+    },
+    // 查询汇率
+    async searchRate() {
+      this.loading = true;
+      const { data } = await exchangeRateList({
+        currencyCode: this.currencyCode,
+        currencyName: this.currencyName
+      });
+      this.rateList = data.map(item => {
+        item.edit = false;
+      })
     }
   }
+  
 };
 </script>
 <style lang="scss" scoped>
