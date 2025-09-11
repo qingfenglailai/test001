@@ -67,6 +67,16 @@
         </template>
       </el-table-column>
       <el-table-column
+        label="谷歌实时汇率"
+        align="center"
+        prop="realTimeExchangeRate"
+        width="200"
+      >
+        <template slot-scope="scope">
+          {{scope.row.realTimeExchangeRate}}
+        </template>
+      </el-table-column>
+      <el-table-column
         label="最后修改时间"
         align="center"
         prop="gmtModified"
