@@ -2,9 +2,10 @@
     <div class="app-container">
         <!-- form -->
         <el-form :model="queryParams" ref="queryForm" :inline="true" label-width="100px">
-            <el-form-item label="目标币种种类" prop="currencyCode">
+            <el-form-item label="目标币种种类(code)" prop="currencyCode" label-width="140px">
                 <el-input
                 v-model="queryParams.currencyCode"
+                placeholder="请输入"
                 clearable
                 size="small"
                 class="inpsele-search-width"
