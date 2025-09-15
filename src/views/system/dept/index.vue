@@ -57,17 +57,17 @@
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button 
-            size="mini" 
-            type="text" 
-            icon="el-icon-edit" 
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['system:dept:edit']"
           >修改</el-button>
-          <el-button 
-            size="mini" 
-            type="text" 
-            icon="el-icon-plus" 
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-plus"
             @click="handleAdd(scope.row)"
             v-hasPermi="['system:dept:add']"
           >新增</el-button>
@@ -103,8 +103,17 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="负责人" prop="leader">
-              <el-input v-model="form.leader" placeholder="请输入负责人" maxlength="20" />
+            <el-form-item label="负责人" prop="leaderIdList">
+<!--              <el-input v-model="form.leader" placeholder="请输入负责人" maxlength="20" />-->
+              <el-select v-model="form.leaderIdList" placeholder="请选择负责人" clearable filterable multiple collapse-tags>
+                <el-option
+                  v-for="(item, index) in userListOptions"
+                  :key="index"
+                  :label="item.nickName"
+                  :value="item.userId"
+
+                  ></el-option>
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -142,7 +151,7 @@
 import { listDept, getDept, delDept, addDept, updateDept, listDeptExcludeChild } from "@/api/system/dept";
 import Treeselect from "@riophae/vue-treeselect";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
-
+import {listUser} from "@/api/system/user";
 export default {
   name: "Dept",
   components: { Treeselect },
@@ -194,7 +203,8 @@ export default {
             trigger: "blur"
           }
         ]
-      }
+      },
+      userListOptions: [], // 用户下拉数据
     };
   },
   created() {
@@ -204,6 +214,12 @@ export default {
     });
   },
   methods: {
+    // 获取人员list
+     getUserList() {
+      listUser().then(response => {
+        this.userListOptions = response.rows
+      })
+    },
     /** 查询部门列表 */
     getList() {
       this.loading = true;
@@ -240,6 +256,7 @@ export default {
         deptName: undefined,
         orderNum: undefined,
         leader: undefined,
+        leaderIdList: [],
         phone: undefined,
         email: undefined,
         status: "0"
@@ -261,6 +278,7 @@ export default {
       if (row != undefined) {
         this.form.parentId = row.deptId;
       }
+      this.getUserList();
       this.open = true;
       this.title = "添加部门";
       listDept().then(response => {
@@ -270,6 +288,7 @@ export default {
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
+      this.getUserList();
       getDept(row.deptId).then(response => {
         this.form = response.data;
         this.open = true;
