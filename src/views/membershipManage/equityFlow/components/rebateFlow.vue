@@ -272,6 +272,7 @@
         label="来源时间"
         align="center"
         prop="pointMonth"
+        fixed="left"
         width="120"
         :show-overflow-tooltip="true"
       />
@@ -287,6 +288,7 @@
         align="center"
         prop="cusCode"
         width="120"
+        fixed="left"
         :show-overflow-tooltip="true"
       />
       <el-table-column
@@ -495,7 +497,7 @@
                 </template>
                 <template slot-scope="{ row }">
                   <div>
-                    <span style="vertical-align: middle;">{{ formatMoneyHandle1(row.pointReal) }} {{ row.currency }}</span>
+                    <span style="vertical-align: middle;">{{ formatMoneyHandle(row.pointReal) }} {{ row.currency }}</span>
                     |
                     <span style="vertical-align: middle;">{{ row.exchangeRate }}</span> 
                   </div>
@@ -628,6 +630,7 @@
         label="操作"
         align="center"
         width="120"
+        fixed="right"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
@@ -1023,9 +1026,22 @@ export default {
       if (this.multipleSelection.length == 0) {
         this.$message.warning("请勾选或者按照条件筛选需要审核的数据");
       } else {
+        const pendingReviewData = this.tableData.filter(item => 
+          this.multipleSelection.includes(item.id) && item.status == 0
+        );
+        
+        if (pendingReviewData.length === 0) {
+          this.$message.warning("请选择待审核的数据进行批量审核");
+          return;
+        }
+
+        // 只传递待审核记录的ID给后端
+        const pendingReviewIds = pendingReviewData.map(item => item.id);
+
         this.batchReviewDialogData.show = true;
         this.batchReviewDialogData.type = "batch";
-        const params = { ids: this.multipleSelection };
+        const params = { ids: pendingReviewIds };
+        
         dataForBatchConfirmApi(params).then(res => {
           console.log(res.data, "审核");
           this.batchReviewDialogData.cusCount = res.data.cusCount;
@@ -1110,10 +1126,10 @@ export default {
         }
       });
     },
-    formatMoneyHandle(money) {
+    formatMoneyHandle1(money) {
       return formatMoney(money, 4);
     },
-    formatMoneyHandle1(money) {
+    formatMoneyHandle(money) {
       return formatMoney(money, 2);
     },
     // 金额格式化
