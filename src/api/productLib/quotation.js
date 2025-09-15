@@ -186,11 +186,13 @@ export function getFinallCecal(query) {
 
 /***
  报价单获取申报金额
- @countryCodes: 国家编码
- @currency:币种
- @cusCode: 客户编码
- @packageWeight: 包裹重量
- @qtys:批次数量
+ @countryCodes: ["AD"] 国家
+ @currency: "USD" 币种
+ @weight:"1" 实重
+ @volume:"2" 抛重
+ @qtys:[1] 数量
+ @location":"CN" location值
+ @cusCode: '' 客户编码
  ***/
 export function getDeclareAmountApi(data) {
   return request({
@@ -219,9 +221,7 @@ export function getCalcAllByShipMethods(data) {
 }
 
 /***
- // 批量获取运费表格对应数量的预估运费和汇率
- [
- {
+ // 批量获取运费表格对应数量的预估运费和汇率 数组对象格式
  @countryCode: "AD",
  @currency: "USD",
  @weight: "0,
@@ -229,9 +229,6 @@ export function getCalcAllByShipMethods(data) {
  @qtys: [1],
  @shipTplId: "123",
  @location: "CN"
- }
-   ...
- ]
  **/
 export function getCalcWithCountryQty(data) {
   return request({
@@ -240,3 +237,4 @@ export function getCalcWithCountryQty(data) {
     data: data
   });
 }
+
