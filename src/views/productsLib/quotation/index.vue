@@ -247,8 +247,17 @@
           size="mini"
           :loading="bgLoading2"
           v-hasPermi="['quotation:manage:outpeo']"
-          @click="handleButtonByType('3')"
+          @click="handleButtonByType('8')"
           >导出客户报价</el-button
+        >
+        <el-button
+          type="primary"
+          plain
+          size="mini"
+          :loading="bgLoading2"
+          v-hasPermi="['quotation:manage:outpeo']"
+          @click="handleButtonByType('3')"
+        >导出客户报价New</el-button
         >
         <el-button
           type="primary"
@@ -519,7 +528,7 @@
             :inputValue="scope.row.weight"
             @hdBlur="handleTbRowsBlur($event, scope.row, 'weight')"
           ></editableCell>
-          <p>{{ scope.row.weightFinal }}</p>
+          <p class="width100">{{ scope.row.weightFinal }}</p>
         </template>
       </el-table-column>
 
@@ -597,21 +606,21 @@
         show-overflow-tooltip
         :key="columns[17].key" v-if="columns[17].visible"
       />
-      <el-table-column
-        label="打包方式"
-        align="center"
-        prop="packingMethodPicUrl"
-        width="110"
-        :key="columns[18].key" v-if="columns[18].visible"
-      >
-        <template slot-scope="scope">
-          <el-image
-            style="width: 80px; height: 80px"
-            :src="scope.row.packingMethodPicUrl"
-            fit="fill"
-          />
-        </template>
-      </el-table-column>
+<!--      <el-table-column-->
+<!--        label="打包方式"-->
+<!--        align="center"-->
+<!--        prop="packingMethodPicUrl"-->
+<!--        width="110"-->
+<!--        :key="columns[18].key" v-if="columns[18].visible"-->
+<!--      >-->
+<!--        <template slot-scope="scope">-->
+<!--          <el-image-->
+<!--            style="width: 80px; height: 80px"-->
+<!--            :src="scope.row.packingMethodPicUrl"-->
+<!--            fit="fill"-->
+<!--          />-->
+<!--        </template>-->
+<!--      </el-table-column>-->
       <el-table-column
         label="国家"
         align="center"
@@ -824,6 +833,8 @@
       />
     </div>
 
+    <!--导出PDF新版-->
+    <modelPDFFile :modelInfo="confirmModelInfoPDF" @closeModel="handleOutPdfNewClose"></modelPDFFile>
     <!-- 批量查询订单 -->
     <MulSearchDialog
       mulTitle="批量查询"
@@ -917,6 +928,8 @@ import {
   getDayTime,
   getPackMethodImg
 } from "@/api/productLib/testindex";
+import modelPDFFile
+  from "@/views/billManage/fixedPrice/components/modelPDFFile.vue";
 
 export default {
   name: "Quotation",
@@ -940,7 +953,8 @@ export default {
     importUpdatedQuotation,
     multipleUpdateTable,
     copyModelInfo,
-    MulSearchDialog
+    MulSearchDialog,
+    modelPDFFile
   },
   props: {},
   data() {
@@ -1114,6 +1128,10 @@ export default {
         { key: 29, label: `报价备注`, visible: true },
         { key: 30, label: `内部备注`, visible: true },
       ], // 表头
+      confirmModelInfoPDF:{
+        visible: false,
+        data: null,
+      }, // 确认一口价弹窗
     };
   },
   mounted() {
@@ -1164,6 +1182,11 @@ export default {
     this.handleQuery();
   },
   methods: {
+    // pdf新版弹框关闭
+    handleOutPdfNewClose(){
+      this.bgLoading2 = false;
+      this.confirmModelInfoPDF.visible = false;
+    },
     // 单元格合并
     arraySpanMethod(params, table) {
       const { row, column, rowIndex, columnIndex } = params;
@@ -1642,12 +1665,55 @@ export default {
               this.bgLoading2 = true;
               outputForCusFile(params3).then(res => {
                 this.bgLoading2 = false;
-                Object.keys(res.data).forEach(itkey => {
-                  res.data[itkey].forEach(items => {
+                const reuslt = res.data;
+                if(!reuslt){
+                  return this.$message.error('导出失败')
+                }
+                this.confirmModelInfoPDF.visible = true;
+                const lengs = Object.getOwnPropertyNames(reuslt).length;
+                if(lengs > 1){
+                  this.$message.warning('客户报价单导出PDF不支持客户多选, 默认导出第一个');
+                }
+                Object.keys(reuslt).forEach((itkey, index) => {
+                  reuslt[itkey].forEach(items => {
                     items.styleCode = items.styleCode.replace(/;/g, "\n");
                   });
+                  if(index === 0){
+                    const dataListByCus = reuslt[itkey];
+                    // 数组字段统一转化
+                    const newDataBycus = [];
+                    dataListByCus.forEach(item => {
+                      const obj = {};
+                      // 数量通过productInfo 的内容进行截取，取*后面的内容；当出现多个拼接如+ 或者；时不处理
+                      obj.number = item.styleCode || ''; // sku信息
+                      obj.product_name = item.productNameEn || item.styleCode; // 图片
+                      obj.product_picture = item.productUrlPlate || ''; // 图片
+                      obj.product_price = item.productPrice || ''; // 产品费
+                      obj.size = item.size || ''; // 产品尺寸
+                      obj.quantity = item.quantity || ''; // 产品数量
+                      obj.shipping_country = item.countryCode || ''; // 国家
+                      obj.shipping_channel = item.shippingChannel || ''; // 渠道
+                      obj.tax_fee = item.tax || ''; // 税费
+                      obj.packing_fee = item.packingFee || ''; // 打包费
+                      obj.customization_fee = item.customizeFee || ''; // 定制费
+                      obj.shipping_fee = item.shippingFee || ''; // 运费
+                      obj.total = item.total || ''; // 总费用
+                      obj.local_fulfillment = item.local_fulfillment || '';
+                      obj.more_details = item.moreDetail || ''; // 更多详情
+                      obj.processing_fee = item.operateCost || ''; // 操作费
+                      obj.renewal_fee = item.stepCost || ''; // 续件费
+                      obj.product_fee = item.productFee || ''; // 产品费
+                      obj.the_cost_of_shipping_to_overseas_warehouses_in_the_us = item.otherFee || '';
+                      obj.note = item.note || ''; // 备注
+                      newDataBycus.push(obj);
+                    })
+                    this.confirmModelInfoPDF.data = newDataBycus;
+                  }
+
+
                 });
-                this.exportToPDF(res.data);
+
+                // this.exportToPDF(res.data);
               });
             })
             .catch(() => {
@@ -1740,6 +1806,47 @@ export default {
           break;
         case "7": //导入报价需求
           this.modalImportNeed.show = true;
+          break;
+        case "8": //导出报价需求 - 旧版
+          let params4 = JSON.parse(JSON.stringify(this.queryParams));
+          let isFlg3 = this.checkRequiredFields(params4, [
+            "current",
+            "size",
+            "queryType",
+            "status"
+          ]);
+          let isEmtMultiple4 = true;
+          if (this.multipleSelection.length > 0) {
+            isEmtMultiple4 = false;
+            params4.ids = this.multipleSelection.map(e => e.id);
+          }
+          if (!isFlg3 && isEmtMultiple4) {
+            this.$message.warning("请先选择报价单或填写检索条件");
+            return;
+          }
+          this.$confirm("确定要导出客户报价单吗?", "提示", {
+            confirmButtonText: "确定",
+            cancelButtonText: "取消",
+            type: "warning"
+          })
+            .then(() => {
+              this.bgLoading2 = true;
+              outputForCusFile(params4).then(res => {
+                this.bgLoading2 = false;
+                const reuslt = res.data;
+                if(!reuslt){
+                  return this.$message.error('导出失败')
+                }
+                this.exportToPDF(res.data);
+              });
+            })
+            .catch(() => {
+              this.$message({
+                type: "info",
+                message: "已取消操作"
+              });
+            });
+
           break;
         default:
           return;
@@ -2693,14 +2800,14 @@ export default {
     },
     rightBarChangeById(){
       this.$nextTick(()=>{
-        this.$refs.table.doLayout()
+        this.$refs.mainTableRef.doLayout()
       })
     }
   }
 };
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .el-dropdown-link {
   cursor: pointer;
   font-size: 14px;
@@ -2711,7 +2818,11 @@ export default {
   text-align: right;
 }
 .mainTable {
+  ::v-deep .cell{
+    width: 100% !important;
+  }
   p {
+    width: 100%;
     padding: 0 !important;
     margin: 0 !important;
   }
@@ -2737,5 +2848,10 @@ export default {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+::v-deep .small-padding{
+  .cell{
+    width: unset !important;
+  }
 }
 </style>

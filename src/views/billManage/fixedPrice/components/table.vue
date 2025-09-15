@@ -18,7 +18,8 @@
         </el-button>
         <el-dropdown-menu slot="dropdown">
           <el-dropdown-item command="html">导出HTML</el-dropdown-item>
-          <el-dropdown-item command="pdf">导出PDF</el-dropdown-item>
+          <el-dropdown-item command="pdfOld">导出PDF</el-dropdown-item>
+          <el-dropdown-item command="pdf">导出PDFNew</el-dropdown-item>
         </el-dropdown-menu>
       </el-dropdown>
 
@@ -444,6 +445,8 @@
           <el-button size="small" type="primary" @click="handleConfirmByYKJ">确 定</el-button>
        </span>
     </el-dialog>
+    <!--导出PDF新版-->
+    <modelPDFFile :modelInfo="confirmModelInfoPDF" @closeModel="handleOutPdfNewClose"></modelPDFFile>
   </div>
 </template>
 <script>
@@ -477,13 +480,16 @@ import {
   getDayTime,
   getTableFoot
 } from "@/api/productLib/testindex";
+import modelPDFFile
+  from "@/views/billManage/fixedPrice/components/modelPDFFile.vue";
 const baseUrl = process.env.VUE_APP_BASE_API
 
 export default {
   name: "SyncRecord",
   components: {
     ChangeFeeBatchDlg,
-    ImportExcelDlg
+    ImportExcelDlg,
+    modelPDFFile
   },
   data() {
     return {
@@ -571,6 +577,10 @@ export default {
         }
       }, // 确认一口价弹窗
       cusUserInfoById: [], // 一键确认弹框提示的客户名称
+      confirmModelInfoPDF:{
+        visible: false,
+        data: null,
+      }, // 确认一口价弹窗
       pdfWidth:["8%", "12%", "8%", "8%", "10%", "8%", "8%", "8%", "8%","8%", "6%", "8%","8%", "10%"] // pdf表格宽度
     };
   },
@@ -639,6 +649,11 @@ export default {
     window.removeEventListener('resize', this.resizeTableHeight);
   },
   methods: {
+    // pdf新版弹框关闭
+    handleOutPdfNewClose(){
+      this.exportCustLoading = false;
+      this.confirmModelInfoPDF.visible = false;
+    },
     // 动态初始化表格高度
     resizeTableHeight(){
       let _this = this;
@@ -1068,7 +1083,111 @@ export default {
 
       exportCustomerSimple(data).then(res=>{
         let reault = res.data;
+        if(!reault){
+          return this.$message.error('导出失败');
+        }
+        this.confirmModelInfoPDF.visible = true;
         const toFixed2 = (num) => Math.round(num *100) /100;// 保留两位小数
+        const mergedDisplayColumns = [
+          { key: 'number', label: 'Number', class: 'col-number' },
+          { key: 'product_picture', label: 'Product Picture', class: 'col-picture' },
+          { key: 'product_price', label: 'Product Price', class: 'col-price' },
+          { key: 'size', label: 'Size', class: 'col-size' },
+          { key: 'quantity', label: 'Quantity', class: 'col-quantity' },
+          { key: 'shipping_country', label: 'Shipping Country', class: 'col-shipping-country' },
+          { key: 'shipping_channel', label: 'Shipping Channel', class: 'col-shipping-channel' },
+          { key: 'tax_fee', label: 'Tax Fee', class: 'col-tax-fee' },
+          { key: 'packing_fee', label: 'Packing Fee', class: 'col-packing-fee' },
+          { key: 'customization_fee', label: 'Customization fee', class: 'col-customization-fee' },
+          { key: 'shipping_fee', label: 'Shipping Fee', class: 'col-shipping-fee' },
+          { key: 'total', label: 'Total', class: 'col-total' },
+          { key: 'local_fulfillment', label: 'Local Fulfillment (Start from)', class: 'col-local-fulfillment' },
+          { key: 'more_details', label: 'More details', class: 'col-more-details' },
+          { key: 'processing_fee', label: 'Processing Fee', class: 'col-processing-fee' },
+          { key: 'renewal_fee', label: 'Renewal fee', class: 'col-renewal-fee' },
+          { key: 'product_fee', label: 'Product Fee', class: 'col-product-fee' },
+          { key: 'the_cost_of_shipping_to_overseas_warehouses_in_the_us', label: 'The cost of shipping to overseas warehouses in the US', class: 'col-other-fee' },
+          { key: 'note', label: 'Note', class: 'col-note' }
+        ];
+
+        let datas = reault.rest;
+        const dataLengs = Object.getOwnPropertyNames(datas).length;
+        if(dataLengs > 1){
+          this.$message.warning('一口价导出PDF不支持客户多选, 默认导出第一个');
+        }
+        Object.keys(datas).forEach((key, index) => {
+          if(index === 0){
+            const dataListByCus = datas[key];
+            // 数组字段统一转化
+            const newDataBycus = [];
+            dataListByCus.forEach(item => {
+              const obj = {};
+              // 数量通过productInfo 的内容进行截取，取*后面的内容；当出现多个拼接如+ 或者；时不处理
+              if(item.productInfo){
+                if(item.productInfo.indexOf('+') > -1 || item.productInfo.indexOf(';') > -1 || item.productInfo.indexOf('；') > -1){
+                  item.quantity = '';
+                }else{
+                  item.quantity = item.productInfo.split('*').pop().trim() || '';
+                }
+              }
+
+              obj.number = item.productInfo || ''; // sku信息
+              obj.product_name = item.product_name || item.productInfo; // 图片
+              obj.product_picture = item.pic || ''; // 图片
+              obj.product_price = item.productCost || ''; // 产品费
+              obj.size = item.size || ''; // 产品尺寸
+              obj.quantity = item.quantity || ''; // 产品数量
+              obj.shipping_country = item.countryCode || ''; // 国家
+              obj.shipping_channel = item.smCode || ''; // 渠道
+              obj.tax_fee = item.tax || ''; // 税费
+              obj.packing_fee = item.packingCost || ''; // 打包费
+              obj.customization_fee = item.customizedCost || ''; // 定制费
+              obj.shipping_fee = item.shippingCost || ''; // 运费
+              obj.total = item.totalCost || ''; // 总费用
+              obj.local_fulfillment = item.local_fulfillment || '';
+              obj.more_details = item.moreDetails || ''; // 更多详情
+              obj.processing_fee = item.operateCost || ''; // 操作费
+              obj.renewal_fee = item.stepCost || ''; // 续件费
+              obj.product_fee = item.productCost || ''; // 产品费
+              obj.the_cost_of_shipping_to_overseas_warehouses_in_the_us = item.otherFee || '';
+              obj.note = item.note || ''; // 备注
+              newDataBycus.push(obj);
+            })
+            this.confirmModelInfoPDF.data = newDataBycus;
+          }
+        })
+        //
+        // return
+        // // 直接处理导出，不显示确认弹框
+        // _this.processPdfExport(datas, reault.fileName, columnsData, clintInfo, footSpan);
+      }).catch(err => {
+        _this.exportCustLoading = false;
+        _this.$message.error('导出失败：' + (err.message || '未知错误'));
+        console.error("导出PDF错误:", err);
+      });
+    },
+    // 处理PDF旧版
+    exportToPDFOld(data){
+      let _this = this;
+      // 插入合并尾部内容
+      const footSpan = getTableFoot();
+      const clintInfo = getClintInfo();
+      pdfMake.vfs = pdfFonts.vfs;
+
+      // 显示加载提示
+      _this.exportCustLoading = true;
+
+      exportCustomerSimple(data).then(res=>{
+        let reault = res.data;
+        if(!reault){
+          return this.$message.error('导出失败');
+        }
+        const toFixed2 = (num) => Math.round(num *100) /100;// 保留两位小数
+        let datas = reault.rest;
+        const dataLengs = Object.getOwnPropertyNames(datas).length;
+        if(dataLengs > 1){
+          this.$message.warning('一口价导出PDF不支持客户多选, 默认导出第一个');
+        }
         let columnsData = [
           { title: "Number", dataKey: "productInfo" },
           { title: "Pic", dataKey: "pic" },
@@ -1085,9 +1204,8 @@ export default {
           { title: "Total Fee", dataKey: "totalCost"},
           { title: "Modification Time", dataKey: "gmtModified"},
         ]
-        let datas = reault.rest;
 
-        // 直接处理导出，不显示确认弹框
+        // // 直接处理导出，不显示确认弹框
         _this.processPdfExport(datas, reault.fileName, columnsData, clintInfo, footSpan);
       }).catch(err => {
         _this.exportCustLoading = false;
@@ -1765,6 +1883,8 @@ export default {
       this.exportCustLoading = true;
       if(type === 'pdf'){
         this.exportToPDF(query);
+      }else if(type === 'pdfOld'){
+        this.exportToPDFOld(query);
       }else{
         this.downLoadZip(query);
       }
@@ -2078,6 +2198,10 @@ export default {
       this.searchCondition = sp;
       this.searchCondition.overProfit = true
       this.search(this.searchCondition)
+    },
+    // 导出PDF 新版
+    excelOutPdf(){
+      this.confirmModelInfoPDF.visible = true;
     },
   }
 };
