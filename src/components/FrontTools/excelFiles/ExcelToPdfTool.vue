@@ -1,7 +1,7 @@
 <template>
   <div class="excel-pdf-tool">
-    <el-card class="form-card">
-      <div slot="header">
+    <el-card class="form-card" :class="isComponents?'form-card-noshow':''">
+      <div slot="header" v-if="!isComponents">
         <span>生成新版报价单小工具</span>
       </div>
 
@@ -130,9 +130,6 @@
         </el-form-item>
       </el-form>
     </el-card>
-
-
-
     <!-- PDF内容 (A4纸张宽度: 210mm) -->
     <h3>{{ formData.location }}</h3>
     <div ref="pdfContent" class="pdf-content" v-show="formData.location === 'CN'">
@@ -291,9 +288,15 @@
                         :class="getMergedCellClass(row, 'quantity', 'col-quantity')" coluKey="quantity">
                       {{ row.quantity || '' }}
                     </td>
+                    <!--shipping_country - 按列智能合并，但始终显示列-->
+                    <td v-if="shouldShowMergedCell(row, 'shipping_country', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'shipping_country')"
+                        :class="getMergedCellClass(row, 'shipping_country', 'col-shipping-country')" coluKey="shipping_country">
+                      {{ row.shipping_country || '' }}
+                    </td>
 
                     <!-- 不合并的列，每行显示各自的数据 -->
-                    <td class="col-shipping-country" coluKey="shipping_country">{{ row.shipping_country || '' }}</td>
+<!--                    <td class="col-shipping-country" coluKey="shipping_country">{{ row.shipping_country || '' }}</td>-->
                     <td class="col-shipping-channel" coluKey="shipping_channel">{{ row.shipping_channel || '' }}</td>
                     <td class="col-tax-fee" coluKey="tax_fee">{{ formatMoneyValue(row.tax_fee) }}</td>
                     <td class="col-packing-fee" coluKey="packing_fee">{{ formatMoneyValue(row.packing_fee) }}</td>
@@ -311,7 +314,7 @@
                     <td v-if="shouldShowMergedCell(row, 'more_details', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'more_details')"
                         :class="getMergedCellClass(row, 'more_details', 'col-more-details')" coluKey="more_details">
-                      <div v-if="row.more_details" class="detail-container">
+                      <div v-if="row.more_details" class="detail-container-pdf">
                         <template v-for="(item, itemIndex) in parseMultipleItems(row.more_details)">
                           <div v-if="isImageUrl(item)"
                                :key="'detail-img-' + itemIndex"
@@ -971,7 +974,7 @@ export default {
         preparedFor: '',
         clientId: '',
         currency: 'USD', // 新增币种字段
-        location: 'DH', // 新增发货地点字段，默认为国内直发
+        location: 'CN', // 新增发货地点字段，默认为国内直发
         excelFile: null
       },
       rules: {
@@ -1030,7 +1033,7 @@ export default {
 
       ],
       // 需要合并的列配置
-      mergeColumns: ['number', 'product_picture', 'product_price', 'size', 'quantity', 'local_fulfillment', 'more_details'],
+      mergeColumns: ['number', 'product_picture', 'product_price', 'shipping_country', 'size', 'quantity', 'local_fulfillment', 'more_details'],
       // 海外仓需要合并的列配置
       mergeColumnsHwc: ['number', 'product_picture', 'size', 'shipping_channel', 'quantity', 'packing_fee', 'processing_fee', 'renewal_fee'],
       // 大货需要合并的列配置
@@ -1042,6 +1045,34 @@ export default {
       // 字段映射关系（新字段名 -> 原始字段名）
       fieldKeyMapping: {},
       qrURLInfo: 'https://dropshipchinapro.com/',
+    }
+  },
+  props:{
+    isComponents: {
+      type: Boolean,
+      default: false,
+    }, // 是否是组件
+    dataList: {
+      type: Array,
+      default: () => [],
+    }, // 传入的数据
+  },
+  watch: {
+    dataList:{
+      handler(newInfo, oldInfo){
+        if(newInfo && newInfo.length > 0 && this.isComponents){
+          console.log(this.dataList, '通过组件式调用导出');
+          let _this = this;
+          if(this.dataList.length > 0){
+              let t = setTimeout(()=>{
+                clearTimeout(t)
+                _this.convertToPdfData(_this.dataList);
+              }, 400)
+          }
+        }
+      },
+      immediate: true,
+      deep: true,
     }
   },
   computed: {
@@ -1253,6 +1284,12 @@ export default {
     this.formData.timeData = this.getDefaultTimeRange()
   },
   methods: {
+    // 应用在组件中时候的数据转为PDF数据
+    convertToPdfData(data) {
+      console.log(data, 'zujianpDF2');
+      this.rawTableData = data;
+    },
+
     // 获取默认时间范围（当前日期到往前一周）
     getDefaultTimeRange() {
       const today = new Date()
@@ -4060,7 +4097,7 @@ export default {
                     color: #6c757d !important;
                   }
 
-                  .pdf-content .data-table td .detail-container {
+                  .pdf-content .data-table td .detail-container-pdf {
                     display: flex !important;
                     flex-direction: column !important;
                     justify-content: center !important;
@@ -5472,7 +5509,7 @@ export default {
           }
         }
 
-        .detail-container {
+        .detail-container-pdf {
           display: flex;
           flex-direction: column;
           justify-content: center;
@@ -6357,7 +6394,7 @@ export default {
           }
         }
 
-        .detail-container {
+        .detail-container-pdf {
           display: flex;
           flex-direction: column;
           justify-content: center;
@@ -6638,6 +6675,10 @@ export default {
   }
 }
 </style>
-
+<style lang="scss">
+  .form-card-noshow{
+  box-shadow: none !important;
+}
+</style>
 
 

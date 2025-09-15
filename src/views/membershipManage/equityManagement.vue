@@ -281,7 +281,7 @@
     >
       <el-form :model="commonForm" ref="commonForm" label-width="140px" :rules="formRules">
         <el-form-item label="权益名称：" prop="benefitName">
-          <span v-if="commonForm.benefitTypeCode === 'exclusive_benefits'" style="display: flex;align-items: center;">
+          <span v-if="commonForm.benefitTypeCode === 'personalized_benefits'" style="display: flex;align-items: center;">
               <el-input
                 size="small"
                 v-model="commonForm.benefitName"
@@ -445,7 +445,7 @@ export default {
     addCustomBenefit() {
       const newBenefit = {
         benefitName: `自定义权益-`,
-        benefitType: 'exclusive_benefits',
+        benefitType: 'personalized_benefits',
         benefitTypeName: '自定义',
         enDescription: '自定义权益',
         status: 1,
@@ -463,7 +463,7 @@ export default {
       }).then(res=>{
         const result = res.data;
         // 根据权益编号和类型打开不同弹框
-        if (benefitCode === '1000001' && benefitType !== 'exclusive_benefits') {
+        if (benefitCode === '1000001' && benefitType !== 'personalized_benefits') {
           // 金额返现弹框
           if(result.memberLevelBenefitCommands && result.memberLevelBenefitCommands.length > 0){
             result.rebateRatio = {};
@@ -523,7 +523,7 @@ export default {
           }
          Object.assign(this.giftCardForm, result);
           this.giftCardDialogVisible = true;
-        } else if (['1000002', '1000003', '1000004', '1000006', '1000007', '1000009'].includes(benefitCode) || benefitType === 'exclusive_benefits') {
+        } else if (['1000002', '1000003', '1000004', '1000006', '1000007', '1000009'].includes(benefitCode) || benefitType === 'personalized_benefits') {
           // 通用弹框
           Object.assign(this.commonForm, result);
           Object.assign(this.shippingForm, result);
