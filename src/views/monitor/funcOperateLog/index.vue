@@ -31,6 +31,7 @@
                 placeholder="开始时间"
                 value-format="yyyy-MM-dd HH:mm:ss"
                 type="datetime"
+                @change="handleStartTimeChange"
             ></el-date-picker>
             <span style="box-sizing: border-box;margin: 0 6px;">-</span>
             <el-date-picker
@@ -174,6 +175,24 @@ export default {
       this.layoutTableHeight();
     };
   },
+  computed: {
+    // endDatePickerOptions() {
+    //   const _this = this;
+    //   return {
+    //     disabledDate(date) {
+    //       if (_this.queryParams.createTimeStart) {
+    //         // return date.getTime() <= new Date(_this.queryParams.createTimeStart).getTime();
+    //         const startDate = new Date(_this.queryParams.createTimeStart);
+    //         const startDay = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+    //         const dateDay = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    //         return dateDay < startDay;
+    //       }
+    //       return false;
+    //     },
+        
+    //   };
+    // }
+  },
   methods: {
     getList() {
         const params = { ...this.queryParams };
@@ -226,6 +245,13 @@ export default {
         _this.$refs.mainTableRef.doLayout();
       }, 400);
     },
+
+    handleStartTimeChange(val) {
+      // if (this.queryParams.createTimeEnd && val && new Date(val) > new Date(this.queryParams.createTimeEnd)) {
+      //   this.queryParams.createTimeEnd = '';
+      // }
+      // this.handleQuery();
+    }
   }
 };
 </script>
