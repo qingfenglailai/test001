@@ -122,7 +122,7 @@
       :limit.sync="queryParams.size"
       @pagination="getList"
     />
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="80%" :close-on-click-modal="false">
+    <el-dialog :title="title" :visible.sync="open" append-to-body width="90%" :close-on-click-modal="false">
       <div>
         <el-table v-loading="loading" :data="storeList">
           <el-table-column label="店铺名称" align="center" prop="name" width="100" />
@@ -149,11 +149,29 @@
               </el-select>
             </template>
           </el-table-column>
-          <el-table-column label="操作" align="center">
+          <el-table-column label="订单下载&提交方式设置" align="center" prop="">
             <template slot-scope="scope">
-              <el-button type="primary" icon="el-icon-s-promotion" size="mini" @click="fulfill(scope.row.id)">标发</el-button>
-              <el-button type="primary" icon="el-icon-download" size="mini" @click="downOrder(scope.row.id)">下载</el-button>
-              <el-button type="primary" icon="el-icon-upload2" size="mini" @click="subOrder(scope.row.id)">提交</el-button>
+              <el-select ref="orderAutoDowanload" size="mini" v-model="scope.row.orderAutoDowanload" clearable @change="orderAutoDowanload(scope.row)">
+                <el-option key="0" :value="false" label="定时（每天早上2点和7点）"></el-option>
+                <el-option key="1" :value="true" label="实时（有订单就下载并提交到erp）"></el-option>
+              </el-select>
+            </template>
+          </el-table-column>
+          <el-table-column label="是否推送定制信息"  align="center" prop="">
+            <template slot-scope="scope">
+              <el-checkbox v-model="scope.row.pushCustomizedInfo" @change="pushCustomizedInfoHandle(scope.row)"></el-checkbox>
+            </template>
+          </el-table-column>
+          <el-table-column label="是否推送异常sku"  align="center" prop="">
+            <template slot-scope="scope">
+              <el-checkbox v-model="scope.row.pushExceptionSku" @change="pushExceptionSkuHandle(scope.row)"></el-checkbox>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="230" align="center">
+            <template slot-scope="scope">
+              <el-button style="padding: 7px!important;"  type="primary" icon="el-icon-s-promotion" size="mini" @click="fulfill(scope.row.id)">标发</el-button>
+              <el-button style="padding: 7px!important;" type="primary" icon="el-icon-download" size="mini" @click="downOrder(scope.row.id)">下载</el-button>
+              <el-button style="padding: 7px!important;"  type="primary" icon="el-icon-upload2" size="mini" @click="subOrder(scope.row.id)">提交</el-button>
             </template>
           </el-table-column>
           <!-- <el-table-column label="是否启用" align="center" prop="enabled" width="100">
@@ -179,7 +197,7 @@
 </template>
 
 <script>
-import { listMerchant, getMerchant, activeMerchant, forbidMerchant, pushSet, emailSet,fulfillApi,downOrderApi,subOrderApi,syncJSTStoreApi } from "@/api/business/merchant";
+import { listMerchant, getMerchant, activeMerchant, forbidMerchant, pushSet, emailSet,fulfillApi,downOrderApi,subOrderApi,syncJSTStoreApi,orderDownloadSetApi } from "@/api/business/merchant";
 import { listByMerchantId } from "@/api/business/store";
 import newMerchantDialog from "./components/newMerchantDialog";
 
@@ -462,6 +480,24 @@ export default {
         }
       })
     },
+    // 订单下载及提交方式设置
+    orderAutoDowanload(data){
+      orderDownloadSetApi({orderAutoDowanload: data.orderAutoDowanload,id: data.id}).then(res=>{
+        this.$message({ type: 'success',message: '设置成功!'})
+      })
+    },
+    // 是否推送定制信息
+    pushCustomizedInfoHandle(data){
+      orderDownloadSetApi({pushCustomizedInfo: data.pushCustomizedInfo,id: data.id}).then(res=>{
+        this.$message({ type: 'success',message: '设置成功!'})
+      })
+    },
+    // 是否推送异常sku
+    pushExceptionSkuHandle(data){
+      orderDownloadSetApi({pushExceptionSku: data.pushExceptionSku,id: data.id}).then(res=>{
+        this.$message({ type: 'success',message: '设置成功!'})
+      })
+    }
   },
 };
 </script>

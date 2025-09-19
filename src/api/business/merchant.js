@@ -104,3 +104,12 @@ export function syncJSTStoreApi() {
     method: 'get'
   })
 }
+
+// 订单订单下载及提交方式、是否推送定制信息和是否推送异常sku设置
+export function orderDownloadSetApi(data){
+  return request({
+    url:`/admin/store/orderDownloadSet`,
+    method: 'post',
+    data
+  })
+}
