@@ -22,7 +22,7 @@
                 @keyup.enter.native="handleQuery"
             />
         </el-form-item>
-        <el-form-item label="更新时间">
+        <el-form-item label="操作时间">
             <div class="display-flex" style="margin-left: 3px;">
             <el-date-picker
                 style="width: 180px;"
