@@ -401,7 +401,18 @@ export default {
           header: "运费",
           key: "shipping_fee",
           width: 14
-        }
+        },
+        {
+          header: "US overseas warehouse shipping to end customers",
+          key: "us_overseas_warehouse_shipping_to_end_customers",
+          width: 14
+        },
+        {
+          header: "退件费",
+          key: "return_fee",
+          width: 14
+        },
+
       ];
       const contryASC = getCountryPartition();
       data.forEach((e)=>{
@@ -1156,7 +1167,7 @@ export default {
           if(rowNumber === 1){
             row.eachCell({ includeEmpty: true }, function(cell, colNumber) {
               try {
-                if(cell.value === 'img'){
+                if(cell.value === 'img' || cell.value === '图片'){
                   throw new Error(false)
                 }
               }
@@ -1176,6 +1187,7 @@ export default {
             let rowNumber = cell._row._number;
             if(cellNumber > 1){
               let cellValue = (typeof cell.value === 'object' && cell.value !== null) ? cell.value.text : cell.value;
+              console.log(cellValue, '获取需要转换的图片');
              if(cellValue){
                const img = new Image();
                img.crossOrigin = 'anonymous';
