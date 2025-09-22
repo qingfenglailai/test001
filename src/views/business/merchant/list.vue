@@ -197,7 +197,7 @@
 </template>
 
 <script>
-import { listMerchant, getMerchant, activeMerchant, forbidMerchant, pushSet, emailSet,fulfillApi,downOrderApi,subOrderApi,syncJSTStoreApi,orderDownloadSetApi } from "@/api/business/merchant";
+import { listMerchant, getMerchant, activeMerchant, forbidMerchant, pushSet, emailSet,fulfillApi,downOrderApi,subOrderApi,syncJSTStoreApi,orderPushSetApi,orderDownloadSetApi } from "@/api/business/merchant";
 import { listByMerchantId } from "@/api/business/store";
 import newMerchantDialog from "./components/newMerchantDialog";
 
@@ -488,13 +488,13 @@ export default {
     },
     // 是否推送定制信息
     pushCustomizedInfoHandle(data){
-      orderDownloadSetApi({pushCustomizedInfo: data.pushCustomizedInfo,id: data.id}).then(res=>{
+      orderPushSetApi({pushCustomizedInfo: data.pushCustomizedInfo,id: data.id}).then(res=>{
         this.$message({ type: 'success',message: '设置成功!'})
       })
     },
     // 是否推送异常sku
     pushExceptionSkuHandle(data){
-      orderDownloadSetApi({pushExceptionSku: data.pushExceptionSku,id: data.id}).then(res=>{
+      orderPushSetApi({pushExceptionSku: data.pushExceptionSku,id: data.id}).then(res=>{
         this.$message({ type: 'success',message: '设置成功!'})
       })
     }
