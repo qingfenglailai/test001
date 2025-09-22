@@ -151,7 +151,7 @@ export default {
         tableHeight: 600,
         queryParams: {
             current: 1,
-            size: 10,
+            size: 30,
             modelCode: '',
             contentKeyword: '',
             createTimeStart: '',
