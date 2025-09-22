@@ -1,7 +1,7 @@
 <template>
   <div class="excel-pdf-tool">
-    <el-card class="form-card">
-      <div slot="header">
+    <el-card class="form-card" :class="isComponents?'form-card-noshow':''">
+      <div slot="header" v-if="!isComponents">
         <span>生成新版报价单小工具</span>
       </div>
 
@@ -60,7 +60,7 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="Location" prop="location">
-              <el-select v-model="formData.location" placeholder="请选择发货地点" style="width: 100%">
+              <el-select v-model="formData.location" placeholder="请选择发货地点" style="width: 100%" @change="handleChangeLocation">
                 <el-option label="国内直发" value="CN" />
                 <el-option label="海外仓" value="US" />
                 <el-option label="大货" value="DH" />
@@ -108,13 +108,8 @@
         </el-form-item>
 
         <el-form-item>
-          <!--          <el-button type="primary" @click="handleGeneratePDF" :loading="loading" :disabled="excelLoading || rawTableData.length === 0 || loading">-->
-<!--          :disabled="excelLoading || rawTableData.length === 0 || loading"-->
-
-          <!--            <i class="el-icon-download"></i>-->
-          <!--            {{ loading ? '生成中...' : '生成PDF' }}-->
-          <!--          </el-button>-->
-          <el-button type="success" @click="handleGeneratePDFByLocation" :loading="loading" :disabled="excelLoading || rawTableData.length === 0 || loading">
+          <!--          :disabled="excelLoading || rawTableData.length === 0 || loading"-->
+          <el-button type="success" @click="handleGeneratePDFByLocation" :loading="loading" >
             <i class="el-icon-printer"></i>
             {{ loading ? '生成中...' : '生成PDF' }}
           </el-button>
@@ -130,33 +125,14 @@
         </el-form-item>
       </el-form>
     </el-card>
-
-
-
     <!-- PDF内容 (A4纸张宽度: 210mm) -->
     <h3>{{ formData.location }}</h3>
+
+    <!--国内直发-->
     <div ref="pdfContent" class="pdf-content" v-show="formData.location === 'CN'">
       <div class="pdf-page">
         <!-- 顶部区域 -->
         <div class="pdf-header">
-          <!-- 联系信息行 -->
-          <div class="contact-row">
-            <div class="contact-info-top">
-                                <span class="contact-item-top">
-                                  <span class="label">BD:</span>
-                                  <span class="value">{{ formData.salesperson }}</span>
-                                </span>
-              <span class="contact-item-top">
-                                  <span class="label">E-mail:</span>
-                                  <span class="value">{{ formData.email }}</span>
-                                </span>
-              <span class="contact-item-top">
-                                  <span class="label">WhatsApp:</span>
-                                  <span class="value">{{ formData.whatsapp }}</span>
-                                </span>
-            </div>
-          </div>
-
           <!-- 主标题和内容区域 -->
           <div class="main-header">
             <div class="header-left">
@@ -182,9 +158,24 @@
               </div>
             </div>
             <div class="header-right">
-              <div class="image-container">
-                <!-- 使用默认背景图，不需要额外的图片 -->
+              <!-- 联系信息行 -->
+              <div class="contact-row">
+                <div class="contact-info-top">
+                   <div class="contact-item-top">
+                      <span class="label">BD:</span>
+                      <span class="value">{{ formData.salesperson }}</span>
+                    </div>
+                   <div class="contact-item-top">
+                      <span class="label">E-mail:</span>
+                      <span class="value">{{ formData.email }}</span>
+                    </div>
+                   <div class="contact-item-top">
+                      <span class="label">WhatsApp:</span>
+                      <span class="value">{{ formData.whatsapp }}</span>
+                    </div>
+                </div>
               </div>
+
             </div>
           </div>
         </div>
@@ -207,7 +198,7 @@
                         <div class="table-title">
                           <div class="table-title-p1">{{ group.mergedData.product_name || group.product_name || 'Product ' + group.number }}</div>
                           <div class="right-section">
-                            <img src="./pdfimg/logo.png" referrerpolicy="no-referrer"  class="header-logo" alt="Logo">
+                            <img src="./pdfimg/logo.svg" referrerpolicy="no-referrer"  class="header-logo" alt="Logo">
                           </div>
                         </div>
 
@@ -291,9 +282,15 @@
                         :class="getMergedCellClass(row, 'quantity', 'col-quantity')" coluKey="quantity">
                       {{ row.quantity || '' }}
                     </td>
+                    <!--shipping_country - 按列智能合并，但始终显示列-->
+                    <td v-if="shouldShowMergedCell(row, 'shipping_country', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'shipping_country')"
+                        :class="getMergedCellClass(row, 'shipping_country', 'col-shipping-country')" coluKey="shipping_country">
+                      {{ row.shipping_country || '' }}
+                    </td>
 
                     <!-- 不合并的列，每行显示各自的数据 -->
-                    <td class="col-shipping-country" coluKey="shipping_country">{{ row.shipping_country || '' }}</td>
+                    <!--                    <td class="col-shipping-country" coluKey="shipping_country">{{ row.shipping_country || '' }}</td>-->
                     <td class="col-shipping-channel" coluKey="shipping_channel">{{ row.shipping_channel || '' }}</td>
                     <td class="col-tax-fee" coluKey="tax_fee">{{ formatMoneyValue(row.tax_fee) }}</td>
                     <td class="col-packing-fee" coluKey="packing_fee">{{ formatMoneyValue(row.packing_fee) }}</td>
@@ -311,7 +308,7 @@
                     <td v-if="shouldShowMergedCell(row, 'more_details', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'more_details')"
                         :class="getMergedCellClass(row, 'more_details', 'col-more-details')" coluKey="more_details">
-                      <div v-if="row.more_details" class="detail-container">
+                      <div v-if="row.more_details" class="detail-container-pdf">
                         <template v-for="(item, itemIndex) in parseMultipleItems(row.more_details)">
                           <div v-if="isImageUrl(item)"
                                :key="'detail-img-' + itemIndex"
@@ -343,42 +340,12 @@
         <div class="otherboxs">
           <!-- Terms & Conditions -->
           <div class="terms-section">
-            <h3>Terms & Conditions</h3>
-            <p>Make our warehouse the next Terms & Conditions</p>
+            <h3>Terms <span class="terms-section-span"> & Conditions</span></h3>
+            <p>Make Sure to Check The Full Terms & Conditions</p>
             <div class="terms-content">
               <div class="qr-code">
                 <div class="qr-placeholder">
-                  <div class="qr-inner">
-                    <img src="./pdfimg/codebg.png" alt="" class="width100">
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <!-- Contact Channels -->
-          <div class="contact-section">
-            <h3>Contact Channels</h3>
-            <div class="contact-content">
-              <div class="contact-left">
-                <div class="contact-item">
-                  <span class="contact-icon contact-icon1"></span>
-                  <div class="contact-details">
-                    <div class="contact-label">BD:</div>
-                    <div class="contact-value">{{ formData.salesperson }}</div>
-                  </div>
-                </div>
-                <div class="contact-item">
-                  <span class="contact-icon contact-icon2"></span>
-                  <div class="contact-details">
-                    <div class="contact-label">E-mail:</div>
-                    <div class="contact-value">{{ formData.email }}</div>
-                  </div>
-                </div>
-                <div class="contact-item">
-                  <span class="contact-icon contact-icon3"></span>
-                  <div class="contact-details">
-                    <div class="contact-label">WhatsApp:</div>
-                    <div class="contact-value">{{ formData.whatsapp }}</div>
+                  <div class="qr-inner" ref="qrBox" id="qrBox">
                   </div>
                 </div>
               </div>
@@ -388,29 +355,29 @@
           <div class="bottom-section">
             <div class="bottom-bg">
               <div class="bottom-content">
-                <h2>Introducing Our<br>Hybrid Fulfillment<br>Solution</h2>
-                <p>Seamlessly Combine Global<br>and Local Fulfillment</p>
+                <h2>Introducing Our<br><span class="bottom-content-span2">Hybrid Fulfillment Solution</span></h2>
+                <p>Seamlessly Combine Global and Local Fulfillment</p>
 
                 <div class="features">
                   <div class="feature-item">
                     <div class="feature-icon feaico1"></div>
-                    <span>3-5 Days Delivery</span>
+                    <div class="feature-span">3-5 Days Delivery</div>
                   </div>
                   <div class="feature-item">
                     <div class="feature-icon feaico2"></div>
-                    <span>3-4 local $2-3$ Per Parcel</span>
+                    <div class="feature-span">3-6 Save $3-$6 Per Parcel</div>
                   </div>
                   <div class="feature-item">
                     <div class="feature-icon feaico3"></div>
-                    <span>Hybrid Fulfillment</span>
+                    <div class="feature-span">Hybrid Fulfillment</div>
                   </div>
                   <div class="feature-item">
                     <div class="feature-icon feaico4"></div>
-                    <span>Overseas Tech Warehouse</span>
+                    <div class="feature-span">Overseas Twin Warehouse</div>
                   </div>
                   <div class="feature-item">
                     <div class="feature-icon feaico5"></div>
-                    <span>No extra storage risk - Automatic<br>making Simple Integration</span>
+                    <div class="feature-span">No extra storage risk · Automatic routing · Simple integration</div>
                   </div>
                 </div>
               </div>
@@ -424,24 +391,6 @@
       <div class="pdf-page">
         <!-- 顶部区域 -->
         <div class="pdf-header">
-          <!-- 联系信息行 -->
-          <div class="contact-row">
-            <div class="contact-info-top">
-                                <span class="contact-item-top">
-                                  <span class="label">BD:</span>
-                                  <span class="value">{{ formData.salesperson }}</span>
-                                </span>
-              <span class="contact-item-top">
-                                  <span class="label">E-mail:</span>
-                                  <span class="value">{{ formData.email }}</span>
-                                </span>
-              <span class="contact-item-top">
-                                  <span class="label">WhatsApp:</span>
-                                  <span class="value">{{ formData.whatsapp }}</span>
-                                </span>
-            </div>
-          </div>
-
           <!-- 主标题和内容区域 -->
           <div class="main-header">
             <div class="header-left">
@@ -467,8 +416,22 @@
               </div>
             </div>
             <div class="header-right">
-              <div class="image-container">
-                <!-- 使用默认背景图，不需要额外的图片 -->
+              <!-- 联系信息行 -->
+              <div class="contact-row">
+                <div class="contact-info-top">
+                                <span class="contact-item-top">
+                                  <span class="label">BD:</span>
+                                  <span class="value">{{ formData.salesperson }}</span>
+                                </span>
+                  <span class="contact-item-top">
+                                  <span class="label">E-mail:</span>
+                                  <span class="value">{{ formData.email }}</span>
+                                </span>
+                  <span class="contact-item-top">
+                                  <span class="label">WhatsApp:</span>
+                                  <span class="value">{{ formData.whatsapp }}</span>
+                                </span>
+                </div>
               </div>
             </div>
           </div>
@@ -494,7 +457,7 @@
                           <span class="us-customer-text" v-if="groupIndex === 0">{{ cusTitleInfo }}</span>
 
                           <div class="right-section">
-                            <img src="./pdfimg/logo.png" referrerpolicy="no-referrer"  class="header-logo" alt="Logo">
+                            <img src="./pdfimg/logo.svg" referrerpolicy="no-referrer"  class="header-logo" alt="Logo">
                           </div>
                         </div>
 
@@ -612,17 +575,12 @@
         <div class="otherboxs">
           <!-- Terms & Conditions -->
           <div class="terms-section">
-            <h3>Terms & Conditions</h3>
+            <h3>Terms <span class="terms-section-span"> & Conditions</span></h3>
             <p>Make Sure to Check The Full Terms & Conditions</p>
             <div class="terms-content">
               <div class="qr-code">
                 <div class="qr-placeholder">
-                  <div class="qr-inner">
-                    <el-input placeholder="请输入内容" v-model="qrURLInfo" class="inpurlbox">
-                      <el-button slot="append" @click="openTermsLink">
-                        <img src="./pdfimg/quotation-17.png" class="pdfimgscbox" alt="">
-                      </el-button>
-                    </el-input>
+                  <div class="qr-inner" ref="qrBox2" id="qrBox2">
                   </div>
                 </div>
               </div>
@@ -632,29 +590,30 @@
           <div class="bottom-section">
             <div class="bottom-bg">
               <div class="bottom-content">
-                <h2><span class="tsboxtxt">DSCP</span> Smart<br>Fulfillment</h2>
+                <h2>DSCP <br> <span class="bottom-content-span2">Smart Fulfillment</span>
+                </h2>
                 <p>End fulfillment uncertainty</p>
 
                 <div class="features">
                   <div class="feature-item">
                     <div class="feature-icon feaico1"></div>
-                    <span>3-5 Days Delivery</span>
+                    <div class="feature-span">3-5 Days Delivery</div>
                   </div>
                   <div class="feature-item">
                     <div class="feature-icon feaico2"></div>
-                    <span>3-6 Save $3-$6 Per Parcel</span>
+                    <div class="feature-span">3-6 Save $3-$6 Per Parcel</div>
                   </div>
                   <div class="feature-item">
                     <div class="feature-icon feaico3"></div>
-                    <span>Hybrid Fulfillment</span>
+                    <div class="feature-span">Hybrid Fulfillment</div>
                   </div>
                   <div class="feature-item">
                     <div class="feature-icon feaico4"></div>
-                    <span>Overseas Twin Warehouse</span>
+                    <div class="feature-span">Overseas Twin Warehouse</div>
                   </div>
                   <div class="feature-item">
                     <div class="feature-icon feaico5"></div>
-                    <span>No extra storage risk - Automatic<br>routing - Simple Integration</span>
+                    <div class="feature-span">No extra storage risk · Automatic routing · Simple integration</div>
                   </div>
                 </div>
               </div>
@@ -668,24 +627,6 @@
       <div class="pdf-page">
         <!-- 顶部区域 -->
         <div class="pdf-header">
-          <!-- 联系信息行 -->
-          <div class="contact-row">
-            <div class="contact-info-top">
-                                <span class="contact-item-top">
-                                  <span class="label">BD:</span>
-                                  <span class="value">{{ formData.salesperson }}</span>
-                                </span>
-              <span class="contact-item-top">
-                                  <span class="label">E-mail:</span>
-                                  <span class="value">{{ formData.email }}</span>
-                                </span>
-              <span class="contact-item-top">
-                                  <span class="label">WhatsApp:</span>
-                                  <span class="value">{{ formData.whatsapp }}</span>
-                                </span>
-            </div>
-          </div>
-
           <!-- 主标题和内容区域 -->
           <div class="main-header">
             <div class="header-left">
@@ -711,8 +652,22 @@
               </div>
             </div>
             <div class="header-right">
-              <div class="image-container">
-                <!-- 使用默认背景图，不需要额外的图片 -->
+              <!-- 联系信息行 -->
+              <div class="contact-row">
+                <div class="contact-info-top">
+                                <span class="contact-item-top">
+                                  <span class="label">BD:</span>
+                                  <span class="value">{{ formData.salesperson }}</span>
+                                </span>
+                  <span class="contact-item-top">
+                                  <span class="label">E-mail:</span>
+                                  <span class="value">{{ formData.email }}</span>
+                                </span>
+                  <span class="contact-item-top">
+                                  <span class="label">WhatsApp:</span>
+                                  <span class="value">{{ formData.whatsapp }}</span>
+                                </span>
+                </div>
               </div>
             </div>
           </div>
@@ -741,7 +696,7 @@
                           <span class="us-customer-text" v-if="groupIndex === 0">{{ cusTitleInfo }}</span>
 
                           <div class="right-section">
-                            <img src="./pdfimg/logo.png" referrerpolicy="no-referrer"  class="header-logo" alt="Logo">
+                            <img src="./pdfimg/logo.svg" referrerpolicy="no-referrer"  class="header-logo" alt="Logo">
                           </div>
                         </div>
 
@@ -845,17 +800,12 @@
         <div class="otherboxs">
           <!-- Terms & Conditions -->
           <div class="terms-section">
-            <h3>Terms & Conditions</h3>
+            <h3>Terms <span class="terms-section-span"> & Conditions</span></h3>
             <p>Make Sure to Check The Full Terms & Conditions</p>
             <div class="terms-content">
               <div class="qr-code">
                 <div class="qr-placeholder">
-                  <div class="qr-inner">
-                    <el-input placeholder="请输入内容" v-model="qrURLInfo" class="inpurlbox">
-                      <el-button slot="append" @click="openTermsLink">
-                        <img src="./pdfimg/quotation-17.png" class="pdfimgscbox" alt="">
-                      </el-button>
-                    </el-input>
+                  <div class="qr-inner" ref="qrBox3" id="qrBox3">
                   </div>
                 </div>
               </div>
@@ -865,29 +815,31 @@
           <div class="bottom-section">
             <div class="bottom-bg">
               <div class="bottom-content">
-                <h2><span class="tsboxtxt">DSCP</span> Smart<br>Fulfillment</h2>
+                <h2>DSCP<br>
+                  <span class="bottom-content-span2">Smart Fulfillment</span>
+                </h2>
                 <p>End fulfillment uncertainty</p>
 
                 <div class="features">
                   <div class="feature-item">
                     <div class="feature-icon feaico1"></div>
-                    <span>3-5 Days Delivery</span>
+                    <div class="feature-span">3-5 Days Delivery</div>
                   </div>
                   <div class="feature-item">
                     <div class="feature-icon feaico2"></div>
-                    <span>3-6 Save $3-$6 Per Parcel</span>
+                    <div class="feature-span">3-6 Save $3-$6 Per Parcel</div>
                   </div>
                   <div class="feature-item">
                     <div class="feature-icon feaico3"></div>
-                    <span>Hybrid Fulfillment</span>
+                    <div class="feature-span">Hybrid Fulfillment</div>
                   </div>
                   <div class="feature-item">
                     <div class="feature-icon feaico4"></div>
-                    <span>Overseas Twin Warehouse</span>
+                    <div class="feature-span">Overseas Twin Warehouse</div>
                   </div>
                   <div class="feature-item">
                     <div class="feature-icon feaico5"></div>
-                    <span>No extra storage risk - Automatic<br>routing - Simple Integration</span>
+                    <div class="feature-span">No extra storage risk · Automatic routing · Simple integration</div>
                   </div>
                 </div>
               </div>
@@ -902,29 +854,20 @@
 
 <script>
 import ExcelJS from 'exceljs'
-import jsPDF from 'jspdf'
 import JSZip from 'jszip'
 import {uploadImageToOss} from "@/api/ossAli"
-import { toPng, toCanvas } from 'html-to-image'
 import { BDCodeObj,currencySymbolObj, currencySymbolOption } from './js/index'
 import print from 'print-js'
-
-import quopg2 from '@/components/FrontTools/excelFiles/pdfimg/quotation-02.webp'
-import quopg4 from '@/components/FrontTools/excelFiles/pdfimg/quotation-04.png'
-import quopg3 from '@/components/FrontTools/excelFiles/pdfimg/quotation-03.png'
-import quopg6 from '@/components/FrontTools/excelFiles/pdfimg/quotation-06.png'
-import quopg5 from '@/components/FrontTools/excelFiles/pdfimg/quotation-05.webp'
-import quopg7 from '@/components/FrontTools/excelFiles/pdfimg/quotation-07.png'
-import quopg8 from '@/components/FrontTools/excelFiles/pdfimg/quotation-08.png'
-import quopg9 from '@/components/FrontTools/excelFiles/pdfimg/quotation-09.png'
-import quopg10 from '@/components/FrontTools/excelFiles/pdfimg/quotation-10.webp'
-import quopg11 from '@/components/FrontTools/excelFiles/pdfimg/quotation-11.png'
-import quopg12 from '@/components/FrontTools/excelFiles/pdfimg/quotation-12.png'
-import quopg13 from '@/components/FrontTools/excelFiles/pdfimg/quotation-13.png'
-import quopg14 from '@/components/FrontTools/excelFiles/pdfimg/quotation-14.png'
-import quopg15 from '@/components/FrontTools/excelFiles/pdfimg/quotation-15.png'
-import quopg16 from '@/components/FrontTools/excelFiles/pdfimg/quotation-16.png'
-import quopg17 from '@/components/FrontTools/excelFiles/pdfimg/quotation-17.png'
+import QRCode from 'qrcodejs2'
+import quopg2 from '@/components/FrontTools/excelFiles/pdfimg/quotation-02.svg'
+import quopg4 from '@/components/FrontTools/excelFiles/pdfimg/quotation-04.svg'
+import quopg3 from '@/components/FrontTools/excelFiles/pdfimg/quotation-03.svg'
+import quopg6 from '@/components/FrontTools/excelFiles/pdfimg/quotation-06.svg'
+import quopg11 from '@/components/FrontTools/excelFiles/pdfimg/quotation-11.svg'
+import quopg12 from '@/components/FrontTools/excelFiles/pdfimg/quotation-12.svg'
+import quopg13 from '@/components/FrontTools/excelFiles/pdfimg/quotation-13.svg'
+import quopg14 from '@/components/FrontTools/excelFiles/pdfimg/quotation-14.svg'
+import quopg15 from '@/components/FrontTools/excelFiles/pdfimg/quotation-15.svg'
 export default {
   name: 'ExcelToPdfTool',
   data() {
@@ -971,7 +914,7 @@ export default {
         preparedFor: '',
         clientId: '',
         currency: 'USD', // 新增币种字段
-        location: 'DH', // 新增发货地点字段，默认为国内直发
+        location: 'CN', // 新增发货地点字段，默认为国内直发
         excelFile: null
       },
       rules: {
@@ -1030,7 +973,7 @@ export default {
 
       ],
       // 需要合并的列配置
-      mergeColumns: ['number', 'product_picture', 'product_price', 'size', 'quantity', 'local_fulfillment', 'more_details'],
+      mergeColumns: ['number', 'product_picture', 'product_price', 'shipping_country', 'size', 'quantity', 'local_fulfillment', 'more_details'],
       // 海外仓需要合并的列配置
       mergeColumnsHwc: ['number', 'product_picture', 'size', 'shipping_channel', 'quantity', 'packing_fee', 'processing_fee', 'renewal_fee'],
       // 大货需要合并的列配置
@@ -1042,6 +985,34 @@ export default {
       // 字段映射关系（新字段名 -> 原始字段名）
       fieldKeyMapping: {},
       qrURLInfo: 'https://dropshipchinapro.com/',
+    }
+  },
+  props:{
+    isComponents: {
+      type: Boolean,
+      default: false,
+    }, // 是否是组件
+    dataList: {
+      type: Array,
+      default: () => [],
+    }, // 传入的数据
+  },
+  watch: {
+    dataList:{
+      handler(newInfo, oldInfo){
+        if(newInfo && newInfo.length > 0 && this.isComponents){
+          console.log(this.dataList, '通过组件式调用导出');
+          let _this = this;
+          if(this.dataList.length > 0){
+              let t = setTimeout(()=>{
+                clearTimeout(t)
+                _this.convertToPdfData(_this.dataList);
+              }, 400)
+          }
+        }
+      },
+      immediate: true,
+      deep: true,
     }
   },
   computed: {
@@ -1252,7 +1223,51 @@ export default {
     // 设置默认时间范围
     this.formData.timeData = this.getDefaultTimeRange()
   },
+  mounted() {
+    this.$nextTick(()=>{
+      this.makeCode('qrBox');
+    })
+  },
   methods: {
+    // 切换location 生成二维码
+    handleChangeLocation(info){
+      this.$nextTick(()=>{
+        switch (info) {
+          case 'CN':
+            this.makeCode('qrBox');
+            break;
+          case 'US':
+            this.makeCode('qrBox2');
+            break;
+          case 'DH':
+            this.makeCode('qrBox3');
+          break;
+          default:
+            return
+        }
+      })
+    },
+
+    makeCode(qrBox) {
+      const box = this.$refs[qrBox]
+      // 清空旧二维码（否则会叠加）
+      box.innerHTML = ''
+      // 生成新二维码
+      new QRCode(box, {
+        text: 'https://dropshipchinapro.com',   // 这里就是要转换成二维码的网站地址
+        width: 100,
+        height: 100,
+        colorDark: '#000',
+        colorLight: '#fff',
+        correctLevel: QRCode.CorrectLevel.H
+      })
+    },
+    // 应用在组件中时候的数据转为PDF数据
+    convertToPdfData(data) {
+      console.log(data, 'zujianpDF2');
+      this.rawTableData = data;
+    },
+
     // 获取默认时间范围（当前日期到往前一周）
     getDefaultTimeRange() {
       const today = new Date()
@@ -1473,13 +1488,14 @@ export default {
         this.downloadPDFNative() // 国内直发
       } else if (this.formData.location === 'US') {
         this.downloadPDFNativeHwc() // 海外仓
+
       }else {
         this.downloadPDFNativeDH();
-        return
-        document.querySelectorAll('style').forEach(style => style.remove());
-        const styleElement = document.createElement('style')
-        styleElement.textContent = this.getHwcPrintStyles(210, 800, '')
-        document.head.appendChild(styleElement)
+
+        // document.querySelectorAll('style').forEach(style => style.remove());
+        // const styleElement = document.createElement('style')
+        // styleElement.textContent = this.getHwcPrintStyles(210, 800, '')
+        // document.head.appendChild(styleElement)
 
       }
     },
@@ -3341,10 +3357,10 @@ export default {
     // 使用print-js导出PDF
     async downloadPDFNative() {
       // 验证数据
-      if (this.rawTableData.length === 0) {
-        this.$message.error('请先上传Excel文件!')
-        return
-      }
+      // if (this.rawTableData.length === 0) {
+      //   this.$message.error('请先上传Excel文件!')
+      //   return
+      // }
       console.log('🖨️ 开始导出PDF')
       try {
         // 获取pdf-content容器
@@ -3378,10 +3394,20 @@ export default {
         const children = pdfContent.querySelectorAll('*')
         let maxBottom = 0
 
+        // 特别关注底部区域元素
+        const bottomSections = pdfContent.querySelectorAll('.bottom-section, .bottom-bg, .otherboxs')
+
         children.forEach(child => {
           const childRect = child.getBoundingClientRect()
           const relativeBottom = childRect.bottom - rect.top
           maxBottom = Math.max(maxBottom, relativeBottom)
+        })
+
+        // 确保底部区域的高度被完全计算在内
+        bottomSections.forEach(bottomElement => {
+          const bottomRect = bottomElement.getBoundingClientRect()
+          const bottomRelativeBottom = bottomRect.bottom - rect.top
+          maxBottom = Math.max(maxBottom, bottomRelativeBottom)
         })
 
         // 选择最大的高度值
@@ -3390,7 +3416,8 @@ export default {
         const hostUrl = window.location.origin;
 
         // 添加一些额外的高度缓冲，避免内容被截断
-        const heightBuffer = 5 // 30px缓冲，确保底部不被截断
+        // 增加缓冲区以确保底部图片完整显示，特别是580px高的底部背景图
+        const heightBuffer = 30 // 增加到100px缓冲，确保底部图片不被截断
         const adjustedHeight = containerHeight + heightBuffer
 
         console.log(`📏 容器尺寸: ${containerWidth}px × ${containerHeight}px (调整后: ${adjustedHeight}px)`)
@@ -3398,7 +3425,8 @@ export default {
         // 计算A4纸张比例的高度（以210mm宽度为基准）
         const a4WidthMm = 210
         const pixelToMm = a4WidthMm / containerWidth
-        const pdfHeightMm = adjustedHeight * pixelToMm
+        // 添加额外的毫米缓冲以确保底部内容完整
+        const pdfHeightMm = (adjustedHeight * pixelToMm) + 10 // 额外增加10mm
 
         console.log(`📄 PDF尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(2)}mm`)
 
@@ -3425,11 +3453,253 @@ export default {
           }
         })
 
-        console.log('✅ print-js PDF导出初始化完成')
+
+
+//         let cssString = this.getPrintStyles(a4WidthMm, pdfHeightMm, hostUrl).replace('static/', 'http://192.168.171.126:1024/static/');
+//         try {
+//           const response = await fetch('/pdfApi/api/generate-pdf', {
+//             method: 'POST',
+//             headers: { 'Content-Type': 'application/json' },
+//             body: JSON.stringify({ htmlContent: document.getElementById('pdf-content').innerHTML, cssContent: cssString }),
+//           });
+//           console.log();
+//           if (!response.ok) throw new Error('PDF generation failed.');
+//
+//           // 接收文件流并触发下载
+//           const blob = await response.blob();
+//           const url = window.URL.createObjectURL(blob);
+//           const a = document.createElement('a');
+//           a.href = url;
+//           a.download = 'exported-document.pdf'; // 设置下载的文件名
+//           document.body.appendChild(a);
+//           a.click();
+//           a.remove();
+//           window.URL.revokeObjectURL(url);
+//
+//         } catch (error) {
+//           console.error('Error exporting PDF:', error);
+//           // 可以在此提示用户导出失败
+//         }
+// return
+//
+//         console.log('✅ print-js PDF导出初始化完成')
 
       } catch (error) {
         console.error('❌ PDF导出失败:', error)
         this.$message.error('PDF导出失败: ' + error.message)
+      }
+    },
+
+    // 海外仓使用print-js导出PDF
+    async downloadPDFNativeHwc() {
+      // 验证数据
+      if (this.rawTableData.length === 0) {
+        this.$message.error('请先上传Excel文件!')
+        return
+      }
+      console.log('🖨️ 开始导出海外仓PDF')
+      try {
+        // 获取pdf-content-hwc容器
+        const pdfContent = this.$refs.pdfContentHwc
+        if (!pdfContent) {
+          throw new Error('未找到海外仓PDF内容容器')
+        }
+
+        // 应用表格单元格样式
+        await this.applyTableCellStyles()
+        await this.$nextTick()
+
+        // 等待一小段时间确保DOM完全更新
+        await new Promise(resolve => setTimeout(resolve, 100))
+
+        // 强制重新计算布局
+        pdfContent.style.display = 'block'
+        pdfContent.style.visibility = 'visible'
+
+        // 等待浏览器重新计算布局
+        await new Promise(resolve => setTimeout(resolve, 50))
+
+        // 获取容器的实际高度，用于设置PDF页面高度
+        // 使用多种方法确保获取准确的内容高度
+        const scrollHeight = pdfContent.scrollHeight
+        const offsetHeight = pdfContent.offsetHeight
+        const clientHeight = pdfContent.clientHeight
+
+        // 获取所有子元素的边界框来计算真实内容高度
+        const rect = pdfContent.getBoundingClientRect()
+        const children = pdfContent.querySelectorAll('*')
+        let maxBottom = 0
+
+        // 特别关注底部区域元素
+        const bottomSections = pdfContent.querySelectorAll('.bottom-section, .bottom-bg, .otherboxs')
+
+        children.forEach(child => {
+          const childRect = child.getBoundingClientRect()
+          const relativeBottom = childRect.bottom - rect.top
+          maxBottom = Math.max(maxBottom, relativeBottom)
+        })
+
+        // 确保底部区域的高度被完全计算在内
+        bottomSections.forEach(bottomElement => {
+          const bottomRect = bottomElement.getBoundingClientRect()
+          const bottomRelativeBottom = bottomRect.bottom - rect.top
+          maxBottom = Math.max(maxBottom, bottomRelativeBottom)
+        })
+
+        // 选择最大的高度值
+        const containerHeight = Math.max(scrollHeight, offsetHeight, clientHeight, maxBottom)
+        const containerWidth = pdfContent.offsetWidth
+        const hostUrl = window.location.origin;
+
+        // 添加一些额外的高度缓冲，避免内容被截断
+        // 增加缓冲区以确保底部图片完整显示，特别是580px高的底部背景图
+        const heightBuffer = 100 // 增加到100px缓冲，确保底部图片不被截断
+        const adjustedHeight = containerHeight + heightBuffer
+
+        console.log(`📏 海外仓容器尺寸: ${containerWidth}px × ${containerHeight}px (调整后: ${adjustedHeight}px)`)
+
+        // 计算A4纸张比例的高度（以210mm宽度为基准）
+        const a4WidthMm = 210
+        const pixelToMm = a4WidthMm / containerWidth
+        // 添加额外的毫米缓冲以确保底部内容完整
+        const pdfHeightMm = (adjustedHeight * pixelToMm) + 10 // 额外增加10mm
+
+        console.log(`📄 海外仓PDF尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(2)}mm`)
+
+        // 显示用户提示信息
+        this.$message({
+          message: `正在导出海外仓PDF，页面尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(0)}mm`,
+          type: 'info',
+          duration: 3000
+        })
+
+        // 使用print-js导出PDF
+        print({
+          printable: pdfContent,
+          type: 'html',
+          targetStyles: ['*'], // 包含所有样式
+          style: this.getHwcPrintStyles(a4WidthMm, pdfHeightMm, hostUrl),
+          scanStyles: false, // 不扫描现有样式，使用我们提供的样式
+          onPrintDialogClose: () => {
+            console.log('🖨️ 海外仓打印对话框已关闭');
+          },
+          onError: (error) => {
+            console.error('❌ 海外仓PDF导出失败:', error)
+            this.$message.error('海外仓PDF导出失败: ' + error.message)
+          }
+        })
+
+        console.log('✅ 海外仓print-js PDF导出初始化完成')
+
+      } catch (error) {
+        console.error('❌ 海外仓PDF导出失败:', error)
+        this.$message.error('海外仓PDF导出失败: ' + error.message)
+      }
+    },
+    // 大货使用print-js导出PDF
+    async downloadPDFNativeDH() {
+      // 验证数据
+      if (this.rawTableData.length === 0) {
+        this.$message.error('请先上传Excel文件!')
+        return
+      }
+      console.log('🖨️ 开始导出大货PDF')
+      try {
+        // 获取pdf-content-hwc容器
+        const pdfContent = this.$refs.pdfContentDH
+        if (!pdfContent) {
+          throw new Error('未找到大货PDF内容容器')
+        }
+
+        // 应用表格单元格样式
+        await this.applyTableCellStyles()
+        await this.$nextTick()
+
+        // 等待一小段时间确保DOM完全更新
+        await new Promise(resolve => setTimeout(resolve, 100))
+
+        // 强制重新计算布局
+        pdfContent.style.display = 'block'
+        pdfContent.style.visibility = 'visible'
+
+        // 等待浏览器重新计算布局
+        await new Promise(resolve => setTimeout(resolve, 50))
+
+        // 获取容器的实际高度，用于设置PDF页面高度
+        // 使用多种方法确保获取准确的内容高度
+        const scrollHeight = pdfContent.scrollHeight
+        const offsetHeight = pdfContent.offsetHeight
+        const clientHeight = pdfContent.clientHeight
+
+        // 获取所有子元素的边界框来计算真实内容高度
+        const rect = pdfContent.getBoundingClientRect()
+        const children = pdfContent.querySelectorAll('*')
+        let maxBottom = 0
+
+        // 特别关注底部区域元素
+        const bottomSections = pdfContent.querySelectorAll('.bottom-section, .bottom-bg, .otherboxs')
+
+        children.forEach(child => {
+          const childRect = child.getBoundingClientRect()
+          const relativeBottom = childRect.bottom - rect.top
+          maxBottom = Math.max(maxBottom, relativeBottom)
+        })
+
+        // 确保底部区域的高度被完全计算在内
+        bottomSections.forEach(bottomElement => {
+          const bottomRect = bottomElement.getBoundingClientRect()
+          const bottomRelativeBottom = bottomRect.bottom - rect.top
+          maxBottom = Math.max(maxBottom, bottomRelativeBottom)
+        })
+
+        // 选择最大的高度值
+        const containerHeight = Math.max(scrollHeight, offsetHeight, clientHeight, maxBottom)
+        const containerWidth = pdfContent.offsetWidth
+        const hostUrl = window.location.origin;
+
+        // 添加一些额外的高度缓冲，避免内容被截断
+        // 增加缓冲区以确保底部图片完整显示，特别是580px高的底部背景图
+        const heightBuffer = 100 // 增加到100px缓冲，确保底部图片不被截断
+        const adjustedHeight = containerHeight + heightBuffer
+
+        console.log(`📏 大货容器尺寸: ${containerWidth}px × ${containerHeight}px (调整后: ${adjustedHeight}px)`)
+
+        // 计算A4纸张比例的高度（以210mm宽度为基准）
+        const a4WidthMm = 210
+        const pixelToMm = a4WidthMm / containerWidth
+        // 添加额外的毫米缓冲以确保底部内容完整
+        const pdfHeightMm = (adjustedHeight * pixelToMm) + 10 // 额外增加10mm
+
+        console.log(`📄 大货PDF尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(2)}mm`)
+
+        // 显示用户提示信息
+        this.$message({
+          message: `正在导出大货PDF，页面尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(0)}mm`,
+          type: 'info',
+          duration: 3000
+        })
+
+        // 使用print-js导出PDF
+        print({
+          printable: pdfContent,
+          type: 'html',
+          targetStyles: ['*'], // 包含所有样式
+          style: this.getHwcPrintStyles(a4WidthMm, pdfHeightMm, hostUrl),
+          scanStyles: false, // 不扫描现有样式，使用我们提供的样式
+          onPrintDialogClose: () => {
+            console.log('🖨️ 大货打印对话框已关闭');
+          },
+          onError: (error) => {
+            console.error('❌ 大货PDF导出失败:', error)
+            this.$message.error('大货PDF导出失败: ' + error.message)
+          }
+        })
+
+        console.log('✅ 大货print-js PDF导出初始化完成')
+
+      } catch (error) {
+        console.error('❌ 大货PDF导出失败:', error)
+        this.$message.error('大货PDF导出失败: ' + error.message)
       }
     },
 
@@ -3473,7 +3743,7 @@ export default {
                     max-width: ${a4WidthMm}mm !important;
                     height: ${pdfHeightMm.toFixed(2)}mm !important;
                     background: white !important;
-                    font-family: 'Arial', sans-serif !important;
+
                     position: absolute !important;
                     top: 0 !important;
                     left: 0 !important;
@@ -3481,21 +3751,6 @@ export default {
                     padding: 0 !important;
                     box-sizing: border-box !important;
                     overflow: visible !important;
-
-                    /* 全局高清晰度渲染设置 */
-                    -webkit-font-smoothing: antialiased !important;
-                    -moz-osx-font-smoothing: grayscale !important;
-                    text-rendering: optimizeLegibility !important;
-                    font-feature-settings: "kern" 1 !important;
-                    image-rendering: high-quality !important;
-                    image-rendering: -webkit-optimize-contrast !important;
-                    image-rendering: crisp-edges !important;
-                    image-rendering: pixelated !important;
-
-                    /* 强制硬件加速 */
-                    backface-visibility: hidden !important;
-                    transform: translateZ(0) !important;
-                    will-change: transform !important;
                   }
 
                   .pdf-content .pdf-page {
@@ -3514,42 +3769,39 @@ export default {
                     position: relative !important;
                     z-index: 2 !important;
                     background: url("${quopg2}") no-repeat top center !important;
-                    background-size: 100% 100% !important;
+                        background-size: 100% 60% !important;
+                      background-position-y: bottom !important;
                     height: 550px !important;
-                    -webkit-print-color-adjust: exact !important;
-                    color-adjust: exact !important;
-                    print-color-adjust: exact !important;
+                    // -webkit-print-color-adjust: exact !important;
+                    // color-adjust: exact !important;
+                    // print-color-adjust: exact !important;
                   }
 
                   /* 联系信息行 */
-                  .pdf-content .contact-row {
-                    position: absolute !important;
-                    top: 40px !important;
-                    left: 40px !important;
-                    right: 50px !important;
-                    margin-bottom: 0 !important;
-                  }
+
 
                   .pdf-content .contact-info-top {
-                    display: flex !important;
-                    justify-content: space-between !important;
-                    width: 70% !important;
+                    min-width: 200px !important;
                   }
 
                   .pdf-content .contact-item-top {
+                    min-width: 200px !important;
                     font-size: 12px !important;
                     color: #666 !important;
                     display: flex !important;
                     align-items: center !important;
+                    margin-bottom: 20px !important;
                   }
 
                   .pdf-content .contact-item-top .label {
                     font-weight: 600 !important;
-                    color: #666 !important;
+                    color: #888888 !important;
                     margin-right: 3px !important;
+                    font-size: 16px !important;
                   }
 
                   .pdf-content .contact-item-top .value {
+                    flex: 1 !important;
                     font-weight: 400 !important;
                     color: #666 !important;
                     border-bottom: 1px solid #666 !important;
@@ -3561,7 +3813,7 @@ export default {
                   /* 主标题区域 */
                   .pdf-content .main-header {
                     position: absolute !important;
-                    top: 120px !important;
+                    top: 90px !important;
                     left: 40px !important;
                     right: 50px !important;
                     display: flex !important;
@@ -3683,11 +3935,6 @@ export default {
                     margin-left: 30px !important;
                   }
 
-                  .pdf-content .image-container {
-                    width: 200px !important;
-                    height: 200px !important;
-                    position: relative !important;
-                  }
 
                   /* 表格区域样式 */
                   .pdf-content .table-section-outbox {
@@ -3878,8 +4125,10 @@ export default {
                     color: white !important;
                     font-weight: 800 !important;
                     transform: scale(1.1) translateY(-2px) !important;
-                    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25), 0 3px 6px rgba(0, 0, 0, 0.15) !important;
-                    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2)) !important;
+                    // box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25), 0 3px 6px rgba(0, 0, 0, 0.15) !important;
+                    // filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2)) !important;
+                       border: 1px solid #f4c41e;
+                       box-sizing: border-box;
                     z-index: 10 !important;
                     position: relative !important;
                     -webkit-print-color-adjust: exact !important;
@@ -3918,12 +4167,7 @@ export default {
 
                   /* 底部区域背景图 */
                   .pdf-content .otherboxs {
-                    background: url("${quopg5}") no-repeat !important;
-                    background-size: 100% 45% !important;
-                    background-position: 100% 25% !important;
-                    -webkit-print-color-adjust: exact !important;
-                    color-adjust: exact !important;
-                    print-color-adjust: exact !important;
+
                   }
 
                   /* 表格单元格样式 */
@@ -3986,18 +4230,20 @@ export default {
                   .pdf-content .data-table td.total-cell {
                     font-weight: 700 !important;
                     color: #1D5488 !important;
-                    border-left: none !important;
-                    border-right: 0 !important;
+                    border-left: 1px solid #f4c41e !important;
+                    border-right: 1px solid #f4c41e !important;
                     border-top: none !important;
                     transform: scale(1.1) translateY(1px) !important;
-                    box-shadow: 0 5px 8px rgba(0, 0, 0, 0.10), 0 1px 6px rgba(0, 0, 0, 0.1) !important;
+                     box-sizing: border-box;
+
+                    // box-shadow: 0 5px 8px rgba(0, 0, 0, 0.10), 0 1px 6px rgba(0, 0, 0, 0.1) !important;
                     z-index: 10 !important;
                     position: relative !important;
                   }
 
-                  .pdf-content .data-table td.total-cell:not(:first-child) {
-                    border-left: none !important;
-                  }
+                  // .pdf-content .data-table td.total-cell:not(:first-child) {
+                  //   border-left: none !important;
+                  // }
 
                   .pdf-content .data-table td.fulfillment-cell {
                     background: #d1ecf1 !important;
@@ -4060,7 +4306,7 @@ export default {
                     color: #6c757d !important;
                   }
 
-                  .pdf-content .data-table td .detail-container {
+                  .pdf-content .data-table td .detail-container-pdf {
                     display: flex !important;
                     flex-direction: column !important;
                     justify-content: center !important;
@@ -4118,19 +4364,25 @@ export default {
                   .pdf-content .data-table tbody tr:last-child td {
                     border-bottom: none !important;
                   }
+                  .pdf-content .data-table tbody tr:last-child td+.total-cell {
+                    border-bottom: 1px solid #f4c41e !important;
+                  }
 
                   /* Terms & Conditions样式 */
                   .pdf-content .terms-section {
-                    margin: 0 20px 25px !important;
-                    text-align: center !important;
+                    text-align: center;
+                    background: linear-gradient(to top, #D5E3F0, #ffffff);
                   }
 
                   .pdf-content .terms-section h3 {
                     font-size: 48px !important;
                     margin-bottom: 8px !important;
                     font-weight: 700 !important;
+                    color: #ECAA31 !important;
                   }
-
+                .terms-section-span{
+                   color: #184E7D !important;
+                 }
                   .pdf-content .terms-section p {
                     padding: 0 !important;
                     margin-top: 0 !important;
@@ -4140,13 +4392,20 @@ export default {
                     margin-bottom: 25px !important;
                   }
 
-                  .pdf-content .terms-content {
+                  .terms-content {
                     display: flex !important;
                     justify-content: center !important;
                     align-items: flex-start !important;
                     gap: 50px !important;
-                  }
-
+                    box-sizing: border-box !important;
+                    padding-bottom: 80px !important;
+                    }
+                    .qr-code {
+                      border: 6px solid #154978 !important;
+                      border-radius: 8px !important;
+                      box-sizing: border-box !important;
+                      padding: 6px !important;
+                     }
                   .pdf-content .qr-code .qr-placeholder {
                     width: 100px !important;
                     height: 100px !important;
@@ -4154,7 +4413,6 @@ export default {
                     display: flex !important;
                     align-items: center !important;
                     justify-content: center !important;
-                    border-radius: 8px !important;
                   }
 
                   .pdf-content .qr-code .qr-placeholder .qr-inner {
@@ -4165,161 +4423,90 @@ export default {
                     line-height: 1.2 !important;
                   }
 
-                  /* Contact Channels样式 */
-                  .pdf-content .contact-section {
-                    margin: 0 20px 25px !important;
-                    text-align: left !important;
-                  }
 
-                  .pdf-content .contact-section h3 {
-                    font-size: 24px !important;
-                    margin-bottom: 30px !important;
-                    color: #333 !important;
-                    font-weight: 700 !important;
-                    text-align: center !important;
-                  }
-
-                  .pdf-content .contact-content .contact-left {
-                    padding: 0 !important;
-                    display: flex !important;
-                    align-items: flex-start !important;
-                    justify-content: flex-start !important;
-                    flex-direction: column !important;
-                    gap: 20px !important;
-                  }
-
-                  .pdf-content .contact-content .contact-left .contact-item {
-                    width: 100% !important;
-                    display: flex !important;
-                    align-items: center !important;
-                    justify-content: center !important;
-                    margin-bottom: 0 !important;
-                  }
-
-                  .pdf-content .contact-content .contact-left .contact-item .contact-icon {
-                    margin-right: 8px !important;
-                    width: 30px !important;
-                    height: 30px !important;
-                    border-radius: 50% !important;
-                    display: inline-block !important;
-                    background-color: #f7931e !important;
-                  }
-
-                  .pdf-content .contact-content .contact-left .contact-item .contact-icon1 {
-                    background: url("${quopg7}") no-repeat center / cover !important;
-                    background-size: 100% 100% !important;
-                    -webkit-print-color-adjust: exact !important;
-                    color-adjust: exact !important;
-                    print-color-adjust: exact !important;
-                  }
-
-                  .pdf-content .contact-content .contact-left .contact-item .contact-icon2 {
-                    background: url("${quopg8}") no-repeat center / cover !important;
-                    background-size: 100% 100% !important;
-                    -webkit-print-color-adjust: exact !important;
-                    color-adjust: exact !important;
-                    print-color-adjust: exact !important;
-                  }
-
-                  .pdf-content .contact-content .contact-left .contact-item .contact-icon3 {
-                    background: url("${quopg9}") no-repeat center / cover !important;
-                    background-size: 100% 100% !important;
-                    -webkit-print-color-adjust: exact !important;
-                    color-adjust: exact !important;
-                    print-color-adjust: exact !important;
-                  }
-
-                  .pdf-content .contact-content .contact-left .contact-item .contact-details {
-                    width: 268px !important;
-                    display: flex !important;
-                    flex-direction: row !important;
-                    align-items: center !important;
-                    gap: 2px !important;
-                  }
-
-                  .pdf-content .contact-content .contact-left .contact-item .contact-details .contact-label {
-                    display: inline-block !important;
-                    width: 108px !important;
-                    font-weight: 600 !important;
-                    color: #1e4d72 !important;
-                    font-size: 16px !important;
-                    margin-bottom: 0 !important;
-                    white-space: nowrap !important;
-                  }
-
-                  .pdf-content .contact-content .contact-left .contact-item .contact-details .contact-value {
-                    width: calc(100% - 108px) !important;
-                    color: #1e4d72 !important;
-                    font-size: 16px !important;
-                    font-weight: 400 !important;
-                    border-bottom: 2px solid #1e4d72 !important;
-                    padding-bottom: 2px !important;
-                    min-width: 150px !important;
-                    display: inline-block !important;
-                  }
 
                   /* Bottom Section样式 */
                   .pdf-content .bottom-section {
-                    margin-top: 0 !important;
-                    position: relative !important;
-                    clear: both !important;
-                    width: 100% !important;
+                          margin-top: 0 !important;
+                          position: relative !important;
+                          top: -30px !important;
+                          clear: both !important;
+                          width: 100% !important;
+                          border-top-right-radius: 40px !important;
+                          border-top-left-radius: 40px !important;
+                          background: #FFFFFF !important;
                   }
 
                   .pdf-content .bottom-bg {
-                    background: url('${quopg10}') no-repeat center / cover !important;
-                    background-size: 100% 100% !important;
                     border-radius: 0 !important;
                     overflow: hidden !important;
                     position: relative !important;
-                    height: 580px !important;
-                    -webkit-print-color-adjust: exact !important;
-                    color-adjust: exact !important;
-                    print-color-adjust: exact !important;
+                    height: 360px !important;
                   }
 
                   .pdf-content .bottom-content {
                     position: relative !important;
                     z-index: 2 !important;
-                    color: white !important;
-                    padding: 25px 0 40px 85px !important;
+                    color: #000000 !important;
                     box-sizing: border-box !important;
                   }
 
                   .pdf-content .bottom-content h2 {
-                    font-size: 36px !important;
                     margin-bottom: 10px !important;
-                    font-weight: 600 !important;
-                    line-height: 1.5 !important;
-                    text-shadow: 0 2px 4px rgba(0,0,0,0.3) !important;
+                    color: #ECAA32 !important;
+                    text-align: center !important;
+                    font-size: 40px !important;
+                    font-weight: 700 !important;
+                    line-height: 56px !important;
                   }
-
+                    .bottom-content-span2{
+                      color: #194E7D !important;
+                      text-align: center !important;
+                      font-size: 40px !important;
+                      font-weight: 700 !important;
+                      line-height: 51px !important;
+                    }
                   .pdf-content .bottom-content p {
-                    font-size: 18px !important;
-                    font-weight: 500 !important;
-                    letter-spacing: 1px !important;
-                    margin-bottom: 30px !important;
-                    opacity: 0.95 !important;
-                    line-height: 1.3 !important;
-                  }
-
-                  .pdf-content .features .feature-item {
-                    display: flex !important;
-                    align-items: center !important;
-                    margin-bottom: 15px !important;
+                    text-align: center !important;
+                    color: #194E7D !important;
                     font-size: 14px !important;
+                    font-weight: 700 !important;
+                    line-height: 17px !important;
+                  }
+                  .features {
+                    margin-top: 35px !important;
+                    width: 100% !important;
+                    box-sizing: border-box !important;
+                    padding: 0 150px !important;
+                    display: flex !important;
+                    justify-content: space-between !important;
+                    flex-wrap: wrap !important;
+                    }
+                  .pdf-content .features .feature-item {
+                      width: 45% !important;
+                      height: 30px !important;
+                      display: flex !important;
+                      align-items: center !important;
+                      margin-bottom: 15px !important;
+                      font-size: 14px !important;
+                       background-color: #DBEAF4 !important;
+                      border-top-left-radius: 50px !important;
+                      border-bottom-left-radius: 50px !important;
+                      border-top-right-radius: 50px !important;
+                       border-bottom-right-radius: 50px !important;
                   }
 
                   .pdf-content .features .feature-item:last-child {
+                   width: 100% !important;
                     margin-bottom: 0 !important;
                   }
 
                   .pdf-content .features .feature-item .feature-icon {
-                    margin-right: 15px !important;
                     font-size: 18px !important;
                     width: 28px !important;
-                    height: 20px !important;
+                    height: 100% !important;
                     flex-shrink: 0 !important;
+
                   }
 
                   .pdf-content .features .feature-item .feaico1 {
@@ -4362,10 +4549,16 @@ export default {
                     print-color-adjust: exact !important;
                   }
 
-                  .pdf-content .features .feature-item span {
-                    font-weight: 600 !important;
-                    line-height: 1.3 !important;
-                  }
+                   .feature-span {
+                      width: 100%;
+                      height: 30px;
+                      white-space: nowrap;
+                      font-weight: 600;
+                      line-height: 30px;
+                      box-sizing: border-box;
+
+                      padding-left: 5px;
+                    }
 
                   /* 图片高质量显示 */
                   .pdf-content img {
@@ -4378,194 +4571,6 @@ export default {
                   }
                 `
     },
-
-    // 海外仓使用print-js导出PDF
-    async downloadPDFNativeHwc() {
-      // 验证数据
-      if (this.rawTableData.length === 0) {
-        this.$message.error('请先上传Excel文件!')
-        return
-      }
-      console.log('🖨️ 开始导出海外仓PDF')
-      try {
-        // 获取pdf-content-hwc容器
-        const pdfContent = this.$refs.pdfContentHwc
-        if (!pdfContent) {
-          throw new Error('未找到海外仓PDF内容容器')
-        }
-
-        // 应用表格单元格样式
-        await this.applyTableCellStyles()
-        await this.$nextTick()
-
-        // 等待一小段时间确保DOM完全更新
-        await new Promise(resolve => setTimeout(resolve, 100))
-
-        // 强制重新计算布局
-        pdfContent.style.display = 'block'
-        pdfContent.style.visibility = 'visible'
-
-        // 等待浏览器重新计算布局
-        await new Promise(resolve => setTimeout(resolve, 50))
-
-        // 获取容器的实际高度，用于设置PDF页面高度
-        const scrollHeight = pdfContent.scrollHeight
-        const offsetHeight = pdfContent.offsetHeight
-        const clientHeight = pdfContent.clientHeight
-
-        // 获取所有子元素的边界框来计算真实内容高度
-        const rect = pdfContent.getBoundingClientRect()
-        const children = pdfContent.querySelectorAll('*')
-        let maxBottom = 0
-
-        children.forEach(child => {
-          const childRect = child.getBoundingClientRect()
-          const relativeBottom = childRect.bottom - rect.top
-          maxBottom = Math.max(maxBottom, relativeBottom)
-        })
-
-        // 选择最大的高度值
-        const containerHeight = Math.max(scrollHeight, offsetHeight, clientHeight, maxBottom)
-        const containerWidth = pdfContent.offsetWidth
-        const hostUrl = window.location.origin;
-
-        // 添加一些额外的高度缓冲，避免内容被截断
-        const heightBuffer = 1 // 5px缓冲，确保底部不被截断
-        const adjustedHeight = containerHeight + heightBuffer
-
-        console.log(`📏 海外仓容器尺寸: ${containerWidth}px × ${containerHeight}px (调整后: ${adjustedHeight}px)`)
-
-        // 计算A4纸张比例的高度（以210mm宽度为基准）
-        const a4WidthMm = 210
-        const pixelToMm = a4WidthMm / containerWidth
-        const pdfHeightMm = adjustedHeight * pixelToMm
-
-        console.log(`📄 海外仓PDF尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(2)}mm`)
-
-        // 显示用户提示信息
-        this.$message({
-          message: `正在导出海外仓PDF，页面尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(0)}mm`,
-          type: 'info',
-          duration: 3000
-        })
-
-        // 使用print-js导出PDF
-        print({
-          printable: pdfContent,
-          type: 'html',
-          targetStyles: ['*'], // 包含所有样式
-          style: this.getHwcPrintStyles(a4WidthMm, pdfHeightMm, hostUrl),
-          scanStyles: false, // 不扫描现有样式，使用我们提供的样式
-          onPrintDialogClose: () => {
-            console.log('🖨️ 海外仓打印对话框已关闭');
-          },
-          onError: (error) => {
-            console.error('❌ 海外仓PDF导出失败:', error)
-            this.$message.error('海外仓PDF导出失败: ' + error.message)
-          }
-        })
-
-        console.log('✅ 海外仓print-js PDF导出初始化完成')
-
-      } catch (error) {
-        console.error('❌ 海外仓PDF导出失败:', error)
-        this.$message.error('海外仓PDF导出失败: ' + error.message)
-      }
-    },
-    // 大货使用print-js导出PDF
-    async downloadPDFNativeDH() {
-      // 验证数据
-      if (this.rawTableData.length === 0) {
-        this.$message.error('请先上传Excel文件!')
-        return
-      }
-      console.log('🖨️ 开始导出大货PDF')
-      try {
-        // 获取pdf-content-hwc容器
-        const pdfContent = this.$refs.pdfContentDH
-        if (!pdfContent) {
-          throw new Error('未找到大货PDF内容容器')
-        }
-
-        // 应用表格单元格样式
-        await this.applyTableCellStyles()
-        await this.$nextTick()
-
-        // 等待一小段时间确保DOM完全更新
-        await new Promise(resolve => setTimeout(resolve, 100))
-
-        // 强制重新计算布局
-        pdfContent.style.display = 'block'
-        pdfContent.style.visibility = 'visible'
-
-        // 等待浏览器重新计算布局
-        await new Promise(resolve => setTimeout(resolve, 50))
-
-        // 获取容器的实际高度，用于设置PDF页面高度
-        const scrollHeight = pdfContent.scrollHeight
-        const offsetHeight = pdfContent.offsetHeight
-        const clientHeight = pdfContent.clientHeight
-
-        // 获取所有子元素的边界框来计算真实内容高度
-        const rect = pdfContent.getBoundingClientRect()
-        const children = pdfContent.querySelectorAll('*')
-        let maxBottom = 0
-
-        children.forEach(child => {
-          const childRect = child.getBoundingClientRect()
-          const relativeBottom = childRect.bottom - rect.top
-          maxBottom = Math.max(maxBottom, relativeBottom)
-        })
-
-        // 选择最大的高度值
-        const containerHeight = Math.max(scrollHeight, offsetHeight, clientHeight, maxBottom)
-        const containerWidth = pdfContent.offsetWidth
-        const hostUrl = window.location.origin;
-
-        // 添加一些额外的高度缓冲，避免内容被截断
-        const heightBuffer = 1 // 5px缓冲，确保底部不被截断
-        const adjustedHeight = containerHeight + heightBuffer
-
-        console.log(`📏 大货容器尺寸: ${containerWidth}px × ${containerHeight}px (调整后: ${adjustedHeight}px)`)
-
-        // 计算A4纸张比例的高度（以210mm宽度为基准）
-        const a4WidthMm = 210
-        const pixelToMm = a4WidthMm / containerWidth
-        const pdfHeightMm = adjustedHeight * pixelToMm
-
-        console.log(`📄 大货PDF尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(2)}mm`)
-
-        // 显示用户提示信息
-        this.$message({
-          message: `正在导出大货PDF，页面尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(0)}mm`,
-          type: 'info',
-          duration: 3000
-        })
-
-        // 使用print-js导出PDF
-        print({
-          printable: pdfContent,
-          type: 'html',
-          targetStyles: ['*'], // 包含所有样式
-          style: this.getHwcPrintStyles(a4WidthMm, pdfHeightMm, hostUrl),
-          scanStyles: false, // 不扫描现有样式，使用我们提供的样式
-          onPrintDialogClose: () => {
-            console.log('🖨️ 大货打印对话框已关闭');
-          },
-          onError: (error) => {
-            console.error('❌ 大货PDF导出失败:', error)
-            this.$message.error('大货PDF导出失败: ' + error.message)
-          }
-        })
-
-        console.log('✅ 大货print-js PDF导出初始化完成')
-
-      } catch (error) {
-        console.error('❌ 大货PDF导出失败:', error)
-        this.$message.error('大货PDF导出失败: ' + error.message)
-      }
-    },
-
     // 获取海外仓 / 大货打印样式 - 修复版本
     getHwcPrintStyles(a4WidthMm, pdfHeightMm, hostUrl) {
       // // 获取国内直发的完整样式，然后替换选择器
@@ -4619,187 +4624,189 @@ export default {
               .pdf-content-hwc .data-table th:last-child { border-right: 0 !important; }
                           /* 海外仓二维码URL输入框样式 */
               .pdf-content-hwc .terms-section{
-                  margin: 0 20px 135px !important;
+
                   text-align: center;
               }
               .pdf-content-hwc .terms-section h3{
                   margin: 0 !important;
 
               }
-            .pdf-content-hwc .terms-section .terms-content .qr-code .qr-placeholder {
-              width: 350px !important;
-              height: 60px !important;
-              display: flex !important;
-              background: transparent !important;
-              align-items: center !important;
-              justify-content: center !important;
-              border-radius: 8px !important;
-            }
+           .terms-content {
+                    display: flex !important;
+                    justify-content: center !important;
+                    align-items: flex-start !important;
+                    gap: 50px !important;
+                    box-sizing: border-box !important;
+                    padding-bottom: 80px !important;
+                    }
+                    .qr-code {
+                      border: 6px solid #154978 !important;
+                      border-radius: 8px !important;
+                      box-sizing: border-box !important;
+                      padding: 6px !important;
+                     }
+                  .pdf-content .qr-code .qr-placeholder {
+                    width: 100px !important;
+                    height: 100px !important;
+                    background: white !important;
+                    display: flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                  }
 
-            .pdf-content-hwc .terms-section .terms-content .qr-code .qr-placeholder .qr-inner {
-             width: 350px !important;
-              text-align: center !important;
-            }
-
-            .pdf-content-hwc .pdfimgscbox{
-              width: 15px !important;
-              vertical-align: middle !important;
-            }
-            .pdf-content-hwc .terms-section .terms-content .qr-code .qr-placeholder .qr-inner .inpurlbox {
-              width: 350px !important;
-              display: flex !important;
-            }
-
-            /* 输入框组样式 */
-            .pdf-content-hwc .terms-section .terms-content .qr-code .qr-placeholder .qr-inner .inpurlbox .el-input-group {
-              border-radius: 20px !important;
-              overflow: hidden !important;
-              box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
-              display: flex !important;
-              align-items: stretch !important;
-            }
-
-            /* 输入框主体样式 */
-
-
-            .pdf-content-hwc .terms-section .terms-content .qr-code .qr-placeholder .qr-inner .inpurlbox .el-input__inner {
-              width: 289px !important;
-              border-radius: 20px 0 0 20px !important;
-              border-right: none !important;
-              height: 40px !important;
-              line-height: 40px !important;
-              background: transparent !important;
-              padding-left: 15px !important;
-              padding-right: 15px !important;
-              border: 2px solid #155585 !important;
-              font-weight: bold !important;
-              color: #333 !important;
-              font-size: 14px !important;
-              box-sizing: border-box !important;
-            }
-
-            /* 搜索按钮区域样式 */
-            .pdf-content-hwc .terms-section .terms-content .qr-code .qr-placeholder .qr-inner .inpurlbox .el-input-group__append {
-              width: unset !important;
-              background-color: #155585 !important;
-              border-color: #155585 !important;
-              border-radius: 0 20px 20px 0 !important;
-              padding: 0 30px !important;
-              border-left: none !important;
-              display: flex !important;
-              align-items: center !important;
-              justify-content: center !important;
-            }
-
-            .pdf-content-hwc .terms-section .terms-content .qr-code .qr-placeholder .qr-inner .inpurlbox .el-input-group__append .el-button {
-              background-color: transparent !important;
-              border: none !important;
-              color: white !important;
-              font-size: 16px !important;
-              padding: 0 !important;
-              margin: 0 !important;
-              height: 100% !important;
-              display: flex !important;
-              align-items: center !important;
-              justify-content: center !important;
-            }
-
-            .pdf-content-hwc .terms-section .terms-content .qr-code .qr-placeholder .qr-inner .inpurlbox .el-input-group__append .el-button .el-icon-search {
-              font-size: 18px !important;
-              color: white !important;
-            }
-
-            /* 确保输入框内容正确显示 */
-            .pdf-content-hwc .terms-section .terms-content .qr-code .qr-placeholder .qr-inner .inpurlbox .el-input__inner::placeholder {
-              color: #999 !important;
-            }
+                  .pdf-content .qr-code .qr-placeholder .qr-inner {
+                    color: #1e4d72 !important;
+                    font-size: 12px !important;
+                    font-weight: 600 !important;
+                    text-align: center !important;
+                    line-height: 1.2 !important;
+                  }
 
               /* 海外仓底部区域样式 */
-              .pdf-content-hwc .bottom-section .bottom-bg {
-                background: url('${quopg10}') no-repeat center / cover !important;
-                background-size: 100% 100% !important;
-                border-radius: 0 !important;
-                overflow: hidden !important;
-                position: relative !important;
-                height: 580px !important;
-              }
+              .bottom-section {
+                          margin-top: 0 !important;
+                          position: relative !important;
+                          top: -30px !important;
+                          clear: both !important;
+                          width: 100% !important;
+                          border-top-right-radius: 40px !important;
+                          border-top-left-radius: 40px !important;
+                          background: #FFFFFF !important;
+                  }
 
-              .pdf-content-hwc .bottom-section .bottom-bg .bottom-content {
-                position: relative !important;
-                z-index: 2 !important;
-                color: white !important;
-                padding: 45px 0 40px 85px !important;
-                box-sizing: border-box !important;
-              }
+                   .bottom-bg {
+                    border-radius: 0 !important;
+                    overflow: hidden !important;
+                    position: relative !important;
+                    height: 360px !important;
+                  }
 
-              .pdf-content-hwc .bottom-section .bottom-bg .bottom-content h2 {
-                font-size: 36px !important;
-                margin-bottom: 10px !important;
-                font-weight: 600 !important;
-                line-height: 1.5 !important;
-              }
+                   .bottom-content {
+                    position: relative !important;
+                    z-index: 2 !important;
+                    color: #000000 !important;
+                    box-sizing: border-box !important;
+                  }
 
-              .pdf-content-hwc .bottom-section .bottom-bg .bottom-content p {
-                box-sizing: border-box !important;
-                padding: 5px 15px !important;
-                background: url(${quopg16}) no-repeat !important;
-                background-size: 45% 100% !important;
-                font-size: 16px !important;
-                letter-spacing: 1px !important;
-                margin-bottom: 30px !important;
-              }
+                  .bottom-content h2 {
+                    margin-bottom: 10px !important;
+                    color: #ECAA32 !important;
+                    text-align: center !important;
+                    font-size: 40px !important;
+                    font-weight: 700 !important;
+                    line-height: 56px !important;
+                  }
+                    .bottom-content-span2{
+                      color: #194E7D !important;
+                      text-align: center !important;
+                      font-size: 40px !important;
+                      font-weight: 700 !important;
+                      line-height: 51px !important;
+                    }
+                  .bottom-content p {
+                    margin: 0 !important;
+                    text-align: center !important;
+                    color: #194E7D !important;
+                    font-size: 14px !important;
+                    font-weight: 700 !important;
+                    line-height: 17px !important;
+                  }
+                  .features {
+                    margin-top: 35px !important;
+                    width: 100% !important;
+                    box-sizing: border-box !important;
+                    padding: 0 150px !important;
+                    display: flex !important;
+                    justify-content: space-between !important;
+                    flex-wrap: wrap !important;
+                    }
+                   .features .feature-item {
+                      width: 45% !important;
+                      height: 30px !important;
+                      display: flex !important;
+                      align-items: center !important;
+                      margin-bottom: 15px !important;
+                      font-size: 14px !important;
+                       background-color: #DBEAF4 !important;
+                      border-top-left-radius: 50px !important;
+                      border-bottom-left-radius: 50px !important;
+                      border-top-right-radius: 50px !important;
+                       border-bottom-right-radius: 50px !important;
+                  }
 
-              .pdf-content-hwc .bottom-section .bottom-bg .bottom-content .features .feature-item {
-                display: flex !important;
-                align-items: center !important;
-                margin-bottom: 15px !important;
-                font-size: 14px !important;
-              }
+                  .features .feature-item:last-child {
+                   width: 100% !important;
+                    margin-bottom: 0 !important;
+                  }
 
-              .pdf-content-hwc .bottom-section .bottom-bg .bottom-content .features .feature-item:last-child {
-                margin-bottom: 0 !important;
-              }
+                  .features .feature-item .feature-icon {
+                    font-size: 18px !important;
+                    width: 28px !important;
+                    height: 100% !important;
+                    flex-shrink: 0 !important;
 
-              .pdf-content-hwc .bottom-section .bottom-bg .bottom-content .features .feature-item .feature-icon {
-                margin-right: 15px !important;
-                font-size: 18px !important;
-                width: 28px !important;
-                height: 20px !important;
-                flex-shrink: 0 !important;
-              }
+                  }
 
-              .pdf-content-hwc .bottom-section .bottom-bg .bottom-content .features .feature-item .feature-icon.feaico1 {
-                background: url(${quopg11}) no-repeat center / cover !important;
-                background-size: 100% 100% !important;
-              }
+                 .features .feature-item .feaico1 {
+                    background: url("${quopg11}") no-repeat center / cover !important;
+                    background-size: 100% 100% !important;
+                    -webkit-print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                  }
 
-              .pdf-content-hwc .bottom-section .bottom-bg .bottom-content .features .feature-item .feature-icon.feaico2 {
-                background: url(${quopg12}) no-repeat center / cover !important;
-                background-size: 100% 100% !important;
-              }
+                 .features .feature-item .feaico2 {
+                    background: url("${quopg12}") no-repeat center / cover !important;
+                    background-size: 100% 100% !important;
+                    -webkit-print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                  }
 
-              .pdf-content-hwc .bottom-section .bottom-bg .bottom-content .features .feature-item .feature-icon.feaico3 {
-                background: url(${quopg13}) no-repeat center / cover !important;
-                background-size: 100% 100% !important;
-              }
+                   .features .feature-item .feaico3 {
+                    background: url("${quopg13}") no-repeat center / cover !important;
+                    background-size: 100% 100% !important;
+                    -webkit-print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                  }
 
-              .pdf-content-hwc .bottom-section .bottom-bg .bottom-content .features .feature-item .feature-icon.feaico4 {
-                background: url(${quopg14}) no-repeat center / cover !important;
-                background-size: 100% 100% !important;
-              }
+                   .features .feature-item .feaico4 {
+                    background: url("${quopg14}") no-repeat center / cover !important;
+                    background-size: 100% 100% !important;
+                    -webkit-print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                  }
 
-              .pdf-content-hwc .bottom-section .bottom-bg .bottom-content .features .feature-item .feature-icon.feaico5 {
-                background: url(${quopg15}) no-repeat center / cover !important;
-                background-size: 100% 100% !important;
-              }
+                  .features .feature-item .feaico5 {
+                    background: url("${quopg15}") no-repeat center / cover !important;
+                    background-size: 100% 100% !important;
+                    -webkit-print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                  }
 
-              .pdf-content-hwc .bottom-section .bottom-bg .bottom-content .features .feature-item span {
-                font-weight: 600 !important;
-                line-height: 1.3 !important;
-              }
-              .tsboxtxt{
-                 color: #FFB522;
-                }
+                   .feature-span {
+                      width: 100%;
+                      height: 30px;
+                      white-space: nowrap;
+                      font-weight: 600;
+                      line-height: 30px;
+                      box-sizing: border-box;
+
+                      padding-left: 5px;
+                    }
+
+                  /* 图片高质量显示 */
+                  .pdf-content img {
+                    max-width: 100% !important;
+                    height: auto !important;
+                    -webkit-print-color-adjust: exact !important;
+                    image-rendering: high-quality !important;
+                    image-rendering: -webkit-optimize-contrast !important;
+                    image-rendering: crisp-edges !important;
+                  }
             `
 
       // return hwcSpecificStyles
@@ -4878,34 +4885,17 @@ export default {
 
 
 }
-
 // PDF样式 - 使用标准A4纸张宽度
 .pdf-content {
+  box-sizing: border-box;
   width: 210mm; // 标准A4纸张宽度
   min-width: 210mm; // 确保最小宽度为A4宽度
   max-width: 210mm; // 限制最大宽度为A4宽度
   background: white;
-  font-family: 'Arial', sans-serif;
   position: relative;
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
   overflow: visible; // 确保内容完全显示
-
-  // 全局高清晰度渲染设置
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  font-feature-settings: "kern" 1;
-  image-rendering: high-quality;
-  image-rendering: -webkit-optimize-contrast;
-  image-rendering: crisp-edges;
-  image-rendering: pixelated; // 防止图片被浏览器自动平滑
-
-  // 强制硬件加速
-  backface-visibility: hidden;
-  transform: translateZ(0);
-  will-change: transform;
 
   .pdf-page {
     width: 100%;
@@ -4922,35 +4912,31 @@ export default {
     padding: 0; // 移除所有padding，让背景图完全覆盖
     position: relative;
     z-index: 2;
-    background: url("./pdfimg/quotation-02.webp") no-repeat top center;
-    background-size: 100% 100%;
+    background: url("./pdfimg/quotation-02.svg") no-repeat top center;
+    background-size: 100% 60%;
+    background-position-y: bottom;
     height: 550px;
 
     // 联系信息行
     .contact-row {
-      position: absolute;
-      top: 40px; // 根据设计图调整位置
-      left: 40px;
-      right: 50px;
-      margin-bottom: 0;
-
       .contact-info-top {
-        display: flex;
-        justify-content: space-between;
-        width: 70%;
+        min-width: 200px;
         .contact-item-top {
+          min-width: 200px;
           font-size: 12px; // 根据设计图调整字体大小
           color: #666;
           display: flex;
           align-items: center;
-
+          margin-bottom: 20px;
           .label {
             font-weight: 600;
-            color: #666;
+            color: #888888;
             margin-right: 3px;
+            font-size: 16px;
           }
 
           .value {
+            flex: 1;
             font-weight: 400;
             color: #666;
             border-bottom: 1px solid #666;
@@ -4965,7 +4951,7 @@ export default {
     // 主标题区域
     .main-header {
       position: absolute;
-      top: 120px; // 根据设计图调整位置
+      top: 90px; // 根据设计图调整位置
       left: 40px;
       right: 50px;
       display: flex;
@@ -5053,7 +5039,7 @@ export default {
               font-size: 14px;
               color: white;
               font-weight: 600;
-              background: url("./pdfimg/quotation-04.png") no-repeat center / cover;
+              background: url("./pdfimg/quotation-04.svg") no-repeat center / cover;
               background-size: 100% 100%;
               padding: 4px 16px;
               margin-right: 0px;
@@ -5062,7 +5048,7 @@ export default {
             }
 
             .date-value {
-              background: url("./pdfimg/quotation-03.png") no-repeat center / cover;
+              background: url("./pdfimg/quotation-03.svg") no-repeat center / cover;
               background-size: 100% 100%;
               color: white;
               padding: 6px 25px;
@@ -5078,13 +5064,6 @@ export default {
       .header-right {
         flex: 0 0 auto;
         margin-left: 30px;
-
-        .image-container {
-          // 图片容器为空，完全使用背景图
-          width: 200px;
-          height: 200px;
-          position: relative;
-        }
       }
     }
   }
@@ -5144,7 +5123,7 @@ export default {
         .left-section {
           .product-tag {
             width: 106px;
-            background: url("./pdfimg/quotation-06.png") no-repeat center / cover;
+            background: url("./pdfimg/quotation-06.svg") no-repeat center / cover;
             background-size: 100% 100%;
             color: white;
             padding: 4px 8px 4px 16px; // 进一步减少padding
@@ -5309,8 +5288,10 @@ export default {
           font-weight: 800;
           // 强烈悬浮效果
           transform: scale(1.1) translateY(-2px); // 放大10%并向上移动
-          box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25), 0 3px 6px rgba(0, 0, 0, 0.15); // 增强阴影效果
-          filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2)); // 添加滤镜阴影作为备选
+          box-sizing: border-box;
+          border: 1px solid #f4c41e;
+          //box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25), 0 3px 6px rgba(0, 0, 0, 0.15); // 增强阴影效果
+          //filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2)); // 添加滤镜阴影作为备选
           z-index: 10;
           position: relative;
           &::after {
@@ -5396,12 +5377,13 @@ export default {
         &.total-cell {
           font-weight: 700;
           color: #1D5488;
-          border-left: none; // 使用统一的边框颜色
-          border-right: 0 !important;
+          border-left: 1px solid #f4c41e !important;
+          border-right: 1px solid #f4c41e !important;
           border-top: none;
           // 强烈悬浮效果
           transform: scale(1.1) translateY(1px); // 放大10%并向上移动
-          box-shadow: 0 5px 8px rgba(0, 0, 0, 0.10), 0 1px 6px rgba(0, 0, 0, 0.1);
+          box-sizing: border-box;
+          //box-shadow: 0 5px 8px rgba(0, 0, 0, 0.10), 0 1px 6px rgba(0, 0, 0, 0.1);
           //filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2)); // 添加滤镜阴影作为备选
           z-index: 10;
           position: relative;
@@ -5472,7 +5454,7 @@ export default {
           }
         }
 
-        .detail-container {
+        .detail-container-pdf {
           display: flex;
           flex-direction: column;
           justify-content: center;
@@ -5555,28 +5537,30 @@ export default {
 
         &:last-child td {
           border-bottom: none;
-
+        }
+        &:last-child td+.total-cell {
+          border-bottom: 1px solid #f4c41e !important;
         }
       }
     }
   }
 
   .otherboxs{
-    background: url("./pdfimg/quotation-05.webp")no-repeat;
-    background-size: 100% 45%;
-    background-position: 100% 25%;
   }
   // Terms & Conditions样式
   .terms-section {
-    margin: 0 20px 25px; // 减少左右边距从40px到20px
-    text-align: center;
 
+    text-align: center;
+    background: linear-gradient(to top, #D5E3F0, #ffffff);
     h3 {
       font-size: 48px;
       margin-bottom: 8px;
       font-weight: 700;
+      color: #ECAA31;
+      .terms-section-span{
+        color: #184E7D;
+      }
     }
-
     p {
       padding: 0 !important;
       margin-top: 0 !important;
@@ -5585,14 +5569,18 @@ export default {
       font-weight: 700;
       margin-bottom: 25px;
     }
-
     .terms-content {
       display: flex;
       justify-content: center;
       align-items: flex-start;
       gap: 50px;
-
+      box-sizing: border-box;
+      padding-bottom: 80px;
       .qr-code {
+        border: 6px solid #154978;
+        border-radius: 8px;
+        box-sizing: border-box;
+        padding: 6px;
         .qr-placeholder {
           width: 100px;
           height: 100px;
@@ -5600,7 +5588,6 @@ export default {
           display: flex;
           align-items: center;
           justify-content: center;
-          border-radius: 8px;
 
           .qr-inner {
             color: #1e4d72;
@@ -5615,169 +5602,115 @@ export default {
     }
   }
 
-  // Contact Channels样式
-  .contact-section {
-    margin: 0 20px 25px; // 减少左右边距从40px到20px
-    text-align: left; // 改为左对齐
-    h3 {
-      font-size: 24px;
-      margin-bottom: 30px;
-      color: #333;
-      font-weight: 700;
-      text-align: center;
-    }
-
-    .contact-content {
-      .contact-left {
-        padding: 0;
-        display: flex;
-        align-items: flex-start;
-        justify-content: flex-start;
-        flex-direction: column; // 垂直排列
-        gap: 20px;
-
-        .contact-item {
-          width: 100%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          margin-bottom: 0;
-
-          .contact-icon {
-            margin-right: 8px;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            display: inline-block;
-            background-color: #f7931e; // 橙色背景
-          }
-
-          .contact-icon1{
-            background: url("./pdfimg/quotation-07.png") no-repeat center / cover;
-            background-size: 100% 100%;
-          }
-          .contact-icon2{
-            background: url("./pdfimg/quotation-08.png") no-repeat center / cover;
-            background-size: 100% 100%;
-          }
-          .contact-icon3{
-            background: url("./pdfimg/quotation-09.png") no-repeat center / cover;
-            background-size: 100% 100%;
-          }
-
-          .contact-details {
-            width: 268px;
-            display: flex;
-            flex-direction: row; // 改为横向排列
-            align-items: center;
-            gap: 2px;
-
-            .contact-label {
-              display: inline-block;
-              width: 108px;
-              font-weight: 600;
-              color: #1e4d72; // 蓝色
-              font-size: 16px;
-              margin-bottom: 0;
-              white-space: nowrap;
-            }
-
-            .contact-value {
-              width: calc(100% - 108px);
-              color: #1e4d72; // 蓝色
-              font-size: 16px;
-              font-weight: 400;
-              border-bottom: 2px solid #1e4d72; // 蓝色下划线
-              padding-bottom: 2px;
-              min-width: 150px;
-              display: inline-block;
-            }
-          }
-        }
-      }
-    }
-  }
-
   // Bottom Section样式
   .bottom-section {
-    margin-top: 0; // 改为0确保不会被推到视图外
+    margin-top: 0;
     position: relative;
+    top: -30px;
     clear: both; // 确保清除浮动
     width: 100%; // 确保占满全宽
+    border-top-right-radius: 40px;
+    border-top-left-radius: 40px;
+    background: #FFFFFF;
     .bottom-bg {
-      background: url('./pdfimg/quotation-10.webp')no-repeat center / cover;
-      background-size: 100% 100%;
       border-radius: 0;
       overflow: hidden;
       position: relative;
-      height: 580px;
+      height: 360px;
 
       .bottom-content {
         position: relative;
         z-index: 2;
-        color: white;
-        padding: 25px 0 40px 85px;
+        color: #000000;
         box-sizing: border-box;
 
         h2 {
-          font-size: 36px;
           margin-bottom: 10px;
-          font-weight: 600;
-          line-height: 1.5;
-          text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+          color: #ECAA32;
+          text-align: center;
+          font-size: 40px;
+          font-weight: 700;
+          line-height: 56px;
+        }
+        .bottom-content-span2{
+          color: #194E7D;
+          text-align: center;
+          font-size: 40px;
+          font-weight: 700;
+          line-height: 51px;
         }
 
         p {
-          font-size: 18px;
-          font-weight: 500;
-          letter-spacing: 1px;
-          margin-bottom: 30px;
-          opacity: 0.95;
-          line-height: 1.3;
+          text-align: center;
+          color: #194E7D;
+          font-size: 14px;
+          font-weight: 700;
+          line-height: 17px;
         }
 
         .features {
+          margin-top: 35px;
+          width: 100%;
+          box-sizing: border-box;
+          padding: 0 150px;
+          display: flex;
+          justify-content: space-between;
+          flex-wrap: wrap;
           .feature-item {
+            width: 45%;
+            height: 30px;
             display: flex;
             align-items: center;
             margin-bottom: 15px;
             font-size: 14px;
-
+            background-color: #DBEAF4 !important;
+            border-top-left-radius: 50px;
+            border-bottom-left-radius: 50px;
+            border-top-right-radius: 50px;
+            border-bottom-right-radius: 50px;
             &:last-child {
+              width: 100%;
               margin-bottom: 0;
             }
 
             .feature-icon {
-              margin-right: 15px;
               font-size: 18px;
               width: 28px;
-              height: 20px;
+              height: 100%;
               flex-shrink: 0;
+
             }
             .feaico1{
-              background: url("./pdfimg/quotation-11.png") no-repeat center / cover;
+              background: url("./pdfimg/quotation-11.svg") no-repeat center / cover;
               background-size: 100% 100%;
             }
             .feaico2{
-              background: url("./pdfimg/quotation-12.png") no-repeat center / cover;
+              background: url("./pdfimg/quotation-12.svg") no-repeat center / cover;
               background-size: 100% 100%;
             }
             .feaico3{
-              background: url("./pdfimg/quotation-13.png") no-repeat center / cover;
+              background: url("./pdfimg/quotation-13.svg") no-repeat center / cover;
               background-size: 100% 100%;
             }
             .feaico4{
-              background: url("./pdfimg/quotation-14.png") no-repeat center / cover;
+              background: url("./pdfimg/quotation-14.svg") no-repeat center / cover;
               background-size: 100% 100%;
             }
             .feaico5{
-              background: url("./pdfimg/quotation-15.png") no-repeat center / cover;
+              background: url("./pdfimg/quotation-15.svg") no-repeat center / cover;
               background-size: 100% 100%;
             }
 
-            span {
+            .feature-span {
+              width: 100%;
+              height: 30px;
+              white-space: nowrap;
               font-weight: 600;
-              line-height: 1.3;
+              line-height: 30px;
+              box-sizing: border-box;
+              //padding-right: 20px;
+              padding-left: 5px;
+
             }
           }
         }
@@ -5785,36 +5718,17 @@ export default {
     }
   }
 }
-
-
-
 // 海外仓PDF样式 - 使用标准A4纸张宽度
 .pdf-content-hwc {
   width: 210mm; // 标准A4纸张宽度
   min-width: 210mm; // 确保最小宽度为A4宽度
   max-width: 210mm; // 限制最大宽度为A4宽度
   background: white;
-  font-family: 'Arial', sans-serif;
   position: relative;
   margin: 0;
   padding: 0;
   box-sizing: border-box;
   overflow: visible; // 确保内容完全显示
-
-  // 全局高清晰度渲染设置
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  font-feature-settings: "kern" 1;
-  image-rendering: high-quality;
-  image-rendering: -webkit-optimize-contrast;
-  image-rendering: crisp-edges;
-  image-rendering: pixelated; // 防止图片被浏览器自动平滑
-
-  // 强制硬件加速
-  backface-visibility: hidden;
-  transform: translateZ(0);
-  will-change: transform;
 
   .pdf-page {
     width: 100%;
@@ -5828,37 +5742,34 @@ export default {
 
   // 继承顶部区域样式
   .pdf-header {
-    padding: 0;
+    padding: 0; // 移除所有padding，让背景图完全覆盖
     position: relative;
     z-index: 2;
-    background: url("./pdfimg/quotation-02.webp") no-repeat top center;
-    background-size: 100% 100%;
+    background: url("./pdfimg/quotation-02.svg") no-repeat top center;
+    background-size: 100% 60%;
+    background-position-y: bottom;
     height: 550px;
 
     .contact-row {
-      position: absolute;
-      top: 40px;
-      left: 40px;
-      right: 50px;
-      margin-bottom: 0;
-
       .contact-info-top {
-        display: flex;
-        justify-content: space-between;
-        width: 70%;
+        min-width: 200px;
         .contact-item-top {
-          font-size: 12px;
+          min-width: 200px;
+          font-size: 12px; // 根据设计图调整字体大小
           color: #666;
           display: flex;
           align-items: center;
+          margin-bottom: 20px;
 
           .label {
             font-weight: 600;
-            color: #666;
+            color: #888888;
             margin-right: 3px;
+            font-size: 16px;
           }
 
           .value {
+            flex: 1;
             font-weight: 400;
             color: #666;
             border-bottom: 1px solid #666;
@@ -5872,7 +5783,7 @@ export default {
 
     .main-header {
       position: absolute;
-      top: 120px;
+      top: 90px; // 根据设计图调整位置
       left: 40px;
       right: 50px;
       display: flex;
@@ -5960,7 +5871,7 @@ export default {
               font-size: 14px;
               color: white;
               font-weight: 600;
-              background: url("./pdfimg/quotation-04.png") no-repeat center / cover;
+              background: url("./pdfimg/quotation-04.svg") no-repeat center / cover;
               background-size: 100% 100%;
               padding: 4px 16px;
               margin-right: 0px;
@@ -5969,7 +5880,7 @@ export default {
             }
 
             .date-value {
-              background: url("./pdfimg/quotation-03.png") no-repeat center / cover;
+              background: url("./pdfimg/quotation-03.svg") no-repeat center / cover;
               background-size: 100% 100%;
               color: white;
               padding: 6px 25px;
@@ -5985,12 +5896,6 @@ export default {
       .header-right {
         flex: 0 0 auto;
         margin-left: 30px;
-
-        .image-container {
-          width: 200px;
-          height: 200px;
-          position: relative;
-        }
       }
     }
   }
@@ -6057,7 +5962,7 @@ export default {
         .left-section {
           .product-tag {
             width: 106px;
-            background: url("./pdfimg/quotation-06.png") no-repeat center / cover;
+            background: url("./pdfimg/quotation-06.svg") no-repeat center / cover;
             background-size: 100% 100%;
             color: white;
             padding: 4px 8px 4px 16px;
@@ -6224,8 +6129,10 @@ export default {
           color: white;
           font-weight: 800;
           transform: scale(1.1) translateY(-2px);
-          box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25), 0 3px 6px rgba(0, 0, 0, 0.15);
-          filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+          border: 1px solid #f4c41e;
+          box-sizing: border-box;
+          //box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25), 0 3px 6px rgba(0, 0, 0, 0.15);
+          //filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
           z-index: 10;
           position: relative;
           &::after {
@@ -6296,11 +6203,12 @@ export default {
         &.total-cell {
           font-weight: 700;
           color: #1D5488;
-          border-left: none;
-          border-right: 0 !important;
+          border-left: 1px solid #f4c41e !important;
+          border-right: 1px solid #f4c41e !important;
           border-top: none;
           transform: scale(1.1) translateY(1px);
-          box-shadow: 0 5px 8px rgba(0, 0, 0, 0.10), 0 1px 6px rgba(0, 0, 0, 0.1);
+          //box-shadow: 0 5px 8px rgba(0, 0, 0, 0.10), 0 1px 6px rgba(0, 0, 0, 0.1);
+          box-sizing: border-box;
           z-index: 10;
           position: relative;
         }
@@ -6357,7 +6265,7 @@ export default {
           }
         }
 
-        .detail-container {
+        .detail-container-pdf {
           display: flex;
           flex-direction: column;
           justify-content: center;
@@ -6440,27 +6348,27 @@ export default {
         &:last-child td {
           border-bottom: none;
         }
+        &:last-child td+.total-cell {
+          border-bottom: 1px solid #f4c41e !important;
+        }
       }
     }
   }
 
-  .otherboxs{
-    background: url("./pdfimg/quotation-05.webp")no-repeat;
-    background-size: 100% 40%;
-    background-position: 100% 10%;
-  }
   // Terms & Conditions样式 - 海外仓版本
   .terms-section {
-    margin: 0 20px 135px;
-    text-align: center;
 
+    text-align: center;
+    background: linear-gradient(to top, #D5E3F0, #ffffff);
     h3 {
-      margin-top: 0;
       font-size: 48px;
       margin-bottom: 8px;
       font-weight: 700;
+      color: #ECAA31;
+      .terms-section-span{
+        color: #184E7D;
+      }
     }
-
     p {
       padding: 0 !important;
       margin-top: 0 !important;
@@ -6475,59 +6383,31 @@ export default {
       justify-content: center;
       align-items: flex-start;
       gap: 50px;
-
+      box-sizing: border-box;
+      padding-bottom: 80px;
       .qr-code {
+        border: 6px solid #154978;
+        border-radius: 8px;
+        box-sizing: border-box;
+        padding: 6px;
         .qr-placeholder {
-          width: 350px;
-          height: 60px;
+          width: 100px;
+          height: 100px;
+          background: white;
           display: flex;
-          background: transparent;
           align-items: center;
           justify-content: center;
-          border-radius: 8px;
 
           .qr-inner {
-            width: 100%;
+            color: #1e4d72;
+            font-size: 12px;
+            font-weight: 600;
             text-align: center;
-            // 二维码URL输入框样式
-            .inpurlbox {
-              width: 100%;
-              ::v-deep .el-input-group__append {
-                background-color: #155585;
-                border-color: #155585;
-                border-radius: 0 20px 20px 0;
-                padding: 0 30px;
-
-                .el-button {
-                  background-color: transparent;
-                  border: none;
-                  color: white;
-                  font-size: 16px;
-                  padding: 0;
-                  .el-icon-search{
-                    font-size: 18px;
-                  }
-                }
-              }
-              ::v-deep .el-input__inner {
-                border-radius: 20px 0 0 20px;
-                border-right: none;
-                height: 40px;
-                line-height: 40px;
-                background: transparent;
-                padding-left: 15px;
-                border: 2px solid #155585;
-                font-weight: bold;
-              }
-              ::v-deep .el-input-group {
-                border-radius: 20px;
-                overflow: hidden;
-                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-              }
-            }
+            line-height: 1.2;
           }
         }
       }
+
     }
   }
 
@@ -6535,85 +6415,111 @@ export default {
   .bottom-section {
     margin-top: 0;
     position: relative;
-    clear: both;
-    width: 100%;
+    top: -30px;
+    clear: both; // 确保清除浮动
+    width: 100%; // 确保占满全宽
+    border-top-right-radius: 40px;
+    border-top-left-radius: 40px;
+    background: #FFFFFF;
     .bottom-bg {
-      background: url('./pdfimg/quotation-10.webp')no-repeat center / cover;
-      background-size: 100% 100%;
       border-radius: 0;
       overflow: hidden;
       position: relative;
-      height: 580px;
+      height: 360px;
 
       .bottom-content {
         position: relative;
         z-index: 2;
-        color: white;
-        padding: 45px 0 40px 85px;
+        color: #000000;
         box-sizing: border-box;
 
         h2 {
-          font-size: 36px;
           margin-bottom: 10px;
-          font-weight: 600;
-          line-height: 1.5;
-          .tsboxtxt{
-            color: #FFB522;
+          color: #ECAA32;
+          text-align: center;
+          font-size: 47.6px;
+          font-weight: 700;
+          line-height: 56px;
+          .bottom-content-span2{
+            color: #194E7D;
+            font-size: 42.6px;
+            font-weight: 700;
+            line-height: 51px;
           }
         }
 
         p {
-          box-sizing: border-box;
-          padding: 5px 15px;
-          background: url("./pdfimg/quotation-16.png")no-repeat;
-          background-size: 45% 100%;
-          font-size: 16px;
-          letter-spacing: 1px;
-          margin-bottom: 30px;
+          margin: 0;
+          text-align: center;
+          color: #194E7D;
+          font-size: 14px;
+          font-weight: 700;
+          line-height: 17px;
         }
 
         .features {
+          margin-top: 35px;
+          width: 100%;
+          box-sizing: border-box;
+          padding: 0 150px;
+          display: flex;
+          justify-content: space-between;
+          flex-wrap: wrap;
           .feature-item {
+            width: 45%;
+            height: 30px;
             display: flex;
             align-items: center;
             margin-bottom: 15px;
             font-size: 14px;
+            background-color: #DBEAF4 !important;
+            border-top-left-radius: 50px;
+            border-bottom-left-radius: 50px;
+            border-top-right-radius: 50px;
+            border-bottom-right-radius: 50px;
 
             &:last-child {
+              width: 100%;
               margin-bottom: 0;
             }
 
             .feature-icon {
-              margin-right: 15px;
               font-size: 18px;
               width: 28px;
-              height: 20px;
+              height: 100%;
               flex-shrink: 0;
             }
             .feaico1{
-              background: url("./pdfimg/quotation-11.png") no-repeat center / cover;
+              background: url("./pdfimg/quotation-11.svg") no-repeat center / cover;
               background-size: 100% 100%;
             }
             .feaico2{
-              background: url("./pdfimg/quotation-12.png") no-repeat center / cover;
+              background: url("./pdfimg/quotation-12.svg") no-repeat center / cover;
               background-size: 100% 100%;
             }
             .feaico3{
-              background: url("./pdfimg/quotation-13.png") no-repeat center / cover;
+              background: url("./pdfimg/quotation-13.svg") no-repeat center / cover;
               background-size: 100% 100%;
             }
             .feaico4{
-              background: url("./pdfimg/quotation-14.png") no-repeat center / cover;
+              background: url("./pdfimg/quotation-14.svg") no-repeat center / cover;
               background-size: 100% 100%;
             }
             .feaico5{
-              background: url("./pdfimg/quotation-15.png") no-repeat center / cover;
+              background: url("./pdfimg/quotation-15.svg") no-repeat center / cover;
               background-size: 100% 100%;
             }
 
-            span {
+            .feature-span {
+              width: 100%;
+              height: 30px;
+              white-space: nowrap;
               font-weight: 600;
-              line-height: 1.3;
+              line-height: 30px;
+              box-sizing: border-box;
+              //padding-right: 20px;
+              padding-left: 5px;
+
             }
           }
         }
@@ -6628,6 +6534,7 @@ export default {
 
 }
 
+
 // 响应式
 @media print {
   .no-print, nav, footer, aside { display: none !important; }
@@ -6638,6 +6545,10 @@ export default {
   }
 }
 </style>
-
+<style lang="scss">
+  .form-card-noshow{
+  box-shadow: none !important;
+}
+</style>
 
 
