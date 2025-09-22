@@ -35,3 +35,19 @@ export function exchangeRateDel(id) {
     method: "post"
   });
 }
+
+// 获取实时汇率
+export function realTimeExchangeRateApi(data) {
+  return request({
+    url: "/system/realtime/exchange-rate/page",
+    method: "post",
+    data
+  });
+}
+// 获取实时汇率更新时间
+export function updateTimeApi() {
+  return request({
+    url: "/system/realtime/exchange-rate/lasted",
+    method: "get"
+  });
+}

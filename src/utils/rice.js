@@ -227,7 +227,7 @@ export function getDictLabel(val, list, cals, cals2, isArray) {
   let str = ''
   if (list && list.length > 0 && !cals && !cals2) {
     list.forEach(e => {
-      if (e.enumCode == val) {
+      if (e.dictValue == val) {
         str = e.dictLabel
       }
     })
