@@ -103,6 +103,23 @@
             </el-form-item>
           </el-col>
           <el-col :span="24">
+            <el-form-item label="系统类型" prop="menuType">
+              <el-radio-group v-model="form.systemType">
+                <el-radio :label="0">主系统</el-radio>
+                <el-radio :label="1">子系统</el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24" v-if="form.systemType === 1">
+            <el-form-item label="子集名称" prop="moduleName">
+              <el-input
+                v-model="form.moduleName"
+                placeholder="请输入子系统路由名称"
+                clearable
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
             <el-form-item label="菜单类型" prop="menuType">
               <el-radio-group v-model="form.menuType">
                 <el-radio label="M">目录</el-radio>
@@ -250,6 +267,9 @@ export default {
         ],
         path: [
           { required: true, message: "路由地址不能为空", trigger: "blur" }
+        ],
+        moduleName: [
+          { required: true, message: "请输入子集系统名称", trigger: "blur" }
         ]
       }
     };
@@ -264,6 +284,7 @@ export default {
     });
   },
   methods: {
+    // 系统类型切换
     // 选择图标
     selected(name) {
       this.form.icon = name;
@@ -327,7 +348,9 @@ export default {
         isFrame: "1",
         isCache: "0",
         visible: "0",
-        status: "0"
+        status: "0",
+        systemType: 0, // 区分系统类型
+        moduleName: '', // 系统菜单名称
       };
       this.resetForm("form");
     },
