@@ -7,20 +7,27 @@ export default {
       isPrantForm: true
     }
   },
+
+
   methods:{
     onIframeLoad() {
-      // 使用postMessage发送参数到iframe
-      console.log('iframe加载完成')
-      this.$refs.iframe.contentWindow.postMessage(
-        {
-          type: 'params',
-          data:{
-            token: this.$store.state.user.token,
-            isPrantForm: this.isPrantForm
-          }
-        },
-        'http://192.168.171.121:1025/' // 指定目标源
-      );
+      let _this = this;
+      const iframe = document.getElementById('iframe');
+      let t = setTimeout(()=>{
+        clearTimeout(t);
+        console.log('iframe 加载完成',  _this.Host);
+        iframe.contentWindow.postMessage(
+          {
+            type: 'params',
+            data:{
+              token: _this.$store.state.user.token,
+              isPrantForm: _this.isPrantForm
+            }
+          },
+          _this.Host // 指定目标源
+        );
+      }, 1000)
+
     }
   }
 };
@@ -28,7 +35,7 @@ export default {
 
 <template>
 <div class="memberbox-ifra">
-  <iframe :src="'http://192.168.171.126:1025/#/MemberDashbord'" frameborder="0" width="100%" height="100%" ref="iframe" @load="onIframeLoad"></iframe>
+  <iframe :src="Host + '/member-admin/#/MemberDashbord'" frameborder="0" width="100%" height="100%" id="iframe" ref="iframe" @load="onIframeLoad"></iframe>
 </div>
 </template>
 
