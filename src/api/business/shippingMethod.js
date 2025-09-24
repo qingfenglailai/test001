@@ -57,9 +57,9 @@ export function updateShippingLevel(data) {
 }
 
 // 设置标发方式
-export function updateHeadSendFlag(data) {
+export function setFulfillWayApi(data) {
   return request({
-    url: '/admin/shippingMethod/updateHeadSendFlag',
+    url: '/admin/shippingMethod/setFulfillWay',
     method: 'post',
     data: data
   })
