@@ -39,7 +39,7 @@
         class="search-form"
       >
         <el-row :gutter="0">
-          <el-col :span="4">
+          <el-col :span="6">
             <el-form-item label="工单分类" prop="category">
               <el-select v-model="searchForm.category" placeholder="工单分类" clearable style="width: 100%" size="small">
                 <el-option
@@ -48,7 +48,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="4">
+          <el-col :span="6">
             <el-form-item label="工单状态" prop="status">
               <el-select v-model="searchForm.status" placeholder="工单状态" clearable style="width: 100%" size="small">
                 <el-option
@@ -57,7 +57,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="4">
+          <el-col :span="6">
             <el-form-item label="优先级" prop="priority">
               <el-select v-model="searchForm.priority" placeholder="优先级" clearable style="width: 100%" size="small">
                 <el-option
@@ -66,7 +66,16 @@
               </el-select>
             </el-form-item>
           </el-col>
-           <el-col :span="4">
+          <el-col :span="6">
+            <el-form-item label="提醒类型" prop="promptType">
+              <el-select v-model="searchForm.promptType" placeholder="请选择提醒类型" clearable style="width: 100%" size="small">
+                <el-option
+                  v-for="(item, index) in promptTypeOptions" :key="index"
+                  :label="item.dictLabel" :value="item.dictValue" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+           <el-col :span="6">
              <el-form-item label="" prop="title" class="searchinput-group">
                <div class="search-input-group">
                  <el-dropdown @command="handleSearchTypeChange" trigger="click" class="search-dropdown" size="small">
@@ -103,7 +112,7 @@
                </div>
              </el-form-item>
            </el-col>
-          <el-col :span="5">
+          <el-col :span="6">
             <el-form-item label="时间范围" prop="timeRange">
               <el-date-picker
                 class="width100"
@@ -120,7 +129,7 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
-          <el-col :span="3">
+          <el-col :span="4">
             <el-form-item label-width="0">
               <el-button size="small" type="primary" style="margin-left: 15px;" @click="handleSearch" icon="el-icon-search">筛选</el-button>
               <el-button size="small" @click="handleReset" icon="el-icon-refresh">重置</el-button>
@@ -301,6 +310,10 @@ export default {
   },
   data() {
     return {
+      promptTypeOptions: [
+        {dictValue: '1', dictLabel: '即将到期'},
+        {dictValue: '2', dictLabel: '已逾期'},
+      ],// 提醒类型选项
       userId: this.$store.state.user.userInfo.userId, // 当前用户id
       executorOptions: [], // 执行人选项
       pickerOptions: {
@@ -345,6 +358,7 @@ export default {
 
       // 搜索表单
       searchForm: {
+        promptType: '',
         queryType: '0',
         ticketCode:'',
         category: '',
@@ -413,6 +427,13 @@ export default {
     this.getDictData();
   },
   mounted() {
+    const urlParams = this.$route.query;
+    if(urlParams.queryTy){
+      this.searchForm.queryType = urlParams.queryTy;
+    }
+    if(urlParams.promptType){
+      this.searchForm.promptType = urlParams.promptType;
+    }
     this.getProcessCount();
     this.getTickets()
   },
@@ -804,7 +825,7 @@ export default {
 <style scoped lang="scss">
 .searchinput-group{
   ::v-deep .el-form-item__content{
-    margin-left: 4px !important;
+    margin-left: 15px !important;
   }
 }
 .ticket-center {
