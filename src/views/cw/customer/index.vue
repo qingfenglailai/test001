@@ -779,7 +779,23 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-
+            <el-form-item
+              class="custom-form-item"
+              label="账单信用金"
+              prop="billCreditDeposit"
+              label-width="144px"
+            >
+              <el-input
+                type="number"
+                v-model="formDate.billCreditDeposit"
+                clearable
+                size="small"
+                placeholder="账单信用金"
+                @blur="handleBlurZdxyj"
+                step="0.01"
+              >
+              </el-input>
+            </el-form-item>
           </el-col>
         </el-row>
 
@@ -1313,6 +1329,7 @@ import { getListByScCode } from "@/api/business/shippingMethod";
 import {
   listMerchantApi
 } from "@/api/pub/pubApi";
+import { debounce } from "@/utils/index.js";
 export default {
   name: "Customer",
   components: { MerchantDialog, TagChoise, SelCustomerDialog, EditableCell },
@@ -1454,6 +1471,9 @@ export default {
     this.getListCountry(); // 获取国家列表
     this.listShippingMethod(); // 获取国家列表
     this.getDictData();
+    // this.debounceHandleInputZdxyj = debounce((value) => {
+    //   console.log(value,'防抖函数执行');
+    // }, 150);
   },
   mounted() {
     this.getAllTpl();
@@ -2113,7 +2133,24 @@ export default {
         })
       }
 
-    }
+    },
+    // 账单信用金限制处理
+    // handleInputZdxyj(value){
+    //   console.log(value,'zhentyazheng');
+    //   // this.debounceHandleInputZdxyj(value);
+    //   // if (value == null || value === '') return;
+    //   //   const strValue = String(value);
+    //   //   const dotIndex = strValue.indexOf('.');
+    //   //   if (dotIndex !== -1 && strValue.length - dotIndex > 3) {
+    //   //     this.formDate.billCreditDeposit = strValue.slice(0, dotIndex + 3);
+    //   //   }
+    // },
+     // 账单信用金失焦处理
+     handleBlurZdxyj(value){
+      if (this.formDate.billCreditDeposit && !isNaN(this.formDate.billCreditDeposit)) {
+        this.formDate.billCreditDeposit = parseFloat(this.formDate.billCreditDeposit).toFixed(2);
+      }
+    },
 
   }
 };

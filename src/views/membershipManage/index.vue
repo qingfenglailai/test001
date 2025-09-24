@@ -19,7 +19,7 @@ export default {
             isPrantForm: this.isPrantForm
           }
         },
-        'http://192.168.171.126:1025/' // 指定目标源
+        'http://192.168.171.121:1025/' // 指定目标源
       );
     }
   }
