@@ -721,6 +721,7 @@ export default {
     },
     // 更新删除评论
     handleDeleteAttachment(file, comment){
+      comment.attachmentList = comment.attachmentList.filter(item => item.name !== file.name);
       updateComment({
         id: comment.id,
         content: comment.content,
