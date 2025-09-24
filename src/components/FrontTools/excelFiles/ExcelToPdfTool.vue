@@ -6,7 +6,7 @@
       </div>
 
       <!-- 表单部分 -->
-      <el-form :model="formData" :rules="rules" ref="form" label-width="200px">
+      <el-form :model="formData"  ref="form" label-width="200px">
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="BD" prop="salesperson1">
@@ -94,6 +94,7 @@
             drag
             action="#"
             :multiple="false"
+            :file-list="fileList"
             :before-upload="beforeExcelUpload"
             :on-change="handleExcelChange"
             :on-remove="handleExcelRemove"
@@ -872,6 +873,7 @@ export default {
   name: 'ExcelToPdfTool',
   data() {
     return {
+      fileList: [],
       cusTitleInfo: 'From US To US Customer', // 海外仓大货的标题
       moneyOptions: currencySymbolOption(), // 币种选项
       dataTimeType: 'zh-CN', // 日期格式
@@ -1575,7 +1577,8 @@ export default {
       return false // 阻止自动上传
     },
 
-    handleExcelChange(file) {
+    handleExcelChange(file, fileList) {
+      this.fileList = fileList.slice(-1);
       if (file.raw) {
         this.formData.excelFile = file.raw
         if(this.formData.location === 'CN'){
