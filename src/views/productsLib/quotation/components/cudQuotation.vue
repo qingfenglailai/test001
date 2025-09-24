@@ -1369,16 +1369,22 @@ export default {
         return;
       }
       let batchMap = {};
+      let contyList = [];
       // 数组删除多余项
         this.formData.bjyf.forEach((item, index)=>{
-          if(!rows.includes(item.countryCode)){
+          if(!this.partialIncludes(rows, item.countryCode)){
             this.formData.bjyf.splice(index, 1);
           }
         })
       this.formData.bjyf.forEach(item=>{
         batchMap[item.countryCode] = item;
       })
-      rows.forEach(item => {
+      let batchMapList = [];
+      for(let i in batchMap){
+        batchMapList.push(i)
+      }
+      contyList = this.partialMatchArrays(batchMapList, rows).allDifferences;
+      contyList.forEach(item => {
         if(!batchMap[item]){
            const obj = {
              countryCode: item,
@@ -2100,7 +2106,34 @@ export default {
       }
     },
 
-    /*************************** methods ending **********************************/
+ // 处理数组匹配 获取数据差异值
+    partialIncludes(arr, searchElement) {
+      return arr.some(item =>
+        item.includes(searchElement) || searchElement.includes(item)
+      );
+   },
+    // 处理数组匹配
+   partialMatchArrays(a, b) {
+    function isPartialMatch(itemA, itemB) {
+      return itemA.includes(itemB) || itemB.includes(itemA);
+    }
+
+    const onlyInA = a.filter(itemA =>
+      !b.some(itemB => isPartialMatch(itemA, itemB))
+    );
+
+    const onlyInB = b.filter(itemB =>
+      !a.some(itemA => isPartialMatch(itemA, itemB))
+    );
+
+    return {
+      onlyInA,
+      onlyInB,
+      allDifferences: [...onlyInA, ...onlyInB]
+    };
+}
+
+/*************************** methods ending **********************************/
   },
   beforeDestroy() {
     window.removeEventListener('scroll', this.handleScroll, true);
