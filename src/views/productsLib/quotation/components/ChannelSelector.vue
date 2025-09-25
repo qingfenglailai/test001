@@ -20,7 +20,7 @@
           :disabled="!channel.canReach"
           class="radio-item"
         >
-          {{ channel.smName }} --- {{ channel.smCode }}
+          {{ channel.smCode }}---{{ channel.smName }}
           <span class="mgl-8" v-if="!channel.canReach">不可达</span>
           <span class="feeclass-span">运费：{{ channel.fee }}</span>
         </el-radio>

@@ -726,14 +726,18 @@
         :key="columns[25].key" v-if="columns[25].visible"
       >
         <template slot-scope="scope">
-          <el-link
-            v-if="scope.row.productUrl1688"
+          <div v-if="scope.row.productUrl1688">
+            <el-link
+           v-for="(item,index) in scope.row.productUrl1688.replace('；', ';').split(';')"
+           :key="index"
             type="primary"
-            :href="scope.row.productUrl1688"
+            :href="item"
             target="_blank"
+           class="width100"
           >
-            1688链接
+            1688链接<span v-if="index > 0">{{index}}</span>
           </el-link>
+          </div>
           <span v-else> -- </span>
         </template>
       </el-table-column>
@@ -833,6 +837,17 @@
       />
     </div>
 
+<!--    报价单修改编辑详情-->
+    <el-drawer
+      title="报价单详情"
+      :visible.sync="drawer"
+      size="60%"
+      >
+      <cudQuotation ref="cudQuotation" :detailObj="detailObj"
+                    @closeDialog="closeDialog"
+                    :visibleShow="drawer"></cudQuotation>
+    </el-drawer>
+
     <!--导出PDF新版-->
     <modelPDFFile :modelInfo="confirmModelInfoPDF" @closeModel="handleOutPdfNewClose"></modelPDFFile>
     <!-- 批量查询订单 -->
@@ -895,6 +910,8 @@
 </template>
 
 <script>
+import cudQuotation
+  from "@/views/productsLib/quotation/components/cudQuotation.vue";
 import editableCell from "@/components/PageComponents/editableCell.vue";
 import searchByImg from "@/components/PageComponents/searchByImg.vue";
 import importUpdatedQuotation from "@/views/productsLib/quotation/components/importUpdatedQuotation.vue";
@@ -930,6 +947,9 @@ import {
 } from "@/api/productLib/testindex";
 import modelPDFFile
   from "@/views/billManage/fixedPrice/components/modelPDFFile.vue";
+import {
+  Form
+} from "element-ui";
 
 export default {
   name: "Quotation",
@@ -954,11 +974,14 @@ export default {
     multipleUpdateTable,
     copyModelInfo,
     MulSearchDialog,
-    modelPDFFile
+    modelPDFFile,
+    cudQuotation
   },
   props: {},
   data() {
     return {
+      drawer: false, // 报价单修改编辑详情
+      detailObj: null, // 报价单修改编辑详情 参数
       statusMap: {
         0: "待报价",
         1: "待BS确认",
@@ -988,7 +1011,7 @@ export default {
         productCate: "", // 商品种类
         productAttr: "", // 产品属性
         shippingChannel: "", // 发货方式
-        image: "",
+        image: null,
         status: "2" // 状态
       },
       pageSizes: [20, 30, 50],
@@ -1182,6 +1205,9 @@ export default {
     this.handleQuery();
   },
   methods: {
+    closeDialog(){
+      this.drawer = false;
+    },
     // pdf新版弹框关闭
     handleOutPdfNewClose(){
       this.bgLoading2 = false;
@@ -1688,7 +1714,7 @@ export default {
                       obj.number = item.styleCode || ''; // sku信息
                       obj.product_name = item.productNameEn || item.styleCode; // 图片
                       obj.product_picture = item.productUrlPlate || ''; // 图片
-                      obj.product_price = item.productPrice || ''; // 产品费
+                      obj.product_price = item.productFee || ''; // 产品费
                       obj.size = item.size || ''; // 产品尺寸
                       obj.quantity = item.quantity || ''; // 产品数量
                       obj.shipping_country = item.countryCode || ''; // 国家
@@ -1699,10 +1725,10 @@ export default {
                       obj.shipping_fee = item.shippingFee || ''; // 运费
                       obj.total = item.total || ''; // 总费用
                       obj.local_fulfillment = item.local_fulfillment || '';
-                      obj.more_details = item.moreDetail || ''; // 更多详情
+                      obj.more_details = (item.moreDetail || '') + (item.note?(';'+ item.note):''); // 更多详情
                       obj.processing_fee = item.operateCost || ''; // 操作费
                       obj.renewal_fee = item.stepCost || ''; // 续件费
-                      obj.product_fee = item.productFee || ''; // 产品费
+                      // obj.product_fee = item.productFee || ''; // 产品费
                       obj.the_cost_of_shipping_to_overseas_warehouses_in_the_us = item.otherFee || '';
                       obj.note = item.note || ''; // 备注
                       newDataBycus.push(obj);
@@ -1883,26 +1909,22 @@ export default {
           });
           break;
         case "edit": //编辑
-          this.$router.push({
-            path: "/productsLib/cudQuotation",
-            query: {
-              id: item.id,
-              type: "edit"
-            }
-          });
+          this.drawer = true;
+          this.detailObj = {
+            id: item.id,
+            type: "edit"
+          }
           break;
         case "copy": //复制
           this.modelCopyInfo.show = true;
           this.modelCopyInfo.item = item;
           break;
         case "detail": // 详情
-          this.$router.push({
-            path: "/productsLib/cudQuotation",
-            query: {
-              id: item.id,
-              type: "detail"
-            }
-          });
+          this.drawer = true;
+          this.detailObj = {
+            id: item.id,
+            type: "detail"
+          }
           break;
         default:
           return;
@@ -2127,7 +2149,7 @@ export default {
         { title: "Yes/No", dataKey: "yesOrNo" },
         { title: "Size", dataKey: "size" },
         { title: "Quantity", dataKey: "quantity" },
-        { title: "Product price", dataKey: "productPrice" },
+        { title: "Product price", dataKey: "productFee" },
 
         { title: "Operation Fee", dataKey: "operateCost" },
         { title: "Renewal Fee", dataKey: "stepCost" },
@@ -2783,7 +2805,7 @@ export default {
     },
     // 1688input   imag
     getImgBySearch(info) {
-      this.queryParams.image = info.file;
+      this.queryParams.image = info.fileBase64;
     },
     clearImgHandle(info) {
       this.queryParams.image = info;
