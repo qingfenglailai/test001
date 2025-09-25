@@ -350,7 +350,7 @@
         fixed="left"
         width="140"
         show-overflow-tooltip
-        :key="columns[1].key" v-if="columns[1].visible"
+        :key="columns[0].key" v-if="columns[0].visible"
       >
         <template slot-scope="scope">
           <p class="text-overflow">{{ scope.row.quotationNo }}</p>
@@ -363,7 +363,7 @@
         prop="location"
         width="120"
         align="center"
-        :key="columns[2].key" v-if="columns[2].visible"
+        :key="columns[1].key" v-if="columns[1].visible"
       >
         <template slot-scope="scope">
           {{ scope.row.location === "US" ? "海外仓" : "国内直发" }}
@@ -375,7 +375,7 @@
         prop="styleCode"
         width="140"
         show-overflow-tooltip
-        :key="columns[3].key" v-if="columns[3].visible"
+        :key="columns[2].key" v-if="columns[2].visible"
       >
         <template slot-scope="scope">
           <editableCell
@@ -384,7 +384,9 @@
           ></editableCell>
         </template>
       </el-table-column>
-      <el-table-column label="客户" align="center" prop="cusCode" width="160">
+      <el-table-column label="客户" align="center" prop="cusCode" width="160"
+                       :key="columns[3].key" v-if="columns[3].visible"
+      >
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.cusCode }}</p>
         </template>
@@ -1271,18 +1273,20 @@ export default {
             };
           }
         }
-      }
 
+
+
+      }
       // 根据数量进行二次合并
       const mergeColumnsQuality = this.mergeColumnsQuality;
-      if (mergeColumnsQuality.includes(column.property) && row.mergnumQ) {
+      if (mergeColumnsQuality.includes(column.property) && row.mergnum && row.mergnumQ) {
         const value = row[column.property];
         if (rowIndex === 0) {
           let count = 1;
           for (let i = 1; i < table.length; i++) {
             if (
               table[i][column.property] === value &&
-              row.mergnumQ === table[i].mergnumQ
+              row.mergnumQ === table[i].mergnumQ && row.mergnum === table[i].mergnum
             ) {
               count++;
             } else {
@@ -1296,7 +1300,7 @@ export default {
         } else {
           const prevValue = table[rowIndex - 1][column.property];
           const prevObj = table[rowIndex - 1];
-          if (value === prevValue && row.mergnumQ === prevObj.mergnumQ) {
+          if (value === prevValue && row.mergnumQ === prevObj.mergnumQ && row.mergnum === prevObj.mergnum) {
             return {
               rowspan: 0,
               colspan: 0
@@ -1306,7 +1310,7 @@ export default {
             for (let i = rowIndex + 1; i < table.length; i++) {
               if (
                 table[i][column.property] === value &&
-                row.mergnumQ === table[i].mergnumQ
+                row.mergnumQ === table[i].mergnumQ && row.mergnum === table[i].mergnum
               ) {
                 count++;
               } else {
