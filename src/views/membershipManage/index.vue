@@ -36,6 +36,7 @@ export default {
 <template>
 <div class="memberbox-ifra">
   <iframe :src="Host + '/member-admin/#/MemberDashbord'" frameborder="0" width="100%" height="100%" id="iframe" ref="iframe" @load="onIframeLoad"></iframe>
+  <!-- <iframe :src="Host + '/#/MemberDashbord'" frameborder="0" width="100%" height="100%" id="iframe" ref="iframe" @load="onIframeLoad"></iframe> -->
 </div>
 </template>
 
