@@ -861,6 +861,9 @@ import AddBalance from "@/views/billManage/performance/components/AddBalance.vue
 import {formatMoney, formatNumbers} from "@/utils/formatMoney";
 
 import store from "@/store";
+import {
+  parseTime
+} from "@/utils/rice";
 export default {
   name: "Performance",
   components: {
@@ -987,9 +990,18 @@ export default {
     };
   },
   mounted() {
+    // 获取地址栏参数 // status financeMen performanceDateFrom performanceDateTo
+    const urlParams = this.$route.query;
+    if(Object.getOwnPropertyNames(urlParams).length >0){
+      this.queryParams.status = urlParams.status?Number(urlParams.status):null;
+      this.queryParams.financeMen = urlParams.financeMen?[urlParams.financeMen + '']:null;
+      this.queryParams.performanceDateFrom = urlParams.performanceDateFrom?(this.parseTime(urlParams.performanceDateFrom, '{y}-{m}-{d}')): null;
+      this.queryParams.performanceDateTo = urlParams.performanceDateTo?(this.parseTime(urlParams.performanceDateTo, '{y}-{m}-{d}')): null;
+    }
+    this.getDictOptionData();
     this.handleCureChange();
     this.getMerchantOptions();
-    this.getDictOptionData();
+
     this.getStoreOptions();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
     this.handleQuery();
@@ -1376,7 +1388,7 @@ export default {
           console.error("获取店铺选项失败:", err);
         });
         }, 300);
-      
+
     },
     // 表格高度自适应
     layoutTableHeight() {

@@ -101,33 +101,16 @@ export default {
       this.fileList = [];
       this.$emit("clearImg", '');
     },
-    handleChange(file, fileList) {
+    async handleChange(file, fileList) {
       let _this = this;
-      if (file && file.raw) {
-        // 创建 FileReader 对象
-        const reader = new FileReader();
-        reader.onload = e => {
-          const base64Data = e.target.result; // 提取Base64数据部分
-          const fileType = file.raw.type;
-          _this.priviewImgInfo.url = base64Data; // 使用完整的Base64 URL
-          _this.$emit("imgSrcHandle", {
-            file: base64Data,
-            fileType: fileType
-          });
-          // const binaryData = e.target.result;
-          // const fileType = file.raw.type;
-          // const blob = new Blob([binaryData], { type: fileType }); // 根据文件类型设置 MIME 类型
-          // const url = URL.createObjectURL(blob);
-          // _this.priviewImgInfo.url = url;
-          // _this.$emit('imgSrcHandle', {
-          //   file: binaryData,
-          //   blob: blob,
-          // });
-        };
-        // 读取文件为二进制流
-        // reader.readAsArrayBuffer(file.raw);
-        reader.readAsDataURL(file.raw);
-      }
+      const fileType = file.raw.type;
+      this.priviewImgInfo.url = URL.createObjectURL(file.raw);
+      _this.$emit("imgSrcHandle", {
+        file: file,
+        fileBase64: await _this.fileToBase64(file.raw),
+        fileType: fileType,
+        fileBuffer: await file.raw.arrayBuffer(),
+      });
       return;
       if (file.status === "fail") {
         this.$message.error("上传失败");
@@ -138,6 +121,15 @@ export default {
         this.priviewImgInfo.url = file.response.data;
         this.$emit("imgSrcHandle", this.priviewImgInfo.urlsrcList);
       }
+    },
+    // 文件转Base64
+   fileToBase64(file){
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(reader.result)
+        reader.onerror = reject
+        reader.readAsDataURL(file)
+      })
     }
   }
 };
