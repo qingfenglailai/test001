@@ -241,15 +241,15 @@
           @click="handleButtonByType('2')"
           >导出报价</el-button
         >
-        <el-button
-          type="primary"
-          plain
-          size="mini"
-          :loading="bgLoading2"
-          v-hasPermi="['quotation:manage:outpeo']"
-          @click="handleButtonByType('8')"
-          >导出客户报价</el-button
-        >
+<!--        <el-button-->
+<!--          type="primary"-->
+<!--          plain-->
+<!--          size="mini"-->
+<!--          :loading="bgLoading2"-->
+<!--          v-hasPermi="['quotation:manage:outpeo']"-->
+<!--          @click="handleButtonByType('8')"-->
+<!--          >导出客户报价</el-button-->
+<!--        >-->
         <el-button
           type="primary"
           plain
@@ -257,7 +257,7 @@
           :loading="bgLoading2"
           v-hasPermi="['quotation:manage:outpeo']"
           @click="handleButtonByType('3')"
-        >导出客户报价New</el-button
+        >导出客户报价</el-button
         >
         <el-button
           type="primary"
