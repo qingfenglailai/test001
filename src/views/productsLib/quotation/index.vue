@@ -839,7 +839,7 @@
 
 <!--    报价单修改编辑详情-->
     <el-drawer
-      title="报价单详情"
+      :title="drawerTitle"
       :visible.sync="drawer"
       size="60%"
       >
@@ -980,6 +980,7 @@ export default {
   props: {},
   data() {
     return {
+      drawerTitle: '报价单详情', // 报价单修改编辑详情标题
       drawer: false, // 报价单修改编辑详情
       detailObj: null, // 报价单修改编辑详情 参数
       statusMap: {
@@ -1901,14 +1902,14 @@ export default {
     handleTableOperate(type, item) {
       switch (type) {
         case "add":
-          this.$router.push({
-            path: "/productsLib/cudQuotation",
-            query: {
-              type: "add"
-            }
-          });
+         this.drawerTitle = '新增报价单';
+          this.drawer = true;
+          this.detailObj = {
+            type: "add"
+          }
           break;
         case "edit": //编辑
+          this.drawerTitle = '编辑报价单';
           this.drawer = true;
           this.detailObj = {
             id: item.id,
@@ -1920,6 +1921,7 @@ export default {
           this.modelCopyInfo.item = item;
           break;
         case "detail": // 详情
+          this.drawerTitle = '报价单详情';
           this.drawer = true;
           this.detailObj = {
             id: item.id,
@@ -2084,7 +2086,9 @@ export default {
           this.$hevueImgPreview({
             multiple: true,
             nowImgIndex: 0,
-            imgList: result
+            imgList: result,
+            keyboard: true,
+            clickMaskCLose: true
           });
         } else {
           this.$message.warning("暂无图片");
