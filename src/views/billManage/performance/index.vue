@@ -994,7 +994,7 @@ export default {
     const urlParams = this.$route.query;
     if(Object.getOwnPropertyNames(urlParams).length >0){
       this.queryParams.status = urlParams.status?Number(urlParams.status):null;
-      this.queryParams.financeMen = urlParams.financeMen?[urlParams.financeMen + '']:null;
+      this.queryParams.financeMenIds = urlParams.financeMenIds?[urlParams.financeMenIds + '']:null;
       this.queryParams.performanceDateFrom = urlParams.performanceDateFrom?(this.parseTime(urlParams.performanceDateFrom, '{y}-{m}-{d}')): null;
       this.queryParams.performanceDateTo = urlParams.performanceDateTo?(this.parseTime(urlParams.performanceDateTo, '{y}-{m}-{d}')): null;
     }
