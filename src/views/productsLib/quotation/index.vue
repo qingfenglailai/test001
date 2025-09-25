@@ -273,7 +273,7 @@
           size="mini"
           v-hasPermi="['quotation:manage:tobs']"
           @click="handleButtonByType('5')"
-          >BS确认</el-button
+          >提交BS确认</el-button
         >
         <el-button
           type="primary"
@@ -282,6 +282,15 @@
           v-hasPermi="['quotation:manage:batmod']"
           @click="handleButtonByType('6')"
           >批量修改</el-button
+        >
+        <el-button
+          type="primary"
+          plain
+          size="mini"
+          v-show="queryParams.status == '2'"
+          v-hasPermi="['quotation:manage:syncPrice']"
+          @click="handleButtonByType('9')"
+          >同步一口价</el-button
         >
 <!--        <el-button-->
 <!--          type="primary"-->
@@ -961,16 +970,18 @@ export default {
     return {
       statusMap: {
         0: "待报价",
-        1: "待BS确认",
-        2: "已报价"
+        1: "已报价",
+        2: "待BS确认",
+        3: "已生效"
       },
       popoverContent: "", // 鼠标悬停采购备注显示的内容
       loading: false,
-      // activeName: "2", //报价单tabs选中状态
+      // activeName: "1", //报价单tabs选中状态
       tabsMenus: [
-        { label: "已报价", name: "2" },
         { label: "待报价", name: "0" },
-        { label: "待BS确认", name: "1" },
+        { label: "已报价", name: "1" },
+        { label: "待BS确认", name: "2" },
+        { label: "已生效", name: "3" },
         { label: "全部", name: "10" }
       ], // 报价单tabs列表
       tableHeight: 100,
@@ -989,7 +1000,7 @@ export default {
         productAttr: "", // 产品属性
         shippingChannel: "", // 发货方式
         image: "",
-        status: "2" // 状态
+        status: "0" // 状态
       },
       pageSizes: [20, 30, 50],
       total: 0,
@@ -1766,7 +1777,7 @@ export default {
             this.$message.warning("请选择要推送BS的订单");
             return;
           } else {
-            this.$confirm("确定要将所选择的推送BS确认吗？", "提示", {
+            this.$confirm("确认将所选报价提交给BS？提交后状态变更为【待BS确认】，不会同步到一口价!", "提示", {
               confirmButtonText: "确定",
               cancelButtonText: "取消",
               type: "warning"
@@ -1775,7 +1786,7 @@ export default {
               const bsConfirmParams =
                 this.multipleSelection.length === 0 ? params : { ids: ids };
               bsConfirm(bsConfirmParams).then(res => {
-                this.$message.success("推送成功!");
+                this.$message.success("提交成功!");
                 this.handleQuery();
               });
             });
@@ -1847,6 +1858,10 @@ export default {
               });
             });
 
+          break;
+        case "9": //同步一口价
+          console.log('同步一口价');
+        
           break;
         default:
           return;
