@@ -29,6 +29,7 @@
       </el-tab-pane>
     </el-tabs>
 
+   <div ref="queryForm">
     <!-- 搜索栏 -->
     <div class="search-bar">
       <el-form
@@ -41,7 +42,9 @@
         <el-row :gutter="0">
           <el-col :span="6">
             <el-form-item label="工单分类" prop="category">
-              <el-select v-model="searchForm.category" placeholder="工单分类" clearable style="width: 100%" size="small">
+              <el-select v-model="searchForm.category" placeholder="工单分类" clearable
+                         @change="handleSearch"
+                         style="width: 100%" size="small">
                 <el-option
                   v-for="(item, index) in categoryOptions" :key="index"
                   :label="item.dictLabel" :value="item.dictValue" />
@@ -50,7 +53,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="工单状态" prop="status">
-              <el-select v-model="searchForm.status" placeholder="工单状态" clearable style="width: 100%" size="small">
+              <el-select v-model="searchForm.status" placeholder="工单状态" clearable style="width: 100%" size="small" @change="handleSearch">
                 <el-option
                   v-for="(item, index) in statusOptions" :key="index"
                   :label="item.dictLabel" :value="item.dictValue" />
@@ -59,7 +62,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="优先级" prop="priority">
-              <el-select v-model="searchForm.priority" placeholder="优先级" clearable style="width: 100%" size="small">
+              <el-select v-model="searchForm.priority" placeholder="优先级" clearable style="width: 100%" size="small" @change="handleSearch">
                 <el-option
                   v-for="(item, index) in priorityOptions" :key="index"
                   :label="item.dictLabel" :value="item.dictValue" />
@@ -68,7 +71,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="提醒类型" prop="promptType">
-              <el-select v-model="searchForm.promptType" placeholder="请选择提醒类型" clearable style="width: 100%" size="small">
+              <el-select v-model="searchForm.promptType" placeholder="请选择提醒类型" clearable style="width: 100%" size="small" @change="handleSearch">
                 <el-option
                   v-for="(item, index) in promptTypeOptions" :key="index"
                   :label="item.dictLabel" :value="item.dictValue" />
@@ -125,7 +128,8 @@
                 end-placeholder="结束日期"
                 :value-format="'yyyy-MM-dd HH:mm'"
                 :format="'yyyy-MM-dd HH:mm'"
-                align="right">
+                align="right"
+              @change="handleSearch">
               </el-date-picker>
             </el-form-item>
           </el-col>
@@ -139,7 +143,6 @@
 
       </el-form>
     </div>
-
     <!-- 状态标签栏 -->
     <div class="status-tags">
       <div  v-for="statusTag in statusTags" class="status-tag"
@@ -155,12 +158,14 @@
       </div>
 
     </div>
-
+  </div>
     <!-- 工单列表 -->
     <div class="ticket-table">
       <el-table
+        ref="mainTableRef"
         :data="tableData"
         v-loading="loading"
+        :height="tableHeight"
         @selection-change="handleSelectionChange"
         stripe
         border
@@ -199,7 +204,6 @@
 
         <el-table-column prop="status" label="状态" width="100" align="center">
           <template slot-scope="scope">
-            {{scope.row.status}}
             <el-tag :type="getStatusType(scope.row.status)" size="small">
               {{ getDictLabel(scope.row.status, statusOptions) }}
             </el-tag>
@@ -243,13 +247,13 @@
                        v-if="scope.row.status === 4"
                        @click="handleRowsOption(scope.row, 'batch')">重开</el-button>
             <el-button type="text" v-hasPermi="['ticket:list:transfer']"
-                       v-if="scope.row.status !== 4"
+                       v-if="scope.row.status !== 4 && (userId === scope.row.reporterId || scope.row.assigneeIdList.includes(userId) || scope.row.watcherIdList.includes(userId))"
                        @click="handleRowsOption(scope.row, 'transfer')">转派</el-button>
             <el-button type="text" v-hasPermi="['ticket:list:close']"
                        v-if="userId === scope.row.reporterId && scope.row.status !== 4"
                        @click="handleRowsOption(scope.row, 'close')">关闭</el-button>
             <el-button type="text" v-hasPermi="['ticket:list:complete']"
-                       v-if="(userId === scope.row.reporterId || scope.row.assigneeNameList.includes(userId)) && [1,2].includes(scope.row.status)"
+                       v-if="(userId === scope.row.reporterId || scope.row.assigneeIdList.includes(userId)) && [1,2].includes(scope.row.status)"
                        @click="handleRowsOption(scope.row, 'complete')">完成</el-button>
 
           </template>
@@ -310,6 +314,7 @@ export default {
   },
   data() {
     return {
+      tableHeight: 100,
       promptTypeOptions: [
         {dictValue: '1', dictLabel: '即将到期'},
         {dictValue: '2', dictLabel: '已逾期'},
@@ -366,7 +371,7 @@ export default {
         priority: '',
         searchType: 'title', // title 或 id
         title: '',
-        timeRange: '',
+        timeRange: [],
         reporterName: '', // 创建人
         createTimeRange: [], // 创建时间范围
         stopTimeRange: [] // 截止时间范围
@@ -436,10 +441,20 @@ export default {
     }
     this.getProcessCount();
     this.getTickets()
+    this.resetPageHeight();
   },
 
   methods: {
-
+    // 高度计算
+    resetPageHeight() {
+      let _this = this;
+      let t = setTimeout(() => {
+        clearTimeout(t);
+        let hnum = _this.$refs.queryForm.offsetHeight;
+        _this.tableHeight = `calc(100vh - ${266 + hnum}px)`;
+        _this.$refs.mainTableRef.doLayout();
+      }, 300);
+    },
     // tabs 状态切换
     handleTabsClick(info){
       this.searchForm.queryType = info.name;
@@ -460,7 +475,7 @@ export default {
       let params = this.searchForm;
       params.current = this.pagination.current;
       params.size = this.pagination.size;
-      if(params.timeRange.length > 0){
+      if(params.timeRange && params.timeRange.length > 0){
         params.startTimeBegin = params.timeRange[0];
         params.startTimeEnd = params.timeRange[1];
       }else {
@@ -499,7 +514,7 @@ export default {
         priority: '',
         searchType: 'title',
         title: '',
-        timeRange: '',
+        timeRange: [],
         reporterName: '',
         createTimeRange: [],
         stopTimeRange: []

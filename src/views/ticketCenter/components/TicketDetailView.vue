@@ -162,7 +162,6 @@
                     placeholder="请选择执行人"
                     filterable
                     multiple
-
                     clearable
                     class="width100"
                   >
@@ -325,6 +324,7 @@
               show-word-limit
               class="comment-input"
             />
+<!-- <Editor v-model="content" :min-height="200" class="comment-input"></Editor>-->
 
             <div class="comment-actions">
               <el-upload
@@ -346,7 +346,7 @@
               <el-button
                 type="primary"
                 size="small"
-                :disabled="!isEdit && ticketData.status !== 4"
+                :disabled="ticketData.status !== 4"
                 @click="handleSubmitComment"
                 :loading="commentLoading"
                 style="height: max-content"
@@ -420,6 +420,7 @@ import transferModel
   from "@/views/ticketCenter/components/TransferModel.vue";
 import ComplateModel
   from "@/views/ticketCenter/components/ComplateModel.vue";
+import Editor from '@/components/Editor/index'
 import {
   getTicketById,
   commentList,
@@ -442,7 +443,8 @@ export default {
     CreateTicketDialog,
     BatchModel,
     transferModel,
-    ComplateModel
+    ComplateModel,
+    Editor
   },
   data() {
     return {
@@ -471,7 +473,9 @@ export default {
         dueTime: '',
         gmtCreate: '',
         description: '',
-        attachmentList: []
+        attachmentList: [],
+        assigneeIdList: [],
+        watcherIdList: [],
       },
       // 评论list
       comments: [
@@ -622,15 +626,15 @@ export default {
         ...this.ticketData,
         attachmentList: this.fileList2
       }
-      if(!params.startTime || !params.dueTime){
-        return this.$message.error('开始时间和截止时间不可为空');
+      if(!params.startTime){
+        return this.$message.error('开始时间不可为空');
       }
-      if(params.assigneeIdList.length === 0 || params.watcherIdList.length === 0){
-        return this.$message.error('执行人和抄送人不可为空');
+      if(params.assigneeIdList.length === 0 ){
+        return this.$message.error('执行人不可为空');
       }
-      if(!params.description){
-        return this.$message.error('工单描述不可为空');
-      }
+      // if(!params.description){
+      //   return this.$message.error('工单描述不可为空');
+      // }
 
       this.pageLoading = true;
       params.ticketId = params.id;
