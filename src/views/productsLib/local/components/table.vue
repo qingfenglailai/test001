@@ -42,6 +42,8 @@
           :min-width="column.width || '120px'"
           :key="column.prop"
           v-if="column.show && column.slot"
+          :show-overflow-tooltip="true"
+          align="center"
         >
           <template slot-scope="{ row }">
             <el-image
@@ -74,6 +76,8 @@
           :min-width="column.width || '120px'"
           :key="column.prop + ''"
           v-else-if="column.show"
+          :show-overflow-tooltip="true"
+          align="center"
         ></el-table-column>
       </template>
 
@@ -198,7 +202,7 @@ export default {
         {
           label: "sku编码",
           prop: "localSku",
-          width: "180",
+          width: "220",
           show: true
         },
         {
@@ -216,7 +220,7 @@ export default {
         {
           label: "产品名称",
           prop: "localProductName",
-          width: "120",
+          width: "180",
           show: true
         },
         {
@@ -266,7 +270,7 @@ export default {
         {
           label: "仓库",
           prop: "warehouseName",
-          width: "120",
+          width: "180",
           show: true
         },
         {
@@ -314,6 +318,10 @@ export default {
   },
   created(){
     this.productLocalUserConfig()
+  },
+  activated() {
+    // 每次组件被激活时都刷新数据
+    this.search();
   },
   methods: {
     // 一键更新报价信息
