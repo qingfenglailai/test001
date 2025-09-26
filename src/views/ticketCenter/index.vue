@@ -305,7 +305,7 @@ import {
 } from "@/api/ticketManage";
 
 export default {
-  name: "TicketCenter",
+  name: 'TicketIndex',
   components: {
     CreateTicketDialog,
     BatchModel,
