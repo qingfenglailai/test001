@@ -104,3 +104,21 @@ export function syncJSTStoreApi() {
     method: 'get'
   })
 }
+
+// 订单订单下载及提交方式
+export function orderDownloadSetApi(data){
+  return request({
+    url:`/admin/store/orderDownloadSet`,
+    method: 'post',
+    data
+  })
+}
+
+// 是否推送定制信息和是否推送异常sku设置
+export function orderPushSetApi(data){
+  return request({
+    url:`/admin/store/orderPushSet`,
+    method: 'post',
+    data
+  })
+}

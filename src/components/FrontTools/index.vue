@@ -25,7 +25,7 @@
 <!--  Excel报价单解析-->
   <div class="tolboxs-1" style="box-sizing: border-box; border: 1px solid #cccc;margin-top: 20px;">
     <div class="tolboxs1-h3">
-      <h3>Excel报价单解析</h3>
+      <h3>Excel一口价报价单解析</h3>
       <el-select v-model="fileInfo.location" placeholder="请选择" size="small" class="boxlocation">
         <el-option
           v-for="item in locationOptions"

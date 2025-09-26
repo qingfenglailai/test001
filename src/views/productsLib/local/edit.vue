@@ -100,7 +100,8 @@ export default {
 
           qualityCheckInfo: "", //质检信息
           productExpression: "", //商品描述
-          warehouseId: "" //仓库id
+          warehouseIds: [], //仓库id
+          warehouseInventoryInfos: [], //仓库库存信息列表
         },
 
         //产品尺寸
@@ -372,6 +373,15 @@ export default {
       if (Array.isArray(result?.basic?.image)) {
         result.basic.image = result.basic.image.join(",");
       }
+      if (Array.isArray(result?.basic?.warehouseIds)) {
+        // 根据后端接口要求决定如何处理多选值
+        // 如果后端需要逗号分隔的字符串:
+        // result.basic.warehouseId = result.basic.warehouseId.join(',');
+        
+        // 如果后端需要数组则保持不变，如果需要单个值则取第一个:
+        // result.basic.warehouseId = result.basic.warehouseId[0] || null;
+      }
+
       // 内嵌模块迁出
       let {
         offerInfo: {
@@ -412,9 +422,25 @@ export default {
         shippingMethodRelation,
         labelRelation
       } = data;
-      if (formData?.basic?.warehouseId) {
-        formData.basic.warehouseId = formData.basic.warehouseId * 1;
+      // if (formData?.basic?.warehouseId) {
+      //   formData.basic.warehouseId = formData.basic.warehouseId * 1;
+      // }
+      if (formData?.basic?.warehouseIds) {
+        if (typeof formData.basic.warehouseIds === 'string' || typeof formData.basic.warehouseIds === 'number') {
+          formData.basic.warehouseIds = [formData.basic.warehouseIds * 1];
+        } 
+        else if (Array.isArray(formData.basic.warehouseIds)) {
+          formData.basic.warehouseIds = formData.basic.warehouseIds.map(id => id * 1);
+        }
+      } else {
+        formData.basic. warehouseIds= [];
       }
+
+      // // 处理安全库存数据（如果后端返回了安全库存数据）
+      if (data.basic.warehouseInventoryInfos && data.basic.warehouseInventoryInfos.length > 0) {
+        formData.basic.warehouseInventoryInfos = data.basic.warehouseInventoryInfos;
+      }
+
       if (transFeeRate && transFeeRate.length) {
         formData.offerInfo.transFeeRate = transFeeRate;
       }
