@@ -241,15 +241,15 @@
           @click="handleButtonByType('2')"
           >导出报价</el-button
         >
-        <el-button
-          type="primary"
-          plain
-          size="mini"
-          :loading="bgLoading2"
-          v-hasPermi="['quotation:manage:outpeo']"
-          @click="handleButtonByType('8')"
-          >导出客户报价</el-button
-        >
+<!--        <el-button-->
+<!--          type="primary"-->
+<!--          plain-->
+<!--          size="mini"-->
+<!--          :loading="bgLoading2"-->
+<!--          v-hasPermi="['quotation:manage:outpeo']"-->
+<!--          @click="handleButtonByType('8')"-->
+<!--          >导出客户报价</el-button-->
+<!--        >-->
         <el-button
           type="primary"
           plain
@@ -257,7 +257,7 @@
           :loading="bgLoading2"
           v-hasPermi="['quotation:manage:outpeo']"
           @click="handleButtonByType('3')"
-        >导出客户报价New</el-button
+        >导出客户报价</el-button
         >
         <el-button
           type="primary"
@@ -359,7 +359,7 @@
         fixed="left"
         width="140"
         show-overflow-tooltip
-        :key="columns[1].key" v-if="columns[1].visible"
+        :key="columns[0].key" v-if="columns[0].visible"
       >
         <template slot-scope="scope">
           <p class="text-overflow">{{ scope.row.quotationNo }}</p>
@@ -372,7 +372,7 @@
         prop="location"
         width="120"
         align="center"
-        :key="columns[2].key" v-if="columns[2].visible"
+        :key="columns[1].key" v-if="columns[1].visible"
       >
         <template slot-scope="scope">
           {{ scope.row.location === "US" ? "海外仓" : "国内直发" }}
@@ -384,7 +384,7 @@
         prop="styleCode"
         width="140"
         show-overflow-tooltip
-        :key="columns[3].key" v-if="columns[3].visible"
+        :key="columns[2].key" v-if="columns[2].visible"
       >
         <template slot-scope="scope">
           <editableCell
@@ -393,7 +393,9 @@
           ></editableCell>
         </template>
       </el-table-column>
-      <el-table-column label="客户" align="center" prop="cusCode" width="160">
+      <el-table-column label="客户" align="center" prop="cusCode" width="160"
+                       :key="columns[3].key" v-if="columns[3].visible"
+      >
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.cusCode }}</p>
         </template>
@@ -735,14 +737,18 @@
         :key="columns[25].key" v-if="columns[25].visible"
       >
         <template slot-scope="scope">
-          <el-link
-            v-if="scope.row.productUrl1688"
+          <div v-if="scope.row.productUrl1688">
+            <el-link
+           v-for="(item,index) in scope.row.productUrl1688.replace('；', ';').split(';')"
+           :key="index"
             type="primary"
-            :href="scope.row.productUrl1688"
+            :href="item"
             target="_blank"
+           class="width100"
           >
-            1688链接
+            1688链接<span v-if="index > 0">{{index}}</span>
           </el-link>
+          </div>
           <span v-else> -- </span>
         </template>
       </el-table-column>
@@ -842,6 +848,17 @@
       />
     </div>
 
+<!--    报价单修改编辑详情-->
+    <el-drawer
+      :title="drawerTitle"
+      :visible.sync="drawer"
+      size="60%"
+      >
+      <cudQuotation ref="cudQuotation" :detailObj="detailObj"
+                    @closeDialog="closeDialog"
+                    :visibleShow="drawer"></cudQuotation>
+    </el-drawer>
+
     <!--导出PDF新版-->
     <modelPDFFile :modelInfo="confirmModelInfoPDF" @closeModel="handleOutPdfNewClose"></modelPDFFile>
     <!-- 批量查询订单 -->
@@ -904,6 +921,8 @@
 </template>
 
 <script>
+import cudQuotation
+  from "@/views/productsLib/quotation/components/cudQuotation.vue";
 import editableCell from "@/components/PageComponents/editableCell.vue";
 import searchByImg from "@/components/PageComponents/searchByImg.vue";
 import importUpdatedQuotation from "@/views/productsLib/quotation/components/importUpdatedQuotation.vue";
@@ -939,6 +958,9 @@ import {
 } from "@/api/productLib/testindex";
 import modelPDFFile
   from "@/views/billManage/fixedPrice/components/modelPDFFile.vue";
+import {
+  Form
+} from "element-ui";
 
 export default {
   name: "Quotation",
@@ -963,11 +985,15 @@ export default {
     multipleUpdateTable,
     copyModelInfo,
     MulSearchDialog,
-    modelPDFFile
+    modelPDFFile,
+    cudQuotation
   },
   props: {},
   data() {
     return {
+      drawerTitle: '报价单详情', // 报价单修改编辑详情标题
+      drawer: false, // 报价单修改编辑详情
+      detailObj: null, // 报价单修改编辑详情 参数
       statusMap: {
         0: "待报价",
         1: "已报价",
@@ -999,8 +1025,8 @@ export default {
         productCate: "", // 商品种类
         productAttr: "", // 产品属性
         shippingChannel: "", // 发货方式
-        image: "",
-        status: "0" // 状态
+        status: "0", // 状态
+        image: null,
       },
       pageSizes: [20, 30, 50],
       total: 0,
@@ -1193,6 +1219,9 @@ export default {
     this.handleQuery();
   },
   methods: {
+    closeDialog(){
+      this.drawer = false;
+    },
     // pdf新版弹框关闭
     handleOutPdfNewClose(){
       this.bgLoading2 = false;
@@ -1255,18 +1284,20 @@ export default {
             };
           }
         }
-      }
 
+
+
+      }
       // 根据数量进行二次合并
       const mergeColumnsQuality = this.mergeColumnsQuality;
-      if (mergeColumnsQuality.includes(column.property) && row.mergnumQ) {
+      if (mergeColumnsQuality.includes(column.property) && row.mergnum && row.mergnumQ) {
         const value = row[column.property];
         if (rowIndex === 0) {
           let count = 1;
           for (let i = 1; i < table.length; i++) {
             if (
               table[i][column.property] === value &&
-              row.mergnumQ === table[i].mergnumQ
+              row.mergnumQ === table[i].mergnumQ && row.mergnum === table[i].mergnum
             ) {
               count++;
             } else {
@@ -1280,7 +1311,7 @@ export default {
         } else {
           const prevValue = table[rowIndex - 1][column.property];
           const prevObj = table[rowIndex - 1];
-          if (value === prevValue && row.mergnumQ === prevObj.mergnumQ) {
+          if (value === prevValue && row.mergnumQ === prevObj.mergnumQ && row.mergnum === prevObj.mergnum) {
             return {
               rowspan: 0,
               colspan: 0
@@ -1290,7 +1321,7 @@ export default {
             for (let i = rowIndex + 1; i < table.length; i++) {
               if (
                 table[i][column.property] === value &&
-                row.mergnumQ === table[i].mergnumQ
+                row.mergnumQ === table[i].mergnumQ && row.mergnum === table[i].mergnum
               ) {
                 count++;
               } else {
@@ -1699,7 +1730,7 @@ export default {
                       obj.number = item.styleCode || ''; // sku信息
                       obj.product_name = item.productNameEn || item.styleCode; // 图片
                       obj.product_picture = item.productUrlPlate || ''; // 图片
-                      obj.product_price = item.productPrice || ''; // 产品费
+                      obj.product_price = item.productFee || ''; // 产品费
                       obj.size = item.size || ''; // 产品尺寸
                       obj.quantity = item.quantity || ''; // 产品数量
                       obj.shipping_country = item.countryCode || ''; // 国家
@@ -1710,10 +1741,10 @@ export default {
                       obj.shipping_fee = item.shippingFee || ''; // 运费
                       obj.total = item.total || ''; // 总费用
                       obj.local_fulfillment = item.local_fulfillment || '';
-                      obj.more_details = item.moreDetail || ''; // 更多详情
+                      obj.more_details = (item.moreDetail || '') + (item.note?(';'+ item.note):''); // 更多详情
                       obj.processing_fee = item.operateCost || ''; // 操作费
                       obj.renewal_fee = item.stepCost || ''; // 续件费
-                      obj.product_fee = item.productFee || ''; // 产品费
+                      // obj.product_fee = item.productFee || ''; // 产品费
                       obj.the_cost_of_shipping_to_overseas_warehouses_in_the_us = item.otherFee || '';
                       obj.note = item.note || ''; // 备注
                       newDataBycus.push(obj);
@@ -1890,34 +1921,31 @@ export default {
     handleTableOperate(type, item) {
       switch (type) {
         case "add":
-          this.$router.push({
-            path: "/productsLib/cudQuotation",
-            query: {
-              type: "add"
-            }
-          });
+         this.drawerTitle = '新增报价单';
+          this.drawer = true;
+          this.detailObj = {
+            type: "add"
+          }
           break;
         case "edit": //编辑
-          this.$router.push({
-            path: "/productsLib/cudQuotation",
-            query: {
-              id: item.id,
-              type: "edit"
-            }
-          });
+          this.drawerTitle = '编辑报价单';
+          this.drawer = true;
+          this.detailObj = {
+            id: item.id,
+            type: "edit"
+          }
           break;
         case "copy": //复制
           this.modelCopyInfo.show = true;
           this.modelCopyInfo.item = item;
           break;
         case "detail": // 详情
-          this.$router.push({
-            path: "/productsLib/cudQuotation",
-            query: {
-              id: item.id,
-              type: "detail"
-            }
-          });
+          this.drawerTitle = '报价单详情';
+          this.drawer = true;
+          this.detailObj = {
+            id: item.id,
+            type: "detail"
+          }
           break;
         default:
           return;
@@ -2077,7 +2105,9 @@ export default {
           this.$hevueImgPreview({
             multiple: true,
             nowImgIndex: 0,
-            imgList: result
+            imgList: result,
+            keyboard: true,
+            clickMaskCLose: true
           });
         } else {
           this.$message.warning("暂无图片");
@@ -2142,7 +2172,7 @@ export default {
         { title: "Yes/No", dataKey: "yesOrNo" },
         { title: "Size", dataKey: "size" },
         { title: "Quantity", dataKey: "quantity" },
-        { title: "Product price", dataKey: "productPrice" },
+        { title: "Product price", dataKey: "productFee" },
 
         { title: "Operation Fee", dataKey: "operateCost" },
         { title: "Renewal Fee", dataKey: "stepCost" },
@@ -2798,7 +2828,7 @@ export default {
     },
     // 1688input   imag
     getImgBySearch(info) {
-      this.queryParams.image = info.file;
+      this.queryParams.image = info.fileBase64;
     },
     clearImgHandle(info) {
       this.queryParams.image = info;

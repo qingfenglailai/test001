@@ -815,7 +815,7 @@
                           <el-option
                             v-for="item in shipMethodOptions"
                             :key="item.smCode"
-                            :label="item.smNameCn + '(' + item.smCode + ')'"
+                            :label="'(' + item.smCode + ')' + item.smNameCn"
                             :value="item.smCode"
                           />
                         </el-select>
@@ -1013,6 +1013,18 @@ import { listDistinctCode } from "@/api/system/customer";
 import channelSelector from "@/views/productsLib/quotation/components/ChannelSelector.vue";
 export default {
   name: "CudQuotation",
+  props:{
+    visibleShow:{
+      type: Boolean,
+      default: false
+    },
+    detailObj:{
+      type: Object,
+      default: ()=> {
+        return null
+      }
+    }
+  },
   components: { imgUpload, channelSelector, imgUpload2, editableCell },
   data() {
     return {
@@ -1075,7 +1087,7 @@ export default {
         volumeFinalWeight: "0", //抛重附加重量
         currency: "USD", // 报价币种
         productPrice: "", // 报价采购价
-        domesticShippingCosts: "7", // 国内运费
+        domesticShippingCosts: "2", // 国内运费
         minOrderQuantity: "", // 起批量
         productFeeProfitRate: "15", // 产品利润率
         productFees: [
@@ -1135,35 +1147,45 @@ export default {
       pageType: "add", // 页面类型
     };
   },
+  watch:{
+    visibleShow:{
+      handler(newInfo){
+        if(newInfo){
+          this.$nextTick(()=>{
+            let doms = document.getElementsByClassName('el-drawer__body');
+            doms[0].scrollTo(0, 0);
+            window.addEventListener('scroll', this.handleScroll, true);
+            this.pageType = this.detailObj.type;
+            if (this.detailObj.id) {
+              this.isEdit = true;
+              this.getDetailById();
+            } else {
+              this.isEdit = false;
+            }
+            this.getBusinesOptions();
+            this.getMerchantOptions();
+            this.getDictData();
+            this.getShipMethodOptions();
+          })
+        }
+      },
+      immediate:true
+    }
+  },
   computed: {
     isDisabled(){
       let isEixt = false;
-      const pageType = this.$route.query.type
+      const pageType = this.detailObj.type
       if(pageType === 'detail'){
         isEixt = true;
       }
       return isEixt;
     },
   },
-  mounted() {
-    window.addEventListener('scroll', this.handleScroll, true);
-
-    this.pageType = this.$route.query.type;
-    if (this.$route.query.id) {
-      this.isEdit = true;
-      this.getDetailById();
-    } else {
-      this.isEdit = false;
-    }
-    this.getBusinesOptions();
-    this.getMerchantOptions();
-    this.getDictData();
-    this.getShipMethodOptions();
-  },
   methods: {
     // 根据ID获取详情
     getDetailById() {
-      const urlParams = this.$route.query;
+      const urlParams = this.detailObj;
       if (urlParams === null || urlParams.id === null) {
         this.$message.warning("请通过报价单ID进行查询");
         return;
@@ -1204,10 +1226,11 @@ export default {
       this.currentPoint = current;
     },
     jumpAnchorPoint(refName) {
+      let domParant = document.getElementsByClassName('el-drawer__body')[0];
       const el = this.$refs[refName];
       if (el) {
         const dom = Array.isArray(el) ? el[0] : el;
-        window.scrollTo({
+        domParant.scrollTo({
           top: dom.getBoundingClientRect().top + window.pageYOffset - 80, // 80为顶部偏移量
           behavior: 'smooth'
         });
@@ -1215,14 +1238,7 @@ export default {
       }
     },
     back() {
-      this.$router.push(
-        {
-          path: '/productsLib/quotation',
-          query: {
-            t: new Date().getTime() // 添加时间戳参数，确保每次请求都是新的
-          }
-        }
-      )
+      this.$emit('closeDialog', false);
     },
     save() {
 
@@ -2143,13 +2159,14 @@ export default {
 
 <style scoped lang="scss">
 .edit-page2 {
-  padding: 32px 200px 112px 32px;
-
+  padding: 0 0 80px 150px;
+  box-sizing: border-box;
   background: #efefef;
   min-height: calc(100vh - 84px);
+  position: relative;
   .anchor-points {
     position: fixed;
-    left: calc(50% + 560px);
+    right: calc(60% - 118px);
     top: 112px;
     @media screen and (max-width: 1300px) {
       & {
@@ -2176,7 +2193,6 @@ export default {
     }
   }
   .main {
-    max-width: 1000px;
     background: #fff;
     margin: 0 auto;
     padding: 10px 32px;
@@ -2229,9 +2245,9 @@ export default {
 
   .footer {
     position: fixed;
-    left: 0;
+    right: 0;
     bottom: 0;
-    width: 100%;
+    width: 60%;
     height: 80px;
     display: flex;
     justify-content: flex-end;
