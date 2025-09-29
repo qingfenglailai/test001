@@ -102,8 +102,8 @@
                 v-model="formData.startTime"
                 type="datetime"
                 placeholder="选择开始时间"
-                format="yyyy-MM-dd HH:mm"
-                value-format="yyyy-MM-dd HH:mm"
+                :format="'yyyy-MM-dd HH:mm'"
+                :value-format="'yyyy-MM-dd HH:mm'"
                 style="width: 100%"
               />
             </el-form-item>
@@ -219,10 +219,10 @@ export default {
 
       // 表单数据
       formData: {
-        category: '',
+        category: '0',
         title: '',
         description: '',
-        priority: '',
+        priority: '2',
         startTime: new Date(),
         dueTime: '',
         assigneeIdList: '',
@@ -289,10 +289,10 @@ export default {
           this.$refs.ticketForm.resetFields()
         }
         this.formData = {
-          category: '',
+          category: '0',
           title: '',
           description: '',
-          priority: '',
+          priority: '2',
           startTime: new Date(),
           dueTime: '',
           assigneeIdList: '',

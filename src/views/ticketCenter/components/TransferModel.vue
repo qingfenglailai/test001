@@ -106,7 +106,6 @@ export default {
               this.$emit('success', this.batchReopenModal.form)
             }).catch(err=>{
               this.batchReopenModal.submitLoading = false;
-              this.$message.warning('转派失败！')
             })
           } else {
             this.$message.error('请填写完整表单！')
