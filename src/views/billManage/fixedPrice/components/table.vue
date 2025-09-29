@@ -431,7 +431,7 @@
         </div>
     </el-dialog>
     <!-- 确认一口价时，检测到一口价有采购报价的一口价时（一口价中有采购编号）-->
-    <el-dialog title="确认一口价" :visible.sync="confirmModelInfo.show" width="500px" :before-close="handleCancelByYKJ">
+    <!-- <el-dialog title="确认一口价" :visible.sync="confirmModelInfo.show" width="500px" :before-close="handleCancelByYKJ">
       <el-form :model="confirmModelInfo.form"  ref="ruleForm" label-width="30px" class="demo-ruleForm">
         <div class="dmoform-box1">注意：系统检测到确认的一口价中包含采购报价，请确认客户<span v-if="cusUserInfoById.length > 0">{{ getDictLabel(cusUserInfoById,customerList,'id','cusCode', true) }}</span> 是否失效现有除采购报价之外的所有一口价？</div>
         <el-form-item  prop="cancelConfirmed">
@@ -444,7 +444,7 @@
           <el-button size="small" @click="handleCancelByYKJ">取 消</el-button>
           <el-button size="small" type="primary" @click="handleConfirmByYKJ">确 定</el-button>
        </span>
-    </el-dialog>
+    </el-dialog> -->
     <!--导出PDF新版-->
     <modelPDFFile :modelInfo="confirmModelInfoPDF" @closeModel="handleOutPdfNewClose"></modelPDFFile>
   </div>
@@ -809,68 +809,77 @@ export default {
         if (cusIds.indexOf(m.cusId) < 0) {
           cusIds.push(m.cusId);
         }
-      })
-      if (this.ids.length == 0) {
-        // return this.$message.warning('请先选择行');
-        if(this.isObjectEmpty(sc)){
-          return this.$message.warning('请选择条件或者勾选数据再操作');
-        }else{
-          sc.Status = '0';
-        }
+      });
+      // if (this.ids.length == 0) {
+      //   if(this.isObjectEmpty(sc)){
+      //     return this.$message.warning('请选择条件或者勾选数据再操作');
+      //   }else{
+      //     sc.Status = '0';
+      //   }
+      // }
+      
+      console.log(sc,'吃屎吧');
+      
+      const excludeFields = ["current", "size", "overProfit","Status"];
+      const result = this.checkRequiredFields(sc, excludeFields);
+      if (this.ids.length == 0 && !result) {
+        return this.$message.warning('请选择条件或者勾选数据再操作');
+      }else{
+        sc.Status = '0';
       }
 
 
-      // this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
-      //   confirmButtonText: "确定",
-      //   cancelButtonText: "取消",
-      //   type: "warning"
-      // })
-      //   .then(() => {
-      //     this.batchConfirmLoading = true;
-      //     systemFixedPriceBatchConfirm({ids:this.ids, cusIds: cusIds, query: sc}).then(resp => {
-      //       this.$message.success("确认成功！");
-      //       this.search(this.searchCondition);
-      //     }).finally(() => {
-      //       this.batchConfirmLoading = false;
-      //     });
-      //   });
+      this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      })
+        .then(() => {
+          this.batchConfirmLoading = true;
+          systemFixedPriceBatchConfirm({ids:this.ids, cusIds: cusIds, query: sc}).then(resp => {
+            this.$message.success("确认成功！");
+            this.search(this.searchCondition);
+          }).finally(() => {
+            this.batchConfirmLoading = false;
+          });
+        });
 
       // 确认一口价时，检测到一口价有采购报价的一口价时（一口价中有采购编号）
       // 如果走检索条件判断 需要通过接口查询返回结果判断是否显示弹框
-      getCheckExistQuotation({ids:this.ids, cusIds: cusIds, query: sc}).then(res=>{
-        if(res.data){
-          this.confirmModelInfo.show = true;
-          let cusIdsList = [];
-          if(sc.cusIds && sc.cusIds.length > 0){
-            cusIdsList = sc.cusIds;
-          }
-          if(this.selected.length > 0){
-            this.selected.forEach((item)=>{
-              cusIdsList.push(item.cusId);
-            })
-          }
-          this.cusUserInfoById = [...new Set(cusIdsList)];
-        }else {
-          this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
-            confirmButtonText: "确定",
-            cancelButtonText: "取消",
-            type: "warning"
-          })
-            .then(() => {
-              this.batchConfirmLoading = true;
-              systemFixedPriceBatchConfirm({
-                ids:this.ids,
-                cusIds: this.cusUserInfoById,
-                query: sc
-              }).then(resp => {
-                this.$message.success("确认成功！");
-                this.search(this.searchCondition);
-              }).finally(() => {
-                this.batchConfirmLoading = false;
-              });
-            });
-        }
-      })
+      // getCheckExistQuotation({ids:this.ids, cusIds: cusIds, query: sc}).then(res=>{
+      //   if(res.data){
+      //     this.confirmModelInfo.show = true;
+      //     let cusIdsList = [];
+      //     if(sc.cusIds && sc.cusIds.length > 0){
+      //       cusIdsList = sc.cusIds;
+      //     }
+      //     if(this.selected.length > 0){
+      //       this.selected.forEach((item)=>{
+      //         cusIdsList.push(item.cusId);
+      //       })
+      //     }
+      //     this.cusUserInfoById = [...new Set(cusIdsList)];
+      //   }else {
+      //     this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
+      //       confirmButtonText: "确定",
+      //       cancelButtonText: "取消",
+      //       type: "warning"
+      //     })
+      //       .then(() => {
+      //         this.batchConfirmLoading = true;
+      //         systemFixedPriceBatchConfirm({
+      //           ids:this.ids,
+      //           cusIds: this.cusUserInfoById,
+      //           query: sc
+      //         }).then(resp => {
+      //           this.$message.success("确认成功！");
+      //           this.search(this.searchCondition);
+      //         }).finally(() => {
+      //           this.batchConfirmLoading = false;
+      //         });
+      //       });
+      //   }
+      // })
 
     },
     batchReCalc(){
@@ -2131,37 +2140,37 @@ export default {
 
     },
     // 一键确认判断包含采购报价时的弹框处理
-    handleConfirmByYKJ(){
-      let sc = this.$parent.$refs.searchComponent.searchParams;
-      this.searchCondition = sc;
-      let ts = this.$refs['table'].selection;
-      this.ids = [];
-      let cusIds = [];
-      ts.forEach(m => {
-        this.ids.push(m.id);
-        if (cusIds.indexOf(m.cusId) < 0) {
-          cusIds.push(m.cusId);
-        }
-      })
-      this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
-        type: "warning"
-      })
-        .then(() => {
-          this.batchConfirmLoading = true;
-          systemFixedPriceBatchConfirm({
-            ids:this.ids,
-            cancelConfirmed:this.confirmModelInfo.form.cancelConfirmed,
-            cusIds: cusIds,
-            query: sc}).then(resp => {
-            this.$message.success("确认成功！");
-            this.search(this.searchCondition);
-          }).finally(() => {
-            this.handleCancelByYKJ();
-          });
-        });
-    },
+    // handleConfirmByYKJ(){
+    //   let sc = this.$parent.$refs.searchComponent.searchParams;
+    //   this.searchCondition = sc;
+    //   let ts = this.$refs['table'].selection;
+    //   this.ids = [];
+    //   let cusIds = [];
+    //   ts.forEach(m => {
+    //     this.ids.push(m.id);
+    //     if (cusIds.indexOf(m.cusId) < 0) {
+    //       cusIds.push(m.cusId);
+    //     }
+    //   })
+    //   this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
+    //     confirmButtonText: "确定",
+    //     cancelButtonText: "取消",
+    //     type: "warning"
+    //   })
+    //     .then(() => {
+    //       this.batchConfirmLoading = true;
+    //       systemFixedPriceBatchConfirm({
+    //         ids:this.ids,
+    //         cancelConfirmed:this.confirmModelInfo.form.cancelConfirmed,
+    //         cusIds: cusIds,
+    //         query: sc}).then(resp => {
+    //         this.$message.success("确认成功！");
+    //         this.search(this.searchCondition);
+    //       }).finally(() => {
+    //         this.handleCancelByYKJ();
+    //       });
+    //     });
+    // },
     handleCancelByYKJ(){
       this.confirmModelInfo.show = false;
       this.confirmModelInfo.form.cancelConfirmed = false;
