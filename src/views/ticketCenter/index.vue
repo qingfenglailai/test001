@@ -6,7 +6,6 @@
       <el-tab-pane label="全部" name="0">
         <template slot="label">
           全部
-          <el-badge :value="countInfo.total" class="tab-badge" type="danger" v-if="countInfo.total > 0" />
         </template>
       </el-tab-pane>
       <el-tab-pane label="待我处理" name="1">
@@ -106,10 +105,10 @@
                  <el-input
                    v-if="searchForm.searchType === 'ticketCode'"
                    v-model="searchForm.ticketCode"
-                   placeholder="请输入工单ID"
+                   placeholder="输入工单ID,回车键批量检索"
                    clearable
                    size="small"
-                   @keyup.enter.native="handleSearch"
+                   @keyup.enter.native="handleMultSearch"
                    class="search-input"
                  />
                </div>
@@ -274,6 +273,11 @@
       </div>
     </div>
 
+    <MulSearchDialog
+      mulTitle="批量查询"
+      :show.sync="mulSearchDialogData.show"
+      @save="saveMulSearch"
+    ></MulSearchDialog>
     <!-- 创建工单弹框 -->
     <CreateTicketDialog
       v-model="showCreateDialog"
@@ -303,10 +307,13 @@ import {
   ticketList,
   closeTicket
 } from "@/api/ticketManage";
+import MulSearchDialog
+  from "@/views/billManage/billDetails/components/mulSearchDialog.vue";
 
 export default {
   name: 'TicketIndex',
   components: {
+    MulSearchDialog,
     CreateTicketDialog,
     BatchModel,
     transferModel,
@@ -314,11 +321,11 @@ export default {
   },
   data() {
     return {
+      mulSearchDialogData:{
+        show: false
+      },
       tableHeight: 100,
-      promptTypeOptions: [
-        {dictValue: '1', dictLabel: '即将到期'},
-        {dictValue: '2', dictLabel: '已逾期'},
-      ],// 提醒类型选项
+      promptTypeOptions: [],// 提醒类型选项
       userId: this.$store.state.user.userInfo.userId, // 当前用户id
       executorOptions: [], // 执行人选项
       pickerOptions: {
@@ -364,8 +371,8 @@ export default {
       // 搜索表单
       searchForm: {
         promptType: '',
-        queryType: '0',
-        ticketCode:'',
+        queryType: '1',
+        ticketCode: '',
         category: '',
         status: '',
         priority: '',
@@ -415,7 +422,11 @@ export default {
 
     }
   },
-
+  activated() {
+    this.$nextTick(()=>{
+      this.resetPageHeight();
+    })
+  },
   computed: {
     // 搜索类型标签
     searchTypeLabel() {
@@ -433,6 +444,10 @@ export default {
   },
   mounted() {
     const urlParams = this.$route.query;
+    if(urlParams.ticketCodeList){
+      this.searchForm.searchType = 'ticketCode';
+      this.searchForm.ticketCode = urlParams.ticketCodeList;
+    }
     if(urlParams.queryTy){
       this.searchForm.queryType = urlParams.queryTy;
     }
@@ -445,6 +460,15 @@ export default {
   },
 
   methods: {
+    // 回车多选
+    handleMultSearch(){
+      this.mulSearchDialogData.show = true;
+    },
+    saveMulSearch(data){
+      this.searchForm.ticketCode = data.replace(/[，\n]/g, ",");
+      this.handleSearch();
+      this.mulSearchDialogData.show = false;
+    },
     // 高度计算
     resetPageHeight() {
       let _this = this;
@@ -475,6 +499,10 @@ export default {
       let params = this.searchForm;
       params.current = this.pagination.current;
       params.size = this.pagination.size;
+      // 工单ID改为数组
+      if(params.ticketCode){
+        params.ticketCodeList = params.ticketCode.split(',');
+      }
       if(params.timeRange && params.timeRange.length > 0){
         params.startTimeBegin = params.timeRange[0];
         params.startTimeEnd = params.timeRange[1];
@@ -485,6 +513,7 @@ export default {
       ticketList(params).then(res=>{
         this.tableData = res.data.records;
         this.pagination.total = Number(res.data.total);
+        this.resetPageHeight();
       })
     },
 
@@ -829,6 +858,10 @@ export default {
       // 分类
       this.getDicts('ticket_type').then(res=> {
         this.categoryOptions = res.data || [];
+      })
+      // 提醒类型
+      this.getDicts('ticket_txlx').then(res=> {
+        this.promptTypeOptions = res.data || [];
       })
 
     }
