@@ -318,7 +318,7 @@
               v-model="content"
               type="textarea"
               :rows="3"
-              :readonly="!isEdit"
+              :readonly="!(ticketData.status !== 4)"
               placeholder="请输入评论内容..."
               maxlength="500"
               show-word-limit
@@ -328,7 +328,7 @@
 
             <div class="comment-actions">
               <el-upload
-                v-if="isEdit"
+                v-if="(ticketData.status !== 4)"
                 ref="upload"
                 :file-list="fileList"
                 :on-change="handleFileChange"
@@ -346,7 +346,7 @@
               <el-button
                 type="primary"
                 size="small"
-                :disabled="ticketData.status !== 4"
+                :disabled="!(ticketData.status !== 4)"
                 @click="handleSubmitComment"
                 :loading="commentLoading"
                 style="height: max-content"
@@ -514,7 +514,6 @@ export default {
       complateModalValue: false, // 完成
     }
   },
-
   created() {
     this.getDictData();
   },
@@ -542,7 +541,7 @@ export default {
         this.pageLoading = false;
         Object.assign(this.ticketData,res.data);
         this.fileList2 = res.data.attachmentList;
-        if(this.userId === res.data.reporterId && res.data.status !== 4){
+        if(this.userId === res.data.reporterId && res.data.status !== 4 && this.pageType !== 'detail'){
           this.isEdit = true;
         }
       })
