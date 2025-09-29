@@ -917,6 +917,22 @@
         >
       </span>
     </el-dialog>
+    <!-- 同步一口价提示窗 -->
+    <el-dialog
+      title="同步一口价提示"
+      :visible.sync="fixedPricedialogVisible"
+      width="30%"
+      :before-close="handleClose">
+      <div v-show="content">
+        {{content}}
+      </div>
+      <span slot="footer" class="dialog-footer">
+        <el-checkbox v-show="showCheck" style="color: #F56C6C;float: left;" v-model="doInvalidFixedPrice"> 先失效生效所有一口价</el-checkbox>
+        <el-button size="small" @click="handleClose">取 消</el-button>
+        <el-button size="small" type="primary" @click="confirmSnycPrice">同步一口价</el-button>
+      </span>
+    </el-dialog>
+
   </div>
 </template>
 
@@ -944,7 +960,9 @@ import {
   batchUpdate,
   updateSingle,
   outputFile,
-  outputForCusFile
+  outputForCusFile,
+  syncToFixedPriceCheckApi,
+  syncToFixedPriceApi
 } from "@/api/productLib/quotation"; // 报价接口
 
 import pdfMake from "pdfmake/build/pdfmake";
@@ -961,6 +979,7 @@ import modelPDFFile
 import {
   Form
 } from "element-ui";
+import { log } from "mathjs";
 
 export default {
   name: "Quotation",
@@ -1169,6 +1188,11 @@ export default {
         visible: false,
         data: null,
       }, // 确认一口价弹窗
+      fixedPricedialogVisible: false, // 一口价弹窗
+      doInvalidFixedPrice: false, // 是否先失效所有一口价
+      content: '', // 同步一口价提示内容
+      showCheck: false, // 是否显示同步一口价勾选框
+      syncConfirmParams: {}, // 同步一口价确认参数
     };
   },
   mounted() {
@@ -1891,8 +1915,29 @@ export default {
 
           break;
         case "9": //同步一口价
-          console.log('同步一口价');
-        
+        let syncparams = { ...this.queryParams };
+          for (const key in syncparams) {
+            if (syncparams[key] == "") {
+              delete syncparams[key];
+            }
+          }
+          let syncExcludeFields = ["current", "size", "queryType", "status"];
+          let syncResult = this.checkRequiredFields(syncparams, syncExcludeFields);
+          if (this.multipleSelection.length == 0 && !syncResult) {
+            this.$message.warning("请选择要同步的订单");
+            return;
+          } else {
+            const ids = [...new Set(this.multipleSelection.map(e => e.id))];
+            const syncparams1 = this.multipleSelection.length === 0 ? syncparams : { ids: ids };
+            syncToFixedPriceCheckApi(syncparams1).then(res => {
+              this.fixedPricedialogVisible = true;
+              this.content = res.data.content;
+              this.showCheck = res.data.showRadio;
+              this.syncConfirmParams = {...syncparams1};
+              
+            })
+          }
+
           break;
         default:
           return;
@@ -2847,6 +2892,23 @@ export default {
       this.$nextTick(()=>{
         this.$refs.mainTableRef.doLayout()
       })
+    },
+    // 同步一口价确认
+    confirmSnycPrice() {
+      const params = {
+        ...this.syncConfirmParams,
+        doInvalidFixedPrice:this.doInvalidFixedPrice
+      }
+      syncToFixedPriceApi(params).then(res => {
+        this.$message.success("同步一口价成功");
+        this.handleQuery();
+        this.handleClose();
+      })
+    },
+    // 取消
+    handleClose(){
+      this.fixedPricedialogVisible = false;
+      this.doInvalidFixedPrice = false;
     }
   }
 };
