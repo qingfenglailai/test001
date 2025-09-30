@@ -1217,12 +1217,27 @@ export default {
     // 表格行展开更多
     handleOpenRowItem(row, rowIndex){
       // 在rowindex的下面插入 row的subList 中的数据
+      this.quotationList.forEach((items,index)=>{
+        if(items.mainImgUrl){
+          // 判断当前地址是否有?,去除?及后面的内容,只保留主体
+          let mainImgUrl = items.mainImgUrl.split('?')[0];
+          items.mainImgUrl = mainImgUrl;
+        }
+      })
+
       this.quotationList.splice(rowIndex + 1, 0, ...row.subList);
       this.pictureMergingCells();
        row.isExpend = true;
     },
     // 收起更多
     handleCloseRowItem(row, rowIndex){
+      this.quotationList.forEach((items,index)=>{
+        if(items.mainImgUrl){
+          // 判断当前地址是否有?,去除?及后面的内容,只保留主体
+          let mainImgUrl = items.mainImgUrl.split('?')[0];
+          items.mainImgUrl = mainImgUrl;
+        }
+      })
       this.quotationList.splice(rowIndex + 1, row.subList.length);
       this.pictureMergingCells();
       delete  row.isExpend;
@@ -1390,6 +1405,7 @@ export default {
           }
         }
       }
+
       // ?x-oss-process=image/resize,不得>= 200w和h, 当域名为https://cdn.shopify.com/ 宽高配置用width&height
       const proxyList = ["cdn.shopify.com"];
       products.forEach((e, i) => {
