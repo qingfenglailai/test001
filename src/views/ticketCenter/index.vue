@@ -386,7 +386,7 @@ export default {
 
       // 状态标签,includes: 指定哪些状态可以展示点击
       statusTags: [
-        { label: '新建工单', value: 'new', type: 'info', haspermi: ['ticket:list:add'], includes: ['0','1','2','3']},
+        { label: '新建工单', value: 'new', type: 'primary', haspermi: ['ticket:list:add'], includes: ['0','1','2','3']},
         { label: '批量重开', value: 'batch', type: 'warning', haspermi: ['ticket:list:batch'], includes: ['0','1','2','3'] },
         { label: '批量转派', value: 'transfer', type: 'primary', haspermi: ['ticket:list:transfer'], includes: ['0','1','2','3'] },
         { label: '批量关闭', value: 'close', type: 'success', haspermi: ['ticket:list:close'],includes: ['2'] },
