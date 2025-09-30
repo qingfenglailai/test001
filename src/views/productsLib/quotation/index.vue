@@ -332,6 +332,7 @@
       :height="tableHeight"
       highlight-selection-row
       border
+     :key="tableKeys"
       ref="mainTableRef"
       class="mainTable"
       :span-method="params => arraySpanMethod(params, quotationList)"
@@ -348,14 +349,18 @@
         align="center"
         prop="quotationNo"
         fixed="left"
-        width="140"
+        width="180"
         show-overflow-tooltip
-        :key="columns[0].key" v-if="columns[0].visible"
       >
         <template slot-scope="scope">
           <p class="text-overflow">{{ scope.row.quotationNo }}</p>
           <!-- <p>{{ scope.row.status === 0 ? "待报价" :(scope.row.status === 1 ? "待确认" : "已报价")  }} </p> -->
           <p>{{ statusMap[scope.row.status] }}</p>
+          <p v-if="scope.row.subList && scope.row.subList.length > 0 && !scope.row.isExpend" style="color: #409eff; cursor: pointer;" @click="handleOpenRowItem(scope.row, scope.$index)">
+            展开更多({{ scope.row.subList.length }})</p>
+          <p v-if="scope.row.isExpend" style="color: #409eff; cursor: pointer;"
+             @click="handleCloseRowItem(scope.row, scope.$index)"
+          >收起</p>
         </template>
       </el-table-column>
       <el-table-column
@@ -844,6 +849,7 @@
       :title="drawerTitle"
       :visible.sync="drawer"
       size="60%"
+      class="drawbox"
       >
       <cudQuotation ref="cudQuotation" :detailObj="detailObj"
                     @closeDialog="closeDialog"
@@ -982,6 +988,7 @@ export default {
   props: {},
   data() {
     return {
+      tableKeys: 0,
       drawerTitle: '报价单详情', // 报价单修改编辑详情标题
       drawer: false, // 报价单修改编辑详情
       detailObj: null, // 报价单修改编辑详情 参数
@@ -1122,7 +1129,7 @@ export default {
       ],
       locationTypeOptions:[],// location 海外仓/国内仓
       columns:[
-        { key: 0, label: `报价编号`, visible: true },
+        { key: 0, label: `报价单编号`, visible: true },
         { key: 1, label: `Location`, visible: true },
         { key: 2, label: `款式`, visible: true },
         { key: 3, label: `客户`, visible: true },
@@ -1200,7 +1207,6 @@ export default {
           this.resetPageHeight();
         })
       }
-
     }
 
   },
@@ -1208,6 +1214,19 @@ export default {
     this.handleQuery();
   },
   methods: {
+    // 表格行展开更多
+    handleOpenRowItem(row, rowIndex){
+      // 在rowindex的下面插入 row的subList 中的数据
+      this.quotationList.splice(rowIndex + 1, 0, ...row.subList);
+      this.pictureMergingCells();
+       row.isExpend = true;
+    },
+    // 收起更多
+    handleCloseRowItem(row, rowIndex){
+      this.quotationList.splice(rowIndex + 1, row.subList.length);
+      this.pictureMergingCells();
+      delete  row.isExpend;
+    },
     closeDialog(){
       this.drawer = false;
     },
@@ -2838,6 +2857,14 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.drawbox{
+  ::v-deep .el-drawer__header{
+    background: #1890FF;
+    color: #FFFFFF;
+    margin-bottom: 10px;
+    padding-bottom: 20px;
+  }
+}
 .el-dropdown-link {
   cursor: pointer;
   font-size: 14px;
