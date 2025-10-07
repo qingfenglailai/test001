@@ -386,15 +386,17 @@
 
     <ChangeFeeBatchDlg :show.sync="batchUpdateShow" :idList="ids" :searchCondition="searchCondition" @save="search"></ChangeFeeBatchDlg>
     <ImportExcelDlg :show.sync="importExcelShow" :customerList="customerList" @save="search" v-on:importRefreshSearch="importRefreshSearch"></ImportExcelDlg>
-    <el-dialog title="当前所有国家利润" :visible.sync="tagDialogVisible" width="350px;">
-        <div>
+    <el-dialog title="客户各国平均利润率" :visible.sync="tagDialogVisible" width="350px;">
+        <!-- <div style="margin-bottom: 50px;">
           <table class="detail-table">
           <tr>
             <th width="100">系统建议</th>
+            <th width="90">Location</th>
             <th width="180">客户平均利润率</th>
           </tr>
           <tr>
             <td>{{ cusProfit.profitSystem }}</td>
+            <td>{{ cusProfit.location == 'US'? '海外仓' : '直发' }}</td>
             <td>
               <el-radio-group v-model="cusProfit.modifyFlg">
                 <el-radio :label="0">系统建议</el-radio>
@@ -406,28 +408,53 @@
             </td>
           </tr>
         </table>
-        </div>
-        <div style="max-height: 400px;overflow-y: scroll;">
+        </div> -->
+        <div style="max-height: 420px;overflow-y: scroll;">
           <table class="detail-table">
           <tr>
             <th width="100">国家</th>
-            <th width="70">系统建议</th>
+            <th width="50">Location</th>
+            <th width="100">系统建议</th>
             <th width="180">各国平均</th>
           </tr>
           <tr v-for="(item, i) in countryProfitList" :key="i">
-            <td>{{ item.countryCode }}-{{ item.countryCn }}</td>
+            <td v-if="item.countryCode == 'ALL'">综合</td>
+            <td v-else>{{ item.countryCode }}-{{ item.countryCn }}</td>
+            <td>{{ item.location == 'US'? '海外仓' : '直发' }}</td>
             <td>{{ item.profitSystem }}</td>
             <td>
-              <el-radio-group v-model="item.modifyFlg">
+              <!-- <el-radio-group v-model="item.modifyFlg">
                 <el-radio :label="0">系统建议</el-radio>
                 <el-radio :label="1">自定义</el-radio>
               </el-radio-group>
               <el-input :disabled="item.modifyFlg == 0" v-model="item.profitCus" size="mini" style="width: 120px;text-align: center!important;margin:0 8px 0 10px;"
                   type="number" clearable></el-input>
+              <el-button type="primary" size="mini" @click="updateCountryProfit(item)">保存</el-button> -->
+
+           
+              <!-- <el-checkbox 
+                :value="item.modifyFlg === 1" 
+                @input="val => handleModifyFlgChange(item, val)">
+                自定义
+              </el-checkbox> -->
+              <el-checkbox 
+                :value="item.modifyFlg === 1" 
+                @input="val => item.modifyFlg = val ? 1 : 0">
+                自定义
+              </el-checkbox>
+              <el-input 
+                :disabled="item.modifyFlg !== 1" 
+                v-model="item.profitCus" 
+                size="mini" 
+                style="width: 120px;text-align: center!important;margin:0 8px 0 10px;" 
+                type="number" 
+                clearable>
+              </el-input>
               <el-button type="primary" size="mini" @click="updateCountryProfit(item)">保存</el-button>
+
             </td>
           </tr>
-        </table>
+        </table> 
         </div>
     </el-dialog>
     <!-- 确认一口价时，检测到一口价有采购报价的一口价时（一口价中有采购编号）-->
@@ -676,18 +703,18 @@ export default {
               // this.batchUpdateTplLoading = false;
             });
     },
-    updateCusProfitSet(){
-      saveCustomerProfit(this.cusProfit).then(resp => {
-        this.$message.success("更新成功！");
-        this.search();
-      }).finally(() => {
-        // this.batchUpdateTplLoading = false;
-      });
-    },
+    // updateCusProfitSet(){
+    //   saveCustomerProfit(this.cusProfit).then(resp => {
+    //     this.$message.success("更新成功！");
+    //     this.search();
+    //   }).finally(() => {
+    //     // this.batchUpdateTplLoading = false;
+    //   });
+    // },
     showProfit(cusId){
-      getCustomerProfit(cusId).then(response0 => {
-        this.cusProfit = response0.data;
-      });
+      // getCustomerProfit(cusId).then(response0 => {
+      //   this.cusProfit = response0.data;
+      // });
       systemCustomerCountryProfitList(cusId).then(response => {
         this.countryProfitList = response.data;
         this.tagDialogVisible = true;
@@ -2212,6 +2239,13 @@ export default {
     excelOutPdf(){
       this.confirmModelInfoPDF.visible = true;
     },
+    // 取消自定义自动保存
+    // handleModifyFlgChange(item, val){
+    //   item.modifyFlg = val ? 1 : 0;
+    //   if (!val) {
+    //     this.updateCountryProfit(item);
+    //   }
+    // }
   }
 };
 </script>
