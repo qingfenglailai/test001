@@ -273,7 +273,7 @@
           size="mini"
           v-hasPermi="['quotation:manage:tobs']"
           @click="handleButtonByType('5')"
-          >BS确认</el-button
+          >提交BS确认</el-button
         >
         <el-button
           type="primary"
@@ -282,6 +282,15 @@
           v-hasPermi="['quotation:manage:batmod']"
           @click="handleButtonByType('6')"
           >批量修改</el-button
+        >
+        <el-button
+          type="primary"
+          plain
+          size="mini"
+          v-show="queryParams.status == '2'"
+          v-hasPermi="['quotation:manage:syncPrice']"
+          @click="handleButtonByType('9')"
+          >同步一口价</el-button
         >
 <!--        <el-button-->
 <!--          type="primary"-->
@@ -914,6 +923,22 @@
         >
       </span>
     </el-dialog>
+    <!-- 同步一口价提示窗 -->
+    <el-dialog
+      title="同步一口价提示"
+      :visible.sync="fixedPricedialogVisible"
+      width="30%"
+      :before-close="handleClose">
+      <div v-show="content">
+        {{content}}
+      </div>
+      <span slot="footer" class="dialog-footer">
+        <el-checkbox v-show="showCheck" style="color: #F56C6C;float: left;" v-model="doInvalidFixedPrice"> 先失效生效所有一口价</el-checkbox>
+        <el-button size="small" @click="handleClose">取 消</el-button>
+        <el-button size="small" type="primary" @click="confirmSnycPrice">同步一口价</el-button>
+      </span>
+    </el-dialog>
+
   </div>
 </template>
 
@@ -941,7 +966,9 @@ import {
   batchUpdate,
   updateSingle,
   outputFile,
-  outputForCusFile
+  outputForCusFile,
+  syncToFixedPriceCheckApi,
+  syncToFixedPriceApi
 } from "@/api/productLib/quotation"; // 报价接口
 
 import pdfMake from "pdfmake/build/pdfmake";
@@ -958,6 +985,7 @@ import modelPDFFile
 import {
   Form
 } from "element-ui";
+import { log } from "mathjs";
 
 export default {
   name: "Quotation",
@@ -994,16 +1022,18 @@ export default {
       detailObj: null, // 报价单修改编辑详情 参数
       statusMap: {
         0: "待报价",
-        1: "待BS确认",
-        2: "已报价"
+        1: "已报价",
+        2: "待BS确认",
+        3: "已生效"
       },
       popoverContent: "", // 鼠标悬停采购备注显示的内容
       loading: false,
-      // activeName: "2", //报价单tabs选中状态
+      // activeName: "1", //报价单tabs选中状态
       tabsMenus: [
-        { label: "已报价", name: "2" },
         { label: "待报价", name: "0" },
-        { label: "待BS确认", name: "1" },
+        { label: "已报价", name: "1" },
+        { label: "待BS确认", name: "2" },
+        { label: "已生效", name: "3" },
         { label: "全部", name: "10" }
       ], // 报价单tabs列表
       tableHeight: 100,
@@ -1021,8 +1051,8 @@ export default {
         productCate: "", // 商品种类
         productAttr: "", // 产品属性
         shippingChannel: "", // 发货方式
+        status: "0", // 状态
         image: null,
-        status: "2" // 状态
       },
       pageSizes: [20, 30, 50],
       total: 0,
@@ -1165,6 +1195,11 @@ export default {
         visible: false,
         data: null,
       }, // 确认一口价弹窗
+      fixedPricedialogVisible: false, // 一口价弹窗
+      doInvalidFixedPrice: false, // 是否先失效所有一口价
+      content: '', // 同步一口价提示内容
+      showCheck: false, // 是否显示同步一口价勾选框
+      syncConfirmParams: {}, // 同步一口价确认参数
     };
   },
   mounted() {
@@ -1832,7 +1867,7 @@ export default {
             this.$message.warning("请选择要推送BS的订单");
             return;
           } else {
-            this.$confirm("确定要将所选择的推送BS确认吗？", "提示", {
+            this.$confirm("确认将所选报价提交给BS？提交后状态变更为【待BS确认】，不会同步到一口价!", "提示", {
               confirmButtonText: "确定",
               cancelButtonText: "取消",
               type: "warning"
@@ -1841,7 +1876,7 @@ export default {
               const bsConfirmParams =
                 this.multipleSelection.length === 0 ? params : { ids: ids };
               bsConfirm(bsConfirmParams).then(res => {
-                this.$message.success("推送成功!");
+                this.$message.success("提交成功!");
                 this.handleQuery();
               });
             });
@@ -1912,6 +1947,31 @@ export default {
                 message: "已取消操作"
               });
             });
+
+          break;
+        case "9": //同步一口价
+        let syncparams = { ...this.queryParams };
+          for (const key in syncparams) {
+            if (syncparams[key] == "") {
+              delete syncparams[key];
+            }
+          }
+          let syncExcludeFields = ["current", "size", "queryType", "status"];
+          let syncResult = this.checkRequiredFields(syncparams, syncExcludeFields);
+          if (this.multipleSelection.length == 0 && !syncResult) {
+            this.$message.warning("请选择要同步的订单");
+            return;
+          } else {
+            const ids = [...new Set(this.multipleSelection.map(e => e.id))];
+            const syncparams1 = this.multipleSelection.length === 0 ? syncparams : { ids: ids };
+            syncToFixedPriceCheckApi(syncparams1).then(res => {
+              this.fixedPricedialogVisible = true;
+              this.content = res.data.content;
+              this.showCheck = res.data.showRadio;
+              this.syncConfirmParams = {...syncparams1};
+              
+            })
+          }
 
           break;
         default:
@@ -2867,6 +2927,23 @@ export default {
       this.$nextTick(()=>{
         this.$refs.mainTableRef.doLayout()
       })
+    },
+    // 同步一口价确认
+    confirmSnycPrice() {
+      const params = {
+        ...this.syncConfirmParams,
+        doInvalidFixedPrice:this.doInvalidFixedPrice
+      }
+      syncToFixedPriceApi(params).then(res => {
+        this.$message.success("同步一口价成功");
+        this.handleQuery();
+        this.handleClose();
+      })
+    },
+    // 取消
+    handleClose(){
+      this.fixedPricedialogVisible = false;
+      this.doInvalidFixedPrice = false;
     }
   }
 };

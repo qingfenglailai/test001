@@ -134,6 +134,9 @@
           <template slot="append">小时（h）</template>
         </el-input>
       </el-form-item>
+      <!-- <el-form-item label="更新为最新运费模板" label-width="140px">
+        <el-checkbox v-model="formData.isUpdateShippingTpl">是</el-checkbox>
+      </el-form-item> -->
     </el-form>
     <div slot="footer">
       <el-button type="default" size="mini" @click="handleClose"
@@ -184,6 +187,7 @@ export default {
         shippingTimeliness: "", // 发货时效
         stepCost: "", // 续件费
         operateCost:"", // 操作费
+        isUpdateShippingTpl: false // 是否更新为最新运费模板
       },
       rules: {},
       packingMethodOption: [], // 打包方式option
