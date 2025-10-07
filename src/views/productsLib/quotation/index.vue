@@ -982,10 +982,6 @@ import {
 } from "@/api/productLib/testindex";
 import modelPDFFile
   from "@/views/billManage/fixedPrice/components/modelPDFFile.vue";
-import {
-  Form
-} from "element-ui";
-import { log } from "mathjs";
 
 export default {
   name: "Quotation",
@@ -1969,7 +1965,7 @@ export default {
               this.content = res.data.content;
               this.showCheck = res.data.showRadio;
               this.syncConfirmParams = {...syncparams1};
-              
+
             })
           }
 
