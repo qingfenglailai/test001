@@ -4,8 +4,27 @@ export default {
   data(){
     return {
       Host: process.env.VUE_APP_MEMBER_SYSTEM_URL,
+      // Host: 'http://192.168.171.126:1026',
       isPrantForm: true
     }
+  },
+  methods:{
+    handleMessage(event){
+      // if (event.origin !== 'http://192.168.171.126:1026') return;
+      const { type, data } = event.data;
+      if (type === 'navigate') {
+        this.$router.push({
+          path: data.path,
+          query: data.query || {},
+        });
+      }
+    }
+  },
+  mounted() {
+    window.addEventListener('message', this.handleMessage);
+  },
+  beforeDestroy() {
+    window.removeEventListener('message', this.handleMessage);
   },
 };
 </script>
