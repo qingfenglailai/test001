@@ -420,7 +420,7 @@
           <tr v-for="(item, i) in countryProfitList" :key="i">
             <td v-if="item.countryCode == 'ALL'">综合</td>
             <td v-else>{{ item.countryCode }}-{{ item.countryCn }}</td>
-            <td>{{ item.location == 'US'? '海外仓' : '直发' }}</td>
+            <td>{{ item.location == 'US'? '海外仓' : '国内直发' }}</td>
             <td>{{ item.profitSystem }}</td>
             <td>
               <!-- <el-radio-group v-model="item.modifyFlg">

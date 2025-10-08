@@ -850,7 +850,7 @@
                   :show-overflow-tooltip="true"
                 >
                 <template slot-scope="scope">
-                  {{scope.row.location == "CN" ? '直发': '海外仓' }}
+                  {{scope.row.location == "CN" ? '国内直发': '海外仓' }}
                 </template>
                 </el-table-column>
                 <el-table-column
