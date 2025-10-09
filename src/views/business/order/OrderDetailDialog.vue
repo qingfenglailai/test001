@@ -11,7 +11,7 @@
                 <p> 单号：{{detailform.orderNo}} </p>
             </div>
             <div v-loading='loading' class="detailCon">
-                <el-form ref="form" :model="detailform" label-width="90px">
+                <el-form ref="detailformRef" :model="detailform" label-width="90px" :rules="addressRules">
                     <div class="part1">
                         <span class="wenzi">基本信息</span>
                             <el-row>
@@ -139,63 +139,103 @@
                             </el-row>
                         <!-- </el-form> -->
                     </div>
-                    <div class="part1">
+                    <div class="part1 addressDiv">
                         <span class="wenzi">收件地址</span>
                             <el-row>
                                 <el-col :span="8">
-                                    <el-form-item label="收件人:">
-                                        <span>{{detailform.receiver}}</span>
+                                    <el-form-item label="收件人:" prop="receiver">
+                                        <el-input maxlength="50" v-if="showEdit" clearable style="width: 240px;" size="mini" v-model="detailform.receiver"></el-input>
+                                        <span v-else>{{detailform.receiver}}</span>
+                                        
                                     </el-form-item>
                                 </el-col>
                                 <el-col :span="8">
-                                    <el-form-item label="手机/电话:" >
-                                        <span>{{detailform.phone}}</span>
+                                    <el-form-item label="手机/电话:" prop="phone">
+                                        <el-input maxlength="50" v-if="showEdit" clearable style="width: 240px;"  size="mini" v-model="detailform.phone"></el-input>
+                                        <span v-else>{{detailform.phone}}</span>
                                     </el-form-item>
                                 </el-col>
                                 <el-col :span="8">
-                                    <el-form-item label="收件人邮箱:">
-                                        <span>{{detailform.email}}</span>
-                                    </el-form-item>
-                                </el-col>
-                            </el-row>
-                            <el-row>
-                                <el-col :span="8">
-                                    <el-form-item label="国家:">
-                                        <span>{{detailform.country}}({{detailform.countryCode}})</span>
-                                    </el-form-item>
-                                </el-col>
-                                <el-col :span="8">
-                                    <el-form-item label="省/州:">
-                                        <span>{{detailform.province}}</span>
-                                    </el-form-item>
-                                </el-col>
-                                <el-col :span="8">
-                                    <el-form-item label="城市:">
-                                        <span>{{detailform.city}}</span>
+                                    <el-form-item label="收件人邮箱:" prop="email">
+                                        <el-input maxlength="200" v-if="showEdit"  clearable style="width: 240px;" size="mini" v-model="detailform.email"></el-input>
+                                        <span v-else>{{detailform.email}}</span>
                                     </el-form-item>
                                 </el-col>
                             </el-row>
                             <el-row>
                                 <el-col :span="8">
-                                    <el-form-item label="邮编:">
-                                        <span>{{detailform.zipCode}}</span>
+                                    <el-form-item label="国家:" prop="countryCode">
+                                        <el-select
+                                            v-if="showEdit"
+                                            v-model="detailform.countryCode"
+                                            placeholder="请选择国家"
+                                            size="small"
+                                            :filter-method="countryDataFilter"
+                                            clearable
+                                            filterable
+                                            >
+                                            <el-option
+                                                v-for="item in bindCountryList"
+                                                :key="item.countryCode"
+                                                :label="'['+ item.countryNameEn +']' + '(' + item.countryCode + ')'"
+                                                :value="item.countryCode"
+                                            >
+                                                <span style="float: right; color: #8492a6; font-size: 13px">{{
+                                                item.countryNameCN
+                                                }}</span>
+                                                <span style="float: left">{{ item.countryCode }}</span>
+                                            </el-option>
+                                        </el-select>
+                                        <span v-else>{{detailform.country}}({{detailform.countryCode}})</span>
                                     </el-form-item>
                                 </el-col>
                                 <el-col :span="8">
-                                    <el-form-item label="地址:">
-                                        <span>{{detailform.address1}}</span>
+                                    <el-form-item label="省/州:" prop="province">
+                                        <el-input maxlength="50" v-if="showEdit" clearable style="width: 240px;" size="mini" v-model="detailform.province"></el-input>
+                                        <span v-else>{{detailform.province}}</span>
                                     </el-form-item>
                                 </el-col>
                                 <el-col :span="8">
-                                    <el-form-item label="门牌号:">
-                                        <span>{{detailform.address2}}</span>
+                                    <el-form-item label="城市:" prop="city">
+                                        <el-input  maxlength="50" v-if="showEdit" clearable style="width: 240px;" size="mini" v-model="detailform.city"></el-input>
+                                        <span v-else>{{detailform.city}}</span>
+                                    </el-form-item>
+                                </el-col>
+                            </el-row>
+                            <el-row>
+                                <el-col :span="8">
+                                    <el-form-item label="邮编:" prop="zipCode">
+                                        <el-input maxlength="20" v-if="showEdit" clearable style="width: 240px;" size="mini" v-model="detailform.zipCode"></el-input>
+                                        <span v-else>{{detailform.zipCode}}</span>
+                                    </el-form-item>
+                                </el-col>
+                                <el-col :span="8">
+                                    <el-form-item label="地址:" prop="address1">
+                                        <el-input maxlength="50" v-if="showEdit" clearable style="width: 240px;" size="mini" v-model="detailform.address1"></el-input>
+                                        <span v-else>{{detailform.address1}}</span>
+                                    </el-form-item>
+                                </el-col>
+                                <el-col :span="8">
+                                    <el-form-item label="门牌号:" prop="address2">
+                                        <el-input maxlength="200" v-if="showEdit" clearable style="width: 240px;" size="mini" v-model="detailform.address2"></el-input>
+                                        <span v-else>{{detailform.address2}}</span>
                                     </el-form-item>
                                 </el-col>
                             </el-row>
                             <el-row>
                                 <el-col :span="24">
-                                    <el-form-item label="说明:">
-                                        <span>{{detailform.remark}}</span>
+                                    <el-form-item label="说明:" prop="remark">
+                                        <el-input  maxlength="400" show-word-limit type="textarea" v-if="showEdit" clearable style="width: 610px;"size="mini" v-model="detailform.remark"></el-input>
+                                        <span v-else>{{detailform.remark}}</span>
+                                    </el-form-item>
+                                </el-col>
+                            </el-row>
+                            <el-row v-show="detailform.status == 'TO_BE_SUBMITTED'">
+                                <el-col :span="24">
+                                    <el-form-item style="margin-bottom: -6px;float: right;">
+                                        <el-button v-show="!showEdit" type="primary" size="mini" @click="editInfo">编辑</el-button>
+                                        <el-button v-show="showEdit" type="primary" size="mini" @click="cancelInfo">取消</el-button>
+                                        <el-button v-show="showEdit" type="primary" size="mini" @click="saveInfo('detailformRef')">保存</el-button>
                                     </el-form-item>
                                 </el-col>
                             </el-row>
@@ -257,8 +297,8 @@
 </template>
 
 <script>
-import { detail } from "@/api/business/order";
-
+import { detail,updateAdressApi } from "@/api/business/order";
+import { listCountry } from "@/api/product/country";
 export default {
     name: "OrderDetailDialog",
     props:['orderDetailDialogVisible','detailType','pid'],
@@ -269,7 +309,50 @@ export default {
             detailform: {
                 
             },
-            tableDataDetail: []
+            detailformCopy: {
+                
+            },
+            tableDataDetail: [],
+            countryList: [],
+            bindCountryList: [],
+            showEdit: false,
+            addressRules: {
+                receiver: [
+                    { required: true, message: '请输入收件人姓名', trigger: 'blur' },
+                    { min: 1, max: 50, message: '长度不超过50个字符', trigger: 'blur' }
+                ],
+                phone: [
+                    { required: true, message: '请输入手机/电话', trigger: 'blur' },
+                    { min: 1, max: 50, message: '长度不超过50个字符', trigger: 'blur' }
+                ],
+                email: [
+                    { min: 1, max: 200, message: '长度不超过200个字符', trigger: 'blur' }
+                ],
+                countryCode: [
+                    { required: true, message: '请输入国家', trigger: 'change' },
+                ],
+                province: [
+                    { min: 1, max: 50, message: '长度不超过50个字符', trigger: 'blur' },
+                ],
+                city: [
+                    { min: 1, max: 50, message: '长度不超过50个字符', trigger: 'blur' },
+                ],
+                zipCode: [
+                    { min: 1, max: 20, message: '长度不超过20个字符', trigger: 'blur' },
+                ],
+                address1: [
+                    { required: true, message: '请输入地址', trigger: 'blur' },
+                    { min: 1, max: 50, message: '长度不超过50个字符', trigger: 'blur' }
+                ],
+                address2: [
+                    { min: 1, max: 200, message: '长度不超过200个字符', trigger: 'blur' }
+                ],
+                remark: [
+                    { min: 1, max: 400, message: '长度不超过400个字符', trigger: 'blur' }
+                ],
+
+
+            }
         }
     },
     filters: {
@@ -297,16 +380,60 @@ export default {
         init(){
             detail(this.pid).then(dt=>{
                 this.detailform = dt.data.data
+                this.detailformCopy = JSON.parse(JSON.stringify(dt.data.data))
                 this.tableDataDetail = dt.data.items
-                this.loading = false
+                this.loading = false;
             })
+        },
+        // 收件地址 
+        // 编辑
+        editInfo(){
+            this.showEdit = true;
+        },
+        // 取消
+        cancelInfo(){
+            this.detailform = {...this.detailformCopy}
+        },
+        // 保存
+        saveInfo(formName){
+            this.$refs[formName].validate((valid) => {
+                if (valid) {
+                    updateAdressApi(this.detailform).then(dt=>{
+                        this.$message.success('保存成功!')
+                        this.showEdit = false;
+                    })
+                } else {
+                    return false;
+                }
+            });
         },
         handleClose(){
             this.$emit('closeDialog')
+            this.showEdit = false;
         },
         sureDialog() {
 
         },
+        countryDataFilter(val) {
+            this.value = val;
+            if (val) {
+                this.bindCountryList = this.countryList.filter(item => {
+                if (
+                    item.countryNameCN.indexOf(val) > -1 ||
+                    item.countryCode.toUpperCase().indexOf(val.toUpperCase()) > -1
+                ) {
+                    return true;
+                }
+                });
+            } else {
+                this.bindCountryList = this.countryList;
+            }
+        },
+        async getCountry() {
+            const resp = await listCountry();
+            this.countryList = resp.data;
+            this.bindCountryList = resp.data;
+            },
 
     },
     directives: {
@@ -323,14 +450,14 @@ export default {
         }
     },
     created() {
-        
+        this.getCountry();
     },
     mounted() {
     },
 }
 </script>
 
-<style rel="stylesheet/scss" lang="scss">
+<style rel="stylesheet/scss" lang="scss" scoped>
 //   .detailCon /deep/.el-form-item{
 //       margin-bottom: 0;
 //   }
@@ -352,4 +479,14 @@ export default {
     padding: 0 10px;
     font-size: 18px;
   }
+
+  ::v-deep.el-loading_mask {
+    top: -20px!important;
+}
+.addressDiv ::v-deep.el-form-item__content span{
+    line-height: 20px!important;
+    display: inline-block;
+    vertical-align: text-top!important;
+    
+}
 </style>
