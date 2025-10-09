@@ -933,7 +933,7 @@
         {{content}}
       </div>
       <span slot="footer" class="dialog-footer">
-        <el-checkbox v-show="showCheck" style="color: #F56C6C;float: left;" v-model="doInvalidFixedPrice"> 先失效生效所有一口价</el-checkbox>
+        <el-checkbox v-show="showCheck" style="color: #F56C6C;float: left;" v-model="doInvalidFixedPrice"> 先失效所有一口价</el-checkbox>
         <el-button size="small" @click="handleClose">取 消</el-button>
         <el-button size="small" type="primary" @click="confirmSnycPrice">同步一口价</el-button>
       </span>
