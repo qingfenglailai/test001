@@ -1366,7 +1366,7 @@ export default {
           this.formData.bjyf = res.data.countryShippingFees;
           this.filled = res.data.filled;
           this.plateSkus = res.data.plateSkus || [];
-          res.data.cusCurrency && (this.formData.currency = res.data.cusCurrency); // 客户默认币种
+          // res.data.cusCurrency && (this.formData.currency = res.data.cusCurrency); // 客户默认币种
           res.data.cusExchangeRate && (this.formData.exchangeRate = res.data.cusExchangeRate); // 客户初始汇率
           res.data.cusLatsStyleCode && (this.formData.latsStyleCode = res.data.cusLatsStyleCode)
           // this.formData.exchangeRMBRate = res.data.exchangeRMBRate; // RMB 对其他币种汇率
