@@ -16,7 +16,7 @@
               "
             >
               <span class="el-dropdown-link">
-                {{ labelObj.supplierType
+                {{ labelObj.queryType
                 }}<i class="el-icon-arrow-down el-icon--right"></i>
               </span>
               <el-dropdown-menu slot="dropdown">
@@ -50,7 +50,8 @@
             size="small" 
             filterable
             multiple
-            collapse-tags>
+            collapse-tags
+            @change="handleQuery">
           <el-option
             v-for="(item, index) in integrityLeveloptions"
             :key="index"
@@ -61,7 +62,7 @@
         </el-select>
       </el-form-item>
       <el-form-item label="最近采购时间" label-width="130px" prop="">
-            <div class="display-flex" style="margin-left: 3px;">
+          <div class="display-flex" style="margin-left: 3px;">
             <el-date-picker
                 style="width: 220px;"
                 v-model="queryParams.lastBuyAtFrom" 
@@ -77,27 +78,28 @@
                 size="small" placeholder="结束时间"
                 value-format="yyyy-MM-dd"
                 type="date"
+                :picker-options="endPickerOptions"
                 @change="handleQuery"
             ></el-date-picker>
-            </div>
-        </el-form-item>
-        <el-form-item>
-            <el-button type="primary" size="mini" @click="handleQuery">查询</el-button>
-            <el-button  size="mini" @click="resetQuery">重置</el-button>
-        </el-form-item>
+          </div>
+      </el-form-item>
+      <el-form-item>
+          <el-button type="primary" size="mini" @click="handleQuery">查询</el-button>
+          <el-button  size="mini" @click="resetQuery">重置</el-button>
+      </el-form-item>
     </el-form>
     <!-- 功能按钮 -->
      <div style="margin: 10px;">
       <el-button size="mini" type="primary" plain @click="addSupplier">添加供应商</el-button>
-      <el-button size="mini" type="primary" plain>认证</el-button>
-      <el-button size="mini" type="primary" plain>导出</el-button>
+      <el-button size="mini" type="primary" plain @click="authSuppliers">认证</el-button>
+      <el-button size="mini" type="primary" plain @click="exportSupplier">导出</el-button>
      </div>
      <!-- 切换 -->
      <div>
-      <el-tabs v-model="activeName" @tab-click="handleClick">
-          <el-tab-pane label="待认证" name="1"></el-tab-pane>
-          <el-tab-pane label="认证通过" name="2"> </el-tab-pane>
-          <el-tab-pane label="认证未通过" name="3"></el-tab-pane>
+      <el-tabs v-model="queryParams.status" @tab-click="handleClick">
+          <el-tab-pane label="待认证" name="0"></el-tab-pane>
+          <el-tab-pane label="认证通过" name="1"> </el-tab-pane>
+          <el-tab-pane label="认证未通过" name="2"></el-tab-pane>
           <el-tab-pane label="全部" name="10"></el-tab-pane>
         </el-tabs>
      </div>
@@ -110,6 +112,7 @@
             v-loading="loading"
             :height="tableHeight"
             class="tableClass"
+            @selection-change="handleSelectionChange"
           >
             <el-table-column
               type="selection"
@@ -176,7 +179,7 @@
               prop=""
               label="最近购买"
               align="center"
-              width="180"
+              width="160"
               show-overflow-tooltip
             >
               <template slot-scope="scope">
@@ -193,10 +196,10 @@
               >
                 <template slot-scope="scope">
                   <el-tag
-                    :type="scope.row.status === '0' ? 'warning' : scope.row.status === '1' ? 'success' : 'danger'"
+                    :type="scope.row.status === 0 ? 'warning' : scope.row.status === 1 ? 'success' : 'danger'"
                     
                   >
-                    {{ scope.row.status == '0' ? '待认证' : scope.row.status === '1' ? '认证通过' : '认证未通过'}}
+                    {{ scope.row.status === 0 ? '待认证' : scope.row.status === 1 ? '认证通过' : '认证未通过'}}
                   </el-tag>
                 </template>
             </el-table-column>
@@ -212,11 +215,11 @@
               prop="certifier"
               label="认证"
               align="center"
-              width="200"
+              width="180"
             >
               <template slot-scope="scope">
                 <div>{{ scope.row.reviewBy }}</div>
-                <div style="font-size: 12px; color: #999;">{{ scope.row.reviewAt }}</div>
+                <div style="font-size: 12px;">{{ scope.row.reviewAt }}</div>
               </template>
             </el-table-column>
             <!-- 创建 -->
@@ -224,11 +227,11 @@
                 prop="createTime"
                 label="创建"
                 align="center"
-                width="200"
+                width="160"
             >
             <template slot-scope="scope">
-              <div>{{ scope.row.certifier }}</div>
-              <div style="font-size: 12px; color: #999;">{{ scope.row.certifyTime }}</div>
+              <div>{{ scope.row.createBy }}</div>
+              <div style="font-size: 12px;">{{ scope.row.gmtCreate }}</div>
             </template>
           </el-table-column>
           <!-- 操作 -->
@@ -239,7 +242,7 @@
             width="120"
           >
             <template slot-scope="scope">
-              <el-button type="text" size="small">{{ scope.row.status == '1' ? '重新认证' : '认证' }}</el-button>
+              <el-button type="text" size="small" @click="authSupplier(scope.row)">{{ scope.row.status == 1 ? '重新认证' : '认证' }}</el-button>
             </template>
           </el-table-column>
           </el-table>
@@ -264,22 +267,32 @@
     ></MulSearchDialog>
 
     <!-- 添加供应商 -->
-    <addSupplierDialog
+    <AddSupplierDialog
       :visible.sync="addSupplierDialogData.show"
       @submit="handleAddSubmit"
-    ></addSupplierDialog>
+    ></AddSupplierDialog>
+
+    <!-- 认证 -->
+    <BatchAuthCmp
+      :visible.sync="batchAuthDialogData.show"
+      @submit="handleAuthSubmit"
+    >
+
+    </BatchAuthCmp>
   </div>
 </template>
 
 <script>
 import {supplierPageApi,supplierAddApi,supplierExportApi,supplierReviewApi} from "@/api/purchaseManage/supplier1688";
 import MulSearchDialog from "@/views/billManage/billDetails/components/mulSearchDialog";
-import addSupplierDialog from "./components/addSupplierCmp.vue";
+import AddSupplierDialog from "./components/addSupplierCmp.vue";
+import BatchAuthCmp from "./components/batchAuthCmp.vue";
 export default {
   name: 'Supplier1688',
   components: {
     MulSearchDialog,
-    addSupplierDialog
+    AddSupplierDialog,
+    BatchAuthCmp
   },
   props: {},
   data() {
@@ -288,9 +301,9 @@ export default {
       loading: false,
       pageSizes: [30, 50, 100],
       tableData: [
-      {status: '1',supplierId: 'SUP-2023-001',supplierName:'上海电子科技有限公司'},
-      {status: '0',supplierId: 'SUP-2023-001',supplierName:'你好公司'},
-      {status: '2'},
+      {id: 1,status: '1',supplierId: 'SUP-2023-001',supplierName:'上海电子科技有限公司'},
+      {id: 2,status: '0',supplierId: 'SUP-2023-001',supplierName:'你好公司'},
+      {id: 3,status: '2'},
       ],
       tableHeight: 600,
       queryParams:{
@@ -312,7 +325,7 @@ export default {
         { label: "最近采购员", command: "5" },
       ],
       labelObj: {
-        supplierType: "供应商名称",
+        queryType: "供应商名称",
       },
       integrityLeveloptions: [], // 诚信等级
       mulSearchDialogData: {
@@ -321,11 +334,27 @@ export default {
       addSupplierDialogData: {
         show: false
       },
-      activeName: '1',
+      batchAuthDialogData: {
+        show: false
+      },
+      activeName: '0',
+      supplierUrls: '', // 添加的供应商链接
+      multipleSelection: [],
+      authParams: {},
+      endPickerOptions: {
+        disabledDate: time => {
+          if (!this.queryParams.lastBuyAtFrom) {
+            return false;
+          }
+          return (
+            time.getTime() < new Date(this.queryParams.lastBuyAtFrom).getTime()
+          );
+        }
+      },
     };
   },
   mounted() {
-    this.labelObj.supplierType = "供应商名称";
+    this.labelObj.queryType = "供应商名称";
     this.handleQuery();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
     // this.layoutTableHeight();
@@ -337,21 +366,26 @@ export default {
       for( const key in params){
           if(params[key] === '') delete params[key];
       }
-      // this.loading = true;
-      // hhhApi(params).then(res => {
-      //   this.tableData = res.data.records;
-      //   this.total = Number(res.data.total);
-      //   this.loading = false;
-      //   this.layoutTableHeight();
-      // });
+      console.log(params,'查询参数');
+      this.loading = true;
+      supplierPageApi(params).then(res => {
+        this.tableData = res.data.records;
+        this.total = Number(res.data.total);
+        this.loading = false;
+        // this.layoutTableHeight();
+      });
     },
     // 查询
     handleQuery(){
       this.queryParams.current = 1;
       this.getList();
     },
+    handleSelectionChange(data) {
+      this.multipleSelection = data.map(item => item.id);
+    },
     resetQuery(){
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
+      this.labelObj.queryType = "供应商名称";
       this.handleQuery();
     },
     // 下拉切换
@@ -383,15 +417,95 @@ export default {
     },
     // 确认添加供应商
     handleAddSubmit(data) {
-      console.log(data,'供应商的事情么');
+      this.supplierUrls = data.replace(/[，\n]/g, ",");
+      const addParams = {
+        supplierUrls: this.supplierUrls,
+      }
+      supplierAddApi(addParams).then(res => {
+        this.$message.success("添加供应商成功!");
+        this.addSupplierDialogData.show = false;
+        this.handleQuery();
+      });
+      
+
     },
     handleClick(tab) {
       this.queryParams.status = tab._props.name;
       this.handleQuery();
     },
     toShop(url) {
-      // window.open(url);
-      window.open('https://wwwebim.1688.com/cbu/ww/isv/light?encryptUid=encryptUid_wc4BAAFpW13Qa71yoEj%25252FFhyWPgLy3VhxRNfnI6z16ImZMiPRNw%25253D%25253D&source=isv');
+      window.open(url);
+      // window.open('https://wwwebim.1688.com/cbu/ww/isv/light?encryptUid=encryptUid_wc4BAAFpW13Qa71yoEj%25252FFhyWPgLy3VhxRNfnI6z16ImZMiPRNw%25253D%25253D&source=isv');
+    },
+    // 认证批量
+    authSuppliers(){
+      const params = {...this.queryParams};
+      for (const key in params) {
+        if (params[key] == "") {
+          delete params[key];
+        }
+      }
+      const excludeFields = ["current", "size", "queryType"];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (this.multipleSelection.length == 0 && !result) {
+        this.$message.warning("请选择要认证的供应商");
+      } else {
+        this.authParams =  this.multipleSelection == ""
+            ? {query: params}
+            : { query:{
+              ids: this.multipleSelection
+            }};
+        this.batchAuthDialogData.show = true;
+      }
+    },
+    // 单个认证
+    authSupplier(row){
+      this.authParams = { query: {ids: [row.id]} };
+      this.batchAuthDialogData.show = true;
+    },
+    // 认证确认
+    handleAuthSubmit(data){
+      if(data){
+        const authParams = {
+          ...this.authParams,
+          ...data
+        };
+        supplierReviewApi(authParams).then(res => {
+          this.$message.success("认证成功!");
+          this.handleQuery();
+        });
+      }
+    },
+    // 导出
+    exportSupplier(){
+      const params = {...this.queryParams};
+      for (const key in params) {
+        if (params[key] == "") {
+          delete params[key];
+        }
+      }
+      const excludeFields = ["current", "size", "queryType"];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (this.multipleSelection.length == 0 && !result) {
+        this.$message.warning("请选择要导出的供应商");
+      } else {
+        const exportParams =
+          this.multipleSelection == ""
+            ? params
+            : { ids: this.multipleSelection };
+        const that = this;
+        that
+          .$confirm("是否确认导出所选供应商?", {
+            confirmButtonText: "确定",
+            cancelButtonText: "取消",
+            type: "warning"
+          })
+          .then(function () {
+            supplierExportApi(exportParams).then(res => {
+              that.exportFile(res, "供应商.xlsx", "application/vnd.ms-excel");
+            });
+          });
+      }
     },
   }
 };

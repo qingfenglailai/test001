@@ -1,7 +1,7 @@
 <template>
     <el-dialog
       :title="dialogTitle"
-      :visible.sync="visible"
+      :visible.sync="dialogVisible"
       width="500px"
       @close="handleClose"
     >
@@ -15,8 +15,12 @@
               placeholder="支持批量添加1688供应商"
               style="width: 100%"
             />
+            <el-link type="warning" :underline="false"
+              >{{tipText}}</el-link
+            >
           </el-form-item>
         </el-form>
+
       </div>
       <div slot="footer" class="dialog-footer">
         <el-button size="mini" @click="handleClose">取消</el-button>
@@ -36,13 +40,23 @@
       dialogTitle: {
         type: String,
         default: '供应商添加'
+      },
+      tipText: {
+        type: String,
+        default: "提示：换行输入或者逗号分隔多个供应商"
       }
     },
     data() {
       return {
+        dialogVisible: false,
         form: {
           supplierInfo: ''
         }
+      }
+    },
+    watch: {
+      visible(newVal) {
+        this.dialogVisible = newVal;
       }
     },
     methods: {
@@ -61,8 +75,7 @@
         
         // 发送添加请求
         this.$emit('submit', this.form.supplierInfo)
-        this.visible = false
-        this.resetForm()
+        this.handleClose()
       }
     }
   }
