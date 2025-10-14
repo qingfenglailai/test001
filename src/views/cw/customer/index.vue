@@ -814,8 +814,8 @@
         <el-row v-if="this.title == '修改客户'">
           <el-col :span="24">
             <el-form-item label="平均利润率" label-width="144px">
-              <div style="display: inline-block">
-                <el-tag style="margin: 0 15px 0 2px"
+              <div>
+                <!-- <el-tag style="margin: 0 15px 0 2px"
                   >综合: {{ formDate.perProfit }}%</el-tag
                 >
                 <p
@@ -826,7 +826,40 @@
                   <el-tag style="margin: 0 15px 0 2px"
                     >{{ item.countryCn }}: {{ item.profit }}%
                   </el-tag>
-                </p>
+                </p> -->
+                <el-table
+                :data="countryRateList"
+                style="width: 100%"
+                :header-cell-style="headerCellClassName">
+                <el-table-column
+                  label="国家"
+                  align="center"
+                  prop=""
+                  width="180"
+                  :show-overflow-tooltip="true"
+                >
+                <template slot-scope="scope">
+                  <span v-if="scope.row.countryCode == 'ALL'">综合</span>
+                  <span v-else>{{scope.row.countryCode }} - {{scope.row.countryCn}}</span>
+                </template>
+                </el-table-column>
+                <el-table-column
+                  label="Location"
+                  align="center"
+                  prop=""
+                  :show-overflow-tooltip="true"
+                >
+                <template slot-scope="scope">
+                  {{scope.row.location == "CN" ? '国内直发': '海外仓' }}
+                </template>
+                </el-table-column>
+                <el-table-column
+                  label="平均利润率"
+                  align="center"
+                  prop="profit"
+                  :show-overflow-tooltip="true"
+                />
+              </el-table>
               </div>
             </el-form-item>
           </el-col>
@@ -1853,6 +1886,8 @@ export default {
       this.currentId = scope.row.id;
       await systemCustomerCountryProfitList(scope.row.id).then(res => {
         this.countryRateList = res.data;
+        console.log(this.countryRateList,'天啊服了');
+        
       });
       await getCustomer(scope.row.id).then(response => {
         this.formDate = response.data;

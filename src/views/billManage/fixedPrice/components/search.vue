@@ -326,6 +326,10 @@ export default {
         {
           value: "1",
           label: "导入"
+        },
+        {
+          value: "2",
+          label: "报价单"
         }
       ],
       modelDilogObject: {

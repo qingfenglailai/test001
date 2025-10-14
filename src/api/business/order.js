@@ -137,3 +137,12 @@ export function updateAutoMergeInfoApi(data) {
     data: data
   })
 }
+
+// 待提交订单---订单收件地址
+export function updateAdressApi(data) {
+  return request({
+    url: '/admin/order/edit/adress',
+    method: 'post',
+    data: data
+  })
+}

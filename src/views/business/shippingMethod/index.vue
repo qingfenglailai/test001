@@ -168,7 +168,7 @@
           ></editableCell>
           </template>
         </el-table-column>
-        <el-table-column label="设置渠道等级" align="center" prop="scCode">
+        <el-table-column label="设置渠道等级" align="center" width="150" prop="scCode">
           <template slot-scope="scope">
             <el-select
               size="mini"
@@ -195,7 +195,7 @@
             <span>标发方式</span>
             <el-tooltip placement="top">
               <div slot="content">
-                仅限订单组设置，该渠道勾选后聚水潭所有客户发该<br />渠道的订单都会按照头程标发，未设置的会按照商户<br />管理里面的配置标发
+                仅限订单组设置，该渠道勾选后聚水潭所有客户发该<br />渠道的订单都会按照指定方式标发，未设置的会按照商户<br />管理里面的配置标发
               </div>
               <i
                 class="el-icon-question"
@@ -204,11 +204,25 @@
             </el-tooltip>
           </template>
           <template slot-scope="scope">
-            <el-checkbox
+            <!-- <el-checkbox
               v-model="scope.row.headFulfillFlag"
               @change="checkHandle(scope.row)"
               >头程标发</el-checkbox
+            > -->
+            <el-select
+              size="mini"
+              v-model="scope.row.fulfillWay"
+              @change="selectOneWay(scope.row)"
+              clearable
             >
+              <el-option
+                v-for="(item, index) in fulfillWayOptions"
+                :key="index"
+                :label="item.dictLabel"
+                :value="item.dictValue"
+              >
+              </el-option>
+            </el-select>
           </template>
         </el-table-column>
         <el-table-column
@@ -316,7 +330,7 @@ import {
   updateShippingMethod,
   syncShippingMethod,
   updateShippingLevel,
-  updateHeadSendFlag,
+  setFulfillWayApi,
   updateVolumeRateCoef
 } from "@/api/business/shippingMethod";
 import editableCell from "@/components/PageComponents/editableCell.vue";
@@ -367,6 +381,7 @@ export default {
         ]
       },
       shippingLevelOptions: [], // 渠道等级
+      fulfillWayOptions: [], // 标发方式
       dialogParams: {
         shipMethod: "", // 运输方式
         spCode: "" // 渠道代码
@@ -484,6 +499,9 @@ export default {
       this.getDicts("shipping-level-type").then(res => {
         this.shippingLevelOptions = res.data;
       });
+      this.getDicts("fullfill_way").then(res => {
+        this.fulfillWayOptions = res.data;
+      });
     },
     // 渠道等级设置
     selectOne(row) {
@@ -548,14 +566,26 @@ export default {
       });
     },
     // 头程标发
-    checkHandle(row) {
-      updateHeadSendFlag({
+    // checkHandle(row) {
+    //   updateHeadSendFlag({
+    //     id: row.id,
+    //     headFulfillFlag: row.headFulfillFlag
+    //   }).then(res => {
+    //     this.$message.success("设置标发方式成功");
+    //   });
+    // },
+
+    // 头程标发
+    selectOneWay(row) {
+      setFulfillWayApi({
         id: row.id,
-        headFulfillFlag: row.headFulfillFlag
+        fulfillWay: row.fulfillWay ==  '' ? 0 : row.fulfillWay,
       }).then(res => {
         this.$message.success("设置标发方式成功");
       });
     },
+    
+
     // 抛比系数设置
     handleChBlur(info, rowItem) {
       if(rowItem.volumeRateCoef ===  "DEFAULT:" || info ===  "DEFAULT:"){
