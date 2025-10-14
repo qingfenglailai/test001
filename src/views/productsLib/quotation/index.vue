@@ -857,7 +857,7 @@
     <el-drawer
       :title="drawerTitle"
       :visible.sync="drawer"
-      size="60%"
+      size="70%"
       class="drawbox"
       >
       <cudQuotation ref="cudQuotation" :detailObj="detailObj"
@@ -944,7 +944,7 @@
 
 <script>
 import cudQuotation
-  from "@/views/productsLib/quotation/components/cudQuotation.vue";
+  from "@/views/productsLib/quotation/components/cudQuotationNew.vue";
 import editableCell from "@/components/PageComponents/editableCell.vue";
 import searchByImg from "@/components/PageComponents/searchByImg.vue";
 import importUpdatedQuotation from "@/views/productsLib/quotation/components/importUpdatedQuotation.vue";
@@ -1190,6 +1190,12 @@ export default {
       confirmModelInfoPDF:{
         visible: false,
         data: null,
+        formInfo: {
+          clientId: '', // 客户id
+          location: '', // 海外仓/国内仓
+          currency: '', // 币种
+          preparedFor: '', // 报价人
+        }
       }, // 确认一口价弹窗
       fixedPricedialogVisible: false, // 一口价弹窗
       doInvalidFixedPrice: false, // 是否先失效所有一口价
@@ -1275,6 +1281,7 @@ export default {
     },
     closeDialog(){
       this.drawer = false;
+      this.getList();
     },
     // pdf新版弹框关闭
     handleOutPdfNewClose(){
@@ -1804,6 +1811,9 @@ export default {
                       obj.note = item.note || ''; // 备注
                       newDataBycus.push(obj);
                     })
+                    if(dataListByCus.length > 0){
+                      this.confirmModelInfoPDF.formInfo = dataListByCus[0];
+                    }
                     this.confirmModelInfoPDF.data = newDataBycus;
                   }
 
@@ -2952,6 +2962,9 @@ export default {
     color: #FFFFFF;
     margin-bottom: 10px;
     padding-bottom: 20px;
+  }
+  ::v-deep .el-drawer__body{
+    overflow: hidden;
   }
 }
 .el-dropdown-link {

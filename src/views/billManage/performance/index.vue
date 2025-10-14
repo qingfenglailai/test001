@@ -2,7 +2,7 @@
   <div class="app-container">
     <div class="registbox">
       <div class="registbox-6">
-        <el-calendar v-model="caleOpDate" v-show="isTransLR">
+        <el-calendar v-model="caleOpDate" v-show="isTransLR" class="caledarbox">
           <template slot="dateCell" slot-scope="{ data }">
             <p class="calendar-day" @click="handleDateSelect(data)">
               <span :class="data.isSelected ? 'is-selected' : ''">{{
@@ -1754,6 +1754,11 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.caledarbox{
+  ::v-deep   .el-calendar__header{
+    padding: 12px 15px !important;
+  }
+}
 .tablecell-box {
   padding: 2px 0 !important;
   .cell {

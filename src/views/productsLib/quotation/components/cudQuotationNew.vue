@@ -1,0 +1,2879 @@
+<!--报价单新增/编辑/详情 - 重构版本-->
+<template>
+  <div class="quotation-page" v-loading="loadings">
+    <!-- 左侧导航 -->
+    <div class="sidebar-nav">
+      <div class="nav-title">报价单详情</div>
+      <div class="nav-list">
+        <div
+          v-for="item in navItems"
+          :key="item.key"
+          class="nav-item"
+          :class="{ active: currentSection === item.key }"
+          @click="scrollToSection(item.key)"
+        >
+          <i :class="item.icon"></i>
+          <span>{{ item.title }}</span>
+        </div>
+      </div>
+    </div>
+    <!-- 主内容区域 -->
+    <div class="main-content">
+      <el-form
+        :model="formData"
+        :rules="rules"
+        ref="ruleForm"
+        label-width="98px"
+        class="quotation-form"
+      >
+        <!-- 报价类型和币种选择区域 -->
+        <div class="header-section">
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <div class="section-title">报价类型</div>
+              <el-radio-group v-model="formData.location" @change="handleChangeLocation" :disabled="isDisabled">
+                <el-radio v-for="(item,index) in locationOptions" :key="index"
+                          :label="item.dictValue">{{ item.dictLabel }}
+                <span v-if="item.remark">({{ item.remark }})</span>
+                </el-radio>
+              </el-radio-group>
+            </el-col>
+            <el-col :span="12">
+              <div class="section-title">币种</div>
+              <el-select
+                v-model="formData.currency"
+                size="small"
+                placeholder="请选择币种"
+                clearable
+                filterable
+                :disabled="isDisabled"
+                style="width: 100%"
+                @change="currencyChange"
+              >
+                <el-option
+                  v-for="item in currenOptions"
+                  :value="item"
+                  :label="item"
+                  :key="item"
+                />
+              </el-select>
+            </el-col>
+          </el-row>
+        </div>
+
+        <!-- 折叠面板 -->
+        <el-collapse v-model="activeCollapse" class="quotation-collapse">
+
+          <!-- 基础信息 -->
+          <el-collapse-item title="基础信息" name="basic" ref="basic">
+            <template #title>
+              <div class="collapse-title">
+                <i class="el-icon-info"></i>
+                <span>基础信息</span>
+              </div>
+            </template>
+
+            <el-row :gutter="10">
+              <el-col :span="12" v-if="isEdit">
+                <el-form-item label="报价编号" prop="quotationNo" >
+                  <el-input
+                    v-model="formData.quotationNo"
+                    placeholder="请输入报价编号"
+                    disabled
+                    class="form-input"
+                  />
+                </el-form-item>
+              </el-col>
+
+              <el-col :span="12">
+                <el-form-item label="报价状态" prop="status">
+                    <span> {{ getDictLabel(formData.status, quoStatusOptions) }}</span>
+                </el-form-item>
+              </el-col>
+
+              <el-col :span="12">
+                <el-form-item label="客户代码" prop="cusCode" required >
+                  <el-select
+                    v-model="formData.cusCode"
+                    filterable
+                    placeholder="请输入客户代码"
+                    clearable
+                    :disabled="isDisabled"
+                    class="edpwidth"
+                    allow-create
+                    @change="changeCusCode"
+                    @clear="clearCusCode"
+                  >
+                    <el-option
+                      v-for="item in cusOptions"
+                      :key="item.value"
+                      :label="item.cusCode"
+                      :value="item.cusCode"
+                    >
+                    </el-option>
+                  </el-select>
+                  <span class="fitem-span">{{
+                      filled === "" ? "" : filled ? "已成交" : "未成交"
+                    }}</span>
+                </el-form-item>
+              </el-col>
+
+              <el-col :span="12">
+                <el-form-item label="业务开发人员" prop="busUserId">
+                  <el-select
+                    v-model="formData.busUserId"
+                    placeholder="请选择业务开发人员"
+                    class="form-input"
+                    clearable
+                    :disabled="isDisabled"
+                    filterable
+                  >
+                    <el-option
+                      v-for="(item, index) in businessOptions"
+                      :key="index"
+                      :label="item.nickName"
+                      :value="item.userId"
+                    />
+                  </el-select>
+                </el-form-item>
+              </el-col>
+            </el-row>
+          </el-collapse-item>
+
+          <!-- 报价需求 -->
+          <el-collapse-item title="报价需求" name="requirement" ref="requirement">
+            <template #title>
+              <div class="collapse-title">
+                <i class="el-icon-document"></i>
+                <span>报价需求</span>
+              </div>
+            </template>
+
+            <el-row :gutter="20">
+              <el-col :span="24">
+                <el-form-item label="产品链接">
+                  <div class="display-flex cpljbox">
+                    <el-input
+                      v-model="formData.productUrlPlate"
+                      placeholder="请输入需要报价的产品链接"
+                      clearable
+                      :readonly="isDisabled"
+                      class="cpljbox-inp"
+                    >
+                      <template #append v-if="!isDisabled">
+                        <i class="el-icon-link cpljbox-btn"
+                           @click="openUrl(formData.productUrlPlate)"></i>
+                      </template>
+                    </el-input>
+                    <div class="form-checkbox" v-if="!isDisabled">
+                      <el-switch
+                        v-model="formData.acceptSimilarProducts"
+                        active-text="是否接受类似产品"
+                      />
+                    </div>
+                  </div>
+
+                </el-form-item>
+              </el-col>
+
+              <el-col :span="24">
+                <el-form-item label="平台SKU">
+                  <div class="sku-input-group">
+                    <el-input
+                      v-model="formData.plateSku"
+                      placeholder="请输入平台SKU"
+                      clearable
+                      v-if="!isDisabled"
+                      class="sku-input"
+                      @keyup.enter.native="addPlateSku"
+                      @blur="addPlateSku"
+                    />
+                    <el-tag
+                      :closable="!isDisabled"
+                      @close="handleCloseBySkutag(item)"
+                      v-for="(item, index) in plateSkus" :key="index" type="info">{{ item }}</el-tag>
+                  </div>
+                </el-form-item>
+              </el-col>
+
+              <el-col :span="8">
+                <el-form-item label="目标价格">
+                  <el-input
+                    v-model="formData.targetPrice"
+                    placeholder="请输入目标价格"
+                    clearable
+                    :readonly="isDisabled"
+                  />
+                </el-form-item>
+              </el-col>
+
+              <el-col :span="8">
+                <el-form-item label="日均单量">
+                  <el-input
+                    v-model="formData.dailyAverageOrders"
+                    placeholder="请输入日均单量"
+                    clearable
+                    :readonly="isDisabled"
+                  />
+                </el-form-item>
+              </el-col>
+
+              <el-col :span="8">
+                <el-form-item label="合作方式">
+                  <el-select
+                    v-model="formData.cooperationType"
+                    placeholder="请选择合作方式"
+                    clearable
+                    :disabled="isDisabled"
+                    filterable
+                    class="form-select"
+                  >
+                    <el-option
+                      v-for="item in collaborationModeOptions"
+                      :key="item.dictValue"
+                      :label="item.dictLabel"
+                      :value="item.dictValue"
+                    />
+                  </el-select>
+                </el-form-item>
+              </el-col>
+
+              <el-col :span="12">
+                <el-form-item label="是否需要税费">
+                  <el-switch
+                    v-model="formData.taxesRequired"
+                    :disabled="isDisabled"
+                  />
+                </el-form-item>
+              </el-col>
+
+              <el-col :span="24">
+                <el-form-item label="其他描述">
+                  <el-input
+                    type="textarea"
+                    clearable
+                    :autosize="{ minRows: 3, maxRows: 8 }"
+                    placeholder="请输入其他描述"
+                    v-model="formData.otherDes"
+                    :maxlength="1000"
+                    show-word-limit
+                    :readonly="isDisabled"
+                  />
+                </el-form-item>
+              </el-col>
+            </el-row>
+          </el-collapse-item>
+
+          <!-- 商品信息 -->
+          <el-collapse-item title="商品信息" name="product" ref="product">
+            <template #title>
+              <div class="collapse-title">
+                <i class="el-icon-goods"></i>
+                <span>商品信息</span>
+              </div>
+            </template>
+
+            <el-row :gutter="20">
+              <el-col :span="24">
+                <el-form-item label="款式代号">
+                  <div class="style-code-input">
+                    <span class="customer-prefix" v-if="formData.cusCode">{{ formData.cusCode }}</span>
+                    <el-input
+                      v-model="formData.styleCode"
+                      placeholder="请输入款式代号"
+                      clearable
+                      class="width50"
+                      :readonly="isDisabled"
+                    />
+                    <el-button type="warning"
+                               v-if="formData.latsStyleCode"
+                               size="small">已存在{{ formData.latsStyleCode }}</el-button>
+                  </div>
+                </el-form-item>
+              </el-col>
+
+
+              <el-col :span="24">
+                <el-form-item label="采购链接">
+                  <el-input
+                    v-model="formData.productUrl1688"
+                    placeholder="请输入1688链接"
+                    clearable
+                    :readonly="isDisabled"
+                    style="width: 60%"
+                    @blur="handleProductUrlBlur"
+                  >
+                    <el-button
+                      slot="append"
+                      type="primary"
+                      v-if="!isDisabled"
+                      class="primary-btn"
+                      @click="analyze1688(formData.productUrl1688)"
+                    >
+                      解析
+                    </el-button>
+                  </el-input>
+                  <el-popover
+                    placement="right"
+                    width="460"
+                    @show="handlePopverShow"
+                    trigger="click">
+                    <div style="margin-bottom: 10px" v-if="!isDisabled">
+                      <el-input
+                        v-model="productUrlInfo"
+                        size="small"
+                        placeholder="请输入"
+                        clearable
+                        style="width: 50%"
+                      ></el-input>
+                      <el-button
+                        type="primary"
+                        size="small"
+                        style="margin-left: 10px"
+                        @click="addProductUrl"
+                      >
+                        添加
+                        </el-button>
+                    </div>
+                    <el-table :data="productUrlData" v-loading="urlTableLoading">
+                      <el-table-column property="productUrl1688"
+                                       show-overflow-tooltip
+                                       align="center" label="1688链接">
+                        <template slot-scope="scope">
+                          <el-link :href="scope.row.productUrl1688" target="_blank">
+                            <span style="color: #409EFF;">1688链接</span>
+                          </el-link>
+                        </template>
+                      </el-table-column>
+                      <el-table-column  property="companyName" align="center" label="供应商"></el-table-column>
+                      <el-table-column label="操作" align="center">
+                        <template slot-scope="scope">
+                          <el-radio v-model="scope.row.isDefault"
+                                    size="small"
+                                    :disabled="isDisabled"
+                                    @input="handleChangeRadio(scope.row)"
+                                    :label="true">默认</el-radio>
+                          <el-button type="text" size="small"
+                                     :disabled="isDisabled"
+                                     @click="handleRemovePop(scope.row, scope.$index)">删除</el-button>
+                        </template>
+                      </el-table-column>
+                    </el-table>
+                    <el-button
+                      slot="reference"
+                      type="primary"
+                      size="small"
+                      style="margin-left: 10px"
+                      >
+                      多采购链接管理 <i class="el-icon-arrow-right"></i>
+                    </el-button>
+                  </el-popover>
+
+                  <p class="error-text" v-if="errorInfo.cgError">
+                    商品异常：审核不通过
+                  </p>
+                </el-form-item>
+              </el-col>
+
+              <el-col :span="12">
+                <el-form-item label="中文标题">
+                  <el-input
+                    v-model="formData.subject"
+                    placeholder="请输入中文标题"
+                    clearable
+                    :readonly="isDisabled"
+                  />
+                </el-form-item>
+              </el-col>
+
+              <el-col :span="12">
+                <el-form-item label="英文标题">
+                  <el-input
+                    v-model="formData.subjectTrans"
+                    placeholder="请输入英文标题"
+                    clearable
+                    :readonly="isDisabled"
+                  />
+                </el-form-item>
+              </el-col>
+
+              <el-col :span="24">
+                <el-form-item label="产品图片">
+                  <div class="image-upload-section">
+                    <div class="upload-grid">
+                      <imgUpload
+                        v-model="formData.images"
+                        isSetFirst
+                        :limit="10"
+                        :disabled="isDisabled"
+                        @change="handleImgChange($event, 'images')"
+                      ></imgUpload>
+                    </div>
+                    <div class="upload-actions">
+                      <el-button type="text"
+                                 icon="el-icon-link"
+                                 size="small"
+                                 @click="uploadByURL('images')" v-if="!isDisabled">
+                        使用URL地址上传
+                      </el-button>
+                    </div>
+                    <div class="upload-tip">
+                      您最多可以上传 10 张图片，格式为 JPG、JPEG、PNG、HELF
+                    </div>
+                  </div>
+                </el-form-item>
+              </el-col>
+
+              <el-col :span="24">
+                <el-form-item label="多属性">
+                  <el-input
+                    v-model="formData.multiAttr"
+                    placeholder="请输入多属性"
+                    clearable
+                    :readonly="isDisabled"
+                    class="width50"
+                    style="margin-right: 8px;"
+                  />
+                  <el-popover
+                    width="350"
+                    v-if="deClassInfoObj && deClassInfoObj.productMultiColumnHeadDTO.length > 0"
+                    trigger="click"
+                  >
+                    <el-table :data="deClassInfoObj.rows" height="350">
+                      <el-table-column
+                        v-for="(
+                        item, index
+                      ) in deClassInfoObj.productMultiColumnHeadDTO"
+                        :key="index"
+                        :property="item.key"
+                        :label="item.lable"
+                      ></el-table-column>
+                    </el-table>
+                    <el-button
+                      type="primary"
+
+                      class="mglf8"
+                      slot="reference">
+                      查看详情属性 <i class="el-icon-arrow-right"></i>
+                    </el-button>
+                  </el-popover>
+
+                </el-form-item>
+              </el-col>
+            </el-row>
+          </el-collapse-item>
+
+          <!-- 产品费 -->
+          <el-collapse-item title="产品费" name="productFee" ref="productFee">
+            <template #title>
+              <div class="collapse-title">
+                <i class="el-icon-money"></i>
+                <span>产品费</span>
+              </div>
+            </template>
+
+            <el-row :gutter="20">
+              <el-col :span="12">
+                <el-form-item label="产品数量">
+                  <el-select
+                    v-model="formData.quantitys"
+                    placeholder="请选择数量"
+                    multiple
+                    clearable
+                    allow-create
+                    filterable
+                    :disabled="isDisabled"
+                    @change="quantityChange"
+                    class="width100"
+                  >
+                    <el-option
+                      v-for="item in quantityOptions"
+                      :key="item.dictValue"
+                      :label="item.dictLabel"
+                      :value="item.dictValue"
+                    />
+                  </el-select>
+                </el-form-item>
+              </el-col>
+
+              <el-col :span="12">
+                <el-form-item label="数量单位">
+                  <el-select
+                    v-model="formData.quantityUnit"
+                    placeholder="请选择单位"
+                    clearable
+                    filterable
+                    :disabled="isDisabled"
+                    class="width100"
+                  >
+                    <el-option
+                      v-for="item in unitOptions"
+                      :key="item.dictValue"
+                      :label="item.dictLabel"
+                      :value="item.dictValue"
+                    />
+                  </el-select>
+                </el-form-item>
+              </el-col>
+
+              <el-col :span="12">
+                <el-form-item label="采购价+国内运费" label-width="130px">
+                  <div class="lineinput-box">
+                    <el-input class="lineinput-1"
+                              type="number"
+                              min="0"
+                              :readonly="isDisabled"
+                              placeholder="请输入采购价"
+                              @blur="calcProductFee"
+                              v-model="formData.productPrice" style="width: 200px;">
+                    </el-input>
+                    <span> + </span>
+                    <el-input class="lineinput-1 lineint-append"
+                              placeholder="请输入运费"
+                              type="number"
+                              min="0"
+                              :readonly="isDisabled"
+                              @blur="calcProductFee"
+                              v-model="formData.domesticShippingCosts" >
+                      <template slot="append" >= {{ Number(formData.productPrice) + Number(formData.domesticShippingCosts) }} RMB</template>
+                    </el-input>
+                  </div>
+
+                </el-form-item>
+              </el-col>
+
+              <el-col :span="4">
+                <el-form-item label="起批量">
+                  <el-input v-model="formData.minOrderQuantity" :readonly="isDisabled" />
+                </el-form-item>
+              </el-col>
+
+              <el-col :span="8">
+                <el-form-item label="产品利润率">
+                  <el-input
+                    v-model="formData.productFeeProfitRate"
+                    type="number"
+                    placeholder="请输入产品利润率"
+                    clearable
+                    :readonly="isDisabled"
+                    @change="calcChange($event, 'productFeeProfitRate')"
+                  >
+                    <template slot="append">%</template>
+                  </el-input>
+                </el-form-item>
+              </el-col>
+
+              <!-- 产品费按钮组 -->
+              <el-col :span="24">
+                <el-form-item label="产品费">
+                  <template #label>
+                    <div class="feelabel-box">产品费
+                      <el-tooltip
+                        content="产品费=（采购价+国内运费）/汇率*（1+产品利润率）"
+                        placement="top"
+                      >
+                        <i
+                          class="el-icon-question"
+                          style="margin-left: 5px; cursor: pointer"
+                        ></i>
+                      </el-tooltip>
+                    </div>
+
+                  </template>
+                  <el-row :gutter="0">
+                    <el-col
+                      :span="6"
+                      v-for="(item, index) in formData.productFees"
+                      :key="index"
+                    >
+                      <el-input
+                        v-model="item.cost"
+                        class="inputbox-feebox"
+                        type="number"
+                        title=""
+                        size="small"
+                        style="width: 96%"
+                        clearable
+                        :readonly="isDisabled"
+                      >
+                        <template slot="prepend"
+                        >{{ item.qus }}
+                          {{
+                            getDictLabel(
+                              formData.quantityUnit,
+                              unitOptions,
+                              "dictValue",
+                              "dictLabel"
+                            )
+                          }}
+                        </template>
+                      </el-input>
+                    </el-col>
+                  </el-row>
+                </el-form-item>
+              </el-col>
+            </el-row>
+          </el-collapse-item>
+
+          <!-- 其他费用 -->
+          <el-collapse-item title="其他费用" name="otherFee" ref="otherFee">
+            <template #title>
+              <div class="collapse-title">
+                <i class="el-icon-coin"></i>
+                <span>其他费用</span>
+              </div>
+            </template>
+
+            <el-row :gutter="20">
+              <el-col :span="8">
+                <el-form-item label="打包费">
+                  <el-input
+                    v-model="formData.packingFee"
+                    type="number"
+                    placeholder="请输入打包费"
+                    clearable
+                    :readonly="isDisabled"
+                  />
+                </el-form-item>
+              </el-col>
+
+              <el-col :span="8">
+                <el-form-item label="定制费">
+                  <el-input
+                    v-model="formData.customizeFee"
+                    type="number"
+                    placeholder="请输入定制费"
+                    clearable
+                    :readonly="isDisabled"
+                  />
+                </el-form-item>
+              </el-col>
+
+              <el-col :span="8" v-if="formData.location !== 'CN'">
+                <el-form-item label="操作费">
+                  <el-input
+                    v-model="formData.operateCost"
+                    type="number"
+                    placeholder="请输入操作费"
+                    clearable
+                    :readonly="isDisabled"
+                  />
+                </el-form-item>
+              </el-col>
+
+              <!-- 续件费按钮组 -->
+              <el-col :span="24" v-if="formData.location !== 'CN'">
+                <el-form-item label="续件费">
+                  <el-row :gutter="0">
+                    <el-col
+                      :span="6"
+                      v-for="(item, index) in formData.stepCosts"
+                      :key="index"
+                    >
+                      <el-input
+                        v-model="item.cost"
+                        size="small"
+                        type="number"
+                        placeholder="请输入续件费"
+                        clearable
+                        title=""
+                        :readonly="isDisabled"
+                        class="inputbox-feebox"
+                        style="width: 96%"
+                      >
+                        <template slot="prepend"
+                        >{{ item.qus
+                          }}{{
+                            getDictLabel(
+                              formData.quantityUnit,
+                              unitOptions,
+                              "dictValue",
+                              "dictLabel"
+                            )
+                          }}</template
+                        >
+                      </el-input>
+                    </el-col>
+                  </el-row>
+                </el-form-item>
+              </el-col>
+            </el-row>
+          </el-collapse-item>
+
+          <!-- 运费 -->
+          <el-collapse-item title="运费" name="shipping" ref="shipping">
+            <template #title>
+              <div class="collapse-title">
+                <i class="el-icon-truck"></i>
+                <span>运费</span>
+              </div>
+            </template>
+
+            <div class="shipping-section">
+              <!-- 产品属性选择 -->
+              <el-col :span="24">
+                <el-form-item label="产品属性" prop="productAttr">
+                  <el-checkbox-group v-model="formData.productAttr" :disabled="isDisabled">
+                    <el-checkbox
+                      v-for="(item, index) in productAttriOptions"
+                      :key="index"
+                      :label="item.dictValue"
+                      >{{ item.dictLabel }}</el-checkbox
+                    >
+                  </el-checkbox-group>
+                </el-form-item>
+              </el-col>
+
+              <!-- 重量和尺寸 -->
+              <el-row :gutter="20">
+                <el-col :span="12">
+                  <el-form-item label="重量(kg)">
+                    <template #label>
+                      <div class="feelabel-box">重量(kg)
+                      </div>
+
+                    </template>
+                    <el-input
+                      v-model="formData.packageWeight"
+                      type="number"
+                      placeholder="请输入重量"
+                      clearable
+                      class="width50"
+                      :readonly="isDisabled"
+                      @blur="handleGetFinalFee(formData.packageWeight, 'packageFinalWeight')"
+                    />
+                    <span class="mglf8"
+                    >附加重：{{ formData.packageFinalWeight }}</span
+                    >
+                  </el-form-item>
+                </el-col>
+                <el-col :span="12">
+                  <el-form-item label="抛重(kg)">
+                    <el-input
+                      v-model="formData.volumeWeight"
+                      type="number"
+                      placeholder="请输入抛重"
+                      clearable
+                      :readonly="isDisabled"
+                      class="width50"
+                      @blur="handleGetFinalFee(formData.volumeWeight, 'volumeFinalWeight')"
+                    />
+                    <span class="mglf8"
+                    >附加重：{{ formData.volumeFinalWeight }}</span
+                    >
+                  </el-form-item>
+                </el-col>
+                <el-col :span="12">
+                  <el-form-item label="尺寸(cm)" class="size-group">
+                    <div class="lineinput-box">
+                      <el-input
+                        v-model="formData.length"
+                        type="number"
+                        placeholder="长"
+                        clearable
+                        class="lineinput-1"
+                        :readonly="isDisabled"
+                      />
+                      <span class="size-separator">×</span>
+                      <el-input
+                        v-model="formData.width"
+                        type="number"
+                        placeholder="宽"
+                        clearable
+                        class="lineinput-1"
+                        :readonly="isDisabled"
+                      />
+                      <span class="size-separator">×</span>
+                      <el-input
+                        v-model="formData.height"
+                        type="number"
+                        placeholder="高"
+                        clearable
+                        class="lineinput-1"
+                        :readonly="isDisabled"
+                      />
+                    </div>
+                  </el-form-item>
+                </el-col>
+
+
+
+                <el-col :span="12">
+                  <el-form-item label="运费利润率(%)" label-width="120px">
+                    <el-input
+                      v-model="formData.shippingFeeProfitRate"
+                      type="number"
+                      placeholder="请输入运费利润率"
+                      clearable
+                      :readonly="isDisabled"
+                      @blur="handleCalcShippingFee"
+                    />
+                  </el-form-item>
+                </el-col>
+                <el-col :span="24">
+                  <el-form-item label="国家">
+                    <el-select
+                      v-model="formData.countryCode"
+                      placeholder="请选择国家"
+                      clearable
+                      filterable
+                      multiple
+                      reserve-keyword
+                      :filter-method="countryDataFilter"
+                      @change="handleCallByCountry"
+                      :disabled="isDisabled"
+                      class="width100"
+                    >
+                      <el-option
+                        v-for="item in cuntryOptions"
+                        :key="item.countryCode"
+                        :label="item.countryCode"
+                        :value="item.countryCode"
+                      >
+                        <span class="country-name">{{ item.countryCode }}</span>
+                        <span style="float: right;">{{ item.countryNameCN }}</span>
+                      </el-option>
+                    </el-select>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="24">
+                  <el-form-item label="运费" class="formcontbox">
+                    <template #label>
+                      <div class="feelabel-box">运费
+                      </div>
+                    </template>
+                    <el-table
+                      :data="formData.bjyf"
+                      ref="yfTableRef"
+                      class="tftable-box"
+                      :header-cell-style="setHeadCellStyle"
+                      :row-class-name="rowClassName"
+                    >
+                      <el-table-column prop="countryCode" label="国家" width="80">
+                        <template slot-scope="scope">
+                          <span>{{ scope.row.countryCode }}</span>
+                          <!--- 支持分区 -->
+                          <span
+                            v-if="
+                          ['AU', 'CA', 'US', 'AR'].includes(
+                            scope.row.countryCode
+                          )
+                        "
+                          >
+                        <i
+                          class="el-icon-share icons"
+                          v-if="!isDisabled"
+                          style="font-size: 16px"
+                          @click="
+                            handleCountryPartition(scope.row, scope.$index)
+                          "
+                        ></i>
+                      </span>
+                        </template>
+                      </el-table-column>
+                      <el-table-column
+                        prop="shippingChannel"
+                        label="发货方式"
+                        width="260"
+                      >
+                        <template slot-scope="scope">
+                          <div class="display-flex fhbox-1">
+                            <el-select
+                              v-model="scope.row.shippingChannel"
+                              placeholder="请选择发货方式"
+                              clearable
+                              filterable
+                              size="small"
+                              :disabled="isDisabled"
+                              @change="handleShippCel($event, scope.row)"
+                            >
+                              <el-option
+                                v-for="item in shipMethodOptions"
+                                :key="item.smCode"
+                                :label="'(' + item.smCode + ')' + item.smNameCn"
+                                :value="item.smCode"
+                              />
+                            </el-select>
+                            <el-popover
+                              v-if="!isDisabled"
+                              placement="top-start"
+                              width="500"
+                              trigger="click"
+                              :ref="`popRef${scope.row.countryCode}`"
+                              @show="handleShowPopover(scope.row)"
+                            >
+                              <template #default>
+                                <channelSelector
+                                  :dataList="scope.row.otherListByCountry"
+                                  :valueInfo="scope.row.shippingChannel"
+                                  @changeSelectorConfirm="
+                                changeSelectorConfirm($event, scope.row,  scope.$index)
+                              "
+                                ></channelSelector>
+                              </template>
+                              <i class="el-icon-truck icons" slot="reference"></i>
+                            </el-popover>
+                          </div>
+                        </template>
+                      </el-table-column>
+                      <el-table-column
+                        prop="shippingTimeliness"
+                        label="时效"
+                        width="120"
+                      >
+                      </el-table-column>
+
+                      <template v-for="(batch, batchIdx) in formData.quantitys">
+                        <el-table-column
+                          :key="batch"
+                          :label="`${batch}${getDictLabel(
+                        formData.quantityUnit,
+                        unitOptions,
+                        'dictValue',
+                        'dictLabel'
+                      )}`"
+                        >
+                          <!-- :prop="'batches[' + batchIdx + '].declaredPrice'"-->
+                          <el-table-column
+                            label="申报价"
+                            width="80"
+                          >
+                            <template slot-scope="scope">
+                              <editableCell
+                                class="tabcellbox"
+                                :inputValue="scope.row.batches[batchIdx].declaredPrice + ''"
+                                @hdBlur="handleTbRowsBlur($event, scope.row, batchIdx, 'declaredPrice')"
+                              ></editableCell>
+                            </template>
+                          </el-table-column>
+                          <el-table-column
+                            :prop="'batches[' + batchIdx + '].tax'"
+                            label="税费"
+                            width="80"
+                          >
+                            <template slot-scope="scope">
+                              <editableCell
+                                class="tabcellbox"
+                                :inputValue="scope.row.batches[batchIdx].tax + ''"
+                                @hdBlur="handleTbRowsBlur($event, scope.row, batchIdx, 'tax')"
+                              ></editableCell>
+                            </template>
+                          </el-table-column>
+                          <el-table-column
+                            :prop="'batches[' + batchIdx + '].shippingFee'"
+                            label="运费"
+                            width="80"
+                          >
+                            <template slot-scope="scope">
+                              <editableCell
+                                class="tabcellbox"
+                                :inputValue="scope.row.batches[batchIdx].shippingFee + ''"
+                                @hdBlur="handleTbRowsBlur($event, scope.row, batchIdx, 'shippingFee')"
+                              ></editableCell>
+                            </template>
+                          </el-table-column>
+                          <el-table-column
+                            :prop="'batches[' + batchIdx + '].totalFee'"
+                            label="总费用"
+                            width="80"
+                          />
+                        </el-table-column>
+                      </template>
+
+                      <el-table-column
+                        v-if="!isDisabled"
+                        :fixed="formData.quantitys.length > 1 ? 'right' : false"
+                        label="操作"
+                        prop="settab"
+                        width="55"
+                      >
+                        <template slot-scope="scope">
+                          <el-button
+                            type="text"
+                            size="small"
+                            @click="handleDelTableRow(scope.row, scope.$index)"
+                          >删除</el-button
+                          >
+                        </template>
+                      </el-table-column>
+                    </el-table>
+                  </el-form-item>
+                </el-col>
+              </el-row>
+            </div>
+          </el-collapse-item>
+
+          <!-- 其他信息 -->
+          <el-collapse-item title="其他信息" name="other" ref="other">
+            <template #title>
+              <div class="collapse-title">
+                <i class="el-icon-more"></i>
+                <span>其他信息</span>
+              </div>
+            </template>
+
+            <el-row :gutter="20">
+              <el-col :span="24">
+                <el-form-item label="报价单备注">
+                  <el-input
+                    v-model="formData.note"
+                    type="textarea"
+                    :rows="5"
+                    placeholder="请输入其他价格备注"
+                    :readonly="isDisabled"
+                    clearable
+                  />
+                </el-form-item>
+              </el-col>
+              <el-col :span="24">
+                <el-form-item label="内部备注">
+                  <el-input
+                    v-model="formData.internalNote"
+                    type="textarea"
+                    :rows="5"
+                    placeholder="请输入内部备注"
+                    :readonly="isDisabled"
+                    clearable
+                  ></el-input>
+                </el-form-item>
+              </el-col>
+            </el-row>
+          </el-collapse-item>
+
+        </el-collapse>
+      </el-form>
+
+      <!-- 底部操作按钮 -->
+      <div class="footer-actions">
+        <el-button @click="back">返回列表</el-button>
+        <el-button type="primary" v-if="!isDisabled" @click="save">保存</el-button>
+      </div>
+    </div>
+    <!-- 图片上传对话框 -->
+    <el-dialog
+      :visible.sync="modelImgInfo.show"
+      title="使用URL地址上传"
+      width="500px"
+      append-to-body
+      :before-close="handleCloseModeImg"
+    >
+      <el-form
+        ref="modelImgInfoForm"
+        :model="modelImgInfo.form"
+        label-width="80px"
+      >
+        <el-form-item label="图片地址">
+          <el-input
+            v-model="modelImgInfo.form.imgurl"
+            type="textarea"
+            :rows="5"
+            placeholder="请输入图片地址"
+            clearable
+          />
+        </el-form-item>
+      </el-form>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="handleCloseModeImg">取 消</el-button>
+        <el-button type="primary" @click="handleSaveModeImg">确 定</el-button>
+      </span>
+    </el-dialog>
+  </div>
+</template>
+
+<script>
+import ArrayUniqueUtils from "@/utils/arrayUniqueUtils.js";
+import editableCell from "@/components/PageComponents/editableCell.vue";
+import imgUpload from "@/components/ImgUpload/indexByCud.vue";
+import imgUpload2 from "@/components/ImgUpload/index.vue";
+import {listUser} from "@/api/system/user";
+import { listCountry, getCalcAllByCountry, getCountryPartition } from "@/api/product/country";
+import {
+  getCustomerByCodeApi,
+  getExchangeRateApi,
+  getStepCostApi
+} from "@/api/productLib/quotation";
+import { listMerchantApi, listShippingMethodApi } from "@/api/pub/pubApi";
+import {
+  getDetailInfoById,
+  analysisUrl,
+  addOrUpdate,
+  getFinallCecal,
+  getDeclareAmountApi,
+  getCalcAllByShipMethods,
+  getCalcWithCountryQty,
+} from "@/api/productLib/quotation.js";
+import { listDistinctCode } from "@/api/system/customer";
+import channelSelector from "@/views/productsLib/quotation/components/ChannelSelector.vue";
+
+export default {
+  name: "CudQuotationNew",
+  props: {
+    visibleShow: {
+      type: Boolean,
+      default: false
+    },
+    detailObj: {
+      type: Object,
+      default: () => {
+        return null
+      }
+    }
+  },
+  components: { imgUpload, channelSelector, imgUpload2, editableCell },
+  data() {
+    return {
+      loadings: false,
+      urlTableLoading: false, // 多采购链接管理表格
+      currentSection: 'basic', // 当前激活的导航项
+      activeCollapse: [ 'basic','requirement', 'product', 'productFee', 'otherFee', 'shipping', 'other'], // 默认展开的面板
+      productAttr: 'normal', // 产品属性
+
+      // 左侧导航配置
+      navItems: [
+        { key: 'basic', title: '基础信息', icon: 'el-icon-info' },
+        { key: 'requirement', title: '报价需求', icon: 'el-icon-document' },
+        { key: 'product', title: '商品信息', icon: 'el-icon-goods' },
+        { key: 'productFee', title: '产品费', icon: 'el-icon-money' },
+        { key: 'otherFee', title: '其他费用', icon: 'el-icon-coin' },
+        { key: 'shipping', title: '运费', icon: 'el-icon-truck' },
+        { key: 'other', title: '其他信息', icon: 'el-icon-more' }
+      ],
+
+      cusOptions: [], // 客户列表Option
+      modelImgInfo: {
+        show: false,
+        form: {
+          imgurl: "",
+          imgType: "images" // 图片url来源是产品图片还是尺码表
+        }
+      },
+
+      // 表单数据
+      formData: {
+        quotationNo: "",
+        status: "0",
+        cusCode: "",
+        busUserId: "",
+        productUrlPlate: "", // 平台链接
+        acceptSimilarProducts: false,
+        plateSku: "",
+        targetPrice: "",
+        dailyAverageOrders: "",
+        taxesRequired: true,
+        cooperationType: "",
+        otherDes: "", // 其他描述
+
+        location: "CN", //Location
+        styleCode: "", // 款式代号
+        productUrl1688: "", // 1688链接
+        subjectTrans: "", // 英文标题
+        subject: "", // 中文标题
+        images: [], // 产品图片
+        sizeImgUrls: [], // 产品尺码
+        productAttr: ["Common"], // 产品属性
+        packingMethod: "opp", // 打包方式
+        multiAttr: "", // 多属性
+        quantitys: [1], // 报价数量
+        quantityUnit: "pc", // 单位
+        length: "",
+        width: "",
+        height: "", // 高度
+        volume: 0, // 体积
+        packageWeight: "", // 报价重量
+        packageFinalWeight: "0", //报价重量附加重量
+        volumeWeight: "", // 报价抛重
+        volumeFinalWeight: "0", //抛重附加重量
+        currency: "USD", // 报价币种
+        productPrice: "0", // 报价采购价
+        domesticShippingCosts: "2", // 国内运费
+        minOrderQuantity: "2", // 起批量
+        productFeeProfitRate: "15", // 产品利润率
+        productFees: [
+          { qus: 1, cost: '' }
+        ], // 报价产品费
+        packingFee: "", // 报价打包费
+        customizeFee: 0, // 报价定制费
+        operateCost: "", // 报价操作费
+        stepCosts: [
+          { qus: 1, cost: '' }
+        ], // 报价续件费
+        shippingFeeProfitRate: "15", // 运费利润
+        countryCode: [], // 报价国家
+        bjyf: [], // 报价运费
+        note: "", //报价备注
+        internalNote: "", //采购备注
+        exchangeRate: "", // 汇率
+        exchangeRMBRate: '', // 人民币汇率
+      },
+      BaseFormData: {
+        quotationNo: "",
+        status: "0",
+        cusCode: "",
+        busUserId: "",
+        productUrlPlate: "", // 平台链接
+        acceptSimilarProducts: false,
+        plateSku: "",
+        targetPrice: "",
+        dailyAverageOrders: "",
+        taxesRequired: true,
+        cooperationType: "",
+        otherDes: "", // 其他描述
+
+        location: "CN", //Location
+        styleCode: "", // 款式代号
+        productUrl1688: "", // 1688链接
+        subjectTrans: "", // 英文标题
+        subject: "", // 中文标题
+        images: [], // 产品图片
+        sizeImgUrls: [], // 产品尺码
+        productAttr: ["Common"], // 产品属性
+        packingMethod: "opp", // 打包方式
+        multiAttr: "", // 多属性
+        quantitys: [1], // 报价数量
+        quantityUnit: "pc", // 单位
+        length: "",
+        width: "",
+        height: "", // 高度
+        volume: 0, // 体积
+        packageWeight: "", // 报价重量
+        packageFinalWeight: "0", //报价重量附加重量
+        volumeWeight: "", // 报价抛重
+        volumeFinalWeight: "0", //抛重附加重量
+        currency: "USD", // 报价币种
+        productPrice: "0", // 报价采购价
+        domesticShippingCosts: "2", // 国内运费
+        minOrderQuantity: "2", // 起批量
+        productFeeProfitRate: "15", // 产品利润率
+        productFees: [
+          { qus: 1, cost: '' }
+        ], // 报价产品费
+        packingFee: "", // 报价打包费
+        customizeFee: 0, // 报价定制费
+        operateCost: "", // 报价操作费
+        stepCosts: [
+          { qus: 1, cost: '' }
+        ], // 报价续件费
+        shippingFeeProfitRate: "15", // 运费利润
+        countryCode: [], // 报价国家
+        bjyf: [], // 报价运费
+        note: "", //报价备注
+        internalNote: "", //采购备注
+        exchangeRate: "", // 汇率
+        exchangeRMBRate: '', // 人民币汇率
+      }, // 初始化备份form
+
+      rules: {
+        cusCode: [
+          { required: true, message: "请选择客户", trigger: "change" }
+        ]
+      },
+      plateSkus: [], // sku标签tag 数组
+      businessOptions: [], // 业务开发人员
+      collaborationModeOptions: [], // 合作方式option
+      productAttriOptions: [], // 产品属性option
+      packingMethodOptions: [], // 包装方式option
+      locationOptions: [], // location
+      quantityOptions: [
+        { dictLabel: "1", dictValue: 1 },
+        { dictLabel: "2", dictValue: 2 },
+        { dictLabel: "3", dictValue: 3 },
+        { dictLabel: "4", dictValue: 4 },
+        { dictLabel: "5", dictValue: 5 },
+        { dictLabel: "6", dictValue: 6 },
+        { dictLabel: "7", dictValue: 7 },
+        { dictLabel: "8", dictValue: 8 },
+        { dictLabel: "9", dictValue: 9 },
+        { dictLabel: "10", dictValue: 10 },
+      ], // 数量option
+      quoStatusOptions: [], // 报价单状态option
+      unitOptions: [], // 单位option
+      currenOptions: [], // 币种option
+      cuntryOptions: [], // 国家option
+      countryList: [], // 国家option 检索用
+      isEdit: false,
+      costListByCountryWeight: null, // 按国家重量批量试算运费
+      shipMethodOptions: [], // 发货方式list
+      filled: false, // 客户是否已成交
+      errorInfo: {
+        cgError: ""
+      },
+      deClassInfoObj: {
+        productMultiColumnHeadDTO: [], // 表头信息
+        rows: [] // 表格数据
+      }, // 详细属性表格
+      pageType: "add", // 页面类型
+      productUrlData: [], // 多采购链接表格
+      productUrlInfo: '', // 采购链接pover弹框中
+    };
+  },
+
+  watch: {
+    visibleShow: {
+      handler(newInfo) {
+        if (newInfo) {
+          this.$nextTick(() => {
+            document.querySelector('.main-content').scrollTop = 0;
+            this.formData = Object.assign({}, this.BaseFormData);
+            this.$refs.ruleForm.resetFields();
+            this.pageType = this.detailObj.type;
+            if (this.detailObj.id) {
+              this.isEdit = true;
+              this.getDetailById();
+            } else {
+              this.isEdit = false;
+            }
+            this.getBusinesOptions();
+            this.getMerchantOptions();
+            this.getDictData();
+            this.getShipMethodOptions();
+
+            // 初始化滚动监听
+            this.initScrollListener();
+          })
+        }
+      },
+      immediate: true
+    }
+  },
+
+  computed: {
+    isDisabled() {
+      let isExit = false;
+      const pageType = this.detailObj.type
+      if (pageType === 'detail') {
+        isExit = true;
+      }
+      return isExit;
+    },
+  },
+
+  methods: {
+    // 根据ID获取详情
+    getDetailById() {
+      const urlParams = this.detailObj;
+      if (urlParams === null || urlParams.id === null) {
+        this.$message.warning("请通过报价单ID进行查询");
+        return;
+      }
+      this.loadings = true;
+      getDetailInfoById({ id: urlParams.id }).then(res => {
+        this.loadings = false;
+        if (res.data) {
+          res.data.countryShippingFees.forEach(ite=>{
+            ite.batches = ite.quotationShippingFeeDTOList;
+          });
+          Object.assign(this.formData, res.data);
+          this.formData.bjyf = res.data.countryShippingFees;
+          this.filled = res.data.filled;
+          this.plateSkus = res.data.plateSkus || [];
+          res.data.cusCurrency && (this.formData.currency = res.data.cusCurrency); // 客户默认币种
+          res.data.cusExchangeRate && (this.formData.exchangeRate = res.data.cusExchangeRate); // 客户初始汇率
+          res.data.cusLatsStyleCode && (this.formData.latsStyleCode = res.data.cusLatsStyleCode)
+          // this.formData.exchangeRMBRate = res.data.exchangeRMBRate; // RMB 对其他币种汇率
+          if(res.data.businessMans && res.data.businessMans.length > 0 && res.data.filled && !res.data.busUserId){
+            this.formData.busUserId = res.data.businessMans[0].userId;
+          }
+          this.analyze1688ByDetail(res.data.productUrl1688); // 获取产品属性
+          this.handleCallByCountry(this.formData.countryCode, true); // 获取运费模板运费
+        }
+      }).catch(err=>{
+        this.loadings = false;
+      });
+    },
+    rowClassName({ row }) {
+      return row.isTitle ? "table-title-row" : "";
+    },
+    // 详情1688链接获取数据
+    analyze1688ByDetail(url) {
+      if (!url) {
+        return;
+      }
+      analysisUrl({ url: url })
+        .then(res => {
+          this.deClassInfoObj = res.data?res.data.productMultiColumnDTO : null;
+        })
+        .catch(err => {
+          this.$message.error(err.message);
+        });
+    },
+    // 采购链接失焦 假如到 采购链接管理列表
+    handleProductUrlBlur(){
+      if(this.formData.productUrl1688){
+        analysisUrl({ url: this.formData.productUrl1688 })
+          .then(res => {
+            if(!res.data){
+              this.errorInfo.cgError = ('采购链接解析失败')
+              return
+            }
+            if(this.productUrlData.length === 0){
+              let obj = {
+                productUrl1688: this.formData.productUrl1688,
+                companyName: res.data.companyName,
+                isDefault: true
+              };
+              this.productUrlData.push(obj);
+              return
+            }
+            let isExit = false;
+            this.productUrlData = ArrayUniqueUtils.byProperty(this.productUrlData, 'productUrl1688');
+            for(let i = 0; i < this.productUrlData.length; i++){
+              let obj = this.productUrlData[i];
+              if(obj.productUrl1688 === this.formData.productUrl1688){
+                this.productUrlData[i].isDefault = true;
+                isExit = true;
+                return;
+              }
+
+            }
+            if(!isExit){
+              let obj = {
+                productUrl1688: this.formData.productUrl1688,
+                companyName: res.data.companyName,
+                isDefault: false
+              };
+              this.productUrlData.push(obj);
+            }
+          })
+
+      }
+    },
+    // 多采购链接popver 展开时
+    handlePopverShow(){
+      this.$nextTick(()=>{
+        if(this.formData.productUrl1688){
+          analysisUrl({ url: this.formData.productUrl1688 }).then(res=>{
+            if(this.productUrlData.length === 0){
+              let obj = {
+                productUrl1688: this.formData.productUrl1688,
+                companyName: res.data.companyName,
+                isDefault: true
+              };
+              this.productUrlData.push(obj);
+              return
+            }
+            let isExit = false;
+            this.productUrlData = ArrayUniqueUtils.byProperty(this.productUrlData, 'productUrl1688');
+            for(let i = 0; i < this.productUrlData.length; i++){
+              let obj = this.productUrlData[i];
+              if(obj.productUrl1688 === this.formData.productUrl1688){
+                this.productUrlData[i].isDefault = true;
+                isExit = true;
+                return;
+              }
+
+            }
+            if(!isExit){
+              let obj = {
+                productUrl1688: this.formData.productUrl1688,
+                companyName: res.data.companyName,
+                isDefault: false
+              };
+              this.productUrlData.push(obj);
+            }
+          })
+
+        }
+      })
+    },
+    // 多采购链接添加
+    addProductUrl(){
+      if(this.productUrlInfo){
+        this.urlTableLoading = true;
+        analysisUrl({ url: this.productUrlInfo })
+          .then(res => {
+            this.urlTableLoading = false;
+            if(!res.data){
+              this.errorInfo.cgError = ('采购链接解析失败')
+              return
+            }
+            let obj = {
+              productUrl1688: this.productUrlInfo,
+              companyName: res.data.companyName,
+              isDefault: false
+            };
+            this.productUrlData.push(obj);
+            this.productUrlInfo = '';
+          })
+          .catch(err => {
+            this.urlTableLoading = false;
+            this.$message.error(err.message);
+            this.errorInfo.cgError = err.message;
+          });
+
+
+      }
+    },
+    // 多采购链接删除
+    handleRemovePop(item, index){
+     this.productUrlData.splice(index, 1);
+     // 删除以后自动设置第一条为默认
+      if(this.productUrlData.length > 0){
+        this.productUrlData[0].isDefault = true;
+        this.formData.productUrl1688 = item.productUrl1688;
+        this.analyze1688(this.formData.productUrl1688);
+      }
+    },
+    // 多采购链接设置默认
+    handleChangeRadio(item){
+      this.productUrlData.forEach((o)=>{
+        o.isDefault = false;
+      })
+      item.isDefault = true;
+      this.formData.productUrl1688 = item.productUrl1688;
+    },
+
+    // 初始化滚动监听
+    initScrollListener() {
+      this.$nextTick(() => {
+        const mainContent = this.$el.querySelector('.main-content');
+        if (mainContent) {
+          mainContent.addEventListener('scroll', this.handleScroll);
+        }
+      });
+    },
+
+    // 滚动监听处理
+    handleScroll() {
+      const sections = this.navItems;
+      const scrollTop = this.$el.querySelector('.main-content').scrollTop;
+
+      let current = sections[0].key;
+      for (let i = 0; i < sections.length; i++) {
+        const section = sections[i];
+        const el = this.$refs[section.key];
+        if (el && el.$el) {
+          const offsetTop = el.$el.offsetTop;
+          if (scrollTop + 100 >= offsetTop) {
+            current = section.key;
+          }
+        }
+      }
+      this.currentSection = current;
+    },
+
+    // 滚动到指定区域
+    scrollToSection(key) {
+      const el = this.$refs[key];
+      if (el && el.$el) {
+        const mainContent = this.$el.querySelector('.main-content');
+        mainContent.scrollTo({
+          top: el.$el.offsetTop - 80,
+          behavior: 'smooth'
+        });
+        this.currentSection = key;
+
+        // 确保对应面板展开
+        if (!this.activeCollapse.includes(key)) {
+          this.activeCollapse.push(key);
+        }
+      }
+    },
+
+    // 产品图片
+    handleImgChange(imgList, formItem){
+      this.formData[formItem] = imgList;
+    },
+    //平台SKU 回车 添加
+    addPlateSku(){
+      if(this.formData.plateSku){
+        this.plateSkus.push(this.formData.plateSku);
+        this.formData.plateSku = '';
+      }
+    },
+    // 平台SKU 删除
+    handleCloseBySkutag(tag){
+      this.plateSkus.splice(this.plateSkus.indexOf(tag), 1);
+    },
+
+
+    // ============  ============
+
+    back() {
+      this.$emit('closeDialog', false);
+    },
+
+    save() {
+      this.loadings = true;
+      if(this.formData.location === 'CN'){
+        this.formData.operateCost = '';
+        this.formData.stepCosts = [{qus: 1, cost: ''}];
+      }
+      this.$refs['ruleForm'].validate((valid) => {
+        if (valid) {
+          const params = {...this.formData};
+          params.bjyf.forEach(ite=>{
+            ite.quotationShippingFeeDTOList = ite.batches;
+          })
+          params.countryShippingFees = params.bjyf;
+          params.productUrl1688s = this.productUrlData;
+          params.plateSkus = this.plateSkus;
+          addOrUpdate(params).then(res => {
+            this.loadings = false;
+            this.$message.success(
+              this.pageType === "add" ? "新增成功" : "修改成功"
+            );
+            this.back();
+          });
+        } else {
+          this.loadings = false;
+          return false;
+        }
+      });
+    },
+
+    // 通过URL地址上传
+    uploadByURL(type) {
+      this.modelImgInfo.show = true;
+      this.modelImgInfo.form.imgType = type;
+    },
+
+    handleCloseModeImg() {
+      this.modelImgInfo.form.imgurl = "";
+      this.modelImgInfo.show = false;
+    },
+
+    handleSaveModeImg() {
+      if (!this.modelImgInfo.form.imgurl) {
+        this.$message.error("请输入图片地址");
+        return;
+      }
+      switch (this.modelImgInfo.form.imgType) {
+        case "images": // 产品图片
+          this.formData.images.push(this.modelImgInfo.form.imgurl);
+          break;
+        case "sizeImgUrls":
+          this.formData.sizeImgUrls.push(this.modelImgInfo.form.imgurl);
+          break;
+        default:
+          return;
+      }
+      this.handleCloseModeImg();
+    },
+
+    // 获取业务开发人员list
+    getBusinesOptions() {
+      listUser({
+        pageNum: 1,
+        pageSize: 300,
+        deptId: 204
+      }).then(res=>{
+        this.businessOptions = res.rows || [];
+      })
+
+    },
+
+    // 业务开发人员切换
+   changeCusCode(cusCodes) {
+      if (cusCodes) {
+     getCustomerByCodeApi({ cusCode: cusCodes }).then(async res => {
+          this.formData.busUserId = "";
+          // this.businessOptions = res.data.businessMans;
+          // 修改后默认自动填充第一个
+          this.filled = res.data.filled; // 已成交未成交
+          if(res.data.businessMans.length > 0 && res.data.filled){
+            this.formData.busUserId = res.data.busUserId || res.data.businessMans[0].userId;
+          }else {
+            this.formData.busUserId = '';
+          }
+
+       if(res.data.businessMans.length === 0 && res.data.filled && this.cusOptions.length > 0){
+         this.formData.busUserId = this.cusOptions[0].userId;
+       }
+
+          this.formData.currency = res.data.currency; // 客户默认币种
+          this.formData.exchangeRate = res.data.exchangeRate; // 客户初始汇率
+          this.formData.exchangeRMBRate = res.data.exchangeRMBRate; // RMB 对其他币种汇率
+          // if(this.formData.location !== 'CN'){
+          this.formData.operateCost = res.data.foreignOpFee; // 客户操作费
+          // }
+          this.formData.latsStyleCode = res.data.latsStyleCode; // 款式代号
+          // 款式最大代号相关计算
+            if (!this.formData.latsStyleCode) {
+              this.formData.styleCode = "K1";
+            } else {
+              // 从数字部分分离数字和非数字部分，数字自动加1 填充
+              const str = this.formData.latsStyleCode.toUpperCase();
+              this.formData.styleCode = "K" + (Number(str.split("K").pop()) + 1);
+            }
+            // 打包费，币种为美元的默认0.5，币种为EUR默认为0.46，其他货币默认0.5
+            if (this.formData.currency === "EUR") {
+              this.formData.packingFee = 0.46;
+            } else {
+              this.formData.packingFee = 0.5;
+            }
+            // 运费表格申报加
+       await this.getDeclaredPriceByTable();
+       await this.calcProductFee(); //详情获取对应汇率后再执行重算
+        });
+
+      }
+    },
+
+    // 清空客户，清空成交状态
+    clearCusCode() {
+      this.filled = "";
+      this.formData.busUserId = '';
+    },
+
+    // 获取商户列表 / 币种列表 / 客户列表
+    getMerchantOptions() {
+      listMerchantApi().then(res => {
+        res.data.forEach(item => {
+          item.value = item.cusCode;
+        })
+        this.cusOptions = res.data;
+      });
+      listDistinctCode().then(res => {
+        this.currenOptions = res.data;
+      });
+    },
+
+    // 获取发货渠道列表
+    getShipMethodOptions() {
+      listShippingMethodApi().then(res => {
+        this.shipMethodOptions = res.data;
+      });
+    },
+
+    // 字典数据
+    getDictData() {
+      this.getDicts('location_type').then(res=>{
+        this.locationOptions = res.data || [];
+      })
+      // 合作方式
+      this.getDicts('collaboration_mode').then(res=>{
+        this.collaborationModeOptions = res.data || [];
+      })
+      // 产品属性
+      this.getDicts('product_attribute').then(res=>{
+        this.productAttriOptions = res.data || [];
+      })
+      // 打包方式
+      this.getDicts('packing_method').then(res=>{
+        this.packingMethodOptions = res.data || [];
+      })
+      // 数量单位
+      this.getDicts('product_unit').then(res=>{
+        this.unitOptions = res.data || [];
+      })
+      // 报价单状态
+      this.getDicts('quotation_status').then(res=>{
+        this.quoStatusOptions = res.data || [];
+      })
+      // 获取国家
+      listCountry().then(res => {
+        this.cuntryOptions = res.data;
+        this.countryList = res.data;
+      });
+
+    },
+
+    // 平台产品链接跳转
+    openUrl(data) {
+      if (data) {
+        window.open(data, "_blank");
+      } else {
+        return this.$message.warning("链接为空，无法跳转");
+      }
+    },
+
+    // 解析采购链接
+    analyze1688(data) {
+      if (!data) {
+        return this.$message.warning("链接为空，无法解析");
+      }
+      this.loadings = true;
+      analysisUrl({ url: data })
+        .then(res => {
+          this.loadings = false;
+          if(!res.data){
+            this.errorInfo.cgError = ('采购链接解析失败')
+            return
+          }
+          res.data.packageWeight = res.data.weight || 0;
+          // 图片数组初始化
+          if(res.data && res.data.images){
+            res.data.images.forEach((e,i)=>{
+              if(i === 0){
+                res.data.images[i] =  {firest: true, url: e, name: e}
+              }else {
+                res.data.images[i] = {firest: false, url: e, name: e}
+              }
+            })
+          }
+          Object.assign(this.formData, res.data);
+          this.deClassInfoObj = res.data.productMultiColumnDTO;
+          this.calcProductFee()
+        })
+        .catch(err => {
+          this.$message.error(err.message);
+          this.errorInfo.cgError = err.message;
+        });
+    },
+
+
+
+    // Location 切换
+   async handleChangeLocation(val) {
+      if(val === "US"){
+        this.calcStepCost();
+      }
+      // 切换location 重新计算重量/ 抛重 附加中
+      if(this.formData.packageWeight){
+        await getFinallCecal({
+          location: this.formData.location,
+          weight: this.formData.packageWeight,
+        }).then(res=>{
+          this.formData['packageFinalWeight'] = res.data || 0;
+        })
+      }
+      if(this.formData.volumeWeight){
+        await getFinallCecal({
+          location: this.formData.location,
+          weight: this.formData.volumeWeight,
+        }).then(res=>{
+          this.formData['volumeFinalWeight'] = res.data || 0;
+        })
+      }
+      // 国家切换
+      this.handleCallByCountry(this.formData.countryCode, true);
+    },
+
+
+    // 添加缺失的方法
+
+    // 切换数量
+    async quantityChange(newQuantitys) {
+      // 数量最少要有一个
+      if (newQuantitys.length === 0) {
+        this.$message.warning("数量不能为空");
+        this.formData.quantitys = [1];
+        await this.quantityChange([1]);
+        return;
+      }
+
+      // 运费插入列
+      this.formData.bjyf.forEach(row => {
+        // 1. 缓存原有batches
+        const batchMap = {};
+        row.batches.forEach(batch => {
+          batchMap[batch.quantity] = { ...batch };
+        });
+        row.batches = newQuantitys.map(q => {
+          if (batchMap[q]) {
+            return { ...batchMap[q], quantity: q }; // 保留原有内容
+          } else {
+            return {
+              declaredPrice: 0,
+              tax: 0,
+              shippingFee: 0,
+              totalFee: 0,
+              quantity: q,
+              countryCode: row.countryCode,
+              shippingChannel: row.shippingChannel,
+              shippingTimeliness: row.shippingTimeliness,
+            };
+          }
+        });
+      });
+
+      // 产品费处理
+      const feeMap = {};
+      this.formData.productFees.forEach(item => {
+        feeMap[item.qus] = item.cost;
+      });
+      this.formData.productFees = newQuantitys.map(q => ({
+        qus: q,
+        cost: feeMap[q] !== undefined ? feeMap[q] : ''
+      }));
+
+      // 进行产品费排序
+      this.formData.productFees.sort((a, b) => a.qus - b.qus);
+
+      // 续件费 必须location为海外仓时才可以操作
+      if (this.formData.location === 'CN') {
+        this.formData.stepCosts = [{ cost: 0, qus: 1 }];
+      } else {
+        this.calcStepCost();
+      }
+      try {
+        // 产品费重新计算
+        await this.calcProductFee();
+
+        // 运费表格申报加
+        await this.getDeclaredPriceByTable();
+
+        // 运费重计算（等待前面两个方法完成后再执行）
+        this.handleCalcShippingFee();
+      } catch (error) {
+        console.error('数量变更处理过程中出错:', error);
+        this.$message.error('数量变更处理失败');
+      }
+    },
+
+    calcChange(val, attr) {
+      this.formData[attr] = val;
+      this.calcProductFee();
+    },
+    // 抛重 / 重量 修改触发
+    async handleGetFinalFee(info, formItem) {
+      if (info) {
+        // 重量和抛重全部满足时，国家默认 英，美，澳，加
+        if (this.formData.packageWeight && this.formData.countryCode.length === 0) {
+          this.formData.countryCode = ['US', 'AU', 'CA', 'GB'];
+        }
+        // 计算最终附加重量
+        try {
+          const res = await getFinallCecal({
+            location: this.formData.location,
+            weight: info,
+          });
+          this.formData[formItem] = res.data || 0;
+          // 先执行运费表格申报
+          await this.getDeclaredPriceByTable();
+          const isFlg = this.formData.bjyf.length > 0;
+          // 再执行刷新运费获取模板以及批量change计算运费
+          this.handleCallByCountry(this.formData.countryCode, isFlg);
+        } catch (error) {
+          console.error('处理最终费用时出错:', error);
+        }
+      }
+    },
+
+    countryDataFilter(val) {
+      this.value = val;
+      if (val) {
+        //val存在
+        this.cuntryOptions = this.countryList.filter(item => {
+          if (
+            item.countryNameCN.indexOf(val) > -1 ||
+            item.countryCode.toUpperCase().indexOf(val.toUpperCase()) > -1
+          ) {
+            return true;
+          }
+        });
+      } else {
+        //val为空时，还原数组
+        this.cuntryOptions = this.countryList;
+      }
+    },
+
+    handleCallByCountry(val, isDetail) {
+      if(val.length === 0){
+        return;
+      }
+      // 如果重量入参不存在时，禁止调用；实重和抛重进行比较，取最大值
+      if (
+        !this.formData.packageFinalWeight ||
+        !this.formData.volumeFinalWeight
+      ) {
+        !isDetail && this.$message.warning("请获取附加重量信息");
+        return;
+      }
+      let maxNumbers = Math.max(
+        Number(this.formData.packageFinalWeight),
+        Number(this.formData.volumeFinalWeight)
+      );
+      // 批量试算运费：根据国家+较大重量（实重和抛重进行比较）算出运费模板维护内所有渠道的运费
+      getCalcAllByCountry({
+        countryCode: val,
+        weight: maxNumbers,
+        location: this.formData.location,
+      })
+        .then(res => {
+          this.costListByCountryWeight = res.data;
+          // 运费重计算
+          this.handleCalcShippingFee();
+        })
+        .catch(err => {
+          this.costListByCountryWeight = null;
+        });
+      !isDetail && this.creatTableRows(val);
+    },
+
+    setHeadCellStyle() {
+      return { padding: "0", background: '#E1F1FF !important',color: '#2998FF' };
+    },
+// 发货方式切换
+    handleShippCel(val, row){
+      // 从运费模板中获取模板运费 还有tplID 计算数量下的运费/总费用
+      if(this.costListByCountryWeight && val){
+        const costItemList = this.costListByCountryWeight[row.countryCode] || [];
+        let tplId = '';
+        let isExit = false; // 如果勾选模板是不可达的运费默认 0 直接
+        let shippingFeeOriginal = 0; // 获取试算运费
+        costItemList.forEach((e)=>{
+          if(e.smCode === val){
+            tplId = e.tplId;
+            shippingFeeOriginal = e.fee || 0;
+            if(e.canReach){
+              isExit = true;
+            }
+          }
+        })
+        if(!isExit){
+          row.batches.forEach(batch=>{
+            batch.shipTplId = tplId;
+            batch.shippingFeeExchangeRate = this.formData.exchangeRMBRate || 0; // 汇率
+            batch.shippingFeeOriginal = (shippingFeeOriginal * 1).myToFixed(2);
+            batch.shippingChannel = row.shippingChannel;
+            batch.shippingFee = 0;
+            // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费
+            // 获取当前数量下的产品费， 续件费
+            // 操作费 海外仓时候再去添加 否则不添加
+            const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
+            const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
+            const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + (this.formData.location !== 'CN'?Number(this.formData.operateCost || 0):0 ) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+            batch.totalFee = totalFinallNum.myToFixed(2);
+          })
+          console.log('当前模板不可达');
+          return;
+        }
+
+        if(!tplId || !this.formData.packageFinalWeight || !this.formData.quantitys || !this.formData.location || !this.formData.currency || !this.formData.volumeFinalWeight){
+          this.$message.warning('获取数量预估运费失败.')
+          return
+        }
+        let params = {
+          countryCode: row.countryCode, // 国家
+          currency: this.formData.currency, // 币种
+          weight: this.formData.packageWeight, // 实际重量
+          volume: this.formData.volumeWeight, // 抛重重量
+          qtys: this.formData.quantitys, // 数量
+          shipTplId: tplId, // 运费模板id
+          location: this.formData.location, // 仓库
+        }
+        // 获取根据发货方式获取对应数量的预估运费和汇率
+        getCalcAllByShipMethods(params).then(res=> {
+          const result = res.data;
+          row.batches.forEach(batch=>{
+            batch.shipTplId = tplId;
+            batch.shippingFeeExchangeRate = result[batch.quantity].exchangeRate; // 汇率
+            batch.shippingFeeOriginal = result[batch.quantity].fee;
+            batch.shippingChannel = row.shippingChannel;
+            //运费 = 对应数量的商品的运费模板预估运费*（1 + 运费利润率 %）/ 汇率
+            batch.shippingFee = (((result[batch.quantity].fee * 1) * (1 + Number(this.formData.shippingFeeProfitRate) / 100)) / (result[batch.quantity].exchangeRate)).myToFixed(2);
+
+            // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费
+            // 获取当前数量下的产品费， 续件费
+            const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
+            const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
+            const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + (this.formData.location !== 'CN'?Number(this.formData.operateCost || 0):0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+            batch.totalFee = totalFinallNum.myToFixed(2);
+
+          })
+        })
+
+      }
+    },
+
+    handleTbRowsBlur(val, item, batchIdx, keys){
+      console.log(val, item, batchIdx, keys);
+      item.batches[batchIdx][keys] = val;
+      if(keys === 'declaredPrice' && item.batches[batchIdx].taxRate){
+        item.batches[batchIdx].tax = this.formData.taxesRequired? ((item.batches[batchIdx].declaredPrice * (item.batches[batchIdx].taxRate / 100)) / this.formData.exchangeRate).myToFixed(2) : 0;
+        // 获取当前数量下的产品费， 续件费
+        let batch =  item.batches[batchIdx];
+        const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
+        const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
+        const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + (this.formData.location !== 'CN'?Number(this.formData.operateCost || 0):0 ) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+        item.batches[batchIdx].totalFee = totalFinallNum.myToFixed(2);
+
+      }
+      if(keys === 'declaredPrice' && !item.batches[batchIdx].taxRate){
+        console.log('💱:没有税率, 不自动计算tax税费');
+        return;
+      }
+      // 当前数量的pc下的总费用
+      // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费
+      // 如果修改的是申报价declaredPrice 则自动修改对应数量的税费，再计算总费用
+      if(keys !== 'declaredPrice'){
+        let batch =  item.batches[batchIdx];
+        const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
+        const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
+        const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+        item.batches[batchIdx].totalFee = totalFinallNum.myToFixed(2);
+      }
+    },
+
+    handleDelTableRow(row, index) {
+      this.formData.bjyf.splice(index, 1);
+    },
+    // 处理数组匹配 获取数据差异值
+    partialIncludes(arr, searchElement) {
+      return arr.some(item =>
+        item.includes(searchElement) || searchElement.includes(item)
+      );
+    },
+    // 处理数组匹配
+    partialMatchArrays(a, b) {
+      function isPartialMatch(itemA, itemB) {
+        return itemA.includes(itemB) || itemB.includes(itemA);
+      }
+
+      const onlyInA = a.filter(itemA =>
+        !b.some(itemB => isPartialMatch(itemA, itemB))
+      );
+
+      const onlyInB = b.filter(itemB =>
+        !a.some(itemA => isPartialMatch(itemA, itemB))
+      );
+
+      return {
+        onlyInA,
+        onlyInB,
+        allDifferences: [...onlyInA, ...onlyInB]
+      };
+    },
+    /********************* 费用联动计算 和 运费表格生成 *************************/
+    // 运费table插入行
+    creatTableRows(rows) {
+      if (rows.length === 0) {
+        this.formData.bjyf = [];
+        return;
+      }
+      let batchMap = {};
+      let contyList = [];
+      // 数组删除多余项
+      this.formData.bjyf.forEach((item, index)=>{
+        if(!this.partialIncludes(rows, item.countryCode)){
+          this.formData.bjyf.splice(index, 1);
+        }
+      })
+      this.formData.bjyf.forEach(item=>{
+        batchMap[item.countryCode] = item;
+      })
+      let batchMapList = [];
+      for(let i in batchMap){
+        batchMapList.push(i)
+      }
+      contyList = this.partialMatchArrays(batchMapList, rows).allDifferences;
+      contyList.forEach(item => {
+        if(!batchMap[item]){
+          const obj = {
+            countryCode: item,
+            shippingChannel: "",
+            shippingTimeliness: "3-12 workdays",
+            batches: []
+          };
+          // 插入对应数量
+          for (let i = 0; i < this.formData.quantitys.length; i++) {
+            obj.batches.push(
+              {
+                quantity: this.formData.quantitys[i],
+                declaredPrice: 0,
+                tax: 0,
+                shippingFee: 0,
+                totalFee: 0,
+                countryCode: item,
+                shippingChannel: "",
+                shippingTimeliness: "3-12 workdays"
+              }
+            )
+          }
+          this.formData.bjyf.push(obj);
+        }
+      })
+
+      // 获取申报价格
+      this.getDeclaredPriceByTable()
+
+    },
+    // 指定国家表格行分区插入
+    handleCountryPartition(row, rowIndex) {
+      const partitionList = {};
+      const countryData = getCountryPartition(); // { AU: ['AU1', "AU2"], US: ['US1', "US2"] }
+      for (let i in countryData){
+        const items = countryData[i];
+        if (i === row.countryCode) {
+          items.forEach((os=>{
+            partitionList[os] = {
+              batches: [],
+              countryCode: os,
+              shippingChannel: "",
+              shippingTimeliness: "3-12 workdays",
+            };
+            for (let j = 0; j < this.formData.quantitys.length; j++) {
+              const parantItems = row.batches.find(e=> {
+                return e.quantity === this.formData.quantitys[j]
+              } )
+              partitionList[os].batches.push(
+                {
+                  quantity: this.formData.quantitys[j],
+                  declaredPrice: parantItems.declaredPrice,
+                  tax: parantItems.tax,
+                  taxRate: parantItems.taxRate,
+                  shippingFee: 0,
+                  totalFee: 0,
+                  countryCode: os,
+                  shippingChannel: "",
+                  shippingTimeliness: "3-12 workdays"
+                }
+              )
+            }
+          }))
+          break;
+        }
+      }
+      if (Object.getOwnPropertyNames(partitionList).length === 0) {
+        this.$message.warning("当前国家下暂无分区");
+        return;
+      }
+      // 在当前行位置的下一行插入partitionList
+      this.formData.bjyf.splice(rowIndex + 1, 0, ...Object.values(partitionList));
+    },
+    // 数量/国家等批量change 计算运费
+    handleCalcShippingFee(){
+      if(this.formData.bjyf.length > 0){
+        const listArr = this.formData.bjyf.filter(e=> e.shippingChannel);
+        if(listArr.length === 0){
+          return
+        }
+        let params = [];
+        listArr.forEach((e)=>{
+          let obj = {
+            countryCode: e.countryCode,
+            location: this.formData.location,
+            qtys: this.formData.quantitys,
+            currency: this.formData.currency,
+            weight: this.formData.packageWeight,
+            volume: this.formData.volumeWeight,
+          };
+          if(e.shippingChannel){
+            const abs =  this.costListByCountryWeight[e.countryCode].filter(os=>{
+              return (os.smCode === e.shippingChannel && os.canReach);
+            })
+            if(abs.length > 0){
+              obj.shipTplId = abs[0].tplId;
+            }else{
+              obj.shipTplId = '';
+            }
+          }
+          params.push(obj);
+        })
+
+        params = params.filter(obj =>
+          Object.values(obj).every(val => val !== '' && val !== null && val !== undefined)
+        );
+        if(params.length === 0){
+          console.log('批量获取预估运费失败，没有可计算的参数');
+          return;
+        }
+        //批量获取运费表格对应数量的预估运费和汇率
+        getCalcWithCountryQty(params).then(res=>{
+          const result = res.data;
+          this.formData.bjyf.forEach(row=>{
+            const qutObj = result[row.countryCode];
+            if(qutObj && Object.getOwnPropertyNames(qutObj).length > 0){
+              row.batches.forEach(batch=>{
+                //运费 = 对应数量的商品的运费模板预估运费*（1 + 运费利润率 %）/ 汇率
+                batch.shippingFee = (((qutObj[batch.quantity].fee * 1) * (1 + Number(this.formData.shippingFeeProfitRate) / 100)) / (qutObj[batch.quantity].exchangeRate)).myToFixed(2);
+                batch.shippingFeeOriginal = qutObj[batch.quantity].fee;
+                // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费
+                // 获取当前数量下的产品费， 续件费
+                const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
+                const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
+                const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + (this.formData.location !== 'CN'?Number(this.formData.operateCost || 0):0 ) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+                batch.totalFee = totalFinallNum.myToFixed(2);
+
+              })
+            }
+          })
+        })
+
+
+      }
+    },
+    handleShowPopover(row) {
+      if (this.costListByCountryWeight) {
+        Object.keys(this.costListByCountryWeight).forEach(e => {
+          if (e === row.countryCode) {
+            const dataListCount = this.costListByCountryWeight[e];
+            row.otherListByCountry = dataListCount.filter(e => e.smName);
+          }
+        });
+      }else {
+        this.$message.warning('推荐运费模板正在加载中，请稍后查看')
+      }
+    },
+    //运费发货方式 pover 模板运费选择
+    changeSelectorConfirm(item, rows, index) {
+      if (item.type === "confirm") {
+        rows.shippingChannel = item.value.smCode;
+        this.calcFeeByItemRow(rows, item.value);
+        // 发货方式change
+        this.handleShippCel(item.value.smCode, rows)
+      }
+      this.simulateDocumentClick();
+    },
+    // 运费发货方式 pover 模拟点击其他空白处关闭
+    simulateDocumentClick() {
+      // 创建一个 click 事件
+      const event = new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        view: window
+      });
+      // 派发到 document 上
+      document.dispatchEvent(event);
+    },
+    // 计算产品费
+    calcProductFee() {
+      const {
+        productPrice,
+        domesticShippingCosts,
+        exchangeRate,
+        exchangeRMBRate,
+        productFeeProfitRate,
+        quantitys
+      } = this.formData;
+      if (!productPrice || !domesticShippingCosts || !productFeeProfitRate) {
+        // this.$message.warning("请填写完整的计算条件");
+        // this.formData.productFees[0]= 0;
+        console.log('产品费计算字段缺失');
+        return;
+      }
+
+      const baseFee =
+        (((parseFloat(productPrice) + parseFloat(domesticShippingCosts)) /
+            parseFloat(exchangeRMBRate)) *
+          (1 + parseFloat(productFeeProfitRate) / 100)).toFixed(2);
+      // baseFee 详情可能为NaN
+      this.formData.productFees = this.formData.productFees.map(q => {
+        return {
+          qus: q.qus,
+          cost: !isNaN(baseFee)?((baseFee * q.qus).myToFixed(2)): q.cost
+        };
+      });
+    },
+    // 计算续件费
+    calcStepCost(){
+      const params = {
+        currency: this.formData.currency,
+        cusCode: this.formData.cusCode,
+        qtys: this.formData.quantitys
+      }
+      if(!this.formData.currency || !this.formData.cusCode || !this.formData.quantitys){
+        return this.$message.warning('请检查币种,客户是否有选择');
+      }
+      getStepCostApi(params).then(res => {
+        res.data.sort((a, b) => a.qty - b.qty);
+        this.formData.stepCosts = res.data.map(item => ({
+          cost: item.stepCost,
+          qus: item.qty
+        }));
+      })
+    },
+    // 获取运费表格的申报价格
+    getDeclaredPriceByTable(){
+      if(this.formData.bjyf.length === 0){
+        return
+      }
+      // 参数必填校验，否则提示对应值
+      if(!this.formData.currency || !this.formData.cusCode || !this.formData.packageWeight || !this.formData.quantitys || !this.formData.countryCode){
+        console.log('申报价格更新失败: 缺少必填项:',!this.formData.currency, !this.formData.cusCode, !this.formData.packageWeight, !this.formData.quantitys, !this.formData.countryCode);
+        return ;
+      }
+      let params = {
+        "countryCodes": this.formData.countryCode,
+        "currency":this.formData.currency,
+        "weight": this.formData.packageWeight,
+        "volume": this.formData.volumeWeight,
+        "qtys":this.formData.quantitys,
+        "location": this.formData.location,
+        "cusCode": this.formData.cusCode,
+      };
+      getDeclareAmountApi(params).then(res=>{
+        if(res.data && res.data.length > 0){
+          for(let i = 0; i< this.formData.bjyf.length; i++){
+            let objA = this.formData.bjyf[i];
+            for(let j = 0; j < res.data.length; j++){
+              let objB = res.data[j];
+              // 获取相同国家下的对象内容
+              if(objA.countryCode.includes(objB.countryCode)){
+                objA.batches.forEach(batch=>{
+                  objB.declaredPriceDetailDTOList.forEach(item=>{
+                    // 获取相同数量值下的对象内容
+                    if(batch.quantity === item.qty){
+                      console.log(batch.declaredPrice, item.declaredPrice, 'pppp');
+                      batch.declaredPrice = item.declaredPrice;
+                      this.formData.exchangeRate = item.exchangeRate;
+                      batch.taxRate = item.taxRate;
+                      // 处理税费 税费=对应数量的申报价*税率/汇率(不用除100) 是否需要税费，否直接置为0
+                      batch.tax = item.tax || 0;
+                      // //运费 = 对应数量的商品的运费模板预估运费*（1+运费利润率 %）/汇率
+                      // batch.shippingFee = ((batch.shippingFee * (1 + this.formData.shippingFeeProfitRate / 100)) / this.formData.exchangeRate).myToFixed(2);
+                      // // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费
+                      // // 获取当前数量下的产品费， 续件费
+                      //  const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
+                      //  const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
+                      //  const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+                      // batch.totalFee = totalFinallNum.myToFixed(2);
+
+
+
+                    }
+                  })
+                })
+              }
+            }
+          }
+        }
+      })
+    },
+    // 运费表格行计算费用
+    calcFeeByItemRow(row, itemObj) {
+      row.batches.forEach((obj)=>{
+        obj.shippingFeeYb = Number(itemObj.fee || 0).myToFixed(2);
+
+      })
+    },
+    // 切换币种获取新的汇率 isDetail true 只获取汇率
+    async currencyChange(val) {
+      const params = {
+        cusCode: this.formData.cusCode,
+        currencyTarget: val
+      };
+      try {
+        const res = await getExchangeRateApi(params);
+        this.formData.exchangeRate = res.data.exchangeRate;
+        this.formData.exchangeRMBRate = res.data.exchangeRMBRate;
+        // 产品费计算
+        await this.calcProductFee();
+        // 计算续件费
+        await this.calcStepCost();
+        // 运费表格申报加
+        await this.getDeclaredPriceByTable();
+        // 运费表格整体change（等待前面两个方法完成后再执行）
+        this.handleCalcShippingFee();
+      } catch (error) {
+        console.error('币种变更处理过程中出错:', error);
+        this.$message.error('币种变更处理失败');
+      }
+    },
+
+    /********************* 费用联动计算 和 运费表格生成 *************************/
+
+
+  },
+
+  beforeDestroy() {
+    const mainContent = this.$el.querySelector('.main-content');
+    if (mainContent) {
+      mainContent.removeEventListener('scroll', this.handleScroll);
+    }
+  },
+};
+</script>
+
+<style scoped lang="scss">
+.quotation-page {
+  //display: flex;
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+position: relative;
+    // 左侧导航
+    .sidebar-nav {
+      width: 120px;
+      position: absolute;
+      left: 20px;
+      top: 50px;
+      z-index: 100;
+      background: #fff;
+      border-radius: 4px;
+      overflow: hidden;
+
+      .nav-title {
+        padding: 12px 16px;
+        font-size: 14px;
+        font-weight: bold;
+        color: #fff;
+        background: #1890ff;
+        text-align: center;
+        margin: 0;
+      }
+
+      .nav-list {
+        padding: 0;
+
+        .nav-item {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 12px 8px;
+          cursor: pointer;
+          color: #666;
+          background: #f8f8f8;
+          border-bottom: 1px solid #e8e8e8;
+          transition: all 0.3s;
+          font-size: 13px;
+          text-align: center;
+
+          &:hover {
+            background: #e6f7ff;
+            color: #1890ff;
+          }
+
+          &.active {
+
+            color: #1890ff;
+            box-sizing: border-box;
+            border-bottom: 1px solid #1890ff;
+            font-weight: 500;
+          }
+
+          &:last-child {
+            border-bottom: none;
+          }
+
+          // 隐藏图标
+          i {
+            display: none;
+          }
+
+          span {
+            font-size: 13px;
+            line-height: 1.2;
+          }
+        }
+      }
+    }
+
+  // 主内容区域
+  .main-content {
+    flex: 1;
+    margin-left: 150px;
+    padding: 0 20px 60px;
+    overflow-y: auto;
+    height: 100%;
+    box-sizing: border-box;
+    // 顶部报价类型和币种选择
+    .header-section {
+      background: #fff;
+      padding: 20px;
+      border-radius: 4px;
+      // 移除阴影
+      // box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+
+      .section-title {
+        font-size: 14px;
+        font-weight: bold;
+        color: #0D8AFF;
+        margin-bottom: 10px;
+      }
+    }
+
+    // 折叠面板样式
+    .quotation-collapse {
+      background: transparent;
+      border: none;
+
+      ::v-deep .el-collapse-item {
+        background: #fff;
+        border-radius: 4px;
+        margin-bottom: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        border: none;
+
+        &:last-child {
+          margin-bottom: 0;
+        }
+
+        .el-collapse-item__header {
+          height: 50px;
+          line-height: 50px;
+          padding: 0 20px;
+          background: #e6f3ff;
+          border-bottom: none;
+          border-radius: 4px 4px 0 0;
+
+          .collapse-title {
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+            font-weight: bold;
+            color: #0F0B09;
+
+            &::before {
+              content: '';
+              width: 4px;
+              height: 16px;
+              background: #1890ff;
+              margin-right: 10px;
+              border-radius: 2px;
+            }
+          }
+
+          // 隐藏原来的图标
+          i {
+            display: none;
+          }
+        }
+
+        .el-collapse-item__content {
+          padding: 20px;
+          border-radius: 0 0 4px 4px;
+        }
+
+        // 折叠状态下的样式
+        &.is-active .el-collapse-item__header {
+          border-radius: 4px 4px 0 0;
+        }
+
+        &:not(.is-active) .el-collapse-item__header {
+          border-radius: 4px;
+        }
+      }
+    }
+
+    // 表单样式
+    .quotation-form {
+      ::v-deep .el-form-item__label{
+        font-weight: 400;
+      }
+      .form-input {
+        width: 100%;
+      }
+
+      .form-select {
+        width: 100%;
+      }
+
+      .form-tip {
+        margin-left: 10px;
+        color: #409eff;
+        font-size: 12px;
+      }
+
+
+
+      .error-text {
+        margin: 0;
+        padding: 0;
+        color: #f56c6c;
+        font-size: 12px;
+      }
+    }
+
+    // SKU输入组
+    .sku-input-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+
+      .sku-input {
+        width: 50%;
+      }
+    }
+
+    // 款式代号输入组
+    .style-code-input {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+
+      .customer-prefix {
+        min-width: 60px;
+        color: #606266;
+        font-weight: bold;
+      }
+    }
+
+    // 图片上传区域
+    .image-upload-section {
+      .upload-grid {
+
+      }
+      .upload-actions {
+      }
+
+      .upload-tip {
+        color: #f56c6c;
+        font-size: 12px;
+      }
+    }
+
+    // 详情按钮
+    .detail-btn {
+      margin-left: 10px;
+    }
+
+    // 产品费按钮组
+    .product-fee-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    // 续件费按钮组
+    .step-cost-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    // 运费区域
+    .shipping-section {
+      .product-attrs {
+
+      }
+
+      .weight-additional {
+        font-size: 12px;
+        color: #909399;
+        margin-top: 5px;
+      }
+
+      .country-name {
+        float: left;
+      }
+
+      .country-name-cn {
+        float: right;
+        color: #8492a6;
+        font-size: 13px;
+      }
+
+      // 运费表格
+      .tftable-box {
+        width: 100%;
+        ::v-deep .el-table__fixed-right {
+          background: #ffffff !important;
+        }
+        ::v-deep .el-table__header-wrapper {
+          background: #E1F1FF !important;
+          color: #2998FF;
+        }
+      }
+    }
+
+    // 底部操作按钮
+    .footer-actions {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 60px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      background: #fff;
+      border-top: 1px solid #e6e6e6;
+      padding: 0 20px;
+      z-index: 100;
+    }
+  }
+}
+.padingbottom-0{
+  margin-bottom: 0 !important;
+}
+.edpwidth {
+  width: 88%;
+}
+.width50{
+  width: 50%;
+}
+.fitem-span {
+  margin-left: 10px;
+  color: #FFC218;
+}
+.primary-btn{
+  color: #FFF !important;
+  background-color: #409EFF !important;
+  border-color: #409EFF !important;
+}
+.cpljbox{
+  align-items: center;
+  .form-checkbox {
+    margin-left: 8px;
+    ::v-deep .el-switch__label{
+      font-weight: 400;
+    }
+  }
+  .cpljbox-inp{
+    width: 50%;
+    display: flex;
+  }
+  ::v-deep .el-input-group__append{
+    display: inline-block !important;
+    height: 36px !important;
+    width: 40px;
+    padding: 0;
+    line-height: 36px;
+    text-align: center;
+    background: #1890FF;
+  }
+  .cpljbox-btn{
+     cursor: pointer;
+     color: #FFFFFF;
+  }
+}
+.feelabel-box{
+  border-radius: 20px;
+  background: #FFC218;
+  color: #FFFFFF;
+  text-align: center;
+}
+.width80{
+  width: 80%;
+}
+.mglf8 {
+  margin-left: 5px;
+}
+.icons {
+  margin-left: 5px;
+  font-size: 22px;
+  color: #409eff;
+  cursor: pointer;
+}
+.fhbox-1 {
+  align-items: center;
+}
+// 响应式设计
+@media screen and (max-width: 1200px) {
+  .quotation-page {
+    .sidebar-nav {
+      width: 160px;
+    }
+
+    .main-content {
+      margin-left: 160px;
+    }
+
+    .footer-actions {
+      left: 160px;
+    }
+  }
+}
+</style>
+<style lang="scss">
+.inputbox-feebox{
+  .el-input-group__prepend{
+    color: #FFF !important;
+    background-color: #409EFF !important;
+    border-color: #409EFF !important;
+  }
+}
+.lineinput-box{
+  display: flex;
+  align-items: center;
+  border: 1px solid #DCDFE6;
+  box-sizing: border-box;
+  border-radius: 4px;
+  .lineinput-1{
+    .el-input__inner{
+      border: 0 !important;
+    }
+    .el-input-group__append{
+      border: 0 !important;
+    }
+
+  }
+  .lineint-append{
+    .el-input-group__append{
+      color: #FFC218;
+    }
+  }
+}
+</style>
