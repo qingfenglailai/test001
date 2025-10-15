@@ -369,7 +369,6 @@ export default {
       for( const key in params){
           if(params[key] === '') delete params[key];
       }
-      console.log(params,'查询参数');
       this.loading = true;
       supplierPageApi(params).then(res => {
         this.tableData = res.data.records;
