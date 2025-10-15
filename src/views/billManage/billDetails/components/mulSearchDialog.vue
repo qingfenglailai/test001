@@ -20,7 +20,7 @@
           ref="textareaRef"
         ></el-input>
         <el-link type="warning" :underline="false"
-          >提示：每行一个单号,换行输入或者逗号分隔多个单号</el-link
+          >{{tipText}}</el-link
         >
         <p v-show="mulTitle === '待出账订单'">
           订单数:
@@ -56,6 +56,10 @@ export default {
     labelText: {
       type: String,
       default: "请输入单号:"
+    },
+    tipText: {
+      type: String,
+      default: "提示：每行一个单号,换行输入或者逗号分隔多个单号:"
     }
   },
   data() {
