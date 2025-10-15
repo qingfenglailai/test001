@@ -730,7 +730,6 @@
                   title=""
                   class="edpwidth"
                   :readonly="isDisabled"
-                  @blur="handleBlurByshprate"
                 >
                   <template slot="append">%</template>
                 </el-input>
@@ -1108,61 +1107,6 @@ export default {
         exchangeRate: "", // 汇率
         exchangeRMBRate:'', // 人民币汇率
       },
-      formDataCopy: {
-        quotationNo: "",
-        cusCode: "",
-        busUserId: "",
-        productUrlPlate: "", // 平台链接
-        acceptSimilarProducts: false,
-        plateSku: "",
-        targetPrice: "",
-        dailyverageOrders: "",
-        taxesRequired: true,
-        cooperationType: "",
-        otherDes: "", // 其他描述
-
-        location: "CN", //Location
-        styleCode: "", // 款式代号
-        productUrl1688: "", // 1688链接
-        subjectTrans: "", // 中文标题
-        subject: "", // 英文标题
-        images: [], // 产品图片
-        sizeImgUrls: [], // 产品尺码
-        productAttr: ["Common"], // 产品属性
-        packingMethod: "opp", // 打包方式
-        multiAttr: "", // 多属性
-        quantitys: [1], // 报价数量
-        quantityUnit: "pc", // 单位
-        length: "",
-        width: "",
-        height: "", // 高度
-        volume: 0, // 体积
-        packageWeight: "", // 报价重量
-        packageFinalWeight: "0", //报价重量附加重量
-        volumeWeight: "", // 报价抛重
-        volumeFinalWeight: "0", //抛重附加重量
-        currency: "USD", // 报价币种
-        productPrice: "", // 报价采购价
-        domesticShippingCosts: "2", // 国内运费
-        minOrderQuantity: "", // 起批量
-        productFeeProfitRate: "15", // 产品利润率
-        productFees: [
-          {qus: 1, cost: ''}
-        ], // 报价产品费
-        packingFee: "", // 报价打包费
-        customizeFee: 0, // 报价定制费
-        operateCost: "", // 报价操作费
-        stepCosts: [
-          {qus: 1, cost: ''}
-        ], // 报价续件费
-        shippingFeeProfitRate: "15", // 运费利润
-        countryCode: [], // 报价国家
-        bjyf: [], // 报价运费
-        note: "", //报价备注
-        internalNote: "", //采购备注
-        exchangeRate: "", // 汇率
-        exchangeRMBRate:'', // 人民币汇率
-      },
       rules: {
         cusCode:[
           { required: true, message: "请选择客户", trigger: "change" }
@@ -1212,13 +1156,6 @@ export default {
             doms[0].scrollTo(0, 0);
             window.addEventListener('scroll', this.handleScroll, true);
             this.pageType = this.detailObj.type;
-            if(this.pageType === 'add'){
-              this.formData = Object.assign({}, this.formDataCopy);
-              this.$nextTick(()=>{
-                this.$refs.ruleForm && this.$refs.ruleForm.resetFields();
-                this.formData.bjyf = [];
-              })
-            }
             if (this.detailObj.id) {
               this.isEdit = true;
               this.getDetailById();
@@ -1405,7 +1342,7 @@ export default {
           this.costListByCountryWeight = res.data;
           // 运费重计算
           !isDetail && this.handleCalcShippingFee();
-          if(isDetail){
+          if(isDetail === 'refrash'){
             this.handleCalcShippingFee();
           }
         })
@@ -1955,8 +1892,8 @@ export default {
           this.formData[formItem] = res.data || 0;
           // 先执行运费表格申报
           await this.getDeclaredPriceByTable();
-          // 再执行刷新运费获取模板以及批量change计算运费
           const isFlg = this.formData.bjyf.length > 0;
+          // 再执行刷新运费获取模板以及批量change计算运费
           this.handleCallByCountry(this.formData.countryCode, isFlg);
         } catch (error) {
           console.error('处理最终费用时出错:', error);
@@ -2093,10 +2030,6 @@ export default {
         })
 
       }
-    },
-    // 运费利润率修改调整运费
-    handleBlurByshprate(){
-      this.handleCalcShippingFee();
     },
     // 数量/国家等批量change 计算运费
     handleCalcShippingFee(){

@@ -12,10 +12,10 @@
             <el-form-item label="BD" prop="salesperson1">
               <el-select v-model="formData.salesperson1" placeholder="请选择销售人员姓名" class="width100" @change="handleSaleChange">
                 <el-option
-                  v-for="item in salespersonOptions"
-                  :key="item.code"
-                  :label="item.salesperson"
-                  :value="item.code">
+                  v-for="(item, index) in salespersonOptions"
+                  :key="index"
+                  :label="item.userName"
+                  :value="item.userId">
                 </el-option>
               </el-select>
             </el-form-item>
@@ -29,8 +29,8 @@
 
         <el-row :gutter="20">
           <el-col :span="12">
-            <el-form-item label="WhatsApp" prop="whatsapp">
-              <el-input v-model="formData.whatsapp" placeholder="请输入WhatsApp号码"></el-input>
+            <el-form-item label="WhatsApp" prop="whatsApp">
+              <el-input v-model="formData.whatsApp" placeholder="请输入WhatsApp号码"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -172,7 +172,7 @@
                     </div>
                    <div class="contact-item-top">
                       <span class="label">WhatsApp:</span>
-                      <span class="value">{{ formData.whatsapp }}</span>
+                      <span class="value">{{ formData.whatsApp }}</span>
                     </div>
                 </div>
               </div>
@@ -430,7 +430,7 @@
                                 </span>
                   <span class="contact-item-top">
                                   <span class="label">WhatsApp:</span>
-                                  <span class="value">{{ formData.whatsapp }}</span>
+                                  <span class="value">{{ formData.whatsApp }}</span>
                                 </span>
                 </div>
               </div>
@@ -666,7 +666,7 @@
                                 </span>
                   <span class="contact-item-top">
                                   <span class="label">WhatsApp:</span>
-                                  <span class="value">{{ formData.whatsapp }}</span>
+                                  <span class="value">{{ formData.whatsApp }}</span>
                                 </span>
                 </div>
               </div>
@@ -869,6 +869,9 @@ import quopg12 from '@/components/FrontTools/excelFiles/pdfimg/quotation-12.svg'
 import quopg13 from '@/components/FrontTools/excelFiles/pdfimg/quotation-13.svg'
 import quopg14 from '@/components/FrontTools/excelFiles/pdfimg/quotation-14.svg'
 import quopg15 from '@/components/FrontTools/excelFiles/pdfimg/quotation-15.svg'
+import {
+  listUser
+} from "@/api/system/user";
 export default {
   name: 'ExcelToPdfTool',
   data() {
@@ -904,7 +907,7 @@ export default {
           }
         }]
       },
-      salespersonOptions: BDCodeObj(), // 销售人员选项
+      salespersonOptions: [], // 销售人员选项
       loading: false,
       excelLoading: false, // Excel解析loading状态
       formData: {
@@ -912,12 +915,13 @@ export default {
         salesperson1: '',
         salesperson: '',
         email: '',
-        whatsapp: '',
+        whatsApp: '',
         preparedFor: '',
         clientId: '',
         currency: 'USD', // 新增币种字段
         location: 'CN', // 新增发货地点字段，默认为国内直发
-        excelFile: null
+        excelFile: null,
+        quoterAbbr: '' // 报价员缩写
       },
       rules: {
         salesperson1: [{ required: true, message: '请输入销售人员姓名', trigger: 'blur' }],
@@ -925,7 +929,7 @@ export default {
           { required: true, message: '请输入邮箱地址', trigger: 'blur' },
           { type: 'email', message: '请输入正确的邮箱格式', trigger: 'blur' }
         ],
-        whatsapp: [{ required: true, message: '请输入WhatsApp号码', trigger: 'blur' }],
+        whatsApp: [{ required: true, message: '请输入WhatsApp号码', trigger: 'blur' }],
         preparedFor: [{ required: true, message: '请输入准备对象', trigger: 'blur' }],
         clientId: [{ required: true, message: '请输入客户ID', trigger: 'blur' }],
         currency: [{ required: true, message: '请选择币种', trigger: 'change' }], // 新增币种规则
@@ -994,6 +998,10 @@ export default {
       type: Boolean,
       default: false,
     }, // 是否是组件
+    formInfo:{
+      type: Object,
+      default: () => {}
+    }, // 表单信息
     dataList: {
       type: Array,
       default: () => [],
@@ -1005,6 +1013,10 @@ export default {
         if(newInfo && newInfo.length > 0 && this.isComponents){
           console.log(this.dataList, '通过组件式调用导出');
           let _this = this;
+          this.formData.currency = this.formInfo.currency || 'USD';
+          this.formData.location = this.formInfo.location || 'CN';
+          this.formData.clientId = this.formInfo.cusCode || '';
+          this.formData.preparedFor = this.formInfo.cusNickName || '';
           if(this.dataList.length > 0){
               let t = setTimeout(()=>{
                 clearTimeout(t)
@@ -1223,6 +1235,7 @@ export default {
   },
   created() {
     // 设置默认时间范围
+    this.getBusinesOptions();
     this.formData.timeData = this.getDefaultTimeRange()
   },
   mounted() {
@@ -1231,6 +1244,18 @@ export default {
     })
   },
   methods: {
+    // 获取业务开发人员列表
+    getBusinesOptions() {
+      listUser({
+        pageNum: 1,
+        pageSize: 300,
+        deptId: 204
+      }).then(res=>{
+        this.salespersonOptions = res.rows || [];
+      })
+
+    },
+
     // 切换location 生成二维码
     handleChangeLocation(info){
       this.$nextTick(()=>{
@@ -1486,13 +1511,30 @@ export default {
 
     // 根据location调用不同的PDF生成方法
     handleGeneratePDFByLocation() {
+      let _this = this;
+      // Quotation-客户昵称（客户代码）-报价员缩写-最新日期.pdf
+
       if (this.formData.location === 'CN') {
-        this.downloadPDFNative() // 国内直发
+        // 生成文件名
+        // const fileName = document.title
+        const fileName = this.generateFileName()
+
+        // 保存原始标题
+        const originalTitle = document.title
+
+        // 强制设置文档标题
+        this.setDocumentTitle(fileName)
+
+        // 等待标题设置生效
+        setTimeout(() => {
+          _this.downloadPDFNative(originalTitle)
+        }, 100)
+        // this.downloadPDFNative() // 国内直发
       } else if (this.formData.location === 'US') {
-        this.downloadPDFNativeHwc() // 海外仓
+        this.downloadPDFNativeHwc(originalTitle) // 海外仓
 
       }else {
-        this.downloadPDFNativeDH();
+        this.downloadPDFNativeDH(originalTitle);
 
         // document.querySelectorAll('style').forEach(style => style.remove());
         // const styleElement = document.createElement('style')
@@ -1509,10 +1551,12 @@ export default {
 
     handleSaleChange(val){
       if(this.salespersonOptions.length > 0){
-        const items = this.salespersonOptions.find(item => item.code === val);
-        this.formData.salesperson = items.salesperson;
-        this.formData.email = items.email;
-        this.formData.whatsapp = items.whatsAPP;
+        const items = this.salespersonOptions.find(item => item.userId === val);
+        console.log(items, 'pop');
+        this.formData.salesperson = items.userName;
+        this.formData.email = items.email || '';
+        this.formData.whatsApp = items.whatsApp || '';
+        this.formData.quoterAbbr = items.quoterAbbr || '';
       }
     },
     // 标准化字段名：转小写，空格转下划线，去除前后空格，处理单位括号
@@ -3358,12 +3402,13 @@ export default {
 
 
     // 使用print-js导出PDF
-    async downloadPDFNative() {
+    async downloadPDFNative(originalTitle) {
+      let _this = this;
       // 验证数据
-      // if (this.rawTableData.length === 0) {
-      //   this.$message.error('请先上传Excel文件!')
-      //   return
-      // }
+      if (this.rawTableData.length === 0) {
+        this.$message.error('请先上传Excel文件!')
+        return
+      }
       console.log('🖨️ 开始导出PDF')
       try {
         // 获取pdf-content容器
@@ -3440,6 +3485,7 @@ export default {
           duration: 3000
         })
 
+        let focuerdElement = setTimeout(()=>window.dispatchEvent(new Event('focus')), 500)
         // 使用print-js导出PDF
         print({
           printable: pdfContent,
@@ -3448,44 +3494,19 @@ export default {
           style: this.getPrintStyles(a4WidthMm, pdfHeightMm, hostUrl),
           scanStyles: false, // 不扫描现有样式，使用我们提供的样式
           onPrintDialogClose: () => {
-            console.log('🖨️ 打印对话框已关闭');
+            // console.log('📄 PDF导出完成');
+            _this.$nextTick(() => {
+              console.log('📄 PDF导出完成');
+              clearTimeout(focuerdElement);
+              _this.restoreTitle(originalTitle)
+            })
           },
           onError: (error) => {
-            console.error('❌ PDF导出失败:', error)
-            this.$message.error('PDF导出失败: ' + error.message)
+            console.error('打印错误:', error)
+            _this.restoreTitle(originalTitle)
           }
         })
 
-
-
-//         let cssString = this.getPrintStyles(a4WidthMm, pdfHeightMm, hostUrl).replace('static/', 'http://192.168.171.126:1024/static/');
-//         try {
-//           const response = await fetch('/pdfApi/api/generate-pdf', {
-//             method: 'POST',
-//             headers: { 'Content-Type': 'application/json' },
-//             body: JSON.stringify({ htmlContent: document.getElementById('pdf-content').innerHTML, cssContent: cssString }),
-//           });
-//           console.log();
-//           if (!response.ok) throw new Error('PDF generation failed.');
-//
-//           // 接收文件流并触发下载
-//           const blob = await response.blob();
-//           const url = window.URL.createObjectURL(blob);
-//           const a = document.createElement('a');
-//           a.href = url;
-//           a.download = 'exported-document.pdf'; // 设置下载的文件名
-//           document.body.appendChild(a);
-//           a.click();
-//           a.remove();
-//           window.URL.revokeObjectURL(url);
-//
-//         } catch (error) {
-//           console.error('Error exporting PDF:', error);
-//           // 可以在此提示用户导出失败
-//         }
-// return
-//
-//         console.log('✅ print-js PDF导出初始化完成')
 
       } catch (error) {
         console.error('❌ PDF导出失败:', error)
@@ -3494,7 +3515,8 @@ export default {
     },
 
     // 海外仓使用print-js导出PDF
-    async downloadPDFNativeHwc() {
+    async downloadPDFNativeHwc(originalTitle) {
+      let _this = this;
       // 验证数据
       if (this.rawTableData.length === 0) {
         this.$message.error('请先上传Excel文件!')
@@ -3575,7 +3597,7 @@ export default {
           type: 'info',
           duration: 3000
         })
-
+        let focuerdElement = setTimeout(()=>window.dispatchEvent(new Event('focus')), 500)
         // 使用print-js导出PDF
         print({
           printable: pdfContent,
@@ -3584,7 +3606,12 @@ export default {
           style: this.getHwcPrintStyles(a4WidthMm, pdfHeightMm, hostUrl),
           scanStyles: false, // 不扫描现有样式，使用我们提供的样式
           onPrintDialogClose: () => {
-            console.log('🖨️ 海外仓打印对话框已关闭');
+
+            _this.$nextTick(() => {
+              console.log('🖨️ 海外仓打印对话框已关闭');
+              clearTimeout(focuerdElement);
+              _this.restoreTitle(originalTitle)
+            })
           },
           onError: (error) => {
             console.error('❌ 海外仓PDF导出失败:', error)
@@ -3596,11 +3623,13 @@ export default {
 
       } catch (error) {
         console.error('❌ 海外仓PDF导出失败:', error)
+        _this.restoreTitle(originalTitle)
         this.$message.error('海外仓PDF导出失败: ' + error.message)
       }
     },
     // 大货使用print-js导出PDF
-    async downloadPDFNativeDH() {
+    async downloadPDFNativeDH(originalTitle) {
+      let _this = this;
       // 验证数据
       if (this.rawTableData.length === 0) {
         this.$message.error('请先上传Excel文件!')
@@ -3681,7 +3710,7 @@ export default {
           type: 'info',
           duration: 3000
         })
-
+        let focuerdElement = setTimeout(()=>window.dispatchEvent(new Event('focus')), 500)
         // 使用print-js导出PDF
         print({
           printable: pdfContent,
@@ -3690,10 +3719,16 @@ export default {
           style: this.getHwcPrintStyles(a4WidthMm, pdfHeightMm, hostUrl),
           scanStyles: false, // 不扫描现有样式，使用我们提供的样式
           onPrintDialogClose: () => {
-            console.log('🖨️ 大货打印对话框已关闭');
+
+            _this.$nextTick(() => {
+              console.log('🖨️ 大货打印对话框已关闭');
+              clearTimeout(focuerdElement);
+              _this.restoreTitle(originalTitle)
+            })
           },
           onError: (error) => {
-            console.error('❌ 大货PDF导出失败:', error)
+            console.error('❌ 大货PDF导出失败:', error);
+            _this.restoreTitle(originalTitle)
             this.$message.error('大货PDF导出失败: ' + error.message)
           }
         })
@@ -3706,6 +3741,43 @@ export default {
       }
     },
 
+/******************** pdf导出打印 重命名 *****************************/
+    generateFileName() {
+      // Quotation-客户昵称（客户代码）-报价员缩写-最新日期.pdf
+  const now = new Date()
+      const dateStr = now.getFullYear() +
+        String(now.getMonth() + 1).padStart(2, '0') +
+        String(now.getDate()).padStart(2, '0')
+
+      return `Quotation${this.formData.preparedFor?('-' + this.formData.preparedFor) : ''}${this.formData.quoterAbbr?('-' + this.formData.quoterAbbr) : ''}-${dateStr}`
+    },
+    setDocumentTitle(title) {
+      // 多种方式设置标题，确保生效
+      document.title = title
+      document.querySelector('title').textContent = title
+
+      // 如果存在meta标签，也更新
+      let titleMeta = document.querySelector('meta[name="title"]')
+      if (titleMeta) {
+        titleMeta.setAttribute('content', title)
+      } else {
+        titleMeta = document.createElement('meta')
+        titleMeta.setAttribute('name', 'title')
+        titleMeta.setAttribute('content', title)
+        document.head.appendChild(titleMeta)
+      }
+    },
+    restoreTitle(originalTitle) {
+      document.title = originalTitle
+      document.querySelector('title').textContent = originalTitle
+
+      // 移除临时添加的meta标签
+      const titleMeta = document.querySelector('meta[name="title"]')
+      if (titleMeta) {
+        titleMeta.remove()
+      }
+    },
+    /*************************************************/
     // 创建一个辅助方法来获取国内直发的打印样式
     getPrintStyles(a4WidthMm, pdfHeightMm, hostUrl) {
       return `
@@ -4240,7 +4312,7 @@ export default {
                      box-sizing: border-box;
 
                     // box-shadow: 0 5px 8px rgba(0, 0, 0, 0.10), 0 1px 6px rgba(0, 0, 0, 0.1) !important;
-                    z-index: 10 !important;
+                    z-index: 9 !important;
                     position: relative !important;
                   }
 
@@ -5388,7 +5460,7 @@ export default {
           box-sizing: border-box;
           //box-shadow: 0 5px 8px rgba(0, 0, 0, 0.10), 0 1px 6px rgba(0, 0, 0, 0.1);
           //filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2)); // 添加滤镜阴影作为备选
-          z-index: 10;
+          z-index: 9;
           position: relative;
         }
         &.total-cell:not(first-child){
@@ -6212,7 +6284,7 @@ export default {
           transform: scale(1.1) translateY(1px);
           //box-shadow: 0 5px 8px rgba(0, 0, 0, 0.10), 0 1px 6px rgba(0, 0, 0, 0.1);
           box-sizing: border-box;
-          z-index: 10;
+          z-index: 9;
           position: relative;
         }
         &.total-cell:not(first-child){
