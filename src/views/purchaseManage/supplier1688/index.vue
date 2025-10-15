@@ -70,6 +70,7 @@
                 placeholder="开始时间"
                 value-format="yyyy-MM-dd"
                 type="date"
+                @change="handleQuery"
             ></el-date-picker>
             <span style="box-sizing: border-box;margin: 0 6px;">-</span>
             <el-date-picker
