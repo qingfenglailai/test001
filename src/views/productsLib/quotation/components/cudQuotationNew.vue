@@ -370,7 +370,7 @@
                   </el-popover>
 
                   <p class="error-text" v-if="errorInfo.cgError">
-                    商品异常：审核不通过
+                    {{ errorInfo.cgError }}
                   </p>
                 </el-form-item>
               </el-col>
@@ -1313,9 +1313,7 @@ export default {
         if (newInfo) {
           this.$nextTick(() => {
             document.querySelector('.main-content').scrollTop = 0;
-            this.formData = Object.assign({}, this.BaseFormData);
-            this.$refs.ruleForm.resetFields();
-            this.pageType = this.detailObj.type;
+            this.resetModelForm();
             if (this.detailObj.id) {
               this.isEdit = true;
               this.getDetailById();
@@ -1348,6 +1346,20 @@ export default {
   },
 
   methods: {
+    //重置表单内容
+    resetModelForm(){
+      this.formData = Object.assign({}, this.BaseFormData);
+      this.$refs.ruleForm.resetFields();
+      this.pageType = this.detailObj.type;
+      this.formData.bjyf = [];
+      this.productUrlData = [];
+      this.plateSkus = [];
+      this.deClassInfoObj =  {
+        productMultiColumnHeadDTO: [], // 表头信息
+          rows: [] // 表格数据
+      };
+      this.errorInfo.cgError = '';
+    },
     // 根据ID获取详情
     getDetailById() {
       const urlParams = this.detailObj;
@@ -1366,7 +1378,7 @@ export default {
           this.formData.bjyf = res.data.countryShippingFees;
           this.filled = res.data.filled;
           this.plateSkus = res.data.plateSkus || [];
-          res.data.cusCurrency && (this.formData.currency = res.data.cusCurrency); // 客户默认币种
+          // res.data.cusCurrency && (this.formData.currency = res.data.cusCurrency); // 客户默认币种
           res.data.cusExchangeRate && (this.formData.exchangeRate = res.data.cusExchangeRate); // 客户初始汇率
           res.data.cusLatsStyleCode && (this.formData.latsStyleCode = res.data.cusLatsStyleCode)
           // this.formData.exchangeRMBRate = res.data.exchangeRMBRate; // RMB 对其他币种汇率
@@ -1405,6 +1417,7 @@ export default {
               this.errorInfo.cgError = ('采购链接解析失败')
               return
             }
+            this.errorInfo.cgError = '';
             if(this.productUrlData.length === 0){
               let obj = {
                 productUrl1688: this.formData.productUrl1688,
@@ -1486,6 +1499,7 @@ export default {
               this.errorInfo.cgError = ('采购链接解析失败')
               return
             }
+            this.errorInfo.cgError = '';
             let obj = {
               productUrl1688: this.productUrlInfo,
               companyName: res.data.companyName,
@@ -1790,6 +1804,7 @@ export default {
             this.errorInfo.cgError = ('采购链接解析失败')
             return
           }
+          this.errorInfo.cgError = '';
           res.data.packageWeight = res.data.weight || 0;
           // 图片数组初始化
           if(res.data && res.data.images){
@@ -1872,6 +1887,8 @@ export default {
               countryCode: row.countryCode,
               shippingChannel: row.shippingChannel,
               shippingTimeliness: row.shippingTimeliness,
+              shipTplId: row.batches[0].shipTplId || '',
+              shippingFeeExchangeRate: row.batches[0].shippingFeeExchangeRate || this.formData.exchangeRate,
             };
           }
         });
@@ -1899,10 +1916,8 @@ export default {
       try {
         // 产品费重新计算
         await this.calcProductFee();
-
         // 运费表格申报加
         await this.getDeclaredPriceByTable();
-
         // 运费重计算（等待前面两个方法完成后再执行）
         this.handleCalcShippingFee();
       } catch (error) {
@@ -2230,6 +2245,13 @@ export default {
           return
         }
         let params = [];
+        // 币种切换后 运费表格中的 shippingFeeExchangeRate 切换为对应币种的汇率
+        this.formData.bjyf.forEach(e=>{
+          e.batches.forEach(batch=>{
+            batch.shippingFeeExchangeRate = this.formData.exchangeRMBRate || batch.shippingFeeExchangeRate;
+          })
+        })
+
         listArr.forEach((e)=>{
           let obj = {
             countryCode: e.countryCode,
@@ -2239,7 +2261,7 @@ export default {
             weight: this.formData.packageWeight,
             volume: this.formData.volumeWeight,
           };
-          if(e.shippingChannel){
+          if(e.shippingChannel && this.costListByCountryWeight){
             const abs =  this.costListByCountryWeight[e.countryCode].filter(os=>{
               return (os.smCode === e.shippingChannel && os.canReach);
             })
