@@ -90,9 +90,9 @@
     </el-form>
     <!-- 功能按钮 -->
      <div style="margin: 10px;">
-      <el-button size="mini" type="primary" plain @click="addSupplier">添加供应商</el-button>
-      <el-button size="mini" type="primary" plain @click="authSuppliers">认证</el-button>
-      <el-button size="mini" type="primary" plain @click="exportSupplier">导出</el-button>
+      <el-button size="mini" type="primary" plain @click="addSupplier" v-hasPermi="['purchase:manage:add']">添加供应商</el-button>
+      <el-button size="mini" type="primary" plain @click="authSuppliers" v-hasPermi="['purchase:manage:authbatch']">认证</el-button>
+      <el-button size="mini" type="primary" plain @click="exportSupplier" v-hasPermi="['purchase:manage:export']">导出</el-button>
      </div>
      <!-- 切换 -->
      <div>
@@ -128,7 +128,7 @@
               <template slot-scope="scope">
                 <div style="display: flex; align-items: center; justify-content: center;"> 
                   <el-button style="width: 180px;overflow: hidden;text-align: center; " type="text"  @click="toShop(scope.row.shopUrl)">{{ scope.row.supplierName }}</el-button>
-                  <img v-show="scope.row.supplierName" style="width: 18px; height: auto;cursor: pointer;" src="../../../assets/images/ww.png" alt="" @click="toShop(scope.row.wangUrl)">
+                  <img v-hasPermi="['purchase:manage:chat']" v-show="scope.row.supplierName" style="width: 18px; height: auto;cursor: pointer;" src="../../../assets/images/ww.png" alt="" @click="toShop(scope.row.wangUrl)">
                 </div>
                 <div v-show="scope.row.supplierId">ID: {{ scope.row.supplierId }}</div>
               </template>
@@ -242,7 +242,7 @@
             width="120"
           >
             <template slot-scope="scope">
-              <el-button type="text" size="small" @click="authSupplier(scope.row)">{{ scope.row.status == 1 ? '重新认证' : '认证' }}</el-button>
+              <el-button v-hasPermi="['purchase:manage:auth']"  type="text" size="small" @click="authSupplier(scope.row)">{{ scope.row.status == 1 ? '重新认证' : '认证' }}</el-button>
             </template>
           </el-table-column>
           </el-table>
@@ -359,6 +359,8 @@ export default {
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
     // this.layoutTableHeight();
     this.getDictData();
+    // console.log(this.$store.getters.permissions.includes('purchase:manage:chat'),'吃鸡肉');
+    
   },
   methods: {
     getList() {
