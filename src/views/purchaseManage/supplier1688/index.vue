@@ -70,6 +70,7 @@
                 placeholder="开始时间"
                 value-format="yyyy-MM-dd"
                 type="date"
+                :picker-options="startPickerOptions"
                 @change="handleQuery"
             ></el-date-picker>
             <span style="box-sizing: border-box;margin: 0 6px;">-</span>
@@ -354,8 +355,20 @@ export default {
             
             // 比较日期部分，允许选择相同日期
             return selectedDay < startOfDay;
-          }
+        }
       },
+      startPickerOptions: {
+        disabledDate: time => {
+          if (!this.queryParams.lastBuyAtTo) {
+            return false;
+          }
+          const endOfDay = new Date(this.queryParams.lastBuyAtTo);
+          endOfDay.setHours(0, 0, 0, 0);
+          const selectedDay = new Date(time);
+          selectedDay.setHours(0, 0, 0, 0);
+          return selectedDay > endOfDay;
+        }
+      }
     };
   },
   mounted() {
