@@ -463,9 +463,10 @@ export default {
           delete params[key];
         }
       }
-      const excludeFields = ["current", "size", "queryType"];
+      const excludeFields = ["current", "size", "queryType", "status"];
       const result = this.checkRequiredFields(params, excludeFields);
-      if (this.multipleSelection.length == 0 && !result) {
+      
+      if (this.multipleSelection.length == 0 && !result ) {
         this.$message.warning("请选择要认证的供应商");
       } else {
         this.authParams =  this.multipleSelection == ""
@@ -502,7 +503,7 @@ export default {
           delete params[key];
         }
       }
-      const excludeFields = ["current", "size", "queryType"];
+      const excludeFields = ["current", "size", "queryType", "status"];
       const result = this.checkRequiredFields(params, excludeFields);
       if (this.multipleSelection.length == 0 && !result) {
         this.$message.warning("请选择要导出的供应商");
