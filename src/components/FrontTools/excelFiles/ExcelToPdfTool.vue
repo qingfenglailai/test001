@@ -87,7 +87,7 @@
           </el-col>
         </el-row>
 
-        <el-form-item label="Excel文件" prop="excelFile">
+        <el-form-item label="Excel文件" prop="excelFile" v-if="!isComponents">
           <el-upload
             ref="uploadForm"
             class="upload-demo"
@@ -1513,18 +1513,16 @@ export default {
     handleGeneratePDFByLocation() {
       let _this = this;
       // Quotation-客户昵称（客户代码）-报价员缩写-最新日期.pdf
+      // 生成文件名
+      // const fileName = document.title
+      const fileName = this.generateFileName()
 
+      // 保存原始标题
+      const originalTitle = document.title
+
+      // 强制设置文档标题
+      this.setDocumentTitle(fileName)
       if (this.formData.location === 'CN') {
-        // 生成文件名
-        // const fileName = document.title
-        const fileName = this.generateFileName()
-
-        // 保存原始标题
-        const originalTitle = document.title
-
-        // 强制设置文档标题
-        this.setDocumentTitle(fileName)
-
         // 等待标题设置生效
         setTimeout(() => {
           _this.downloadPDFNative(originalTitle)
@@ -3870,15 +3868,16 @@ export default {
 
                   .pdf-content .contact-item-top .label {
                     font-weight: 600 !important;
-                    color: #888888 !important;
+                    color: #8A8A89 !important;
                     margin-right: 3px !important;
-                    font-size: 16px !important;
+                    font-size: 14px !important;
                   }
 
                   .pdf-content .contact-item-top .value {
                     flex: 1 !important;
-                    font-weight: 400 !important;
-                    color: #666 !important;
+                    font-weight: 600 !important;
+                    color: #8A8A89 !important;
+                    font-size: 14px !important;
                     border-bottom: 1px solid #666 !important;
                     padding-bottom: 3px !important;
                     min-width: 35px !important;
@@ -5005,15 +5004,16 @@ export default {
           margin-bottom: 20px;
           .label {
             font-weight: 600;
-            color: #888888;
+            color: #8A8A89;
             margin-right: 3px;
-            font-size: 16px;
+            font-size: 14px;
           }
 
           .value {
             flex: 1;
-            font-weight: 400;
-            color: #666;
+            font-weight: 600;
+            color: #8A8A89;
+            font-size: 14px;
             border-bottom: 1px solid #666;
             padding-bottom: 3px;
             min-width: 35px;
@@ -5838,15 +5838,16 @@ export default {
 
           .label {
             font-weight: 600;
-            color: #888888;
+            color: #8A8A89;
             margin-right: 3px;
-            font-size: 16px;
+            font-size: 14px;
           }
 
           .value {
             flex: 1;
-            font-weight: 400;
-            color: #666;
+            font-weight: 600;
+            color: #8A8A89;
+            font-size: 14px;
             border-bottom: 1px solid #666;
             padding-bottom: 3px;
             min-width: 35px;

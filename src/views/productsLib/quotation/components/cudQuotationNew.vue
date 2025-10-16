@@ -67,10 +67,14 @@
           <!-- 基础信息 -->
           <el-collapse-item title="基础信息" name="basic" ref="basic">
             <template #title>
-              <div class="collapse-title">
-                <i class="el-icon-info"></i>
-                <span>基础信息</span>
-              </div>
+             <div class="collagebox-item">
+               <div class="collapse-title">
+                 <span>基础信息</span>
+               </div>
+               <div class="collagebox-item-ri">{{ activeCollapse.includes('basic')?'收起':'展开' }}
+               <i :class="activeCollapse.includes('basic')?'el-icon-arrow-up':'el-icon-arrow-down'"></i>
+               </div>
+             </div>
             </template>
 
             <el-row :gutter="10">
@@ -143,9 +147,13 @@
           <!-- 报价需求 -->
           <el-collapse-item title="报价需求" name="requirement" ref="requirement">
             <template #title>
-              <div class="collapse-title">
-                <i class="el-icon-document"></i>
-                <span>报价需求</span>
+              <div class="collagebox-item">
+                <div class="collapse-title">
+                  <span>报价需求</span>
+                </div>
+                <div class="collagebox-item-ri">{{ activeCollapse.includes('requirement')?'收起':'展开' }}
+                  <i :class="activeCollapse.includes('basic')?'el-icon-arrow-up':'el-icon-arrow-down'"></i>
+                </div>
               </div>
             </template>
 
@@ -267,9 +275,13 @@
           <!-- 商品信息 -->
           <el-collapse-item title="商品信息" name="product" ref="product">
             <template #title>
-              <div class="collapse-title">
-                <i class="el-icon-goods"></i>
-                <span>商品信息</span>
+              <div class="collagebox-item">
+                <div class="collapse-title">
+                  <span>商品信息</span>
+                </div>
+                <div class="collagebox-item-ri">{{ activeCollapse.includes('product')?'收起':'展开' }}
+                  <i :class="activeCollapse.includes('basic')?'el-icon-arrow-up':'el-icon-arrow-down'"></i>
+                </div>
               </div>
             </template>
 
@@ -466,9 +478,13 @@
           <!-- 产品费 -->
           <el-collapse-item title="产品费" name="productFee" ref="productFee">
             <template #title>
-              <div class="collapse-title">
-                <i class="el-icon-money"></i>
-                <span>产品费</span>
+              <div class="collagebox-item">
+                <div class="collapse-title">
+                  <span>产品费</span>
+                </div>
+                <div class="collagebox-item-ri">{{ activeCollapse.includes('productFee')?'收起':'展开' }}
+                  <i :class="activeCollapse.includes('basic')?'el-icon-arrow-up':'el-icon-arrow-down'"></i>
+                </div>
               </div>
             </template>
 
@@ -618,9 +634,13 @@
           <!-- 其他费用 -->
           <el-collapse-item title="其他费用" name="otherFee" ref="otherFee">
             <template #title>
-              <div class="collapse-title">
-                <i class="el-icon-coin"></i>
-                <span>其他费用</span>
+              <div class="collagebox-item">
+                <div class="collapse-title">
+                  <span>其他费用</span>
+                </div>
+                <div class="collagebox-item-ri">{{ activeCollapse.includes('otherFee')?'收起':'展开' }}
+                  <i :class="activeCollapse.includes('basic')?'el-icon-arrow-up':'el-icon-arrow-down'"></i>
+                </div>
               </div>
             </template>
 
@@ -703,9 +723,13 @@
           <!-- 运费 -->
           <el-collapse-item title="运费" name="shipping" ref="shipping">
             <template #title>
-              <div class="collapse-title">
-                <i class="el-icon-truck"></i>
-                <span>运费</span>
+              <div class="collagebox-item">
+                <div class="collapse-title">
+                  <span>运费</span>
+                </div>
+                <div class="collagebox-item-ri">{{ activeCollapse.includes('shipping')?'收起':'展开' }}
+                  <i :class="activeCollapse.includes('basic')?'el-icon-arrow-up':'el-icon-arrow-down'"></i>
+                </div>
               </div>
             </template>
 
@@ -849,7 +873,7 @@
                       :header-cell-style="setHeadCellStyle"
                       :row-class-name="rowClassName"
                     >
-                      <el-table-column prop="countryCode" label="国家" width="80">
+                      <el-table-column prop="countryCode" label="国家" width="90" align="center">
                         <template slot-scope="scope">
                           <span>{{ scope.row.countryCode }}</span>
                           <!--- 支持分区 -->
@@ -874,7 +898,8 @@
                       <el-table-column
                         prop="shippingChannel"
                         label="发货方式"
-                        width="260"
+                        width="280"
+                        align="center"
                       >
                         <template slot-scope="scope">
                           <div class="display-flex fhbox-1">
@@ -884,6 +909,7 @@
                               clearable
                               filterable
                               size="small"
+                              class="fhfsselect-box"
                               :disabled="isDisabled"
                               @change="handleShippCel($event, scope.row)"
                             >
@@ -920,12 +946,14 @@
                         prop="shippingTimeliness"
                         label="时效"
                         width="120"
+                        align="center"
                       >
                       </el-table-column>
 
                       <template v-for="(batch, batchIdx) in formData.quantitys">
                         <el-table-column
                           :key="batch"
+                          align="center"
                           :label="`${batch}${getDictLabel(
                         formData.quantityUnit,
                         unitOptions,
@@ -936,7 +964,8 @@
                           <!-- :prop="'batches[' + batchIdx + '].declaredPrice'"-->
                           <el-table-column
                             label="申报价"
-                            width="80"
+                            width="100"
+                            align="center"
                           >
                             <template slot-scope="scope">
                               <editableCell
@@ -949,7 +978,8 @@
                           <el-table-column
                             :prop="'batches[' + batchIdx + '].tax'"
                             label="税费"
-                            width="80"
+                            width="100"
+                            align="center"
                           >
                             <template slot-scope="scope">
                               <editableCell
@@ -962,7 +992,8 @@
                           <el-table-column
                             :prop="'batches[' + batchIdx + '].shippingFee'"
                             label="运费"
-                            width="80"
+                            width="100"
+                            align="center"
                           >
                             <template slot-scope="scope">
                               <editableCell
@@ -975,22 +1006,25 @@
                           <el-table-column
                             :prop="'batches[' + batchIdx + '].totalFee'"
                             label="总费用"
-                            width="80"
+                            width="100"
+                            align="center"
                           />
                         </el-table-column>
                       </template>
-
+<!-- :fixed="formData.quantitys.length > 1 ? 'right' : false"-->
                       <el-table-column
                         v-if="!isDisabled"
-                        :fixed="formData.quantitys.length > 1 ? 'right' : false"
                         label="操作"
+                        fixed="right"
+                        align="center"
                         prop="settab"
-                        width="55"
+                        width="115"
                       >
                         <template slot-scope="scope">
                           <el-button
-                            type="text"
+                            type="primary" round
                             size="small"
+                            class="bjyftable-btn"
                             @click="handleDelTableRow(scope.row, scope.$index)"
                           >删除</el-button
                           >
@@ -1006,9 +1040,13 @@
           <!-- 其他信息 -->
           <el-collapse-item title="其他信息" name="other" ref="other">
             <template #title>
-              <div class="collapse-title">
-                <i class="el-icon-more"></i>
-                <span>其他信息</span>
+              <div class="collagebox-item">
+                <div class="collapse-title">
+                  <span>其他信息</span>
+                </div>
+                <div class="collagebox-item-ri">{{ activeCollapse.includes('other')?'收起':'展开' }}
+                  <i :class="activeCollapse.includes('basic')?'el-icon-arrow-up':'el-icon-arrow-down'"></i>
+                </div>
               </div>
             </template>
 
@@ -1975,6 +2013,7 @@ export default {
 
     handleCallByCountry(val, isDetail) {
       if(val.length === 0){
+        this.formData.bjyf = [];
         return;
       }
       // 如果重量入参不存在时，禁止调用；实重和抛重进行比较，取最大值
@@ -2007,7 +2046,7 @@ export default {
     },
 
     setHeadCellStyle() {
-      return { padding: "0", background: '#E1F1FF !important',color: '#2998FF' };
+      return { padding: "0", background: '#E1F1FF',color: '#2998FF' };
     },
 // 发货方式切换
     handleShippCel(val, row){
@@ -2489,6 +2528,16 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.collagebox-item{
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  .collagebox-item-ri{
+    color: #1890FF;
+    text-align: center;
+    font-size: 12px;
+  }
+}
 .quotation-page {
   //display: flex;
   width: 100%;
@@ -2507,6 +2556,7 @@ position: relative;
       overflow: hidden;
 
       .nav-title {
+        border-radius: 10px 10px 0 0;
         padding: 12px 16px;
         font-size: 14px;
         font-weight: bold;
@@ -2628,7 +2678,7 @@ position: relative;
           }
 
           // 隐藏原来的图标
-          i {
+          .el-collapse-item__arrow {
             display: none;
           }
         }
@@ -2711,8 +2761,9 @@ position: relative;
       }
 
       .upload-tip {
-        color: #f56c6c;
+        color: #9D9D9D;
         font-size: 12px;
+        line-height: 12px;
       }
     }
 
@@ -2762,6 +2813,12 @@ position: relative;
         width: 100%;
         ::v-deep .el-table__fixed-right {
           background: #ffffff !important;
+          .el-table__fixed-header-wrapper{
+            .el-table__header tr th:last-child{
+              background: #ffffff !important;
+            }
+          }
+
         }
         ::v-deep .el-table__header-wrapper {
           background: #E1F1FF !important;
@@ -2851,6 +2908,29 @@ position: relative;
 }
 .fhbox-1 {
   align-items: center;
+}
+.fhfsselect-box{
+  width: 88%;
+  ::v-deep .el-input__inner{
+    background-color: #DFEDFB;
+    border: 0;
+    border-radius: 13.5px;
+  }
+
+}
+.bjyftable-btn{
+  width: 70px;
+  height: 27px;
+  border-radius: 13.5px;
+  border: 0;
+  background: #DFEDFB;
+  color: #1890FF;
+  text-align: center;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  padding: 0;
+  line-height: 27px;
 }
 // 响应式设计
 @media screen and (max-width: 1200px) {
