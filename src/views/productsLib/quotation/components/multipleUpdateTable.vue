@@ -48,7 +48,7 @@
           v-model="formData.stepCost"
         ></el-input>
       </el-form-item>
-      
+
       <el-form-item label="打包费">
         <el-input
           class="no-spinner"
@@ -125,13 +125,13 @@
         </el-select>
       </el-form-item>
       <el-form-item label="发货时效">
+        <!--@input="handleInput($event, 'shippingTimeliness')"-->
         <el-input
           class="no-spinner"
           clearable
-          @input="handleInput($event, 'shippingTimeliness')"
           v-model="formData.shippingTimeliness"
         >
-          <template slot="append">小时（h）</template>
+          <template slot="append"> workdays</template>
         </el-input>
       </el-form-item>
       <el-form-item label="更新为最新运费模板" label-width="170px">
@@ -208,6 +208,9 @@ export default {
     handleSave() {
       // this.saveLoading = true;
       let params = { ...this.formData };
+      if(params.shippingTimeliness){
+        params.shippingTimeliness = params.shippingTimeliness + 'workdays';
+      }
       this.$emit("saveUpdate", params);
     },
     handleClose() {

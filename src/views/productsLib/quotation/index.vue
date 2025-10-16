@@ -497,7 +497,7 @@
         :key="columns[9].key" v-if="columns[9].visible"
       >
         <template slot-scope="scope">
-          <p class="pd0-mg0">{{ scope.row.productAttr }}</p>
+          <p class="pd0-mg0">{{ getDictLabel(scope.row.productAttr.split(','), productAttrOptions, 'dictValue', 'dictLabel', true) }}</p>
           <p class="pd0-mg0">{{ scope.row.size }}</p>
         </template>
       </el-table-column>
@@ -982,6 +982,9 @@ import {
 } from "@/api/productLib/testindex";
 import modelPDFFile
   from "@/views/billManage/fixedPrice/components/modelPDFFile.vue";
+import {
+  getDictLabel
+} from "../../../utils/rice";
 
 export default {
   name: "Quotation",
@@ -1016,22 +1019,11 @@ export default {
       drawerTitle: '报价单详情', // 报价单修改编辑详情标题
       drawer: false, // 报价单修改编辑详情
       detailObj: null, // 报价单修改编辑详情 参数
-      statusMap: {
-        0: "待报价",
-        1: "已报价",
-        2: "待BS确认",
-        3: "已生效"
-      },
+      statusMap: {},
       popoverContent: "", // 鼠标悬停采购备注显示的内容
       loading: false,
       // activeName: "1", //报价单tabs选中状态
-      tabsMenus: [
-        { label: "待报价", name: "0" },
-        { label: "已报价", name: "1" },
-        { label: "待BS确认", name: "2" },
-        { label: "已生效", name: "3" },
-        { label: "全部", name: "10" }
-      ], // 报价单tabs列表
+      tabsMenus: [], // 报价单tabs列表
       tableHeight: 100,
       isSeniorFlg: false, // 是否展开高级搜索
       cloneQueryParams: {}, // 深拷贝查询参数
@@ -1251,6 +1243,7 @@ export default {
     this.handleQuery();
   },
   methods: {
+    getDictLabel,
     // 表格行展开更多
     handleOpenRowItem(row, rowIndex){
       // 在rowindex的下面插入 row的subList 中的数据
@@ -2927,6 +2920,19 @@ export default {
     getDictData() {
       this.getDicts("location_type").then(res => {
         this.locationTypeOptions = res.data;
+      });
+      this.getDicts("quotation_status").then(res => {
+        this.tabsMenus = res.data || [];
+        this.tabsMenus.forEach(item => {
+          item.label = item.dictLabel;
+          item.name = item.dictValue;
+        })
+        let objMap = {};
+        res.data.forEach(item => {
+          objMap[item.dictValue] = item.dictLabel;
+        })
+        this.statusMap = objMap;
+        this.tabsMenus.push({ label: "全部", name: "10" })
       });
     },
     rightBarChangeById(){

@@ -15,22 +15,22 @@
         <el-radio label="1">女</el-radio>
       </el-radio-group>
     </el-form-item>
-<!--    <el-form-item label="采购账号">-->
-<!--      <div class="sku-input-group">-->
-<!--        <el-input-->
-<!--          v-model="purchaseAccount"-->
-<!--          placeholder="请输入采购账号"-->
-<!--          clearable-->
-<!--          class="sku-input"-->
-<!--          @keyup.enter.native="handleCreatCg"-->
-<!--          @blur="handleCreatCg"-->
-<!--        />-->
-<!--        <el-tag-->
-<!--          closable-->
-<!--          @close="handleCloseBySkutag(item)"-->
-<!--          v-for="(item, index) in plateCgzhs" :key="index" type="info">{{ item.purchaseAccount }}</el-tag>-->
-<!--      </div>-->
-<!--    </el-form-item>-->
+    <el-form-item label="采购账号">
+      <div class="sku-input-group">
+        <el-input
+          v-model="purchaseAccount"
+          placeholder="请输入采购账号"
+          clearable
+          class="sku-input"
+          @keyup.enter.native="handleCreatCg"
+          @blur="handleCreatCg"
+        />
+        <el-tag
+          closable
+          @close="handleCloseBySkutag(item)"
+          v-for="(item, index) in plateCgzhs" :key="index" type="info">{{ item.purchaseAccount }}</el-tag>
+      </div>
+    </el-form-item>
     <el-form-item>
       <el-button type="primary" size="mini" @click="submit">保存</el-button>
       <el-button type="danger" size="mini" @click="close">关闭</el-button>
@@ -75,15 +75,15 @@ export default {
       }
     };
   },
-  // watch:{
-  //   user:{
-  //     handler(val){
-  //       this.get1688Account()
-  //     },
-  //     deep: true,
-  //     immediate: true
-  //   },
-  // },
+  watch:{
+    user:{
+      handler(val){
+        this.get1688Account()
+      },
+      deep: true,
+      immediate: true
+    },
+  },
 
   methods: {
     // 创建采购账号
