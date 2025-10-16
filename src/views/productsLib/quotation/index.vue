@@ -934,8 +934,9 @@
       </div>
       <span slot="footer" class="dialog-footer">
         <el-checkbox v-show="showCheck" style="color: #F56C6C;float: left;" v-model="doInvalidFixedPrice"> 先失效所有一口价</el-checkbox>
-        <el-button size="small" @click="handleClose">取 消</el-button>
-        <el-button size="small" type="primary" @click="confirmSnycPrice">同步一口价</el-button>
+        <el-button size="small" @click="handleClose">关 闭</el-button>
+        <el-button size="small" type="primary" :loading="syncLoading"
+        :disabled="syncLoading" @click="confirmSnycPrice">同步一口价</el-button>
       </span>
     </el-dialog>
 
@@ -1194,6 +1195,7 @@ export default {
       content: '', // 同步一口价提示内容
       showCheck: false, // 是否显示同步一口价勾选框
       syncConfirmParams: {}, // 同步一口价确认参数
+      syncLoading: false, // 同步一口价按钮状态
     };
   },
   mounted() {
@@ -2942,6 +2944,8 @@ export default {
     },
     // 同步一口价确认
     confirmSnycPrice() {
+      if (this.syncLoading) return;
+      this.syncLoading = true;
       const params = {
         ...this.syncConfirmParams,
         doInvalidFixedPrice:this.doInvalidFixedPrice
@@ -2949,8 +2953,11 @@ export default {
       syncToFixedPriceApi(params).then(res => {
         this.$message.success("同步一口价成功");
         this.handleQuery();
+        // this.handleClose();
+      }).finally(() => {
+        this.syncLoading = false;
         this.handleClose();
-      })
+      });
     },
     // 取消
     handleClose(){
