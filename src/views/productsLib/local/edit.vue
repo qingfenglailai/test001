@@ -225,7 +225,7 @@ export default {
           compName: "WarehouseInfo",
           key: "basic",
           name: "仓库信息",
-          anchorPoint: false
+          anchorPoint: true
         },
         {
           compName: "CostInfo",

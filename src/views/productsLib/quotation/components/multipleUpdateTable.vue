@@ -48,7 +48,7 @@
           v-model="formData.stepCost"
         ></el-input>
       </el-form-item>
-      
+
       <el-form-item label="打包费">
         <el-input
           class="no-spinner"
@@ -57,7 +57,7 @@
           v-model="formData.packingFee"
         ></el-input>
       </el-form-item>
-      <el-form-item label="打包方式">
+      <!-- <el-form-item label="打包方式">
         <el-select
           v-model="formData.packingMethod"
           class="width100"
@@ -72,7 +72,7 @@
           >
           </el-option>
         </el-select>
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="定制费">
         <el-input
           class="no-spinner"
@@ -125,14 +125,17 @@
         </el-select>
       </el-form-item>
       <el-form-item label="发货时效">
+        <!--@input="handleInput($event, 'shippingTimeliness')"-->
         <el-input
           class="no-spinner"
           clearable
-          @input="handleInput($event, 'shippingTimeliness')"
           v-model="formData.shippingTimeliness"
         >
-          <template slot="append">小时（h）</template>
+          <template slot="append"> workdays</template>
         </el-input>
+      </el-form-item>
+      <el-form-item label="更新为最新运费模板" label-width="170px">
+        <el-checkbox v-model="formData.updateLatestShipTpl">是</el-checkbox>
       </el-form-item>
     </el-form>
     <div slot="footer">
@@ -176,7 +179,7 @@ export default {
         productFeeProfitRate: "", // 产品利润率
         packingFee: "", // 包装费
         customizeFee: "", // 定制费
-        packingMethod: "", // 打包方式
+        // packingMethod: "", // 打包方式
         tax: "", // 税费
         declaredPrice: "", // 申报金额
         shippingFeeProfitRates: "", // 运费利润率
@@ -184,6 +187,7 @@ export default {
         shippingTimeliness: "", // 发货时效
         stepCost: "", // 续件费
         operateCost:"", // 操作费
+        updateLatestShipTpl: false // 是否更新为最新运费模板
       },
       rules: {},
       packingMethodOption: [], // 打包方式option
@@ -204,6 +208,9 @@ export default {
     handleSave() {
       // this.saveLoading = true;
       let params = { ...this.formData };
+      if(params.shippingTimeliness){
+        params.shippingTimeliness = params.shippingTimeliness + 'workdays';
+      }
       this.$emit("saveUpdate", params);
     },
     handleClose() {

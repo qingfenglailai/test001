@@ -184,8 +184,8 @@
     </el-row>
 
     <!-- 添加或修改参数配置对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="600px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+    <el-dialog :title="title" :visible.sync="open" width="700px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row>
           <el-col :span="12">
             <el-form-item label="用户昵称" prop="nickName">
@@ -272,6 +272,23 @@
                   :disabled="item.status == 1"
                 ></el-option>
               </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="12">
+            <el-form-item label="whatsApp">
+              <el-input v-model="form.whatsApp" placeholder="请输入whatsApp" clearable />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="微信昵称">
+              <el-input v-model="form.weixinNumber" placeholder="请输入微信昵称" clearable />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="报价员简称">
+              <el-input v-model="form.quoterAbbr" placeholder="请输入报价员简称" clearable />
             </el-form-item>
           </el-col>
         </el-row>
@@ -519,7 +536,10 @@ export default {
         status: "0",
         remark: undefined,
         postIds: [],
-        roleIds: []
+        roleIds: [],
+        weixinNumber: undefined, // 微信昵称
+        whatsApp: undefined, // whatApp
+        quoterAbbr: undefined, // 报价员简称
       };
       this.resetForm("form");
     },

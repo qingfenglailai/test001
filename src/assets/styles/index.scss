@@ -344,3 +344,37 @@ aside {
     }
   }
 }
+
+
+
+   /* 全局修复 el-table 固定列遮盖问题 */
+ .el-table__fixed {
+   z-index: 10 !important;
+ }
+
+.el-table__fixed-left {
+  z-index: 11 !important;
+  box-shadow: 2px 0 6px rgba(0, 0, 0, 0.1) !important;
+}
+
+.el-table__fixed-right {
+  z-index: 11 !important;
+  box-shadow: -2px 0 6px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* 确保固定列有背景色 */
+.el-table__fixed .el-table__cell {
+  //background-color: #fff !important;
+}
+
+/* 关键修复：防止内容穿透 */
+.el-table__fixed::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #fff;
+  z-index: -1;
+}

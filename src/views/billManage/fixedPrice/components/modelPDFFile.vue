@@ -7,7 +7,9 @@
     class="modelparant"
     :before-close="handleClose">
     <div class="modelbox">
-      <ExcelToPdfTool ref="pdfToolTRef" :isComponents="true" :dataList="dataLists"></ExcelToPdfTool>
+      <ExcelToPdfTool ref="pdfToolTRef" :isComponents="true"
+                      :formInfo="formObj"
+                      :dataList="dataLists"></ExcelToPdfTool>
     </div>
     <span slot="footer" class="dialog-footer">
     <el-button @click="handleCancel">关 闭</el-button>
@@ -29,7 +31,8 @@ export default {
   data(){
     return {
       visibleInfo: false,
-      dataLists: []
+      dataLists: [],
+      formObj: {},
     }
   },
   watch:{
@@ -45,6 +48,7 @@ export default {
         console.log(this.modelInfo.data, '获取导出数据。。。');
         if(val.visible && this.modelInfo.data && this.modelInfo.data.length > 0){
           this.dataLists = this.modelInfo.data;
+          this.formObj = this.modelInfo.formInfo;
         }
       },
       deep: true,

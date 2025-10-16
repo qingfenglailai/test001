@@ -238,3 +238,21 @@ export function getCalcWithCountryQty(data) {
   });
 }
 
+// 同步到一口价数据检测弹窗
+export function syncToFixedPriceCheckApi(data) {
+  return request({
+    url: "/admin/quotation/syncToFixedPriceCheck",
+    method: "post",
+    data
+  });
+}
+
+// 确认同步到一口价
+export function syncToFixedPriceApi(data) {
+  return request({
+    url: "/admin/quotation/syncToFixedPrice",
+    method: "post",
+    data
+  });
+}
+

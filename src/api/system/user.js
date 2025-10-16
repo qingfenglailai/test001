@@ -125,3 +125,29 @@ export function importTemplate() {
     method: 'get'
   })
 }
+
+// 添加1688账号
+export function add1688Account(data) {
+  return request({
+    url: '/system/user/add1688Account',
+    method: 'post',
+    data: data
+  })
+}
+
+// 删除1688账号
+export function delete1688Account(data) {
+  return request({
+    url: '/system/user/delete1688Account',
+    method: 'post',
+    data: data
+  })
+}
+
+// 查询用户1688账号
+export function list1688Account(userId) {
+  return request({
+    url: '/system/user/list1688Account/' + userId,
+    method: 'post',
+  })
+}

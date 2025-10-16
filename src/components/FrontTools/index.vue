@@ -218,7 +218,8 @@ export default {
            endRowNums = errObj.end - 1;
          }
          // 所需数据的行区间
-         let headData = worksheet.getRow(6).values.filter(e => {
+         let startHeadNums = _this.fileInfo.location === 'CN'?6:7; // 开始行 国内为7行 国外是8行
+         let headData = worksheet.getRow(startHeadNums).values.filter(e => {
            return e;
          });
          const regex2 =  /（(.*?)）|\((.*?)\)/g;;
