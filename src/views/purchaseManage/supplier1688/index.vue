@@ -124,7 +124,7 @@
               prop=""
               label="供应商名称"
               align="center"
-              width="200"
+              width="220"
               show-overflow-tooltip
             >
               <template slot-scope="scope">
@@ -140,7 +140,7 @@
               prop="shopName"
               label="店铺名称"
               align="center"
-              width="140"
+              width="200"
               show-overflow-tooltip
             ></el-table-column>
 
@@ -157,7 +157,7 @@
               prop="mainCategory"
               label="主营类目"
               align="center"
-              width="120"
+              width="160"
               show-overflow-tooltip
             ></el-table-column>
 
@@ -166,7 +166,7 @@
               prop="contact"
               label="供应商联系人"
               align="center"
-              width="140"
+              width="160"
               show-overflow-tooltip
             >
               <template slot-scope="scope">
@@ -209,7 +209,7 @@
                 prop="note"
                 label="认证备注"
                 align="center"
-                width="140"
+                min-width="140"
                 show-overflow-tooltip
             ></el-table-column>
             <!-- 认证 -->
@@ -217,7 +217,7 @@
               prop="certifier"
               label="认证"
               align="center"
-              width="180"
+              width="170"
             >
               <template slot-scope="scope">
                 <div>{{ scope.row.reviewBy }}</div>
@@ -229,7 +229,7 @@
                 prop="createTime"
                 label="创建"
                 align="center"
-                width="160"
+                width="170"
             >
             <template slot-scope="scope">
               <div>{{ scope.row.createBy }}</div>
