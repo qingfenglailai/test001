@@ -27,7 +27,8 @@
     </el-form>
     <!-- 批量提交聚水潭 -->
     <div style="margin: -10px 0 10px 0">
-      <el-button type="primary" size="mini" plain  @click="subJST">提交聚水潭</el-button>
+      <el-button type="primary" size="mini" plain  @click="subJST"  :loading="submitLoading"
+      :disabled="submitLoading">提交聚水潭</el-button>
     </div>
     <!-- 自动合单规则 -->
     <!-- <div class="autoMergeStyle">
@@ -222,6 +223,7 @@ export default {
           successNum: 0,
         }
       }, // 提交订单结果弹窗数据
+      submitLoading: false, // 提交聚水潭loading
     };
   },
   created() {
@@ -396,11 +398,14 @@ export default {
         const params = {
           orderIds: this.multipleSelection
         }
+        this.submitLoading = true;
+        // this.$message.warning('正在提交，请稍后...')
         subJSTOrderApi(params).then((res)=>{
-          console.log(res.data,'提交成功');
           this.subResultDialogData.show = true;
           this.$set(this.subResultDialogData, 'resultData', {...res.data});
-        });
+        }).finally(()=>{
+          this.submitLoading = false;
+        })
       }
     },
   },

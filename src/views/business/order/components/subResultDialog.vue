@@ -1,5 +1,6 @@
 <template>
- <el-dialog
+  <div class="sub-result-dialog">
+    <el-dialog
     :visible.sync="dialogVisible"
     :title="dialogTitle"
     width="500px"
@@ -11,8 +12,8 @@
       <div class="result-summary">
         <span style="display: inline-block; width: 4px; height: 16px; background-color: #409EFF;vertical-align: sub;margin-right: 8px;"></span>
         <span>提交结果:</span>
-        ( 提交成功: <span style="color: #409eff;font-weight: 600;">{{ resultData.successNum }}</span> 条
-        提交失败: <span style="color: #f56c6c; margin-left: 10px;font-weight: 600;">{{ resultData.failedNum }}</span> 条 )
+        ( 成功: <span style="color: #409eff;font-weight: 600;">{{ resultData.successNum }}</span> 条;
+         失败: <span style="color: #f56c6c; font-weight: 600;">{{ resultData.failedNum }}</span> 条 )
       </div>
 
       <!-- 失败详情 -->
@@ -35,6 +36,8 @@
       <el-button type="primary" @click="onConfirm">确 定</el-button>
     </span> -->
   </el-dialog>
+  </div>
+
 </template>
 
 <script>
@@ -76,6 +79,8 @@ export default {
 };
 </script>
 
-<style scoped>
-
+<style lang="scss" scoped>
+// .sub-result-dialog ::v-deep .el-dialog__body{
+//   padding: 10px 20px 30px 20px;
+// }
 </style>
