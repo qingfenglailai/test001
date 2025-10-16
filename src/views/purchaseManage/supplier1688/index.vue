@@ -42,7 +42,7 @@
           </div>
         </div>
       </el-form-item>
-      <el-form-item label="诚信等级" prop="">
+      <!-- <el-form-item label="诚信等级" prop="">
         <el-select 
             clearable 
             v-model="queryParams.shopLevel"
@@ -60,7 +60,7 @@
           >
           </el-option>
         </el-select>
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="最近采购时间" label-width="130px" prop="">
           <div class="display-flex" style="margin-left: 3px;">
             <el-date-picker
@@ -144,12 +144,12 @@
             ></el-table-column>
 
             <!-- 诚信等级 -->
-            <el-table-column
+            <!-- <el-table-column
               prop="shopLevel"
               label="诚信等级"
               align="center"
               width="100"
-            ></el-table-column>
+            ></el-table-column> -->
 
             <!-- 主营类目 -->
             <el-table-column
@@ -312,7 +312,7 @@ export default {
         size: 30,
         queryType: '1', // 查询类型
         queryContent: '', // 查询值
-        shopLevel: '',
+        // shopLevel: '',
         lastBuyAtFrom: '',
         lastBuyAtTo: '',
         status: '0',
@@ -328,7 +328,7 @@ export default {
       labelObj: {
         queryType: "供应商名称",
       },
-      integrityLeveloptions: [], // 诚信等级
+      // integrityLeveloptions: [], // 诚信等级
       mulSearchDialogData: {
         show: false
       },
@@ -344,13 +344,17 @@ export default {
       authParams: {},
       endPickerOptions: {
         disabledDate: time => {
-          if (!this.queryParams.lastBuyAtFrom) {
-            return false;
+            if (!this.queryParams.lastBuyAtFrom) {
+              return false;
+            }
+            const startOfDay = new Date(this.queryParams.lastBuyAtFrom);
+            startOfDay.setHours(0, 0, 0, 0);
+            const selectedDay = new Date(time);
+            selectedDay.setHours(0, 0, 0, 0);
+            
+            // 比较日期部分，允许选择相同日期
+            return selectedDay < startOfDay;
           }
-          return (
-            time.getTime() < new Date(this.queryParams.lastBuyAtFrom).getTime()
-          );
-        }
       },
     };
   },
@@ -359,8 +363,7 @@ export default {
     this.handleQuery();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
     // this.layoutTableHeight();
-    this.getDictData();
-    // console.log(this.$store.getters.permissions.includes('purchase:manage:chat'),'吃鸡肉');
+    // this.getDictData();
     
   },
   methods: {
@@ -396,11 +399,11 @@ export default {
       this.queryParams[p1] = command.command;
     },
     // 获取字典数据
-    getDictData() {
-      this.getDicts("integrity_level").then(res => {
-        this.integrityLeveloptions = res.data;
-      });
-    },
+    // getDictData() {
+    //   this.getDicts("integrity_level").then(res => {
+    //     this.integrityLeveloptions = res.data;
+    //   });
+    // },
     // 供应商批量搜索
     mulHandleQuery(val) {
       if (!val) {
