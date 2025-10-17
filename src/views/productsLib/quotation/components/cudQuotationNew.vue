@@ -2389,24 +2389,20 @@ export default {
     },
     // 计算产品费
     calcProductFee() {
-      const {
-        productPrice = 0,
-        domesticShippingCosts = 0,
-        exchangeRate,
-        exchangeRMBRate,
-        productFeeProfitRate = 0,
-        quantitys
-      } = this.formData;
+      let productPrice = this.formData.productPrice || 0;
+      let domesticShippingCosts = this.formData.domesticShippingCosts || 0;
+      let exchangeRMBRate = this.formData.exchangeRMBRate || 0;
+      let productFeeProfitRate = this.formData.productFeeProfitRate || 0;
       if (!productPrice || !domesticShippingCosts || !productFeeProfitRate) {
         // this.$message.warning("请填写完整的计算条件");
         // this.formData.productFees[0]= 0;
         console.log('产品费计算字段缺失: 默认为0');
       }
-
       const baseFee =
         (((parseFloat(productPrice) + parseFloat(domesticShippingCosts)) /
             parseFloat(exchangeRMBRate)) *
           (1 + parseFloat(productFeeProfitRate) / 100)).toFixed(2);
+      console.log(baseFee,domesticShippingCosts, productFeeProfitRate,'pppccc');
       // baseFee 详情可能为NaN
       this.formData.productFees = this.formData.productFees.map(q => {
         return {
