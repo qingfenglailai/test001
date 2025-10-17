@@ -248,5 +248,7 @@ export function getDeptToList() {
     { value: "杭州打包", label: "杭州打包" },
     { value: "东莞质检", label: "东莞质检" },
     { value: "东莞打包", label: "东莞打包" },
+    { value: "美东仓", label: "美东仓" },
+    { value: "美西仓", label: "美西仓" },
   ]
 }
