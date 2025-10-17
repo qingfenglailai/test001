@@ -336,513 +336,520 @@
         </el-popover>
       </div>
     </div>
-    <el-table
-      v-loading="loading"
-      :data="quotationList"
-      :height="tableHeight"
-      highlight-selection-row
-      border
-     :key="tableKeys"
-      ref="mainTableRef"
-      class="mainTable"
-      :span-method="params => arraySpanMethod(params, quotationList)"
-      @selection-change="handleSelectionChange"
-    >
-      <el-table-column
-        type="selection"
-        fixed="left"
-        width="55"
-        prop="selection1"
-      ></el-table-column>
-      <el-table-column
-        label="报价编号"
-        align="center"
-        prop="quotationNo"
-        fixed="left"
-        width="180"
-        show-overflow-tooltip
-      >
-        <template slot-scope="scope">
-          <p class="text-overflow">{{ scope.row.quotationNo }}</p>
-          <!-- <p>{{ scope.row.status === 0 ? "待报价" :(scope.row.status === 1 ? "待确认" : "已报价")  }} </p> -->
-          <p>{{ statusMap[scope.row.status] }}</p>
-          <p v-if="scope.row.subList && scope.row.subList.length > 0 && !scope.row.isExpend" style="color: #409eff; cursor: pointer;" @click="handleOpenRowItem(scope.row, scope.$index)">
-            展开更多({{ scope.row.subList.length }})</p>
-          <p v-if="scope.row.isExpend" style="color: #409eff; cursor: pointer;"
-             @click="handleCloseRowItem(scope.row, scope.$index)"
-          >收起</p>
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="Location"
-        prop="location"
-        width="120"
-        align="center"
-        :key="columns[1].key" v-if="columns[1].visible"
-      >
-        <template slot-scope="scope">
-          {{ scope.row.location === "US" ? "海外仓" : "国内直发" }}
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="款式"
-        align="center"
-        prop="styleCode"
-        width="140"
-        show-overflow-tooltip
-        :key="columns[2].key" v-if="columns[2].visible"
-      >
-        <template slot-scope="scope">
-          <editableCell
-            :inputValue="scope.row.styleCode"
-            @hdBlur="handleTbRowsBlur($event, scope.row, 'styleCode')"
-          ></editableCell>
-        </template>
-      </el-table-column>
-      <el-table-column label="客户" align="center" prop="cusCode" width="160"
-                       :key="columns[3].key" v-if="columns[3].visible"
-      >
-        <template slot-scope="scope">
-          <p class="pd0-mg0">{{ scope.row.cusCode }}</p>
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="产品图片"
-        align="center"
-        width="140"
-        prop="mainImgUrl"
-        :key="columns[4].key" v-if="columns[4].visible"
-      >
-        <template slot-scope="scope">
-          <el-image
-            style="width: 80px; height: 80px"
-            :src="scope.row.mainImgUrl"
-            :ref="'imgViewRef' + scope.$index"
-            fit="fill"
-            referrerPolicy="no-referrer"
-            :preview-src-list="[scope.row.mainImgUrl]"
-          />
-          <p class="pd0-mg0">
-            <el-button
-              type="text"
-              class="pd0-mg0"
-              @click="handleImgClick(scope.row, scope.$index)"
-              >更多</el-button
-            >
-          </p>
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="平台SKU"
-        align="center"
-        width="160"
-        prop="plateSku"
-        :key="columns[5].key" v-if="columns[5].visible"
-      >
-        <template slot-scope="scope">
-          <!-- <p>{{ scope.row.plateSku }}</p> -->
-          <el-link
-            type="primary"
-            @click="handleOpenSkuUrl(scope.row.productUrlPlate)"
-          >
-            {{ scope.row.plateSku }}
-          </el-link>
-          <!-- <el-link
-            type="primary"
-            :href="scope.row.productUrlPlate"
-            target="_blank"
-            >{{ scope.row.productUrlPlate }}</el-link
-          > -->
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="产品中文名"
-        align="center"
-        prop="productNameCn"
-        width="160"
-        :key="columns[6].key" v-if="columns[6].visible"
-      >
-        <template slot-scope="scope">
-          <editableCell
-            :inputValue="scope.row.productNameCn"
-            @hdBlur="handleTbRowsBlur($event, scope.row, 'productNameCn')"
-          ></editableCell>
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="产品英文名"
-        align="center"
-        prop="productNameEn"
-        width="160"
-        :show-overflow-tooltip="true"
-        :key="columns[7].key" v-if="columns[7].visible"
-        ><template slot-scope="scope">
-          <editableCell
-            :inputValue="scope.row.productNameEn"
-            @hdBlur="handleTbRowsBlur($event, scope.row, 'productNameEn')"
-          ></editableCell>
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="币种"
-        align="center"
-        prop="currency"
-        show-overflow-tooltip
-        :key="columns[8].key" v-if="columns[8].visible"
-      />
-      <el-table-column
-        label="产品属性/尺寸"
-        align="center"
-        prop="productAttr"
-        width="140"
-        :key="columns[9].key" v-if="columns[9].visible"
-      >
-        <template slot-scope="scope">
-          <p class="pd0-mg0">{{ getDictLabel(scope.row.productAttr.split(','), productAttrOptions, 'dictValue', 'dictLabel', true) }}</p>
-          <p class="pd0-mg0">{{ scope.row.size }}</p>
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="数量"
-        align="center"
-        prop="quantity"
-        show-overflow-tooltip
-        :key="columns[10].key" v-if="columns[10].visible"
+    <div class="tableBox">
+        <el-table
+          v-loading="loading"
+          :data="quotationList"
+          :height="tableHeight"
+          highlight-selection-row
+          border
+          :key="tableKeys"
+          ref="mainTableRef"
+          class="mainTable"
+          :span-method="params => arraySpanMethod(params, quotationList)"
+          @selection-change="handleSelectionChange"
         >
-        <template slot-scope="scope">
-          {{ scope.row.quantity }}
-          {{ scope.row.quantityUnit }}
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="抛重/最终(kg)"
-        align="center"
-        prop="volume"
-        width="140"
-        show-overflow-tooltip
-        :key="columns[11].key" v-if="columns[11].visible"
-      >
-        <template slot-scope="scope">
-          <p>{{ scope.row.volume }}</p>
-          <!-- <editableCell
-            :inputValue="scope.row.volume"
-            @hdBlur="handleTbRowsBlur($event, scope.row, 'volume')"
-          ></editableCell> -->
-          <p>{{ scope.row.volumeFinal }}</p>
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="重量/最终(kg)"
-        align="center"
-        prop="weight"
-        width="140"
-        show-overflow-tooltip
-        :key="columns[12].key" v-if="columns[12].visible"
-      >
-        <template slot-scope="scope">
-          <!-- <p>{{ scope.row.weight }}</p> -->
-          <editableCell
-            :inputValue="scope.row.weight"
-            @hdBlur="handleTbRowsBlur($event, scope.row, 'weight')"
-          ></editableCell>
-          <p class="width100">{{ scope.row.weightFinal }}</p>
-        </template>
-      </el-table-column>
+          <el-table-column
+            type="selection"
+            fixed="left"
+            width="55"
+            prop="selection1"
+          ></el-table-column>
+          <el-table-column
+            label="报价编号"
+            align="center"
+            prop="quotationNo"
+            fixed="left"
+            width="180"
+            show-overflow-tooltip
+          >
+            <template slot-scope="scope">
+              <p class="text-overflow">{{ scope.row.quotationNo }}</p>
+              <!-- <p>{{ scope.row.status === 0 ? "待报价" :(scope.row.status === 1 ? "待确认" : "已报价")  }} </p> -->
+              <p style="line-height: 0.9;">{{ statusMap[scope.row.status] }}</p>
+              <p v-if="scope.row.subList && scope.row.subList.length > 0 && !scope.row.isExpend" style="color: #409eff; cursor: pointer;font-size: 12px" @click="handleOpenRowItem(scope.row, scope.$index)">
+                展开更多({{ scope.row.subList.length }})</p>
+              <p v-if="scope.row.isExpend" style="color: #409eff; cursor: pointer;"
+                @click="handleCloseRowItem(scope.row, scope.$index)"
+              >收起</p>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="Location"
+            prop="location"
+            width="120"
+            align="center"
+            :key="columns[1].key" v-if="columns[1].visible"
+          >
+            <template slot-scope="scope">
+              {{ scope.row.location === "US" ? "海外仓" : "国内直发" }}
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="款式"
+            align="center"
+            prop="styleCode"
+            width="140"
+            show-overflow-tooltip
+            :key="columns[2].key" v-if="columns[2].visible"
+          >
+            <template slot-scope="scope">
+              <editableCell
+                :inputValue="scope.row.styleCode"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'styleCode')"
+              ></editableCell>
+            </template>
+          </el-table-column>
+          <el-table-column label="客户" align="center" prop="cusCode" width="160"
+                          :key="columns[3].key" v-if="columns[3].visible"
+          >
+            <template slot-scope="scope">
+              <p class="pd0-mg0">{{ scope.row.cusCode }}</p>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="产品图片"
+            align="center"
+            width="140"
+            prop="mainImgUrl"
+            :key="columns[4].key" v-if="columns[4].visible"
+          >
+            <template slot-scope="scope">
+              <el-image
+                style="width: 30px; height: 30px"
+                :src="scope.row.mainImgUrl"
+                :ref="'imgViewRef' + scope.$index"
+                fit="fill"
+                referrerPolicy="no-referrer"
+                :preview-src-list="[scope.row.mainImgUrl]"
+              />
+              <p class="pd0-mg0">
+                <el-button
+                  type="text"
+                  class="pd0-mg0 text-xs"
+                  style="font-size: 12px;"
+                  @click="handleImgClick(scope.row, scope.$index)"
+                  >更多</el-button
+                >
+              </p>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="平台SKU"
+            align="center"
+            width="160"
+            prop="plateSku"
+            :key="columns[5].key" v-if="columns[5].visible"
+          >
+            <template slot-scope="scope">
+              <!-- <p>{{ scope.row.plateSku }}</p> -->
+              <el-link
+                type="primary"
+                @click="handleOpenSkuUrl(scope.row.productUrlPlate)"
+              >
+                {{ scope.row.plateSku }}
+              </el-link>
+              <!-- <el-link
+                type="primary"
+                :href="scope.row.productUrlPlate"
+                target="_blank"
+                >{{ scope.row.productUrlPlate }}</el-link
+              > -->
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="产品中文名"
+            align="center"
+            prop="productNameCn"
+            width="160"
+            :key="columns[6].key" v-if="columns[6].visible"
+          >
+            <template slot-scope="scope">
+              <editableCell
+                :inputValue="scope.row.productNameCn"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'productNameCn')"
+              ></editableCell>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="产品英文名"
+            align="center"
+            prop="productNameEn"
+            width="160"
+            :show-overflow-tooltip="true"
+            :key="columns[7].key" v-if="columns[7].visible"
+            ><template slot-scope="scope">
+              <editableCell
+                :inputValue="scope.row.productNameEn"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'productNameEn')"
+              ></editableCell>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="币种"
+            align="center"
+            prop="currency"
+            show-overflow-tooltip
+            :key="columns[8].key" v-if="columns[8].visible"
+          />
+          <el-table-column
+            label="产品属性/尺寸"
+            align="center"
+            prop="productAttr"
+            width="140"
+            :key="columns[9].key" v-if="columns[9].visible"
+          >
+            <template slot-scope="scope">
+              <p class="pd0-mg0">{{ getDictLabel(scope.row.productAttr.split(','), productAttrOptions, 'dictValue', 'dictLabel', true) }}</p>
+              <p class="pd0-mg0">{{ scope.row.size }}</p>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="数量"
+            align="center"
+            prop="quantity"
+            show-overflow-tooltip
+            :key="columns[10].key" v-if="columns[10].visible"
+            >
+            <template slot-scope="scope">
+              {{ scope.row.quantity }}
+              {{ scope.row.quantityUnit }}
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="抛重/最终(kg)"
+            align="center"
+            prop="volume"
+            width="140"
+            show-overflow-tooltip
+            :key="columns[11].key" v-if="columns[11].visible"
+          >
+            <template slot-scope="scope">
+              <p>{{ scope.row.volume }}</p>
+              <!-- <editableCell
+                :inputValue="scope.row.volume"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'volume')"
+              ></editableCell> -->
+              <p>{{ scope.row.volumeFinal }}</p>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="重量/最终(kg)"
+            align="center"
+            prop="weight"
+            width="140"
+            show-overflow-tooltip
+            :key="columns[12].key" v-if="columns[12].visible"
+          >
+            <template slot-scope="scope">
+              <!-- <p>{{ scope.row.weight }}</p> -->
+              <editableCell
+                :inputValue="scope.row.weight"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'weight')"
+              ></editableCell>
+              <p class="width100">{{ scope.row.weightFinal }}</p>
+            </template>
+          </el-table-column>
 
-      <el-table-column
-        label="定制费"
-        align="center"
-        prop="customizeFee"
-        show-overflow-tooltip
-        :key="columns[13].key" v-if="columns[13].visible"
-      >
-        <template slot-scope="scope">
-          <editableCell
-            :inputValue="scope.row.customizeFee"
-            @hdBlur="handleTbRowsBlur($event, scope.row, 'customizeFee')"
-          ></editableCell>
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="产品费"
-        align="center"
-        prop="productFee"
-        width="110"
-        :key="columns[14].key" v-if="columns[14].visible"
-      >
-        <template slot-scope="scope">
-          <editableCell
-            :inputValue="scope.row.productFee"
-            @hdBlur="handleTbRowsBlur($event, scope.row, 'productFee')"
-          ></editableCell>
-          <!-- <p>
-            {{ scope.row.productPrice }} * (1 +
-            {{ scope.row.productFeeProfitRate }} % ) /
-            {{ scope.row.shippingFeeExchangeRate }}
-          </p>
-          <editableCell
-            :inputValue="scope.row.productFeeProfitRate"
-            @hdBlur="
-              handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')
-            "
-          ></editableCell> -->
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="操作费"
-        align="center"
-        prop="operateCost"
-        width="110"
-        :key="columns[15].key" v-if="columns[15].visible"
-      >
-        <template slot-scope="scope">
-          <editableCell
-            :inputValue="scope.row.operateCost"
-            @hdBlur="handleTbRowsBlur($event, scope.row, 'operateCost')"
-          ></editableCell>
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="续件费"
-        align="center"
-        prop="stepCost"
-        width="110"
-        :key="columns[16].key" v-if="columns[16].visible"
-      >
-        <template slot-scope="scope">
-          <editableCell
-            :inputValue="scope.row.stepCost"
-            @hdBlur="handleTbRowsBlur($event, scope.row, 'stepCost')"
-          ></editableCell>
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="打包费"
-        align="center"
-        prop="packingFee"
-        show-overflow-tooltip
-        :key="columns[17].key" v-if="columns[17].visible"
-      />
-<!--      <el-table-column-->
-<!--        label="打包方式"-->
-<!--        align="center"-->
-<!--        prop="packingMethodPicUrl"-->
-<!--        width="110"-->
-<!--        :key="columns[18].key" v-if="columns[18].visible"-->
-<!--      >-->
-<!--        <template slot-scope="scope">-->
-<!--          <el-image-->
-<!--            style="width: 80px; height: 80px"-->
-<!--            :src="scope.row.packingMethodPicUrl"-->
-<!--            fit="fill"-->
-<!--          />-->
-<!--        </template>-->
-<!--      </el-table-column>-->
-      <el-table-column
-        label="国家"
-        align="center"
-        prop="countryCode"
-        show-overflow-tooltip
-        :key="columns[19].key" v-if="columns[19].visible"
-      />
-      <el-table-column label="税费" align="center" prop="tax"
-                       width="180"
-                       :key="columns[20].key" v-if="columns[20].visible"
-      >
-        <template slot-scope="scope">
-          <editableCell
-            :inputValue="scope.row.tax"
-            @hdBlur="handleTbRowsBlur($event, scope.row, 'tax')"
-          ></editableCell>
-          <!-- <p>
-            {{ scope.row.declaredPrice }} * ({{ scope.row.taxRate }} % ) /
-            {{ scope.row.taxExchangeRate }}
-          </p>
-          <editableCell
-            :inputValue="scope.row.declaredPrice"
-            @hdBlur="handleTbRowsBlur($event, scope.row, 'declaredPrice')"
-          ></editableCell> -->
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="发货渠道"
-        align="center"
-        width="160"
-        prop="shippingChannel"
-        show-overflow-tooltip
-        :key="columns[21].key" v-if="columns[21].visible"
-      >
-        <template slot-scope="scope">
-          <span>{{ scope.row.shippingChannel }}</span>
-          <span>( {{ scope.row.shippingTimeliness }} )</span>
-        </template>
-      </el-table-column>
-      <!-- <el-table-column
-        label="运费模板"
-        align="center"
-        width="160"
-        prop="shipTplName"
-        show-overflow-tooltip
-      >
-      </el-table-column> -->
-      <el-table-column
-        label="运费模板"
-        align="center"
-        width="160"
-        prop="shipTplName"
-        show-overflow-tooltip
-        :key="columns[22].key" v-if="columns[22].visible"
-        :tooltip-options="{
-          placement: 'top',
-        }"
-      >
-        <template slot-scope="scope">
-          <span class="ship-template-text">{{ scope.row.shipTplName }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="运费"
-        align="center"
-        prop="shippingFee"
-        width="220"
-        :key="columns[23].key" v-if="columns[23].visible"
-      >
-        <template slot-scope="scope">
-          <!-- <p>{{ scope.row.shippingFee }}</p> -->
-          <editableCell
-            :inputValue="scope.row.shippingFee"
-            @hdBlur="handleTbRowsBlur($event, scope.row, 'shippingFee')"
-          ></editableCell>
-          <p>
-            {{ scope.row.shippingFeeOriginal }} * (1 +
-            {{ scope.row.shippingFeeProfitRate }} % ) /
-            {{ scope.row.shippingFeeExchangeRate }}
-          </p>
-          <!-- <p>{{ scope.row.shippingFeeProfitRate }} %</p> -->
-          <editableCell
-            :inputValue="scope.row.shippingFeeProfitRate"
-            @hdBlur="
-              handleTbRowsBlur($event, scope.row, 'shippingFeeProfitRate')
-            "
-          ></editableCell>
-          <p></p>
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="总费用"
-        align="center"
-        prop="totalFee"
-        show-overflow-tooltip
-        :key="columns[24].key" v-if="columns[24].visible"
-      />
-      <el-table-column
-        label="1688链接"
-        align="center"
-        prop="productUrl1688"
-        width="160"
-        :key="columns[25].key" v-if="columns[25].visible"
-      >
-        <template slot-scope="scope">
-          <div v-if="scope.row.productUrl1688">
-            <el-link
-           v-for="(item,index) in scope.row.productUrl1688.replace('；', ';').split(';')"
-           :key="index"
-            type="primary"
-            :href="item"
-            target="_blank"
-           class="width100"
+          <el-table-column
+            label="定制费"
+            align="center"
+            prop="customizeFee"
+            show-overflow-tooltip
+            :key="columns[13].key" v-if="columns[13].visible"
           >
-            1688链接<span v-if="index > 0">{{index}}</span>
-          </el-link>
-          </div>
-          <span v-else> -- </span>
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="报价员"
-        align="center"
-        prop="quotationBy"
-        show-overflow-tooltip
-        :key="columns[26].key" v-if="columns[26].visible"
-      />
-      <el-table-column
-        label="创建人/创建时间"
-        align="center"
-        prop="createBy"
-        width="160"
-        show-overflow-tooltip
-        :key="columns[27].key" v-if="columns[27].visible"
-      >
-        <template slot-scope="scope">
-          <span>{{ scope.row.createBy }}</span
-          ><br />
-          <span>{{ scope.row.gmtCreate }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="修改人/修改时间"
-        align="center"
-        prop="modifyBy"
-        width="160"
-        show-overflow-tooltip
-        :key="columns[28].key" v-if="columns[28].visible"
-      >
-        <template slot-scope="scope">
-          <span>{{ scope.row.modifyBy }}</span
-          ><br />
-          <span>{{ scope.row.gmtModified }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="报价备注"
-        align="center"
-        prop="note"
-        width="150"
-        show-overflow-tooltip
-        :key="columns[29].key" v-if="columns[29].visible"
-      />
-      <el-table-column
-        label="内部备注"
-        align="center"
-        prop="internalNote"
-        width="150"
-        show-overflow-tooltip
-        :key="columns[30].key" v-if="columns[30].visible"
-      />
+            <template slot-scope="scope">
+              <editableCell
+                :inputValue="scope.row.customizeFee"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'customizeFee')"
+              ></editableCell>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="产品费"
+            align="center"
+            prop="productFee"
+            width="110"
+            :key="columns[14].key" v-if="columns[14].visible"
+          >
+            <template slot-scope="scope">
+              <editableCell
+                :inputValue="scope.row.productFee"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'productFee')"
+              ></editableCell>
+              <!-- <p>
+                {{ scope.row.productPrice }} * (1 +
+                {{ scope.row.productFeeProfitRate }} % ) /
+                {{ scope.row.shippingFeeExchangeRate }}
+              </p>
+              <editableCell
+                :inputValue="scope.row.productFeeProfitRate"
+                @hdBlur="
+                  handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')
+                "
+              ></editableCell> -->
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="操作费"
+            align="center"
+            prop="operateCost"
+            width="110"
+            :key="columns[15].key" v-if="columns[15].visible"
+          >
+            <template slot-scope="scope">
+              <editableCell
+                :inputValue="scope.row.operateCost"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'operateCost')"
+              ></editableCell>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="续件费"
+            align="center"
+            prop="stepCost"
+            width="110"
+            :key="columns[16].key" v-if="columns[16].visible"
+          >
+            <template slot-scope="scope">
+              <editableCell
+                :inputValue="scope.row.stepCost"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'stepCost')"
+              ></editableCell>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="打包费"
+            align="center"
+            prop="packingFee"
+            show-overflow-tooltip
+            :key="columns[17].key" v-if="columns[17].visible"
+          />
+    <!--      <el-table-column-->
+    <!--        label="打包方式"-->
+    <!--        align="center"-->
+    <!--        prop="packingMethodPicUrl"-->
+    <!--        width="110"-->
+    <!--        :key="columns[18].key" v-if="columns[18].visible"-->
+    <!--      >-->
+    <!--        <template slot-scope="scope">-->
+    <!--          <el-image-->
+    <!--            style="width: 80px; height: 80px"-->
+    <!--            :src="scope.row.packingMethodPicUrl"-->
+    <!--            fit="fill"-->
+    <!--          />-->
+    <!--        </template>-->
+    <!--      </el-table-column>-->
+          <el-table-column
+            label="国家"
+            align="center"
+            prop="countryCode"
+            show-overflow-tooltip
+            :key="columns[19].key" v-if="columns[19].visible"
+          />
+          <el-table-column label="税费" align="center" prop="tax"
+                          width="180"
+                          :key="columns[20].key" v-if="columns[20].visible"
+          >
+            <template slot-scope="scope">
+              <editableCell
+                :inputValue="scope.row.tax"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'tax')"
+              ></editableCell>
+              <!-- <p>
+                {{ scope.row.declaredPrice }} * ({{ scope.row.taxRate }} % ) /
+                {{ scope.row.taxExchangeRate }}
+              </p>
+              <editableCell
+                :inputValue="scope.row.declaredPrice"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'declaredPrice')"
+              ></editableCell> -->
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="发货渠道"
+            align="center"
+            width="160"
+            prop="shippingChannel"
+            show-overflow-tooltip
+            :key="columns[21].key" v-if="columns[21].visible"
+          >
+            <template slot-scope="scope">
+              <span>{{ scope.row.shippingChannel }}</span>
+              <span>( {{ scope.row.shippingTimeliness }} )</span>
+            </template>
+          </el-table-column>
+          <!-- <el-table-column
+            label="运费模板"
+            align="center"
+            width="160"
+            prop="shipTplName"
+            show-overflow-tooltip
+          >
+          </el-table-column> -->
+          <el-table-column
+            label="运费模板"
+            align="center"
+            width="160"
+            prop="shipTplName"
+            show-overflow-tooltip
+            :key="columns[22].key" v-if="columns[22].visible"
+            :tooltip-options="{
+              placement: 'top',
+            }"
+          >
+            <template slot-scope="scope">
+              <span class="ship-template-text">{{ scope.row.shipTplName }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="运费"
+            align="center"
+            prop="shippingFee"
+            width="220"
+            :key="columns[23].key" v-if="columns[23].visible"
+          >
+            <template slot-scope="scope">
+              <!-- <p>{{ scope.row.shippingFee }}</p> -->
+              <editableCell
+                :size="'mini'"
+                :inputValue="scope.row.shippingFee"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'shippingFee')"
+              ></editableCell>
+              <p style="line-height: 0.9;font-size: 12px;color: #999;">
+                {{ scope.row.shippingFeeOriginal }} * (1 +
+                {{ scope.row.shippingFeeProfitRate }} % ) /
+                {{ scope.row.shippingFeeExchangeRate }}
+              </p>
+              <!-- <p>{{ scope.row.shippingFeeProfitRate }} %</p> -->
+              <editableCell
+                :size="'mini'"
+                :inputValue="scope.row.shippingFeeProfitRate"
+                @hdBlur="
+                  handleTbRowsBlur($event, scope.row, 'shippingFeeProfitRate')
+                "
+              ></editableCell>
+              <p></p>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="总费用"
+            align="center"
+            prop="totalFee"
+            show-overflow-tooltip
+            :key="columns[24].key" v-if="columns[24].visible"
+          />
+          <el-table-column
+            label="1688链接"
+            align="center"
+            prop="productUrl1688"
+            width="160"
+            :key="columns[25].key" v-if="columns[25].visible"
+          >
+            <template slot-scope="scope">
+              <div v-if="scope.row.productUrl1688">
+                <el-link
+              v-for="(item,index) in scope.row.productUrl1688.replace('；', ';').split(';')"
+                :key="index"
+                type="primary"
+                :href="item"
+                target="_blank"
+                style="font-size: 12px;"
+              >
+                1688链接<span v-if="index > 0">{{index}}</span>
+              </el-link>
+              </div>
+              <span v-else> -- </span>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="报价员"
+            align="center"
+            prop="quotationBy"
+            show-overflow-tooltip
+            :key="columns[26].key" v-if="columns[26].visible"
+          />
+          <el-table-column
+            label="创建人/创建时间"
+            align="center"
+            prop="createBy"
+            width="160"
+            show-overflow-tooltip
+            :key="columns[27].key" v-if="columns[27].visible"
+          >
+            <template slot-scope="scope">
+              <span>{{ scope.row.createBy }}</span
+              ><br />
+              <span>{{ scope.row.gmtCreate }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="修改人/修改时间"
+            align="center"
+            prop="modifyBy"
+            width="160"
+            show-overflow-tooltip
+            :key="columns[28].key" v-if="columns[28].visible"
+          >
+            <template slot-scope="scope">
+              <span>{{ scope.row.modifyBy }}</span
+              ><br />
+              <span>{{ scope.row.gmtModified }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="报价备注"
+            align="center"
+            prop="note"
+            width="150"
+            show-overflow-tooltip
+            :key="columns[29].key" v-if="columns[29].visible"
+          />
+          <el-table-column
+            label="内部备注"
+            align="center"
+            prop="internalNote"
+            width="150"
+            show-overflow-tooltip
+            :key="columns[30].key" v-if="columns[30].visible"
+          />
 
-      <el-table-column
-        fixed="right"
-        label="操作"
-        align="center"
-        prop="czlist"
-        width="200"
-        class-name="small-padding fixed-width"
-      >
-        <template slot-scope="scope">
-          <el-button
-            size="mini"
-            type="text"
-            v-hasPermi="['quotation:manage:edit']"
-            @click="handleTableOperate('edit', scope.row)"
-            >编辑</el-button
+          <el-table-column
+            fixed="right"
+            label="操作"
+            align="center"
+            prop="czlist"
+            width="200"
+            class-name="small-padding fixed-width"
           >
-          <el-button
-            size="mini"
-            type="text"
-            v-hasPermi="['quotation:manage:copy']"
-            @click="handleTableOperate('copy', scope.row)"
-            >复制</el-button
-          >
-          <el-button
-            size="mini"
-            type="text"
-            v-hasPermi="['quotation:manage:detail']"
-            @click="handleTableOperate('detail', scope.row)"
-            >详情</el-button
-          >
-        </template>
-      </el-table-column>
-    </el-table>
+            <template slot-scope="scope">
+              <el-button
+                size="mini"
+                type="text"
+                v-hasPermi="['quotation:manage:edit']"
+                @click="handleTableOperate('edit', scope.row)"
+                >编辑</el-button
+              >
+              <el-button
+                size="mini"
+                type="text"
+                v-hasPermi="['quotation:manage:copy']"
+                @click="handleTableOperate('copy', scope.row)"
+                >复制</el-button
+              >
+              <el-button
+                size="mini"
+                type="text"
+                v-hasPermi="['quotation:manage:detail']"
+                @click="handleTableOperate('detail', scope.row)"
+                >详情</el-button
+              >
+            </template>
+          </el-table-column>
+        </el-table>
+    </div>
+
+   
     <div class="width100 fixpagenation">
       <pagination
         v-show="total > 0"
@@ -987,6 +994,8 @@ import modelPDFFile
 import {
   getDictLabel
 } from "../../../utils/rice";
+import { size } from "lodash";
+import { larger } from "mathjs";
 
 export default {
   name: "Quotation",
@@ -3062,5 +3071,11 @@ export default {
   .cell{
     width: unset !important;
   }
+}
+
+.tableBox ::v-deep .el-table .el-table__body td,
+.el-table .el-table__body th {
+  padding: 3px 0;
+  line-height: 0.8;
 }
 </style>
