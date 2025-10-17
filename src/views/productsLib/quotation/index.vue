@@ -16,6 +16,7 @@
           collapse-tags
           multiple
           filterable
+          allow-create
           reserve-keyword
           size="small"
           @change="handleQuery"
