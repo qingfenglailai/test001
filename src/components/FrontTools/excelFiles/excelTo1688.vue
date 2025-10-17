@@ -157,7 +157,9 @@ export default {
         const regex2 =  /（(.*?)）|\((.*?)\)/g;
         headData.forEach((e, i) => {
           if(typeof e !== 'string'){
-            e = e+'';
+            e = (e+'').trim();
+          }else{
+            e = e.trim();
           }
           headData[i] = e.replace(/\s+/g, "_");
           headData[i] = headData[i].replaceAll('/', "_");
@@ -852,8 +854,6 @@ export default {
         }
 
       }
-      // console.log(data, 'data3333');
-      // return
       const workbook = new ExcelJS.Workbook();
       const worksheet = workbook.addWorksheet("sheet1");
       // 定义表头

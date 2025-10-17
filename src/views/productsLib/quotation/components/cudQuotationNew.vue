@@ -876,6 +876,9 @@
                       <el-table-column prop="countryCode" label="国家" width="90" align="center">
                         <template slot-scope="scope">
                           <span>{{ scope.row.countryCode }}</span>
+                          <span v-if="!isDisabled" title="复制当前行">
+                            <i class="el-icon-document-copy icons"  style="font-size: 14px"  @click="handleCopyTableRow(scope.row, scope.$index)"></i>
+                          </span>
                           <!--- 支持分区 -->
                           <span
                             v-if="
@@ -883,11 +886,12 @@
                             scope.row.countryCode
                           )
                         "
+                            title="国家分区"
                           >
                         <i
                           class="el-icon-share icons"
                           v-if="!isDisabled"
-                          style="font-size: 16px"
+                          style="font-size: 14px"
                           @click="
                             handleCountryPartition(scope.row, scope.$index)
                           "
@@ -1384,6 +1388,11 @@ export default {
   },
 
   methods: {
+    // 报价运费表格行复制
+    handleCopyTableRow(row, index){
+      // 在当前index 下面 复制插入一行相同的
+      this.formData.bjyf.splice(index + 1, 0, JSON.parse(JSON.stringify(row)));
+    },
     //重置表单内容
     resetModelForm(){
       this.formData = Object.assign({}, this.BaseFormData);
@@ -2317,7 +2326,7 @@ export default {
           Object.values(obj).every(val => val !== '' && val !== null && val !== undefined)
         );
         if(params.length === 0){
-          console.log('批量获取预估运费失败，没有可计算的参数');
+          console.log('批量获取预估运费失败，没有可计算的参数:', params);
           return;
         }
         //批量获取运费表格对应数量的预估运费和汇率
@@ -2381,18 +2390,17 @@ export default {
     // 计算产品费
     calcProductFee() {
       const {
-        productPrice,
-        domesticShippingCosts,
+        productPrice = 0,
+        domesticShippingCosts = 0,
         exchangeRate,
         exchangeRMBRate,
-        productFeeProfitRate,
+        productFeeProfitRate = 0,
         quantitys
       } = this.formData;
       if (!productPrice || !domesticShippingCosts || !productFeeProfitRate) {
         // this.$message.warning("请填写完整的计算条件");
         // this.formData.productFees[0]= 0;
-        console.log('产品费计算字段缺失');
-        return;
+        console.log('产品费计算字段缺失: 默认为0');
       }
 
       const baseFee =
