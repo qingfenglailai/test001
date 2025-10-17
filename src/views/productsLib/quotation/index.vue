@@ -235,8 +235,9 @@
         <el-button
           type="primary"
           plain
-          :loading="bgLoading1"
           size="mini"
+          :loading="exLoading"
+          :disabled="exLoading"
           v-hasPermi="['quotation:manage:output']"
           @click="handleButtonByType('2')"
           >导出报价</el-button
@@ -1196,6 +1197,7 @@ export default {
       showCheck: false, // 是否显示同步一口价勾选框
       syncConfirmParams: {}, // 同步一口价确认参数
       syncLoading: false, // 同步一口价按钮状态
+      exLoading: false, // 导出按钮状态
     };
   },
   mounted() {
@@ -1681,56 +1683,91 @@ export default {
           this.modalImportUpdated.show = true;
           break;
         case "2": //导出报价
-          let params2 = JSON.parse(JSON.stringify(this.queryParams));
-          let isFlg = this.checkRequiredFields(params2, [
-            "current",
-            "size",
-            "queryType"
-          ]);
-          let isEmtMultiple2 = true;
-          if (this.multipleSelection.length > 0) {
-            isEmtMultiple2 = false;
-            params2.ids = this.multipleSelection.map(e => e.id);
+        const exportParamsObj = { ...this.queryParams };
+          for (const key in exportParamsObj) {
+            if (exportParamsObj[key] == "") {
+              delete exportParamsObj[key];
+            }
           }
-          if (!isFlg && isEmtMultiple2) {
-            this.$message.warning("请先选择报价单或填写检索条件");
+          const exportExcludeFields = ["current", "size", "queryType", "status"];
+          const exportResult = this.checkRequiredFields(
+            exportParamsObj,
+            exportExcludeFields
+          );
+          if (this.multipleSelection.length == 0 && !exportResult) {
+            this.$message.warning("请选择条件或者勾选数据后再导出");
             return;
-          }
-          if (isEmtMultiple2) {
-            this.$message.warning("请先选择报价单");
-            return;
-          }
-          this.$confirm("确定要导出报价单吗?", "提示", {
-            confirmButtonText: "确定",
-            cancelButtonText: "取消",
-            type: "warning"
-          })
-            .then(() => {
-              let ids = this.multipleSelection.map(e => e.id);
-              this.bgLoading1 = true;
-              outputFile({ ids: ids }).then(data => {
-                this.bgLoading1 = false;
-                this.$message.success("导出完成");
-                let name = "报价单";
-                let blob = new Blob([data], {
-                  type: "application/vnd.ms-excel"
-                }); // 构造一个blob对象来处理数据，并设置文件类型
-                let a = document.createElement("a"); // 生成一个a标签
-                let href = window.URL.createObjectURL(blob); //创建下载的链接
-                a.href = href; //指定下载链接
-                a.download = name + ".xls"; //指定下载文件名
-                document.body.appendChild(a); //把a标签加到页面中
-                a.click(); //触发a标签下载
-                document.body.removeChild(a); //下载完成移除元素
-                window.URL.revokeObjectURL(href); //释放掉blob对象
+          } else {
+            const Exids = [...new Set(this.multipleSelection.map(e => e.id))];
+            const exportParams =
+            this.multipleSelection.length === 0 ? exportParamsObj : { ids: Exids };
+            const that = this;
+            if(that.exLoading) return;
+            that.exLoading = true;
+            that.$confirm("是否确认导出所选报价单?", {
+                confirmButtonText: "确定",
+                cancelButtonText: "取消",
+                type: "warning"
+              })
+              .then(function () {
+                outputFile(exportParams).then(res => {
+                  that.exportFile(res, "报价单.xlsx", "application/vnd.ms-excel");
+                }).finally(() => {
+                  that.exLoading = false;
+                });
               });
-            })
-            .catch(() => {
-              this.$message({
-                type: "info",
-                message: "已取消操作"
-              });
-            });
+          }
+          // let params2 = JSON.parse(JSON.stringify(this.queryParams));
+          // let isFlg = this.checkRequiredFields(params2, [
+          //   "current",
+          //   "size",
+          //   "queryType",
+          //   "status"
+          // ]);
+          // let isEmtMultiple2 = true;
+          // if (this.multipleSelection.length > 0) {
+          //   isEmtMultiple2 = false;
+          //   params2.ids = this.multipleSelection.map(e => e.id);
+          // }
+          // if (!isFlg && isEmtMultiple2) {
+          //   this.$message.warning("请先选择报价单或填写检索条件");
+          //   return;
+          // }
+          // if (isEmtMultiple2) {
+          //   this.$message.warning("请先选择报价单");
+          //   return;
+          // }
+          // this.$confirm("确定要导出报价单吗?", "提示", {
+          //   confirmButtonText: "确定",
+          //   cancelButtonText: "取消",
+          //   type: "warning"
+          // })
+          //   .then(() => {
+          //     let ids = this.multipleSelection.map(e => e.id);
+          //     this.bgLoading1 = true;
+          //     outputFile({ ids: ids }).then(data => {
+          //       this.bgLoading1 = false;
+          //       this.$message.success("导出完成");
+          //       let name = "报价单";
+          //       let blob = new Blob([data], {
+          //         type: "application/vnd.ms-excel"
+          //       }); // 构造一个blob对象来处理数据，并设置文件类型
+          //       let a = document.createElement("a"); // 生成一个a标签
+          //       let href = window.URL.createObjectURL(blob); //创建下载的链接
+          //       a.href = href; //指定下载链接
+          //       a.download = name + ".xls"; //指定下载文件名
+          //       document.body.appendChild(a); //把a标签加到页面中
+          //       a.click(); //触发a标签下载
+          //       document.body.removeChild(a); //下载完成移除元素
+          //       window.URL.revokeObjectURL(href); //释放掉blob对象
+          //     });
+          //   })
+          //   .catch(() => {
+          //     this.$message({
+          //       type: "info",
+          //       message: "已取消操作"
+          //     });
+          //   });
 
           break;
         case "3": //导出客户报价
