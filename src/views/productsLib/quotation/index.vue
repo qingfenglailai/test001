@@ -368,7 +368,7 @@
               <!-- <p>{{ scope.row.status === 0 ? "待报价" :(scope.row.status === 1 ? "待确认" : "已报价")  }} </p> -->
               <p style="line-height: 0.9;">{{ statusMap[scope.row.status] }}</p>
               <p v-if="scope.row.subList && scope.row.subList.length > 0 && !scope.row.isExpend" style="color: #409eff; cursor: pointer;font-size: 12px" @click="handleOpenRowItem(scope.row, scope.$index)">
-                展开更多({{ scope.row.subList.length }})</p>
+                展开({{ scope.row.subList.length }})</p>
               <p v-if="scope.row.isExpend" style="color: #409eff; cursor: pointer;"
                 @click="handleCloseRowItem(scope.row, scope.$index)"
               >收起</p>
@@ -415,23 +415,27 @@
             :key="columns[4].key" v-if="columns[4].visible"
           >
             <template slot-scope="scope">
-              <el-image
-                style="width: 30px; height: 30px"
-                :src="scope.row.mainImgUrl"
-                :ref="'imgViewRef' + scope.$index"
-                fit="fill"
-                referrerPolicy="no-referrer"
-                :preview-src-list="[scope.row.mainImgUrl]"
-              />
-              <p class="pd0-mg0">
-                <el-button
-                  type="text"
-                  class="pd0-mg0 text-xs"
-                  style="font-size: 12px;"
-                  @click="handleImgClick(scope.row, scope.$index)"
-                  >更多</el-button
-                >
-              </p>
+              <!-- <div style="display: flex; align-items: center;justify-content: center;"> -->
+                <el-image
+                  style="width: 60px; height: 60px;"
+                  :src="scope.row.mainImgUrl"
+                  :ref="'imgViewRef' + scope.$index"
+                  fit="fill"
+                  referrerPolicy="no-referrer"
+                  :preview-src-list="[scope.row.mainImgUrl]"
+                />
+                <span class="pd0-mg0" style="text-align: center;margin-left: 2px;;">
+                  <!-- <i style="cursor: pointer;color: #409eff;" class="el-icon-d-arrow-right" @click="handleImgClick(scope.row, scope.$index)"></i> -->
+                  <el-button
+                    type="text"
+                    class="pd0-mg0 text-xs"
+                    style="font-size: 11px;vertical-align: middle;"
+                    @click="handleImgClick(scope.row, scope.$index)"
+                    >更多</el-button
+                  >
+                </span>
+              <!-- </div> -->
+          
             </template>
           </el-table-column>
           <el-table-column
@@ -445,6 +449,7 @@
               <!-- <p>{{ scope.row.plateSku }}</p> -->
               <el-link
                 type="primary"
+                style="font-size: 12px;;"
                 @click="handleOpenSkuUrl(scope.row.productUrlPlate)"
               >
                 {{ scope.row.plateSku }}
