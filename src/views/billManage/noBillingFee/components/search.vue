@@ -166,6 +166,7 @@ export default {
       if (!res) {
         this.searchParams.dtEnd = "";
         this.searchParams.dtBegin = "";
+        this.search();
         return;
       }
       const [startDate, endDate] = res;

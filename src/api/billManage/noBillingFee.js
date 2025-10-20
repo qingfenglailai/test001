@@ -132,3 +132,13 @@ export function importNewNumber(data) {
     data
   });
 }
+
+// 导出不开单
+export function exportNoBillApi(data) {
+  return request({
+    url: '/system/bkd/export',
+    method: 'post',
+    data,
+    responseType: 'blob',
+  })
+}
