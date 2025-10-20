@@ -1011,7 +1011,7 @@ export default {
     dataList:{
       handler(newInfo, oldInfo){
         if(newInfo && newInfo.length > 0 && this.isComponents){
-          console.log(this.dataList, '通过组件式调用导出');
+          console.log('通过组件式调用导出');
           let _this = this;
           this.formData.currency = this.formInfo.currency || 'USD';
           this.formData.location = this.formInfo.location || 'CN';
@@ -1023,6 +1023,15 @@ export default {
                 _this.convertToPdfData(_this.dataList);
               }, 400)
           }
+          // 填充BD
+          if(this.formInfo && this.formInfo.busUserId){
+            let t = setTimeout(()=>{
+              clearTimeout(t);
+              this.formData.salesperson1 = this.formInfo.busUserId;
+              this.handleSaleChange(this.formData.salesperson1);
+            },400)
+          }
+
         }
       },
       immediate: true,
@@ -1056,7 +1065,7 @@ export default {
       // 如果没有选择日期，使用默认逻辑
       const today = new Date()
       const oneWeekAgo = new Date(today)
-      oneWeekAgo.setDate(today.getDate() - 7)
+      oneWeekAgo.setDate(today.getDate() + 7)
 
       const formatDate = (date) => {
         return date.toLocaleDateString(this.dataTimeType, {
@@ -1066,7 +1075,7 @@ export default {
         }).replace(/\//g, '')
       }
 
-      return `${formatDate(oneWeekAgo)}-${formatDate(today)}`
+      return `${formatDate(today)} - ${formatDate(oneWeekAgo)}`
     },
     // 获取货币符号
     currencySymbol() {
@@ -1299,8 +1308,8 @@ export default {
     getDefaultTimeRange() {
       const today = new Date()
       const oneWeekAgo = new Date(today)
-      oneWeekAgo.setDate(today.getDate() - 7)
-      return [oneWeekAgo, today]
+      oneWeekAgo.setDate(today.getDate() + 7)
+      return [today, oneWeekAgo]
     },
 
     // 大货智能合并处理：为每列计算合并范围
@@ -1549,12 +1558,14 @@ export default {
 
     handleSaleChange(val){
       if(this.salespersonOptions.length > 0){
-        const items = this.salespersonOptions.find(item => item.userId === val);
-        console.log(items, 'pop');
-        this.formData.salesperson = items.userName;
-        this.formData.email = items.email || '';
-        this.formData.whatsApp = items.whatsApp || '';
-        this.formData.quoterAbbr = items.quoterAbbr || '';
+        this.salespersonOptions.forEach((items)=>{
+          if(items.userId === val){
+            this.formData.salesperson = items.userName;
+            this.formData.email = items.email || '';
+            this.formData.whatsApp = items.whatsApp || '';
+            this.formData.quoterAbbr = items.quoterAbbr || '';
+          }
+        })
       }
     },
     // 标准化字段名：转小写，空格转下划线，去除前后空格，处理单位括号
@@ -2849,7 +2860,9 @@ export default {
       this.rawTableData = []
       this.rawTableHeaders = []
       this.excelLoading = false // 重置Excel loading状态
-      this.$refs.uploadForm.clearFiles();
+      if(this.$refs.uploadForm){
+        this.$refs.uploadForm.clearFiles();
+      }
       // 重置displayColumns到原始状态
       this.resetDisplayColumns()
       // 清空字段映射
