@@ -3029,8 +3029,9 @@ export default {
   ::v-deep .el-drawer__header{
     background: #1890FF;
     color: #FFFFFF;
-    margin-bottom: 10px;
-    padding-bottom: 20px;
+    margin-bottom: 8px!important;
+    padding-bottom: 13px;
+    padding-top: 13px;
   }
   ::v-deep .el-drawer__body{
     overflow: hidden;

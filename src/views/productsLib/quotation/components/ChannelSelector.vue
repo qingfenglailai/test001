@@ -29,8 +29,8 @@
 
     <!-- 底部按钮 -->
     <div class="dialog-footer">
-      <el-button type="primary" size="small" @click="handleConfirm">确 定</el-button>
-      <el-button size="small" @click="handleCancel">取 消</el-button>
+      <el-button type="primary" size="mini" @click="handleConfirm">确 定</el-button>
+      <el-button size="mini" @click="handleCancel">取 消</el-button>
     </div>
   </div>
 </template>
