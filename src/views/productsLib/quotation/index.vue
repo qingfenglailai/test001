@@ -16,6 +16,7 @@
           collapse-tags
           multiple
           filterable
+          allow-create
           reserve-keyword
           size="small"
           @change="handleQuery"
@@ -105,6 +106,10 @@
           :is-clearable="true"
           :size="'small'"
         ></searchByImg>
+      </el-form-item>
+      <el-form-item label="最终重量" prop="weight" v-if="isSeniorFlg">
+        <el-input type="text" size="small"   placeholder="请输入最终重量" v-model="queryParams.weight" clearable 
+        @keyup.enter.native="handleQuery" ></el-input>
       </el-form-item>
       <el-form-item label="国家">
         <el-select
@@ -857,7 +862,6 @@
    
     <div class="width100 fixpagenation">
       <pagination
-        v-show="total > 0"
         :total="total"
         :page.sync="queryParams.current"
         :page-sizes="pageSizes"
@@ -1057,6 +1061,7 @@ export default {
         shippingChannel: "", // 发货方式
         status: "0", // 状态
         image: null,
+        weight: '', // 最终重量
       },
       pageSizes: [20, 30, 50],
       total: 0,
@@ -3024,8 +3029,9 @@ export default {
   ::v-deep .el-drawer__header{
     background: #1890FF;
     color: #FFFFFF;
-    margin-bottom: 10px;
-    padding-bottom: 20px;
+    margin-bottom: 8px!important;
+    padding-bottom: 13px;
+    padding-top: 13px;
   }
   ::v-deep .el-drawer__body{
     overflow: hidden;
