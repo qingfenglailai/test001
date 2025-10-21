@@ -315,7 +315,7 @@
         :show-overflow-tooltip="true"
       >
         <template slot-scope="scope">
-          <div style="cursor: pointer" @click="toDetail(scope.row)">
+          <div style="cursor: pointer">
             <span style="color: #409eff">{{ scope.row.orderNo }}</span
             ><br />
             <span>{{ scope.row.outerOrderNo }}</span>
