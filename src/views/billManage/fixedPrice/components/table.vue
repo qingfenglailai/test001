@@ -1674,6 +1674,10 @@ export default {
       // 用于存储加载完成的图片
       let images = [];
       let loadedCount = 0;
+      if(list.length === 0){
+        row.pic = '';
+        return
+      }
       list.forEach((url, index) => {
         const img = new Image();
         img.crossOrigin = "anonymous";
