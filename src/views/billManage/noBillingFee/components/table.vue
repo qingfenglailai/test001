@@ -13,6 +13,9 @@
       <el-button type="primary" size="mini" @click="importNewOrder"
         >导入物流单号</el-button
       >
+      <el-button type="primary" size="mini" :loading="exportLoading" :disabled="exportLoading" @click="exportHandle"
+        >导出</el-button
+      >
     </div>
     <el-tabs v-model="costStatus" ref="tabsREF" @tab-click="costStatusChange">
       <el-tab-pane label="全部" name="-1"></el-tab-pane>
@@ -303,7 +306,7 @@ import importSamplesOrders
   from "@/views/billManage/noBillingFee/components/importSamplesOrders.vue";
 import importNewsOrders
   from "@/views/billManage/noBillingFee/components/importNewsOrders.vue";
-import { systemBkdPage, systemBkdDelete,newOrderNoUpdateApi,notifyOperateApi } from "@/api/billManage/noBillingFee";
+import { systemBkdPage, systemBkdDelete,newOrderNoUpdateApi,notifyOperateApi,exportNoBillApi } from "@/api/billManage/noBillingFee";
 // import _ from "lodash";
 export default {
   name: "Table",
@@ -346,6 +349,7 @@ export default {
         count: 0, // 过滤数
         loading: false,
       }, // 通知订单组 model弹框
+      exportLoading: false,
     };
   },
   props: {
@@ -540,6 +544,67 @@ export default {
         data: rowItem,
         title: '查看不开单费用详情'
       };
+    },
+    // 导出不开单
+    exportHandle(){
+      // const params = {...this.searchParams};
+      // for (const key in params) {
+      //   if (params[key] === "") {
+      //     delete params[key];
+      //   }
+      // }
+      let params = {};
+      if (this.$parent && this.$parent.$refs.searchbox) {
+        params = this.$parent.$refs.searchbox.filterSearchParams(
+          this.$parent.$refs.searchbox.searchParams
+        );
+      } else {
+        params = { ...this.searchParams };
+        for (const key in params) {
+          if (params[key] === "" || params[key] === null || params[key] === undefined) {
+            delete params[key];
+          }
+        }
+      }
+      const excludeFields = ["current", "size","dtType"];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (this.selected.length == 0 && !result) {
+        this.$message.warning("请选择要导出的不开单");
+      } else {
+        this.exportLoading = true;
+        const exportParams =
+          this.selected.length == 0
+            ? params
+            : { ids: this.selected.map(item => item.id) };
+        const that = this;
+        that
+          .$confirm("是否确认导出所选不开单?", {
+            confirmButtonText: "确定",
+            cancelButtonText: "取消",
+            type: "warning"
+          })
+          .then(function () {
+            exportNoBillApi(exportParams).then(res => {
+              try {
+                that.exportFile(res, "不开单.xlsx", "application/vnd.ms-excel");
+              } finally{
+                that.exportLoading = false;
+              }
+            }).catch((error ) => {
+              that.exportLoading = false;
+              throw error;
+            });
+          }).catch((error ) => {
+            that.exportLoading = false;
+            // if (error !== 'cancel') {
+            //   that.exportLoading = false;
+            // }
+            // if (error !== 'cancel') {
+            //   console.error(error);
+            //   this.$message.error("导出失败");
+            // }
+          });
+      }
     }
   }
 };

@@ -1532,6 +1532,10 @@ export default {
       // 强制设置文档标题
       this.setDocumentTitle(fileName)
       if (this.formData.location === 'CN') {
+        // document.querySelectorAll('style').forEach(style => style.remove());
+        // const styleElement = document.createElement('style')
+        // styleElement.textContent = this.getPrintStyles(210, 800, '')
+        // document.head.appendChild(styleElement)
         // 等待标题设置生效
         setTimeout(() => {
           _this.downloadPDFNative(originalTitle)
@@ -2914,8 +2918,9 @@ export default {
       event.target.style.display = 'none';
       const placeholder = event.target.parentNode;
       if (placeholder) {
-        placeholder.innerHTML = '<div class="placeholder-box">📷</div>';
-        placeholder.className = 'product-placeholder';
+        placeholder.innerHTML = "";
+        // <div class="placeholder-box"></div>
+        // placeholder.className = 'product-placeholder';
       }
     },
 

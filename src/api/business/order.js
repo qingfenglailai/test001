@@ -146,3 +146,12 @@ export function updateAdressApi(data) {
     data: data
   })
 }
+
+// 提交聚水潭
+export function subJSTOrderApi(data) {
+  return request({
+    url: '/admin/order/submit/order',
+    method: 'post',
+    data: data
+  })
+}

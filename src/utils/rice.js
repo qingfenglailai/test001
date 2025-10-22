@@ -139,6 +139,11 @@ export function checkRequiredFields(obj, excludeFields) {
       return obj[key] !== ''
     } else if (Array.isArray(obj[key])) {
       return obj[key].length > 0
+    } else if (typeof obj[key] === 'number') {
+      return true // 数字类型都算有效，即使值为0
+    }
+    else if (typeof obj[key] === 'boolean') {
+      return true // 布尔类型都算有效
     }
     return false
   })

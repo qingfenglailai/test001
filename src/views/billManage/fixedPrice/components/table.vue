@@ -431,30 +431,30 @@
                   type="number" clearable></el-input>
               <el-button type="primary" size="mini" @click="updateCountryProfit(item)">保存</el-button> -->
 
-           
-              <!-- <el-checkbox 
-                :value="item.modifyFlg === 1" 
+
+              <!-- <el-checkbox
+                :value="item.modifyFlg === 1"
                 @input="val => handleModifyFlgChange(item, val)">
                 自定义
               </el-checkbox> -->
-              <el-checkbox 
-                :value="item.modifyFlg === 1" 
+              <el-checkbox
+                :value="item.modifyFlg === 1"
                 @input="val => item.modifyFlg = val ? 1 : 0">
                 自定义
               </el-checkbox>
-              <el-input 
-                :disabled="item.modifyFlg !== 1" 
-                v-model="item.profitCus" 
-                size="mini" 
-                style="width: 120px;text-align: center!important;margin:0 8px 0 10px;" 
-                type="number" 
+              <el-input
+                :disabled="item.modifyFlg !== 1"
+                v-model="item.profitCus"
+                size="mini"
+                style="width: 120px;text-align: center!important;margin:0 8px 0 10px;"
+                type="number"
                 clearable>
               </el-input>
               <el-button type="primary" size="mini" @click="updateCountryProfit(item)">保存</el-button>
 
             </td>
           </tr>
-        </table> 
+        </table>
         </div>
     </el-dialog>
     <!-- 确认一口价时，检测到一口价有采购报价的一口价时（一口价中有采购编号）-->
@@ -607,6 +607,12 @@ export default {
       confirmModelInfoPDF:{
         visible: false,
         data: null,
+        formInfo: {
+          clientId: '', // 客户id
+          location: '', // 海外仓/国内仓
+          currency: '', // 币种
+          preparedFor: '', // 报价人
+        }
       }, // 确认一口价弹窗
       pdfWidth:["8%", "12%", "8%", "8%", "10%", "8%", "8%", "8%", "8%","8%", "6%", "8%","8%", "10%"] // pdf表格宽度
     };
@@ -844,9 +850,9 @@ export default {
       //     sc.Status = '0';
       //   }
       // }
-      
-      console.log(sc,'吃屎吧');
-      
+
+
+
       const excludeFields = ["current", "size", "overProfit","Status"];
       const result = this.checkRequiredFields(sc, excludeFields);
       if (this.ids.length == 0 && !result) {
@@ -1190,6 +1196,9 @@ export default {
               newDataBycus.push(obj);
             })
             this.confirmModelInfoPDF.data = newDataBycus;
+            if(dataListByCus.length > 0){
+              this.confirmModelInfoPDF.formInfo = dataListByCus[0];
+            }
           }
         })
         //
@@ -1665,6 +1674,10 @@ export default {
       // 用于存储加载完成的图片
       let images = [];
       let loadedCount = 0;
+      if(list.length === 0){
+        row.pic = '';
+        return
+      }
       list.forEach((url, index) => {
         const img = new Image();
         img.crossOrigin = "anonymous";
