@@ -17,7 +17,7 @@
           multiple
           filterable
           allow-create
-          reserve-keyword
+
           size="small"
           @change="handleQuery"
         >
@@ -108,7 +108,7 @@
         ></searchByImg>
       </el-form-item>
       <el-form-item label="最终重量" prop="weight" v-if="isSeniorFlg">
-        <el-input type="text" size="small"   placeholder="请输入最终重量" v-model="queryParams.weight" clearable 
+        <el-input type="text" size="small"   placeholder="请输入最终重量" v-model="queryParams.weight" clearable
         @keyup.enter.native="handleQuery" ></el-input>
       </el-form-item>
       <el-form-item label="国家">
@@ -122,6 +122,7 @@
           filterable
           size="small"
           @change="handleQuery"
+          @keyup.enter.native="handleKeyEnter"
         >
           <el-option
             v-for="item in contryOptions"
@@ -184,7 +185,7 @@
           filterable
           :filter-method="handleFilterByshippingMethods"
           size="small"
-          reserve-keyword
+
           @change="handleQuery"
           @clear="handleClear"
         >
@@ -440,7 +441,7 @@
                   >
                 </span>
               <!-- </div> -->
-          
+
             </template>
           </el-table-column>
           <el-table-column
@@ -859,7 +860,7 @@
         </el-table>
     </div>
 
-   
+
     <div class="width100 fixpagenation">
       <pagination
         :total="total"
@@ -1068,6 +1069,7 @@ export default {
       merchantOptions: [], // 客户列表
       quoteOptions: [], // 报价员列表
       contryOptions: [], // 国家列表
+      contryOptionsBase: [], // 国家列表
       productTypeOptions: [], // 商品种类列表
       productAttrOptions: [], // 产品属性列表
       shipMethodOptions: [], // 发货方式列表
@@ -1267,6 +1269,16 @@ export default {
   },
   methods: {
     getDictLabel,
+    handleKeyEnter(event){
+      const resultString = event.target.value;
+      // 按空格进行分割 并筛除空字符
+      const resultArray = resultString.split(' ').filter(item => item.trim() !== '');
+      const countryCodeArray = resultArray.map(item => item.toUpperCase()).filter(item => this.contryOptionsBase.some(option => option.countryCode === item));
+      // 在加入formData.countryCode 前,先与formData.countryCode 进行比对, 只增加不同的值
+      const newCountryCodeArray = countryCodeArray.filter(item => !this.queryParams.countryCodes.includes(item));
+      this.queryParams.countryCodes = [...this.queryParams.countryCodes, ...newCountryCodeArray];
+      this.handleQuery();
+    },
     // 表格行展开更多
     handleOpenRowItem(row, rowIndex){
       // 在rowindex的下面插入 row的subList 中的数据
@@ -2171,6 +2183,7 @@ export default {
       listCountry().then(res => {
         this.countryList = res.data;
         this.contryOptions = res.data;
+        this.contryOptionsBase = res.data;
       });
     },
     //国家数据过滤

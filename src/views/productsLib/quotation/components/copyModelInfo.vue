@@ -20,11 +20,12 @@
           placeholder="请选择客户"
           class="width100"
           @change="handleCgCus"
+          allow-create
           clearable  filterable size="small">
           <el-option
             v-for="item in merchantOptions"
             :key="item.id"
-            :label="item.cusNickName"
+            :label="item.cusCode"
             :value="item.id"
           />
         </el-select>

@@ -109,3 +109,22 @@ export function getPreRecordApi(data) {
     data
   });
 }
+
+
+// 欠费提醒设置详情
+export function debtReminderDetail() {
+  return request({
+    url: "/admin/debtReminder/detail",
+    method: "get",
+  });
+}
+// 欠费提醒设置
+export function debtReminderSet(data) {
+  return request({
+    url: "/admin/debtReminder/set",
+    method: "post",
+    data
+  });
+}
+
+
