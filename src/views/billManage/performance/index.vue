@@ -317,13 +317,13 @@
             >原币</el-button
           >
 
-          <el-button
-            size="mini"
-            type="text"
-            style="float: right;"
-            @click="overdueReminderSettings"
-            >欠费提醒设置</el-button
-          >
+<!--          <el-button-->
+<!--            size="mini"-->
+<!--            type="text"-->
+<!--            style="float: right;"-->
+<!--            @click="overdueReminderSettings"-->
+<!--            >欠费提醒设置</el-button-->
+<!--          >-->
         </div>
         <!-- 表格 -->
         <el-table
@@ -840,9 +840,9 @@
     ></MulSearchDialog>
 
 <!--    欠款提醒弹框表格-->
-    <DebtIntervalDialog
-      :visible.sync="debtInterVaModelInfo.show"
-    ></DebtIntervalDialog>
+<!--    <DebtIntervalDialog-->
+<!--      :visible.sync="debtInterVaModelInfo.show"-->
+<!--    ></DebtIntervalDialog>-->
   </div>
 </template>
 
@@ -877,8 +877,8 @@ import store from "@/store";
 import {
   parseTime
 } from "@/utils/rice";
-import DebtIntervalDialog
-  from "@/views/billManage/performance/components/DebtIntervalDialog.vue";
+// import DebtIntervalDialog
+//   from "@/views/billManage/performance/components/DebtIntervalDialog.vue";
 
 export default {
   name: "Performance",
@@ -889,7 +889,7 @@ export default {
     CancelConfirmDialog,
     AddBalance,
     MulSearchDialog, // 多选弹框
-    DebtIntervalDialog, // 多选弹框
+    // DebtIntervalDialog, // 多选弹框
   },
   props: {},
   data() {
