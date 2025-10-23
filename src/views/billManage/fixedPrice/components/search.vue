@@ -45,8 +45,8 @@
           collapse-tags
           multiple
           filterable
-          reserve-keyword
           @change="search"
+          @keyup.enter.native="handleKeyEnter"
         >
           <el-option
             v-for="item in bindCountryList"
@@ -362,6 +362,7 @@ export default {
       shipMethodOptions: [], // 发货方式
       countryList: [],
       bindCountryList: [],
+      bindCountryListBase: [],
       costTypeOptions: [
         {
           label: "其他费用",
@@ -410,6 +411,16 @@ export default {
     this.getDictData()
   },
   methods: {
+    handleKeyEnter(event){
+      const resultString = event.target.value;
+      // 按空格进行分割 并筛除空字符
+      const resultArray = resultString.split(' ').filter(item => item.trim() !== '');
+      const countryCodeArray = resultArray.map(item => item.toUpperCase()).filter(item => this.bindCountryListBase.some(option => option.countryCode === item));
+      // 在加入formData.countryCode 前,先与formData.countryCode 进行比对, 只增加不同的值
+      const newCountryCodeArray = countryCodeArray.filter(item => !this.searchParams.countryCodes.includes(item));
+      this.searchParams.countryCodes = [...this.searchParams.countryCodes, ...newCountryCodeArray];
+      this.search();
+    },
     // 发货方式筛选
     handleFilterByshippingMethods(query) {
       if (query !== "") {
@@ -520,6 +531,7 @@ export default {
       const resp = await listCountry();
       this.countryList = resp.data;
       this.bindCountryList = resp.data;
+      this.bindCountryListBase = resp.data;
     },
     async getAllTpl() {
       shipTplV3GetAll().then(response => {

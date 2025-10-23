@@ -871,7 +871,6 @@
                       filterable
                       multiple
                       size="mini"
-                      reserve-keyword
                       :filter-method="countryDataFilter"
                       @change="handleCallByCountry"
                       @keyup.enter.native="handleKeyEnter"
@@ -973,10 +972,10 @@
                               </template>
                               <i class="el-icon-truck icons" slot="reference"></i>
                             </el-popover>
-                            <el-tooltip class="item" effect="dark" content="批量设置发货方式">
-                              <i class="el-icon-setting icons"
+                            <el-tooltip class="item" effect="dark" content="复制到所有">
+                              <i class="el-icon-document-copy icons"
                                  @click="handleSetshippingChannel(scope.row)"
-                                 style="font-size: 20px;"></i>
+                                 style="font-size: 18px;"></i>
                             </el-tooltip>
                           </div>
                         </template>
@@ -1008,6 +1007,7 @@
                           >
                             <template slot-scope="scope">
                               <editableCell
+                                v-if="scope.row.batches[batchIdx]"
                                 class="tabcellbox"
                                 :inputValue="scope.row.batches[batchIdx].declaredPrice + ''"
                                 @hdBlur="handleTbRowsBlur($event, scope.row, batchIdx, 'declaredPrice')"
@@ -1022,10 +1022,30 @@
                           >
                             <template slot-scope="scope">
                               <editableCell
+                                v-if="scope.row.batches[batchIdx]"
                                 class="tabcellbox"
                                 :inputValue="scope.row.batches[batchIdx].tax + ''"
                                 @hdBlur="handleTbRowsBlur($event, scope.row, batchIdx, 'tax')"
                               ></editableCell>
+                            </template>
+                          </el-table-column>
+
+                          <el-table-column
+                            :prop="'batches[' + batchIdx + '].shippingFeeProfitRate'"
+                            label="运费利润率(%)"
+                            width="100"
+                            align="center"
+                          >
+                            <template slot-scope="scope">
+                              <div style="display: flex;justify-content: center;">
+                                  <editableCell
+                                    v-if="scope.row.batches[batchIdx]"
+                                    class="tabcellbox"
+                                    :ref="`sfeeRef${scope.row.countryCode}${scope.row.batches[batchIdx].quantity}`"
+                                    :inputValue="scope.row.batches[batchIdx].shippingFeeProfitRate + ''"
+                                    @hdBlur="handleTbRowsBlurByRate($event, scope.row, batchIdx, scope.row.batches[batchIdx])"
+                                  ></editableCell>
+                              </div>
                             </template>
                           </el-table-column>
                           <el-table-column
@@ -1037,6 +1057,7 @@
                             <template slot-scope="scope">
                               <div style="display: flex;justify-content: center;">
                                   <editableCell
+                                    v-if="scope.row.batches[batchIdx]"
                                     class="tabcellbox"
                                     :inputValue="scope.row.batches[batchIdx].shippingFee + ''"
                                     @hdBlur="handleTbRowsBlur($event, scope.row, batchIdx, 'shippingFee')"
@@ -1044,7 +1065,7 @@
                                   <span v-if="!isDisabled">
                                      <el-popover
                                        width="400"
-                                       v-if="scope.row.batches[batchIdx].hasDiff"
+                                       v-if="scope.row.batches[batchIdx] && scope.row.batches[batchIdx].hasDiff"
                                        trigger="click"
                                        :ref="`popThRef${scope.row.batches[batchIdx].quantity}`"
                                       >
@@ -1063,6 +1084,7 @@
                               </div>
                             </template>
                           </el-table-column>
+
                           <el-table-column
                             :prop="'batches[' + batchIdx + '].totalFee'"
                             label="总费用"
@@ -1725,6 +1747,19 @@ export default {
     handleSetShipfeeYb(item, parantItem){
       parantItem.shippingFee = item.shippingFee;
       this.simulateDocumentClick();
+      // 重算总费用 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费
+      const itemProductFeesObj = this.formData.productFees.find(item => item.qus === parantItem.quantity);
+      const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === parantItem.quantity);
+      const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(parantItem.tax) + Number(parantItem.shippingFee);
+      parantItem.totalFee = totalFinallNum.myToFixed(2);
+      // 重算当前批次下 运费利润率
+      // 根据公式反推算运费利润率  试算运费 * (1 + 运费利润率 %) / 汇率 = 运费
+      let shippingFeeProfitRate = ((((parantItem.shippingFee * parantItem.shippingFeeExchangeRate) / parantItem.shippingFeeOriginal) - 1) * 100).myToFixed(2);
+      this.$refs[`sfeeRef${item.countryCode}${parantItem.quantity}`][0].handleEditValue(shippingFeeProfitRate)
+      parantItem.shippingFeeProfitRate = shippingFeeProfitRate;
+
+
+
     },
 
     // ============  ============
@@ -2146,7 +2181,7 @@ export default {
         .then(res => {
           this.costListByCountryWeight = res.data;
           // 运费重计算
-          this.handleCalcShippingFee();
+          !isDetail &&  this.handleCalcShippingFee();
         })
         .catch(err => {
           this.costListByCountryWeight = null;
@@ -2267,7 +2302,29 @@ export default {
 
       }
     },
-
+    // 运费利润率修改 运费和总费用
+    /**
+     * @val: // 运费利润率
+     * @parantRow // 当前行最外层
+     * @batchIdx, // 当前行索引
+     * @item, // 当前行
+     * @isFlg // 是否重算运费 总费
+     * **/
+    handleTbRowsBlurByRate(val, parantRow, batchIdx, item, isFlg){
+      // 公式: 试算运费 * (1 + 运费利润率 %) / 汇率
+      item.shippingFee = (((item.shippingFeeOriginal * 1) * (1 + Number(val) / 100)) / (item.shippingFeeExchangeRate)).myToFixed(2);
+      item.shippingFeeProfitRate = val;
+      if(isFlg){
+        return
+      }
+      // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费
+      let batch =  parantRow.batches[batchIdx];
+      const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
+      const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
+      const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+      parantRow.batches[batchIdx].totalFee = totalFinallNum.myToFixed(2);
+    },
+    // 运费表格行 单元格编辑失去焦点触发
     handleTbRowsBlur(val, item, batchIdx, keys){
       item.batches[batchIdx][keys] = val;
       if(keys === 'declaredPrice' && item.batches[batchIdx].taxRate){
@@ -2293,6 +2350,16 @@ export default {
         const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
         const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
         item.batches[batchIdx].totalFee = totalFinallNum.myToFixed(2);
+        if(keys === 'shippingFee'){
+          // 根据公式反推算运费利润率  试算运费 * (1 + 运费利润率 %) / 汇率 = 运费
+          let shippingFeeProfitRate = ((((item.batches[batchIdx].shippingFee * item.batches[batchIdx].shippingFeeExchangeRate) / item.batches[batchIdx].shippingFeeOriginal) - 1) * 100).myToFixed(2);
+          this.$refs[`sfeeRef${item.countryCode}${item.batches[batchIdx].quantity}`][0].handleEditValue(shippingFeeProfitRate)
+          item.batches[batchIdx].shippingFeeProfitRate = shippingFeeProfitRate;
+
+        }
+
+
+
       }
     },
 
@@ -2367,7 +2434,8 @@ export default {
                 totalFee: 0,
                 countryCode: item,
                 shippingChannel: "",
-                shippingTimeliness: "3-12 workdays"
+                shippingTimeliness: "3-12 workdays",
+                shippingFeeProfitRate: this.formData.shippingFeeProfitRate || 0
               }
             )
           }
@@ -2434,6 +2502,8 @@ export default {
         this.formData.bjyf.forEach(e=>{
           e.batches.forEach(batch=>{
             batch.shippingFeeExchangeRate = this.formData.exchangeRMBRate || batch.shippingFeeExchangeRate;
+            // 修改 表单运费利润率 统一修改 运费表格的运费利润率
+            batch.shippingFeeProfitRate = this.formData.shippingFeeProfitRate || batch.shippingFeeProfitRate;
           })
         })
 
