@@ -1789,6 +1789,8 @@ export default {
               this.pageType === "add" ? "新增成功" : "修改成功"
             );
             this.back();
+          }).catch(err=>{
+            this.loadings = false;
           });
         } else {
           this.loadings = false;
