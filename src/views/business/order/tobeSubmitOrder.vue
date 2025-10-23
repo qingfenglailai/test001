@@ -25,8 +25,13 @@
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
+    <!-- 批量提交聚水潭 -->
+    <div style="margin: -10px 0 10px 0">
+      <el-button type="primary" size="mini" plain  @click="subJST"  :loading="submitLoading"
+      :disabled="submitLoading">提交聚水潭</el-button>
+    </div>
     <!-- 自动合单规则 -->
-    <div class="autoMergeStyle">
+    <!-- <div class="autoMergeStyle">
       <el-button size="small" type="text" style="float: right;margin-bottom: 10px;" @click="autoMergeHandle()">自动合单规则</el-button>
       <el-dialog 
         :visible.sync="autoMergeVisible" 
@@ -68,17 +73,18 @@
           <el-button type="primary"  size="small" @click="autoMergeConfirm()">确 定</el-button>
         </span>
       </el-dialog>
-    </div>
+    </div> -->
     <el-table v-loading="loading" :data="noticeList" @selection-change="handleSelectionChange" :row-class-name="rowActive">
+      <el-table-column type="selection" width="55"></el-table-column>
       <el-table-column label="序号" type="index" show-overflow-tooltip width="50"/>
       <el-table-column label="商户名" align="center" prop="merchantName"  />
       <el-table-column label="订单号" align="center" prop="orderNo"  width="200"/>
       <el-table-column label="来源单号" align="center" prop="outerOrderNo"  width="200"/>
       <el-table-column label="易仓单号" align="center" prop="innerOrderNo"  width="200"/>
-      <el-table-column label="卖家" align="center" prop="sellerName"  />
+      <el-table-column label="卖家" align="center" prop="sellerName" width="110" :show-overflow-tooltip="true"/>
       <el-table-column label="总价" align="center" prop="totalPrice"  />
       <el-table-column label="货币" align="center" prop="currency"  />
-      <el-table-column label="国家" align="center" prop="country"  />
+      <el-table-column label="国家"  align="center" prop="country" width="120" :show-overflow-tooltip="true"/>
       <!-- <el-table-column label="海运仓库" align="center" prop="shippingWarehouse"  /> -->
       <el-table-column label="追踪号码" align="center" prop="trackNo"  />
       <!-- <el-table-column label="销售助理" align="center" prop="assistantSalesperson"  /> -->
@@ -131,23 +137,33 @@
     </el-dialog>
     <order-detail-dialog :orderDetailDialogVisible="isShow" :pid="pid" :detailType ="type" @closeDialog="close"/>
     <merchant-dialog :merchantDialogVisible="isShowM" v-on:listenMerchantDialog="receiveFromMerchantDialog" @closeDialog="closeMerchant"/>
+    <sub-result-dialog
+     :visible.sync="subResultDialogData.show"
+     :resultData="subResultDialogData.resultData"
+    >
+
+    </sub-result-dialog>
+
   </div>
 </template>
 
 <script>
-import { listOrder,autoMergeInfoApi,updateAutoMergeInfoApi } from "@/api/business/order";
+import { listOrder,autoMergeInfoApi,updateAutoMergeInfoApi,subJSTOrderApi } from "@/api/business/order";
 import { listMerchant } from '@/api/business/merchant';
 import { listMerchantApi, listStoreApi } from "@/api/pub/pubApi";
 import Editor from '@/components/Editor';
 import OrderDetailDialog from './OrderDetailDialog';
 import MerchantDialog from './MerchantDialog';
+import SubResultDialog from "./components/subResultDialog.vue";
+import { result } from "lodash";
 
 export default {
   name: "ToBeSubmitOrder",
   components: {
     Editor,
     OrderDetailDialog,
-    MerchantDialog
+    MerchantDialog,
+    SubResultDialog,
   },
   data() {
     return {
@@ -179,6 +195,7 @@ export default {
         merchantName: this.$store.getters.merchantName || '',
         source:'SHOPIFY'
       },
+      cloneQueryParams: {},
       // 表单参数
       form: {},
       //店铺列表
@@ -196,7 +213,17 @@ export default {
       },
       merchantOptions: [], // 商户下拉列表
       storeOptions: [], // 店铺下拉列表
-     
+      multipleSelection: [], // 多选选中的数据
+      subResultDialogData: {
+        show: false,
+        resultData:{
+          failedDetails:[
+          ],
+          failedNum: 0,
+          successNum: 0,
+        }
+      }, // 提交订单结果弹窗数据
+      submitLoading: false, // 提交聚水潭loading
     };
   },
   created() {
@@ -218,7 +245,6 @@ export default {
           }else if(this.queryParams.keyword.length == 19){
              this.queryParams.keywordIdx = 2
           }
-
       }
       listOrder({...this.queryParams,...{merchantName:undefined}}).then(response => {
         this.noticeList = response.data.records;
@@ -265,13 +291,17 @@ export default {
     /** 重置按钮操作 */
     resetQuery() {
       this.resetForm("queryForm");
+      this.queryParams = this._.cloneDeep(this.cloneQueryParams);
+      this.queryParams.merchantId ='';
+      this.queryParams.merchantName ='';
       this.handleQuery();
     },
     // 多选框选中数据
     handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.noticeId)
-      this.single = selection.length!=1
-      this.multiple = !selection.length
+      this.ids = selection.map(item => item.noticeId);
+      this.single = selection.length!=1;
+      this.multiple = !selection.length;
+      this.multipleSelection = selection.map(item => item.id);
     },
     /** 激活按钮操作 */
     handleActive(row) {
@@ -343,12 +373,12 @@ export default {
       })
     },
     // 打开自动合并订单规则弹窗按钮
-    autoMergeHandle(){
-      this.autoMergeVisible = true
-      autoMergeInfoApi().then((res)=>{
-        this.autoMergeParams = res.data
-      })
-    },
+    // autoMergeHandle(){
+    //   this.autoMergeVisible = true
+    //   autoMergeInfoApi().then((res)=>{
+    //     this.autoMergeParams = res.data
+    //   })
+    // },
     // 确认自动合并
     autoMergeConfirm(){
       // console.log(this.autoMergeParams,'合并参数')
@@ -360,10 +390,32 @@ export default {
         this.autoMergeVisible = false
       })
     },
+    // 提交聚水潭
+    subJST(){
+      if(this.multipleSelection.length == 0){
+        this.$message.warning('请勾选订单再提交')
+      } else {
+        const params = {
+          orderIds: this.multipleSelection
+        }
+        this.submitLoading = true;
+        // this.$message.warning('正在提交，请稍后...')
+        subJSTOrderApi(params).then((res)=>{
+          this.subResultDialogData.show = true;
+          this.$set(this.subResultDialogData, 'resultData', {...res.data});
+        }).finally(()=>{
+          this.submitLoading = false;
+          this.handleQuery();
+        })
+      }
+    },
   },
   created() {
     this.getStoreOptions()
     this.getMerchantOptions()
+  },
+  mounted() {
+    this.cloneQueryParams = this._.cloneDeep(this.queryParams);
   },
 };
 </script>
