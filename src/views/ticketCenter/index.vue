@@ -454,7 +454,7 @@ export default {
     if(urlParams.promptType){
       this.searchForm.promptType = urlParams.promptType;
     }
-    this.getProcessCount();
+
     this.getTickets()
     this.resetPageHeight();
   },
@@ -513,6 +513,7 @@ export default {
       ticketList(params).then(res=>{
         this.tableData = res.data.records;
         this.pagination.total = Number(res.data.total);
+        this.getProcessCount(); // 重新查询数量统计
         this.resetPageHeight();
       })
     },

@@ -256,3 +256,11 @@ export function syncToFixedPriceApi(data) {
   });
 }
 
+// 运费检测 同重量不同运费
+export function shipFeeCheckApi(data) {
+  return request({
+    url: "/admin/quotation/shipFeeCheck",
+    method: "post",
+    data
+  })
+}

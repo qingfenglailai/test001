@@ -235,6 +235,11 @@ export default {
     }
   },
   methods:{
+    // 直接编辑内容值: 用于解决 监听 old === new 更新短路问题
+    handleEditValue(val){
+      this.inputValue2 = val;
+    },
+
     // 格式化展示 span内容
     formatSpanValue(val){
       if(!this.isFormat){
