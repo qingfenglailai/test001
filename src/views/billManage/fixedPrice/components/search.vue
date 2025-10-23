@@ -37,6 +37,7 @@
       </el-form-item>
       <el-form-item label="国家" prop="countryCodes">
         <el-select
+          ref="countrySelect"
           v-model="searchParams.countryCodes"
           placeholder="请选择国家"
           size="small"
@@ -585,7 +586,19 @@ export default {
       this.getDicts("location_type").then(res => {
         this.locationTypeOptions = res.data;
       });
-    }
+    },
+    //国家搜索enter过滤
+    // handleEnterSelect() {
+    //   if (this.bindCountryList && this.bindCountryList.length > 0) {
+    //     const firstCountryCode = this.bindCountryList[0].countryCode;
+    //     if (!this.searchParams.countryCodes.includes(firstCountryCode)) {
+    //       this.searchParams.countryCodes.push(firstCountryCode);
+    //     }
+    //     this.search();
+    //     // this.$refs.countrySelect.blur();
+    //     this.bindCountryList = [...this.countryList];
+    //   }
+    // }
   }
 };
 </script>

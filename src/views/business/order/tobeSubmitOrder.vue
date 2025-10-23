@@ -405,6 +405,7 @@ export default {
           this.$set(this.subResultDialogData, 'resultData', {...res.data});
         }).finally(()=>{
           this.submitLoading = false;
+          this.handleQuery();
         })
       }
     },
