@@ -138,7 +138,7 @@
         </el-select>
       </el-form-item>
       <el-form-item label="邮编" v-if="isSeniorFlg">
-        <el-input type="text" size="small"   placeholder="请输入邮编" v-model="queryParams.zipCodes" clearable 
+        <el-input type="text" size="small"   placeholder="回车Enter批量搜索" v-model="queryParams.zipCodes" clearable 
         @keyup.enter.native="mulHandleQuery(queryParams.zipCodes,'zipCodes')" ></el-input>
       </el-form-item>
       <el-form-item label="商品种类" v-if="isSeniorFlg">
