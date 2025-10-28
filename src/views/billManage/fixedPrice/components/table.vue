@@ -2003,6 +2003,7 @@ export default {
     },
     costStatusChange() {
       this.search();
+      this.$parent.$refs.searchComponent.searchParams.Status = this.costStatus;
     },
     saveChangeRow(row) {
       var dt = {
