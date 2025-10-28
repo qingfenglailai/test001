@@ -940,6 +940,7 @@
     <!-- 批量修改-->
     <multipleUpdateTable
       :show.sync="modelMultipleUpdate.show"
+      :sure-loading="modelMultipleUpdate.sureLoading"
       @saveUpdate="mulUpdateSave"
     ></multipleUpdateTable>
     <!--复制-->
@@ -1167,7 +1168,8 @@ export default {
       }, // 导入报价需求
       modelMultipleUpdate: {
         show: false,
-        formInfo: null
+        formInfo: null,
+        sureLoading: false,
       }, // 批量更新报价弹窗
       modelCopyInfo: {
         show: false,
@@ -2366,6 +2368,7 @@ export default {
     },
     // 保存批量更新报价
     mulUpdateSave(data) {
+      this.modelMultipleUpdate.sureLoading = true;
       const mulparams = {
         item: data,
         query: this.modelMultipleUpdate.formInfo
@@ -2375,7 +2378,11 @@ export default {
         this.modelMultipleUpdate.show = false;
         this.modelMultipleUpdate.formInfo = null;
         this.handleQuery();
-      });
+      }).catch(error => {
+        this.$message.error("批量更新失败");
+      }).finally(() => {
+        this.modelMultipleUpdate.sureLoading = false;
+      });;
     },
     // 导出pdf
     exportToPDF(result) {

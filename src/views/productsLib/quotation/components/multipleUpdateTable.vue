@@ -142,7 +142,8 @@
       <el-button type="default" size="mini" @click="handleClose"
         >取消</el-button
       >
-      <el-button type="primary" size="mini" @click="handleSave">确认</el-button>
+      <el-button type="primary" size="mini" :loading="sureLoading"
+      :disabled="sureLoading" @click="handleSave">{{sureLoading ?'修改中':'确认'}}</el-button>
     </div>
   </el-dialog>
 </template>
@@ -169,7 +170,11 @@ export default {
     width: {
       type: String,
       default: "600px"
-    }
+    },
+    sureLoading: {
+      type: Boolean,
+      default: false
+    },
   },
   data() {
     return {
@@ -206,7 +211,9 @@ export default {
   },
   methods: {
     handleSave() {
-      // this.saveLoading = true;
+      if (this.sureLoading) {
+        return;
+      }
       let params = { ...this.formData };
       if(params.shippingTimeliness){
         params.shippingTimeliness = params.shippingTimeliness + 'workdays';
