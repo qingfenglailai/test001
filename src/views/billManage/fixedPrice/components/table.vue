@@ -6,7 +6,7 @@
         <el-button type="primary" size="mini" @click="batchUpdateConfirm()"
         :loading="batchConfirmLoading" plain>一键确认</el-button>
         <el-button type="primary" size="mini" @click="batchUpdateCancelFee()"
-        :loading="batchCancelFeeLoading" plain>一键取消</el-button>
+        :loading="batchCancelFeeLoading" :disabled="batchCancelFeeLoading" plain>一键取消</el-button>
       <el-button type="primary" size="mini" @click="batchUpdate()" plain>批量修改</el-button>
       <el-button type="primary" size="mini" @click="batchReCalc()"
         :loading="batchReCalcLoading" plain>重算产品费</el-button>
@@ -490,7 +490,8 @@ import {
   systemFixedPriceBatchReCalc,
   systemFixedPriceBatchCancelFee,systemFixedPriceBatchCancel,
   systemCustomerCountryProfitList,exportCustomerTpl,updateCountryProfitApi, exportCustomerSimple,
-  getCheckExistQuotation
+  getCheckExistQuotation,
+  batchCancelOrderByQueryApi
 } from "@/api/billManage/fixedPrice";
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
@@ -972,29 +973,62 @@ export default {
             });
         });
     },
+    // 一件取消
     batchUpdateCancelFee() {
+      const params = this.$parent.$refs.searchComponent.searchParams;
       var ts = this.$refs['table'].selection;
-      this.ids = [];
-      ts.forEach(m => {
-        this.ids.push(m.id);
-      })
-      if (this.ids.length == 0) {
-        return this.$message.warning('请先选择行');
+      const ids = ts.map(m => m.id);
+      for(const key in params){
+        if (params[key] === "") {
+          delete params[key];
+        }
       }
-      this.$confirm("当前操作会取消选中的数据，是否继续?", "提示", {
+      const excludeFields = ["current", "size", "overProfit","Status"];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (ids.length == 0 && !result) {
+        return this.$message.warning('请选择条件或者勾选数据再操作');
+      } else {
+        this.$confirm("当前操作会取消选中的数据，是否继续?", "提示", {
         confirmButtonText: "确定",
         cancelButtonText: "取消",
         type: "warning"
       })
-        .then(() => {
+        .then(() => { 
           this.batchCancelFeeLoading = true;
-          systemFixedPriceBatchCancelFee(this.ids).then(resp => {
-              this.$message.success("确认成功！");
-              this.search();
+          const cancelParams =  ids.length == 0
+            ?  params
+            : {ids:ids};
+            batchCancelOrderByQueryApi(cancelParams).then(resp => {
+              this.$message.success("取消成功！");
             }).finally(() => {
               this.batchCancelFeeLoading = false;
+              this.search();
             });
         });
+      }
+      
+      // var ts = this.$refs['table'].selection;
+      // this.ids = [];
+      // ts.forEach(m => {
+      //   this.ids.push(m.id);
+      // })
+      // if (this.ids.length == 0) {
+      //   return this.$message.warning('请先选择行');
+      // }
+      // this.$confirm("当前操作会取消选中的数据，是否继续?", "提示", {
+      //   confirmButtonText: "确定",
+      //   cancelButtonText: "取消",
+      //   type: "warning"
+      // })
+      //   .then(() => {
+      //     this.batchCancelFeeLoading = true;
+      //     systemFixedPriceBatchCancelFee(this.ids).then(resp => {
+      //         this.$message.success("确认成功！");
+      //         this.search();
+      //       }).finally(() => {
+      //         this.batchCancelFeeLoading = false;
+      //       });
+      //   });
     },
     isObjectEmpty(obj) {
       for (let key in obj) {
@@ -1969,6 +2003,7 @@ export default {
     },
     costStatusChange() {
       this.search();
+      this.$parent.$refs.searchComponent.searchParams.Status = this.costStatus;
     },
     saveChangeRow(row) {
       var dt = {

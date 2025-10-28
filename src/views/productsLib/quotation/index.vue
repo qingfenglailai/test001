@@ -54,7 +54,7 @@
               placeholder="回车Enter批量搜索"
               clearable
               size="small"
-              @keyup.enter.native="mulHandleQuery(queryParams.nameKeys)"
+              @keyup.enter.native="mulHandleQuery(queryParams.nameKeys,'nameKeys')"
             />
           </div>
         </div>
@@ -137,6 +137,10 @@
           </el-option>
         </el-select>
       </el-form-item>
+      <el-form-item label="邮编" v-if="isSeniorFlg">
+        <el-input type="text" size="small"   placeholder="回车Enter批量搜索" v-model="queryParams.zipCodes" clearable 
+        @keyup.enter.native="mulHandleQuery(queryParams.zipCodes,'zipCodes')" ></el-input>
+      </el-form-item>
       <el-form-item label="商品种类" v-if="isSeniorFlg">
         <el-select
           v-model="queryParams.productCate"
@@ -202,6 +206,36 @@
             :value="item.smCode"
           />
         </el-select>
+      </el-form-item>
+      <el-form-item v-if="isSeniorFlg">
+        <div class="display-flex">
+          <div style="width: 100px; text-align: right">
+            <el-dropdown @command="handleCommand1">
+              <span class="el-dropdown-link">
+                {{ selectNoteLabel
+                }}<i class="el-icon-arrow-down el-icon--right"></i>
+              </span>
+              <el-dropdown-menu slot="dropdown">
+                <el-dropdown-item
+                  v-for="item in selectNoteTypes"
+                  :key="item.command"
+                  :command="item.command"
+                >
+                  {{ item.label }}
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </el-dropdown>
+          </div>
+          <div style="margin-left: 3px">
+            <el-input
+              v-model.trim="queryParams.note"
+              placeholder="请输入备注"
+              clearable
+              size="small"
+              @keyup.enter.native="handleQuery"
+            />
+          </div>
+        </div>
       </el-form-item>
       <el-form-item>
         <el-button
@@ -890,6 +924,7 @@
       mulTitle="批量查询"
       :show.sync="mulSearchDialogData.show"
       labelText="请输入对应查询内容"
+      tipText="提示：每行一个查询内容,换行输入或者逗号分隔多个内容"
       @save="saveMulSearch"
     ></MulSearchDialog>
     <!--    导入更新报价-->
@@ -905,6 +940,7 @@
     <!-- 批量修改-->
     <multipleUpdateTable
       :show.sync="modelMultipleUpdate.show"
+      :sure-loading="modelMultipleUpdate.sureLoading"
       @saveUpdate="mulUpdateSave"
     ></multipleUpdateTable>
     <!--复制-->
@@ -1063,6 +1099,9 @@ export default {
         status: "0", // 状态
         image: null,
         weight: '', // 最终重量
+        zipCodes: '', // 邮编
+        noteType: "1", // 备注类型
+        note: "", // 备注内容
       },
       pageSizes: [20, 30, 50],
       total: 0,
@@ -1074,13 +1113,19 @@ export default {
       productAttrOptions: [], // 产品属性列表
       shipMethodOptions: [], // 发货方式列表
       selectNumLabel: "款式",
+      selectNoteLabel: "报价备注",
       selectNumTypes: [
         { label: "报价编号", command: "0" },
         { label: "款式", command: "1" },
         { label: "产品中文名", command: "2" },
         { label: "产品英文名", command: "3" },
-        { label: "平台SKU", command: "4" }
+        { label: "平台SKU", command: "4" },
+        { label: "产品链接", command: "5" },
       ], // 款式条件
+      selectNoteTypes:[
+        { label: "报价备注", command: "1" },
+        { label: "内部备注", command: "2" },
+      ], // 备注
       multipleSelection: [], // 多选框选中的数据
       mergeColumns: [
         "quotationNo",
@@ -1123,7 +1168,8 @@ export default {
       }, // 导入报价需求
       modelMultipleUpdate: {
         show: false,
-        formInfo: null
+        formInfo: null,
+        sureLoading: false,
       }, // 批量更新报价弹窗
       modelCopyInfo: {
         show: false,
@@ -1219,6 +1265,7 @@ export default {
       syncConfirmParams: {}, // 同步一口价确认参数
       syncLoading: false, // 同步一口价按钮状态
       exLoading: false, // 导出按钮状态
+      mulType:"", // 批量查询字段
     };
   },
   mounted() {
@@ -1676,6 +1723,7 @@ export default {
     resetQuery() {
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
       this.handleCommand("1");
+      this.handleCommand1("1");
       this.queryParams.productUrl1688 = "";
       if (this.$refs.searchByImgRef) {
         this.$refs.searchByImgRef.handleRemove();
@@ -1703,9 +1751,24 @@ export default {
       }
       this.queryParams.queryType = command;
     },
+    handleCommand1(command) {
+      const selectedItem = this.selectNoteTypes.find(
+        item => item.command === command
+      );
+      if (selectedItem) {
+        this.selectNoteLabel = selectedItem.label;
+      }
+      this.queryParams.noteType = command;
+    },
+
     // 批量款式条件触发
-    mulHandleQuery() {
-      this.mulSearchDialogData.show = true;
+    mulHandleQuery(data,type) {
+      if(!data){
+        this.mulType = type;
+        this.mulSearchDialogData.show = true;
+      } else {
+        this.handleQuery();
+      }
     },
     // 功能按钮通过type区分
     handleButtonByType(type) {
@@ -1720,7 +1783,7 @@ export default {
               delete exportParamsObj[key];
             }
           }
-          const exportExcludeFields = ["current", "size", "queryType", "status"];
+          const exportExcludeFields = ["current", "size", "queryType", "status" ,"noteType"];
           const exportResult = this.checkRequiredFields(
             exportParamsObj,
             exportExcludeFields
@@ -1807,7 +1870,8 @@ export default {
             "current",
             "size",
             "queryType",
-            "status"
+            "status",
+            "noteType"
           ]);
           let isEmtMultiple3 = true;
           if (this.multipleSelection.length > 0) {
@@ -1930,7 +1994,7 @@ export default {
               delete params[key];
             }
           }
-          let excludeFields = ["current", "size", "queryType", "status"];
+          let excludeFields = ["current", "size", "queryType", "status","noteType"];
           let result = this.checkRequiredFields(params, excludeFields);
           if (this.multipleSelection.length == 0 && !result) {
             this.$message.warning("请选择要推送BS的订单");
@@ -1958,7 +2022,7 @@ export default {
               delete mulparams[key];
             }
           }
-          const mulExcludeFields = ["current", "size", "queryType", "status"];
+          const mulExcludeFields = ["current", "size", "queryType", "status","noteType"];
           const mulResult = this.checkRequiredFields(
             mulparams,
             mulExcludeFields
@@ -1983,7 +2047,8 @@ export default {
             "current",
             "size",
             "queryType",
-            "status"
+            "status",
+            "noteType"
           ]);
           let isEmtMultiple4 = true;
           if (this.multipleSelection.length > 0) {
@@ -2025,7 +2090,7 @@ export default {
               delete syncparams[key];
             }
           }
-          let syncExcludeFields = ["current", "size", "queryType", "status"];
+          let syncExcludeFields = ["current", "size", "queryType", "status","noteType"];
           let syncResult = this.checkRequiredFields(syncparams, syncExcludeFields);
           if (this.multipleSelection.length == 0 && !syncResult) {
             this.$message.warning("请选择要同步的订单");
@@ -2293,12 +2358,17 @@ export default {
     },
     // 批量查询
     saveMulSearch(data) {
-      this.queryParams.nameKeys = data.replace(/[，\n]/g, ",");
+      if(this.mulType === 'nameKeys') {
+        this.queryParams.nameKeys = data.replace(/[，\n]/g, ",");
+      } else {
+        this.queryParams.zipCodes = data.replace(/[，\n]/g, ",");
+      }
       this.handleQuery();
       this.mulSearchDialogData.show = false;
     },
     // 保存批量更新报价
     mulUpdateSave(data) {
+      this.modelMultipleUpdate.sureLoading = true;
       const mulparams = {
         item: data,
         query: this.modelMultipleUpdate.formInfo
@@ -2308,7 +2378,11 @@ export default {
         this.modelMultipleUpdate.show = false;
         this.modelMultipleUpdate.formInfo = null;
         this.handleQuery();
-      });
+      }).catch(error => {
+        this.$message.error("批量更新失败");
+      }).finally(() => {
+        this.modelMultipleUpdate.sureLoading = false;
+      });;
     },
     // 导出pdf
     exportToPDF(result) {
