@@ -333,6 +333,16 @@
           @click="handleButtonByType('9')"
           >同步一口价</el-button
         >
+        <el-button
+          type="primary"
+          plain
+          size="mini"
+          :loading="noticeBillLoading"
+          :disabled="noticeBillLoading"
+          v-hasPermi="['quotation:manage:noticeBill']"
+          @click="handleButtonByType('10')"
+          >通知财务出账</el-button
+        >
 <!--        <el-button-->
 <!--          type="primary"-->
 <!--          plain-->
@@ -1025,6 +1035,7 @@ import {
   syncToFixedPriceCheckApi,
   syncToFixedPriceApi
 } from "@/api/productLib/quotation"; // 报价接口
+import { notcieOutBillApi } from "@/api/billManage/fixedPrice";
 
 import pdfMake from "pdfmake/build/pdfmake";
 import pdfFonts from "pdfmake/build/vfs_fonts";
@@ -1266,6 +1277,7 @@ export default {
       syncLoading: false, // 同步一口价按钮状态
       exLoading: false, // 导出按钮状态
       mulType:"", // 批量查询字段
+      noticeBillLoading: false,
     };
   },
   mounted() {
@@ -2108,6 +2120,29 @@ export default {
           }
 
           break;
+        case "10": // 通知财务出账
+          if(!this.queryParams.cusCodes || this.queryParams.cusCodes.length == 0){
+            this.$message.warning('请在搜索条件中选择需要通知的客户');
+            return;
+          }
+          this.$confirm('请确认是否通知财务出账?', '提示', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            type: 'warning',
+          }).then(() => {
+            this.noticeBillLoading = true;
+            const noticeBillparams = {
+              cusCodes: this.queryParams.cusCodes,
+            };
+            notcieOutBillApi(noticeBillparams).then(()=>{
+              this.$message.success('通知成功');
+            }).finally(()=>{
+              this.noticeBillLoading = false;
+            })
+           }).catch(() => {
+            // this.$message('用户取消了操作');
+            });
+
         default:
           return;
       }

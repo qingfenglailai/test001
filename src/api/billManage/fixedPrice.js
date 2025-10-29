@@ -186,3 +186,12 @@ export function batchCancelOrderByQueryApi(data) {
     timeout: 600000
   });
 }
+
+// 
+export function notcieOutBillApi(data) {
+  return request({
+    url: "/admin/quotation/notcie/issue",
+    method: "post",
+    data,
+  });
+}
