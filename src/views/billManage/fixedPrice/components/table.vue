@@ -2309,7 +2309,7 @@ export default {
         }).then(() => {
           this.noticeBillLoading = true;
           const params = {
-            cusCodes: this.searchParams.cusIds,
+            cusIds: this.searchParams.cusIds,
           };
           notcieOutBillApi(params).then(res=>{
             this.$message.success('通知成功');
