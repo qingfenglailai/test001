@@ -106,8 +106,8 @@
         <el-input
           class="no-spinner"
           clearable
-          @input="handleInput($event, 'shippingexchangerate')"
-          v-model="formData.shippingexchangerate"
+          @input="handleInput($event, 'shippingExchangeRate')"
+          v-model="formData.shippingExchangeRate"
         >
           <template slot="append">%</template>
         </el-input>
@@ -216,7 +216,7 @@ export default {
         stepCost: "", // 续件费
         operateCost:"", // 操作费
         updateLatestShipTpl: false, // 是否更新为最新运费模板
-        shippingexchangerate: "", // 汇率
+        shippingExchangeRate: "", // 汇率
       },
       rules: {},
       packingMethodOption: [], // 打包方式option

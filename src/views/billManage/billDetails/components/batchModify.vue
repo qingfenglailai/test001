@@ -78,7 +78,7 @@
           v-model="formData.stepCost"
         ></el-input>
       </el-form-item>
-      <el-form-item label="汇率:" prop="shippingexchangerate">
+      <el-form-item label="汇率:" prop="shippingExchangeRate">
         <template #label>
           <span>汇率</span>
           <el-tooltip
@@ -92,8 +92,8 @@
           placeholder="请输入汇率"
           class="no-spinner width100"
           clearable
-          @input="handleInput($event, 'shippingexchangerate')"
-          v-model="formData.shippingexchangerate"
+          @input="handleInput($event, 'shippingExchangeRate')"
+          v-model="formData.shippingExchangeRate"
         >
           <template slot="append">%</template>
         </el-input>
@@ -138,7 +138,7 @@ export default {
         shippingMethodCalc: '', // 发货方式
         operateCost: '', //操作费
         stepCost: '', //续件费
-        shippingexchangerate: '', // 汇率
+        shippingExchangeRate: '', // 汇率
       },
       rules:{
         productCost: [
