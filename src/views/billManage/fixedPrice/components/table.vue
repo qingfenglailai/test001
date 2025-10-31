@@ -27,11 +27,10 @@
 
       <el-button type="warning" size="mini" @click="batchUpdateCacnel()"
                  :loading="batchCancelLoading" plain>一键失效</el-button>
-
       <el-tooltip content="运费利润率小于等于5%或者大于50%" effect="dark" placement="top">
         <el-button type="danger" plain size="mini"  @click="searchFilter">异常利润</el-button>
      </el-tooltip>
-
+     <el-button type="primary" size="mini" @click="noticeBill()" :loading="noticeBillLoading" plain>通知财务出账</el-button>
 
       <el-badge :value="expireTotal" :max="99" class="margin-left15">
         <el-button type="text" @click="handleGetCostStatus">即将过期报价</el-button>
@@ -491,7 +490,8 @@ import {
   systemFixedPriceBatchCancelFee,systemFixedPriceBatchCancel,
   systemCustomerCountryProfitList,exportCustomerTpl,updateCountryProfitApi, exportCustomerSimple,
   getCheckExistQuotation,
-  batchCancelOrderByQueryApi
+  batchCancelOrderByQueryApi,
+  notcieOutBillApi,
 } from "@/api/billManage/fixedPrice";
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
@@ -510,6 +510,7 @@ import {
 } from "@/api/productLib/testindex";
 import modelPDFFile
   from "@/views/billManage/fixedPrice/components/modelPDFFile.vue";
+import { size } from "lodash";
 const baseUrl = process.env.VUE_APP_BASE_API
 
 export default {
@@ -558,6 +559,7 @@ export default {
       batchCancelFeeLoading: false,
       exportCustLoading: false,
       batchCancelLoading: false,
+      noticeBillLoading: false, // 通知财务出账loading
       batchReCalcLoading: false,
       batchUpdateShow: false,
       importExcelShow: false,
@@ -2294,7 +2296,31 @@ export default {
     //     this.updateCountryProfit(item);
     //   }
     // }
-  }
+    // 通知财务出账
+    noticeBill(){
+      if(!this.searchParams.cusIds || this.searchParams.cusIds.length  === 0) {
+        this.$message.warning('请在搜索条件中选择需要通知的客户');
+        return;
+      }
+        this.$confirm('请确认是否通知财务出账?', '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning',
+        }).then(() => {
+          this.noticeBillLoading = true;
+          const params = {
+            cusIds: this.searchParams.cusIds,
+          };
+          notcieOutBillApi(params).then(res=>{
+            this.$message.success('通知成功');
+          }).finally(()=>{
+            this.noticeBillLoading = false;
+          })
+        }).catch(() => {
+          // this.$message('用户取消了操作');
+          });
+      }
+    },
 };
 </script>
 <style lang="scss" scoped>
