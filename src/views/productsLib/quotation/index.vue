@@ -2178,8 +2178,13 @@ export default {
             type: 'warning',
           }).then(() => {
             this.noticeBillLoading = true;
+
+            const cusIds = this.queryParams.cusCodes.map(cusCode => {
+              const customer = this.merchantOptions.find(item => item.cusCode === cusCode);
+              return customer ? customer.id : null;
+            }).filter(id => id !== null);
             const noticeBillparams = {
-              cusCodes: this.queryParams.cusCodes,
+              cusIds: cusIds,
             };
             notcieOutBillApi(noticeBillparams).then(()=>{
               this.$message.success('通知成功');
