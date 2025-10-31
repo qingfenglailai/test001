@@ -89,6 +89,29 @@
           v-model="formData.tax"
         ></el-input>
       </el-form-item>
+      <el-form-item label="汇率">
+        <template #label>
+            汇率
+            <el-tooltip
+              content="修改汇率后，会重算运费"
+              placement="top"
+            >
+              <i
+                class="el-icon-question"
+                style="cursor: pointer"
+              ></i>
+            </el-tooltip>
+        </template>
+        
+        <el-input
+          class="no-spinner"
+          clearable
+          @input="handleInput($event, 'shippingExchangeRate')"
+          v-model="formData.shippingExchangeRate"
+        >
+          <template slot="append">%</template>
+        </el-input>
+      </el-form-item>
       <!-- <el-form-item label="申报金额">
         <el-input
           class="no-spinner"
@@ -187,12 +210,13 @@ export default {
         // packingMethod: "", // 打包方式
         tax: "", // 税费
         declaredPrice: "", // 申报金额
-        shippingFeeProfitRates: "", // 运费利润率
+        shippingFeeProfitRate: "", // 运费利润率
         shippingChannel: "", // 发货方式
         shippingTimeliness: "", // 发货时效
         stepCost: "", // 续件费
         operateCost:"", // 操作费
-        updateLatestShipTpl: false // 是否更新为最新运费模板
+        updateLatestShipTpl: false, // 是否更新为最新运费模板
+        shippingExchangeRate: "", // 汇率
       },
       rules: {},
       packingMethodOption: [], // 打包方式option
