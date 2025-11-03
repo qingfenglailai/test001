@@ -95,7 +95,7 @@
           @input="handleInput($event, 'shippingExchangeRate')"
           v-model="formData.shippingExchangeRate"
         >
-          <template slot="append">%</template>
+          <!-- <template slot="append">%</template> -->
         </el-input>
       </el-form-item>
     </el-form>
