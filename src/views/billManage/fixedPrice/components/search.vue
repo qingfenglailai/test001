@@ -90,6 +90,23 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="运费变化" prop="shipFeeChange" v-if="isSeniorFlg">
+        <el-select
+          v-model="searchParams.shipFeeChange"
+          class="width100"
+          placeholder="请选择"
+          clearable
+          size="small"
+          @change="search"
+        >
+          <el-option
+            v-for="item in shippingChangeOptions"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="id" v-if="isSeniorFlg">
         <el-input
           clearable
@@ -358,7 +375,8 @@ export default {
         profitMin: null,
         profitMax: null,
         zipArea: "",
-        overProfit: false
+        overProfit: false,
+        shipFeeChange: '',
       },
       shipMethodOptions: [], // 发货方式
       countryList: [],
@@ -397,7 +415,8 @@ export default {
       ],
       cloneSearchParams: {},
       importTplList: [],
-      locationTypeOptions: [] // location
+      locationTypeOptions: [], // location
+      shippingChangeOptions: [], // shipping
     };
   },
   props: {
@@ -586,6 +605,10 @@ export default {
       this.getDicts("location_type").then(res => {
         this.locationTypeOptions = res.data;
       });
+      this.getDicts("shipping_change_type").then(res => {
+        this.shippingChangeOptions = res.data;
+      });
+      
     },
     //国家搜索enter过滤
     // handleEnterSelect() {

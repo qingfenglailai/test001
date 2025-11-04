@@ -100,6 +100,25 @@
           </div>
         </div>
       </el-form-item>
+      <el-form-item label="操作" prop="operatorUserIdList" label-with="70px" v-if="isSeniorFlg">
+        <el-select
+          v-model="queryParams.operatorUserIdList"
+          placeholder="请选择操作"
+          clearable
+          collapse-tags
+          multiple
+          filterable
+          size="small"
+          @change="handleQuery"
+        >
+          <el-option
+            v-for="item in operatorOptions"
+            :key="item.userId"
+            :label="item.nickName"
+            :value="item.userId"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="审核时间" label-width="100px" v-if="isSeniorFlg">
         <el-date-picker
           v-model="dateRange2"
@@ -1933,7 +1952,8 @@ import {
   updateFulfillStatus,
   updateFinancialComment,
   getDeptToList,
-  reFulfillByIdsByhandle
+  reFulfillByIdsByhandle,
+  selectByUserDeptNameApi,
 } from "@/api/afterSalesManage/afterSales";
 import {
   listMerchantApi,
@@ -2000,7 +2020,8 @@ export default {
         codeType: "outerOrderNo", // 搜索选择单号类型传值字段
         codeValue: "",
         status: "", // 列表状态
-        fulfillStatus: "" //标发状态
+        fulfillStatus: "", //标发状态
+        operatorUserIdList: "", // 操作人
       },
       cloneQueryParams: {},
       selectNumLabel: "平台交易单号", // 搜索选择单号label值
@@ -2218,7 +2239,8 @@ export default {
       clearFlag: 0,
       mulSearchDialogData: {
         show: false
-      }
+      },
+      operatorOptions: [], // 操作人员列表
     };
   },
   components: {
@@ -3605,13 +3627,20 @@ export default {
         _this.tableHeight = `calc(100vh - ${266 + hnum}px)`;
         _this.$refs.mainTableRef.doLayout();
       }, 400);
-    }
+    },
+    // 获取操作人员列表
+    getOperatorOptions(){
+      selectByUserDeptNameApi({deptName:'操作'}).then(res => {
+        this.operatorOptions = res.data;
+      });
+    },
   },
 
   created() {
     this.getMerchantOptions();
     this.getStoreOptions();
     this.getReasonOptions();
+    this.getOperatorOptions();
     this.getList();
     this.handleToggleSenior();
     this.getDictData();

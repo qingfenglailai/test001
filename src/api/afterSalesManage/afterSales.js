@@ -252,3 +252,16 @@ export function getDeptToList() {
     { value: "美西仓", label: "美西仓" },
   ]
 }
+
+// 根据部门名称查找用户列表
+export function selectByUserDeptNameApi(query) {
+  return request({
+    url: '/system/user/selectByUserDeptName',
+    method: 'get',
+    params: query,
+  })
+}
+
+
+
+

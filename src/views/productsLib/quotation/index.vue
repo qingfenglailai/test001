@@ -59,6 +59,23 @@
           </div>
         </div>
       </el-form-item>
+      <el-form-item label="运费变化" prop="shipFeeChange" v-if="isSeniorFlg">
+        <el-select
+          v-model="queryParams.shipFeeChange"
+          class="width100"
+          placeholder="请选择"
+          clearable
+          size="small"
+          @change="handleQuery"
+        >
+          <el-option
+            v-for="item in shippingChangeOptions"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="报价员">
         <el-select
           v-model="queryParams.quotationBy"
@@ -787,6 +804,33 @@
               <p></p>
             </template>
           </el-table-column>
+          <el-table-column label="运费变化" 
+            align="center" 
+            width="180"
+            show-overflow-tooltip
+            :key="columns[31].key" v-if="columns[31].visible">
+            <template slot="header" slot-scope="scope">
+              <span>运费变化</span>
+              <el-tooltip placement="top">
+                <div  slot="content">
+                  运费变化率( % ) = ( 本期运费 - 上期运费 ) ÷ 上期运费 × 100%
+                </div>
+                <i
+                    class="el-icon-question"
+                    style="cursor: pointer; color: #909399; margin-left: 5px"
+                  ></i>
+              </el-tooltip>
+            </template>
+            <template slot-scope="scope">
+              <div class="fee-change">
+                <span :class="getChangeClass(scope.row.shipFeeChangeRate)">
+                {{ getChangeText(scope.row.shipFeeChangeRate) }}
+                </span> <br/>
+                <span>{{ scope.row.shipFeeChangeAt }}</span>
+              </div>
+            
+            </template>
+          </el-table-column>
           <el-table-column
             label="总费用"
             align="center"
@@ -1113,6 +1157,7 @@ export default {
         zipCodes: '', // 邮编
         noteType: "1", // 备注类型
         note: "", // 备注内容
+        shipFeeChange: '', // 运费变化
       },
       pageSizes: [20, 30, 50],
       total: 0,
@@ -1258,6 +1303,7 @@ export default {
         { key: 28, label: `修改人/修改时间`, visible: true },
         { key: 29, label: `报价备注`, visible: true },
         { key: 30, label: `内部备注`, visible: true },
+        { key: 31, label: `运费变化`, visible: true },
       ], // 表头
       confirmModelInfoPDF:{
         visible: false,
@@ -1278,6 +1324,7 @@ export default {
       exLoading: false, // 导出按钮状态
       mulType:"", // 批量查询字段
       noticeBillLoading: false,
+      shippingChangeOptions: [], // 运费变化选项
     };
   },
   mounted() {
@@ -3119,6 +3166,9 @@ export default {
         this.statusMap = objMap;
         this.tabsMenus.push({ label: "全部", name: "10" })
       });
+      this.getDicts("shipping_change_type").then(res => {
+        this.shippingChangeOptions = res.data;
+      });
     },
     rightBarChangeById(){
       this.$nextTick(()=>{
@@ -3146,6 +3196,28 @@ export default {
     handleClose(){
       this.fixedPricedialogVisible = false;
       this.doInvalidFixedPrice = false;
+    },
+    // 获取运费变化文字
+    getChangeText(rate){
+        if (rate == null) {
+          return '';
+        }
+        if (rate > 0) {
+          return `上涨${rate}%`;
+        } else if (rate < 0) {
+          return `下降${Math.abs(rate)}%`;
+        } else{
+          return '不变';
+        }
+    },
+    getChangeClass(rate) {
+      if (rate > 0) {
+        return 'up';
+      } else if (rate < 0) {
+        return 'down';
+      } else {
+        return 'no-change';
+      }
     }
   }
 };
@@ -3215,5 +3287,17 @@ export default {
 .el-table .el-table__body th {
   padding: 3px 0;
   line-height: 0.8;
+}
+
+.fee-change{
+  .up{
+    color:   #8CA919;
+  }
+  .down {
+    color: #E6A23C;
+  }
+  .no-change{
+    color: #606266;
+  }
 }
 </style>
