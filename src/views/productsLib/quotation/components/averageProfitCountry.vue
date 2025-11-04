@@ -34,7 +34,7 @@
                 type="number"
                 clearable>
             </el-input>
-            <el-button type="primary" size="mini" @click="updateCountryProfit(scope.row)">保存</el-button>
+            <el-button type="primary" size="mini" @click="updateCountryProfit(scope.row)" v-hasPermi="['quotation:manage:saveProfit']">保存</el-button>
           </div>
         </template>
       </el-table-column>
