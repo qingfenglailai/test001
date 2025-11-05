@@ -2582,7 +2582,12 @@ export default {
             })
             params.push(paramsByFee)
           })
-          shipFeeCheckApi(params).then(res => {
+          const feeParamsObj = [...params];
+          // 插入表单ID
+          feeParamsObj.forEach((item)=>{
+            item.id = this.formData.id || '';
+          })
+          shipFeeCheckApi(feeParamsObj).then(res => {
             // res.data 数组和bjyf 的每行进行匹配 国家一致 发货方式一致 数量一致
             const result = res.data;
             this.formData.bjyf.forEach(row => {
