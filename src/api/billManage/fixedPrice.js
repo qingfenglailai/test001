@@ -195,3 +195,20 @@ export function notcieOutBillApi(data) {
     data,
   });
 }
+
+// 一键确认检测接口
+export function batchConfirmCheckApi(data) {
+  return request({
+    url: "/system/fixedPrice/batchConfirmCheck",
+    method: "post",
+    data,
+  });
+}
+
+// 确认检测接口
+export function confirmOrderCheckApi(id) {
+  return request({
+    url: `/system/fixedPrice/confirmOrderCheck/${id}`,
+    method: "post",
+  });
+}
