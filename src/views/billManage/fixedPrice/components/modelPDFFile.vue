@@ -45,7 +45,7 @@ export default {
             this.$refs.pdfToolTRef.resetForm();
           })
         }
-        console.log(this.modelInfo, '获取导出数据。。。');
+        // console.log(this.modelInfo.data, '获取导出数据。。。');
         if(val.visible && this.modelInfo.data && this.modelInfo.data.length > 0){
           this.dataLists = this.modelInfo.data;
           this.formObj = this.modelInfo.formInfo;

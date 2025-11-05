@@ -6,7 +6,7 @@
         <el-button type="primary" size="mini" @click="batchUpdateConfirm()"
         :loading="batchConfirmLoading" plain>一键确认</el-button>
         <el-button type="primary" size="mini" @click="batchUpdateCancelFee()"
-        :loading="batchCancelFeeLoading" plain>一键取消</el-button>
+        :loading="batchCancelFeeLoading" :disabled="batchCancelFeeLoading" plain>一键取消</el-button>
       <el-button type="primary" size="mini" @click="batchUpdate()" plain>批量修改</el-button>
       <el-button type="primary" size="mini" @click="batchReCalc()"
         :loading="batchReCalcLoading" plain>重算产品费</el-button>
@@ -27,11 +27,10 @@
 
       <el-button type="warning" size="mini" @click="batchUpdateCacnel()"
                  :loading="batchCancelLoading" plain>一键失效</el-button>
-
       <el-tooltip content="运费利润率小于等于5%或者大于50%" effect="dark" placement="top">
         <el-button type="danger" plain size="mini"  @click="searchFilter">异常利润</el-button>
      </el-tooltip>
-
+     <el-button type="primary" size="mini" @click="noticeBill()" :loading="noticeBillLoading" plain>通知财务出账</el-button>
 
       <el-badge :value="expireTotal" :max="99" class="margin-left15">
         <el-button type="text" @click="handleGetCostStatus">即将过期报价</el-button>
@@ -97,18 +96,18 @@
          <span>{{ scope.row.costStatusText }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="商品信息" align="center" prop="productInfo" min-width="140px" show-overflow-tooltip :key="columns[5].key" v-if="columns[5].visible">
+      <el-table-column label="商品信息" align="center" prop="productInfo" min-width="120px" show-overflow-tooltip :key="columns[5].key" v-if="columns[5].visible">
         <template slot-scope="scope">
           <span v-html="productShow(scope)"></span>
         </template>
       </el-table-column>
 
-      <el-table-column label="国家 | 邮编" prop="cn" min-width="140px" show-overflow-tooltip :key="columns[7].key" v-if="columns[7].visible">
+      <el-table-column label="国家 | 邮编" prop="cn" min-width="120px" show-overflow-tooltip :key="columns[7].key" v-if="columns[7].visible">
         <template slot-scope="scope">
           <span>{{ scope.row.countryCode }}</span> | <span>{{ scope.row.zipArea }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="最终重量(kg)" align="center" prop="weight" min-width="120px" show-overflow-tooltip :key="columns[8].key" v-if="columns[8].visible">
+      <el-table-column label="最终重量(kg)" align="center" prop="weight" min-width="100px" show-overflow-tooltip :key="columns[8].key" v-if="columns[8].visible">
         <template slot-scope="scope">
           <img v-if="scope.row.weightType == '1'"  style="width:14px;height:14px;vertical-align: text-bottom;margin-right: 2px;margin-bottom: 2px;" src="../../../../assets/images/pzIcon.png"></img>
           <span v-if="scope.row.costStatus != 0">
@@ -122,7 +121,7 @@
         </span>
         </template>
       </el-table-column>
-      <el-table-column label="发货方式" align="center" prop="smCode" min-width="140px" show-overflow-tooltip :key="columns[9].key" v-if="columns[9].visible">
+      <el-table-column label="发货方式" align="center" prop="smCode" min-width="120px" show-overflow-tooltip :key="columns[9].key" v-if="columns[9].visible">
         <template slot-scope="scope">
         {{ scope.row.smCode }}
         <span v-if="scope.row.costStatus == 0">
@@ -132,7 +131,7 @@
         </span>
         </template>
       </el-table-column>
-      <el-table-column label="运费" align="center" width="240" :key="columns[19].key" v-if="columns[19].visible">
+      <el-table-column label="运费" align="center" width="230" :key="columns[19].key" v-if="columns[19].visible">
         <template slot-scope="scope">
           <div>
             <!-- 编辑状态 -->
@@ -169,13 +168,39 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="运费利润率"  width="100" align="center" :key="columns[20].key" prop="totalCost" v-if="columns[20].visible">
+
+      <el-table-column label="运费变化" align="center" width="180" :key="columns[26].key" v-if="columns[26].visible">
+        <template slot="header" slot-scope="scope">
+          <span>运费变化</span>
+          <el-tooltip placement="top">
+            <div  slot="content">
+              运费变化率( % ) = ( 本期运费 - 上期运费 ) ÷ 上期运费 × 100%
+            </div>
+            <i
+                class="el-icon-question"
+                style="cursor: pointer; color: #909399; margin-left: 5px"
+              ></i>
+          </el-tooltip>
+        </template>
+        <template slot-scope="scope">
+          <div class="fee-change">
+            <span :class="getChangeClass(scope.row.shipFeeChangeRate)">
+            {{ getChangeText(scope.row.shipFeeChangeRate) }}
+            </span> <br/>
+            <span>{{ scope.row.shipFeeChangeAt }}</span>
+          </div>
+         
+        </template>
+      </el-table-column>
+
+
+      <el-table-column label="运费利润率"  width="130" align="center" :key="columns[20].key" prop="totalCost" v-if="columns[20].visible">
         <template slot-scope="scope">
           <el-input v-if="scope.row.isEditing" size="mini" style="width: 80px;text-align: center!important;"
                   v-model="editInfo.shippingCostProfit" type="number" @input="updateShippingCost(scope.row)"
                   @blur="updateShippingCost(scope.row)"></el-input>
                 <span v-else>{{ (scope.row.shippingCostProfit == null ? 'NULL':scope.row.shippingCostProfit) }}</span>
-                <span>%</span>
+                <span>%</span> <br/>
           <span class="afterChange" v-if="!scope.row.isEditing && scope.row.shippingCostProfitChange!=null"> 改为：{{ scope.row.shippingCostProfitChange }} %</span>
         </template>
       </el-table-column>
@@ -209,7 +234,7 @@
       </el-table-column>
       <el-table-column label="币种" prop="currency" min-width="75px" show-overflow-tooltip :key="columns[11].key" v-if="columns[11].visible">
       </el-table-column>
-      <el-table-column label="产品费" align="center" width="120" :key="columns[12].key" v-if="columns[12].visible">
+      <el-table-column label="产品费" align="center" width="100" :key="columns[12].key" v-if="columns[12].visible">
         <template slot-scope="scope">
           <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model="editInfo.productCost"
             type="number"></el-input>
@@ -223,7 +248,7 @@
           </span>
         </template>
       </el-table-column>
-      <el-table-column label="报价产品费" align="center" width="120" :key="columns[13].key" v-if="columns[13].visible">
+      <el-table-column label="报价产品费" align="center" width="100" :key="columns[13].key" v-if="columns[13].visible">
         <template slot-scope="scope">
           <span >{{ scope.row.stockedProductFee }}</span>
           <span v-if="scope.row.costStatus == 0">
@@ -233,7 +258,7 @@
             </span>
         </template>
       </el-table-column>
-      <el-table-column label="打包费" align="center" width="120" :key="columns[14].key" v-if="columns[14].visible">
+      <el-table-column label="打包费" align="center" width="100" :key="columns[14].key" v-if="columns[14].visible">
         <template slot-scope="scope">
           <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model="editInfo.packingCost" type="number"></el-input>
           <!-- <el-input style="width: 80px;" v-if="scope.row.isEditing && scope.row.packingCostChange != null" size="mini" v-model="scope.row.packingCostChange" type="number"></el-input> -->
@@ -247,7 +272,7 @@
           </span>
         </template>
       </el-table-column>
-      <el-table-column label="定制费" align="center" width="120" :key="columns[15].key" v-if="columns[15].visible">
+      <el-table-column label="定制费" align="center" width="100" :key="columns[15].key" v-if="columns[15].visible">
         <template slot-scope="scope">
           <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model="editInfo.customizedCost"
             type="number"></el-input>
@@ -261,7 +286,7 @@
           </span>
         </template>
       </el-table-column>
-      <el-table-column label="操作费" align="center" width="120" :key="columns[16].key" v-if="columns[16].visible">
+      <el-table-column label="操作费" align="center" width="100" :key="columns[16].key" v-if="columns[16].visible">
         <template slot-scope="scope">
           <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model="editInfo.operateCost"
             type="number"></el-input>
@@ -275,7 +300,7 @@
           </span>
         </template>
       </el-table-column>
-      <el-table-column label="续件费" align="center" width="120" :key="columns[17].key" v-if="columns[17].visible">
+      <el-table-column label="续件费" align="center" width="100" :key="columns[17].key" v-if="columns[17].visible">
         <template slot-scope="scope">
           <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model="editInfo.stepCost"
             type="number"></el-input>
@@ -289,7 +314,7 @@
           </span>
         </template>
       </el-table-column>
-      <el-table-column label="税费" align="center" width="120" :key="columns[18].key" v-if="columns[18].visible">
+      <el-table-column label="税费" align="center" width="100" :key="columns[18].key" v-if="columns[18].visible">
         <template slot-scope="scope">
           <el-input v-if="scope.row.isEditing" size="mini" style="width: 80px;" v-model="editInfo.tax"
             type="number"></el-input>
@@ -303,14 +328,14 @@
           </span>
         </template>
       </el-table-column>
-      <el-table-column label="总费用" align="center" width="140" prop="totalCost" :key="columns[21].key" v-if="columns[21].visible">
+      <el-table-column label="总费用" align="center" width="100" prop="totalCost" :key="columns[21].key" v-if="columns[21].visible">
         <template slot-scope="scope">
           <!-- {{totalCost[scope.$index]}} -->
-          <p>{{ calcTotal(scope.row) }}</p>
-          <p v-if="scope.row.costStatus == 0 && !scope.row.isEditing" class="afterChange">改为：{{ scope.row.totalCostChange }}</p>
+          <span>{{ calcTotal(scope.row) }}</span> <br/>
+          <span v-if="scope.row.costStatus == 0 && !scope.row.isEditing" class="afterChange">改为：{{ scope.row.totalCostChange }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="id/重算状态" prop="id" min-width="200px" show-overflow-tooltip :key="columns[0].key" v-if="columns[0].visible">
+      <el-table-column label="id/重算状态" prop="id" min-width="170px" show-overflow-tooltip :key="columns[0].key" v-if="columns[0].visible">
         <template slot-scope="scope">
           <span v-if="scope.row.quotationNo">{{ scope.row.quotationNo }}456456</span>
           <br v-if="scope.row.quotationNo" />
@@ -490,7 +515,9 @@ import {
   systemFixedPriceBatchReCalc,
   systemFixedPriceBatchCancelFee,systemFixedPriceBatchCancel,
   systemCustomerCountryProfitList,exportCustomerTpl,updateCountryProfitApi, exportCustomerSimple,
-  getCheckExistQuotation
+  getCheckExistQuotation,
+  batchCancelOrderByQueryApi,
+  notcieOutBillApi,
 } from "@/api/billManage/fixedPrice";
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
@@ -509,6 +536,7 @@ import {
 } from "@/api/productLib/testindex";
 import modelPDFFile
   from "@/views/billManage/fixedPrice/components/modelPDFFile.vue";
+import { size } from "lodash";
 const baseUrl = process.env.VUE_APP_BASE_API
 
 export default {
@@ -548,6 +576,7 @@ export default {
         { key: 23, label: `确认人|确认时间`, visible: true },
         { key: 24, label: `剩余过期时间`, visible: true },
         { key: 25, label: `异常信息`, visible: true },
+        { key: 26, label: `运费变化`, visible: true },
       ], // 表头
       popoverContent: '', // 采购备注
       tagDialogVisible: false,
@@ -557,6 +586,7 @@ export default {
       batchCancelFeeLoading: false,
       exportCustLoading: false,
       batchCancelLoading: false,
+      noticeBillLoading: false, // 通知财务出账loading
       batchReCalcLoading: false,
       batchUpdateShow: false,
       importExcelShow: false,
@@ -972,29 +1002,62 @@ export default {
             });
         });
     },
+    // 一件取消
     batchUpdateCancelFee() {
+      const params = this.$parent.$refs.searchComponent.searchParams;
       var ts = this.$refs['table'].selection;
-      this.ids = [];
-      ts.forEach(m => {
-        this.ids.push(m.id);
-      })
-      if (this.ids.length == 0) {
-        return this.$message.warning('请先选择行');
+      const ids = ts.map(m => m.id);
+      for(const key in params){
+        if (params[key] === "") {
+          delete params[key];
+        }
       }
-      this.$confirm("当前操作会取消选中的数据，是否继续?", "提示", {
+      const excludeFields = ["current", "size", "overProfit","Status"];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (ids.length == 0 && !result) {
+        return this.$message.warning('请选择条件或者勾选数据再操作');
+      } else {
+        this.$confirm("当前操作会取消选中的数据，是否继续?", "提示", {
         confirmButtonText: "确定",
         cancelButtonText: "取消",
         type: "warning"
       })
-        .then(() => {
+        .then(() => { 
           this.batchCancelFeeLoading = true;
-          systemFixedPriceBatchCancelFee(this.ids).then(resp => {
-              this.$message.success("确认成功！");
-              this.search();
+          const cancelParams =  ids.length == 0
+            ?  params
+            : {ids:ids};
+            batchCancelOrderByQueryApi(cancelParams).then(resp => {
+              this.$message.success("取消成功！");
             }).finally(() => {
               this.batchCancelFeeLoading = false;
+              this.search();
             });
         });
+      }
+      
+      // var ts = this.$refs['table'].selection;
+      // this.ids = [];
+      // ts.forEach(m => {
+      //   this.ids.push(m.id);
+      // })
+      // if (this.ids.length == 0) {
+      //   return this.$message.warning('请先选择行');
+      // }
+      // this.$confirm("当前操作会取消选中的数据，是否继续?", "提示", {
+      //   confirmButtonText: "确定",
+      //   cancelButtonText: "取消",
+      //   type: "warning"
+      // })
+      //   .then(() => {
+      //     this.batchCancelFeeLoading = true;
+      //     systemFixedPriceBatchCancelFee(this.ids).then(resp => {
+      //         this.$message.success("确认成功！");
+      //         this.search();
+      //       }).finally(() => {
+      //         this.batchCancelFeeLoading = false;
+      //       });
+      //   });
     },
     isObjectEmpty(obj) {
       for (let key in obj) {
@@ -1969,6 +2032,7 @@ export default {
     },
     costStatusChange() {
       this.search();
+      this.$parent.$refs.searchComponent.searchParams.Status = this.costStatus;
     },
     saveChangeRow(row) {
       var dt = {
@@ -2259,7 +2323,53 @@ export default {
     //     this.updateCountryProfit(item);
     //   }
     // }
-  }
+    // 通知财务出账
+    noticeBill(){
+      if(!this.searchParams.cusIds || this.searchParams.cusIds.length  === 0) {
+        this.$message.warning('请在搜索条件中选择需要通知的客户');
+        return;
+      }
+        this.$confirm('请确认是否通知财务出账?', '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning',
+        }).then(() => {
+          this.noticeBillLoading = true;
+          const params = {
+            cusIds: this.searchParams.cusIds,
+          };
+          notcieOutBillApi(params).then(res=>{
+            this.$message.success('通知成功');
+          }).finally(()=>{
+            this.noticeBillLoading = false;
+          })
+        }).catch(() => {
+          // this.$message('用户取消了操作');
+        });
+      },
+      // 获取运费变化文字
+      getChangeText(rate){
+        if (rate == null) {
+          return '';
+        }
+        if (rate > 0) {
+          return `上涨${rate}%`;
+        } else if (rate < 0) {
+          return `下降${Math.abs(rate)}%`;
+        } else{
+          return '不变';
+        }
+      },
+      getChangeClass(rate) {
+        if (rate > 0) {
+          return 'up';
+        } else if (rate < 0) {
+          return 'down';
+        } else {
+          return 'no-change';
+        }
+      },
+    },
 };
 </script>
 <style lang="scss" scoped>
@@ -2383,6 +2493,17 @@ export default {
 .lodbtnbox{
   ::v-deep .el-icon-loading{
     font-size: 12px;
+  }
+}
+.fee-change{
+  .up{
+    color:   #8CA919;
+  }
+  .down {
+    color: #E6A23C;
+  }
+  .no-change{
+    color: #606266;
   }
 }
 </style>

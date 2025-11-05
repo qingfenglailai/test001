@@ -101,6 +101,8 @@ export function systemFixedPriceBatchCancel(data) {
     timeout: 600000
   });
 }
+
+// 一键取消旧的接口
 export function systemFixedPriceBatchCancelFee(data) {
   return request({
     url: "system/fixedPrice/batchCancelChangeFee",
@@ -171,5 +173,25 @@ export function getCheckExistQuotation(data) {
     method: "post",
     data,
     timeout: 600000
+  });
+}
+
+
+// 一口价  一键取消新的接口
+export function batchCancelOrderByQueryApi(data) {
+  return request({
+    url: "/system/fixedPrice/batchCancelOrderByQuery",
+    method: "post",
+    data,
+    timeout: 600000
+  });
+}
+
+// 
+export function notcieOutBillApi(data) {
+  return request({
+    url: "/admin/quotation/notcie/issue",
+    method: "post",
+    data,
   });
 }
