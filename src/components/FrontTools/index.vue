@@ -217,12 +217,24 @@ export default {
            const errObj = JSON.parse(error.message);
            endRowNums = errObj.end - 1;
          }
+
+         // if(this.fileInfo.location !== 'CN'){
+         //   worksheet.eachRow({ includeEmpty: true }, function(row, rowNumber) {
+         //     row.values.forEach(e => {
+         //       if (e === "This quotation is based on the basic packaging. If you change or upgrade the packaging, the cost needs to be updated." || e === "This quotation does not include remote area charges. Orders in remote areas are subject to additional charges.") {
+         //         throw new Error(JSON.stringify({'end': rowNumber}));
+         //       }
+         //     });
+         //   })
+         // }
+
+
          // 所需数据的行区间
-         let startHeadNums = _this.fileInfo.location === 'CN'?6:7; // 开始行 国内为7行 国外是8行
+         let startHeadNums = _this.fileInfo.location === 'CN'?6:6; // 开始行 国内为7行 国外是8行
          let headData = worksheet.getRow(startHeadNums).values.filter(e => {
            return e;
          });
-         const regex2 =  /（(.*?)）|\((.*?)\)/g;;
+         const regex2 =  /（(.*?)）|\((.*?)\)/g;
          headData.forEach((e, i) => {
            if(typeof e !== 'string'){
              e = e+'';
@@ -576,6 +588,25 @@ export default {
           }
 
         }
+
+        // 处理重量 当weight 和 volum都有值时,判断取最大,
+        if(row['weight_(kg)'] && row['volume_(kg)']){
+          let weightStr = row['weight_(kg)'];
+          let volumeStr = row['volume_(kg)'];
+
+           if(typeof row['weight_(kg)'] === 'object'){
+             weightStr = row['weight_(kg)'].result?row['weight_(kg)'].result:(row['weight_(kg)'].richText?row['weight_(kg)'].richText[0].text:0);
+           }
+           if(typeof row['volume_(kg)'] === 'object'){
+             volumeStr = row['volume_(kg)'].result?row['volume_(kg)'].result:(row['volume_(kg)'].richText?row['volume_(kg)'].richText[0].text:0);
+           }else{
+             console.log(row['volume_(kg)']);
+             volumeStr = row['volume_(kg)']?(row['volume_(kg)'].toString().trim().indexOf('/') !== -1?0:row['volume_(kg)']):0;
+           }
+          row['weight_(kg)'] = Number(weightStr) > Number(volumeStr) ? weightStr : volumeStr;
+        }
+
+
         Object.keys(row).forEach((e) => {
           if(typeof row[e] === 'object'){
             if(row[e] && row[e].result && typeof row[e].result === 'number'){
@@ -700,37 +731,44 @@ export default {
             // ?x-oss-process=image/resize,不得>= 200w和h, 当域名为https://cdn.shopify.com/ 宽高配置用width&height
             const proxyList = ["cdn.shopify.com", "zjj29v5.eccang.com"];
             const whiteImgList = []; // 不处理
-            // console.log(tableDataParams, 'tableDataParams');
+
             tableDataParams.forEach((e, i) => {
-              let pclist = e.pic.split(",");
-              pclist.forEach((e, i) => {
-                if (e && e.includes("/noimg")) {
-                  e = "";
-                }
-                const containsAny = proxyList.some(item => e.includes(item));
-                const whiteImgObj = whiteImgList.some(item => e.includes(item));
-                if (e.indexOf("?") === -1) {
-                  if (containsAny) {
-                    pclist[i] = e ? e + "?width=300&height300" : "";
-                  } else if(whiteImgObj) {
+              console.log(e.pic, 'e.pic', e);
+              if(e.pic){
+                let pclist = e.pic.split(",");
+                pclist.forEach((e, i) => {
+                  if (e && e.includes("/noimg")) {
+                    e = "";
+                  }
+                  if(e && e === 'null'){
+                    e = ''
+                  }
+                  const containsAny = proxyList.some(item => e.includes(item));
+                  const whiteImgObj = whiteImgList.some(item => e.includes(item));
+                  if (e.indexOf("?") === -1) {
+                    if (containsAny) {
+                      pclist[i] = e ? e + "?width=300&height300" : "";
+                    } else if(whiteImgObj) {
                       pclist[i] = e ? e : "";
-                  }else{
-                    pclist[i] = e ? e + "?x-oss-process=image/resize,m_pad,w_300,h_300" : "";
-                  }
-                } else {
-                  if (containsAny) {
-                    pclist[i] = e ? e.split("?")[0] + "?width=300&height300" : "";
-                  }else if(whiteImgObj){
-                    pclist[i] = e ? e.split("?")[0] : "";
+                    }else{
+                      pclist[i] = e ? e + "?x-oss-process=image/resize,m_pad,w_300,h_300" : "";
+                    }
                   } else {
-                    pclist[i] = e ? e.split("?")[0] + "?x-oss-process=image/resize,m_pad,w_300,h_300" : "";
+                    if (containsAny) {
+                      pclist[i] = e ? e.split("?")[0] + "?width=300&height300" : "";
+                    }else if(whiteImgObj){
+                      pclist[i] = e ? e.split("?")[0] : "";
+                    } else {
+                      pclist[i] = e ? e.split("?")[0] + "?x-oss-process=image/resize,m_pad,w_300,h_300" : "";
+                    }
                   }
-                }
-              });
-              pclist = pclist.filter(e=> e);
-              e.pic = pclist.join(";");
-              let pclist2 = e.pic.split(";");
-              _this.getImgs(pclist2, e);
+                });
+                pclist = pclist.filter(e=> e);
+                e.pic = pclist.join(";");
+                let pclist2 = e.pic.split(";");
+                _this.getImgs(pclist2, e);
+              }
+
             });
 
             const ctvData = tableDataParams;
