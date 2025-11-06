@@ -510,10 +510,10 @@
         系统将先失效
         <div class="scrollable-content">
           <div v-for="item in checkContent" style="margin: 4px 0;">
-            【国家: {{item.countryCode}}】【渠道:{{item.smCode}}】的【{{item.count}}】条订单
+            【国家: {{item.countryCode}}】【渠道:{{item.smCode}}】的【{{item.count}}】条
           </div>
         </div>
-        生成一口价,确认是否继续？
+        订单生成一口价,确认是否继续？
       </div>
       <div slot="footer">
         <el-button type="default" size="mini" @click="closeCheck">取消</el-button>
