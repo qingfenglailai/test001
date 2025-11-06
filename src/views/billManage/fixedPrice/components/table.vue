@@ -499,6 +499,27 @@
     </el-dialog> -->
     <!--导出PDF新版-->
     <modelPDFFile :modelInfo="confirmModelInfoPDF" @closeModel="handleOutPdfNewClose"></modelPDFFile>
+    <!-- 一键确认检测弹窗 -->
+    <el-dialog
+      :title="checkTitle"
+     :visible="batchCheckDialogVisible"
+      width="500px"
+      class="batchCheckDialog"
+    >
+      <div>
+        系统将先失效
+        <div class="scrollable-content">
+          <div v-for="item in checkContent" style="margin: 4px 0;">
+            【国家: {{item.countryCode}}】【渠道:{{item.smCode}}】的【{{item.count}}】条
+          </div>
+        </div>
+        订单生成一口价,确认是否继续？
+      </div>
+      <div slot="footer">
+        <el-button type="default" size="mini" @click="closeCheck">取消</el-button>
+        <el-button type="primary" size="mini" @click="sureCheck">确认</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 <script>
@@ -518,6 +539,8 @@ import {
   getCheckExistQuotation,
   batchCancelOrderByQueryApi,
   notcieOutBillApi,
+  batchConfirmCheckApi,
+  confirmOrderCheckApi,
 } from "@/api/billManage/fixedPrice";
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
@@ -644,7 +667,12 @@ export default {
           preparedFor: '', // 报价人
         }
       }, // 确认一口价弹窗
-      pdfWidth:["8%", "12%", "8%", "8%", "10%", "8%", "8%", "8%", "8%","8%", "6%", "8%","8%", "10%"] // pdf表格宽度
+      pdfWidth:["8%", "12%", "8%", "8%", "10%", "8%", "8%", "8%", "8%","8%", "6%", "8%","8%", "10%"], // pdf表格宽度
+      batchCheckDialogVisible: false, // 一件确认检测弹窗
+      checkContent: [], // 检测内容
+      checkParams: {}, // 检测参数
+      checkType: '', // 检测类型
+      checkTitle: '一键确认检测', // 检测标题
     };
   },
   props: {
@@ -882,7 +910,6 @@ export default {
       // }
 
 
-
       const excludeFields = ["current", "size", "overProfit","Status"];
       const result = this.checkRequiredFields(sc, excludeFields);
       if (this.ids.length == 0 && !result) {
@@ -891,21 +918,37 @@ export default {
         sc.Status = '0';
       }
 
+      this.checkParams = {
+        ids:this.ids, cusIds: cusIds, query: sc
+      };
+      // 一键确认前检测
+      batchConfirmCheckApi(this.checkParams).then(res=>{
+        this.checkContent = res.data;
+        if(!this.checkContent || this.checkContent.length === 0){
+          this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
+            confirmButtonText: "确定",
+            cancelButtonText: "取消",
+            type: "warning"
+          })
+            .then(() => {
+              this.batchConfirmLoading = true;
+              systemFixedPriceBatchConfirm(this.checkParams).then(resp => {
+                this.$message.success("确认成功！");
+                this.search(this.searchCondition);
+              }).finally(() => {
+                this.batchConfirmLoading = false;
+              });
+            });
+        } else {
+          this.checkType = 'batch';
+          this.checkTitle = '一键确认检测';
+          this.batchCheckDialogVisible = true;
+        }
+      }).catch(err=>{
+        console.log('一键确认检测接口错误');
+      });
 
-      this.$confirm("当前操作会确认选中的数据，是否继续?", "提示", {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
-        type: "warning"
-      })
-        .then(() => {
-          this.batchConfirmLoading = true;
-          systemFixedPriceBatchConfirm({ids:this.ids, cusIds: cusIds, query: sc}).then(resp => {
-            this.$message.success("确认成功！");
-            this.search(this.searchCondition);
-          }).finally(() => {
-            this.batchConfirmLoading = false;
-          });
-        });
+      
 
       // 确认一口价时，检测到一口价有采购报价的一口价时（一口价中有采购编号）
       // 如果走检索条件判断 需要通过接口查询返回结果判断是否显示弹框
@@ -2161,17 +2204,29 @@ export default {
         });
       })
     },
+    // 单条确认一口价
     confirmOrder(id) {
-      this.$confirm('确认当前一口价记录吗?', '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }).then(() => {
-        systemFixedPriceConfirmOrder(id).then(resp => {
-          this.$message.success("保存成功！");
-          this.search();
-        });
+      this.checkParams = id;
+      confirmOrderCheckApi(id).then(res => {
+        this.checkContent = res.data;
+        if(!this.checkContent || this.checkContent.length === 0){
+          this.$confirm('确认当前一口价记录吗?', '提示', {
+              confirmButtonText: '确定',
+              cancelButtonText: '取消',
+              type: 'warning'
+            }).then(() => {
+              systemFixedPriceConfirmOrder(id).then(resp => {
+                this.$message.success("保存成功！");
+                this.search();
+              });
+            })
+        } else {
+          this.checkType = 'noBatch';
+          this.checkTitle = '确认检测';
+          this.batchCheckDialogVisible = true;
+        }
       })
+    
     },
     cancelOrder(id) {
       //标记取消
@@ -2369,7 +2424,36 @@ export default {
           return 'no-change';
         }
       },
+    // 一键确认 
+    closeCheck(){
+      this.batchCheckDialogVisible = false;
+      this.checkParams = '';
     },
+    sureCheck(){
+      if (this.checkParams) {
+        if(this.checkType === 'batch'){
+          this.batchConfirmLoading = true;
+          systemFixedPriceBatchConfirm(this.checkParams).then(resp => {
+            this.$message.success("确认成功！");
+            this.search(this.searchCondition);
+          }).finally(() => {
+            this.batchConfirmLoading = false;
+            this.batchCheckDialogVisible = false;
+          });
+        } else {
+          systemFixedPriceConfirmOrder(this.checkParams).then(res => {
+            this.$message.success("确认成功！");
+            this.search();
+          }).finally(() => {
+            
+          });
+          ;
+        }
+      }
+      this.batchCheckDialogVisible = false;
+      this.checkParams = '';
+    },
+  },
 };
 </script>
 <style lang="scss" scoped>
@@ -2506,4 +2590,15 @@ export default {
     color: #606266;
   }
 }
+.batchCheckDialog ::v-deep .el-dialog__body{
+  padding: 15px 20px!important;
+}
+.scrollable-content{
+  max-height: 150px;
+  overflow-y: auto;
+}
+.scrollable-content::-webkit-scrollbar {
+  width: 6px;
+}
+
 </style>
