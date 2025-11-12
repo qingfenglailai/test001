@@ -472,6 +472,7 @@
           >
             <template slot-scope="scope">
               <p class="pd0-mg0">{{ scope.row.cusCode }}</p>
+              <el-button type="text" size="mini" @click="showProfit(scope.row.cusId)">各国平均</el-button>
             </template>
           </el-table-column>
           <el-table-column
@@ -1047,6 +1048,11 @@
         :disabled="syncLoading" @click="confirmSnycPrice">同步一口价</el-button>
       </span>
     </el-dialog>
+    <!-- 各国平均利润率 -->
+    <AverageProfitCountry
+      :show.sync="averageProfitCountryDialog.show"
+      :profitTableData="averageProfitCountryDialog.countryProfitTableData"
+    ></AverageProfitCountry>
 
   </div>
 </template>
@@ -1060,6 +1066,8 @@ import importUpdatedQuotation from "@/views/productsLib/quotation/components/imp
 import multipleUpdateTable from "@/views/productsLib/quotation/components/multipleUpdateTable.vue";
 import copyModelInfo from "@/views/productsLib/quotation/components/copyModelInfo.vue";
 import MulSearchDialog from "../../billManage/billDetails/components/mulSearchDialog.vue";
+import AverageProfitCountry from "./components/averageProfitCountry.vue";
+
 
 import { getCustomerList } from "@/api/system/customer";
 import { listCountry } from "@/api/product/country"; //国家
@@ -1080,6 +1088,8 @@ import {
   syncToFixedPriceApi
 } from "@/api/productLib/quotation"; // 报价接口
 import { notcieOutBillApi } from "@/api/billManage/fixedPrice";
+
+import {systemCustomerCountryProfitList,} from "@/api/billManage/fixedPrice";
 
 import pdfMake from "pdfmake/build/pdfmake";
 import pdfFonts from "pdfmake/build/vfs_fonts";
@@ -1122,7 +1132,8 @@ export default {
     copyModelInfo,
     MulSearchDialog,
     modelPDFFile,
-    cudQuotation
+    cudQuotation,
+    AverageProfitCountry,
   },
   props: {},
   data() {
@@ -1241,6 +1252,11 @@ export default {
       modelImgListInfo: {
         show: false,
         srcList: []
+      },
+      // 各国平均
+      averageProfitCountryDialog: {
+        show: false,
+        countryProfitTableData: [],
       },
       isAllCountry: false, // 是否全选国家
       isAllCountryData: [], // 全选国家数据 用于实现下拉的是否全选
@@ -3218,7 +3234,14 @@ export default {
       } else {
         return 'no-change';
       }
-    }
+    },
+    // 显示各国平均
+    showProfit(cusId){
+      systemCustomerCountryProfitList(cusId).then(res => {
+        this.averageProfitCountryDialog.show = true;
+        this.averageProfitCountryDialog.countryProfitTableData = res.data;
+      });
+    },
   }
 };
 </script>
