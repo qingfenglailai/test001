@@ -1,0 +1,116 @@
+import request from '@/utils/request'
+
+// 1688产品映射分页列表
+export function proMapPageApi(data) {
+    return request({
+        url: '/admin/1688/listPage',
+        method: 'post',
+        data
+    })
+}
+
+// 导出
+export function exportProMapExportApi(data) {
+    return request({
+      url: '/admin/1688/export',
+      method: 'post',
+      data,
+      responseType: 'blob',
+    })
+  }
+
+// 导入1688链接
+export function import1688Api(data) {
+    return request({
+      url: "/admin/1688/file",
+      method: "post",
+      data
+    });
+}
+
+// AI自动配对
+export function matchAiApi(data) {
+    return request({
+      url: "/admin/1688/matchAi",
+      method: "post",
+      data
+    });
+}
+
+// 下载导入1688链接模板
+export function download1688LinkTemplateApi(formData) {
+    return request({
+      url: `/admin/1688/downLoadTemplate`,
+      method: 'post',
+      data: formData,
+      responseType: "blob"
+    })
+}
+
+// 获取起批量
+// export function getMinOrderApi(data) {
+//   return request({
+//     url: "/admin/1688/getMinimumOrderQuantity",
+//     method: "post",
+//     data
+//   });
+// }
+
+// 绑定下拉选择的1688属性
+export function bindproAttr1688Api(data) {
+  return request({
+    url: "/admin/1688/bindProductAttribute1688",
+    method: "post",
+    data
+  });
+}
+
+// 1688多属性
+export function getMoreAttrApi(data) {
+  return request({
+    url: "/admin/1688/getProduct1688SkuQuantity",
+    method: "post",
+    data
+  });
+}
+// 配对
+export function matchApi(data) {
+  return request({
+    url: "/admin/1688/match",
+    method: "post",
+    data
+  });
+}
+
+// 获取更多货源 / 添加1688链接
+export function getMoreSourceApi(data) {
+  return request({
+    url: "/admin/1688/getMore1688Source",
+    method: "post",
+    data
+  });
+}
+
+// 设置是否默认连接
+export function defaultLinkApi(data) {
+  return request({
+    url: "/admin/1688/defaultLink",
+    method: "post",
+    data
+  });
+}
+
+// 删除更多货源里的1688链接
+export function removeMapLinkApi(data) {
+  return request({
+    url: "/admin/1688/removeUrl1688Rel",
+    method: "post",
+    data
+  });
+}
+
+
+// 获取历史采购价
+
+
+
