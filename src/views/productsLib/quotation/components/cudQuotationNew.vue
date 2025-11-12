@@ -860,7 +860,7 @@
                       clearable
                       size="mini"
                       :readonly="isDisabled"
-                      @blur="handleCalcShippingFee"
+                      @blur="handleCalcShippingFee('byInpt')"
                     />
                   </el-form-item>
                 </el-col>
@@ -2503,7 +2503,7 @@ export default {
       this.formData.bjyf.splice(rowIndex + 1, 0, ...Object.values(partitionList));
     },
     // 数量/国家等批量change 计算运费
-    handleCalcShippingFee(){
+    handleCalcShippingFee(type){
       if(this.formData.bjyf.length > 0){
         const listArr = this.formData.bjyf.filter(e=> e.shippingChannel);
         if(listArr.length === 0){
@@ -2515,7 +2515,11 @@ export default {
           e.batches.forEach(batch=>{
             batch.shippingFeeExchangeRate = this.formData.exchangeRMBRate || batch.shippingFeeExchangeRate;
             // 修改 表单运费利润率 统一修改 运费表格的运费利润率
-            // batch.shippingFeeProfitRate = this.formData.shippingFeeProfitRate || batch.shippingFeeProfitRate;
+            // 如果来自inpt 修改时, 需要重新赋值到运费表格的每一项
+            if(type){
+              batch.shippingFeeProfitRate = this.formData.shippingFeeProfitRate || batch.shippingFeeProfitRate;
+            }
+
           })
         })
 
@@ -2725,7 +2729,6 @@ export default {
                   objB.declaredPriceDetailDTOList.forEach(item=>{
                     // 获取相同数量值下的对象内容
                     if(batch.quantity === item.qty){
-                      console.log(batch.declaredPrice, item.declaredPrice, 'pppp');
                       batch.declaredPrice = item.declaredPrice;
                       this.formData.exchangeRate = item.exchangeRate;
                       batch.taxRate = item.taxRate;
