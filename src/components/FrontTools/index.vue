@@ -217,6 +217,17 @@ export default {
            const errObj = JSON.parse(error.message);
            endRowNums = errObj.end - 1;
          }
+         // 循环单元格 处理公式为 sharedFormula 的值获取
+         worksheet.eachRow({ includeEmpty: true }, (row, rowNumber) => {
+           row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+             if (cell.type === ExcelJS.ValueType.Formula) {
+               const realValue = cell.result;
+               // console.log(`${cell.address} 公式: ${cell.formula} => 结果: ${realValue}`);
+               cell.value = realValue;
+             }
+           });
+         });
+
 
          // if(this.fileInfo.location !== 'CN'){
          //   worksheet.eachRow({ includeEmpty: true }, function(row, rowNumber) {
@@ -333,6 +344,7 @@ export default {
       reader.readAsArrayBuffer(file);
     },
     exportFilteredData(headCloum, data, cellA4Value, locationName) {
+
       let _this = this;
       let headData = [
         {
@@ -526,9 +538,9 @@ export default {
         // 处理Quantity 数量 有/ 如1box/2pacs时 自动去/后面的值; 否则直接取数字
         if (row.quantity && typeof row.quantity === 'string' && row.quantity.indexOf("/") !== -1 ) {
           let datstr = row.quantity.split("/")[1];
-          if(datstr.includes('box') || datstr.includes('bag')){
+          if(datstr.includes('box') || datstr.includes('bag') || datstr.includes('boxes')){
             let strdae =  row.quantity.split("/")[0];
-            row.quantity = strdae?strdae.match(regex).join('+'):'';
+            row.quantity = strdae?(strdae.match(regex)?strdae.match(regex).join('+'):''):'';
           }else {
             row.quantity = datstr?datstr.match(regex).join('+'):'';
           }
@@ -600,7 +612,6 @@ export default {
            if(typeof row['volume_(kg)'] === 'object'){
              volumeStr = row['volume_(kg)'].result?row['volume_(kg)'].result:(row['volume_(kg)'].richText?row['volume_(kg)'].richText[0].text:0);
            }else{
-             console.log(row['volume_(kg)']);
              volumeStr = row['volume_(kg)']?(row['volume_(kg)'].toString().trim().indexOf('/') !== -1?0:row['volume_(kg)']):0;
            }
           row['weight_(kg)'] = Number(weightStr) > Number(volumeStr) ? weightStr : volumeStr;
@@ -640,6 +651,8 @@ export default {
       cosarrtable.forEach(obj=>{
         worksheet.addRow(obj);
       })
+      console.log(headCloum, data);
+      // return
       console.log(cosarrtable, '生成tableData');
       // 导出文件
       workbook.xlsx.writeBuffer().then(buffer => {

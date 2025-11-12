@@ -264,3 +264,21 @@ export function shipFeeCheckApi(data) {
     data
   })
 }
+
+// 组合品产品报价详情
+export function getCombosDetailApi(params) {
+  return request({
+    url: "/admin/quotation/combos",
+    method: "get",
+    params
+  });
+}
+
+// 获取客户国家平均利润率
+export function getAverageProfitApi(data) {
+  return request({
+    url: "/admin/quotation/average/profit",
+    method: "post",
+    data
+  })
+}
