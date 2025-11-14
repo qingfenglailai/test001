@@ -789,7 +789,7 @@
                       size="mini"
                       class="width50"
                       :readonly="isDisabled"
-                      @blur="handleGetFinalFee(formData.packageWeight, 'packageFinalWeight')"
+                      @blur="handleGetFinalFee(formData.packageWeight, 'packageFinalWeight', 'input')"
                     />
                     <span class="mglf8"
                     >附加重：{{ formData.packageFinalWeight }}</span
@@ -806,7 +806,7 @@
                        size="mini"
                       :readonly="isDisabled"
                       class="width50"
-                      @blur="handleGetFinalFee(formData.volumeWeight, 'volumeFinalWeight')"
+                      @blur="handleGetFinalFee(formData.volumeWeight, 'volumeFinalWeight', 'input')"
                     />
                     <span class="mglf8"
                     >附加重：{{ formData.volumeFinalWeight }}</span
@@ -2107,7 +2107,8 @@ export default {
       this.calcProductFee();
     },
     // 抛重 / 重量 修改触发
-    async handleGetFinalFee(info, formItem) {
+    // isInpt: 来自输入框修改时 不再执行 获取利润率
+    async handleGetFinalFee(info, formItem, isInpt) {
       if (info) {
         // 重量和抛重全部满足时，国家默认 英，美，澳，加
         if (this.formData.packageWeight && this.formData.countryCode.length === 0) {
@@ -2121,7 +2122,10 @@ export default {
           });
           this.formData[formItem] = res.data || 0;
           // 先执行运费表格申报
-          await this.getDeclaredPriceByTable();
+          if(!isInpt){
+            await this.getDeclaredPriceByTable();
+          }
+
           const isFlg = this.formData.bjyf.length > 0;
           // 再执行刷新运费获取模板以及批量change计算运费
           this.handleCallByCountry(this.formData.countryCode, false);

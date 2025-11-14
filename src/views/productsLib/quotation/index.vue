@@ -155,7 +155,7 @@
         </el-select>
       </el-form-item>
       <el-form-item label="邮编" v-if="isSeniorFlg">
-        <el-input type="text" size="small"   placeholder="回车Enter批量搜索" v-model="queryParams.zipCodes" clearable 
+        <el-input type="text" size="small"   placeholder="回车Enter批量搜索" v-model="queryParams.zipCodes" clearable
         @keyup.enter.native="mulHandleQuery(queryParams.zipCodes,'zipCodes')" ></el-input>
       </el-form-item>
       <el-form-item label="商品种类" v-if="isSeniorFlg">
@@ -615,11 +615,11 @@
             :key="columns[12].key" v-if="columns[12].visible"
           >
             <template slot-scope="scope">
-              <!-- <p>{{ scope.row.weight }}</p> -->
-              <editableCell
-                :inputValue="scope.row.weight"
-                @hdBlur="handleTbRowsBlur($event, scope.row, 'weight')"
-              ></editableCell>
+               <p>{{ scope.row.weight }}</p>
+<!--              <editableCell-->
+<!--                :inputValue="scope.row.weight"-->
+<!--                @hdBlur="handleTbRowsBlur($event, scope.row, 'weight')"-->
+<!--              ></editableCell>-->
               <p class="width100">{{ scope.row.weightFinal }}</p>
             </template>
           </el-table-column>
@@ -805,8 +805,8 @@
               <p></p>
             </template>
           </el-table-column>
-          <el-table-column label="运费变化" 
-            align="center" 
+          <el-table-column label="运费变化"
+            align="center"
             width="180"
             show-overflow-tooltip
             :key="columns[31].key" v-if="columns[31].visible">
@@ -829,7 +829,7 @@
                 </span> <br/>
                 <span>{{ scope.row.shipFeeChangeAt }}</span>
               </div>
-            
+
             </template>
           </el-table-column>
           <el-table-column
