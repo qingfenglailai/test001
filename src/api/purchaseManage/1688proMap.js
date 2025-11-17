@@ -73,6 +73,16 @@ export function getMoreAttrApi(data) {
     data
   });
 }
+
+// 点击配对获取商品信息
+export function getProInfoApi(data) {
+  return request({
+    url: "/admin/1688/get1688SourceDetail",
+    method: "post",
+    data
+  });
+}
+
 // 配对
 export function matchApi(data) {
   return request({
@@ -82,10 +92,19 @@ export function matchApi(data) {
   });
 }
 
-// 获取更多货源 / 添加1688链接
+// 获取更多货源
 export function getMoreSourceApi(data) {
   return request({
     url: "/admin/1688/getMore1688Source",
+    method: "post",
+    data
+  });
+}
+
+// 添加1688链接
+export function addUrl1688RelApi(data) {
+  return request({
+    url: "/admin/1688/addUrl1688Rel",
     method: "post",
     data
   });
@@ -110,7 +129,30 @@ export function removeMapLinkApi(data) {
 }
 
 
-// 获取历史采购价
-
+// 获取历史采购价 
+export function getPurchaseHistoryApi(query) {
+  return request({
+    url: "/admin/1688/purchase/history",
+    method: "get",
+    params: query
+  });
+}
+// 导出历史采购数据 /admin/1688/purchase/export
+export function exportPurchaseHistoryApi(query) {
+  return request({
+    url: "/admin/1688/purchase/export",
+    method: "get",
+    params: query,
+    responseType: 'blob',
+  });
+}
+// 获取采购数据趋势图 
+export function chartPurchaseHistoryApi(query) {
+  return request({
+    url: "/admin/1688/purchase/chart",
+    method: "get",
+    params: query
+  });
+}
 
 

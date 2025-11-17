@@ -42,17 +42,17 @@
               resultInfo.successNum || 0
             }}</span
             >条，失败导入：<span class="error-text">{{
-              resultInfo.errorNum || 0
+              resultInfo.failedNum || 0
             }}</span
             >条）
           </div>
           <div class="section-content">
             <div
               class="fail-info"
-              v-for="(item, i) in resultInfo.errorDTOList || []"
+              v-for="(item, i) in resultInfo.failedDetails || []"
               :key="i"
             >
-              {{ i + 1 + "、" + item.errorMessage }}
+              {{ i + 1 + "、" + item }}
             </div>
           </div>
         </div>
@@ -134,15 +134,15 @@
       upload(file) {
         let formData = new FormData();
         formData.append("file", file.file);
-        // this.loading = true;
-        // import1688Api(formData)
-        //   .then(res => {
-        //     console.log(res,'shishis ne ');
-        //     this.resultInfo = res.data;
-        //   })
-        //   .finally(() => {
-        //     this.loading = false;
-        //   });
+        this.loading = true;
+        import1688Api(formData)
+          .then(res => {
+            console.log(res,'shishis ne ');
+            this.resultInfo = res.data;
+          })
+          .finally(() => {
+            this.loading = false;
+          });
       },
   
     //   save() {
@@ -194,6 +194,10 @@
   }
   .fail-info {
     color: #f56c6c;
+  }
+
+  ::v-deep .el-dialog__body{
+      padding: 20px 20px 10px 20px;
   }
   </style>
   

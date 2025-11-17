@@ -1,5 +1,6 @@
 <template>
-  <el-dialog
+  <div>
+    <el-dialog
     :title="title"
     :visible="show"
     append-to-body
@@ -105,7 +106,17 @@
     <div slot="footer">
       <el-button type="default" size="mini" @click="handleClose">关闭</el-button>
     </div>
-  </el-dialog>
+    </el-dialog>
+    <!-- 配对 -->
+    <Match1688Dialog
+      :show.sync="match1688DialogData.show"
+      @refresh-list="getTableData"
+      :proId="match1688DialogData.productId"
+      :url1688="match1688DialogData.url1688"
+    >
+    </Match1688Dialog>
+  </div>
+  
 </template>
 
 <script>
@@ -114,10 +125,18 @@ import {
   getMoreSourceApi,
   defaultLinkApi,
   removeMapLinkApi,
-  matchApi
+  matchApi,
+  addUrl1688RelApi,
+  bindproAttr1688Api,
  } from "@/api/purchaseManage/1688proMap";
+
+//  组件
+import Match1688Dialog  from "../components/match1688Dialog.vue";
 export default {
   name: "moreSourceDialog",
+  components: {
+    Match1688Dialog,
+  },
   props: {
     show: {
       type: Boolean,
@@ -149,46 +168,19 @@ export default {
       formData: {
         url1688: '',
       },
-      moreSourceTableData: [
-        {
-          id: 1,
-          url1688: "https://detail.1688.com/offer/1111111111.html",
-          supplierName: "中山急速巨兴服饰有限公司",
-          image1688: "https://cbu01.alicdn.com/img/ibank/O1CN01N3WrTH1gT5aVnuDnJ_!!3320294142-0-cib.jpg",
-          productInfo1688: "单毛连裤袜秋冬款打底裤200g加绒保暖长腿显瘦防勾丝保暖长腿显瘦防勾丝",
-          bindProductAttribute1688: '222',
-          productAttribute1688: [
-            {name:"白色单毛连裤袜秋冬款打底裤200g加绒保暖长腿-M", skuId1688:"111"}, 
-            {name:"黑色-L", skuId1688:"222"}
-          ],
-          buyQtyLeast: 50,
-          isReturnGoods: true,
-          isDefault: false
-        },
-        {
-          id: 2,
-          url1688: "https://detail.1688.com/offer/2222222222.html",
-          supplierName: "广州潮流服饰有限公司",
-          image1688: "https://cbu01.alicdn.com/img/ibank/2023/111/1111/11111111111_1234567890.jpg",
-          productInfo1688: "2023新款男士纯棉T恤 简约圆领短袖上衣 百搭基础款",
-          bindProductAttribute1688: ["111"],
-          productAttribute1688: [
-            {name:"白色-M", skuId1688:"111"}, 
-            {name:"黑色-L", skuId1688:"222"},
-            {name:"蓝色-XL", skuId1688:"333"}
-          ],
-          buyQtyLeast: 30,
-          isReturnGoods: false,
-          isDefault: true
-        },
-      ],
+      moreSourceTableData: [],
       rules: {},
+      match1688DialogData: {
+        show: false,
+        productId: '',
+        url1688: '',
+      }
     };
   },
   watch: {
     show(val) {
       if (val) {
-        console.log(this.proId,'获取id');
+        // console.log(this.proId,'获取id');
         this.getTableData();
       }
     }
@@ -222,8 +214,9 @@ export default {
       };
       const params = {
         url1688: this.formData.url1688,
+        productId: this.proId,
       };
-      getMoreSourceApi(params).then(res => {
+      addUrl1688RelApi(params).then(res => {
         this.$message.success('添加成功');
         this.getTableData();
       }).catch(error => {
@@ -245,7 +238,11 @@ export default {
       });
     },
     // 配对
-    matchHandleZ(){},
+    matchHandleZ(data){
+      this.match1688DialogData.show = true;
+      this.match1688DialogData.productId = this.proId;
+      this.match1688DialogData.url1688 = data.url1688;
+    },
     // 删除
     deleteHandle(row){
       const params = {
@@ -276,7 +273,15 @@ export default {
     // },
     // 多選1688屬性绑定
     handleAttrChangeZ(data){
-      
+      const params ={
+          bindProductAttribute1688: data.bindProductAttribute1688,
+          productId: this.proId,
+          url1688: data.url1688,
+        };
+        bindproAttr1688Api(params).then(res=>{
+          this.$message.success('1688属性更新成功');
+          this.getTableData();
+        });
     },
   }
 };

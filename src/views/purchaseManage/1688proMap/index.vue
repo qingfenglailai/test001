@@ -123,7 +123,8 @@
     <!-- 按钮功能 -->
     <div style="margin: 10px;">
         <el-button size="mini" type="primary" plain @click="import1688" v-hasPermi="['purchase:promap:import']">导入1688链接</el-button>
-        <el-button size="mini" type="primary" plain @click="autoMatch" v-hasPermi="['purchase:promap:AI']">AI自动配对</el-button>
+        <el-button size="mini" type="primary" plain @click="autoMatch" :loading="AILoading" :disabled="AILoading"  v-hasPermi="['purchase:promap:AI']">AI自动配对</el-button>
+        <el-button size="mini" type="primary" plain @click="to1688Order" v-hasPermi="['purchase:promap:to1688']">1688下单</el-button>
         <el-button size="mini" type="primary" plain @click="export1688" v-hasPermi="['purchase:promap:export']">导出</el-button>
     </div>
     <!-- 列表table -->
@@ -136,15 +137,44 @@
       class="tableClass"
       @selection-change="handleSelectionChange"
     >
-        <el-table-column type="selection" width="55" />
+        <el-table-column type="selection" width="55" fixed="left" />
         <el-table-column prop="cusName" label="客户" align="center" width="120" show-overflow-tooltip />
-        <el-table-column label="系统图" align="center" width="80">
+        <!-- <el-table-column label="系统图" align="center" width="80">
             <template slot-scope="scope">
                 <img v-if="scope.row.productImage" :src="scope.row.productImage" alt="" style="width: 40px; height: 40px;cursor: pointer;" />
             </template>
+        </el-table-column> -->
+        <!-- 系统图 -->
+        <el-table-column label="系统图" align="center" width="80">
+            <template slot-scope="scope">
+                <el-popover
+                    placement="right"
+                    trigger="hover"
+                    popper-class="image-popover"
+                    :offset="5"
+                >
+                    <div class="popover-image-container">
+                        <img 
+                            v-if="scope.row.productImage" 
+                            :src="scope.row.productImage"
+                            alt="放大预览" 
+                            style="width: 130px; height: 130px; border-radius: 4px;"
+                        />
+                    </div>
+                    <div slot="reference">
+                        <el-image 
+                            v-if="scope.row.productImage" 
+                            :src="scope.row.productImage"
+                            :preview-src-list="[scope.row.productImage]"
+                            alt="" 
+                            style="width: 40px; height: 40px; cursor: pointer;" 
+                        />
+                    </div>
+                </el-popover>
+            </template>
         </el-table-column>
-        <el-table-column prop="systemStyleCode" label="系统款式" align="center" width="140" show-overflow-tooltip />
-        <el-table-column prop="systemSku" label="系统sku" align="center" width="140" show-overflow-tooltip />
+        <el-table-column prop="styleCode" label="系统款式" align="center" width="140" show-overflow-tooltip />
+        <el-table-column prop="productSku" label="系统sku" align="center" width="140" show-overflow-tooltip />
         <el-table-column prop="productName" label="系统商品名称" align="center" width="140" show-overflow-tooltip />
         <el-table-column prop="productFee" label="产品费" align="center" width="100" >
             <template slot-scope="scope">
@@ -159,7 +189,7 @@
         <el-table-column prop="latestPurchasePrice" label="最新/历史采购价" align="center" width="130" >
             <template slot-scope="scope">
                <span style="color:#409EFF;">{{scope.row.latestPurchasePrice}}</span><br/>
-               <i style="cursor: pointer;" class="el-icon-s-data"></i>
+               <i style="cursor: pointer;" class="el-icon-s-data" @click="showHistoryPrice(scope.row)"></i>
             </template>
         </el-table-column>
         <el-table-column prop="mappingStatus" label="映射状态" align="center" width="100">
@@ -177,9 +207,38 @@
             </template>
         </el-table-column>
         <el-table-column prop="supplierName" label="供应商" align="center" width="180" show-overflow-tooltip />
-        <el-table-column label="1688图" align="center" width="80">
+        <!-- <el-table-column label="1688图" align="center" width="80">
             <template slot-scope="scope">
                 <img v-if="scope.row.image1688" :src="scope.row.image1688" alt="" style="width: 40px; height: 40px;cursor: pointer;" />
+            </template>
+        </el-table-column> -->
+        <el-table-column label="1688图" align="center" width="80">
+            <template slot-scope="scope">
+                <el-popover
+                    placement="right"
+                    trigger="hover"
+                    popper-class="image-popover"
+                    :offset="5"
+                >
+                    <div class="popover-image-container">
+                        <img 
+                            v-if="scope.row.image1688" 
+                            :src="scope.row.image1688" 
+                            alt="放大预览" 
+                            style="width: 130px; height: 130px; border-radius: 4px;"
+                        />
+                    </div>
+                    <div slot="reference">
+                        <el-image
+                            v-if="scope.row.image1688" 
+                            :src="scope.row.image1688" 
+                            :preview-src-list="[scope.row.image1688]"
+                            fit="cover"
+                            alt="" 
+                            style="width: 40px; height: 40px; cursor: pointer;" 
+                        />
+                    </div>
+                </el-popover>
             </template>
         </el-table-column>
         <el-table-column prop="productInfo1688" label="1688商品信息" align="center" width="180">
@@ -187,7 +246,7 @@
                 <el-tooltip :content="scope.row.productInfo1688" placement="top">
                     <div class="truncate-text">{{ scope.row.productInfo1688 }}</div>
                 </el-tooltip>
-                <el-button style="display: block; float: right;" type="text" size="mini" @click="matchHandle(scope.row)">配对</el-button>
+                <el-button style="display: block; float: right;" type="text" size="mini" v-hasPermi="['purchase:promap:match']" @click="matchHandle(scope.row)">配对</el-button>
             </template>
         </el-table-column>
         <el-table-column prop="bindProductAttribute1688" label="1688属性" align="center" width="200">
@@ -235,7 +294,7 @@
             fixed="right"
             label="操作"
             align="center"
-            width="120"
+            width="130"
           >
             <template slot-scope="scope">
               <el-button v-hasPermi="['purchase:promap:moreSource']"  type="text" size="small" @click="moreSourceHandle(scope.row)">更多货源</el-button>
@@ -273,8 +332,18 @@
     <!-- 配对 -->
      <Match1688Dialog
         :show.sync="match1688DialogData.show"
+        @refresh-list="handleQuery"
+        :proId="match1688DialogData.productId"
+        :url1688="match1688DialogData.url1688"
       >
      </Match1688Dialog>
+     <!-- 采购历史 -->
+    <PurchaseHistoryDialog
+       :show.sync="purchaseHistoryDialogData.show"
+       :proId="purchaseHistoryDialogData.productId"
+       >
+
+    </PurchaseHistoryDialog>
   </div>
 </template>
 
@@ -284,6 +353,7 @@ import MulSearchDialog from "../../billManage/billDetails/components/mulSearchDi
 import Import1688Dialog  from "../1688proMap/components/import1688Dialog.vue";
 import moreSourceDialog  from "../1688proMap/components/moreSourceDialog.vue";
 import Match1688Dialog  from "../1688proMap/components/match1688Dialog.vue";
+import PurchaseHistoryDialog  from "../1688proMap/components/purchaseHistoryDialog.vue";
 
 // 接口
 import { getCustomerList } from "@/api/system/customer";
@@ -305,6 +375,7 @@ export default {
     Import1688Dialog,
     moreSourceDialog,
     Match1688Dialog,
+    PurchaseHistoryDialog,
   },
   data() {
     return {
@@ -348,7 +419,7 @@ export default {
         mulSearchDialogData: {
             show: false
         },
-        tableHeight: 630, // 表格高度
+        tableHeight: 620, // 表格高度
         fyOptions: [
             {
             label: "返佣商品",
@@ -370,7 +441,15 @@ export default {
         },
         match1688DialogData: {
           show: false,
+          productId: '',
+          url1688: '',
         },
+        purchaseHistoryDialogData: {
+          show: false,
+          productId: '',
+        },
+        AILoading: false, //AI自动匹配
+        exportLoading: false, // 导出
     };
   },
   mounted() {
@@ -448,15 +527,19 @@ export default {
         if (this.multipleSelection.length == 0 && !result) {
             this.$message.warning("请选择要AI自动配对的数据");
         } else {
+            this.AILoading = true;
             const AIMatchParams =
             this.multipleSelection == ""
                 ? params
                 : { ids: this.multipleSelection };
             const that = this;
-            // that.$message.warning("AI自动配对中，请稍后...");
-            // matchAiApi(AIMatchParams).then((res) => {
-            //     that.$message.success("AI自动配对成功");
-            // })
+            that.$message.warning("AI自动配对中，请稍后...");
+            matchAiApi(AIMatchParams).then(() => {
+                that.$message.success("AI自动配对成功");
+                that.handleQuery();
+            }).finally(() => {
+              this.AILoading = false;
+            });
         }
     },
     // 导出1688
@@ -472,10 +555,11 @@ export default {
         if (this.multipleSelection.length == 0 && !result) {
             this.$message.warning("请选择要导出的数据");
         } else {
+            // this.exportLoading = true;
             const exportParams =
             this.multipleSelection == ""
                 ? params
-                : { ids: this.multipleSelection };
+                : { idList: this.multipleSelection };
             const that = this;
             that
             .$confirm("是否确认导出所选数据?", {
@@ -484,9 +568,13 @@ export default {
                 type: "warning"
             })
             .then(function () {
-                // exportProMapExportApi(exportParams).then(res => {
-                //   that.exportFile(res, "1688链接.xlsx", "application/vnd.ms-excel");
-                // });
+                exportProMapExportApi(exportParams).then(res => {
+                  that.exportFile(res, "1688链接.xlsx", "application/vnd.ms-excel");
+                }).finally(() => {
+                  // that.exportLoading = false;
+                });
+            }).finally(() => {
+              // this.exportLoading = false;
             });
         }
     },
@@ -497,16 +585,15 @@ export default {
     // 列表里配对
     matchHandle(data){
       this.match1688DialogData.show = true;
-      const params = {
-
-      }
-      
+      this.match1688DialogData.productId = data.id;
+      this.match1688DialogData.url1688 = data.url1688;
     },
-    // 选择1688属性
+    // 选择绑定1688属性
     handleAttrChange(data){
         const params ={
           bindProductAttribute1688: data.bindProductAttribute1688,
-          productId: data.id
+          productId: data.id,
+          url1688: data.url1688,
         }
         bindproAttr1688Api(params).then(res=>{
           this.$message.success('1688属性更新成功');
@@ -523,6 +610,20 @@ export default {
     // 查看商品
     to1688Detail(url) {
         url && window.open(url, '_blank');
+    },
+    // 查看最新/历史采购价
+    showHistoryPrice(data){
+      this.purchaseHistoryDialogData.show = true;
+      this.purchaseHistoryDialogData.productId = data.id;
+    },
+    // 跳转1688下单
+    to1688Order(data){
+      console.log('下单1688有了才可以跳转哦');
+      // this.$router.push({
+      //   path: "/purchaseNew/placeorder1688",
+      //   query: {
+      //   }
+      // });
     },
   }
 };
@@ -547,5 +648,21 @@ export default {
         background-color: #fff!important;
     }
 }
+
+
+
+// 图片弹出框样式
+// .image-popover {
+//     .popover-image-container {
+//         padding: 10px;
+//         background-color: #fff;
+//         border-radius: 4px;
+//         box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+//     }
+    
+//     .el-popover__body {
+//         padding: 0;
+//     }
+// }
 
 </style>
