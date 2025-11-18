@@ -2947,7 +2947,12 @@ export default {
 
           this.formData.bjyf.forEach(item=>{
             item.batches.forEach(item2=>{
-              item2.shippingFeeProfitRate = obj[item2.countryCode] || 0;
+              Object.keys(obj).forEach(abs=>{
+                if(item2.countryCode.startsWith(abs)){
+                  item2.shippingFeeProfitRate = obj[abs] || 0;
+                }
+              })
+
             })
           })
         }
