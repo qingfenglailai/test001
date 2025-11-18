@@ -746,7 +746,7 @@ export default {
             const whiteImgList = []; // 不处理
 
             tableDataParams.forEach((e, i) => {
-              console.log(e.pic, 'e.pic', e);
+              console.log('e.pic-------:',e.pic);
               if(e.pic){
                 let pclist = e.pic.split(",");
                 pclist.forEach((e, i) => {
@@ -932,6 +932,10 @@ export default {
       })
       console.table(tableListRows);
       tableListRows.forEach(obj=>{
+        // 处理obj中 pic转化失败的为 '';
+        if(obj.pic && obj.pic.indexOf('base64') === -1){
+          obj.pic = '';
+        }
         worksheet.addRow(obj);
       })
       for (let i = 0; i < (lengs + 1); i++) {
