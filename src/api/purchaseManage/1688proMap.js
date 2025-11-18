@@ -33,7 +33,8 @@ export function matchAiApi(data) {
     return request({
       url: "/admin/1688/matchAi",
       method: "post",
-      data
+      data,
+      timeout: 0
     });
 }
 

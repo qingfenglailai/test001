@@ -115,8 +115,11 @@ export default {
       const param= {
         id: this.proId,
       };
+      this.loading = true;
       getPurchaseHistoryApi(param).then(res => {
         this.historyTableData = res.data;
+      }).finally(() => {
+        this.loading = false;
       });
     },
     // 导出

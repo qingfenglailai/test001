@@ -8,7 +8,7 @@
       class="formbox"
       label-width="70px"
     >
-    <el-form-item label="">
+      <el-form-item label="">
         <el-input
           v-model="queryParams.query1"
           placeholder="回车批量搜索"
@@ -24,10 +24,10 @@
           >
             <el-option label="采购单号" value="1"></el-option>
             <el-option label="系统款式编码" value="2"></el-option>
-            <el-option label="系统sku" value="3"></el-option> 
-            <el-option label="系统商品名称" value="4"></el-option> 
+            <el-option label="系统sku" value="3"></el-option>
+            <el-option label="系统商品名称" value="4"></el-option>
             <el-option label="1688商品名称" value="5"></el-option>
-           </el-select>
+          </el-select>
         </el-input>
       </el-form-item>
       <el-form-item label="">
@@ -46,7 +46,7 @@
           >
             <el-option label="1688供应商" value="1"></el-option>
             <el-option label="1688链接" value="2"></el-option>
-           </el-select>
+          </el-select>
         </el-input>
       </el-form-item>
       <el-form-item label="客户" label-width="50px">
@@ -71,7 +71,14 @@
         </el-select>
       </el-form-item>
       <el-form-item label="内部备注" label-width="70px">
-        <el-input type="text" style="width: 180px" size="small" clearable placeholder="请输入关键词搜索" v-model="queryParams.internalRemark"></el-input>
+        <el-input
+          type="text"
+          style="width: 180px"
+          size="small"
+          clearable
+          placeholder="请输入关键词搜索"
+          v-model="queryParams.internalRemark"
+        ></el-input>
       </el-form-item>
       <el-form-item label="映射状态">
         <el-select
@@ -99,7 +106,7 @@
           style="width: 180px"
           @change="handleQuery"
         >
-            <el-option
+          <el-option
             v-for="item in fyOptions"
             :label="item.label"
             :value="item.value"
@@ -121,11 +128,43 @@
       </el-form-item>
     </el-form>
     <!-- 按钮功能 -->
-    <div style="margin: 10px;">
-        <el-button size="mini" type="primary" plain @click="import1688" v-hasPermi="['purchase:promap:import']">导入1688链接</el-button>
-        <el-button size="mini" type="primary" plain @click="autoMatch" :loading="AILoading" :disabled="AILoading"  v-hasPermi="['purchase:promap:AI']">AI自动配对</el-button>
-        <el-button size="mini" type="primary" plain @click="to1688Order" v-hasPermi="['purchase:promap:to1688']">1688下单</el-button>
-        <el-button size="mini" type="primary" plain @click="export1688" :loading="exportLoading" :disabled="exportLoading" v-hasPermi="['purchase:promap:export']">导出</el-button>
+    <div style="margin: 10px">
+      <el-button
+        size="mini"
+        type="primary"
+        plain
+        @click="import1688"
+        v-hasPermi="['purchase:promap:import']"
+        >导入1688链接</el-button
+      >
+      <el-button
+        size="mini"
+        type="primary"
+        plain
+        @click="autoMatch"
+        :loading="AILoading"
+        :disabled="AILoading"
+        v-hasPermi="['purchase:promap:AI']"
+        >AI自动配对</el-button
+      >
+      <el-button
+        size="mini"
+        type="primary"
+        plain
+        @click="to1688Order"
+        v-hasPermi="['purchase:promap:to1688']"
+        >1688下单</el-button
+      >
+      <el-button
+        size="mini"
+        type="primary"
+        plain
+        @click="export1688"
+        :loading="exportLoading"
+        :disabled="exportLoading"
+        v-hasPermi="['purchase:promap:export']"
+        >导出</el-button
+      >
     </div>
     <!-- 列表table -->
     <el-table
@@ -137,139 +176,240 @@
       class="tableClass"
       @selection-change="handleSelectionChange"
     >
-        <el-table-column type="selection" width="55" fixed="left" />
-        <el-table-column prop="cusName" label="客户" align="center" width="120" show-overflow-tooltip />
-        <!-- <el-table-column label="系统图" align="center" width="80">
+      <el-table-column type="selection" width="55" fixed="left" />
+      <el-table-column
+        prop="cusName"
+        label="客户"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      />
+      <!-- <el-table-column label="系统图" align="center" width="80">
             <template slot-scope="scope">
                 <img v-if="scope.row.productImage" :src="scope.row.productImage" alt="" style="width: 40px; height: 40px;cursor: pointer;" />
             </template>
         </el-table-column> -->
-        <!-- 系统图 -->
-        <el-table-column label="系统图" align="center" width="80">
-            <template slot-scope="scope">
-                <el-popover
-                    placement="right"
-                    trigger="hover"
-                    popper-class="image-popover"
-                    :offset="5"
-                >
-                    <div class="popover-image-container">
-                        <img 
-                            v-if="scope.row.productImage" 
-                            :src="scope.row.productImage"
-                            alt="放大预览" 
-                            style="width: 130px; height: 130px; border-radius: 4px;"
-                        />
-                    </div>
-                    <div slot="reference">
-                        <el-image 
-                            v-if="scope.row.productImage" 
-                            :src="scope.row.productImage"
-                            :preview-src-list="[scope.row.productImage]"
-                            alt="" 
-                            style="width: 40px; height: 40px; cursor: pointer;" 
-                        />
-                    </div>
-                </el-popover>
-            </template>
-        </el-table-column>
-        <el-table-column prop="styleCode" label="系统款式" align="center" width="140" show-overflow-tooltip />
-        <el-table-column prop="productSku" label="系统sku" align="center" width="140" show-overflow-tooltip />
-        <el-table-column prop="productName" label="系统商品名称" align="center" width="140" show-overflow-tooltip />
-        <el-table-column prop="productFee" label="产品费" align="center" width="100" >
-            <template slot-scope="scope">
-                {{scope.row.productFee}} {{scope.row.productFeeUnit}}
-            </template>
-        </el-table-column>
-        <el-table-column prop="latestProfitRate" label="最新产品利润率" align="center" width="130" >
-            <template slot-scope="scope">
-               <span v-if="scope.row.latestProfitRate">{{scope.row.latestProfitRate}} %</span> 
-               <span v-else>--</span> 
-            </template>
-        </el-table-column>
-        <el-table-column prop="latestPurchasePrice" label="最新/历史采购价" align="center" width="130" >
-            <template slot-scope="scope">
-               <span style="color:#409EFF;">{{scope.row.latestPurchasePrice}}</span><br/>
-               <i style="cursor: pointer;" class="el-icon-s-data" @click="showHistoryPrice(scope.row)"></i>
-            </template>
-        </el-table-column>
-        <el-table-column prop="mappingStatus" label="映射状态" align="center" width="100">
-            <template slot-scope="scope">
-            <el-tag
-                :type="scope.row.mappingStatus === '1' ? 'success' : scope.row.mappingStatus === '2' ? 'danger' : 'primary'"
-            >
-                {{ scope.row.mappingStatus === '1' ? '已映射' : scope.row.mappingStatus === '2' ? '未映射' : '映射中' }}
-            </el-tag>
-            </template>
-        </el-table-column>
-        <el-table-column prop="url1688" label="1688链接" align="center" width="100">
-            <template slot-scope="scope">
-                <el-button type="text" size="small" @click="to1688Detail(scope.row.url1688)">查看商品</el-button>
-            </template>
-        </el-table-column>
-        <el-table-column prop="supplierName" label="供应商" align="center" width="180" show-overflow-tooltip />
-        <!-- <el-table-column label="1688图" align="center" width="80">
+      <!-- 系统图 -->
+      <el-table-column label="系统图" align="center" width="80">
+        <template slot-scope="scope">
+          <el-popover
+            placement="right"
+            trigger="hover"
+            popper-class="image-popover"
+            :offset="5"
+          >
+            <div class="popover-image-container">
+              <img
+                v-if="scope.row.productImage"
+                :src="scope.row.productImage"
+                alt="放大预览"
+                style="width: 130px; height: 130px; border-radius: 4px"
+              />
+            </div>
+            <div slot="reference">
+              <el-image
+                v-if="scope.row.productImage"
+                :src="scope.row.productImage"
+                :preview-src-list="[scope.row.productImage]"
+                alt=""
+                style="width: 40px; height: 40px; cursor: pointer"
+              />
+            </div>
+          </el-popover>
+        </template>
+      </el-table-column>
+      <el-table-column
+        prop="styleCode"
+        label="系统款式"
+        align="center"
+        width="140"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop="productSku"
+        label="系统sku"
+        align="center"
+        width="140"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop="productName"
+        label="系统商品名称"
+        align="center"
+        width="140"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop="productFee"
+        label="产品费"
+        align="center"
+        width="100"
+      >
+        <template slot-scope="scope">
+          {{ scope.row.productFee }} {{ scope.row.productFeeUnit }}
+        </template>
+      </el-table-column>
+      <el-table-column
+        prop="latestProfitRate"
+        label="最新产品利润率"
+        align="center"
+        width="130"
+      >
+        <template slot-scope="scope">
+          <span v-if="scope.row.latestProfitRate"
+            >{{ scope.row.latestProfitRate }} %</span
+          >
+          <span v-else>--</span>
+        </template>
+      </el-table-column>
+      <el-table-column
+        prop="latestPurchasePrice"
+        label="最新/历史采购价"
+        align="center"
+        width="130"
+      >
+        <template slot-scope="scope">
+          <span style="color: #409eff">{{ scope.row.latestPurchasePrice }}</span
+          ><br />
+          <i
+            style="cursor: pointer"
+            class="el-icon-s-data"
+            @click="showHistoryPrice(scope.row)"
+          ></i>
+        </template>
+      </el-table-column>
+      <el-table-column
+        prop="mappingStatus"
+        label="映射状态"
+        align="center"
+        width="100"
+      >
+        <template slot-scope="scope">
+          <el-tag
+            :type="
+              scope.row.mappingStatus === '1'
+                ? 'success'
+                : scope.row.mappingStatus === '2'
+                ? 'danger'
+                : 'primary'
+            "
+          >
+            {{
+              scope.row.mappingStatus === "1"
+                ? "已映射"
+                : scope.row.mappingStatus === "2"
+                ? "未映射"
+                : "映射中"
+            }}
+          </el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column
+        prop="url1688"
+        label="1688链接"
+        align="center"
+        width="100"
+      >
+        <template slot-scope="scope">
+          <el-button
+            type="text"
+            size="small"
+            @click="to1688Detail(scope.row.url1688)"
+            >查看商品</el-button
+          >
+        </template>
+      </el-table-column>
+      <el-table-column
+        prop="supplierName"
+        label="供应商"
+        align="center"
+        width="180"
+        show-overflow-tooltip
+      />
+      <!-- <el-table-column label="1688图" align="center" width="80">
             <template slot-scope="scope">
                 <img v-if="scope.row.image1688" :src="scope.row.image1688" alt="" style="width: 40px; height: 40px;cursor: pointer;" />
             </template>
         </el-table-column> -->
-        <el-table-column label="1688图" align="center" width="80">
-            <template slot-scope="scope">
-                <el-popover
-                    placement="right"
-                    trigger="hover"
-                    popper-class="image-popover"
-                    :offset="5"
-                >
-                    <div class="popover-image-container">
-                        <img 
-                            v-if="scope.row.image1688" 
-                            :src="scope.row.image1688" 
-                            alt="放大预览" 
-                            style="width: 130px; height: 130px; border-radius: 4px;"
-                        />
-                    </div>
-                    <div slot="reference">
-                        <el-image
-                            v-if="scope.row.image1688" 
-                            :src="scope.row.image1688" 
-                            :preview-src-list="[scope.row.image1688]"
-                            fit="cover"
-                            alt="" 
-                            style="width: 40px; height: 40px; cursor: pointer;" 
-                        />
-                    </div>
-                </el-popover>
-            </template>
-        </el-table-column>
-        <el-table-column prop="productInfo1688" label="1688商品信息" align="center" width="180">
-            <template slot-scope="scope">
-                <el-tooltip :content="scope.row.productInfo1688" placement="top">
-                    <div class="truncate-text">{{ scope.row.productInfo1688 }}</div>
-                </el-tooltip>
-                <el-button style="display: block; float: right;" type="text" size="mini" v-hasPermi="['purchase:promap:match']" @click="matchHandle(scope.row)">配对</el-button>
-            </template>
-        </el-table-column>
-        <el-table-column prop="bindProductAttribute1688" label="1688属性" align="center" width="200">
-            <template slot-scope="scope">
-                <el-select
-                    v-model="scope.row.bindProductAttribute1688"
-                    clearable
-                    size="mini"
-                    placeholder="请选择属性"
-                    style="width: 100%;"
-                    @change="handleAttrChange(scope.row)"
-                    >
-                    <el-option
-                        v-for="attr in scope.row.productAttribute1688"
-                        :key="attr.skuId1688"
-                        :label="attr.name"
-                        :value="attr.skuId1688"
-                    />
-                </el-select>
-
-                <!-- 多属性按钮 -->
-                <!-- <el-button
+      <el-table-column label="1688图" align="center" width="80">
+        <template slot-scope="scope">
+          <el-popover
+            placement="right"
+            trigger="hover"
+            popper-class="image-popover"
+            :offset="5"
+          >
+            <div class="popover-image-container">
+              <img
+                v-if="scope.row.image1688"
+                :src="scope.row.image1688"
+                alt="放大预览"
+                style="width: 130px; height: 130px; border-radius: 4px"
+              />
+            </div>
+            <div slot="reference">
+              <el-image
+                v-if="scope.row.image1688"
+                :src="scope.row.image1688"
+                :preview-src-list="[scope.row.image1688]"
+                fit="cover"
+                alt=""
+                style="width: 40px; height: 40px; cursor: pointer"
+              />
+            </div>
+          </el-popover>
+        </template>
+      </el-table-column>
+      <el-table-column
+        prop="productInfo1688"
+        label="1688商品信息"
+        align="center"
+        width="180"
+      >
+        <template slot-scope="scope">
+          <el-tooltip :content="scope.row.productInfo1688" placement="top">
+            <div class="truncate-text">{{ scope.row.productInfo1688 }}</div>
+          </el-tooltip>
+          <el-button
+            style="display: block; float: right"
+            type="text"
+            size="mini"
+            v-hasPermi="['purchase:promap:match']"
+            @click="matchHandle(scope.row)"
+            >配对</el-button
+          >
+        </template>
+      </el-table-column>
+      <el-table-column
+        prop="bindProductAttribute1688"
+        label="1688属性"
+        align="center"
+        width="200"
+      >
+        <template slot-scope="scope">
+          <el-tooltip 
+            :content="getSelectedAttrLabel(scope.row)" 
+            placement="top" 
+            :disabled="!scope.row.bindProductAttribute1688 || !getSelectedAttrLabel(scope.row)"
+          >
+            <el-select
+              v-model="scope.row.bindProductAttribute1688"
+              clearable
+              size="mini"
+              placeholder="请选择属性"
+              style="width: 100%"
+              @change="handleAttrChange(scope.row)"
+            >
+              <el-option
+                v-for="attr in scope.row.productAttribute1688"
+                :key="attr.skuId1688"
+                :label="attr.name"
+                :value="attr.skuId1688"
+              />
+            </el-select>
+          </el-tooltip>
+          <!-- 多属性按钮 -->
+          <!-- <el-button
                     type="text"
                     size="mini"
                     @click="showMulAttrDialog(scope.row)"
@@ -277,30 +417,47 @@
                     >
                     多属性
                 </el-button> -->
-            </template>
-        </el-table-column>
-        <el-table-column prop="buyQtyLeast" label="起批量" align="center" width="120">
-            <template slot-scope="scope">
-                <!-- <el-button type="text" size="mini" v-if="Array.isArray(scope.row.buyQtyLeast)">起批量</el-button> -->
-                <span >{{ scope.row.buyQtyLeast }}</span>
-            </template>
-        </el-table-column>
-        <el-table-column prop="isReturnGoods" label="是否返佣商品" align="center" width="100">
-            <template slot-scope="scope">
-                <span>{{ scope.row.isReturnGoods ? '是' : '否' }}</span>
-            </template>
-        </el-table-column>
-        <el-table-column prop="internalRemark" label="内部备注" align="center" width="150" show-overflow-tooltip />
-        <el-table-column
-            fixed="right"
-            label="操作"
-            align="center"
-            width="130"
+        </template>
+      </el-table-column>
+      <el-table-column
+        prop="buyQtyLeast"
+        label="起批量"
+        align="center"
+        width="120"
+      >
+        <template slot-scope="scope">
+          <!-- <el-button type="text" size="mini" v-if="Array.isArray(scope.row.buyQtyLeast)">起批量</el-button> -->
+          <span>{{ scope.row.buyQtyLeast }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column
+        prop="isReturnGoods"
+        label="是否返佣商品"
+        align="center"
+        width="100"
+      >
+        <template slot-scope="scope">
+          <span>{{ scope.row.isReturnGoods ? "是" : "否" }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column
+        prop="internalRemark"
+        label="内部备注"
+        align="center"
+        width="150"
+        show-overflow-tooltip
+      />
+      <el-table-column fixed="right" label="操作" align="center" width="130">
+        <template slot-scope="scope">
+          <el-button
+            v-hasPermi="['purchase:promap:moreSource']"
+            type="text"
+            size="small"
+            @click="moreSourceHandle(scope.row)"
+            >更多货源</el-button
           >
-            <template slot-scope="scope">
-              <el-button v-hasPermi="['purchase:promap:moreSource']"  type="text" size="small" @click="moreSourceHandle(scope.row)">更多货源</el-button>
-            </template>
-          </el-table-column>
+        </template>
+      </el-table-column>
     </el-table>
     <!-- 分页 -->
     <div>
@@ -321,29 +478,27 @@
       @save="saveMulSearch"
     ></MulSearchDialog>
     <!-- 导入1688链接 -->
-    <Import1688Dialog 
-        :show.sync="import1688DialogData.show">
+    <Import1688Dialog :show.sync="import1688DialogData.show">
     </Import1688Dialog>
     <!-- 获取更多货源 -->
     <moreSourceDialog
-     :show.sync="moreSourceDialogData.show"
-     :proId="moreSourceDialogData.productId"
+      :show.sync="moreSourceDialogData.show"
+      :proId="moreSourceDialogData.productId"
     >
     </moreSourceDialog>
     <!-- 配对 -->
-     <Match1688Dialog
-        :show.sync="match1688DialogData.show"
-        @refresh-list="handleQuery"
-        :proId="match1688DialogData.productId"
-        :url1688="match1688DialogData.url1688"
-      >
-     </Match1688Dialog>
-     <!-- 采购历史 -->
+    <Match1688Dialog
+      :show.sync="match1688DialogData.show"
+      @refresh-list="handleQuery"
+      :proId="match1688DialogData.productId"
+      :url1688="match1688DialogData.url1688"
+    >
+    </Match1688Dialog>
+    <!-- 采购历史 -->
     <PurchaseHistoryDialog
-       :show.sync="purchaseHistoryDialogData.show"
-       :proId="purchaseHistoryDialogData.productId"
-       >
-
+      :show.sync="purchaseHistoryDialogData.show"
+      :proId="purchaseHistoryDialogData.productId"
+    >
     </PurchaseHistoryDialog>
   </div>
 </template>
@@ -351,88 +506,87 @@
 <script>
 // 组件
 import MulSearchDialog from "../../billManage/billDetails/components/mulSearchDialog.vue";
-import Import1688Dialog  from "../1688proMap/components/import1688Dialog.vue";
-import moreSourceDialog  from "../1688proMap/components/moreSourceDialog.vue";
-import Match1688Dialog  from "../1688proMap/components/match1688Dialog.vue";
-import PurchaseHistoryDialog  from "../1688proMap/components/purchaseHistoryDialog.vue";
+import Import1688Dialog from "../1688proMap/components/import1688Dialog.vue";
+import moreSourceDialog from "../1688proMap/components/moreSourceDialog.vue";
+import Match1688Dialog from "../1688proMap/components/match1688Dialog.vue";
+import PurchaseHistoryDialog from "../1688proMap/components/purchaseHistoryDialog.vue";
 
 // 接口
 import { getCustomerList } from "@/api/system/customer";
-import { 
+import {
   exportProMapExportApi,
   proMapPageApi,
   matchAiApi,
   getMoreAttrApi,
   bindproAttr1688Api,
-  getMoreSourceApi,
- } from "@/api/purchaseManage/1688proMap";
-
+  getMoreSourceApi
+} from "@/api/purchaseManage/1688proMap";
 
 export default {
-  name: 'ProductMapping',
+  name: "ProductMapping",
   props: {},
   components: {
     MulSearchDialog,
     Import1688Dialog,
     moreSourceDialog,
     Match1688Dialog,
-    PurchaseHistoryDialog,
+    PurchaseHistoryDialog
   },
   data() {
     return {
-        total: 0,
-        loading: false,
-        pageSizes: [30, 50, 100],
-        queryParams:{
-            current: 1,
-            size: 30,
-            cusIdList: [],
-            query1Type: '1',
-            query1: '',
-            query2Type: '1',
-            query2: '',
-            internalRemark: '',
-            mappingStatus: '', // 映射状态
-            iscommissionrefunded: '',
+      total: 0,
+      loading: false,
+      pageSizes: [30, 50, 100],
+      queryParams: {
+        current: 1,
+        size: 30,
+        cusIdList: [],
+        query1Type: "1",
+        query1: "",
+        query2Type: "1",
+        query2: "",
+        internalRemark: "",
+        mappingStatus: "", // 映射状态
+        iscommissionrefunded: ""
+      },
+      tableData: [],
+      cloneQueryParams: {},
+      merchantOptions: [], // 客户列表
+      mapStatusOptions: [], // 状态列表
+      mulSearchDialogData: {
+        show: false
+      },
+      tableHeight: 620, // 表格高度
+      fyOptions: [
+        {
+          label: "返佣商品",
+          value: true
         },
-        tableData: [],
-        cloneQueryParams: {},
-        merchantOptions: [], // 客户列表
-        mapStatusOptions: [], // 状态列表
-        mulSearchDialogData: {
-            show: false
-        },
-        tableHeight: 620, // 表格高度
-        fyOptions: [
-            {
-            label: "返佣商品",
-            value: true
-            },
-            {
-            label: "无返佣商品",
-            value: false
-            }
-        ],
-        multipleSelection: [], // 多选框选中数据
-        mulAttrList: [], //多属性列表
-        import1688DialogData: {
-          show: false
-        },
-        moreSourceDialogData: {
-          show: false,
-          productId: '',
-        },
-        match1688DialogData: {
-          show: false,
-          productId: '',
-          url1688: '',
-        },
-        purchaseHistoryDialogData: {
-          show: false,
-          productId: '',
-        },
-        AILoading: false, //AI自动匹配
-        exportLoading: false, // 导出
+        {
+          label: "无返佣商品",
+          value: false
+        }
+      ],
+      multipleSelection: [], // 多选框选中数据
+      mulAttrList: [], //多属性列表
+      import1688DialogData: {
+        show: false
+      },
+      moreSourceDialogData: {
+        show: false,
+        productId: ""
+      },
+      match1688DialogData: {
+        show: false,
+        productId: "",
+        url1688: ""
+      },
+      purchaseHistoryDialogData: {
+        show: false,
+        productId: ""
+      },
+      AILoading: false, //AI自动匹配
+      exportLoading: false // 导出
     };
   },
   mounted() {
@@ -442,29 +596,29 @@ export default {
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
   },
   methods: {
-    getList(){
-        const params = { ...this.queryParams };
-        for (const key in params) {
-            if (params[key] === "") {
-            delete params[key];
-            }
-        };
-       this.loading = true;
-       console.log(this.queryParams,'hhhhhh');
-        proMapPageApi(params).then(res => {
-            this.loading = false;
-            this.tableData = res.data.records;
-            this.total = parseInt(res.data.total);
-        });
+    getList() {
+      const params = { ...this.queryParams };
+      for (const key in params) {
+        if (params[key] === "") {
+          delete params[key];
+        }
+      }
+      this.loading = true;
+      console.log(this.queryParams, "hhhhhh");
+      proMapPageApi(params).then(res => {
+        this.loading = false;
+        this.tableData = res.data.records;
+        this.total = parseInt(res.data.total);
+      });
     },
-    handleQuery(){
+    handleQuery() {
       this.queryParams.current = 1;
       this.getList();
     },
-    resetQuery(){
+    resetQuery() {
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
-      this.queryParams.query1Type = '1';
-      this.queryParams.query2Type = '1';
+      this.queryParams.query1Type = "1";
+      this.queryParams.query2Type = "1";
       this.handleQuery();
     },
     // 获取客户
@@ -480,8 +634,8 @@ export default {
       });
     },
     // 批量查询
-    mulHandleQuery(data){
-      if(!data){
+    mulHandleQuery(data) {
+      if (!data) {
         this.mulSearchDialogData.show = true;
       } else {
         this.handleQuery();
@@ -494,145 +648,155 @@ export default {
       this.mulSearchDialogData.show = false;
     },
     // 导入1688链接
-    import1688(){
-        this.import1688DialogData.show = true;
+    import1688() {
+      this.import1688DialogData.show = true;
     },
     // Ai自动配对
-    autoMatch(){
-        const params = {...this.queryParams};
-        for (const key in params) {
-            if (params[key] == "") {
-            delete params[key];
-            }
+    autoMatch() {
+      const params = { ...this.queryParams };
+      for (const key in params) {
+        if (params[key] == "") {
+          delete params[key];
         }
-        const excludeFields = ["current", "size", "query1Type","query2Type"];
-        const result = this.checkRequiredFields(params, excludeFields);
-        if (this.multipleSelection.length == 0 && !result) {
-            this.$message.warning("请选择要AI自动配对的数据");
-        } else {
-            this.AILoading = true;
-            const AIMatchParams =
-            this.multipleSelection == ""
-                ? params
-                : { ids: this.multipleSelection };
-            const that = this;
-            that.$message.warning("AI自动配对中，请稍后...");
-            matchAiApi(AIMatchParams).then(() => {
-                that.$message.success("AI自动配对成功");
-                that.handleQuery();
-            }).finally(() => {
-              this.AILoading = false;
-            });
-        }
+      }
+      const excludeFields = ["current", "size", "query1Type", "query2Type"];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (this.multipleSelection.length == 0 && !result) {
+        this.$message.warning("请选择要AI自动配对的数据");
+      } else {
+        this.AILoading = true;
+        const AIMatchParams =
+          this.multipleSelection == ""
+            ? params
+            : { ids: this.multipleSelection };
+        const that = this;
+        that.$message.warning("AI自动配对中，请稍后查看...");
+        matchAiApi(AIMatchParams)
+          .then(() => {
+            that.$message.success("AI自动配对成功");
+            that.handleQuery();
+          })
+          .finally(() => {
+            this.AILoading = false;
+          });
+      }
     },
     // 导出1688
-    export1688(){
-        const params = {...this.queryParams};
-        for (const key in params) {
-            if (params[key] == "") {
-            delete params[key];
-            }
+    export1688() {
+      const params = { ...this.queryParams };
+      for (const key in params) {
+        if (params[key] == "") {
+          delete params[key];
         }
-        const excludeFields = ["current", "size", "query1Type","query2Type"];
-        const result = this.checkRequiredFields(params, excludeFields);
-        if (this.multipleSelection.length == 0 && !result) {
-            this.$message.warning("请选择要导出的数据");
-        } else {
-            this.exportLoading = true;
-            const exportParams =
-            this.multipleSelection == ""
-                ? params
-                : { idList: this.multipleSelection };
-            const that = this;
-            that
-            // .$confirm("是否确认导出所选数据?", {
-            //     confirmButtonText: "确定",
-            //     cancelButtonText: "取消",
-            //     type: "warning"
-            // })
-            // .then(function () {
-                exportProMapExportApi(exportParams).then(res => {
-                  that.exportFile(res, "1688链接.xlsx", "application/vnd.ms-excel");
-                }).finally(() => {
-                  that.exportLoading = false;
-                });
-            // }).finally(() => {
-            //   // this.exportLoading = false;
-            // });
-        }
+      }
+      const excludeFields = ["current", "size", "query1Type", "query2Type"];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (this.multipleSelection.length == 0 && !result) {
+        this.$message.warning("请选择要导出的数据");
+      } else {
+        this.exportLoading = true;
+        const exportParams =
+          this.multipleSelection == ""
+            ? params
+            : { idList: this.multipleSelection };
+        const that = this;
+        that;
+        // .$confirm("是否确认导出所选数据?", {
+        //     confirmButtonText: "确定",
+        //     cancelButtonText: "取消",
+        //     type: "warning"
+        // })
+        // .then(function () {
+        exportProMapExportApi(exportParams)
+          .then(res => {
+            that.exportFile(res, "1688链接.xlsx", "application/vnd.ms-excel");
+          })
+          .finally(() => {
+            that.exportLoading = false;
+          });
+        // }).finally(() => {
+        //   // this.exportLoading = false;
+        // });
+      }
     },
     // 列表多选
     handleSelectionChange(data) {
       this.multipleSelection = data.map(item => item.id);
     },
     // 列表里配对
-    matchHandle(data){
+    matchHandle(data) {
       this.match1688DialogData.show = true;
       this.match1688DialogData.productId = data.id;
       this.match1688DialogData.url1688 = data.url1688;
     },
     // 选择绑定1688属性
-    handleAttrChange(data){
-        const params ={
-          bindProductAttribute1688: data.bindProductAttribute1688,
-          productId: data.id,
-          url1688: data.url1688,
-        }
-        bindproAttr1688Api(params).then(res=>{
-          this.$message.success('1688属性更新成功');
-          this.handleQuery();
-        })
+    handleAttrChange(data) {
+      const params = {
+        bindProductAttribute1688: data.bindProductAttribute1688,
+        productId: data.id,
+        url1688: data.url1688
+      };
+      bindproAttr1688Api(params).then(res => {
+        this.$message.success("1688属性更新成功");
+        this.handleQuery();
+      });
     },
     // 多属性
     // showMulAttrDialog(){},
     // 更多货源
-    moreSourceHandle(data){
+    moreSourceHandle(data) {
       this.moreSourceDialogData.show = true;
       this.moreSourceDialogData.productId = data.id;
     },
     // 查看商品
     to1688Detail(url) {
-        url && window.open(url, '_blank');
+      url && window.open(url, "_blank");
     },
     // 查看最新/历史采购价
-    showHistoryPrice(data){
+    showHistoryPrice(data) {
       this.purchaseHistoryDialogData.show = true;
       this.purchaseHistoryDialogData.productId = data.id;
     },
     // 跳转1688下单
-    to1688Order(data){
-      console.log('下单1688有了才可以跳转哦');
+    to1688Order(data) {
+      console.log("下单1688有了才可以跳转哦");
       // this.$router.push({
       //   path: "/purchaseNew/placeorder1688",
       //   query: {
       //   }
       // });
     },
+    // 1688绑定属性过长，获取当前选中项的完整标签文本
+    getSelectedAttrLabel(row) {
+      if (!row.bindProductAttribute1688 || !row.productAttribute1688) return '';
+      const selectedAttr = row.productAttribute1688.find(
+        attr => attr.skuId1688 === row.bindProductAttribute1688
+      );
+      return selectedAttr ? selectedAttr.name : '';
+    },
   }
 };
 </script>
 
 <style lang="scss" scoped>
-  ::v-deep.el-form-item {
-    margin-bottom: 0;
-  }
-
-.tableClass{
-    .truncate-text {
-        max-height: 48px;
-        line-height: 16px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-    }
-    ::v-deep(.el-table__fixed-right) {
-        background-color: #fff!important;
-    }
+::v-deep.el-form-item {
+  margin-bottom: 0;
 }
 
-
+.tableClass {
+  .truncate-text {
+    max-height: 48px;
+    line-height: 16px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  ::v-deep(.el-table__fixed-right) {
+    background-color: #fff !important;
+  }
+}
 
 // 图片弹出框样式
 // .image-popover {
@@ -642,10 +806,9 @@ export default {
 //         border-radius: 4px;
 //         box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 //     }
-    
+
 //     .el-popover__body {
 //         padding: 0;
 //     }
 // }
-
 </style>

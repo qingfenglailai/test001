@@ -9,114 +9,122 @@
       :show-close="false"
     >
       <div class="content" v-loading="dialogLoading">
-        <!-- 标题 -->
-        <div class="dialogTitle">配对1688商品信息</div>
-        <div class="hasData" v-if="!noData">
-          <!-- 系统本地商品信息 -->
-          <div class="product-info">
-            <div class="product-image">
-              <img
-                :src="matchData.baseInfo.productImage"
-                alt="商品图片"
-                referrerPolicy="no-referrer"
-              />
-            </div>
-            <div class="product-details">
-              <div class="product-name">
-                {{ matchData.baseInfo.productName }}
+         <!-- 加载中 -->
+         <div v-if="dialogLoading" class="loading-placeholder">
+          <el-skeleton :rows="4" animated />
+        </div>
+        <div v-else>
+            <!-- 标题 -->
+            <div class="dialogTitle">配对1688商品信息</div>
+            <div class="hasData" v-if="!noData">
+              <!-- 系统本地商品信息 -->
+              <div class="product-info">
+                <div class="product-image">
+                  <img
+                    :src="matchData.baseInfo.productImage"
+                    alt="商品图片"
+                    referrerPolicy="no-referrer"
+                  />
+                </div>
+                <div class="product-details">
+                  <div class="product-name">
+                    {{ matchData.baseInfo.productName }}
+                  </div>
+                  <div class="product-code">
+                    {{ matchData.baseInfo.productSku }} (
+                    {{ matchData.baseInfo.styleCode }} )
+                  </div>
+                </div>
               </div>
-              <div class="product-code">
-                {{ matchData.baseInfo.productSku }} (
-                {{ matchData.baseInfo.styleCode }} )
-              </div>
-            </div>
-          </div>
-          <!-- 商品属性 -->
-          <div class="product-container">
-            <div class="match-image">
-                <img :src="currentProductImage" alt="商品图片" class="main-image" ref="mainImage"  />
-            </div>
+              <!-- 商品属性 -->
+              <div class="product-container">
+                <div class="match-image">
+                    <img :src="currentProductImage" alt="商品图片"  class="main-image" ref="mainImage"  />
+                </div>
 
-            <!-- 放大镜 -->
-            <!-- <div
-              class="match-image left-image"
-              ref="imageContainer"
-              @mouseenter="handleMouseEnter"
-              @mouseleave="handleMouseLeave"
-              @mousemove="handleMouseMove"
-            >
-              <img
-                :src="currentProductImage"
-                alt="商品图片"
-                class="main-image"
-                ref="mainImage"
-                v-if="currentProductImage"
-                referrerPolicy="no-referrer"
-              /> -->
-              <!-- 放大镜遮罩层 -->
-              <!-- <div class="magnifier-glass" ref="magnifierGlass"></div> -->
-              <!-- 放大镜预览框 -->
-              <!-- <div class="magnifier-preview" ref="magnifierPreview"></div>
-            </div> -->
+                <!-- 放大镜 -->
+                <!-- <div
+                  class="match-image left-image"
+                  ref="imageContainer"
+                  @mouseenter="handleMouseEnter"
+                  @mouseleave="handleMouseLeave"
+                  @mousemove="handleMouseMove"
+                >
+                  <img
+                    :src="currentProductImage"
+                    alt="商品图片"
+                    class="main-image"
+                    ref="mainImage"
+                    v-if="currentProductImage"
+                    referrerPolicy="no-referrer"
+                  /> -->
+                  <!-- 放大镜遮罩层 -->
+                  <!-- <div class="magnifier-glass" ref="magnifierGlass"></div> -->
+                  <!-- 放大镜预览框 -->
+                  <!-- <div class="magnifier-preview" ref="magnifierPreview"></div>
+                </div> -->
 
-            <div class="match-details">
-              <div
-                class="product-name"
-                style="margin-bottom: 10px; font-size: 14px"
-              >
-                {{ matchData.baseInfo.productName }}
-              </div>
-              <div class="product-selected">
-                <span style="margin-right: 6px"> 已选属性: </span>
-                <span style="color: #409eff">
-                  {{
-                    sortedSelectedAttributes.map(attr => attr.name).join(" - ")
-                  }}
-                </span>
-              </div>
-              <!-- 动态渲染每个属性组 -->
-              <div
-                v-for="(attr, index) in matchData.attribute"
-                :key="index"
-                class="productAttribute"
-              >
-                <p>{{ attr.type }}:</p>
-                <div class="attribute-options">
+                <div class="match-details">
                   <div
-                    v-for="(item, idx) in attr.attributeList"
-                    :key="idx"
-                    class="selectedClass"
-                    :class="{ active: isSelected(attr.type, item.name) }"
-                    @click="selectAttribute(attr.type, item)"
+                    class="product-name"
+                    style="margin-bottom: 10px; font-size: 14px"
                   >
-                    <!-- 如果有图片，则显示图片；否则只显示文字 -->
-                    <div v-if="item.image" class="color-icon">
-                      <img
-                        :src="item.image"
-                        alt="图片"
-                        referrerPolicy="no-referrer"
-                      />
-                    </div>
-                    <div
-                      class="name-text"
-                      style="font-size: 12px; text-align: center"
-                    >
-                      {{ item.name }}
+                    {{ matchData.baseInfo.productName }}
+                  </div>
+                  <div class="product-selected">
+                    <span style="margin-right: 6px"> 已选属性: </span>
+                    <span style="color: #409eff">
+                      {{
+                        sortedSelectedAttributes.map(attr => attr.name).join(" - ")
+                      }}
+                    </span>
+                  </div>
+                  <!-- 动态渲染每个属性组 -->
+                  <div
+                    v-for="(attr, index) in matchData.attribute"
+                    :key="index"
+                    class="productAttribute"
+                  >
+                    <p>{{ attr.type }}:</p>
+                    <div class="attribute-options">
+                      <div
+                        v-for="(item, idx) in attr.attributeList"
+                        :key="idx"
+                        class="selectedClass"
+                        :class="{ active: isSelected(attr.type, item.name) }"
+                        @click="selectAttribute(attr.type, item)"
+                      >
+                        <!-- 如果有图片，则显示图片；否则只显示文字 -->
+                        <div v-if="item.image" class="color-icon">
+                          <img
+                            :src="item.image"
+                            alt="图片"
+                            referrerPolicy="no-referrer"
+                          />
+                        </div>
+                        <div
+                          class="name-text"
+                          style="font-size: 12px; text-align: center"
+                        >
+                          {{ item.name }}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
+              <div style="border-bottom: 1px solid #dedede; margin-top: 30px"></div>
             </div>
-          </div>
-          <div style="border-bottom: 1px solid #dedede; margin-top: 30px"></div>
+            <!-- 无数据状态 -->
+            <div
+              class="noData"
+              style="text-align: center; padding: 40px 0 20px 0"
+              v-else
+            >
+              暂无数据
+            </div>
         </div>
-        <div
-          class="noData"
-          style="text-align: center; padding: 40px 0 20px 0"
-          v-else
-        >
-          暂无数据
-        </div>
+        
       </div>
       <!-- footer -->
       <div slot="footer" class="dialog-footer">
@@ -659,6 +667,15 @@ export default {
 .left-image.magnifier-active .magnifier-preview {
   opacity: 1;
 }
+
+// .content {
+//   opacity: 0;
+//   transition: opacity 0.3s ease;
+// }
+
+// .show-content {
+//   opacity: 1;
+// }
 
 ::v-deep .el-dialog {
   border-radius: 20px !important;
