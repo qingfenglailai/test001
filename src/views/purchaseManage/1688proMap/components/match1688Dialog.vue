@@ -10,90 +10,138 @@
     >
       <div class="content" v-loading="dialogLoading">
         <!-- 标题 -->
-        <div class="dialogTitle">
-          配对1688商品信息
-        </div>
+        <div class="dialogTitle">配对1688商品信息</div>
         <div class="hasData" v-if="!noData">
-            <!-- 系统本地商品信息 -->
-            <div class="product-info">
-                <div class="product-image">
-                  <img :src="matchData.baseInfo.productImage" alt="商品图片" />
-                </div>
-                <div class="product-details">
-                  <div class="product-name">{{ matchData.baseInfo.productName }}</div>
-                  <div class="product-code">{{ matchData.baseInfo.productSku }} ( {{ matchData.baseInfo.styleCode }} )</div>
-                </div>
+          <!-- 系统本地商品信息 -->
+          <div class="product-info">
+            <div class="product-image">
+              <img
+                :src="matchData.baseInfo.productImage"
+                alt="商品图片"
+                referrerPolicy="no-referrer"
+              />
             </div>
-            <!-- 商品属性 -->
-            <div class="product-container">
-                <div class="match-image">
-                  <img :src="currentProductImage" alt="商品图片" />
-                </div>
-                <div class="match-details">
-                  <div class="product-name" style="margin-bottom: 10px;font-size: 14px;">
-                    {{ matchData.baseInfo.productName }}
-                  </div>
-                  <div class="product-selected">
-                    <span style="margin-right: 6px;">
-                      已选属性:
-                    </span>
-                    <span style="color:#409EFF;">
-                      {{ sortedSelectedAttributes.map(attr => attr.name).join(' - ') }}
-                    </span>
-                  </div>
-                  <!-- 动态渲染每个属性组 -->
-                  <div v-for="(attr, index) in matchData.attribute" :key="index" class="productAttribute">
-                    <p>{{ attr.type }}:</p>
-                    <div class="attribute-options">
-                      <div
-                        v-for="(item, idx) in attr.attributeList"
-                        :key="idx"
-                        class="selectedClass"
-                        :class="{ active: isSelected(attr.type, item.name) }"
-                        @click="selectAttribute(attr.type, item)"
-                      >
-                        <!-- 如果有图片，则显示图片；否则只显示文字 -->
-                        <div v-if="item.image" class="color-icon">
-                          <img :src="item.image" alt="图片" />
-                        </div>
-                        <div class="name-text" style="font-size: 12px; text-align: center;">
-                          {{ item.name }}
-                        </div>
-                      </div>
+            <div class="product-details">
+              <div class="product-name">
+                {{ matchData.baseInfo.productName }}
+              </div>
+              <div class="product-code">
+                {{ matchData.baseInfo.productSku }} (
+                {{ matchData.baseInfo.styleCode }} )
+              </div>
+            </div>
+          </div>
+          <!-- 商品属性 -->
+          <div class="product-container">
+            <div class="match-image">
+                <img :src="currentProductImage" alt="商品图片" class="main-image" ref="mainImage"  />
+            </div>
+
+            <!-- 放大镜 -->
+            <!-- <div
+              class="match-image left-image"
+              ref="imageContainer"
+              @mouseenter="handleMouseEnter"
+              @mouseleave="handleMouseLeave"
+              @mousemove="handleMouseMove"
+            >
+              <img
+                :src="currentProductImage"
+                alt="商品图片"
+                class="main-image"
+                ref="mainImage"
+                v-if="currentProductImage"
+                referrerPolicy="no-referrer"
+              /> -->
+              <!-- 放大镜遮罩层 -->
+              <!-- <div class="magnifier-glass" ref="magnifierGlass"></div> -->
+              <!-- 放大镜预览框 -->
+              <!-- <div class="magnifier-preview" ref="magnifierPreview"></div>
+            </div> -->
+
+            <div class="match-details">
+              <div
+                class="product-name"
+                style="margin-bottom: 10px; font-size: 14px"
+              >
+                {{ matchData.baseInfo.productName }}
+              </div>
+              <div class="product-selected">
+                <span style="margin-right: 6px"> 已选属性: </span>
+                <span style="color: #409eff">
+                  {{
+                    sortedSelectedAttributes.map(attr => attr.name).join(" - ")
+                  }}
+                </span>
+              </div>
+              <!-- 动态渲染每个属性组 -->
+              <div
+                v-for="(attr, index) in matchData.attribute"
+                :key="index"
+                class="productAttribute"
+              >
+                <p>{{ attr.type }}:</p>
+                <div class="attribute-options">
+                  <div
+                    v-for="(item, idx) in attr.attributeList"
+                    :key="idx"
+                    class="selectedClass"
+                    :class="{ active: isSelected(attr.type, item.name) }"
+                    @click="selectAttribute(attr.type, item)"
+                  >
+                    <!-- 如果有图片，则显示图片；否则只显示文字 -->
+                    <div v-if="item.image" class="color-icon">
+                      <img
+                        :src="item.image"
+                        alt="图片"
+                        referrerPolicy="no-referrer"
+                      />
+                    </div>
+                    <div
+                      class="name-text"
+                      style="font-size: 12px; text-align: center"
+                    >
+                      {{ item.name }}
                     </div>
                   </div>
-
                 </div>
+              </div>
             </div>
-            <div style="border-bottom: 1px solid #dedede;margin-top: 30px;"></div>
+          </div>
+          <div style="border-bottom: 1px solid #dedede; margin-top: 30px"></div>
         </div>
-        <div class="noData" style="text-align: center;padding: 40px 0 20px 0;" v-else>
+        <div
+          class="noData"
+          style="text-align: center; padding: 40px 0 20px 0"
+          v-else
+        >
           暂无数据
         </div>
-
-
       </div>
       <!-- footer -->
       <div slot="footer" class="dialog-footer">
-          <el-button type="default" size="mini" @click="handleClose">关闭</el-button>
-          <el-button type="primary" size="mini" @click="handleSure" :loading="sureLoading" v-show="!noData">确定</el-button>
+        <el-button type="default" size="mini" @click="handleClose"
+          >关闭</el-button
+        >
+        <el-button
+          type="primary"
+          size="mini"
+          @click="handleSure"
+          :loading="sureLoading"
+          v-show="!noData"
+          >确定</el-button
+        >
       </div>
     </el-dialog>
   </div>
-  
 </template>
 
 <script>
-// 插件
 // 接口引入
-import {
-  matchApi,
-  getProInfoApi,
- } from "@/api/purchaseManage/1688proMap";
+import { matchApi, getProInfoApi } from "@/api/purchaseManage/1688proMap";
 export default {
   name: "Match1688Dialog",
-  components: {
-  },
+  components: {},
   props: {
     show: {
       type: Boolean,
@@ -115,26 +163,25 @@ export default {
       type: String,
       default: null
     }
-
   },
   data() {
     return {
-        matchData: {
-          attribute: [],
-          baseInfo: {
-            styleCode: '',
-            productSku: '',
-            productName: '',
-            productImage: ''
-          },
-        },
-        selectedAttr1: "",
-        selectedAttr2: "",
-        sureLoading: false,
-        dialogLoading: false,
-        currentProductImage: "", // 左侧大图
-        selectedAttributes: [], // 存储已选中的属性对象 { type, name }
-        noData: false,
+      matchData: {
+        attribute: [],
+        baseInfo: {
+          styleCode: "",
+          productSku: "",
+          productName: "",
+          productImage: ""
+        }
+      },
+      selectedAttr1: "",
+      selectedAttr2: "",
+      sureLoading: false,
+      dialogLoading: false,
+      currentProductImage: "", // 左侧大图
+      selectedAttributes: [], // 存储已选中的属性对象 { type, name }
+      noData: false
     };
   },
   watch: {
@@ -142,10 +189,28 @@ export default {
       if (val) {
         this.initSelectedAttributes();
       }
+    },
+    // 放大镜
+    currentProductImage(newVal) {
+      if (newVal) {
+        this.$nextTick(() => {
+          // 确保图片加载完成后再初始化放大镜
+          const img = this.$refs.mainImage;
+          if (img) {
+            if (img.complete) {
+              this.initMagnifierBackground();
+            } else {
+              img.onload = () => {
+                this.initMagnifierBackground();
+              };
+            }
+          }
+        });
+      }
     }
   },
   computed: {
-  sortedSelectedAttributes() {
+    sortedSelectedAttributes() {
       // 根据 matchData.attribute 的顺序，对 selectedAttributes 排序
       const order = this.matchData.attribute.map(attr => attr.type);
       return [...this.selectedAttributes].sort((a, b) => {
@@ -153,6 +218,8 @@ export default {
       });
     }
   },
+  // 放大镜
+  mounted() {},
   methods: {
     handleSave() {
       this.$emit("save");
@@ -163,11 +230,11 @@ export default {
       this.matchData = {
         attribute: [],
         baseInfo: {
-          styleCode: '',
-          productSku: '',
-          productName: '',
-          productImage: ''
-        },
+          styleCode: "",
+          productSku: "",
+          productName: "",
+          productImage: ""
+        }
       };
       // 重置其他相关状态
       this.selectedAttributes = [];
@@ -175,68 +242,77 @@ export default {
     },
     // 获取初始配对选择
     initSelectedAttributes() {
-      this.dialogLoading = true; 
+      this.dialogLoading = true;
       const params = {
         productId: this.proId,
         url1688: this.url1688
-      }
-      getProInfoApi(params).then(res => {
-        console.log(res.data,'配对的商品详情');
-        if(res.data.noSku) {
-          return this.noData = true;
-        }
-        this.matchData = res.data;
-        // 清空之前的选择
-        this.selectedAttributes = [];
-        if (res.data?.matchSkuAttributeList && res.data.matchSkuAttributeList.length > 0) {
-          // 根据返回的 matchSkuAttributeList 设置选中项
-          res.data.matchSkuAttributeList.forEach(attrName => {
-            // 查找匹配的属性组和项目
-            for (let attrGroup of this.matchData.attribute) {
-              let foundItem = attrGroup.attributeList.find(item => item.name.trim() === attrName.trim());
-              if (foundItem) {
+      };
+      getProInfoApi(params)
+        .then(res => {
+          if (res.data.noSku) {
+            return (this.noData = true);
+          }
+          this.matchData = res.data;
+          // 清空之前的选择
+          this.selectedAttributes = [];
+          if (
+            res.data?.matchSkuAttributeList &&
+            res.data.matchSkuAttributeList.length > 0
+          ) {
+            // 根据返回的 matchSkuAttributeList 设置选中项
+            res.data.matchSkuAttributeList.forEach(attrName => {
+              // 查找匹配的属性组和项目
+              for (let attrGroup of this.matchData.attribute) {
+                let foundItem = attrGroup.attributeList.find(
+                  item => item.name.trim() === attrName.trim()
+                );
+                if (foundItem) {
+                  this.selectedAttributes.push({
+                    type: attrGroup.type,
+                    name: foundItem.name
+                  });
+                  // 如果是带图片的属性，更新主图（如果返回的数据中有 matchSkuAttributeList 并且包含带图片的属性，则会将最后一个带图片的属性的 image 赋值给 currentProductImage）
+                  // if (foundItem.image) {
+                  //   this.currentProductImage = foundItem.image;
+                  // }
+                  break;
+                }
+              }
+            });
+          } else {
+            // 默认选中每组第一个属性
+            this.matchData.attribute.forEach(attrGroup => {
+              if (attrGroup.attributeList.length > 0) {
+                const firstItem = attrGroup.attributeList[0];
                 this.selectedAttributes.push({
                   type: attrGroup.type,
-                  name: foundItem.name
+                  name: firstItem.name
                 });
-                // 如果是带图片的属性，更新主图
-                if (foundItem.image) {
-                  this.currentProductImage = foundItem.image;
+                // 如果是带图片的属性（如颜色），更新主图
+                if (firstItem.image && !this.currentProductImage) {
+                  this.currentProductImage = firstItem.image;
                 }
-                break;
               }
-            }
-          });
-        } else {
-          // 默认选中每组第一个属性
-          this.matchData.attribute.forEach(attrGroup => {
-            if (attrGroup.attributeList.length > 0) {
-              const firstItem = attrGroup.attributeList[0];
-              this.selectedAttributes.push({
-                type: attrGroup.type,
-                name: firstItem.name
-              });
-              // 如果是带图片的属性（如颜色），更新主图
-              if (firstItem.image && !this.currentProductImage) {
-                this.currentProductImage = firstItem.image;
-              }
-            }
-          });
-        }
+            });
+          }
 
-
-
-
-      }).finally(() => {
-        this.dialogLoading = false; 
-      });
+          // 如果仍无主图，尝试用 baseInfo.productImage
+          if (!this.currentProductImage && this.matchData.baseInfo.image1688) {
+            this.currentProductImage = this.matchData.baseInfo.image1688;
+          }
+        })
+        .finally(() => {
+          this.dialogLoading = false;
+        });
     },
     // 判断某个属性是否被选中
-    isSelected(type, name){
-      return this.selectedAttributes.some(attr => attr.type === type && attr.name === name);
+    isSelected(type, name) {
+      return this.selectedAttributes.some(
+        attr => attr.type === type && attr.name === name
+      );
     },
-   // 选择属性
-   selectAttribute(type, item) {
+    // 选择属性
+    selectAttribute(type, item) {
       // 移除同类型旧选项
       this.selectedAttributes = this.selectedAttributes.filter(
         attr => attr.type !== type
@@ -248,7 +324,7 @@ export default {
       // 如果是带图片的属性（如颜色），更新主图
       if (item.image) {
         this.currentProductImage = item.image;
-      };
+      }
       // 排序
       this.selectedAttributes.sort((a, b) => {
         const order = this.matchData.attribute.map(attr => attr.type);
@@ -256,41 +332,118 @@ export default {
       });
     },
     // 确认所选择属性
-    handleSure(){
-        // // 获取必需的属性组类型
-        // const requiredTypes = this.matchData.attribute.map(attr => attr.type);
-        
-        // // 检查是否所有必需的属性组都有选中项
-        // const selectedTypes = this.selectedAttributes.map(attr => attr.type);
-        
-        // // 验证是否选择了所有必需的属性组
-        // const hasAllRequired = requiredTypes.every(type => selectedTypes.includes(type));
-        
-        // if (!hasAllRequired || this.selectedAttributes.length !== requiredTypes.length) {
-        //   this.$message.warning("请选择所有属性");
-        //   return;
-        // }
+    handleSure() {
+      // // 获取必需的属性组类型
+      // const requiredTypes = this.matchData.attribute.map(attr => attr.type);
+
+      // // 检查是否所有必需的属性组都有选中项
+      // const selectedTypes = this.selectedAttributes.map(attr => attr.type);
+
+      // // 验证是否选择了所有必需的属性组
+      // const hasAllRequired = requiredTypes.every(type => selectedTypes.includes(type));
+
+      // if (!hasAllRequired || this.selectedAttributes.length !== requiredTypes.length) {
+      //   this.$message.warning("请选择所有属性");
+      //   return;
+      // }
       // 验证是否所有属性组都已选择
       if (this.selectedAttributes.length !== this.matchData.attribute.length) {
         this.$message.warning("请选择所有属性");
         return;
-      };
+      }
       const selectedValues = this.selectedAttributes.map(attr => attr.name);
       const params = {
         productId: this.proId,
         url1688: this.url1688,
-        attributes: selectedValues,
+        attributes: selectedValues
       };
       this.sureLoading = true;
-      matchApi(params).then(res=>{
-        this.$message.success("配对成功");
-      }).finally(()=>{
-        this.sureLoading = false;
-        this.handleClose();
-        this.$emit("refresh-list");
-      })
+      matchApi(params)
+        .then(res => {
+          this.$message.success("配对成功");
+        })
+        .finally(() => {
+          this.sureLoading = false;
+          this.handleClose();
+          this.$emit("refresh-list");
+        });
     },
 
+    // 放大镜
+    // 鼠标进入
+    handleMouseEnter() {
+      const container = this.$refs.imageContainer;
+      if (container && this.currentProductImage) {
+        container.classList.add("magnifier-active");
+        this.initMagnifierBackground();
+      }
+    },
+
+    // 鼠标离开
+    handleMouseLeave() {
+      const container = this.$refs.imageContainer;
+      if (container) {
+        container.classList.remove("magnifier-active");
+      }
+    },
+
+    // 鼠标移动
+    handleMouseMove(e) {
+      const container = this.$refs.imageContainer;
+      const glass = this.$refs.magnifierGlass;
+      const preview = this.$refs.magnifierPreview;
+
+      if (!container || !glass || !preview || !this.currentProductImage) return;
+
+      const rect = container.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      // 限制鼠标在图片范围内
+      if (x < 0 || x > rect.width || y < 0 || y > rect.height) {
+        this.handleMouseLeave();
+        return;
+      }
+
+      // 计算放大镜光标位置（保持在可视范围内）
+      const glassSize = 50; // 半径
+      const glassX = Math.max(glassSize, Math.min(x, rect.width - glassSize));
+      const glassY = Math.max(glassSize, Math.min(y, rect.height - glassSize));
+
+      // 更新光标位置
+      glass.style.left = `${glassX}px`;
+      glass.style.top = `${glassY}px`;
+
+      // 确保预览窗口有背景图片
+      if (!preview.style.backgroundImage) {
+        preview.style.backgroundImage = `url(${this.currentProductImage})`;
+        preview.style.backgroundSize = "200% 200%";
+      }
+
+      // 计算背景位置实现放大效果
+      // 关键修改：使用玻璃中心点相对于图片左上角的位置
+      const offsetX = glassX - glassSize; // 玻璃中心点相对于图片左上角的X坐标
+      const offsetY = glassY - glassSize; // 玻璃中心点相对于图片左上角的Y坐标
+
+      // 计算背景位置（百分比）
+      const bgX = (offsetX / rect.width) * 100;
+      const bgY = (offsetY / rect.height) * 100;
+
+      // 设置背景位置
+      preview.style.backgroundPosition = `${bgX}% ${bgY}%`;
+    },
+
+    // 初始化放大镜背景
+    initMagnifierBackground() {
+      const preview = this.$refs.magnifierPreview;
+      const img = this.$refs.mainImage;
+
+      if (preview && img && this.currentProductImage) {
+        preview.style.backgroundImage = `url(${this.currentProductImage})`;
+        // 确保背景尺寸正确
+        preview.style.backgroundSize = "200% 200%";
+      }
+    }
   }
 };
 </script>
@@ -300,14 +453,14 @@ export default {
   width: 90%;
 }
 
-.dialogTitle{
+.dialogTitle {
   color: #333;
   font-size: 16px;
   font-style: normal;
   font-weight: 500;
   line-height: 28px;
   padding-bottom: 10px;
-  border-bottom:1px solid #DEDEDE ;
+  border-bottom: 1px solid #dedede;
 }
 .product-info {
   display: flex;
@@ -335,7 +488,7 @@ export default {
 }
 
 .product-name {
-  color: #409EFF;
+  color: #409eff;
   font-weight: 500;
   margin: 5px 0 6px 0;
 }
@@ -346,24 +499,25 @@ export default {
   font-weight: 600;
 }
 
-.product-container{
+.product-container {
   display: flex;
   gap: 12px;
   margin-top: 30px;
 }
-.match-image{
+.match-image {
   width: 230px;
   height: 230px;
   margin-right: 8px;
   border-radius: 10px;
-  overflow: hidden;
+  // overflow: hidden;
 }
-.match-image img{
+.match-image img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  border-radius: 10px;
 }
-.match-details{
+.match-details {
   width: 450px;
   font-size: 15px;
 }
@@ -372,32 +526,29 @@ export default {
   display: flex;
   // gap: 12px;
   margin-top: 8px;
-  flex-wrap: wrap
+  flex-wrap: wrap;
 }
-.color-icon{
+.color-icon {
   width: 60px;
   height: 60px;
-  
 }
-.color-icon img{
+.color-icon img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   border-radius: 6px;
 }
-.color-text{
+.color-text {
 }
-.selectedClass{
-  padding: 4px 6px; 
+.selectedClass {
+  padding: 4px 6px;
   border: 2px solid #fff;
   border-radius: 6px;
   cursor: pointer;
 }
-.activeAttr1{
-  border: 2px solid #409EFF;
+.activeAttr1 {
+  border: 2px solid #409eff;
 }
-
-
 
 .attribute-options {
   display: flex;
@@ -415,14 +566,14 @@ export default {
 }
 
 .selectedClass:hover {
-  border-color: #409EFF;
+  border-color: #409eff;
 }
 
 .active {
-  border-color: #409EFF;
+  border-color: #409eff;
 }
 
-.productAttribute p{
+.productAttribute p {
   // margin-block-start: 0;
   // margin-block-end: 0;
   // margin: 14px 0;
@@ -446,21 +597,79 @@ export default {
   white-space: normal; /* 允许换行 */
   word-wrap: break-word; /* 长单词或URL自动换行 */
   overflow: hidden;
-  
 }
 
+// 放大镜
+// 放大镜相关样式
+.left-image {
+  position: relative;
+  width: 230px;
+  height: 230px;
+  border-radius: 10px;
+  // overflow: hidden;
+  cursor: pointer;
+}
+
+.main-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 放大镜遮罩（圆形光标） */
+.magnifier-glass {
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  // border-radius: 50%;
+  border-radius: 10px;
+  background-color: rgba(0, 0, 0, 0.3);
+  // border: 2px solid #409EFF;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.2s ease;
+  z-index: 1000;
+}
+
+/* 放大镜预览窗口 */
+.magnifier-preview {
+  position: absolute;
+  top: 0;
+  left: 250px; /* 放在图片右侧 */
+  width: 300px;
+  height: 300px;
+  border: 1px solid #ddd;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  background-size: 200% 200%; /* 2倍放大 */
+  background-repeat: no-repeat;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  z-index: 1000;
+  border-radius: 6px;
+  // overflow: hidden;
+  background-color: #fff;
+}
+
+/* 悬停时显示放大镜 */
+.left-image.magnifier-active .magnifier-glass,
+.left-image.magnifier-active .magnifier-preview {
+  opacity: 1;
+}
 
 ::v-deep .el-dialog {
-    border-radius: 20px!important;
-  }
-::v-deep .el-dialog__header{
+  border-radius: 20px !important;
+}
+::v-deep .el-dialog__header {
   padding: 0;
 }
 ::v-deep .el-dialog__body {
-    padding: 20px 20px 10px 25px !important;
-  }
-::v-deep .el-button--mini{
+  padding: 20px 20px 10px 25px !important;
+}
+::v-deep .el-button--mini {
   border-radius: 13px;
 }
-
 </style>

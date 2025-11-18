@@ -35,11 +35,44 @@
             </template>
         </el-table-column>
         <el-table-column prop="supplierName" label="供应商" align="center" width="120" show-overflow-tooltip />
-        <el-table-column label="1688图" align="center" width="80">
+        <!-- <el-table-column label="1688图" align="center" width="80">
             <template slot-scope="scope">
                 <img v-if="scope.row.image1688" :src="scope.row.image1688" alt="" style="width: 40px; height: 40px;cursor: pointer;" />
             </template>
+        </el-table-column> -->
+
+        <el-table-column label="1688图" align="center" width="80">
+            <template slot-scope="scope">
+                <el-popover
+                    placement="right"
+                    trigger="hover"
+                    popper-class="image-popover"
+                    :offset="5"
+                >
+                    <div class="popover-image-container">
+                        <img 
+                            v-if="scope.row.image1688" 
+                            :src="scope.row.image1688" 
+                            alt="放大预览" 
+                            style="width: 130px; height: 130px; border-radius: 4px;"
+                        />
+                    </div>
+                    <div slot="reference">
+                        <el-image
+                            v-if="scope.row.image1688" 
+                            :src="scope.row.image1688" 
+                            :preview-src-list="[scope.row.image1688]"
+                            fit="cover"
+                            alt="" 
+                            style="width: 40px; height: 40px; cursor: pointer;" 
+                        />
+                    </div>
+                </el-popover>
+            </template>
         </el-table-column>
+
+
+
         <el-table-column prop="productInfo1688" label="1688商品信息" align="center" width="160">
             <template slot-scope="scope">
                 <el-tooltip :content="scope.row.productInfo1688" placement="top">
@@ -93,11 +126,11 @@
           >
             <template slot-scope="scope">
               <div style="display: flex; justify-content: center;gap: 2px;">
-                <el-button   type="warning" round plain size="mini" style="width: 100px;" @click="defaultHandle(scope.row)" >
+                <el-button   type="warning" round plain size="mini" style="width: 100px;" v-hasPermi="['purchase:promap:defaultSet']" @click="defaultHandle(scope.row)" >
                   {{scope.row.isDefault ? '已默认' : '默认'}}
                 </el-button>
-                <el-button  type="primary" round plain size="mini" style="width: 100px;" @click="matchHandleZ(scope.row)">配对</el-button>
-                <el-button  type="danger" round plain size="mini" style="width: 100px;" @click="deleteHandle(scope.row)">删除</el-button>
+                <el-button  type="primary" round plain size="mini" style="width: 100px;" v-hasPermi="['purchase:promap:match']" @click="matchHandleZ(scope.row)">配对</el-button>
+                <el-button  type="danger" round plain size="mini" style="width: 100px;" v-hasPermi="['purchase:promap:moreSourceDelete']"  @click="deleteHandle(scope.row)">删除</el-button>
               </div>
              
             </template>

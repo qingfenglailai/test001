@@ -125,7 +125,7 @@
         <el-button size="mini" type="primary" plain @click="import1688" v-hasPermi="['purchase:promap:import']">导入1688链接</el-button>
         <el-button size="mini" type="primary" plain @click="autoMatch" :loading="AILoading" :disabled="AILoading"  v-hasPermi="['purchase:promap:AI']">AI自动配对</el-button>
         <el-button size="mini" type="primary" plain @click="to1688Order" v-hasPermi="['purchase:promap:to1688']">1688下单</el-button>
-        <el-button size="mini" type="primary" plain @click="export1688" v-hasPermi="['purchase:promap:export']">导出</el-button>
+        <el-button size="mini" type="primary" plain @click="export1688" :loading="exportLoading" :disabled="exportLoading" v-hasPermi="['purchase:promap:export']">导出</el-button>
     </div>
     <!-- 列表table -->
     <el-table
@@ -183,7 +183,8 @@
         </el-table-column>
         <el-table-column prop="latestProfitRate" label="最新产品利润率" align="center" width="130" >
             <template slot-scope="scope">
-                {{scope.row.latestProfitRate}} %
+               <span v-if="scope.row.latestProfitRate">{{scope.row.latestProfitRate}} %</span> 
+               <span v-else>--</span> 
             </template>
         </el-table-column>
         <el-table-column prop="latestPurchasePrice" label="最新/历史采购价" align="center" width="130" >
@@ -394,25 +395,7 @@ export default {
             mappingStatus: '', // 映射状态
             iscommissionrefunded: '',
         },
-        tableData: [
-            // {
-            //     productId: 1,
-            //     cusName:'ceshi',
-            //     supplierName: "中山急速巨兴服饰有限公司",
-            //     url1688: "https://item.taobao.com/item.htm?id=123456789",
-            //     productInfo1688:
-            //         "单毛连裤袜秋冬款打底裤200g加绒保暖长腿显瘦防勾丝保暖长腿显瘦防勾丝单毛连裤袜秋冬款打底裤200g加绒保暖长腿显瘦防勾丝保暖长腿显瘦防勾丝",
-            //     productAttr: "黑色-均码",
-            //     matchStatus: "matched",
-            //     productImage: "https://cbu01.alicdn.com/img/ibank/O1CN01N3WrTH1gT5aVnuDnJ_!!3320294142-0-cib.jpg",
-            //     latestProfitRate: "10",
-            //     latestPurchasePrice: "10",
-            //     mappingStatus: "1",
-            //     image1688: "https://cbu01.alicdn.com/img/ibank/O1CN01N3WrTH1gT5aVnuDnJ_!!3320294142-0-cib.jpg",
-            //     bindProductAttribute1688:['222'],
-            //     productAttribute1688: [{name:"白色-M",skuId1688:"111"},{name:"黑色-L",skuId1688:"222"}],
-            // },
-        ],
+        tableData: [],
         cloneQueryParams: {},
         merchantOptions: [], // 客户列表
         mapStatusOptions: [], // 状态列表
@@ -555,27 +538,27 @@ export default {
         if (this.multipleSelection.length == 0 && !result) {
             this.$message.warning("请选择要导出的数据");
         } else {
-            // this.exportLoading = true;
+            this.exportLoading = true;
             const exportParams =
             this.multipleSelection == ""
                 ? params
                 : { idList: this.multipleSelection };
             const that = this;
             that
-            .$confirm("是否确认导出所选数据?", {
-                confirmButtonText: "确定",
-                cancelButtonText: "取消",
-                type: "warning"
-            })
-            .then(function () {
+            // .$confirm("是否确认导出所选数据?", {
+            //     confirmButtonText: "确定",
+            //     cancelButtonText: "取消",
+            //     type: "warning"
+            // })
+            // .then(function () {
                 exportProMapExportApi(exportParams).then(res => {
                   that.exportFile(res, "1688链接.xlsx", "application/vnd.ms-excel");
                 }).finally(() => {
-                  // that.exportLoading = false;
+                  that.exportLoading = false;
                 });
-            }).finally(() => {
-              // this.exportLoading = false;
-            });
+            // }).finally(() => {
+            //   // this.exportLoading = false;
+            // });
         }
     },
     // 列表多选
