@@ -53,7 +53,8 @@
                         <img 
                             v-if="scope.row.image1688" 
                             :src="scope.row.image1688" 
-                            alt="放大预览" 
+                            alt="放大预览"
+                            referrerpolicy="no-referrer"
                             style="width: 130px; height: 130px; border-radius: 4px;"
                         />
                     </div>
@@ -62,7 +63,7 @@
                             v-if="scope.row.image1688" 
                             :src="scope.row.image1688" 
                             :preview-src-list="[scope.row.image1688]"
-                            :attrs="{ referrerPolicy: 'no-referrer' }"
+                            referrer-policy="no-referrer"
                             fit="cover"
                             alt="" 
                             style="width: 40px; height: 40px; cursor: pointer;" 

@@ -39,7 +39,7 @@
               <!-- 商品属性 -->
               <div class="product-container">
                 <div class="match-image">
-                    <img :src="currentProductImage" alt="商品图片"  class="main-image" ref="mainImage"  />
+                    <img :src="currentProductImage" alt="商品图片" referrerpolicy="no-referrer"   class="main-image" ref="mainImage"  />
                 </div>
 
                 <!-- 放大镜 -->
@@ -56,7 +56,7 @@
                     class="main-image"
                     ref="mainImage"
                     v-if="currentProductImage"
-                    referrerPolicy="no-referrer"
+                    referrerpolicy="no-referrer"
                   /> -->
                   <!-- 放大镜遮罩层 -->
                   <!-- <div class="magnifier-glass" ref="magnifierGlass"></div> -->
@@ -99,7 +99,7 @@
                           <img
                             :src="item.image"
                             alt="图片"
-                            referrerPolicy="no-referrer"
+                            referrerpolicy="no-referrer"
                           />
                         </div>
                         <div
