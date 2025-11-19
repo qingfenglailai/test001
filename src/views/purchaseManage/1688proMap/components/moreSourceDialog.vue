@@ -220,7 +220,6 @@ export default {
   },
   methods: {
     getTableData() {
-      // console.log('getTableData');
       if (!this.proId) {
         this.moreSourceTableData = [];
         return;

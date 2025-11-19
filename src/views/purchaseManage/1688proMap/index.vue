@@ -431,13 +431,13 @@
         </template>
       </el-table-column>
       <el-table-column
-        prop="isReturnGoods"
+        prop="isCommissionRefunded"
         label="是否返佣商品"
         align="center"
         width="100"
       >
         <template slot-scope="scope">
-          <span>{{ scope.row.isReturnGoods ? "是" : "否" }}</span>
+          <span>{{ scope.row.isCommissionRefunded ? "是" : "否" }}</span>
         </template>
       </el-table-column>
       <el-table-column
