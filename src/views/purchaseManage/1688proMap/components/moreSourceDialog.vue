@@ -62,6 +62,7 @@
                             v-if="scope.row.image1688" 
                             :src="scope.row.image1688" 
                             :preview-src-list="[scope.row.image1688]"
+                            :attrs="{ referrerPolicy: 'no-referrer' }"
                             fit="cover"
                             alt="" 
                             style="width: 40px; height: 40px; cursor: pointer;" 

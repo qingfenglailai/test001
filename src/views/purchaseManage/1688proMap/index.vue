@@ -203,6 +203,7 @@
               <img
                 v-if="scope.row.productImage"
                 :src="scope.row.productImage"
+                referrerPolicy="no-referrer"
                 alt="放大预览"
                 style="width: 130px; height: 130px; border-radius: 4px"
               />
@@ -212,6 +213,7 @@
                 v-if="scope.row.productImage"
                 :src="scope.row.productImage"
                 :preview-src-list="[scope.row.productImage]"
+                :attrs="{ referrerPolicy: 'no-referrer' }"
                 alt=""
                 style="width: 40px; height: 40px; cursor: pointer"
               />
@@ -344,6 +346,7 @@
               <img
                 v-if="scope.row.image1688"
                 :src="scope.row.image1688"
+                referrerPolicy="no-referrer"
                 alt="放大预览"
                 style="width: 130px; height: 130px; border-radius: 4px"
               />
@@ -355,6 +358,7 @@
                 :preview-src-list="[scope.row.image1688]"
                 fit="cover"
                 alt=""
+                :attrs="{ referrerPolicy: 'no-referrer' }"
                 style="width: 40px; height: 40px; cursor: pointer"
               />
             </div>
