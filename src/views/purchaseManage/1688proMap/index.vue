@@ -78,6 +78,7 @@
           clearable
           placeholder="请输入关键词搜索"
           v-model="queryParams.internalRemark"
+          @keyup.enter.native="handleQuery"
         ></el-input>
       </el-form-item>
       <el-form-item label="映射状态">
