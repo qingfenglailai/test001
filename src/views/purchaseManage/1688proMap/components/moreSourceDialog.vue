@@ -85,21 +85,28 @@
         </el-table-column>
         <el-table-column prop="bindProductAttribute1688" label="1688属性" align="center" width="200" show-overflow-tooltip>
             <template slot-scope="scope">
-                <el-select
-                    v-model="scope.row.bindProductAttribute1688"
-                    clearable
-                    size="mini"
-                    placeholder="请选择属性"
-                    style="width: 100%;"
-                    @change="handleAttrChangeZ(scope.row)"
-                    >
-                    <el-option
-                        v-for="attr in scope.row.productAttribute1688"
-                        :key="attr.skuId1688"
-                        :label="attr.name"
-                        :value="attr.skuId1688"
-                    ></el-option>
-                </el-select>
+              <el-tooltip 
+                  :content="getSelectedAttrLabel(scope.row)" 
+                  placement="top" 
+                  :disabled="!scope.row.bindProductAttribute1688 || !getSelectedAttrLabel(scope.row)"
+                  >
+                  <el-select
+                      v-model="scope.row.bindProductAttribute1688"
+                      clearable
+                      size="mini"
+                      placeholder="请选择属性"
+                      style="width: 100%;"
+                      @change="handleAttrChangeZ(scope.row)"
+                      >
+                      <el-option
+                          v-for="attr in scope.row.productAttribute1688"
+                          :key="attr.skuId1688"
+                          :label="attr.name"
+                          :value="attr.skuId1688"
+                      ></el-option>
+                  </el-select>
+              </el-tooltip>
+                
 
                 <!-- 多属性按钮 -->
                 <!-- <el-button
@@ -316,6 +323,14 @@ export default {
           this.$message.success('1688属性更新成功');
           this.getTableData();
         });
+    },
+    // 1688绑定属性过长，获取当前选中项的完整标签文本
+    getSelectedAttrLabel(row) {
+      if (!row.bindProductAttribute1688 || !row.productAttribute1688) return '';
+      const selectedAttr = row.productAttribute1688.find(
+        attr => attr.skuId1688 === row.bindProductAttribute1688
+      );
+      return selectedAttr ? selectedAttr.name : '';
     },
   }
 };
