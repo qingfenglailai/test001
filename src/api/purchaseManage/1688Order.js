@@ -9,15 +9,6 @@ export function order1688PageApi(data) {
     })
 }
 
-// 查看物流信息
-export function getLogisticsTraceInfosApi(query) {
-    return request({
-      url: "/admin/order/1688/getLogisticsTraceInfos",
-      method: "get",
-      params: query
-    });
-  }
-
 //  导出
 export function export1688OrderApi(data) {
     return request({
@@ -26,13 +17,54 @@ export function export1688OrderApi(data) {
       data,
       responseType: 'blob',
     })
-  }
+}
 
 //   催卖家发货
 export function urgeDeliveryApi(query) {
     return request({
-      url: "/admin/order/1688/urgeDelivery",
+        url: "/admin/order/1688/urgeDelivery",
+        method: "get",
+        params: query
+    });
+}
+
+// 查看订单物流信息
+export function getLogisticsTraceInfosApi(query) {
+    return request({
+      url: "/admin/order/1688/getLogisticsTraceInfos",
       method: "get",
       params: query
     });
-  }
+}
+
+// 物流公司列表
+export function logisticsCompanyApi() {
+    return request({
+        url: "/admin/order/1688/logistics",
+        method: "get",
+    });
+}
+
+// 跟踪物流
+export function logisticsTraceApi() {
+    return request({
+        url: "/admin/order/1688/trace/logistics",
+        method: "get",
+    });
+}
+
+// 查看跟踪
+export function logisticsTraceDetailApi() {
+    return request({
+        url: "/admin/order/1688/logisticsTraceDetail",
+        method: "get",
+    });
+}
+// 添加更新物流确定
+export function updateLogisticsTraceInfosApi(data) {
+    return request({
+        url: '/admin/order/1688/updateLogisticsTraceInfos',
+        method: 'post',
+        data
+    })
+}

@@ -202,7 +202,7 @@
     </el-form>
     <!-- 功能按钮 -->
     <div>
-      <el-button size="mini" type="primary" plain @click="mulPay" v-hasPermi="['purchase:1688Order:mulPay']">批量支付</el-button>
+      <!-- <el-button size="mini" type="primary" plain @click="mulPay" v-hasPermi="['purchase:1688Order:mulPay']">批量支付</el-button> -->
       <el-button size="mini" type="primary" plain @click="mulUrge" v-hasPermi="['purchase:1688Order:mulUrge']">批量催卖家发货</el-button>
       <el-button size="mini" type="primary" plain 
       @click="exportOrder1688" 
@@ -324,7 +324,9 @@
     <!-- 查看物流信息 -->
     <LogisticsInfoDialog
       :show.sync="logisticsInfoDialogData.show"
-      :orderId="logisticsInfoDialogData.orderId">
+      :orderId="logisticsInfoDialogData.orderId"
+      :orderNo="logisticsInfoDialogData.orderNo"
+      :logisticsCompanyList="logisticsCompanyList">
 
     </LogisticsInfoDialog>
   </div>
@@ -334,8 +336,7 @@
 // 接口
 import { getCustomerList } from "@/api/system/customer";
 import { getManageUsersByTypeApi } from "@/api/system/user";
-
-import { order1688PageApi,export1688OrderApi,urgeDeliveryApi} from "@/api/purchaseManage/1688Order";
+import { order1688PageApi,export1688OrderApi,urgeDeliveryApi,logisticsCompanyApi} from "@/api/purchaseManage/1688Order";
 
 // 组件
 import MulSearchDialog from "../../billManage/billDetails/components/mulSearchDialog.vue";
@@ -429,6 +430,24 @@ export default {
       merchantOptions: [], // 客户列表
       purchaseOptions: [], // 采购员列表
       statusTabs: [], // 列表状态
+      logisticsCompanyList: [
+        {
+          "logisticsCompanyName": "测试公司",
+          "logisticsCompanyId": '0'
+        },
+        {
+          "logisticsCompanyName": "shufeng公司",
+          "logisticsCompanyId": '1'
+        },
+        {
+          "logisticsCompanyName": "nihao公司",
+          "logisticsCompanyId": '2'
+        },
+        {
+          "logisticsCompanyName": "圆通公司",
+          "logisticsCompanyId": '3'
+        }
+      ], // 物流公司列表
       multipleSelection: [], // 多选
       logisticsStatusOptions: [], // 物流状态列表
       selectNumTypes: [
@@ -456,6 +475,7 @@ export default {
       logisticsInfoDialogData: {
         show: false,
         orderId: "",
+        orderNo: "",
       },
       startPickerOptions: {
         disabledDate: time => {
@@ -488,6 +508,7 @@ export default {
   mounted() {
     this.getMerchantList();
     this.getPurchaseList();
+    this.getLogisticsCompanyList();
     this.getDictData();
     this.handleQuery();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
@@ -583,7 +604,7 @@ export default {
         const exportParams =
           this.multipleSelection == ""
             ? params
-            : { ids: this.multipleSelection };
+            : { exportOrderIds: this.multipleSelection };
         const that = this;
         // export1688OrderApi(exportParams)
         //   .then(res => {
@@ -641,6 +662,13 @@ export default {
     showLogistics(data){
       this.logisticsInfoDialogData.show = true;
       this.logisticsInfoDialogData.orderId  = data.id;
+      this.logisticsInfoDialogData.orderNo  = data.orderNo;
+    },
+    // 获取公司下拉列表
+    getLogisticsCompanyList(){
+      // logisticsCompanyApi().then(res=>{
+      //   this.logisticsCompanyList = res.data;
+      // })
     },
   }
 };
