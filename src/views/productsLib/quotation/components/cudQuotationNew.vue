@@ -1741,8 +1741,12 @@ export default {
         this.formData.bjyf.forEach(ite=>{
           if(ite.countryCode != item.countryCode){
             ite.shippingChannel = item.shippingChannel;
+            ite.batches.forEach((ite2)=>{
+              ite2.shipTplId = item.batches[0].shipTplId;
+            })
           }
         })
+
         // 批量重算运费
         this.handleCalcShippingFee();
 
@@ -2360,7 +2364,8 @@ export default {
      * **/
     handleTbRowsBlurByRate(val, parantRow, batchIdx, item, isFlg){
       // 公式: 试算运费 * (1 + 运费利润率 %) / 汇率
-      item.shippingFee = (((item.shippingFeeOriginal * 1) * (1 + Number(val) / 100)) / (item.shippingFeeExchangeRate)).myToFixed(2);
+      let numsFee = (((item.shippingFeeOriginal * 1) * (1 + Number(val) / 100)) / (item.shippingFeeExchangeRate))
+      item.shippingFee = Number.isFinite(numsFee)?numsFee.myToFixed(2):0;
       item.shippingFeeProfitRate = val;
       if(isFlg){
         return
@@ -2400,7 +2405,8 @@ export default {
         item.batches[batchIdx].totalFee = totalFinallNum.myToFixed(2);
         if(keys === 'shippingFee'){
           // 根据公式反推算运费利润率  试算运费 * (1 + 运费利润率 %) / 汇率 = 运费
-          let shippingFeeProfitRate = ((((item.batches[batchIdx].shippingFee * item.batches[batchIdx].shippingFeeExchangeRate) / item.batches[batchIdx].shippingFeeOriginal) - 1) * 100).myToFixed(2);
+          let feeRatenum = ((((item.batches[batchIdx].shippingFee * item.batches[batchIdx].shippingFeeExchangeRate) / item.batches[batchIdx].shippingFeeOriginal) - 1) * 100);
+          let shippingFeeProfitRate =  Number.isFinite(feeRatenum)?feeRatenum.myToFixed(2):0;
           this.$refs[`sfeeRef${item.countryCode}${item.batches[batchIdx].quantity}`][0].handleEditValue(shippingFeeProfitRate)
           item.batches[batchIdx].shippingFeeProfitRate = shippingFeeProfitRate;
 
@@ -2596,12 +2602,16 @@ export default {
           }
           params.push(obj);
         })
-
-        params = params.filter(obj =>
-          Object.values(obj).every(val => val !== '' && val !== null && val !== undefined)
-        );
+        params = params.filter(obj =>{
+            // 筛除 obj 对象中有空值的,weight 和volume 有一个就行
+          return obj.shipTplId
+        });
+        console.log('批量获取预估运费失败，没有可计算的参数:', params);
+        // return;
         if(params.length === 0){
           console.log('批量获取预估运费失败，没有可计算的参数:', params);
+          console.log('listArr:', listArr);
+          console.log('costListByCountryWeight:', this.costListByCountryWeight);
           return;
         }
         //批量获取运费表格对应数量的预估运费和汇率
@@ -2757,7 +2767,7 @@ export default {
       }
       // 参数必填校验，否则提示对应值
       if(!this.formData.currency || !this.formData.cusCode || !this.formData.packageWeight || !this.formData.quantitys || !this.formData.countryCode){
-        console.log('申报价格更新失败: 缺少必填项:',!this.formData.currency, !this.formData.cusCode, !this.formData.packageWeight, !this.formData.quantitys, !this.formData.countryCode);
+        console.log('申报价格更新失败: 缺少必填项:',`currency: ${this.formData.currency}, cusCode:${this.formData.cusCode}, packageWeight: ${this.formData.packageWeight}, quantitys:${this.formData.quantitys}, countryCode: ${this.formData.countryCode}`);
         return ;
       }
       let params = {
