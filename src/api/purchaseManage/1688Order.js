@@ -68,3 +68,12 @@ export function updateLogisticsTraceInfosApi(data) {
         data
     })
 }
+
+// 1688订单明细
+export function order1688DetailApi(data) {
+    return request({
+        url: '/admin/order/1688/product/list',
+        method: 'post',
+        data
+    })
+}

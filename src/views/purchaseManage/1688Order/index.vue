@@ -203,7 +203,7 @@
     <!-- 功能按钮 -->
     <div>
       <!-- <el-button size="mini" type="primary" plain @click="mulPay" v-hasPermi="['purchase:1688Order:mulPay']">批量支付</el-button> -->
-      <el-button size="mini" type="primary" plain @click="mulUrge" v-hasPermi="['purchase:1688Order:mulUrge']">批量催卖家发货</el-button>
+      <el-button v-show="queryParams.status == '2'" size="mini" type="primary" plain @click="mulUrge" v-hasPermi="['purchase:1688Order:mulUrge']">批量催卖家发货</el-button>
       <el-button size="mini" type="primary" plain 
       @click="exportOrder1688" 
       v-hasPermi="['purchase:1688Order:export']"  
@@ -253,7 +253,7 @@
           <el-button
             type="text"
             size="small"
-            @click="toOrdrDetail(scope.row.orderNo)"
+            @click="toOrdrDetail(scope.row)"
             >详情</el-button
           >
         </template>
@@ -586,7 +586,37 @@ export default {
     // 批量支付
     mulPay() {},
     // 批量催卖家发货
-    mulUrge(){},
+    mulUrge(){
+      const params = { ...this.queryParams };
+      for(const key in params){
+        if (params[key] == "") {
+          delete params[key];
+        }
+      }
+      const excludeFields = ["current", "size", "status", "orderNumberType","dateType","remarkType"];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (this.multipleSelection.length == 0 && !result) {
+        this.$message.warning("请选择要操作的数据");
+      } else {
+        this.$confirm("确认催卖家发货吗？", "提示", {
+          confirmButtonText: "确定",
+          cancelButtonText: "取消",
+          type: "warning",
+        }).then(() => {
+          const urgeParams =
+          this.multipleSelection == ""
+            ? params
+            : { orderIds: this.multipleSelection };
+            const that = this;
+            urgeDeliveryApi(urgeParams)
+              .then(res => {
+                this.$message.success("催卖家发货成功");
+              })
+              .finally(() => {
+              });
+        })
+      }
+    },
     // 导出
     exportOrder1688() {
       const params = { ...this.queryParams };
@@ -629,8 +659,14 @@ export default {
       window.open(`https://air.1688.com/app/ctf-page/trade-order-detail/index.html?orderId=${data}`);
     },
     // 跳转到1688订单详情
-    toOrdrDetail(data) {
-      console.log('跳转到详情');
+    toOrdrDetail(row) {
+      console.log(row.id,'跳转到详情');
+      this.$router.push({
+        path: "/purchaseNew/1688OrderDetail",
+        query: {
+          orderId: row.id
+        }
+      })
     },
     // 状态映射
     getStatusLabel(status) {
