@@ -122,7 +122,7 @@
       :limit.sync="queryParams.size"
       @pagination="getList"
     />
-    <el-dialog :title="title" :visible.sync="open" append-to-body width="90%" :close-on-click-modal="false">
+    <el-dialog :title="title" :visible.sync="open" append-to-body width="95%" :close-on-click-modal="false">
       <div>
         <el-table v-loading="loading" :data="storeList">
           <el-table-column label="店铺名称" align="center" prop="name" width="100" />
@@ -167,7 +167,12 @@
               <el-checkbox v-model="scope.row.pushExceptionSku" @change="pushExceptionSkuHandle(scope.row)"></el-checkbox>
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="230" align="center">
+          <el-table-column label="是否下载COD订单"  align="center" prop="">
+            <template slot-scope="scope">
+              <el-checkbox v-model="scope.row.isDownloadCod" @change="pushCodOrderHandle(scope.row)"></el-checkbox>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="200" align="center">
             <template slot-scope="scope">
               <el-button style="padding: 7px!important;"  type="primary" icon="el-icon-s-promotion" size="mini" @click="fulfill(scope.row.id)">标发</el-button>
               <el-button style="padding: 7px!important;" type="primary" icon="el-icon-download" size="mini" @click="downOrder(scope.row.id)">下载</el-button>
@@ -197,7 +202,7 @@
 </template>
 
 <script>
-import { listMerchant, getMerchant, activeMerchant, forbidMerchant, pushSet, emailSet,fulfillApi,downOrderApi,subOrderApi,syncJSTStoreApi,orderPushSetApi,orderDownloadSetApi } from "@/api/business/merchant";
+import { listMerchant, getMerchant, activeMerchant, forbidMerchant, pushSet, emailSet,fulfillApi,downOrderApi,subOrderApi,syncJSTStoreApi,orderPushSetApi,orderDownloadSetApi, codOrderSetApi } from "@/api/business/merchant";
 import { listByMerchantId } from "@/api/business/store";
 import newMerchantDialog from "./components/newMerchantDialog";
 
@@ -495,6 +500,16 @@ export default {
     // 是否推送异常sku
     pushExceptionSkuHandle(data){
       orderPushSetApi({pushExceptionSku: data.pushExceptionSku,id: data.id}).then(res=>{
+        this.$message({ type: 'success',message: '设置成功!'})
+      })
+    },
+    // 是否下载COD订单
+    pushCodOrderHandle(data){
+      let params = {
+        id: data.id,
+        isDownloadCod: data.isDownloadCod
+      };
+      codOrderSetApi(params).then(res=>{
         this.$message({ type: 'success',message: '设置成功!'})
       })
     }

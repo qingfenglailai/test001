@@ -122,3 +122,12 @@ export function orderPushSetApi(data){
     data
   })
 }
+
+// 是否下载COD订单设置
+export function codOrderSetApi(data){
+  return request({
+    url: `/admin/store/orderCodDownloadSet`,
+    method: 'post',
+    data
+  })
+}
