@@ -6,6 +6,7 @@
         ref="inputRef"
         v-if="editable"
         v-model="inputValue2"
+        :placeholder="placeholder"
         :size="size"
         :type="type"
         :min="type === 'number' ? minNumber : undefined"
@@ -63,6 +64,10 @@ import store from '@/store'
 export default {
   name: "EditableCell",
   props:{
+    placeholder:{
+      type: String,
+      default: '请输入',
+    },
     inputValue: {
       type: [String, Number],
       default: ''
