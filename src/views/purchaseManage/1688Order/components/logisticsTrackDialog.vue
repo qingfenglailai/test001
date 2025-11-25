@@ -29,7 +29,7 @@
       </div>
       <!-- 物流轨迹时间线 -->
       <div class="timeline" :loading="loading">
-        <el-steps direction="vertical" space="80px"  :active="logisticsTrackData.logisticsStepDTOS.length" process-status="success">
+        <el-steps direction="vertical" space="80px" :active="1">
           <el-step
             v-for="(step, index) in logisticsTrackData.logisticsStepDTOS"
             :key="index"
@@ -37,7 +37,7 @@
             :description="step.remark"
           >
           <template slot="icon">
-            <span class="step-dot"></span>
+            <span class="step-dot" :class="{ 'active-dot': index === 0 }"></span>
           </template>
         </el-step>
         </el-steps>
@@ -166,27 +166,80 @@ export default {
 }
 .timeline{
   margin: 30px 20px 0 20px;
+  height: 300px;
+  overflow-y: auto;
+   /* 滚动条整体样式 */
+  &::-webkit-scrollbar {
+    width: 4px; //
+  }
+  /* 滚动条轨道（背景） */
+  &::-webkit-scrollbar-track {
+    background: #f1f1f1; // 轨道颜色
+    border-radius: 3px; // 轨道圆角
+  }
+  /* 滚动条滑块 */
+  &::-webkit-scrollbar-thumb {
+    background: #ccc; 
+    border-radius: 3px; 
+  }
+  /* 滑块 hover 状态 */
+  &::-webkit-scrollbar-thumb:hover {
+    background: #999;
+  }
 }
 
 /* 自定义步骤条的圆点样式 */
 .step-dot {
-  /* 圆点基础样式 */
   display: inline-block;
   width: 12px;
   height: 12px;
   border-radius: 50%; /* 圆形 */
   background-color: #409EFF;
   cursor: pointer;
+  z-index: 10; 
+  position: relative;
 }
-// 激活状态
-.el-step.is-process .step-dot {
-  background-color: #409EFF; 
+.el-step:not(:first-child) .step-dot {
+  background-color: #666; 
+}
+::v-deep .active-dot {
+  background-color: #409EFF !important;
+  animation: pulse 1.5s infinite ease-in-out;
 }
 
-/* 已完成状态的圆点颜色（如果需要） */
-.el-step.is-finish .step-dot {
-  background-color: #67C23A;
+
+
+// // 激活状态
+// ::v-deep .el-step.is-process .step-dot {
+//   background-color: #409EFF;
+//   animation: pulse 2s infinite; // 绑定动画
+// }
+// // 已完成状态的圆点颜色 
+// ::v-deep .el-step.is-finish .step-dot {
+//   background-color: #67C23A;
+// }
+// // 错误态
+// ::v-deep .el-step.is-error .step-dot {
+//   background-color: #F56C6C;
+//   animation: pulse 1.5s infinite;
+// }
+
+// 5. 定义脉冲动画 
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(64, 158, 255, 0.7);
+  }
+  70% {
+    transform: scale(1.2);
+    box-shadow: 0 0 0 6px rgba(64, 158, 255, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(64, 158, 255, 0);
+  }
 }
+
 
 ::v-deep .el-dialog {
   border-radius: 20px;
@@ -199,7 +252,6 @@ export default {
   border-radius: 10px;
   margin:0 20px 15px 20px;
   background-color: #f8F9FA;
-  // box-shadow: 0 2px 6px rgba(51, 51, 51, 0.2);
 }
 ::v-deep .el-step.is-vertical .el-step__title{
   font-size: 13px;
@@ -211,5 +263,19 @@ export default {
 ::v-deep .el-step__number {
   display: none !important;
 }
+::v-deep .el-step:nth-child(n+2) .el-step__title{
+  color: #999 !important;
+}
+::v-deep .el-step:nth-child(n+2) .el-step__description {
+  color: #666 !important;
+  font-weight: 600;
+}
+::v-deep .el-step__head.is-process{
+  border-color: #C0C4CC;
+}
+
+
+
+
 
 </style>
