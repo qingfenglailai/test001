@@ -62,8 +62,10 @@
       :data="detailTableData"
       style="width: 100%"
       v-loading="loading"
-      height="calc(100vh - 240px)"
+      max-height="calc(100vh - 240px)"
       class="tableClass"
+       show-summary
+      :summary-method="getSummaries"
     >
     <el-table-column prop="imgUrls" label="系统图" align="center"  width="120" show-overflow-tooltip>
         <template slot-scope="scope">
@@ -103,11 +105,15 @@
         </template>
     </el-table-column>
     <el-table-column prop="localProductName" label="商品名称" align="center"  width="120" show-overflow-tooltip/>
-    <el-table-column prop="purchaseQty" label="采购数" align="center"  width="120" show-overflow-tooltip/>
+    <el-table-column prop="purchaseQty" label="采购数" align="center"  width="120" show-overflow-tooltip>
+      <template slot-scope="scope">
+          {{ scope.row.purchaseQty }}
+      </template>
+    </el-table-column>
     <el-table-column prop="quantity" label="1688下单数" align="center"  width="120" show-overflow-tooltip/>
     <el-table-column prop="logisticsBillNo" label="1688运单号" align="center"  width="120" show-overflow-tooltip>
         <template slot-scope="scope">
-
+          <el-link type="primary" target="_blank" @click="showLogisticsTrack(scope.row.logisticsBillNo)">{{scope.row.logisticsBillNo}}</el-link>
         </template>
     </el-table-column>
     <el-table-column prop="im1688Urls" label="1688图" align="center"  width="120" show-overflow-tooltip>
@@ -179,20 +185,20 @@ export default {
         size: 30,
         type: '',
         keyword: '',
-        orderId: '',
+        orderNo: '',
       },
       cloneQueryParams: {},
       detailTableData: [
         {
             id: 1,
-            imgUrls: "https://via.placeholder.com/40x40?text=系统图1",
+            imgUrls: "https://cbu01.alicdn.com/img/ibank/O1CN01s9P7S01bfqMSK3t2p_!!876583493.jpg",
             sku: "S1086K1",
             styleCode: "S1086-01",
             localProductName: "K3-数码相机K3-数码相机",
             purchaseQty: 2,
             quantity: 2,
             logisticsBillNo: "342433434",
-            im1688Urls: "https://via.placeholder.com/40x40?text=1688图1",
+            im1688Urls: "https://cbu01.alicdn.com/img/ibank/O1CN01czXDkF1bfqMKQcUH6_!!876583493.jpg",
             product1688Name: "商品名称这是商品名称...",
             product1688Attribute: "颜色：灰色 尺码：均码",
             purchasePirce: 150.00,
@@ -204,14 +210,14 @@ export default {
         },
         {
             id: 2,
-            imgUrls: "https://via.placeholder.com/40x40?text=系统图2",
+            imgUrls: "https://cbu01.alicdn.com/img/ibank/O1CN01bHzw9U1tuC1awNbHF_!!2220053065961-0-cib.jpg",
             sku: "S1086K2",
             styleCode: "S1086-02",
             localProductName: "K3-数码相机K3-数码相机",
             purchaseQty: 1,
             quantity: 1,
             logisticsBillNo: "342433434",
-            im1688Urls: "https://via.placeholder.com/40x40?text=1688图2",
+            im1688Urls: "https://cbu01.alicdn.com/img/ibank/O1CN01bHzw9U1tuC1awNbHF_!!2220053065961-0-cib.jpg",
             product1688Name: "商品名称这是商品名称...",
             product1688Attribute: "颜色：灰色 尺码：均码",
             purchasePirce: 200.00,
@@ -222,6 +228,10 @@ export default {
             refundAmount: 0.00
         },
       ],
+      apportionTotalPrice: 12, // 分摊总金额
+      purchaseAllTotalAmount: 23, // 采购总金额
+      purchaseTotalQty: 22, // 采购总数量
+      refundTotalAmount: 16, // 退款总金额
       selectQueryTypes:[
         { label: "产品名", command: "0" },
         { label: "SKU编码", command: "1" },
@@ -239,11 +249,11 @@ export default {
   },
   methods: {
     getOrderDetail() {
-        const orderId = this.$route.query.orderId;
-        if(!orderId){
+        const orderNo = this.$route.query.orderNo;
+        if(!orderNo){
             return this.$message.warning('缺少订单号参数');
         };
-        const params = {...this.queryParams, orderId: orderId};
+        const params = {...this.queryParams, orderNo: orderNo};
         for (const key in params) {
             if (params[key] === "") {
             delete params[key];
@@ -251,8 +261,13 @@ export default {
         }
         // this.loading = true;
         // order1688DetailApi(params).then(res => {
-        //     this.detailTableData = res.data.records;
-        //     this.total = parseInt(res.data.total);
+        //     this.detailTableData = res.data.pageInfo.records;
+        //     this.total = parseInt(res.data.pageInfo.total);
+        //     // 汇总
+        //     this.purchaseTotalQty = res.data.purchaseTotalQty || 0;
+        //     this.apportionTotalPrice = res.data.apportionTotalPrice || 0;
+        //     this.purchaseAllTotalAmount = res.data.purchaseAllTotalAmount || 0;
+        //     this.refundTotalAmount = res.data.refundTotalAmount || 0;
         // }).finally(() => {
         //     this.loading = false;
         // });
@@ -270,6 +285,39 @@ export default {
     handleCommand(command, p1) {
       this.labelObj[p1] = command.label;
       this.queryParams[p1] = command.command;
+    },
+    // 1688运单哈点击查看对应物流轨迹
+    showLogisticsTrack(data){
+
+    },
+    // 算合计
+    getSummaries(param){
+        const { columns, data } = param;
+        const sums = [];
+        columns.forEach((column, index) => {
+        if (index === 0) {
+          sums[index] = '合计';
+          return;
+        }
+        switch (column.property) {
+          case 'purchaseQty':
+            sums[index] = this.purchaseTotalQty;
+            break;
+          case 'purchaseTotalAmount':
+            sums[index] = this.purchaseAllTotalAmount;
+            break;
+          case 'refundAmount':
+            sums[index] = this.refundTotalAmount;
+            break;
+          case 'apportionPrice':
+            sums[index] = this.apportionTotalPrice;
+            break;
+          default:
+            sums[index] = '';
+        }
+      });
+      
+      return sums;
     },
   }
 };

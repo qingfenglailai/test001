@@ -1,87 +1,98 @@
 <template>
-  <el-dialog
-    :title="title"
-    :visible="show"
-    append-to-body
-    :before-close="handleClose"
-    :width="width"
-  >
-    <div style="margin-bottom: 10px;">
-        <el-button type="primary" size="mini" plain @click="addLogistics">添加物流信息</el-button>
-        <el-button type="primary" size="mini" plain @click="trackLogistics" :loading="trackLoading" :disabled="trackLoading">跟踪物流</el-button>
-    </div>
-    <el-table
-      ref="mainTableRef"
-      :data="logisticsTableData"
-      style="width: 100%"
-      v-loading="loading"
-      height="350"
-      class="tableClass"
+  <div>
+    <el-dialog
+      :title="title"
+      :visible="show"
+      append-to-body
+      :before-close="handleClose"
+      :width="width"
     >
-      <el-table-column prop="logisticsCompanyName" label="物流公司" align="center"  width="170" show-overflow-tooltip>
-        <template  slot-scope="scope">
-          <div v-if="scope.row.type == '2'">
-            <el-select 
-              v-model="scope.row.logisticsCompanyId" 
-              placeholder="请选择" 
-              style="width: 100%"
-              filterable
-              clearable
-              size="mini"
-            >
-              <el-option
-                v-for="item in logisticsCompanyList"
-                :key="item.logisticsCompanyId"
-                :label="item.logisticsCompanyName"
-                :value="item.logisticsCompanyId"
-              />
-            </el-select>
-          </div>
-          <div v-else>
-            {{ scope.row.logisticsCompanyName }}
-          </div>
-        </template>
-      </el-table-column>
-      <el-table-column prop="logisticsBillNo" label="物流单号" header-align="center" align="right" width="190" show-overflow-tooltip>
-        <template slot-scope="scope">
-            <div>
-                <div v-if="scope.row.type == '2'">
-                    <el-input 
-                    v-model="scope.row.logisticsBillNo" 
-                    placeholder="请输入物流单号" 
-                    size="mini"
-                    clearable
-                    />
-                </div>
-                <div v-else>
-                    {{ scope.row.logisticsBillNo }}
-                </div>
-                <el-button type="text" size="mini" @click="viewLogisticsTrajectory(scope.row)">查看跟踪</el-button>
+      <div style="margin-bottom: 10px;">
+          <el-button type="primary" size="mini" plain @click="addLogistics">添加物流信息</el-button>
+          <el-button type="primary" size="mini" plain @click="trackLogistics" :loading="trackLoading" :disabled="trackLoading">跟踪物流</el-button>
+      </div>
+      <el-table
+        ref="mainTableRef"
+        :data="logisticsTableData"
+        style="width: 100%"
+        v-loading="loading"
+        height="350"
+        class="tableClass"
+      >
+        <el-table-column prop="logisticsCompanyName" label="物流公司" align="center"  width="170" show-overflow-tooltip>
+          <template  slot-scope="scope">
+            <div v-if="scope.row.type == '2'">
+              <el-select 
+                v-model="scope.row.logisticsCompanyId" 
+                placeholder="请选择" 
+                style="width: 100%"
+                filterable
+                clearable
+                size="mini"
+              >
+                <el-option
+                  v-for="item in logisticsCompanyList"
+                  :key="item.logisticsCompanyId"
+                  :label="item.logisticsCompanyName"
+                  :value="item.logisticsCompanyId"
+                />
+              </el-select>
             </div>
-          
-        </template>
-      </el-table-column>
-      <el-table-column prop="goodNames" label="商品" align="center"  show-overflow-tooltip/>
-      <el-table-column prop="status" label="物流状态" align="center"  width="120" show-overflow-tooltip/>
-      <el-table-column prop="" label="操作" align="center"  width="150" show-overflow-tooltip>
-        <template slot-scope="scope">
-            <el-button v-if="scope.row.type == '2'" type="text" size="mini" @click="handleDelete(scope.$index)">删除</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-    <div slot="footer">
-      <el-button type="default" size="mini" @click="handleClose">取消</el-button>
-      <el-button type="primary" size="mini" :loading="sureLoading" :disabled="sureLoading" @click="handleSure">确认</el-button>
-    </div>
-  </el-dialog>
+            <div v-else>
+              {{ scope.row.logisticsCompanyName }}
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column prop="logisticsBillNo" label="物流单号" header-align="center" align="right" width="190" show-overflow-tooltip>
+          <template slot-scope="scope">
+              <div>
+                  <div v-if="scope.row.type == '2'">
+                      <el-input 
+                      v-model="scope.row.logisticsBillNo" 
+                      placeholder="请输入物流单号" 
+                      size="mini"
+                      clearable
+                      />
+                  </div>
+                  <div v-else>
+                      {{ scope.row.logisticsBillNo }}
+                  </div>
+                  <el-button type="text" size="mini" @click="viewLogisticsTrajectory(scope.row)">查看跟踪</el-button>
+              </div>
+            
+          </template>
+        </el-table-column>
+        <el-table-column prop="goodNames" label="商品" align="center"  show-overflow-tooltip/>
+        <el-table-column prop="status" label="物流状态" align="center"  width="120" show-overflow-tooltip/>
+        <el-table-column prop="" label="操作" align="center"  width="150" show-overflow-tooltip>
+          <template slot-scope="scope">
+              <el-button v-if="scope.row.type == '2'" type="text" size="mini" @click="handleDelete(scope.$index)">删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <div slot="footer">
+        <el-button type="default" size="mini" @click="handleClose">取消</el-button>
+        <el-button type="primary" size="mini" :loading="sureLoading" :disabled="sureLoading" @click="handleSure">确认</el-button>
+      </div>
+    </el-dialog>
+     <!-- 物流轨迹跟踪 -->
+     <LogisticsTrackDialog
+      :show.sync="logisticsTrackDialogData.show"
+    >
+
+    </LogisticsTrackDialog>
+  </div>
+ 
 </template>
 
 <script>
 // 接口
 import { getLogisticsTraceInfosApi,updateLogisticsTraceInfosApi, } from "@/api/purchaseManage/1688Order";
 // 组件
+import LogisticsTrackDialog from "./logisticsTrackDialog.vue";
 export default {
   name: "logisticsInfo",
+  components: { LogisticsTrackDialog },
   props: {
     show: {
       type: Boolean,
@@ -144,6 +155,9 @@ export default {
             type: "2" // 手动添加的物流信息，可删除
         },
       ],
+      logisticsTrackDialogData: {
+        show: false,
+      }, // 物流跟踪弹窗数据
     };
   },
   methods: {
@@ -234,7 +248,7 @@ export default {
     // 查看跟踪轨迹
     viewLogisticsTrajectory (data){
         console.log('查看跟踪轨迹');
-        
+        this.logisticsTrackDialogData.show = true;
     },
   },
   watch: {
