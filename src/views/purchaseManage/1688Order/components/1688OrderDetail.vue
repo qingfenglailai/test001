@@ -153,7 +153,11 @@
     <el-table-column prop="purchaseApportionPirce" label="采购单价（分摊后）" align="center"  width="140" show-overflow-tooltip/>
     <el-table-column prop="apportionPrice" label="分摊金额" align="center"  width="120" show-overflow-tooltip/>
     <el-table-column prop="purchaseTotalAmount" label="采购总金额" align="center"  width="120" show-overflow-tooltip/>
-    <el-table-column prop="profitMargin" label="利润率" align="center"  width="120" show-overflow-tooltip/>
+    <el-table-column prop="profitMargin" label="利润率" align="center"  width="120" show-overflow-tooltip>
+      <template slot-scope="scope">
+        <span v-show="scope.row.profitMargin"> {{ scope.row.profitMargin }} %</span>
+      </template>
+    </el-table-column>
     <el-table-column prop="refundAmount" label="1688退款金额" align="center"  width="120" show-overflow-tooltip/>
     </el-table>
     <!-- 分页 -->
@@ -205,7 +209,7 @@ export default {
             purchaseApportionPirce: 145.00,
             apportionPrice: 290.00,
             purchaseTotalAmount: 300.00,
-            profitMargin: "20%",
+            profitMargin: "20",
             refundAmount: 0.00
         },
         {
@@ -224,7 +228,7 @@ export default {
             purchaseApportionPirce: 195.00,
             apportionPrice: 195.00,
             purchaseTotalAmount: 200.00,
-            profitMargin: "15%",
+            profitMargin: "15",
             refundAmount: 0.00
         },
       ],
