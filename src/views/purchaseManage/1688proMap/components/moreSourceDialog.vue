@@ -22,7 +22,7 @@
         <el-button type="primary" size="mini" @click="handleAdd" :loading="sureLoading" :disabled="sureLoading">添加</el-button>
       </el-form-item>
     </el-form>
-    <el-table  
+    <el-table
       ref="moreSourceTableRef"
       :data="moreSourceTableData"
       style="width: 100%"
@@ -50,9 +50,9 @@
                     :offset="5"
                 >
                     <div class="popover-image-container">
-                        <img 
-                            v-if="scope.row.image1688" 
-                            :src="scope.row.image1688" 
+                        <img
+                            v-if="scope.row.image1688"
+                            :src="scope.row.image1688"
                             alt="放大预览"
                             referrerpolicy="no-referrer"
                             style="width: 130px; height: 130px; border-radius: 4px;"
@@ -60,13 +60,13 @@
                     </div>
                     <div slot="reference">
                         <el-image
-                            v-if="scope.row.image1688" 
-                            :src="scope.row.image1688" 
+                            v-if="scope.row.image1688"
+                            :src="scope.row.image1688"
                             :preview-src-list="[scope.row.image1688]"
                             referrer-policy="no-referrer"
                             fit="cover"
-                            alt="" 
-                            style="width: 40px; height: 40px; cursor: pointer;" 
+                            alt=""
+                            style="width: 40px; height: 40px; cursor: pointer;"
                         />
                     </div>
                 </el-popover>
@@ -85,9 +85,9 @@
         </el-table-column>
         <el-table-column prop="bindProductAttribute1688" label="1688属性" align="center" width="200" show-overflow-tooltip>
             <template slot-scope="scope">
-              <el-tooltip 
-                  :content="getSelectedAttrLabel(scope.row)" 
-                  placement="top" 
+              <el-tooltip
+                  :content="getSelectedAttrLabel(scope.row)"
+                  placement="top"
                   :disabled="!scope.row.bindProductAttribute1688 || !getSelectedAttrLabel(scope.row)"
                   >
                   <el-select
@@ -106,7 +106,7 @@
                       ></el-option>
                   </el-select>
               </el-tooltip>
-                
+
 
                 <!-- 多属性按钮 -->
                 <!-- <el-button
@@ -141,7 +141,7 @@
                 <el-button  type="primary" round plain size="mini" style="width: 100px;" v-hasPermi="['purchase:promap:match']" @click="matchHandleZ(scope.row)">配对</el-button>
                 <el-button  type="danger" round plain size="mini" style="width: 100px;" v-hasPermi="['purchase:promap:moreSourceDelete']"  @click="deleteHandle(scope.row)">删除</el-button>
               </div>
-             
+
             </template>
           </el-table-column>
     </el-table>
@@ -155,10 +155,11 @@
       @refresh-list="getTableData"
       :proId="match1688DialogData.productId"
       :url1688="match1688DialogData.url1688"
+      :productSku="match1688DialogData.productSku"
     >
     </Match1688Dialog>
   </div>
-  
+
 </template>
 
 <script>
@@ -200,7 +201,10 @@ export default {
       type: [String, Number],
       default: null
     },
-
+    productSku:{
+      type: String,
+      default: ''
+    },
   },
   data() {
     return {
@@ -231,10 +235,11 @@ export default {
     getTableData() {
       if (!this.proId) {
         this.moreSourceTableData = [];
-        return;
+        // return;
       };
       const params = {
         productId: this.proId,
+        productSku: this.productSku,
       }
       this.loading = true;
       getMoreSourceApi(params).then(res => {
@@ -256,6 +261,7 @@ export default {
       const params = {
         url1688: this.formData.url1688,
         productId: this.proId,
+        productSku: this.productSku,
       };
       addUrl1688RelApi(params).then(res => {
         this.$message.success('添加成功');
@@ -272,6 +278,7 @@ export default {
       const params = {
         productId: this.proId,
         url1688: row.url1688,
+        productSku: this.productSku,
       }
       defaultLinkApi(params).then(res => {
         this.$message.success('设置默认成功');
@@ -283,12 +290,14 @@ export default {
       this.match1688DialogData.show = true;
       this.match1688DialogData.productId = this.proId;
       this.match1688DialogData.url1688 = data.url1688;
+      this.match1688DialogData.productSku = this.productSku;
     },
     // 删除
     deleteHandle(row){
       const params = {
         productId: this.proId,
         url1688: row.url1688,
+        productSku: this.productSku,
       }
       this.$confirm('确定删除该1688链接吗?', '提示', {
         confirmButtonText: '确定',
@@ -302,7 +311,7 @@ export default {
       }).catch(() => {
 
       });
-     
+
     },
     // 查看1688链接
     to1688Link(url){
@@ -310,7 +319,7 @@ export default {
     },
     // 多属性
     // showMulAttrDialogZ(data){
-      
+
     // },
     // 多選1688屬性绑定
     handleAttrChangeZ(data){
@@ -318,6 +327,7 @@ export default {
           bindProductAttribute1688: data.bindProductAttribute1688,
           productId: this.proId,
           url1688: data.url1688,
+          productSku: this.productSku
         };
         bindproAttr1688Api(params).then(res=>{
           this.$message.success('1688属性更新成功');
@@ -360,7 +370,7 @@ export default {
       font-size: 10px!important;
       margin-left: 6px;
     }
-      
+
 }
 
 </style>

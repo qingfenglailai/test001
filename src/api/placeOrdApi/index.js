@@ -1,0 +1,90 @@
+import request from '@/utils/request'
+
+//添加sku
+export function addSkus(data) {
+  return request({
+    url: '/admin/order/1688/addSkus',
+    method: 'post',
+    data: data
+  })
+}
+
+
+//获取账号对应的收件地址
+export function listAddr(data) {
+  return request({
+    url: '/admin/order/1688/listAddr',
+    method: 'get',
+    params: data
+  })
+}
+
+
+//同步采购单
+
+export function syncPurchaseOrder(data) {
+  return request({
+    url: '/admin/order/1688/syncPurchaseOrder',
+    method: 'get',
+    params: data
+  })
+}
+
+
+//更新sku的分组信息
+export function updateGroupSkuInfo(data) {
+  return request({
+    url: `/admin/order/1688/updateGroupSkuInfo/${data.id}`,
+    method: 'post',
+  })
+}
+
+// 预览下单
+export function previewOrder(data) {
+  return request({
+    url: '/admin/order/1688/previewOrder',
+    method: 'post',
+    data: data
+  })
+}
+
+
+// 获取下单数量信息
+export function qtyInfoByIds(data) {
+  return request({
+    url: '/admin/order/1688/qtyInfoByIds',
+    method: 'post',
+    data: data
+  })
+}
+
+
+// 下单
+export function createOrder(data) {
+  return request({
+    url: '/admin/order/1688/createOrder',
+    method: 'post',
+    data: data
+  })
+}
+
+
+// 取消1688订单
+export function cancelOrder(data) {
+  return request({
+    url: `/admin/order/1688/cancelOrder`,
+    method: 'post',
+    data
+  })
+}
+
+
+// 检查sku的利润率
+
+export function skuProfitRateCCXheck(data) {
+  return request({
+    url: '/admin/order/1688/skuProfitRateCheck',
+    method: 'post',
+    data: data
+  })
+}
