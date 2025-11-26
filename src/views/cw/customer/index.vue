@@ -1139,7 +1139,7 @@
                 size="mini"
                 v-model="scope.row.pushSet"
                 @change="selectOne(scope.$index, scope.row)"
-                v-hasPermi="['customer:list:edit']"
+                v-hasPermi="['customer:list:TrackingNumberPush']"
               >
                 <el-option
                   key="0"
@@ -1163,7 +1163,7 @@
                 v-model="scope.row.emailSet"
                 clearable
                 @change="selectEmailSet(scope.row)"
-                v-hasPermi="['customer:list:edit']"
+                v-hasPermi="['customer:list:SendEmail']"
               >
                 <el-option
                   key="0"
@@ -1191,7 +1191,6 @@
                 placeholder="请选择币种"
                 size="small"
                 clearable
-                v-hasPermi="['customer:list:edit']"
               >
                 <el-option
                   v-for="item in currencyList"
@@ -1235,7 +1234,7 @@
                 popper-append-to-body
                 :popper-class="'custom-select-popper'"
                 @change="selectExcCountriseSet(scope.row)"
-                v-hasPermi="['customer:list:edit']"
+                v-hasPermi="['customer:list:ExcludeOrderSubmission']"
               >
                 <el-option
                   v-for="item in bindCountryList"
