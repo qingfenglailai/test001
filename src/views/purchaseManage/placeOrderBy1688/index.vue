@@ -159,7 +159,7 @@
              <div class="supplier-info" :class="statusColorObj[item.status]">
                <span class="supplier-name">{{ item.companyName }}</span>
 <!--               <i class="el-icon-s-custom wwbox"></i>-->
-               <img src="../../../assets/images/wangwang.png" alt="" width="16" class="wwbox pointer" v-if="item.status !== '1'">
+               <img src="../../../assets/images/wangwang.png" alt="" width="16" class="wwbox pointer" v-if="item.status !== '1'" @click="handleToLinkWW(item)">
                <el-tag :type="item.status === '1'?'danger':'success'" class="statstag-box">{{ getDictLabel(item.status, statusOptions) }}</el-tag>
              </div>
              <span class="order-number ml-80" v-if="item.status === '3'">{{ item.sellerOpenId }}</span>
@@ -1279,6 +1279,14 @@ export default {
         })
       }, 2000)
     },
+    /**
+     * 跳转到汪汪
+     * **/
+    handleToLinkWW(item){
+      if(!item.wangUrl)return
+      window.open(item.wangUrl, '_blank');
+    },
+
   }
 };
 </script>

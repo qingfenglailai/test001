@@ -1,12 +1,14 @@
 <template>
   <div>
     <el-dialog
-    :title="title"
     :visible="show"
     append-to-body
     :before-close="handleClose"
     :width="width"
+    class="moresoource-product-dialog position-relative"
   >
+      <div class="dilog-close-box" @click="handleClose"><i class="el-icon-close"></i></div>
+      <div class="dlogbody-1">{{ title }}</div>
     <el-form
       ref="form"
       :model="formData"
@@ -16,10 +18,13 @@
       v-loading="saveLoading"
     >
       <el-form-item label="">
-        <el-input type="text" style="width: 400px;" clearable  size="small" v-model="formData.url1688" placeholder="请输入1688链接"></el-input>
-      </el-form-item>
-      <el-form-item label="">
-        <el-button type="primary" size="mini" @click="handleAdd" :loading="sureLoading" :disabled="sureLoading">添加</el-button>
+        <el-input type="text" style="width: 400px;" clearable class="append-btn" size="small" v-model="formData.url1688" placeholder="请输入1688链接">
+          <template slot="append" >
+            <el-button type="primary" size="mini"
+                       @click="handleAdd"
+                       :loading="sureLoading" :disabled="sureLoading">添加</el-button>
+          </template>
+        </el-input>
       </el-form-item>
     </el-form>
     <el-table
@@ -27,7 +32,9 @@
       :data="moreSourceTableData"
       style="width: 100%"
       v-loading="loading"
-      max-height="300px"
+      max-height="60vh"
+      border
+      :header-cell-style="setTableHeadStyle"
       class="tableClass">
       <el-table-column prop="url1688" label="1688链接" align="center" width="90">
             <template slot-scope="scope">
@@ -146,7 +153,7 @@
           </el-table-column>
     </el-table>
     <div slot="footer">
-      <el-button type="default" size="mini" @click="handleClose">关闭</el-button>
+      <el-button type="default" size="mini" class="cencelbox-btn" @click="handleClose">关闭</el-button>
     </div>
     </el-dialog>
     <!-- 配对 -->
@@ -191,7 +198,7 @@ export default {
     },
     width: {
       type: String,
-      default: "1040px"
+      default: "60%"
     },
     // sureLoading: {
     //   type: Boolean,
@@ -342,15 +349,80 @@ export default {
       );
       return selectedAttr ? selectedAttr.name : '';
     },
+
+    // 设置表头颜色
+    setTableHeadStyle({row, rowIndex}){
+      return {
+        background: '#E2F1FF'
+      }
+    },
+
   }
 };
 </script>
 
 <style scoped lang="scss">
+.moresoource-product-dialog {
+  ::v-deep .el-dialog {
+    border-radius: 30px;
+    background: url("../../../../assets/images/modalBg.png") no-repeat center / cover;
+    background-size: 100% 100%;
+    .el-dialog__header {
+      padding: 20px 20px 10px;
+      border-bottom: 1px solid #f0f0f0;
+      display: none;
+      .el-dialog__title {
+        font-size: 16px;
+        font-weight: 500;
+        color: #303133;
+      }
+
+      .el-dialog__close {
+        font-size: 18px;
+        color: #909399;
+
+        &:hover {
+          color: #409eff;
+        }
+      }
+    }
+
+    .el-dialog__body {
+      padding: 43px 35px 10px;
+      .dlogbody-1{
+        color: #333;
+        font-size: 16px;
+        font-style: normal;
+        font-weight: 500;
+        margin-bottom: 9px;
+      }
+      .append-btn{
+        .el-input-group__append{
+          background-color: #1890FF !important;
+          color: #FFFFFF !important;
+        }
+
+      }
+    }
+
+    .el-dialog__footer {
+      padding: 10px 20px 20px;
+      text-align: right;
+      border-top: 1px solid #f0f0f0;
+      .cencelbox-btn{
+        border-radius: 40px;
+        box-sizing: border-box;
+        padding: 10px 22px;
+      }
+    }
+  }
+}
 .formbox {
   width: 90%;
 }
 .tableClass{
+  border: 1px solid #DBDBDB;
+  border-radius: 10px;
     .truncate-text {
         max-height: 48px;
         line-height: 16px;
