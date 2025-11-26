@@ -299,6 +299,11 @@ export default {
                 // 如果是带图片的属性（如颜色），更新主图
                 if (firstItem.image && !this.currentProductImage) {
                   this.currentProductImage = firstItem.image;
+                  // if(firstItem.image !== 'https://dropshipchinapro.oss-us-east-1.aliyuncs.com/ScreenShot_2025-11-26_141823_037.png'){
+                  //   this.currentProductImage = firstItem.image;
+                  // } else{
+                  //   this.currentProductImage = this.matchData.baseInfo.image1688;
+                  // }
                 }
               }
             });

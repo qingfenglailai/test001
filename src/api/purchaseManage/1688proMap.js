@@ -157,3 +157,12 @@ export function chartPurchaseHistoryApi(query) {
 }
 
 
+// 批量解除配对
+export function batchUnmatchApi(data) {
+  return request({
+    url: "/admin/1688/batchUnmatch",
+    method: "post",
+    data
+  });
+}
+

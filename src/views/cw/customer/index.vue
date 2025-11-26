@@ -1139,6 +1139,7 @@
                 size="mini"
                 v-model="scope.row.pushSet"
                 @change="selectOne(scope.$index, scope.row)"
+                v-hasPermi="['customer:list:TrackingNumberPush']"
               >
                 <el-option
                   key="0"
@@ -1162,6 +1163,7 @@
                 v-model="scope.row.emailSet"
                 clearable
                 @change="selectEmailSet(scope.row)"
+                v-hasPermi="['customer:list:SendEmail']"
               >
                 <el-option
                   key="0"
@@ -1232,6 +1234,7 @@
                 popper-append-to-body
                 :popper-class="'custom-select-popper'"
                 @change="selectExcCountriseSet(scope.row)"
+                v-hasPermi="['customer:list:ExcludeOrderSubmission']"
               >
                 <el-option
                   v-for="item in bindCountryList"
@@ -1886,8 +1889,7 @@ export default {
       this.currentId = scope.row.id;
       await systemCustomerCountryProfitList(scope.row.id).then(res => {
         this.countryRateList = res.data;
-        console.log(this.countryRateList,'天啊服了');
-        
+
       });
       await getCustomer(scope.row.id).then(response => {
         this.formDate = response.data;
