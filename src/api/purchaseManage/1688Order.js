@@ -20,11 +20,11 @@ export function export1688OrderApi(data) {
 }
 
 //   催卖家发货
-export function urgeDeliveryApi(query) {
+export function urgeDeliveryApi(data) {
     return request({
         url: "/admin/order/1688/urgeDelivery",
-        method: "get",
-        params: query
+        method: "post",
+        data: data
     });
 }
 
@@ -54,10 +54,11 @@ export function logisticsTraceApi() {
 }
 
 // 查看跟踪
-export function logisticsTraceDetailApi() {
+export function logisticsTraceDetailApi(query) {
     return request({
         url: "/admin/order/1688/logisticsTraceDetail",
         method: "get",
+        params: query
     });
 }
 // 添加更新物流确定

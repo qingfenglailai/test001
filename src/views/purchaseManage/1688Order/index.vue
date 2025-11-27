@@ -93,7 +93,7 @@
       </el-form-item>
       <el-form-item label="客户" label-width="50px">
         <el-select
-          v-model="queryParams.cusId"
+          v-model="queryParams.cusIds"
           placeholder="请选择客户"
           clearable
           collapse-tags
@@ -114,7 +114,7 @@
       </el-form-item>
       <el-form-item label="采购员">
         <el-select
-          v-model="queryParams.userId"
+          v-model="queryParams.userIds"
           placeholder="请选择采购员"
           clearable
           collapse-tags
@@ -520,91 +520,20 @@ export default {
         remarkType: "0",
         remark: "",
         logisticsStatus: "",
-        cusId: "",
-        userId: "", // 采购员
+        cusIds: "",
+        userIds: "", // 采购员
         status: "all", // 列表状态
         logisticsStatus: "", // 物流状态
         warehouseCode: "", // 仓库
       },
-      tableData: [
-        {
-          id: 1,
-          orderNo: "123456789012345678",
-          status: "1",
-          shopName: "阿里巴巴官方旗舰店",
-          cusCode: "CUS001",
-          purchase1688OrderCode: "PO20230101001",
-          alipayTradeId: "2023010122001234567890",
-          logisticsTraceTime: "2023-01-01 12:00:00",
-          logisticsRemark:
-            "在广东广州天河区天平架一公司进行下级地点扫描，即将发往：浙江宁波分拨中心，即将发往：浙江宁波分拨中心 ",
-          itemTotalQty: 100,
-          sumProductPayment: 5000.0,
-          shippingFee: 50.0,
-          otherFeesOrDiscounts: -20.0,
-          totalAmount: 5030.0,
-          refundPayment: 0.0,
-          buyerLoginId: "buyer123@1688.com",
-          sellerLoginId: "seller456@1688.com",
-          purchaseRemark: "急需发货",
-          remark: "VIP客户订单",
-          buyer: "张三",
-          purchaseTime: "2023-01-01 10:00:00",
-          payTime: "",
-          allDeliveredTime: "",
-          logisticsStatus: "WAIT_SELLER_SEND_GOODS"
-        },
-        {
-          id: 2,
-          orderNo: "234567890123456789",
-          status: "2",
-          shopName: "淘宝优选店",
-          cusCode: "CUS002",
-          purchase1688OrderCode: "PO20230102002",
-          alipayTradeId: "2023010222002345678901",
-          logisticsTraceTime: "2023-01-02 14:30:00",
-          logisticsRemark: "等待发货",
-          itemTotalQty: 50,
-          sumProductPayment: 2500.0,
-          shippingFee: 30.0,
-          otherFeesOrDiscounts: 0.0,
-          totalAmount: 2530.0,
-          refundPayment: 0.0,
-          buyerLoginId: "buyer234@1688.com",
-          sellerLoginId: "seller567@1688.com",
-          purchaseRemark: "普通订单",
-          remark: "常规订单",
-          buyer: "李四",
-          purchaseTime: "2023-01-02 09:15:00",
-          payTime: "2023-01-02 09:20:00",
-          allDeliveredTime: "",
-          logisticsStatus: "WAIT_SELLER_SEND_GOODS"
-        }
-      ],
+      tableData: [],
       tableHeight: 550, // 表格高度
       cloneQueryParams: {},
       merchantOptions: [], // 客户列表
       warehouseOptions: [], // 仓库列表
       purchaseOptions: [], // 采购员列表
       statusTabs: [], // 列表状态
-      logisticsCompanyList: [
-        {
-          logisticsCompanyName: "测试公司",
-          logisticsCompanyId: "0"
-        },
-        {
-          logisticsCompanyName: "shufeng公司",
-          logisticsCompanyId: "1"
-        },
-        {
-          logisticsCompanyName: "nihao公司",
-          logisticsCompanyId: "2"
-        },
-        {
-          logisticsCompanyName: "圆通公司",
-          logisticsCompanyId: "3"
-        }
-      ], // 物流公司列表
+      logisticsCompanyList: [], // 物流公司列表
       multipleSelection: [], // 多选
       logisticsStatusOptions: [], // 物流状态列表
       selectNumTypes: [
@@ -679,12 +608,12 @@ export default {
         }
       }
       console.log(this.queryParams, "1688订单查询条件");
-      // this.loading = true;
-      // order1688PageApi(params).then(res => {
-      //     this.loading = false;
-      //     this.tableData = res.data.records;
-      //     this.total = parseInt(res.data.total);
-      // });
+      this.loading = true;
+      order1688PageApi(params).then(res => {
+          this.loading = false;
+          this.tableData = res.data.records;
+          this.total = parseInt(res.data.total);
+      });
     },
     handleQuery() {
       this.queryParams.current = 1;
@@ -810,15 +739,15 @@ export default {
         const exportParams =
           this.multipleSelection == ""
             ? params
-            : { exportOrderIds: this.multipleSelection };
+            : { orderIds: this.multipleSelection };
         const that = this;
-        // export1688OrderApi(exportParams)
-        //   .then(res => {
-        //     that.exportFile(res, "1688订单.xlsx", "application/vnd.ms-excel");
-        //   })
-        //   .finally(() => {
-        //     that.exportLoading = false;
-        //   });
+        export1688OrderApi(exportParams)
+          .then(res => {
+            that.exportFile(res, "1688订单.xlsx", "application/vnd.ms-excel");
+          })
+          .finally(() => {
+            that.exportLoading = false;
+          });
       }
     },
     // 列表切换
@@ -838,8 +767,6 @@ export default {
     },
     // 跳转到1688订单详情
     toOrdrDetail(row) {
-      console.log(row.orderNo, "1688订单跳转详情");
-      
       this.$router.push({
         path: "/purchaseNew/1688OrderDetail",
         query: {
@@ -850,7 +777,7 @@ export default {
     // 状态映射
     getStatusLabel(status) {
       const item = this.statusTabs.find(t => t.dictValue === status);
-      return item ? item.dictLabel : "";
+      return item ? item.dictLabel : "未知";
     },
     // 状态映射
     getStatusColor(status) {
@@ -881,9 +808,9 @@ export default {
     },
     // 获取公司下拉列表
     getLogisticsCompanyList() {
-      // logisticsCompanyApi().then(res=>{
-      //   this.logisticsCompanyList = res.data;
-      // })
+      logisticsCompanyApi().then(res=>{
+        this.logisticsCompanyList = res.data;
+      })
     }
   }
 };

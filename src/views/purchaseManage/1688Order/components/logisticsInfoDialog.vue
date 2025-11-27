@@ -39,7 +39,7 @@
           <template slot-scope="scope">
             <div v-if="scope.row.type == '2'">
               <el-select
-                v-model="scope.row.logisticsCompanyId"
+                v-model="scope.row.logisticsCompanyNo"
                 placeholder="请选择"
                 style="width: 100%"
                 filterable
@@ -48,9 +48,9 @@
               >
                 <el-option
                   v-for="item in logisticsCompanyList"
-                  :key="item.logisticsCompanyId"
+                  :key="item.logisticsCompanyNo"
                   :label="item.logisticsCompanyName"
-                  :value="item.logisticsCompanyId"
+                  :value="item.logisticsCompanyNo"
                 />
               </el-select>
             </div>
@@ -145,7 +145,9 @@
       </div>
     </el-dialog>
     <!-- 物流轨迹跟踪 -->
-    <LogisticsTrackDialog :show.sync="logisticsTrackDialogData.show">
+    <LogisticsTrackDialog 
+    :show.sync="logisticsTrackDialogData.show"
+    :logisticsBillNo=logisticsTrackDialogData.logisticsBillNo>
     </LogisticsTrackDialog>
   </div>
 </template>
@@ -179,6 +181,7 @@ export default {
       type: [String, Number],
       default: ""
     },
+    // 单号
     orderNo: {
       type: [String, Number],
       default: ""
@@ -194,37 +197,7 @@ export default {
       sureLoading: false,
       loading: false,
       trackLoading: false,
-      logisticsTableData: [
-        {
-          id: 1,
-          logisticsCompanyName: "测试公司",
-          logisticsCompanyId: "0",
-          logisticsBillNo: "SF1234567890CN",
-          goodNames:
-            "iPhone 14 Pro Max 256GB 深空黑色 x 1, Apple Watch Series 8 x 2",
-          status: "运输中",
-          type: "2" // 手动添加的物流信息，可删除
-        },
-        {
-          id: 2,
-          logisticsCompanyName: "shufeng公司",
-          logisticsCompanyId: "0",
-          logisticsBillNo: "YT9876543210CN",
-          goodNames: "小米电视 65寸 x 1, 小米音响套装 x 1",
-          status: "已签收",
-          type: "1" // 系统获取的物流信息，不可删除
-        },
-        {
-          id: 3,
-          logisticsCompanyName: "nihao公司",
-          logisticsCompanyId: "2",
-          logisticsBillNo: "ZT5678901234CN",
-          goodNames:
-            "华为MateBook D14 2022款 x 1, 华为无线鼠标 x 1, USB-C数据线 x 2",
-          status: "派送中",
-          type: "2" // 手动添加的物流信息，可删除
-        }
-      ],
+      logisticsTableData: [],
       logisticsTrackDialogData: {
         show: false
       } // 物流跟踪弹窗数据
@@ -236,21 +209,22 @@ export default {
     },
     // 获取物流信息
     getLogisticsTraceInfos() {
-      // this.loading = true;
-      // const params = {
-      //   orderId: this.orderId,
-      // };
-      // getLogisticsTraceInfosApi(params).then(res => {
-      //   this.logisticsTableData = res.data;
-      // }).finally(() => {
-      //     this.loading = false;
-      // });
+      this.loading = true;
+      const params = {
+        orderId: this.orderId,
+        orderNo: this.orderNo,
+      };
+      getLogisticsTraceInfosApi(params).then(res => {
+        this.logisticsTableData = res.data;
+      }).finally(() => {
+          this.loading = false;
+      });
     },
     // 添加物流信息
     addLogistics() {
       const newRow = {
         // id: 'new_' + Date.now(), // 临时ID
-        logisticsCompanyId: "",
+        logisticsCompanyNo: "",
         logisticsCompanyName: "",
         logisticsBillNo: "",
         goodNames: "",
@@ -291,14 +265,14 @@ export default {
       );
       for (const item of manualLogistics) {
         if (!item.logisticsBillNo) {
-          this.$message.warning("请填写完整的物流信息");
+          this.$message.warning("请填写物流单号");
           return;
         }
       }
       const updatedData = this.logisticsTableData.map(item => {
         if (item.type === "2") {
           const selectedCompany = this.logisticsCompanyList.find(
-            company => company.logisticsCompanyId === item.logisticsCompanyId
+            company => company.logisticsCompanyNo === item.logisticsCompanyNo
           );
           return {
             ...item,
@@ -310,21 +284,22 @@ export default {
         return item;
       });
       const params = {
-        order1688LogisticsItemCommandList: updatedData
+        order1688LogisticsItemCommandList: updatedData,
+        orderNo: this.orderNo
       };
       console.log(params, "我来看看更新数据");
-      // this.sureLoading = true;
-      // updateLogisticsTraceInfosApi(params).then(res => {
-      //     this.$message.success('物流信息更新成功');
-      //     this.handleClose();
-      // }).finally(() => {
-      //     this.sureLoading = false;
-      // });
+      this.sureLoading = true;
+      updateLogisticsTraceInfosApi(params).then(res => {
+          this.$message.success('物流信息更新成功');
+          this.handleClose();
+      }).finally(() => {
+          this.sureLoading = false;
+      });
     },
     // 查看跟踪轨迹
     viewLogisticsTrajectory(data) {
-      console.log("查看跟踪轨迹");
       this.logisticsTrackDialogData.show = true;
+      this.logisticsTrackDialogData.logisticsBillNo = data.logisticsBillNo;
     }
   },
   watch: {

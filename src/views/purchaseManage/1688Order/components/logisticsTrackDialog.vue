@@ -79,26 +79,26 @@ export default {
       loading: false,
       knowLoading: false,
       logisticsTrackData: {
-        logisticsBillNo: 'SF1234567890',
-        logisticsCompanyName: '顺丰11速运',
-        logisticsStepDTOS: [
-          {
-            acceptTime: "2023-08-19 00:00:00",
-            remark: "已签收，签收人：本人"
-          },
-          {
-            acceptTime: "2023-08-16 00:00:00",
-            remark: "配送中"
-          },
-          {
-            acceptTime: "2023-08-14 00:00:00",
-            remark: "到达深证华北集散中心"
-          },
-          {
-            acceptTime: "2023-08-14 00:00:00",
-            remark: "发货"
-          },
-        ]
+        // logisticsBillNo: 'SF1234567890',
+        // logisticsCompanyName: '顺丰11速运',
+        // logisticsStepDTOS: [
+        //   {
+        //     acceptTime: "2023-08-19 00:00:00",
+        //     remark: "已签收，签收人：本人"
+        //   },
+        //   {
+        //     acceptTime: "2023-08-16 00:00:00",
+        //     remark: "配送中"
+        //   },
+        //   {
+        //     acceptTime: "2023-08-14 00:00:00",
+        //     remark: "到达深证华北集散中心"
+        //   },
+        //   {
+        //     acceptTime: "2023-08-14 00:00:00",
+        //     remark: "发货"
+        //   },
+        // ]
       }
         
     };
@@ -108,17 +108,24 @@ export default {
   //   return [...this.logisticsTrackData.logisticsStepDTOS].reverse();
   // }
 },
+watch: {
+    show(val) {
+      if (val) {
+        this.getLogisticsTrackData();
+      }
+    }
+  },
   methods: {
     // 获取物流轨迹数据
     getLogisticsTrackData() {
       const params = {
         logisticsBillNo: this.logisticsBillNo
       };
-      // this.loading = true;
-      // logisticsTraceDetailApi(params).then(res => {
-      //   this.logisticsTrackData = res.data;
-      //   this.loading = true;
-      // });
+      this.loading = true;
+      logisticsTraceDetailApi(params).then(res => {
+        this.logisticsTrackData = res.data;
+        this.loading = true;
+      });
     },
     handleKnow() {
       // this.$emit("konw");

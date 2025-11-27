@@ -8,53 +8,51 @@
       class="formbox"
       label-width="70px"
     >
-        <el-form-item>
-            <div class="display-flex">
-            <div style="width: 80px; text-align: right">
-                <el-dropdown
-                @command="
-                    (cmd, ...args) => this.handleCommand(cmd, 'type')
-                "
+      <el-form-item>
+        <div class="display-flex">
+          <div style="width: 80px; text-align: right">
+            <el-dropdown
+              @command="(cmd, ...args) => this.handleCommand(cmd, 'type')"
+            >
+              <span class="el-dropdown-link">
+                {{ labelObj.type
+                }}<i class="el-icon-arrow-down el-icon--right"></i>
+              </span>
+              <el-dropdown-menu slot="dropdown">
+                <el-dropdown-item
+                  v-for="item in selectQueryTypes"
+                  :key="item.command"
+                  :command="item"
                 >
-                <span class="el-dropdown-link">
-                    {{ labelObj.type
-                    }}<i class="el-icon-arrow-down el-icon--right"></i>
-                </span>
-                <el-dropdown-menu slot="dropdown">
-                    <el-dropdown-item
-                    v-for="item in selectQueryTypes"
-                    :key="item.command"
-                    :command="item"
-                    >
-                    {{ item.label }}
-                    </el-dropdown-item>
-                </el-dropdown-menu>
-                </el-dropdown>
-            </div>
-            <div style="margin-left: 3px">
-                <el-input
-                v-model.trim="queryParams.keyword"
-                placeholder="请输入关键词搜索"
-                clearable
-                style="width: 220px;"
-                size="small"
-                @keyup.enter.native="handleQuery"
-                />
-            </div>
-            </div>
-        </el-form-item>
-        <el-form-item>
-            <el-button
-            type="primary"
-            icon="el-icon-search"
-            size="mini"
-            @click="handleQuery"
-            >搜索</el-button
-            >
-            <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
-            >重置</el-button
-            >
-        </el-form-item>
+                  {{ item.label }}
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </el-dropdown>
+          </div>
+          <div style="margin-left: 3px">
+            <el-input
+              v-model.trim="queryParams.keyword"
+              placeholder="请输入关键词搜索"
+              clearable
+              style="width: 220px"
+              size="small"
+              @keyup.enter.native="handleQuery"
+            />
+          </div>
+        </div>
+      </el-form-item>
+      <el-form-item>
+        <el-button
+          type="primary"
+          icon="el-icon-search"
+          size="mini"
+          @click="handleQuery"
+          >搜索</el-button
+        >
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
+          >重置</el-button
+        >
+      </el-form-item>
     </el-form>
     <!-- table -->
     <el-table
@@ -64,10 +62,16 @@
       v-loading="loading"
       max-height="calc(100vh - 240px)"
       class="tableClass"
-       show-summary
+      show-summary
       :summary-method="getSummaries"
     >
-    <el-table-column prop="imgUrls" label="系统图" align="center"  width="120" show-overflow-tooltip>
+      <el-table-column
+        prop="imgUrl"
+        label="系统图"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      >
         <template slot-scope="scope">
           <el-popover
             placement="right"
@@ -77,8 +81,8 @@
           >
             <div class="popover-image-container">
               <img
-                v-if="scope.row.imgUrls"
-                :src="scope.row.imgUrls"
+                v-if="scope.row.imgUrl"
+                :src="scope.row.imgUrl"
                 referrerpolicy="no-referrer"
                 alt="放大预览"
                 style="width: 130px; height: 130px; border-radius: 4px"
@@ -86,37 +90,84 @@
             </div>
             <div slot="reference">
               <el-image
-                v-if="scope.row.imgUrls"
-                :src="scope.row.imgUrls"
-                :preview-src-list="[scope.row.imgUrls]"
+                v-if="scope.row.imgUrl"
+                :src="scope.row.imgUrl"
+                :preview-src-list="[scope.row.imgUrl]"
                 fit="cover"
                 alt=""
                 referrer-policy="no-referrer"
-                style="width: 40px; height: 40px; cursor: pointer"
+                style="width: 40px; height: 40px; cursor: pointer; border-radius: 6px"
               />
             </div>
           </el-popover>
         </template>
-    </el-table-column>
-    <el-table-column prop="sku" label="系统SKU信息" align="center"  width="120" show-overflow-tooltip>
+      </el-table-column>
+      <el-table-column
+        prop="sku"
+        label="系统SKU信息"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      >
         <template slot-scope="scope">
-            <div>{{scope.row.sku}}</div>
-            <div>{{scope.row.styleCode}}</div>
+          <div>{{ scope.row.sku }}</div>
+          <div>{{ scope.row.styleCode }}</div>
         </template>
-    </el-table-column>
-    <el-table-column prop="localProductName" label="商品名称" align="center"  width="120" show-overflow-tooltip/>
-    <el-table-column prop="purchaseQty" label="采购数" align="center"  width="120" show-overflow-tooltip>
-      <template slot-scope="scope">
+      </el-table-column>
+      <el-table-column
+        prop="localProductName"
+        label="商品名称"
+        align="center"
+        width="180"
+        show-overflow-tooltip
+      >
+       <!-- <template slot-scope="scope">
+            <el-tooltip :content="scope.row.localProductName" placement="top">
+              <div class="truncate-text">{{ scope.row.localProductName }}</div>
+            </el-tooltip>
+        </template> -->
+      </el-table-column>
+      <el-table-column
+        prop="purchaseQty"
+        label="采购数"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      >
+        <template slot-scope="scope">
           {{ scope.row.purchaseQty }}
-      </template>
-    </el-table-column>
-    <el-table-column prop="quantity" label="1688下单数" align="center"  width="120" show-overflow-tooltip/>
-    <el-table-column prop="logisticsBillNo" label="1688运单号" align="center"  width="120" show-overflow-tooltip>
-        <template slot-scope="scope">
-          <el-link type="primary" target="_blank" @click="showLogisticsTrack(scope.row.logisticsBillNo)">{{scope.row.logisticsBillNo}}</el-link>
         </template>
-    </el-table-column>
-    <el-table-column prop="im1688Urls" label="1688图" align="center"  width="120" show-overflow-tooltip>
+      </el-table-column>
+      <el-table-column
+        prop="quantity"
+        label="1688下单数"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop="logisticsBillNo"
+        label="1688运单号"
+        align="center"
+        width="160"
+        show-overflow-tooltip
+      >
+        <template slot-scope="scope">
+          <el-link
+            type="primary"
+            target="_blank"
+            @click="showLogisticsTrack(scope.row)"
+            >{{ scope.row.logisticsBillNo }}</el-link
+          >
+        </template>
+      </el-table-column>
+      <el-table-column
+        prop="Img1688Url"
+        label="1688图"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      >
         <template slot-scope="scope">
           <el-popover
             placement="right"
@@ -126,8 +177,8 @@
           >
             <div class="popover-image-container">
               <img
-                v-if="scope.row.im1688Urls"
-                :src="scope.row.im1688Urls"
+                v-if="scope.row.Img1688Url"
+                :src="scope.row.Img1688Url"
                 referrerpolicy="no-referrer"
                 alt="放大预览"
                 style="width: 130px; height: 130px; border-radius: 4px"
@@ -135,9 +186,9 @@
             </div>
             <div slot="reference">
               <el-image
-                v-if="scope.row.im1688Urls"
-                :src="scope.row.im1688Urls"
-                :preview-src-list="[scope.row.im1688Urls]"
+                v-if="scope.row.Img1688Url"
+                :src="scope.row.Img1688Url"
+                :preview-src-list="[scope.row.Img1688Url]"
                 fit="cover"
                 alt=""
                 referrer-policy="no-referrer"
@@ -146,19 +197,81 @@
             </div>
           </el-popover>
         </template>
-    </el-table-column>
-    <el-table-column prop="product1688Name" label="1688商品名称" align="center"  width="120" show-overflow-tooltip/>
-    <el-table-column prop="product1688Attribute" label="1688商品属性" align="center"  width="120" show-overflow-tooltip/>
-    <el-table-column prop="purchasePirce" label="采购单价（分摊前）" align="center"  width="140" show-overflow-tooltip/>
-    <el-table-column prop="purchaseApportionPirce" label="采购单价（分摊后）" align="center"  width="140" show-overflow-tooltip/>
-    <el-table-column prop="apportionPrice" label="分摊金额" align="center"  width="120" show-overflow-tooltip/>
-    <el-table-column prop="purchaseTotalAmount" label="采购总金额" align="center"  width="120" show-overflow-tooltip/>
-    <el-table-column prop="profitMargin" label="利润率" align="center"  width="120" show-overflow-tooltip>
-      <template slot-scope="scope">
-        <span v-show="scope.row.profitMargin"> {{ scope.row.profitMargin }} %</span>
-      </template>
-    </el-table-column>
-    <el-table-column prop="refundAmount" label="1688退款金额" align="center"  width="120" show-overflow-tooltip/>
+      </el-table-column>
+      <el-table-column
+        prop="product1688Name"
+        label="1688商品名称"
+        align="center"
+        width="180"
+        show-overflow-tooltip
+      >
+        <!-- <template slot-scope="scope">
+            <el-tooltip :content="scope.row.product1688Name" placement="top">
+              <div class="truncate-text">{{ scope.row.product1688Name }}</div>
+            </el-tooltip>
+        </template> -->
+      </el-table-column>
+      <el-table-column
+        prop="product1688Attribute"
+        label="1688商品属性"
+        align="center"
+        width="180"
+        show-overflow-tooltip
+      >
+        <!-- <template slot-scope="scope">
+            <el-tooltip :content="scope.row.product1688Attribute" placement="top">
+              <div class="truncate-text">{{ scope.row.product1688Attribute }}</div>
+            </el-tooltip>
+        </template> -->
+      </el-table-column>
+      <el-table-column
+        prop="purchasePirce"
+        label="采购单价（分摊前）"
+        align="center"
+        width="140"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop="purchaseApportionPirce"
+        label="采购单价（分摊后）"
+        align="center"
+        width="140"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop="apportionPrice"
+        label="分摊金额"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop="purchaseTotalAmount"
+        label="采购总金额"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop="profitMargin"
+        label="利润率"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      >
+        <template slot-scope="scope">
+          <span v-show="scope.row.profitMargin">
+            {{ scope.row.profitMargin }} %</span
+          >
+        </template>
+      </el-table-column>
+      <el-table-column
+        prop="refundAmount"
+        label="1688退款金额"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      />
     </el-table>
     <!-- 分页 -->
     <div>
@@ -170,14 +283,24 @@
         @pagination="getOrderDetail"
       />
     </div>
+    <!-- 物流轨迹弹窗 -->
+    <LogisticsTrackDialog 
+      :show.sync="logisticsTrackDialogData.show"
+      :logisticsBillNo=logisticsTrackDialogData.logisticsBillNo>
+    </LogisticsTrackDialog>
   </div>
 </template>
 
 <script>
 // 接口
-import { order1688DetailApi } from '@/api/purchaseManage/1688Order'
+import { order1688DetailApi } from "@/api/purchaseManage/1688Order";
+// 组件
+import LogisticsTrackDialog from "./logisticsTrackDialog.vue";
 export default {
-  name: '1688OrderDetail',
+  name: "1688OrderDetail",
+  components: {
+    LogisticsTrackDialog,
+  },
   props: {},
   data() {
     return {
@@ -187,65 +310,35 @@ export default {
       queryParams: {
         current: 1,
         size: 30,
-        type: '',
-        keyword: '',
-        orderNo: '',
+        type: "0",
+        keyword: "",
+        orderNo: ""
       },
       cloneQueryParams: {},
-      detailTableData: [
-        {
-            id: 1,
-            imgUrls: "https://cbu01.alicdn.com/img/ibank/O1CN01s9P7S01bfqMSK3t2p_!!876583493.jpg",
-            sku: "S1086K1",
-            styleCode: "S1086-01",
-            localProductName: "K3-数码相机K3-数码相机",
-            purchaseQty: 2,
-            quantity: 2,
-            logisticsBillNo: "342433434",
-            im1688Urls: "https://cbu01.alicdn.com/img/ibank/O1CN01czXDkF1bfqMKQcUH6_!!876583493.jpg",
-            product1688Name: "商品名称这是商品名称...",
-            product1688Attribute: "颜色：灰色 尺码：均码",
-            purchasePirce: 150.00,
-            purchaseApportionPirce: 145.00,
-            apportionPrice: 290.00,
-            purchaseTotalAmount: 300.00,
-            profitMargin: "20",
-            refundAmount: 0.00
-        },
-        {
-            id: 2,
-            imgUrls: "https://cbu01.alicdn.com/img/ibank/O1CN01bHzw9U1tuC1awNbHF_!!2220053065961-0-cib.jpg",
-            sku: "S1086K2",
-            styleCode: "S1086-02",
-            localProductName: "K3-数码相机K3-数码相机",
-            purchaseQty: 1,
-            quantity: 1,
-            logisticsBillNo: "342433434",
-            im1688Urls: "https://cbu01.alicdn.com/img/ibank/O1CN01bHzw9U1tuC1awNbHF_!!2220053065961-0-cib.jpg",
-            product1688Name: "商品名称这是商品名称...",
-            product1688Attribute: "颜色：灰色 尺码：均码",
-            purchasePirce: 200.00,
-            purchaseApportionPirce: 195.00,
-            apportionPrice: 195.00,
-            purchaseTotalAmount: 200.00,
-            profitMargin: "15",
-            refundAmount: 0.00
-        },
-      ],
+      detailTableData: [],
       apportionTotalPrice: 12, // 分摊总金额
       purchaseAllTotalAmount: 23, // 采购总金额
       purchaseTotalQty: 22, // 采购总数量
       refundTotalAmount: 16, // 退款总金额
-      selectQueryTypes:[
+      selectQueryTypes: [
         { label: "产品名", command: "0" },
-        { label: "SKU编码", command: "1" },
+        { label: "SKU编码", command: "1" }
       ],
       labelObj: {
-        type: "产品名",
+        type: "产品名"
+      },
+      logisticsTrackDialogData: {
+        show: false,
+        logisticsBillNo: "",
       }
     };
   },
   watch: {
+    '$route'(to, from) {
+      if (to.name === '1688OrderDetail') {
+        this.getOrderDetail();
+      }
+    }
   },
   mounted() {
     this.getOrderDetail();
@@ -253,28 +346,28 @@ export default {
   },
   methods: {
     getOrderDetail() {
-        const orderNo = this.$route.query.orderNo;
-        if(!orderNo){
-            return this.$message.warning('缺少订单号参数');
-        };
-        const params = {...this.queryParams, orderNo: orderNo};
-        for (const key in params) {
-            if (params[key] === "") {
-            delete params[key];
-            }
+      const orderNo = this.$route.query.orderNo;
+      if (!orderNo) {
+        return this.$message.warning("缺少订单号参数");
+      }
+      const params = { ...this.queryParams, orderNo: orderNo };
+      for (const key in params) {
+        if (params[key] === "") {
+          delete params[key];
         }
-        // this.loading = true;
-        // order1688DetailApi(params).then(res => {
-        //     this.detailTableData = res.data.pageInfo.records;
-        //     this.total = parseInt(res.data.pageInfo.total);
-        //     // 汇总
-        //     this.purchaseTotalQty = res.data.purchaseTotalQty || 0;
-        //     this.apportionTotalPrice = res.data.apportionTotalPrice || 0;
-        //     this.purchaseAllTotalAmount = res.data.purchaseAllTotalAmount || 0;
-        //     this.refundTotalAmount = res.data.refundTotalAmount || 0;
-        // }).finally(() => {
-        //     this.loading = false;
-        // });
+      }
+      this.loading = true;
+      order1688DetailApi(params).then(res => {
+          this.detailTableData = res.data.pageInfo.records;
+          this.total = parseInt(res.data.pageInfo.total);
+          // 汇总
+          this.purchaseTotalQty = res.data.purchaseTotalQty || 0;
+          this.apportionTotalPrice = res.data.apportionTotalPrice || 0;
+          this.purchaseAllTotalAmount = res.data.purchaseAllTotalAmount || 0;
+          this.refundTotalAmount = res.data.refundTotalAmount || 0;
+      }).finally(() => {
+          this.loading = false;
+      });
     },
     handleQuery() {
       this.queryParams.current = 1;
@@ -291,38 +384,39 @@ export default {
       this.queryParams[p1] = command.command;
     },
     // 1688运单哈点击查看对应物流轨迹
-    showLogisticsTrack(data){
-
+    showLogisticsTrack(data) {
+      this.logisticsTrackDialogData.show = true;
+      this.logisticsTrackDialogData.logisticsBillNo = data.logisticsBillNo;
     },
     // 算合计
-    getSummaries(param){
-        const { columns, data } = param;
-        const sums = [];
-        columns.forEach((column, index) => {
+    getSummaries(param) {
+      const { columns, data } = param;
+      const sums = [];
+      columns.forEach((column, index) => {
         if (index === 0) {
-          sums[index] = '合计';
+          sums[index] = "合计";
           return;
         }
         switch (column.property) {
-          case 'purchaseQty':
+          case "purchaseQty":
             sums[index] = this.purchaseTotalQty;
             break;
-          case 'purchaseTotalAmount':
+          case "purchaseTotalAmount":
             sums[index] = this.purchaseAllTotalAmount;
             break;
-          case 'refundAmount':
+          case "refundAmount":
             sums[index] = this.refundTotalAmount;
             break;
-          case 'apportionPrice':
+          case "apportionPrice":
             sums[index] = this.apportionTotalPrice;
             break;
           default:
-            sums[index] = '';
+            sums[index] = "";
         }
       });
-      
+
       return sums;
-    },
+    }
   }
 };
 </script>
@@ -336,4 +430,13 @@ export default {
   display: inline-block;
   text-align: right;
 }
+.truncate-text {
+    max-height: 48px;
+    line-height: 16px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
 </style>
