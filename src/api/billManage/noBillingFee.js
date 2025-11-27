@@ -142,3 +142,20 @@ export function exportNoBillApi(data) {
     responseType: 'blob',
   })
 }
+
+// 验证地址合法性
+export function verifyAddressApi(data) {
+  return request({
+    url: '/admin/ai/tool/verifyAddress',
+    method: 'post',
+    data
+  })
+}
+// 验证导入地址
+export function verifyImportAddressApi(data) {
+  return request({
+    url: '/system/bkd/import/verifyAddress',
+    method: 'post',
+    data
+  })
+}
