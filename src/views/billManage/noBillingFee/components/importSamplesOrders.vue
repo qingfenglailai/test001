@@ -63,7 +63,24 @@
         </div>
       </div>
     </template>
+    <template v-if="resultInfoByVerify">
+      <div class="section">
+        <div class="section-title">
+         AI检查到以下订单地址可能有问题, 请确认是否继续导入?
+        </div>
+        <div class="section-content">
+          <div
+            class="fail-info"
+            v-for="(item, i) in resultInfoByVerify.errorDTOList || []"
+            :key="i"
+          >
+            {{ i + 1 + "、" + item.errorMessage }}
+          </div>
+        </div>
+      </div>
+    </template>
     <span slot="footer" class="dialog-footer2">
+      <span class="dialog-footer2-left" v-if="resultInfoByVerify">提示: AI 也可能会犯错,请核查重要信息</span>
       <el-button size="small" :disabled="loading" @click="close">放弃导入</el-button>
       <el-button type="primary" :loading="loading" size="small" @click="handleImportUpdate">确认导入</el-button>
     </span>
@@ -84,7 +101,7 @@
   </div>
 </template>
 <script>
-import { downloadTemplateBkdMb, importSampleOrManualOrder } from "@/api/billManage/noBillingFee";
+import { downloadTemplateBkdMb, importSampleOrManualOrder, verifyImportAddressApi } from "@/api/billManage/noBillingFee";
 
 export default {
   name: "importSamplesOrders",
@@ -107,6 +124,7 @@ export default {
       fileList: [],
       fileBuff: null, // 文件流
       resultInfo: null,
+      resultInfoByVerify: null, //
       repeatObj:{
         title: '导入提示',
         width: '30%',
@@ -123,6 +141,7 @@ export default {
         this.fileList = [];
         this.fileBuff = null;
         this.resultInfo = null;
+        this.resultInfoByVerify = null;
       }
     }
   },
@@ -153,6 +172,17 @@ export default {
     handleImportSuccess(file){
       this.fileList = [file];
       this.fileBuff = file.raw;
+      // 导入完成以后调用地址校验
+      const formData = new FormData();
+      formData.append("file", this.fileBuff);
+      formData.append("importDataType", this.formData.importDataType);
+      this.loading = true;
+      verifyImportAddressApi(formData).then(res=>{
+        this.loading = false;
+        if(res.data.errorDTOList && res.data.errorDTOList.length > 0){
+          this.resultInfoByVerify = res.data;
+        }
+      })
     },
     // 关闭售后导入重复处理弹窗
     handleCloseRepeat(){
@@ -173,6 +203,7 @@ export default {
           } // 内容重复
           this.loading1 = true;
           importSampleOrManualOrder(this.repeatObj.formData).then(res=>{
+            this.resultInfoByVerify = null;
             this.resultInfo = res.data;
             this.$message.success("上传成功");
             this.loading1 = false;
@@ -199,6 +230,7 @@ export default {
       this.repeatObj.formData = formData;
       this.loading = true;
       importSampleOrManualOrder(this.repeatObj.formData).then(res=>{
+        this.resultInfoByVerify = null;
         this.loading = false;
         if(res.data.errorDTOList && res.data.errorDTOList.length > 0){
           this.resultInfo = res.data;
@@ -256,5 +288,9 @@ export default {
 }
 .fail-info {
   color: #f56c6c;
+}
+.dialog-footer2-left{
+  float: left;
+  color: #F59A24;
 }
 </style>
