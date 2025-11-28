@@ -162,7 +162,7 @@
         </template>
       </el-table-column>
       <el-table-column
-        prop="Img1688Url"
+        prop="img1688Url"
         label="1688图"
         align="center"
         width="120"
@@ -177,8 +177,8 @@
           >
             <div class="popover-image-container">
               <img
-                v-if="scope.row.Img1688Url"
-                :src="scope.row.Img1688Url"
+                v-if="scope.row.img1688Url"
+                :src="scope.row.img1688Url"
                 referrerpolicy="no-referrer"
                 alt="放大预览"
                 style="width: 130px; height: 130px; border-radius: 4px"
@@ -186,9 +186,9 @@
             </div>
             <div slot="reference">
               <el-image
-                v-if="scope.row.Img1688Url"
-                :src="scope.row.Img1688Url"
-                :preview-src-list="[scope.row.Img1688Url]"
+                v-if="scope.row.img1688Url"
+                :src="scope.row.img1688Url"
+                :preview-src-list="[scope.row.img1688Url]"
                 fit="cover"
                 alt=""
                 referrer-policy="no-referrer"
@@ -286,7 +286,7 @@
     <!-- 物流轨迹弹窗 -->
     <LogisticsTrackDialog 
       :show.sync="logisticsTrackDialogData.show"
-      :logisticsBillNo=logisticsTrackDialogData.logisticsBillNo>
+      :logisticsId=logisticsTrackDialogData.logisticsId>
     </LogisticsTrackDialog>
   </div>
 </template>
@@ -329,7 +329,7 @@ export default {
       },
       logisticsTrackDialogData: {
         show: false,
-        logisticsBillNo: "",
+        logisticsId: "",
       }
     };
   },
@@ -386,7 +386,7 @@ export default {
     // 1688运单哈点击查看对应物流轨迹
     showLogisticsTrack(data) {
       this.logisticsTrackDialogData.show = true;
-      this.logisticsTrackDialogData.logisticsBillNo = data.logisticsBillNo;
+      this.logisticsTrackDialogData.logisticsId = data.logisticsId;
     },
     // 算合计
     getSummaries(param) {

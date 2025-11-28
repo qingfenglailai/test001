@@ -28,8 +28,13 @@
         </div>
       </div>
       <!-- 物流轨迹时间线 -->
-      <div class="timeline" :loading="loading">
-        <el-steps direction="vertical" space="80px" :active="1">
+      <div class="timeline" v-loading="loading">
+        <!-- 无数据提示 -->
+        <div v-if="!loading && (!logisticsTrackData.logisticsStepDTOS || logisticsTrackData.logisticsStepDTOS.length === 0)" 
+            style="text-align: center;  color: #999;">
+          暂无物流信息
+        </div>
+        <el-steps v-else direction="vertical" space="80px" :active="1">
           <el-step
             v-for="(step, index) in logisticsTrackData.logisticsStepDTOS"
             :key="index"
@@ -41,6 +46,7 @@
           </template>
         </el-step>
         </el-steps>
+        
       </div>
       <!--  -->
       <div slot="footer">
@@ -69,7 +75,7 @@ export default {
       type: String,
       default: "600px"
     },
-    logisticsBillNo: {
+    logisticsId: {
       type: [String, Number],
       default: ""
     }
@@ -78,28 +84,7 @@ export default {
     return {
       loading: false,
       knowLoading: false,
-      logisticsTrackData: {
-        // logisticsBillNo: 'SF1234567890',
-        // logisticsCompanyName: '顺丰11速运',
-        // logisticsStepDTOS: [
-        //   {
-        //     acceptTime: "2023-08-19 00:00:00",
-        //     remark: "已签收，签收人：本人"
-        //   },
-        //   {
-        //     acceptTime: "2023-08-16 00:00:00",
-        //     remark: "配送中"
-        //   },
-        //   {
-        //     acceptTime: "2023-08-14 00:00:00",
-        //     remark: "到达深证华北集散中心"
-        //   },
-        //   {
-        //     acceptTime: "2023-08-14 00:00:00",
-        //     remark: "发货"
-        //   },
-        // ]
-      }
+      logisticsTrackData: {},
         
     };
   },
@@ -119,20 +104,22 @@ watch: {
     // 获取物流轨迹数据
     getLogisticsTrackData() {
       const params = {
-        logisticsBillNo: this.logisticsBillNo
+        logisticsId: this.logisticsId
       };
       this.loading = true;
       logisticsTraceDetailApi(params).then(res => {
         this.logisticsTrackData = res.data;
-        this.loading = true;
+      }).finally(() => {
+        this.loading = false;
       });
     },
     handleKnow() {
       // this.$emit("konw");
-      this.$emit("update:show", false);
+      this.handleClose();
     },
     handleClose() {
       this.$emit("update:show", false);
+      this.logisticsTrackData = {};
     },
   }
 };

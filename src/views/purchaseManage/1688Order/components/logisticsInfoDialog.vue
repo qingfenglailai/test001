@@ -39,7 +39,7 @@
           <template slot-scope="scope">
             <div v-if="scope.row.type == '2'">
               <el-select
-                v-model="scope.row.logisticsCompanyNo"
+                v-model="scope.row.logisticsCompanyId"
                 placeholder="请选择"
                 style="width: 100%"
                 filterable
@@ -48,9 +48,9 @@
               >
                 <el-option
                   v-for="item in logisticsCompanyList"
-                  :key="item.logisticsCompanyNo"
+                  :key="item.logisticsCompanyId"
                   :label="item.logisticsCompanyName"
-                  :value="item.logisticsCompanyNo"
+                  :value="item.logisticsCompanyId"
                 />
               </el-select>
             </div>
@@ -147,7 +147,7 @@
     <!-- 物流轨迹跟踪 -->
     <LogisticsTrackDialog 
     :show.sync="logisticsTrackDialogData.show"
-    :logisticsBillNo=logisticsTrackDialogData.logisticsBillNo>
+    :logisticsId=logisticsTrackDialogData.logisticsId>
     </LogisticsTrackDialog>
   </div>
 </template>
@@ -156,7 +156,8 @@
 // 接口
 import {
   getLogisticsTraceInfosApi,
-  updateLogisticsTraceInfosApi
+  updateLogisticsTraceInfosApi,
+  logisticsTraceApi,
 } from "@/api/purchaseManage/1688Order";
 // 组件
 import LogisticsTrackDialog from "./logisticsTrackDialog.vue";
@@ -199,7 +200,8 @@ export default {
       trackLoading: false,
       logisticsTableData: [],
       logisticsTrackDialogData: {
-        show: false
+        show: false,
+        logisticsId: "",
       } // 物流跟踪弹窗数据
     };
   },
@@ -224,7 +226,7 @@ export default {
     addLogistics() {
       const newRow = {
         // id: 'new_' + Date.now(), // 临时ID
-        logisticsCompanyNo: "",
+        logisticsCompanyId: "",
         logisticsCompanyName: "",
         logisticsBillNo: "",
         goodNames: "",
@@ -235,15 +237,15 @@ export default {
     },
     // 跟踪物流
     trackLogistics() {
-      // this.trackLoading = true;
-      // const params = {
-      //     orderNo: this.orderNo,
-      // };
-      // logisticsTraceApi(params).then(res => {
-      //     this.$message.success('跟踪物流成功!');
-      // }).finally(() => {
-      //     this.trackLoading = false;
-      // });
+      this.trackLoading = true;
+      const params = {
+          orderNo: this.orderNo,
+      };
+      logisticsTraceApi(params).then(res => {
+          this.$message.success('跟踪物流成功!');
+      }).finally(() => {
+          this.trackLoading = false;
+      });
     },
     // 删除手动添加的物流信息
     handleDelete(index) {
@@ -272,7 +274,7 @@ export default {
       const updatedData = this.logisticsTableData.map(item => {
         if (item.type === "2") {
           const selectedCompany = this.logisticsCompanyList.find(
-            company => company.logisticsCompanyNo === item.logisticsCompanyNo
+            company => company.logisticsCompanyId === item.logisticsCompanyId
           );
           return {
             ...item,
@@ -287,7 +289,6 @@ export default {
         order1688LogisticsItemCommandList: updatedData,
         orderNo: this.orderNo
       };
-      console.log(params, "我来看看更新数据");
       this.sureLoading = true;
       updateLogisticsTraceInfosApi(params).then(res => {
           this.$message.success('物流信息更新成功');
@@ -299,14 +300,13 @@ export default {
     // 查看跟踪轨迹
     viewLogisticsTrajectory(data) {
       this.logisticsTrackDialogData.show = true;
-      this.logisticsTrackDialogData.logisticsBillNo = data.logisticsBillNo;
+      this.logisticsTrackDialogData.logisticsId = data.id;
     }
   },
   watch: {
     show(val) {
       if (val) {
         this.getLogisticsTraceInfos();
-        console.log(this.logisticsTableData, "原有table数据");
       }
     }
   }

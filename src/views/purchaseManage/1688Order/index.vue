@@ -593,11 +593,14 @@ export default {
   mounted() {
     this.getMerchantList();
     this.getPurchaseList();
-    this.getWarehouseList();
-    this.getLogisticsCompanyList();
+    // this.getWarehouseList();
     this.getDictData();
     this.handleQuery();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
+    setTimeout(() => {
+      this.getLogisticsCompanyList();
+    },100);
+    
   },
   methods: {
     getList() {
@@ -607,7 +610,6 @@ export default {
           delete params[key];
         }
       }
-      console.log(this.queryParams, "1688订单查询条件");
       this.loading = true;
       order1688PageApi(params).then(res => {
           this.loading = false;
@@ -810,7 +812,7 @@ export default {
     getLogisticsCompanyList() {
       logisticsCompanyApi().then(res=>{
         this.logisticsCompanyList = res.data;
-      })
+      });
     }
   }
 };

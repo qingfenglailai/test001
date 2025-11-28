@@ -46,10 +46,11 @@ export function logisticsCompanyApi() {
 }
 
 // 跟踪物流
-export function logisticsTraceApi() {
+export function logisticsTraceApi(query) {
     return request({
         url: "/admin/order/1688/trace/logistics",
         method: "get",
+        params: query
     });
 }
 
