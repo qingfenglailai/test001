@@ -1859,10 +1859,7 @@ export default {
                  const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === item.quantity);
                  const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(item.tax) + Number(item.shippingFee);
                  item.totalFee = totalFinallNum.myToFixed(2);
-                 let t1 = setTimeout(()=>{
-                   clearTimeout(t1);
-                   _this.$set(item, 'totalFeeFlag', 'true')
-                 },200)
+                 _this.$set(item, 'totalFeeFlag', 'true')
                })
              }
           })
@@ -2260,8 +2257,8 @@ export default {
       if(!isDetail && !isInpt){
         await this.getProfitByCountryCode();
       }
-     // 总费 运费开始loading
-      this.setTableLoading('shipFee','totalFee','loading')
+     // // 总费 运费开始loading
+      !isDetail && this.setTableLoading('shipFee','totalFee','loading')
 
       // 批量试算运费：根据国家+较大重量（实重和抛重进行比较）算出运费模板维护内所有渠道的运费
       getCalcAllByCountry({
@@ -2276,8 +2273,8 @@ export default {
         })
         .catch(err => {
           this.costListByCountryWeight = null;
-          // 重置运费 总费的load效果
-          this.setTableLoading('shipFee','totalFee','err')
+          // // 重置运费 总费的load效果
+          // this.setTableLoading('shipFee','totalFee','err')
         });
       !isDetail && this.creatTableRows(val);
     },
@@ -2331,7 +2328,8 @@ export default {
         }
 
         //总费 运费loading
-        this.setTableLoading('shipFee', 'totalFee', 'loading');
+        // this.setTableLoading('shipFee', 'totalFee', 'loading');
+        this.$set(row, 'shippingFeeFlg', 'true');
         let params = {
           countryCode: row.countryCode, // 国家
           currency: this.formData.currency, // 币种
@@ -2682,9 +2680,12 @@ export default {
         }
         //批量获取运费表格对应数量的预估运费和汇率
         // 运费和总费loading
-        this.setTableLoading('shipFee','totalFee','loading');
+        type && this.setTableLoading('shipFee','totalFee','loading');
         getCalcWithCountryQty(params).then(res=> {
           const result = res.data;
+          // 返回结果与当前国家数组进行比对, 国家有而返回没有的,知道此条数据
+
+
           this.formData.bjyf.forEach(row => {
             const qutObj = result[row.countryCode];
             if (qutObj && Object.getOwnPropertyNames(qutObj).length > 0) {
@@ -2700,6 +2701,12 @@ export default {
                 const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + (this.formData.location !== 'CN' ? Number(this.formData.operateCost || 0) : 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
                 batch.totalFee = totalFinallNum.myToFixed(2);
                 this.$set(batch, 'totalFeeFlag', 'true');
+              })
+            }
+            if(!qutObj){
+              row.batches.forEach(batch => {
+                this.$set(batch, 'shippingFeeFlg', '');
+                this.$set(batch, 'totalFeeFlag', '');
               })
             }
           })
@@ -2754,7 +2761,7 @@ export default {
           })
         }).catch(err=>{
           // 运费和总费接口失败
-          this.setTableLoading('shipFee','totalFee','err')
+          // this.setTableLoading('shipFee','totalFee','err')
         })
         }
     },
@@ -2843,14 +2850,14 @@ export default {
         console.log('申报价格更新失败: 缺少必填项:',`currency: ${this.formData.currency}, cusCode:${this.formData.cusCode}, packageWeight: ${this.formData.packageWeight}, quantitys:${this.formData.quantitys}, countryCode: ${this.formData.countryCode}`);
         return ;
       }
-      // 总费loading
-      let _this = this;
-      for(let i = 0; i< this.formData.bjyf.length; i++){
-        let obj = this.formData.bjyf[i];
-        obj.batches.forEach(batch=>{
-          this.$set(batch, 'totalFeeFlag', 'loading');
-        })
-      }
+      // // 总费loading
+      // let _this = this;
+      // for(let i = 0; i< this.formData.bjyf.length; i++){
+      //   let obj = this.formData.bjyf[i];
+      //   obj.batches.forEach(batch=>{
+      //     this.$set(batch, 'totalFeeFlag', 'loading');
+      //   })
+      // }
 
       let params = {
         "countryCodes": this.formData.countryCode,
@@ -2887,10 +2894,7 @@ export default {
                          const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
                          const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
                         batch.totalFee = totalFinallNum.myToFixed(2);
-                        let t1 = setTimeout(()=>{
-                          clearTimeout(t1);
-                          _this.$set(batch, 'totalFeeFlag', 'true');
-                        }, 200)
+                        this.$set(batch, 'totalFeeFlag', 'true');
                       }
 
 
@@ -2904,12 +2908,12 @@ export default {
         }
       }).catch(err=>{
         // 总费接口调用失败
-        for(let i = 0; i< this.formData.bjyf.length; i++){
-          let obj = this.formData.bjyf[i];
-          obj.batches.forEach(batch=>{
-            this.$set(batch, 'totalFeeFlag', 'err');
-          })
-        }
+        // for(let i = 0; i< this.formData.bjyf.length; i++){
+        //   let obj = this.formData.bjyf[i];
+        //   obj.batches.forEach(batch=>{
+        //     this.$set(batch, 'totalFeeFlag', 'err');
+        //   })
+        // }
       })
     },
     // 运费表格行计算费用
@@ -3069,10 +3073,10 @@ export default {
        if(this.formData.bjyf.length === 0)return;
        this.formData.bjyf.forEach(item=>{
           item.batches.forEach(item2=>{
-            if(shipFee){
+            if(shipFee && item.shippingChannel){
               this.$set(item2, 'shippingFeeFlg', type);
             }
-            if(totalFee){
+            if(totalFee && item.shippingChannel){
               this.$set(item2, 'totalFeeFlag', type);
             }
           })
