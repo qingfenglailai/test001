@@ -157,6 +157,7 @@
             type="primary"
             target="_blank"
             @click="showLogisticsTrack(scope.row)"
+            v-hasPermi="['purchase:1688Order:looktrack']"
             >{{ scope.row.logisticsBillNo }}</el-link
           >
         </template>

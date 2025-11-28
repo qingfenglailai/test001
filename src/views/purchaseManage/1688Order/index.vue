@@ -278,7 +278,7 @@
               >{{ scope.row.orderNo }}</el-link
             >
           </div>
-          <el-button type="text" size="small" @click="toOrdrDetail(scope.row)"
+          <el-button type="text" size="small" @click="toOrdrDetail(scope.row)" 	v-hasPermi="['purchase:1688Order:detail']"
             >详情</el-button
           >
         </template>
@@ -321,6 +321,7 @@
           <el-link
             @click="toPurchase1688Order(scope.row.purchase1688OrderCode)"
             style="color: #409eff"
+            v-hasPermi="['purchase:1688Order:associatedPurNo']"
             >{{ scope.row.purchase1688OrderCode }}</el-link
           >
         </template>
@@ -349,6 +350,7 @@
             type="text"
             size="mini"
             @click="showLogistics(scope.row)"
+            v-hasPermi="['purchase:1688Order:morelogisticsInfo']"
             >更多</el-button
           >
         </template>

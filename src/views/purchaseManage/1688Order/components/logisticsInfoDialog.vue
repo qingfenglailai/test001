@@ -8,7 +8,7 @@
       :width="width"
     >
       <div style="margin-bottom: 10px">
-        <el-button type="primary" size="mini" plain @click="addLogistics"
+        <el-button type="primary" size="mini" plain @click="addLogistics"  v-hasPermi="['purchase:1688Order:addupdate1688Logistics']"
           >添加物流信息</el-button
         >
         <el-button
@@ -18,6 +18,7 @@
           @click="trackLogistics"
           :loading="trackLoading"
           :disabled="trackLoading"
+          v-hasPermi="['purchase:1688Order:trackLogistics']"
           >跟踪物流</el-button
         >
       </div>
@@ -81,6 +82,7 @@
                   v-show="scope.row.logisticsBillNo"
                   @click="viewLogisticsTrajectory(scope.row)"
                   style="position: absolute; top: 45px;left: calc(50% - 30px);"
+                  v-hasPermi="['purchase:1688Order:looktrack']"
                   >查看跟踪</el-button
                 >
               </div>
@@ -125,6 +127,7 @@
               type="text"
               size="mini"
               @click="handleDelete(scope.$index)"
+              v-hasPermi="['purchase:1688Order:addupdate1688Logistics']"
               >删除</el-button
             >
           </template>
@@ -140,6 +143,7 @@
           :loading="sureLoading"
           :disabled="sureLoading"
           @click="handleSure"
+          v-hasPermi="['purchase:1688Order:addupdate1688Logistics']"
           >确认</el-button
         >
       </div>
