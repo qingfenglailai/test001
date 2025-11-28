@@ -1010,6 +1010,7 @@ export default {
     };
   },
   mounted() {
+    this.handleChangeLR();
     // 获取地址栏参数 // status financeMen performanceDateFrom performanceDateTo
     const urlParams = this.$route.query;
     if(Object.getOwnPropertyNames(urlParams).length >0){
