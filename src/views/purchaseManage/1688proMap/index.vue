@@ -57,7 +57,6 @@
           collapse-tags
           multiple
           filterable
-          allow-create
           size="small"
           style="width: 180px"
           @change="handleQuery"
