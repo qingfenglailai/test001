@@ -251,7 +251,7 @@
             </el-col>
           </div>
           <div class="flex-wrap">
-            <el-col :span="9">
+            <el-col :span="8">
               <el-form-item label="国家" prop="country">
                 <el-select
                   v-model="formData.bkdOrderDetailCommand.country"
@@ -262,6 +262,7 @@
                   clearable
                   collapse-tags
                   filterable
+                  @change="handleChangeCountry"
                 >
                   <el-option
                     v-for="item in bindCountryList"
@@ -278,7 +279,7 @@
                 </el-select>
               </el-form-item>
             </el-col>
-            <el-col :span="5">
+            <el-col :span="6">
               <el-form-item label="省份" label-width="40px" prop="province">
                 <el-input
                   v-model.trim="formData.bkdOrderDetailCommand.province"
@@ -287,12 +288,13 @@
                   placeholder="请输入"
                   clearable
                   @blur="checkVerifyAddress('province')"
-                  @clear="checkClearAddress('province')"
+
                   class="molg-box"
                   :class="{'molg-box-active': visibelFlgs.provinceVisible !== 'null'}"
                 >
                   <template #append v-if="visibelFlgs.provinceVisible !== 'null'">
-                    <i class="el-icon-success icons1" v-if="visibelFlgs.provinceVisible"></i>
+                    <i class="el-icon-loading iconsloading" v-if="visibelFlgs.provinceVisible === 'loading'"></i>
+                    <i class="el-icon-success icons1" v-if="visibelFlgs.provinceVisible && visibelFlgs.provinceVisible !== 'loading'"></i>
                     <el-popover
                       v-if="!visibelFlgs.provinceVisible"
                       placement="top-start"
@@ -307,7 +309,7 @@
                 </el-input>
               </el-form-item>
             </el-col>
-            <el-col :span="5">
+            <el-col :span="6">
               <el-form-item label="城市" label-width="40px" prop="city">
                 <el-input
                   v-model.trim="formData.bkdOrderDetailCommand.city"
@@ -316,12 +318,13 @@
                   placeholder="请输入"
                   clearable
                   @blur="checkVerifyAddress('city')"
-                  @clear="checkClearAddress('city')"
+
                   class="molg-box"
                   :class="{'molg-box-active': visibelFlgs.cityVisible !== 'null'}"
                 >
                   <template #append v-if="visibelFlgs.cityVisible !== 'null'">
-                    <i class="el-icon-success icons1" v-if="visibelFlgs.cityVisible"></i>
+                    <i class="el-icon-loading iconsloading" v-if="visibelFlgs.cityVisible === 'loading'"></i>
+                    <i class="el-icon-success icons1" v-if="visibelFlgs.cityVisible && visibelFlgs.cityVisible !== 'loading'"></i>
                     <el-popover
                       v-if="!visibelFlgs.cityVisible"
                       placement="top-start"
@@ -336,7 +339,7 @@
                 </el-input>
               </el-form-item>
             </el-col>
-            <el-col :span="5">
+            <el-col :span="6">
               <el-form-item label="区县" label-width="40px" prop="district">
                 <el-input
                   v-model.trim="formData.bkdOrderDetailCommand.district"
@@ -345,12 +348,13 @@
                   placeholder="请输入"
                   clearable
                   @blur="checkVerifyAddress('district')"
-                  @clear="checkClearAddress('district')"
+
                   class="molg-box"
                   :class="{'molg-box-active': visibelFlgs.districtVisible !== 'null'}"
                 >
                   <template #append v-if="visibelFlgs.districtVisible !== 'null'">
-                    <i class="el-icon-success icons1" v-if="visibelFlgs.districtVisible"></i>
+                    <i class="el-icon-loading iconsloading" v-if="visibelFlgs.districtVisible === 'loading'"></i>
+                    <i class="el-icon-success icons1" v-if="visibelFlgs.districtVisible && visibelFlgs.districtVisible !== 'loading'"></i>
                     <el-popover
                       v-if="!visibelFlgs.districtVisible"
                       placement="top-start"
@@ -366,27 +370,32 @@
               </el-form-item>
             </el-col>
           </div>
-          <el-form-item label="地址" prop="adress">
+          <el-form-item label="地址" prop="address">
             <el-input
-              v-model.trim="formData.bkdOrderDetailCommand.adress"
+              v-model.trim="formData.bkdOrderDetailCommand.address"
               placeholder="请输入"
               type="textarea"
               :readonly="isDetail"
               :rows="3"
               clearable
-              @blur="checkVerifyAddress('adress')"
+              @blur="checkVerifyAddress('address')"
             >
             </el-input>
           </el-form-item>
-          <div class="molg-box molg-box-2s" v-if="visibelFlgs.adressVisible !== 'null'">
-            <div class="molg-box-success" v-if="visibelFlgs.adressVisible">
+          <!-- AI 提示-->
+          <div class="warnbox-1" v-if="isShowWarning">提示: AI也可能会犯错。请核查重要信息</div>
+          <div class="molg-box molg-box-2s" v-if="visibelFlgs.addressVisible !== 'null'">
+            <div class="molg-box-success" v-if="visibelFlgs.addressVisible === 'loading'">
+              <i class="el-icon-loading iconsloading"></i> AI地址验证中...
+            </div>
+            <div class="molg-box-success" v-if="visibelFlgs.addressVisible && visibelFlgs.addressVisible !== 'loading'">
               <i class="el-icon-success icons"></i> AI地址验证通过
             </div>
-            <div class="molg-box-err" v-if="!visibelFlgs.adressVisible">
+            <div class="molg-box-err" v-if="visibelFlgs.addressVisible === false">
               <i class="el-icon-warning icons"></i>
               <div class="molgbox-err-right">
                 <ul class="width100 molgboxerr-right-ul">
-                  <li class="width100" v-for="(item, index) in visibelFlgs.adressErrList" :key="index">{{ item }}</li>
+                  <li class="width100" v-for="(item, index) in visibelFlgs.addressErrList" :key="index">{{ item }}</li>
                 </ul>
               </div>
             </div>
@@ -648,11 +657,11 @@ export default {
         provinceVisible: 'null', // 省
         cityVisible: 'null', // 市
         districtVisible: 'null', // 区
-        adressVisible: 'null', // 详细地址
+        addressVisible: 'null', // 详细地址
         provinceErrList: [],
         cityErrList: [],
         districtErrList: [],
-        adressErrList: [],
+        addressErrList: [],
       },
       formLoad: false,
       formData: {
@@ -679,7 +688,7 @@ export default {
           }
         ],
         bkdOrderDetailCommand: {
-          adress: "",
+          address: "",
           city: "",
           country: "",
           district: "",
@@ -782,19 +791,44 @@ export default {
           } else {
             this.reset();
           }
+          this.checkClearAddress('isAll');
         }
       },
       deep: true,
       immediate: true
     },
-    "formData.bkdOrderDetailCommand.adress":{
+    "formData.bkdOrderDetailCommand.address":{
       handler(newInfo, oldIndex){
         if(!newInfo){
-          this.checkClearAddress('adress');
+          this.checkClearAddress('address');
         }
       },
       deep: true,
-    }
+    },
+    "formData.bkdOrderDetailCommand.province":{
+      handler(newInfo, oldIndex){
+        if(!newInfo){
+          this.checkClearAddress('province');
+        }
+      },
+      deep: true,
+    },
+    "formData.bkdOrderDetailCommand.city":{
+      handler(newInfo, oldIndex){
+        if(!newInfo){
+          this.checkClearAddress('city');
+        }
+      },
+      deep: true,
+    },
+    "formData.bkdOrderDetailCommand.district":{
+      handler(newInfo, oldIndex){
+        if(!newInfo){
+          this.checkClearAddress('district');
+        }
+      },
+      deep: true,
+    },
   },
   computed: {
     isDetail() {
@@ -804,6 +838,17 @@ export default {
       }
       return flag;
     },
+    // 是否展示AI提示
+    isShowWarning(){
+      let isflg = false;
+      if(this.visibelFlgs.provinceVisible !== 'null' || this.visibelFlgs.cityVisible !== 'null' || this.visibelFlgs.districtVisible !== 'null' || this.visibelFlgs.addressVisible !== 'null'){
+        isflg = true;
+      }
+      if(this.visibelFlgs.provinceVisible === 'null' && this.visibelFlgs.cityVisible === 'null' && this.visibelFlgs.districtVisible === 'null' && this.visibelFlgs.addressVisible === 'null'){
+        isflg = false;
+      }
+      return isflg;
+    }
   },
   created() {
     this.listDistinctCode();
@@ -837,7 +882,7 @@ export default {
             }
           ],
           bkdOrderDetailCommand: {
-            adress: "",
+            address: "",
             city: "",
             country: "",
             district: "",
@@ -859,7 +904,7 @@ export default {
         this.formLoad = false;
         if (!res.data.bkdOrderDetailCommand) {
           res.data.bkdOrderDetailCommand = {
-            adress: "",
+            address: "",
             city: "",
             country: "",
             district: "",
@@ -1126,23 +1171,57 @@ export default {
       let params = {
         "country": `${countryObj.countryNameCN}`,
       };
-      if(keys === 'adress'){
+      if(keys === 'address'){
         params.hasAddress = true;
+        // 省市区有值时 需要放入
+        if(this.formData.bkdOrderDetailCommand.province){
+          params.province = this.formData.bkdOrderDetailCommand.province;
+        }
+        if(this.formData.bkdOrderDetailCommand.city){
+          params.city = this.formData.bkdOrderDetailCommand.city;
+        }
+        if(this.formData.bkdOrderDetailCommand.district){
+          params.district = this.formData.bkdOrderDetailCommand.district;
+        }
       }else {
         delete params.hasAddress;
       }
       params[keys] = this.formData.bkdOrderDetailCommand[keys];
+      params[keys] && (this.visibelFlgs[`${keys}Visible`] = 'loading');
       params[keys] && verifyAddressApi(params).then(res=>{
         this.visibelFlgs[`${keys}ErrList`] = res.data.data;
         this.visibelFlgs[`${keys}Visible`] = res.data.pass;
+      }).catch(err=>{
+        this.visibelFlgs[`${keys}Visible`] = false;
       })
     },
     // 省份 城市 地址清空
     checkClearAddress(keys){
+      if(keys === 'isAll'){
+        Object.assign(this.visibelFlgs,{
+          provinceVisible: 'null', // 省
+          cityVisible: 'null', // 市
+          districtVisible: 'null', // 区
+          addressVisible: 'null', // 详细地址
+          provinceErrList: [],
+          cityErrList: [],
+          districtErrList: [],
+          addressErrList: [],
+        })
+        return
+      }
       this.visibelFlgs[`${keys}Visible`] = 'null';
       this.visibelFlgs[`${keys}ErrList`] = [];
-    }
-
+    },
+    // 国家change 检查下属的省市区和地址, 有值的需要开启校验
+    handleChangeCountry(val){
+      if(val){
+        this.checkVerifyAddress('province');
+        this.checkVerifyAddress('city');
+        this.checkVerifyAddress('district');
+        this.checkVerifyAddress('address');
+      }
+    },
   },
 };
 </script>
@@ -1197,7 +1276,12 @@ export default {
     border-right: none !important;
   }
 }
+.iconsloading{
+  color: #409EFF;
+  margin-right: 5px;
+}
 .molg-box{
+  vertical-align: baseline !important;
   .molg-box-p{
     margin: 0 0 8px;
   }
@@ -1240,6 +1324,12 @@ export default {
   }
 }
 .molg-box-2s{
+  box-sizing: border-box;
+  padding-left: 100px;
+}
+.warnbox-1{
+  font-size: 12px;
+  color: #E6A23C;
   box-sizing: border-box;
   padding-left: 100px;
 }
