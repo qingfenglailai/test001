@@ -1221,6 +1221,7 @@ export default {
     }
   },
   mounted() {
+    this.handleChangeLR();
     this.handleCureChange();
     this.getDictOptionData();
     this.getList();
@@ -1266,6 +1267,9 @@ export default {
   .registbox-6 {
     position: relative;
     width: 308px;
+    ::v-deep .el-calendar__header{
+      padding: 12px 5px;
+    }
     ::v-deep .el-calendar__title {
       font-size: 14px !important;
     }
