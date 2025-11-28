@@ -590,17 +590,26 @@ export default {
       exportLoading: false
     };
   },
-  mounted() {
-    this.getMerchantList();
-    this.getPurchaseList();
-    // this.getWarehouseList();
-    this.getDictData();
-    this.handleQuery();
+  // mounted() {
+  //   this.getMerchantList();
+  //   this.getPurchaseList();
+  //   this.getDictData();
+  //   this.handleQuery();
+  //   this.cloneQueryParams = this._.cloneDeep(this.queryParams);
+  //   setTimeout(() => {
+  //     this.getLogisticsCompanyList();
+  //   },100);
+  // },
+
+  async mounted() {
+    await Promise.allSettled([
+      this.getMerchantList(),
+      this.getPurchaseList(),
+      this.getDictData(),
+      this.handleQuery()
+    ]);
+    this.getLogisticsCompanyList();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
-    setTimeout(() => {
-      this.getLogisticsCompanyList();
-    },100);
-    
   },
   methods: {
     getList() {
