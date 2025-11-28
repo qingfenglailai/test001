@@ -990,15 +990,23 @@
                       </el-table-column>
                       <el-table-column
                         prop="shippingTimeliness"
-                        label="时效"
-                        width="120"
+                        width="90"
                         align="center"
                       >
+                        <template #header>
+                          <p class="pd0-mg0">时效</p>
+                          <p class="pd0-mg0">workDays</p>
+                        </template>
+                        <template slot-scope="scope">
+                          <span
+                          v-if="scope.row.shippingTimeliness"
+                          >{{ scope.row.shippingTimeliness.split(' ')[0] }}</span>
+                        </template>
                       </el-table-column>
 
-                      <template v-for="(batch, batchIdx) in formData.quantitys">
+                      <template v-for="(batch, batchIdx) in formData.quantitys" >
                         <el-table-column
-                          :key="batch"
+                          :key="batchIdx"
                           align="center"
                           :label="`${batch}${getDictLabel(
                         formData.quantityUnit,
@@ -1069,8 +1077,9 @@
                                     class="tabcellbox"
                                     :inputValue="scope.row.batches[batchIdx].shippingFee + ''"
                                     @hdBlur="handleTbRowsBlur($event, scope.row, batchIdx, 'shippingFee')"
+                                   @addDefault="hidenShipFeeCon(scope.row.batches[batchIdx])"
                                   ></editableCell>
-                                  <span v-if="!isDisabled">
+                                  <span v-if="!isDisabled && !scope.row.batches[batchIdx].isEditing">
                                      <el-popover
                                        width="400"
                                        v-if="scope.row.batches[batchIdx] && scope.row.batches[batchIdx].hasDiff"
@@ -1089,6 +1098,12 @@
                                        <i title="同重量,不同运费" class="el-icon-warning iconsdiff" slot="reference"></i>
                                       </el-popover>
                                   </span>
+                                <span
+                                  v-if="scope.row.batches[batchIdx].shippingFeeFlg && !scope.row.batches[batchIdx].isEditing"
+                                  >
+                                  <span class="loadicon" v-if="scope.row.batches[batchIdx].shippingFeeFlg === 'loading'"><i class="el-icon-loading"></i></span>
+                                  <span class="suceicon" v-if="scope.row.batches[batchIdx].shippingFeeFlg === 'true'"><i class="el-icon-success"></i></span>
+                                </span>
                               </div>
                             </template>
                           </el-table-column>
@@ -1098,7 +1113,18 @@
                             label="总费用"
                             width="100"
                             align="center"
-                          />
+                          >
+                            <template slot-scope="scope">
+                              <span>{{ scope.row.batches[batchIdx].totalFee + '' }}</span>
+                              <span
+                                v-if="scope.row.batches[batchIdx].totalFeeFlag"
+                                >
+                                <span class="loadicon" v-if="scope.row.batches[batchIdx].totalFeeFlag === 'loading'"><i class="el-icon-loading"></i></span>
+                                <span class="suceicon" v-if="scope.row.batches[batchIdx].totalFeeFlag === 'true'"><i class="el-icon-success"></i></span>
+                                <span class="erricon" v-if="scope.row.batches[batchIdx].totalFeeFlag === 'err'"><i class="el-icon-error"></i></span>
+                              </span>
+                            </template>
+                          </el-table-column>
                         </el-table-column>
                       </template>
 <!-- :fixed="formData.quantitys.length > 1 ? 'right' : false"-->
@@ -1759,12 +1785,16 @@ export default {
     // 同重量不同运费 单行 运费一致
     handleSetShipfeeYb(item, parantItem){
       parantItem.shippingFee = item.shippingFee;
+      // 总费loading
+      this.$set(parantItem, 'totalFeeFlag', 'loading');
       this.simulateDocumentClick();
       // 重算总费用 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费
       const itemProductFeesObj = this.formData.productFees.find(item => item.qus === parantItem.quantity);
       const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === parantItem.quantity);
       const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(parantItem.tax) + Number(parantItem.shippingFee);
       parantItem.totalFee = totalFinallNum.myToFixed(2);
+      // 总费loading = false
+      this.$set(parantItem, 'totalFeeFlag', 'true');
       // 重算当前批次下 运费利润率
       // 根据公式反推算运费利润率  试算运费 * (1 + 运费利润率 %) / 汇率 = 运费
       let shippingFeeProfitRate = ((((parantItem.shippingFee * parantItem.shippingFeeExchangeRate) / parantItem.shippingFeeOriginal) - 1) * 100).myToFixed(2);
@@ -1815,18 +1845,24 @@ export default {
     // 是否需要税费 change 事件
     handleChangeTaxesraquired(val){
       // val = false, 运费表格中的所有tax 需要改为0
+      let _this = this;
       if(!val){
         if(this.formData.bjyf.length > 0){
           this.formData.bjyf.forEach(items=>{
              if(items.batches && items.batches.length > 0){
                console.log(items.batches);
                items.batches.forEach(item=>{
+                this.$set(item, 'totalFeeFlag', 'loading')
                  item.tax = 0;
                  // 总费用要重新计算
                  const itemProductFeesObj = this.formData.productFees.find(item => item.qus === item.quantity);
                  const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === item.quantity);
                  const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(item.tax) + Number(item.shippingFee);
                  item.totalFee = totalFinallNum.myToFixed(2);
+                 let t1 = setTimeout(()=>{
+                   clearTimeout(t1);
+                   _this.$set(item, 'totalFeeFlag', 'true')
+                 },200)
                })
              }
           })
@@ -2033,6 +2069,7 @@ export default {
           this.calcProductFee()
         })
         .catch(err => {
+          this.loadings = false;
           this.$message.error(err.message);
           this.errorInfo.cgError = err.message;
         });
@@ -2223,6 +2260,8 @@ export default {
       if(!isDetail && !isInpt){
         await this.getProfitByCountryCode();
       }
+     // 总费 运费开始loading
+      this.setTableLoading('shipFee','totalFee','loading')
 
       // 批量试算运费：根据国家+较大重量（实重和抛重进行比较）算出运费模板维护内所有渠道的运费
       getCalcAllByCountry({
@@ -2237,6 +2276,8 @@ export default {
         })
         .catch(err => {
           this.costListByCountryWeight = null;
+          // 重置运费 总费的load效果
+          this.setTableLoading('shipFee','totalFee','err')
         });
       !isDetail && this.creatTableRows(val);
     },
@@ -2271,10 +2312,14 @@ export default {
             // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费
             // 获取当前数量下的产品费， 续件费
             // 操作费 海外仓时候再去添加 否则不添加
+            // 总费loading
+            this.$set(batch, 'totalFeeFlag', 'loading');
             const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
             const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
             const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + (this.formData.location !== 'CN'?Number(this.formData.operateCost || 0):0 ) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
             batch.totalFee = totalFinallNum.myToFixed(2);
+            // 总费loading = false
+            this.$set(batch, 'totalFeeFlag', 'true');
           })
           console.log('当前模板不可达');
           return;
@@ -2284,6 +2329,9 @@ export default {
           this.$message.warning('获取数量预估运费失败.')
           return
         }
+
+        //总费 运费loading
+        this.setTableLoading('shipFee', 'totalFee', 'loading');
         let params = {
           countryCode: row.countryCode, // 国家
           currency: this.formData.currency, // 币种
@@ -2303,6 +2351,8 @@ export default {
             batch.shippingChannel = row.shippingChannel;
             //运费 = 对应数量的商品的运费模板预估运费*（1 + 运费利润率 %）/ 汇率
             batch.shippingFee = (((result[batch.quantity].fee * 1) * (1 + Number(batch.shippingFeeProfitRate || this.formData.shippingFeeProfitRate) / 100)) / (result[batch.quantity].exchangeRate)).myToFixed(2);
+            // 运费loading = false
+            this.$set(batch, 'shippingFeeFlg', 'true');
 
             // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费
             // 获取当前数量下的产品费， 续件费
@@ -2310,7 +2360,8 @@ export default {
             const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
             const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + (this.formData.location !== 'CN'?Number(this.formData.operateCost || 0):0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
             batch.totalFee = totalFinallNum.myToFixed(2);
-
+            // 总费loading = false
+            this.$set(batch, 'totalFeeFlag', 'true');
           })
 
           // 单挑发货方式切换 执行 运费检测
@@ -2324,6 +2375,7 @@ export default {
             shippingChannel: row.shippingChannel,
             qtyShipFees: [],
             weight: this.formData.packageWeight
+            // quotationNo: this.formData.quotationNo || ''
           }
           this.cusOptions.forEach(es1=>{
             if(es1.cusCode === this.formData.cusCode){
@@ -2350,6 +2402,9 @@ export default {
               })
 
 
+        }).catch(err=>{
+          // 接口调用失败
+          this.setTableLoading('shipFee','totalFee','err')
         })
 
       }
@@ -2363,19 +2418,28 @@ export default {
      * @isFlg // 是否重算运费 总费
      * **/
     handleTbRowsBlurByRate(val, parantRow, batchIdx, item, isFlg){
+      //运费 loading
+      this.$set(item, 'shippingFeeFlg', 'loading');
       // 公式: 试算运费 * (1 + 运费利润率 %) / 汇率
       let numsFee = (((item.shippingFeeOriginal * 1) * (1 + Number(val) / 100)) / (item.shippingFeeExchangeRate))
       item.shippingFee = Number.isFinite(numsFee)?numsFee.myToFixed(2):0;
+      //运费 loading = false
+      this.$set(item, 'shippingFeeFlg', 'true');
       item.shippingFeeProfitRate = val;
       if(isFlg){
         return
       }
+      //总费loading
+      this.$set(parantRow.batches[batchIdx], 'totalFeeFlag', 'loading');
+
       // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费
       let batch =  parantRow.batches[batchIdx];
       const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
       const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
       const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
       parantRow.batches[batchIdx].totalFee = totalFinallNum.myToFixed(2);
+      //总费loading = false
+      this.$set(parantRow.batches[batchIdx], 'totalFeeFlag', 'true');
     },
     // 运费表格行 单元格编辑失去焦点触发
     handleTbRowsBlur(val, item, batchIdx, keys){
@@ -2409,7 +2473,7 @@ export default {
           let shippingFeeProfitRate =  Number.isFinite(feeRatenum)?feeRatenum.myToFixed(2):0;
           this.$refs[`sfeeRef${item.countryCode}${item.batches[batchIdx].quantity}`][0].handleEditValue(shippingFeeProfitRate)
           item.batches[batchIdx].shippingFeeProfitRate = shippingFeeProfitRate;
-
+          item.batches[batchIdx].isEditing = false;
         }
 
 
@@ -2453,10 +2517,12 @@ export default {
       this.formData.bjyf.forEach(item => {
         if(item.batches && item.batches.length > 0){
           item.batches.forEach(batch => {
+            this.$set(batch, 'shippingFeeFlg', 'loading');
             const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
             const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
             const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
             batch.totalFee = totalFinallNum.myToFixed(2);
+            this.$set(batch, 'shippingFeeFlg', 'true');
           })
         }
 
@@ -2615,6 +2681,8 @@ export default {
           return;
         }
         //批量获取运费表格对应数量的预估运费和汇率
+        // 运费和总费loading
+        this.setTableLoading('shipFee','totalFee','loading');
         getCalcWithCountryQty(params).then(res=> {
           const result = res.data;
           this.formData.bjyf.forEach(row => {
@@ -2623,6 +2691,7 @@ export default {
               row.batches.forEach(batch => {
                 //运费 = 对应数量的商品的运费模板预估运费*（1 + 运费利润率 %）/ 汇率
                 batch.shippingFee = (((qutObj[batch.quantity].fee * 1) * (1 + Number(batch.shippingFeeProfitRate) / 100)) / (qutObj[batch.quantity].exchangeRate)).myToFixed(2);
+                this.$set(batch, 'shippingFeeFlg', 'true');
                 batch.shippingFeeOriginal = qutObj[batch.quantity].fee;
                 // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费
                 // 获取当前数量下的产品费， 续件费
@@ -2630,7 +2699,7 @@ export default {
                 const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
                 const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + (this.formData.location !== 'CN' ? Number(this.formData.operateCost || 0) : 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
                 batch.totalFee = totalFinallNum.myToFixed(2);
-
+                this.$set(batch, 'totalFeeFlag', 'true');
               })
             }
           })
@@ -2649,6 +2718,7 @@ export default {
               shippingChannel: row.shippingChannel,
               qtyShipFees: [],
               weight: this.formData.packageWeight
+              // quotationNo: this.formData.quotationNo || '',
             }
             row.batches.forEach(item => {
               paramsByFee.qtyShipFees.push({
@@ -2682,6 +2752,9 @@ export default {
 
 
           })
+        }).catch(err=>{
+          // 运费和总费接口失败
+          this.setTableLoading('shipFee','totalFee','err')
         })
         }
     },
@@ -2770,6 +2843,15 @@ export default {
         console.log('申报价格更新失败: 缺少必填项:',`currency: ${this.formData.currency}, cusCode:${this.formData.cusCode}, packageWeight: ${this.formData.packageWeight}, quantitys:${this.formData.quantitys}, countryCode: ${this.formData.countryCode}`);
         return ;
       }
+      // 总费loading
+      let _this = this;
+      for(let i = 0; i< this.formData.bjyf.length; i++){
+        let obj = this.formData.bjyf[i];
+        obj.batches.forEach(batch=>{
+          this.$set(batch, 'totalFeeFlag', 'loading');
+        })
+      }
+
       let params = {
         "countryCodes": this.formData.countryCode,
         "currency":this.formData.currency,
@@ -2805,6 +2887,10 @@ export default {
                          const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
                          const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
                         batch.totalFee = totalFinallNum.myToFixed(2);
+                        let t1 = setTimeout(()=>{
+                          clearTimeout(t1);
+                          _this.$set(batch, 'totalFeeFlag', 'true');
+                        }, 200)
                       }
 
 
@@ -2815,6 +2901,14 @@ export default {
               }
             }
           }
+        }
+      }).catch(err=>{
+        // 总费接口调用失败
+        for(let i = 0; i< this.formData.bjyf.length; i++){
+          let obj = this.formData.bjyf[i];
+          obj.batches.forEach(batch=>{
+            this.$set(batch, 'totalFeeFlag', 'err');
+          })
         }
       })
     },
@@ -2970,6 +3064,24 @@ export default {
       })
     },
 
+    // 设置运费表格 运费和总费loading
+    setTableLoading(shipFee, totalFee, type = 'loading'){
+       if(this.formData.bjyf.length === 0)return;
+       this.formData.bjyf.forEach(item=>{
+          item.batches.forEach(item2=>{
+            if(shipFee){
+              this.$set(item2, 'shippingFeeFlg', type);
+            }
+            if(totalFee){
+              this.$set(item2, 'totalFeeFlag', type);
+            }
+          })
+       })
+    },
+    // 运费编辑框打开时,设置隐藏后面的icon
+    hidenShipFeeCon(item){
+       this.$set(item, 'isEditing', true)
+    },
   },
 
   beforeDestroy() {
@@ -3459,5 +3571,17 @@ position: relative;
       color: #FFC218;
     }
   }
+}
+.suceicon{
+  color: #67C23A;
+  margin-left: 3px;
+}
+.loadicon{
+  color: #409EFF;
+  margin-left: 3px;
+}
+.erricon{
+  color: #F56C6C;
+  margin-left: 3px;
 }
 </style>
