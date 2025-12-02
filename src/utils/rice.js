@@ -309,3 +309,254 @@ if (!Number.prototype.myToFixed) {
     return result.toFixed(n);
   }
 }
+
+
+/**
+ * 比较数组修改前后的变化，识别新增和删除的项（支持对象数组和基本类型数组）
+ * @param {Array} oldArray - 修改前的数组
+ * @param {Array} newArray - 修改后的数组
+ * @param {String|Function} compareKey - 用于比较的唯一标识键名或比较函数（可选）
+ * @returns {Object} 返回包含新增和删除的对象 { added: [], removed: [] }
+ * 
+ * @example
+ * // 基本类型数组比较
+ * const oldArr = ['a', 'b', 'c']
+ * const newArr = ['b', 'c', 'd']
+ * const result = compareArrayChanges(oldArr, newArr)
+ * // result: { added: ['d'], removed: ['a'] }
+ * 
+ * @example
+ * // 对象数组比较（使用键名）
+ * const oldArr = [{ id: 1, name: 'A' }, { id: 2, name: 'B' }]
+ * const newArr = [{ id: 2, name: 'B' }, { id: 3, name: 'C' }]
+ * const result = compareArrayChanges(oldArr, newArr, 'id')
+ * // result: { added: [{ id: 3, name: 'C' }], removed: [{ id: 1, name: 'A' }] }
+ * 
+ * @example
+ * // 对象数组比较（使用比较函数）
+ * const compareFunc = (item) => item.id
+ * const result = compareArrayChanges(oldArr, newArr, compareFunc)
+ * 
+ * @example
+ * // 对象数组深度比较（不提供compareKey）
+ * const oldArr = [{ name: 'A' }, { name: 'B' }]
+ * const newArr = [{ name: 'B' }, { name: 'C' }]
+ * const result = compareArrayChanges(oldArr, newArr)
+ * // result: { added: [{ name: 'C' }], removed: [{ name: 'A' }] }
+ */
+export function compareArrayChanges(oldArray, newArray, compareKey) {
+  // 参数验证
+  if (!Array.isArray(oldArray) || !Array.isArray(newArray)) {
+    console.error('compareArrayChanges: 参数必须是数组');
+    return { added: [], removed: [] };
+  }
+
+  // 如果数组为空，直接返回结果
+  if (oldArray.length === 0 && newArray.length === 0) {
+    return { added: [], removed: [] };
+  }
+  if (oldArray.length === 0) {
+    return { added: [...newArray], removed: [] };
+  }
+  if (newArray.length === 0) {
+    return { added: [], removed: [...oldArray] };
+  }
+
+  // 判断数组元素类型
+  const isObjectArray = typeof oldArray[0] === 'object' && oldArray[0] !== null;
+  const isPrimitiveArray = !isObjectArray;
+
+  // 确定比较函数
+  let getCompareValue;
+  
+  if (isPrimitiveArray) {
+    // 基本类型数组（字符串、数字等），直接使用值本身
+    getCompareValue = (item) => item;
+  } else {
+    // 对象数组
+    if (typeof compareKey === 'function') {
+      getCompareValue = compareKey;
+    } else if (typeof compareKey === 'string') {
+      getCompareValue = (item) => item[compareKey];
+    } else {
+      // 如果没有提供compareKey，则使用JSON.stringify进行深度比较
+      getCompareValue = (item) => JSON.stringify(item);
+    }
+  }
+
+  // 创建旧数组的值集合，用于快速查找
+  const oldValuesSet = new Set();
+  const oldValuesMap = new Map(); // 用于存储原始对象
+  
+  oldArray.forEach((item) => {
+    const value = getCompareValue(item);
+    oldValuesSet.add(value);
+    // 对于基本类型，直接存储值；对于对象，存储引用
+    if (!oldValuesMap.has(value)) {
+      oldValuesMap.set(value, []);
+    }
+    oldValuesMap.get(value).push(item);
+  });
+
+  // 创建新数组的值集合
+  const newValuesSet = new Set();
+  const newValuesMap = new Map();
+  
+  newArray.forEach((item) => {
+    const value = getCompareValue(item);
+    newValuesSet.add(value);
+    if (!newValuesMap.has(value)) {
+      newValuesMap.set(value, []);
+    }
+    newValuesMap.get(value).push(item);
+  });
+
+  // 找出新增的项（在新数组中存在，但在旧数组中不存在）
+  const added = [];
+  newArray.forEach((item) => {
+    const value = getCompareValue(item);
+    if (!oldValuesSet.has(value)) {
+      added.push(item);
+    }
+  });
+
+  // 找出删除的项（在旧数组中存在，但在新数组中不存在）
+  const removed = [];
+  oldArray.forEach((item) => {
+    const value = getCompareValue(item);
+    if (!newValuesSet.has(value)) {
+      removed.push(item);
+    }
+  });
+
+  return {
+    added,   // 新增的项
+    removed  // 删除的项
+  };
+}
+
+/**
+ * 比较数组修改前后的详细变化，包含新增、删除和修改（支持对象数组和基本类型数组）
+ * @param {Array} oldArray - 修改前的数组
+ * @param {Array} newArray - 修改后的数组
+ * @param {String|Function} compareKey - 用于比较的唯一标识键名或比较函数
+ * @returns {Object} 返回包含新增、删除和修改的对象 { added: [], removed: [], modified: [], unchanged: [] }
+ * 
+ * @example
+ * // 基本类型数组
+ * const result = compareArrayChangesDetail(['a', 'b'], ['b', 'c'])
+ * // result: { added: ['c'], removed: ['a'], modified: [], unchanged: ['b'] }
+ * 
+ * @example
+ * // 对象数组
+ * const oldArr = [{ id: 1, name: 'A' }, { id: 2, name: 'B' }]
+ * const newArr = [{ id: 1, name: 'A-modified' }, { id: 3, name: 'C' }]
+ * const result = compareArrayChangesDetail(oldArr, newArr, 'id')
+ * // result: { 
+ * //   added: [{ id: 3, name: 'C' }], 
+ * //   removed: [{ id: 2, name: 'B' }],
+ * //   modified: [{ old: { id: 1, name: 'A' }, new: { id: 1, name: 'A-modified' } }],
+ * //   unchanged: []
+ * // }
+ */
+export function compareArrayChangesDetail(oldArray, newArray, compareKey) {
+  // 参数验证
+  if (!Array.isArray(oldArray) || !Array.isArray(newArray)) {
+    console.error('compareArrayChangesDetail: 参数必须是数组');
+    return { added: [], removed: [], modified: [], unchanged: [] };
+  }
+
+  // 如果数组为空
+  if (oldArray.length === 0 && newArray.length === 0) {
+    return { added: [], removed: [], modified: [], unchanged: [] };
+  }
+  if (oldArray.length === 0) {
+    return { added: [...newArray], removed: [], modified: [], unchanged: [] };
+  }
+  if (newArray.length === 0) {
+    return { added: [], removed: [...oldArray], modified: [], unchanged: [] };
+  }
+
+  // 判断数组元素类型
+  const isObjectArray = typeof oldArray[0] === 'object' && oldArray[0] !== null;
+  const isPrimitiveArray = !isObjectArray;
+
+  // 确定比较函数
+  let getCompareValue;
+  
+  if (isPrimitiveArray) {
+    // 基本类型数组，直接使用值本身
+    getCompareValue = (item) => item;
+  } else {
+    // 对象数组
+    if (typeof compareKey === 'function') {
+      getCompareValue = compareKey;
+    } else if (typeof compareKey === 'string') {
+      getCompareValue = (item) => item[compareKey];
+    } else {
+      console.error('compareArrayChangesDetail: 对象数组必须提供compareKey');
+      return { added: [], removed: [], modified: [], unchanged: [] };
+    }
+  }
+
+  // 创建旧数组的映射
+  const oldMap = new Map();
+  oldArray.forEach((item) => {
+    const key = getCompareValue(item);
+    oldMap.set(key, item);
+  });
+
+  // 创建新数组的映射
+  const newMap = new Map();
+  newArray.forEach((item) => {
+    const key = getCompareValue(item);
+    newMap.set(key, item);
+  });
+
+  const added = [];
+  const removed = [];
+  const modified = [];
+  const unchanged = [];
+
+  // 找出新增和修改的项
+  newArray.forEach((newItem) => {
+    const key = getCompareValue(newItem);
+    const oldItem = oldMap.get(key);
+    
+    if (!oldItem) {
+      // 新增的项
+      added.push(newItem);
+    } else {
+      // 检查是否修改
+      if (isPrimitiveArray) {
+        // 基本类型，值相同即未修改
+        unchanged.push(newItem);
+      } else {
+        // 对象类型，深度比较
+        if (JSON.stringify(oldItem) !== JSON.stringify(newItem)) {
+          modified.push({
+            old: oldItem,
+            new: newItem
+          });
+        } else {
+          unchanged.push(newItem);
+        }
+      }
+    }
+  });
+
+  // 找出删除的项
+  oldArray.forEach((oldItem) => {
+    const key = getCompareValue(oldItem);
+    if (!newMap.has(key)) {
+      removed.push(oldItem);
+    }
+  });
+
+  return {
+    added,     // 新增的项
+    removed,   // 删除的项
+    modified,  // 修改的项 { old: 旧值, new: 新值 }（仅对象数组有效）
+    unchanged  // 未修改的项
+  };
+}
