@@ -189,7 +189,7 @@
             </span> <br/>
             <span>{{ scope.row.shipFeeChangeAt }}</span>
           </div>
-         
+
         </template>
       </el-table-column>
 
@@ -561,7 +561,7 @@ import modelPDFFile
   from "@/views/billManage/fixedPrice/components/modelPDFFile.vue";
 import { size } from "lodash";
 const baseUrl = process.env.VUE_APP_BASE_API
-
+import {getQueryObject} from "@/utils/index.js";
 export default {
   name: "SyncRecord",
   components: {
@@ -948,7 +948,7 @@ export default {
         console.log('一键确认检测接口错误');
       });
 
-      
+
 
       // 确认一口价时，检测到一口价有采购报价的一口价时（一口价中有采购编号）
       // 如果走检索条件判断 需要通过接口查询返回结果判断是否显示弹框
@@ -1065,7 +1065,7 @@ export default {
         cancelButtonText: "取消",
         type: "warning"
       })
-        .then(() => { 
+        .then(() => {
           this.batchCancelFeeLoading = true;
           const cancelParams =  ids.length == 0
             ?  params
@@ -1078,7 +1078,7 @@ export default {
             });
         });
       }
-      
+
       // var ts = this.$refs['table'].selection;
       // this.ids = [];
       // ts.forEach(m => {
@@ -1481,10 +1481,16 @@ export default {
                           pclist[i] = e ? e + '?x-oss-process=image/resize,m_pad,w_300,h_300' : '';
                         }
                       } else {
-                        if(containsAny){
+                        // cdn.shopify.com/s/files/1/0772/4784/0491/files/7.png?v=1761405638, 如果地址中是V参数 不做处理
+                        let objsByUrl = getQueryObject(pclist[i]);
+                        if(objsByUrl && objsByUrl.v){
+                          pclist[i] = e;
+                        }else {
+                          if(containsAny){
                           pclist[i] = e ? e.split('?')[0] + '?width=300&height300' : '';
-                        } else {
+                          } else {
                           pclist[i] = e ? e.split('?')[0] + '?x-oss-process=image/resize,m_pad,w_300,h_300' : '';
+                          }
                         }
                       }
                     });
@@ -2226,7 +2232,7 @@ export default {
           this.batchCheckDialogVisible = true;
         }
       })
-    
+
     },
     cancelOrder(id) {
       //标记取消
@@ -2424,7 +2430,7 @@ export default {
           return 'no-change';
         }
       },
-    // 一键确认 
+    // 一键确认
     closeCheck(){
       this.batchCheckDialogVisible = false;
       this.checkParams = '';
@@ -2445,7 +2451,7 @@ export default {
             this.$message.success("确认成功！");
             this.search();
           }).finally(() => {
-            
+
           });
           ;
         }
