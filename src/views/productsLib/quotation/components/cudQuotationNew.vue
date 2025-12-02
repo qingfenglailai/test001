@@ -2733,6 +2733,14 @@ export default {
     // 删除运费表格行
     handleDelTableRow(row, index) {
       this.formData.bjyf.splice(index, 1);
+      // 检查当前运费表格国家是否还存在和当前删除行国家相同或者包含的国家编码,无任何匹配项时, 清除formData.countryCode
+      let isIncludes = this.formData.bjyf.some(item => {
+        return item.countryCode.includes(row.countryCode);
+      })
+      if(!isIncludes){
+        this.formData.countryCode = this.formData.countryCode.filter(e=>{return e !== row.countryCode})
+      }
+
     },
     // 处理数组匹配 获取数据差异值
     partialIncludes(arr, searchElement) {
