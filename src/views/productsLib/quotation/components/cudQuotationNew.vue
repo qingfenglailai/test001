@@ -2849,7 +2849,7 @@ export default {
     },
     // 运费table插入行 - 只插入差异数据
     creatTableRows2(rows) {
-      console.log(rows, '222222222222222222222');
+
       if (rows.length === 0) {
         return;
       }
@@ -3644,6 +3644,24 @@ export default {
        this.$set(item, 'isEditing', true)
     },
 
+    // 设置运费表格 运费和总费loading
+    setTableLoading(shipFee, totalFee, type = 'loading'){
+       if(this.formData.bjyf.length === 0)return;
+       this.formData.bjyf.forEach(item=>{
+          item.batches.forEach(item2=>{
+            if(shipFee && item.shippingChannel){
+              this.$set(item2, 'shippingFeeFlg', type);
+            }
+            if(totalFee && item.shippingChannel){
+              this.$set(item2, 'totalFeeFlag', type);
+            }
+          })
+       })
+    },
+    // 运费编辑框打开时,设置隐藏后面的icon
+    hidenShipFeeCon(item){
+       this.$set(item, 'isEditing', true)
+    },
   },
 
   beforeDestroy() {
