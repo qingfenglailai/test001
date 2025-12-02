@@ -182,13 +182,9 @@ export default {
           fullPath: tagInfo.fullPath || tagInfo.path
         }
 
-        console.log('添加钉住标签:', tagView)
-        
+        // console.log('添加钉住标签:', tagView)
         this.$store.dispatch('tagsView/addVisitedView', tagView)
       });
-      console.log(this.pinnedTabs,'你好');
-
-
 
     },
     addTags() {
