@@ -28,6 +28,7 @@
       :max-height="maxHeight"
       @selection-change="handleSelectionChange"
       row-key="id"
+      ref="mainTableRef"
     >
       <el-table-column type="selection" width="50" />
 
@@ -605,7 +606,21 @@ export default {
             // }
           });
       }
-    }
+    },
+
+
+    // 更新表格高度
+    updateTableHeight(searchHeight) {
+      this.maxHeight = window.innerHeight - (266 + searchHeight);
+      // this.maxHeight = `calc(100vh - ${266 + searchHeight}px)`;
+      // 触发表格重新布局
+      this.$nextTick(() => {
+        this.$refs.mainTableRef.doLayout();
+      });
+    },
+
+
+
   }
 };
 </script>
