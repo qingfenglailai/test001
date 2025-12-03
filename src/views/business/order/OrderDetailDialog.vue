@@ -22,7 +22,8 @@
                                 </el-col>
                                  <el-col :span="6">
                                     <el-form-item label="单据来源:">
-                                        <span>Shopify</span>
+                                        <!-- <span>Shopify</span> -->
+                                        <span>{{detailform.source == '0' ? 'Shopify':'TIKTOKSHOP'}}</span>
                                     </el-form-item>
                                 </el-col>
                                 <el-col :span="6">
