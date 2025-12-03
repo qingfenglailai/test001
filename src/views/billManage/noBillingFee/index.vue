@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <Search ref="searchbox" @search="search" :customerList="customerList" />
+    <Search ref="searchbox" @search="search" @toggleSenior="handleToggleSenior" :customerList="customerList" />
     <Table ref="table" :customerList="customerList"
     :warehouseList="warehouseList"
     :queryForm="queryForm"
@@ -68,7 +68,13 @@ export default {
     search(searchParams = {}) {
       this.$refs.table.paginationData.page = 1;
       this.$refs.table.search(searchParams);
+    },
+    // 通知表格组件重新计算高度
+    handleToggleSenior(searchHeight) {
+    if (this.$refs.table) {
+      this.$refs.table.updateTableHeight(searchHeight);
     }
+  },
   }
 };
 </script>
