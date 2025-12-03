@@ -1,12 +1,14 @@
 <template>
   <div>
     <el-dialog
-    :title="title"
     :visible="show"
     append-to-body
     :before-close="handleClose"
     :width="width"
+    class="moresoource-product-dialog position-relative"
   >
+      <div class="dilog-close-box" @click="handleClose"><i class="el-icon-close"></i></div>
+      <div class="dlogbody-1">{{ title }}</div>
     <el-form
       ref="form"
       :model="formData"
@@ -16,18 +18,23 @@
       v-loading="saveLoading"
     >
       <el-form-item label="">
-        <el-input type="text" style="width: 400px;" clearable  size="small" v-model="formData.url1688" placeholder="请输入1688链接"></el-input>
-      </el-form-item>
-      <el-form-item label="">
-        <el-button type="primary" size="mini" @click="handleAdd" :loading="sureLoading" :disabled="sureLoading">添加</el-button>
+        <el-input type="text" style="width: 400px;" clearable class="append-btn" size="small" v-model="formData.url1688" placeholder="请输入1688链接">
+          <template slot="append" >
+            <el-button type="primary" size="mini"
+                       @click="handleAdd"
+                       :loading="sureLoading" :disabled="sureLoading">添加</el-button>
+          </template>
+        </el-input>
       </el-form-item>
     </el-form>
-    <el-table  
+    <el-table
       ref="moreSourceTableRef"
       :data="moreSourceTableData"
       style="width: 100%"
       v-loading="loading"
-      max-height="300px"
+      max-height="60vh"
+      border
+      :header-cell-style="setTableHeadStyle"
       class="tableClass">
       <el-table-column prop="url1688" label="1688链接" align="center" width="90">
             <template slot-scope="scope">
@@ -50,9 +57,9 @@
                     :offset="5"
                 >
                     <div class="popover-image-container">
-                        <img 
-                            v-if="scope.row.image1688" 
-                            :src="scope.row.image1688" 
+                        <img
+                            v-if="scope.row.image1688"
+                            :src="scope.row.image1688"
                             alt="放大预览"
                             referrerpolicy="no-referrer"
                             style="width: 130px; height: 130px; border-radius: 4px;"
@@ -60,13 +67,13 @@
                     </div>
                     <div slot="reference">
                         <el-image
-                            v-if="scope.row.image1688" 
-                            :src="scope.row.image1688" 
+                            v-if="scope.row.image1688"
+                            :src="scope.row.image1688"
                             :preview-src-list="[scope.row.image1688]"
                             referrer-policy="no-referrer"
                             fit="cover"
-                            alt="" 
-                            style="width: 40px; height: 40px; cursor: pointer;" 
+                            alt=""
+                            style="width: 40px; height: 40px; cursor: pointer;"
                         />
                     </div>
                 </el-popover>
@@ -85,9 +92,9 @@
         </el-table-column>
         <el-table-column prop="bindProductAttribute1688" label="1688属性" align="center" width="200" show-overflow-tooltip>
             <template slot-scope="scope">
-              <el-tooltip 
-                  :content="getSelectedAttrLabel(scope.row)" 
-                  placement="top" 
+              <el-tooltip
+                  :content="getSelectedAttrLabel(scope.row)"
+                  placement="top"
                   :disabled="!scope.row.bindProductAttribute1688 || !getSelectedAttrLabel(scope.row)"
                   >
                   <el-select
@@ -106,7 +113,7 @@
                       ></el-option>
                   </el-select>
               </el-tooltip>
-                
+
 
                 <!-- 多属性按钮 -->
                 <!-- <el-button
@@ -141,12 +148,12 @@
                 <el-button  type="primary" round plain size="mini" style="width: 100px;" v-hasPermi="['purchase:promap:match']" @click="matchHandleZ(scope.row)">配对</el-button>
                 <el-button  type="danger" round plain size="mini" style="width: 100px;" v-hasPermi="['purchase:promap:moreSourceDelete']"  @click="deleteHandle(scope.row)">删除</el-button>
               </div>
-             
+
             </template>
           </el-table-column>
     </el-table>
     <div slot="footer">
-      <el-button type="default" size="mini" @click="handleClose">关闭</el-button>
+      <el-button type="default" size="mini" class="cencelbox-btn" @click="handleClose">关闭</el-button>
     </div>
     </el-dialog>
     <!-- 配对 -->
@@ -155,10 +162,11 @@
       @refresh-list="getTableData"
       :proId="match1688DialogData.productId"
       :url1688="match1688DialogData.url1688"
+      :productSku="match1688DialogData.productSku"
     >
     </Match1688Dialog>
   </div>
-  
+
 </template>
 
 <script>
@@ -190,7 +198,7 @@ export default {
     },
     width: {
       type: String,
-      default: "1040px"
+      default: "60%"
     },
     // sureLoading: {
     //   type: Boolean,
@@ -200,7 +208,10 @@ export default {
       type: [String, Number],
       default: null
     },
-
+    productSku:{
+      type: String,
+      default: ''
+    },
   },
   data() {
     return {
@@ -231,10 +242,11 @@ export default {
     getTableData() {
       if (!this.proId) {
         this.moreSourceTableData = [];
-        return;
+        // return;
       };
       const params = {
         productId: this.proId,
+        productSku: this.productSku,
       }
       this.loading = true;
       getMoreSourceApi(params).then(res => {
@@ -256,6 +268,7 @@ export default {
       const params = {
         url1688: this.formData.url1688,
         productId: this.proId,
+        productSku: this.productSku,
       };
       addUrl1688RelApi(params).then(res => {
         this.$message.success('添加成功');
@@ -272,6 +285,7 @@ export default {
       const params = {
         productId: this.proId,
         url1688: row.url1688,
+        productSku: this.productSku,
       }
       defaultLinkApi(params).then(res => {
         this.$message.success('设置默认成功');
@@ -283,12 +297,14 @@ export default {
       this.match1688DialogData.show = true;
       this.match1688DialogData.productId = this.proId;
       this.match1688DialogData.url1688 = data.url1688;
+      this.match1688DialogData.productSku = this.productSku;
     },
     // 删除
     deleteHandle(row){
       const params = {
         productId: this.proId,
         url1688: row.url1688,
+        productSku: this.productSku,
       }
       this.$confirm('确定删除该1688链接吗?', '提示', {
         confirmButtonText: '确定',
@@ -302,7 +318,7 @@ export default {
       }).catch(() => {
 
       });
-     
+
     },
     // 查看1688链接
     to1688Link(url){
@@ -310,7 +326,7 @@ export default {
     },
     // 多属性
     // showMulAttrDialogZ(data){
-      
+
     // },
     // 多選1688屬性绑定
     handleAttrChangeZ(data){
@@ -318,6 +334,7 @@ export default {
           bindProductAttribute1688: data.bindProductAttribute1688,
           productId: this.proId,
           url1688: data.url1688,
+          productSku: this.productSku
         };
         bindproAttr1688Api(params).then(res=>{
           this.$message.success('1688属性更新成功');
@@ -332,15 +349,80 @@ export default {
       );
       return selectedAttr ? selectedAttr.name : '';
     },
+
+    // 设置表头颜色
+    setTableHeadStyle({row, rowIndex}){
+      return {
+        background: '#E2F1FF'
+      }
+    },
+
   }
 };
 </script>
 
 <style scoped lang="scss">
+.moresoource-product-dialog {
+  ::v-deep .el-dialog {
+    border-radius: 30px;
+    background: url("../../../../assets/images/modalBg.png") no-repeat center / cover;
+    background-size: 100% 100%;
+    .el-dialog__header {
+      padding: 20px 20px 10px;
+      border-bottom: 1px solid #f0f0f0;
+      display: none;
+      .el-dialog__title {
+        font-size: 16px;
+        font-weight: 500;
+        color: #303133;
+      }
+
+      .el-dialog__close {
+        font-size: 18px;
+        color: #909399;
+
+        &:hover {
+          color: #409eff;
+        }
+      }
+    }
+
+    .el-dialog__body {
+      padding: 43px 35px 10px;
+      .dlogbody-1{
+        color: #333;
+        font-size: 16px;
+        font-style: normal;
+        font-weight: 500;
+        margin-bottom: 9px;
+      }
+      .append-btn{
+        .el-input-group__append{
+          background-color: #1890FF !important;
+          color: #FFFFFF !important;
+        }
+
+      }
+    }
+
+    .el-dialog__footer {
+      padding: 10px 20px 20px;
+      text-align: right;
+      border-top: 1px solid #f0f0f0;
+      .cencelbox-btn{
+        border-radius: 40px;
+        box-sizing: border-box;
+        padding: 10px 22px;
+      }
+    }
+  }
+}
 .formbox {
   width: 90%;
 }
 .tableClass{
+  border: 1px solid #DBDBDB;
+  border-radius: 10px;
     .truncate-text {
         max-height: 48px;
         line-height: 16px;
@@ -360,7 +442,7 @@ export default {
       font-size: 10px!important;
       margin-left: 6px;
     }
-      
+
 }
 
 </style>

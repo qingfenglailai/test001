@@ -13,6 +13,7 @@ export function getCalcAllByCountry(data) {
   return request({
     url: '/system/shipTplV3/calcAll',
     method: 'post',
+    timeout: 1000 * 60,
     data
   })
 }

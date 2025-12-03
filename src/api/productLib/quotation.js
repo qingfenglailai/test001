@@ -282,3 +282,14 @@ export function getAverageProfitApi(data) {
     data
   })
 }
+
+// 添加多国家报价
+
+export function quotationAddCountry(data) {
+  return request({
+    url: "/admin/quotation/quotationAddCountry",
+    method: "post",
+    data
+  })
+}
+

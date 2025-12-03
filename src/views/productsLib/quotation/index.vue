@@ -360,6 +360,16 @@
           @click="handleButtonByType('10')"
           >通知财务出账</el-button
         >
+        <el-button
+          type="primary"
+          plain
+          size="mini"
+          :loading="noticeBillLoading"
+          :disabled="noticeBillLoading"
+          v-hasPermi="['quotation:manage:addAQuote']"
+          @click="handleButtonByType('12')"
+        >添加多国家报价</el-button
+        >
 <!--        <el-button-->
 <!--          type="primary"-->
 <!--          plain-->
@@ -1054,6 +1064,13 @@
       :profitTableData="averageProfitCountryDialog.countryProfitTableData"
     ></AverageProfitCountry>
 
+    <!-- 快速添加多国家报价弹框 -->
+    <QuickAddMultiCountryQuoteDialog
+      :visible.sync="addAQuoteModal.show"
+      @save="handleSaveMultiCountryQuote"
+      @cancel="handleCancelMultiCountryQuote"
+    ></QuickAddMultiCountryQuoteDialog>
+
   </div>
 </template>
 
@@ -1067,6 +1084,7 @@ import multipleUpdateTable from "@/views/productsLib/quotation/components/multip
 import copyModelInfo from "@/views/productsLib/quotation/components/copyModelInfo.vue";
 import MulSearchDialog from "../../billManage/billDetails/components/mulSearchDialog.vue";
 import AverageProfitCountry from "./components/averageProfitCountry.vue";
+import QuickAddMultiCountryQuoteDialog from "./components/QuickAddMultiCountryQuoteDialog.vue";
 
 
 import { getCustomerList } from "@/api/system/customer";
@@ -1085,7 +1103,8 @@ import {
   outputFile,
   outputForCusFile,
   syncToFixedPriceCheckApi,
-  syncToFixedPriceApi
+  syncToFixedPriceApi,
+  quotationAddCountry
 } from "@/api/productLib/quotation"; // 报价接口
 import { notcieOutBillApi } from "@/api/billManage/fixedPrice";
 
@@ -1134,6 +1153,7 @@ export default {
     modelPDFFile,
     cudQuotation,
     AverageProfitCountry,
+    QuickAddMultiCountryQuoteDialog,
   },
   props: {},
   data() {
@@ -1341,6 +1361,9 @@ export default {
       mulType:"", // 批量查询字段
       noticeBillLoading: false,
       shippingChangeOptions: [], // 运费变化选项
+      addAQuoteModal:{
+        show: false
+      }, // 添加多国报价弹框
     };
   },
   mounted() {
@@ -2210,7 +2233,10 @@ export default {
            }).catch(() => {
             // this.$message('用户取消了操作');
             });
-
+          break;
+        case '12': //添加多国家报价
+          this.addAQuoteModal.show = true;
+          break;
         default:
           return;
       }
@@ -3241,6 +3267,35 @@ export default {
         this.averageProfitCountryDialog.show = true;
         this.averageProfitCountryDialog.countryProfitTableData = res.data;
       });
+    },
+
+    /**
+     * 保存多国家报价
+     * @param {Object} quoteData - 报价数据
+     */
+    handleSaveMultiCountryQuote(quoteData) {
+      if(this.multipleSelection.length === 0){
+        this.$message.warning('请选择需要保存多国家报价的报价单');
+        return
+      }
+     let params = {
+        ids: this.multipleSelection.map(item => item.id),
+       quotationAddCountries: quoteData
+     }
+      quotationAddCountry(params).then(res=>{
+        this.$message.success('多国家报价保存成功');
+        this.addAQuoteModal.show = false;
+        this.handleQuery()
+      }).catch(err=>{
+        this.addAQuoteModal.show = false;
+      })
+    },
+
+    /**
+     * 取消多国家报价
+     */
+    handleCancelMultiCountryQuote() {
+      this.addAQuoteModal.show = false;
     },
   }
 };

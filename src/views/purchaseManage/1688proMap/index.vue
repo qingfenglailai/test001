@@ -403,9 +403,9 @@
           width="200"
         >
           <template slot-scope="scope">
-            <el-tooltip 
-              :content="getSelectedAttrLabel(scope.row)" 
-              placement="top" 
+            <el-tooltip
+              :content="getSelectedAttrLabel(scope.row)"
+              placement="top"
               :disabled="!scope.row.bindProductAttribute1688 || !getSelectedAttrLabel(scope.row)"
             >
               <el-select
@@ -483,7 +483,7 @@
         </el-table-column>
       </el-table>
     </div>
-  
+
     <!-- 分页 -->
     <div>
       <pagination
@@ -631,7 +631,6 @@ export default {
         }
       }
       this.loading = true;
-      console.log(this.queryParams, "hhhhhh");
       proMapPageApi(params).then(res => {
         this.loading = false;
         this.tableData = res.data.records;

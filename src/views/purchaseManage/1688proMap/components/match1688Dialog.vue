@@ -124,7 +124,7 @@
               暂无数据
             </div>
         </div>
-        
+
       </div>
       <!-- footer -->
       <div slot="footer" class="dialog-footer">
@@ -170,6 +170,10 @@ export default {
     url1688: {
       type: String,
       default: null
+    },
+    productSku: {
+      type: String,
+      default: ''
     }
   },
   data() {
@@ -253,8 +257,10 @@ export default {
       this.dialogLoading = true;
       const params = {
         productId: this.proId,
-        url1688: this.url1688
+        url1688: this.url1688,
+        productSku: this.productSku
       };
+
       getProInfoApi(params)
         .then(res => {
           if (res.data.noSku) {
@@ -368,7 +374,8 @@ export default {
       const params = {
         productId: this.proId,
         url1688: this.url1688,
-        attributes: selectedValues
+        attributes: selectedValues,
+        productSku: this.productSku
       };
       this.sureLoading = true;
       matchApi(params)
