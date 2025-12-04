@@ -2317,7 +2317,7 @@ export default {
                 row.batches.forEach(item => {
                   paramsByFee.qtyShipFees.push({
                     qty: item.quantity,
-                    shippingFee: item.shippingFee
+                    shippingFee: isFinite(item.shippingFee)?item.shippingFee:0
                   })
                 })
                 params.push(paramsByFee)
@@ -2461,10 +2461,12 @@ export default {
         let diffObject = compareArrayChanges(_this.oldCountryCode, _this.formData.countryCode);
         // 返回结果集形式:  added: [{ name: 'C' }], removed: [{ name: 'A' }]
         if(diffObject.removed.length > 0){
-          // 从this.formData.bjyf中删除对应的countryCode
+          // 从this.formData.bjyf中删除对应的countryCode , 或者是包含关系
           // this.costListByCountryWeight也要同步删除
           diffObject.removed.forEach(item=>{
-            _this.formData.bjyf = _this.formData.bjyf.filter(e => e.countryCode !== item);
+            _this.formData.bjyf = _this.formData.bjyf.filter(e =>{
+              return e.countryCode !== item && e.countryCode.indexOf(item) === -1
+            });
             if(_this.costListByCountryWeight){
               delete _this.costListByCountryWeight[item];
             }
@@ -2635,7 +2637,7 @@ export default {
           row.batches.forEach(item=>{
             paramsByFee.qtyShipFees.push({
               qty: item.quantity,
-              shippingFee: item.shippingFee
+              shippingFee: isFinite(item.shippingFee)?item.shippingFee:0
             })
           })
             shipFeeCheckApi([paramsByFee]).then(res=>{
@@ -2734,11 +2736,12 @@ export default {
     handleDelTableRow(row, index) {
       this.formData.bjyf.splice(index, 1);
       // 检查当前运费表格国家是否还存在和当前删除行国家相同或者包含的国家编码,无任何匹配项时, 清除formData.countryCode
+      let contryKey = row.countryCode.substr(0,2);
       let isIncludes = this.formData.bjyf.some(item => {
-        return item.countryCode.includes(row.countryCode);
+        return item.countryCode.includes(contryKey);
       })
       if(!isIncludes){
-        this.formData.countryCode = this.formData.countryCode.filter(e=>{return e !== row.countryCode})
+        this.formData.countryCode = this.formData.countryCode.filter(e=>{return e !== row.countryCode && row.countryCode.indexOf(e) === -1})
       }
 
     },
@@ -2906,6 +2909,10 @@ export default {
     // 指定国家表格行分区插入
     handleCountryPartition(row, rowIndex) {
       const partitionList = {};
+      let initoBksProfitRate = 0;
+      if(row.batches && row.batches.length > 0){
+        initoBksProfitRate = row.batches[0].shippingFeeProfitRate;
+      }
       const countryData = getCountryPartition(); // { AU: ['AU1', "AU2"], US: ['US1', "US2"] }
       for (let i in countryData){
         const items = countryData[i];
@@ -2931,7 +2938,8 @@ export default {
                   totalFee: 0,
                   countryCode: os,
                   shippingChannel: "",
-                  shippingTimeliness: "3-12 workdays"
+                  shippingTimeliness: "3-12 workdays",
+                  shippingFeeProfitRate: initoBksProfitRate || this.formData.shippingFeeProfitRate
                 }
               )
             }
@@ -3052,7 +3060,7 @@ export default {
             row.batches.forEach(item => {
               paramsByFee.qtyShipFees.push({
                 qty: item.quantity,
-                shippingFee: item.shippingFee
+                shippingFee: isFinite(item.shippingFee)?item.shippingFee: 0
               })
             })
             params.push(paramsByFee)
