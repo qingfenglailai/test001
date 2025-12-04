@@ -30,7 +30,7 @@
         </el-select>
       </el-form-item>
       <el-form-item label="来源" prop="source">
-        <el-select v-model="queryParams.source" placeholder="请选择" size="small">
+        <el-select v-model="queryParams.source" placeholder="请选择" size="small" @change="handleQuery">
           <el-option
             v-for="item in sourceOptions"
             :key="item.dictValue"
