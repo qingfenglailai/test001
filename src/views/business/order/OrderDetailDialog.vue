@@ -22,8 +22,7 @@
                                 </el-col>
                                  <el-col :span="6">
                                     <el-form-item label="单据来源:">
-                                        <!-- <span>Shopify</span> -->
-                                        <span>{{detailform.source == '0' ? 'Shopify':'TIKTOKSHOP'}}</span>
+                                        <span>{{detailform.source | sourceFilter}}</span>
                                     </el-form-item>
                                 </el-col>
                                 <el-col :span="6">
@@ -358,12 +357,21 @@ export default {
     },
     filters: {
         statusFilter(status) {
-        const statusMap = {
-            TO_BE_SUBMITTED: "待确认",
-            SUBMITTED: "已确认",
-            COMPLETED: "已完成"
-        };
-        return statusMap[status];
+            const statusMap = {
+                TO_BE_SUBMITTED: "待确认",
+                SUBMITTED: "已确认",
+                COMPLETED: "已完成"
+            };
+            return statusMap[status];
+        },
+        sourceFilter(source) {
+            const sourceMap = {
+                '0': 'SHOPIFY',
+                '1': 'API订单',
+                '2': '商户端自建单',
+                '3': 'TIKTOKSHOP',
+            };
+            return sourceMap[source] || '--';
         }
     },
     watch: {
