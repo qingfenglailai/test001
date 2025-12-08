@@ -5,7 +5,10 @@
       <el-tab-pane label="其他" name="Other"></el-tab-pane>
       <el-tab-pane label="佣金" name="Commission"></el-tab-pane>
     </el-tabs>
-    <component :is="currentTabComponent"></component>
+    <keep-alive>
+      <component :is="currentTabComponent"></component>
+    </keep-alive>
+    
   </div>
 </template>
 

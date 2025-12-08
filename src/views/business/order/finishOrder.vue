@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form  :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" >
+    <el-form  :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="订单号类型" prop="status" v-show="false">
         <el-select style="width:150px" clearable size="small" v-model="queryParams.keywordIdx" placeholder="请选择">
             <el-option
@@ -29,6 +29,16 @@
           @focus="clkShowM"
           @clear="clearMerchant"
         />
+      </el-form-item>
+      <el-form-item label="来源" prop="source">
+        <el-select v-model="queryParams.source" placeholder="请选择" size="small" @change="handleQuery">
+          <el-option
+            v-for="item in sourceOptions"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue">
+          </el-option>
+        </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
@@ -207,10 +217,12 @@ export default {
       isShow: false,
       isShowM: false,
       type: false,
-      pid: 0
+      pid: 0,
+      sourceOptions:[], // 来源选项
     };
   },
   created() {
+    this.getDictOptionData();
     if (this.$store.getters.merchantId) {
       this.getList();
     }
@@ -366,7 +378,13 @@ export default {
           return 'warning-row';
         }
         return '';
-      }
+      },
+    // 获取字典信息
+    getDictOptionData() {
+      this.getDicts("merchant_source_type").then(res => {
+        this.sourceOptions = res.data || [];
+      });
+    },
   }
 };
 </script>

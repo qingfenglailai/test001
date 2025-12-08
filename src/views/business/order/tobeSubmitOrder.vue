@@ -20,6 +20,16 @@
           @clear="clearMerchant"
         />
       </el-form-item>
+      <el-form-item label="来源" prop="source">
+        <el-select v-model="queryParams.source" placeholder="请选择" size="small" @change="handleQuery">
+          <el-option
+            v-for="item in sourceOptions"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue">
+          </el-option>
+        </el-select>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -224,6 +234,7 @@ export default {
         }
       }, // 提交订单结果弹窗数据
       submitLoading: false, // 提交聚水潭loading
+      sourceOptions:[], // 来源选项
     };
   },
   created() {
@@ -409,10 +420,17 @@ export default {
         })
       }
     },
+    // 获取字典信息
+    getDictOptionData() {
+      this.getDicts("merchant_source_type").then(res => {
+        this.sourceOptions = res.data || [];
+      });
+    },
   },
   created() {
-    this.getStoreOptions()
-    this.getMerchantOptions()
+    this.getStoreOptions();
+    this.getMerchantOptions();
+    this.getDictOptionData();
   },
   mounted() {
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);

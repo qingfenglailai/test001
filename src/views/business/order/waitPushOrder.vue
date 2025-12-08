@@ -29,6 +29,16 @@
           <el-option key="3" :value="3" label="尾程空缺"></el-option>
         </el-select>
       </el-form-item>
+      <el-form-item label="来源" prop="source">
+        <el-select v-model="queryParams.source" placeholder="请选择" size="small" @change="handleQuery">
+          <el-option
+            v-for="item in sourceOptions"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue">
+          </el-option>
+        </el-select>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -179,10 +189,12 @@ export default {
       isShow: false,
       isShowM: false,
       type: false,
-      pid: 0
+      pid: 0,
+      sourceOptions:[], // 来源选项
     };
   },
   created() {
+    this.getDictOptionData();
     if (this.$store.getters.merchantId) {
       this.getList();
     }
@@ -415,7 +427,13 @@ export default {
           });
         }
       })
-    }
+    },
+    // 获取字典信息
+    getDictOptionData() {
+      this.getDicts("merchant_source_type").then(res => {
+        this.sourceOptions = res.data || [];
+      });
+    },
   }
 };
 </script>

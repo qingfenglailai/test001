@@ -1402,7 +1402,7 @@ export default {
     },
     // 回车批量（订单号，物流单号，售后单号支持多选）
     mulHandleQuery(val) {
-      if (!val && ["1", "2", "6"].includes(this.queryParams.orderNoType)) {
+      if (!val && ["1", "2","3","6"].includes(this.queryParams.orderNoType)) {
         this.mulSearchDialogData.show = true;
       } else {
         this.handleQuery();
@@ -1465,7 +1465,7 @@ export default {
     handleCommand(command, p1) {
       this.labelObj[p1] = command.label;
       this.queryParams[p1] = command.command;
-      if (["1", "2", "6"].includes(command.command)) {
+      if (["1", "2","3", "6"].includes(command.command)) {
         this.placeholderVal = "回车Enter批量搜索";
       } else {
         this.placeholderVal = "请输入相应单号";

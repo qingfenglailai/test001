@@ -9,6 +9,7 @@
           multiple
           clearable
           @change="search"
+          style="width: 170px;"
         >
           <el-option
             :value="item.id"
@@ -19,7 +20,7 @@
         </el-select>
       </el-form-item>
       <el-form-item label="费用类型">
-        <el-select size="small" v-model="searchParams.costType" clearable @change="search">
+        <el-select size="small" v-model="searchParams.costType" clearable @change="search" style="width: 170px;">
           <el-option
             :value="item.value"
             :label="item.label"
@@ -29,7 +30,7 @@
         </el-select>
       </el-form-item>
       <el-form-item label="物流单号">
-        <el-select size="small" v-model="searchParams.newOrderNoExist" clearable  @change="search">
+        <el-select size="small" v-model="searchParams.newOrderNoExist" clearable  @change="search" style="width: 170px;">
           <el-option
             :value="item.value"
             :label="item.label"
@@ -66,10 +67,10 @@
           size="small"
           v-model="searchParams.createBys"
           filterable
-          class="inpsele-search-width"
           collapse-tags
           multiple
           clearable
+          style="width: 170px;"
           @change="search"
         >
           <el-option
@@ -80,7 +81,17 @@
           />
         </el-select>
       </el-form-item>
-
+      <!-- 费用号 -->
+      <el-form-item label="费用号" v-if="isSeniorFlg">
+        <el-input 
+        size="small"
+        placeholder="回车Enter批量搜索"
+        v-model.trim="searchParams.codes" 
+        clearable
+        @keyup.enter.native="mulHandleQuery(searchParams.codes)"
+        style="width: 170px;"
+        ></el-input>
+      </el-form-item>
 
       <el-form-item>
         <el-button
@@ -93,17 +104,30 @@
         <el-button icon="el-icon-refresh" size="mini" @click="reset"
           >重置</el-button
         >
+        <el-button type="primary" size="mini" @click="handleToggleSenior">{{
+          isSeniorFlg ? "收起高级检索" : "展开高级搜索"
+        }}</el-button>
       </el-form-item>
     </el-form>
+    <!-- 批量单号搜索弹窗 -->
+    <MulSearchDialog
+      mulTitle="批量查询"
+      :show.sync="mulSearchDialogData.show"
+      @save="saveMulSearch"
+    ></MulSearchDialog>
   </div>
 </template>
 <script>
 import _ from "lodash";
 import { listUser } from "@/api/system/user";
+import MulSearchDialog from "../../billDetails/components/mulSearchDialog.vue";
 
 import dayjs from "dayjs";
 export default {
   name: "Search",
+  components: {
+    MulSearchDialog,
+  },
   data() {
     return {
       searchParams: {
@@ -114,6 +138,7 @@ export default {
         dtBegin: "",
         newOrderNoExist: null,
         createBys:"",
+        codes: "",// 费用号
       },
       costTypeOptions: [
         {
@@ -151,7 +176,11 @@ export default {
           value: 1
         }
       ],
-      cloneSearchParams: {}
+      cloneSearchParams: {},
+      mulSearchDialogData: {
+        show: false
+      },
+      isSeniorFlg: true, // 是否展开高级搜索
     };
   },
   props: {
@@ -159,7 +188,8 @@ export default {
   },
   created() {
     this.cloneSearchParams = _.cloneDeep(this.searchParams);
-    this.getCreateByOptions()
+    this.getCreateByOptions();
+    this.handleToggleSenior();
   },
   methods: {
     dateRangeChange(res) {
@@ -199,6 +229,30 @@ export default {
           this.createByOptions = response.rows;
         }
       );
+    },
+    // 批量查询费用号
+    mulHandleQuery(val) {
+      if (!val) {
+        this.mulSearchDialogData.show = true;
+      } else {
+        this.search();
+      }
+    },
+    // 保存批量弹框
+    saveMulSearch(data) {
+      this.searchParams.codes = data.replace(/[，\n]/g, ",");
+      this.search();
+      this.mulSearchDialogData.show = false;
+    },
+    // 高级检索按钮展开/收起
+    handleToggleSenior() {
+      this.isSeniorFlg = !this.isSeniorFlg;
+      this.$nextTick(() => {
+        let hnum = this.$refs.queryForm.$el.offsetHeight;
+        this.$emit('toggleSenior', hnum);
+        // this.tableHeight = `calc(100vh - ${266 + hnum}px)`;
+        // this.$refs.mainTableRef.doLayout();
+      });
     },
   }
 };
