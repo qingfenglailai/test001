@@ -1540,7 +1540,7 @@ export default {
         setTimeout(() => {
           _this.downloadPDFNative(originalTitle)
         }, 100)
-        // this.downloadPDFNative() // 国内直发
+
       } else if (this.formData.location === 'US') {
         this.downloadPDFNativeHwc(originalTitle) // 海外仓
 
@@ -4200,12 +4200,12 @@ export default {
                   }
 
                   /* 表格列宽设置 */
-                  .pdf-content .data-table th.col-number { width: 5% !important; border-right: 1px solid #B7D1E2 !important; }
+                  .pdf-content .data-table th.col-number { width: 8% !important; border-right: 1px solid #B7D1E2 !important; }
                   .pdf-content .data-table th.col-picture { width: 6% !important; border-right: 1px solid #B7D1E2 !important; }
                   .pdf-content .data-table th.col-price { width: 7% !important; border-right: 1px solid #B7D1E2 !important; }
                   .pdf-content .data-table th.col-size { width: 5% !important; border-right: 1px solid #B7D1E2 !important; }
                   .pdf-content .data-table th.col-quantity { width: 6% !important; border-right: 1px solid #B7D1E2 !important; }
-                  .pdf-content .data-table th.col-shipping-country { width: 6% !important; border-right: 1px solid #B7D1E2 !important; }
+                  .pdf-content .data-table th.col-shipping-country { width: 4% !important; border-right: 1px solid #B7D1E2 !important; }
                   .pdf-content .data-table th.col-shipping-channel { width: 10% !important; border-right: 1px solid #B7D1E2 !important; }
                   .pdf-content .data-table th.col-tax-fee { width: 6% !important; border-right: 1px solid #B7D1E2 !important; }
                   .pdf-content .data-table th.col-packing-fee { width: 7% !important; border-right: 1px solid #B7D1E2 !important; }
@@ -4696,7 +4696,7 @@ export default {
               }
               /* 海外仓表格列宽重新设置（11列） */
               .pdf-content-hwc .data-table th{ padding: 12px 2px !important; }
-              .pdf-content-hwc .data-table th.col-number { width: 6% !important; }
+              .pdf-content-hwc .data-table th.col-number { width: 8% !important; }
               .pdf-content-hwc .data-table th.col-picture { width: 10% !important; }
               .pdf-content-hwc .data-table th.col-size { width: 8% !important; }
               .pdf-content-hwc .data-table th.col-shipping-channel { width: 12% !important; }
@@ -4704,7 +4704,7 @@ export default {
               .pdf-content-hwc .data-table th.col-packing-fee { width: 9% !important; }
               .pdf-content-hwc .data-table th.col-processing-fee { width: 10% !important; }
               .pdf-content-hwc .data-table th.col-renewal-fee { width: 10% !important; }
-               .pdf-content-hwc .data-table th.col-shipping-country { width: 8% !important; }
+               .pdf-content-hwc .data-table th.col-shipping-country { width: 6% !important; }
               .pdf-content-hwc .data-table th.col-shipping-fee { width: 9% !important; }
               .pdf-content-hwc .data-table th.col-total { width: 10% !important; }
 
@@ -5331,7 +5331,7 @@ export default {
 
         // 使用百分比分配列宽，确保14列总和为100%
         &.col-number {
-          width: 5%; // 较小的列
+          width: 8%; // 较小的列
           border-right: 1px solid #B7D1E2;
         }
         &.col-picture {
@@ -5351,7 +5351,7 @@ export default {
           border-right: 1px solid #B7D1E2;
         }
         &.col-shipping-country {
-          width: 6%; // 国家列稍大
+          width: 4%; // 国家列稍大
           border-right: 1px solid #B7D1E2;
         }
         &.col-shipping-channel {
@@ -6178,7 +6178,7 @@ export default {
 
         // 海外仓表格列宽设置（11列）
         &.col-number {
-          width: 6%;
+          width: 8%;
           border-right: 1px solid #B7D1E2;
         }
         &.col-picture {
@@ -6210,7 +6210,7 @@ export default {
           border-right: 1px solid #B7D1E2;
         }
         &.col-shipping-country {
-          width: 8%;
+          width: 6%;
           border-right: 1px solid #B7D1E2;
         }
         &.col-shipping-channel {
