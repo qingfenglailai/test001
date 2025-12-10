@@ -225,10 +225,11 @@
 
                  </template>
              </el-table-column>
-             <el-table-column prop="productFee" label="产品费单价" width="100" align="center">
+             <el-table-column prop="productFee" label="产品费单价" width="120" align="center">
                <template slot-scope="scope">
                  <span>{{ scope.row.productFee }}</span>
                  <span v-if="scope.row.currency" style="margin-left: 3px;">{{ scope.row.currency }}</span>
+                 <p class="productfee-cnybox" v-if="scope.row.productFeeCny">{{ scope.row.productFeeCny }} CNY</p>
                  </template>
              </el-table-column>
              <el-table-column prop="profitRateCurrent" label="最新利润率" width="100" align="center"></el-table-column>
@@ -2031,5 +2032,10 @@ export default {
   font-style: normal;
   font-weight: 400;
   margin: 5px auto 0;
+}
+.productfee-cnybox{
+  margin-top: 5px;
+  margin-bottom: 0 !important;
+  padding: 0 !important;
 }
 </style>
