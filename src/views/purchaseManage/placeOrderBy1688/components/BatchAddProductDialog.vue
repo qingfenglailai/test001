@@ -7,7 +7,7 @@
     :close-on-press-escape="false"
     class="batch-add-product-dialog"
   >
-    <div class="dialog-content">
+    <div class="dialog-content" v-loading="loading">
       <!-- SKU输入区域 -->
       <div class="sku-input-section">
         <el-input
@@ -30,7 +30,7 @@
     <!-- 底部按钮 -->
     <div slot="footer" class="dialog-footer">
       <el-button @click="handleCancel" round size="medium">取消</el-button>
-      <el-button type="primary" @click="handleConfirm" round size="medium">确定</el-button>
+      <el-button type="primary" :loading="loading" @click="handleConfirm" round size="medium">确定</el-button>
     </div>
   </el-dialog>
 </template>
@@ -51,6 +51,7 @@ export default {
   },
   data() {
     return {
+      loading: false,
       dialogVisible: false,
       skuText: '' // SKU文本内容
     }
@@ -59,6 +60,7 @@ export default {
     visible: {
       handler(val) {
         this.dialogVisible = val;
+        this.loading = false;
         if (val) {
           this.initDialog();
         }
@@ -119,7 +121,7 @@ export default {
         }
       })
 
-
+      this.loading = true;
       // 发送确认事件，传递SKU列表
       let params = {
         code: this.formData.code, // code单据号
@@ -129,12 +131,14 @@ export default {
         purchaseSkuQtys: skuQtys,
       };
       addSkus(params).then(res=>{
+        this.loading = false;
         this.$emit('confirm', skuQtys);
         // 关闭弹框并清空内容
         this.dialogVisible = false;
         this.skuText = '';
         this.$message.success(`成功添加 ${uniqueSkuList.length} 个商品`);
       }).catch(err=>{
+        this.loading = false;
         this.dialogVisible = false;
         this.skuText = '';
       })

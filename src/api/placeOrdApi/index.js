@@ -88,3 +88,40 @@ export function skuProfitRateCCXheck(data) {
     data: data
   })
 }
+
+//生成单据号(首饰工作室和其他)
+export function generateOrderCode(params) {
+  return request({
+    url: '/admin/order/1688/generateOrderCode',
+    method: 'get',
+    params
+  })
+}
+
+
+// 余货检测通知
+export function surplusNotify(code) {
+  return request({
+    url: `/admin/order/1688/surplusNotify/${code}`,
+    method: 'post',
+  })
+}
+
+// 删除
+export function delRowItem(id) {
+  return request({
+    url: `/admin/order/1688/del/${id}`,
+    method: 'post',
+  })
+}
+
+// 编辑采购数量
+
+export function resetPurchaseQty(data) {
+  return request({
+    url: '/admin/order/1688/resetPurchaseQty',
+    method: 'post',
+    data: data
+  })
+}
+
