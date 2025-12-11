@@ -1096,6 +1096,7 @@
                 </el-form-item>
               </el-col>
             </el-row>
+            <!-- resend/收费补发（部分收费）/新增和待确认 -->
             <el-row
               v-show="
                 addBaseForm.type == 'Resend' &&
@@ -1131,6 +1132,7 @@
                 </el-form-item>
               </el-col>
             </el-row>
+             <!-- resend/收费补发（部分收费）/待审核、已确认，已作废 -->
             <el-row
               v-if="
                 visibleType !== 'add' &&
@@ -1164,36 +1166,41 @@
                 </el-form-item>
               </el-col>
             </el-row>
-            <!-- <el-row
-              v-if="
-                visibleType !== 'add' &&
-                visibleType !== 'toBeConfirmed' &&
-                addBaseForm.resendType == 4
+            <!-- resend/客户自购产品免费补发(扣客户库存)/新增和待确认 -->
+            <el-row
+              v-show="
+                addBaseForm.type == 'Resend' &&
+                addBaseForm.resendType == 3 &&
+                (visibleType == 'add' || visibleType == 'toBeConfirmed')
               "
             >
-              <el-col :span="10">
-                <el-form-item label="补发费用类型:" prop="resendType">
-                  <span style="margin-right: 20px">{{
-                    resendFeeTypeText
-                  }}</span>
+              <el-col :span="20">
+                <el-form-item label="退产品费:" prop="resendFeeType">
+                  <el-radio
+                      v-for="(item, index) in afterSaleResendProFeeList"
+                      :key="index"
+                      v-model="addBaseForm.resendFeeType"
+                      :label="item.dictValue"
+                      >{{ item.dictLabel }}</el-radio
+                    >
+                    <el-input
+                      v-show="addBaseForm.resendFeeType == '6'"
+                      v-model="addBaseForm.resendProductFee"
+                      size="small"
+                      clearable
+                      placeholder="请输入费用"
+                      style="width: 140px"
+                    ></el-input>
+                    <span v-show="addBaseForm.resendFeeType == '6'">{{
+                      addBaseForm.resendFeeCurrency
+                    }}</span>
                 </el-form-item>
               </el-col>
-              <el-col :span="10">
-                <el-form-item label="补发费用:" prop="resendType">
-                  <el-input
-                    style="
-                      display: inline-block;
-                      width: 100px;
-                      margin-right: 4px;
-                    "
-                    size="small"
-                    :disabled="true"
-                    v-model="addBaseForm.resendFee"
-                  ></el-input>
-                  <span>{{ addBaseForm.resendFeeCurrency }}</span>
-                </el-form-item>
-              </el-col>
-            </el-row> -->
+            </el-row>
+            <!-- resend/客户自购产品免费补发(扣客户库存)/待审核、已确认，已作废 -->
+
+
+
             <el-row v-show="addBaseForm.type == 'Refund'">
               <el-col :span="20">
                 <el-form-item label="退款类型:" prop="refundType">
@@ -1250,6 +1257,31 @@
                 </el-form-item>
               </el-col>
             </el-row>
+
+            <!-- return 新增可设置是否退产品费 -->
+            <el-row v-show="addBaseForm.type == 'Return'">
+              <el-col :span="20">
+                <el-form-item label="退产品费:" prop="returnType">
+                  <span
+                    v-if="
+                      visibleType !== 'add' && visibleType !== 'toBeConfirmed'
+                    "
+                    >{{addBaseForm.returnType == '0'? '不退产品费' : '退产品费'}}</span
+                  >
+                  <div v-else>
+                    <el-radio
+                      v-for="(item, index) in afterSaleReturnProFeeList"
+                      :key="index"
+                      v-model="addBaseForm.returnType"
+                      :label="item.dictValue"
+                      >{{ item.dictLabel }}</el-radio
+                    >
+                  </div>
+                </el-form-item>
+              </el-col>
+            </el-row>
+
+
 
             <el-row class="noteStyle">
               <el-col :span="24">
@@ -1349,6 +1381,23 @@
                   v-model="scope.row.quantity"
                 ></el-input>
               </template>
+            </el-table-column>
+            <!-- 产品信息--return--是否退产品费 -->
+            <el-table-column
+              label="是否退产品费"
+              v-if="addBaseForm.type == 'Return' && addBaseForm.returnType == 1"
+              align="center"
+              prop="returnType"
+              width="120"
+            >
+            <!-- <el-checkbox
+              v-model="scope.row.returnType"
+              :disabled="
+                visibleType == 'review' ||
+                visibleType == 'canceled' ||
+                visibleType == 'completed'
+              "
+            ></el-checkbox> -->
             </el-table-column>
             <el-table-column
               label="退款数量"
@@ -1954,6 +2003,7 @@ import {
   getDeptToList,
   reFulfillByIdsByhandle,
   selectByUserDeptNameApi,
+  calcProductFeeApi,
 } from "@/api/afterSalesManage/afterSales";
 import {
   listMerchantApi,
@@ -2092,12 +2142,14 @@ export default {
         refundType: 1, //退款类型
         deductInventory: false, // 退库存
         // needRefundFreight: '', // 是否需要退款运费
-        resendFeeType: 1, // 补发费用类型
+        resendFeeType: 1, // resend补发费用类型/客户自购的是否退产品费
         resendType: 1, // 补发类型
         resendFee: 0, // 补发费用
         resendFeeCurrency: "USD", // 补发费用币种
         hasOriginalTrack: false,
-        originalTrackNo: ""
+        originalTrackNo: "",
+        returnType: '0', // return 是否退产品费
+        resendProductFee: 0, // resend退的产品费
       }, // 新增基础信息表单数据
       baseInfoRules: {
         type: [{ required: true, message: "请选择售后类型", trigger: "blur" }],
@@ -2241,6 +2293,14 @@ export default {
         show: false
       },
       operatorOptions: [], // 操作人员列表
+      afterSaleReturnProFeeList:[
+        {dictValue: '0',dictLabel: '不退产品费'},
+        {dictValue: '1',dictLabel: '退产品费'},
+      ], // return退产品费选项
+      afterSaleResendProFeeList:[
+        {dictValue: '5',dictLabel: '不退产品费'},
+        {dictValue: '6',dictLabel: '退产品费'},
+      ], // Resend退产品费选项
     };
   },
   components: {
@@ -2298,7 +2358,16 @@ export default {
         this.baseInfoRules.resendFeeType[0].required = true;
       } else {
         this.baseInfoRules.resendFeeType[0].required = false;
-      }
+      };
+      
+      // 根据 resendType 设置默认的 resendFeeType
+      if (newVal === 3) {
+        this.addBaseForm.resendFeeType = '5';
+      } else if (newVal === 4) {
+        this.addBaseForm.resendFeeType = 1;
+      };
+
+
     },
     "reviewRemarkForm.bznr": function (newVal, oldVal) {
       let str = "";
@@ -2348,7 +2417,14 @@ export default {
         }
       },
       immediate: true
-    }
+    },
+
+    "addBaseForm.resendFeeType": function(newVal, oldVal) {
+      // 当 resendType 为 3 且 resendFeeType 为 6（退产品费）时，调用接口计算费用
+      if (this.addBaseForm.resendType === 3 && newVal == '6') {
+        this.calculateResendProductFee();
+      }
+    },
   },
   methods: {
     // 回车批量（订单号，平台交易号支持多选）
@@ -2606,7 +2682,8 @@ export default {
         resendFeeCurrency: "USD",
         hasOriginalTrack: false,
         originalTrackNo: "",
-        deductInventory: false
+        deductInventory: false,
+        resendProductFee: 0,
       });
 
       // this.addBaseForm.note = "";
@@ -3280,6 +3357,27 @@ export default {
             this.addBaseForm.originalTrackNo = res.data[0].originalTrackNo;
             this.addBaseForm.outerOrderNo = res.data[0].outerOrderNo;
 
+            // 订单号反推店铺
+            // this.addBaseForm.storeId = res.data[0].storeId;
+            // if(this.storeOptions.length === 0){
+            //   let obj = {id: res.data[0].storeId, codeName: res.data[0].storeCodeName};
+            //   this.storeOptions.push(obj);
+            // }else{
+            //   for(let i = 0; i < this.storeOptions.length; i++){
+            //     let md = this.storeOptions[i];
+            //     let isExit = false;
+            //     if(md.id !== res.data[0].storeId){
+            //       isExit = true;
+            //     }
+            //   }
+            //   if(isExit){
+            //     let obj = {id: res.data[0].storeId, codeName: res.data[0].storeCodeName};
+            //     this.storeOptions.push(obj);
+            //   }
+            // }
+            this.addBaseForm.storeId = res.data[0].storeId;
+            this.addOrUpdateStoreOption(res.data[0].storeId, res.data[0].storeCodeName);
+
             this.addBaseForm.items = res.data[0].items;
             this.updateProTableData = res.data[0].items;
             this.orderConfirmVisible = false;
@@ -3634,6 +3732,35 @@ export default {
         this.operatorOptions = res.data;
       });
     },
+    // 是否退产品费
+    handleCpfhhhChange(row){
+
+    },
+    // 是否退产品费，全选
+    // 计算所需要退的产品费
+    calculateResendProductFee(){
+      if (!this.addBaseForm.items || this.addBaseForm.items.length === 0) {
+        this.$message.warning("请先获取单号信息");
+        return;
+      };
+      const calcResendFeeParams = this.addBaseForm.items;
+      calcProductFeeApi(calcResendFeeParams).then(res => {
+        this.addBaseForm.resendProductFee = res.data;
+      });
+    },
+    // 添加或更新店铺选项
+    addOrUpdateStoreOption(storeId, storeCodeName) {
+      // 检查是否已存在该店铺ID
+      const exists = this.storeOptions.some(option => option.id === storeId);
+      // 如果不存在，则添加到 storeOptions 中
+      if (!exists) {
+        this.storeOptions.push({
+          id: storeId,
+          codeName: storeCodeName
+        });
+      }
+    },
+    
   },
 
   created() {

@@ -128,6 +128,16 @@
               </el-input>
             </el-form-item>
           </el-col>
+          <!-- return 退产品费选项，默认不退产品费 -->
+          <el-col :span="12" v-if="formData.type === 'Return'">
+            <el-form-item label="退产品费:" prop="returnType">
+              <el-radio-group v-model="formData.returnType">
+                <el-radio v-for="(item, index) in afterSaleReturnProFeeList" :key="index"
+                          style="margin-bottom: 5px;"
+                          :label="item.dictValue">{{ item.dictLabel }}</el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </el-col>
 
           <el-col :span="24">
             <el-form-item label="售后备注">
@@ -228,7 +238,6 @@
         <el-button size="small" @click="handleCloseRepeat">关 闭</el-button>
       </span>
     </el-dialog>
-
   </div>
 
 
@@ -255,6 +264,10 @@ export default {
   data() {
     return {
       afterSaleInvenList: [], // 退库存list
+      afterSaleReturnProFeeList:[
+        {dictValue: '0',dictLabel: '不退产品费'},
+        {dictValue: '1',dictLabel: '退产品费'},
+      ], // 退产品费选项
       loading: false,
       typeOptions: [], // 售后类型list
       reasonOptions: [], // 售后原因list
@@ -272,6 +285,7 @@ export default {
         deductInventory: false, // 退库存
         importDataType: 0, //导入的数据过滤类型 0:首次导入，1：重复记录过滤重复导入 2：直接导入
         importType: 0, //已有的数据过滤类型 0:首次导入，1：重复记录过滤重复导入 2：直接导入
+        returnType:'0', // 是否退产品费
       },
       rules: {
         type: [
@@ -380,6 +394,7 @@ export default {
           formData.append("resendFee", this.formData.resendFee);
           formData.append("importDataType", this.formData.importDataType);
           formData.append("importType", this.formData.importType);
+          formData.append("returnType", this.formData.returnType);
           this.loading = true;
           importAfterSaleFromJushuitan(formData)
             .then(res => {
@@ -420,6 +435,7 @@ export default {
       this.formData.resendFee = 0;
       this.formData.refundType = 1;
       this.formData.deductInventory = false;
+      this.formData.returnType = '0';
       if(val === 'Refund'){
         this.formData.refundType = '1';
       }else {

@@ -240,7 +240,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item
+      <!-- <el-form-item
         label-width="100px"
         label="结算类型"
         prop="type"
@@ -272,7 +272,7 @@
           <el-option label="Redelivery" value="Redelivery"></el-option>
           <el-option label="Send" value="Send"></el-option>
         </el-select>
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item
         label-width="80px"
         label="结算情况"
@@ -1016,6 +1016,29 @@
         :key="columns[33].key" v-if="columns[33].visible"
       />
       <el-table-column
+        label="结算备注"
+        align="center"
+        prop="jsbzhhh"
+        width="180"
+        :show-overflow-tooltip="true"
+        :key="columns[37].key" v-if="columns[37].visible"
+      >
+      <template slot-scope="scope">
+          <div v-if="scope.row.isEditing">
+            <el-input
+              style="width: 100px"
+              class="no-spinner"
+              size="mini"
+              v-model="scope.row.jsbzhhh"
+              @change="edit(scope.row)"
+            ></el-input>
+            </div>
+          <div v-else>
+            <span >{{ scope.row.jsbzhhh }}</span>
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column
         label="账单批次号"
         align="center"
         prop="billGroupNo"
@@ -1032,6 +1055,19 @@
         :key="columns[36].key" v-if="columns[36].visible"
       />
       <el-table-column
+        label="修改人和修改时间"
+        align="center"
+        prop=""
+        width="180"
+        :show-overflow-tooltip="true"
+        :key="columns[38].key" v-if="columns[38].visible"
+      >
+      <template slot-scope="scope">
+        <div></div>
+        <div></div>
+      </template>
+      </el-table-column>
+      <el-table-column
         fixed="right"
         label="操作"
         align="center"
@@ -1040,7 +1076,7 @@
       >
         <template slot-scope="scope">
           <el-button
-            v-show="!(scope.row.isAbandon || scope.row.billed)"
+            v-show="!(scope.row.isAbandon)"
             size="small"
             type="text"
             @click="edit(scope.row)"
@@ -1052,7 +1088,7 @@
               >生成一口价</el-button
             >
           <el-button
-            v-show="!scope.row.isAbandon && !scope.row.billed"
+            v-show="!scope.row.isAbandon"
             size="mini"
             type="text"
             @click="markInvalidHandle(scope.row.id)"
@@ -1178,7 +1214,8 @@ export default {
         current: 1,
         size: 100,
         cusIds: [],
-        types: "", // 结算类型
+        // types: "", // 售后类型
+        isSend: "yes", // 是否为订单
         // skuType: '1', // 1:库存sku 2.平台sku
         storeIds: "",
         orderNoType: "1", // 1:订单号，2物流单号，3 平台单号，4库存sku，5平台sku 6.售后单号 7.账单批次号
@@ -1217,7 +1254,8 @@ export default {
         { label: "售后单号", command: "6" },
         { label: "账单批次号", command: "7" },
         { label: "一口价ID", command: "8" },
-        { label: "款式信息", command: "9" }
+        { label: "款式信息", command: "9" },
+        { label: "结算备注", command: "10" },
       ],
       selectTimeTypes: [
         { label: "审核时间", command: "1" },
@@ -1295,6 +1333,8 @@ export default {
         { key: 34, label: `账单批次号`, visible: true },
         { key: 35, label: `对账财务`, visible: true },
         { key: 36, label: `账单生成时间`, visible: true },
+        { key: 37, label: `结算备注`, visible: true },
+        { key: 38, label: `修改人和修改时间`, visible: true },
       ], // 表头
       // 生成一口价提示弹窗数据
       fixedPriceTipDialog: {
@@ -1468,7 +1508,7 @@ export default {
       if (["1", "2","3", "6"].includes(command.command)) {
         this.placeholderVal = "回车Enter批量搜索";
       } else {
-        this.placeholderVal = "请输入相应单号";
+        this.placeholderVal = "请输入相应内容";
       }
     },
     handleSelectionChange(data) {
@@ -1973,6 +2013,11 @@ export default {
       let columnsBylocal = JSON.parse(tableColumns);
       const routName = this.$route.name;
       if(columnsBylocal[routName]){
+        const hcColums = columnsBylocal[routName];
+        if(hcColums.length < this.columns.length){
+          columnsBylocal[routName] = this.columns;
+          localStorage.setItem("fiexePriceColumns", JSON.stringify(columnsBylocal));
+        }
         this.columns = columnsBylocal[routName];
         this.$nextTick(()=>{
           this.resetPageHeight();
