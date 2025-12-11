@@ -37,7 +37,7 @@
                  </div>
                  <div
                    class="address-actions"
-                   v-if="address.isDefault || address.showDefaultCheckbox"
+                   v-if="address.isDefault === 1"
                  >
                    <el-checkbox
                      v-model="address.isDefault"
@@ -86,7 +86,12 @@ export default {
     account1688:{
       type:  String,
       default: ''
-    }
+    },
+    // 默认勾选ID
+    addressId:{
+      type: String,
+      default: ''
+    },
   },
   data() {
     return {
@@ -118,7 +123,10 @@ export default {
       this.addressList = this.dataList;
       // 设置默认选中的地址
       if (this.addressList.length > 0) {
-
+        if(this.addressId){
+          this.selectedAddress = this.addressId;
+          return
+        }
         const arrNew =  this.addressList.filter(item=>{
           return item.isDefault === 1
         });
@@ -206,6 +214,14 @@ export default {
       }).then(() => {
         listAddr({account:this.account1688}).then(res=>{
           this.$message.success('同步成功');
+          if(res.data && res.data.length > 0){
+            res.data.forEach(item=>{
+              if(!item.phone){
+                item.phone = item.mobilePhone;
+              }
+              item.addressBase = item.address;
+            })
+          }
           this.addressList = res.data;
         })
       }).catch(() => {
