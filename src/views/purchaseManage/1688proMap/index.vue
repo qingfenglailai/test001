@@ -785,12 +785,12 @@ export default {
     },
     // 跳转1688下单
     to1688Order(data) {
-      console.log("下单1688有了才可以跳转哦");
-      // this.$router.push({
-      //   path: "/purchaseNew/placeorder1688",
-      //   query: {
-      //   }
-      // });
+      // console.log("下单1688有了才可以跳转哦");
+      this.$router.push({
+        path: "/purchaseNew/placeorder1688",
+        query: {
+        }
+      });
     },
     // 1688绑定属性过长，获取当前选中项的完整标签文本
     getSelectedAttrLabel(row) {
