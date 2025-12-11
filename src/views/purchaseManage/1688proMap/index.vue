@@ -523,6 +523,7 @@
     <PurchaseHistoryDialog
       :show.sync="purchaseHistoryDialogData.show"
       :proId="purchaseHistoryDialogData.productId"
+      :url1688="purchaseHistoryDialogData.url1688"
     >
     </PurchaseHistoryDialog>
   </div>
@@ -609,7 +610,8 @@ export default {
       },
       purchaseHistoryDialogData: {
         show: false,
-        productId: ""
+        productId: "",
+        url1688: '',
       },
       AILoading: false, //AI自动匹配
       exportLoading: false, // 导出
@@ -782,6 +784,7 @@ export default {
     showHistoryPrice(data) {
       this.purchaseHistoryDialogData.show = true;
       this.purchaseHistoryDialogData.productId = data.id;
+      this.purchaseHistoryDialogData.url1688 = data.url1688;
     },
     // 跳转1688下单
     to1688Order(data) {

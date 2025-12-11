@@ -51,7 +51,11 @@
         width="600px"
         @close="handleClosePriceChart"
       >
-        <div ref="priceChart" style="width: 100%; height: 400px;"></div>
+        <div class="price-chart-container">
+          <div ref="priceChart" style="width: 100%; height: 400px;"></div>
+          <div v-if="!chartData.series || chartData.series.length === 0" class="no-data-text">暂无数据</div>
+        </div>
+        
       </el-dialog>
      </div>
   </div>
@@ -89,6 +93,10 @@ export default {
       type: [String, Number],
       default: null
     },
+    url1688: {
+      type: String,
+      default: null
+    },
   },
   data() {
     return {
@@ -114,6 +122,7 @@ export default {
     getPurchaseHistory(){
       const param= {
         id: this.proId,
+        url1688:this.url1688,
       };
       this.loading = true;
       getPurchaseHistoryApi(param).then(res => {
@@ -125,7 +134,11 @@ export default {
     // 导出
     exportHistory() {
       this.exportLoading = true;
-      exportPurchaseHistoryApi().then(res => {
+      const exportParams = {
+        id: this.proId,
+        url1688:this.url1688,
+      }
+      exportPurchaseHistoryApi(exportParams).then(res => {
           this.exportFile(res, "历史采购.xlsx", "application/vnd.ms-excel");
       }).finally(() => {
         this.exportLoading = false;
@@ -137,7 +150,11 @@ export default {
     },
     // 获取图表数据
     getChartData() {
-      chartPurchaseHistoryApi().then(res => {
+      const chartParams = {
+        id: this.proId,
+        url1688:this.url1688,
+      }
+      chartPurchaseHistoryApi(chartParams).then(res => {
         res.data && (this.chartData = res.data);
         this.$nextTick(() => {
           this.initChart();
@@ -151,8 +168,10 @@ export default {
     },
     initChart() {
       const chartDom = this.$refs.priceChart;
+      if (!chartDom) return;
       const myChart = echarts.init(chartDom);
-      const colorList = ["#9E87FF",  '#ffc29D', ]
+      const colorList = ["#9E87FF",  '#ffc29D', ];
+
       const option = {
           title: {
             text: ' ',
@@ -267,7 +286,7 @@ export default {
                   shadowBlur: 5,
                   shadowOffsetY: 10
               },
-              data: this.chartData.series[0].data
+              data: this.chartData.series.length > 0 ? this.chartData.series[0].data : [],
             },
             {
               name: '分摊后采购价',
@@ -294,11 +313,26 @@ export default {
                 shadowBlur: 5,
                 shadowOffsetY: 10
               },
-              data: this.chartData.series[1].data
+              data: this.chartData.series.length > 1 ? this.chartData.series[1].data : [],
             }
-          ]
+          ],
+
+          // text: this.chartData.series && this.chartData.series.length === 0 ? '暂无数据' : '',
+          // textAlign: 'center',
+          // textVerticalAlign: 'middle',
+          // textStyle: {
+          //   fontSize: 14,
+          //   color: '#999'
+          // },
+          // z: 10,
+
       };
       myChart.setOption(option);
+
+      // 监听窗口大小变化，重绘图表（可选，保证响应式）
+      window.addEventListener('resize', () => {
+        myChart.resize();
+      });
     },
     // 关闭弹窗时销毁图表
     handleClosePriceChart() {
@@ -307,6 +341,7 @@ export default {
         chartDom.chart.dispose();
       }
     },
+    
   }
 }
 </script>
@@ -325,6 +360,23 @@ export default {
     padding: 12px 20px 20px 20px !important;
   }
   
-} 
+}
+.price-chart-container {
+  position: relative;
+  width: 100%;
+  height: 400px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.no-data-text {
+  position: absolute;
+  color: #999;
+  font-size: 14px;
+  text-align: center;
+  z-index: 10;
+}
 
 </style>

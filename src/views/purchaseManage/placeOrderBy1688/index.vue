@@ -1214,16 +1214,6 @@ export default {
       * **/
     async handleClickPreview(prantItems){
       prantItems.loadingFlg = true;
-      // let params = {
-      //   account: this.formData.account1688, // 1688账号
-      //   addr: this.formData.shippingAddressObj, // 地址对象
-      //   code: prantItems.code, // 采购单号
-      //   flowType: prantItems.flowType, // 下单方式
-      //   groupNumber: prantItems.groupNumber, // 组号
-      //   id: prantItems.id, // 外层ID
-      //   productInfos: prantItems.items, // 产品信息
-      //   useCoupon: prantItems.useCoupon, // 是否使用优惠券
-      // };
       let params = {...prantItems};
        params.account = this.formData.account1688; // 1688账号
        params.addr = this.formData.shippingAddressObj; // 地址对象
