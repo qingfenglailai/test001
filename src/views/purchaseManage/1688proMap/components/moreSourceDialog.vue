@@ -278,6 +278,7 @@ export default {
     },
     handleClose() {
       this.$emit("update:show", false);
+      this.$emit("modelClose", false);
       this.formData.url1688 = '';
     },
     // 设置默认

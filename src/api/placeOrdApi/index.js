@@ -125,3 +125,24 @@ export function resetPurchaseQty(data) {
   })
 }
 
+// 批量更新sku的分组信息
+
+export function batchUpdateGroupSkuInfo(data) {
+  return request({
+    url: '/admin/order/1688/batchUpdateGroupSkuInfo',
+    method: 'post',
+    data: data
+  })
+}
+
+
+
+// 批量预览下单
+
+export function batchPreviewOrder(data) {
+  return request({
+    url: '/admin/order/1688/batchPreviewOrder',
+    method: 'post',
+    data: data
+  })
+}
