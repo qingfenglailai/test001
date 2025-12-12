@@ -79,3 +79,12 @@ export function order1688DetailApi(data) {
         data
     })
 }
+
+// 买家接口
+export function getAccountListApi(query) {
+    return request({
+      url: "/admin/account/1688/getAccountList",
+      method: "get",
+      params: query
+    });
+}

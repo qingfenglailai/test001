@@ -111,7 +111,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="采购员">
+      <el-form-item label="采购员" v-if="isSeniorFlg">
         <el-select
           v-model="queryParams.userIds"
           placeholder="请选择采购员"
@@ -133,7 +133,7 @@
         </el-select>
       </el-form-item>
       <!-- 备注 -->
-      <el-form-item>
+      <el-form-item v-if="isSeniorFlg">
         <div class="display-flex">
           <div style="width: 120px; text-align: right">
             <el-dropdown
@@ -183,7 +183,7 @@
             />
             </el-select>
       </el-form-item> -->
-      <el-form-item label="物流状态" prop="type" label-width="93px">
+      <el-form-item label="物流状态" prop="type" label-width="93px" v-if="isSeniorFlg">
         <el-select
           v-model="queryParams.logisticsStatus"
           placeholder="请选择物流状态"
@@ -200,6 +200,27 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="买家账号" prop="type" label-width="93px" v-if="isSeniorFlg">
+        <el-select
+          v-model="queryParams.buyerLoginIds"
+          placeholder="请选择"
+          clearable
+          collapse-tags
+          multiple
+          filterable
+          allow-create
+          size="small"
+          style="width: 220px"
+          @change="handleQuery"
+        >
+          <el-option
+            v-for="item in buyerLoginOptions"
+            :key="item"
+            :label="item"
+            :value="item"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item>
         <el-button
           type="primary"
@@ -211,6 +232,9 @@
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
           >重置</el-button
         >
+        <el-button type="primary" size="mini" @click="handleToggleSenior">{{
+          isSeniorFlg ? "收起高级检索" : "展开高级搜索"
+        }}</el-button>
       </el-form-item>
     </el-form>
     <!-- 功能按钮 -->
@@ -498,7 +522,8 @@ import {
   order1688PageApi,
   export1688OrderApi,
   urgeDeliveryApi,
-  logisticsCompanyApi
+  logisticsCompanyApi,
+  getAccountListApi,
 } from "@/api/purchaseManage/1688Order";
 
 // 组件
@@ -527,15 +552,16 @@ export default {
         endDate: "",
         remarkType: "0",
         remark: "",
-        logisticsStatus: "",
+        buyerLoginIds:'', // 买家账号
         cusIds: "",
         userIds: "", // 采购员
         status: "all", // 列表状态
         logisticsStatus: "", // 物流状态
         warehouseCode: "", // 仓库
       },
+      isSeniorFlg: true, // 是否展开高级搜索
       tableData: [],
-      tableHeight: 550, // 表格高度
+      tableHeight: 600, // 表格高度
       cloneQueryParams: {},
       merchantOptions: [], // 客户列表
       warehouseOptions: [], // 仓库列表
@@ -595,7 +621,8 @@ export default {
           return selectedDay < startOfDay;
         }
       },
-      exportLoading: false
+      exportLoading: false,
+      buyerLoginOptions: [],
     };
   },
   // mounted() {
@@ -614,7 +641,9 @@ export default {
       this.getMerchantList(),
       this.getPurchaseList(),
       this.getDictData(),
-      this.handleQuery()
+      this.getAccountList(),
+      this.handleQuery(),
+      this.handleToggleSenior(),
     ]);
     this.getLogisticsCompanyList();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
@@ -664,6 +693,12 @@ export default {
       };
       getManageUsersByTypeApi(params).then(res => {
         this.purchaseOptions = res.data;
+      });
+    },
+    // 获取买家账号
+    getAccountList() {
+      getAccountListApi().then(res => {
+        this.buyerLoginOptions = res.data || [];
       });
     },
     // 字典数据
@@ -830,7 +865,16 @@ export default {
       logisticsCompanyApi().then(res=>{
         this.logisticsCompanyList = res.data;
       });
-    }
+    },
+    // 高级检索按钮展开/收起
+    handleToggleSenior() {
+      this.isSeniorFlg = !this.isSeniorFlg;
+      this.$nextTick(() => {
+        let hnum = this.$refs.queryForm.$el.offsetHeight;
+        this.tableHeight = `calc(100vh - ${281 + hnum}px)`;
+        this.$refs.mainTableRef.doLayout();
+      });
+    },
   }
 };
 </script>
