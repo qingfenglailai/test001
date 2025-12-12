@@ -151,6 +151,7 @@
          >{{  item.dictLabel }}</div>
        </div>
        <div class="tabsuperbox-head-right">
+         <el-button class="tabsuperboxhead-right-bt3" :disabled="isExit" @click="reFrashOrder">刷新订单</el-button>
          <el-button class="tabsuperboxhead-right-bt1" :disabled="isExit" @click="handleOpenBatchAddDialog">添加商品</el-button>
          <el-button class="tabsuperboxhead-right-bt2" :disabled="isExit" @click="handleClickMatchByAI">AI自动匹配</el-button>
        </div>
@@ -210,8 +211,8 @@
                  <div>{{ scope.row.sku }}</div>
                  </template>
              </el-table-column>
-             <el-table-column prop="productNameSys" label="系统商品名称" align="center" width="150" show-overflow-tooltip></el-table-column>
-             <el-table-column prop="purchaseQty" label="采购数" width="130" align="center" show-overflow-tooltip>
+             <el-table-column prop="productNameSys" label="系统商品名称" align="center" width="180" ></el-table-column>
+             <el-table-column prop="purchaseQty" label="采购数" width="100" align="center" show-overflow-tooltip>
                <template slot-scope="scope">
                  <span v-if="item.status === '3'">{{ scope.row.purchaseQty }}</span>
                  <editTableCell
@@ -377,6 +378,7 @@
     <moreSourceDialog
       :show.sync="moreSourceDialogData.show"
       :productSku="moreSourceDialogData.productSku"
+      @modelClose="handleMoreSourceDialog"
     ></moreSourceDialog>
     <!--下单提示弹框-->
     <OrderConfirmationDialog
@@ -424,14 +426,16 @@ import {
   generateOrderCode,
   delRowItem,
   surplusNotify,
-  resetPurchaseQty
+  resetPurchaseQty,
+  batchUpdateGroupSkuInfo,
+  batchPreviewOrder
 } from "@/api/placeOrdApi/index.js";
 
 import match1688Dialog
   from "@/views/purchaseManage/1688proMap/components/match1688Dialog.vue";
 
 export default {
-  name: "PlaceOrderBy1688",
+  name: "Placeorder1688",
   components:{
     addressSelectDialog,
     editTableCell,
@@ -491,7 +495,7 @@ export default {
           { required: false, message: '请选择客户', trigger: 'change' }
         ],
         code: [
-          { required: true, message: '请输入1688账号', trigger: 'blur' }
+          { required: true, message: '请输入采购单号', trigger: 'blur' }
         ],
         shippingAddress: [
           { required: false, message: '请输入地址', trigger: 'blur' }
@@ -753,7 +757,9 @@ export default {
       }
 
       let _this = this;
+      _this.loading = true;
       const isAllPreviewFlg = await this.handleClickPreviewByAll(arr);
+      _this.loading = false;
       if(isAllPreviewFlg){
         this.OrderConfirmationDialogObj.show = true;
         this.OrderConfirmationDialogObj.ids = arr.map(item => item.id);
@@ -763,7 +769,7 @@ export default {
 
     },
     /**
-     * 统一预览
+     * 1688预览 统一预览
      * **/
     async handleClickPreviewByAll(arr) {
       if (arr.length === 0) return false;
@@ -788,7 +794,6 @@ export default {
           params.productInfos = prantItems.items; // 产品信息
           //自动检查并处理地址拼接问题
           params = this.handleResetAddress(params);
-          console.log(params);
           // return
           const res = await previewOrder(params);
 
@@ -1402,7 +1407,7 @@ export default {
         matchAiApi(params).then(res=>{
           this.$message.success('AI自动匹配任务后台运行中, 请稍后刷新...');
           this.loading = false;
-          // this.handleQueryInfoByCode(this.formData.code)
+          this.handleQueryInfoByCode(this.formData.code)
         }).catch(err=>{
           this.loading = false;
         })
@@ -1640,7 +1645,7 @@ export default {
           paramsObj.addr.address = paramsObj.addr.addressBase + pjStr;
 
         }
-
+        console.log(paramsObj, 'paramsObjparamsObjparamsObjparamsObjparamsObj');
         return paramsObj;
       }
       if(paramsObj && paramsObj.pjStr){
@@ -1651,8 +1656,113 @@ export default {
         return paramsObj;
       }
       return paramsObj;
-    }
+    },
+    /**
+     * 更多货源列表为空时刷新
+     * **/
+    handleMoreSourceDialog(flg){
+      this.handleQueryInfoByCode(this.formData.code);
+    },
 
+    /** 刷新订单 **/
+     reFrashOrder(){
+      let _this = this;
+      // 所有订单状态为1 / 2的订单 循环调用预览接口
+      if(this.formData.supplier1ProductList.length === 0){
+        this.$message.warning('没有可刷新的订单');
+        return
+      }
+
+      //调用批量分组完成删除现有订单,并插入新的订单;判断 items 中(specId  和 offerId 只要其中一个不满足 当前分组就不参与批量预览) 调用批量预览
+
+      let arrs = this.formData.supplier1ProductList.filter(item => item.status + '' !== '3');
+      let ids = arrs.map(item => item.id);
+      this.loading = true;
+       batchUpdateGroupSkuInfo(ids).then(async (res)=>{
+         // 删除状态1 和 2 的数据, 再加入 res.data
+        this.formData.supplier1ProductList = this.formData.supplier1ProductList.filter(item => item.status + '' === '3');
+        res.data.forEach(item=>{
+          item.useCoupon = this.formData.useCoupon; //统一是否用红包
+          item.flowType = this.formData.flowType; //统一使用最优下单渠道
+          item.status = item.status + '';
+          item.isToggleHeight = true;
+          if(item.groupNumber === '#NO_URL'){
+            item.companyName = '以下商品需与1688商品进行配对，否则无法下单';
+          }
+          if(item.groupNumber === '#NO_BUY'){
+            item.companyName = '以下商品使用余货仓库存，无需1688下单';
+          }
+        })
+        this.formData.supplier1ProductList = this.formData.supplier1ProductList.concat(res.data);
+        // 更新表格样式 doLayout()
+        let t = setTimeout(()=>{
+          clearTimeout(t);
+          this.formData.supplier1ProductList.forEach((items, indexs)=>{
+            _this.$refs['tableRef'+ indexs][0].doLayout();
+          })
+        }, 1500)
+
+        // 判断 this.formData.supplier1ProductList 的每项items 中(specId  和 offerId 只要其中一个不满足 就筛除当前分组)
+        let arrListData = [...this.formData.supplier1ProductList];
+        for(let i = 0; i < arrListData.length; i++){
+          let isExit = false;
+          let objs = arrListData[i];
+          if(objs.items.length > 0){
+            objs.items.forEach(item=>{
+              if(!item.specId || !item.offerId){
+                isExit = true;
+              }
+            })
+          }
+          if(isExit){
+            arrListData[i].isDel = true;
+          }
+        }
+        arrListData.forEach(obj=>{
+          obj.items= obj.items.filter(item => !item.isDel);
+        })
+        arrListData.forEach((obj, index)=>{
+          obj.account = this.formData.account1688; // 1688账号
+          obj.addr = this.formData.shippingAddressObj; // 地址对象
+          obj.productInfos = obj.items; // 产品信息
+          arrListData[index] = this.handleResetAddress(obj);
+        })
+        this.loading = false;
+        // 循环 arrListData 调用, 只要有一项失败, 后续操作都停止
+        for(let j = 0; j < arrListData.length; j++){
+          let obj3 = arrListData[j];
+          let index33 = this.formData.supplier1ProductList.findIndex(item7 => item7.id === obj3.id);
+          try {
+            this.$set(this.formData.supplier1ProductList[index33], 'loadingFlg', true);
+            const res33 = await previewOrder(obj3);
+            if (res33.data && res33.data.length > 0) {
+              res33.data.forEach(item => {
+                this.formData.supplier1ProductList.forEach((e, index) => {
+                  if (e.id === item.id) {
+                    item.status = item.status + '';
+                    Object.assign(this.formData.supplier1ProductList[index], item);
+                  }
+                });
+              });
+            }
+            this.$set(this.formData.supplier1ProductList[index33], 'loadingFlg', false);
+          } catch (err) {
+            this.$set(this.formData.supplier1ProductList[index33], 'loadingFlg', false);
+            // 遇到错误立即停止，只提示一次
+            this.$message.warning(`组号: ${obj3.groupNumber}, 预览失败，已终止后续请求`);
+            return false;
+          }
+        }
+
+
+      }).catch(err=>{
+        this.loading = false;
+      })
+
+
+
+
+    }
 
   }
 };
@@ -1662,7 +1772,8 @@ export default {
 .place-order-1688 {
   padding: 20px;
   background: #FFFFFF;
-
+  box-sizing: border-box;
+  padding-bottom: 75px;
   .form-header-box {
     padding: 20px;
     border-radius: 8px;
@@ -1845,7 +1956,12 @@ export default {
     display: flex;
     justify-content: center;
     align-items: center;
-
+    width: 100%;
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    z-index: 99;
+    box-shadow: 0px -11px 6px -3px rgba(0,0,0,0.1);
     .summary-info {
       font-size: 16px;
       font-weight: 500;
@@ -1934,6 +2050,19 @@ export default {
       border-radius: 18px;
       background: #FFF;
       color: #F80;
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 500;
+      line-height: 36px; /* 107.143% */
+      padding: 0;
+    }
+    .tabsuperboxhead-right-bt3{
+      width: 105px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 18px;
+      background: #FFF;
+      color: #1890FF;
       font-size: 14px;
       font-style: normal;
       font-weight: 500;
