@@ -349,14 +349,16 @@
           <el-tooltip :content="scope.row.logisticsRemark" placement="top">
             <div class="logistics-remark">{{ scope.row.logisticsRemark }}</div>
           </el-tooltip>
-          <el-button
-            v-if="scope.row.logisticsTraceTime"
-            type="text"
-            size="mini"
-            @click="showLogistics(scope.row)"
-            v-hasPermi="['purchase:1688Order:morelogisticsInfo']"
-            >更多</el-button
-          >
+          <div :style="{ textAlign: scope.row.logisticsTraceTime ? 'center' : 'center' }">
+            <el-button
+              type="text"
+              size="mini"
+              @click="showLogistics(scope.row)"
+              v-hasPermi="['purchase:1688Order:morelogisticsInfo']"
+              >更多</el-button
+            >
+          </div>
+         
         </template>
       </el-table-column>
       <el-table-column
