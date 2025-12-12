@@ -38,6 +38,16 @@ export function matchAiApi(data) {
     });
 }
 
+// AI自动配对同步
+export function matchAiSync(data) {
+  return request({
+    url: "/admin/1688/matchAiSync",
+    method: "post",
+    data,
+    timeout: 90000
+  });
+}
+
 // 下载导入1688链接模板
 export function download1688LinkTemplateApi(formData) {
     return request({
@@ -130,7 +140,7 @@ export function removeMapLinkApi(data) {
 }
 
 
-// 获取历史采购价 
+// 获取历史采购价
 export function getPurchaseHistoryApi(query) {
   return request({
     url: "/admin/1688/purchase/history",
@@ -147,7 +157,7 @@ export function exportPurchaseHistoryApi(query) {
     responseType: 'blob',
   });
 }
-// 获取采购数据趋势图 
+// 获取采购数据趋势图
 export function chartPurchaseHistoryApi(query) {
   return request({
     url: "/admin/1688/purchase/chart",
