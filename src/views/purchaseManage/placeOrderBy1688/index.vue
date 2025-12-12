@@ -151,7 +151,7 @@
          >{{  item.dictLabel }}</div>
        </div>
        <div class="tabsuperbox-head-right">
-         <el-button class="tabsuperboxhead-right-bt3" :disabled="isExit" @click="reFrashOrder">刷新订单</el-button>
+         <el-button class="tabsuperboxhead-right-bt3" :disabled="isExit" @click="reFrashOrder">更新分组</el-button>
          <el-button class="tabsuperboxhead-right-bt1" :disabled="isExit" @click="handleOpenBatchAddDialog">添加商品</el-button>
          <el-button class="tabsuperboxhead-right-bt2" :disabled="isExit" @click="handleClickMatchByAI">AI自动匹配</el-button>
        </div>
@@ -181,15 +181,21 @@
              </div>
              </div>
 <!--             <div class="trapezoid"></div>-->
-             <div class="supplier-actions" v-if="item.status === '2'">
+             <div class="supplier-actions" v-if="['2'].includes(item.status)">
                <span class="stats">种类:{{ item.skuTypeCount }} 数量:{{ item.totalCount }}
                  <span style="color: #E42222;margin-left: 5px;">总计:<span>{{ item.totalAmount || 0}}</span>
                  </span>
                </span>
-               <el-button type="primary" size="small" class="ml-15" @click="handlePlaceAnOrder(item)">下单</el-button>
-               <el-button type="success" size="small" @click="handleClickPreview(item)">预览</el-button>
+               <el-button type="primary" size="small" class="ml-15"
+                          @click="handlePlaceAnOrder(item)">下单</el-button>
+               <el-button type="success" size="small"
+                          @click="handleClickPreview(item)">预览</el-button>
              </div>
              <div class="supplier-actions" v-if="item.status === '3'">
+                <span class="stats">种类:{{ item.skuTypeCount }} 数量:{{ item.totalCount }}
+                 <span style="color: #E42222;margin-left: 5px;">总计:<span>{{ item.totalAmount || 0}}</span>
+                 </span>
+               </span>
                <el-button type="warning" size="small" class="ml-15" @click="handleCancelOrder(item)">取消下单</el-button>
              </div>
            </div>
@@ -245,11 +251,15 @@
              </el-table-column>
              <el-table-column prop="productName1688" label="1688商品信息" align="center" width="240">
                <template slot-scope="scope">
+                 <span v-if="['3'].includes(item.status)">{{ scope.row.productName1688 }}</span>
                  <editTableCell :inputValue="scope.row.productName1688"
                                 :isEditBout="scope.row.productName1688?false:true"
                                 :placeholder="'请输入1688商品链接'"
+                                v-if="['2', '1'].includes(item.status)"
                                 @hdBlur="handleChBlur2($event,scope.row, 'productName1688')"></editTableCell>
-                 <div  class="pdbox-tag pointer" @click="handleClickMatch(scope.row, item)">配对</div>
+                 <div  class="pdbox-tag pointer"
+                       v-if="['2', '1'].includes(item.status)"
+                       @click="handleClickMatch(scope.row, item)">配对</div>
                </template>
              </el-table-column>
              <el-table-column prop="skuAttr" label="属性" align="center" width="120">
@@ -279,8 +289,8 @@
              </el-table-column>
              <el-table-column label="操作" align="center" width="120" fixed="right">
                <template slot-scope="scope">
-                 <el-button type="text" size="small" @click="getTableDataByMatch(scope.row, item)">更新分组</el-button>
-                 <el-button type="text" size="small" @click="getMoreSource(scope.row)">更多货源</el-button>
+                 <el-button type="text" size="small" @click="refrashTableRows(scope.row, item)">更新分组</el-button>
+                 <el-button type="text" size="small" @click="getMoreSource(scope.row, item)">更多货源</el-button>
                  <el-button type="text" size="small" @click="deletRows(scope.row)">删除</el-button>
                </template>
              </el-table-column>
@@ -408,7 +418,11 @@ import moreSourceDialog
   from "@/views/purchaseManage/1688proMap/components/moreSourceDialog.vue";
 import OrderConfirmationDialog
   from "@/views/purchaseManage/placeOrderBy1688/components/OrderConfirmationDialog.vue";
-import {matchAiApi} from "@/api/purchaseManage/1688proMap";
+import {
+  addUrl1688RelApi,
+  matchAiApi,
+  matchAiSync
+} from "@/api/purchaseManage/1688proMap";
 import {
   listMerchantApi
 } from "@/api/pub/pubApi";
@@ -447,6 +461,7 @@ export default {
   },
   data() {
     return {
+      wsObj: null, // websocket对象
       tableRow:{}, // 配对表格行信息
       tableRowByParant:{}, // 最大层表格行
       match1688DialogData:{
@@ -586,9 +601,10 @@ export default {
 
   created() {
     this.supplier1ProductListBase = this.formData.supplier1ProductList;
-    this.getBaseInfo()
+    this.getBaseInfo();
   },
   methods: {
+
     /**
      * 根据采购单号查询下单信息
      * isEvenByTouch:  有值时, 需要重新取获取和备份全部数据
@@ -734,9 +750,11 @@ export default {
      * 更新产品设置
      * @param {Object} product - 产品信息
      */
-    getMoreSource(product) {
+    getMoreSource(product, prantItems) {
       this.moreSourceDialogData.show = true;
       this.moreSourceDialogData.productSku = product.sku;
+      this.tableRow = product;
+      this.tableRowByParant = prantItems;
     },
 
     /**
@@ -773,21 +791,26 @@ export default {
      * **/
     async handleClickPreviewByAll(arr) {
       if (arr.length === 0) return false;
+      //#NO_BUY 和#NO_URL 不能预览，正常分组里面如果有item的 specId 或offerId为空的不能预览
+      for(let i = 0; i < arr.length; i++){
+        let objs = arr[i];
+        objs.isExit = false;
+        if(objs.items.length > 0){
+          objs.items.forEach(item=>{
+            if(!item.specId || !item.offerId){
+              objs.isExit = true;
+            }
+          })
+        }
+        if(objs.groupNumber === '#NO_URL' || objs.groupNumber === '#NO_BUY'){
+          objs.isExit = true;
+        }
+      }
+      arr = arr.filter(item => !item.isExit);
 
       for (let i = 0; i < arr.length; i++) {
         const prantItems = arr[i];
-
         try {
-          // const params = {
-          //   account: this.formData.account1688,
-          //   addr: this.formData.shippingAddressObj,
-          //   code: prantItems.code,
-          //   flowType: prantItems.flowType,
-          //   groupNumber: prantItems.groupNumber,
-          //   id: prantItems.id,
-          //   productInfos: prantItems.items,
-          //   useCoupon: prantItems.useCoupon,
-          // };
           let params = {...prantItems};
           params.account = this.formData.account1688; // 1688账号
           params.addr = this.formData.shippingAddressObj; // 地址对象
@@ -982,6 +1005,13 @@ export default {
      * **/
     handleChBlur2(val,item, keys){
       item.url1688 = val;
+      const params = {
+        url1688: val,
+        productSku: item.sku,
+      };
+      addUrl1688RelApi(params).then(res=>{
+        this.$message.success('修改成功');
+      })
     },
     /**
      * 1688订单下单方式
@@ -1092,9 +1122,9 @@ export default {
       this.match1688DialogData.show = true;
     },
     /**
-     * 1688配对回调 (更新分组)
+     * 表格单行点击 更新分组
      * **/
-    async getTableDataByMatch(skuItem, parentItem){
+    async refrashTableRows(skuItem, parentItem){
       if(parentItem){
         this.tableRowByParant = parentItem;
       }
@@ -1127,13 +1157,19 @@ export default {
           return
         }
 
-       // 先删除当前配对行
+       // 先删除当前配对行, 如果items 为空, 直接删除当前id
        this.formData.supplier1ProductList.forEach((item99, index99)=>{
          if(item99.id === this.tableRowByParant.id){
            item99.items = item99.items.filter((e)=>{
              return e.id !== this.tableRow.id;
            })
+           if(item99.items.length === 0){
+             item99.isEmpItem = true;
+           }
          }
+       })
+       this.formData.supplier1ProductList = this.formData.supplier1ProductList.filter((e)=>{
+         return !e.isEmpItem;
        })
 
       for(let i = 0; i < this.formData.supplier1ProductList.length; i++){
@@ -1141,34 +1177,40 @@ export default {
         for(let j = 0; j < res.data.length; j++){
           let obj2 = res.data[j];
           obj2.status = obj2.status + '';
-          if(obj.groupNumber === obj2.groupNumber){
+          if(obj.id === obj2.id){
             obj.items.push(...obj2.items)
           }
         }
       }
-      // 如果是未下单的 配对后 需要把当前未下单的 表格中的此行数据 筛除
-      if(this.tableRowByParant.status === '1'){
-        this.formData.supplier1ProductList.forEach((item, index)=>{
-          if(item.id === this.tableRowByParant.id){
-            this.formData.supplier1ProductList[index].items = item.items.filter((e)=>{
-              return e.id !== this.tableRow.id;
-            })
-          }
-        })
-      }
+      // // 如果是未下单的 配对后 需要把当前未下单的 表格中的此行数据 筛除
+      // if(this.tableRowByParant.status === '1'){
+      //   this.formData.supplier1ProductList.forEach((item, index)=>{
+      //     if(item.id === this.tableRowByParant.id){
+      //       this.formData.supplier1ProductList[index].items = item.items.filter((e)=>{
+      //         return e.id !== this.tableRow.id;
+      //       })
+      //     }
+      //   })
+      // }
+
         // 调用预览(单一)
        if(parentItem){
+         if(parentItem.groupNumber === '#NO_URL' || parentItem.groupNumber === '#NO_BUY'){
+          return
+         }
+         let isExit = false;
+         if(parentItem.items.length > 0){
+           parentItem.items.forEach(item=>{
+             if(!item.specId || !item.offerId){
+               isExit = true;
+             }
+           })
+         }
+         if(isExit){
+           return
+         }
          parentItem.loadingFlg = true;
-         // let params = {
-         //   account: this.formData.account1688, // 1688账号
-         //   addr: this.formData.shippingAddressObj, // 地址对象
-         //   code: parentItem.code, // 采购单号
-         //   flowType: parentItem.flowType, // 下单方式
-         //   groupNumber: parentItem.groupNumber, // 组号
-         //   id: parentItem.id, // 外层ID
-         //   productInfos: parentItem.items, // 产品信息
-         //   useCoupon: parentItem.useCoupon, // 是否使用优惠券
-         // };
+
          let params = {...parentItem};
          params.account = this.formData.account1688; // 1688账号
          params.addr = this.formData.shippingAddressObj; // 地址对象
@@ -1207,6 +1249,16 @@ export default {
        }
 
       })
+    },
+
+    /**
+     * 1688配对回调 处理
+     * **/
+    getTableDataByMatch(modObj){
+     // this.handleQueryInfoByCode(this.formData.code);
+      console.log(modObj, 'modols');
+      // 调用更新分组
+      this.refrashTableRows(this.tableRow, this.tableRowByParant);
     },
 
      /**
@@ -1392,7 +1444,7 @@ export default {
       }
      // items 中 没有 specId  和 offerId 只要其中一个不满足 就需要去配对
       let params = {skuList: []};
-      //matchAiApi
+      //matchAiSync
       this.formData.supplier1ProductList.forEach(item=>{
          item.items.forEach((e,i)=>{
            if(!e.specId || !e.offerId){
@@ -1404,7 +1456,7 @@ export default {
         this.$message.warning('所有商品都已匹配完成');
       }else {
         this.loading = true;
-        matchAiApi(params).then(res=>{
+        matchAiSync(params).then(res=>{
           this.$message.success('AI自动匹配任务后台运行中, 请稍后刷新...');
           this.loading = false;
           this.handleQueryInfoByCode(this.formData.code)
@@ -1582,25 +1634,25 @@ export default {
       });
     },
     /**
-     * 余货检测通知 触发条件: 没有NO_URL(未匹配) 且 所有分组为已下单 NO_BUY 也可以触发
+     * 余货检测通知 触发条件:supplier1ProductList 的 每个对象的items钟, 存在余货数 大于 0
      * **/
     handleCheckSurplus() {
-      let isNoBuy = false;
-      let isAllDown = true;
-      let isAllBuy = true;
-      this.formData.supplier1ProductList.forEach((item) => {
-        if (item.groupNumber !== '#NO_URL') {
-          isNoBuy = true;
-        }
-        if(item.status === '1' && item.groupNumber !== '#NO_BUY'){
-          isAllBuy = false;
-        }
+      let isAllDown = false;
 
-        if (item.status != '3' && !['#NO_URL', '#NO_BUY'].includes(item.groupNumber)) {
-          isAllDown = false;
-        }
-      })
-      if (isNoBuy && isAllDown && isAllBuy) {
+      try {
+        this.formData.supplier1ProductList.forEach((item)=> {
+          if (item.items && item.items.length > 0) {
+            item.items.forEach((items) => {
+              if (Number(items.surplusQty) > 0) {
+                throw new Error('break');
+              }
+            })
+          }
+        })
+      } catch (e) {
+        isAllDown = true;
+      }
+      if (isAllDown) {
         this.$confirm('是否发送余货检测通知?', '提示', {
           confirmButtonText: '确定',
           cancelButtonText: '取消',
@@ -1645,7 +1697,7 @@ export default {
           paramsObj.addr.address = paramsObj.addr.addressBase + pjStr;
 
         }
-        console.log(paramsObj, 'paramsObjparamsObjparamsObjparamsObjparamsObj');
+
         return paramsObj;
       }
       if(paramsObj && paramsObj.pjStr){
@@ -1661,7 +1713,9 @@ export default {
      * 更多货源列表为空时刷新
      * **/
     handleMoreSourceDialog(flg){
-      this.handleQueryInfoByCode(this.formData.code);
+      // this.handleQueryInfoByCode(this.formData.code);
+      // 执行更新分组
+      this.refrashTableRows(this.tableRow, this.tableRowByParant);
     },
 
     /** 刷新订单 **/
@@ -1701,8 +1755,9 @@ export default {
             _this.$refs['tableRef'+ indexs][0].doLayout();
           })
         }, 1500)
-
+         this.loading = false;
         // 判断 this.formData.supplier1ProductList 的每项items 中(specId  和 offerId 只要其中一个不满足 就筛除当前分组)
+         //#NO_BUY 和#NO_URL 不能预览，正常分组里面如果有item的 specId 或offerId为空的不能预览
         let arrListData = [...this.formData.supplier1ProductList];
         for(let i = 0; i < arrListData.length; i++){
           let isExit = false;
@@ -1714,20 +1769,23 @@ export default {
               }
             })
           }
+          if(objs.groupNumber === '#NO_URL' || objs.groupNumber === '#NO_BUY'){
+            isExit = true;
+          }
           if(isExit){
             arrListData[i].isDel = true;
           }
         }
-        arrListData.forEach(obj=>{
-          obj.items= obj.items.filter(item => !item.isDel);
-        })
+         arrListData = arrListData.filter(item => !item.isDel);
+         if(arrListData.length === 0){
+           return
+         }
         arrListData.forEach((obj, index)=>{
           obj.account = this.formData.account1688; // 1688账号
           obj.addr = this.formData.shippingAddressObj; // 地址对象
           obj.productInfos = obj.items; // 产品信息
           arrListData[index] = this.handleResetAddress(obj);
         })
-        this.loading = false;
         // 循环 arrListData 调用, 只要有一项失败, 后续操作都停止
         for(let j = 0; j < arrListData.length; j++){
           let obj3 = arrListData[j];
