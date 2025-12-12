@@ -124,13 +124,13 @@ export default {
     // 确认
     handleSure() {
         const inputData = this.formData.customizeConfig.trim();
-        if (!inputData) {
-            this.$message.warning('请输入配置信息');
-            return;
-        };
+        // if (!inputData) {
+        //     this.$message.warning('请输入配置信息');
+        //     return;
+        // };
         // 校验JSON格式
-         if(!this.isValidJSONObject(inputData)){
-           return this.$message.error('请输入合法JSON格式');
+         if(inputData && !this.isValidJSONObject(inputData)){
+           return this.$message.error('JSON数据格式错误,请检查');
          };
 
         const params ={
@@ -161,13 +161,18 @@ export default {
     },
     // 格式化JSon
     formatJson(data){
+        // 如果数据为空，直接设置为空字符串并返回
+        if (!data || !data.trim()) {
+            this.formData.customizeConfig = "";
+            return;
+        };
         try {
             this.isFormatting = true;
             const parsed = JSON.parse(data.trim());
             this.formData.customizeConfig = JSON.stringify(parsed, null, 2);
         } catch (error) {
             this.formData.customizeConfig = data;
-            this.$message.error('非JSON数据,请检查');
+            this.$message.error('JSON数据格式错误,请检查');
         }finally {
             this.isFormatting = false;
         };
@@ -187,9 +192,9 @@ export default {
     },
     // 格式化
     formatDataHandle(data){
-      if(!data){
-        return this.$message.warning('请输入配置信息');
-      }
+      // if(!data){
+      //   return this.$message.warning('请输入配置信息');
+      // }
       this.formatJson(data);
     },
   }
