@@ -411,14 +411,14 @@
         show-overflow-tooltip
       />
       <el-table-column
-        prop="purchaseRemark"
+        prop="remark"
         label="1688备注"
         align="center"
         width="120"
         show-overflow-tooltip
       />
       <el-table-column
-        prop="remark"
+        prop="purchaseRemark"
         label="内部备注"
         align="center"
         width="120"
