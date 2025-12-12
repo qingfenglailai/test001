@@ -118,14 +118,13 @@
         prop="localProductName"
         label="商品名称"
         align="center"
-        width="180"
-        show-overflow-tooltip
+        width="160"
       >
-       <!-- <template slot-scope="scope">
+       <template slot-scope="scope">
             <el-tooltip :content="scope.row.localProductName" placement="top">
               <div class="truncate-text">{{ scope.row.localProductName }}</div>
             </el-tooltip>
-        </template> -->
+        </template>
       </el-table-column>
       <el-table-column
         prop="purchaseQty"
