@@ -131,12 +131,3 @@ export function codOrderSetApi(data){
     data
   })
 }
-
-// 定制信息配置
-export function customizeConfigSetApi(data){
-  return request({
-    url: `/admin/store/customizeConfigSet`,
-    method: 'post',
-    data
-  })
-}
