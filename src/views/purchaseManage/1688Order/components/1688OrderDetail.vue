@@ -60,7 +60,7 @@
       :data="detailTableData"
       style="width: 100%"
       v-loading="loading"
-      max-height="calc(100vh - 240px)"
+      height="calc(100vh - 230px)"
       class="tableClass"
       show-summary
       :summary-method="getSummaries"
