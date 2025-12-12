@@ -204,13 +204,12 @@
         label="1688商品名称"
         align="center"
         width="180"
-        show-overflow-tooltip
       >
-        <!-- <template slot-scope="scope">
+        <template slot-scope="scope">
             <el-tooltip :content="scope.row.product1688Name" placement="top">
               <div class="truncate-text">{{ scope.row.product1688Name }}</div>
             </el-tooltip>
-        </template> -->
+        </template>
       </el-table-column>
       <el-table-column
         prop="product1688Attribute"
@@ -275,7 +274,7 @@
       />
     </el-table>
     <!-- 分页 -->
-    <div>
+    <div style="position: absolute;right: 20px;bottom:0;height: 70px; ">
       <pagination
         :total="total"
         :page.sync="queryParams.current"
@@ -439,5 +438,9 @@ export default {
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
+  }
+
+  .pagination-container{
+    position: relative;
   }
 </style>

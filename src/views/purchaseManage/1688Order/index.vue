@@ -299,9 +299,14 @@
         prop="shopName"
         label="店铺名称"
         align="center"
-        width="140"
-        show-overflow-tooltip
-      />
+        width="180"
+      >
+      <template slot-scope="scope">
+        <el-tooltip :content="scope.row.shopName" placement="top">
+          <div class="truncate-text">{{ scope.row.shopName }}</div>
+        </el-tooltip>
+      </template>
+      </el-table-column>
       <el-table-column
         prop="cusCode"
         label="客户"
@@ -515,7 +520,7 @@ export default {
         size: 30,
         orderNumberType: "0",
         orderNumber: "",
-        dateType: "0",
+        dateType: "1",
         startDate: "",
         endDate: "",
         remarkType: "0",
@@ -544,8 +549,8 @@ export default {
         { label: "外部支付交易ID", command: "3" }
       ],
       selectTimeTypes: [
-        { label: "下单日期", command: "0" },
-        { label: "付款日期", command: "1" }
+        { label: "下单日期", command: "1" },
+        { label: "付款日期", command: "0" }
       ],
       selectRemarkTypes: [
         { label: "1688备注", command: "0" },
@@ -839,6 +844,15 @@ export default {
 }
 
 .logistics-remark {
+  max-height: 48px;
+  line-height: 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.truncate-text {
   max-height: 48px;
   line-height: 16px;
   overflow: hidden;
