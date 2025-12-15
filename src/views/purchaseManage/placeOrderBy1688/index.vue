@@ -208,7 +208,11 @@
              <el-table-column label="图" align="center" width="80">
                <template slot-scope="scope">
 <!--                 <img :src="scope.row.imgSys" class="product-imgSys" v-if="scope.row.imgSys" />-->
-                 <el-image vv-if="scope.row.imgSys" :src="scope.row.imgSys" class="product-imgSys" :preview-src-list="[scope.row.imgSys]"></el-image>
+                 <el-image v-if="scope.row.imgSys"
+                           :src="scope.row.imgSys"
+                           class="product-imgSys"
+                           referrerPolicy="no-referrer"
+                           :preview-src-list="[scope.row.imgSys]"></el-image>
                </template>
              </el-table-column>
              <el-table-column prop="sku" align="center" label="系统SKU" width="120" show-overflow-tooltip>
@@ -1157,41 +1161,20 @@ export default {
           return
         }
 
-       // 先删除当前配对行, 如果items 为空, 直接删除当前id
-       this.formData.supplier1ProductList.forEach((item99, index99)=>{
-         if(item99.id === this.tableRowByParant.id){
-           item99.items = item99.items.filter((e)=>{
-             return e.id !== this.tableRow.id;
-           })
-           if(item99.items.length === 0){
-             item99.isEmpItem = true;
-           }
-         }
-       })
-       this.formData.supplier1ProductList = this.formData.supplier1ProductList.filter((e)=>{
-         return !e.isEmpItem;
-       })
-
-      for(let i = 0; i < this.formData.supplier1ProductList.length; i++){
-        let obj = this.formData.supplier1ProductList[i];
-        for(let j = 0; j < res.data.length; j++){
-          let obj2 = res.data[j];
-          obj2.status = obj2.status + '';
-          if(obj.id === obj2.id){
-            obj.items.push(...obj2.items)
+       // (单个分组更新 ID 不变,, 批量更新ID 会变)
+      this.formData.supplier1ProductList.forEach((obj1, index1)=>{
+        res.data.forEach((obj2, index2)=>{
+          if(obj1.id === obj2.id){
+            obj2.items.forEach((item, index)=>{
+              obj1.items.forEach((item2, index2)=>{
+                 if(item.id === item2.id){
+                   obj1.items[index2] = item;
+                 }
+               })
+            })
           }
-        }
-      }
-      // // 如果是未下单的 配对后 需要把当前未下单的 表格中的此行数据 筛除
-      // if(this.tableRowByParant.status === '1'){
-      //   this.formData.supplier1ProductList.forEach((item, index)=>{
-      //     if(item.id === this.tableRowByParant.id){
-      //       this.formData.supplier1ProductList[index].items = item.items.filter((e)=>{
-      //         return e.id !== this.tableRow.id;
-      //       })
-      //     }
-      //   })
-      // }
+        })
+      })
 
         // 调用预览(单一)
        if(parentItem){
