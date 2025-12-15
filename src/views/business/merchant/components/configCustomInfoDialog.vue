@@ -169,7 +169,12 @@ export default {
         try {
             this.isFormatting = true;
             const parsed = JSON.parse(data.trim());
-            this.formData.customizeConfig = JSON.stringify(parsed, null, 2);
+            if (parsed !== null && typeof parsed === 'object') {
+              this.formData.customizeConfig = JSON.stringify(parsed, null, 2);
+            }else {
+              throw new Error('JSON数据格式错误,请检查');
+            }
+          
         } catch (error) {
             this.formData.customizeConfig = data;
             this.$message.error('JSON数据格式错误,请检查');
