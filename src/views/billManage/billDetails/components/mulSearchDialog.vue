@@ -114,8 +114,13 @@ export default {
       }
       // let str = this.formData.textareaVal.replace(/[，\n]/g, ',');
       // this.formData.textareaVal = str;
+
+      // 处理输入框 去除前后空格,组装为,拼接
+      let strplit = this.formData.textareaVal.split(' ').filter(item => item).join(',');
+      const cleanedText = strplit.replace(/，/g, ',');
+      const orders = cleanedText.split(/[\n,]+/).map(order => order.trim()).filter(order => order).join(',');
       this.saveLoading = true;
-      this.$emit("save", this.formData.textareaVal);
+      this.$emit("save", orders);
     },
     close() {
       this.$emit("update:show", false);

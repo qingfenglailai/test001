@@ -76,11 +76,7 @@ export default {
         ]
       },
       // 取消原因选项
-      cancelReasonOptions: [
-        { dictLabel: '买家取消订单', dictValue: 'buyerCancel' },
-        { dictLabel: '卖家库存不足', dictValue: 'sellerGoodsLack' },
-        { dictLabel: '其它', dictValue: 'other' }
-      ]
+      cancelReasonOptions: []
     }
   },
   watch: {
@@ -88,6 +84,7 @@ export default {
       handler(val) {
         this.dialogVisible = val;
         if (val) {
+          this.getDictData();
           this.initDialog();
         }
       },
@@ -152,7 +149,17 @@ export default {
     getCancelReasonText(dictValue) {
       const option = this.cancelReasonOptions.find(item => item.dictValue === dictValue);
       return option ? option.dictLabel : '';
+    },
+
+    /**
+     * 字典数据
+     * **/
+    getDictData(){
+      this.getDicts('cancel_reason_1688').then(res=>{
+        this.cancelReasonOptions = res.data || [];
+      })
     }
+
   }
 };
 </script>

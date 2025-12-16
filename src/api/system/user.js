@@ -151,3 +151,12 @@ export function list1688Account(userId) {
     method: 'post',
   })
 }
+
+// 根据类型查询对应的人员
+export function getManageUsersByTypeApi(query) {
+  return request({
+    url: '/system/user/getManageUsersByType',
+    method: 'get',
+    params: query
+  })
+}
