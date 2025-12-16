@@ -1018,7 +1018,7 @@
       <el-table-column
         label="结算备注"
         align="center"
-        prop="jsbzhhh"
+        prop="remark"
         width="180"
         :show-overflow-tooltip="true"
         :key="columns[37].key" v-if="columns[37].visible"
@@ -1029,12 +1029,12 @@
               style="width: 100px"
               class="no-spinner"
               size="mini"
-              v-model="scope.row.jsbzhhh"
+              v-model="scope.row.remark"
               @change="edit(scope.row)"
             ></el-input>
             </div>
           <div v-else>
-            <span >{{ scope.row.jsbzhhh }}</span>
+            <span >{{ scope.row.remark }}</span>
           </div>
         </template>
       </el-table-column>
@@ -1055,7 +1055,7 @@
         :key="columns[36].key" v-if="columns[36].visible"
       />
       <el-table-column
-        label="修改人和修改时间"
+        label="修改时间"
         align="center"
         prop=""
         width="180"
@@ -1063,8 +1063,7 @@
         :key="columns[38].key" v-if="columns[38].visible"
       >
       <template slot-scope="scope">
-        <div></div>
-        <div></div>
+        <div>{{scope.row.gmtModified}}</div>
       </template>
       </el-table-column>
       <el-table-column
@@ -1334,7 +1333,7 @@ export default {
         { key: 35, label: `对账财务`, visible: true },
         { key: 36, label: `账单生成时间`, visible: true },
         { key: 37, label: `结算备注`, visible: true },
-        { key: 38, label: `修改人和修改时间`, visible: true },
+        { key: 38, label: `修改时间`, visible: true },
       ], // 表头
       // 生成一口价提示弹窗数据
       fixedPriceTipDialog: {
