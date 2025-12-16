@@ -296,8 +296,8 @@ export default {
         {dictValue: '2',dictLabel: '退产品费'},
       ], // return退产品费选项
       afterSaleResendProFeeList:[
-        {dictValue: '5',dictLabel: '不退产品费'},
-        {dictValue: '6',dictLabel: '退产品费'},
+        {dictValue: 5,dictLabel: '不退产品费'},
+        {dictValue: 6,dictLabel: '退产品费'},
       ], // resend退产品费选项
       loading: false,
       typeOptions: [], // 售后类型list
@@ -386,7 +386,7 @@ export default {
     },
     "formData.resendType": function (newVal) {
         if (newVal == '3') {
-          this.formData.resendFeeType = '5';
+          this.formData.resendFeeType = 5;
         } else if (newVal == '4') {
           this.formData.resendFeeType = '1';
         };

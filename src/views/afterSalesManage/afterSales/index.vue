@@ -1177,6 +1177,31 @@
                   <span>{{ addBaseForm.resendFeeCurrency }}</span>
                 </el-form-item>
               </el-col>
+
+
+               <!-- resend/客户自购产品免费补发(扣客户库存)/待审核、已确认，已作废 -->
+              <el-col :span="10" v-if="addBaseForm.resendType == 3">
+                <el-form-item label="是否退产品费:" prop="resendType">
+                  <span style="margin-right: 10px">{{
+                    addBaseForm.resendFeeType == 6 ? '退': '不退'
+                  }}</span>
+                </el-form-item>
+                <el-form-item v-if="addBaseForm.resendFeeType == 6">
+                  <el-input
+                    style="
+                      display: inline-block;
+                      width: 100px;
+                      margin-right: 4px;
+                    "
+                    size="small"
+                    :disabled="true"
+                    v-model="addBaseForm.resendProductFee"
+                  ></el-input>
+                  <span>{{ addBaseForm.resendFeeCurrency }}</span>
+                </el-form-item>
+              </el-col>
+
+
             </el-row>
             <!-- resend/客户自购产品免费补发(扣客户库存)/新增和待确认 -->
             <el-row
@@ -1196,21 +1221,19 @@
                       >{{ item.dictLabel }}</el-radio
                     >
                     <el-input
-                      v-show="addBaseForm.resendFeeType == '6'"
+                      v-show="addBaseForm.resendFeeType == 6"
                       v-model="addBaseForm.resendProductFee"
                       size="small"
                       clearable
                       placeholder="请输入费用"
                       style="width: 140px"
                     ></el-input>
-                    <span v-show="addBaseForm.resendFeeType == '6'">{{
+                    <span v-show="addBaseForm.resendFeeType == 6">{{
                       addBaseForm.resendFeeCurrency
                     }}</span>
                 </el-form-item>
               </el-col>
             </el-row>
-            <!-- resend/客户自购产品免费补发(扣客户库存)/待审核、已确认，已作废 -->
-
             <el-row v-show="addBaseForm.type == 'Refund'">
               <el-col :span="20">
                 <el-form-item label="退款类型:" prop="refundType">
@@ -2316,8 +2339,8 @@ export default {
         {dictValue: '2',dictLabel: '退产品费'},
       ], // return退产品费选项
       afterSaleResendProFeeList:[
-        {dictValue: '5',dictLabel: '不退产品费'},
-        {dictValue: '6',dictLabel: '退产品费'},
+        {dictValue: 5,dictLabel: '不退产品费'},
+        {dictValue: 6,dictLabel: '退产品费'},
       ], // Resend退产品费选项
       afterRedeliveryList:[], // 额外收费项目下拉List
     };
@@ -2379,11 +2402,13 @@ export default {
         this.baseInfoRules.resendFeeType[0].required = false;
       };
       
-      // 根据 resendType 设置默认的 resendFeeType
-      if (newVal === 3) {
-        this.addBaseForm.resendFeeType = '5';
-      } else if (newVal === 4) {
-        this.addBaseForm.resendFeeType = 1;
+      if (this.visibleType === 'add') {
+        // 根据 resendType 设置默认的 resendFeeType
+        if (newVal === 3) {
+          this.addBaseForm.resendFeeType = 5;
+        } else if (newVal === 4) {
+          this.addBaseForm.resendFeeType = 1;
+        };
       };
 
 
@@ -2440,7 +2465,7 @@ export default {
 
     "addBaseForm.resendFeeType": function(newVal, oldVal) {
       // 当 resendType 为 3 且 resendFeeType 为 6（退产品费）时，调用接口计算费用
-      if (this.addBaseForm.resendType === 3 && newVal == '6') {
+      if (this.addBaseForm.resendType === 3 && newVal == 6) {
         this.calculateResendProductFee();
       }
     },
@@ -3120,6 +3145,7 @@ export default {
         this.visibleType = "canceled";
       }
       getAfterSalesDetailApi(row.id).then(res => {
+        // res.data.resendFeeType && (res.data.resendFeeType = res.data.resendFeeType + '');
         this.mergeObjects(this.addBaseForm, res.data);
         this.addBaseForm.deptTo = res.data.deptTo.includes("[")
           ? JSON.parse(res.data.deptTo)
