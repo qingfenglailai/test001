@@ -1200,7 +1200,7 @@
           size: 100,
           cusIds: [],
           types: "", // 售后类型
-          isSend: "no", // 是否为订单结算
+          isSend: false, // 是否为订单结算
           // skuType: '1', // 1:库存sku 2.平台sku
           storeIds: "",
           orderNoType: "1", // 1:订单号，2物流单号，3 平台单号，4库存sku，5平台sku 6.售后单号 7.账单批次号
