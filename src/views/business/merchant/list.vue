@@ -172,7 +172,7 @@
             </template>
             <template slot-scope="scope">
               <el-checkbox v-model="scope.row.pushCustomizedInfo" @change="pushCustomizedInfoHandle(scope.row)"></el-checkbox>
-              <el-link style="color: #409EFF;vertical-align: bottom;margin-left: 6px;" @click="openConfigDialog(scope.row)">配置</el-link>
+              <el-link v-hasPermi="['business:merchant:config']" style="color: #409EFF;vertical-align: bottom;margin-left: 6px;" @click="openConfigDialog(scope.row)">配置</el-link>
             </template>
           </el-table-column>
           <el-table-column label="是否推送异常sku"  align="center" prop="">
