@@ -43,8 +43,8 @@
     <!-- 自动合单规则 -->
     <!-- <div class="autoMergeStyle">
       <el-button size="small" type="text" style="float: right;margin-bottom: 10px;" @click="autoMergeHandle()">自动合单规则</el-button>
-      <el-dialog 
-        :visible.sync="autoMergeVisible" 
+      <el-dialog
+        :visible.sync="autoMergeVisible"
         title="自动合单规则"
         :close-on-click-modal="false"
         width="30%">
@@ -71,13 +71,13 @@
             </el-option>
           </el-select>
           <p>排除包含商品（库存SKU）</p>
-          <el-input 
-            type="textarea" 
+          <el-input
+            type="textarea"
             rows="6"
             v-model="autoMergeParams.exceptSku">
           </el-input>
         </div>
-        
+
         <span slot="footer" class="dialog-footer">
           <el-button size="small" @click="autoMergeVisible = false">取 消</el-button>
           <el-button type="primary"  size="small" @click="autoMergeConfirm()">确 定</el-button>
@@ -203,7 +203,7 @@ export default {
         status: 'TO_BE_SUBMITTED',
         merchantId: this.$store.getters.merchantId || '',
         merchantName: this.$store.getters.merchantName || '',
-        source:'SHOPIFY'
+        source:'0'
       },
       cloneQueryParams: {},
       // 表单参数
@@ -238,6 +238,9 @@ export default {
     };
   },
   created() {
+    this.getStoreOptions();
+    this.getMerchantOptions();
+    this.getDictOptionData();
     if (this.$store.getters.merchantId) {
       this.getList();
     }
@@ -427,11 +430,7 @@ export default {
       });
     },
   },
-  created() {
-    this.getStoreOptions();
-    this.getMerchantOptions();
-    this.getDictOptionData();
-  },
+
   mounted() {
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
   },
@@ -461,7 +460,7 @@ export default {
   }
 
 }
-  
+
 
 
 </style>
