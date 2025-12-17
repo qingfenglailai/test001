@@ -239,7 +239,7 @@
         fixed="right"
         align="center"
         class-name="small-padding fixed-width"
-        min-width="320"
+        min-width="260"
       >
         <template slot-scope="scope">
           <el-button
