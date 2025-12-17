@@ -246,6 +246,13 @@
             class="confirmBtn"
             size="mini"
             type="text"
+            @click="viewContactInfo(scope.row)"
+            >查看联系方式
+          </el-button>
+          <el-button
+            class="confirmBtn"
+            size="mini"
+            type="text"
             @click="editRate(scope)"
             >编辑</el-button
           >
@@ -1324,6 +1331,12 @@
         >{{ item.tagName }}</el-tag
       >
     </el-dialog>
+    <!-- 客户联系方式弹窗 -->
+    <contact-info-dialog
+      :show.sync="contactDialogData.show"
+      :contactData="contactDialogData.currentContactData"
+      @save="handleContactSave"
+    />
   </div>
 </template>
 
@@ -1366,9 +1379,10 @@ import {
   listMerchantApi
 } from "@/api/pub/pubApi";
 import { debounce } from "@/utils/index.js";
+import ContactInfoDialog from "@/views/cw/customer/components/ContactInfoDialog";
 export default {
   name: "Customer",
-  components: { MerchantDialog, TagChoise, SelCustomerDialog, EditableCell },
+  components: { MerchantDialog, TagChoise, SelCustomerDialog, EditableCell,ContactInfoDialog },
   data() {
     return {
       countryList: [], //国家列表
@@ -1499,6 +1513,10 @@ export default {
       parentTableItem: null, //
       merchantOptions: [],
       excCountriseSetRow: {}, // 排除国家提交订单参数
+      contactDialogData:{
+        show: false,
+        currentContactData: {},
+      }, // 客户联系方式弹窗数据
     };
   },
   created() {
@@ -2188,7 +2206,22 @@ export default {
         this.formDate.billCreditDeposit = parseFloat(this.formDate.billCreditDeposit).toFixed(2);
       }
     },
-
+    // 查看联系方式
+    viewContactInfo(row){
+      // 将表格行数据赋值给弹窗数据
+      this.contactDialogData.currentContactData = {
+        id: row.id,
+        email: row.email || '',
+        whatsApp: row.whatsApp || '',
+        slack: row.slack || '',
+        discord: row.discord || ''
+      };
+      this.contactDialogData.show = true;
+    },
+    // 
+    handleContactSave(){
+      this.getList();
+    },
   }
 };
 </script>
