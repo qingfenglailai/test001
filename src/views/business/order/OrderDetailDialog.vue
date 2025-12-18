@@ -4,7 +4,7 @@
             title="提示"
             ref="orderDetailDialogRef"
             :visible.sync="orderDetailDialogVisible"
-            :before-close="handleClose"       
+            :before-close="handleClose"
             width="1200px"
             >
             <div slot="title" style="font-size:16px;">
@@ -22,7 +22,7 @@
                                 </el-col>
                                  <el-col :span="6">
                                     <el-form-item label="单据来源:">
-                                        <span>{{detailform.source | sourceFilter}}</span>
+                                        <span>{{ getDictLabel(detailform.source ,sourceOptions) }}</span>
                                     </el-form-item>
                                 </el-col>
                                 <el-col :span="6">
@@ -146,7 +146,7 @@
                                     <el-form-item label="收件人:" prop="receiver">
                                         <el-input maxlength="50" v-if="showEdit" clearable style="width: 240px;" size="mini" v-model="detailform.receiver"></el-input>
                                         <span v-else>{{detailform.receiver}}</span>
-                                        
+
                                     </el-form-item>
                                 </el-col>
                                 <el-col :span="8">
@@ -304,13 +304,14 @@ export default {
     props:['orderDetailDialogVisible','detailType','pid'],
     data() {
         return {
+          sourceOptions: [], // 来源
             loading:true,
             // orderDetailDialogVisible: true,
             detailform: {
-                
+
             },
             detailformCopy: {
-                
+
             },
             tableDataDetail: [],
             countryList: [],
@@ -378,7 +379,10 @@ export default {
         orderDetailDialogVisible: {
             handler (n) {
                 this.loading = true
-                if (n){ this.init() }
+                if (n){
+                  this.getDictOptionData();
+                  this.init()
+                }
             },
         }
     },
@@ -394,7 +398,7 @@ export default {
                 this.loading = false;
             })
         },
-        // 收件地址 
+        // 收件地址
         // 编辑
         editInfo(){
             this.showEdit = true;
@@ -443,6 +447,12 @@ export default {
             this.countryList = resp.data;
             this.bindCountryList = resp.data;
             },
+      // 获取字典信息
+      getDictOptionData() {
+        this.getDicts("merchant_source_type").then(res => {
+          this.sourceOptions = res.data || [];
+        });
+      },
 
     },
     directives: {
@@ -496,6 +506,6 @@ export default {
     line-height: 20px!important;
     display: inline-block;
     vertical-align: text-top!important;
-    
+
 }
 </style>

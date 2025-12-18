@@ -215,13 +215,12 @@
         label="1688商品属性"
         align="center"
         width="180"
-        show-overflow-tooltip
       >
-        <!-- <template slot-scope="scope">
+        <template slot-scope="scope">
             <el-tooltip :content="scope.row.product1688Attribute" placement="top">
               <div class="truncate-text">{{ scope.row.product1688Attribute }}</div>
             </el-tooltip>
-        </template> -->
+        </template>
       </el-table-column>
       <el-table-column
         prop="purchasePirce"

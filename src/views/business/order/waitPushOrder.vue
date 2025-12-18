@@ -180,7 +180,7 @@ export default {
         merchantName: this.$store.getters.merchantName || '',
         storeId: '',
         storeName: '',
-        source:'SHOPIFY'
+        source:'0'
       },
       // 表单参数
       form: {},

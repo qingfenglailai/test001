@@ -195,7 +195,7 @@ export default {
         status: 'SUBMITTED',
         merchantId: this.$store.getters.merchantId || '',
         merchantName: this.$store.getters.merchantName || '',
-        source:'SHOPIFY'
+        source:'0'
       },
       typeOptions: [{
         value: '0',
@@ -223,7 +223,7 @@ export default {
     if (this.$store.getters.merchantId) {
       this.getList();
     };
-    
+
   },
   methods: {
     orderSettlement(item,type){

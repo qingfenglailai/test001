@@ -193,7 +193,7 @@ export default {
         status: 'COMPLETED',
         merchantId: this.$store.getters.merchantId || '',
         merchantName: this.$store.getters.merchantName || '',
-        source:'SHOPIFY'
+        source:'0'
       },
       typeOptions: [{
         value: '0',
