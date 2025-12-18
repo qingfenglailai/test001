@@ -814,7 +814,7 @@
         <el-row v-if="this.title == '修改客户'">
           <el-col :span="24">
             <el-form-item label="平均利润率" label-width="144px">
-              <div>
+              <div style="width: 100%;">
                 <!-- <el-tag style="margin: 0 15px 0 2px"
                   >综合: {{ formDate.perProfit }}%</el-tag
                 >
@@ -827,39 +827,57 @@
                     >{{ item.countryCn }}: {{ item.profit }}%
                   </el-tag>
                 </p> -->
-                <el-table
-                :data="countryRateList"
-                style="width: 100%"
-                :header-cell-style="headerCellClassName">
-                <el-table-column
-                  label="国家"
-                  align="center"
-                  prop=""
-                  width="180"
-                  :show-overflow-tooltip="true"
-                >
-                <template slot-scope="scope">
-                  <span v-if="scope.row.countryCode == 'ALL'">综合</span>
-                  <span v-else>{{scope.row.countryCode }} - {{scope.row.countryCn}}</span>
-                </template>
-                </el-table-column>
-                <el-table-column
-                  label="Location"
-                  align="center"
-                  prop=""
-                  :show-overflow-tooltip="true"
-                >
-                <template slot-scope="scope">
-                  {{scope.row.location == "CN" ? '国内直发': '海外仓' }}
-                </template>
-                </el-table-column>
-                <el-table-column
-                  label="平均利润率"
-                  align="center"
-                  prop="profit"
-                  :show-overflow-tooltip="true"
-                />
-              </el-table>
+                <el-collapse v-model="activeCollapseNames" accordion class="profit-collapse">
+                  <el-collapse-item title="展开查看" name="profitRate">
+                    <template slot="title">
+                      <span class="collapse-title">
+                        展开查看
+                        <i :class="activeCollapseNames.includes('profitRate') ? 'el-icon-arrow-down' : 'el-icon-arrow-right'" class="collapse-icon"></i>
+                      </span>
+                    </template>
+                    <el-table
+                      :data="countryRateList"
+                      style="width: 100%"
+                      :header-cell-style="headerCellClassName">
+                      <el-table-column
+                        label="国家"
+                        align="center"
+                        prop=""
+                        width="180"
+                        :show-overflow-tooltip="true"
+                      >
+                      <template slot-scope="scope">
+                        <span v-if="scope.row.countryCode == 'ALL'">综合</span>
+                        <span v-else>{{scope.row.countryCode }} - {{scope.row.countryCn}}</span>
+                      </template>
+                      </el-table-column>
+                      <el-table-column
+                        label="Location"
+                        align="center"
+                        prop=""
+                        :show-overflow-tooltip="true"
+                      >
+                      <template slot-scope="scope">
+                        {{scope.row.location == "CN" ? '国内直发': '海外仓' }}
+                      </template>
+                      </el-table-column>
+                      <el-table-column
+                        label="平均利润率"
+                        align="center"
+                        prop="profit"
+                        :show-overflow-tooltip="true"
+                      />
+                    </el-table>
+                    <!-- 底部收起按钮 -->
+                    <!-- <div class="collapse-footer">
+                      <span class="collapse-close-btn" @click="handleCollapseClose">
+                        收起
+                        <i class="el-icon-arrow-up"></i>
+                      </span>
+                    </div> -->
+                  </el-collapse-item>
+                </el-collapse>
+                
               </div>
             </el-form-item>
           </el-col>
@@ -1499,6 +1517,7 @@ export default {
       parentTableItem: null, //
       merchantOptions: [],
       excCountriseSetRow: {}, // 排除国家提交订单参数
+      activeCollapseNames: [], // 平均利润率默认不展开
     };
   },
   created() {
@@ -2188,7 +2207,10 @@ export default {
         this.formDate.billCreditDeposit = parseFloat(this.formDate.billCreditDeposit).toFixed(2);
       }
     },
-
+    // 收起平均利润率折叠面板
+    handleCollapseClose() {
+      this.activeCollapseNames = [];
+    },
   }
 };
 </script>
@@ -2286,6 +2308,63 @@ export default {
   padding: 8px;
   text-align: center;
   border-top: 1px solid #eee;
+}
+
+::v-deep .el-collapse {
+  border-top: none;
+  border-bottom: none;
+  .el-collapse-item__header {
+    border: none;
+    background-color: transparent;
+  }
+  .el-collapse-item__arrow {
+      display: none;
+    }
+  .el-collapse-item__wrap {
+    border: none;
+    background-color: transparent;
+  }
+}
+
+// 自定义标题样式
+.collapse-title {
+  color: #409EFF;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  margin-top: -12px;
+  
+  .collapse-icon {
+    margin-left: 5px; // 箭头图标距离文字5px
+    font-size: 12px;
+    transition: transform 0.3s;
+  }
+}
+
+.collapse-footer {
+  margin-top: 15px;
+  padding-top: 15px;
+  text-align: left;
+  
+  .collapse-close-btn {
+    color: #409EFF;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    font-size: 14px;
+    transition: all 0.3s;
+    
+    &:hover {
+      color: #66B1FF;
+    }
+    
+    i {
+      margin-left: 5px;
+      font-size: 12px;
+    }
+  }
 }
 
 </style>
