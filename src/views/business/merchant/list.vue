@@ -158,8 +158,21 @@
             </template>
           </el-table-column>
           <el-table-column label="是否推送定制信息"  align="center" prop="">
+            <template slot="header" slot-scope="scope">
+              <span>是否推送定制信息</span>
+              <el-tooltip placement="top">
+                <div slot="content">
+                  需要按照json格式设置
+                </div>
+                <i
+                class="el-icon-question"
+                style="cursor: pointer;color: #909399;margin-left: 5px;"
+                ></i>
+              </el-tooltip>
+            </template>
             <template slot-scope="scope">
               <el-checkbox v-model="scope.row.pushCustomizedInfo" @change="pushCustomizedInfoHandle(scope.row)"></el-checkbox>
+              <el-link v-hasPermi="['business:merchant:config']" style="color: #409EFF;vertical-align: bottom;margin-left: 6px;" @click="openConfigDialog(scope.row)">配置</el-link>
             </template>
           </el-table-column>
           <el-table-column label="是否推送异常sku"  align="center" prop="">
@@ -198,21 +211,32 @@
       @updateList="getList"
     >
     </newMerchantDialog>
+    <!-- 配置定制信息弹窗 -->
+    <configCustomInfoDialog
+      :show.sync="configCustomInfoDialogData.show"
+      :storeId= "configCustomInfoDialogData.storeId"
+      :customizeConfigF = "configCustomInfoDialogData.customizeConfig"
+      @config-updated="handleConfigUpdated"
+    >
+      
+    </configCustomInfoDialog>
   </div>
 </template>
 
 <script>
 import { listMerchant, getMerchant, activeMerchant, forbidMerchant, pushSet, emailSet,fulfillApi,downOrderApi,subOrderApi,syncJSTStoreApi,orderPushSetApi,orderDownloadSetApi, codOrderSetApi } from "@/api/business/merchant";
 import { listByMerchantId } from "@/api/business/store";
+// 组件
 import newMerchantDialog from "./components/newMerchantDialog";
-
+import configCustomInfoDialog from "./components/configCustomInfoDialog.vue";
 import Editor from '@/components/Editor';
 
 export default {
   name: "MerchantList",
   components: {
     Editor,
-    newMerchantDialog
+    newMerchantDialog,
+    configCustomInfoDialog,
   },
   data() {
     return {
@@ -263,6 +287,11 @@ export default {
       newMerchantDialogData:{
         show: false
       },
+      configCustomInfoDialogData:{
+        show: false,
+        storeId:'',
+        customizeConfig:'',
+      }
     };
   },
   created() {
@@ -512,6 +541,22 @@ export default {
       codOrderSetApi(params).then(res=>{
         this.$message({ type: 'success',message: '设置成功!'})
       })
+    },
+    // 配置定制信息
+    openConfigDialog(data){
+      this.configCustomInfoDialogData.show = true;
+      this.configCustomInfoDialogData.storeId = data.id;
+      this.configCustomInfoDialogData.customizeConfig = data.customizeConfig;
+    },
+    // 更新配置信息
+    handleConfigUpdated(configData){
+      const storeIndex = this.storeList.findIndex(store => store.id === configData.storeId);
+      if (storeIndex !== -1) {
+        this.$set(this.storeList, storeIndex, {
+          ...this.storeList[storeIndex],
+          customizeConfig: configData.customizeConfig
+        });
+      }
     }
   },
 };

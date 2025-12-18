@@ -203,7 +203,7 @@
               :offset="5"
             >
               <div class="popover-image-container">
-                <img
+                <el-image
                   v-if="scope.row.productImage"
                   :src="scope.row.productImage"
                   referrerpolicy="no-referrer"
@@ -354,7 +354,7 @@
               :offset="5"
             >
               <div class="popover-image-container">
-                <img
+                <el-image
                   v-if="scope.row.image1688"
                   :src="scope.row.image1688"
                   referrerpolicy="no-referrer"
