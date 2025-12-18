@@ -583,7 +583,7 @@ export default {
       mulSearchDialogData: {
         show: false
       },
-      tableHeight: 620, // 表格高度
+      tableHeight: 600, // 表格高度
       fyOptions: [
         {
           label: "返佣商品",
@@ -623,6 +623,10 @@ export default {
     this.getDictData();
     this.handleQuery();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
+    this.calculateTableHeight();
+    window.onresize = () => {
+      this.calculateTableHeight();
+    };
   },
   methods: {
     getList() {
@@ -828,6 +832,14 @@ export default {
               this.unpairedLoading = false;
             });
       }
+    },
+    // 计算表格高度
+    calculateTableHeight() {
+      this.$nextTick(() => {
+        let hnum = this.$refs.queryForm?.$el?.offsetHeight || 0;
+        this.tableHeight = `calc(100vh - ${224 + hnum}px)`;
+        this.$refs.mainTableRef?.doLayout();
+      });
     },
   }
 };
