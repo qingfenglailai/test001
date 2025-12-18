@@ -247,6 +247,7 @@
             size="mini"
             type="text"
             @click="viewContactInfo(scope.row)"
+            v-hasPermi="['customer:list:lookCustomerInfo']"
             >查看联系方式
           </el-button>
           <el-button
