@@ -647,6 +647,10 @@ export default {
     ]);
     this.getLogisticsCompanyList();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
+    this.calculateTableHeight();
+    window.onresize = () => {
+      this.calculateTableHeight();
+    };
   },
   methods: {
     getList() {
@@ -869,9 +873,13 @@ export default {
     // 高级检索按钮展开/收起
     handleToggleSenior() {
       this.isSeniorFlg = !this.isSeniorFlg;
+      this.calculateTableHeight();
+    },
+    // 自动计算表格高度
+    calculateTableHeight(){
       this.$nextTick(() => {
         let hnum = this.$refs.queryForm.$el.offsetHeight;
-        this.tableHeight = `calc(100vh - ${281 + hnum}px)`;
+        this.tableHeight = `calc(100vh - ${270 + hnum}px)`;
         this.$refs.mainTableRef.doLayout();
       });
     },
