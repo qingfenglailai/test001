@@ -143,7 +143,7 @@ export default {
         status: 'ABNORMAL',
         merchantId: this.$store.getters.merchantId || '',
         merchantName: this.$store.getters.merchantName || '',
-        source:'SHOPIFY'
+        source:'0'
       },
       // 表单参数
       form: {},
