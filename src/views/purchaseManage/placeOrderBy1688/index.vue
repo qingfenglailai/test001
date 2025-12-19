@@ -96,28 +96,66 @@
         </el-row>
 
         <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="地址：" prop="shippingAddress">
-              <div class="shippingAddress-wrapper">
-                <el-input v-model="formData.shippingAddress" size="small" placeholder="请输入地址" class="inpapend-box" @blur="resetAddressByInpt">
-                  <el-button slot="append" type="primary" size="small" icon="el-icon-edit"  @click="handleClickChangeAddr"></el-button>
-                </el-input>
-              </div>
+          <el-col :span="6">
+            <el-form-item label="收件人：">
+              <el-input
+                v-model="formData.addr.fullName"
+                placeholder="收件人"
+                size="mini"
+              />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
-            <el-form-item label="" class="checkbox-group formitem-content-ml0">
+          <el-col :span="6">
+            <el-form-item label="收件人电话：">
+              <el-input
+                v-model="formData.addr.mobilePhone"
+                placeholder="收件人电话"
+                size="mini"
+                @blur="handleSetMobPhone(formData.addr.mobilePhone)"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="省市区：">
+              <el-input
+                v-model="formData.addr.addressCodeText"
+                placeholder="省市区地址"
+                size="mini"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="" class="formitem-content-ml0">
+             <el-button
+               type="primary"
+               size="small"
+               icon="el-icon-edit"
+               @click="handleClickChangeAddr">更换地址</el-button>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="详细地址：">
+              <el-input
+                v-model="formData.addr.address"
+                placeholder="详细地址"
+                size="mini"
+                type="textarea"
+                :rows="2"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label=""  class="checkbox-group">
               <el-checkbox v-model="formData.autoFillAddress"
-                           @change="handleCheckboxByFormData($event, 'autoFillAddress')">地址拼接上客户代码</el-checkbox>
+                           >地址拼接上客户代码</el-checkbox>
               <el-checkbox v-model="formData.useDefaultAddress" class="ml-20"
-                           @change="handleCheckboxByFormData($event, 'useDefaultAddress')"
+
               >地址拼接采购单号
                 <el-tooltip class="item" effect="dark" content="勾选后会自动将采购单号拼接到1688收货地址中方便供应商打印的面单可以显示出对应的采购单号">
                  <i class="el-icon-question"></i>
                 </el-tooltip>
               </el-checkbox>
               <el-checkbox v-model="formData.useCompanyAddress" class="ml-20"
-                           @change="handleCheckboxByFormData($event, 'useCompanyAddress')"
               >地址拼接商品款式编号</el-checkbox>
             </el-form-item>
           </el-col>
@@ -293,9 +331,15 @@
              </el-table-column>
              <el-table-column label="操作" align="center" width="120" fixed="right">
                <template slot-scope="scope">
-                 <el-button type="text" size="small" @click="refrashTableRows(scope.row, item)">更新分组</el-button>
-                 <el-button type="text" size="small" @click="getMoreSource(scope.row, item)">更多货源</el-button>
-                 <el-button type="text" size="small" @click="deletRows(scope.row)">删除</el-button>
+                 <el-button type="text" size="small"
+                            v-if="!['3'].includes(item.status)"
+                            @click="refrashTableRows(scope.row, item)">更新分组</el-button>
+                 <el-button type="text" size="small"
+                            v-if="!['3'].includes(item.status)"
+                            @click="getMoreSource(scope.row, item)">更多货源</el-button>
+                 <el-button type="text" size="small"
+                            v-if="!['3'].includes(item.status)"
+                            @click="deletRows(scope.row)">删除</el-button>
                </template>
              </el-table-column>
            </el-table>
@@ -304,7 +348,9 @@
                <el-col :span="12" style="margin-bottom: 8px;">
                  <div class="footer-item">
                    <span class="label">1688留言：</span>
-                   <el-input v-model="item.remark1688" class="inpapendbox width60" placeholder="显示1688采购的留言" size="small"  >
+                   <el-input v-model="item.remark1688"
+                             :disabled="['3'].includes(item.status)"
+                             class="inpapendbox width60" placeholder="显示1688采购的留言" size="small"  >
 <!--                     <template slot="append">-->
 <!--                       <i class="el-icon-refresh"></i>-->
 <!--                     </template>-->
@@ -314,7 +360,9 @@
                <el-col :span="12" style="margin-bottom: 8px;">
                  <div class="footer-item">
                    <span class="label">1688订单：</span>
-                   <el-select v-model="item.flowType" size="small"  class="width60">
+                   <el-select v-model="item.flowType" size="small"
+                              :disabled="['3'].includes(item.status)"
+                              class="width60">
                      <el-option v-for="(item2,index2) in orderIsOption" :key="index2"
                        :label="item2.dictLabel"
                        :value="item2.dictValue"></el-option>
@@ -325,7 +373,10 @@
                <el-col :span="12" >
                  <div class="footer-item">
                    <span class="label">采购备注：</span>
-                   <el-input v-model="item.remarkPurchase" class="inpapendbox width60"  placeholder="仅在系统内的备注" size="small" >
+                   <el-input v-model="item.remarkPurchase"
+                             :disabled="['3'].includes(item.status)"
+                             class="inpapendbox width60"
+                             placeholder="仅在系统内的备注" size="small" >
 <!--                     <template slot="append">-->
 <!--                       <i class="el-icon-refresh"></i>-->
 <!--                     </template>-->
@@ -339,7 +390,9 @@
                  <i class="el-icon-question"></i>
                 </el-tooltip>
                      ：</span>
-                   <el-select v-model="item.useCoupon" size="small"  class="width60">
+                   <el-select v-model="item.useCoupon" size="small"
+                              :disabled="['3'].includes(item.status)"
+                              class="width60">
                      <el-option v-for="(item2,index2) in syRedbOption" :key="index2"
                                 :label="item2.dictLabel" :value="item2.dictValue"></el-option>
                    </el-select>
@@ -516,13 +569,16 @@ export default {
         code: [
           { required: true, message: '请输入采购单号', trigger: 'blur' }
         ],
-        shippingAddress: [
-          { required: false, message: '请输入地址', trigger: 'blur' }
-        ]
       },
       supplier1ProductListBase: [], // 备份数据
       // 表格数据
       formData: {
+        addr:{
+          fullName: '',
+          mobilePhone: '',
+          addressCodeText: '',
+          address: '',
+        }, // 地址信息
         // 表单数据
         codeType: '1',
         cusId: '',
@@ -530,7 +586,6 @@ export default {
         account1688: '',
         flowType: '1',
         useCoupon: true,
-        shippingAddress: '',
         shippingAddressObj: {}, // 地址对象
         autoFillAddress: true, // 拼接上客户代码
         useDefaultAddress: false, // 拼接采购单号
@@ -561,7 +616,6 @@ export default {
         //   "account1688": "", // 1688账号
         //   "groupNumber": "",
         //   "groupType": 0,
-        //   "shippingAddress": "",
         //   "orderNo1688": "",
         //   "flowType": "1",
         //   "useCoupon": true,
@@ -632,10 +686,17 @@ export default {
 
 
         res.data.forEach(item=>{
+          item.addr = JSON.parse(JSON.stringify(this.formData.addr));
           item.loadingFlg = false;
-          item.useCoupon = this.formData.useCoupon; //统一是否用红包
-          item.flowType = this.formData.flowType; //统一使用最优下单渠道
           item.status = item.status + '';
+          // 只有状态为1 /2 时 再把下面的内容统一使用表单项
+          if(['1','2'].includes(item.status)){
+            item.useCoupon = this.formData.useCoupon; //统一是否用红包
+            item.flowType = this.formData.flowType; //统一使用最优下单渠道
+          }
+          if(['3'].includes(item.status)){
+            item.flowType = item.flow;
+          }
           item.isToggleHeight = true;
           if(item.groupNumber === '#NO_URL'){
             item.companyName = '以下商品需与1688商品进行配对，否则无法下单';
@@ -773,7 +834,7 @@ export default {
         this.$message.warning('暂无可用订单')
         return
       }
-      if(!this.formData.shippingAddress){
+      if(!this.formData.account1688){
         this.$message.warning('1688下单地址不可为空');
         return
       }
@@ -795,6 +856,10 @@ export default {
      * **/
     async handleClickPreviewByAll(arr) {
       if (arr.length === 0) return false;
+      if(!this.formData.account1688){
+        this.$message.warning('请选择1688账号');
+        return false;
+      }
       //#NO_BUY 和#NO_URL 不能预览，正常分组里面如果有item的 specId 或offerId为空的不能预览
       for(let i = 0; i < arr.length; i++){
         let objs = arr[i];
@@ -817,15 +882,17 @@ export default {
         try {
           let params = {...prantItems};
           params.account = this.formData.account1688; // 1688账号
-          params.addr = this.formData.shippingAddressObj; // 地址对象
           params.productInfos = prantItems.items; // 产品信息
+          params.addr = JSON.parse(JSON.stringify(this.formData.addr)); //  地址
           //自动检查并处理地址拼接问题
-          params = this.handleResetAddress(params);
+          let pjStr = this.handleResetAddress(params);
+          params.addr.address = this.formData.addr.address + (prantItems.pjStr?prantItems.pjStr: pjStr);
           // return
           const res = await previewOrder(params);
 
           if (res.data && res.data.length > 0) {
             res.data.forEach(item => {
+              item.flowType = item.flow;
               this.formData.supplier1ProductList.forEach((e, index) => {
                 if (e.id === item.id) {
                   item.status = item.status + '';
@@ -849,14 +916,20 @@ export default {
      handlePlaceAnOrderByAll(parantItem){
        let _this = this;
        return new Promise((resolve, reject)=>{
+         if(!_this.formData.account1688){
+           _this.$message.warning('请选择1688账号');
+           reject(false)
+           return;
+         }
          let params = {
            ...parantItem
          };
          params.account = _this.formData.account1688; // 1688账号
-         params.addr = _this.formData.shippingAddressObj; // 地址对象
          params.productInfos = parantItem.items; // 产品信息
+         params.addr = JSON.parse(JSON.stringify(_this.formData.addr)); //  地址
          //自动检查并处理地址拼接问题
-         params = this.handleResetAddress(params);
+         let pjStr = this.handleResetAddress(params);
+         params.addr.address = this.formData.addr.address + (parantItem.pjStr?parantItem.pjStr: pjStr);
          createOrder(params).then(res=>{
            resolve(true)
          }).catch(err=>{
@@ -893,7 +966,7 @@ export default {
     handleAddressConfirm(addressInfo) {
       this.modelInfoByAddSelc.addressId = addressInfo.addressId;
       this.formData.shippingAddressObj = addressInfo;
-      this.formData.shippingAddress = addressInfo.fullName + `(${addressInfo.mobilePhone})` + addressInfo.addressCodeText + ' ' + addressInfo.address;
+      this.formData.addr = addressInfo;
       // 同步修改下单中的地址
       this.formData.supplier1ProductList.forEach((item, index) => {
         let obj = null;
@@ -902,7 +975,6 @@ export default {
         }
         let pjStr = `${this.formData.autoFillAddress?(this.formData.cusCode?'-' + this.formData.cusCode:''): ''}` + `${this.formData.useDefaultAddress?(this.formData.code?'-' + this.formData.code:''): ''}` + `${this.formData.useCompanyAddress?(obj?'-' + obj.styleCode:''): ''}`;
         this.formData.supplier1ProductList[index].pjStr = pjStr;
-        this.formData.supplier1ProductList[index].shippingAddress = this.formData.shippingAddress + pjStr;
       })
       this.handleRetToItem(addressInfo, 'shippingAddressObj');
       this.$message.success('地址更新成功！');
@@ -919,27 +991,6 @@ export default {
       console.log('取消地址选择');
     },
 
-    /**
-     * 地址input 修改 同步修改订单地址
-     * **/
-    resetAddressByInpt(){
-      if(!this.formData.shippingAddress){
-        // 清空地址
-        this.formData.supplier1ProductList.forEach((item, index) => {
-          this.formData.supplier1ProductList[index].shippingAddress = '';
-        })
-        return
-      }
-      this.formData.supplier1ProductList.forEach((item, index) => {
-        let obj = null;
-        if(item.items.length > 0){
-          obj = item.items[0]
-        }
-        let pjStr = `${this.formData.autoFillAddress?(this.formData.cusCode?'-' + this.formData.cusCode:''): ''}` + `${this.formData.useDefaultAddress?(this.formData.code?'-' + this.formData.code:''): ''}` + `${this.formData.useCompanyAddress?(obj?'-' + obj.styleCode:''): ''}`;
-        this.formData.supplier1ProductList[index].pjStr = pjStr;
-        this.formData.supplier1ProductList[index].shippingAddress = this.formData.shippingAddress + pjStr;
-      })
-    },
 
     /**
      * 表格数量修改
@@ -1008,6 +1059,7 @@ export default {
      * 配对匹配修改
      * **/
     handleChBlur2(val,item, keys){
+      if(!val)return;
       item.url1688 = val;
       const params = {
         url1688: val,
@@ -1022,7 +1074,9 @@ export default {
      * **/
     handleOrderPlaceType1688Change(val){
       this.formData.supplier1ProductList.forEach((item)=>{
-        item.flowType = val;
+        if(!['3'].includes(item.status)){
+          item.flowType = val;
+        }
       })
       // 批量调用预览
       let arr = this.formData.supplier1ProductList.filter(item => item.status === '2');
@@ -1043,7 +1097,10 @@ export default {
     handleRetToItem(info, type){
       if(info){
         this.formData.supplier1ProductList.forEach((item)=>{
-          item[type] = info;
+          if(!['3'].includes(item.status)){
+            item[type] = info;
+          }
+
         })
       }
     },
@@ -1053,16 +1110,19 @@ export default {
      * **/
     getShdzByAccount1688(val){
       if(!val) {
-        this.formData.shippingAddress = '';
+        Object.keys(this.formData.addr).forEach(e=>{
+          this.formData.addr[e] = '';
+        })
         return
       }
       this.modelInfoByAddSelc.account1688 = val;
       listAddr({account: val}).then(res=>{
         if(res.data && res.data.length > 0){
           res.data.forEach(item=>{
-            if(!item.phone){
-              item.phone = item.mobilePhone;
-            }
+            // if(!item.phone){
+            //   item.phone = item.mobilePhone;
+            // }
+            item.mobile = item.mobilePhone;
             item.addressBase = item.address;
           })
         }
@@ -1071,7 +1131,7 @@ export default {
         if(res.data.length >0){
           let objs = res.data[0];
           this.formData.shippingAddressObj = objs;
-          this.formData.shippingAddress = objs.fullName + `(${objs.mobilePhone})` + objs.addressCodeText + ' ' + objs.address;
+          this.formData.addr = objs;
 
           this.formData.supplier1ProductList.forEach((item, index) => {
             let obj = null;
@@ -1080,27 +1140,12 @@ export default {
             }
             let pjStr = `${this.formData.autoFillAddress?(this.formData.cusCode?'-' + this.formData.cusCode:''): ''}` + `${this.formData.useDefaultAddress?(this.formData.code?'-' + this.formData.code:''): ''}` + `${this.formData.useCompanyAddress?(obj?'-' + obj.styleCode:''): ''}`;
             this.formData.supplier1ProductList[index].pjStr = pjStr;
-            this.formData.supplier1ProductList[index].shippingAddress = this.formData.shippingAddress + pjStr;
+            this.formData.supplier1ProductList[index].addr = JSON.parse(JSON.stringify(objs));
           })
 
         }
 
 
-      })
-    },
-    /**
-     * 1688地址拼接checkbox
-     * **/
-    handleCheckboxByFormData(flg, key){
-      if(this.formData.supplier1ProductList.length === 0)return;
-      this.formData.supplier1ProductList.forEach((item, index) => {
-        let obj = null;
-        if(item.items.length > 0){
-          obj = item.items[0]
-        }
-        let pjStr = `${this.formData.autoFillAddress?(this.formData.cusCode?'-' + this.formData.cusCode:''): ''}` + `${this.formData.useDefaultAddress?(this.formData.code?'-' + this.formData.code:''): ''}` + `${this.formData.useCompanyAddress?(obj?'-' + obj.styleCode:''): ''}`;
-        this.formData.supplier1ProductList[index].pjStr = pjStr;
-        this.formData.supplier1ProductList[index].shippingAddress = this.formData.shippingAddress + pjStr;
       })
     },
     /**
@@ -1153,58 +1198,105 @@ export default {
       //   }
       // })
       // return
-
+      parentItem.loadingFlg = true;
      await updateGroupSkuInfo(params).then(async res=>{
         let _this = this;
+       parentItem.loadingFlg = false;
         // this.$message.success('更新sku的分组信息成功！');
         if(res.data.length === 0){
           return
         }
-
-       // (单个分组更新 ID 不变,, 批量更新ID 会变)
-      this.formData.supplier1ProductList.forEach((obj1, index1)=>{
-        res.data.forEach((obj2, index2)=>{
-          if(obj1.id === obj2.id){
-            obj2.items.forEach((item, index)=>{
-              obj1.items.forEach((item2, index2)=>{
-                 if(item.id === item2.id){
-                   obj1.items[index2] = item;
-                 }
-               })
-            })
-          }
+        res.data.forEach(e=>{
+          e.isToggleHeight = true;
+          e.status = e.status + '';
         })
-      })
+       const result = res.data;
+       console.log('单一预览2222', result, this.tableRowByParant)
+        let parentDataObj = parentItem;
+       // (单个分组更新(外层ID 可能会变 也可能不会变, items中ID 不会变), 批量更新ID 会变)
+       if(result[0].id === this.tableRowByParant.id){
+         console.log('id相同');
+         this.formData.supplier1ProductList.forEach((obj1, index1)=>{
+           result.forEach((obj2, index2)=>{
+             if(obj1.id === obj2.id){
+               obj2.items.forEach((item, index)=>{
+                 obj1.items.forEach((item2, index2)=>{
+                   if(item.id === item2.id){
+                     item.addr = this.formData.addr;
+                     // this.formData.supplier1ProductList[index1].items[index2] = item;
+                     this.$set(this.formData.supplier1ProductList[index1].items, index2, item);
+                   }
+                 })
+               })
+             }
+           })
+         })
+       }else {
+         // 原先ID 下的items 中清除 此条子集 ID, 同时当前result 直接放入  this.formData.supplier1ProductList, 预览对象改为新的
+         console.log('id不同0', this.formData.supplier1ProductList, this.tableRowByParant, result[0].items[0].id);
+         this.formData.supplier1ProductList.forEach((item, index)=>{
+           if(item.id === this.tableRowByParant.id){
+             this.formData.supplier1ProductList[index].items = item.items.filter(e=>{
+               return e.id !== result[0].items[0].id
+             })
+             if(this.formData.supplier1ProductList[index].items.length === 0){
+               this.formData.supplier1ProductList[index].isEmpty = true;
+             }
+           }
+         })
 
+         this.formData.supplier1ProductList = this.formData.supplier1ProductList.filter(e=>{
+           return !e.isEmpty;
+         })
+
+         this.formData.supplier1ProductList.push(result[0]);
+
+         parentDataObj = this.formData.supplier1ProductList.find(e=>{
+           return e.id === result[0].id
+         });
+
+       }
+
+       this.resetTableElByRef()
         // 调用预览(单一)
-       if(parentItem){
-         if(parentItem.groupNumber === '#NO_URL' || parentItem.groupNumber === '#NO_BUY'){
+       console.log('调用预览(单一)', parentDataObj);
+       if(parentDataObj){
+         if(parentDataObj.groupNumber === '#NO_URL' || parentDataObj.groupNumber === '#NO_BUY'){
           return
          }
          let isExit = false;
-         if(parentItem.items.length > 0){
-           parentItem.items.forEach(item=>{
+         if(parentDataObj.items.length > 0){
+           for(let i = 0; i < parentDataObj.items.length; i++){
+             let item = parentDataObj.items[i];
              if(!item.specId || !item.offerId){
                isExit = true;
+               return
              }
-           })
+           }
          }
          if(isExit){
            return
          }
-         parentItem.loadingFlg = true;
+         if(!this.formData.account1688){
+           this.$message.error('请先选择1688账号');
+           return
+         }
 
-         let params = {...parentItem};
+         this.$set(this.formData.supplier1ProductList.find(e=>e.id === parentDataObj.id), 'loadingFlg', true);
+         let params = {...parentDataObj};
          params.account = this.formData.account1688; // 1688账号
-         params.addr = this.formData.shippingAddressObj; // 地址对象
-         params.productInfos = parentItem.items; // 产品信息
+         params.productInfos = parentDataObj.items; // 产品信息
+         params.addr = JSON.parse(JSON.stringify(this.formData.addr)); // 地址信息
          //自动检查并处理地址拼接问题
-         params = this.handleResetAddress(params);
+         let pjStr = this.handleResetAddress(params);
+         params.addr.address = this.formData.addr.address + (parentDataObj.pjStr?parentDataObj.pjStr: pjStr);
         previewOrder(params).then(res=>{
           this.getPlaceOrderInfo();
-          parentItem.loadingFlg = false;
+          this.$set(this.formData.supplier1ProductList.find(e=>e.id === parentDataObj.id), 'loadingFlg', false);
            if(res.data && res.data.length > 0){
              res.data.forEach(item=>{
+               item.flowType = item.flow;
+               item.isToggleHeight = true;
                this.formData.supplier1ProductList.forEach((e, index)=>{
                  if(e.id === item.id){
                    item.status = item.status + '';
@@ -1214,14 +1306,9 @@ export default {
              })
            }
           this.$message.success('更新sku的分组信息成功！');
-          let t = setTimeout(()=>{
-            clearTimeout(t);
-            res.data.forEach((items, indexs)=>{
-              _this.$refs['tableRef'+ indexs][0].doLayout();
-            })
-          }, 2000)
+          this.resetTableElByRef()
          }).catch(err=>{
-          parentItem.loadingFlg = false;
+          this.$set(this.formData.supplier1ProductList.find(e=>e.id === parentDataObj.id), 'loadingFlg', false);
           let t = setTimeout(()=>{
             clearTimeout(t);
             res.data.forEach((items, indexs)=>{
@@ -1231,7 +1318,9 @@ export default {
          })
        }
 
-      })
+      }).catch(err=>{
+       parentItem.loadingFlg = false;
+     })
     },
 
     /**
@@ -1239,7 +1328,6 @@ export default {
      * **/
     getTableDataByMatch(modObj){
      // this.handleQueryInfoByCode(this.formData.code);
-      console.log(modObj, 'modols');
       // 调用更新分组
       this.refrashTableRows(this.tableRow, this.tableRowByParant);
     },
@@ -1248,17 +1336,23 @@ export default {
       * 1688预览 - 单一
       * **/
     async handleClickPreview(prantItems){
+      if(!this.formData.account1688){
+        this.$message.error('请先选择1688账号');
+        return
+      }
       prantItems.loadingFlg = true;
       let params = {...prantItems};
        params.account = this.formData.account1688; // 1688账号
-       params.addr = this.formData.shippingAddressObj; // 地址对象
-       params.productInfos = prantItems.items; // 产品信息
+       params.productInfos = prantItems.items; // 产品信
+       params.addr = JSON.parse(JSON.stringify(this.formData.addr));
        //自动检查并处理地址拼接问题
-       params = this.handleResetAddress(params);
+       let pjStr = this.handleResetAddress(params);
+       params.addr.address = this.formData.addr.address + (prantItems.pjStr?prantItems.pjStr: pjStr);
      await previewOrder(params).then(res=>{
         prantItems.loadingFlg = false;
          if(res.data && res.data.length > 0){
            res.data.forEach(item=>{
+             item.flowType = item.flow;
              this.formData.supplier1ProductList.forEach((e, index)=>{
                if(e.id === item.id){
                  item.status = item.status + '';
@@ -1278,7 +1372,9 @@ export default {
      * **/
     handleSyncSetCoupon(flag){
       this.formData.supplier1ProductList.forEach(item=>{
-        item.useCoupon = flag;
+        if(!['3'].includes(item.status)){
+          item.useCoupon = flag;
+        }
       })
 
       // 批量调用预览
@@ -1297,6 +1393,11 @@ export default {
       // 获取1688账号列表
       list1688Account(this.user.userId).then(res=>{
         this.account1688Options = res.data || [];
+        if(res.data.length > 0){
+          // 默认第一项
+          this.formData.account1688 = res.data[0].purchaseAccount;
+          this.getShdzByAccount1688(res.data[0].purchaseAccount)
+        }
       })
 
       //1688订单下拉
@@ -1352,6 +1453,7 @@ export default {
         this.merchantOptions.forEach(item=>{
           if(item.id === this.formData.cusId){
             this.formData.cusCode = item.cusCode;
+            this.$refs['orderForm'].validateField('code')
           }
         })
         this.batchAddProductDialogVisible = true;
@@ -1430,9 +1532,9 @@ export default {
       }else {
         this.loading = true;
         matchAiSync(params).then(res=>{
-          this.$message.success('AI自动匹配任务后台运行中, 请稍后刷新...');
+          this.$message.success('AI自动匹配任务完成');
           this.loading = false;
-          this.handleQueryInfoByCode(this.formData.code)
+          this.reFrashOrder();
         }).catch(err=>{
           this.loading = false;
         })
@@ -1509,7 +1611,10 @@ export default {
       if(!isByMores){
         this.loading = true;
         //自动检查并处理地址拼接问题
-        this.OrderConfirmationDialogObj.modalInfoObj = this.handleResetAddress(this.OrderConfirmationDialogObj.modalInfoObj);
+        let parentItem = this.OrderConfirmationDialogObj.modalInfoObj;
+        let pjStr = this.handleResetAddress(parentItem);
+        this.OrderConfirmationDialogObj.modalInfoObj.addr = JSON.parse(JSON.stringify(this.formData.addr));
+        this.OrderConfirmationDialogObj.modalInfoObj.addr.address = this.formData.addr.address + (parentItem.pjStr?parentItem.pjStr: pjStr);
         createOrder(this.OrderConfirmationDialogObj.modalInfoObj).then(res=>{
           this.loading = false;
           this.OrderConfirmationDialogObj.show = false;
@@ -1652,63 +1757,41 @@ export default {
      * **/
 
     handleResetAddress(paramsObj){
-      if(paramsObj && paramsObj.pjStr && paramsObj.addr.address && paramsObj.addr.address.indexOf(paramsObj.pjStr) !== -1){
-        paramsObj.addr.address = paramsObj.addr.addressBase + paramsObj.pjStr;
-        return paramsObj;
+      let pjStr = '';
+      let obj = null; // 获取款式编码
+      if(paramsObj.items.length > 0){
+        obj = paramsObj.items[0]
       }
-      if(paramsObj && !paramsObj.pjStr){
-        let obj = null; // 获取款式编码
-        if(paramsObj.items.length > 0){
-          obj = paramsObj.items[0]
-        }
-        let pjStr = `${this.formData.autoFillAddress?(this.formData.cusCode?'-' + this.formData.cusCode:''): ''}` + `${this.formData.useDefaultAddress?(this.formData.code?'-' + this.formData.code:''): ''}` + `${this.formData.useCompanyAddress?(obj?'-' + obj.styleCode:''): ''}`;
-        paramsObj.pjStr = pjStr;
-        paramsObj.shippingAddress = this.formData.shippingAddress + pjStr;
-
-        // item的addr  address + pjStr,
-        if(paramsObj.addr && paramsObj.addr.address){
-          paramsObj.addr.address = paramsObj.addr.addressBase + pjStr;
-
-        }
-
-        return paramsObj;
-      }
-      if(paramsObj && paramsObj.pjStr){
-        if(paramsObj.addr && paramsObj.addr.address && paramsObj.addr.address.indexOf(paramsObj.pjStr) === -1){
-          paramsObj.addr.address = paramsObj.addr.addressBase + paramsObj.pjStr;
-
-        }
-        return paramsObj;
-      }
-      return paramsObj;
+      pjStr = `${this.formData.autoFillAddress?(this.formData.cusCode?'-' + this.formData.cusCode:''): ''}` + `${this.formData.useDefaultAddress?(this.formData.code?'-' + this.formData.code:''): ''}` + `${this.formData.useCompanyAddress?(obj?'-' + obj.styleCode:''): ''}`;
+      return pjStr;
     },
     /**
      * 更多货源列表为空时刷新
      * **/
-    handleMoreSourceDialog(flg){
+    async handleMoreSourceDialog(flg){
+      // 执行更新分组 最后刷新页面
+      await this.refrashTableRows(this.tableRow, this.tableRowByParant);
       // this.handleQueryInfoByCode(this.formData.code);
-      // 执行更新分组
-      this.refrashTableRows(this.tableRow, this.tableRowByParant);
     },
 
-    /** 刷新订单 **/
-     reFrashOrder(){
+    /** 刷新订单 更新分组 (统一) **/
+    async reFrashOrder(){
       let _this = this;
       // 所有订单状态为1 / 2的订单 循环调用预览接口
       if(this.formData.supplier1ProductList.length === 0){
         this.$message.warning('没有可刷新的订单');
         return
       }
-
-      //调用批量分组完成删除现有订单,并插入新的订单;判断 items 中(specId  和 offerId 只要其中一个不满足 当前分组就不参与批量预览) 调用批量预览
-
       let arrs = this.formData.supplier1ProductList.filter(item => item.status + '' !== '3');
       let ids = arrs.map(item => item.id);
+      if(ids.length === 0)return;
+      await this.handleQueryInfoByCode(this.formData.code); // 刷新数据
       this.loading = true;
        batchUpdateGroupSkuInfo(ids).then(async (res)=>{
          // 删除状态1 和 2 的数据, 再加入 res.data
         this.formData.supplier1ProductList = this.formData.supplier1ProductList.filter(item => item.status + '' === '3');
         res.data.forEach(item=>{
+          item.addr = this.formData.addr;
           item.useCoupon = this.formData.useCoupon; //统一是否用红包
           item.flowType = this.formData.flowType; //统一使用最优下单渠道
           item.status = item.status + '';
@@ -1755,9 +1838,10 @@ export default {
          }
         arrListData.forEach((obj, index)=>{
           obj.account = this.formData.account1688; // 1688账号
-          obj.addr = this.formData.shippingAddressObj; // 地址对象
           obj.productInfos = obj.items; // 产品信息
-          arrListData[index] = this.handleResetAddress(obj);
+          obj.addr = JSON.parse(JSON.stringify(this.formData.addr)); // 收货地址
+          let pjStr = this.handleResetAddress(obj);
+          obj.addr.address = this.formData.addr.address + (obj.pjStr?obj.pjStr: pjStr);
         })
         // 循环 arrListData 调用, 只要有一项失败, 后续操作都停止
         for(let j = 0; j < arrListData.length; j++){
@@ -1768,6 +1852,7 @@ export default {
             const res33 = await previewOrder(obj3);
             if (res33.data && res33.data.length > 0) {
               res33.data.forEach(item => {
+                item.flowType = item.flow;
                 this.formData.supplier1ProductList.forEach((e, index) => {
                   if (e.id === item.id) {
                     item.status = item.status + '';
@@ -1793,6 +1878,30 @@ export default {
 
 
 
+    },
+    /**
+     * 收件人电话修改
+     * **/
+    handleSetMobPhone(val){
+      if(val){
+        // this.formData.addr.phone = val;
+        this.formData.addr.mobile = val;
+      }
+    },
+
+    /**
+     * 刷新表格高度
+     * **/
+    resetTableElByRef(){
+      let _this = this;
+      console.log('刷新表格高度', this.formData.supplier1ProductList.length);
+      if(this.formData.supplier1ProductList.length === 0)return
+      let t = setTimeout(()=>{
+        clearTimeout(t);
+        _this.formData.supplier1ProductList.forEach((items, indexs)=>{
+          _this.$refs['tableRef'+ indexs][0].doLayout();
+        })
+      }, 2000)
     }
 
   }
@@ -1806,12 +1915,11 @@ export default {
   box-sizing: border-box;
   padding-bottom: 75px;
   .form-header-box {
-    padding: 20px;
     border-radius: 8px;
 
     .order-form {
       .el-form-item {
-        margin-bottom: 18px;
+        margin-bottom: 10px;
         ::v-deep .el-form-item__label{
           padding: 0 4px 0 0 !important;
         }
@@ -1991,7 +2099,7 @@ export default {
     position: fixed;
     left: 0;
     bottom: 0;
-    z-index: 99;
+    z-index: 100;
     box-shadow: 0px -11px 6px -3px rgba(0,0,0,0.1);
     .summary-info {
       font-size: 16px;
@@ -2198,4 +2306,49 @@ export default {
   margin-bottom: 0 !important;
   padding: 0 !important;
 }
+.lineinput-box{
+  display: flex;
+  align-items: center;
+  border: 1px solid #DCDFE6;
+  box-sizing: border-box;
+  border-radius: 4px;
+  .lineinput-1{
+    .el-input__inner{
+      border: 0 !important;
+    }
+    .el-input-group__append{
+      border: 0 !important;
+    }
+
+  }
+  .lineint-append{
+    .el-input-group__append{
+      color: #FFC218;
+    }
+  }
+}
+.pd-0{
+  ::v-deep .el-input__inner{
+    padding: 0 2px !important;
+  }
+}
+.linetxt-p1{
+  width: 55px !important;
+  ::v-deep .el-input__inner{
+    width: 55px !important;
+  }
+}
+.linetxt-p2{
+  width: 95px !important;
+  ::v-deep .el-input__inner{
+    width: 95px !important;
+  }
+}
+.linetxt-p3{
+  width: max-content !important;
+  ::v-deep .el-input__inner{
+    width: max-content !important;
+  }
+}
 </style>
+
