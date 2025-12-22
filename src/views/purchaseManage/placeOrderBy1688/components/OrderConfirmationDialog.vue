@@ -137,8 +137,7 @@ export default {
 .order-confirmation-dialog {
   ::v-deep .el-dialog {
     border-radius: 30px;
-    background: url("../../../../assets/images/modalBg.png") no-repeat center / cover;
-    background-size: 100% 100%;
+    background: #ffffff;
 
     .el-dialog__header {
       padding: 24px 20px 16px;

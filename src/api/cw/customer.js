@@ -125,3 +125,12 @@ export function masterAccountSet(data) {
     data
   })
 }
+
+// 更新客户联系信息
+export function contactInfoApi(data) {
+  return request({
+    url: '/system/customer/update/contactInfo',
+    method: 'post',
+    data
+  })
+}
