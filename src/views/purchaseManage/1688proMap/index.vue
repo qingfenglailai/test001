@@ -97,9 +97,9 @@
           />
         </el-select>
       </el-form-item>
-      <!-- <el-form-item label="有无1688链接" label-width="101px" v-if="isSeniorFlg">
+      <el-form-item label="有无1688链接" label-width="101px" v-if="isSeniorFlg">
         <el-select
-          v-model="queryParams.ywhhh"
+          v-model="queryParams.hasLink"
           placeholder="请选择"
           clearable
           size="small"
@@ -113,7 +113,7 @@
             :value="item.dictValue"
           />
         </el-select>
-      </el-form-item> -->
+      </el-form-item>
       <el-form-item label="是否返佣" v-if="isSeniorFlg">
         <el-select
           v-model="queryParams.iscommissionrefunded"
@@ -346,6 +346,7 @@
         >
           <template slot-scope="scope">
             <el-button
+              v-show="scope.row.url1688"
               type="text"
               size="small"
               @click="to1688Detail(scope.row.url1688)"
@@ -594,7 +595,8 @@ export default {
         query2: "",
         internalRemark: "",
         mappingStatus: "", // 映射状态
-        iscommissionrefunded: ""
+        iscommissionrefunded: "",
+        hasLink: "", // 是否有1688链接
       },
       tableData: [],
       cloneQueryParams: {},
