@@ -962,6 +962,22 @@
           </p>
         </template>
       </el-table-column>
+
+      <el-table-column
+        label="附加费"
+        align="center"
+        width="120"
+        prop="additionalFee"
+        :key="columns[37].key" v-if="columns[37].visible"
+      >
+        <template slot-scope="scope">
+          <EditableCell
+            :inputValue="scope.row.additionalFee"
+            @hdBlur="handleAdifeeBlur($event, scope.row, 'additionalFee')"
+          ></EditableCell>
+        </template>
+      </el-table-column>
+
       <el-table-column
         label="总费用"
         align="center"
@@ -1021,7 +1037,7 @@
         prop="remark"
         width="180"
         :show-overflow-tooltip="true"
-        :key="columns[37].key" v-if="columns[37].visible"
+        :key="columns[39].key" v-if="columns[39].visible"
       >
       <template slot-scope="scope">
           <div v-if="scope.row.isEditing">
@@ -1185,11 +1201,14 @@ import {
 import SyncOrdersDialog from "./syncOrdersDialog";
 import CreateBillDialog from "./createBillDialog";
 import MulSearchDialog from "./mulSearchDialog";
-import FixedPriceTipDialog from "./fixedPriceTipDialog.vue"; 
+import FixedPriceTipDialog from "./fixedPriceTipDialog.vue";
 import batchModify from "./batchModify.vue";
 import {quotationPurchaseNoteById} from  '@/api/productLib/quotation'
 import { handleTableLRMove } from "@/utils/index";
 // import VirtualList from 'vue-virtual-scroll-list';
+
+import EditableCell
+  from "@/components/PageComponents/editableCell.vue";
 export default {
   components: {
     SyncOrdersDialog,
@@ -1198,6 +1217,7 @@ export default {
     batchModify,
     FixedPriceTipDialog, // 生成一口价财务提示
     // VirtualList
+    EditableCell
   },
   data() {
     return {
@@ -1332,8 +1352,9 @@ export default {
         { key: 34, label: `账单批次号`, visible: true },
         { key: 35, label: `对账财务`, visible: true },
         { key: 36, label: `账单生成时间`, visible: true },
-        { key: 37, label: `结算备注`, visible: true },
+        { key: 39, label: `结算备注`, visible: true },
         { key: 38, label: `修改时间`, visible: true },
+        { key: 37, label: `附加费`, visible: true },
       ], // 表头
       // 生成一口价提示弹窗数据
       fixedPriceTipDialog: {
@@ -1733,7 +1754,7 @@ export default {
               this.$message.warning("暂无数据");
             }
           })
-          
+
             // fixedPriceGenerateApi(fixedPriceParams).then(res => {
             //   this.$message.success("生成一口价成功");
             //   this.handleQuery();
@@ -1752,14 +1773,14 @@ export default {
         this.multipleSelection == ""
           ? params
           : { ids: this.multipleSelection.split(",") };
-      
+
       fixedPriceGenerateApi(fixedPriceParams).then(res => {
         this.$message.success("生成一口价成功");
         this.handleQuery();
         this.fixedPriceTipDialog.show = false;
       });
     },
-    
+
     // 处理生成一口价提示弹窗取消
     handleFixedPriceTipCancel() {
       this.fixedPriceTipDialog.show = false;
@@ -1941,6 +1962,14 @@ export default {
         this.$refs.mainTableRef.doLayout()
       })
     },
+    // 附加费双击修改确认回调
+    handleAdifeeBlur(val, row, keys){
+      row[keys] = (val?val: '0.00');
+      updateBillListApi(row).then(res => {
+        this.$message.success("更新成功");
+        this.handleQuery();
+      });
+    }
   },
 
   mounted() {
@@ -1964,7 +1993,8 @@ export default {
           Number(row.tax) +
           Number(row.shippingCost) +
           Number(row.stepCost) +
-          Number(row.operateCost)
+          Number(row.operateCost)+
+          Number(row.additionalFee)
           ;
         return parseFloat(totalFee.toFixed(2));
       });
