@@ -23,8 +23,8 @@
               </span>
               <el-dropdown-menu slot="dropdown">
                 <el-dropdown-item
-                  v-for="item in selectNumTypes"
-                  :key="item.command"
+                  v-for="(item, index) in selectNumTypes"
+                  :key="'num_' + item.command + '_' + index"
                   :command="item"
                 >
                   {{ item.label }}
@@ -57,8 +57,8 @@
               </span>
               <el-dropdown-menu slot="dropdown">
                 <el-dropdown-item
-                  v-for="item in selectTimeTypes"
-                  :key="item.command"
+                  v-for="(item,index) in selectTimeTypes"
+                  :key="'time_' + item.command + '_' + index"
                   :command="item"
                 >
                   {{ item.label }}
@@ -145,8 +145,8 @@
               </span>
               <el-dropdown-menu slot="dropdown">
                 <el-dropdown-item
-                  v-for="item in selectRemarkTypes"
-                  :key="item.command"
+                  v-for="(item,index) in selectRemarkTypes"
+                  :key="'remark_' + item.command + '_' + index"
                   :command="item"
                 >
                   {{ item.label }}
@@ -214,8 +214,8 @@
           @change="handleQuery"
         >
           <el-option
-            v-for="item in buyerLoginOptions"
-            :key="item"
+            v-for="(item, index)  in buyerLoginOptions"
+            :key="`buyer_${index}`"
             :label="item"
             :value="item"
           />
@@ -559,7 +559,7 @@ export default {
         logisticsStatus: "", // 物流状态
         warehouseCode: "", // 仓库
       },
-      isSeniorFlg: true, // 是否展开高级搜索
+      isSeniorFlg: false, // 是否展开高级搜索
       tableData: [],
       tableHeight: 600, // 表格高度
       cloneQueryParams: {},
@@ -643,7 +643,6 @@ export default {
       this.getDictData(),
       this.getAccountList(),
       this.handleQuery(),
-      this.handleToggleSenior(),
     ]);
     this.getLogisticsCompanyList();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
