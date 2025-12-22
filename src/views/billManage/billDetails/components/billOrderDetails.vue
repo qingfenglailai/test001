@@ -368,7 +368,7 @@
     <div ref="boxCeilingRef" style="margin-top: 5px">
       <!--  功能按钮区 -->
       <div style="margin: 0 0 10px 0" ref="FunButtonConter">
-        <el-button type="primary" plain size="mini" @click="generateBill"
+        <el-button type="primary" plain size="mini" @click="generateBill" :disabled="createBillLoading" :loading="createBillLoading"
           >生成账单</el-button
         >
         <el-button
@@ -1322,6 +1322,7 @@ export default {
         show: false,
         tipData: []
       },
+      createBillLoading:false, // 生成账单loading
     };
   },
   methods: {
@@ -1509,14 +1510,23 @@ export default {
       if (this.multipleSelection.length == 0 && !result) {
         this.$message.warning("请选择要生成账单的订单");
       } else {
-        const billParams =
-          this.multipleSelection == ""
-            ? params
-            : { ids: this.multipleSelection.split(",") };
-        createBillApi(billParams).then(res => {
-          this.createBillDialogData.billAns = res.data;
-          this.createBillDialogData.show = true;
-        });
+        this.$confirm('请确认要生成账单吗？', '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }).then(() => {
+          const billParams =
+            this.multipleSelection == ""
+              ? params
+              : { ids: this.multipleSelection.split(",") };
+          this.createBillLoading = true;
+          createBillApi(billParams).then(res => {
+            this.createBillDialogData.billAns = res.data;
+            this.createBillDialogData.show = true;
+          }).finally(()=>{
+            this.createBillLoading = false;
+          });
+      })
       }
     },
     // 导出
