@@ -30,15 +30,30 @@
           </el-option>
         </el-select>
       </el-form-item>
+      <el-form-item label="Order ID" prop="hhh" label-width="70px">
+        <el-input
+          v-model="queryParams.hhh"
+          placeholder="回车批量搜索Order ID"
+          clearable
+          size="small"
+          style="width: 210px"
+          @keyup.enter.native="mulHandleQuery(queryParams.hhh)"
+        ></el-input>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        <!-- <el-button type="primary" size="mini" @click="handleToggleSenior">{{
+          isSeniorFlg ? "收起高级检索" : "展开高级搜索"
+        }}</el-button> -->
       </el-form-item>
     </el-form>
     <!-- 批量提交聚水潭 -->
     <div style="margin: -10px 0 10px 0">
-      <el-button type="primary" size="mini" plain  @click="subJST"  :loading="submitLoading"
+      <el-button type="primary" size="mini" plain  @click="subJST"  :loading="submitLoading" v-hasPermi="['business:orderTobeSub:subJST']"
       :disabled="submitLoading">提交聚水潭</el-button>
+      <el-button type="primary" size="mini" plain  @click="cancelHandle"  :loading="cancelLoading" v-hasPermi="['business:orderTobeSub:cancel']"
+      :disabled="cancelLoading">作废</el-button>
     </div>
     <!-- 自动合单规则 -->
     <!-- <div class="autoMergeStyle">
@@ -84,7 +99,7 @@
         </span>
       </el-dialog>
     </div> -->
-    <el-table v-loading="loading" :data="noticeList" @selection-change="handleSelectionChange" :row-class-name="rowActive">
+    <el-table ref="mainTableRef"  :height="tableHeight" v-loading="loading" :data="noticeList" @selection-change="handleSelectionChange" :row-class-name="rowActive">
       <el-table-column type="selection" width="55"></el-table-column>
       <el-table-column label="序号" type="index" show-overflow-tooltip width="50"/>
       <el-table-column label="商户名" align="center" prop="merchantName"  />
@@ -115,13 +130,18 @@
       </el-table-column>
     </el-table>
 
-    <pagination
-      v-show="total>0"
-      :total="total"
-      :page.sync="queryParams.current"
-      :limit.sync="queryParams.size"
-      @pagination="getList"
-    />
+     <!-- 分页 -->
+     <div>
+      <pagination
+        v-show="total>0"
+        :total="total"
+        :page.sync="queryParams.current"
+        :page-sizes="pageSizes"
+        :limit.sync="queryParams.size"
+        @pagination="getList"
+      />
+     </div>
+    
     <el-dialog :title="title" :visible.sync="open" append-to-body>
       <div>
         <el-table v-loading="loading" :data="storeList">
@@ -153,7 +173,14 @@
     >
 
     </sub-result-dialog>
-
+    <!-- 批量查询订单 -->
+    <MulSearchDialog
+      mulTitle="批量查询"
+      :show.sync="mulSearchDialogData.show"
+      labelText="请输入对应查询内容"
+      tipText="提示：每行一个查询内容,换行输入或者逗号分隔多个内容"
+      @save="saveMulSearch"
+    ></MulSearchDialog>
   </div>
 </template>
 
@@ -165,6 +192,7 @@ import Editor from '@/components/Editor';
 import OrderDetailDialog from './OrderDetailDialog';
 import MerchantDialog from './MerchantDialog';
 import SubResultDialog from "./components/subResultDialog.vue";
+import MulSearchDialog from "../../billManage/billDetails/components/mulSearchDialog.vue";
 import { result } from "lodash";
 
 export default {
@@ -174,6 +202,7 @@ export default {
     OrderDetailDialog,
     MerchantDialog,
     SubResultDialog,
+    MulSearchDialog
   },
   data() {
     return {
@@ -189,6 +218,7 @@ export default {
       showSearch: true,
       // 总条数
       total: 0,
+      pageSizes: [100, 200, 300],
       // 表格数据
       noticeList: [],
       // 弹出层标题
@@ -198,12 +228,13 @@ export default {
       // 查询参数
       queryParams: {
         current: 1,
-        size: 10,
+        size: 100,
         keyword: undefined,
         status: 'TO_BE_SUBMITTED',
         merchantId: this.$store.getters.merchantId || '',
         merchantName: this.$store.getters.merchantName || '',
-        source:'0'
+        source:'0',
+        hhh: '', // order ID 
       },
       cloneQueryParams: {},
       // 表单参数
@@ -235,6 +266,12 @@ export default {
       }, // 提交订单结果弹窗数据
       submitLoading: false, // 提交聚水潭loading
       sourceOptions:[], // 来源选项
+      mulSearchDialogData: {
+        show: false
+      },
+      cancelLoading: false, // 作废Loading
+      isSeniorFlg: true, // 是否展开高级搜索
+      tableHeight: 600, // 表格高度
     };
   },
   created() {
@@ -429,10 +466,65 @@ export default {
         this.sourceOptions = res.data || [];
       });
     },
+    // 批量查询
+    mulHandleQuery(data) {
+      if (!data) {
+        this.mulSearchDialogData.show = true;
+      } else {
+        this.handleQuery();
+      }
+    },
+    // 批量弹窗保存
+    saveMulSearch(data) {
+      this.queryParams.hhh = data.replace(/[，\n]/g, ",");
+      this.handleQuery();
+      this.mulSearchDialogData.show = false;
+    },
+    // 作废
+    cancelHandle(){
+      if(this.multipleSelection.length == 0){
+        this.$message.warning('请勾选订单再作废');
+      } else {
+        this.$confirm("确认要作废吗？作废后这笔订单我们将不会进行更新和推送到erp", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      }).then(() => {
+        
+        const params = {
+          ids:this.multipleSelection,
+        };
+        console.log(params,'作废的参数');
+        // this.cancelLoading = true;
+        // hhhApi(params).then(res=>{
+        //   this.$message.success('作废成功');
+        // }).finally(()=>{
+        //   this.cancelLoading = false;
+        // });
+      });
+      }
+    },
+     // 计算表格高度
+     calculateTableHeight() {
+      this.$nextTick(() => {
+        let hnum = this.$refs.queryForm?.$el?.offsetHeight || 0;
+        this.tableHeight = `calc(100vh - ${214 + hnum}px)`;
+        this.$refs.mainTableRef?.doLayout();
+      });
+    },
+     // 高级检索按钮展开/收起
+    //  handleToggleSenior() {
+    //   this.isSeniorFlg = !this.isSeniorFlg;
+    //   this.calculateTableHeight();
+    // },
   },
 
   mounted() {
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
+    this.calculateTableHeight();
+    window.onresize = () => {
+      this.calculateTableHeight();
+    };
   },
 };
 </script>
