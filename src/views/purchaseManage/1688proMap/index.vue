@@ -49,7 +49,7 @@
           </el-select>
         </el-input>
       </el-form-item>
-      <el-form-item label="客户" label-width="50px">
+      <el-form-item label="客户" label-width="45px">
         <el-select
           v-model="queryParams.cusIdList"
           placeholder="请选择客户"
@@ -97,7 +97,24 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="是否返佣">
+      <el-form-item label="有无1688链接" label-width="101px" v-if="isSeniorFlg">
+        <el-select
+          v-model="queryParams.hasLink"
+          placeholder="请选择"
+          clearable
+          size="small"
+          style="width: 180px"
+          @change="handleQuery"
+        >
+          <el-option
+            v-for="item in is1688LinkOptions"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="是否返佣" v-if="isSeniorFlg">
         <el-select
           v-model="queryParams.iscommissionrefunded"
           placeholder="请选择"
@@ -125,6 +142,9 @@
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
           >重置</el-button
         >
+        <el-button type="primary" size="mini" @click="handleToggleSenior">{{
+          isSeniorFlg ? "收起高级检索" : "展开高级搜索"
+        }}</el-button>
       </el-form-item>
     </el-form>
     <!-- 按钮功能 -->
@@ -326,6 +346,7 @@
         >
           <template slot-scope="scope">
             <el-button
+              v-show="scope.row.url1688"
               type="text"
               size="small"
               @click="to1688Detail(scope.row.url1688)"
@@ -574,7 +595,8 @@ export default {
         query2: "",
         internalRemark: "",
         mappingStatus: "", // 映射状态
-        iscommissionrefunded: ""
+        iscommissionrefunded: "",
+        hasLink: "", // 是否有1688链接
       },
       tableData: [],
       cloneQueryParams: {},
@@ -615,7 +637,12 @@ export default {
       },
       AILoading: false, //AI自动匹配
       exportLoading: false, // 导出
-      unpairedLoading: false // 解除匹配
+      unpairedLoading: false, // 解除匹配
+      is1688LinkOptions:[
+        {dictValue:'0',dictLabel:'无链接'},
+        {dictValue:'1',dictLabel:'有链接'},
+      ],
+      isSeniorFlg: true, // 是否展开高级搜索
     };
   },
   mounted() {
@@ -623,7 +650,7 @@ export default {
     this.getDictData();
     this.handleQuery();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
-    this.calculateTableHeight();
+    this.handleToggleSenior();
     window.onresize = () => {
       this.calculateTableHeight();
     };
@@ -841,6 +868,11 @@ export default {
         this.$refs.mainTableRef?.doLayout();
       });
     },
+    // 高级检索按钮展开/收起
+    handleToggleSenior() {
+      this.isSeniorFlg = !this.isSeniorFlg;
+      this.calculateTableHeight();
+    },
   }
 };
 </script>
@@ -879,6 +911,7 @@ export default {
   padding-right: 0 !important; /* 清除默认内边距，避免滚动条偏移 */
   overflow: auto !important;
 }
+
 
 
 

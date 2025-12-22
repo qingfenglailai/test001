@@ -79,7 +79,7 @@
                 <el-button
                   type="text"
                   size="mini"
-                  v-show="scope.row.logisticsBillNo"
+                  v-show="scope.row.logisticsBillNo && scope.row.id"
                   @click="viewLogisticsTrajectory(scope.row)"
                   style="position: absolute; top: 45px;left: calc(50% - 30px);"
                   v-hasPermi="['purchase:1688Order:looktrack']"
@@ -303,6 +303,9 @@ export default {
     },
     // 查看跟踪轨迹
     viewLogisticsTrajectory(data) {
+      if(!data.id){
+        return this.$message.warning('请先保存物流信息后再查看跟踪轨迹');
+      }
       this.logisticsTrackDialogData.show = true;
       this.logisticsTrackDialogData.logisticsId = data.id;
     }

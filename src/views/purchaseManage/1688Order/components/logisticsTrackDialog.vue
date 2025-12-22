@@ -13,12 +13,13 @@
           <img src="../../../../assets/images/purchersManager/orderNo.png" alt="">
         </div>
         <div class="text-box">
-          <div class="label">运单号</div>
+          <!-- <div class="label">运单号</div> -->
+          <div class="label">{{ logisticsTrackData.logisticsCompanyName || '--' }}</div>
           <div class="value">{{ logisticsTrackData.logisticsBillNo || '--' }}</div>
         </div>
       </div>
       <!-- 物流公司 -->
-      <div class="item-row">
+      <!-- <div class="item-row">
         <div class="icon-box">
           <img src="../../../../assets/images/purchersManager/logisticCompany.png" alt="">
         </div>
@@ -26,7 +27,7 @@
           <div class="label">物流公司</div>
           <div class="value">{{ logisticsTrackData.logisticsCompanyName || '--' }}</div>
         </div>
-      </div>
+      </div> -->
       <!-- 物流轨迹时间线 -->
       <div class="timeline" v-loading="loading">
         <!-- 无数据提示 -->

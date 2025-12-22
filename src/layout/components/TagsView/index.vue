@@ -22,6 +22,13 @@
       <li v-if="!isAffix(selectedTag)" @click="closeSelectedTag(selectedTag)">关闭当前</li>
       <li @click="closeOthersTags">关闭其他</li>
       <li @click="closeAllTags(selectedTag)">关闭所有</li>
+
+
+      <!-- 新增：钉住相关选项 -->
+      <li v-if="!isPinned(selectedTag)" @click="togglePin">钉住页签</li>
+      <li v-else @click="togglePin">取消钉住</li>
+
+
     </ul>
   </div>
 </template>
@@ -38,7 +45,8 @@ export default {
       top: 0,
       left: 0,
       selectedTag: {},
-      affixTags: []
+      affixTags: [],
+      pinnedTabs: [] // 新增：用于存储已钉住的标签页路径
     }
   },
   computed: {
@@ -66,8 +74,15 @@ export default {
     }
   },
   mounted() {
-    this.initTags()
-    this.addTags()
+    // 从 localStorage 加载已钉住的标签页
+    const savedPinnedTabs = localStorage.getItem('pinnedTabs')
+    this.pinnedTabs = savedPinnedTabs ? JSON.parse(savedPinnedTabs) : [];
+    console.log(this.pinnedTabs,'已钉住的标签页');
+    
+
+
+    this.initTags();
+    this.addTags();
   },
   methods: {
     isActive(route) {
@@ -111,13 +126,67 @@ export default {
         if (tag.name) {
           this.$store.dispatch('tagsView/addVisitedView', tag)
         }
-      }
+      };
+      const validPinnedTabs = [];
+      this.pinnedTabs.forEach(tagInfo => {
+      // 数据校验：确保必要字段存在
+          if (!tagInfo.path || !tagInfo.name) {
+            console.warn('跳过无效的钉住标签:', tagInfo)
+            return
+          }
+          // 获取有效的 title
+          const title = tagInfo.title || tagInfo.meta?.title || '未命名页面'
+          // 构造完整的标签视图对象
+          const tagView = {
+            path: tagInfo.path,
+            name: tagInfo.name,
+            title: title,  // 顶层添加 title
+            meta: {
+              ...tagInfo.meta,
+              title: title  // meta 中也添加 title
+            },
+            fullPath: tagInfo.fullPath || tagInfo.path,
+            query: tagInfo.query || {}
+          }
+
+          this.$store.dispatch('tagsView/addVisitedView', tagView)
+          validPinnedTabs.push(tagInfo)
+        })
+
+        // 更新 pinnedTabs，移除无效数据
+        if (validPinnedTabs.length !== this.pinnedTabs.length) {
+          this.pinnedTabs = validPinnedTabs
+          localStorage.setItem('pinnedTabs', JSON.stringify(this.pinnedTabs))
+        };
+      // this.pinnedTabs.forEach(tagInfo => {
+      //   const tagView = {
+      //     path: tagInfo.path,
+      //     name: tagInfo.name,
+      //     meta: {
+      //       title: tagInfo.title || tagInfo.meta?.title
+      //     },
+      //     fullPath: tagInfo.fullPath || tagInfo.path
+      //   }
+      //   this.$store.dispatch('tagsView/addVisitedView', tagView)
+      // });
+
     },
     addTags() {
       const { name } = this.$route
       if (name) {
         this.$store.dispatch('tagsView/addView', this.$route)
       }
+
+      // 如果是钉住的标签页，确保它始终存在
+      // if (this.pinnedTabs.includes(this.$route.path)) {
+      //   this.$store.dispatch('tagsView/addVisitedView', this.$route)
+      // }
+      const isPinned = this.pinnedTabs.some(tab => tab.path === this.$route.path)
+      if (isPinned) {
+        this.$store.dispatch('tagsView/addVisitedView', this.$route)
+      }
+
+
       return false
     },
     moveToCurrentTag() {
@@ -203,7 +272,79 @@ export default {
     },
     handleScroll() {
       this.closeMenu()
-    }
+    },
+
+    // 判断页签是否被钉住
+    isPinned(tag) {
+      return this.pinnedTabs.some(pinnedTab => pinnedTab.path === tag.path)
+    },
+
+    // 切换“钉住”状态
+    // togglePin() {
+    //   const tagPath = this.selectedTag.path
+    //   const index = this.pinnedTabs.findIndex(tab => tab.path === tagPath)
+
+    //   if (index > -1) {
+    //     // 取消钉住
+    //     this.pinnedTabs.splice(index, 1);
+    //     this.$message.success('取消钉住成功')
+    //     // 直接关闭该页签
+    //     // this.closeSelectedTag(this.selectedTag);
+    //   } else {
+    //     // 钉住
+    //     this.pinnedTabs.push({
+    //       path: this.selectedTag.path,
+    //       name: this.selectedTag.name,
+    //       meta: { ...this.selectedTag.meta },
+    //       fullPath: this.selectedTag.fullPath,
+    //       title: this.selectedTag.title || this.selectedTag.meta?.title
+    //     });
+    //     this.$message.success('钉住页签成功')
+    //   }
+    //   localStorage.setItem('pinnedTabs', JSON.stringify(this.pinnedTabs))
+
+    //   // 触发更新（可选）
+    //   // this.$emit('update:pinned', this.pinnedTabs.findIndex(tab => tab.path === tagPath) > -1)
+    // },
+
+    togglePin() {
+      const selectedTag = this.selectedTag
+      const tagPath = selectedTag.path
+      // 数据校验：确保有有效的 title
+      const title = selectedTag.title || selectedTag.meta?.title
+      if (!title || title === 'no-name') {
+        this.$message.warning('该页签缺少标题信息，无法钉住')
+        return
+      }
+
+      const index = this.pinnedTabs.findIndex(tab => tab.path === tagPath)
+
+      if (index > -1) {
+        // 取消钉住
+        this.pinnedTabs.splice(index, 1)
+        this.$message.success('取消钉住成功')
+      } else {
+        // 钉住：保存完整且一致的数据结构
+        const pinnedTag = {
+          path: selectedTag.path,
+          name: selectedTag.name,
+          title: title,
+          meta: {
+            ...selectedTag.meta,
+            title: title
+          },
+          fullPath: selectedTag.fullPath || selectedTag.path,
+          query: selectedTag.query || {}
+        }
+        this.pinnedTabs.push(pinnedTag)
+        this.$message.success('钉住页签成功')
+        console.log('钉住的标签数据:', pinnedTag)
+      }
+
+    // 保存到 localStorage
+    localStorage.setItem('pinnedTabs', JSON.stringify(this.pinnedTabs))
+  },
+
   }
 }
 </script>
@@ -300,4 +441,5 @@ export default {
     }
   }
 }
+
 </style>
