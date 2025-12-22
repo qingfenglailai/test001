@@ -10,7 +10,7 @@
             :type="getPriorityType(ticketData.priority)"
             size="small"
             class="priority-tag"
-            v-if="!isEdit"
+            v-if="!isEdit || !isCreator"
           >
             {{ getDictLabel(ticketData.priority, priorityOptions) }}
           </el-tag>
@@ -29,7 +29,6 @@
           </el-tag>
         </div>
       </div>
-
       <div class="header-actions" v-if="isEdit">
         <el-button
           type="primary"
@@ -45,7 +44,7 @@
           size="small"
           v-hasPermi = "['ticket:list:complete']"
           @click="handleComplete"
-          v-if="(userId === ticketData.reporterId || ticketData.assigneeNameList.includes(userId)) && [1,2].includes(ticketData.status)"
+          v-if="(userId === ticketData.reporterId || ticketData.assigneeIdList.includes(userId)) && [1,2].includes(ticketData.status)"
         >
           完成
         </el-button>
@@ -101,7 +100,7 @@
               <el-col :span="12">
                 <div class="info-item">
                   <label>工单分类</label>
-                  <div class="info-content" v-if="!isEdit">{{ getDictLabel(ticketData.category, categoryOptions) }}</div>
+                  <div class="info-content" v-if="!isEdit || !isCreator">{{ getDictLabel(ticketData.category, categoryOptions) }}</div>
                   <el-select v-else v-model="ticketData.category" placeholder="工单分类"  class="width100"  >
                     <el-option
                       v-for="(item, index) in categoryOptions" :key="index"
@@ -115,7 +114,7 @@
               <el-col :span="12">
                 <div class="info-item">
                   <label>开始时间</label>
-                  <div class="info-content" v-if="!isEdit">{{ ticketData.startTime || '-' }}</div>
+                  <div class="info-content" v-if="!isEdit || !isCreator">{{ ticketData.startTime || '-' }}</div>
                   <el-date-picker
                     v-else
                     class="width100"
@@ -130,7 +129,7 @@
               <el-col :span="12">
                 <div class="info-item">
                   <label>截止时间</label>
-                  <div class="info-content time-info" v-if="!isEdit">
+                  <div class="info-content time-info" v-if="!isEdit || !isCreator">
                     <div>{{ ticketData.dueTime || '-' }}</div>
                     <div class="time-status"
                          v-if="ticketData.prompt !== '正常'"
@@ -155,7 +154,7 @@
               <el-col :span="12">
                 <div class="info-item">
                   <label>执行人</label>
-                  <div class="info-content" v-if="!isEdit">{{ ticketData.assigneeNameList.join(',') }}</div>
+                  <div class="info-content" v-if="!isEdit || !isCreator">{{ ticketData.assigneeNameList.join(',') }}</div>
                   <el-select
                     v-else
                     v-model="ticketData.assigneeIdList"
@@ -180,7 +179,7 @@
               <el-col :span="12">
                 <div class="info-item">
                   <label>抄送人</label>
-                  <div class="info-content" v-if="!isEdit">{{ ticketData.watcherNameList.join(',') || '-' }}</div>
+                  <div class="info-content" v-if="!isEdit || !isCreator">{{ ticketData.watcherNameList.join(',') || '-' }}</div>
                   <el-select
                     v-else
                     v-model="ticketData.watcherIdList"
@@ -214,7 +213,7 @@
           </div>
 
           <div class="description-content">
-            <div class="description-text" v-if="!isEdit">
+            <div class="description-text" v-if="!isEdit || !isCreator">
               {{ ticketData.description }}
             </div>
             <el-input v-else v-model="ticketData.description"  type="textarea" rows="6" placeholder="请输入详细描述"></el-input>
@@ -227,7 +226,7 @@
             <span class="card-title">附件</span>
           </div>
 
-          <div class="attachmentList-list" v-if="!isEdit">
+          <div class="attachmentList-list" v-if="!isEdit || !isCreator">
             <div
               v-for="(attachment, index) in ticketData.attachmentList"
               :key="index"
@@ -448,6 +447,7 @@ export default {
   },
   data() {
     return {
+      isCreator: false, // 是否是创建者
       isEdit: false, // 是否可编辑
       userId: this.$store.state.user.userInfo.userId, // 当前用户id
       ticketIds: [], // 工单id
@@ -541,7 +541,10 @@ export default {
         this.pageLoading = false;
         Object.assign(this.ticketData,res.data);
         this.fileList2 = res.data.attachmentList;
-        if(this.userId === res.data.reporterId && res.data.status !== 4 && this.pageType !== 'detail'){
+        if(this.userId === res.data.reporterId){
+          this.isCreator = true;
+        }
+        if((this.userId === res.data.reporterId || res.data.assigneeIdList.includes(this.userId)) && res.data.status !== 4 && this.pageType !== 'detail'){
           this.isEdit = true;
         }
       })

@@ -239,9 +239,9 @@
         <el-table-column label="操作" width="251" align="center" fixed="right">
           <template slot-scope="scope">
             <el-button type="text" v-hasPermi="['ticket:list:detail']" @click="handleViewTicket(scope.row)">查看</el-button>
-            <el-button type="text" v-hasPermi="['ticket:list:edit']"
-                       v-if="userId === scope.row.reporterId && scope.row.status !== 4"
-                       @click="handleEditRows(scope.row)">编辑</el-button>
+<!--            <el-button type="text" v-hasPermi="['ticket:list:edit']"-->
+<!--                       v-if="userId === scope.row.reporterId && scope.row.status !== 4"-->
+<!--                       @click="handleEditRows(scope.row)">编辑</el-button>-->
             <el-button type="text" v-hasPermi="['ticket:list:batch']"
                        v-if="scope.row.status === 4"
                        @click="handleRowsOption(scope.row, 'batch')">重开</el-button>
@@ -641,10 +641,15 @@ export default {
 
     // 查看工单
     handleViewTicket(row) {
+      let types = 'detail';
+      // 当前用户是创建者 或者 是处理人都需要 编辑
+      if(( this.userId === row.reporterId || row.assigneeIdList.includes(this.userId) ) && row.status !== 4){
+          types = 'edit';
+      }
       this.$router.push({
         path: '/ticketCenter/ticketdetail',
         query: {
-          id: row.id, type: 'detail'
+          id: row.id, type: types
         }
       })
     },
