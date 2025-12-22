@@ -366,8 +366,7 @@ export default {
 .moresoource-product-dialog {
   ::v-deep .el-dialog {
     border-radius: 30px;
-    background: url("../../../../assets/images/modalBg.png") no-repeat center / cover;
-    background-size: 100% 100%;
+    background: #FFFFFF;
     .el-dialog__header {
       padding: 20px 20px 10px;
       border-bottom: 1px solid #f0f0f0;

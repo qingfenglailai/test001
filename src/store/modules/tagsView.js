@@ -4,11 +4,27 @@ const state = {
 }
 
 const mutations = {
+  // ADD_VISITED_VIEW: (state, view) => {
+  //   if (state.visitedViews.some(v => v.path === view.path)) return
+  //   state.visitedViews.push(
+  //     Object.assign({}, view, {
+  //       title: view.meta.title || 'no-name'
+  //     })
+  //   )
+  // },
   ADD_VISITED_VIEW: (state, view) => {
     if (state.visitedViews.some(v => v.path === view.path)) return
+    
+    // 改进：确保始终有有效的 title
+    const title = view.title || view.meta?.title || 'no-name'
+    
     state.visitedViews.push(
       Object.assign({}, view, {
-        title: view.meta.title || 'no-name'
+        title: title,
+        meta: {
+          ...view.meta,
+          title: title
+        }
       })
     )
   },
