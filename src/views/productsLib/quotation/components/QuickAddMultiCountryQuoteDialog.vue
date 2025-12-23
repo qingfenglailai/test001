@@ -22,6 +22,7 @@
                 placeholder="请选择国家"
                 style="width: 100%;"
                 @change="handleCountryChange"
+                default-first-option
               >
                 <el-option
                   v-for="item in countryOptions"
@@ -161,6 +162,7 @@ export default {
       tableData: [],
       // 国家选项
       countryOptions: [],
+      cuntryOptionsBase: [],
       // 发货方式选项
       shippingMethodOptions: [],
       // 国家分区数据
@@ -201,6 +203,7 @@ export default {
     getCountryList() {
       listCountry().then(res => {
         this.countryOptions = res.data || [];
+        this.cuntryOptionsBase = res.data || [];
       });
     },
 
@@ -391,7 +394,7 @@ export default {
 
       this.$emit('save', quoteData);
       this.dialogVisible = false;
-    }
+    },
   }
 };
 </script>
