@@ -223,8 +223,12 @@
         <el-button type="text" size="small" @click="handleCopeInfo(repeatObj.rptData)">复制</el-button>
       </div>
       <span slot="footer" class="dialog-footer2">
-        <el-button type="primary" size="small" @click="handleRepeatSub(1, repeatObj.modelType)">过滤重复后导入</el-button>
-        <el-button type="primary" size="small" @click="handleRepeatSub(2, repeatObj.modelType)">直接导入</el-button>
+        <el-button type="primary"
+                   :loading="loadingInit"
+                   size="small" @click="handleRepeatSub(1, repeatObj.modelType)">过滤重复后导入</el-button>
+        <el-button type="primary" size="small"
+                   :loading="loadingInit"
+                   @click="handleRepeatSub(2, repeatObj.modelType)">直接导入</el-button>
         <el-button size="small" @click="handleCloseRepeat">关 闭</el-button>
       </span>
     </el-dialog>
@@ -256,6 +260,7 @@ export default {
     return {
       afterSaleInvenList: [], // 退库存list
       loading: false,
+      loadingInit: false, // 里层校验
       typeOptions: [], // 售后类型list
       reasonOptions: [], // 售后原因list
       deptToOptions: getDeptToList(), // 责任部门list
@@ -498,6 +503,7 @@ export default {
       this.repeatObj.rptData = [];
       this.fileList = [];
       this.loading = false;
+      this.loadingInit = false;
     },
     // 处理售后重复按钮
     handleRepeatSub(btType, repeatType){
@@ -509,14 +515,13 @@ export default {
           if(repeatType === 2){
             this.repeatObj.formData.set("importType", 1);
           } // 与库里数据重复
+          this.loadingInit = true;
           importAfterSaleFromJushuitan(this.repeatObj.formData).then(res=>{
             this.resultInfo = res.data;
             this.$message.success("上传成功");
-            this.loading = false;
             this.handleCloseRepeat();
           }).catch(err=>{
-            this.loading = false;
-            this.handleCloseRepeat();
+            this.loadingInit = false;
           })
           break;
         case 2:
@@ -526,14 +531,13 @@ export default {
           if(repeatType === 2){
             this.repeatObj.formData.set("importType", 2);
           } // 与库里数据重复
+          this.loadingInit = true;
           importAfterSaleFromJushuitan(this.repeatObj.formData).then(res=>{
             this.resultInfo = res.data;
             this.$message.success("上传成功");
-            this.loading = false;
             this.handleCloseRepeat();
           }).catch(err=>{
-            this.loading = false;
-            this.handleCloseRepeat();
+            this.loadingInit = false;
           })
           break;
         default:

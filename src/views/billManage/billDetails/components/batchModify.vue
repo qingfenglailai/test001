@@ -78,6 +78,17 @@
           v-model="formData.stepCost"
         ></el-input>
       </el-form-item>
+
+      <el-form-item label="附加费:" prop="additionalFee">
+        <el-input
+          placeholder="请输入附加费"
+          class="no-spinner width100"
+          @input="handleInput($event, 'additionalFee')"
+          clearable
+          v-model="formData.additionalFee"
+        ></el-input>
+      </el-form-item>
+
       <el-form-item label="汇率:" prop="shippingExchangeRate">
         <template #label>
           <span>汇率</span>
@@ -138,6 +149,7 @@ export default {
         shippingMethodCalc: '', // 发货方式
         operateCost: '', //操作费
         stepCost: '', //续件费
+        additionalFee: '', //附加费
         shippingExchangeRate: '', // 汇率
       },
       rules:{
