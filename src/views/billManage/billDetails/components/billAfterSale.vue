@@ -360,7 +360,7 @@
       <div ref="boxCeilingRef" style="margin-top: 5px">
         <!--  功能按钮区 -->
         <div style="margin: 0 0 10px 0" ref="FunButtonConter">
-          <el-button type="primary" plain size="mini" @click="generateBill"
+          <el-button type="primary" plain size="mini" @click="generateBill" :disabled="createBillLoading" :loading="createBillLoading"
             >生成账单</el-button
           >
           <el-button
@@ -1327,6 +1327,7 @@
           tipData: []
         },
         afterSalesTypeOptions:[], // 售后类型下拉列表
+        createBillLoading:false, // 生成账单loading
       };
     },
     methods: {
@@ -1512,19 +1513,28 @@
             delete params[key];
           }
         }
-        const excludeFields = ["current", "size", "orderNoType", "timeType"];
+        const excludeFields = ["current", "size", "orderNoType", "timeType","isSend"];
         const result = this.checkRequiredFields(params, excludeFields);
         if (this.multipleSelection.length == 0 && !result) {
           this.$message.warning("请选择要生成账单的订单");
         } else {
+          this.$confirm('请确认要生成账单吗？', '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }).then(() => {
           const billParams =
             this.multipleSelection == ""
               ? params
               : { ids: this.multipleSelection.split(",") };
+          this.createBillLoading = true;
           createBillApi(billParams).then(res => {
             this.createBillDialogData.billAns = res.data;
             this.createBillDialogData.show = true;
+          }).finally(()=>{
+            this.createBillLoading = false;
           });
+        });
         }
       },
       // 导出
@@ -1537,7 +1547,7 @@
             delete params[key];
           }
         }
-        const excludeFields = ["current", "size", "orderNoType", "timeType"];
+        const excludeFields = ["current", "size", "orderNoType", "timeType","isSend"];
         const result = this.checkRequiredFields(params, excludeFields);
         if (this.multipleSelection.length == 0 && !result) {
           this.$message.warning("请选择要导出的账单");
@@ -1632,7 +1642,7 @@
             delete params[key];
           }
         }
-        const excludeFields = ["current", "size", "orderNoType", "timeType"];
+        const excludeFields = ["current", "size", "orderNoType", "timeType","isSend"];
         const result = this.checkRequiredFields(params, excludeFields);
         if (this.multipleSelection.length == 0 && !result) {
           this.$message.warning("请选择要重算的订单");
@@ -1878,7 +1888,7 @@
             delete params[key];
           }
         }
-        const excludeFields = ["current", "size", "orderNoType", "timeType"];
+        const excludeFields = ["current", "size", "orderNoType", "timeType","isSend"];
         const result = this.checkRequiredFields(params, excludeFields);
         if (this.multipleSelection.length == 0 && !result) {
           this.$message.warning("请选择批量修改订单");

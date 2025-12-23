@@ -1544,7 +1544,7 @@ export default {
           delete params[key];
         }
       }
-      const excludeFields = ["current", "size", "orderNoType", "timeType"];
+      const excludeFields = ["current", "size", "orderNoType", "timeType","isSend"];
       const result = this.checkRequiredFields(params, excludeFields);
       if (this.multipleSelection.length == 0 && !result) {
         this.$message.warning("请选择要生成账单的订单");
@@ -1577,7 +1577,7 @@ export default {
           delete params[key];
         }
       }
-      const excludeFields = ["current", "size", "orderNoType", "timeType"];
+      const excludeFields = ["current", "size", "orderNoType", "timeType","isSend"];
       const result = this.checkRequiredFields(params, excludeFields);
       if (this.multipleSelection.length == 0 && !result) {
         this.$message.warning("请选择要导出的账单");
@@ -1671,7 +1671,7 @@ export default {
           delete params[key];
         }
       }
-      const excludeFields = ["current", "size", "orderNoType", "timeType"];
+      const excludeFields = ["current", "size", "orderNoType", "timeType","isSend"];
       const result = this.checkRequiredFields(params, excludeFields);
       if (this.multipleSelection.length == 0 && !result) {
         this.$message.warning("请选择要重算的订单");
@@ -1746,7 +1746,7 @@ export default {
           delete params[key];
         }
       }
-      const excludeFields = ["current", "size", "orderNoType", "timeType"];
+      const excludeFields = ["current", "size", "orderNoType", "timeType","isSend"];
       const result = this.checkRequiredFields(params, excludeFields);
       if (this.multipleSelection.length == 0 && !result) {
         this.$message.warning("请选择要生成一口价的订单");
@@ -1915,7 +1915,7 @@ export default {
           delete params[key];
         }
       }
-      const excludeFields = ["current", "size", "orderNoType", "timeType"];
+      const excludeFields = ["current", "size", "orderNoType", "timeType","isSend"];
       const result = this.checkRequiredFields(params, excludeFields);
       if (this.multipleSelection.length == 0 && !result) {
         this.$message.warning("请选择批量修改订单");
@@ -2060,7 +2060,7 @@ export default {
         this.columns = columnsBylocal[routName];
         this.$nextTick(()=>{
           this.resetPageHeight();
-        })
+        });
       }
 
     }
