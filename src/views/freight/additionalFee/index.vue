@@ -33,10 +33,19 @@
                 placeholder="请选择物流渠道"
                 multiple
                 filterable
+                :filter-method="handleFilterByshippingMethods"
                 clearable
+                reserve-keyword
                 collapse-tags
                 style="width: 100%"
+                @clear="handleClearLogisticsChannelList"
               >
+                <div class="width100 contryallbox">
+                  <el-checkbox v-model="isAllCountry" @change="handleChekAllCountry"
+                  >全选</el-checkbox
+                  >
+                  <el-divider></el-divider>
+                </div>
                 <el-option
                   v-for="item in channelOptions"
                   :key="item.id"
@@ -282,6 +291,8 @@ export default {
 
   data() {
     return {
+      isAllCountry: false, // 是否全选
+      isAllShipMethodOptions: [], // 备份全部数据
       tableHeight: 0,
       // ==================== 加载状态 ====================
       loading: false,
@@ -383,6 +394,7 @@ export default {
       try {
         const res = await listShippingMethodApi();
         this.channelOptions = res.data || [];
+        this.isAllShipMethodOptions = res.data || [];
       } catch (error) {
         console.error('获取物流渠道列表失败:', error);
       }
@@ -569,7 +581,37 @@ export default {
       this.formData.zips = str.replace(/\s+/g, '');
       // 输入中文逗号时要自动换英文逗号
       this.formData.zips = this.formData.zips.replace(/，/g, ',');
-    }
+    },
+    /**
+     * 发货方式是否全选
+     * **/
+    // 发货方式筛选
+    handleFilterByshippingMethods(query) {
+      if (query !== "") {
+        this.channelOptions = this.isAllShipMethodOptions.filter(item => {
+          return (
+            item.smNameCn.toLowerCase().includes(query.toLowerCase()) ||
+            item.smCode.toLowerCase().includes(query.toLowerCase())
+          );
+        });
+      } else {
+        this.channelOptions = this.isAllShipMethodOptions;
+      }
+    },
+    //发货方式国家是否全选
+    handleChekAllCountry(val) {
+      if (val) {
+        this.formData.logisticsChannelList = this.channelOptions.map(
+          item => item.smCode
+        );
+      } else {
+        this.formData.logisticsChannelList = [];
+      }
+    },
+    handleClearLogisticsChannelList(){
+      this.isAllCountry = false;
+      this.handleFilterByshippingMethods("");
+    },
 
   }
 };
