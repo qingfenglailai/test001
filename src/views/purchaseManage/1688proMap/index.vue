@@ -734,10 +734,10 @@ export default {
             ? params
             : { ids: this.multipleSelection };
         const that = this;
-        that.$message.warning("AI自动配对中，请稍后查看...");
         matchAiApi(AIMatchParams)
           .then(() => {
             // that.$message.success("AI自动配对成功");
+            that.$message.warning("AI自动配对中，请稍后查看...");
             that.handleQuery();
           })
           .finally(() => {
