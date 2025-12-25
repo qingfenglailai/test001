@@ -207,7 +207,7 @@
                <el-tag :type="item.status === '1'?'danger':'success'" class="statstag-box">{{ getDictLabel(item.status, statusOptions) }}</el-tag>
              </div>
                <el-link
-                 v-if="item.status === '3'"
+                 v-if="['3','4'].includes(item.status)"
                  class="order-number ml-80"
                  @click="handleLinkTo1688(item)"
                  type="primary">{{ item.orderNo1688 }}</el-link>
@@ -217,6 +217,9 @@
                  <i :class="item.isToggleHeight?'el-icon-caret-top':'el-icon-caret-bottom'"></i>
                </div>
              </div>
+               <i class="el-icon-location-information adrebox-icon"
+                  v-if="['3','4'].includes(item.status)"
+                  :title="item.addr.address"></i>
              </div>
 <!--             <div class="trapezoid"></div>-->
              <div class="supplier-actions" v-if="['2'].includes(item.status)">
@@ -229,12 +232,19 @@
                <el-button type="success" size="small"
                           @click="handleClickPreview(item)">预览</el-button>
              </div>
-             <div class="supplier-actions" v-if="item.status === '3'">
+             <div class="supplier-actions" v-if="['3','4'].includes(item.status)">
                 <span class="stats">种类:{{ item.skuTypeCount }} 数量:{{ item.totalCount }}
                  <span style="color: #E42222;margin-left: 5px;">总计:<span>{{ item.totalAmount || 0}}</span>
                  </span>
                </span>
-               <el-button type="warning" size="small" class="ml-15" @click="handleCancelOrder(item)">取消下单</el-button>
+               <el-button type="warning" size="small"
+                          v-if="['3'].includes(item.status)"
+                          class="ml-15" @click="handleCancelOrder(item)">取消下单</el-button>
+             </div>
+             <div class="supplier-actions" v-if="['1'].includes(item.status)">
+               <el-button type="warning" size="small"
+                          v-if="item.groupNumber === '#NO_BUY'"
+                          class="ml-15" @click="SurplusCargoDetection(item)">余货检测</el-button>
              </div>
            </div>
            <el-table :data="item.items" border class="supplier-table"
@@ -262,9 +272,9 @@
              <el-table-column prop="productNameSys" label="系统商品名称" align="center" width="180" ></el-table-column>
              <el-table-column prop="purchaseQty" label="采购数" width="100" align="center" show-overflow-tooltip>
                <template slot-scope="scope">
-                 <span v-if="item.status === '3'">{{ scope.row.purchaseQty }}</span>
+                 <span v-if="['3','4'].includes(item.status)">{{ scope.row.purchaseQty }}</span>
                  <editTableCell
-                   v-if="item.status !== '3'"
+                   v-if="!['3','4'].includes(item.status)"
                    :inputValue="scope.row.purchaseQty" @hdBlur="handleChBlur($event,scope.row, 'purchaseQty')"></editTableCell>
                </template>
              </el-table-column>
@@ -293,7 +303,7 @@
              </el-table-column>
              <el-table-column prop="productName1688" label="1688商品信息" align="center" width="240">
                <template slot-scope="scope">
-                 <span v-if="['3'].includes(item.status)">{{ scope.row.productName1688 }}</span>
+                 <span v-if="['3', '4'].includes(item.status)">{{ scope.row.productName1688 }}</span>
                  <editTableCell :inputValue="scope.row.productName1688"
                                 :isEditBout="scope.row.productName1688?false:true"
                                 :placeholder="'请输入1688商品链接'"
@@ -332,13 +342,13 @@
              <el-table-column label="操作" align="center" width="120" fixed="right">
                <template slot-scope="scope">
                  <el-button type="text" size="small"
-                            v-if="!['3'].includes(item.status)"
+                            v-if="!['3','4'].includes(item.status)"
                             @click="refrashTableRows(scope.row, item)">更新分组</el-button>
                  <el-button type="text" size="small"
-                            v-if="!['3'].includes(item.status)"
+                            v-if="!['3', '4'].includes(item.status)"
                             @click="getMoreSource(scope.row, item)">更多货源</el-button>
                  <el-button type="text" size="small"
-                            v-if="!['3'].includes(item.status)"
+                            v-if="!['3', '4'].includes(item.status)"
                             @click="deletRows(scope.row)">删除</el-button>
                </template>
              </el-table-column>
@@ -349,7 +359,7 @@
                  <div class="footer-item">
                    <span class="label">1688留言：</span>
                    <el-input v-model="item.remark1688"
-                             :disabled="['3'].includes(item.status)"
+                             :disabled="['3','4'].includes(item.status)"
                              class="inpapendbox width60" placeholder="显示1688采购的留言" size="small"  >
 <!--                     <template slot="append">-->
 <!--                       <i class="el-icon-refresh"></i>-->
@@ -361,7 +371,7 @@
                  <div class="footer-item">
                    <span class="label">1688订单：</span>
                    <el-select v-model="item.flowType" size="small"
-                              :disabled="['3'].includes(item.status)"
+                              :disabled="['3','4'].includes(item.status)"
                               class="width60">
                      <el-option v-for="(item2,index2) in orderIsOption" :key="index2"
                        :label="item2.dictLabel"
@@ -374,7 +384,7 @@
                  <div class="footer-item">
                    <span class="label">采购备注：</span>
                    <el-input v-model="item.remarkPurchase"
-                             :disabled="['3'].includes(item.status)"
+                             :disabled="['3','4'].includes(item.status)"
                              class="inpapendbox width60"
                              placeholder="仅在系统内的备注" size="small" >
 <!--                     <template slot="append">-->
@@ -391,7 +401,7 @@
                 </el-tooltip>
                      ：</span>
                    <el-select v-model="item.useCoupon" size="small"
-                              :disabled="['3'].includes(item.status)"
+                              :disabled="['3','4'].includes(item.status)"
                               class="width60">
                      <el-option v-for="(item2,index2) in syRedbOption" :key="index2"
                                 :label="item2.dictLabel" :value="item2.dictValue"></el-option>
@@ -497,6 +507,7 @@ import {
   generateOrderCode,
   delRowItem,
   surplusNotify,
+  surplusNotifyById,
   resetPurchaseQty,
   batchUpdateGroupSkuInfo,
   batchPreviewOrder
@@ -641,11 +652,13 @@ export default {
         '1': 'orange-theme',
         '2': 'blue-theme',
         '3': 'green-theme',
+        '4': 'green-theme',
       }, // 状态主题色
       statusTableColorObj: {
         '1': this.setTableHeaderColorBy3,
         '2': this.setTableHeaderColorBy1,
         '3': this.setTableHeaderColorBy2,
+        '4': this.setTableHeaderColorBy2,
       }, // 状态表格表头颜色
       codeTypeOption: [
         {dictLabel: '采购单', dictValue: '1'},
@@ -660,6 +673,12 @@ export default {
   created() {
     this.supplier1ProductListBase = this.formData.supplier1ProductList;
     this.getBaseInfo();
+    // 根据地址栏参数，查询下单信息 purchaseOrderNo
+    let paramsByUrl = this.$route.query;
+    if(paramsByUrl.purchaseOrderNo){
+      this.formData.code = paramsByUrl.purchaseOrderNo;
+      this.handleQueryInfoByCode(this.formData.code);
+    }
   },
   methods: {
 
@@ -686,16 +705,19 @@ export default {
 
 
         res.data.forEach(item=>{
-          item.addr = JSON.parse(JSON.stringify(this.formData.addr));
           item.loadingFlg = false;
           item.status = item.status + '';
           // 只有状态为1 /2 时 再把下面的内容统一使用表单项
           if(['1','2'].includes(item.status)){
             item.useCoupon = this.formData.useCoupon; //统一是否用红包
             item.flowType = this.formData.flowType; //统一使用最优下单渠道
+            item.addr = JSON.parse(JSON.stringify(this.formData.addr));
           }
-          if(['3'].includes(item.status)){
+          if(['3','4'].includes(item.status)){
             item.flowType = item.flow;
+            if(!item.addr){
+              item.addr = JSON.parse(JSON.stringify(this.formData.addr));
+            }
           }
           item.isToggleHeight = true;
           if(item.groupNumber === '#NO_URL'){
@@ -744,6 +766,11 @@ export default {
       }
     },
     setTableHeaderColorBy3({row, column, rowIndex, columnIndex}) {
+      return {
+        backgroundColor: '#FFF5E2'
+      }
+    },
+    setTableHeaderColorBy4({row, column, rowIndex, columnIndex}) {
       return {
         backgroundColor: '#FFF5E2'
       }
@@ -1074,7 +1101,7 @@ export default {
      * **/
     handleOrderPlaceType1688Change(val){
       this.formData.supplier1ProductList.forEach((item)=>{
-        if(!['3'].includes(item.status)){
+        if(!['3','4'].includes(item.status)){
           item.flowType = val;
         }
       })
@@ -1097,7 +1124,7 @@ export default {
     handleRetToItem(info, type){
       if(info){
         this.formData.supplier1ProductList.forEach((item)=>{
-          if(!['3'].includes(item.status)){
+          if(!['3','4'].includes(item.status)){
             item[type] = info;
           }
 
@@ -1382,7 +1409,7 @@ export default {
      * **/
     handleSyncSetCoupon(flag){
       this.formData.supplier1ProductList.forEach(item=>{
-        if(!['3'].includes(item.status)){
+        if(!['3','4'].includes(item.status)){
           item.useCoupon = flag;
         }
       })
@@ -1493,7 +1520,7 @@ export default {
       this.formData.totalNumber = '0';
       let ids2 = [];
       this.formData.supplier1ProductList.forEach(item=>{
-        if(['2', '3'].includes(item.status)){
+        if(['2', '3','4'].includes(item.status)){
           ids2.push(item.id)
         }
       })
@@ -1631,7 +1658,9 @@ export default {
           this.OrderConfirmationDialogObj.ids = [];
           this.OrderConfirmationDialogObj.modalInfoObj = {};
           this.$message.success('下单成功');
-          this.handleQueryInfoByCode(this.formData.code, null, 'isSurplus');
+          this.handleCheckSurplusByItem(parentItem);
+          this.handleQueryInfoByCode(this.formData.code, null);
+
         }).catch(err=>{
           this.loading = false;
           console.log(JSON.stringify(err))
@@ -1723,11 +1752,16 @@ export default {
     },
     /**
      * 余货检测通知 触发条件:supplier1ProductList 的 每个对象的items钟, 存在余货数 大于 0
+     * 适用于全部一键下单
      * **/
     handleCheckSurplus() {
       let isAllDown = false;
 
       try {
+        // 只对未下单 和下单中 no_url
+        this.formData.supplier1ProductList = this.supplier1ProductListBase.filter((item)=>{
+          return !['3','4'].includes(item.status) && item.groupType !== 'NO_URL'
+        });
         this.formData.supplier1ProductList.forEach((item)=> {
           if (item.items && item.items.length > 0) {
             item.items.forEach((items) => {
@@ -1761,6 +1795,63 @@ export default {
         })
       }
     },
+    /**
+     * 余货检测通知 单一下单
+     * **/
+    handleCheckSurplusByItem(parentItem) {
+      let isAllDown = false;
+      try {
+        parentItem.items.forEach((item)=> {
+          if (Number(item.surplusQty) > 0) {
+            throw new Error('break');
+          }
+        })
+      } catch (e) {
+        isAllDown = true;
+      }
+      if (isAllDown) {
+        this.$confirm('是否发送余货检测通知?', '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }).then(() => {
+
+          surplusNotifyById(parentItem.id).then(res => {
+            let _this = this;
+            let t = setTimeout(()=>{
+              clearTimeout(t);
+              _this.$message.success('通知发送成功');
+            }, 300)
+          })
+        }).catch(() => {
+          this.$message({
+            type: 'ingo',
+            message: '取消通知发送!'
+          });
+        })
+      }
+    },
+    /** 独立余货检测通知 **/
+    SurplusCargoDetection(parentItem){
+      this.$confirm('是否发送余货检测通知?', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        surplusNotifyById(parentItem.id).then(res => {
+          let _this = this;
+          let t = setTimeout(()=>{
+            clearTimeout(t);
+            _this.$message.success('通知发送成功');
+          }, 300)
+        })
+      }).catch(() => {
+        this.$message({
+          type: 'ingo',
+          message: '取消通知发送!'
+        });
+      })
+    },
 
     /**
      * 收获地址拼接出处理: 只有再预览和下单时,pjStr 为空才执行
@@ -1792,14 +1883,20 @@ export default {
         this.$message.warning('没有可刷新的订单');
         return
       }
-      let arrs = this.formData.supplier1ProductList.filter(item => item.status + '' !== '3');
+      let arrs = this.formData.supplier1ProductList.filter(item =>{
+        item.status = item.status + '';
+        return !['3','4'].includes(item.status)
+      });
       let ids = arrs.map(item => item.id);
       if(ids.length === 0)return;
       await this.handleQueryInfoByCode(this.formData.code); // 刷新数据
       this.loading = true;
        batchUpdateGroupSkuInfo(ids).then(async (res)=>{
          // 删除状态1 和 2 的数据, 再加入 res.data
-        this.formData.supplier1ProductList = this.formData.supplier1ProductList.filter(item => item.status + '' === '3');
+        this.formData.supplier1ProductList = this.formData.supplier1ProductList.filter(item => {
+          item.status = item.status + '';
+          return ['3','4'].includes(item.status)
+        });
         res.data.forEach(item=>{
           item.addr = this.formData.addr;
           item.useCoupon = this.formData.useCoupon; //统一是否用红包
@@ -2359,6 +2456,13 @@ export default {
   ::v-deep .el-input__inner{
     width: max-content !important;
   }
+}
+.adrebox-icon{
+  font-size: 20px;
+  margin-left: 15px;
+  margin-bottom: 3px;
+  cursor: pointer;
+  color: #1890FF;
 }
 </style>
 
