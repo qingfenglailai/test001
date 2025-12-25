@@ -723,6 +723,11 @@ export default {
       if (this.multipleSelection.length == 0 && !result) {
         this.$message.warning("请选择要AI自动配对的数据");
       } else {
+        this.$confirm("是否确认进行Ai自动配对？",{
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      }).then(() => {
         this.AILoading = true;
         const AIMatchParams =
           this.multipleSelection == ""
@@ -732,12 +737,14 @@ export default {
         that.$message.warning("AI自动配对中，请稍后查看...");
         matchAiApi(AIMatchParams)
           .then(() => {
-            that.$message.success("AI自动配对成功");
+            // that.$message.success("AI自动配对成功");
             that.handleQuery();
           })
           .finally(() => {
             this.AILoading = false;
           });
+      });
+
       }
     },
     // 导出1688
