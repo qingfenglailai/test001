@@ -979,7 +979,7 @@ export default {
      * 打开地址选择弹框
      */
     handleClickChangeAddr() {
-      if(this.modelInfoByAddSelc.dataList.length === 0){
+      if(!this.formData.account1688){
         this.$message.warning('请先选择1688账号');
         return
       }
@@ -1143,6 +1143,7 @@ export default {
         return
       }
       this.modelInfoByAddSelc.account1688 = val;
+      this.formData.addr = {};
       listAddr({account: val}).then(res=>{
         if(res.data && res.data.length > 0){
           res.data.forEach(item=>{
@@ -1154,6 +1155,7 @@ export default {
           })
         }
         this.modelInfoByAddSelc.dataList = res.data;
+        return
         // 默认第一个
         if(res.data.length >0){
           let objs = res.data[0];
@@ -1433,7 +1435,7 @@ export default {
         if(res.data.length > 0){
           // 默认第一项
           this.formData.account1688 = res.data[0].purchaseAccount;
-          // this.getShdzByAccount1688(res.data[0].purchaseAccount)
+          this.getShdzByAccount1688(res.data[0].purchaseAccount)
         }
       })
 
