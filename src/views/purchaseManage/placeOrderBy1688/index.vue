@@ -596,7 +596,7 @@ export default {
         code: '', //1588498  1596226 1597884 1602809 1603114 1605982
         account1688: '',
         flowType: '1',
-        useCoupon: true,
+        useCoupon: false,
         shippingAddressObj: {}, // 地址对象
         autoFillAddress: true, // 拼接上客户代码
         useDefaultAddress: false, // 拼接采购单号
@@ -1433,7 +1433,7 @@ export default {
         if(res.data.length > 0){
           // 默认第一项
           this.formData.account1688 = res.data[0].purchaseAccount;
-          this.getShdzByAccount1688(res.data[0].purchaseAccount)
+          // this.getShdzByAccount1688(res.data[0].purchaseAccount)
         }
       })
 
