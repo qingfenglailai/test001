@@ -14,19 +14,70 @@
       v-loading="loading"
       label-position="top"
     >
-       <!-- JSON输入框 -->
-        <el-form-item label="配置信息" prop="customizeConfig">
-            <el-input
-                v-model.trim="formData.customizeConfig"
-                type="textarea"
-                :rows="12"
-                placeholder="请输入JSON格式的配置信息"
-                style="width: 100%;"
-                />
-            <el-button size="mini" type="primary" plain @click="copyExample">复制示例</el-button>
-            <el-button size="mini" type="primary" plain @click="clearInput">清空</el-button>
-            <el-button size="mini" type="primary" plain @click="formatDataHandle(formData.customizeConfig)">格式化</el-button>
-        </el-form-item>
+      <div class="config-list">
+        <div 
+          v-for="(item, index) in formData.configList" 
+          :key="index" 
+          class="config-item"
+        >
+          <div class="config-row">
+            <div class="form-group">
+              <label class="form-label">SKU</label>
+              <el-input 
+                v-model="item.sku" 
+                placeholder="SKU"
+                clearable
+                size="small"
+                class="sku-input"
+              />
+            </div>
+            
+            <div class="form-group flex-1">
+              <label class="form-label">定制信息</label>
+              <el-input 
+                v-model="item.currentInput" 
+                placeholder="定制信息"
+                size="small"
+                @keyup.enter.native="addKey(index)"
+                class="custom-input"
+              />
+            </div>
+            
+            <el-button 
+              v-if="formData.configList.length > 1"
+              type="text" 
+              icon="el-icon-close"
+              class="delete-btn"
+              @click="removeConfig(index)"
+            />
+          </div>
+          
+          <!-- 标签展示区域 -->
+          <div v-if="item.keys.length > 0" class="tags-container">
+            <el-tag
+              v-for="(key, keyIndex) in item.keys"
+              :key="keyIndex"
+              closable
+              size="small"
+              @close="removeKey(index, keyIndex)"
+              class="key-tag"
+            >
+              {{ key }}
+            </el-tag>
+          </div>
+        </div>
+      </div>
+      
+      <el-button 
+        type="primary" 
+        size="small" 
+        plain
+        @click="addConfig"
+        class="add-btn"
+      >
+        添加
+      </el-button>
+
     </el-form>
     <div slot="footer">
       <el-button type="default" size="mini" @click="handleClose">取消</el-button>
@@ -70,7 +121,13 @@ export default {
       sureLoading: false,
       isFormatting: false,
       formData: {
-        customizeConfig: ""
+        configList: [
+          {
+            sku: '',
+            keys: [],
+            currentInput: '' // 当前输入框的值
+          }
+        ],
       },
       rules: {},
       exampleJson: `[{
@@ -105,103 +162,188 @@ export default {
 //     }
   },
   methods: {
-    // 回显表单
-    initializeConfig(){
+    initializeConfig() {
       if (this.customizeConfigF) {
-        if (typeof this.customizeConfigF === 'string') {
-          this.formData.customizeConfig = this.customizeConfigF;
-          this.formatJson(this.formData.customizeConfig);
-        }else {
-          try {
-            this.formData.customizeConfig = JSON.stringify(this.customizeConfigF, null, 2);
-            this.formatJson(this.formData.customizeConfig);
-          } catch (e) {
-            this.formData.customizeConfig = "";
+        try {
+          let configData = this.customizeConfigF;
+          
+          // 如果是字符串，先解析
+          if (typeof configData === 'string') {
+            configData = JSON.parse(configData);
           }
+          
+          // 如果有数据，转换为表单格式
+          if (Array.isArray(configData) && configData.length > 0) {
+            this.formData.configList = configData.map(item => ({
+              sku: item.sku || '',
+              keys: Array.isArray(item.keys) ? [...item.keys] : [],
+              currentInput: ''
+            }));
+          } else {
+            // 没有数据，初始化为空
+            this.resetConfigList();
+          }
+        } catch (e) {
+          console.error('配置数据解析失败:', e);
+          this.resetConfigList();
+        }
+      } else {
+        this.resetConfigList();
+      }
+    },
+    // 重置配置列表
+    resetConfigList() {
+      this.formData.configList = [
+        {
+          sku: '',
+          keys: [],
+          currentInput: ''
+        }
+      ];
+    },
+
+    // 添加key（按回车时触发）
+    addKey(index) {
+      const item = this.formData.configList[index];
+      const input = item.currentInput.trim();
+      
+      if (input) {
+        // 检查是否已存在
+        if (!item.keys.includes(input)) {
+          item.keys.push(input);
+          item.currentInput = ''; // 清空输入框
+        } else {
+          this.$message.warning('该定制信息已存在');
         }
       }
     },
-    // 确认
-    handleSure() {
-        const inputData = this.formData.customizeConfig.trim();
-        // if (!inputData) {
-        //     this.$message.warning('请输入配置信息');
-        //     return;
-        // };
-        // 校验JSON格式
-         if(inputData && !this.isValidJSONObject(inputData)){
-           return this.$message.error('JSON数据格式错误,请检查');
-         };
 
-        const params ={
-            id:this.storeId,
-            customizeConfig:inputData
-        };
-        this.sureLoading= true;
-        customizeConfigSetApi(params).then(res=>{
-            this.$message.success('定制配置信息提交成功');
-            this.$emit('config-updated', {
-                storeId: this.storeId,
-                customizeConfig: inputData
-            });
-        }).finally(() => {
-            this.sureLoading = false;
-            this.handleClose();
-        });
-        this.$emit("sure");
+    // 删除key标签
+    removeKey(configIndex, keyIndex) {
+      this.formData.configList[configIndex].keys.splice(keyIndex, 1);
     },
+
+    // 添加配置行
+    addConfig() {
+      this.formData.configList.push({
+        sku: '',
+        keys: [],
+        currentInput: ''
+      });
+    },
+
+     // 删除配置行
+     removeConfig(index) {
+      if (this.formData.configList.length > 1) {
+        this.formData.configList.splice(index, 1);
+      }
+    },
+
+     // 确认
+     handleSure() {
+      // 验证数据
+      const validConfigs = this.formData.configList.filter(item => {
+        return item.sku.trim() !== '';
+      });
+      
+      if (validConfigs.length === 0) {
+        this.$message.warning('请至少填写一个SKU配置');
+        return;
+      }
+      
+      // 检查是否有SKU但没有keys的情况
+      const hasEmptyKeys = validConfigs.some(item => item.keys.length === 0);
+      if (hasEmptyKeys) {
+        this.$confirm('存在没有填写定制信息的SKU，是否继续？', '提示', {
+          confirmButtonText: '继续',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }).then(() => {
+          this.submitConfig(validConfigs);
+        }).catch(() => {});
+      } else {
+        this.submitConfig(validConfigs);
+      }
+    },
+
+     // 提交配置
+     submitConfig(validConfigs) {
+      // 转换为接口需要的格式
+      const configData = validConfigs.map(item => ({
+        sku: item.sku.trim(),
+        keys: item.keys
+      }));
+      
+      const jsonString = JSON.stringify(configData);
+      
+      const params = {
+        id: this.storeId,
+        customizeConfig: jsonString
+      };
+      
+      this.sureLoading = true;
+      console.log(params,'hhhhhhhaholou');
+      
+      customizeConfigSetApi(params)
+        .then(res => {
+          this.$message.success('定制配置信息提交成功');
+          this.$emit('config-updated', {
+            storeId: this.storeId,
+            customizeConfig: jsonString
+          });
+          this.handleClose();
+        })
+        .catch(err => {
+          console.error('提交失败:', err);
+        })
+        .finally(() => {
+          this.sureLoading = false;
+        });
+    },
+
+    // 关闭弹窗
     handleClose() {
       this.$emit("update:show", false);
-      this.formData.customizeConfig = "";
+      this.resetConfigList();
     },
-    // 复制示例
-    copyExample(){
-        // 格式化JSON显示
-        this.formatJson(this.exampleJson);
-    },
-    // 格式化JSon
-    formatJson(data){
-        // 如果数据为空，直接设置为空字符串并返回
-        if (!data || !data.trim()) {
-            this.formData.customizeConfig = "";
-            return;
-        };
-        try {
-            this.isFormatting = true;
-            const parsed = JSON.parse(data.trim());
-            if (parsed !== null && typeof parsed === 'object') {
-              this.formData.customizeConfig = JSON.stringify(parsed, null, 2);
-            }else {
-              throw new Error('JSON数据格式错误,请检查');
-            }
-          
-        } catch (error) {
-            this.formData.customizeConfig = data;
-            this.$message.error('JSON数据格式错误,请检查');
-        }finally {
-            this.isFormatting = false;
-        };
-    },
-    // 验证是否为JSon格式
-    isValidJSONObject(str) {
-        try {
-            const result = JSON.parse(str);
-            return result !== null && typeof result === 'object';
-        } catch (e) {
-            return false;
-        }
-    },
-    // 清空
-    clearInput(){
-        this.formData.customizeConfig = '';
-    },
-    // 格式化
-    formatDataHandle(data){
-      // if(!data){
-      //   return this.$message.warning('请输入配置信息');
-      // }
-      this.formatJson(data);
-    },
+
+    // 添加key（按回车时触发）- 支持逗号分隔批量添加
+    // addKey(index) {
+    //   const item = this.formData.configList[index];
+    //   const input = item.currentInput.trim();
+      
+    //   if (input) {
+    //     // 按逗号分割，支持中文逗号和英文逗号
+    //     const keys = input.split(/[,，]/).map(k => k.trim()).filter(k => k !== '');
+        
+    //     let addedCount = 0;
+    //     let duplicateCount = 0;
+        
+    //     keys.forEach(key => {
+    //       // 检查是否已存在
+    //       if (!item.keys.includes(key)) {
+    //         item.keys.push(key);
+    //         addedCount++;
+    //       } else {
+    //         duplicateCount++;
+    //       }
+    //     });
+        
+    //     // 清空输入框
+    //     item.currentInput = '';
+        
+    //     // 提示信息
+    //     if (addedCount > 0 && duplicateCount > 0) {
+    //       this.$message.success(`成功添加 ${addedCount} 个标签，${duplicateCount} 个重复已忽略`);
+    //     } else if (duplicateCount > 0) {
+    //       this.$message.warning('所有标签都已存在');
+    //     } else if (addedCount > 0) {
+    //       this.$message.success(`成功添加 ${addedCount} 个标签`);
+    //     }
+    //   }
+    // },
+
+
   }
 };
 </script>
@@ -212,6 +354,94 @@ export default {
 }
 ::v-deep .el-dialog__body{
     padding: 20px 20px 0 20px;
+}
+
+.config-list {
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.config-item {
+  margin-bottom: 20px;
+  padding: 16px;
+  background-color: #F5F7FA;
+  border-radius: 4px;
+  
+  &:last-child {
+    margin-bottom: 12px;
+  }
+}
+
+.config-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  
+  &.flex-1 {
+    flex: 1;
+  }
+}
+
+.form-label {
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: #606266;
+  font-weight: 500;
+}
+
+.sku-input {
+  width: 150px;
+}
+
+.custom-input {
+  flex: 1;
+}
+
+.delete-btn {
+  margin-top: 24px;
+  padding: 4px;
+  color: #F56C6C;
+  font-size: 16px;
+  
+  &:hover {
+    color: #F56C6C;
+  }
+}
+
+.tags-container {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed #DCDFE6;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.key-tag {
+  margin: 0;
+}
+
+.add-btn {
+  width: 100%;
+  margin-top: 12px;
+}
+
+::v-deep .el-dialog__body {
+  padding: 20px 20px 0 20px;
+}
+
+::v-deep .el-tag__close {
+  color: #909399;
+  
+  &:hover {
+    background-color: #F56C6C;
+    color: #fff;
+  }
 }
 
 </style>
