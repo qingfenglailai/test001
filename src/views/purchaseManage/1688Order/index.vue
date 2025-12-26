@@ -836,6 +836,9 @@ export default {
     // 列表切换
     handleClick(tab) {
       this.queryParams.status = tab._props.name;
+      if (tab._props.name !== 'all') {
+        this.queryParams.statusList = '';
+      }
       this.handleQuery();
     },
     // 列表勾选
