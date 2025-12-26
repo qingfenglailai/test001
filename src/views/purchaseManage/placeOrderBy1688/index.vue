@@ -316,9 +316,14 @@
              </el-table-column>
              <el-table-column prop="skuAttr" label="属性" align="center" width="120">
                <template slot-scope="scope">
-                 <div class="color-size">
+                 <div class="color-size" v-if="!scope.row.url1688">
                    {{ scope.row.skuAttr }}
                  </div>
+                 <el-link
+                   v-if="scope.row.url1688"
+                   :href="scope.row.url1688"
+                   target="_blank"
+                   type="primary"> {{ scope.row.skuAttr }}</el-link>
                  </template>
              </el-table-column>
              <el-table-column prop="unitPrice" align="center" label="1688单价/利润率" width="150">
@@ -510,6 +515,7 @@ import {
   surplusNotifyById,
   resetPurchaseQty,
   batchUpdateGroupSkuInfo,
+  setCusByCodeId,
   batchPreviewOrder
 } from "@/api/placeOrdApi/index.js";
 
@@ -729,6 +735,29 @@ export default {
         })
         this.loading = false;
         this.formData.supplier1ProductList = res.data;
+
+
+        // 检查列表中每项的 items 中是否存在币种字段缺失缺少,只要有一项缺少,停止当前所有循环去调用设置币种接口
+        let isUnStop = true;
+        try {
+          res.data.forEach((items, indexs)=>{
+            items.items.forEach((itemss, indexss)=>{
+              if(!itemss.currency){
+                throw new Error('缺少币种字段');
+              }
+            })
+          })
+        }
+        catch (error){
+          isUnStop = false;
+        }
+        if(!isUnStop){
+          // 客户ID 不可为空
+          if(this.formData.cusId){
+            this.handleSetCusByCodeId()
+          }
+        }
+
         // 每次点击 查询获取 都需要备份
         if(isEvenByTouch){
           this.statusTabsObj.activeStatus = '0';
@@ -960,6 +989,7 @@ export default {
          createOrder(params).then(res=>{
            resolve(true)
          }).catch(err=>{
+           this.loading = false;
            reject(false)
          })
        })
@@ -1187,6 +1217,7 @@ export default {
           this.formData.cusCode = item.cusCode;
         }
       })
+      this.handleSetCusByCodeId()
     },
 
     /**
@@ -1277,8 +1308,18 @@ export default {
          this.formData.supplier1ProductList = this.formData.supplier1ProductList.filter(e=>{
            return !e.isEmpty;
          })
-
-         this.formData.supplier1ProductList.push(result[0]);
+         // push 前检查再循环检查ID 是否有存在的, 存在的push 到其items 中
+         let isflags = false;
+         this.formData.supplier1ProductList.forEach((e, index)=> {
+           if (e.id === result[0].id) {
+             isflags = true;
+             this.formData.supplier1ProductList[index].items.push(...result[0].items);
+             this.formData.supplier1ProductList[index].isEmpty = false;
+           }
+         })
+           if(!isflags){
+             this.formData.supplier1ProductList.push(result[0]);
+           }
 
          parentDataObj = this.formData.supplier1ProductList.find(e=>{
            return e.id === result[0].id
@@ -1286,7 +1327,7 @@ export default {
 
        }
 
-       this.resetTableElByRef()
+       this.resetTableElByRef();
         // 调用预览(单一)
        console.log('调用预览(单一)', parentDataObj);
        if(parentDataObj){
@@ -1683,6 +1724,7 @@ export default {
           complateTrue = results
         }
         catch (e) {
+          this.loading = false;
           return false;
         }
        }
@@ -2011,7 +2053,15 @@ export default {
           _this.$refs['tableRef'+ indexs][0].doLayout();
         })
       }, 2000)
-    }
+    },
+    /**
+     * 设置币种
+     * **/
+    handleSetCusByCodeId(){
+      setCusByCodeId({code: this.formData.code,cusId: this.formData.cusId}).then(res=>{
+          this.handleQueryInfoByCode(this.formData.code);
+      })
+    },
 
   }
 };

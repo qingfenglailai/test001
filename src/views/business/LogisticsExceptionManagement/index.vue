@@ -20,7 +20,7 @@
             multiple
             collapse-tags
             size="small"
-            style="width: 220px"
+            style="width: 160px"
             @change="handleQuery"
           >
             <el-option
@@ -100,7 +100,7 @@
             placeholder="请输入"
             clearable
             size="small"
-            style="width: 160px"
+            style="width: 220px"
             @keyup.enter.native="handleQuery"
           />
         </el-form-item>
@@ -112,7 +112,7 @@
             placeholder="请选择"
             clearable
             size="small"
-            style="width: 180px"
+            style="width: 220px"
             multiple
             collapse-tags
             filterable
@@ -153,7 +153,7 @@
             :placeholder="keywordPlaceholder"
             clearable
             size="small"
-            style="width: 160px"
+            style="width: 220px"
             @keyup.enter.native="handleQuery"
           />
         </el-form-item>
@@ -169,7 +169,7 @@
             multiple
             collapse-tags
             size="small"
-            style="width: 160px"
+            style="width: 220px"
             @change="handleQuery"
           >
             <el-option
@@ -210,13 +210,13 @@
           </template>
           <el-date-picker
             v-model="queryParams.dateRange"
-            type="daterange"
+            type="datetimerange"
             range-separator="~"
             start-placeholder="请选择日期"
             end-placeholder="请选择日期"
-            value-format="yyyy-MM-dd"
+            value-format="yyyy-MM-dd HH:mm:ss"
             size="small"
-            style="width: 260px"
+            style="width: 340px"
             :picker-options="pickerOptions"
             @change="handleQuery"
           />
