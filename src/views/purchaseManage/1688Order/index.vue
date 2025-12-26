@@ -201,7 +201,7 @@
         </el-select>
       </el-form-item>
 
-      <el-form-item label="订单状态" prop="type" label-width="93px" v-if="isSeniorFlg">
+      <el-form-item label="订单状态" prop="type" label-width="93px" v-if="isSeniorFlg && queryParams.status == 'all'">
         <el-select
           v-model="queryParams.statusList"
           placeholder="请选择订单状态"
