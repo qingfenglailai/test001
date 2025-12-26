@@ -2151,11 +2151,14 @@ export default {
               shippingTimeliness: row.shippingTimeliness,
               shipTplId: row.batches[0].shipTplId || '',
               shippingFeeExchangeRate: row.batches[0].shippingFeeExchangeRate || this.formData.exchangeRate,
+              shippingFeeProfitRate: row.batches[0].shippingFeeProfitRate || this.formData.shippingFeeProfitRate,
             };
           }
         });
       });
-
+      this.$nextTick(()=>{
+        this.$refs['yfTableRef'].doLayout();
+      })
       // 产品费处理
       const feeMap = {};
       this.formData.productFees.forEach(item => {
@@ -2311,7 +2314,8 @@ export default {
                   location: this.formData.location,
                   shippingChannel: row.shippingChannel,
                   qtyShipFees: [],
-                  weight: this.formData.packageWeight
+                  weight: this.formData.packageWeight,
+                  volume: this.formData.volumeWeight,
                   // quotationNo: this.formData.quotationNo || '',
                 }
                 row.batches.forEach(item => {
@@ -2331,6 +2335,9 @@ export default {
                 // res.data 数组和bjyf 的每行进行匹配 国家一致 发货方式一致 数量一致
                 const result = res.data;
                 this.formData.bjyf.forEach(row => {
+                  row.batches.forEach(ones=>{
+                    this.$set(ones, 'hasDiff', false);
+                  })
                   const countryList = result.filter(item => (item.countryCode === row.countryCode && item.shippingChannel === row.shippingChannel));
                   if (countryList && countryList.length > 0) {
                     row.batches.forEach(item2 => {
@@ -2626,7 +2633,8 @@ export default {
             location: this.formData.location,
             shippingChannel: row.shippingChannel,
             qtyShipFees: [],
-            weight: this.formData.packageWeight
+            weight: this.formData.packageWeight,
+            volume: this.formData.volumeWeight,
             // quotationNo: this.formData.quotationNo || ''
           }
           this.cusOptions.forEach(es1=>{
@@ -2644,6 +2652,7 @@ export default {
               // res.data 数组和当前行进行匹配 国家一致 发货方式一致 数量一致
               res.data.forEach(eq=>{
                 row.batches.forEach(item=>{
+                  this.$set(item, 'hasDiff', false);
                   if(eq.countryCode === row.countryCode && eq.shippingChannel === row.shippingChannel && eq.qty === item.quantity) {
                     this.$set(item, 'hasDiff', true);
                     this.$set(item, 'diffObj', [eq]);
@@ -2692,6 +2701,8 @@ export default {
       parantRow.batches[batchIdx].totalFee = totalFinallNum.myToFixed(2);
       //总费loading = false
       this.$set(parantRow.batches[batchIdx], 'totalFeeFlag', 'true');
+      // 单一数量运费利润率修改
+      this.getShippingFeeResult(item, parantRow, 'shippingFeeProfitRate')
     },
     // 运费表格行 单元格编辑失去焦点触发
     handleTbRowsBlur(val, item, batchIdx, keys){
@@ -2726,6 +2737,8 @@ export default {
           this.$refs[`sfeeRef${item.countryCode}${item.batches[batchIdx].quantity}`][0].handleEditValue(shippingFeeProfitRate)
           item.batches[batchIdx].shippingFeeProfitRate = shippingFeeProfitRate;
           item.batches[batchIdx].isEditing = false;
+          // 单一数量运费修改
+          this.getShippingFeeResult(batch, item, 'shippingFee')
         }
 
 
@@ -3054,7 +3067,8 @@ export default {
               location: this.formData.location,
               shippingChannel: row.shippingChannel,
               qtyShipFees: [],
-              weight: this.formData.packageWeight
+              weight: this.formData.packageWeight,
+              volume: this.formData.volumeWeight,
               // quotationNo: this.formData.quotationNo || '',
             }
             row.batches.forEach(item => {
@@ -3074,6 +3088,9 @@ export default {
             // res.data 数组和bjyf 的每行进行匹配 国家一致 发货方式一致 数量一致
             const result = res.data;
             this.formData.bjyf.forEach(row => {
+              row.batches.forEach(ones=>{
+                this.$set(ones, 'hasDiff', false);
+              })
               const countryList = result.filter(item => (item.countryCode === row.countryCode && item.shippingChannel === row.shippingChannel));
               if (countryList && countryList.length > 0) {
                   row.batches.forEach(item2 => {
@@ -3659,6 +3676,45 @@ export default {
     hidenShipFeeCon(item){
        this.$set(item, 'isEditing', true)
     },
+    // 运费表格单一数量运费利润率修改 获取它的运费检测结果
+    getShippingFeeResult(item, parantRow, type){
+      let objs = {
+        "countryCode": parantRow.countryCode,
+        "cusId": '',
+        "location": this.formData.location,
+        "shippingChannel": parantRow.shippingChannel,
+        "qtyShipFees": [
+          {
+            "qty": item.quantity,
+            "shippingFee": isFinite(item.shippingFee)?item.shippingFee:0
+          }
+        ],
+        weight: this.formData.packageWeight,
+        volume: this.formData.volumeWeight,
+      };
+      this.cusOptions.forEach(es1=>{
+        if(es1.cusCode === this.formData.cusCode){
+          objs.cusId = es1.id;
+        }
+      })
+
+      // 根据item 和 parantRow 从 formData中找到当前行
+      console.log(`${type},单一运费 / 运费率修改`,item, parantRow);
+      shipFeeCheckApi([objs]).then(res=>{
+        // res.data 数组和当前行进行匹配 国家一致 发货方式一致 数量一致
+        this.$set(item, 'hasDiff', false);
+        res.data.forEach(eq=>{
+          parantRow.batches.forEach(item=>{
+            if(eq.countryCode === parantRow.countryCode && eq.shippingChannel === parantRow.shippingChannel && eq.qty === item.quantity) {
+              this.$set(item, 'hasDiff', true);
+              this.$set(item, 'diffObj', [eq]);
+            }
+          })
+        })
+
+      })
+
+    }
   },
 
   beforeDestroy() {
