@@ -154,3 +154,13 @@ export function batchPreviewOrder(data) {
     data: data
   })
 }
+
+
+// 设置采购单的所属客户
+export function setCusByCodeId(data) {
+  return request({
+    url: `/admin/order/1688/setCus/${data.code}/${data.cusId}`,
+    method: 'post',
+  })
+}
+

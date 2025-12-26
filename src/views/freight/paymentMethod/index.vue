@@ -11,6 +11,7 @@
         type="primary"
         size="small"
         icon="el-icon-plus"
+        v-hasPermi="['payme:list:edit']"
         @click="handleAdd"
       >
         新增付款方式
@@ -136,18 +137,32 @@
         </el-table-column>
         <el-table-column label="操作" width="180" align="center" fixed="right">
           <template slot-scope="{ row }">
-            <el-button type="text" size="small" @click="handleEdit(row)">编辑</el-button>
+            <el-button type="text" size="small"
+                       v-hasPermi="['payme:list:edit']"
+                       @click="handleEdit(row)">编辑</el-button>
             <el-button
               type="text"
               size="small"
+              v-if="row.status === 1"
+              v-hasPermi="['payme:list:stop']"
               @click="handleToggleStatus(row)"
             >
-              {{ row.status === 1 ? '停用' : '启用' }}
+              停用
+            </el-button>
+            <el-button
+              type="text"
+              size="small"
+              v-if="row.status === 0"
+              v-hasPermi="['payme:list:start']"
+              @click="handleToggleStatus(row)"
+            >
+              启用
             </el-button>
             <el-button
               type="text"
               size="small"
               style="color: #f56c6c"
+              v-hasPermi="['payme:list:delet']"
               @click="handleDelete(row)"
             >
               删除
