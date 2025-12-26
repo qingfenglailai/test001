@@ -738,25 +738,7 @@ export default {
 
 
         // 检查列表中每项的 items 中是否存在币种字段缺失缺少,只要有一项缺少,停止当前所有循环去调用设置币种接口
-        let isUnStop = true;
-        try {
-          res.data.forEach((items, indexs)=>{
-            items.items.forEach((itemss, indexss)=>{
-              if(!itemss.currency){
-                throw new Error('缺少币种字段');
-              }
-            })
-          })
-        }
-        catch (error){
-          isUnStop = false;
-        }
-        if(!isUnStop){
-          // 客户ID 不可为空
-          if(this.formData.cusId){
-            this.handleSetCusByCodeId()
-          }
-        }
+        this.handleSetCusByCodeId()
 
         // 每次点击 查询获取 都需要备份
         if(isEvenByTouch){
@@ -1217,6 +1199,7 @@ export default {
           this.formData.cusCode = item.cusCode;
         }
       })
+      if(!this.formData.cusCode ||  !this.formData.code)return;
       this.handleSetCusByCodeId()
     },
 
@@ -2048,9 +2031,28 @@ export default {
      * 设置币种
      * **/
     handleSetCusByCodeId(){
-      setCusByCodeId({code: this.formData.code,cusId: this.formData.cusId}).then(res=>{
+      if(!this.formData.code || !this.formData.cusId)return;
+      if(this.formData.supplier1ProductList.length === 0)return;
+      console.log('设置币种检查');
+      let isUnStop = true;
+      try {
+        this.formData.supplier1ProductList.forEach((items)=>{
+          items.items.forEach((itemss)=>{
+            if(!itemss.currency){
+              throw new Error('缺少币种字段');
+            }
+          })
+        })
+      }
+      catch (error){
+        isUnStop = false;
+      }
+      if(!isUnStop){
+        setCusByCodeId({code: this.formData.code,cusId: this.formData.cusId}).then(res=>{
           this.handleQueryInfoByCode(this.formData.code);
-      })
+        })
+      }
+
     },
 
   }
