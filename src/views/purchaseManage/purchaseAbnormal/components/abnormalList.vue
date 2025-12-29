@@ -136,8 +136,8 @@
                 v-model="queryParams.startTime"
                 size="small"
                 placeholder="开始时间"
-                value-format="yyyy-MM-dd HH:mm:ss"
-                type="datetime"
+                value-format="yyyy-MM-dd"
+                type="date"
                 :picker-options="startPickerOptions"
                 @change="handleQuery"
               ></el-date-picker>
@@ -147,8 +147,8 @@
                 v-model="queryParams.endTime"
                 size="small"
                 placeholder="结束时间"
-                value-format="yyyy-MM-dd HH:mm:ss"
-                type="datetime"
+                value-format="yyyy-MM-dd"
+                type="date"
                 :picker-options="endPickerOptions"
                 @change="handleQuery"
               ></el-date-picker>
