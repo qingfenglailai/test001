@@ -106,6 +106,14 @@ export function surplusNotify(code) {
     method: 'post',
   })
 }
+// 余货检测通知单一
+export function surplusNotifyById(id) {
+  return request({
+    url: `/admin/order/1688/surplusNotifyById/${id}`,
+    method: 'post',
+  })
+}
+
 
 // 删除
 export function delRowItem(id) {
@@ -146,3 +154,13 @@ export function batchPreviewOrder(data) {
     data: data
   })
 }
+
+
+// 设置采购单的所属客户
+export function setCusByCodeId(data) {
+  return request({
+    url: `/admin/order/1688/setCus/${data.code}/${data.cusId}`,
+    method: 'post',
+  })
+}
+
