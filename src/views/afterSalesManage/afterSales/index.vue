@@ -1299,7 +1299,7 @@
                     v-if="
                       visibleType !== 'add' && visibleType !== 'toBeConfirmed'
                     "
-                    >{{addBaseForm.returnType == '1'? '不退产品费' : '退产品费'}}</span
+                    >{{addBaseForm.returnType == 1? '不退产品费' : '退产品费'}}</span
                   >
                   <div v-else>
                     <el-radio
@@ -2188,7 +2188,7 @@ export default {
         resendFeeCurrency: "USD", // 补发费用币种
         hasOriginalTrack: false,
         originalTrackNo: "",
-        returnType: '1', // return 是否退产品费
+        returnType: 1, // return 是否退产品费
         resendProductFee: 0, // resend退的产品费
         redeliveryFeeName:'重派费', // 额外收费 费用类型
       }, // 新增基础信息表单数据
@@ -2335,8 +2335,8 @@ export default {
       },
       operatorOptions: [], // 操作人员列表
       afterSaleReturnProFeeList:[
-        {dictValue: '1',dictLabel: '不退产品费'},
-        {dictValue: '2',dictLabel: '退产品费'},
+        {dictValue: 1,dictLabel: '不退产品费'},
+        {dictValue: 2,dictLabel: '退产品费'},
       ], // return退产品费选项
       afterSaleResendProFeeList:[
         {dictValue: 5,dictLabel: '不退产品费'},

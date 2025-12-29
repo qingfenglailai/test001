@@ -296,8 +296,8 @@ export default {
     return {
       afterSaleInvenList: [], // 退库存list
       afterSaleReturnProFeeList:[
-        {dictValue: '1',dictLabel: '不退产品费'},
-        {dictValue: '2',dictLabel: '退产品费'},
+        {dictValue: 1,dictLabel: '不退产品费'},
+        {dictValue: 2,dictLabel: '退产品费'},
       ], // return退产品费选项
       afterSaleResendProFeeList:[
         {dictValue: 5,dictLabel: '不退产品费'},
@@ -321,7 +321,7 @@ export default {
         deductInventory: false, // 退库存
         importDataType: 0, //导入的数据过滤类型 0:首次导入，1：重复记录过滤重复导入 2：直接导入
         importType: 0, //已有的数据过滤类型 0:首次导入，1：重复记录过滤重复导入 2：直接导入
-        returnType:'1', // return是否退产品费
+        returnType: 1, // return是否退产品费
         redeliveryFeeName: '重派费', //额外收费类型
       },
       rules: {
@@ -482,7 +482,7 @@ export default {
       this.formData.resendFee = 0;
       this.formData.refundType = 1;
       this.formData.deductInventory = false;
-      this.formData.returnType = '1';
+      this.formData.returnType = 1;
       this.formData.redeliveryFeeName ='重派费';
       if(val === 'Refund'){
         this.formData.refundType = '1';
