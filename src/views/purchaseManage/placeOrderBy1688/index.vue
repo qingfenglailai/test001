@@ -1182,10 +1182,11 @@ export default {
       // this.$set(item, 'loadingFlg', true);
       setBuyQty( item.id,val).then(res=>{
         // this.$set(item, 'loadingFlg', false);
+        this.handleQueryInfoByCode(this.formData.code);
         // 调用单一更新分组
-        if(parentItem){
-          this.refrashTableRows(item, parentItem)
-        }
+        // if(parentItem){
+        //   this.refrashTableRows(item, parentItem)
+        // }
       }).catch(err=>{
         // this.$set(item, 'loadingFlg', false);
         this.loading = false;
