@@ -200,6 +200,29 @@
           />
         </el-select>
       </el-form-item>
+
+      <el-form-item label="订单状态" prop="type" label-width="93px" v-if="isSeniorFlg && queryParams.status == 'all'">
+        <el-select
+          v-model="queryParams.statusList"
+          placeholder="请选择订单状态"
+          clearable
+          collapse-tags
+          multiple
+          filterable
+          size="small"
+          style="width: 220px"
+          @change="handleQuery"
+        >
+          <el-option
+            v-for="item in statusTabs"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue"
+          />
+        </el-select>
+      </el-form-item>
+
+
       <el-form-item label="买家账号" prop="type" label-width="93px" v-if="isSeniorFlg">
         <el-select
           v-model="queryParams.buyerLoginIds"
@@ -558,6 +581,7 @@ export default {
         status: "all", // 列表状态
         logisticsStatus: "", // 物流状态
         warehouseCode: "", // 仓库
+        statusList: '', // 订单状态
       },
       isSeniorFlg: false, // 是否展开高级搜索
       tableData: [],
@@ -574,7 +598,9 @@ export default {
         { label: "1688订单号", command: "0" },
         { label: "采购单号", command: "1" },
         { label: "供应商名称", command: "2" },
-        { label: "外部支付交易ID", command: "3" }
+        { label: "外部支付交易ID", command: "3" },
+        { label: "店铺名称", command: "4" },
+        { label: "卖家账号", command: "5" },
       ],
       selectTimeTypes: [
         { label: "下单日期", command: "1" },
@@ -810,6 +836,9 @@ export default {
     // 列表切换
     handleClick(tab) {
       this.queryParams.status = tab._props.name;
+      if (tab._props.name !== 'all') {
+        this.queryParams.statusList = '';
+      }
       this.handleQuery();
     },
     // 列表勾选

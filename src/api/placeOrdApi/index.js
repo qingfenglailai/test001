@@ -106,6 +106,14 @@ export function surplusNotify(code) {
     method: 'post',
   })
 }
+// 余货检测通知单一
+export function surplusNotifyById(id) {
+  return request({
+    url: `/admin/order/1688/surplusNotifyById/${id}`,
+    method: 'post',
+  })
+}
+
 
 // 删除
 export function delRowItem(id) {
@@ -137,7 +145,7 @@ export function batchUpdateGroupSkuInfo(data) {
 
 
 
-// 批量预览下单
+// 批量预览
 
 export function batchPreviewOrder(data) {
   return request({
@@ -146,3 +154,53 @@ export function batchPreviewOrder(data) {
     data: data
   })
 }
+
+
+// 设置采购单的所属客户
+export function setCusByCodeId(data) {
+  return request({
+    url: `/admin/order/1688/setCus/${data.code}/${data.cusId}`,
+    method: 'post',
+  })
+}
+
+// 重新计算购买数量
+export function reCalcBuyQty(id) {
+  return request({
+    url: `/admin/order/1688/reCalcBuyQty/${id}`,
+    method: 'post',
+  })
+}
+
+// 保存地址/备注/红包/拼接方式/
+
+export function saveAddr(data) {
+  return request({
+    url: '/admin/order/1688/saveAddr',
+    method: 'post',
+    data: data
+  })
+}
+
+
+
+// 设置下单数量
+
+export function setBuyQty(id, buyQty) {
+  return request({
+    url: `/admin/order/1688/setBuyQty/${id}/${buyQty}`,
+    method: 'post',
+  })
+}
+
+ //批量下单
+export function batchCreateOrder(data) {
+  return request({
+    url: '/admin/order/1688/batchCreateOrder',
+    method: 'post',
+    data: data
+  })
+}
+
+
+

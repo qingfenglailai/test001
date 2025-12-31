@@ -698,6 +698,21 @@ export default {
       let columnsBylocal = JSON.parse(tableColumns);
       const routName = this.$route.name;
       if(columnsBylocal[routName]){
+        // 比对两个columns，解决新增列
+        for(let i = 0; i < this.columns.length; i++){
+          let obj = this.columns[i];
+          let isFlg = false;
+          for(let j = 0; j < columnsBylocal[routName].length; j++){
+            let ob2 = columnsBylocal[routName][j];
+            if(obj.key === ob2.key){
+              isFlg = true;
+              break;
+            }
+          }
+          if(!isFlg){
+            columnsBylocal[routName].push(obj);
+          }
+        }
         this.columns = columnsBylocal[routName];
         this.$nextTick(()=>{
           this.resizeTableHeight();
