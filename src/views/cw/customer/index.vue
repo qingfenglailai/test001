@@ -1208,7 +1208,7 @@
             label="币种"
             align="center"
             prop="currency"
-            width="150"
+            width="120"
           >
             <template slot-scope="scope">
               <el-select
@@ -1296,12 +1296,22 @@
             label="账单主账户"
             align="center"
             prop="masterAccount"
-            width="180"
+            width="120"
           >
             <template slot-scope="scope">
               <el-checkbox v-model="scope.row.masterAccount" @change="handleChangeIsMain($event, scope.row)"></el-checkbox>
             </template>
           </el-table-column>
+          <!-- <el-table-column
+            label="无效店铺"
+            align="center"
+            prop="hhh"
+            width="120"
+          >
+            <template slot-scope="scope">
+              <el-checkbox v-model="scope.row.hhh" @change="handleInvalidStore($event, scope.row)"></el-checkbox>
+            </template>
+          </el-table-column> -->
           <el-table-column
             label="操作"
             width="120">
@@ -2207,7 +2217,6 @@ export default {
             this.$message.success('设置成功');
         })
       }
-
     },
     // 账单信用金限制处理
     // handleInputZdxyj(value){
@@ -2246,6 +2255,17 @@ export default {
     handleContactSave(){
       this.getList();
     },
+    // 设置无效店铺
+    // handleInvalidStore(e,row){
+    //   console.log(e,row,'看看');
+    //   const params = {
+    //     id: row.id,
+    //     hhh: e
+    //   };
+    //   hhhAPi(params).then(res=>{
+    //     this.$message.success('设置无效店铺成功!');
+    //   });
+    // },
   }
 };
 </script>
