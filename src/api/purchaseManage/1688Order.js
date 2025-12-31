@@ -16,6 +16,7 @@ export function export1688OrderApi(data) {
       method: 'post',
       data,
       responseType: 'blob',
+      timeout: 0
     })
 }
 
