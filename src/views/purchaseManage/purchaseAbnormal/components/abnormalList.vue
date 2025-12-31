@@ -311,6 +311,7 @@
           <template slot-scope="scope">
             <editableCell
                 v-if="queryParams.tableIdx === '1'"
+                cellType="input"
                 :inputValue="scope.row.abnormalQty"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'abnormalQty')"
             ></editableCell>
@@ -344,6 +345,7 @@
           <template slot-scope="scope">
               <editableCell
                   v-if="queryParams.tableIdx === '1'"
+                  cellType="input"
                   :inputValue="scope.row.abnormalReason"
                   @hdBlur="handleTbRowsBlur($event, scope.row, 'abnormalReason')"
               ></editableCell>
@@ -382,6 +384,7 @@
           <template slot-scope="scope">
             <editableCell
                 v-if="queryParams.tableIdx === '1'"
+                cellType="input"
                 :inputValue="scope.row.remark"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'remark')"
             ></editableCell>
@@ -419,6 +422,7 @@
         >
           <template slot-scope="scope">
             <editableCell
+                cellType="input"
                 :inputValue="scope.row.financeRemark"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'financeRemark')"
             ></editableCell>
@@ -471,8 +475,8 @@
           width="180"
         >
           <template slot-scope="scope">
-            <el-button type="text" size="small" @click="auditHandle(scope.row)" v-hasPermi="['purchase:abnormal:audit']">审核</el-button>
-            <el-button type="text" size="small" @click="deleteHandle(scope.row)" v-hasPermi="['purchase:abnormal:mulDel']">删除</el-button>
+            <el-button type="text" size="small" v-if="queryParams.tableIdx === '1'" @click="auditHandle(scope.row)" v-hasPermi="['purchase:abnormal:audit']">审核</el-button>
+            <el-button type="text" size="small" v-if="queryParams.tableIdx === '1'" @click="deleteHandle(scope.row)" v-hasPermi="['purchase:abnormal:mulDel']">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -538,11 +542,11 @@
                 {
               id: 1,
               cusCode: 'S1086K1',
-              purchaseOrderNo: 'S1086-001',
+              purchaseOrderNo: '1605982',
               sku: 'S1086K1',
               styleCode: 'ST-001',
               purchaseQty: 100,
-              abnormalQty: 10,
+              abnormalQty: '0',
               abnormalTime: '2025-10-23 13:11:09',
               purchaseTime: '2025-10-23 10:00:00',
               abnormalReason: '质量问题',
@@ -645,20 +649,18 @@
               delete params[key];
             }
           }
-          console.log(params,'请求参数');
-          
-          // this.loading = true;
-          // abnormalPageApi(params).then(res => {
-          //   this.loading = false;
-          //   this.tableData = res.data.records;
-          //   // this.tableData = res.data.records.map(item => ({
-          //   //   ...item,
-          //   //   isExpandSku: false
-          //   // }));
-          //   this.total = parseInt(res.data.total);
-          // }).catch(() => {
-          //   this.loading = false;
-          // });
+          this.loading = true;
+          abnormalPageApi(params).then(res => {
+            this.loading = false;
+            this.tableData = res.data.records;
+            // this.tableData = res.data.records.map(item => ({
+            //   ...item,
+            //   isExpandSku: false
+            // }));
+            this.total = parseInt(res.data.total);
+          }).catch(() => {
+            this.loading = false;
+          });
         },
     
         // 查询
@@ -910,7 +912,7 @@
           row[key] = info;
           updateAbnormalApi(row).then(() => {
             this.$message.success("更新成功");
-            this.handleQuery();
+            this.getList();
           });
         },
         // 下拉切换
@@ -963,5 +965,27 @@
     .display-flex {
       display: flex;
       align-items: center;
+    }
+
+    // 修复固定列层级问题
+    ::v-deep .el-table__fixed-right {
+      z-index: 3 !important;
+    }
+
+    ::v-deep .el-table__fixed-right-patch {
+      z-index: 3 !important;
+    }
+
+    // 确保固定列单元格在悬停时也有正确的层级
+    ::v-deep .el-table__body-wrapper .el-table__row.hover-row {
+      .el-table__cell {
+        z-index: 1;
+      }
+    }
+
+    // 固定列的单元格应该有更高的层级
+    ::v-deep .el-table__fixed-right .el-table__cell {
+      z-index: 3 !important;
+      background-color: #fff;
     }
     </style>

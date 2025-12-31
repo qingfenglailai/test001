@@ -4,7 +4,10 @@
       <el-tab-pane label="采购异常登记" name="Registration"></el-tab-pane>
       <el-tab-pane label="采购异常列表" name="List"></el-tab-pane>
     </el-tabs>
-    <component :is="currentTabComponent"></component>
+    <keep-alive>
+      <component :is="currentTabComponent"></component>
+    </keep-alive>
+    
   </div>
 </template>
 

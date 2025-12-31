@@ -12,7 +12,7 @@
       :rules="rules"
       label-position="top"
       class="formbox"
-      v-loading="saveLoading"
+      v-loading="passLoading || rejectLoading"
     >
       <el-form-item label="审核备注" prop="remark" >
         <el-input
@@ -30,8 +30,8 @@
       <el-button 
         type="primary" 
         size="mini" 
-        :loading="saveLoading" 
-        :disabled="saveLoading" 
+        :loading="passLoading" 
+        :disabled="passLoading || rejectLoading" 
         @click="auditHandle('1')"
       >
         审核通过
@@ -39,8 +39,8 @@
       <el-button 
         type="default" 
         size="mini" 
-        :loading="saveLoading" 
-        :disabled="saveLoading" 
+        :loading="rejectLoading" 
+        :disabled="passLoading || rejectLoading"
         @click="auditHandle('2')"
       >
         审核不通过
@@ -76,8 +76,8 @@ export default {
   },
   data() {
     return {
-      saveLoading: false,
-      nopassLoading: false,
+      passLoading: false,      // 审核通过 loading
+      rejectLoading: false,    // 审核不通过 loading
       formData: {
         remark: ''
       },
@@ -125,8 +125,13 @@ export default {
         status: parseInt(status),
         remark: this.formData.remark.trim()
       };
-      
-      this.saveLoading = true;
+      // 根据审核状态设置对应的 loading
+      const isPass = status === '1';
+      if (isPass) {
+        this.passLoading = true;
+      } else {
+        this.rejectLoading = true;
+      };
       financeAuditApi(params)
         .then(res => {
           this.$message.success(`审核成功`);
@@ -137,7 +142,11 @@ export default {
           console.error('审核失败:', err);
         })
         .finally(() => {
-          this.saveLoading = false;
+          if (isPass) {
+            this.passLoading = false;
+          } else {
+            this.rejectLoading = false;
+          }
         });
     },
     
