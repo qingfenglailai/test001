@@ -2353,7 +2353,8 @@ export default {
 
 
               })
-            })
+            });
+            this.calcTempShippingCosts();
 
           }
         } catch (error) {
@@ -3714,7 +3715,34 @@ export default {
 
       })
 
-    }
+    },
+    /**
+     * 独立计算模板运费
+     * **/
+    calcTempShippingCosts(){
+      // 如果重量入参不存在时，禁止调用；实重和抛重进行比较，取最大值
+      if (
+        !this.formData.packageFinalWeight ||
+        !this.formData.volumeFinalWeight
+      ) {
+        console.log('独立计算模板运费失败');
+        return;
+      }
+      let maxNumbers = Math.max(
+        Number(this.formData.packageFinalWeight),
+        Number(this.formData.volumeFinalWeight)
+      );
+      // 调用getCalcAllByCountry 获取到的结果集 整合进this.costListByCountryWeight
+      getCalcAllByCountry({
+        countryCode: this.formData.countryCode,
+        weight: maxNumbers,
+        location: this.formData.location,
+      }).then(res=>{
+        this.costListByCountryWeight = res.data;
+      })
+
+    },
+
   },
 
   beforeDestroy() {
