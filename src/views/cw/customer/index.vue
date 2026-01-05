@@ -1302,16 +1302,16 @@
               <el-checkbox v-model="scope.row.masterAccount" @change="handleChangeIsMain($event, scope.row)"></el-checkbox>
             </template>
           </el-table-column>
-          <!-- <el-table-column
+          <el-table-column
             label="无效店铺"
             align="center"
-            prop="hhh"
+            prop="performanceDisable"
             width="120"
           >
             <template slot-scope="scope">
-              <el-checkbox v-model="scope.row.hhh" @change="handleInvalidStore($event, scope.row)"></el-checkbox>
+              <el-checkbox v-model="scope.row.performanceDisable" @change="handleInvalidStore($event, scope.row)"></el-checkbox>
             </template>
-          </el-table-column> -->
+          </el-table-column>
           <el-table-column
             label="操作"
             width="120">
@@ -1384,7 +1384,8 @@ import {
   getBelong,
   getCodeNameByShopId,
   bindJuShop,
-  masterAccountSet
+  masterAccountSet,
+  performanceDisableSetApi,
 } from "@/api/cw/customer.js";
 import {
   exchangeRateList,
@@ -2256,16 +2257,16 @@ export default {
       this.getList();
     },
     // 设置无效店铺
-    // handleInvalidStore(e,row){
-    //   console.log(e,row,'看看');
-    //   const params = {
-    //     id: row.id,
-    //     hhh: e
-    //   };
-    //   hhhAPi(params).then(res=>{
-    //     this.$message.success('设置无效店铺成功!');
-    //   });
-    // },
+    handleInvalidStore(e,row){
+      console.log(e,row,'看看');
+      const params = {
+        id: row.id,
+        performanceDisable: e
+      };
+      performanceDisableSetApi(params).then(res=>{
+        this.$message.success('设置无效店铺成功!');
+      });
+    },
   }
 };
 </script>
