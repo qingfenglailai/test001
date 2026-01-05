@@ -127,6 +127,32 @@
               </el-select>
             </el-form-item>
           </el-col>
+          <!-- 国家-->
+          <el-col :span="12">
+            <el-form-item label="国家" prop="countryCodes">
+              <el-select
+                v-model="formData.countryCodes"
+                placeholder="请选择国家"
+                clearable
+                multiple
+                filterable
+                collapse-tags
+                :filter-method="countryDataFilter"
+                default-first-option
+                style="width: 100%"
+              >
+                <el-option
+                  v-for="item in cuntryOptions"
+                  :key="item.countryCode"
+                  :label="item.countryCode"
+                  :value="item.countryCode"
+                >
+                  <span class="country-name">{{ item.countryCode }}</span>
+                  <span style="float: right;">{{ item.countryNameCN }}</span>
+                </el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
         </el-row>
 
         <!-- 操作按钮 -->
@@ -159,6 +185,7 @@
         ref="tableRef"
         :height="tableHeight"
         :header-cell-style="{ background: '#f5f7fa', color: '#333' }"
+        :cell-style="{padding: '0'}"
         class="data-table"
         highlight-current-row
         :row-key="getRowKey"
@@ -196,12 +223,23 @@
         <el-table-column
           prop="zips"
           label="邮编"
-          min-width="120"
+          min-width="100"
           align="center"
           show-overflow-tooltip
         >
           <template slot-scope="scope">
             {{ scope.row.zips || '-' }}
+          </template>
+        </el-table-column>
+        <el-table-column
+          prop="countryNames"
+          label="国家"
+          min-width="80"
+          align="center"
+          show-overflow-tooltip
+        >
+          <template slot-scope="scope">
+            {{ scope.row.countryNames.join(',') || '-' }}
           </template>
         </el-table-column>
         <el-table-column
@@ -216,7 +254,7 @@
         </el-table-column>
         <el-table-column
           label="创建信息"
-          min-width="100"
+          min-width="120"
           align="center"
         >
           <template slot-scope="scope">
@@ -227,7 +265,7 @@
         <el-table-column
           prop="countryCode"
           label="修改信息"
-          min-width="100"
+          min-width="120"
           align="center"
         >
           <template slot-scope="scope">
@@ -285,6 +323,9 @@
 import { getCustomerList } from '@/api/system/customer';
 import { listShippingMethodApi } from '@/api/pub/pubApi';
 import {saveOrUpdate, getPageList, deleteById} from '@/api/freight/additionFee.js'
+import {
+  listCountry
+} from "@/api/product/country";
 
 export default {
   name: 'AdditionalFeeManagement',
@@ -340,6 +381,8 @@ export default {
       },
 
       // ==================== 下拉选项 ====================
+      cuntryOptions: [],      // 国家选项
+      countryList: [],      // 国家选项
       customerOptions: [],      // 客户选项
       channelOptions: [],       // 物流渠道选项
       currencyOptions: [
@@ -366,13 +409,34 @@ export default {
 
   methods: {
     // ==================== 初始化相关 ====================
-
+    countryDataFilter(val) {
+      this.value = val;
+      if (val) {
+        //val存在
+        this.cuntryOptions = this.countryList.filter(item => {
+          if (
+            item.countryNameCN.indexOf(val) > -1 ||
+            item.countryCode.toUpperCase().indexOf(val.toUpperCase()) > -1
+          ) {
+            return true;
+          }
+        });
+      } else {
+        //val为空时，还原数组
+        this.cuntryOptions = this.countryList;
+      }
+    },
     /**
      * 初始化下拉选项
      */
     async initOptions() {
       await this.getCustomerOptions();
       await this.getChannelOptions();
+      // 获取国家
+      listCountry().then(res => {
+        this.cuntryOptions = res.data;
+        this.countryList = res.data;
+      });
     },
 
     /**
@@ -582,6 +646,7 @@ export default {
       // 输入中文逗号时要自动换英文逗号
       this.formData.zips = this.formData.zips.replace(/，/g, ',');
     },
+
     /**
      * 发货方式是否全选
      * **/

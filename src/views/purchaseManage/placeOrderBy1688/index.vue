@@ -1120,7 +1120,24 @@ export default {
         if(item.items.length > 0){
           obj = item.items[0]
         }
-        let pjStr = `${this.formData.autoFillAddress?(this.formData.cusCode?'-' + this.formData.cusCode:''): ''}` + `${this.formData.useDefaultAddress?(this.formData.code?'-' + this.formData.code:''): ''}` + `${this.formData.useCompanyAddress?(obj?'-' + obj.styleCode:''): ''}`;
+        let strSku = '';
+        let strSkuList = [];
+        // 获取第二个开始的sku 只取k后面的部分
+        item.items.forEach((ite, index)=>{
+          // if(index > 0){
+            let rest = ite.styleCode.match(/[A-Za-z]\d+$/i);
+            if(rest){
+              strSkuList.push(rest[0]);
+            }
+
+          // }
+        })
+        if(strSkuList.length > 0){
+          // 去重
+          strSku = [...new Set(strSkuList)].join('');
+        }
+
+        let pjStr = `${this.formData.autoFillAddress?(this.formData.cusCode?'-' + this.formData.cusCode:''): ''}` + `${this.formData.useDefaultAddress?(this.formData.code?'-' + this.formData.code:''): ''}` + `${this.formData.useCompanyAddress?(obj?'-'+ item.cusCode + strSku:''): ''}`;
         this.formData.supplier1ProductList[index].pjStr = pjStr;
       })
       this.handleRetToItem(addressInfo, 'shippingAddressObj');
@@ -2018,10 +2035,26 @@ export default {
     handleResetAddress(paramsObj){
       let pjStr = '';
       let obj = null; // 获取款式编码
+      let strSkuList = [];
+      let strSku = '';
       if(paramsObj.items.length > 0){
         obj = paramsObj.items[0]
       }
-      pjStr = `${this.formData.autoFillAddress?(this.formData.cusCode?'-' + this.formData.cusCode:''): ''}` + `${this.formData.useDefaultAddress?(this.formData.code?'-' + this.formData.code:''): ''}` + `${this.formData.useCompanyAddress?(obj?'-' + obj.styleCode:''): ''}`;
+      // 获取第二个开始的sku 只取k后面的部分
+      paramsObj.items.forEach((ite, index)=>{
+        // if(index > 0){
+          let rest = ite.styleCode.match(/[A-Za-z]\d+$/i);
+          if(rest){
+            strSkuList.push(rest[0]);
+          }
+        // }
+      })
+      if(strSkuList.length > 0){
+        // 去重
+        strSku = [...new Set(strSkuList)].join('');
+      }
+
+      pjStr = `${this.formData.autoFillAddress?(this.formData.cusCode?'-' + this.formData.cusCode:''): ''}` + `${this.formData.useDefaultAddress?(this.formData.code?'-' + this.formData.code:''): ''}` + `${this.formData.useCompanyAddress?(obj?'-' + paramsObj.cusCode +  strSku:''): ''}`;
       return pjStr;
     },
     /**
