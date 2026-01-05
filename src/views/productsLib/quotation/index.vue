@@ -2016,12 +2016,17 @@ export default {
                     const newDataBycus = [];
                     dataListByCus.forEach(item => {
                       const obj = {};
+                      if(item.size){
+                        if(item.size === '0*0*0' || item.size=== '0.0*0.0*0.0'){
+                          item.size = '';
+                        }
+                      }
                       // 数量通过productInfo 的内容进行截取，取*后面的内容；当出现多个拼接如+ 或者；时不处理
                       obj.number = item.styleCode || ''; // sku信息
                       obj.product_name = item.productNameEn || item.styleCode; // 图片
                       obj.product_picture = item.productUrlPlate || ''; // 图片
                       obj.product_price = item.productFee || ''; // 产品费
-                      obj.size = item.size || ''; // 产品尺寸
+                      obj.size = (item.multiAttr?item.multiAttr + (item.size?'\n':''):'') + item.size || ''; // 产品尺寸
                       obj.quantity = item.quantity || ''; // 产品数量
                       obj.shipping_country = item.countryCode || ''; // 国家
                       obj.shipping_channel = item.shippingChannel || ''; // 渠道

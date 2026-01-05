@@ -1,11 +1,11 @@
-<!--付款方式维护系统-->
+<!--收款方式维护系统-->
 <template>
   <div class="app-container payment-method-management">
     <!-- 页面标题 -->
     <div class="page-header">
       <div class="header-left">
         <i class="el-icon-s-finance header-icon"></i>
-        <span class="header-title">付款方式列表</span>
+        <span class="header-title">收款方式列表</span>
       </div>
       <el-button
         type="primary"
@@ -14,7 +14,7 @@
         v-hasPermi="['payme:list:edit']"
         @click="handleAdd"
       >
-        新增付款方式
+        新增收款方式
       </el-button>
     </div>
 
@@ -22,7 +22,7 @@
     <div class="content-card">
       <!-- 状态标签页 -->
       <!-- <div class="status-tabs">
-        <span class="tabs-title">付款方式列表</span>
+        <span class="tabs-title">收款方式列表</span>
       </div> -->
 
       <!-- Tab切换和搜索 -->
@@ -50,7 +50,7 @@
         <div class="search-right">
           <el-input
             v-model="queryParams.keyword"
-            placeholder="搜索付款方式..."
+            placeholder="搜索收款方式..."
             clearable
             prefix-icon="el-icon-search"
             size="small"
@@ -82,7 +82,7 @@
           class="data-table"
         >
         <el-table-column
-          label="付款方式名称"
+          label="收款方式名称"
           prop="paymentMethodName"
           min-width="150"
           show-overflow-tooltip
@@ -206,7 +206,7 @@
         :rules="formRules"
         label-width="120px"
       >
-        <el-form-item label="付款方式名称" prop="paymentMethodName">
+        <el-form-item label="收款方式名称" prop="paymentMethodName">
           <el-input
             v-model="formData.paymentMethodName"
             placeholder="例如：香港汇丰银行"
@@ -299,8 +299,8 @@
 
 <script>
 /**
- * 付款方式维护系统
- * 功能：付款方式的查询、新增、编辑、删除、状态管理
+ * 收款方式维护系统
+ * 功能：收款方式的查询、新增、编辑、删除、状态管理
  */
 import {
   getPaymentMethodPageApi,
@@ -337,7 +337,7 @@ export default {
 
       // ==================== 弹框相关 ====================
       dialogVisible: false,
-      dialogTitle: '新增付款方式',
+      dialogTitle: '新增收款方式',
       isEdit: false,
       activeStep: 0, // 当前步骤：0-基本信息，1-支持币种
 
@@ -354,7 +354,7 @@ export default {
       // ==================== 表单验证规则 ====================
       formRules: {
         paymentMethodName: [
-          { required: true, message: '请输入付款方式名称', trigger: 'blur' }
+          { required: true, message: '请输入收款方式名称', trigger: 'blur' }
         ],
         status: [
           { required: true, message: '请选择状态', trigger: 'change' }
@@ -467,7 +467,7 @@ export default {
         this.total = Number(res.data.total) || 0;
         this.refrashTableHeight();
       } catch (error) {
-        console.error('获取付款方式列表失败:', error);
+        console.error('获取收款方式列表失败:', error);
         this.$message.error('获取列表失败');
         this.tableData = [];
         this.total = 0;
@@ -498,7 +498,7 @@ export default {
      */
     handleAdd() {
       this.isEdit = false;
-      this.dialogTitle = '新增付款方式';
+      this.dialogTitle = '新增收款方式';
       this.resetForm();
       this.dialogVisible = true;
     },
@@ -508,7 +508,7 @@ export default {
      */
     async handleEdit(row) {
       this.isEdit = true;
-      this.dialogTitle = '编辑付款方式';
+      this.dialogTitle = '编辑收款方式';
       this.resetForm();
 
       try {
@@ -539,7 +539,7 @@ export default {
 
         this.dialogVisible = true;
       } catch (error) {
-        console.error('获取付款方式详情失败:', error);
+        console.error('获取收款方式详情失败:', error);
         this.$message.error('获取详情失败');
       } finally {
         this.submitLoading = false;
@@ -550,7 +550,7 @@ export default {
      * 删除
      */
     handleDelete(row) {
-      this.$confirm(`确定要删除付款方式"${row.paymentMethodName}"吗？`, '提示', {
+      this.$confirm(`确定要删除收款方式"${row.paymentMethodName}"吗？`, '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
@@ -573,7 +573,7 @@ export default {
       const statusText = row.status === 1 ? '停用' : '启用';
       const newStatus = row.status === 1 ? 0 : 1;
 
-      this.$confirm(`确定要${statusText}付款方式"${row.paymentMethodName}"吗？`, '提示', {
+      this.$confirm(`确定要${statusText}收款方式"${row.paymentMethodName}"吗？`, '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
