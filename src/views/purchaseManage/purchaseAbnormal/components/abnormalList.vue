@@ -17,6 +17,7 @@
             style="width: 220px"
             size="small"
             @keyup.enter.native="handleQuery"
+            @clear="handleQuery"
           />
         </el-form-item>
   
@@ -310,7 +311,7 @@
         >
           <template slot-scope="scope">
             <editableCell
-                v-if="queryParams.tableIdx === '1'"
+                v-if="scope.row.financeStatus === 0"
                 cellType="input"
                 :inputValue="scope.row.abnormalQty"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'abnormalQty')"
@@ -344,7 +345,7 @@
         >
           <template slot-scope="scope">
               <editableCell
-                  v-if="queryParams.tableIdx === '1'"
+                  v-if="scope.row.financeStatus === 0"
                   cellType="input"
                   :inputValue="scope.row.abnormalReason"
                   @hdBlur="handleTbRowsBlur($event, scope.row, 'abnormalReason')"
@@ -362,7 +363,7 @@
         >
           <template slot-scope="scope">
             <editableCell
-              v-if="queryParams.tableIdx === '1'"
+              v-if="scope.row.financeStatus === 0"
               cellType="select"
               :inputValue="scope.row.abnormalTypeName"
               :optionData="abnormalTypeOptions"
@@ -383,7 +384,7 @@
         >
           <template slot-scope="scope">
             <editableCell
-                v-if="queryParams.tableIdx === '1'"
+                v-if="scope.row.financeStatus === 0"
                 cellType="input"
                 :inputValue="scope.row.remark"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'remark')"
@@ -393,12 +394,16 @@
         </el-table-column>
   
         <el-table-column
-          prop="purchaser"
+          prop="purchaseName"
           label="采购员"
           align="center"
           width="150"
           show-overflow-tooltip
-        />
+        >
+          <template slot-scope="scope">
+            {{ scope.row.purchaseName || '采购主管' }}
+          </template>
+        </el-table-column>
   
         <el-table-column
           prop="financeStatus"
@@ -475,8 +480,8 @@
           width="180"
         >
           <template slot-scope="scope">
-            <el-button type="text" size="small" v-if="queryParams.tableIdx === '1'" @click="auditHandle(scope.row)" v-hasPermi="['purchase:abnormal:audit']">审核</el-button>
-            <el-button type="text" size="small" v-if="queryParams.tableIdx === '1'" @click="deleteHandle(scope.row)" v-hasPermi="['purchase:abnormal:mulDel']">删除</el-button>
+            <el-button type="text" size="small" v-if="scope.row.financeStatus === 0" @click="auditHandle(scope.row)" v-hasPermi="['purchase:abnormal:audit']">审核</el-button>
+            <el-button type="text" size="small" v-if="scope.row.financeStatus === 0" @click="deleteHandle(scope.row)" v-hasPermi="['purchase:abnormal:mulDel']">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -525,7 +530,7 @@
             size: 10,
             purchaseOrderNo: '', // 采购单号
             cusCodeList: [], // 客户编码列表
-            timeType: '2', // 时间类型 1：采购时间， 2：异常时间，3：修改时间，4：审核时间
+            timeType: '1', // 时间类型 1：采购时间， 2：异常时间，3：修改时间，4：审核时间
             startTime: '', // 开始时间
             endTime: '', // 结束时间
             buyer: [], // 采购员
@@ -581,7 +586,7 @@
             { label: '财务备注', command: '2' }
           ],
           labelObj: {
-            timeType: '异常时间',
+            timeType: '采购时间',
             query2Type: '采购备注'
           },
           startPickerOptions: {
@@ -672,7 +677,7 @@
         // 重置
         resetQuery() {
           this.queryParams = this._.cloneDeep(this.cloneQueryParams);
-          this.labelObj.timeType = '异常时间';
+          this.labelObj.timeType = '采购时间';
           this.labelObj.query2Type = '采购备注';
           this.handleQuery();
         },
