@@ -19,7 +19,7 @@
           allow-create
 
           size="small"
-          @change="handleQuery"
+
         >
           <el-option
             v-for="item in merchantOptions"
@@ -66,7 +66,7 @@
           placeholder="请选择"
           clearable
           size="small"
-          @change="handleQuery"
+
         >
           <el-option
             v-for="item in shippingChangeOptions"
@@ -85,7 +85,7 @@
           multiple
           filterable
           size="small"
-          @change="handleQuery"
+
         >
           <el-option
             v-for="item in quoteOptions"
@@ -102,7 +102,7 @@
           placeholder="请选择"
           clearable
           size="small"
-          @change="handleQuery"
+
         >
           <el-option
             v-for="item in locationTypeOptions"
@@ -138,8 +138,7 @@
           multiple
           filterable
           size="small"
-          @change="handleQuery"
-          @keyup.enter.native="handleKeyEnter"
+
         >
           <el-option
             v-for="item in contryOptions"
@@ -166,7 +165,7 @@
           collapse-tags
           filterable
           size="small"
-          @change="handleQuery"
+
         >
           <el-option
             v-for="item in productTypeOptions"
@@ -185,7 +184,7 @@
           multiple
           filterable
           size="small"
-          @change="handleQuery"
+
         >
           <el-option
             v-for="item in productAttrOptions"
@@ -206,9 +205,7 @@
           filterable
           :filter-method="handleFilterByshippingMethods"
           size="small"
-
-          @change="handleQuery"
-          @clear="handleClear"
+          @visible-change="handleOpClose"
         >
           <div class="width100 contryallbox">
             <el-checkbox v-model="isAllCountry" @change="handleChekAllCountry"
@@ -1099,7 +1096,7 @@ import { getCustomerList } from "@/api/system/customer";
 import { listCountry } from "@/api/product/country"; //国家
 import { listUser } from "@/api/system/user";
 import { listShippingMethodApi } from "@/api/pub/pubApi"; // 发货渠道
-// import {listAllDefaultChannel} from "@/api/business/shippingMethod"
+import {listAllDefaultChannel} from "@/api/business/shippingMethod"
 import {
   quotationPage,
   quotationPurchaseNoteById,
@@ -2414,7 +2411,7 @@ export default {
     },
     // 获取发货渠道列表
     getShipMethodOptions() {
-      listShippingMethodApi().then(res => {
+      listAllDefaultChannel().then(res => {
         this.shipMethodOptions = res.data;
         this.isAllCountryData = res.data;
       });
@@ -3198,6 +3195,15 @@ export default {
       this.queryParams.productUrl1688 = info;
       this.handleQuery();
     },
+    /**
+     * 发货方式change展开收缩
+     * **/
+    handleOpClose(flg){
+      if(flg && (!this.queryParams.shippingChannel || (Array.isArray(this.queryParams.shippingChannel) && this.queryParams.shippingChannel.length == 0))){
+        this.isAllCountryData = this.shipMethodOptions;
+      }
+    },
+
     // 获取location字典
     getDictData() {
       this.getDicts("location_type").then(res => {
