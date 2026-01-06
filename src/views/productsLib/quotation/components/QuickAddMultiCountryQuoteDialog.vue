@@ -137,6 +137,9 @@ import { listCountry, getCountryPartition } from '@/api/product/country'
 import {
   listShippingMethodApi
 } from "@/api/pub/pubApi";
+import {
+  listAllDefaultChannel
+} from "@/api/business/shippingMethod";
 
 export default {
   name: 'QuickAddMultiCountryQuoteDialog',
@@ -212,7 +215,7 @@ export default {
      * **/
     // 获取发货渠道列表
     getShipMethodOptions() {
-      listShippingMethodApi().then(res => {
+      listAllDefaultChannel().then(res => {
         this.shippingMethodOptions = res.data;
       });
     },
