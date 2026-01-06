@@ -205,9 +205,7 @@
           filterable
           :filter-method="handleFilterByshippingMethods"
           size="small"
-
-
-
+          @visible-change="handleOpClose"
         >
           <div class="width100 contryallbox">
             <el-checkbox v-model="isAllCountry" @change="handleChekAllCountry"
@@ -3197,6 +3195,15 @@ export default {
       this.queryParams.productUrl1688 = info;
       this.handleQuery();
     },
+    /**
+     * 发货方式change展开收缩
+     * **/
+    handleOpClose(flg){
+      if(flg && (!this.queryParams.shippingChannel || (Array.isArray(this.queryParams.shippingChannel) && this.queryParams.shippingChannel.length == 0))){
+        this.isAllCountryData = this.shipMethodOptions;
+      }
+    },
+
     // 获取location字典
     getDictData() {
       this.getDicts("location_type").then(res => {
