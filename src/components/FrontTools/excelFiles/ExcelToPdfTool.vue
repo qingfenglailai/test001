@@ -1013,10 +1013,13 @@ export default {
         if(newInfo && newInfo.length > 0 && this.isComponents){
           console.log('通过组件式调用导出');
           let _this = this;
-          this.formData.currency = this.formInfo.currency || 'USD';
-          this.formData.location = this.formInfo.location || 'CN';
-          this.formData.clientId = this.formInfo.cusCode || '';
-          this.formData.preparedFor = this.formInfo.cusNickName || '';
+          let pt = setTimeout(()=>{
+            clearTimeout(pt);
+            _this.formData.currency = _this.formInfo.currency || 'USD';
+            _this.formData.location = _this.formInfo.location || 'CN';
+            _this.formData.clientId = _this.formInfo.cusCode || '';
+            _this.formData.preparedFor = _this.formInfo.cusNickName || '';
+          },800)
           if(this.dataList.length > 0){
               let t = setTimeout(()=>{
                 clearTimeout(t)

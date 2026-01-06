@@ -55,9 +55,33 @@
               </el-select>
             </el-form-item>
           </el-col>
-        </el-row>
+          <!-- 国家-->
+          <el-col :span="12">
+            <el-form-item label="国家" prop="countryCodes">
+              <el-select
+                v-model="formData.countryCodes"
+                placeholder="请选择国家"
+                clearable
+                multiple
+                filterable
+                collapse-tags
+                :filter-method="countryDataFilter"
+                default-first-option
+                style="width: 100%"
+              >
+                <el-option
+                  v-for="item in cuntryOptions"
+                  :key="item.countryCode"
+                  :label="item.countryCode"
+                  :value="item.countryCode"
+                >
+                  <span class="country-name">{{ item.countryCode }}</span>
+                  <span style="float: right;">{{ item.countryNameCN }}</span>
+                </el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
 
-        <el-row :gutter="20">
           <!-- 邮编 -->
           <el-col :span="12">
             <el-form-item label="邮编" prop="zips">
@@ -91,9 +115,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-        </el-row>
 
-        <el-row :gutter="20">
           <!-- 费用金额 -->
           <el-col :span="12">
             <el-form-item label="费用金额" prop="additionalFee">
@@ -127,32 +149,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <!-- 国家-->
-          <el-col :span="12">
-            <el-form-item label="国家" prop="countryCodes">
-              <el-select
-                v-model="formData.countryCodes"
-                placeholder="请选择国家"
-                clearable
-                multiple
-                filterable
-                collapse-tags
-                :filter-method="countryDataFilter"
-                default-first-option
-                style="width: 100%"
-              >
-                <el-option
-                  v-for="item in cuntryOptions"
-                  :key="item.countryCode"
-                  :label="item.countryCode"
-                  :value="item.countryCode"
-                >
-                  <span class="country-name">{{ item.countryCode }}</span>
-                  <span style="float: right;">{{ item.countryNameCN }}</span>
-                </el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
+
         </el-row>
 
         <!-- 操作按钮 -->

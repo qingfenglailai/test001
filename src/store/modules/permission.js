@@ -31,9 +31,9 @@ const permission = {
           })
           // console.log(res.data,'路由2')
           // 筛除菜单中的子系统 systemType == 1
-          res.data = res.data.filter(item=>{
-            return item.systemType !== 1;
-          })
+          // res.data = res.data.filter(item=>{
+          //   return item.systemType !== 1;
+          // })
           const sdata = JSON.parse(JSON.stringify(res.data))
           const rdata = JSON.parse(JSON.stringify(res.data))
           const sidebarRoutes = filterAsyncRouter(sdata)
