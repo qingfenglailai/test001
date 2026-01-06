@@ -102,7 +102,7 @@
               ></i>
             </el-tooltip>
         </template>
-        
+
         <el-input
           class="no-spinner"
           clearable
@@ -171,7 +171,7 @@
   </el-dialog>
 </template>
 <script>
-import { listShippingMethodApi } from "@/api/pub/pubApi";
+import {listAllDefaultChannel} from "@/api/business/shippingMethod"
 // import { batchUpdate } from "@/api/productsLib/quotation";
 
 export default {
@@ -264,7 +264,7 @@ export default {
     },
     // 获取发货方式列表
     getShipMethodOptions() {
-      listShippingMethodApi().then(res => {
+      listAllDefaultChannel().then(res => {
         this.shippingChannelOption = res.data;
       });
     },

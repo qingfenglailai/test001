@@ -1249,6 +1249,7 @@ import {
   getStepCostApi
 } from "@/api/productLib/quotation";
 import { listMerchantApi, listShippingMethodApi } from "@/api/pub/pubApi";
+import {listAllDefaultChannel} from "@/api/business/shippingMethod"
 import {
   getDetailInfoById,
   analysisUrl,
@@ -2004,7 +2005,7 @@ export default {
 
     // 获取发货渠道列表
     getShipMethodOptions() {
-      listShippingMethodApi().then(res => {
+      listAllDefaultChannel().then(res => {
         this.shipMethodOptions = res.data;
       });
     },
