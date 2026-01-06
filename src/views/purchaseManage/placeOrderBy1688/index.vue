@@ -1144,8 +1144,8 @@ export default {
       this.$message.success('地址更新成功！');
 
       // 批量调用预览
-      let arr = this.formData.supplier1ProductList.filter(item => item.status === '2');
-      this.handleClickPreviewByAll(arr);
+      // let arr = this.formData.supplier1ProductList.filter(item => item.status === '2');
+      // this.handleClickPreviewByAll(arr);
     },
 
     /**
@@ -1234,8 +1234,8 @@ export default {
         }
       })
       // 批量调用预览
-      let arr = this.formData.supplier1ProductList.filter(item => item.status === '2');
-      this.handleClickPreviewByAll(arr);
+      // let arr = this.formData.supplier1ProductList.filter(item => item.status === '2');
+      // this.handleClickPreviewByAll(arr);
     },
 
     /**
@@ -1460,7 +1460,6 @@ export default {
          let pjStr = this.handleResetAddress(params);
          params.addr.address = this.formData.addr.address + (parentDataObj.pjStr?parentDataObj.pjStr: pjStr);
         previewOrder(params).then(res=>{
-          this.getPlaceOrderInfo();
           this.$set(this.formData.supplier1ProductList.find(e=>e.id === parentDataObj.id), 'loadingFlg', false);
            if(res.data && res.data.length > 0){
              res.data.forEach(item=>{
@@ -1474,6 +1473,7 @@ export default {
                })
              })
            }
+          this.getPlaceOrderInfo();
           this.$message.success('更新sku的分组信息成功！');
           this.resetTableElByRef()
          }).catch(err=>{
@@ -1485,6 +1485,8 @@ export default {
             })
           }, 2000)
          })
+       }else {
+         this.getPlaceOrderInfo();
        }
 
       }).catch(err=>{
@@ -1574,8 +1576,8 @@ export default {
       })
 
       // 批量调用预览
-      let arr = this.formData.supplier1ProductList.filter(item => item.status === '2');
-      this.handleClickPreviewByAll(arr);
+      // let arr = this.formData.supplier1ProductList.filter(item => item.status === '2');
+      // this.handleClickPreviewByAll(arr);
     },
 
     /**
@@ -2159,6 +2161,7 @@ export default {
                 });
               });
             }
+            this.getPlaceOrderInfo();
             this.$set(this.formData.supplier1ProductList[index33], 'loadingFlg', false);
           } catch (err) {
             this.$set(this.formData.supplier1ProductList[index33], 'loadingFlg', false);
