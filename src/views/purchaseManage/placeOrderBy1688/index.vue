@@ -713,8 +713,9 @@ export default {
      * 根据采购单号查询下单信息
      * isEvenByTouch:  有值时, 需要重新取获取和备份全部数据
      * isSurplus: 有值时, 需要检测余货
+     * isRefreshCurrent: 有值时, 重新获取币种
      * **/
-    handleQueryInfoByCode(code, isEvenByTouch, isSurplus){
+    handleQueryInfoByCode(code, isEvenByTouch, isSurplus, isRefreshCurrent = true){
       if(!code) return;
       this.loading = true;
       syncPurchaseOrder({purchaseCode: code}).then(res=>{
@@ -773,7 +774,10 @@ export default {
 
 
         // 检查列表中每项的 items 中是否存在币种字段缺失缺少,只要有一项缺少,停止当前所有循环去调用设置币种接口
-        this.handleSetCusByCodeId()
+        if(isRefreshCurrent){
+          console.log(222222);
+          this.handleSetCusByCodeId()
+        }
 
         // 每次点击 查询获取 都需要备份
         if(isEvenByTouch){
@@ -1027,7 +1031,7 @@ export default {
       await batchPreviewOrder(arrsList).then(res=>{
         this.loading = false;
         if(res.data.length === 0){
-          this.handleQueryInfoByCode(this.formData.code);
+          this.handleQueryInfoByCode(this.formData.code,'','', false);
         }else{
          for(let i = 0; i < res.data.length; i++){
            let ob1 = res.data[i];
@@ -1199,7 +1203,7 @@ export default {
       // this.$set(item, 'loadingFlg', true);
       setBuyQty( item.id,val).then(res=>{
         // this.$set(item, 'loadingFlg', false);
-        this.handleQueryInfoByCode(this.formData.code);
+        this.handleQueryInfoByCode(this.formData.code,'','', false);
         // 调用单一更新分组
         // if(parentItem){
         //   this.refrashTableRows(item, parentItem)
@@ -1358,140 +1362,10 @@ export default {
       // })
       // return
       parentItem.loadingFlg = true;
-     await updateGroupSkuInfo(params).then(async res=>{
-        let _this = this;
+     await updateGroupSkuInfo(params).then(res=>{
        parentItem.loadingFlg = false;
-        // this.$message.success('更新sku的分组信息成功！');
-        if(res.data.length === 0){
-          return
-        }
-        res.data.forEach(e=>{
-          e.isToggleHeight = true;
-          e.status = e.status + '';
-        })
-       const result = res.data;
-       console.log('单一预览2222', result, this.tableRowByParant)
-        let parentDataObj = parentItem;
-       // (单个分组更新(外层ID 可能会变 也可能不会变, items中ID 不会变), 批量更新ID 会变)
-       if(result[0].id === this.tableRowByParant.id){
-         console.log('id相同');
-         this.formData.supplier1ProductList.forEach((obj1, index1)=>{
-           result.forEach((obj2, index2)=>{
-             if(obj1.id === obj2.id){
-               obj2.items.forEach((item, index)=>{
-                 obj1.items.forEach((item2, index2)=>{
-                   if(item.id === item2.id){
-                     item.addr = this.formData.addr;
-                     // this.formData.supplier1ProductList[index1].items[index2] = item;
-                     this.$set(this.formData.supplier1ProductList[index1].items, index2, item);
-                   }
-                 })
-               })
-             }
-           })
-         })
-       }else {
-         // 原先ID 下的items 中清除 此条子集 ID, 同时当前result 直接放入  this.formData.supplier1ProductList, 预览对象改为新的
-         console.log('id不同0', this.formData.supplier1ProductList, this.tableRowByParant, result[0].items[0].id);
-         this.formData.supplier1ProductList.forEach((item, index)=>{
-           if(item.id === this.tableRowByParant.id){
-             this.formData.supplier1ProductList[index].items = item.items.filter(e=>{
-               return e.id !== result[0].items[0].id
-             })
-             if(this.formData.supplier1ProductList[index].items.length === 0){
-               this.formData.supplier1ProductList[index].isEmpty = true;
-             }
-           }
-         })
-
-         this.formData.supplier1ProductList = this.formData.supplier1ProductList.filter(e=>{
-           return !e.isEmpty;
-         })
-         // push 前检查再循环检查ID 是否有存在的, 存在的push 到其items 中
-         let isflags = false;
-         this.formData.supplier1ProductList.forEach((e, index)=> {
-           if (e.id === result[0].id) {
-             isflags = true;
-             this.formData.supplier1ProductList[index].items.push(...result[0].items);
-             this.formData.supplier1ProductList[index].isEmpty = false;
-           }
-         })
-           if(!isflags){
-             this.formData.supplier1ProductList.push(result[0]);
-           }
-
-         parentDataObj = this.formData.supplier1ProductList.find(e=>{
-           return e.id === result[0].id
-         });
-
-       }
-
-       this.resetTableElByRef();
-        // 调用预览(单一)
-       console.log('调用预览(单一)', parentDataObj);
-       if(parentDataObj){
-         if(parentDataObj.groupNumber === '#NO_URL' || parentDataObj.groupNumber === '#NO_BUY'){
-          return
-         }
-         let isExit = false;
-         if(parentDataObj.items.length > 0){
-           for(let i = 0; i < parentDataObj.items.length; i++){
-             let item = parentDataObj.items[i];
-             if(!item.specId || !item.offerId){
-               isExit = true;
-               return
-             }
-           }
-         }
-         if(isExit){
-           return
-         }
-         if(!this.formData.account1688){
-           this.$message.error('请先选择1688账号');
-           return
-         }
-
-         this.$set(this.formData.supplier1ProductList.find(e=>e.id === parentDataObj.id), 'loadingFlg', true);
-         let params = {...parentDataObj};
-         params.account = this.formData.account1688; // 1688账号
-         params.productInfos = parentDataObj.items; // 产品信息
-         params.addr = JSON.parse(JSON.stringify(this.formData.addr)); // 地址信息
-         //自动检查并处理地址拼接问题
-         let pjStr = this.handleResetAddress(params);
-         params.addr.address = this.formData.addr.address + (parentDataObj.pjStr?parentDataObj.pjStr: pjStr);
-        previewOrder(params).then(res=>{
-          this.$set(this.formData.supplier1ProductList.find(e=>e.id === parentDataObj.id), 'loadingFlg', false);
-           if(res.data && res.data.length > 0){
-             res.data.forEach(item=>{
-               item.flowType = item.flow;
-               item.isToggleHeight = true;
-               this.formData.supplier1ProductList.forEach((e, index)=>{
-                 if(e.id === item.id){
-                   item.status = item.status + '';
-                   Object.assign(this.formData.supplier1ProductList[index], item);
-                 }
-               })
-             })
-           }
-          this.getPlaceOrderInfo();
-          this.$message.success('更新sku的分组信息成功！');
-          this.resetTableElByRef()
-         }).catch(err=>{
-          this.$set(this.formData.supplier1ProductList.find(e=>e.id === parentDataObj.id), 'loadingFlg', false);
-          let t = setTimeout(()=>{
-            clearTimeout(t);
-            res.data.forEach((items, indexs)=>{
-              _this.$refs['tableRef'+ indexs][0].doLayout();
-            })
-          }, 2000)
-         })
-       }else {
-         this.getPlaceOrderInfo();
-       }
-
-      }).catch(err=>{
-       parentItem.loadingFlg = false;
-     })
+       this.handleQueryInfoByCode(this.formData.code,'','',false);
+      })
     },
 
     /**
@@ -1784,7 +1658,7 @@ export default {
         // 刷新订单列表
         this.currentCancelOrder = '';
         this.cancelOrderDialogVisible = false;
-        this.handleQueryInfoByCode(this.formData.code);
+        this.handleQueryInfoByCode(this.formData.code,'','', false);
 
       }).catch(err=>{
         this.cancelOrderDialogVisible = false;
@@ -1819,7 +1693,7 @@ export default {
           this.OrderConfirmationDialogObj.modalInfoObj = {};
           this.$message.success('下单成功');
           this.handleCheckSurplusByItem(parentItem);
-          this.handleQueryInfoByCode(this.formData.code, null);
+          this.handleQueryInfoByCode(this.formData.code,'','', false);
 
         }).catch(err=>{
           this.loading = false;
@@ -1843,7 +1717,7 @@ export default {
           batchCreateOrder(this.OrderConfirmationDialogObj.availableList).then(res=>{
               this.loading = false;
               _this.$message.success('一键下单成功');
-             this.handleQueryInfoByCode(this.formData.code);
+            this.handleQueryInfoByCode(this.formData.code,'','', false);
           }).catch(err=>{
             this.loading = false;
             _this.$message.warning('一键下单失败');
@@ -1918,7 +1792,7 @@ export default {
             type: 'success',
             message: '删除成功!'
           });
-          this.handleQueryInfoByCode(this.formData.code);
+          this.handleQueryInfoByCode(this.formData.code,'','', false);
         })
       }).catch(() => {
         this.$message({
@@ -2082,7 +1956,7 @@ export default {
       });
       let ids = arrs.map(item => item.id);
       if(ids.length === 0)return;
-      await this.handleQueryInfoByCode(this.formData.code); // 刷新数据
+      await  this.handleQueryInfoByCode(this.formData.code,'','', false); // 刷新数据
       this.loading = true;
        batchUpdateGroupSkuInfo(ids).then(async (res)=>{
          // 删除状态1 和 2 的数据, 再加入 res.data
@@ -2112,66 +1986,6 @@ export default {
           })
         }, 1500)
          this.loading = false;
-        // 判断 this.formData.supplier1ProductList 的每项items 中(specId  和 offerId 只要其中一个不满足 就筛除当前分组)
-         //#NO_BUY 和#NO_URL 不能预览，正常分组里面如果有item的 specId 或offerId为空的不能预览
-        let arrListData = [...this.formData.supplier1ProductList];
-        for(let i = 0; i < arrListData.length; i++){
-          let isExit = false;
-          let objs = arrListData[i];
-          if(objs.items.length > 0){
-            objs.items.forEach(item=>{
-              if(!item.specId || !item.offerId){
-                isExit = true;
-              }
-            })
-          }
-          if(objs.groupNumber === '#NO_URL' || objs.groupNumber === '#NO_BUY'){
-            isExit = true;
-          }
-          if(isExit){
-            arrListData[i].isDel = true;
-          }
-        }
-         arrListData = arrListData.filter(item => !item.isDel);
-         if(arrListData.length === 0){
-           return
-         }
-        arrListData.forEach((obj, index)=>{
-          obj.account = this.formData.account1688; // 1688账号
-          obj.productInfos = obj.items; // 产品信息
-          obj.addr = JSON.parse(JSON.stringify(this.formData.addr)); // 收货地址
-          let pjStr = this.handleResetAddress(obj);
-          obj.addr.address = this.formData.addr.address + (obj.pjStr?obj.pjStr: pjStr);
-        })
-        // 循环 arrListData 调用, 只要有一项失败, 后续操作都停止
-        for(let j = 0; j < arrListData.length; j++){
-          let obj3 = arrListData[j];
-          let index33 = this.formData.supplier1ProductList.findIndex(item7 => item7.id === obj3.id);
-          try {
-            this.$set(this.formData.supplier1ProductList[index33], 'loadingFlg', true);
-            const res33 = await previewOrder(obj3);
-            if (res33.data && res33.data.length > 0) {
-              res33.data.forEach(item => {
-                item.flowType = item.flow;
-                this.formData.supplier1ProductList.forEach((e, index) => {
-                  if (e.id === item.id) {
-                    item.status = item.status + '';
-                    Object.assign(this.formData.supplier1ProductList[index], item);
-                  }
-                });
-              });
-            }
-            this.getPlaceOrderInfo();
-            this.$set(this.formData.supplier1ProductList[index33], 'loadingFlg', false);
-          } catch (err) {
-            this.$set(this.formData.supplier1ProductList[index33], 'loadingFlg', false);
-            // 遇到错误立即停止，只提示一次
-            this.$message.warning(`组号: ${obj3.groupNumber}: ${obj3.companyName}, 预览失败，已终止后续请求`);
-            return false;
-          }
-        }
-
-
       }).catch(err=>{
         this.loading = false;
       })
