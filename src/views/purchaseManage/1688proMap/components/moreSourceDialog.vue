@@ -32,13 +32,15 @@
       :data="moreSourceTableData"
       style="width: 100%"
       v-loading="loading"
-      max-height="60vh"
+      height="500"
       border
       :header-cell-style="setTableHeadStyle"
       class="tableClass">
-      <el-table-column prop="url1688" label="1688链接" align="center" width="90">
+      <el-table-column prop="url1688" label="采购链接" align="center" width="90">
             <template slot-scope="scope">
-                <el-button type="text" size="small" @click="to1688Link(scope.row.url1688)">链接</el-button>
+                <el-button type="text" size="small" @click="to1688Link(scope.row.url1688)">
+                  {{ scope.row.is1688Url ? '1688链接' : '非1688链接' }}
+                </el-button>
             </template>
         </el-table-column>
         <el-table-column prop="supplierName" label="供应商" align="center" width="120" show-overflow-tooltip />
@@ -80,8 +82,6 @@
             </template>
         </el-table-column>
 
-
-
         <el-table-column prop="productInfo1688" label="1688商品信息" align="center" width="160">
             <template slot-scope="scope">
                 <el-tooltip :content="scope.row.productInfo1688" placement="top">
@@ -99,6 +99,7 @@
                   >
                   <el-select
                       v-model="scope.row.bindProductAttribute1688"
+                      :disabled="!scope.row.is1688Url"
                       clearable
                       size="mini"
                       placeholder="请选择属性"
@@ -145,7 +146,7 @@
                 <el-button   type="warning" round plain size="mini" style="width: 100px;" v-hasPermi="['purchase:promap:defaultSet']" @click="defaultHandle(scope.row)" >
                   {{scope.row.isDefault ? '已默认' : '默认'}}
                 </el-button>
-                <el-button  type="primary" round plain size="mini" style="width: 100px;" v-hasPermi="['purchase:promap:match']" @click="matchHandleZ(scope.row)">配对</el-button>
+                <el-button  v-show="scope.row.is1688Url"  type="primary" round plain size="mini" style="width: 100px;" v-hasPermi="['purchase:promap:match']" @click="matchHandleZ(scope.row)">配对</el-button>
                 <el-button  type="danger" round plain size="mini" style="width: 100px;" v-hasPermi="['purchase:promap:moreSourceDelete']"  @click="deleteHandle(scope.row)">删除</el-button>
               </div>
 
