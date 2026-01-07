@@ -432,8 +432,9 @@
     <!-- 底部统计和操作区域 -->
     <div class="footer-summary" v-if="formData.supplier1ProductList && formData.supplier1ProductList.length > 0">
       <div class="summary-info">
-        <span>种类：{{ formData. totalZl}}</span>
-        <span class="ml-20">数量：{{ formData.totalNumber }}</span>
+<!--        <span>种类：{{ formData. totalZl}}</span>-->
+<!--        <span class="ml-20">数量：{{ formData.totalNumber }}</span>-->
+        <span>下单数：{{ formData.totalZl}}</span>
       </div>
       <div class="footer-actions">
         <el-button type="primary" :disabled="isExit" size="small" @click="submitOrder">1688一键下单</el-button>
@@ -624,6 +625,7 @@ export default {
         remarkPurchase: '',
         totalZl: 0,
         totalNumber: 0,
+        totalOrderNum: 0, // 统计状态为2的个数
         // 供应商留言和备注
         supplier2Message: '',
         supplier2Remark: '',
@@ -784,8 +786,8 @@ export default {
         }
 
         // 每次点击 查询获取 都需要备份
+        this.statusTabsObj.activeStatus = '0';
         if(isEvenByTouch){
-          this.statusTabsObj.activeStatus = '0';
           this.supplier1ProductListBase = res.data;
         }
 
@@ -1072,11 +1074,11 @@ export default {
         purchaseQty: val
       }).then(res=> {
         this.loading = false;
-        // this.handleQueryInfoByCode(this.formData.code)
+        this.handleQueryInfoByCode(this.formData.code, true)
         // 调用单一更新分组
-        if(parentItem){
-          this.refrashTableRows(item, parentItem)
-        }
+        // if(parentItem){
+        //   this.refrashTableRows(item, parentItem)
+        // }
 
       }).catch(err=>{
         this.loading = false;
@@ -1257,7 +1259,7 @@ export default {
       parentItem.loadingFlg = true;
      await updateGroupSkuInfo(params).then(res=>{
        parentItem.loadingFlg = false;
-       this.handleQueryInfoByCode(this.formData.code,'','',false);
+       this.handleQueryInfoByCode(this.formData.code,true,'',false);
       })
     },
 
@@ -1432,7 +1434,7 @@ export default {
      */
     handleBatchAddProductConfirm(skuList) {
      this.batchAddProductDialogVisible = false;
-     this.handleQueryInfoByCode(this.formData.code);
+     this.handleQueryInfoByCode(this.formData.code, true);
     },
 
     /**
@@ -1473,6 +1475,8 @@ export default {
           this.formData.totalZl = totalObj.skuTypeCount;
           this.formData.totalNumber = totalObj.totalCount;
         }
+        let order2Number = this.formData.supplier1ProductList.filter(e=>{return e.status === '2'})
+        this.formData.totalZl = order2Number.length || 0;
       })
     },
     /**
@@ -1552,7 +1556,7 @@ export default {
         // 刷新订单列表
         this.currentCancelOrder = '';
         this.cancelOrderDialogVisible = false;
-        this.handleQueryInfoByCode(this.formData.code,'','', false);
+        this.handleQueryInfoByCode(this.formData.code,true,'', false);
 
       }).catch(err=>{
         this.cancelOrderDialogVisible = false;
@@ -1588,7 +1592,7 @@ export default {
           this.OrderConfirmationDialogObj.modalInfoObj = {};
           this.$message.success('下单成功');
           this.handleCheckSurplusByItem(parentItem);
-          this.handleQueryInfoByCode(this.formData.code,'','', false);
+          this.handleQueryInfoByCode(this.formData.code,true,'', false);
 
         }).catch(err=>{
           this.loading = false;
@@ -1615,7 +1619,7 @@ export default {
           batchCreateOrder(this.OrderConfirmationDialogObj.availableList).then(res=>{
               this.loading = false;
               _this.$message.success('一键下单成功');
-            this.handleQueryInfoByCode(this.formData.code,'','', false);
+            this.handleQueryInfoByCode(this.formData.code,true,'', false);
           }).catch(err=>{
             this.loading = false;
             _this.$message.warning('一键下单失败');
@@ -1673,7 +1677,7 @@ export default {
             type: 'success',
             message: '删除成功!'
           });
-          this.handleQueryInfoByCode(this.formData.code,'','', false);
+          this.handleQueryInfoByCode(this.formData.code,true,'', false);
         })
       }).catch(() => {
         this.$message({
@@ -1847,7 +1851,7 @@ export default {
       });
       let ids = arrs.map(item => item.id);
       if(ids.length === 0)return;
-      await  this.handleQueryInfoByCode(this.formData.code,'','', false); // 刷新数据
+      await  this.handleQueryInfoByCode(this.formData.code,true,'', false); // 刷新数据
       this.loading = true;
        batchUpdateGroupSkuInfo(ids).then(async (res)=>{
          // 删除状态1 和 2 的数据, 再加入 res.data
@@ -1931,7 +1935,7 @@ export default {
       }
       if(!isUnStop){
         setCusByCodeId({code: this.formData.code,cusId: this.formData.cusId}).then(res=>{
-          this.handleQueryInfoByCode(this.formData.code);
+          this.handleQueryInfoByCode(this.formData.code, true);
         })
       }
 
