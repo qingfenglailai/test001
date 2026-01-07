@@ -765,6 +765,9 @@ export default {
           }
           if(firstItem.addr){
             this.formData.addr = firstItem.addr;
+            if(!this.formData.addr.mobilePhone){
+              this.formData.addr.mobilePhone = firstItem.addr.mobile;
+            }
           }
         }
 
