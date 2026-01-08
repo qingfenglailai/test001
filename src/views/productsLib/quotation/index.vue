@@ -19,7 +19,7 @@
           allow-create
 
           size="small"
-          @change="handleQuery"
+
         >
           <el-option
             v-for="item in merchantOptions"
@@ -66,7 +66,7 @@
           placeholder="请选择"
           clearable
           size="small"
-          @change="handleQuery"
+
         >
           <el-option
             v-for="item in shippingChangeOptions"
@@ -85,7 +85,7 @@
           multiple
           filterable
           size="small"
-          @change="handleQuery"
+
         >
           <el-option
             v-for="item in quoteOptions"
@@ -102,7 +102,7 @@
           placeholder="请选择"
           clearable
           size="small"
-          @change="handleQuery"
+
         >
           <el-option
             v-for="item in locationTypeOptions"
@@ -138,8 +138,7 @@
           multiple
           filterable
           size="small"
-          @change="handleQuery"
-          @keyup.enter.native="handleKeyEnter"
+
         >
           <el-option
             v-for="item in contryOptions"
@@ -166,7 +165,7 @@
           collapse-tags
           filterable
           size="small"
-          @change="handleQuery"
+
         >
           <el-option
             v-for="item in productTypeOptions"
@@ -185,7 +184,7 @@
           multiple
           filterable
           size="small"
-          @change="handleQuery"
+
         >
           <el-option
             v-for="item in productAttrOptions"
@@ -206,9 +205,7 @@
           filterable
           :filter-method="handleFilterByshippingMethods"
           size="small"
-
-          @change="handleQuery"
-          @clear="handleClear"
+          @visible-change="handleOpClose"
         >
           <div class="width100 contryallbox">
             <el-checkbox v-model="isAllCountry" @change="handleChekAllCountry"
@@ -493,7 +490,6 @@
             :key="columns[4].key" v-if="columns[4].visible"
           >
             <template slot-scope="scope">
-              <!-- <div style="display: flex; align-items: center;justify-content: center;"> -->
                 <el-image
                   style="width: 60px; height: 60px;"
                   :src="scope.row.mainImgUrl"
@@ -516,6 +512,135 @@
 
             </template>
           </el-table-column>
+
+          <el-table-column
+            label="重量/最终(kg)"
+            align="center"
+            prop="weight"
+            width="140"
+            show-overflow-tooltip
+            :key="columns[12].key" v-if="columns[12].visible"
+          >
+            <template slot-scope="scope">
+              <p>{{ scope.row.weight }}</p>
+              <!--              <editableCell-->
+              <!--                :inputValue="scope.row.weight"-->
+              <!--                @hdBlur="handleTbRowsBlur($event, scope.row, 'weight')"-->
+              <!--              ></editableCell>-->
+              <p class="width100">{{ scope.row.weightFinal }}</p>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="产品费"
+            align="center"
+            prop="productFee"
+            width="110"
+            :key="columns[14].key" v-if="columns[14].visible"
+          >
+            <template slot-scope="scope">
+              <editableCell
+                :inputValue="scope.row.productFee"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'productFee')"
+              ></editableCell>
+              <!-- <p>
+                {{ scope.row.productPrice }} * (1 +
+                {{ scope.row.productFeeProfitRate }} % ) /
+                {{ scope.row.shippingFeeExchangeRate }}
+              </p>
+              <editableCell
+                :inputValue="scope.row.productFeeProfitRate"
+                @hdBlur="
+                  handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')
+                "
+              ></editableCell> -->
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="发货渠道"
+            align="center"
+            width="160"
+            prop="shippingChannel"
+            show-overflow-tooltip
+            :key="columns[21].key" v-if="columns[21].visible"
+          >
+            <template slot-scope="scope">
+              <span>{{ scope.row.shippingChannel }}</span>
+              <span>( {{ scope.row.shippingTimeliness }} )</span>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="运费"
+            align="center"
+            prop="shippingFee"
+            width="220"
+            :key="columns[23].key" v-if="columns[23].visible"
+          >
+            <template slot-scope="scope">
+              <!-- <p>{{ scope.row.shippingFee }}</p> -->
+              <editableCell
+                :size="'mini'"
+                :inputValue="scope.row.shippingFee"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'shippingFee')"
+              ></editableCell>
+              <p style="line-height: 0.9;font-size: 12px;color: #999;">
+                {{ scope.row.shippingFeeOriginal }} * (1 +
+                {{ scope.row.shippingFeeProfitRate }} % ) /
+                {{ scope.row.shippingFeeExchangeRate }}
+              </p>
+              <!-- <p>{{ scope.row.shippingFeeProfitRate }} %</p> -->
+              <editableCell
+                :size="'mini'"
+                :inputValue="scope.row.shippingFeeProfitRate"
+                @hdBlur="
+                  handleTbRowsBlur($event, scope.row, 'shippingFeeProfitRate')
+                "
+              ></editableCell>
+              <p></p>
+            </template>
+          </el-table-column>
+          <el-table-column label="运费变化"
+                           align="center"
+                           width="180"
+                           show-overflow-tooltip
+                           :key="columns[31].key" v-if="columns[31].visible">
+            <template slot="header" slot-scope="scope">
+              <span>运费变化</span>
+              <el-tooltip placement="top">
+                <div  slot="content">
+                  运费变化率( % ) = ( 本期运费 - 上期运费 ) ÷ 上期运费 × 100%
+                </div>
+                <i
+                  class="el-icon-question"
+                  style="cursor: pointer; color: #909399; margin-left: 5px"
+                ></i>
+              </el-tooltip>
+            </template>
+            <template slot-scope="scope">
+              <div class="fee-change">
+                <span :class="getChangeClass(scope.row.shipFeeChangeRate)">
+                {{ getChangeText(scope.row.shipFeeChangeRate) }}
+                </span> <br/>
+                <span>{{ scope.row.shipFeeChangeAt }}</span>
+              </div>
+
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="运费模板"
+            align="center"
+            width="160"
+            prop="shipTplName"
+            show-overflow-tooltip
+            :key="columns[22].key" v-if="columns[22].visible"
+            :tooltip-options="{
+              placement: 'top',
+            }"
+          >
+            <template slot-scope="scope">
+              <span class="ship-template-text">{{ scope.row.shipTplName }}</span>
+            </template>
+          </el-table-column>
+
           <el-table-column
             label="平台SKU"
             align="center"
@@ -616,23 +741,8 @@
               <p>{{ scope.row.volumeFinal }}</p>
             </template>
           </el-table-column>
-          <el-table-column
-            label="重量/最终(kg)"
-            align="center"
-            prop="weight"
-            width="140"
-            show-overflow-tooltip
-            :key="columns[12].key" v-if="columns[12].visible"
-          >
-            <template slot-scope="scope">
-               <p>{{ scope.row.weight }}</p>
-<!--              <editableCell-->
-<!--                :inputValue="scope.row.weight"-->
-<!--                @hdBlur="handleTbRowsBlur($event, scope.row, 'weight')"-->
-<!--              ></editableCell>-->
-              <p class="width100">{{ scope.row.weightFinal }}</p>
-            </template>
-          </el-table-column>
+
+
 
           <el-table-column
             label="定制费"
@@ -648,31 +758,7 @@
               ></editableCell>
             </template>
           </el-table-column>
-          <el-table-column
-            label="产品费"
-            align="center"
-            prop="productFee"
-            width="110"
-            :key="columns[14].key" v-if="columns[14].visible"
-          >
-            <template slot-scope="scope">
-              <editableCell
-                :inputValue="scope.row.productFee"
-                @hdBlur="handleTbRowsBlur($event, scope.row, 'productFee')"
-              ></editableCell>
-              <!-- <p>
-                {{ scope.row.productPrice }} * (1 +
-                {{ scope.row.productFeeProfitRate }} % ) /
-                {{ scope.row.shippingFeeExchangeRate }}
-              </p>
-              <editableCell
-                :inputValue="scope.row.productFeeProfitRate"
-                @hdBlur="
-                  handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')
-                "
-              ></editableCell> -->
-            </template>
-          </el-table-column>
+
           <el-table-column
             label="操作费"
             align="center"
@@ -749,19 +835,7 @@
               ></editableCell> -->
             </template>
           </el-table-column>
-          <el-table-column
-            label="发货渠道"
-            align="center"
-            width="160"
-            prop="shippingChannel"
-            show-overflow-tooltip
-            :key="columns[21].key" v-if="columns[21].visible"
-          >
-            <template slot-scope="scope">
-              <span>{{ scope.row.shippingChannel }}</span>
-              <span>( {{ scope.row.shippingTimeliness }} )</span>
-            </template>
-          </el-table-column>
+
           <!-- <el-table-column
             label="运费模板"
             align="center"
@@ -770,78 +844,9 @@
             show-overflow-tooltip
           >
           </el-table-column> -->
-          <el-table-column
-            label="运费模板"
-            align="center"
-            width="160"
-            prop="shipTplName"
-            show-overflow-tooltip
-            :key="columns[22].key" v-if="columns[22].visible"
-            :tooltip-options="{
-              placement: 'top',
-            }"
-          >
-            <template slot-scope="scope">
-              <span class="ship-template-text">{{ scope.row.shipTplName }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column
-            label="运费"
-            align="center"
-            prop="shippingFee"
-            width="220"
-            :key="columns[23].key" v-if="columns[23].visible"
-          >
-            <template slot-scope="scope">
-              <!-- <p>{{ scope.row.shippingFee }}</p> -->
-              <editableCell
-                :size="'mini'"
-                :inputValue="scope.row.shippingFee"
-                @hdBlur="handleTbRowsBlur($event, scope.row, 'shippingFee')"
-              ></editableCell>
-              <p style="line-height: 0.9;font-size: 12px;color: #999;">
-                {{ scope.row.shippingFeeOriginal }} * (1 +
-                {{ scope.row.shippingFeeProfitRate }} % ) /
-                {{ scope.row.shippingFeeExchangeRate }}
-              </p>
-              <!-- <p>{{ scope.row.shippingFeeProfitRate }} %</p> -->
-              <editableCell
-                :size="'mini'"
-                :inputValue="scope.row.shippingFeeProfitRate"
-                @hdBlur="
-                  handleTbRowsBlur($event, scope.row, 'shippingFeeProfitRate')
-                "
-              ></editableCell>
-              <p></p>
-            </template>
-          </el-table-column>
-          <el-table-column label="运费变化"
-            align="center"
-            width="180"
-            show-overflow-tooltip
-            :key="columns[31].key" v-if="columns[31].visible">
-            <template slot="header" slot-scope="scope">
-              <span>运费变化</span>
-              <el-tooltip placement="top">
-                <div  slot="content">
-                  运费变化率( % ) = ( 本期运费 - 上期运费 ) ÷ 上期运费 × 100%
-                </div>
-                <i
-                    class="el-icon-question"
-                    style="cursor: pointer; color: #909399; margin-left: 5px"
-                  ></i>
-              </el-tooltip>
-            </template>
-            <template slot-scope="scope">
-              <div class="fee-change">
-                <span :class="getChangeClass(scope.row.shipFeeChangeRate)">
-                {{ getChangeText(scope.row.shipFeeChangeRate) }}
-                </span> <br/>
-                <span>{{ scope.row.shipFeeChangeAt }}</span>
-              </div>
 
-            </template>
-          </el-table-column>
+
+
           <el-table-column
             label="总费用"
             align="center"
@@ -1091,6 +1096,7 @@ import { getCustomerList } from "@/api/system/customer";
 import { listCountry } from "@/api/product/country"; //国家
 import { listUser } from "@/api/system/user";
 import { listShippingMethodApi } from "@/api/pub/pubApi"; // 发货渠道
+import {listAllDefaultChannel} from "@/api/business/shippingMethod"
 import {
   quotationPage,
   quotationPurchaseNoteById,
@@ -1121,11 +1127,6 @@ import {
 } from "@/api/productLib/testindex";
 import modelPDFFile
   from "@/views/billManage/fixedPrice/components/modelPDFFile.vue";
-import {
-  getDictLabel
-} from "../../../utils/rice";
-import { size } from "lodash";
-import { larger } from "mathjs";
 
 export default {
   name: "Quotation",
@@ -1413,7 +1414,6 @@ export default {
     this.handleQuery();
   },
   methods: {
-    getDictLabel,
     handleKeyEnter(event){
       const resultString = event.target.value;
       // 按空格进行分割 并筛除空字符
@@ -2013,12 +2013,17 @@ export default {
                     const newDataBycus = [];
                     dataListByCus.forEach(item => {
                       const obj = {};
+                      if(item.size){
+                        if(item.size === '0*0*0' || item.size=== '0.0*0.0*0.0'){
+                          item.size = '';
+                        }
+                      }
                       // 数量通过productInfo 的内容进行截取，取*后面的内容；当出现多个拼接如+ 或者；时不处理
                       obj.number = item.styleCode || ''; // sku信息
                       obj.product_name = item.productNameEn || item.styleCode; // 图片
                       obj.product_picture = item.productUrlPlate || ''; // 图片
                       obj.product_price = item.productFee || ''; // 产品费
-                      obj.size = item.size || ''; // 产品尺寸
+                      obj.size = (item.multiAttr?item.multiAttr + (item.size?'\n':''):'') + item.size || ''; // 产品尺寸
                       obj.quantity = item.quantity || ''; // 产品数量
                       obj.shipping_country = item.countryCode || ''; // 国家
                       obj.shipping_channel = item.shippingChannel || ''; // 渠道
@@ -2406,7 +2411,7 @@ export default {
     },
     // 获取发货渠道列表
     getShipMethodOptions() {
-      listShippingMethodApi().then(res => {
+      listAllDefaultChannel().then(res => {
         this.shipMethodOptions = res.data;
         this.isAllCountryData = res.data;
       });
@@ -3190,6 +3195,15 @@ export default {
       this.queryParams.productUrl1688 = info;
       this.handleQuery();
     },
+    /**
+     * 发货方式change展开收缩
+     * **/
+    handleOpClose(flg){
+      if(flg && (!this.queryParams.shippingChannel || (Array.isArray(this.queryParams.shippingChannel) && this.queryParams.shippingChannel.length == 0))){
+        this.isAllCountryData = this.shipMethodOptions;
+      }
+    },
+
     // 获取location字典
     getDictData() {
       this.getDicts("location_type").then(res => {
@@ -3280,7 +3294,7 @@ export default {
       }
      let params = {
         ids: this.multipleSelection.map(item => item.id),
-       quotationAddCountries: quoteData
+       quotationAddCountries: quoteData.quotes || []
      }
       quotationAddCountry(params).then(res=>{
         this.$message.success('多国家报价保存成功');

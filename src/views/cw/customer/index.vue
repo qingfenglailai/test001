@@ -242,14 +242,14 @@
         min-width="260"
       >
         <template slot-scope="scope">
-          <!-- <el-button
+          <el-button
             class="confirmBtn"
             size="mini"
             type="text"
             @click="viewContactInfo(scope.row)"
             v-hasPermi="['customer:list:lookCustomerInfo']"
             >查看联系方式
-          </el-button> -->
+          </el-button>
           <el-button
             class="confirmBtn"
             size="mini"
@@ -1208,7 +1208,7 @@
             label="币种"
             align="center"
             prop="currency"
-            width="150"
+            width="120"
           >
             <template slot-scope="scope">
               <el-select
@@ -1296,10 +1296,20 @@
             label="账单主账户"
             align="center"
             prop="masterAccount"
-            width="180"
+            width="120"
           >
             <template slot-scope="scope">
               <el-checkbox v-model="scope.row.masterAccount" @change="handleChangeIsMain($event, scope.row)"></el-checkbox>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="无效店铺"
+            align="center"
+            prop="performanceDisable"
+            width="120"
+          >
+            <template slot-scope="scope">
+              <el-checkbox v-model="scope.row.performanceDisable" @change="handleInvalidStore($event, scope.row)"></el-checkbox>
             </template>
           </el-table-column>
           <el-table-column
@@ -1374,7 +1384,8 @@ import {
   getBelong,
   getCodeNameByShopId,
   bindJuShop,
-  masterAccountSet
+  masterAccountSet,
+  performanceDisableSetApi,
 } from "@/api/cw/customer.js";
 import {
   exchangeRateList,
@@ -2207,7 +2218,6 @@ export default {
             this.$message.success('设置成功');
         })
       }
-
     },
     // 账单信用金限制处理
     // handleInputZdxyj(value){
@@ -2245,6 +2255,17 @@ export default {
     // 
     handleContactSave(){
       this.getList();
+    },
+    // 设置无效店铺
+    handleInvalidStore(e,row){
+      console.log(e,row,'看看');
+      const params = {
+        id: row.id,
+        performanceDisable: e
+      };
+      performanceDisableSetApi(params).then(res=>{
+        this.$message.success('设置无效店铺成功!');
+      });
     },
   }
 };

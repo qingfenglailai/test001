@@ -884,7 +884,13 @@ export default {
     },
     // 跳转到采购管理
     toPurchase1688Order(data) {
-      console.log(data, "等做完采购单管理再跳");
+      // console.log(data, "等做完采购单管理再跳");
+      this.$router.push({
+        path: '/purchaseNew/procurementManagement',
+        query: {
+          purchaseOrderNo: data,
+        }
+      });
     },
     // 查看物流信息
     showLogistics(data) {
