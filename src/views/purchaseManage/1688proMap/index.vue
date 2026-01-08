@@ -22,11 +22,11 @@
             slot="prepend"
             style="width: 130px"
           >
-            <el-option label="采购单号" value="1"></el-option>
-            <el-option label="系统款式编码" value="2"></el-option>
-            <el-option label="系统sku" value="3"></el-option>
-            <el-option label="系统商品名称" value="4"></el-option>
-            <el-option label="1688商品名称" value="5"></el-option>
+          <el-option label="系统SKU" value="3"></el-option>
+          <el-option label="系统款式编码" value="2"></el-option>
+          <el-option label="系统商品名称" value="4"></el-option>
+          <el-option label="1688商品名称" value="5"></el-option>
+          <el-option label="采购单号" value="1"></el-option>
           </el-select>
         </el-input>
       </el-form-item>
@@ -45,7 +45,7 @@
             style="width: 120px"
           >
             <el-option label="1688供应商" value="1"></el-option>
-            <el-option label="1688链接" value="2"></el-option>
+            <el-option label="采购链接" value="2"></el-option>
           </el-select>
         </el-input>
       </el-form-item>
@@ -59,7 +59,6 @@
           filterable
           size="small"
           style="width: 180px"
-          @change="handleQuery"
         >
           <el-option
             v-for="item in merchantOptions"
@@ -87,7 +86,6 @@
           clearable
           size="small"
           style="width: 180px"
-          @change="handleQuery"
         >
           <el-option
             v-for="item in mapStatusOptions"
@@ -97,14 +95,13 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="有无1688链接" label-width="101px" v-if="isSeniorFlg">
+      <el-form-item label="有无采购链接" label-width="101px" v-if="isSeniorFlg">
         <el-select
           v-model="queryParams.hasLink"
           placeholder="请选择"
           clearable
           size="small"
           style="width: 180px"
-          @change="handleQuery"
         >
           <el-option
             v-for="item in is1688LinkOptions"
@@ -121,7 +118,6 @@
           clearable
           size="small"
           style="width: 180px"
-          @change="handleQuery"
         >
           <el-option
             v-for="item in fyOptions"
@@ -254,7 +250,7 @@
         />
         <el-table-column
           prop="productSku"
-          label="系统sku"
+          label="系统SKU"
           align="center"
           width="110"
           show-overflow-tooltip
@@ -340,17 +336,28 @@
         </el-table-column>
         <el-table-column
           prop="url1688"
-          label="1688链接"
+          label="采购链接"
           align="center"
           width="100"
         >
+          <template slot="header">
+            <span>采购链接</span>
+            <el-tooltip 
+              content="仅支持1688链接商品映射，非1688链接仅支持跳转" 
+              placement="top"
+            >
+              <i class="el-icon-question" style="color: #909399; margin-left: 4px; cursor: pointer;"></i>
+            </el-tooltip>
+          </template>
           <template slot-scope="scope">
             <el-button
               v-show="scope.row.url1688"
               type="text"
               size="small"
               @click="to1688Detail(scope.row.url1688)"
-              >查看商品</el-button
+              >
+              {{ scope.row.is1688Url ? '1688商品' : '非1688商品' }}
+              </el-button
             >
           </template>
         </el-table-column>
@@ -408,6 +415,7 @@
               <div class="truncate-text">{{ scope.row.productInfo1688 }}</div>
             </el-tooltip>
             <el-button
+              v-show="scope.row.is1688Url"
               style="display: block; float: right"
               type="text"
               size="mini"
@@ -435,6 +443,7 @@
                 size="mini"
                 placeholder="请选择属性"
                 style="width: 100%"
+                :disabled="!scope.row.is1688Url"
                 @change="handleAttrChange(scope.row)"
               >
                 <el-option
@@ -481,9 +490,16 @@
           prop="internalRemark"
           label="内部备注"
           align="center"
-          width="150"
+          width="200"
           show-overflow-tooltip
-        />
+        >
+        <template slot-scope="scope">
+          <editableCell
+            :inputValue="scope.row.internalRemark"
+            @hdBlur="handleChBlur($event, scope.row)"
+          ></editableCell>
+        </template>
+        </el-table-column>
         <el-table-column
           prop="cusName"
           label="客户"
@@ -557,6 +573,7 @@ import Import1688Dialog from "../1688proMap/components/import1688Dialog.vue";
 import moreSourceDialog from "../1688proMap/components/moreSourceDialog.vue";
 import Match1688Dialog from "../1688proMap/components/match1688Dialog.vue";
 import PurchaseHistoryDialog from "../1688proMap/components/purchaseHistoryDialog.vue";
+import editableCell from "@/components/PageComponents/editableCell.vue";
 
 // 接口
 import { getCustomerList } from "@/api/system/customer";
@@ -568,6 +585,7 @@ import {
   bindproAttr1688Api,
   getMoreSourceApi,
   batchUnmatchApi,
+  updateBatchApi,
 } from "@/api/purchaseManage/1688proMap";
 
 export default {
@@ -578,7 +596,8 @@ export default {
     Import1688Dialog,
     moreSourceDialog,
     Match1688Dialog,
-    PurchaseHistoryDialog
+    PurchaseHistoryDialog,
+    editableCell,
   },
   data() {
     return {
@@ -589,7 +608,7 @@ export default {
         current: 1,
         size: 30,
         cusIdList: [],
-        query1Type: "1",
+        query1Type: "3",
         query1: "",
         query2Type: "1",
         query2: "",
@@ -639,8 +658,9 @@ export default {
       exportLoading: false, // 导出
       unpairedLoading: false, // 解除匹配
       is1688LinkOptions:[
-        {dictValue:'0',dictLabel:'无链接'},
-        {dictValue:'1',dictLabel:'有链接'},
+        {dictValue:'1',dictLabel:'1688链接'},
+        {dictValue:'2',dictLabel:'非1688链接'},
+        {dictValue:'3',dictLabel:'无采购链接'},
       ],
       isSeniorFlg: true, // 是否展开高级搜索
     };
@@ -676,7 +696,7 @@ export default {
     },
     resetQuery() {
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
-      this.queryParams.query1Type = "1";
+      this.queryParams.query1Type = "3";
       this.queryParams.query2Type = "1";
       this.handleQuery();
     },
@@ -775,7 +795,7 @@ export default {
         // .then(function () {
         exportProMapExportApi(exportParams)
           .then(res => {
-            that.exportFile(res, "1688链接.xlsx", "application/vnd.ms-excel");
+            that.exportFile(res, "采购链接.xlsx", "application/vnd.ms-excel");
           })
           .finally(() => {
             that.exportLoading = false;
@@ -879,6 +899,22 @@ export default {
     handleToggleSenior() {
       this.isSeniorFlg = !this.isSeniorFlg;
       this.calculateTableHeight();
+    },
+    // 内部备注双击可编辑
+    handleChBlur(info, rowItem) {
+      console.log(info, '行');
+      let params = {
+        productIdList: [rowItem.id],
+        internalRemark: info,
+      };
+      updateBatchApi(params)
+        .then(res => {
+          this.$message.success("备注更新成功");
+          this.getList();
+        })
+        .catch(err => {
+          this.$message.error(JSON.stringify(err));
+        });
     },
   }
 };

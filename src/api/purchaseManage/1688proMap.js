@@ -176,3 +176,11 @@ export function batchUnmatchApi(data) {
   });
 }
 
+// 列表更新
+export function updateBatchApi(data) {
+  return request({
+    url: "/admin/1688/updateBatch",
+    method: "post",
+    data
+  });
+}
