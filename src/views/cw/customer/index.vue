@@ -2282,8 +2282,8 @@ export default {
       let systypeBz = process.env.VUE_APP_BASE_API.split('/').pop();
       let strImportStr = process.env.VUE_APP_RETURN_URL;
       if(systypeBz !== 'api'){
-        // strImportStr = 'https://return.dropshipchinapro.com/#/'
-        strImportStr = 'http://192.168.171.126/#/'
+        strImportStr = 'https://return.dropshipchinapro.com/#/'
+        // strImportStr = 'http://192.168.171.126/#/'
       }
 
       const text  = `${strImportStr}termApplicationForm?cusCode=${row.cusCode}`;
