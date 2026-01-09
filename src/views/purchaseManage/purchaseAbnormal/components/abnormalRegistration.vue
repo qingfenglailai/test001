@@ -621,21 +621,40 @@ export default {
 
       // 验证：没有任何修改
       if (modifiedItems.length === 0) {
-        this.$message.warning('没有检测到任何修改，请至少修改一条商品的异常信息');
+        // this.$message.warning('没有检测到任何修改，请至少修改一条商品的异常信息');
+        this.$message.warning('请输入异常数量');
         return;
       }
 
-      // 验证：有修改但没填异常数量
-      const hasItemWithoutQty = modifiedItems.some(item => 
-        item.abnormalQty === undefined || item.abnormalQty === null || item.abnormalQty === ''
-      );
+      // 验证：有修改但没填异常数量 过滤出异常数量大于0的有效数据
+      // const hasItemWithoutQty = modifiedItems.some(item => {
+      //   const qty = item.abnormalQty;
+      //   return qty === undefined || qty === null || qty === '' || Number(qty) <= 0;
+      // });
 
-      if (hasItemWithoutQty) {
-        this.$message.warning('异常数量为必填项哦！');
+      // if (hasItemWithoutQty) {
+      //   this.$message.warning('请输入异常数量');
+      //   return;
+      // };
+      const validItems = modifiedItems.filter(item => {
+        const qty = item.abnormalQty;
+        return qty !== undefined && qty !== null && qty !== '' && Number(qty) > 0;
+      });
+
+      // 如果没有任何有效数据，提示用户
+      if (validItems.length === 0) {
+        this.$message.warning('请输入异常数量');
         return;
-      };
+      }
 
-      this.$confirm(`确认提交吗？`, {
+      // 如果过滤掉了一些数据，给用户提示
+      // const filteredCount = modifiedItems.length - validItems.length;
+      // let confirmMessage = '确认提交吗？';
+      // if (filteredCount > 0) {
+      //   confirmMessage = `检测到 ${filteredCount} 条数据异常数量无效（为0或未填写），将只提交 ${validItems.length} 条有效数据，确认提交吗？`;
+      // }
+
+      this.$confirm('确认提交吗？', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
@@ -645,7 +664,7 @@ export default {
         const params = {
           purchaseOrderNo: this.queryParams.purchaseOrderNo,
           cusCode: this.selectedCustomer,
-          items: modifiedItems.map(item => ({
+          items: validItems.map(item => ({
             sku: item.sku,
             styleCode: item.styleCode,
             productName: item.productName,
