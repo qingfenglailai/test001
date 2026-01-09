@@ -276,8 +276,9 @@
             class="confirmBtn"
             size="mini"
             type="text"
+            v-hasPermi="['customer:list:termLink']"
             @click="handleCopyTermLink(scope.row)"
-          >复制账期申请链接</el-button
+          >账期申请</el-button
           >
         </template>
       </el-table-column>
