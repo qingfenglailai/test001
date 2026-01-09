@@ -1469,7 +1469,9 @@
                   :disabled="
                     visibleType == 'review' ||
                     visibleType == 'canceled' ||
-                    visibleType == 'completed'
+                    visibleType == 'completed' ||
+                    !scope.row.refundQuantity || 
+                    Number(scope.row.refundQuantity) == 0
                   "
                   v-model="scope.row.needRefundFreight"
                 ></el-checkbox>
