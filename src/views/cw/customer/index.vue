@@ -272,6 +272,13 @@
             @click="choiseStore(scope.row)"
             >商铺列表</el-button
           >
+          <el-button
+            class="confirmBtn"
+            size="mini"
+            type="text"
+            @click="handleCopyTermLink(scope.row)"
+          >复制账期申请链接</el-button
+          >
         </template>
       </el-table-column>
     </el-table>
@@ -885,7 +892,7 @@
                     </div> -->
                   </el-collapse-item>
                 </el-collapse>
-                
+
               </div>
             </el-form-item>
           </el-col>
@@ -2252,7 +2259,7 @@ export default {
       };
       this.contactDialogData.show = true;
     },
-    // 
+    //
     handleContactSave(){
       this.getList();
     },
@@ -2267,6 +2274,32 @@ export default {
         this.$message.success('设置无效店铺成功!');
       });
     },
+    /**
+     * 复制账期申请链接
+     * **/
+    handleCopyTermLink(row){
+      // 获取当前API 末尾内容
+      let systypeBz = process.env.VUE_APP_BASE_API.split('/').pop();
+      let strImportStr = process.env.VUE_APP_RETURN_URL;
+      if(systypeBz !== 'api'){
+        // strImportStr = 'https://return.dropshipchinapro.com/#/'
+        strImportStr = 'http://192.168.171.126/#/'
+      }
+
+      const text  = `${strImportStr}termApplicationForm?cusCode=${row.cusCode}`;
+      // 1. 优先用现代API
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => {
+          this.$message ? this.$message.success('已复制！') : alert('已复制！');
+        }, () => {
+          this.fallbackCopyTextToClipboard(text);
+        });
+      } else {
+        // 2. 兼容老浏览器
+        this.fallbackCopyTextToClipboard(text);
+      }
+    },
+
   }
 };
 </script>
@@ -2390,7 +2423,7 @@ export default {
   display: inline-flex;
   align-items: center;
   margin-top: -12px;
-  
+
   .collapse-icon {
     margin-left: 5px; // 箭头图标距离文字5px
     font-size: 12px;
@@ -2402,7 +2435,7 @@ export default {
   margin-top: 15px;
   padding-top: 15px;
   text-align: left;
-  
+
   .collapse-close-btn {
     color: #409EFF;
     font-weight: 500;
@@ -2411,11 +2444,11 @@ export default {
     align-items: center;
     font-size: 14px;
     transition: all 0.3s;
-    
+
     &:hover {
       color: #66B1FF;
     }
-    
+
     i {
       margin-left: 5px;
       font-size: 12px;
