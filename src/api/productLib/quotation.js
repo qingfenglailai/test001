@@ -19,7 +19,8 @@ export function quotationPage(data) {
   return request({
     url: "/admin/quotation/page",
     method: "post",
-    data
+    data,
+    timeout: 5 * 60 * 1000
   });
 }
 //查询采购备注
@@ -291,5 +292,20 @@ export function quotationAddCountry(data) {
     method: "post",
     data
   })
+}
+
+/**
+ * 翻译1688图片地址
+ * @url: 图片地址
+ * @originalLanguage 原始语言
+ * @targetLanguage 目标语言
+ * **/
+
+export function imageTranslate(params) {
+  return request({
+    url: "/admin/quotation/image/translate",
+    method: "get",
+    params
+  });
 }
 

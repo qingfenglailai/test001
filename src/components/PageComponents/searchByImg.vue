@@ -41,7 +41,7 @@
 </template>
 <script>
 import { getToken } from "@/utils/auth";
-
+import {uploadImageToOss} from "@/api/ossAli";
 export default {
   name: "searchByImg",
   props: {
@@ -100,13 +100,17 @@ export default {
       this.$emit("clearImg", '');
     },
     async handleChange(file, fileList) {
+      this.fileList = [];
       let _this = this;
       const fileType = file.raw.type;
+      const fileBase64 = await _this.fileToBase64(file.raw);
+      const fileURL = await uploadImageToOss(fileBase64);
       this.priviewImgInfo.url = URL.createObjectURL(file.raw);
       _this.$emit("imgSrcHandle", {
         file: file,
-        fileBase64: await _this.fileToBase64(file.raw),
+        fileBase64: fileBase64,
         fileType: fileType,
+        fileUrl: fileURL,
         fileBuffer: await file.raw.arrayBuffer(),
       });
       return;
