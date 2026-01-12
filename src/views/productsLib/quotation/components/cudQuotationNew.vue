@@ -880,8 +880,9 @@
                       multiple
                       size="mini"
                       :filter-method="countryDataFilter"
-                      @change="handleCallByCountry2"
+                      @visible-change="handleCallByCountry2($event, formData.countryCode)"
                       @keyup.enter.native="handleKeyEnter"
+                      @remove-tag="handleRemoveCountryCode"
                       :disabled="isDisabled"
                       class="width100"
                     >
@@ -1493,13 +1494,13 @@ export default {
       immediate: true
     },
 // 深度监听表单数据变化
-    'formData.countryCode': {
-      handler(newVal, oldVal) {
-        if (newVal === oldVal) return;
-        this.oldCountryCode = oldVal;
-      },
-      deep: true,
-    },
+//     'formData.countryCode': {
+//       handler(newVal, oldVal) {
+//         if (newVal === oldVal) return;
+//         this.oldCountryCode = oldVal;
+//       },
+//       deep: true,
+//     },
   },
   computed: {
     isDisabled() {
@@ -2445,7 +2446,11 @@ export default {
     },
     // 表单国家change新的
     // 只针对差异国家的行进行修改
-    async handleCallByCountry2(val) {
+    async handleCallByCountry2(flg, val) {
+      if(flg){
+        this.oldCountryCode = this.formData.countryCode;
+        return
+      }
       let _this = this;
       if(val.length === 0){
         this.formData.bjyf = [];
@@ -2540,6 +2545,23 @@ export default {
 
         })
       }
+    },
+    /**
+     * 国家编码移除
+     * **/
+    handleRemoveCountryCode(val){
+      // 从this.formData.bjyf中删除对应的countryCode , 或者是包含关系
+      // this.costListByCountryWeight也要同步删除
+      let _this = this;
+      const list = [val];
+      list.forEach(item=>{
+        _this.formData.bjyf = _this.formData.bjyf.filter(e =>{
+          return e.countryCode !== item && e.countryCode.indexOf(item) === -1
+        });
+        if(_this.costListByCountryWeight){
+          delete _this.costListByCountryWeight[item];
+        }
+      })
     },
 
     setHeadCellStyle() {
