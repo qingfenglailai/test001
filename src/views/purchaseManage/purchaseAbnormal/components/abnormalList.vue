@@ -79,7 +79,7 @@
             @change="handleQuery"
           >
             <el-option
-              v-for="item in cwListOption"
+              v-for="item in creatorOption"
               :key="item.userId"
               :label="item.nickName"
               :value="item.userId"
@@ -575,6 +575,7 @@
           merchantOptions: [], // 客户列表
           purchaseOptions: [], // 采购员列表
           cwListOption: [], // 财务option
+          creatorOption:[], // 创建人
           selectTimeTypes: [
             { label: '采购时间', command: '1' },
             { label: '异常时间', command: '2' },
@@ -635,6 +636,7 @@
           this.getMerchantList(),
           this.getPurchaseList(),
           this.getUserList(),
+          this.getCreatorList(),
           this.getDictData(),
           this.handleQuery()
         ]);
@@ -703,8 +705,15 @@
             this.purchaseOptions = res.data;
           });
         },
+
+        // 创建人
+        getCreatorList() {
+          listUser({}).then(res => {
+            this.creatorOption = res.rows || [];
+          });
+        },
     
-        // 获取财务人/（创建人）员列表
+        // 获取财务人员列表
         getUserList() { 
           const params = {
             manType: '4' // 采购员
