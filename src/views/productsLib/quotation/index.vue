@@ -3186,7 +3186,28 @@ export default {
     },
     // 1688input   imag
     getImgBySearch(info) {
-      this.queryParams.image = info.fileBase64;
+      this.queryParams.image = info.fileUrl;
+      // this.queryParams表单项全部 通过 new FormData 转换
+      // this.queryParams.current = 1;
+      // const params = { ...this.queryParams };
+      // for (const key in params) {
+      //   if (params[key] === "") {
+      //     delete params[key];
+      //   }
+      // }
+      // const paramesForm = new FormData();
+      // Object.keys(params).forEach(key => {
+      //   paramesForm.append(key, this.queryParams[key]);
+      // })
+      // paramesForm.append('image', info.file);
+      // this.loading = true;
+      // quotationPage(params).then(res => {
+      //   this.loading = false;
+      //   this.quotationList = res.data.records;
+      //   this.total = parseInt(res.data.total);
+      //   this.pictureMergingCells();
+      // });
+
     },
     clearImgHandle(info) {
       this.queryParams.image = info;
