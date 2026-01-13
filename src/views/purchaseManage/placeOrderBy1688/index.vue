@@ -768,7 +768,8 @@ export default {
           if(firstItem.addr){
             this.formData.addr = firstItem.addr;
             if(!this.formData.addr.mobilePhone){
-              this.formData.addr.mobilePhone = firstItem.addr.mobile;
+              // this.formData.addr.mobilePhone = firstItem.addr.mobile;
+              this.$set(this.formData.addr, 'mobilePhone', firstItem.addr.mobile)
             }
             if(firstItem.addr.addressBase){
               this.formData.addr.address = firstItem.addr.addressBase;
@@ -978,11 +979,80 @@ export default {
         prantItems.addr.address = this.formData.addr.address + pjStr;
         arrsList.push(prantItems)
       }
+      if(arrsList.length === 0){
+        this.$message.warning('暂无可预览订单');
+        arr = [];
+        return arr
+      }
       this.loading = true;
-      await batchPreviewOrder(arrsList).then(res=>{
+
+      await batchPreviewOrder(arrsList).then(async res=>{
+        // this.loading = false;
+        const result3 = await syncPurchaseOrder({purchaseCode: this.formData.code});
         this.loading = false;
+        result3.data.forEach(item=>{
+          item.loadingFlg = false;
+          item.status = item.status + '';
+          item.account = this.formData.account1688;
+          // 只有状态为1 /2 时 再把下面的内容统一使用表单项
+          if(['1','2'].includes(item.status)){
+            item.useCoupon = item.useCoupon?item.useCoupon:this.formData.useCoupon; //统一是否用红包
+            item.flowType = item.flowType?item.flowType:this.formData.flowType; //统一使用最优下单渠道
+          }
+          if(['3','4'].includes(item.status)){
+            item.flowType = item.flow;
+          }
+          item.isToggleHeight = true;
+          if(item.groupNumber === '#NO_URL'){
+            item.companyName = '以下商品需与1688商品进行配对，否则无法下单';
+          }
+          if(item.groupNumber === '#NO_BUY'){
+            item.companyName = '以下商品使用余货仓库存，无需1688下单';
+          }
+        })
+        // 设置头部的地址勾选和地址填充
+        if(result3.data.length > 0){
+          let firstItem = JSON.parse(JSON.stringify(result3.data[0]));
+          if(firstItem.selectedConcat && firstItem.selectedConcat.length > 0){
+            this.formData.autoFillAddress = firstItem.selectedConcat[0];
+            this.formData.useDefaultAddress = firstItem.selectedConcat[1];
+            this.formData.useCompanyAddress = firstItem.selectedConcat[2];
+          }
+          if(firstItem.addr){
+            this.formData.addr = firstItem.addr;
+            if(!this.formData.addr.mobilePhone){
+              this.$set(this.formData.addr, 'mobilePhone', firstItem.addr.mobile)
+            }
+            if(firstItem.addr.addressBase){
+              this.formData.addr.address = firstItem.addr.addressBase;
+            }
+          }
+        }
+        this.formData.supplier1ProductList = result3.data;
+        for(let qe = 0; qe < arr.length; qe++){
+          let obj1 = arr[qe];
+          for(let qe2 = 0; qe2 < result3.data.length; qe2++){
+            let obj2 = result3.data[qe2];
+            if(obj1.id === obj2.id){
+              arr[qe] = obj2;
+            }
+          }
+        }
+
         if(res.data.length === 0){
-          this.handleQueryInfoByCode(this.formData.code,'','', false);
+          // this.handleQueryInfoByCode(this.formData.code,'','', false);
+          // 按单号查询给arr数据补充flow
+          // const result3 = await syncPurchaseOrder({purchaseCode: this.formData.code})
+          // for(let qe = 0; qe < arr.length; qe++){
+          //   let obj1 = arr[qe];
+          //   for(let qe2 = 0; qe2 < result3.data.length; qe2++){
+          //     let obj2 = result3.data[qe2];
+          //     if(obj1.id === obj2.id){
+          //       arr[qe].flow = obj2.flow;
+          //     }
+          //   }
+          // }
+
         }else{
          for(let i = 0; i < res.data.length; i++){
            let ob1 = res.data[i];
@@ -995,6 +1065,7 @@ export default {
            }
          }
         }
+
       }).catch(err=>{
         arr = null;
         this.loading = false;
