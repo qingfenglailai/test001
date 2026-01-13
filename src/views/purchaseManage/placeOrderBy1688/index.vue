@@ -1166,16 +1166,17 @@ export default {
         return
       }
       item[keys] = val;
-      // this.$set(item, 'loadingFlg', true);
+      this.$set(parentItem, 'loadingFlg', true);
       setBuyQty( item.id,val).then(res=>{
-        // this.$set(item, 'loadingFlg', false);
-        this.handleQueryInfoByCode(this.formData.code,'','', false);
+        this.$set(parentItem, 'loadingFlg', false);
+        this.$message.success('修改成功');
+        // this.handleQueryInfoByCode(this.formData.code,'','', false);
         // 调用单一更新分组
         // if(parentItem){
         //   this.refrashTableRows(item, parentItem)
         // }
       }).catch(err=>{
-        // this.$set(item, 'loadingFlg', false);
+        this.$set(parentItem, 'loadingFlg', false);
         this.loading = false;
       })
     },
