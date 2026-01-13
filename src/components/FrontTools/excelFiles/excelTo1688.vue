@@ -810,7 +810,7 @@ export default {
             row.spInfo = row.number + "*1";
             // row.spInfo = row.number + "*" + row.quantity;
           } else {
-            row.spInfo = row.number?row.number.split('*')[0]: '';
+            row.spInfo = row.number?row.number:'';
           }
         }
 

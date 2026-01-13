@@ -2282,9 +2282,13 @@ export default {
       // 获取当前API 末尾内容
       let systypeBz = process.env.VUE_APP_BASE_API.split('/').pop();
       let strImportStr = process.env.VUE_APP_RETURN_URL;
+      const  {origin} = window.location;
       if(systypeBz !== 'api'){
-        strImportStr = 'https://return.dropshipchinapro.com/#/'
+        strImportStr = `${origin}/member-admin/#/`
         // strImportStr = 'http://192.168.171.126/#/'
+      }else {
+        // strImportStr = 'https://app.dropshipchinapro.com/member/#/'
+        strImportStr = `${origin}/member/#/`
       }
 
       const text  = `${strImportStr}termApplicationForm?cusCode=${row.cusCode}`;
