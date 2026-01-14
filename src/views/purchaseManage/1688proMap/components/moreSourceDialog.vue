@@ -292,6 +292,7 @@ export default {
       defaultLinkApi(params).then(res => {
         this.$message.success('设置默认成功');
         this.getTableData();
+        this.$emit("refresh-list");
       });
     },
     // 配对
