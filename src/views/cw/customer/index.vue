@@ -2280,12 +2280,10 @@ export default {
      * **/
     handleCopyTermLink(row){
       // 获取当前API 末尾内容
-      let systypeBz = process.env.VUE_APP_BASE_API.split('/').pop();
-      let strImportStr = process.env.VUE_APP_RETURN_URL;
-      if(systypeBz !== 'api'){
-        strImportStr = 'https://return.dropshipchinapro.com/#/'
-        // strImportStr = 'http://192.168.171.126/#/'
-      }
+      // let systypeBz = process.env.VUE_APP_BASE_API.split('/').pop();
+      let strImportStr = '';
+      const  {origin} = window.location;
+      strImportStr = `${origin}/member/#/`
 
       const text  = `${strImportStr}termApplicationForm?cusCode=${row.cusCode}`;
       // 1. 优先用现代API
