@@ -408,7 +408,7 @@
           prop="productInfo1688"
           label="1688商品信息"
           align="center"
-          width="180"
+          width="220"
         >
           <template slot-scope="scope">
             <el-tooltip :content="scope.row.productInfo1688" placement="top">
@@ -429,7 +429,7 @@
           prop="bindProductAttribute1688"
           label="1688属性"
           align="center"
-          width="200"
+          width="260"
         >
           <template slot-scope="scope">
             <el-tooltip
@@ -546,12 +546,13 @@
     <moreSourceDialog
       :show.sync="moreSourceDialogData.show"
       :proId="moreSourceDialogData.productId"
+      @refresh-list="getList"
     >
     </moreSourceDialog>
     <!-- 配对 -->
     <Match1688Dialog
       :show.sync="match1688DialogData.show"
-      @refresh-list="handleQuery"
+      @refresh-list="getList"
       :proId="match1688DialogData.productId"
       :url1688="match1688DialogData.url1688"
     >
@@ -824,7 +825,7 @@ export default {
       };
       bindproAttr1688Api(params).then(res => {
         this.$message.success("1688属性更新成功");
-        this.handleQuery();
+        this.getList();
       });
     },
     // 多属性
@@ -946,8 +947,9 @@ export default {
 
 ::v-deep.el-table__fixed,
 ::v-deep.el-table__fixed-right {
-  z-index:99 !important;
+  z-index:999 !important;
   background-color: #fff !important;
+  position: sticky !important;
 }
 
 ::v-deep.el-table__body-wrapper {
@@ -957,6 +959,10 @@ export default {
 
 
 
+
+::v-deep .el-table__body-wrapper {
+  z-index: 1 !important;
+}
 
 // 图片弹出框样式
 // .image-popover {
