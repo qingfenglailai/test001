@@ -160,7 +160,7 @@
     <!-- 配对 -->
     <Match1688Dialog
       :show.sync="match1688DialogData.show"
-      @refresh-list="getTableData"
+      @refresh-list="handleMatchRefresh"
       :proId="match1688DialogData.productId"
       :url1688="match1688DialogData.url1688"
       :productSku="match1688DialogData.productSku"
@@ -341,6 +341,7 @@ export default {
         bindproAttr1688Api(params).then(res=>{
           this.$message.success('1688属性更新成功');
           this.getTableData();
+          this.$emit("refresh-list");
         });
     },
     // 1688绑定属性过长，获取当前选中项的完整标签文本
@@ -357,6 +358,12 @@ export default {
       return {
         background: '#E2F1FF'
       }
+    },
+
+    // 更多货源的配对成功后的处理
+    handleMatchRefresh() {
+      this.getTableData(); 
+      this.$emit("refresh-list");
     },
 
   }
