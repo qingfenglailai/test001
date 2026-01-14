@@ -801,7 +801,7 @@ export default {
               }
             })
           }
-          row.number = dstnumber.join(';');
+          row.number = dstnumber.join('+');
           row.spInfo = row.number;
         } else {
           let iteme = row.number + '';
