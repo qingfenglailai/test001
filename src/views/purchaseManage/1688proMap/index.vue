@@ -420,7 +420,7 @@
           prop="productInfo1688"
           label="1688商品信息"
           align="center"
-          width="180"
+          width="220"
         >
           <template slot-scope="scope">
             <el-tooltip :content="scope.row.productInfo1688" placement="top">
@@ -961,8 +961,9 @@ export default {
 
 ::v-deep.el-table__fixed,
 ::v-deep.el-table__fixed-right {
-  z-index:99 !important;
+  z-index:999 !important;
   background-color: #fff !important;
+  position: sticky !important;
 }
 
 ::v-deep.el-table__body-wrapper {
@@ -979,6 +980,10 @@ export default {
     vertical-align: top !important;
     margin-top: 2px!important;
   }
+}
+
+::v-deep .el-table__body-wrapper {
+  z-index: 1 !important;
 }
 
 // 图片弹出框样式
