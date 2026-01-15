@@ -986,6 +986,10 @@ export default {
   z-index: 1 !important;
 }
 
+::v-deep .el-table__body-wrapper {
+  z-index: 1 !important;
+}
+
 // 图片弹出框样式
 // .image-popover {
 //     .popover-image-container {
