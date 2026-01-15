@@ -1393,7 +1393,6 @@ export default {
         })
       }
       let skAttrListStr = skAttrList.join(';');
-      //todo
       //1. 调用新接口
       //2. 刷新当前item
       let params = {
@@ -2028,7 +2027,6 @@ export default {
           return
       }
 
-      // todo
       // 根据具体操作来决定
       // 设置默认链接 删除默认链接 更多货源清空  更新分组
       // 默认链接属性修改 刷新属性
