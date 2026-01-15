@@ -277,7 +277,10 @@ export default {
         productSku: this.productSku,
       };
       addUrl1688RelApi(params).then(res => {
-        if(res.msg){
+        if(res.msg === '请求成功'){
+          this.$message.success('添加成功');
+        }
+        if(!res.data &&  res.msg === '该商品不支持在跨境渠道售卖'){
           this.$message.error(res.msg);
         };
         this.getTableData();

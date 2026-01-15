@@ -967,8 +967,8 @@ export default {
         };
         addUrl1688RelApi(params)
           .then(res => {
-            if (!res.data) {
-              res.msg && this.$message.error(res.msg);
+            if (!res.data && res.msg === '该商品不支持在跨境渠道售卖') {
+              this.$message.error(res.msg);
               return;
             }
           })
