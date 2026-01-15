@@ -384,6 +384,7 @@ export default {
         })
         .finally(() => {
           this.sureLoading = false;
+          this.$emit("refreshBy1688", this.selectedAttributes);
           this.handleClose();
           this.$emit("refresh-list");
         });
