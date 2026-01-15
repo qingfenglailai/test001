@@ -105,6 +105,7 @@
                       placeholder="请选择属性"
                       style="width: 100%;"
                       @change="handleAttrChangeZ(scope.row)"
+                      @click.native="handleAttrCellClickZ(scope.row)"
                       >
                       <el-option
                           v-for="attr in scope.row.productAttribute1688"
@@ -230,8 +231,9 @@ export default {
         show: false,
         productId: '',
         url1688: '',
-        preloadData: '',
-      }
+        preloadData: null,
+      },
+      vertifyZLoading: false,
     };
   },
   watch: {
@@ -275,7 +277,9 @@ export default {
         productSku: this.productSku,
       };
       addUrl1688RelApi(params).then(res => {
-        this.$message.success('添加成功');
+        if(res.msg){
+          this.$message.error(res.msg);
+        };
         this.getTableData();
       }).catch(error => {
       })
@@ -401,6 +405,31 @@ export default {
     handleMatchRefresh() {
       this.getTableData(); 
       this.$emit("refresh-list");
+    },
+
+    // 1688属性验证商品是否支持海外售卖
+    handleAttrCellClickZ(row){
+      if (!row.productAttribute1688 || row.productAttribute1688.length === 0) {
+        this.vertifyZLoading = true;
+        const params = {
+          url1688: row.url1688,
+          productId: this.proId,
+          productSku: this.productSku
+        };
+        addUrl1688RelApi(params)
+        .then(res => {
+            if(!res.data && res.msg === '该商品不支持在跨境渠道售卖'){
+              this.$message.error(res.msg);
+            }
+          })
+          .catch(error => {
+            console.error('验证失败:', error);
+          })
+          .finally(() => {
+            this.vertifyZLoading = false;
+          });
+        }
+      
     },
 
   }

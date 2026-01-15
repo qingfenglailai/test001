@@ -445,6 +445,7 @@
                 style="width: 100%"
                 :disabled="!scope.row.is1688Url"
                 @change="handleAttrChange(scope.row)"
+                @click.native="handleAttrCellClick(scope.row)"
               >
                 <el-option
                   v-for="attr in scope.row.productAttribute1688"
@@ -668,6 +669,7 @@ export default {
         {dictValue:'3',dictLabel:'无采购链接'},
       ],
       isSeniorFlg: true, // 是否展开高级搜索
+      vertifyLoading: false, // 验证商品是否支持海外售卖
     };
   },
   mounted() {
@@ -839,7 +841,6 @@ export default {
           return;
         };
         if (!res.data || (typeof res.data === 'object' && Object.keys(res.data).length === 0)) {
-          console.log('汇晨看看你的脏数据');
           return;
         };
         this.match1688DialogData.show = true;
@@ -954,6 +955,32 @@ export default {
           this.$message.error(JSON.stringify(err));
         });
     },
+
+    // 1688属性为空时验证商品是否支持海外渠道售卖
+    handleAttrCellClick(row){
+      if (!row.productAttribute1688 || row.productAttribute1688.length === 0) {
+        this.vertifyLoading = true;
+        const params = {
+          url1688: row.url1688,
+          productId: row.id,
+          productSku: row.productSku || ''
+        };
+        addUrl1688RelApi(params)
+          .then(res => {
+            if (!res.data) {
+              res.msg && this.$message.error(res.msg);
+              return;
+            }
+          })
+          .catch(error => {
+            console.error('验证失败:', error);
+          })
+          .finally(() => {
+            this.vertifyLoading = false;
+          });
+      }
+
+    }
   }
 };
 </script>
