@@ -164,6 +164,7 @@
       :proId="match1688DialogData.productId"
       :url1688="match1688DialogData.url1688"
       :productSku="match1688DialogData.productSku"
+      :preloadData="match1688DialogData.preloadData"
     >
     </Match1688Dialog>
   </div>
@@ -179,6 +180,7 @@ import {
   matchApi,
   addUrl1688RelApi,
   bindproAttr1688Api,
+  getProInfoApi,
  } from "@/api/purchaseManage/1688proMap";
 
 //  组件
@@ -228,6 +230,7 @@ export default {
         show: false,
         productId: '',
         url1688: '',
+        preloadData: '',
       }
     };
   },
@@ -297,10 +300,43 @@ export default {
     },
     // 配对
     matchHandleZ(data){
-      this.match1688DialogData.show = true;
-      this.match1688DialogData.productId = this.proId;
-      this.match1688DialogData.url1688 = data.url1688;
-      this.match1688DialogData.productSku = this.productSku;
+      // this.match1688DialogData.show = true;
+      // this.match1688DialogData.productId = this.proId;
+      // this.match1688DialogData.url1688 = data.url1688;
+      // this.match1688DialogData.productSku = this.productSku;
+
+      // 显示加载状态hhh
+      const loading = this.$loading({
+        lock: true,
+        text: '',
+        spinner: 'el-icon-loading',
+        background: 'rgba(225, 225, 225, 0.1)'
+      });
+      const params = {
+        productId: this.proId,
+        url1688: data.url1688,
+      };
+      getProInfoApi(params).then(res => {
+        if (res.data === null) {
+          const msg = res.msg || '';
+          this.$message.error(msg);
+          return;
+        };
+        if (!res.data || (typeof res.data === 'object' && Object.keys(res.data).length === 0)) {
+          console.log('汇晨看看你的脏数据');
+          return;
+        };
+        this.match1688DialogData.show = true;
+        this.match1688DialogData.productId = this.proId;
+        this.match1688DialogData.url1688 = data.url1688;
+        this.match1688DialogData.productSku = this.productSku;
+        this.match1688DialogData.preloadData = res.data;
+      }).catch(error => {
+        this.$message.error(errorMsg);
+      })
+      .finally(() => {
+        loading.close();
+      });
     },
     // 删除
     deleteHandle(row){

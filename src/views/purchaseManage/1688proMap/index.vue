@@ -555,6 +555,7 @@
       @refresh-list="getList"
       :proId="match1688DialogData.productId"
       :url1688="match1688DialogData.url1688"
+      :preloadData="match1688DialogData.preloadData"
     >
     </Match1688Dialog>
     <!-- 采购历史 -->
@@ -587,6 +588,8 @@ import {
   getMoreSourceApi,
   batchUnmatchApi,
   updateBatchApi,
+  getProInfoApi,
+  addUrl1688RelApi,
 } from "@/api/purchaseManage/1688proMap";
 
 export default {
@@ -648,7 +651,8 @@ export default {
       match1688DialogData: {
         show: false,
         productId: "",
-        url1688: ""
+        url1688: "",
+        preloadData: null  // 预加载配对的数据
       },
       purchaseHistoryDialogData: {
         show: false,
@@ -812,9 +816,42 @@ export default {
     },
     // 列表里配对
     matchHandle(data) {
-      this.match1688DialogData.show = true;
-      this.match1688DialogData.productId = data.id;
-      this.match1688DialogData.url1688 = data.url1688;
+      // this.match1688DialogData.show = true;
+      // this.match1688DialogData.productId = data.id;
+      // this.match1688DialogData.url1688 = data.url1688;
+
+    
+      // 显示加载状态hhh
+      const loading = this.$loading({
+        lock: true,
+        text: '',
+        spinner: 'el-icon-loading',
+        background: 'rgba(0, 0, 0, 0.1)'
+      });
+      const params = {
+        productId: data.id,
+        url1688: data.url1688,
+      };
+      getProInfoApi(params).then(res => {
+        if (res.data === null) {
+          const msg = res.msg || '';
+          this.$message.error(msg);
+          return;
+        };
+        if (!res.data || (typeof res.data === 'object' && Object.keys(res.data).length === 0)) {
+          console.log('汇晨看看你的脏数据');
+          return;
+        };
+        this.match1688DialogData.show = true;
+        this.match1688DialogData.productId = data.id;
+        this.match1688DialogData.url1688 = data.url1688;
+        this.match1688DialogData.preloadData = res.data;
+      }).catch(error => {
+        this.$message.error(errorMsg);
+      })
+      .finally(() => {
+        loading.close();
+      });
     },
     // 选择绑定1688属性
     handleAttrChange(data) {
