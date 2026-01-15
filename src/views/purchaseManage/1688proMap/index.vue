@@ -9,17 +9,28 @@
       label-width="70px"
     >
       <el-form-item label="">
+        <el-select
+          v-model="queryParams.isFuzzy"
+          size="small"
+          style="width: 100px"
+        >
+        <el-option label="精确搜索" :value="false"></el-option>
+        <el-option label="模糊搜索" :value="true"></el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="" class="search-input-item">
         <el-input
           v-model="queryParams.query1"
           placeholder="回车批量搜索"
           clearable
           size="small"
-          style="width: 310px"
+          style="width: 320px"
           @keyup.enter.native="mulHandleQuery(queryParams.query1)"
         >
           <el-select
             v-model="queryParams.query1Type"
             slot="prepend"
+            size="small"
             style="width: 130px"
           >
           <el-option label="系统SKU" value="3"></el-option>
@@ -30,18 +41,19 @@
           </el-select>
         </el-input>
       </el-form-item>
-      <el-form-item label="">
+      <el-form-item label="" class="search-input-item">
         <el-input
           v-model="queryParams.query2"
           placeholder="请输入关键词搜索"
           clearable
           size="small"
-          style="width: 300px"
+          style="width: 310px"
           @keyup.enter.native="handleQuery"
         >
           <el-select
             v-model="queryParams.query2Type"
             slot="prepend"
+            size="small"
             style="width: 120px"
           >
             <el-option label="1688供应商" value="1"></el-option>
@@ -79,7 +91,7 @@
           @keyup.enter.native="handleQuery"
         ></el-input>
       </el-form-item>
-      <el-form-item label="映射状态">
+      <el-form-item label="映射状态" v-if="isSeniorFlg">
         <el-select
           v-model="queryParams.mappingStatus"
           placeholder="请选择"
@@ -190,6 +202,16 @@
         :disabled="unpairedLoading"
         v-hasPermi="['purchase:promap:batchUnpaired']"
         >批量解除配对</el-button
+      >
+      <el-button
+        size="mini"
+        type="primary"
+        plain
+        @click="initializeImport"
+        :loading="initializeModel.initializeLoading"
+        :disabled="initializeModel.initializeLoading"
+        v-hasPermi="['purchase:promap:initializeImport']"
+      >导入初始化</el-button
       >
     </div>
     <!-- 列表table -->
@@ -342,8 +364,8 @@
         >
           <template slot="header">
             <span>采购链接</span>
-            <el-tooltip 
-              content="仅支持1688链接商品映射，非1688链接仅支持跳转" 
+            <el-tooltip
+              content="仅支持1688链接商品映射，非1688链接仅支持跳转"
               placement="top"
             >
               <i class="el-icon-question" style="color: #909399; margin-left: 4px; cursor: pointer;"></i>
@@ -566,6 +588,10 @@
       :url1688="purchaseHistoryDialogData.url1688"
     >
     </PurchaseHistoryDialog>
+    <!--导入初始化数据-->
+    <initializeImportDialog
+      :show.sync="initializeModel.show"
+    ></initializeImportDialog>
   </div>
 </template>
 
@@ -577,7 +603,8 @@ import moreSourceDialog from "../1688proMap/components/moreSourceDialog.vue";
 import Match1688Dialog from "../1688proMap/components/match1688Dialog.vue";
 import PurchaseHistoryDialog from "../1688proMap/components/purchaseHistoryDialog.vue";
 import editableCell from "@/components/PageComponents/editableCell.vue";
-
+import initializeImportDialog
+  from "@/views/purchaseManage/1688proMap/components/initializeImportDialog.vue";
 // 接口
 import { getCustomerList } from "@/api/system/customer";
 import {
@@ -603,9 +630,15 @@ export default {
     Match1688Dialog,
     PurchaseHistoryDialog,
     editableCell,
+    initializeImportDialog
   },
   data() {
     return {
+      initializeModel: {
+        initializeLoading:false,
+        show: false,
+      },// 导入初始化数据弹框
+
       total: 0,
       loading: false,
       pageSizes: [30, 50, 100],
@@ -621,6 +654,7 @@ export default {
         mappingStatus: "", // 映射状态
         iscommissionrefunded: "",
         hasLink: "", // 是否有1688链接
+        isFuzzy:false, // 是否精确
       },
       tableData: [],
       cloneQueryParams: {},
@@ -705,6 +739,7 @@ export default {
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
       this.queryParams.query1Type = "3";
       this.queryParams.query2Type = "1";
+      this.queryParams.isFuzzy = false;
       this.handleQuery();
     },
     // 获取客户
@@ -745,7 +780,7 @@ export default {
           delete params[key];
         }
       }
-      const excludeFields = ["current", "size", "query1Type", "query2Type"];
+      const excludeFields = ["current", "size", "query1Type", "query2Type","isFuzzy"];
       const result = this.checkRequiredFields(params, excludeFields);
       if (this.multipleSelection.length == 0 && !result) {
         this.$message.warning("请选择要AI自动配对的数据");
@@ -782,7 +817,7 @@ export default {
           delete params[key];
         }
       }
-      const excludeFields = ["current", "size", "query1Type", "query2Type"];
+      const excludeFields = ["current", "size", "query1Type", "query2Type","isFuzzy"];
       const result = this.checkRequiredFields(params, excludeFields);
       if (this.multipleSelection.length == 0 && !result) {
         this.$message.warning("请选择要导出的数据");
@@ -908,7 +943,7 @@ export default {
           delete params[key];
         }
       }
-      const excludeFields = ["current", "size", "query1Type", "query2Type"];
+      const excludeFields = ["current", "size", "query1Type", "query2Type","isFuzzy"];
       const result = this.checkRequiredFields(params, excludeFields);
       if (this.multipleSelection.length == 0 && !result) {
         this.$message.warning("请选择要解除配对的数据");
@@ -980,7 +1015,13 @@ export default {
           });
       }
 
-    }
+    },
+    /**
+     * 初始化导入弹窗
+     * **/
+    initializeImport(){
+      this.initializeModel.show = true;
+    },
   }
 };
 </script>
@@ -1021,8 +1062,16 @@ export default {
   overflow: auto !important;
 }
 
-
-
+.search-input-item {
+  ::v-deep .el-form-item__content {
+    line-height: normal !important;
+  }
+  
+  ::v-deep .el-input-group {
+    vertical-align: top !important;
+    margin-top: 2px!important;
+  }
+}
 
 ::v-deep .el-table__body-wrapper {
   z-index: 1 !important;

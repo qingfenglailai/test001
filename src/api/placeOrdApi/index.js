@@ -203,4 +203,29 @@ export function batchCreateOrder(data) {
 }
 
 
+/**
+ * 更新Item属性
+ * @id: itemId
+ * @specId:specId
+ * @skuAttr: 属性内容
+ * @img1688: 图片内容
+ * **/
+export function setSkuAttr(data) {
+  return request({
+    url: '/admin/order/1688/setSkuAttr',
+    method: 'post',
+    data: data
+  })
+}
+
+/**
+ * 按id查询item信息
+ * **/
+export function getItem(id) {
+  return request({
+    url: `/admin/order/1688/getItem/${id}`,
+    method: 'post',
+  })
+}
+
 
