@@ -30,8 +30,10 @@
             </el-form-item>
           </el-col>
           <el-col :span="5">
+            <!-- @keyup.enter.native="mulHandleQuery(formData.code)"-->
             <el-form-item label="采购单号：" prop="code">
-              <el-input v-model="formData.code" size="small" clearable placeholder="请输入采购单号" class="inpapendbox">
+              <el-input v-model="formData.code" size="small" clearable
+                        placeholder="请输入采购单号" class="inpapendbox">
                 <template slot="append">
                   <div class="w-full h-full pointer" @click="handleQueryInfoByCode(formData.code, 'isEvenByTouch')">
                     <i class="el-icon-search"></i>
@@ -317,25 +319,34 @@
                                 :isEditBout="scope.row.productName1688?false:true"
                                 :placeholder="'请输入1688商品链接'"
                                 v-if="['2', '1'].includes(item.status)"
-                                @hdBlur="handleChBlur2($event,scope.row, 'productName1688')"></editTableCell>
+                                @hdBlur="handleChBlur2($event,scope.row, 'productName1688', item)"></editTableCell>
                  <div  class="pdbox-tag pointer"
                        v-if="['2', '1'].includes(item.status)"
                        @click="handleClickMatch(scope.row, item)">配对</div>
                </template>
              </el-table-column>
-             <el-table-column prop="skuAttr" label="属性" align="center" width="120">
+             <el-table-column prop="skuAttr" label="属性" align="center" width="140">
                <template slot-scope="scope">
-                 <div class="color-size" v-if="!scope.row.url1688">
-                   {{ scope.row.skuAttr }}
+                 <div v-if="scope.row.is1688Url">
+                   <div class="color-size" v-if="!scope.row.url1688">
+                     {{ scope.row.skuAttr }}
+                   </div>
+                   <el-link
+                     v-if="scope.row.url1688"
+                     :href="scope.row.url1688"
+                     target="_blank"
+                     type="primary"> {{ scope.row.skuAttr }}</el-link>
                  </div>
-                 <el-link
-                   v-if="scope.row.url1688"
-                   :href="scope.row.url1688"
-                   target="_blank"
-                   type="primary"> {{ scope.row.skuAttr }}</el-link>
+                 <div v-if="!scope.row.is1688Url">
+                   <el-link
+                     v-if="scope.row.url1688"
+                     :href="scope.row.url1688"
+                     target="_blank"
+                     type="primary">非1688链接</el-link>
+                 </div>
                  </template>
              </el-table-column>
-             <el-table-column prop="unitPrice" align="center" label="1688单价/利润率" width="150">
+             <el-table-column prop="unitPrice" align="center" label="1688单价/利润率" width="130">
                <template slot-scope="scope">
                  <div>{{ scope.row.unitPrice }}</div>
                  <!-- 最新利润率和利润率 数字比对, 最新利润率 > 利润率 时下降  -->
@@ -347,6 +358,7 @@
                  </el-tag>
                </template>
              </el-table-column>
+<!--             <el-table-column prop="internalRemark" align="center" label="内部备注" width="130" show-overflow-tooltip></el-table-column>-->
              <el-table-column prop="totalPrice" align="center" label="小计" width="80"></el-table-column>
              <el-table-column prop="rebateProduct" align="center" label="是否返佣商品" width="100">
                <template slot-scope="scope">
@@ -454,7 +466,7 @@
     <!-- 1688匹配弹框 -->
     <match1688Dialog
       :show.sync="match1688DialogData.show"
-      @refresh-list="getTableDataByMatch"
+      @refreshBy1688="getTableDataByMatch"
       :productSku="match1688DialogData.productSku"
       :url1688="match1688DialogData.url1688"
     ></match1688Dialog>
@@ -470,7 +482,7 @@
     <moreSourceDialog
       :show.sync="moreSourceDialogData.show"
       :productSku="moreSourceDialogData.productSku"
-      @modelClose="handleMoreSourceDialog"
+      @modeOfOperation="handleMoreSourceDialog"
     ></moreSourceDialog>
     <!--下单提示弹框-->
     <OrderConfirmationDialog
@@ -487,6 +499,16 @@
       @confirm="handleCancelOrderConfirm"
       @cancel="handleCancelOrderCancel"
     ></CancelOrderDialog>
+
+    <!-- 批量查询订单 -->
+    <MulSearchDialog
+      mulTitle="批量查询"
+      :show.sync="mulSearchDialogData.show"
+      labelText="请输入对应查询内容"
+      tipText="提示：每行一个查询内容,换行输入或者逗号分隔多个内容"
+      @save="saveMulSearch"
+    ></MulSearchDialog>
+
   </div>
 </template>
 
@@ -530,15 +552,20 @@ import {
   setBuyQty,
   batchPreviewOrder,
   batchCreateOrder,
-  reCalcBuyQty
+  reCalcBuyQty,
+  setSkuAttr,
+  getItem
 } from "@/api/placeOrdApi/index.js";
 
 import match1688Dialog
   from "@/views/purchaseManage/1688proMap/components/match1688Dialog.vue";
-
+import MulSearchDialog
+  from "@/views/billManage/billDetails/components/mulSearchDialog.vue";
+import {debounce} from '@/utils/index.js'
 export default {
   name: "Placeorder1688",
   components:{
+    MulSearchDialog,
     addressSelectDialog,
     editTableCell,
     match1688Dialog,
@@ -688,6 +715,9 @@ export default {
       ], // 下单类型option
       merchantOptions: [], // 客户option
       account1688Options: [], // 1688账号option
+      mulSearchDialogData: {
+        show: false
+      }, // 批量查询弹框
     }
   },
 
@@ -710,6 +740,10 @@ export default {
     }
   },
   methods: {
+    // 防抖查询采购单
+    handleQueryInfoByCodeDebounce: debounce(function(){
+      this.handleQueryInfoByCode(this.formData.code, true)
+    }, 800),
 
     /**
      * 根据采购单号查询下单信息
@@ -1184,14 +1218,23 @@ export default {
     /**
      * 配对匹配修改
      * **/
-    handleChBlur2(val,item, keys){
+    handleChBlur2(val,item, keys, parentItem){
       if(!val)return;
+      if(val === item[keys])return;
+      if(item.url1688 && val === item.url1688)return;
       item.url1688 = val;
       const params = {
         url1688: val,
         productSku: item.sku,
       };
       addUrl1688RelApi(params).then(res=>{
+        if(!res.data || (res.data && res.data === 2)){
+          this.refrashTableRows(item, parentItem);
+          return
+        }
+        if(res.data && res.data === 1){
+          item.is1688Url = true;
+        }
         this.$message.success('修改成功');
       })
     },
@@ -1332,16 +1375,55 @@ export default {
      await updateGroupSkuInfo(params).then(res=>{
        parentItem.loadingFlg = false;
        this.handleQueryInfoByCode(this.formData.code,true,'',false);
-      })
+      }).catch(err=>{
+       parentItem.loadingFlg = false;
+     })
     },
 
     /**
      * 1688配对回调 处理
      * **/
     getTableDataByMatch(modObj){
-     // this.handleQueryInfoByCode(this.formData.code);
-      // 调用更新分组
-      this.refrashTableRows(this.tableRow, this.tableRowByParant);
+      // 组装格式 颜色：白色；尺码：M（120斤-145斤）
+      if(!modObj || modObj.length === 0)return;
+      let skAttrList = [];
+      if(modObj.length > 0){
+        modObj.forEach(item=>{
+          skAttrList.push(`${item.type}:${item.name}`);
+        })
+      }
+      let skAttrListStr = skAttrList.join(';');
+      //todo
+      //1. 调用新接口
+      //2. 刷新当前item
+      let params = {
+        id: this.tableRow.id,
+        skuAttr: skAttrListStr,
+        img1688: this.tableRow.img1688,
+        specId: this.tableRow.specId,
+      };
+      this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', true);
+      setSkuAttr(params).then(res=>{
+        getItem(this.tableRow.id).then(res2=>{
+          this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
+          const result = res2.data;
+          this.formData.supplier1ProductList.forEach((parentItem, parentIndex)=>{
+            if(parentItem.id === this.tableRowByParant.id){
+              parentItem.items.forEach((skuItem, skuIndex)=>{
+                if(skuItem.id === result.id){
+                  this.formData.supplier1ProductList[parentIndex].items.splice(skuIndex, 1, result)
+                  console.log('属性替换');
+                }
+              })
+            }
+          })
+        }).catch(err=>{
+          this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
+        })
+      }).catch(err=>{
+        this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
+      })
+
     },
 
      /**
@@ -1903,9 +1985,57 @@ export default {
     /**
      * 更多货源列表为空时刷新
      * **/
-    async handleMoreSourceDialog(flg){
+    async handleMoreSourceDialog(moreSourceObj){
+      switch (moreSourceObj.type){
+        case 'setAttrSku': // 更新属性
+          let params = {
+            id: this.tableRow.id,
+            skuAttr: moreSourceObj.data?.name,
+            img1688: this.tableRow.img1688,
+            specId: this.tableRow.specId,
+          };
+          this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', true);
+          setSkuAttr(params).then(res=>{
+            getItem(this.tableRow.id).then(res2=>{
+              this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
+              const result = res2.data;
+              this.formData.supplier1ProductList.forEach((parentItem, parentIndex)=>{
+                if(parentItem.id === this.tableRowByParant.id){
+                  parentItem.items.forEach((skuItem, skuIndex)=>{
+                    if(skuItem.id === result.id){
+                      this.formData.supplier1ProductList[parentIndex].items.splice(skuIndex, 1, result)
+                      console.log('属性替换');
+                    }
+                  })
+                }
+              })
+            }).catch(err=>{
+              this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
+            })
+          }).catch(err=>{
+            this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
+          })
+          break;
+        case 'setTheDefault': // 设置默认链接
+          await this.refrashTableRows(this.tableRow, this.tableRowByParant);
+          break;
+        case 'setAttrSkuByPd': // 配对更换属性
+          if(moreSourceObj.data){
+            this.getTableDataByMatch(moreSourceObj.data)
+          }
+          break;
+        default:
+          return
+      }
+
+      // todo
+      // 根据具体操作来决定
+      // 设置默认链接 删除默认链接 更多货源清空  更新分组
+      // 默认链接属性修改 刷新属性
+      // 其他不执行
+
       // 执行更新分组 最后刷新页面
-      await this.refrashTableRows(this.tableRow, this.tableRowByParant);
+      // await this.refrashTableRows(this.tableRow, this.tableRowByParant);
       // this.handleQueryInfoByCode(this.formData.code);
     },
 
@@ -2016,7 +2146,26 @@ export default {
     handleSaveAddressByFlg(){
       // selectedConcat
       return [this.formData.autoFillAddress, this.formData.useDefaultAddress,this.formData.useCompanyAddress]
-    }
+    },
+    /**
+     * 采购单号回车多选 弹框触发
+     * **/
+    mulHandleQuery(data){
+      if (!data) {
+        this.mulSearchDialogData.show = true;
+      } else {
+        this.handleQueryInfoByCode(data,true);
+      }
+    },
+    /**
+     * 多选弹框确认
+     * **/
+    saveMulSearch(data){
+      const strInfo = data.replace(/[，\n]/g, ",");
+      this.formData.code = strInfo.split(',').join('-');
+      this.handleQueryInfoByCode(this.formData.code,true);
+      this.mulSearchDialogData.show = false;
+    },
 
   }
 };

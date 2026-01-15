@@ -161,6 +161,7 @@
     <Match1688Dialog
       :show.sync="match1688DialogData.show"
       @refresh-list="handleMatchRefresh"
+      @refreshBy1688="handleMatchRefreshBy1688"
       :proId="match1688DialogData.productId"
       :url1688="match1688DialogData.url1688"
       :productSku="match1688DialogData.productSku"
@@ -228,6 +229,7 @@ export default {
         show: false,
         productId: '',
         url1688: '',
+        rowData: null
       }
     };
   },
@@ -240,7 +242,10 @@ export default {
     }
   },
   methods: {
-    getTableData() {
+    /**
+     * type: 调用查询类型, 特定情况下需要传值父组件
+     * **/
+    getTableData(type) {
       if (!this.proId) {
         this.moreSourceTableData = [];
         // return;
@@ -252,6 +257,12 @@ export default {
       this.loading = true;
       getMoreSourceApi(params).then(res => {
         this.moreSourceTableData = res.data || [];
+        if(type === 'byDelete' && res.data.length === 0){
+          this.$emit("modeOfOperation",{
+            type: 'setTheDefault',
+            data: null
+          });
+        }
       })
       .catch(error => {
           console.error('获取更多货源失败:', error);
@@ -293,6 +304,10 @@ export default {
         this.$message.success('设置默认成功');
         this.getTableData();
         this.$emit("refresh-list");
+        this.$emit("modeOfOperation",{
+          type: 'setTheDefault',
+          data: params
+        });
       });
     },
     // 配对
@@ -301,6 +316,7 @@ export default {
       this.match1688DialogData.productId = this.proId;
       this.match1688DialogData.url1688 = data.url1688;
       this.match1688DialogData.productSku = this.productSku;
+      this.match1688DialogData.rowData = data;
     },
     // 删除
     deleteHandle(row){
@@ -316,7 +332,7 @@ export default {
       }).then(() => {
         removeMapLinkApi(params).then(res => {
           this.$message.success('删除成功');
-          this.getTableData();
+          this.getTableData('byDelete');
         });
       }).catch(() => {
 
@@ -343,6 +359,12 @@ export default {
           this.$message.success('1688属性更新成功');
           this.getTableData();
           this.$emit("refresh-list");
+          if(data.isDefault){
+            this.$emit("modeOfOperation",{
+              type: 'setAttrSku',
+              data: data.productAttribute1688.find(item=>item.skuId1688 === data.bindProductAttribute1688)
+            });
+          }
         });
     },
     // 1688绑定属性过长，获取当前选中项的完整标签文本
@@ -363,9 +385,23 @@ export default {
 
     // 更多货源的配对成功后的处理
     handleMatchRefresh() {
-      this.getTableData(); 
+      this.getTableData();
       this.$emit("refresh-list");
     },
+    /**
+     * 更多货源配对成功回调 1688专用
+     * **/
+    handleMatchRefreshBy1688(modObj){
+      // 只有默认的链接修改属性才能触发替换
+      if(this.match1688DialogData.rowData && this.match1688DialogData.rowData.isDefault){
+        if(!modObj || modObj.length === 0)return;
+        this.$emit("modeOfOperation",{
+          type: 'setAttrSkuByPd',
+          data: modObj
+        });
+      }
+    }
+
 
   }
 };

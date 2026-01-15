@@ -191,6 +191,16 @@
         v-hasPermi="['purchase:promap:batchUnpaired']"
         >批量解除配对</el-button
       >
+      <el-button
+        size="mini"
+        type="primary"
+        plain
+        @click="initializeImport"
+        :loading="initializeModel.initializeLoading"
+        :disabled="initializeModel.initializeLoading"
+        v-hasPermi="['purchase:promap:initializeImport']"
+      >导入初始化</el-button
+      >
     </div>
     <!-- 列表table -->
     <div style="position: relative;">
@@ -342,8 +352,8 @@
         >
           <template slot="header">
             <span>采购链接</span>
-            <el-tooltip 
-              content="仅支持1688链接商品映射，非1688链接仅支持跳转" 
+            <el-tooltip
+              content="仅支持1688链接商品映射，非1688链接仅支持跳转"
               placement="top"
             >
               <i class="el-icon-question" style="color: #909399; margin-left: 4px; cursor: pointer;"></i>
@@ -564,6 +574,10 @@
       :url1688="purchaseHistoryDialogData.url1688"
     >
     </PurchaseHistoryDialog>
+    <!--导入初始化数据-->
+    <initializeImportDialog
+      :show.sync="initializeModel.show"
+    ></initializeImportDialog>
   </div>
 </template>
 
@@ -575,7 +589,8 @@ import moreSourceDialog from "../1688proMap/components/moreSourceDialog.vue";
 import Match1688Dialog from "../1688proMap/components/match1688Dialog.vue";
 import PurchaseHistoryDialog from "../1688proMap/components/purchaseHistoryDialog.vue";
 import editableCell from "@/components/PageComponents/editableCell.vue";
-
+import initializeImportDialog
+  from "@/views/purchaseManage/1688proMap/components/initializeImportDialog.vue";
 // 接口
 import { getCustomerList } from "@/api/system/customer";
 import {
@@ -599,9 +614,15 @@ export default {
     Match1688Dialog,
     PurchaseHistoryDialog,
     editableCell,
+    initializeImportDialog
   },
   data() {
     return {
+      initializeModel: {
+        initializeLoading:false,
+        show: false,
+      },// 导入初始化数据弹框
+
       total: 0,
       loading: false,
       pageSizes: [30, 50, 100],
@@ -916,6 +937,12 @@ export default {
         .catch(err => {
           this.$message.error(JSON.stringify(err));
         });
+    },
+    /**
+     * 初始化导入弹窗
+     * **/
+    initializeImport(){
+      this.initializeModel.show = true;
     },
   }
 };
