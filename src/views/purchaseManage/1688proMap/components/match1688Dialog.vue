@@ -381,10 +381,13 @@ export default {
       matchApi(params)
         .then(res => {
           this.$message.success("配对成功");
+          this.$emit("refreshBy1688", {
+            data1: this.selectedAttributes,
+            data2: res.data
+          });
         })
         .finally(() => {
           this.sureLoading = false;
-          this.$emit("refreshBy1688", this.selectedAttributes);
           this.handleClose();
           this.$emit("refresh-list");
         });

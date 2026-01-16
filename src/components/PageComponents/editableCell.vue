@@ -290,6 +290,7 @@ export default {
     handleDbClick(){
       this.editable = true;
       let _this = this;
+      this.$emit('editStart', true);
       this.$nextTick(()=>{
         this.$refs.inputRef.focus();
         if(this.defaultTxt && !this.inputValue){
