@@ -1,0 +1,1148 @@
+<template>
+  <div class="app-container">
+    <!-- 搜索表单 -->
+    <el-form
+      :model="queryParams"
+      ref="queryForm"
+      :inline="true"
+      class="formbox"
+      label-width="85px"
+    >
+      <!-- 客户 -->
+      <el-form-item label="客户" prop="cusIds">
+        <el-select
+          v-model="queryParams.cusIds"
+          placeholder="请选择客户"
+          clearable
+          multiple
+          collapse-tags
+          filterable
+          size="small"
+          style="width: 200px"
+          @change="handleQuery"
+        >
+          <el-option
+            v-for="item in merchantOptions"
+            :key="item.id"
+            :label="item.cusCode"
+            :value="item.id"
+          />
+        </el-select>
+      </el-form-item>
+
+      <!-- 收款账号 -->
+      <el-form-item label="收款账号" prop="receiveAccountIds">
+        <el-select
+          v-model="queryParams.receiveAccountIds"
+          placeholder="请选择收款账号"
+          clearable
+          multiple
+          collapse-tags
+          filterable
+          size="small"
+          style="width: 200px"
+          @change="handleQuery"
+        >
+          <el-option
+            v-for="item in accountOptions"
+            :key="item.id"
+            :label="`${item.paymentMethodName} (${item.account})`"
+            :value="item.id"
+          />
+        </el-select>
+      </el-form-item>
+
+      <!-- 财务（级联选择） -->
+      <el-form-item label="">
+        <div class="display-flex">
+          <div style="width: 60px; text-align: right">
+            <el-dropdown @command="(cmd) => handleCommand(cmd, 'managerType')">
+              <span class="el-dropdown-link">
+                {{ labelObj.managerType }}<i class="el-icon-arrow-down el-icon--right"></i>
+              </span>
+              <el-dropdown-menu slot="dropdown">
+                <el-dropdown-item
+                  v-for="(item, index) in selectFinanceTypes"
+                  :key="'finance_' + item.command + '_' + index"
+                  :command="item"
+                >
+                  {{ item.label }}
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </el-dropdown>
+          </div>
+          <div style="margin-left: 3px">
+            <el-select
+              v-model="queryParams.userIds"
+              placeholder="请选择财务人员"
+              clearable
+              multiple
+              collapse-tags
+              filterable
+              size="small"
+              style="width: 200px"
+              @change="handleQuery"
+            >
+              <el-option
+                v-for="item in currentUserOptions"
+                :key="item.userId"
+                :label="item.nickName"
+                :value="item.userId"
+              />
+            </el-select>
+          </div>
+        </div>
+      </el-form-item>
+
+      <!-- 创建人，审核人，修改人，核对人 -->
+      <el-form-item label="" >
+        <div class="display-flex">
+          <div style="width: 70px; text-align: right">
+            <el-dropdown @command="(cmd) => handleCommand(cmd, 'handlerType')">
+              <span class="el-dropdown-link">
+                {{ labelObj.handlerType }}<i class="el-icon-arrow-down el-icon--right"></i>
+              </span>
+              <el-dropdown-menu slot="dropdown">
+                <el-dropdown-item
+                  v-for="(item, index) in selectUserTypes"
+                  :key="'user_' + item.command + '_' + index"
+                  :command="item"
+                >
+                  {{ item.label }}
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </el-dropdown>
+          </div>
+          <div style="margin-left: 3px">
+            <el-select
+              v-model="queryParams.handlerIds"
+              placeholder="请选择人员"
+              clearable
+              multiple
+              collapse-tags
+              filterable
+              size="small"
+              style="width: 200px"
+              @change="handleQuery"
+            >
+              <el-option
+                v-for="item in selectUserOptions2"
+                :key="item.userId"
+                :label="item.nickName"
+                :value="item.userId"
+              />
+            </el-select>
+          </div>
+        </div>
+      </el-form-item>
+
+      <!-- 创建时间（级联选择） -->
+      <el-form-item label="" v-if="isSeniorFlg">
+        <div class="display-flex">
+          <div style="width: 90px; text-align: right">
+            <el-dropdown @command="(cmd) => handleCommand(cmd, 'timeType')">
+              <span class="el-dropdown-link">
+                {{ labelObj.timeType }}<i class="el-icon-arrow-down el-icon--right"></i>
+              </span>
+              <el-dropdown-menu slot="dropdown">
+                <el-dropdown-item
+                  v-for="(item, index) in selectTimeTypes"
+                  :key="'time_' + item.command + '_' + index"
+                  :command="item"
+                >
+                  {{ item.label }}
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </el-dropdown>
+          </div>
+          <div style="margin-left: 3px">
+            <el-date-picker
+              style="width: 200px"
+              v-model="queryParams.startTime"
+              size="small"
+              placeholder="开始时间"
+              value-format="yyyy-MM-dd"
+              type="date"
+              :picker-options="startPickerOptions"
+              @change="handleQuery"
+            ></el-date-picker>
+            <span style="box-sizing: border-box; margin: 0 6px">-</span>
+            <el-date-picker
+              style="width: 200px"
+              v-model="queryParams.endTime"
+              size="small"
+              placeholder="结束时间"
+              value-format="yyyy-MM-dd"
+              type="date"
+              :picker-options="endPickerOptions"
+              @change="handleQuery"
+            ></el-date-picker>
+          </div>
+        </div>
+      </el-form-item>
+
+      <!-- 采购备注（级联选择） -->
+      <el-form-item label="" v-if="isSeniorFlg">
+        <div class="display-flex">
+          <div style="width: 110px; text-align: right">
+            <el-dropdown @command="(cmd) => handleCommand(cmd, 'keywordType')">
+              <span class="el-dropdown-link">
+                {{ labelObj.keywordType }}<i class="el-icon-arrow-down el-icon--right"></i>
+              </span>
+              <el-dropdown-menu slot="dropdown">
+                <el-dropdown-item
+                  v-for="(item, index) in selectRemarkTypes"
+                  :key="'remark_' + item.command + '_' + index"
+                  :command="item"
+                >
+                  {{ item.label }}
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </el-dropdown>
+          </div>
+          <div style="margin-left: 3px">
+            <el-input
+              v-model="queryParams.keyword"
+              placeholder="请输入关键词搜索"
+              clearable
+              size="small"
+              style="width: 200px"
+              @keyup.enter.native="handleQuery"
+              @clear="handleQuery"
+            />
+          </div>
+        </div>
+      </el-form-item>
+
+      <!-- 搜索和重置按钮 -->
+      <el-form-item>
+        <el-button
+          type="primary"
+          icon="el-icon-search"
+          size="mini"
+          @click="handleQuery"
+        >
+          搜索
+        </el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">
+          重置
+        </el-button>
+        <el-button type="primary" size="mini" @click="handleToggleSenior">{{
+          isSeniorFlg ? "收起高级检索" : "展开高级搜索"
+        }}</el-button>
+      </el-form-item>
+    </el-form>
+
+    <!-- 功能按钮 -->
+    <div style="margin-bottom: 15px;">
+      <el-button
+        size="mini"
+        type="primary"
+        plain
+        @click="addPayment"
+        v-hasPermi="['billManage:payment:add']"
+      >
+      新增Payment</el-button
+      > 
+      <el-button
+        size="mini"
+        type="primary"
+        plain
+        @click="confirmPayment"
+        v-hasPermi="['billManage:payment:financeConfirm']"
+      >
+      财务确认</el-button
+      > 
+      <el-button
+        size="mini"
+        type="primary"
+        plain
+        @click="checkPayment"
+        v-hasPermi="['billManage:payment:checkAmount']"
+      >
+        核对金额</el-button
+      > 
+      <el-button
+        size="mini"
+        type="primary"
+        plain
+        @click="exportPayment"
+        v-hasPermi="['billManage:payment:export']"
+        :loading="exportLoading"
+        :disabled="exportLoading"
+      >
+        导出</el-button
+      >  
+    </div>
+
+    <!-- 列表切换 -->
+    <div>
+      <el-tabs v-model="queryParams.status" @tab-click="handleClick">
+          <el-tab-pane label="待财务处理" name="1"></el-tab-pane>
+          <el-tab-pane label="待出纳处理" name="2"></el-tab-pane>
+          <el-tab-pane label="已取消" name="3"> </el-tab-pane>
+          <el-tab-pane label="已完成" name="4"></el-tab-pane>
+          <el-tab-pane label="全部" name="all"></el-tab-pane>
+        </el-tabs>
+    </div>
+    <!-- 表格部分（根据你的需求添加） -->
+    <el-table
+      ref="mainTableRef"
+      :data="tableData"
+      style="width: 100%"
+      v-loading="loading"
+      :height="tableHeight"
+      class="tableClass"
+      @selection-change="handleSelectionChange"
+    >
+    <el-table-column type="selection" width="55" fixed="left"></el-table-column>
+    <el-table-column prop="paymentTime"  label="付款时间" align="center" width="120" show-overflow-tooltip/>
+    <!-- 客户 -->
+    <el-table-column prop="cusCode" label="客户" align="center" width="120" show-overflow-tooltip>
+      <template slot-scope="scope">
+        <div style="display: flex; align-items: center; justify-content: center;">
+          <span>{{ scope.row.cusCode }}</span>
+          <!-- 币种不一致提示 -->
+          <el-tooltip 
+            v-if="!scope.row.currencyConsistency"
+            effect="dark" 
+            placement="top"
+          >
+            <div slot="content">
+              所选的收款账户不支持{{ scope.row.currency }}币种收款，<br/>请找财务确认！！
+            </div>
+            <i 
+              class="el-icon-warning" 
+              style="color: #F56C6C; margin-left: 4px; font-size: 16px; cursor: pointer;"
+            ></i>
+          </el-tooltip>
+        </div>
+        <!-- <div>{{ scope.row.cusCode }}<span style="color: #F56C6C;">！</span></div> -->
+        <el-tag v-if="scope.row.isNewCustomer" type="danger" size="mini">新客</el-tag>
+        <div v-if="scope.row.cashierConfirmationStatus === 2" style="color: #E6A23C;font-size: 12px;">到账异常</div>
+      </template>
+    </el-table-column>
+
+    <!-- 店铺 -->
+    <el-table-column prop="storeName" label="店铺" align="center" width="150" show-overflow-tooltip />
+
+    <!-- 充值金额 -->
+    <el-table-column prop="rechargeAmount" label="充值金额" align="center" width="120">
+      <template slot-scope="scope">
+        <span v-show="scope.row.rechargeAmount">$</span>
+        <span>{{ scope.row.rechargeAmount ? scope.row.rechargeAmount : '--' }}</span>
+      </template>
+    </el-table-column>
+
+    <!-- 手续费 -->
+    <el-table-column prop="feeAmount" label="手续费" align="center" width="100">
+      <template slot-scope="scope">
+        <span v-show="scope.row.feeAmount">$</span>
+        <span>{{ scope.row.feeAmount ? scope.row.feeAmount : '--'}}</span>
+      </template>
+    </el-table-column>
+
+    <!-- 到账金额 -->
+    <el-table-column prop="receivedAmount" label="到账金额" align="center" width="120">
+      <template slot-scope="scope">
+        <span v-show="scope.row.receivedAmount">$</span>
+        <span>{{ scope.row.receivedAmount ? scope.row.receivedAmount : '--'}}</span>
+      </template>
+    </el-table-column>
+
+    <!-- 收款方式 -->
+    <el-table-column prop="" label="收款方式" align="center" width="180" show-overflow-tooltip >
+      <template slot-scope="scope">
+        <div>{{ scope.row.receiveAccountName }}</div>
+        <div>{{ scope.row.receiveAccount }}</div>
+      </template>
+    </el-table-column>
+
+    <!-- 转账凭证 -->
+    <el-table-column prop="transferVoucherUrls" label="转账凭证" align="center" width="100" >
+      <template slot-scope="scope">
+        <!-- <div v-if="scope.row.transferVoucherUrls && scope.row.transferVoucherUrls.length > 0">
+          <el-image 
+            style="width: 60px; height: 60px;"
+            :src="scope.row.transferVoucherUrls[0]" 
+            :preview-src-list="scope.row.transferVoucherUrls">
+          </el-image>
+        </div>
+        <span v-else style="color: #ccc; font-size: 12px;">暂无</span> -->
+
+
+        <!-- 查看按钮（始终显示） -->
+        <el-button 
+          type="text" 
+          size="small" 
+          @click="viewVoucher(scope.row.transferVoucherUrls, scope.$index)"
+        >
+          查看
+          <!-- <span v-if="scope.row.transferVoucherUrls && scope.row.transferVoucherUrls.length > 0">
+            ({{ scope.row.transferVoucherUrls.length }})
+          </span> -->
+        </el-button>
+        
+        <!-- 隐藏的图片预览组件 -->
+        <el-image
+          v-if="scope.row.transferVoucherUrls && scope.row.transferVoucherUrls.length > 0"
+          :ref="`voucherImage_${scope.$index}`"
+          style="display: none;"
+          :src="scope.row.transferVoucherUrls[0]"
+          :preview-src-list="scope.row.transferVoucherUrls"
+        />
+      </template>
+    </el-table-column>
+
+    <!-- 发票 -->
+    <el-table-column prop="invoiceUrls" label="发票" align="center" width="100" >
+      <template slot-scope="scope">
+        <el-button type="text" size="small"  @click="downInvoice(scope.row.invoiceUrls)">下载</el-button>
+      </template>
+    </el-table-column>
+
+    <!-- 发货标准 -->
+    <el-table-column prop="shipStandardText" label="发货标准" align="center" width="180" show-overflow-tooltip >
+      <template slot-scope="scope">
+        发含<span>{{scope.row.shipStandardText }}</span>之前订单
+      </template>
+    </el-table-column>
+
+    <!-- BS备注 -->
+    <el-table-column prop="bsRemark" label="BS备注" align="center" width="150" show-overflow-tooltip />
+
+    <!-- 财务备注 -->
+    <el-table-column prop="financeRemark" label="财务备注" align="center" width="150" show-overflow-tooltip />
+
+    <!-- 出纳备注 -->
+    <el-table-column prop="cashierRemark" label="出纳备注" align="center" width="150" show-overflow-tooltip />
+
+    <!-- 状态 -->
+    <el-table-column prop="status" label="状态" align="center" width="140">
+      <template slot-scope="scope">
+        <el-tag :type="getStatusType(scope.row.status)" size="small">
+          {{ getStatusText(scope.row.status) }}
+        </el-tag>
+      </template>
+    </el-table-column>
+    <!-- 财务 -->
+    <el-table-column prop="financeUserName" label="财务" align="center" width="100" show-overflow-tooltip />
+    <!-- BD -->
+    <el-table-column prop="bdUserName" label="BD" align="center" width="100" show-overflow-tooltip />
+
+    <!-- 创建信息 -->
+    <el-table-column label="创建信息" align="center" width="180" show-overflow-tooltip>
+      <template slot-scope="scope">
+        <div>{{ scope.row.creatorName }}</div>
+        <div>{{ scope.row.createTime }}</div>
+      </template>
+    </el-table-column>
+
+    <!-- 修改信息 -->
+    <el-table-column label="修改信息" align="center" width="180" show-overflow-tooltip>
+      <template slot-scope="scope">
+        <div>{{ scope.row.modifyName || '--' }}</div>
+        <div>{{ scope.row.modifyTime || '--' }}</div>
+      </template>
+    </el-table-column>
+
+    <!-- 核对信息 -->
+    <el-table-column label="核对信息" align="center" width="180" show-overflow-tooltip>
+      <template slot-scope="scope">
+        <div>{{ scope.row.checkName || '--' }}</div>
+        <div>{{ scope.row.checkTime || '--' }}</div>
+      </template>
+    </el-table-column>
+
+    <!-- 审核信息 -->
+    <el-table-column label="审核信息" align="center" width="180" show-overflow-tooltip>
+      <template slot-scope="scope">
+        <div>{{ scope.row.auditName || '--' }}</div>
+        <div>{{ scope.row.auditTime || '--' }}</div>
+      </template>
+    </el-table-column>
+
+    <!-- Payment ID -->
+    <el-table-column prop="code" label="Payment ID" align="center" width="160" />
+
+    <!-- 操作 -->
+    <el-table-column fixed="right" label="操作" align="center" width="200">
+      <template slot-scope="scope">
+        <el-button
+          v-hasPermi="['billManage:payment:edit']"
+          v-if="scope.row.financeConfirmationStatus === 0"
+          type="text"
+          size="small"
+          @click="editHandle(scope.row)"
+          >编辑</el-button>
+        <el-button
+          v-hasPermi="['billManage:payment:financeConfirm']"
+          type="text"
+          size="small"
+          @click="confirmHandle(scope.row)"
+          >确认</el-button>
+        <el-button
+          v-hasPermi="['billManage:payment:checkAmount']"
+          type="text"
+          size="small"
+          @click="checkSameHandle(scope.row)"
+          >核对一致</el-button>
+        <el-button
+          v-hasPermi="['billManage:payment:checkAmount']"
+          type="text"
+          size="small"
+          @click="checkDiffHandle(scope.row)"
+          >核对不一致</el-button>
+        <el-button
+          v-hasPermi="['billManage:payment:delete']"
+          v-if="scope.row.cashierConfirmationStatus === 0 && scope.row.financeConfirmationStatus === 0"
+          type="text"
+          size="small"
+          @click="cancelHandle(scope.row)"
+          >删除</el-button>
+      </template>
+    </el-table-column>
+
+    </el-table>
+
+    <!-- 分页 -->
+    <pagination
+      :total="total"
+      :page.sync="queryParams.current"
+      :limit.sync="queryParams.size"
+      @pagination="getList"
+    />
+    <!-- 财务确认弹窗 -->
+    <FinanceConfirmDialog
+      :show.sync="financeConfirmDialogData.show"
+      :confirmParams="financeConfirmDialogData.confirmParams"
+      :type="financeConfirmDialogData.type"
+      @success="getList"
+    />
+    <!-- 出纳审核确认弹窗 -->
+    <CheckAmountDialog
+      :show.sync="checkAmountDialogData.show"
+      :type="checkAmountDialogData.type"
+      :checkParams="checkAmountDialogData.checkParams"
+      @success="getList"
+    >
+
+    </CheckAmountDialog>
+  </div>
+</template>
+
+<script>
+// 接口（根据实际情况调整）
+import { getCustomerList } from "@/api/system/customer";
+import { listUser } from "@/api/system/user";
+import { getManageUsersByTypeApi } from "@/api/system/user"; // 0：业务开发, 1：业务维护, 2：采购, 3：订单, 4：财务, 5：质检
+import { 
+  getPayAccountListApi,
+  paymentPageApi,
+  paymentDeleteApi,
+  paymentExportApi,
+  cashierConfirmApi,
+  createPaymentApi,
+  editInfoApi,
+  updatePaymentApi,
+  detailPaymentApi,
+  
+} from "@/api/billManage/payment"; // 收款账号接口待补充
+
+// 组件
+import FinanceConfirmDialog from './components/financeConfirmDialog.vue';
+import CheckAmountDialog from './components/checkAmountDialog.vue';
+
+export default {
+  name: "Payment",
+  components: {
+    FinanceConfirmDialog,
+    CheckAmountDialog
+  },
+  data() {
+    return {
+      loading: false,
+      total: 0,
+      tableData: [
+        {
+          id: 1,
+          code: 'PAY202501130001',
+          cusId: 101,
+          cusCode: 'ST0801',
+          isNewCustomer: true,
+          storeId: 5001,
+          storeName: '美宝莱电商旗舰店',
+          paymentTime: '2025-10-23',
+          rechargeAmount: 5000,
+          feeAmount: 0,
+          receivedAmount: 5000,
+          currency: 'USD',
+          receiveAccountName: '招商银行',
+          receiveAccount: '6214 **** **** 1234',
+          transferVoucherUrls: [
+            'https://cbu01.alicdn.com/img/ibank/O1CN01zslsw31phafVEN8uK_!!2220358945392-0-cib.jpg',
+            'https://cdn.shopify.com/s/files/1/0589/8672/5562/products/400-In-1-MINI-Games-Handheld-Game-Players-Portable-Retro-Video-Console-Boy-8-Bit-3.webp?v=1701137990'
+          ],
+          invoiceUrls: [
+            'https://example.com/invoice1.pdf'
+          ],
+          shipStandardText: '2025-10-20',
+          bsRemark: '客户要求加急',
+          financeRemark: '待财务确认A',
+          cashierRemark: '',
+          financeConfirmationStatus: 0,
+          cashierConfirmationStatus: 0,
+          status: '1',
+          financeUserName: 'Alice',
+          bdUserName: 'Bob',
+          creatorName: 'Charlie',
+          createTime: '2025-10-23 13:08:00',
+          modifyName: '',
+          modifyTime: '',
+          checkName: '',
+          checkTime: '',
+          auditName: '',
+          auditTime: ''
+        },
+        {
+          id: 2,
+          code: 'PAY202501130002',
+          cusId: 102,
+          cusCode: 'ST0802',
+          isNewCustomer: false,
+          storeId: 5002,
+          storeName: '美宝莱6',
+          paymentTime: '2025-10-23',
+          rechargeAmount: 3000,
+          feeAmount: 100,
+          receivedAmount: 2900,
+          currency: 'USD',
+          receiveAccountName: '工商银行',
+          receiveAccount: '6222 **** **** 5678',
+          transferVoucherUrls: [],
+          invoiceUrls: [],
+          shipStandardText: '2025-10-22',
+          bsRemark: '英文网打印',
+          financeRemark: 'received',
+          cashierRemark: '已核对',
+          financeConfirmationStatus: 1,
+          cashierConfirmationStatus: 1,
+          status: '2',
+          financeUserName: 'David',
+          bdUserName: 'Eva',
+          creatorName: 'Frank',
+          createTime: '2025-10-23 10:30:00',
+          modifyName: 'Grace',
+          modifyTime: '2025-10-23 14:20:00',
+          checkName: 'Henry',
+          checkTime: '2025-10-23 15:10:00',
+          auditName: 'Iris',
+          auditTime: '2025-10-23 16:00:00'
+        },
+        {
+          id: 3,
+          code: 'PAY202501130003',
+          cusId: 103,
+          cusCode: 'ST0803',
+          isNewCustomer: false,
+          storeId: 5003,
+          storeName: '时尚潮流店',
+          paymentTime: '2025-10-24',
+          rechargeAmount: 8000,
+          feeAmount: 50,
+          receivedAmount: 7950,
+          currency: 'USD',
+          receiveAccountName: '建设银行',
+          receiveAccount: '6217 **** **** 9012',
+          transferVoucherUrls: [
+            'https://example.com/voucher3.jpg'
+          ],
+          invoiceUrls: [
+            'https://example.com/invoice2.pdf',
+            'https://example.com/invoice3.pdf'
+          ],
+          shipStandardText: '2025-10-21',
+          bsRemark: '',
+          financeRemark: '已确认',
+          cashierRemark: '金额有误，已驳回',
+          financeConfirmationStatus: 1,
+          cashierConfirmationStatus: 2,
+          status: '3',
+          financeUserName: 'Jack',
+          bdUserName: 'Kate',
+          creatorName: 'Lily',
+          createTime: '2025-10-24 09:15:00',
+          modifyName: 'Mike',
+          modifyTime: '2025-10-24 11:30:00',
+          checkName: '',
+          checkTime: '',
+          auditName: '',
+          auditTime: ''
+        }
+      ],
+      tableHeight: 200, // 表格高度
+      isSeniorFlg: false, // 是否展开高级搜索
+      queryParams: {
+        current: 1,
+        size: 10,
+        cusIds: [],
+        receiveAccountIds: '',
+        managerType: '1',
+        userIds: [], // 财务,bd,bs
+        handlerType: '1',
+        handlerIds: [], // 创建人，审核人，核对人，修改人
+        timeType: '1',
+        startTime: '',
+        endTime: '',
+        keywordType: '1',
+        keyword: '', // 备注内容
+        status:'1',
+      },
+      multipleSelection: [], // 多选
+      cloneQueryParams: {}, // 添加：保存初始查询参数
+      // 客户列表
+      merchantOptions: [],
+      // 收款账号列表（待接口）
+      accountOptions: [],
+      // 人员1类型选项
+      selectFinanceTypes: [
+        { label: '财务', command: '1' },
+        { label: 'BD', command: '2' },
+        { label: 'BS', command: '3' },
+      ],
+      // 人员2类型选项
+      selectUserTypes: [
+        { label: '创建人', command: '1' },
+        { label: '修改人', command: '2' },
+        { label: '核对人', command: '3' },
+        { label: '审核人', command: '4' }
+      ],
+      // 时间类型选项
+      selectTimeTypes: [
+        { label: '创建时间', command: '1' },
+        { label: '修改时间', command: '2' },
+        { label: '核对时间', command: '3' },
+        { label: '审核时间', command: '4' }
+      ],
+      // 备注类型选项
+      selectRemarkTypes: [
+        { label: '采购备注', command: '1' },
+        { label: 'BS备注', command: '2' },
+        { label: '财务备注', command: '3' },
+        { label: '出纳备注', command: '4' },
+        { label: '发货标准备注', command: '5' }
+      ],
+      // 显示的标签
+      labelObj: {
+        managerType: '财务',
+        handlerType: '创建人',
+        timeType: '创建时间',
+        keywordType: '采购备注'
+      },
+      // 人员选项（根据类型动态变化）
+      cwListOption: [], // 财务人员
+      bdListOption: [], // BD人员
+      bsListOption: [], // BS人员
+      selectUserOptions2: [], // 人员2选项
+       // 添加：时间选择器配置
+      startPickerOptions: {
+        disabledDate: time => {
+          if (!this.queryParams.endTime) {
+            return false;
+          }
+          const endOfDay = new Date(this.queryParams.endTime);
+          endOfDay.setHours(0, 0, 0, 0);
+          const selectedDay = new Date(time);
+          selectedDay.setHours(0, 0, 0, 0);
+          return selectedDay > endOfDay;
+        }
+      },
+      endPickerOptions: {
+        disabledDate: time => {
+          if (!this.queryParams.startTime) {
+            return false;
+          }
+          const startOfDay = new Date(this.queryParams.startTime);
+          startOfDay.setHours(0, 0, 0, 0);
+          const selectedDay = new Date(time);
+          selectedDay.setHours(0, 0, 0, 0);
+          return selectedDay < startOfDay;
+        }
+      },
+      exportLoading: false, // 导出loading
+      // 财务确认弹窗
+      financeConfirmDialogData: {
+        show: false,
+        confirmParams: null,
+        type: '',
+      },
+      // 出纳确认弹窗
+      checkAmountDialogData:{
+        show: false,
+        checkParams: null,
+        type: '',
+      },
+    };
+  },
+  computed: {
+    // 根据选中的人员类型返回对应的人员列表
+    currentUserOptions() {
+      const typeMap = {
+        '1': this.cwListOption,      // 财务
+        '2': this.bdListOption,       // BD
+        '3': this.bsListOption,       // BS
+      };
+      return typeMap[this.queryParams.managerType] || [];
+    }
+  },
+  async created() {
+    await Promise.allSettled([
+      this.getMerchantList(),
+      this.getUserList(),
+      this.getAccountList(),
+      this.getList()
+    ]);
+    // 保存初始查询参数的副本
+    this.cloneQueryParams = this._.cloneDeep(this.queryParams);
+    this.calculateTableHeight();
+  },
+  mounted() {
+    this.calculateTableHeight();
+    window.onresize = () => {
+      this.calculateTableHeight();
+    };
+  },
+  methods: {
+    // 查询列表
+    getList() {
+      const params = { ...this.queryParams };
+      for (const key in params) {
+        if (params[key] === "") {
+          delete params[key];
+        }
+      };
+      console.log(params,'查询参数');
+      // 这里调用你的列表接口
+      // this.loading = true;
+      // paymentPageApi(params).then(res => {
+      //   this.tableData = res.data.records || [];
+      //   this.total = res.data.total || 0;
+      //   this.loading = false;
+      // }).catch(() => {
+      //   this.loading = false;
+      // });
+    },
+    
+    // 搜索
+    handleQuery() {
+      this.queryParams.current = 1;
+      this.getList();
+    },
+    // 重置
+    resetQuery() {
+      this.queryParams = this._.cloneDeep(this.cloneQueryParams);
+      this.labelObj.managerType = '财务';
+      this.labelObj.handlerType = '创建人';
+      this.labelObj.timeType = '创建时间';
+      this.labelObj.keywordType = '采购备注';
+      this.handleQuery();
+    },
+    // 列表勾选
+    handleSelectionChange(data) {
+      this.multipleSelection = data.map(item => item.id);
+    },
+    // 高级检索按钮展开/收起
+    handleToggleSenior() {
+      this.isSeniorFlg = !this.isSeniorFlg;
+      this.calculateTableHeight();
+    },
+    // 自动计算表格高度
+    calculateTableHeight(){
+      this.$nextTick(() => {
+        let hnum = this.$refs.queryForm.$el.offsetHeight;
+        this.tableHeight = `calc(100vh - ${275 + hnum}px)`;
+        this.$refs.mainTableRef.doLayout();
+      });
+    },
+    // 列表切换
+    handleClick(tab) {
+      this.queryParams.status = tab._props.name;
+      this.handleQuery();
+    },
+    // 获取客户列表
+    getMerchantList() {
+      getCustomerList().then(res => {
+        this.merchantOptions = res.data || [];
+      });
+    },
+    
+    // 获取人员列表
+    getUserList() {
+      // 获取财务人员
+      getManageUsersByTypeApi({ manType: '4' }).then(res => {
+        this.cwListOption = res.data || [];
+      });
+      
+      // // 获取BD人员
+      getManageUsersByTypeApi({ manType:'0' }).then(res => {
+        this.bdListOption = res.data || [];
+      });
+      
+      // // 获取BS人员
+      getManageUsersByTypeApi({ manType: '1'}).then(res => {
+        this.bsListOption = res.data || [];
+      });
+      
+      // 获取创建人等其他人员
+      listUser().then(res => {
+        this.selectUserOptions2 = res.rows || [];
+      });
+    },
+    
+    // 获取收款账号列表（待接口）
+    getAccountList() {
+      getPayAccountListApi().then(res => {
+        this.accountOptions = res.data || [];
+      });
+    },
+    
+    // 下拉切换
+    handleCommand(command, p1) {
+      this.labelObj[p1] = command.label;
+      this.queryParams[p1] = command.command;
+      
+      // 如果是切换人员类型，清空已选人员
+      if (p1 === 'managerType') {
+        this.queryParams.userIds = [];
+      }
+      this.handleQuery();
+    },
+    
+    // 获取状态标签类型
+    getStatusType(status) {
+      const typeMap = {
+        1: 'danger',  // 待财务确认 - 红色
+        2: 'success',   // 已完成 - 绿色
+        3: 'info'   // 已取消 -灰色
+      };
+      return typeMap[status] || '';
+    },
+
+    // 获取状态文本
+    getStatusText(status) {
+      const textMap = {
+        1: '待财务确认',
+        2: '已完成',
+        3: '已取消'
+      };
+      return textMap[status] || '未知状态';
+    },
+    // 导出
+    exportPayment() {
+      const params = { ...this.queryParams };
+      for (const key in params) {
+        if (params[key] == "") {
+          delete params[key];
+        }
+      }
+      const excludeFields = [
+        "current",
+        "size",
+        "managerType",
+        "handlerType",
+        "timeType",
+        "keywordType",
+        "status",
+      ];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (this.multipleSelection.length == 0 && !result) {
+        this.$message.warning("请选择要导出的数据");
+      } else {
+        this.exportLoading = true;
+        const exportParams =
+          this.multipleSelection == ""
+            ? params
+            : { ids: this.multipleSelection };
+        const that = this;
+        console.log(exportParams,'导出参数');
+        
+        // paymentExportApi(exportParams)
+        //   .then(res => {
+        //     that.exportFile(res, "payment.xlsx", "application/vnd.ms-excel");
+        //   })
+        //   .finally(() => {
+        //     that.exportLoading = false;
+        //   });
+      }
+    },
+    // 新增Payment
+    addPayment(){},
+    // 财务确认
+    confirmPayment(){
+      const params = { ...this.queryParams };
+      for (const key in params) {
+        if (params[key] == "") {
+          delete params[key];
+        }
+      }
+      const excludeFields = [
+        "current",
+        "size",
+        "managerType",
+        "handlerType",
+        "timeType",
+        "keywordType",
+        "status",
+      ];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (this.multipleSelection.length == 0 && !result) {
+        this.$message.warning("请选择要确认的数据");
+      } else {
+        const confirmParams =
+          this.multipleSelection == ""
+            ? params
+            : { ids: this.multipleSelection };
+         this.financeConfirmDialogData.type =
+          this.multipleSelection == "" ? '2' : '1';
+        const that = this;
+        that.financeConfirmDialogData.confirmParams = confirmParams;
+        that.financeConfirmDialogData.show = true;
+      }
+    },
+    // 核对金额
+    checkPayment(){
+      const params = { ...this.queryParams };
+      for (const key in params) {
+        if (params[key] == "") {
+          delete params[key];
+        }
+      }
+      const excludeFields = [
+        "current",
+        "size",
+        "managerType",
+        "handlerType",
+        "timeType",
+        "keywordType",
+        "status",
+      ];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (this.multipleSelection.length == 0 && !result) {
+        this.$message.warning("请选择要核对的数据");
+      } else {
+        const checkParams =
+          this.multipleSelection == ""
+            ? params
+            : { ids: this.multipleSelection };
+         this.checkAmountDialogData.type =
+          this.multipleSelection == "" ? '2' : '1';
+        const that = this;
+        that.checkAmountDialogData.checkParams = checkParams;
+        that.checkAmountDialogData.show = true;
+        console.log(that.checkAmountDialogData,'88888888');
+        
+      };
+
+
+    },
+    // 编辑
+    editHandle(){},
+    // 确认
+    confirmHandle(data){
+      console.log(data,'确认的该条数据');
+      this.financeConfirmDialogData.confirmParams = data;
+      this.financeConfirmDialogData.type = '3';
+      this.financeConfirmDialogData.show = true;
+    },
+    // 核对一致
+    checkSameHandle(row){
+      const params = {
+        ids:[row.id],
+        cashierStatus: 1,
+        cashierRemark: 'recceived',
+      };
+      this.$confirm("请确定要标记为核对一致吗?", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      }).then(() => {
+        cashierConfirmApi(params).then(res => {
+          this.$message.success("核对一致成功");
+          this.getList();
+        });
+      });
+    },
+    // 核对不一致
+    checkDiffHandle(row){
+      this.checkAmountDialogData.type = '3';
+      this.checkAmountDialogData.checkParams = row;
+      this.checkAmountDialogData.show = true;
+    },
+    // 删除
+    cancelHandle(row){
+      // this.$confirm("是否确认删除该条数据?", {
+      //   confirmButtonText: "确定",
+      //   cancelButtonText: "取消",
+      //   type: "warning"
+      // }).then(() => {
+      //   paymentDeleteApi(row.id).then(res => {
+      //     this.$message.success("删除成功");
+      //     this.handleQuery();
+      //   });
+      // });
+    },
+    // 转账凭证查看
+    viewVoucher(urls, index) {
+      // 判断是否有图片
+      if (!urls || urls.length === 0) {
+        this.$message.warning('暂无凭证图片');
+        return;
+      }
+      
+      // 触发隐藏的 el-image 预览
+      this.$nextTick(() => {
+        const imageRef = this.$refs[`voucherImage_${index}`];
+        if (imageRef) {
+          const imageComponent = Array.isArray(imageRef) ? imageRef[0] : imageRef;
+          imageComponent.clickHandler();
+        }
+      });
+    },
+    // 下载发票
+    downInvoice(data){
+
+    },
+
+  }
+};
+</script>
+
+<style scoped lang="scss">
+.formbox {
+  ::v-deep .el-form-item {
+    margin-bottom: 10px;
+  }
+}
+
+.el-dropdown-link {
+  cursor: pointer;
+  color: #606266;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+}
+
+.display-flex {
+  display: flex;
+  align-items: center;
+}
+
+.el-dropdown-link {
+  cursor: pointer;
+  font-size: 14px;
+  color: #606266;
+  font-weight: 700;
+  display: inline-block;
+  text-align: right;
+}
+</style>
