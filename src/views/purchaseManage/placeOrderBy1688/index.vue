@@ -318,11 +318,12 @@
                  <editTableCell :inputValue="scope.row.productName1688"
                                 :isEditBout="scope.row.productName1688?false:true"
                                 :placeholder="'请输入1688商品链接'"
+                                @editStart="handleEditStart($event, scope.row)"
                                 v-if="['2', '1'].includes(item.status)"
                                 @hdBlur="handleChBlur2($event,scope.row, 'productName1688', item)"></editTableCell>
-                 <div  class="pdbox-tag pointer"
-                       v-if="['2', '1'].includes(item.status)"
-                       @click="handleClickMatch(scope.row, item)">配对</div>
+                 <el-button class="pdbox-tag pointer"
+                       v-if="['2', '1'].includes(item.status) && !scope.row.isStartEdit && scope.row.productName1688"
+                       @click="handleClickMatch(scope.row, item)">配对</el-button>
                </template>
              </el-table-column>
              <el-table-column prop="skuAttr" label="属性" align="center" width="140">
@@ -358,7 +359,7 @@
                  </el-tag>
                </template>
              </el-table-column>
-<!--             <el-table-column prop="internalRemark" align="center" label="内部备注" width="130" show-overflow-tooltip></el-table-column>-->
+             <el-table-column prop="internalRemark" align="center" label="内部备注" width="130" show-overflow-tooltip></el-table-column>
              <el-table-column prop="totalPrice" align="center" label="小计" width="80"></el-table-column>
              <el-table-column prop="rebateProduct" align="center" label="是否返佣商品" width="100">
                <template slot-scope="scope">
@@ -645,9 +646,9 @@ export default {
         flowType: '1',
         useCoupon: false,
         shippingAddressObj: {}, // 地址对象
-        autoFillAddress: true, // 拼接上客户代码
+        autoFillAddress: false, // 拼接上客户代码
         useDefaultAddress: false, // 拼接采购单号
-        useCompanyAddress: false, // 商品款式编号
+        useCompanyAddress: true, // 商品款式编号
         remark1688: '',
         remarkPurchase: '',
         totalZl: 0,
@@ -755,6 +756,7 @@ export default {
       if(!code) return;
       this.loading = true;
       syncPurchaseOrder({purchaseCode: code}).then(res=>{
+        this.formData.supplier1ProductList = [];
         // 根据返回的数据，给表单赋值
         this.formData.remark1688 = '';
         this.formData.remarkPurchase = '';
@@ -813,6 +815,7 @@ export default {
 
 
         this.loading = false;
+
         this.formData.supplier1ProductList = res.data;
 
         // 检查列表中每项的 items 中是否存在币种字段缺失缺少,只要有一项缺少,停止当前所有循环去调用设置币种接口
@@ -1219,23 +1222,37 @@ export default {
      * 配对匹配修改
      * **/
     handleChBlur2(val,item, keys, parentItem){
-      if(!val)return;
-      if(val === item[keys])return;
-      if(item.url1688 && val === item.url1688)return;
+
+      if(!val)return this.$set(item, 'isStartEdit', false);
+
+      if(val === item[keys])return this.$set(item, 'isStartEdit', false);
+
+      if(item.url1688 && val === item.url1688)return this.$set(item, 'isStartEdit', false);
+
+      if((item.url1688 && val !== item.url1688) || !item.url1688){
+        item.isChangeURL = true;
+      }
       item.url1688 = val;
+      item.productName1688 = val;
       const params = {
         url1688: val,
         productSku: item.sku,
       };
+
+      /**
+       * 1 1688
+       * 2 不是1688
+       * 3 / null ： 是1688但是是无效链接，但是这个接口我不会返回给你
+       * **/
+
       addUrl1688RelApi(params).then(res=>{
-        if(!res.data || (res.data && res.data === 2)){
-          this.refrashTableRows(item, parentItem);
-          return
-        }
-        if(res.data && res.data === 1){
-          item.is1688Url = true;
-        }
-        this.$message.success('修改成功');
+       // await this.refrashTableRows(item, parentItem);
+        this.$set(item, 'isStartEdit', false);
+        this.$message.success('1688商品链接修改成功');
+        this.refrashTableRows(item, parentItem);
+
+      }).catch(err=>{
+        this.$set(item, 'isStartEdit', false);
       })
     },
     /**
@@ -1383,12 +1400,20 @@ export default {
     /**
      * 1688配对回调 处理
      * **/
-    getTableDataByMatch(modObj){
+      getTableDataByMatch(modObj){
+
+      // 链接地址更换进行分组
+      if(this.tableRow.isChangeURL){
+        this.refrashTableRows(this.tableRow, this.tableRowByParant);
+        return;
+      }
+
+
       // 组装格式 颜色：白色；尺码：M（120斤-145斤）
-      if(!modObj || modObj.length === 0)return;
+      if(!modObj.data1 || modObj.data1.length === 0)return;
       let skAttrList = [];
-      if(modObj.length > 0){
-        modObj.forEach(item=>{
+      if(modObj.data1.length > 0){
+        modObj.data1.forEach(item=>{
           skAttrList.push(`${item.type}:${item.name}`);
         })
       }
@@ -1398,26 +1423,33 @@ export default {
       let params = {
         id: this.tableRow.id,
         skuAttr: skAttrListStr,
-        img1688: this.tableRow.img1688,
-        specId: this.tableRow.specId,
+        img1688: modObj.data2?.imageUrl || this.tableRow.img1688,
+        specId: modObj.data2?.specId || this.tableRow.specId,
       };
       this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', true);
       setSkuAttr(params).then(res=>{
         getItem(this.tableRow.id).then(res2=>{
           this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
           const result = res2.data;
-          this.formData.supplier1ProductList.forEach((parentItem, parentIndex)=>{
-            if(parentItem.id === this.tableRowByParant.id){
-              parentItem.items.forEach((skuItem, skuIndex)=>{
-                if(skuItem.id === result.id){
-                  this.formData.supplier1ProductList[parentIndex].items.splice(skuIndex, 1, result)
-                  console.log('属性替换');
-                }
-              })
-            }
-          })
+          // 如果当前行的属性是从无到有也需要分组
+          if(this.tableRow.is1688Url && this.tableRow.skuAttr){
+            this.formData.supplier1ProductList.forEach((parentItem, parentIndex)=>{
+              if(parentItem.id === this.tableRowByParant.id){
+                parentItem.items.forEach((skuItem, skuIndex)=>{
+                  if(skuItem.id === result.id){
+                    this.formData.supplier1ProductList[parentIndex].items.splice(skuIndex, 1, result)
+                    console.log('属性替换');
+                  }
+                })
+              }
+            })
+          }
+          if(this.tableRow.is1688Url && !this.tableRow.skuAttr){
+            this.refrashTableRows(this.tableRow, this.tableRowByParant);
+          }
         }).catch(err=>{
           this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
+
         })
       }).catch(err=>{
         this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
@@ -1722,7 +1754,6 @@ export default {
      */
     handleCancelOrderCancel() {
       this.currentCancelOrder = '';
-      console.log('取消订单操作已取消');
       this.cancelOrderDialogVisible = false;
     },
 
@@ -2164,6 +2195,14 @@ export default {
       this.handleQueryInfoByCode(this.formData.code,true);
       this.mulSearchDialogData.show = false;
     },
+    /**
+     * 开启编辑标识
+     * **/
+    handleEditStart(flg, item){
+      if(flg){
+        this.$set(item, 'isStartEdit', true);
+      }
+    },
 
   }
 };
@@ -2551,6 +2590,7 @@ export default {
   }
 }
 .pdbox-tag{
+  padding: 0 !important;
   width: 53px;
   height: 20px;
   line-height: 20px;
