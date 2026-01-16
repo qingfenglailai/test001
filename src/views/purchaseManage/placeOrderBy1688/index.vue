@@ -1423,7 +1423,7 @@ export default {
       let params = {
         id: this.tableRow.id,
         skuAttr: skAttrListStr,
-        img1688: modObj.data2?.imageUrl || this.tableRow.img1688,
+        img1688: modObj.data2?.skuImageUrl || modObj.data2?.image1688 || this.tableRow.img1688,
         specId: modObj.data2?.specId || this.tableRow.specId,
       };
       this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', true);
