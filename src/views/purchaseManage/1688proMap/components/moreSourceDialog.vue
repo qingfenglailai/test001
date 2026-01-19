@@ -286,6 +286,10 @@ export default {
       addUrl1688RelApi(params).then(res => {
         this.$message.success('添加成功');
         this.getTableData();
+        this.$emit("modeOfOperation",{
+          type: 'setTheDefault',
+          data: params
+        });
       }).catch(error => {
       })
     },
