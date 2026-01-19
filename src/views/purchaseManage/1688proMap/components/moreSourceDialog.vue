@@ -250,7 +250,7 @@ export default {
     /**
      * type: 调用查询类型, 特定情况下需要传值父组件
      * **/
-    getTableData(type) {
+    getTableData(type, isDefault) {
       if (!this.proId) {
         this.moreSourceTableData = [];
         // return;
@@ -262,7 +262,8 @@ export default {
       this.loading = true;
       getMoreSourceApi(params).then(res => {
         this.moreSourceTableData = res.data || [];
-        if(type === 'byDelete' && res.data.length === 0){
+        // 删除完成且当前数组为0 或者是 默认链接进行的删除 调用
+        if((type === 'byDelete' && res.data.length === 0) || isDefault){
           this.$emit("modeOfOperation",{
             type: 'setTheDefault',
             data: null
@@ -295,6 +296,10 @@ export default {
           this.$message.error(res.msg);
         };
         this.getTableData();
+        this.$emit("modeOfOperation",{
+          type: 'setTheDefault',
+          data: params
+        });
       }).catch(error => {
       })
     },
@@ -374,7 +379,7 @@ export default {
       }).then(() => {
         removeMapLinkApi(params).then(res => {
           this.$message.success('删除成功');
-          this.getTableData('byDelete');
+          this.getTableData('byDelete', row.isDefault);
         });
       }).catch(() => {
 
