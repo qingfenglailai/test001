@@ -1002,7 +1002,7 @@ export default {
   ::v-deep .el-form-item__content {
     line-height: normal !important;
   }
-  
+
   ::v-deep .el-input-group {
     vertical-align: top !important;
     margin-top: 2px!important;
