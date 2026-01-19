@@ -470,6 +470,7 @@
       @refreshBy1688="getTableDataByMatch"
       :productSku="match1688DialogData.productSku"
       :url1688="match1688DialogData.url1688"
+      :preloadData="match1688DialogData.preloadData"
     ></match1688Dialog>
 
     <!-- 批量添加商品弹框 -->
@@ -525,8 +526,8 @@ import OrderConfirmationDialog
   from "@/views/purchaseManage/placeOrderBy1688/components/OrderConfirmationDialog.vue";
 import {
   addUrl1688RelApi,
-  matchAiApi,
-  matchAiSync
+  matchAiSync,
+  getProInfoApi
 } from "@/api/purchaseManage/1688proMap";
 import {
   listMerchantApi
@@ -584,6 +585,7 @@ export default {
         show: false,
         productId: '',
         url1688: '',
+        preloadData: null,
       }, // 1688匹配弹框
       moreSourceDialogData:{
         show: false,
@@ -1248,7 +1250,11 @@ export default {
       addUrl1688RelApi(params).then(res=>{
        // await this.refrashTableRows(item, parentItem);
         this.$set(item, 'isStartEdit', false);
-        this.$message.success('1688商品链接修改成功');
+        if(!res.data &&  res.msg === '该商品不支持在跨境渠道售卖'){
+          this.$message.error(res.msg);
+        }else{
+          this.$message.success('1688商品链接修改成功');
+        }
         this.refrashTableRows(item, parentItem);
 
       }).catch(err=>{
@@ -1356,9 +1362,31 @@ export default {
     handleClickMatch(rowData, parantData){
       this.tableRow = rowData;
       this.tableRowByParant = parantData;
-      this.match1688DialogData.url1688 = rowData.url1688;
-      this.match1688DialogData.productSku = rowData.sku;
-      this.match1688DialogData.show = true;
+      // this.match1688DialogData.url1688 = rowData.url1688;
+      // this.match1688DialogData.productSku = rowData.sku;
+      // this.match1688DialogData.show = true;
+     this.loading = true;
+      const params = {
+        productSku: rowData.sku,
+        url1688: rowData.url1688,
+      };
+      getProInfoApi(params).then(res => {
+        this.loading = false;
+        if (res.data === null) {
+          const msg = res.msg || '';
+          this.$message.error(msg);
+          return;
+        }
+        if (!res.data || (typeof res.data === 'object' && Object.keys(res.data).length === 0)) {
+          return;
+        }
+        this.match1688DialogData.url1688 = rowData.url1688;
+        this.match1688DialogData.productSku = rowData.sku;
+        this.match1688DialogData.show = true;
+        this.match1688DialogData.preloadData = res.data;
+      }).catch(error => {
+        this.loading = false;
+      })
     },
     /**
      * 表格单行点击 更新分组

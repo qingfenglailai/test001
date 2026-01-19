@@ -462,6 +462,10 @@ export default {
             if(!res.data && res.msg === '该商品不支持在跨境渠道售卖'){
               this.$message.error(res.msg);
             }
+            this.$emit("modeOfOperation",{
+              type: 'setTheDefault',
+              data: params
+            });
           })
           .catch(error => {
             console.error('验证失败:', error);
@@ -470,7 +474,7 @@ export default {
             this.vertifyZLoading = false;
           });
         }
-      
+
     },
 
   }
