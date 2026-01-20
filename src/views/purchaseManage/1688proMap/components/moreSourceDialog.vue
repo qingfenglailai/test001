@@ -233,9 +233,9 @@ export default {
         productId: '',
         url1688: '',
         preloadData: null,
+        rowData: null
       },
       vertifyZLoading: false,
-      rowData: null
     };
   },
   watch: {
@@ -296,6 +296,7 @@ export default {
           this.$message.error(res.msg);
         };
         this.getTableData();
+        this.$emit("refresh-list");
         this.$emit("modeOfOperation",{
           type: 'setTheDefault',
           data: params
@@ -350,7 +351,6 @@ export default {
           return;
         };
         if (!res.data || (typeof res.data === 'object' && Object.keys(res.data).length === 0)) {
-          console.log('汇晨看看你的脏数据');
           return;
         };
         this.match1688DialogData.show = true;
@@ -358,6 +358,7 @@ export default {
         this.match1688DialogData.url1688 = data.url1688;
         this.match1688DialogData.productSku = this.productSku;
         this.match1688DialogData.preloadData = res.data;
+        this.match1688DialogData.rowData = data;
       }).catch(error => {
         this.$message.error(errorMsg);
       })
