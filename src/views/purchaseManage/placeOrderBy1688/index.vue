@@ -2050,7 +2050,7 @@ export default {
             id: this.tableRow.id,
             skuAttr: moreSourceObj.data?.name,
             img1688: this.tableRow.img1688,
-            specId: this.tableRow.specId,
+            specId: moreSourceObj.data?.specId,
           };
           this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', true);
           setSkuAttr(params).then(res=>{
