@@ -257,6 +257,9 @@
             <el-table-column label="操作" fixed="right" align="center" class-name="small-padding fixed-width"
               min-width="200">
               <template slot-scope="scope">
+                <el-button class="confirmBtn" size="mini" type="text"
+                           v-hasPermi="['shiptplv3:edit:impupdate']"
+                           @click="ImpUpdates(scope.row)">导入更新</el-button>
                 <el-button class="confirmBtn" size="mini" type="text" @click="editSubRate(scope)">编辑</el-button>
                 <el-button class="confirmBtn" size="mini" type="text" @click="showCalc(scope.row.id)">运费试算</el-button>
                 <el-button class="confirmBtn" size="mini" type="text" @click="copyShip(scope, true)">复制</el-button>
@@ -525,7 +528,64 @@
         <el-button type="primary" @click="saveImportZip" :loading="loadingImportBtn">确认</el-button>
       </span>
     </el-dialog>
+     <!-- 将来模板 导入更新-->
+    <el-dialog title="导入更新" :visible.sync="tempImpUpTheFutureModal.show" :width="tempImpUpTheFutureModal.width">
+      <div class="block">
+        <div class="tips">
+          注意：请通过下载指定excel模板《<el-link type="primary" @click="handleExcelOutEx">导入更新模板</el-link>》导入
+        </div>
+        <el-form label-width="120px" ref="form" :model="tempImpUpTheFutureModal.formData">
+          <el-form-item
+            class="custom-form-item"
+            label="币种"
+            prop="currency"
+            label-width="120px"
+          >
+            <el-select
+              style=""
+              v-model="tempImpUpTheFutureModal.formData.currency"
+              placeholder="请选择币种"
+              size="small"
+              clearable
+            >
+              <el-option
+                v-for="item in currencyList"
+                :key="item"
+                :label="item"
+                :value="item"
+              >
+              </el-option>
+            </el-select>
+          </el-form-item>
+          <el-form-item class="custom-form-item" label="上传文件">
+            <el-upload class="upload-demo" :auto-upload="false" :limit="1"
+                       accept=".xls, .xlsx"
+                       ref="uploadRefUpdateFuture"
+                       :headers="headers"
+                       :file-list="tempImpUpTheFutureModal.fileList"
+                       :on-change="handleChangeFutureModal"
+                       :http-request="customUploadRequestFutureModal"
+                       :action="uploadZipFileUrl" :multiple="false">
+              <i class="el-icon-upload"></i>
+              <div class="el-upload__text"><em>点击上传</em></div>
+              <div class="el-upload__tip" slot="tip">只能上传xls/xlsx文件</div>
+            </el-upload>
+          </el-form-item>
+        </el-form>
 
+        <!-- 隐藏的 a 标签，专门负责下载 -->
+        <a
+          ref="downlink"
+          href="https://dropshipchinapro.oss-us-east-1.aliyuncs.com/%E6%9C%AA%E6%9D%A5%E8%BF%90%E8%B4%B9%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF-%E9%87%8D%E9%87%8F%E5%8C%BA%E9%97%B4.xls"
+          download="导入更新模板.xls"
+          style="display: none"
+        ></a>
+      </div>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="handleCloseImportByFuture">取 消</el-button>
+        <el-button type="primary" @click="saveImportByFuture" :loading="tempImpUpTheFutureModal.loadingImportBtn">确认</el-button>
+      </span>
+    </el-dialog>
   </div>
 </template>
 
@@ -538,7 +598,7 @@ import {
   shipTplV3Edit,
   shipTplV3Delete,
   bind, preBindCheck, copy, getshipRuleTplV3, shipTplV3Calc,shipTplV3CalcWithCurrency,copyPreChk,saveEndDt,subCopy,
-  batchSubDelete,exportTpl, exportTemplateTpl, shipTplV3GetWorkCalcId
+  batchSubDelete,exportTpl, exportTemplateTpl, shipTplV3GetWorkCalcId, importUpdate
 } from "@/api/freight/shippingv3.js";
 import { pageShippingMethod } from "@/api/business/shippingMethod";
 import { listDistinctCode } from "@/api/freight/exchangeRate.js";
@@ -661,6 +721,17 @@ export default {
       },
       fileList1: [],
       fileList2: [],
+
+      // 将来模板导入更新
+      uploadFileUrlFuture: process.env.VUE_APP_BASE_API + "/system/shipTplV3/importUpdate", // 上传服务器地址
+      tempImpUpTheFutureModal:{
+        show: false,
+        width: '45%',
+        formData: {},
+        fileList: [],
+        loadingImportBtn: false,
+      },
+
     };
   },
   created() {
@@ -1469,10 +1540,94 @@ export default {
       document.body.removeChild(a); //下载完成移除元素
       window.URL.revokeObjectURL(href); //释放掉blob对象
     },
+    /**
+     * 更新导入 弹框打开
+     * **/
+    ImpUpdates(row){
+      this.tempImpUpTheFutureModal.show = true;
+      this.tempImpUpTheFutureModal.formData.subTplId = row.id;
+    },
+    handleChangeFutureModal(file, fileList) {
+      this.tempImpUpTheFutureModal.fileList = fileList;
+    },
+    customUploadRequestFutureModal(param) {
+      if(param.file == null) {
+        this.$message.error("请选择文件");
+        return;
+      }
+      this.tempImpUpTheFutureModal.loadingImportBtn = true;
+      const headers = {
+        ...this.headers,
+        'Content-Type': 'multipart/form-data'
+      };
+      const formData = new FormData();
+      formData.append('file', param.file);
+      Object.keys(this.tempImpUpTheFutureModal.formData).forEach(key => {
+        formData.append(key, this.tempImpUpTheFutureModal.formData[key]);
+      });
+      // 发送自定义上传请求
+      axios.post(this.uploadFileUrlFuture, formData, {headers, timeout: 0})
+        .then(response => {
+          console.log(response);
+          this.tempImpUpTheFutureModal.loadingImportBtn = false;
+          if(response.data.code == 200){
+            this.$message.success("导入成功");
+             this.tempImpUpTheFutureModal.show = false;
+             // todo 刷新列表
+             getshipTplV3(this.currentId).then(response => {
+              this.subTplList = response.data.subTpl;
+            })
+          }else{
+            var mt = ''
+            var msg = response.data.msg;
+            msg.split('##').forEach(el => {
+              mt += el + '</br>';
+            });
+            this.$alert('<div style="color:red;max-height: 500px;overflow-y:auto;">' + mt + '</div>', '上传失败,请修正后重新上传', {
+              dangerouslyUseHTMLString: true
+            });
+            this.tempImpUpTheFutureModal.fileList = [];
+          }
+        })
+        .catch(error => {
+          this.$message.error("导入失败");
+          this.tempImpUpTheFutureModal.loadingImportBtn = false;
+          this.tempImpUpTheFutureModal.fileList = [];
+        });
+    },
+    /**
+     * 更新导入弹框关闭 确认
+     * **/
+    handleCloseImportByFuture(){
+      this.tempImpUpTheFutureModal.show = false;
+    },
+    saveImportByFuture(){
+      if(!this.tempImpUpTheFutureModal.formData.currency){
+        this.$message.error("请选择币种");
+        return
+      }
+      if(this.tempImpUpTheFutureModal.fileList.length === 0){
+        this.$message.error("请选择文件");
+        return
+      }
+      this.$refs.uploadRefUpdateFuture.submit();
+    },
+    /**
+     * 下载模板
+     * **/
+    handleExcelOutEx(){
+      this.$refs.downlink.click();
+    }
+
   }
 };
 </script>
 <style lang="scss" scoped>
+.tips {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
 .desc{
   background-color: #fcfcfc;
     height: 30px;
@@ -1509,4 +1664,5 @@ export default {
 ::v-deep .el-cascader-menu__wrap{
   height: 380px;
 }
+
 </style>
