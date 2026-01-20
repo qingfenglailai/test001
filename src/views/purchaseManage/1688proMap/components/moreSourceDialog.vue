@@ -343,6 +343,7 @@ export default {
       const params = {
         productId: this.proId,
         url1688: data.url1688,
+        productSku: this.productSku,
       };
       getProInfoApi(params).then(res => {
         if (res.data === null) {
