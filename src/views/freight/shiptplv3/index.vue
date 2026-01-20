@@ -1546,6 +1546,8 @@ export default {
     ImpUpdates(row){
       this.tempImpUpTheFutureModal.show = true;
       this.tempImpUpTheFutureModal.formData.subTplId = row.id;
+      this.tempImpUpTheFutureModal.formData = {};
+      this.tempImpUpTheFutureModal.fileList = [];
     },
     handleChangeFutureModal(file, fileList) {
       this.tempImpUpTheFutureModal.fileList = fileList;
