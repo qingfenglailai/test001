@@ -136,17 +136,17 @@ export default {
       this.financeStatus = data;
       const params = this.buildParams(data);
       console.log(params,'财务确认的参数');
-      // this.saveLoading = true;
+      this.saveLoading = true;
       // 调用统一确认接口
-      // financeConfirmApi(params).then(() => {
-      //     this.$message.success('审核成功');
-      //     this.handleClose();
-      //     this.$emit('success');
-      //   })
-      //   .finally(() => {
-      //     this.saveLoading = false;
-      //     this.financeStatus = '';
-      //   });
+      financeConfirmApi(params).then(() => {
+          this.$message.success('审核成功');
+          this.handleClose();
+          this.$emit('success');
+        })
+        .finally(() => {
+          this.saveLoading = false;
+          this.financeStatus = '';
+        });
     },
     
     // 关闭弹窗

@@ -176,15 +176,14 @@
         this.$refs.form.validate(valid => {
           if (valid) {
             const params = this.buildParams();
-            console.log('核对金额提交参数:', params);
-            // this.confirmLoading = true;
-            // cashierConfirmApi(params).then(res => {
-            //   this.$message.success('核对成功');
-            //   this.$emit('success');
-            //   this.handleClose();
-            // }).finally(() => {
-            //   this.confirmLoading = false;
-            // });
+            this.confirmLoading = true;
+            cashierConfirmApi(params).then(res => {
+              this.$message.success('核对成功');
+              this.$emit('success');
+              this.handleClose();
+            }).finally(() => {
+              this.confirmLoading = false;
+            });
           }
         });
       },

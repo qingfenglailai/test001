@@ -245,6 +245,7 @@
             :on-change="handleInvoiceChange"
             :on-remove="handleInvoiceRemove"
             :before-upload="beforeInvoiceUpload"
+            :on-preview="handleInvoicePreview"
             :file-list="invoiceFileList"
             multiple
           >
@@ -635,48 +636,91 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
         // }
         // return false; // 阻止自动上传
       },
-          // 确认提交
-          handleSubmit() {
-            this.$refs.paymentForm.validate(valid => {
-              if (valid) {
-                if (!this.formData.rechargeAmount || this.formData.rechargeAmount <= 0) {
-                  this.$message.warning('充值金额必须大于0');
-                  return;
-                }
-                // 验证发货标准：如果未勾选"发全部订单"，则日期必填
-                if (!this.formData.shipStandardType  && !this.formData.shipStandardDate) {
-                  this.$message.warning('请选择发货标准日期或勾选"发全部订单"');
-                  return;
-                }
-                this.submitLoading = true;
-                const params = {
-                  ...this.formData,
-                  transferVoucherUrls: this.voucherFileList.map(f => f.url || f.response?.data?.url),
-                  invoiceUrls: this.invoiceFileList.map(f => f.url || f.response?.data?.url)
-                };
-                console.log('提交参数:', params);
-                console.log('是佛有editData啊:', this.editData);
-                if(this.editData){
-                  updatePaymentApi(params).then( res =>{
-                    this.$message.success('编辑成功');
-                    this.$emit('success');
-                    this.handleClose();
-                  }).finally(()=>{
-                    this.submitLoading = false;
-                  });
-                } else {
-                  createPaymentApi(params).then( res =>{
-                    this.$message.success( '新增成功');
-                    this.$emit('success');
-                    this.handleClose();
-                  }).finally(()=>{
-                    this.submitLoading = false;
-                  });
-                };
-                
-              }
-            });
-          },
+      // 确认提交
+      handleSubmit() {
+        this.$refs.paymentForm.validate(valid => {
+          if (valid) {
+            // if (!this.formData.rechargeAmount || this.formData.rechargeAmount <= 0) {
+            //   this.$message.warning('充值金额必须大于0');
+            //   return;
+            // }
+            // 验证发货标准：如果未勾选"发全部订单"，则日期必填
+            if (!this.formData.shipStandardType  && !this.formData.shipStandardDate) {
+              this.$message.warning('请选择发货标准日期或勾选"发全部订单"');
+              return;
+            }
+            this.submitLoading = true;
+            const params = {
+              ...this.formData,
+              transferVoucherUrls: this.voucherFileList.map(f => f.url || f.response?.data?.url),
+              invoiceUrls: this.invoiceFileList.map(f => f.url || f.response?.data?.url)
+            };
+            if(this.editData && this.editData.id){
+              updatePaymentApi(params).then( res =>{
+                this.$message.success('编辑成功');
+                this.$emit('success');
+                this.handleClose();
+              }).finally(()=>{
+                this.submitLoading = false;
+              });
+            } else {
+              createPaymentApi(params).then( res =>{
+                this.$message.success( '新增成功');
+                this.$emit('success');
+                this.handleClose();
+              }).finally(()=>{
+                this.submitLoading = false;
+              });
+            };
+            
+          }
+        });
+      },
+
+      // 发票预览/下载
+      handleInvoicePreview(file) {
+        if (file.url) {
+          this.downloadFile(file.url, file.name);
+        } else {
+          // this.$message.warning('文件正在上传中，请稍后再试');
+          return
+        }
+      },
+
+      // 通用文件下载方法
+      downloadFile(url, fileName) {
+        try {
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = fileName || '发票文件';
+          
+          // 对于跨域的文件，使用 fetch + blob 方式下载
+          if (url.includes('http') && !url.includes(window.location.host)) {
+            fetch(url)
+              .then(res => res.blob())
+              .then(blob => {
+                const blobUrl = window.URL.createObjectURL(blob);
+                link.href = blobUrl;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                window.URL.revokeObjectURL(blobUrl);
+              })
+              .catch(err => {
+                console.error('下载失败:', err);
+                // 如果 fetch 失败（可能是跨域），直接在新窗口打开
+                window.open(url, '_blank');
+              });
+          } else {
+            // 同域文件直接下载
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          }
+        } catch (err) {
+          console.error('下载失败:', err);
+        }
+      },
 
 
     }

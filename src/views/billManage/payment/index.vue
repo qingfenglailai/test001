@@ -296,7 +296,7 @@
       @selection-change="handleSelectionChange"
     >
     <el-table-column type="selection" width="55" fixed="left"></el-table-column>
-    <el-table-column prop="paymentTime"  label="付款时间" align="center" width="160" show-overflow-tooltip/>
+    <el-table-column prop="paymentTime"  label="付款时间" align="center" width="180" show-overflow-tooltip/>
     <!-- 客户 -->
     <el-table-column prop="cusCode" label="客户" align="center" width="120" show-overflow-tooltip>
       <template slot-scope="scope">
@@ -1117,8 +1117,14 @@ export default {
     },
     // 编辑payment
     editPayment(row) {
-      this.addPaymentDialogData.editData = row;
-      this.addPaymentDialogData.show = true;
+      detailPaymentApi(row.id).then(res => {
+        if (res.data) {
+          this.addPaymentDialogData.editData = res.data;
+          this.addPaymentDialogData.show = true;
+        } else {
+          this.addPaymentDialogData.show = false;
+        }
+      });
     },
   }
 };
