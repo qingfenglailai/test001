@@ -853,22 +853,22 @@ export default {
      * **/
     setTableHeaderColorBy1({row, column, rowIndex, columnIndex}) {
       return {
-        backgroundColor: '#E2F1FF'
+        backgroundColor: '#E2F1FF !important'
       }
     },
     setTableHeaderColorBy2({row, column, rowIndex, columnIndex}) {
       return {
-        backgroundColor: '#E9FDF0'
+        backgroundColor: '#E9FDF0 !important'
       }
     },
     setTableHeaderColorBy3({row, column, rowIndex, columnIndex}) {
       return {
-        backgroundColor: '#FFF5E2'
+        backgroundColor: '#FFF5E2 !important'
       }
     },
     setTableHeaderColorBy4({row, column, rowIndex, columnIndex}) {
       return {
-        backgroundColor: '#FFF5E2'
+        backgroundColor: '#FFF5E2 !important'
       }
     },
 

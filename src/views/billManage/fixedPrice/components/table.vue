@@ -60,18 +60,18 @@
         popper-class="poperbox"
         trigger="hover"
         @show="handleHoverPopver">
-        <template #default>
-          {{ popoverContent  }}
-        </template>
+        <div>{{ popoverContent  }}</div>
         <el-button type="text" slot="reference">
           {{ tableData[0].cusName + ': ' }}采购备注</el-button>
       </el-popover>
     </div>
 
 
-    <el-table v-loading="tableLoading" ref="table" :data="tableData" :height="maxHeight" stripe
-              :cell-style="tableSetStyleBySelf"
-      @selection-change="handleSelectionChange">
+    <div class="virtual-table-wrapper" ref="virtualWrapper">
+      <el-table v-loading="tableLoading" ref="table" :data="visibleData" :height="maxHeight" stripe
+                :cell-style="tableSetStyleBySelf"
+        @selection-change="handleSelectionChange"
+        class="virtual-table">
       <el-table-column type="selection" width="50" fixed="left">
       </el-table-column>
 
@@ -406,6 +406,7 @@
         </template>
       </el-table-column>
     </el-table>
+    </div>
     <pagination v-if="paginationData.total > 0" :total="paginationData.total" :page.sync="paginationData.page"
       :limit.sync="paginationData.size" @pagination="paginationChange" :page-sizes="[100,200,300]"/>
 
@@ -572,6 +573,13 @@ export default {
   data() {
     return {
       showSearch: true,
+      virtualScroll: {
+        start: 0,
+        end: 20,
+        itemHeight: 60,
+        buffer: 5,
+        offsetY: 0
+      },
       columns:[
         { key: 0, label: `id/重算状态`, visible: true },
         { key: 1, label: `客户`, visible: true },
@@ -726,7 +734,9 @@ export default {
     this.getCostExpire();
     window.addEventListener('resize', this.resizeTableHeight);
     this.resizeTableHeight();
-
+    this.$nextTick(() => {
+      this.initVirtualScroll();
+    });
 
   },
   computed:{
@@ -749,10 +759,26 @@ export default {
         isflg = true;
       }
       return isflg;
+    },
+    visibleData() {
+      const start = this.virtualScroll.start;
+      const end = this.virtualScroll.end;
+      const data = this.tableData.slice(start, end);
+      console.log('visibleData 计算:', {
+        totalCount: this.tableData.length,
+        start,
+        end,
+        visibleCount: data.length
+      });
+      return data.map((item, index) => ({
+        ...item,
+        _virtualIndex: start + index
+      }));
     }
   },
   beforeDestroy() {
     window.removeEventListener('resize', this.resizeTableHeight);
+    this.destroyVirtualScroll();
   },
   methods: {
     // pdf新版弹框关闭
@@ -770,6 +796,11 @@ export default {
           let tbsH = _this.$refs.tabsRef.$el.offsetHeight;
         let queyH = document.querySelector('.formbox')?document.querySelector('.formbox').offsetHeight:0;
           _this.maxHeight = `calc(100vh - ${(btnH + tbsH + queyH + 185)}px)` ;
+          // 窗口大小变化时，重新计算可视条目数
+          _this.$nextTick(() => {
+            const scrollTop = _this.$refs.table?.$el?.querySelector('.el-table__body-wrapper')?.scrollTop || 0;
+            _this.updateVisibleData(scrollTop);
+          });
       })
       },300)
 
@@ -827,24 +858,27 @@ export default {
       },
     tplChange(row, item) {
       var that = this;
-      // console.log(row,item,this.editRow)
+      const realRow = this.tableData.find(r => r.id === row.id) || row;
+
       this.editInfo.rate = item.rate;
       this.editInfo.tplCurrency = item.currency;
       shipTplV3Calc({
-        countryCode: row.countryCode,
+        countryCode: realRow.countryCode,
         region: '',
-        zip: row.zipArea,
-        weight: row.weight,
+        zip: realRow.zipArea,
+        weight: realRow.weight,
         tplId: item.id
       }).then(response => {
-        row.shippingCostCalc = response.data;
+        realRow.shippingCostCalc = response.data;
         this.editInfo.shipCalc = response.data;
-        row.dtBegin = item.dtBegin;
-        row.dtEnd = item.dtEnd;
-        that.updateShippingCost(row);
+        realRow.dtBegin = item.dtBegin;
+        realRow.dtEnd = item.dtEnd;
+        that.updateShippingCost(realRow);
       });
     },
     updateShippingCostProfitRate(row) {
+      const realRow = this.tableData.find(item => item.id === row.id) || row;
+
       var calc = this.editInfo.shipCalc;
       if (calc <= 0) {
         this.$message.error("运费试算为0，不合法，请选择合适的运费模板");
@@ -856,20 +890,22 @@ export default {
       shippingCostProfit = calculate.divide(shippingCostProfit, parseFloat(calc));
 
       shippingCostProfit = calculate.subtract(shippingCostProfit, 100);
-      row.shippingCostProfit = shippingCostProfit.toFixed(2)
+      realRow.shippingCostProfit = shippingCostProfit.toFixed(2)
       this.editInfo.shippingCostProfit = shippingCostProfit.toFixed(2);
       console.log(this.editInfo.shippingCostProfit)
     },
     updateShippingCost(row) {
+      const realRow = this.tableData.find(item => item.id === row.id) || row;
+
       var calc = this.editInfo.shipCalc;
       // debugger;
-      // let shippingCost = parseFloat(row.shippingCostCalc) * (parseFloat(row.shippingCostProfit) + 100) * parseFloat(row.rate) / 100;
+      // let shippingCost = parseFloat(realRow.shippingCostCalc) * (parseFloat(realRow.shippingCostProfit) + 100) * parseFloat(realRow.rate) / 100;
       let shippingCost = calculate.multiply(parseFloat(calc), (parseFloat(this.editInfo.shippingCostProfit) + 100));
       shippingCost = calculate.divide(shippingCost, parseFloat(this.editInfo.rate));
       shippingCost = calculate.divide(shippingCost, 100);
-      row.shippingCost = shippingCost.toFixed(2);
+      realRow.shippingCost = shippingCost.toFixed(2);
       this.editInfo.shippingCost = shippingCost.toFixed(2);
-      // var r = calc * (100 + parseFloat(this.editInfo.shippingCostProfit)) / (100 * row.rate)
+      // var r = calc * (100 + parseFloat(this.editInfo.shippingCostProfit)) / (100 * realRow.rate)
       // console.log(this.editInfo.shippingCost ,r)
     },
     convertDt(date, isEnd) {
@@ -2099,8 +2135,11 @@ export default {
       this.$parent.$refs.searchComponent.searchParams.Status = this.costStatus;
     },
     saveChangeRow(row) {
+      const realRow = this.tableData.find(item => item.id === row.id);
+      if (!realRow) return;
+
       var dt = {
-        id: row.id,
+        id: realRow.id,
         shipTplId: this.editInfo.shipTplId,
         productCost: this.editInfo.productCost,
         packingCost: this.editInfo.packingCost,
@@ -2115,50 +2154,62 @@ export default {
       };
       systemFixedPriceChangeFee(dt).then(resp => {
         this.$message.success("保存成功！");
-        row.isEditing = false;
+        realRow.isEditing = false;
+        this.$forceUpdate();
         this.search();
       }).finally(() => {
 
       });
     },
     cancelSaveChangeRow(row) {
+      const realRow = this.tableData.find(item => item.id === row.id);
+      if (!realRow) return;
+
       if(this.editRow!=null && this.editRow != ''){
         let beforeV = this.editRow;
-        row.rate = beforeV.rate;
-        row.shippingCost = beforeV.shippingCost;
-        row.shippingCostCalc = beforeV.shippingCostCalc;
-        row.shippingCostProfit = beforeV.shippingCostProfit;
+        realRow.rate = beforeV.rate;
+        realRow.shippingCost = beforeV.shippingCost;
+        realRow.shippingCostCalc = beforeV.shippingCostCalc;
+        realRow.shippingCostProfit = beforeV.shippingCostProfit;
       }
-      row.isEditing = false;
+      realRow.isEditing = false;
       this.editRow = null;
+      this.$forceUpdate();
     },
     async editChangeRow(row) {
+      const realRow = this.tableData.find(item => item.id === row.id);
+      if (!realRow) return;
+
       if(this.editRow!=null && this.editRow != ''){
-        this.cancelSaveChangeRow(this.editRow)
+        const prevRow = this.tableData.find(item => item.id === this.editRow.id);
+        if (prevRow) {
+          this.cancelSaveChangeRow(prevRow);
+        }
       }
-      this.editRow = this._.cloneDeep(row);
-      let smCode = row.smCode;
-      if(row.costStatus == 0 && row.smCodeChange!=null && row.smCodeChange!=''){
-        smCode = row.smCodeChange;
+      this.editRow = this._.cloneDeep(realRow);
+      let smCode = realRow.smCode;
+      if(realRow.costStatus == 0 && realRow.smCodeChange!=null && realRow.smCodeChange!=''){
+        smCode = realRow.smCodeChange;
       }
-      await this.getAllTpl(row.id, smCode);
-      row.isEditing = true;
-      if (row.shipTplChangeId!=null && row.shipTplChangeId != 0) {
-        this.editInfo.shipTplId = row.shipTplChangeId;
+      await this.getAllTpl(realRow.id, smCode);
+      realRow.isEditing = true;
+      this.$forceUpdate();
+      if (realRow.shipTplChangeId!=null && realRow.shipTplChangeId != 0) {
+        this.editInfo.shipTplId = realRow.shipTplChangeId;
       } else {
-        this.editInfo.shipTplId = row.shipTplId;
+        this.editInfo.shipTplId = realRow.shipTplId;
       }
-      this.editInfo.productCost = row.productCostChange != null?row.productCostChange:row.productCost;
-      this.editInfo.packingCost =row.packingCostChange != null? row.packingCostChange: row.packingCost;
-      this.editInfo.customizedCost =row.customizedCostChange != null? row.customizedCostChange: row.customizedCost;
-      this.editInfo.tax = row.taxChange != null? row.taxChange: row.tax;
-      this.editInfo.shippingCost = row.shippingCostChange != null? row.shippingCostChange: row.shippingCost;
-      this.editInfo.shippingCostProfit = row.shippingCostProfitChange != null? row.shippingCostProfitChange: row.shippingCostProfit;
-      this.editInfo.shipCalc = row.costStatus == 0? row.shippingCostCalcChange: row.shippingCostCalc;
-      this.editInfo.rate = row.costStatus == 0? row.rateChange: row.rate;
-      this.editInfo.tplCurrency = row.costStatus == 0? row.tplCurrencyChange: row.tplCurrency;
-      this.editInfo.operateCost =row.operateCostChange != null? row.operateCostChange: row.operateCost;
-      this.editInfo.stepCost =row.stepCostChange != null? row.stepCostChange: row.stepCost;
+      this.editInfo.productCost = realRow.productCostChange != null?realRow.productCostChange:realRow.productCost;
+      this.editInfo.packingCost =realRow.packingCostChange != null? realRow.packingCostChange: realRow.packingCost;
+      this.editInfo.customizedCost =realRow.customizedCostChange != null? realRow.customizedCostChange: realRow.customizedCost;
+      this.editInfo.tax = realRow.taxChange != null? realRow.taxChange: realRow.tax;
+      this.editInfo.shippingCost = realRow.shippingCostChange != null? realRow.shippingCostChange: realRow.shippingCost;
+      this.editInfo.shippingCostProfit = realRow.shippingCostProfitChange != null? realRow.shippingCostProfitChange: realRow.shippingCostProfit;
+      this.editInfo.shipCalc = realRow.costStatus == 0? realRow.shippingCostCalcChange: realRow.shippingCostCalc;
+      this.editInfo.rate = realRow.costStatus == 0? realRow.rateChange: realRow.rate;
+      this.editInfo.tplCurrency = realRow.costStatus == 0? realRow.tplCurrencyChange: realRow.tplCurrency;
+      this.editInfo.operateCost =realRow.operateCostChange != null? realRow.operateCostChange: realRow.operateCost;
+      this.editInfo.stepCost =realRow.stepCostChange != null? realRow.stepCostChange: realRow.stepCost;
     },
     importRefreshSearch(flag){
       console.log('importRefreshSearch', flag)
@@ -2194,13 +2245,20 @@ export default {
             };
           });
           this.paginationData.total = res.data.total * 1;
+          this.$nextTick(() => {
+            this.updatePhantomHeight();
+            this.updateVisibleData(0);
+          });
         })
         .finally(() => {
           this.tableLoading = false;
         });
     },
     handleSelectionChange(selection) {
-      this.selected = selection;
+      this.selected = selection.map(item => {
+        const virtualIndex = item._virtualIndex;
+        return virtualIndex !== undefined ? this.tableData[virtualIndex] : item;
+      });
     },
     edit(type = "edit", data) {
       this.editDialogData = {
@@ -2289,6 +2347,20 @@ export default {
           });
           this.expireTotal = res.data.total * 1;
           this.paginationData.total = res.data.total * 1;
+          this.$nextTick(() => {
+            // 重置滚动位置
+            const tableEl = this.$refs.table;
+            if (tableEl && tableEl.$el) {
+              const tableBody = tableEl.$el.querySelector('.el-table__body-wrapper');
+              if (tableBody) {
+                tableBody.scrollTop = 0;
+              }
+            }
+            // 更新 phantom 高度和可见数据
+            this.updatePhantomHeight();
+            this.updateVisibleData(0);
+            this.refreshSelection();
+          });
         })
         .finally(() => {
           this.tableLoading = false;
@@ -2474,6 +2546,153 @@ export default {
       this.batchCheckDialogVisible = false;
       this.checkParams = '';
     },
+    // 获取 tbody 的实际可视高度
+    getTbodyHeight() {
+      // 优先从实际的 DOM 元素获取高度
+      const tableEl = this.$refs.table;
+      if (tableEl && tableEl.$el) {
+        const tableBody = tableEl.$el.querySelector('.el-table__body-wrapper');
+        if (tableBody && tableBody.clientHeight > 0) {
+          return tableBody.clientHeight;
+        }
+      }
+
+      // 如果无法从 DOM 获取，则通过 maxHeight 计算
+      let heightNum = 600; // 默认高度
+      if (typeof this.maxHeight === 'string') {
+        const match = this.maxHeight.match(/calc\(100vh - (\d+)px\)/);
+        if (match) {
+          heightNum = window.innerHeight - parseInt(match[1]);
+        }
+      } else if (typeof this.maxHeight === 'number') {
+        heightNum = this.maxHeight;
+      }
+
+      // 减去表头高度（通常约为 48px）
+      return Math.max(300, heightNum - 48);
+    },
+    initVirtualScroll() {
+      this.$nextTick(() => {
+        const tableEl = this.$refs.table;
+        if (tableEl && tableEl.$el) {
+          const tableBody = tableEl.$el.querySelector('.el-table__body-wrapper');
+          if (tableBody) {
+            tableBody.addEventListener('scroll', this.handleTableScroll);
+
+            // 根据实际可视高度计算初始条目数
+            const tbodyHeight = this.getTbodyHeight();
+            const { itemHeight, buffer } = this.virtualScroll;
+            const visibleCount = Math.ceil(tbodyHeight / itemHeight);
+            this.virtualScroll.start = 0;
+            this.virtualScroll.end = Math.min(this.tableData.length, visibleCount + buffer * 2);
+
+            console.log('虚拟滚动初始化:', {
+              tableDataLength: this.tableData.length,
+              tbodyHeight,
+              itemHeight,
+              visibleCount,
+              buffer,
+              start: this.virtualScroll.start,
+              end: this.virtualScroll.end
+            });
+
+            // 设置 tbody 的 padding 来撑开滚动高度
+            this.updateTablePadding();
+            this.updateVisibleData(0);
+          }
+        }
+      });
+    },
+    updateTablePadding() {
+      this.$nextTick(() => {
+        const tableEl = this.$refs.table;
+        if (tableEl && tableEl.$el) {
+          const tbody = tableEl.$el.querySelector('.el-table__body tbody');
+          if (tbody) {
+            const { start, end, itemHeight } = this.virtualScroll;
+            const totalHeight = this.tableData.length * itemHeight;
+            const offsetY = start * itemHeight;
+
+            // 使用 padding 撑开滚动高度
+            const paddingTop = offsetY;
+            const paddingBottom = totalHeight - (end * itemHeight);
+
+            tbody.style.paddingTop = paddingTop + 'px';
+            tbody.style.paddingBottom = Math.max(0, paddingBottom) + 'px';
+
+            console.log('更新表格 padding:', {
+              totalHeight,
+              offsetY,
+              paddingTop,
+              paddingBottom,
+              dataLength: this.tableData.length,
+              start,
+              end
+            });
+          }
+        }
+      });
+    },
+    destroyVirtualScroll() {
+      const tableEl = this.$refs.table;
+      if (tableEl && tableEl.$el) {
+        const tableBody = tableEl.$el.querySelector('.el-table__body-wrapper');
+        if (tableBody) {
+          tableBody.removeEventListener('scroll', this.handleTableScroll);
+        }
+        // 清理 tbody 的 padding
+        const tbody = tableEl.$el.querySelector('.el-table__body tbody');
+        if (tbody) {
+          tbody.style.paddingTop = '';
+          tbody.style.paddingBottom = '';
+        }
+      }
+    },
+    handleTableScroll(e) {
+      const scrollTop = e.target.scrollTop;
+      requestAnimationFrame(() => {
+        this.updateVisibleData(scrollTop);
+        this.refreshSelection();
+      });
+    },
+    updateVisibleData(scrollTop) {
+      const { itemHeight, buffer } = this.virtualScroll;
+      // 获取 tbody 的实际可视高度
+      const heightNum = this.getTbodyHeight();
+
+      const visibleCount = Math.ceil(heightNum / itemHeight);
+      const start = Math.max(0, Math.floor(scrollTop / itemHeight) - buffer);
+      const end = Math.min(this.tableData.length, start + visibleCount + buffer * 2);
+
+      if (this.virtualScroll.start !== start || this.virtualScroll.end !== end) {
+        this.virtualScroll.start = start;
+        this.virtualScroll.end = end;
+        this.virtualScroll.offsetY = start * itemHeight;
+        // 更新 tbody 的 padding 来保持滚动位置
+        this.updateTablePadding();
+      }
+    },
+    refreshSelection() {
+      this.$nextTick(() => {
+        if (this.$refs.table && this.selected.length > 0) {
+          const table = this.$refs.table;
+          table.clearSelection();
+          this.visibleData.forEach(row => {
+            const isSelected = this.selected.some(selected => selected.id === row.id);
+            if (isSelected) {
+              table.toggleRowSelection(row, true);
+            }
+          });
+        }
+      });
+    },
+    forceTableUpdate() {
+      this.$nextTick(() => {
+        if (this.$refs.table) {
+          this.$refs.table.doLayout();
+        }
+      });
+    }
   },
 };
 </script>
@@ -2621,5 +2840,10 @@ export default {
 .scrollable-content::-webkit-scrollbar {
   width: 6px;
 }
-
+.virtual-table-wrapper {
+  position: relative;
+}
+.virtual-table {
+  position: relative;
+}
 </style>
