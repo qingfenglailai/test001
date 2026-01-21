@@ -64,7 +64,8 @@ export function createOrder(data) {
   return request({
     url: '/admin/order/1688/createOrder',
     method: 'post',
-    data: data
+    data: data,
+    timeout: 60000
   })
 }
 
@@ -198,7 +199,8 @@ export function batchCreateOrder(data) {
   return request({
     url: '/admin/order/1688/batchCreateOrder',
     method: 'post',
-    data: data
+    data: data,
+    timeout: 3 * 60 * 1000
   })
 }
 
@@ -229,3 +231,28 @@ export function getItem(id) {
 }
 
 
+/**
+ * 保存基础地址信息
+ * @code: 采购单编号
+ * @addr: 收货地址
+ * @selectedConcat: 拼接选择
+ * @addrNote: 备注
+ * **/
+export function saveAddrBase(data) {
+  return request({
+    url: '/admin/order/1688/saveAddrBase',
+    method: 'post',
+    data: data
+  })
+}
+
+/**
+ * 获取基础地址信息
+ * @code: 采购单编号
+ * **/
+export function getAddrBase(code) {
+  return request({
+    url: `/admin/order/1688/getAddrBase/${code}`,
+    method: 'get',
+  })
+}

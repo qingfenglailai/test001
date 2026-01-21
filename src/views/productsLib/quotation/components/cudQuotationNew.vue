@@ -311,6 +311,10 @@
 
                     />
                     <el-button type="warning"
+                               v-if="formData.isCombos"
+                               @click="handleResetCombos"
+                               size="mini">组合品刷新</el-button>
+                    <el-button type="warning"
                                v-if="formData.latsStyleCode"
                                size="mini">已存在{{ formData.latsStyleCode }}</el-button>
                   </div>
@@ -3313,6 +3317,20 @@ export default {
     },
     // 计算产品费
     calcProductFee() {
+      // 如果是组合品情况下不计算产品费
+      if (this.formData.isCombos) {
+        console.log('✌️组合品标注使用✌️');
+        const baseFeeItem = this.formData.productFees[0];
+        const baseFee0 = parseFloat(baseFeeItem.cost || 0);
+        this.formData.productFees = this.formData.productFees.map(q => {
+          return {
+            qus: q.qus,
+            cost: !isNaN(baseFee0)?((baseFee0 * q.qus).myToFixed(2)): q.cost
+          };
+        });
+        return;
+      }
+
       let productPrice = this.formData.productPrice || 0;
       let domesticShippingCosts = this.formData.domesticShippingCosts || 0;
       let exchangeRMBRate = this.formData.exchangeRMBRate || 0;
@@ -3528,9 +3546,15 @@ export default {
 
     // 款式代号失焦 查询组合品内容
      handleBlurZhp(info){
+      if(info.indexOf('+') === -1){
+        this.$set(this.formData, 'isCombos', false);
+        return;
+      }else {
+        this.$set(this.formData, 'isCombos', true); // 是组合品
+        console.log('✌️组合品标注', this.formData.isCombos);
+      }
        // 国家已勾选时候 不查询
        if(this.formData.countryCode && this.formData.countryCode.length > 0)return;
-      if(info.indexOf('+') === -1) return
       const strList = info.split('+');
       // 对strList 循环 获取每个值 筛除空字符, 每个值再去除所有前后以及中间的空格,再判断,每一项需要包含*, 其中一项不满足,则是失败提示 组合品格式有误
       const styleCodeList = strList.filter(item => item).map(item => item.replace(/\s+/g, ''));
@@ -3765,7 +3789,93 @@ export default {
       })
 
     },
+    /**
+     * 组合品刷新
+     * **/
+    handleResetCombos(){
+      this.formData.countryCode = [];
+      this.formData.bjyf = [];
+      const strList = this.formData.styleCode.split('+');
+      // 对strList 循环 获取每个值 筛除空字符, 每个值再去除所有前后以及中间的空格,再判断,每一项需要包含*, 其中一项不满足,则是失败提示 组合品格式有误
+      const styleCodeList = strList.filter(item => item).map(item => item.replace(/\s+/g, ''));
+      if (styleCodeList.some(item => !item.includes('*'))) {
+        this.$message.warning('组合品格式有误');
+        return;
+      }
+      let params = {
+        cusCode: this.formData.cusCode,
+        location : this.formData.location,
+        styleCodes : this.formData.styleCode,
+      };
+      if(!params.cusCode || !params.styleCodes || !params.location){
+        return;
+      }
+      this.loadings = true;
+      getCombosDetailApi(params).then(async res=>{
+        this.loadings = false;
+        if(!res.data){
+          this.$message.warning('组合品获取失败')
+        }else {
+          if(!res.data.quantity){
+            res.data.quantity = 1;
+          }
+          // handleGetFinalFee(formData.packageWeight, 'packageFinalWeight')
+          const resGetWeight = await getFinallCecal({
+            location: this.formData.location,
+            weight: res.data.weight || 0,
+          });
+          this.formData.packageFinalWeight = resGetWeight.data || '0';
+          this.formData.packageWeight = res.data.weight || '0';
+          this.formData.volumeWeight = '0';
+          this.formData.volumeFinalWeight = '0';
+          this.formData.isCombos = true; // 是组合品
+          console.log('✌️组合品标注', this.formData.isCombos);
+          // 赋值前 需要重新获取国家的模板费率
+          getCalcAllByCountry({
+            countryCode: res.data.countryCode,
+            weight: resGetWeight.data || 0,
+            location: this.formData.location,
+          }).then(result=>{
+            this.costListByCountryWeight = result.data;
+            if(res.data.countryShippingFees){
+              res.data.countryShippingFees.forEach(ite=>{
+                if(!ite.shippingTimeliness){
+                  ite.shippingTimeliness = '3-12 workdays';
+                }
+                if(ite.quotationShippingFeeDTOList.length === 0){
+                  let objs = {
+                    shipTplId: ite.shipTplId || '',
+                    quantity: res.data.quantity,
+                    declaredPrice: 0,
+                    tax: 0,
+                    shippingFee: 0,
+                    totalFee: 0,
+                    countryCode: ite.countryCode,
+                    shippingChannel: ite.shippingChannel,
+                    shippingTimeliness: "3-12 workdays",
+                    shippingFeeProfitRate: res.data.shippingFeeProfitRate || 0,
+                  }
+                  ite.quotationShippingFeeDTOList.push(objs);
+                }
+                ite.batches = ite.quotationShippingFeeDTOList;
+              });
+            }else {
+              res.data.countryShippingFees = [];
+            }
 
+            Object.assign(this.formData, res.data)
+            this.formData.bjyf = res.data.countryShippingFees;
+            this.productUrlData = res.data.productUrl1688s;
+            this.handleCalcShippingFee()
+          })
+
+        }
+      }).catch(err=>{
+        console.log(err);
+        this.loadings = false;
+        this.$message.warning('组合品获取失败API')
+      })
+    },
   },
 
   beforeDestroy() {
