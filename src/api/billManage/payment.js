@@ -89,3 +89,11 @@ export function detailPaymentApi(id) {
     method: "get",
   });
 }
+
+// 客户最近一次登记内容，为空则是第一次登记
+export function customerVerifyApi(cusId) {
+  return request({
+    url: `/admin/payment/customer/${cusId}`,
+    method: "get",
+  });
+}

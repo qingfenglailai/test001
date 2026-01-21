@@ -92,7 +92,7 @@
       "items": [
         {
           "name": "运营端-Payment管理",
-          "id": 76060697,
+          "id": 76121115,
           "auth": {},
           "securityScheme": {},
           "parentId": 0,
@@ -126,11 +126,11 @@
           "inheritPreProcessors": {},
           "items": [
             {
-              "name": "分页查询Payment列表",
+              "name": "新增Payment",
               "api": {
-                "id": "404295157",
+                "id": "404651847",
                 "method": "post",
-                "path": "/admin/payment/page",
+                "path": "/admin/payment/create",
                 "parameters": {
                   "path": [],
                   "query": [],
@@ -142,10 +142,10 @@
                 "commonParameters": {},
                 "responses": [
                   {
-                    "id": "123948592",
+                    "id": "134452945",
                     "code": 200,
                     "jsonSchema": {
-                      "$ref": "#/definitions/236710150"
+                      "$ref": "#/definitions/200156542"
                     },
                     "itemSchema": {},
                     "contentType": "json"
@@ -154,35 +154,40 @@
                 "responseExamples": [
                   {
                     "name": "成功示例",
-                    "data": "{\n  \"code\": 0,\n  \"msg\": \"\",\n  \"timestamp\": 0,\n  \"data\": {\n    \"total\": 0,\n    \"size\": 0,\n    \"pages\": 0,\n    \"current\": 0,\n    \"searchCount\": false,\n    \"openSort\": false,\n    \"optimizeCountSql\": false,\n    \"ascs\": [\n      \"\"\n    ],\n    \"descs\": [\n      \"\"\n    ],\n    \"isAsc\": false,\n    \"orderByField\": \"\",\n    \"records\": [\n      {\n        \"id\": 0,\n        \"code\": \"\",\n        \"cusId\": 0,\n        \"cusCode\": \"\",\n        \"isNewCustomer\": false,\n        \"storeId\": 0,\n        \"storeName\": \"\",\n        \"paymentTime\": \"\",\n        \"rechargeAmount\": 0.0,\n        \"feeAmount\": 0.0,\n        \"receivedAmount\": 0.0,\n        \"currency\": \"\",\n        \"receiveAccountName\": \"\",\n        \"receiveAccount\": \"\",\n        \"transferVoucherUrls\": [\n          \"\"\n        ],\n        \"invoiceUrls\": [\n          \"\"\n        ],\n        \"shipStandardText\": \"\",\n        \"bsRemark\": \"\",\n        \"financeRemark\": \"\",\n        \"cashierRemark\": \"\",\n        \"financeConfirmationStatus\": 0,\n        \"cashierConfirmationStatus\": 0,\n        \"status\": \"\",\n        \"financeUserName\": \"\",\n        \"bdUserName\": \"\",\n        \"creatorName\": \"\",\n        \"createTime\": \"\",\n        \"modifyName\": \"\",\n        \"modifyTime\": \"\",\n        \"checkName\": \"\",\n        \"checkTime\": \"\",\n        \"auditName\": \"\",\n        \"auditTime\": \"\"\n      }\n    ],\n    \"condition\": {\n      \"\": {}\n    }\n  },\n  \"success\": false\n}",
-                    "responseId": "123948592"
+                    "data": "{\n  \"code\": 0,\n  \"msg\": \"\",\n  \"timestamp\": 0,\n  \"data\": null,\n  \"success\": false\n}",
+                    "responseId": "134452945"
                   },
                   {
                     "name": "成功示例",
-                    "data": "{\n  \"code\": 0,\n  \"msg\": \"\",\n  \"timestamp\": 0,\n  \"data\": {\n    \"total\": 0,\n    \"size\": 0,\n    \"pages\": 0,\n    \"current\": 0,\n    \"searchCount\": false,\n    \"openSort\": false,\n    \"optimizeCountSql\": false,\n    \"ascs\": [\n      \"\"\n    ],\n    \"descs\": [\n      \"\"\n    ],\n    \"isAsc\": false,\n    \"orderByField\": \"\",\n    \"records\": [\n      {\n        \"id\": 0,\n        \"code\": \"\",\n        \"cusId\": 0,\n        \"cusCode\": \"\",\n        \"isNewCustomer\": false,\n        \"storeId\": 0,\n        \"storeName\": \"\",\n        \"paymentTime\": \"\",\n        \"rechargeAmount\": 0.0,\n        \"feeAmount\": 0.0,\n        \"receivedAmount\": 0.0,\n        \"currency\": \"\",\n        \"receiveAccountName\": \"\",\n        \"receiveAccount\": \"\",\n        \"transferVoucherUrls\": [\n          \"\"\n        ],\n        \"invoiceUrls\": [\n          \"\"\n        ],\n        \"shipStandardText\": \"\",\n        \"bsRemark\": \"\",\n        \"financeRemark\": \"\",\n        \"cashierRemark\": \"\",\n        \"financeConfirmationStatus\": 0,\n        \"cashierConfirmationStatus\": 0,\n        \"status\": \"\",\n        \"financeUserName\": \"\",\n        \"bdUserName\": \"\",\n        \"creatorName\": \"\",\n        \"createTime\": \"\",\n        \"modifyName\": \"\",\n        \"modifyTime\": \"\",\n        \"checkName\": \"\",\n        \"checkTime\": \"\",\n        \"auditName\": \"\",\n        \"auditTime\": \"\"\n      }\n    ],\n    \"condition\": {\n      \"\": {}\n    }\n  },\n  \"success\": false\n}",
-                    "responseId": "123948592"
+                    "data": "{\n  \"code\": 0,\n  \"msg\": \"\",\n  \"timestamp\": 0,\n  \"data\": null,\n  \"success\": false\n}",
+                    "responseId": "134452945"
                   },
                   {
                     "name": "成功示例",
-                    "data": "{\n  \"code\": 0,\n  \"msg\": \"\",\n  \"timestamp\": 0,\n  \"data\": {\n    \"total\": 0,\n    \"size\": 0,\n    \"pages\": 0,\n    \"current\": 0,\n    \"searchCount\": false,\n    \"openSort\": false,\n    \"optimizeCountSql\": false,\n    \"ascs\": [\n      \"\"\n    ],\n    \"descs\": [\n      \"\"\n    ],\n    \"isAsc\": false,\n    \"orderByField\": \"\",\n    \"records\": [\n      {\n        \"id\": 0,\n        \"code\": \"\",\n        \"cusId\": 0,\n        \"cusCode\": \"\",\n        \"isNewCustomer\": false,\n        \"storeId\": 0,\n        \"storeName\": \"\",\n        \"paymentTime\": \"\",\n        \"rechargeAmount\": 0.0,\n        \"feeAmount\": 0.0,\n        \"receivedAmount\": 0.0,\n        \"currency\": \"\",\n        \"receiveAccountName\": \"\",\n        \"receiveAccount\": \"\",\n        \"transferVoucherUrls\": [\n          \"\"\n        ],\n        \"invoiceUrls\": [\n          \"\"\n        ],\n        \"shipStandardText\": \"\",\n        \"bsRemark\": \"\",\n        \"financeRemark\": \"\",\n        \"cashierRemark\": \"\",\n        \"financeConfirmationStatus\": 0,\n        \"cashierConfirmationStatus\": 0,\n        \"status\": \"\",\n        \"financeUserName\": \"\",\n        \"bdUserName\": \"\",\n        \"creatorName\": \"\",\n        \"createTime\": \"\",\n        \"modifyName\": \"\",\n        \"modifyTime\": \"\",\n        \"checkName\": \"\",\n        \"checkTime\": \"\",\n        \"auditName\": \"\",\n        \"auditTime\": \"\"\n      }\n    ],\n    \"condition\": {\n      \"\": {}\n    }\n  },\n  \"success\": false\n}",
-                    "responseId": "123948592"
+                    "data": "{\n  \"code\": 0,\n  \"msg\": \"\",\n  \"timestamp\": 0,\n  \"data\": null,\n  \"success\": false\n}",
+                    "responseId": "134452945"
                   },
                   {
                     "name": "成功示例",
-                    "data": "{\n  \"code\": 0,\n  \"msg\": \"\",\n  \"timestamp\": 0,\n  \"data\": {\n    \"total\": 0,\n    \"size\": 0,\n    \"pages\": 0,\n    \"current\": 0,\n    \"searchCount\": false,\n    \"openSort\": false,\n    \"optimizeCountSql\": false,\n    \"ascs\": [\n      \"\"\n    ],\n    \"descs\": [\n      \"\"\n    ],\n    \"isAsc\": false,\n    \"orderByField\": \"\",\n    \"records\": [\n      {\n        \"id\": 0,\n        \"code\": \"\",\n        \"cusId\": 0,\n        \"cusCode\": \"\",\n        \"isNewCustomer\": false,\n        \"storeId\": 0,\n        \"storeName\": \"\",\n        \"paymentTime\": \"\",\n        \"rechargeAmount\": 0.0,\n        \"feeAmount\": 0.0,\n        \"receivedAmount\": 0.0,\n        \"currency\": \"\",\n        \"receiveAccountName\": \"\",\n        \"receiveAccount\": \"\",\n        \"transferVoucherUrls\": [\n          \"\"\n        ],\n        \"invoiceUrls\": [\n          \"\"\n        ],\n        \"shipStandardText\": \"\",\n        \"bsRemark\": \"\",\n        \"financeRemark\": \"\",\n        \"cashierRemark\": \"\",\n        \"financeConfirmationStatus\": 0,\n        \"cashierConfirmationStatus\": 0,\n        \"status\": \"\",\n        \"financeUserName\": \"\",\n        \"bdUserName\": \"\",\n        \"creatorName\": \"\",\n        \"createTime\": \"\",\n        \"modifyName\": \"\",\n        \"modifyTime\": \"\",\n        \"checkName\": \"\",\n        \"checkTime\": \"\",\n        \"auditName\": \"\",\n        \"auditTime\": \"\"\n      }\n    ],\n    \"condition\": {\n      \"\": {}\n    }\n  },\n  \"success\": false\n}",
-                    "responseId": "123948592"
+                    "data": "{\n  \"code\": 0,\n  \"msg\": \"\",\n  \"timestamp\": 0,\n  \"data\": null,\n  \"success\": false\n}",
+                    "responseId": "134452945"
                   },
                   {
                     "name": "成功示例",
-                    "data": "{\n  \"code\": 0,\n  \"msg\": \"\",\n  \"timestamp\": 0,\n  \"data\": {\n    \"total\": 0,\n    \"size\": 0,\n    \"pages\": 0,\n    \"current\": 0,\n    \"searchCount\": false,\n    \"openSort\": false,\n    \"optimizeCountSql\": false,\n    \"ascs\": [\n      \"\"\n    ],\n    \"descs\": [\n      \"\"\n    ],\n    \"isAsc\": false,\n    \"orderByField\": \"\",\n    \"records\": [\n      {\n        \"id\": 0,\n        \"code\": \"\",\n        \"cusId\": 0,\n        \"cusCode\": \"\",\n        \"isNewCustomer\": false,\n        \"storeId\": 0,\n        \"storeName\": \"\",\n        \"paymentTime\": \"\",\n        \"rechargeAmount\": 0.0,\n        \"feeAmount\": 0.0,\n        \"receivedAmount\": 0.0,\n        \"currency\": \"\",\n        \"receiveAccountName\": \"\",\n        \"receiveAccount\": \"\",\n        \"transferVoucherUrls\": [\n          \"\"\n        ],\n        \"invoiceUrls\": [\n          \"\"\n        ],\n        \"shipStandardText\": \"\",\n        \"bsRemark\": \"\",\n        \"financeRemark\": \"\",\n        \"cashierRemark\": \"\",\n        \"financeConfirmationStatus\": 0,\n        \"cashierConfirmationStatus\": 0,\n        \"status\": \"\",\n        \"financeUserName\": \"\",\n        \"bdUserName\": \"\",\n        \"creatorName\": \"\",\n        \"createTime\": \"\",\n        \"modifyName\": \"\",\n        \"modifyTime\": \"\",\n        \"checkName\": \"\",\n        \"checkTime\": \"\",\n        \"auditName\": \"\",\n        \"auditTime\": \"\"\n      }\n    ],\n    \"condition\": {\n      \"\": {}\n    }\n  },\n  \"success\": false\n}",
-                    "responseId": "123948592"
+                    "data": "{\n  \"code\": 0,\n  \"msg\": \"\",\n  \"timestamp\": 0,\n  \"data\": null,\n  \"success\": false\n}",
+                    "responseId": "134452945"
+                  },
+                  {
+                    "name": "成功示例",
+                    "data": "{\n  \"code\": 0,\n  \"msg\": \"\",\n  \"timestamp\": 0,\n  \"data\": null,\n  \"success\": false\n}",
+                    "responseId": "134452945"
                   }
                 ],
                 "requestBody": {
                   "type": "application/json",
                   "parameters": [],
                   "jsonSchema": {
-                    "$ref": "#/definitions/236710159",
+                    "$ref": "#/definitions/236710153",
                     "description": ""
                   },
                   "oasExtensions": ""
@@ -193,7 +198,177 @@
                 "serverId": "",
                 "operationId": "",
                 "sourceUrl": "",
-                "ordering": 0,
+                "ordering": 12,
+                "cases": [],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {},
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 5564679,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
+            },
+            {
+              "name": "编辑Payment",
+              "api": {
+                "id": "404651848",
+                "method": "post",
+                "path": "/admin/payment/update",
+                "parameters": {
+                  "path": [],
+                  "query": [],
+                  "cookie": [],
+                  "header": []
+                },
+                "auth": {},
+                "securityScheme": {},
+                "commonParameters": {},
+                "responses": [
+                  {
+                    "id": "167848780",
+                    "code": 200,
+                    "jsonSchema": {
+                      "$ref": "#/definitions/200156542"
+                    },
+                    "itemSchema": {},
+                    "contentType": "json"
+                  }
+                ],
+                "responseExamples": [
+                  {
+                    "name": "成功示例",
+                    "data": "{\n  \"code\": 0,\n  \"msg\": \"\",\n  \"timestamp\": 0,\n  \"data\": null,\n  \"success\": false\n}",
+                    "responseId": "167848780"
+                  },
+                  {
+                    "name": "成功示例",
+                    "data": "{\n  \"code\": 0,\n  \"msg\": \"\",\n  \"timestamp\": 0,\n  \"data\": null,\n  \"success\": false\n}",
+                    "responseId": "167848780"
+                  },
+                  {
+                    "name": "成功示例",
+                    "data": "{\n  \"code\": 0,\n  \"msg\": \"\",\n  \"timestamp\": 0,\n  \"data\": null,\n  \"success\": false\n}",
+                    "responseId": "167848780"
+                  },
+                  {
+                    "name": "成功示例",
+                    "data": "{\n  \"code\": 0,\n  \"msg\": \"\",\n  \"timestamp\": 0,\n  \"data\": null,\n  \"success\": false\n}",
+                    "responseId": "167848780"
+                  },
+                  {
+                    "name": "成功示例",
+                    "data": "{\n  \"code\": 0,\n  \"msg\": \"\",\n  \"timestamp\": 0,\n  \"data\": null,\n  \"success\": false\n}",
+                    "responseId": "167848780"
+                  },
+                  {
+                    "name": "成功示例",
+                    "data": "{\n  \"code\": 0,\n  \"msg\": \"\",\n  \"timestamp\": 0,\n  \"data\": null,\n  \"success\": false\n}",
+                    "responseId": "167848780"
+                  }
+                ],
+                "requestBody": {
+                  "type": "application/json",
+                  "parameters": [],
+                  "jsonSchema": {
+                    "$ref": "#/definitions/236710154",
+                    "description": ""
+                  },
+                  "oasExtensions": ""
+                },
+                "description": "",
+                "tags": [],
+                "status": "released",
+                "serverId": "",
+                "operationId": "",
+                "sourceUrl": "",
+                "ordering": 18,
+                "cases": [],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {},
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 5564679,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
+            },
+            {
+              "name": "客户最近一次登记内容，为空则是第一次登记",
+              "api": {
+                "id": "407401480",
+                "method": "get",
+                "path": "/admin/payment/customer/{cusId}",
+                "parameters": {
+                  "path": [
+                    {
+                      "id": "cusId#0",
+                      "name": "cusId",
+                      "required": true,
+                      "description": "",
+                      "type": "integer",
+                      "schema": {
+                        "type": "integer"
+                      }
+                    }
+                  ],
+                  "query": [],
+                  "cookie": [],
+                  "header": []
+                },
+                "auth": {},
+                "securityScheme": {},
+                "commonParameters": {},
+                "responses": [
+                  {
+                    "id": "112925523",
+                    "code": 200,
+                    "jsonSchema": {
+                      "$ref": "#/definitions/236710152"
+                    },
+                    "itemSchema": {},
+                    "contentType": "json"
+                  }
+                ],
+                "responseExamples": [
+                  {
+                    "name": "成功示例",
+                    "data": "{\n  \"code\": 0,\n  \"msg\": \"\",\n  \"timestamp\": 0,\n  \"data\": {\n    \"id\": 0,\n    \"customerId\": 0,\n    \"isNewCustomer\": false,\n    \"storeId\": 0,\n    \"receiveAccountId\": 0,\n    \"paymentTime\": \"\",\n    \"rechargeAmount\": 0.0,\n    \"currency\": \"\",\n    \"transferVoucherUrls\": [\n      \"\"\n    ],\n    \"invoiceUrls\": [\n      \"\"\n    ],\n    \"shipStandardType\": 0,\n    \"shipStandardDate\": \"\",\n    \"shipStandardRemark\": \"\",\n    \"bsRemark\": \"\"\n  },\n  \"success\": false\n}",
+                    "responseId": "112925523"
+                  }
+                ],
+                "requestBody": {
+                  "type": "none",
+                  "parameters": [],
+                  "oasExtensions": ""
+                },
+                "description": "",
+                "tags": [],
+                "status": "released",
+                "serverId": "",
+                "operationId": "",
+                "sourceUrl": "",
+                "ordering": 72,
                 "cases": [],
                 "mocks": [],
                 "customApiFields": "{}",
@@ -232,9 +407,9 @@
       "moduleId": 5564679,
       "items": [
         {
-          "name": "APIResultPageInfoPaymentListDTO",
+          "name": "APIResultPaymentDTO",
           "displayName": "",
-          "id": "#/definitions/236710150",
+          "id": "#/definitions/236710152",
           "description": "",
           "schema": {
             "jsonSchema": {
@@ -255,7 +430,7 @@
                   "format": "int64"
                 },
                 "data": {
-                  "$ref": "#/definitions/236710149",
+                  "$ref": "#/definitions/236710151",
                   "description": "返回参数"
                 },
                 "success": {
@@ -277,244 +452,77 @@
           "moduleId": 5564679
         },
         {
-          "name": "PaymentQuery",
+          "name": "APIResultVoid",
           "displayName": "",
-          "id": "#/definitions/236710159",
-          "description": "Payment查询参数",
+          "id": "#/definitions/200156542",
+          "description": "",
           "schema": {
             "jsonSchema": {
               "type": "object",
               "properties": {
-                "size": {
-                  "type": "integer",
-                  "description": "每页显示条数，默认 10",
-                  "format": "int64",
-                  "default": 10
-                },
-                "current": {
-                  "type": "integer",
-                  "description": "当前页",
-                  "format": "int64",
-                  "default": 1
-                },
-                "cusId": {
-                  "type": "integer",
-                  "description": "客户ID",
-                  "format": "int64"
-                },
-                "receiveAccountId": {
-                  "type": "integer",
-                  "description": "收款账户ID",
-                  "format": "int64"
-                },
-                "managerType": {
-                  "type": "integer",
-                  "description": "管理人员类型 1：财务，2：BD，3：BS"
-                },
-                "userId": {
-                  "type": "integer",
-                  "description": "处理人ID",
-                  "format": "int64"
-                },
-                "handlerType": {
-                  "type": "integer",
-                  "description": "处理人员类型 1：创建人，2：修改人，3：核对人，4：审核人"
-                },
-                "handlerId": {
-                  "type": "integer",
-                  "description": "处理人ID",
-                  "format": "int64"
-                },
-                "timeType": {
-                  "type": "integer",
-                  "description": "时间类型 1：创建时间，2：修改时间，3：核对时间，4：审核时间"
-                },
-                "startTime": {
-                  "type": "string",
-                  "description": "开始时间",
-                  "x-apifox-mock": "@datetime"
-                },
-                "endTime": {
-                  "type": "string",
-                  "description": "结束时间",
-                  "x-apifox-mock": "@datetime"
-                },
-                "keywordType": {
-                  "type": "string",
-                  "description": "关键词类型 1：BS备注，2：财务备注，3：出纳备注，4：发货标准"
-                },
-                "keyword": {
-                  "type": "string",
-                  "description": "关键词搜索（客户编号、店铺名称等）"
-                },
-                "status": {
-                  "type": "integer",
-                  "description": "状态筛选：\n0-待财务处理（finance_confirmation_status=0）\n1-待出纳处理（finance_confirmation_status=1 AND cashier_confirmation_status=0）\n2-已取消（cashier_confirmation_status=2）\n3-已完成（finance_confirmation_status=1 AND cashier_confirmation_status=1）\nnull-全部\n状态：0-待财务处理 1-待出纳处理 2-已取消 3-已完成 null-全部"
-                }
-              },
-              "x-apifox-orders": [
-                "size",
-                "current",
-                "cusId",
-                "receiveAccountId",
-                "managerType",
-                "userId",
-                "handlerType",
-                "handlerId",
-                "timeType",
-                "startTime",
-                "endTime",
-                "keywordType",
-                "keyword",
-                "status"
-              ]
-            }
-          },
-          "visibility": "INHERITED",
-          "moduleId": 5564679
-        },
-        {
-          "name": "PageInfoPaymentListDTO",
-          "displayName": "",
-          "id": "#/definitions/236710149",
-          "description": "返回参数",
-          "schema": {
-            "jsonSchema": {
-              "type": "object",
-              "properties": {
-                "total": {
-                  "type": "integer",
-                  "description": "总数",
-                  "format": "int64"
-                },
-                "size": {
-                  "type": "integer",
-                  "description": "每页显示条数，默认 10",
-                  "format": "int64",
-                  "default": 10
-                },
-                "pages": {
-                  "type": "integer",
-                  "description": "总页数",
-                  "format": "int64"
-                },
-                "current": {
-                  "type": "integer",
-                  "description": "当前页",
-                  "format": "int64",
-                  "default": 1
-                },
-                "searchCount": {
-                  "type": "boolean",
-                  "description": "查询总记录数（默认 true）",
-                  "default": true
-                },
-                "openSort": {
-                  "type": "boolean",
-                  "description": "开启排序（默认 true） 只在代码逻辑判断 并不截取sql分析",
-                  "default": true
-                },
-                "optimizeCountSql": {
-                  "type": "boolean",
-                  "description": "优化 Count Sql 设置 false 执行 select count(1) from (listSql)",
-                  "default": true
-                },
-                "ascs": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "description": "<p>\nSQL 排序 ASC 集合\n</p>"
-                },
-                "descs": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "description": "<p>\nSQL 排序 DESC 集合\n</p>"
-                },
-                "isAsc": {
-                  "type": "boolean",
-                  "description": "是否为升序 ASC（ 默认： true ）",
-                  "default": true
-                },
-                "orderByField": {
-                  "type": "string",
-                  "description": "<p>\nSQL 排序 ORDER BY 字段，例如： id DESC（根据id倒序查询）\n</p>\n<p>\nDESC 表示按倒序排序(即：从大到小排序)<br> ASC 表示按正序排序(即：从小到大排序)"
-                },
-                "records": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/definitions/236710148",
-                    "description": "Payment列表"
-                  },
-                  "description": "查询数据列表\n分页记录",
-                  "default": "Collections.emptyList()"
-                },
-                "condition": {
-                  "$ref": "#/definitions/200154809",
-                  "description": "查询参数（ 不会传入到 xml 层，这里是 Controller 层与 service 层传递参数预留 ）"
-                }
-              },
-              "x-apifox-orders": [
-                "total",
-                "size",
-                "pages",
-                "current",
-                "searchCount",
-                "openSort",
-                "optimizeCountSql",
-                "ascs",
-                "descs",
-                "isAsc",
-                "orderByField",
-                "records",
-                "condition"
-              ]
-            }
-          },
-          "visibility": "INHERITED",
-          "moduleId": 5564679
-        },
-        {
-          "name": "PaymentListDTO",
-          "displayName": "",
-          "id": "#/definitions/236710148",
-          "description": "Payment列表",
-          "schema": {
-            "jsonSchema": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "integer",
-                  "description": "主键ID",
-                  "format": "int64"
-                },
                 "code": {
-                  "type": "string",
-                  "description": "序列号"
+                  "type": "integer",
+                  "description": "状态代码，200 成功"
                 },
+                "msg": {
+                  "type": "string",
+                  "description": "响应消息",
+                  "default": "请求成功"
+                },
+                "timestamp": {
+                  "type": "integer",
+                  "description": "时间戳",
+                  "format": "int64"
+                },
+                "data": {
+                  "description": "返回参数",
+                  "type": "null"
+                },
+                "success": {
+                  "type": "boolean",
+                  "description": "是否成功",
+                  "default": true
+                }
+              },
+              "x-apifox-orders": [
+                "code",
+                "msg",
+                "timestamp",
+                "data",
+                "success"
+              ]
+            }
+          },
+          "visibility": "INHERITED",
+          "moduleId": 5564679
+        },
+        {
+          "name": "PaymentCreateCommand",
+          "displayName": "",
+          "id": "#/definitions/236710153",
+          "description": "Payment创建",
+          "schema": {
+            "jsonSchema": {
+              "type": "object",
+              "properties": {
                 "cusId": {
                   "type": "integer",
                   "description": "客户ID",
                   "format": "int64"
-                },
-                "cusCode": {
-                  "type": "string",
-                  "description": "客户编号"
                 },
                 "isNewCustomer": {
                   "type": "boolean",
-                  "description": "是否新客户"
+                  "description": "是否新客户：0-否 1-是"
                 },
                 "storeId": {
                   "type": "integer",
                   "description": "店铺ID",
                   "format": "int64"
                 },
-                "storeName": {
-                  "type": "string",
-                  "description": "店铺名称"
+                "receiveAccountId": {
+                  "type": "integer",
+                  "description": "收款账户ID",
+                  "format": "int64"
                 },
                 "paymentTime": {
                   "type": "string",
@@ -525,147 +533,63 @@
                   "type": "number",
                   "description": "充值金额"
                 },
-                "feeAmount": {
-                  "type": "number",
-                  "description": "手续费"
-                },
-                "receivedAmount": {
-                  "type": "number",
-                  "description": "到账金额"
-                },
                 "currency": {
                   "type": "string",
-                  "description": "币种"
-                },
-                "receiveAccountName": {
-                  "type": "string",
-                  "description": "收款账号名称"
-                },
-                "receiveAccount": {
-                  "type": "string",
-                  "description": "收款账号"
+                  "description": "币种，默认USD",
+                  "default": "USD"
                 },
                 "transferVoucherUrls": {
                   "type": "array",
                   "items": {
                     "type": "string"
                   },
-                  "description": "转账凭证"
+                  "description": "转账凭证附件URL列表"
                 },
                 "invoiceUrls": {
                   "type": "array",
                   "items": {
                     "type": "string"
                   },
-                  "description": "发票"
+                  "description": "发票附件URL列表"
                 },
-                "shipStandardText": {
+                "shipStandardType": {
+                  "type": "integer",
+                  "description": "发货标准类型：1-发含指定日期前订单 2-发全部订单"
+                },
+                "shipStandardDate": {
                   "type": "string",
-                  "description": "发货标准文本"
+                  "description": "发货标准-截止日期",
+                  "x-apifox-mock": "@date"
+                },
+                "shipStandardRemark": {
+                  "type": "string",
+                  "description": "发货标准备注"
                 },
                 "bsRemark": {
                   "type": "string",
                   "description": "BS备注"
-                },
-                "financeRemark": {
-                  "type": "string",
-                  "description": "财务备注"
-                },
-                "cashierRemark": {
-                  "type": "string",
-                  "description": "出纳备注"
-                },
-                "financeConfirmationStatus": {
-                  "type": "integer",
-                  "description": "财务确认状态：0-待确认 1-已确认"
-                },
-                "cashierConfirmationStatus": {
-                  "type": "integer",
-                  "description": "出纳确认状态：0-待确认 1-已确认 2-驳回"
-                },
-                "status": {
-                  "type": "string",
-                  "description": "状态"
-                },
-                "financeUserName": {
-                  "type": "string",
-                  "description": "财务处理人姓名"
-                },
-                "bdUserName": {
-                  "type": "string",
-                  "description": "BD负责人姓名"
-                },
-                "creatorName": {
-                  "type": "string",
-                  "description": "创建人姓名"
-                },
-                "createTime": {
-                  "type": "string",
-                  "description": "创建时间",
-                  "x-apifox-mock": "@datetime"
-                },
-                "modifyName": {
-                  "type": "string",
-                  "description": "修改人姓名"
-                },
-                "modifyTime": {
-                  "type": "string",
-                  "description": "修改时间",
-                  "x-apifox-mock": "@datetime"
-                },
-                "checkName": {
-                  "type": "string",
-                  "description": "核对人姓名"
-                },
-                "checkTime": {
-                  "type": "string",
-                  "description": "核对时间",
-                  "x-apifox-mock": "@datetime"
-                },
-                "auditName": {
-                  "type": "string",
-                  "description": "审核人姓名"
-                },
-                "auditTime": {
-                  "type": "string",
-                  "description": "审核时间",
-                  "x-apifox-mock": "@datetime"
                 }
               },
               "x-apifox-orders": [
-                "id",
-                "code",
                 "cusId",
-                "cusCode",
                 "isNewCustomer",
                 "storeId",
-                "storeName",
+                "receiveAccountId",
                 "paymentTime",
                 "rechargeAmount",
-                "feeAmount",
-                "receivedAmount",
                 "currency",
-                "receiveAccountName",
-                "receiveAccount",
                 "transferVoucherUrls",
                 "invoiceUrls",
-                "shipStandardText",
-                "bsRemark",
-                "financeRemark",
-                "cashierRemark",
-                "financeConfirmationStatus",
-                "cashierConfirmationStatus",
-                "status",
-                "financeUserName",
-                "bdUserName",
-                "creatorName",
-                "createTime",
-                "modifyName",
-                "modifyTime",
-                "checkName",
-                "checkTime",
-                "auditName",
-                "auditTime"
+                "shipStandardType",
+                "shipStandardDate",
+                "shipStandardRemark",
+                "bsRemark"
+              ],
+              "required": [
+                "cusId",
+                "receiveAccountId",
+                "paymentTime",
+                "rechargeAmount"
               ]
             }
           },
@@ -673,20 +597,100 @@
           "moduleId": 5564679
         },
         {
-          "name": "MapObject",
+          "name": "PaymentUpdateCommand",
           "displayName": "",
-          "id": "#/definitions/200154809",
-          "description": "查询参数（ 不会传入到 xml 层，这里是 Controller 层与 service 层传递参数预留 ）",
+          "id": "#/definitions/236710154",
+          "description": "Payment更新命令",
           "schema": {
             "jsonSchema": {
               "type": "object",
               "properties": {
-                "key": {
-                  "$ref": "#/definitions/200154808"
+                "id": {
+                  "type": "integer",
+                  "description": "主键ID",
+                  "format": "int64"
+                },
+                "cusId": {
+                  "type": "integer",
+                  "description": "客户ID",
+                  "format": "int64"
+                },
+                "storeId": {
+                  "type": "integer",
+                  "description": "店铺ID",
+                  "format": "int64"
+                },
+                "receiveAccountId": {
+                  "type": "integer",
+                  "description": "收款账户ID",
+                  "format": "int64"
+                },
+                "paymentTime": {
+                  "type": "string",
+                  "description": "付款时间",
+                  "x-apifox-mock": "@datetime"
+                },
+                "rechargeAmount": {
+                  "type": "number",
+                  "description": "充值金额"
+                },
+                "currency": {
+                  "type": "string",
+                  "description": "币种"
+                },
+                "transferVoucherUrls": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "转账凭证附件URL列表"
+                },
+                "invoiceUrls": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "发票附件URL列表"
+                },
+                "shipStandardType": {
+                  "type": "integer",
+                  "description": "发货标准类型：1-发含指定日期前订单 2-发全部订单"
+                },
+                "shipStandardDate": {
+                  "type": "string",
+                  "description": "发货标准-截止日期",
+                  "x-apifox-mock": "@date"
+                },
+                "shipStandardRemark": {
+                  "type": "string",
+                  "description": "发货标准备注"
+                },
+                "bsRemark": {
+                  "type": "string",
+                  "description": "BS备注"
                 }
               },
               "x-apifox-orders": [
-                "key"
+                "id",
+                "cusId",
+                "storeId",
+                "receiveAccountId",
+                "paymentTime",
+                "rechargeAmount",
+                "currency",
+                "transferVoucherUrls",
+                "invoiceUrls",
+                "shipStandardType",
+                "shipStandardDate",
+                "shipStandardRemark",
+                "bsRemark"
+              ],
+              "required": [
+                "id",
+                "cusId",
+                "receiveAccountId",
+                "paymentTime",
+                "rechargeAmount"
               ]
             }
           },
@@ -694,15 +698,99 @@
           "moduleId": 5564679
         },
         {
-          "name": "key",
+          "name": "PaymentDTO",
           "displayName": "",
-          "id": "#/definitions/200154808",
-          "description": "",
+          "id": "#/definitions/236710151",
+          "description": "Payment详情",
           "schema": {
             "jsonSchema": {
               "type": "object",
-              "properties": {},
-              "x-apifox-orders": []
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "description": "主键ID",
+                  "format": "int64"
+                },
+                "customerId": {
+                  "type": "integer",
+                  "description": "客户ID",
+                  "format": "int64"
+                },
+                "isNewCustomer": {
+                  "type": "boolean",
+                  "description": "是否新客户"
+                },
+                "storeId": {
+                  "type": "integer",
+                  "description": "店铺ID",
+                  "format": "int64"
+                },
+                "receiveAccountId": {
+                  "type": "integer",
+                  "description": "收款账户ID",
+                  "format": "int64"
+                },
+                "paymentTime": {
+                  "type": "string",
+                  "description": "付款时间",
+                  "x-apifox-mock": "@datetime"
+                },
+                "rechargeAmount": {
+                  "type": "number",
+                  "description": "充值金额"
+                },
+                "currency": {
+                  "type": "string",
+                  "description": "币种"
+                },
+                "transferVoucherUrls": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "转账凭证附件URL列表"
+                },
+                "invoiceUrls": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "发票附件URL列表"
+                },
+                "shipStandardType": {
+                  "type": "integer",
+                  "description": "发货标准类型：1-发含指定日期前订单 2-发全部订单"
+                },
+                "shipStandardDate": {
+                  "type": "string",
+                  "description": "发货标准-截止日期",
+                  "x-apifox-mock": "@date"
+                },
+                "shipStandardRemark": {
+                  "type": "string",
+                  "description": "发货标准备注"
+                },
+                "bsRemark": {
+                  "type": "string",
+                  "description": "BS备注"
+                }
+              },
+              "x-apifox-orders": [
+                "id",
+                "customerId",
+                "isNewCustomer",
+                "storeId",
+                "receiveAccountId",
+                "paymentTime",
+                "rechargeAmount",
+                "currency",
+                "transferVoucherUrls",
+                "invoiceUrls",
+                "shipStandardType",
+                "shipStandardDate",
+                "shipStandardRemark",
+                "bsRemark"
+              ]
             }
           },
           "visibility": "INHERITED",
@@ -712,6 +800,7 @@
     }
   ],
   "securitySchemeCollection": [],
+  "oasComponentCollection": [],
   "requestCollection": [
     {
       "name": "根目录",
@@ -728,7 +817,7 @@
   "commonParameters": {
     "id": 851464,
     "createdAt": "2025-09-18T02:24:59.000Z",
-    "updatedAt": "2026-01-12T11:23:46.000Z",
+    "updatedAt": "2026-01-16T02:09:49.000Z",
     "deletedAt": null,
     "parameters": {
       "header": [
@@ -737,10 +826,10 @@
           "defaultEnable": true,
           "type": "string",
           "id": "wWajqVsfTi",
-          "defaultValue": "2010524943292436480",
+          "defaultValue": "2011394517411958784",
           "schema": {
             "type": "string",
-            "default": "2010524943292436480"
+            "default": "2011394517411958784"
           }
         },
         {

@@ -296,7 +296,7 @@
       @selection-change="handleSelectionChange"
     >
     <el-table-column type="selection" width="55" fixed="left"></el-table-column>
-    <el-table-column prop="paymentTime"  label="付款时间" align="center" width="120" show-overflow-tooltip/>
+    <el-table-column prop="paymentTime"  label="付款时间" align="center" width="160" show-overflow-tooltip/>
     <!-- 客户 -->
     <el-table-column prop="cusCode" label="客户" align="center" width="120" show-overflow-tooltip>
       <template slot-scope="scope">
@@ -306,7 +306,7 @@
           <el-tooltip 
             v-if="!scope.row.currencyConsistency"
             effect="dark" 
-            placement="top"
+            placement="right"
           >
             <div slot="content">
               所选的收款账户不支持{{ scope.row.currency }}币种收款，<br/>请找财务确认！！
@@ -329,16 +329,33 @@
     <!-- 充值金额 -->
     <el-table-column prop="rechargeAmount" label="充值金额" align="center" width="120">
       <template slot-scope="scope">
-        <span v-show="scope.row.rechargeAmount">$</span>
-        <span>{{ scope.row.rechargeAmount ? scope.row.rechargeAmount : '--' }}</span>
+        <div style="display: flex; justify-content: center;align-items: center;">
+          <span v-show="scope.row.rechargeAmount"> $ </span>
+          <editableCell
+            v-if="scope.row.financeConfirmationStatus === 0"
+            :inputValue="scope.row.rechargeAmount"
+            @hdBlur="handleChBlur($event, scope.row)"
+          ></editableCell>
+          <span v-else>{{ scope.row.rechargeAmount ? scope.row.rechargeAmount : '--' }}</span>
+        </div>
+       
       </template>
     </el-table-column>
 
     <!-- 手续费 -->
     <el-table-column prop="feeAmount" label="手续费" align="center" width="100">
       <template slot-scope="scope">
-        <span v-show="scope.row.feeAmount">$</span>
-        <span>{{ scope.row.feeAmount ? scope.row.feeAmount : '--'}}</span>
+        <!-- <span v-show="scope.row.feeAmount">$</span>
+        <span>{{ scope.row.feeAmount ? scope.row.feeAmount : '--'}}</span> -->
+        <div style="display: flex; justify-content: center;align-items: center;">
+          <span v-show="scope.row.feeAmount"> $ </span>
+          <editableCell
+            v-if="scope.row.financeConfirmationStatus === 0 || scope.row.cashierConfirmationStatus === 0 || scope.row.cashierConfirmationStatus === 2"
+            :inputValue="scope.row.feeAmount"
+            @hdBlur="handleChBlur1($event, scope.row)"
+          ></editableCell>
+          <span v-else>{{ scope.row.feeAmount ? scope.row.feeAmount : '--' }}</span>
+        </div>
       </template>
     </el-table-column>
 
@@ -409,13 +426,41 @@
     </el-table-column>
 
     <!-- BS备注 -->
-    <el-table-column prop="bsRemark" label="BS备注" align="center" width="150" show-overflow-tooltip />
+    <el-table-column prop="bsRemark" label="BS备注" align="center" width="180" show-overflow-tooltip >
+      <template slot-scope="scope">
+        <editableCell
+            type="textarea"
+            v-if="scope.row.financeConfirmationStatus === 0"
+            :inputValue="scope.row.bsRemark"
+            @hdBlur="handleChBlur2($event, scope.row)"
+          ></editableCell>
+          <span v-else>{{ scope.row.bsRemark  ? scope.row.bsRemark : '--'  }}</span>
+      </template>
+    </el-table-column>
 
     <!-- 财务备注 -->
-    <el-table-column prop="financeRemark" label="财务备注" align="center" width="150" show-overflow-tooltip />
+    <el-table-column prop="financeRemark" label="财务备注" align="center" width="180" show-overflow-tooltip >
+      <template slot-scope="scope">
+        <editableCell
+            v-if="scope.row.status !== 2"
+            :inputValue="scope.row.financeRemark"
+            @hdBlur="handleChBlur3($event, scope.row)"
+          ></editableCell>
+          <span v-else>{{ scope.row.financeRemark ? scope.row.financeRemark : '--'  }}</span>
+      </template>
+    </el-table-column>
 
     <!-- 出纳备注 -->
-    <el-table-column prop="cashierRemark" label="出纳备注" align="center" width="150" show-overflow-tooltip />
+    <el-table-column prop="cashierRemark" label="出纳备注" align="center" width="180" show-overflow-tooltip >
+      <template slot-scope="scope">
+        <editableCell
+            v-if="scope.row.status !== 2"
+            :inputValue="scope.row.cashierRemark"
+            @hdBlur="handleChBlur4($event, scope.row)"
+          ></editableCell>
+          <span v-else>{{ scope.row.cashierRemark ? scope.row.cashierRemark : '--' }}</span>
+      </template>
+    </el-table-column>
 
     <!-- 状态 -->
     <el-table-column prop="status" label="状态" align="center" width="140">
@@ -473,7 +518,7 @@
           v-if="scope.row.financeConfirmationStatus === 0"
           type="text"
           size="small"
-          @click="editHandle(scope.row)"
+          @click="editPayment(scope.row)"
           >编辑</el-button>
         <el-button
           v-hasPermi="['billManage:payment:financeConfirm']"
@@ -528,6 +573,14 @@
     >
 
     </CheckAmountDialog>
+    <!-- 新增/编辑payment -->
+    <add-payment-dialog
+      :show.sync="addPaymentDialogData.show"
+      :editData="addPaymentDialogData.editData"
+      :merchantOptions="merchantOptions"
+      :accountOptions="accountOptions"
+      @success="getList"
+    />
   </div>
 </template>
 
@@ -552,134 +605,22 @@ import {
 // 组件
 import FinanceConfirmDialog from './components/financeConfirmDialog.vue';
 import CheckAmountDialog from './components/checkAmountDialog.vue';
+import AddPaymentDialog from './components/addPaymentDialog.vue';
+import editableCell from "@/components/PageComponents/editableCell.vue";
 
 export default {
   name: "Payment",
   components: {
     FinanceConfirmDialog,
-    CheckAmountDialog
+    CheckAmountDialog,
+    editableCell,
+    AddPaymentDialog,
   },
   data() {
     return {
       loading: false,
       total: 0,
-      tableData: [
-        {
-          id: 1,
-          code: 'PAY202501130001',
-          cusId: 101,
-          cusCode: 'ST0801',
-          isNewCustomer: true,
-          storeId: 5001,
-          storeName: '美宝莱电商旗舰店',
-          paymentTime: '2025-10-23',
-          rechargeAmount: 5000,
-          feeAmount: 0,
-          receivedAmount: 5000,
-          currency: 'USD',
-          receiveAccountName: '招商银行',
-          receiveAccount: '6214 **** **** 1234',
-          transferVoucherUrls: [
-            'https://cbu01.alicdn.com/img/ibank/O1CN01zslsw31phafVEN8uK_!!2220358945392-0-cib.jpg',
-            'https://cdn.shopify.com/s/files/1/0589/8672/5562/products/400-In-1-MINI-Games-Handheld-Game-Players-Portable-Retro-Video-Console-Boy-8-Bit-3.webp?v=1701137990'
-          ],
-          invoiceUrls: [
-            'https://example.com/invoice1.pdf'
-          ],
-          shipStandardText: '2025-10-20',
-          bsRemark: '客户要求加急',
-          financeRemark: '待财务确认A',
-          cashierRemark: '',
-          financeConfirmationStatus: 0,
-          cashierConfirmationStatus: 0,
-          status: '1',
-          financeUserName: 'Alice',
-          bdUserName: 'Bob',
-          creatorName: 'Charlie',
-          createTime: '2025-10-23 13:08:00',
-          modifyName: '',
-          modifyTime: '',
-          checkName: '',
-          checkTime: '',
-          auditName: '',
-          auditTime: ''
-        },
-        {
-          id: 2,
-          code: 'PAY202501130002',
-          cusId: 102,
-          cusCode: 'ST0802',
-          isNewCustomer: false,
-          storeId: 5002,
-          storeName: '美宝莱6',
-          paymentTime: '2025-10-23',
-          rechargeAmount: 3000,
-          feeAmount: 100,
-          receivedAmount: 2900,
-          currency: 'USD',
-          receiveAccountName: '工商银行',
-          receiveAccount: '6222 **** **** 5678',
-          transferVoucherUrls: [],
-          invoiceUrls: [],
-          shipStandardText: '2025-10-22',
-          bsRemark: '英文网打印',
-          financeRemark: 'received',
-          cashierRemark: '已核对',
-          financeConfirmationStatus: 1,
-          cashierConfirmationStatus: 1,
-          status: '2',
-          financeUserName: 'David',
-          bdUserName: 'Eva',
-          creatorName: 'Frank',
-          createTime: '2025-10-23 10:30:00',
-          modifyName: 'Grace',
-          modifyTime: '2025-10-23 14:20:00',
-          checkName: 'Henry',
-          checkTime: '2025-10-23 15:10:00',
-          auditName: 'Iris',
-          auditTime: '2025-10-23 16:00:00'
-        },
-        {
-          id: 3,
-          code: 'PAY202501130003',
-          cusId: 103,
-          cusCode: 'ST0803',
-          isNewCustomer: false,
-          storeId: 5003,
-          storeName: '时尚潮流店',
-          paymentTime: '2025-10-24',
-          rechargeAmount: 8000,
-          feeAmount: 50,
-          receivedAmount: 7950,
-          currency: 'USD',
-          receiveAccountName: '建设银行',
-          receiveAccount: '6217 **** **** 9012',
-          transferVoucherUrls: [
-            'https://example.com/voucher3.jpg'
-          ],
-          invoiceUrls: [
-            'https://example.com/invoice2.pdf',
-            'https://example.com/invoice3.pdf'
-          ],
-          shipStandardText: '2025-10-21',
-          bsRemark: '',
-          financeRemark: '已确认',
-          cashierRemark: '金额有误，已驳回',
-          financeConfirmationStatus: 1,
-          cashierConfirmationStatus: 2,
-          status: '3',
-          financeUserName: 'Jack',
-          bdUserName: 'Kate',
-          creatorName: 'Lily',
-          createTime: '2025-10-24 09:15:00',
-          modifyName: 'Mike',
-          modifyTime: '2025-10-24 11:30:00',
-          checkName: '',
-          checkTime: '',
-          auditName: '',
-          auditTime: ''
-        }
-      ],
+      tableData: [],
       tableHeight: 200, // 表格高度
       isSeniorFlg: false, // 是否展开高级搜索
       queryParams: {
@@ -782,6 +723,11 @@ export default {
         checkParams: null,
         type: '',
       },
+      // 新增编辑payment弹窗
+      addPaymentDialogData: {
+        show: false,
+        editData: null
+      },
     };
   },
   computed: {
@@ -822,15 +768,14 @@ export default {
         }
       };
       console.log(params,'查询参数');
-      // 这里调用你的列表接口
-      // this.loading = true;
-      // paymentPageApi(params).then(res => {
-      //   this.tableData = res.data.records || [];
-      //   this.total = res.data.total || 0;
-      //   this.loading = false;
-      // }).catch(() => {
-      //   this.loading = false;
-      // });
+      this.loading = true;
+      paymentPageApi(params).then(res => {
+        this.tableData = res.data.records || [];
+        this.total = parseInt(res.data.total);
+        this.loading = false;
+      }).catch(() => {
+        this.loading = false;
+      });
     },
     
     // 搜索
@@ -964,19 +909,15 @@ export default {
             ? params
             : { ids: this.multipleSelection };
         const that = this;
-        console.log(exportParams,'导出参数');
-        
-        // paymentExportApi(exportParams)
-        //   .then(res => {
-        //     that.exportFile(res, "payment.xlsx", "application/vnd.ms-excel");
-        //   })
-        //   .finally(() => {
-        //     that.exportLoading = false;
-        //   });
+        paymentExportApi(exportParams)
+          .then(res => {
+            that.exportFile(res, "payment.xlsx", "application/vnd.ms-excel");
+          })
+          .finally(() => {
+            that.exportLoading = false;
+          });
       }
     },
-    // 新增Payment
-    addPayment(){},
     // 财务确认
     confirmPayment(){
       const params = { ...this.queryParams };
@@ -1045,11 +986,8 @@ export default {
 
 
     },
-    // 编辑
-    editHandle(){},
     // 确认
     confirmHandle(data){
-      console.log(data,'确认的该条数据');
       this.financeConfirmDialogData.confirmParams = data;
       this.financeConfirmDialogData.type = '3';
       this.financeConfirmDialogData.show = true;
@@ -1080,16 +1018,16 @@ export default {
     },
     // 删除
     cancelHandle(row){
-      // this.$confirm("是否确认删除该条数据?", {
-      //   confirmButtonText: "确定",
-      //   cancelButtonText: "取消",
-      //   type: "warning"
-      // }).then(() => {
-      //   paymentDeleteApi(row.id).then(res => {
-      //     this.$message.success("删除成功");
-      //     this.handleQuery();
-      //   });
-      // });
+      this.$confirm("是否确认删除该条数据?", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      }).then(() => {
+        paymentDeleteApi(row.id).then(res => {
+          this.$message.success("删除成功");
+          this.handleQuery();
+        });
+      });
     },
     // 转账凭证查看
     viewVoucher(urls, index) {
@@ -1112,7 +1050,76 @@ export default {
     downInvoice(data){
 
     },
-
+    // 充值金额双击可编辑
+    handleChBlur(info, rowItem) {
+      rowItem.rechargeAmount = info;
+      editInfoApi(rowItem)
+        .then(res => {
+          this.$message.success("数据更新成功");
+          this.getList();
+        })
+        .catch(err => {
+          this.$message.error(JSON.stringify(err));
+        });
+    },
+    // 手续费
+    handleChBlur1(info, rowItem){
+      rowItem.feeAmount = info;
+      editInfoApi(rowItem)
+        .then(res => {
+          this.$message.success("数据更新成功");
+          this.getList();
+        })
+        .catch(err => {
+          this.$message.error(JSON.stringify(err));
+        });
+    },
+    // bs备注
+    handleChBlur2(info, rowItem){
+      rowItem.bsRemark = info;
+      editInfoApi(rowItem)
+        .then(res => {
+          this.$message.success("数据更新成功");
+          this.getList();
+        })
+        .catch(err => {
+          this.$message.error(JSON.stringify(err));
+        });
+    },
+    // 财务备注
+    handleChBlur3(info, rowItem){
+      rowItem.financeRemark = info;
+      editInfoApi(rowItem)
+        .then(res => {
+          this.$message.success("数据更新成功");
+          this.getList();
+        })
+        .catch(err => {
+          this.$message.error(JSON.stringify(err));
+        });
+    },
+    // 出纳备注
+    handleChBlur4(info, rowItem){
+      rowItem.cashierRemark = info;
+      editInfoApi(rowItem)
+        .then(res => {
+          this.$message.success("数据更新成功");
+          this.getList();
+        })
+        .catch(err => {
+          this.$message.error(JSON.stringify(err));
+        });
+    },
+    // 新增payment
+    addPayment() {
+      this.addPaymentDialogData.editData = null;
+      this.addPaymentDialogData.show = true;
+    },
+    // 编辑payment
+    editPayment(row) {
+      this.addPaymentDialogData.editData = row;
+      this.addPaymentDialogData.show = true;
+    },
   }
 };
 </script>

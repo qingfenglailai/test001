@@ -223,6 +223,7 @@
         v-loading="loading"
         :height="tableHeight"
         class="tableClass"
+        border
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" fixed="left" />
