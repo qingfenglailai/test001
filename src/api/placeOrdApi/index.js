@@ -152,7 +152,8 @@ export function batchPreviewOrder(data) {
   return request({
     url: '/admin/order/1688/batchPreviewOrder',
     method: 'post',
-    data: data
+    data: data,
+    timeout: 5 * 60 * 1000
   })
 }
 
@@ -200,7 +201,7 @@ export function batchCreateOrder(data) {
     url: '/admin/order/1688/batchCreateOrder',
     method: 'post',
     data: data,
-    timeout: 3 * 60 * 1000
+    timeout: 5 * 60 * 1000
   })
 }
 
@@ -254,5 +255,28 @@ export function getAddrBase(code) {
   return request({
     url: `/admin/order/1688/getAddrBase/${code}`,
     method: 'get',
+  })
+}
+
+/**
+ * 获取失败的sku列表
+ * @Array: [分组ID]
+ * **/
+export function listFailedItem(data) {
+  return request({
+    url: '/admin/order/1688/listFailedItem',
+    method: 'post',
+    data: data
+  })
+}
+/**
+ * guolv失败的sku分组
+ * @Array: [分组Item ID]
+ * **/
+export function setFailedGroup(data) {
+  return request({
+    url: '/admin/order/1688/setFailedGroup',
+    method: 'post',
+    data: data
   })
 }
