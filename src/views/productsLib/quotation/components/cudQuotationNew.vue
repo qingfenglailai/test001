@@ -299,7 +299,11 @@
               <el-col :span="24">
                 <el-form-item label="款式代号">
                   <div class="style-code-input">
-                    <span class="customer-prefix" v-if="formData.cusCode">{{ formData.cusCode }}</span>
+<!--                    <span class="customer-prefix" v-if="formData.styleCusCode">{{ formData.styleCusCode }}</span>-->
+                    <editableCell  v-if="formData.styleCusCode"
+                                   class="customer-prefix"
+                                   :inputValue="formData.styleCusCode"
+                                   @hdBlur="handleStyleCodeBlur($event, formData.styleCusCode)"></editableCell>
                     <el-input
                       v-model="formData.styleCode"
                       placeholder="请输入款式代号, 组合品格式为:K1*2+K1*1"
@@ -1316,6 +1320,7 @@ export default {
         quotationNo: "",
         status: "0",
         cusCode: "",
+        styleCusCode: "",
         busUserId: "",
         productUrlPlate: "", // 平台链接
         acceptSimilarProducts: false,
@@ -1372,6 +1377,7 @@ export default {
         quotationNo: "",
         status: "0",
         cusCode: "",
+        styleCusCode: "",
         busUserId: "",
         productUrlPlate: "", // 平台链接
         acceptSimilarProducts: false,
@@ -1937,6 +1943,7 @@ export default {
     // 业务开发人员切换
    changeCusCode(cusCodes) {
       if (cusCodes) {
+        this.formData.styleCusCode = cusCodes;
      getCustomerByCodeApi({ cusCode: cusCodes }).then(async res => {
           this.formData.busUserId = "";
           // this.businessOptions = res.data.businessMans;
@@ -3564,6 +3571,7 @@ export default {
       }
       let params = {
         cusCode: this.formData.cusCode,
+        styleCusCode: this.formData.styleCusCode,
         location : this.formData.location,
         styleCodes : this.formData.styleCode,
       };
@@ -3806,6 +3814,7 @@ export default {
         cusCode: this.formData.cusCode,
         location : this.formData.location,
         styleCodes : this.formData.styleCode,
+        styleCusCode : this.formData.styleCusCode,
       };
       if(!params.cusCode || !params.styleCodes || !params.location){
         return;
@@ -3875,6 +3884,12 @@ export default {
         this.loadings = false;
         this.$message.warning('组合品获取失败API')
       })
+    },
+    /**
+     * 款式代号 - 客户代码编辑
+     * **/
+    handleStyleCodeBlur(val){
+      this.formData.styleCusCode = val;
     },
   },
 
