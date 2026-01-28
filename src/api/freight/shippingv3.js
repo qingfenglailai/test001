@@ -190,3 +190,13 @@ export function getShipTplV3BySmCode(fixedPriceId, smCode) {
     method: "get"
   });
 }
+
+// 导入更新
+export function importUpdate(data) {
+  return request({
+    url: "/system/shipTplV3/importUpdate",
+    method: "post",
+    data
+  });
+}
+

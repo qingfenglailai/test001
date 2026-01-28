@@ -468,6 +468,7 @@
                 style="width: 100%"
                 :disabled="!scope.row.is1688Url"
                 @change="handleAttrChange(scope.row)"
+                @click.native="handleAttrCellClick(scope.row)"
               >
                 <el-option
                   v-for="attr in scope.row.productAttribute1688"
@@ -578,6 +579,7 @@
       @refresh-list="getList"
       :proId="match1688DialogData.productId"
       :url1688="match1688DialogData.url1688"
+      :preloadData="match1688DialogData.preloadData"
     >
     </Match1688Dialog>
     <!-- 采购历史 -->
@@ -615,6 +617,8 @@ import {
   getMoreSourceApi,
   batchUnmatchApi,
   updateBatchApi,
+  getProInfoApi,
+  addUrl1688RelApi,
 } from "@/api/purchaseManage/1688proMap";
 
 export default {
@@ -683,7 +687,8 @@ export default {
       match1688DialogData: {
         show: false,
         productId: "",
-        url1688: ""
+        url1688: "",
+        preloadData: null  // 预加载配对的数据
       },
       purchaseHistoryDialogData: {
         show: false,
@@ -699,6 +704,7 @@ export default {
         {dictValue:'3',dictLabel:'无采购链接'},
       ],
       isSeniorFlg: true, // 是否展开高级搜索
+      vertifyLoading: false, // 验证商品是否支持海外售卖
     };
   },
   mounted() {
@@ -848,9 +854,41 @@ export default {
     },
     // 列表里配对
     matchHandle(data) {
-      this.match1688DialogData.show = true;
-      this.match1688DialogData.productId = data.id;
-      this.match1688DialogData.url1688 = data.url1688;
+      // this.match1688DialogData.show = true;
+      // this.match1688DialogData.productId = data.id;
+      // this.match1688DialogData.url1688 = data.url1688;
+
+    
+      // 显示加载状态hhh
+      const loading = this.$loading({
+        lock: true,
+        text: '',
+        spinner: 'el-icon-loading',
+        background: 'rgba(0, 0, 0, 0.1)'
+      });
+      const params = {
+        productId: data.id,
+        url1688: data.url1688,
+      };
+      getProInfoApi(params).then(res => {
+        if (res.data === null) {
+          const msg = res.msg || '';
+          this.$message.error(msg);
+          return;
+        };
+        if (!res.data || (typeof res.data === 'object' && Object.keys(res.data).length === 0)) {
+          return;
+        };
+        this.match1688DialogData.show = true;
+        this.match1688DialogData.productId = data.id;
+        this.match1688DialogData.url1688 = data.url1688;
+        this.match1688DialogData.preloadData = res.data;
+      }).catch(error => {
+        this.$message.error(errorMsg);
+      })
+      .finally(() => {
+        loading.close();
+      });
     },
     // 选择绑定1688属性
     handleAttrChange(data) {
@@ -952,6 +990,32 @@ export default {
         .catch(err => {
           this.$message.error(JSON.stringify(err));
         });
+    },
+
+    // 1688属性为空时验证商品是否支持海外渠道售卖
+    handleAttrCellClick(row){
+      if (!row.productAttribute1688 || row.productAttribute1688.length === 0) {
+        this.vertifyLoading = true;
+        const params = {
+          url1688: row.url1688,
+          productId: row.id,
+          productSku: row.productSku || ''
+        };
+        addUrl1688RelApi(params)
+          .then(res => {
+            if (!res.data && res.msg === '该商品不支持在跨境渠道售卖') {
+              this.$message.error(res.msg);
+              return;
+            }
+          })
+          .catch(error => {
+            console.error('验证失败:', error);
+          })
+          .finally(() => {
+            this.vertifyLoading = false;
+          });
+      }
+
     },
     /**
      * 初始化导入弹窗
