@@ -292,6 +292,7 @@
                  <div>{{ scope.row.surplusQty || 0 }} / {{ scope.row.buyQtyLeast || 0 }} /
                    <editTableCell
                      style="display: inline-block;"
+                     :style="{'min-width': scope.row.buyQty?'':'8px'}"
                      :readonly="['3','4'].includes(item.status)"
                      :inputValue="scope.row.buyQty" @hdBlur="handleChBlur1688($event,scope.row, 'buyQty', item)"></editTableCell>
                  </div>
@@ -305,7 +306,11 @@
                  <p class="productfee-cnybox" v-if="scope.row.productFeeCny">{{ scope.row.productFeeCny }} CNY</p>
                  </template>
              </el-table-column>
-             <el-table-column prop="profitRateCurrent" label="最新利润率" width="100" align="center"></el-table-column>
+             <el-table-column prop="profitRateCurrent" label="最新利润率" width="100" align="center">
+               <template slot-scope="scope">
+                <span>{{ scope.row.profitRateCurrent }}%</span>
+               </template>
+             </el-table-column>
              <el-table-column prop="img1688" label="1688图" width="80" align="center">
                <template slot-scope="scope">
 <!--                 <img :src="scope.row.img1688" class="product-imgSys" v-if="scope.row.img1688" />-->
