@@ -25,7 +25,7 @@ export function import1688Api(data) {
       url: "/admin/1688/file",
       method: "post",
       data,
-      timeout: 60000
+      timeout: 5 * 60 * 1000
     });
 }
 
@@ -117,6 +117,15 @@ export function getMoreSourceApi(data) {
 export function addUrl1688RelApi(data) {
   return request({
     url: "/admin/1688/addUrl1688Rel",
+    method: "post",
+    data
+  });
+}
+
+// 同步添加1688链接
+export function addUrl1688RelSync(data) {
+  return request({
+    url: "/admin/1688/addUrl1688RelSync",
     method: "post",
     data
   });

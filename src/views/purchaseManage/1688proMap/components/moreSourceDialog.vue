@@ -79,6 +79,7 @@
                         />
                     </div>
                 </el-popover>
+              <div v-if="scope.row.isOnePsale" class="divisonepsals">一件代发</div>
             </template>
         </el-table-column>
 
@@ -565,5 +566,12 @@ export default {
     }
 
 }
-
+.divisonepsals{
+  width: 100%;
+  text-align: center;
+  font-size: 12px;
+  padding: 0;
+  margin: 0;
+  color: #E6A23C
+}
 </style>

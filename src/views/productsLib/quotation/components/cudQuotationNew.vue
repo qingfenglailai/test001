@@ -300,10 +300,15 @@
                 <el-form-item label="款式代号">
                   <div class="style-code-input">
 <!--                    <span class="customer-prefix" v-if="formData.styleCusCode">{{ formData.styleCusCode }}</span>-->
-                    <editableCell  v-if="formData.styleCusCode"
-                                   class="customer-prefix"
-                                   :inputValue="formData.styleCusCode"
-                                   @hdBlur="handleStyleCodeBlur($event, formData.styleCusCode)"></editableCell>
+                    <el-input
+                      v-if="formData.styleCusCode"
+                      v-model="formData.styleCusCode"
+                      placeholder="请输入客户编码"
+                      size="mini"
+                      :readonly="isDisabled"
+                      @hdBlur="handleStyleCodeBlur($event, formData.styleCusCode)"
+                      style="width: 118px;"
+                    />
                     <el-input
                       v-model="formData.styleCode"
                       placeholder="请输入款式代号, 组合品格式为:K1*2+K1*1"
