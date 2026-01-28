@@ -1,5 +1,5 @@
 <template>
-  <div class="place-order-1688 place1688order-load" v-loading="loading" :class="{'ovflowbox-hidden': loading}">
+  <div class="place-order-1688" v-loading="loading">
     <!-- 顶部表单区域 -->
     <div class="form-header-box">
       <el-form :model="formData" :rules="formRules" ref="orderForm" label-width="100px" class="order-form">
@@ -3096,17 +3096,6 @@ export default {
   padding: 0;
   margin: 0;
   color: #E6A23C
-}
-</style>
-<style lang="scss">
-.place1688order-load{
-  .el-loading-mask{
-    z-index: 9999999999;
-  }
-}
-.ovflowbox-hidden{
-  height: 100vh;
-  overflow: hidden;
 }
 </style>
 
