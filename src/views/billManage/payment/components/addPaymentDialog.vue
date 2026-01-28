@@ -232,7 +232,7 @@
             <i class="el-icon-plus"></i>
           </el-upload>
           <div class="el-upload__tip" style="margin-top: 5px; color: #909399; font-size: 12px;">
-            您最多可以上传 10 张图，格式为 JPG、JPEG、PNG、WEBP
+            您最多可以上传 10 张图，格式为 JPG、JPEG、PNG、HELF
           </div>
         </el-form-item>
   
@@ -340,7 +340,8 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
           rechargeAmount: [
             { required: true, message: '请输入充值金额', trigger: 'blur' },
           ]
-        }
+        },
+        uploadingVouchers: new Set(), // 正在上传的凭证文件 UID
       };
     },
     computed: {
@@ -548,6 +549,17 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
       // ========== 付款凭证上传方法 ==========
       async handleVoucherChange(file, fileList) {
           this.voucherFileList = fileList;
+
+          // // 防止重复上传同一个文件
+          // if (this.uploadingVouchers.has(file.uid)) {
+          //   return;
+          // }
+          // // 如果文件已经有 URL（编辑模式下加载的），不需要重新上传
+          // if (file.url) {
+          //   return;
+          // }
+          // this.uploadingVouchers.add(file.uid);
+
           try {
             const timestamp = Date.now();
             const fileName = `payment/vouchers/${timestamp}_${file.name}`;
@@ -564,8 +576,10 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
             this.formData.transferVoucherUrls = this.voucherFileList
               .filter(f => f.url)
               .map(f => f.url);
-            
-            this.$message.success('付款凭证上传成功');
+
+            // 单个上传
+            // this.$message.success('付款凭证上传成功');
+
           } catch (error) {
             console.error('付款凭证上传失败:', error);
             this.voucherFileList = this.voucherFileList.filter(f => f.uid !== file.uid);
@@ -615,7 +629,7 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
             .filter(f => f.url)
             .map(f => f.url);
           
-          this.$message.success('发票上传成功');
+          // this.$message.success('发票上传成功');
         } catch (error) {
           console.error('发票上传失败:', error);
           this.invoiceFileList = this.invoiceFileList.filter(f => f.uid !== file.uid);

@@ -80,7 +80,7 @@
               collapse-tags
               filterable
               size="small"
-              style="width: 200px"
+              style="width: 190px"
               @change="handleQuery"
             >
               <el-option
@@ -122,7 +122,7 @@
               collapse-tags
               filterable
               size="small"
-              style="width: 200px"
+              style="width: 190px"
               @change="handleQuery"
             >
               <el-option
@@ -293,6 +293,7 @@
       v-loading="loading"
       :height="tableHeight"
       class="tableClass"
+      border
       @selection-change="handleSelectionChange"
     >
     <el-table-column type="selection" width="55" fixed="left"></el-table-column>
@@ -301,6 +302,7 @@
     <el-table-column prop="cusCode" label="客户" align="center" width="120" show-overflow-tooltip>
       <template slot-scope="scope">
         <div style="display: flex; align-items: center; justify-content: center;">
+          <!-- <img style="width: 20px;height: auto;" v-if="scope.row.isNewCustomer"   src="../../../assets/images/billManage/newCus.png" alt=""> -->
           <span>{{ scope.row.cusCode }}</span>
           <!-- 币种不一致提示 -->
           <el-tooltip 
@@ -317,8 +319,7 @@
             ></i>
           </el-tooltip>
         </div>
-        <!-- <div>{{ scope.row.cusCode }}<span style="color: #F56C6C;">！</span></div> -->
-        <el-tag v-if="scope.row.isNewCustomer" type="danger" size="mini">新客</el-tag>
+        <img v-if="scope.row.isNewCustomer" class="newTagClass"  src="../../../assets/images/billManage/newCus.png" alt="">
         <div v-if="scope.row.cashierConfirmationStatus === 2" style="color: #E6A23C;font-size: 12px;">到账异常</div>
       </template>
     </el-table-column>
@@ -335,6 +336,8 @@
             v-if="scope.row.financeConfirmationStatus === 0"
             :inputValue="scope.row.rechargeAmount"
             @hdBlur="handleChBlur($event, scope.row)"
+            defaultTxt="--"
+            style="min-width: 30px;"
           ></editableCell>
           <span v-else>{{ scope.row.rechargeAmount ? scope.row.rechargeAmount : '--' }}</span>
         </div>
@@ -343,7 +346,7 @@
     </el-table-column>
 
     <!-- 手续费 -->
-    <el-table-column prop="feeAmount" label="手续费" align="center" width="100">
+    <el-table-column prop="feeAmount" label="手续费" align="center" width="120">
       <template slot-scope="scope">
         <!-- <span v-show="scope.row.feeAmount">$</span>
         <span>{{ scope.row.feeAmount ? scope.row.feeAmount : '--'}}</span> -->
@@ -352,6 +355,8 @@
           <editableCell
             v-if="scope.row.financeConfirmationStatus === 0 || scope.row.cashierConfirmationStatus === 0 || scope.row.cashierConfirmationStatus === 2"
             :inputValue="scope.row.feeAmount"
+            style="min-width: 30px;"
+            defaultTxt="--"
             @hdBlur="handleChBlur1($event, scope.row)"
           ></editableCell>
           <span v-else>{{ scope.row.feeAmount ? scope.row.feeAmount : '--' }}</span>
@@ -388,10 +393,11 @@
         <span v-else style="color: #ccc; font-size: 12px;">暂无</span> -->
 
 
-        <!-- 查看按钮（始终显示） -->
+        <!-- 查看按钮 -->
         <el-button 
           type="text" 
           size="small" 
+          v-hasPermi="['billManage:payment:seeTransferVoucherUrls']"
           @click="viewVoucher(scope.row.transferVoucherUrls, scope.$index)"
         >
           查看
@@ -414,27 +420,34 @@
     <!-- 发票 -->
     <el-table-column prop="invoiceUrls" label="发票" align="center" width="100" >
       <template slot-scope="scope">
-        <el-button type="text" size="small"  @click="downInvoice(scope.row.invoiceUrls)">下载</el-button>
+        <el-button type="text" size="small" v-hasPermi="['billManage:payment:downloadInvoiceUrls']"  @click="downInvoice(scope.row.invoiceUrls)">下载</el-button>
       </template>
     </el-table-column>
 
     <!-- 发货标准 -->
     <el-table-column prop="shipStandardText" label="发货标准" align="center" width="180" show-overflow-tooltip >
       <template slot-scope="scope">
-        发含<span>{{scope.row.shipStandardText }}</span>之前订单
+        <span>{{scope.row.shipStandardText }}</span>
       </template>
     </el-table-column>
 
     <!-- BS备注 -->
-    <el-table-column prop="bsRemark" label="BS备注" align="center" width="180" show-overflow-tooltip >
+    <el-table-column prop="bsRemark" label="BS备注" align="center" width="180" >
       <template slot-scope="scope">
         <editableCell
             type="textarea"
             v-if="scope.row.financeConfirmationStatus === 0"
             :inputValue="scope.row.bsRemark"
+            :multilineDisplay="true"
+            :maxLines="2"
             @hdBlur="handleChBlur2($event, scope.row)"
           ></editableCell>
-          <span v-else>{{ scope.row.bsRemark  ? scope.row.bsRemark : '--'  }}</span>
+          <div v-else>
+            <el-tooltip :content="scope.row.bsRemark" placement="top">
+              <div class="truncate-text">{{ scope.row.bsRemark }}</div>
+            </el-tooltip>
+          </div>
+          <!-- <div class="truncate-text" v-else>{{ scope.row.bsRemark ? scope.row.bsRemark : '--' }}</div> -->
       </template>
     </el-table-column>
 
@@ -442,11 +455,11 @@
     <el-table-column prop="financeRemark" label="财务备注" align="center" width="180" show-overflow-tooltip >
       <template slot-scope="scope">
         <editableCell
-            v-if="scope.row.status !== 2"
+            v-if="scope.row.status !== '2'"
             :inputValue="scope.row.financeRemark"
             @hdBlur="handleChBlur3($event, scope.row)"
           ></editableCell>
-          <span v-else>{{ scope.row.financeRemark ? scope.row.financeRemark : '--'  }}</span>
+          <span v-else>{{ scope.row.financeRemark ? scope.row.financeRemark : '--' }}</span>
       </template>
     </el-table-column>
 
@@ -454,7 +467,7 @@
     <el-table-column prop="cashierRemark" label="出纳备注" align="center" width="180" show-overflow-tooltip >
       <template slot-scope="scope">
         <editableCell
-            v-if="scope.row.status !== 2"
+            v-if="scope.row.status !== '2'"
             :inputValue="scope.row.cashierRemark"
             @hdBlur="handleChBlur4($event, scope.row)"
           ></editableCell>
@@ -494,16 +507,16 @@
     <!-- 核对信息 -->
     <el-table-column label="核对信息" align="center" width="180" show-overflow-tooltip>
       <template slot-scope="scope">
-        <div>{{ scope.row.checkName || '--' }}</div>
-        <div>{{ scope.row.checkTime || '--' }}</div>
+        <div>{{ scope.row.checkName }}</div>
+        <div>{{ scope.row.checkTime }}</div>
       </template>
     </el-table-column>
 
     <!-- 审核信息 -->
     <el-table-column label="审核信息" align="center" width="180" show-overflow-tooltip>
       <template slot-scope="scope">
-        <div>{{ scope.row.auditName || '--' }}</div>
-        <div>{{ scope.row.auditTime || '--' }}</div>
+        <div>{{ scope.row.auditName  }}</div>
+        <div>{{ scope.row.auditTime  }}</div>
       </template>
     </el-table-column>
 
@@ -608,6 +621,11 @@ import CheckAmountDialog from './components/checkAmountDialog.vue';
 import AddPaymentDialog from './components/addPaymentDialog.vue';
 import editableCell from "@/components/PageComponents/editableCell.vue";
 
+// 工具
+import JSZip from 'jszip';
+import { saveAs } from 'file-saver';
+
+
 export default {
   name: "Payment",
   components: {
@@ -667,18 +685,17 @@ export default {
       ],
       // 备注类型选项
       selectRemarkTypes: [
-        { label: '采购备注', command: '1' },
-        { label: 'BS备注', command: '2' },
-        { label: '财务备注', command: '3' },
-        { label: '出纳备注', command: '4' },
-        { label: '发货标准备注', command: '5' }
+        { label: 'BS备注', command: '1' },
+        { label: '财务备注', command: '2' },
+        { label: '出纳备注', command: '3' },
+        { label: '发货标准备注', command: '4' }
       ],
       // 显示的标签
       labelObj: {
         managerType: '财务',
         handlerType: '创建人',
         timeType: '创建时间',
-        keywordType: '采购备注'
+        keywordType: 'BS备注'
       },
       // 人员选项（根据类型动态变化）
       cwListOption: [], // 财务人员
@@ -789,7 +806,7 @@ export default {
       this.labelObj.managerType = '财务';
       this.labelObj.handlerType = '创建人';
       this.labelObj.timeType = '创建时间';
-      this.labelObj.keywordType = '采购备注';
+      this.labelObj.keywordType = 'BS备注';
       this.handleQuery();
     },
     // 列表勾选
@@ -1047,12 +1064,90 @@ export default {
       });
     },
     // 下载发票
-    downInvoice(data){
-
+    downInvoice(invoiceUrls){
+      if (!invoiceUrls || invoiceUrls.length === 0) {
+        this.$message.warning('暂无发票可下载');
+        return;
+      }
+      const validUrls = invoiceUrls.filter(url => url && url.trim());
+      // 如果只有一个发票，直接下载
+      if (validUrls.length === 1) {
+        this.downloadFile(validUrls[0]);
+        return;
+      }
+      // 如果有多个发票，打包成 ZIP 下载
+      this.downloadAsZip(validUrls);
     },
+    // 单个文件下载
+    downloadFile(url) {
+      const fileName = this.getFileName(url);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = fileName;
+      link.target = '_blank';
+      
+      fetch(url)
+        .then(res => {
+          if (!res.ok) throw new Error('下载失败');
+          return res.blob();
+        })
+        .then(blob => {
+          const blobUrl = window.URL.createObjectURL(blob);
+          link.href = blobUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          window.URL.revokeObjectURL(blobUrl);
+          this.$message.success('下载成功');
+        })
+        .catch(err => {
+          console.error('下载失败:', err);
+          // window.open(url, '_blank');
+        });
+    },
+    // 打包下载
+    downloadAsZip(urls) {
+      const loading = this.$loading({ lock: true, text: '正在打包下载...' });
+      const zip = new JSZip();
+      const folder = zip.folder('发票文件');
+      
+      const tasks = urls.map(url => 
+        fetch(url)
+          .then(res => res.blob())
+          .then(blob => folder.file(this.getFileName(url), blob))
+          .catch(err => console.error('下载失败:', url, err))
+      );
+
+      Promise.all(tasks)
+        .then(() => zip.generateAsync({ type: 'blob' }))
+        .then(content => {
+          saveAs(content, `发票_${Date.now()}.zip`);
+          loading.close();
+          this.$message.success('下载成功');
+        })
+        .catch(err => {
+          loading.close();
+          this.$message.error('下载失败');
+        });
+    },
+    // 提取文件名
+    getFileName(url) {
+      try {
+        const name = url.split('/').pop();
+        return decodeURIComponent(name);
+      } catch {
+        return `文件_${Date.now()}`;
+      }
+    },
+
+
+
     // 充值金额双击可编辑
     handleChBlur(info, rowItem) {
       rowItem.rechargeAmount = info;
+      if (info === '--' || info === '' || info === null || info === undefined) {
+        rowItem.rechargeAmount = null;
+      }
       editInfoApi(rowItem)
         .then(res => {
           this.$message.success("数据更新成功");
@@ -1065,6 +1160,9 @@ export default {
     // 手续费
     handleChBlur1(info, rowItem){
       rowItem.feeAmount = info;
+      if (info === '--' || info === '' || info === null || info === undefined) {
+        rowItem.feeAmount = null;
+      }
       editInfoApi(rowItem)
         .then(res => {
           this.$message.success("数据更新成功");
@@ -1157,5 +1255,27 @@ export default {
   font-weight: 700;
   display: inline-block;
   text-align: right;
+}
+
+.newTagClass{
+  width: 24px;
+  height: 24px;
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.truncate-text {
+  max-height: 48px;
+  line-height: 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+::v-deep  .el-table__cell{
+  padding: 6px 0;
 }
 </style>
