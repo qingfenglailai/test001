@@ -775,6 +775,21 @@ export default {
       this.calculateTableHeight();
     };
   },
+  watch:{
+    '$route.query.cusId': {
+      handler(newCusId) {
+        if (newCusId) {
+          this.queryParams.cusIds = [newCusId];
+          this.handleQuery();
+          this.$router.replace({
+            query: {}
+          });
+          this.cloneQueryParams.cusIds = [];
+        }
+      },
+      immediate: true
+    }
+  },
   methods: {
     // 查询列表
     getList() {
