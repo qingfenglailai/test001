@@ -105,6 +105,7 @@
                       placeholder="请选择属性"
                       style="width: 100%;"
                       @change="handleAttrChangeZ(scope.row)"
+                      @click.native="handleAttrCellClickZ(scope.row)"
                       >
                       <el-option
                           v-for="attr in scope.row.productAttribute1688"
@@ -165,6 +166,7 @@
       :proId="match1688DialogData.productId"
       :url1688="match1688DialogData.url1688"
       :productSku="match1688DialogData.productSku"
+      :preloadData="match1688DialogData.preloadData"
     >
     </Match1688Dialog>
   </div>
@@ -180,6 +182,7 @@ import {
   matchApi,
   addUrl1688RelApi,
   bindproAttr1688Api,
+  getProInfoApi,
  } from "@/api/purchaseManage/1688proMap";
 
 //  组件
@@ -229,8 +232,10 @@ export default {
         show: false,
         productId: '',
         url1688: '',
+        preloadData: null,
         rowData: null
-      }
+      },
+      vertifyZLoading: false,
     };
   },
   watch: {
@@ -245,7 +250,7 @@ export default {
     /**
      * type: 调用查询类型, 特定情况下需要传值父组件
      * **/
-    getTableData(type) {
+    getTableData(type, isDefault) {
       if (!this.proId) {
         this.moreSourceTableData = [];
         // return;
@@ -257,7 +262,8 @@ export default {
       this.loading = true;
       getMoreSourceApi(params).then(res => {
         this.moreSourceTableData = res.data || [];
-        if(type === 'byDelete' && res.data.length === 0){
+        // 删除完成且当前数组为0 或者是 默认链接进行的删除 调用
+        if((type === 'byDelete' && res.data.length === 0) || isDefault){
           this.$emit("modeOfOperation",{
             type: 'setTheDefault',
             data: null
@@ -283,8 +289,18 @@ export default {
         productSku: this.productSku,
       };
       addUrl1688RelApi(params).then(res => {
-        this.$message.success('添加成功');
+        if(res.msg === '请求成功'){
+          this.$message.success('添加成功');
+        }
+        if(!res.data &&  res.msg === '该商品不支持在跨境渠道售卖'){
+          this.$message.error(res.msg);
+        };
         this.getTableData();
+        this.$emit("refresh-list");
+        this.$emit("modeOfOperation",{
+          type: 'setTheDefault',
+          data: params
+        });
       }).catch(error => {
       })
     },
@@ -312,11 +328,44 @@ export default {
     },
     // 配对
     matchHandleZ(data){
-      this.match1688DialogData.show = true;
-      this.match1688DialogData.productId = this.proId;
-      this.match1688DialogData.url1688 = data.url1688;
-      this.match1688DialogData.productSku = this.productSku;
-      this.match1688DialogData.rowData = data;
+      // this.match1688DialogData.show = true;
+      // this.match1688DialogData.productId = this.proId;
+      // this.match1688DialogData.url1688 = data.url1688;
+      // this.match1688DialogData.productSku = this.productSku;
+
+      // 显示加载状态hhh
+      const loading = this.$loading({
+        lock: true,
+        text: '',
+        spinner: 'el-icon-loading',
+        background: 'rgba(225, 225, 225, 0.1)'
+      });
+      const params = {
+        productId: this.proId,
+        url1688: data.url1688,
+        productSku: this.productSku,
+      };
+      getProInfoApi(params).then(res => {
+        if (res.data === null) {
+          const msg = res.msg || '';
+          this.$message.error(msg);
+          return;
+        };
+        if (!res.data || (typeof res.data === 'object' && Object.keys(res.data).length === 0)) {
+          return;
+        };
+        this.match1688DialogData.show = true;
+        this.match1688DialogData.productId = this.proId;
+        this.match1688DialogData.url1688 = data.url1688;
+        this.match1688DialogData.productSku = this.productSku;
+        this.match1688DialogData.preloadData = res.data;
+        this.match1688DialogData.rowData = data;
+      }).catch(error => {
+        this.$message.error(errorMsg);
+      })
+      .finally(() => {
+        loading.close();
+      });
     },
     // 删除
     deleteHandle(row){
@@ -332,7 +381,7 @@ export default {
       }).then(() => {
         removeMapLinkApi(params).then(res => {
           this.$message.success('删除成功');
-          this.getTableData('byDelete');
+          this.getTableData('byDelete', row.isDefault);
         });
       }).catch(() => {
 
@@ -400,8 +449,35 @@ export default {
           data: modObj
         });
       }
-    }
+    },
+    // 1688属性验证商品是否支持海外售卖
+    handleAttrCellClickZ(row){
+      if (!row.productAttribute1688 || row.productAttribute1688.length === 0) {
+        this.vertifyZLoading = true;
+        const params = {
+          url1688: row.url1688,
+          productId: this.proId,
+          productSku: this.productSku
+        };
+        addUrl1688RelApi(params)
+        .then(res => {
+            if(!res.data && res.msg === '该商品不支持在跨境渠道售卖'){
+              this.$message.error(res.msg);
+            }
+            this.$emit("modeOfOperation",{
+              type: 'setTheDefault',
+              data: params
+            });
+          })
+          .catch(error => {
+            console.error('验证失败:', error);
+          })
+          .finally(() => {
+            this.vertifyZLoading = false;
+          });
+        }
 
+    },
 
   }
 };

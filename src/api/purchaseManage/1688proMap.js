@@ -24,7 +24,8 @@ export function import1688Api(data) {
     return request({
       url: "/admin/1688/file",
       method: "post",
-      data
+      data,
+      timeout: 60000
     });
 }
 
