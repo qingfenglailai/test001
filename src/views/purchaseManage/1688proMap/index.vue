@@ -9,17 +9,28 @@
       label-width="70px"
     >
       <el-form-item label="">
+        <el-select
+          v-model="queryParams.isFuzzy"
+          size="small"
+          style="width: 100px"
+        >
+        <el-option label="精确搜索" :value="false"></el-option>
+        <el-option label="模糊搜索" :value="true"></el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="" class="search-input-item">
         <el-input
           v-model="queryParams.query1"
           placeholder="回车批量搜索"
           clearable
           size="small"
-          style="width: 310px"
+          style="width: 320px"
           @keyup.enter.native="mulHandleQuery(queryParams.query1)"
         >
           <el-select
             v-model="queryParams.query1Type"
             slot="prepend"
+            size="small"
             style="width: 130px"
           >
           <el-option label="系统SKU" value="3"></el-option>
@@ -30,18 +41,19 @@
           </el-select>
         </el-input>
       </el-form-item>
-      <el-form-item label="">
+      <el-form-item label="" class="search-input-item">
         <el-input
           v-model="queryParams.query2"
           placeholder="请输入关键词搜索"
           clearable
           size="small"
-          style="width: 300px"
+          style="width: 310px"
           @keyup.enter.native="handleQuery"
         >
           <el-select
             v-model="queryParams.query2Type"
             slot="prepend"
+            size="small"
             style="width: 120px"
           >
             <el-option label="1688供应商" value="1"></el-option>
@@ -79,7 +91,7 @@
           @keyup.enter.native="handleQuery"
         ></el-input>
       </el-form-item>
-      <el-form-item label="映射状态">
+      <el-form-item label="映射状态" v-if="isSeniorFlg">
         <el-select
           v-model="queryParams.mappingStatus"
           placeholder="请选择"
@@ -191,6 +203,16 @@
         v-hasPermi="['purchase:promap:batchUnpaired']"
         >批量解除配对</el-button
       >
+      <el-button
+        size="mini"
+        type="primary"
+        plain
+        @click="initializeImport"
+        :loading="initializeModel.initializeLoading"
+        :disabled="initializeModel.initializeLoading"
+        v-hasPermi="['purchase:promap:initializeImport']"
+      >导入初始化</el-button
+      >
     </div>
     <!-- 列表table -->
     <div style="position: relative;">
@@ -201,6 +223,7 @@
         v-loading="loading"
         :height="tableHeight"
         class="tableClass"
+        border
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" fixed="left" />
@@ -342,8 +365,8 @@
         >
           <template slot="header">
             <span>采购链接</span>
-            <el-tooltip 
-              content="仅支持1688链接商品映射，非1688链接仅支持跳转" 
+            <el-tooltip
+              content="仅支持1688链接商品映射，非1688链接仅支持跳转"
               placement="top"
             >
               <i class="el-icon-question" style="color: #909399; margin-left: 4px; cursor: pointer;"></i>
@@ -408,7 +431,7 @@
           prop="productInfo1688"
           label="1688商品信息"
           align="center"
-          width="180"
+          width="220"
         >
           <template slot-scope="scope">
             <el-tooltip :content="scope.row.productInfo1688" placement="top">
@@ -429,7 +452,7 @@
           prop="bindProductAttribute1688"
           label="1688属性"
           align="center"
-          width="200"
+          width="260"
         >
           <template slot-scope="scope">
             <el-tooltip
@@ -445,6 +468,7 @@
                 style="width: 100%"
                 :disabled="!scope.row.is1688Url"
                 @change="handleAttrChange(scope.row)"
+                @click.native="handleAttrCellClick(scope.row)"
               >
                 <el-option
                   v-for="attr in scope.row.productAttribute1688"
@@ -546,14 +570,16 @@
     <moreSourceDialog
       :show.sync="moreSourceDialogData.show"
       :proId="moreSourceDialogData.productId"
+      @refresh-list="getList"
     >
     </moreSourceDialog>
     <!-- 配对 -->
     <Match1688Dialog
       :show.sync="match1688DialogData.show"
-      @refresh-list="handleQuery"
+      @refresh-list="getList"
       :proId="match1688DialogData.productId"
       :url1688="match1688DialogData.url1688"
+      :preloadData="match1688DialogData.preloadData"
     >
     </Match1688Dialog>
     <!-- 采购历史 -->
@@ -563,6 +589,10 @@
       :url1688="purchaseHistoryDialogData.url1688"
     >
     </PurchaseHistoryDialog>
+    <!--导入初始化数据-->
+    <initializeImportDialog
+      :show.sync="initializeModel.show"
+    ></initializeImportDialog>
   </div>
 </template>
 
@@ -574,7 +604,8 @@ import moreSourceDialog from "../1688proMap/components/moreSourceDialog.vue";
 import Match1688Dialog from "../1688proMap/components/match1688Dialog.vue";
 import PurchaseHistoryDialog from "../1688proMap/components/purchaseHistoryDialog.vue";
 import editableCell from "@/components/PageComponents/editableCell.vue";
-
+import initializeImportDialog
+  from "@/views/purchaseManage/1688proMap/components/initializeImportDialog.vue";
 // 接口
 import { getCustomerList } from "@/api/system/customer";
 import {
@@ -586,6 +617,8 @@ import {
   getMoreSourceApi,
   batchUnmatchApi,
   updateBatchApi,
+  getProInfoApi,
+  addUrl1688RelApi,
 } from "@/api/purchaseManage/1688proMap";
 
 export default {
@@ -598,9 +631,15 @@ export default {
     Match1688Dialog,
     PurchaseHistoryDialog,
     editableCell,
+    initializeImportDialog
   },
   data() {
     return {
+      initializeModel: {
+        initializeLoading:false,
+        show: false,
+      },// 导入初始化数据弹框
+
       total: 0,
       loading: false,
       pageSizes: [30, 50, 100],
@@ -616,6 +655,7 @@ export default {
         mappingStatus: "", // 映射状态
         iscommissionrefunded: "",
         hasLink: "", // 是否有1688链接
+        isFuzzy:false, // 是否精确
       },
       tableData: [],
       cloneQueryParams: {},
@@ -647,7 +687,8 @@ export default {
       match1688DialogData: {
         show: false,
         productId: "",
-        url1688: ""
+        url1688: "",
+        preloadData: null  // 预加载配对的数据
       },
       purchaseHistoryDialogData: {
         show: false,
@@ -663,6 +704,7 @@ export default {
         {dictValue:'3',dictLabel:'无采购链接'},
       ],
       isSeniorFlg: true, // 是否展开高级搜索
+      vertifyLoading: false, // 验证商品是否支持海外售卖
     };
   },
   mounted() {
@@ -698,6 +740,7 @@ export default {
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
       this.queryParams.query1Type = "3";
       this.queryParams.query2Type = "1";
+      this.queryParams.isFuzzy = false;
       this.handleQuery();
     },
     // 获取客户
@@ -738,7 +781,7 @@ export default {
           delete params[key];
         }
       }
-      const excludeFields = ["current", "size", "query1Type", "query2Type"];
+      const excludeFields = ["current", "size", "query1Type", "query2Type","isFuzzy"];
       const result = this.checkRequiredFields(params, excludeFields);
       if (this.multipleSelection.length == 0 && !result) {
         this.$message.warning("请选择要AI自动配对的数据");
@@ -775,7 +818,7 @@ export default {
           delete params[key];
         }
       }
-      const excludeFields = ["current", "size", "query1Type", "query2Type"];
+      const excludeFields = ["current", "size", "query1Type", "query2Type","isFuzzy"];
       const result = this.checkRequiredFields(params, excludeFields);
       if (this.multipleSelection.length == 0 && !result) {
         this.$message.warning("请选择要导出的数据");
@@ -811,9 +854,41 @@ export default {
     },
     // 列表里配对
     matchHandle(data) {
-      this.match1688DialogData.show = true;
-      this.match1688DialogData.productId = data.id;
-      this.match1688DialogData.url1688 = data.url1688;
+      // this.match1688DialogData.show = true;
+      // this.match1688DialogData.productId = data.id;
+      // this.match1688DialogData.url1688 = data.url1688;
+
+    
+      // 显示加载状态hhh
+      const loading = this.$loading({
+        lock: true,
+        text: '',
+        spinner: 'el-icon-loading',
+        background: 'rgba(0, 0, 0, 0.1)'
+      });
+      const params = {
+        productId: data.id,
+        url1688: data.url1688,
+      };
+      getProInfoApi(params).then(res => {
+        if (res.data === null) {
+          const msg = res.msg || '';
+          this.$message.error(msg);
+          return;
+        };
+        if (!res.data || (typeof res.data === 'object' && Object.keys(res.data).length === 0)) {
+          return;
+        };
+        this.match1688DialogData.show = true;
+        this.match1688DialogData.productId = data.id;
+        this.match1688DialogData.url1688 = data.url1688;
+        this.match1688DialogData.preloadData = res.data;
+      }).catch(error => {
+        this.$message.error(errorMsg);
+      })
+      .finally(() => {
+        loading.close();
+      });
     },
     // 选择绑定1688属性
     handleAttrChange(data) {
@@ -824,7 +899,7 @@ export default {
       };
       bindproAttr1688Api(params).then(res => {
         this.$message.success("1688属性更新成功");
-        this.handleQuery();
+        this.getList();
       });
     },
     // 多属性
@@ -869,7 +944,7 @@ export default {
           delete params[key];
         }
       }
-      const excludeFields = ["current", "size", "query1Type", "query2Type"];
+      const excludeFields = ["current", "size", "query1Type", "query2Type","isFuzzy"];
       const result = this.checkRequiredFields(params, excludeFields);
       if (this.multipleSelection.length == 0 && !result) {
         this.$message.warning("请选择要解除配对的数据");
@@ -916,6 +991,38 @@ export default {
           this.$message.error(JSON.stringify(err));
         });
     },
+
+    // 1688属性为空时验证商品是否支持海外渠道售卖
+    handleAttrCellClick(row){
+      if (!row.productAttribute1688 || row.productAttribute1688.length === 0) {
+        this.vertifyLoading = true;
+        const params = {
+          url1688: row.url1688,
+          productId: row.id,
+          productSku: row.productSku || ''
+        };
+        addUrl1688RelApi(params)
+          .then(res => {
+            if (!res.data && res.msg === '该商品不支持在跨境渠道售卖') {
+              this.$message.error(res.msg);
+              return;
+            }
+          })
+          .catch(error => {
+            console.error('验证失败:', error);
+          })
+          .finally(() => {
+            this.vertifyLoading = false;
+          });
+      }
+
+    },
+    /**
+     * 初始化导入弹窗
+     * **/
+    initializeImport(){
+      this.initializeModel.show = true;
+    },
   }
 };
 </script>
@@ -946,8 +1053,9 @@ export default {
 
 ::v-deep.el-table__fixed,
 ::v-deep.el-table__fixed-right {
-  z-index:99 !important;
+  z-index:999 !important;
   background-color: #fff !important;
+  position: sticky !important;
 }
 
 ::v-deep.el-table__body-wrapper {
@@ -955,8 +1063,20 @@ export default {
   overflow: auto !important;
 }
 
+.search-input-item {
+  ::v-deep .el-form-item__content {
+    line-height: normal !important;
+  }
 
+  ::v-deep .el-input-group {
+    vertical-align: top !important;
+    margin-top: 2px!important;
+  }
+}
 
+::v-deep .el-table__body-wrapper {
+  z-index: 1 !important;
+}
 
 // 图片弹出框样式
 // .image-popover {

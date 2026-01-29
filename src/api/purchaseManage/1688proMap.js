@@ -24,7 +24,8 @@ export function import1688Api(data) {
     return request({
       url: "/admin/1688/file",
       method: "post",
-      data
+      data,
+      timeout: 60000
     });
 }
 
@@ -184,3 +185,15 @@ export function updateBatchApi(data) {
     data
   });
 }
+
+/**
+ * 1688映射导入初始化数据
+ * **/
+export function initToolApi(data) {
+  return request({
+    url: "/admin/1688/initTool",
+    method: "post",
+    data,
+  });
+}
+

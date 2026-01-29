@@ -121,7 +121,7 @@
               style="text-align: center; padding: 40px 0 20px 0"
               v-else
             >
-              暂无数据
+              {{ noDataMessage }}
             </div>
         </div>
 
@@ -174,6 +174,10 @@ export default {
     productSku: {
       type: String,
       default: ''
+    },
+    preloadData: {  // 🔥 新增：接收预加载数据
+      type: Object,
+      default: null
     }
   },
   data() {
@@ -193,7 +197,8 @@ export default {
       dialogLoading: false,
       currentProductImage: "", // 左侧大图
       selectedAttributes: [], // 存储已选中的属性对象 { type, name }
-      noData: false
+      noData: false,
+      noDataMessage: '暂无数据'
     };
   },
   watch: {
@@ -254,76 +259,141 @@ export default {
     },
     // 获取初始配对选择
     initSelectedAttributes() {
-      this.dialogLoading = true;
-      const params = {
-        productId: this.proId,
-        url1688: this.url1688,
-        productSku: this.productSku
-      };
+      if (this.preloadData) {
+        // 🔥 情况2：检查是否为 noSku 情况
+        if (this.preloadData.noSku) {
+          this.noData = true;
+          this.noDataMessage = '暂无数据';
+          return;
+        }
+        
+        // 🔥 情况4：处理正常有效数据
+        this.processMatchData(this.preloadData);
+        return;
+      }
 
-      getProInfoApi(params)
-        .then(res => {
-          if (res.data.noSku) {
-            return (this.noData = true);
-          }
-          this.matchData = res.data;
-          // 清空之前的选择
-          this.selectedAttributes = [];
-          if (
-            res.data?.matchSkuAttributeList &&
-            res.data.matchSkuAttributeList.length > 0
-          ) {
-            // 根据返回的 matchSkuAttributeList 设置选中项
-            res.data.matchSkuAttributeList.forEach(attrName => {
-              // 查找匹配的属性组和项目
-              for (let attrGroup of this.matchData.attribute) {
-                let foundItem = attrGroup.attributeList.find(
-                  item => item.name.trim() === attrName.trim()
-                );
-                if (foundItem) {
-                  this.selectedAttributes.push({
-                    type: attrGroup.type,
-                    name: foundItem.name
-                  });
-                  // 如果是带图片的属性，更新主图（如果返回的数据中有 matchSkuAttributeList 并且包含带图片的属性，则会将最后一个带图片的属性的 image 赋值给 currentProductImage）
-                  // if (foundItem.image) {
-                  //   this.currentProductImage = foundItem.image;
-                  // }
-                  break;
-                }
-              }
-            });
-          } else {
-            // 默认选中每组第一个属性
-            this.matchData.attribute.forEach(attrGroup => {
-              if (attrGroup.attributeList.length > 0) {
-                const firstItem = attrGroup.attributeList[0];
-                this.selectedAttributes.push({
-                  type: attrGroup.type,
-                  name: firstItem.name
-                });
-                // 如果是带图片的属性（如颜色），更新主图
-                if (firstItem.image && !this.currentProductImage) {
-                  this.currentProductImage = firstItem.image;
-                  // if(firstItem.image !== 'https://dropshipchinapro.oss-us-east-1.aliyuncs.com/ScreenShot_2025-11-26_141823_037.png'){
-                  //   this.currentProductImage = firstItem.image;
-                  // } else{
-                  //   this.currentProductImage = this.matchData.baseInfo.image1688;
-                  // }
-                }
-              }
-            });
-          }
 
-          // 如果仍无主图，尝试用 baseInfo.productImage
-          if (!this.currentProductImage && this.matchData.baseInfo.image1688) {
-            this.currentProductImage = this.matchData.baseInfo.image1688;
-          }
-        })
-        .finally(() => {
-          this.dialogLoading = false;
-        });
+      // 原本配对
+      // this.dialogLoading = true;
+      // const params = {
+      //   productId: this.proId,
+      //   url1688: this.url1688,
+      //   productSku: this.productSku
+      // };
+
+      // getProInfoApi(params)
+      //   .then(res => {
+      //     if (!res || !res.data) {
+      //       this.noData = true;
+      //       this.noDataMessage = '该商品不支持在跨境渠道售卖';
+      //       return;
+      //     }
+      //     if (res.data.noSku) {
+      //       this.noData = true;
+      //       this.noDataMessage = '暂无数据';
+      //       return;
+      //     }
+      //     this.matchData = res.data;
+      //     // 清空之前的选择
+      //     this.selectedAttributes = [];
+      //     if (
+      //       res.data?.matchSkuAttributeList &&
+      //       res.data.matchSkuAttributeList.length > 0
+      //     ) {
+      //       // 根据返回的 matchSkuAttributeList 设置选中项
+      //       res.data.matchSkuAttributeList.forEach(attrName => {
+      //         // 查找匹配的属性组和项目
+      //         for (let attrGroup of this.matchData.attribute) {
+      //           let foundItem = attrGroup.attributeList.find(
+      //             item => item.name.trim() === attrName.trim()
+      //           );
+      //           if (foundItem) {
+      //             this.selectedAttributes.push({
+      //               type: attrGroup.type,
+      //               name: foundItem.name
+      //             });
+      //             // 如果是带图片的属性，更新主图（如果返回的数据中有 matchSkuAttributeList 并且包含带图片的属性，则会将最后一个带图片的属性的 image 赋值给 currentProductImage）
+      //             // if (foundItem.image) {
+      //             //   this.currentProductImage = foundItem.image;
+      //             // }
+      //             break;
+      //           }
+      //         }
+      //       });
+      //     } else {
+      //       // 默认选中每组第一个属性
+      //       this.matchData.attribute.forEach(attrGroup => {
+      //         if (attrGroup.attributeList.length > 0) {
+      //           const firstItem = attrGroup.attributeList[0];
+      //           this.selectedAttributes.push({
+      //             type: attrGroup.type,
+      //             name: firstItem.name
+      //           });
+      //           // 如果是带图片的属性（如颜色），更新主图
+      //           if (firstItem.image && !this.currentProductImage) {
+      //             this.currentProductImage = firstItem.image;
+      //             // if(firstItem.image !== 'https://dropshipchinapro.oss-us-east-1.aliyuncs.com/ScreenShot_2025-11-26_141823_037.png'){
+      //             //   this.currentProductImage = firstItem.image;
+      //             // } else{
+      //             //   this.currentProductImage = this.matchData.baseInfo.image1688;
+      //             // }
+      //           }
+      //         }
+      //       });
+      //     }
+
+      //     // 如果仍无主图，尝试用 baseInfo.productImage
+      //     if (!this.currentProductImage && this.matchData.baseInfo.image1688) {
+      //       this.currentProductImage = this.matchData.baseInfo.image1688;
+      //     }
+      //   })
+      //   .finally(() => {
+      //     this.dialogLoading = false;
+      //   })
     },
+    // 提取数据
+    processMatchData(data){
+      this.matchData = data;
+      this.selectedAttributes = [];
+  
+      if (data?.matchSkuAttributeList && data.matchSkuAttributeList.length > 0) {
+        // 根据返回的 matchSkuAttributeList 设置选中项
+        data.matchSkuAttributeList.forEach(attrName => {
+          for (let attrGroup of this.matchData.attribute) {
+            let foundItem = attrGroup.attributeList.find(
+              item => item.name.trim() === attrName.trim()
+            );
+            if (foundItem) {
+              this.selectedAttributes.push({
+                type: attrGroup.type,
+                name: foundItem.name
+              });
+              break;
+            }
+          }
+        });
+      } else {
+        // 默认选中每组第一个属性
+        this.matchData.attribute.forEach(attrGroup => {
+          if (attrGroup.attributeList.length > 0) {
+            const firstItem = attrGroup.attributeList[0];
+            this.selectedAttributes.push({
+              type: attrGroup.type,
+              name: firstItem.name
+            });
+            if (firstItem.image && !this.currentProductImage) {
+              this.currentProductImage = firstItem.image;
+            }
+          }
+        });
+      }
+
+      // 如果仍无主图，尝试用 baseInfo
+      if (!this.currentProductImage && this.matchData.baseInfo?.image1688) {
+        this.currentProductImage = this.matchData.baseInfo.image1688;
+      }
+    },
+
     // 判断某个属性是否被选中
     isSelected(type, name) {
       return this.selectedAttributes.some(
@@ -381,6 +451,10 @@ export default {
       matchApi(params)
         .then(res => {
           this.$message.success("配对成功");
+          this.$emit("refreshBy1688", {
+            data1: this.selectedAttributes,
+            data2: res.data
+          });
         })
         .finally(() => {
           this.sureLoading = false;
