@@ -917,7 +917,7 @@ export default {
       if (p1 === 'managerType') {
         this.queryParams.userIds = [];
       }
-      this.handleQuery();
+      // this.handleQuery();
     },
     
     // 获取状态标签类型
