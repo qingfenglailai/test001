@@ -1230,7 +1230,7 @@ export default {
     handleJumpUrl(row){
       this.$router.push({
         path:'/Bill/Payment',
-        query:{id: row.id, cusCode: row.cusCode, cusId: row.cusId}
+        query:{id: row.id, cusCode: row.cusCode, paymentId: row.paymentId}
       })
     },
   },

@@ -214,6 +214,10 @@
         </div>
       </el-form-item>
 
+      <!-- paymnetId -->
+      <el-form-item label="paymentID" v-if="isSeniorFlg">
+        <el-input size="small"  placeholder="请输入paymentID" clearable  style="width: 200px" v-model="queryParams.paymentId"></el-input>
+      </el-form-item>
       <!-- 搜索和重置按钮 -->
       <el-form-item>
         <el-button
@@ -428,6 +432,18 @@
     <el-table-column prop="shipStandardText" label="发货标准" align="center" width="180" show-overflow-tooltip >
       <template slot-scope="scope">
         <span>{{scope.row.shipStandardText }}</span>
+      </template>
+    </el-table-column>
+
+    <!-- 发货标准备注 -->
+    <el-table-column prop="shipStandardRemark" label="发货标准备注" align="center" width="180" show-overflow-tooltip >
+      <template slot-scope="scope">
+        <editableCell
+            v-if="scope.row.financeConfirmationStatus === 0"
+            :inputValue="scope.row.shipStandardRemark"
+            @hdBlur="handleChBlur5($event, scope.row)"
+          ></editableCell>
+          <span v-else>{{ scope.row.shipStandardRemark ? scope.row.shipStandardRemark : '--' }}</span>
       </template>
     </el-table-column>
 
@@ -656,6 +672,7 @@ export default {
         keywordType: '1',
         keyword: '', // 备注内容
         status:'1',
+        paymentId: '',
       },
       multipleSelection: [], // 多选
       cloneQueryParams: {}, // 添加：保存初始查询参数
@@ -776,15 +793,16 @@ export default {
     };
   },
   watch:{
-    '$route.query.cusId': {
-      handler(newCusId) {
-        if (newCusId) {
-          this.queryParams.cusIds = [newCusId];
-          this.handleQuery();
+    '$route.query.paymentId': {
+      handler(newPaymentId) {
+        if (newPaymentId) {
+          this.isSeniorFlg = true;
+          this.calculateTableHeight();
+          this.queryParams.paymentId = newPaymentId;
+          this.handleClick('all');
           this.$router.replace({
             query: {}
           });
-          this.cloneQueryParams.cusIds = [];
         }
       },
       immediate: true
@@ -818,6 +836,8 @@ export default {
     // 重置
     resetQuery() {
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
+      this.queryParams.status = '1';
+      this.queryParams.paymentId = '';
       this.labelObj.managerType = '财务';
       this.labelObj.handlerType = '创建人';
       this.labelObj.timeType = '创建时间';
@@ -843,7 +863,12 @@ export default {
     },
     // 列表切换
     handleClick(tab) {
-      this.queryParams.status = tab._props.name;
+      // this.queryParams.status = tab._props.name;
+      if (typeof tab === 'string') {
+        this.queryParams.status = tab;
+      } else {
+        this.queryParams.status = tab._props.name;
+      };
       this.handleQuery();
     },
     // 获取客户列表
@@ -1222,6 +1247,18 @@ export default {
         .catch(err => {
           this.$message.error(JSON.stringify(err));
         });
+    },
+    // 发货标准备注
+    handleChBlur5(info, rowItem){
+      rowItem.shipStandardRemark = info;
+      editInfoApi(rowItem)
+      .then(res => {
+        this.$message.success("数据更新成功");
+        this.getList();
+      })
+      .catch(err => {
+        this.$message.error(JSON.stringify(err));
+      });
     },
     // 新增payment
     addPayment() {
