@@ -10,6 +10,7 @@
       <div style="margin-bottom: 10px;">
         <el-button type="primary" size="mini" :loading="exportLoading"  plain @click="exportHistory">导出</el-button>
         <el-button type="primary" size="mini" plain @click="openPriceChart">曲线图</el-button>
+        <span v-if="purchaseAveragePriceAfter" style="color:#E6A23C;font-size: 13px;margin: 0 20px;">近30天平均采购价（分摊后）: {{purchaseAveragePriceAfter}}</span>
       </div>
       <el-table  
         ref="purchanseHistoryTableRef"
@@ -102,6 +103,7 @@ export default {
     return {
         loading: false,
         historyTableData: [], // 采购历史table数据
+        purchaseAveragePriceAfter:'', // 近30天平均采购价（分摊后）
         priceChartDialogVisible: false, // 价格图表弹窗
         chartData: {}, // 图表数据
         exportLoading: false, // 导出loading
@@ -127,6 +129,7 @@ export default {
       this.loading = true;
       getPurchaseHistoryApi(param).then(res => {
         this.historyTableData = res.data;
+        this.purchaseAveragePriceAfter = res.purchaseAveragePriceAfter;
       }).finally(() => {
         this.loading = false;
       });
