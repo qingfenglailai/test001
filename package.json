@@ -39,6 +39,7 @@
     "core-js": "^3.8.1",
     "dayjs": "^1.11.10",
     "echarts": "4.9.0",
+    "el-table-virtual-scroll": "^2.0.2",
     "element-ui": "^2.15.13",
     "exceljs": "^4.4.0",
     "file-saver": "2.0.4",
