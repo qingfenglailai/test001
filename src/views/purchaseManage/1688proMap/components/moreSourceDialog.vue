@@ -410,6 +410,14 @@ export default {
           this.getTableData();
           this.$emit("refresh-list");
           if(data.isDefault){
+            // setAttrSkuByPd
+            console.log(data,'来自默认链接');
+            this.$emit("modeOfOperation",{
+              type: 'setTheDefault',
+              data: data.productAttribute1688.find(item=>item.skuId1688 === data.bindProductAttribute1688)
+            });
+          }else{
+            console.log(data,'来自非默认链接');
             this.$emit("modeOfOperation",{
               type: 'setAttrSku',
               data: data.productAttribute1688.find(item=>item.skuId1688 === data.bindProductAttribute1688)

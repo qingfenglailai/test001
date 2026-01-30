@@ -306,11 +306,8 @@
                  <p class="productfee-cnybox" v-if="scope.row.productFeeCny">{{ scope.row.productFeeCny }} CNY</p>
                  </template>
              </el-table-column>
-             <el-table-column prop="profitRateCurrent" label="最新利润率" width="100" align="center">
-               <template slot-scope="scope">
-                <span>{{ scope.row.profitRateCurrent }}%</span>
-               </template>
-             </el-table-column>
+             <el-table-column prop="internalRemark" align="center" label="内部备注" width="130" show-overflow-tooltip></el-table-column>
+
              <el-table-column prop="img1688" label="1688图" width="80" align="center">
                <template slot-scope="scope">
 <!--                 <img :src="scope.row.img1688" class="product-imgSys" v-if="scope.row.img1688" />-->
@@ -374,7 +371,11 @@
                  </el-tag>
                </template>
              </el-table-column>
-             <el-table-column prop="internalRemark" align="center" label="内部备注" width="130" show-overflow-tooltip></el-table-column>
+             <el-table-column prop="profitRateCurrent" label="最新利润率" width="100" align="center">
+               <template slot-scope="scope">
+                 <span>{{ scope.row.profitRateCurrent }}%</span>
+               </template>
+             </el-table-column>
              <el-table-column prop="totalPrice" align="center" label="小计" width="80"></el-table-column>
              <el-table-column prop="rebateProduct" align="center" label="是否返佣商品" width="100">
                <template slot-scope="scope">
