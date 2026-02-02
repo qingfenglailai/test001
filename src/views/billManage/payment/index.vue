@@ -254,6 +254,7 @@
         plain
         @click="confirmPayment"
         v-hasPermi="['billManage:payment:financeConfirm']"
+        v-show="queryParams.status === '1'"
       >
       财务确认</el-button
       > 
@@ -263,6 +264,7 @@
         plain
         @click="checkPayment"
         v-hasPermi="['billManage:payment:checkAmount']"
+        v-show="queryParams.status === '2'"
       >
         核对金额</el-button
       > 
@@ -544,32 +546,35 @@
       <template slot-scope="scope">
         <el-button
           v-hasPermi="['billManage:payment:edit']"
-          v-if="scope.row.financeConfirmationStatus === 0"
+          v-if="scope.row.financeConfirmationStatus === 0 && scope.row.status === '1' && queryParams.status !== 'all'"
           type="text"
           size="small"
           @click="editPayment(scope.row)"
           >编辑</el-button>
         <el-button
           v-hasPermi="['billManage:payment:financeConfirm']"
+          v-if="scope.row.financeConfirmationStatus === 0 && scope.row.status === '1' && queryParams.status !== 'all'"
           type="text"
           size="small"
           @click="confirmHandle(scope.row)"
           >确认</el-button>
         <el-button
           v-hasPermi="['billManage:payment:checkAmount']"
+          v-if="scope.row.cashierConfirmationStatus === 0 && scope.row.status === '1' && queryParams.status !== 'all'"
           type="text"
           size="small"
           @click="checkSameHandle(scope.row)"
           >核对一致</el-button>
         <el-button
           v-hasPermi="['billManage:payment:checkAmount']"
+          v-if="scope.row.cashierConfirmationStatus === 0 && scope.row.status === '1' && queryParams.status !== 'all'"
           type="text"
           size="small"
           @click="checkDiffHandle(scope.row)"
           >核对不一致</el-button>
         <el-button
           v-hasPermi="['billManage:payment:delete']"
-          v-if="scope.row.cashierConfirmationStatus === 0 && scope.row.financeConfirmationStatus === 0"
+          v-if="scope.row.financeConfirmationStatus === 0 && scope.row.status === '1' && queryParams.status !== 'all'"
           type="text"
           size="small"
           @click="cancelHandle(scope.row)"
@@ -1179,8 +1184,6 @@ export default {
         return `文件_${Date.now()}`;
       }
     },
-
-
 
     // 充值金额双击可编辑
     handleChBlur(info, rowItem) {
