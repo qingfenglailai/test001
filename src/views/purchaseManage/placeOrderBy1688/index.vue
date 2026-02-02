@@ -193,6 +193,7 @@
          >{{  item.dictLabel }}</div>
        </div>
        <div class="tabsuperbox-head-right">
+         <!--         <el-button class="tabsuperboxhead-right-bt3" :disabled="isExit" @click="removeOrder">一键取消</el-button>-->
          <el-button class="tabsuperboxhead-right-bt3" :disabled="isExit" @click="reFrashOrder">更新分组</el-button>
          <el-button class="tabsuperboxhead-right-bt1" :disabled="isExit" @click="handleOpenBatchAddDialog">添加商品</el-button>
          <el-button class="tabsuperboxhead-right-bt2" :disabled="isExit" @click="handleClickMatchByAI">AI自动匹配</el-button>
@@ -206,11 +207,11 @@
              <div class="height100 supplier-header-left1">
              <div class="supplier-info" :class="statusColorObj[item.status]">
                <span class="supplier-name">
-                 <span v-if="!['#NO_BUY', '#NO_URL'].includes(item.groupNumber)">{{item.groupNumber}}</span>
+                 <span v-if="!['#NO_BUY', '#NO_URL','#FAILED'].includes(item.groupNumber)">{{item.groupNumber}}</span>
                  {{ item.companyName }}</span>
 <!--               <i class="el-icon-s-custom wwbox"></i>-->
                <img src="../../../assets/images/wangwang.png" alt="" width="16" class="wwbox pointer" v-if="item.status !== '1'" @click="handleToLinkWW(item)">
-               <el-tag :type="item.status === '1'?'danger':'success'" class="statstag-box">{{ getDictLabel(item.status, statusOptions) }}</el-tag>
+               <el-tag :type="statusColorObjTAG[item.status]" class="statstag-box">{{ getDictLabel(item.status, statusOptions) }}</el-tag>
              </div>
                <el-link
                  v-if="['3','4'].includes(item.status)"
@@ -291,6 +292,7 @@
                  <div>{{ scope.row.surplusQty || 0 }} / {{ scope.row.buyQtyLeast || 0 }} /
                    <editTableCell
                      style="display: inline-block;"
+                     :style="{'min-width': scope.row.buyQty?'':'8px'}"
                      :readonly="['3','4'].includes(item.status)"
                      :inputValue="scope.row.buyQty" @hdBlur="handleChBlur1688($event,scope.row, 'buyQty', item)"></editTableCell>
                  </div>
@@ -304,7 +306,8 @@
                  <p class="productfee-cnybox" v-if="scope.row.productFeeCny">{{ scope.row.productFeeCny }} CNY</p>
                  </template>
              </el-table-column>
-             <el-table-column prop="profitRateCurrent" label="最新利润率" width="100" align="center"></el-table-column>
+             <el-table-column prop="internalRemark" align="center" label="内部备注" width="130" show-overflow-tooltip></el-table-column>
+
              <el-table-column prop="img1688" label="1688图" width="80" align="center">
                <template slot-scope="scope">
 <!--                 <img :src="scope.row.img1688" class="product-imgSys" v-if="scope.row.img1688" />-->
@@ -312,6 +315,7 @@
                            :src="scope.row.img1688"
                            referrerpolicy="no-referrer"
                            class="product-imgSys" :preview-src-list="[scope.row.img1688]"></el-image>
+                 <div v-if="scope.row.isOnePsale" class="divisonepsals">一件代发</div>
                </template>
              </el-table-column>
              <el-table-column prop="productName1688" label="1688商品信息" align="center" width="240">
@@ -322,6 +326,7 @@
                                 :placeholder="'请输入1688商品链接'"
                                 @editStart="handleEditStart($event, scope.row)"
                                 v-if="['2', '1'].includes(item.status)"
+                                isOverflowHidden
                                 @hdBlur="handleChBlur2($event,scope.row, 'productName1688', item)"></editTableCell>
                  <el-button class="pdbox-tag pointer"
                        v-if="['2', '1'].includes(item.status) && !scope.row.isStartEdit && scope.row.productName1688"
@@ -366,7 +371,11 @@
                  </el-tag>
                </template>
              </el-table-column>
-             <el-table-column prop="internalRemark" align="center" label="内部备注" width="130" show-overflow-tooltip></el-table-column>
+             <el-table-column prop="profitRateCurrent" label="最新利润率" width="100" align="center">
+               <template slot-scope="scope">
+                 <span>{{ scope.row.profitRateCurrent }}%</span>
+               </template>
+             </el-table-column>
              <el-table-column prop="totalPrice" align="center" label="小计" width="80"></el-table-column>
              <el-table-column prop="rebateProduct" align="center" label="是否返佣商品" width="100">
                <template slot-scope="scope">
@@ -518,6 +527,10 @@
       @save="saveMulSearch"
     ></MulSearchDialog>
 
+    <!--多属性-->
+<!--    <MultiattributeConfig-->
+<!--    :visible.sync="multiSearchDialogData.show"-->
+<!--    ></MultiattributeConfig>-->
   </div>
 </template>
 
@@ -533,6 +546,7 @@ import OrderConfirmationDialog
   from "@/views/purchaseManage/placeOrderBy1688/components/OrderConfirmationDialog.vue";
 import {
   addUrl1688RelApi,
+  addUrl1688RelSync,
   matchAiSync,
   getProInfoApi
 } from "@/api/purchaseManage/1688proMap";
@@ -565,7 +579,9 @@ import {
   setSkuAttr,
   getItem,
   saveAddrBase,
-  getAddrBase
+  getAddrBase,
+  listFailedItem,
+  setFailedGroup
 } from "@/api/placeOrdApi/index.js";
 
 import match1688Dialog
@@ -573,9 +589,13 @@ import match1688Dialog
 import MulSearchDialog
   from "@/views/billManage/billDetails/components/mulSearchDialog.vue";
 import {debounce} from '@/utils/index.js'
+import { MultiThreadBatchRequest   } from '@/utils/batchRequest'
+// import MultiattributeConfig
+//   from "@/views/purchaseManage/placeOrderBy1688/components/MultiattributeConfig.vue";
 export default {
   name: "Placeorder1688",
   components:{
+    // MultiattributeConfig,
     MulSearchDialog,
     addressSelectDialog,
     editTableCell,
@@ -708,17 +728,26 @@ export default {
       statusOptions: [
 
       ], // 状态字典
+      statusColorObjTAG:{
+        '1': 'warning',
+        '2': '',
+        '3': 'success',
+        '4': 'success',
+        '5': 'danger',
+      },
       statusColorObj: {
         '1': 'orange-theme',
         '2': 'blue-theme',
         '3': 'green-theme',
         '4': 'green-theme',
+        '5': 'red-theme',
       }, // 状态主题色
       statusTableColorObj: {
         '1': this.setTableHeaderColorBy3,
         '2': this.setTableHeaderColorBy1,
         '3': this.setTableHeaderColorBy2,
         '4': this.setTableHeaderColorBy2,
+        '5': this.setTableHeaderColorBy4,
       }, // 状态表格表头颜色
       codeTypeOption: [
         {dictLabel: '采购单', dictValue: '1'},
@@ -730,6 +759,22 @@ export default {
       mulSearchDialogData: {
         show: false
       }, // 批量查询弹框
+      // web work批量请求对象
+
+      batchRequstMultObj: {
+        batchStartNumber: 50, // 数量超过多少时候启动批量请求
+        processing: false,
+        progress: 0,
+        progressStatus: '',
+        result: {
+          summary: null,
+          details: []
+        },
+        mtRequest: null
+      },
+      multiSearchDialogData: {
+        show: false
+      },
     }
   },
 
@@ -751,6 +796,12 @@ export default {
       this.handleQueryInfoByCode(this.formData.code);
     }
   },
+  beforeDestroy(){
+    // 组件销毁时取消未完成的请求
+    if (this.batchRequest) {
+      this.batchRequest.cancel();
+    }
+  },
   methods: {
     // 防抖查询采购单
     handleQueryInfoByCodeDebounce: debounce(function(){
@@ -763,10 +814,10 @@ export default {
      * isSurplus: 有值时, 需要检测余货
      * isRefreshCurrent: 有值时, 重新获取币种
      * **/
-    handleQueryInfoByCode(code, isEvenByTouch, isSurplus, isRefreshCurrent = true){
+    async handleQueryInfoByCode(code, isEvenByTouch, isSurplus, isRefreshCurrent = true){
       if(!code) return;
       this.loading = true;
-      syncPurchaseOrder({purchaseCode: code}).then(res=>{
+     await syncPurchaseOrder({purchaseCode: code}).then(res=>{
         this.getSaveAddr();
         this.formData.supplier1ProductList = [];
         // 根据返回的数据，给表单赋值
@@ -804,6 +855,10 @@ export default {
           if(item.groupNumber === '#NO_BUY'){
             item.companyName = '以下商品使用余货仓库存，无需1688下单';
           }
+          // groupNumber = #FAILED && status = 1;  改为状态5
+          if(item.groupNumber === '#FAILED' && item.status === '1'){
+            item.status = '5';
+          }
         })
         // 设置头部表单信息
         if(res.data.length > 0){
@@ -815,7 +870,6 @@ export default {
         this.loading = false;
 
         this.formData.supplier1ProductList = res.data;
-
         // 检查列表中每项的 items 中是否存在币种字段缺失缺少,只要有一项缺少,停止当前所有循环去调用设置币种接口
         if(isRefreshCurrent){
           this.handleSetCusByCodeId()
@@ -841,6 +895,7 @@ export default {
           })
         }, 2000)
       }).catch(err=>{
+       this.formData.supplier1ProductList = [];
         this.loading = false;
       })
     },
@@ -864,7 +919,7 @@ export default {
     },
     setTableHeaderColorBy4({row, column, rowIndex, columnIndex}) {
       return {
-        backgroundColor: '#FFF5E2'
+        backgroundColor: 'rgba(245,108,108,0.33)'
       }
     },
 
@@ -968,13 +1023,47 @@ export default {
       let arrNew = await this.handleClickPreviewByAll(arr);
       // _this.loading = false;
       if(!arrNew)return;
-      arrNew = arrNew.filter(itu=>{
-        return !itu.isPreviCompError;
-      });
+      // arrNew = arrNew.filter(itu=>{
+      //   return !itu.isPreviCompError;
+      // });
+      let isExit = true;
+      // 调用获取失败SKU信息,如果有走弹框确认是否过滤;否则继续执行
+      let errorListByPres = await this.handlePreviewCompleteError(arrNew);
+      if(errorListByPres && errorListByPres.length > 0){
+        isExit = false;
+        const skuListToStr  =  errorListByPres.map(e=>e.sku).join(',');
+        try {
+          await this.$confirm(`<span style="color: red;">${skuListToStr}</span> 1688商品缺货，点击" <span style="color: #0D8AFF;">确定</span> "会自动过滤后，再继续下单，点击" <span style="color: #0D8AFF;">取消</span> "则继续1688下单。`, '提示', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            dangerouslyUseHTMLString: true,
+            type: 'warning'
+          })
+          await this.handlePreviewCompleteFilter(errorListByPres);
+          this.$message.success('过滤完成');
+          await this.handleQueryInfoByCode(this.formData.code, true);
+          isExit = true;
+        } catch (cancel) {
+          isExit = true;
+        }
+
+      }
+      if(!isExit)return;
+      // 更新 arrNew;
+      let SubmitArrnew = [];
+      this.formData.supplier1ProductList.forEach(item=>{
+         arrNew.forEach(itemNew=>{
+          if(itemNew.id === item.id){
+            item.account = this.formData.account1688;
+            SubmitArrnew.push(JSON.parse(JSON.stringify(item)))
+          }
+        })
+      })
+
       this.OrderConfirmationDialogObj.show = true;
-      this.OrderConfirmationDialogObj.ids = arrNew.map(item => item.id);
+      this.OrderConfirmationDialogObj.ids = SubmitArrnew.map(item => item.id);
       this.OrderConfirmationDialogObj.isByMores = true;
-      this.OrderConfirmationDialogObj.availableList = arrNew;
+      this.OrderConfirmationDialogObj.availableList = SubmitArrnew;
 
     },
     /**
@@ -986,7 +1075,7 @@ export default {
         this.$message.warning('请选择1688账号');
         return false;
       }
-      //#NO_BUY 和#NO_URL 不能预览，正常分组里面如果有item的 specId 或offerId为空的不能预览
+      //#NO_BUY 和#NO_URL #FAILED 不能预览，正常分组里面如果有item的 specId 或offerId为空的不能预览
       for(let i = 0; i < arr.length; i++){
         let objs = arr[i];
         objs.isExit = false;
@@ -997,7 +1086,7 @@ export default {
             }
           })
         }
-        if(objs.groupNumber === '#NO_URL' || objs.groupNumber === '#NO_BUY'){
+        if(objs.groupNumber === '#NO_URL' || objs.groupNumber === '#NO_BUY' || objs.groupNumber === '#FAILED'){
           objs.isExit = true;
         }
       }
@@ -1021,6 +1110,131 @@ export default {
         return arr
       }
       this.loading = true;
+      let  lenNum = arrsList.length;
+      /**************  多线程改造 预览数据长度超过50 改为works 触发 ************************/
+      if(lenNum >= this.batchRequstMultObj.batchStartNumber){
+      console.log('数组长度:', lenNum, arrsList);
+      // this.loading = false;
+      // return
+      this.batchRequstMultObj.processing = true;
+      this.batchRequstMultObj.progress = 0;
+      this.batchRequstMultObj.progressStatus = '';
+      this.batchRequstMultObj.result = { summary: null, details: [] };
+      const paramsBatch = {
+        config: {
+          url: '/admin/order/1688/batchPreviewOrder',  // 接口地址（会自动拼接 baseURL）
+          method: 'post',                // 请求方式
+          data: arrsList,          // 原始数组数据（100条）
+        },
+        batchSize: 10,     // 每组20条（默认20，可不传）
+        workerCount: Math.ceil(lenNum / 10),    // 5个线程（默认5，可不传）
+        debug: false,
+      };
+      // 创建实例（可自定义参数）
+      this.batchRequstMultObj.mtRequest = new MultiThreadBatchRequest({
+        retryCount: 1,            // 失败重试3次
+        timeout: 30000            // 超时30秒
+      })
+      console.time('批量处理')
+      try{
+        const batchRes = await this.batchRequstMultObj.mtRequest.execute(paramsBatch, (progress) => {
+          // 实时进度回调
+          this.batchRequstMultObj.progress = progress.percentage
+          console.log(`进度: ${progress.percentage}%，已完成: ${progress.completed}/${progress.total}`)
+        })
+
+        // 处理结果
+        this.batchRequstMultObj.result.summary = {
+          totalBatches: batchRes.totalBatches,
+          success: batchRes.success,
+          failedBatches: batchRes.failedBatches,
+          successBatches: batchRes.successBatches
+        }
+        this.batchRequstMultObj.result.details = batchRes.data;
+
+        this.batchRequstMultObj.progress = 100;
+        this.batchRequstMultObj.progressStatus = batchRes.failedBatches > 0 ? 'warning' : 'success';
+
+        this.$message.success(`批量处理完成，批次数: ${batchRes.totalBatches}, 成功数: ${batchRes.successBatches}, 失败数:${batchRes.failedBatches}`);
+        console.log('处理结果:' ,batchRes);
+        // return
+        // 处理失败项（可选：自动重试失败项）
+        if (batchRes.failedBatches > 0) {
+          const failedItems = batchRes.data.filter(item => !item.success);
+          console.log('失败项:', failedItems)
+          // 可以在这里实现失败项的单独处理逻辑
+        }
+
+        // 处理成功项
+        const resultbatch = batchRes.data;
+        this.handleSaveAddr(); // 保存收货地址
+        const result3 = await syncPurchaseOrder({purchaseCode: this.formData.code});
+        this.loading = false;
+        result3.data.forEach(item=>{
+          item.loadingFlg = false;
+          item.status = item.status + '';
+          item.account = this.formData.account1688;
+          // 只有状态为1 /2 时 再把下面的内容统一使用表单项
+          if(['1','2'].includes(item.status)){
+            item.useCoupon = item.useCoupon?item.useCoupon:this.formData.useCoupon; //统一是否用红包
+            item.flowType = item.flowType?item.flowType:this.formData.flowType; //统一使用最优下单渠道
+          }
+          if(['3','4'].includes(item.status)){
+            item.flowType = item.flow;
+          }
+          item.isToggleHeight = true;
+          if(item.groupNumber === '#NO_URL'){
+            item.companyName = '以下商品需与1688商品进行配对，否则无法下单';
+          }
+          if(item.groupNumber === '#NO_BUY'){
+            item.companyName = '以下商品使用余货仓库存，无需1688下单';
+          }
+          // groupNumber = #FAILED && status = 1;  改为状态5
+          if(item.groupNumber === '#FAILED' && item.status === '1'){
+            item.status = '5';
+          }
+        })
+
+        this.formData.supplier1ProductList = result3.data;
+        for(let qe = 0; qe < arr.length; qe++){
+          let obj1 = arr[qe];
+          for(let qe2 = 0; qe2 < result3.data.length; qe2++){
+            let obj2 = result3.data[qe2];
+            if(obj1.id === obj2.id){
+              arr[qe] = obj2;
+            }
+          }
+        }
+
+        if(resultbatch.length === 0){
+
+        }else{
+          for(let i = 0; i < resultbatch.length; i++){
+            let ob1 = resultbatch[i];
+            for(let j = 0; j < arr.length; j++){
+              let ob2 = arr[j];
+              if(ob1.id === ob2.id) {
+                arr[j].isPreviCompError = true;
+                arr[j].errorMsg = ob1.msg;
+              }
+            }
+          }
+        }
+      }
+      catch (error) {
+        this.batchRequstMultObj.progressStatus = 'exception';
+        this.$message.error('批量处理失败: ' + error.message);
+      }
+      finally {
+        this.loading = false;
+        this.batchRequstMultObj.processing = false;
+        console.timeEnd('批量处理')
+      }
+      return arr;
+      }
+
+      /**************************************/
+
       await batchPreviewOrder(arrsList).then(async res=>{
         // this.loading = false;
         this.handleSaveAddr(); // 保存收货地址
@@ -1045,6 +1259,10 @@ export default {
           if(item.groupNumber === '#NO_BUY'){
             item.companyName = '以下商品使用余货仓库存，无需1688下单';
           }
+          // groupNumber = #FAILED && status = 1;  改为状态5
+          if(item.groupNumber === '#FAILED' && item.status === '1'){
+            item.status = '5';
+          }
         })
 
         this.formData.supplier1ProductList = result3.data;
@@ -1059,18 +1277,7 @@ export default {
         }
 
         if(res.data.length === 0){
-          // this.handleQueryInfoByCode(this.formData.code,'','', false);
-          // 按单号查询给arr数据补充flow
-          // const result3 = await syncPurchaseOrder({purchaseCode: this.formData.code})
-          // for(let qe = 0; qe < arr.length; qe++){
-          //   let obj1 = arr[qe];
-          //   for(let qe2 = 0; qe2 < result3.data.length; qe2++){
-          //     let obj2 = result3.data[qe2];
-          //     if(obj1.id === obj2.id){
-          //       arr[qe].flow = obj2.flow;
-          //     }
-          //   }
-          // }
+
 
         }else{
          for(let i = 0; i < res.data.length; i++){
@@ -1225,7 +1432,7 @@ export default {
        * 3 / null ： 是1688但是是无效链接，但是这个接口我不会返回给你
        * **/
 
-      addUrl1688RelApi(params).then(res=>{
+      addUrl1688RelSync(params).then(res=>{
        // await this.refrashTableRows(item, parentItem);
         this.$set(item, 'isStartEdit', false);
         if(!res.data &&  res.msg === '该商品不支持在跨境渠道售卖'){
@@ -1541,7 +1748,8 @@ export default {
       this.getDicts('status_options_1688').then(res=>{
         this.statusOptions = res.data || [];
         this.statusTabsObj.tabsList = res.data || [];
-        this.statusTabsObj.tabsList.unshift({dictValue: '0', dictLabel: '全部'})
+        this.statusTabsObj.tabsList.unshift({dictValue: '0', dictLabel: '全部'});
+        this.statusTabsObj.tabsList.push({dictValue: '5', dictLabel: '异常'});
       })
 
     },
@@ -1685,14 +1893,51 @@ export default {
         return
       }
       // 下单前需要预览
-      let isPreviewItem = true;
-      isPreviewItem =  await this.handleClickPreview(parantItem);
-      if(!isPreviewItem)return;
+      // let isPreviewItem = true;
+      await this.handleClickPreview(parantItem);
+      // if(!isPreviewItem)return;
+      let isExit = true;
+      // 调用获取失败SKU信息,如果有走弹框确认是否过滤;否则继续执行
+      let errorListByPres = await this.handlePreviewCompleteError([parantItem]);
+      if(errorListByPres && errorListByPres.length > 0){
+        isExit = false;
+        const skuListToStr  =  errorListByPres.map(e=>e.sku).join(',');
+        try {
+          await this.$confirm(`<span style="color: red;">${skuListToStr}</span> 1688商品缺货，点击" <span style="color: #0D8AFF;">确定</span> "会自动过滤后，再继续下单，点击" <span style="color: #0D8AFF;">取消</span> "则继续1688下单。`, '提示', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            dangerouslyUseHTMLString: true,
+            type: 'warning'
+          })
+          await this.handlePreviewCompleteFilter(errorListByPres);
+          this.$message.success('过滤完成');
+          if(parantItem.items.length === errorListByPres.length){
+            isExit = false;
+            this.$message.warning('暂无可用订单');
+            await this.handleQueryInfoByCode(this.formData.code, true);
+            return
+          }
+          await this.handleQueryInfoByCode(this.formData.code, true);
+          isExit = true;
+        } catch (cancel) {
+          isExit = true;
+        }
+
+      }
+      if(!isExit)return;
+      // 更新parantItem
+      let SubmitItem = null;
+      this.formData.supplier1ProductList.forEach(item=>{
+        if(item.id === parantItem.id){
+          SubmitItem = JSON.parse(JSON.stringify(item));
+        }
+      })
+      console.log('实际下单用的', SubmitItem);
       this.OrderConfirmationDialogObj.show = true;
-      this.OrderConfirmationDialogObj.ids = [parantItem.id];
+      this.OrderConfirmationDialogObj.ids = [SubmitItem.id];
       this.OrderConfirmationDialogObj.isByMores = false;
-      this.OrderConfirmationDialogObj.modalInfoObj = parantItem;
-      this.OrderConfirmationDialogObj.modalInfoObj.productInfos = parantItem.items;
+      this.OrderConfirmationDialogObj.modalInfoObj = SubmitItem;
+      this.OrderConfirmationDialogObj.modalInfoObj.productInfos = SubmitItem.items;
      this.OrderConfirmationDialogObj.modalInfoObj.account = this.formData.account1688; // 1688账号
      this.OrderConfirmationDialogObj.modalInfoObj.addr = this.formData.shippingAddressObj; // 地址对象
     },
@@ -1738,7 +1983,7 @@ export default {
     },
 
    /**
-    * 下单确认完成 下单
+    * 下单确认完成 下单(批量下单)
     * **/
    async handleOrderConfirmation(isByMores){
       if(!isByMores){
@@ -1782,6 +2027,76 @@ export default {
             eet.selectedConcat = this.handleSaveAddressByFlg();
           })
           console.log(this.OrderConfirmationDialogObj,'this.OrderConfirmationDialogObj');
+          let lenNum = this.OrderConfirmationDialogObj.availableList.length;
+          /*************** web works 批量下单 ***********************/
+          if(lenNum >= this.batchRequstMultObj.batchStartNumber){
+            this.batchRequstMultObj.processing = true;
+            this.batchRequstMultObj.progress = 0;
+            this.batchRequstMultObj.progressStatus = '';
+            this.batchRequstMultObj.result = { summary: null, details: [] };
+            const paramsBatch = {
+              config: {
+                url: '/admin/order/1688/batchCreateOrder',  // 接口地址（会自动拼接 baseURL）
+                method: 'post',
+                data: this.OrderConfirmationDialogObj.availableList,
+              },
+              batchSize: 10,     // 每组20条（默认20，可不传）
+              workerCount: Math.ceil(lenNum / 10),    // 5个线程（默认5，可不传）
+              debug: false,
+            };
+            // 创建实例（可自定义参数）
+            this.batchRequstMultObj.mtRequest = new MultiThreadBatchRequest({
+              retryCount: 1,            // 失败重试3次
+              timeout: 30000            // 超时30秒
+            })
+            console.time('批量处理')
+            try{
+              const batchRes = await this.batchRequstMultObj.mtRequest.execute(paramsBatch, (progress) => {
+                // 实时进度回调
+                this.batchRequstMultObj.progress = progress.percentage
+                console.log(`进度: ${progress.percentage}%，已完成: ${progress.completed}/${progress.total}`)
+              })
+
+              // 处理结果
+              this.batchRequstMultObj.result.summary = {
+                totalBatches: batchRes.totalBatches,
+                success: batchRes.success,
+                failedBatches: batchRes.failedBatches,
+                successBatches: batchRes.successBatches
+              }
+              this.batchRequstMultObj.result.details = batchRes.data;
+
+              this.batchRequstMultObj.progress = 100;
+              this.batchRequstMultObj.progressStatus = batchRes.failedBatches > 0 ? 'warning' : 'success';
+
+              this.$message.success(`批量处理完成，批次数: ${batchRes.totalBatches}, 成功数: ${batchRes.successBatches}, 失败数:${batchRes.failedBatches}`);
+              console.log('处理结果:' ,batchRes);
+              // 处理失败项（可选：自动重试失败项）
+              if (batchRes.failedBatches > 0) {
+                const failedItems = batchRes.data.filter(item => !item.success);
+                console.log('失败项:', failedItems)
+                // 可以在这里实现失败项的单独处理逻辑
+              }
+
+              // 处理成功项
+              const resultbatch = batchRes.data;
+              this.handleSaveAddr(); // 保存当前地址信息
+              _this.$message.success('一键下单成功');
+              this.handleQueryInfoByCode(this.formData.code,true,'', false);
+            }
+            catch (error) {
+              this.batchRequstMultObj.progressStatus = 'exception';
+              this.$message.error('批量处理失败: ' + error.message);
+            }
+            finally {
+              this.loading = false;
+              this.batchRequstMultObj.processing = false;
+              console.timeEnd('批量处理')
+            }
+            return
+          }
+          /**************************************/
+
           batchCreateOrder(this.OrderConfirmationDialogObj.availableList).then(res=>{
               this.loading = false;
              this.handleSaveAddr(); // 保存当前地址信息
@@ -2085,6 +2400,10 @@ export default {
           if(item.groupNumber === '#NO_BUY'){
             item.companyName = '以下商品使用余货仓库存，无需1688下单';
           }
+          // groupNumber = #FAILED && status = 1;  改为状态5
+          if(item.groupNumber === '#FAILED' && item.status === '1'){
+            item.status = '5';
+          }
         })
         this.formData.supplier1ProductList = this.formData.supplier1ProductList.concat(res.data);
         // 更新表格样式 doLayout()
@@ -2187,7 +2506,9 @@ export default {
         this.$set(item, 'isStartEdit', true);
       }
     },
-    /**保存地址信息**/
+    /**
+     * 保存地址信息
+     * **/
     handleSaveAddr(){
       let params = {
         code: this.formData.code,
@@ -2199,7 +2520,9 @@ export default {
         console.log(`⭐保存地址成功`);
       })
     },
-    /**获取地址信息**/
+    /**
+     * 获取地址信息
+     * **/
     getSaveAddr(){
       if(this.formData.code){
         getAddrBase(this.formData.code).then(res=>{
@@ -2219,6 +2542,69 @@ export default {
           }
         })
       }
+    },
+    /**
+     * 预览完成 获取失败的SKU列表
+     * @data: 预览入参数组
+     * **/
+    async handlePreviewCompleteError(data){
+       if(!data || (Array.isArray(data) && data.length === 0))return
+      const params = data.map(e=>e.id);
+       try {
+         const result = await listFailedItem(params);
+         return result.data;
+       }
+       catch (err){
+         return false
+       }
+    },
+    /**
+     * 预览完成 自动过滤失败的SKU列表
+     * @data: items 数组下 的id入参数组
+     * **/
+    async handlePreviewCompleteFilter(data){
+      if(!data || (Array.isArray(data) && data.length === 0))return;
+      let arrList = [];
+      data.forEach((item)=>{
+        arrList.push(item.id);
+      })
+       try {
+         const result = await setFailedGroup(arrList);
+         return result.data;
+       }
+       catch (e) {
+         return false
+       }
+    },
+    /**
+     * 一键取消所有分组
+     * **/
+    removeOrder(){
+      let arrs = this.formData.supplier1ProductList.filter(item=>['3'].includes(item.status));
+      let _this = this;
+      //根据arrs数组长度,循环调用 取消下单 间隔1s 调用一次
+      for(let i = 0; i < arrs.length; i++){
+        let obj = arrs[i];
+        let params = {
+          id: obj.id,
+          reason: "other",
+          remark: ""
+        }
+        let t = setTimeout(()=>{
+          cancelOrder(params).then(resj=>{
+            _this.$message.success('订单取消成功');
+          })
+        }, 1000 * (i + 1))
+
+      }
+
+    },
+    /**
+     * 多属性弹框
+     * **/
+    handleOpenMultSets(row){
+      console.log(row);
+      this.multiSearchDialogData.show = true;
     },
   }
 };
@@ -2401,6 +2787,16 @@ export default {
           border-bottom: 60px  solid #FFB522;   /* 蓝色 */
         }
       }
+
+      // 红色主题
+      .red-theme {
+        background: #F56C6C;
+        color: white;
+        &::after{
+          border-bottom: 60px  solid #F56C6C;   /* 蓝色 */
+        }
+      }
+
     }
   }
 
@@ -2677,7 +3073,9 @@ export default {
 .trapezoid{
   font-size: 12px;
   color: red;
-
+  flex:1;
+  margin: 0 5px;
+  box-sizing: border-box;
 }
 .suppliertext-overflow{
   white-space: nowrap;
@@ -2691,6 +3089,14 @@ export default {
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
+}
+.divisonepsals{
+  width: 100%;
+  text-align: center;
+  font-size: 12px;
+  padding: 0;
+  margin: 0;
+  color: #E6A23C
 }
 </style>
 

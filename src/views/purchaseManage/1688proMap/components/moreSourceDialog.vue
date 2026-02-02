@@ -79,6 +79,7 @@
                         />
                     </div>
                 </el-popover>
+              <div v-if="scope.row.isOnePsale" class="divisonepsals">一件代发</div>
             </template>
         </el-table-column>
 
@@ -409,6 +410,14 @@ export default {
           this.getTableData();
           this.$emit("refresh-list");
           if(data.isDefault){
+            // setAttrSkuByPd
+            console.log(data,'来自默认链接');
+            this.$emit("modeOfOperation",{
+              type: 'setTheDefault',
+              data: data.productAttribute1688.find(item=>item.skuId1688 === data.bindProductAttribute1688)
+            });
+          }else{
+            console.log(data,'来自非默认链接');
             this.$emit("modeOfOperation",{
               type: 'setAttrSku',
               data: data.productAttribute1688.find(item=>item.skuId1688 === data.bindProductAttribute1688)
@@ -565,5 +574,12 @@ export default {
     }
 
 }
-
+.divisonepsals{
+  width: 100%;
+  text-align: center;
+  font-size: 12px;
+  padding: 0;
+  margin: 0;
+  color: #E6A23C
+}
 </style>
