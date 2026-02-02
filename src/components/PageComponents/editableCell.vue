@@ -48,6 +48,8 @@
     </div>
 
     <!-- <span v-if="!editable || readonly" class="cellspan-p display-inline-block"
+    <span v-if="!editable || readonly" class="cellspan-p display-inline-block"
+          :title="isOverflowHidden && inputValue2"
           @dblclick="!readonly && hasEditPermission && handleDbClick()">
               {{ formatSpanValue(inputValue2) }}
     </span> -->
@@ -226,6 +228,11 @@ export default {
       default: 3
     },
 
+    // 是否开启超出隐藏
+    isOverflowHidden:{
+      type: Boolean,
+      default: false
+    }
   },
 
   computed: {

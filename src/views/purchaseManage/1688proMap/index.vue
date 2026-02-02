@@ -425,6 +425,7 @@
                 />
               </div>
             </el-popover>
+            <div v-if="scope.row.isOnePsale" class="divisonepsals">一件代发</div>
           </template>
         </el-table-column>
         <el-table-column
@@ -858,7 +859,7 @@ export default {
       // this.match1688DialogData.productId = data.id;
       // this.match1688DialogData.url1688 = data.url1688;
 
-    
+
       // 显示加载状态hhh
       const loading = this.$loading({
         lock: true,
@@ -1091,4 +1092,13 @@ export default {
 //         padding: 0;
 //     }
 // }
+
+.divisonepsals{
+  width: 100%;
+  text-align: center;
+  font-size: 12px;
+  padding: 0;
+  margin: 0;
+  color: #E6A23C
+}
 </style>
