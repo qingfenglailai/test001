@@ -377,37 +377,7 @@
           >
         </template>
       </el-table-column>
-      <el-table-column
-        prop="alipayTradeId"
-        label="外部支付交易ID"
-        align="center"
-        width="160"
-        show-overflow-tooltip
-      />
-      <el-table-column
-        prop=""
-        label="物流信息"
-        width="180"
-        header-align="center"
-        align="left"
-      >
-        <template slot-scope="scope">
-          <div>{{ scope.row.logisticsTraceTime }}</div>
-          <el-tooltip :content="scope.row.logisticsRemark" placement="top">
-            <div class="logistics-remark">{{ scope.row.logisticsRemark }}</div>
-          </el-tooltip>
-          <div :style="{ textAlign: scope.row.logisticsTraceTime ? 'center' : 'center' }">
-            <el-button
-              type="text"
-              size="mini"
-              @click="showLogistics(scope.row)"
-              v-hasPermi="['purchase:1688Order:morelogisticsInfo']"
-              >更多</el-button
-            >
-          </div>
-         
-        </template>
-      </el-table-column>
+
       <el-table-column
         prop="itemTotalQty"
         label="1688下单总数量"
@@ -450,6 +420,39 @@
         width="120"
         show-overflow-tooltip
       />
+
+
+      <el-table-column
+        prop="alipayTradeId"
+        label="外部支付交易ID"
+        align="center"
+        width="160"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop=""
+        label="物流信息"
+        width="180"
+        header-align="center"
+        align="left"
+      >
+        <template slot-scope="scope">
+          <div>{{ scope.row.logisticsTraceTime }}</div>
+          <el-tooltip :content="scope.row.logisticsRemark" placement="top">
+            <div class="logistics-remark">{{ scope.row.logisticsRemark }}</div>
+          </el-tooltip>
+          <div :style="{ textAlign: scope.row.logisticsTraceTime ? 'center' : 'center' }">
+            <el-button
+              type="text"
+              size="mini"
+              @click="showLogistics(scope.row)"
+              v-hasPermi="['purchase:1688Order:morelogisticsInfo']"
+              >更多</el-button
+            >
+          </div>
+         
+        </template>
+      </el-table-column>
       <el-table-column
         prop="buyerLoginId"
         label="买家账号"
