@@ -800,7 +800,7 @@
             class="no-spinner"
             v-if="scope.row.isEditing"
             size="mini"
-            v-model.number="scope.row.productCost"
+            v-model="scope.row.productCost"
             @change="edit(scope.row)"
           ></el-input>
           <span v-else>{{ scope.row.productCost }}</span>
@@ -819,7 +819,7 @@
             class="no-spinner"
             v-if="scope.row.isEditing"
             size="mini"
-            v-model.number="scope.row.packingCost"
+            v-model="scope.row.packingCost"
             @change="edit(scope.row)"
           ></el-input>
           <span v-else>{{ scope.row.packingCost }}</span>
@@ -833,7 +833,7 @@
             class="no-spinner"
             v-if="scope.row.isEditing"
             size="mini"
-            v-model.number="scope.row.customizedCost"
+            v-model="scope.row.customizedCost"
             @change="edit(scope.row)"
           ></el-input>
           <span v-else>{{ scope.row.customizedCost }}</span>
@@ -847,7 +847,7 @@
             class="no-spinner"
             v-if="scope.row.isEditing"
             size="mini"
-            v-model.number="scope.row.operateCost"
+            v-model="scope.row.operateCost"
             @change="edit(scope.row)"
           ></el-input>
           <span v-else>{{ scope.row.operateCost }}</span>
@@ -861,7 +861,7 @@
             class="no-spinner"
             v-if="scope.row.isEditing"
             size="mini"
-            v-model.number="scope.row.stepCost"
+            v-model="scope.row.stepCost"
             @change="edit(scope.row)"
           ></el-input>
           <span v-else>{{ scope.row.stepCost }}</span>
