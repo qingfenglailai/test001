@@ -1012,9 +1012,15 @@
                           <p class="pd0-mg0">workDays</p>
                         </template>
                         <template slot-scope="scope">
-                          <span
-                          v-if="scope.row.shippingTimeliness"
-                          >{{ scope.row.shippingTimeliness.split(' ')[0] }}</span>
+<!--                          <span-->
+<!--                          v-if="scope.row.shippingTimeliness"-->
+<!--                          >{{ scope.row.shippingTimeliness.split(' ')[0] }}</span>-->
+                          <editableCell
+                            v-if="scope.row.shippingTimeliness"
+                            class="tabcellbox"
+                            :inputValue="scope.row.shippingTimeliness"
+                            @hdBlur="handleTbRowShippingTimeliness($event, scope.row, 'shippingTimeliness')"
+                          ></editableCell>
                         </template>
                       </el-table-column>
 
@@ -3896,6 +3902,17 @@ export default {
     handleStyleCodeBlur(val){
       this.formData.styleCusCode = val;
     },
+    /**
+     * 时效编辑替换
+     * **/
+    handleTbRowShippingTimeliness(info, row, key){
+      if(!info){
+        row[key] = '3-12';
+      }
+      if(info){
+        row[key] = info;
+      }
+    },
   },
 
   beforeDestroy() {
@@ -4212,7 +4229,7 @@ position: relative;
           background: #ffffff !important;
           .el-table__fixed-header-wrapper{
             .el-table__header tr th:last-child{
-              background: #ffffff !important;
+              background: rgb(225, 241, 255) !important;
             }
           }
 
