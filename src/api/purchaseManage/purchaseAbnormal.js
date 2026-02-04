@@ -82,5 +82,12 @@ export function copyUpdateInfoApi(data) {
     })
 }
 
-
+// 一键复制采购数量到异常数量
+export function syncAbnormalQtyApi(data) {
+    return request({
+        url: '/purchase/abnormal/syncAbnormalQty',
+        method: 'post',
+        data
+    })
+}
 
