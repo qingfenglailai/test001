@@ -8,6 +8,27 @@
       class="formbox"
       label-width="70px"
     >
+      <el-form-item label="1688订单号" label-width="90px">
+        <el-input
+            v-model.trim="queryParams.orderNo"
+            placeholder="回车Enter批量搜索"
+            clearable
+            style="width: 200px"
+            size="small"
+            @keyup.enter.native="mulHandleQuery(queryParams.orderNo,'orderNo')"
+          />
+      </el-form-item>
+      <el-form-item label="采购单号" label-width="70px">
+        <el-input
+            v-model.trim="queryParams.purchase1688OrderCode"
+            placeholder="回车Enter批量搜索"
+            clearable
+            style="width: 200px"
+            size="small"
+            @keyup.enter.native="mulHandleQuery(queryParams.purchase1688OrderCode,'purchase1688OrderCode')"
+          />
+      </el-form-item>
+       
       <el-form-item label="">
         <!-- 1688订单等查询 -->
         <div class="display-flex">
@@ -39,7 +60,7 @@
               clearable
               style="width: 220px"
               size="small"
-              @keyup.enter.native="mulHandleQuery(queryParams.orderNumber)"
+              @keyup.enter.native="mulHandleQuery(queryParams.orderNumber,'orderNumber')"
             />
           </div>
         </div>
@@ -68,7 +89,7 @@
           </div>
           <div style="margin-left: 3px">
             <el-date-picker
-              style="width: 220px"
+              style="width: 200px"
               v-model="queryParams.startDate"
               size="small"
               placeholder="开始时间"
@@ -79,7 +100,7 @@
             ></el-date-picker>
             <span style="box-sizing: border-box; margin: 0 6px">-</span>
             <el-date-picker
-              style="width: 220px"
+              style="width: 200px"
               v-model="queryParams.endDate"
               size="small"
               placeholder="结束时间"
@@ -91,7 +112,7 @@
           </div>
         </div>
       </el-form-item>
-      <el-form-item label="客户" label-width="50px">
+      <el-form-item label="客户" label-width="50px" v-if="isSeniorFlg">
         <el-select
           v-model="queryParams.cusIds"
           placeholder="请选择客户"
@@ -571,7 +592,7 @@ export default {
       queryParams: {
         current: 1,
         size: 30,
-        orderNumberType: "0",
+        orderNumberType: "2",
         orderNumber: "",
         dateType: "1",
         startDate: "",
@@ -585,6 +606,8 @@ export default {
         logisticsStatus: "", // 物流状态
         warehouseCode: "", // 仓库
         statusList: '', // 订单状态
+        orderNo:'', // 1688订单号
+        purchase1688OrderCode: '', // 采购单号
       },
       isSeniorFlg: false, // 是否展开高级搜索
       tableData: [],
@@ -598,8 +621,8 @@ export default {
       multipleSelection: [], // 多选
       logisticsStatusOptions: [], // 物流状态列表
       selectNumTypes: [
-        { label: "1688订单号", command: "0" },
-        { label: "采购单号", command: "1" },
+        // { label: "1688订单号", command: "0" },
+        // { label: "采购单号", command: "1" },
         { label: "供应商名称", command: "2" },
         { label: "外部支付交易ID", command: "3" },
         { label: "店铺名称", command: "4" },
@@ -614,12 +637,13 @@ export default {
         { label: "内部备注", command: "1" }
       ],
       labelObj: {
-        orderNumberType: "1688订单号",
+        orderNumberType: "供应商名称",
         dateType: "下单时间",
         remarkType: "1688备注"
       },
       mulSearchDialogData: {
-        show: false
+        show: false,
+        fieldName: '',
       },
       logisticsInfoDialogData: {
         show: false,
@@ -701,7 +725,7 @@ export default {
     },
     resetQuery() {
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
-      this.labelObj.orderNumberType = "1688订单号";
+      this.labelObj.orderNumberType = "供应商名称";
       this.labelObj.dateType = "下单时间";
       this.labelObj.remarkType = "1688备注";
       this.handleQuery();
@@ -743,8 +767,9 @@ export default {
       });
     },
     // 批量查询
-    mulHandleQuery(data) {
+    mulHandleQuery(data,fieldName) {
       if (!data) {
+        this.mulSearchDialogData.fieldName = fieldName;
         this.mulSearchDialogData.show = true;
       } else {
         this.handleQuery();
@@ -752,7 +777,11 @@ export default {
     },
     // 批量弹窗保存
     saveMulSearch(data) {
-      this.queryParams.orderNumber = data.replace(/[，\n]/g, ",");
+      const fieldName = this.mulSearchDialogData.fieldName;
+      if (fieldName) {
+        this.queryParams[fieldName] = data.replace(/[，\n]/g, ",");
+      };
+      // this.queryParams.orderNumber = data.replace(/[，\n]/g, ",");
       this.handleQuery();
       this.mulSearchDialogData.show = false;
     },
