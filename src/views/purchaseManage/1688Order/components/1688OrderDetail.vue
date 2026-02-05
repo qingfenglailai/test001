@@ -117,6 +117,7 @@
             type="text"
             icon="el-icon-edit"
             size="mini"
+            v-hasPermi="['purchase:1688Order:detailEdit']"
             @click="handleSelectProduct(scope.row)"
           >编辑</el-button>
 
