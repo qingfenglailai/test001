@@ -1103,23 +1103,13 @@ export default {
     },
     // 跳转performance页面
     toPerformance(data) {
-      const hostOrigin = process.env.VUE_APP_PARENT_URL;
-      // 检查是否在 iframe 中
-      if (window.parent !== window) {
-        window.parent.postMessage({
-          type: 'navigate',
-          data: {
-            path: "/Bill/Performance",
-            query: {
-              pointMonth: data.pointMonth,
-              cusId: data.cusId
-            }
-          }
-        }, '*'); // 或者指定具体的父级域名
-      } else {
-        window.open(`${hostOrigin}Bill/Performance?pointMonth=${data.pointMonth}&cusId=${data.cusId}`, '_blank');
-      }
-
+      this.$router.push({
+        path: "/Bill/Performance",
+        query: {
+          pointMonth: data.pointMonth,
+          cusId: data.cusId
+        }
+      })
 
     },
     formatMoneyHandle1(money) {

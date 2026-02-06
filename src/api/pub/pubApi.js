@@ -54,3 +54,13 @@ export function listShippingMethodApi() {
     method: 'get',
   })
 }
+
+// 根据客户查店铺，有显示绑定的店铺，没有查到显示全部
+
+export function getStoreByCustomerIdApi(params) {
+  return request({
+    url: '/admin/store/getAllByCustomerId',
+    method: 'get',
+    params
+  })
+}

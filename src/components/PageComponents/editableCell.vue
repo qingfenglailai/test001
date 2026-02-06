@@ -47,11 +47,38 @@
       </el-select>
     </div>
 
-    <span v-if="!editable || readonly" class="cellspan-p display-inline-block"
+    <span v-if="(!editable || readonly) && isOverflowHidden" class="cellspan-p display-inline-block"
           :title="isOverflowHidden && inputValue2"
           @dblclick="!readonly && hasEditPermission && handleDbClick()">
               {{ formatSpanValue(inputValue2) }}
     </span>
+
+    <!-- <el-tooltip
+      v-if="!editable || readonly"
+      :content="formatSpanValue(inputValue2)"
+      placement="top"
+      :disabled="!multilineDisplay || !inputValue2">
+      <span
+        :class="[multilineDisplay ? 'cellspan-multiline' : 'cellspan-p', 'display-inline-block']"
+        :style="multilineDisplay ? { '-webkit-line-clamp': maxLines } : {}"
+        @dblclick="!readonly && hasEditPermission && handleDbClick()">
+        {{ formatSpanValue(inputValue2) }}
+      </span>
+    </el-tooltip> -->
+    <el-tooltip
+      v-if="(!editable || readonly) && !isOverflowHidden"
+      :content="formatSpanValue(inputValue2)"
+      placement="top"
+      :disabled="!isContentOverflow">
+      <span
+        ref="contentSpan"
+        :class="[multilineDisplay ? 'cellspan-multiline' : 'cellspan-p', 'display-inline-block']"
+        :style="multilineDisplay ? { '-webkit-line-clamp': maxLines } : {}"
+        @dblclick="!readonly && hasEditPermission && handleDbClick()">
+        {{ formatSpanValue(inputValue2) }}
+      </span>
+    </el-tooltip>
+
     <div v-if="isEditButton && editable" style="margin-left: 5px;">
       <i class="el-icon-success" style="color: #67C23A;" @click.stop="handleSubConfirm"></i>
       <i class="el-icon-error" style="color: #909399;" @click.stop="handleSubCancel"></i>
@@ -188,6 +215,18 @@ export default {
         }
       }
     },
+
+    // 多行显示模式：false-单行显示（默认），true-多行显示
+    multilineDisplay: {
+      type: Boolean,
+      default: false
+    },
+    // 多行显示时的最大行数
+    maxLines: {
+      type: Number,
+      default: 3
+    },
+
     // 是否开启超出隐藏
     isOverflowHidden:{
       type: Boolean,
@@ -223,7 +262,8 @@ export default {
             this.inputValue2 = ne || this.defaultTxt;
           },400)
 
-        }
+        };
+        this.checkContentOverflow();
       },
       deep:true,
       immediate: true
@@ -234,6 +274,16 @@ export default {
         this.editable = ne;
       },
       immediate: true
+    },
+
+
+    // --新增：监听多行显示模式变化
+    multilineDisplay() {
+      this.checkContentOverflow();
+    },
+
+    maxLines() {
+      this.checkContentOverflow();
     }
   },
   data(){
@@ -243,6 +293,7 @@ export default {
       inputValue2: '',
       oldResult: null,
       initialValue: '', // 下拉框打开时的初始值
+      isContentOverflow: false, // 内容是否溢出
     }
   },
   methods:{
@@ -458,6 +509,21 @@ export default {
         }
       }
     },
+    // 检测内容是否溢出
+    checkContentOverflow() {
+        this.$nextTick(() => {
+          const span = this.$refs.contentSpan;
+          if (!span || !this.multilineDisplay) {
+            this.isContentOverflow = false;
+            return;
+          }
+
+          // 检测是否超出指定行数
+          const lineHeight = parseFloat(getComputedStyle(span).lineHeight);
+          const maxHeight = lineHeight * this.maxLines;
+          this.isContentOverflow = span.scrollHeight > maxHeight;
+        });
+      },
   },
 
 };
@@ -466,10 +532,25 @@ export default {
 <style scoped lang="scss">
 .cellspan-p{
   width: 100%;
-  min-height: 25px;
+  min-height: 23px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  vertical-align: middle;
+}
+
+
+// 新增：多行显示样式
+.cellspan-multiline {
+  width: 100%;
+  min-height: 25px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  word-break: break-word;
+  white-space: normal;  /* 允许换行 */
+  line-height: 16px;
   vertical-align: middle;
 }
 </style>
