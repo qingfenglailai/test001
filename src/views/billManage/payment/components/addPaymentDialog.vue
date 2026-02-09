@@ -219,7 +219,6 @@
           <el-upload
             ref="voucherUpload"
             action="#"
-            drag
             :auto-upload="false"
             :on-change="handleVoucherChange"
             :on-remove="handleVoucherRemove"
@@ -228,9 +227,11 @@
             :limit="10"
             :on-exceed="handleVoucherExceed"
             accept="image/*"
+            list-type="picture-card"
           >
-            <i class="el-icon-upload"></i>
-            <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
+            <i class="el-icon-plus" ></i>
+            <!-- <i class="el-icon-upload" ></i>
+            <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div> -->
           </el-upload>
           <div class="el-upload__tip" style="margin-top: 5px; color: #909399; font-size: 12px;">
             您最多可以上传 10 张图，格式为 JPG、JPEG、PNG、HELF
@@ -460,7 +461,8 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
       // 获取字典（币种）
       getDictData() {
         this.getDicts('currency_type').then(res => {
-          this.currencyOptions = res.data || [];
+          // this.currencyOptions = res.data || [];
+          this.currencyOptions = (res.data || []).filter(item => item.dictValue !== 'ALL');
         })
       },
 
