@@ -511,7 +511,14 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
         }
         const account = this.accountOptions.find(a => a.id === this.formData.receiveAccountId);
         if (account && account.currencySupport) {
-          this.currencyConsistency = account.currencySupport.includes(this.formData.currency);
+          if (account.currencySupport.includes('ALL')) {
+            this.currencyConsistency = true;
+          } else {
+            this.currencyConsistency = account.currencySupport.includes(this.formData.currency);
+          }
+        } else {
+            // 如果没有 currencySupport 数据，默认认为一致
+            this.currencyConsistency = true;
         }
       },
       handleClose() {
