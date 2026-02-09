@@ -1122,7 +1122,8 @@ import {
   outputForCusFile,
   syncToFixedPriceCheckApi,
   syncToFixedPriceApi,
-  quotationAddCountry
+  quotationAddCountry,
+  cancalChangeApi,
 } from "@/api/productLib/quotation"; // 报价接口
 import { notcieOutBillApi } from "@/api/billManage/fixedPrice";
 
@@ -2270,20 +2271,19 @@ export default {
             const cancelPriceIds = [...new Set(this.multipleSelection.map(e => e.id))];
             const cancelPriceParams =
             this.multipleSelection.length === 0 ? cancelPriceParamsObj : { ids: cancelPriceIds };
-            this.$confirm("是否确认取消改价?<br/>取消后将恢复为最近一次的报价单金额", '提示',{
+            const that = this;
+            that.$confirm("是否确认取消改价?<br/>取消后将恢复为最近一次的报价单金额", '提示',{
                 confirmButtonText: "确定",
                 cancelButtonText: "取消",
                 type: "warning",
                 dangerouslyUseHTMLString: true,
               })
               .then(function () {
-                console.log(cancelPriceParams,'取消改价参数');
-                hhhApi(cancelPriceParams).then(res=>{
-                  this.$message.success('取消改价成功');
+                cancalChangeApi(cancelPriceParams).then(res=>{
+                  that.$message.success('取消改价成功');
                 });
               }).catch(() => {});
           };
-
           break;
         case '12': //添加多国家报价
           this.addAQuoteModal.show = true;

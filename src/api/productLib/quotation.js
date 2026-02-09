@@ -309,3 +309,12 @@ export function imageTranslate(params) {
   });
 }
 
+// 一键取消改价
+export function cancalChangeApi(data) {
+  return request({
+    url: "/admin/quotation/cancalChange",
+    method: "post",
+    data
+  })
+}
+
