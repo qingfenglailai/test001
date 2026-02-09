@@ -317,6 +317,13 @@
               >
                 账单备注
               </p>
+              <!--payment 发货标准-->
+              <el-tooltip class="item"
+                          v-if="row.simpleShipStandardText"
+                          :disabled="!row.shipStandardRemark"
+                          effect="dark" :content="row.shipStandardRemark">
+                <el-link type="primary" @click="handleJumpUrl(row)">{{ row.simpleShipStandardText }}</el-link>
+              </el-tooltip>
             </template>
           </el-table-column>
           <el-table-column
@@ -1218,7 +1225,14 @@ export default {
         default:
           return;
       }
-    }
+    },
+    // payment 增加跳转
+    handleJumpUrl(row){
+      this.$router.push({
+        path:'/Bill/Payment',
+        query:{id: row.id, cusCode: row.cusCode, paymentId: row.paymentId}
+      })
+    },
   },
   mounted() {
     this.handleChangeLR();

@@ -164,6 +164,14 @@
                 title="复制到所有行"
                 style="margin-left: 5px;"
               />
+              <el-button
+                v-if="showCopyButton(scope.$index)"
+                type="text"
+                icon="el-icon-folder-checked"
+                @click="handleCopy1('purchaseQty', scope.row.purchaseQty)"
+                title="复制采购数量到异常数量"
+                style="margin-left: 5px;"
+              />
             </div>
           </template>
         </el-table-column>
@@ -236,7 +244,7 @@
                 style="width: 150px;"
               />
               <el-button
-                 v-if="showCopyButton(scope.$index)"
+                v-if="showCopyButton(scope.$index)"
                 type="text"
                 icon="el-icon-document-copy"
                 @click="handleCopy('remark', scope.row.remark)"
@@ -297,7 +305,8 @@ import {
   pullByPurchaseOrderNoApi,
   selectPageItemsApi,
   copyUpdateInfoApi,
-  submitAbnormalApi
+  submitAbnormalApi,
+  syncAbnormalQtyApi,
 } from "@/api/purchaseManage/purchaseAbnormal";
 
 // 组件
@@ -337,7 +346,8 @@ export default {
         show: false,
         type: '', // 'sku' 或 'styleCode'
         title: ''
-      }
+      },
+      copy1loading: false,
     };
   },
   mounted() {
@@ -709,10 +719,6 @@ export default {
         });
       }).catch(() => {});
     },
-    
-
-
-
 
     // 取消/重置
     handleCancel() {
@@ -738,6 +744,47 @@ export default {
           this.$refs.mainTableRef.doLayout();
         }
       });
+    },
+
+    // 复制采购数量到异常数量
+    handleCopy1(fieldType, value){
+      if (!this.queryParams.purchaseOrderNo) {
+        this.$message.warning('请先搜索采购单');
+        return;
+      };
+      if (!this.tableData || this.tableData.length === 0) {
+        this.$message.warning('暂无数据');
+        return;
+      }
+      this.$confirm('确认将所有采购数量复制到异常数量吗？', '批量复制采购单号', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        const params = {
+          purchaseOrderNo: this.queryParams.purchaseOrderNo,
+        };
+
+        this.copy1loading = true;
+        syncAbnormalQtyApi(params).then(() => {
+          // this.handleItemQuery();
+          // console.log(this.tableData,'怎么办呢，没办法的');
+          this.copy1loading = false;
+          this.tableData.forEach(row => {
+          const purchaseQty = row.purchaseQty;
+          
+          if (purchaseQty === null || purchaseQty === undefined || purchaseQty === '') {
+            row.abnormalQty = 0;
+          } else {
+            row.abnormalQty = Number(purchaseQty);
+          }
+        });
+        this.$message.success('同步成功！已将所有商品的采购数量复制到异常数量');
+        }).catch(() => {
+          this.copy1loading = false;
+        });
+      }).catch(() => {});
+      
     },
   }
 };

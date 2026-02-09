@@ -284,7 +284,7 @@
                  <span v-if="['3','4'].includes(item.status)">{{ scope.row.purchaseQty }}</span>
                  <editTableCell
                    v-if="!['3','4'].includes(item.status)"
-                   :inputValue="scope.row.purchaseQty" @hdBlur="handleChBlur($event,scope.row, 'purchaseQty', item)"></editTableCell>
+                   :inputValue="scope.row.purchaseQty + ''" @hdBlur="handleChBlur($event,scope.row, 'purchaseQty', item)"></editTableCell>
                </template>
              </el-table-column>
              <el-table-column prop="surplusQty" label="余货/起批量/1688下单数" width="180" align="center">
@@ -292,9 +292,10 @@
                  <div>{{ scope.row.surplusQty || 0 }} / {{ scope.row.buyQtyLeast || 0 }} /
                    <editTableCell
                      style="display: inline-block;"
+                     class="surptit-span"
                      :style="{'min-width': scope.row.buyQty?'':'8px'}"
                      :readonly="['3','4'].includes(item.status)"
-                     :inputValue="scope.row.buyQty" @hdBlur="handleChBlur1688($event,scope.row, 'buyQty', item)"></editTableCell>
+                     :inputValue="scope.row.buyQty + ''" @hdBlur="handleChBlur1688($event,scope.row, 'buyQty', item)"></editTableCell>
                  </div>
 
                  </template>
@@ -331,7 +332,7 @@
                  <el-button class="pdbox-tag pointer"
                        v-if="['2', '1'].includes(item.status) && !scope.row.isStartEdit && scope.row.productName1688"
                        @click="handleClickMatch(scope.row, item)">配对</el-button>
-
+                 <div class="faildmag-box" v-if="scope.row.failedMsg">1688链接发生变化，请重新映射!</div>
                  <el-tooltip class="item" effect="dark"
                              :content="scope.row.failedMsg" v-if="scope.row.failedMsg" :disabled="scope.row.failedMsg.length <= 15">
                    <div class="faildmag-box">{{ scope.row.failedMsg }}</div>
@@ -3097,6 +3098,12 @@ export default {
   padding: 0;
   margin: 0;
   color: #E6A23C
+}
+.surptit-span{
+  ::v-deep .cellspan-p{
+    height: 19px;
+    line-height: normal;
+  }
 }
 </style>
 
