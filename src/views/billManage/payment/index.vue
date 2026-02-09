@@ -1154,19 +1154,29 @@ export default {
     downloadAsZip(urls) {
       const loading = this.$loading({ lock: true, text: '正在打包下载...' });
       const zip = new JSZip();
-      const folder = zip.folder('发票文件');
+      // const folder = zip.folder('发票文件');
       
+      // const tasks = urls.map(url => 
+      //   fetch(url)
+      //     .then(res => res.blob())
+      //     .then(blob => folder.file(this.getFileName(url), blob))
+      //     .catch(err => console.error('下载失败:', url, err))
+      // );
+
       const tasks = urls.map(url => 
         fetch(url)
           .then(res => res.blob())
-          .then(blob => folder.file(this.getFileName(url), blob))
+          .then(blob => {
+            const fileName = this.getFileName(url);
+            zip.file(fileName, blob);
+          })
           .catch(err => console.error('下载失败:', url, err))
       );
 
       Promise.all(tasks)
         .then(() => zip.generateAsync({ type: 'blob' }))
         .then(content => {
-          saveAs(content, `发票_${Date.now()}.zip`);
+          saveAs(content, `发票文件.zip`);
           loading.close();
           this.$message.success('下载成功');
         })
@@ -1178,8 +1188,10 @@ export default {
     // 提取文件名
     getFileName(url) {
       try {
-        const name = url.split('/').pop();
-        return decodeURIComponent(name);
+        let name = url.split('/').pop();
+        name = decodeURIComponent(name);
+        name = name.replace(/^\d+_/, '');
+        return name;
       } catch {
         return `文件_${Date.now()}`;
       }
