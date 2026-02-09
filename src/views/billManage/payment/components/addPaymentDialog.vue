@@ -36,19 +36,19 @@
                   :value="item.id"
                 />
                 </el-select>
-                <el-tag 
-                    v-if="formData.cusId && formData.isNewCustomer" 
-                    type="danger" 
+                <el-tag
+                    v-if="formData.cusId && formData.isNewCustomer"
+                    type="danger"
                     size="small"
                     style="margin-left: 10px;"
                     >
                     新客户
                 </el-tag>
               </div>
-         
+
             </el-form-item>
           </el-col>
-          
+
           <el-col :span="12">
             <el-form-item label="店铺" prop="storeId">
               <el-select
@@ -67,7 +67,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-  
+
         <!-- 收款账户和付款时间 -->
         <el-row :gutter="20">
           <el-col :span="12">
@@ -89,7 +89,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-          
+
           <el-col :span="12">
             <el-form-item label="付款时间" prop="paymentTime">
               <el-date-picker
@@ -103,19 +103,19 @@
             </el-form-item>
           </el-col>
         </el-row>
-  
+
         <!-- 充值金额和币种 -->
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="充值金额" prop="rechargeAmount">
               <el-input
-                v-model.number="formData.rechargeAmount"
+                v-model="formData.rechargeAmount"
                 placeholder="请输入充值金额"
                 size="small"
               >
-                <el-select 
-                  v-model="formData.currency" 
-                  slot="append" 
+                <el-select
+                  v-model="formData.currency"
+                  slot="append"
                   placeholder="USD"
                   style="width: 90px"
                   @change="checkCurrencyConsistency"
@@ -132,17 +132,17 @@
           </el-col>
           <el-col :span="12">
               <!-- 币种一致性提示 -->
-              <div 
-                v-if="!currencyConsistency" 
+              <div
+                v-if="!currencyConsistency"
                 style="color: #f56c6c; font-size: 12px; margin-top: 5px;"
               >
                 所选的收款账户不支持{{ formData.currency }}币种收款，请找财务确认！！
               </div>
           </el-col>
-         
-         
+
+
         </el-row>
-        
+
         <!-- 发货标准 -->
         <el-form-item label="发货标准">
           <div style="display: flex; align-items: center; flex-wrap: wrap;">
@@ -158,7 +158,7 @@
               style="width: 160px; margin-right: 10px;"
             />
             <span style="margin-right: 10px;">之前订单</span>
-            <el-checkbox 
+            <el-checkbox
               v-model="formData.shipStandardType"
               style="margin-left: 10px;"
             >
@@ -166,7 +166,7 @@
             </el-checkbox>
           </div>
         </el-form-item>
-  
+
         <!-- 发货标准备注 -->
         <el-form-item label="发货标准备注">
           <el-input
@@ -178,7 +178,7 @@
             show-word-limit
           />
         </el-form-item>
-  
+
         <!-- BS备注 -->
         <el-form-item label="BS备注">
           <el-input
@@ -190,30 +190,30 @@
             show-word-limit
           />
           <div style="margin-top: 5px;">
-            <el-button 
-              type="text" 
-              size="mini" 
+            <el-button
+              type="text"
+              size="mini"
               @click="formData.bsRemark = '产品费+运费'"
             >
               产品费+运费
             </el-button>
-            <el-button 
-              type="text" 
-              size="mini" 
+            <el-button
+              type="text"
+              size="mini"
               @click="formData.bsRemark = '产品费'"
             >
               产品费
             </el-button>
-            <el-button 
-              type="text" 
-              size="mini" 
+            <el-button
+              type="text"
+              size="mini"
               @click="formData.bsRemark = '运费'"
             >
               运费
             </el-button>
           </div>
         </el-form-item>
-  
+
         <!-- 付款凭证 -->
         <el-form-item label="付款凭证">
           <el-upload
@@ -223,24 +223,27 @@
             :on-change="handleVoucherChange"
             :on-remove="handleVoucherRemove"
             :before-upload="beforeVoucherUpload"
-            list-type="picture-card"
             :file-list="voucherFileList"
             :limit="10"
             :on-exceed="handleVoucherExceed"
             accept="image/*"
+            list-type="picture-card"
           >
-            <i class="el-icon-plus"></i>
+            <i class="el-icon-plus" ></i>
+            <!-- <i class="el-icon-upload" ></i>
+            <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div> -->
           </el-upload>
           <div class="el-upload__tip" style="margin-top: 5px; color: #909399; font-size: 12px;">
             您最多可以上传 10 张图，格式为 JPG、JPEG、PNG、HELF
           </div>
         </el-form-item>
-  
+
         <!-- 发票 -->
         <el-form-item label="发票">
           <el-upload
             ref="invoiceUpload"
             action="#"
+            drag
             :auto-upload="false"
             :on-change="handleInvoiceChange"
             :on-remove="handleInvoiceRemove"
@@ -249,16 +252,15 @@
             :file-list="invoiceFileList"
             multiple
           >
-            <el-button size="small" type="primary" icon="el-icon-upload">
-              上传文件
-            </el-button>
+            <i class="el-icon-upload"></i>
+            <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
             <!-- <div slot="tip" class="el-upload__tip">
               支持上传 PDF/DOC/DOCX/JPG/PNG 等文件，单个文件不超过20MB
             </div> -->
           </el-upload>
         </el-form-item>
       </el-form>
-  
+
       <div slot="footer" class="dialog-footer">
         <el-button @click="handleClose">返回列表</el-button>
         <el-button type="primary" :loading="submitLoading" @click="handleSubmit">
@@ -267,17 +269,17 @@
       </div>
     </el-dialog>
   </template>
-  
+
 <script>
 // 工具
 import { getToken } from '@/utils/auth';
-import { autoUploadOSS } from '@/api/ossAli'; 
+import { autoUploadOSS } from '@/api/ossAli';
 
-//   接口 
+//   接口
 import { listStoreApi, getStoreByCustomerIdApi } from "@/api/pub/pubApi";// 客户获取店铺
 import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billManage/payment"; // 客户最近一次登记内容，为空则是第一次登记
 
-  
+
   export default {
     name: 'AddPaymentDialog',
     props: {
@@ -305,7 +307,7 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
         customerLoading: false,
         storeOptions: [],
         currencyConsistency: true,
-        
+
         formData: {
           cusId: '',
           storeId: '',
@@ -425,7 +427,7 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
         const params = {
           customerId:cusId
         };
-        
+
         getStoreByCustomerIdApi(params).then(res => {
           this.storeOptions = res.data;
         }).catch(err => {
@@ -436,7 +438,7 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
       async verifyCustomer(data) {
         try {
           const res = await customerVerifyApi(data);
-          
+
           if (!res.data) {
             // ========== 新客户 ==========
             this.formData.isNewCustomer = true;
@@ -459,7 +461,8 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
       // 获取字典（币种）
       getDictData() {
         this.getDicts('currency_type').then(res => {
-          this.currencyOptions = res.data || [];
+          // this.currencyOptions = res.data || [];
+          this.currencyOptions = (res.data || []).filter(item => item.dictValue !== 'ALL');
         })
       },
 
@@ -468,7 +471,7 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
           ...this.formData,
           ...this.editData
         };
-        
+
         if (this.editData.transferVoucherUrls) {
           this.voucherFileList = this.editData.transferVoucherUrls.map((url, index) => ({
             name: `凭证${index + 1}`,
@@ -476,7 +479,7 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
             uid: Date.now() + index
           }));
         }
-        
+
         if (this.editData.invoiceUrls) {
           this.invoiceFileList = this.editData.invoiceUrls.map((url, index) => ({
             name: `发票${index + 1}`,
@@ -484,7 +487,7 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
             uid: Date.now() + 1000 + index
           }));
         }
-        
+
         if (this.editData.cusId) {
           this.loadStoresByCustomer(this.editData.cusId);
         }
@@ -496,7 +499,7 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
       //     this.storeOptions = [];
       //   }
       // },
-  
+
       loadLastPaymentData(cusId) {
         console.log('加载客户上次登记数据:', cusId);
       },
@@ -508,7 +511,14 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
         }
         const account = this.accountOptions.find(a => a.id === this.formData.receiveAccountId);
         if (account && account.currencySupport) {
-          this.currencyConsistency = account.currencySupport.includes(this.formData.currency);
+          if (account.currencySupport.includes('ALL')) {
+            this.currencyConsistency = true;
+          } else {
+            this.currencyConsistency = account.currencySupport.includes(this.formData.currency);
+          }
+        } else {
+            // 如果没有 currencySupport 数据，默认认为一致
+            this.currencyConsistency = true;
         }
       },
       handleClose() {
@@ -535,7 +545,7 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
         this.invoiceFileList = [];
         this.storeOptions = this.allStoreOptions;
         this.currencyConsistency = true;
-        
+
         this.$nextTick(() => {
             this.$refs.paymentForm && this.$refs.paymentForm.clearValidate();
         });
@@ -563,7 +573,9 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
           try {
             const timestamp = Date.now();
             const fileName = `payment/vouchers/${timestamp}_${file.name}`;
+            this.submitLoading = true;
             const fileInfo = await autoUploadOSS(file, fileName);
+            this.submitLoading = false;
             // 找到对应的文件并设置 URL
             for (let i = 0; i < this.voucherFileList.length; i++) {
               const obj = this.voucherFileList[i];
@@ -581,6 +593,7 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
             // this.$message.success('付款凭证上传成功');
 
           } catch (error) {
+            this.submitLoading = false;
             console.error('付款凭证上传失败:', error);
             this.voucherFileList = this.voucherFileList.filter(f => f.uid !== file.uid);
           }
@@ -614,8 +627,9 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
         try {
           const timestamp = Date.now();
           const fileName = `payment/invoices/${timestamp}_${file.name}`;
+          this.submitLoading = true;
           const fileInfo = await autoUploadOSS(file, fileName);
-          
+          this.submitLoading = false;
           // 找到对应的文件并设置 URL
           for (let i = 0; i < this.invoiceFileList.length; i++) {
             const obj = this.invoiceFileList[i];
@@ -628,9 +642,10 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
           this.formData.invoiceUrls = this.invoiceFileList
             .filter(f => f.url)
             .map(f => f.url);
-          
+
           // this.$message.success('发票上传成功');
         } catch (error) {
+          this.submitLoading = false;
           console.error('发票上传失败:', error);
           this.invoiceFileList = this.invoiceFileList.filter(f => f.uid !== file.uid);
         }
@@ -641,7 +656,7 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
           .filter(f => f.url)
           .map(f => f.url);
       },
-      
+
       beforeInvoiceUpload(file) {
         // const isLt20M = file.size / 1024 / 1024 < 20;
         // if (!isLt20M) {
@@ -686,7 +701,7 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
                 this.submitLoading = false;
               });
             };
-            
+
           }
         });
       },
@@ -707,7 +722,7 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
           const link = document.createElement('a');
           link.href = url;
           link.download = fileName || '发票文件';
-          
+
           // 对于跨域的文件，使用 fetch + blob 方式下载
           if (url.includes('http') && !url.includes(window.location.host)) {
             fetch(url)
@@ -740,7 +755,7 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
     }
   };
   </script>
-  
+
   <style scoped lang="scss">
   .payment-dialog {
     ::v-deep .el-dialog__body {
@@ -748,19 +763,19 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
       overflow-y: auto;
     }
   }
-  
+
   .payment-form {
     padding: 0 20px;
-    
+
     ::v-deep .el-form-item__label {
       font-weight: 500;
     }
-    
+
     ::v-deep .el-upload-list--picture-card .el-upload-list__item {
       width: 100px;
       height: 100px;
     }
-    
+
     ::v-deep .el-upload--picture-card {
       width: 100px;
       height: 100px;
@@ -768,25 +783,25 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
     }
 
     &::-webkit-scrollbar {
-        width: 4px; 
+        width: 4px;
         height: 4px;
     }
-    
+
     &::-webkit-scrollbar-track {
         background: #f1f1f1;
         border-radius: 3px;
     }
-    
+
     &::-webkit-scrollbar-thumb {
         background: #c1c1c1;
         border-radius: 3px;
     }
-    
+
     &::-webkit-scrollbar-thumb:hover {
         background: #a8a8a8;
     }
   }
-  
+
   .dialog-footer {
     text-align: right;
     padding: 10px 20px 0;

@@ -47,31 +47,30 @@
       </el-select>
     </div>
 
-    <!-- <span v-if="!editable || readonly" class="cellspan-p display-inline-block"
-    <span v-if="!editable || readonly" class="cellspan-p display-inline-block"
+    <span v-if="(!editable || readonly) && isOverflowHidden" class="cellspan-p display-inline-block"
           :title="isOverflowHidden && inputValue2"
           @dblclick="!readonly && hasEditPermission && handleDbClick()">
               {{ formatSpanValue(inputValue2) }}
-    </span> -->
+    </span>
 
-    <!-- <el-tooltip 
+    <!-- <el-tooltip
       v-if="!editable || readonly"
-      :content="formatSpanValue(inputValue2)" 
+      :content="formatSpanValue(inputValue2)"
       placement="top"
       :disabled="!multilineDisplay || !inputValue2">
-      <span 
+      <span
         :class="[multilineDisplay ? 'cellspan-multiline' : 'cellspan-p', 'display-inline-block']"
         :style="multilineDisplay ? { '-webkit-line-clamp': maxLines } : {}"
         @dblclick="!readonly && hasEditPermission && handleDbClick()">
         {{ formatSpanValue(inputValue2) }}
       </span>
     </el-tooltip> -->
-    <el-tooltip 
-      v-if="!editable || readonly"
-      :content="formatSpanValue(inputValue2)" 
+    <el-tooltip
+      v-if="(!editable || readonly) && !isOverflowHidden"
+      :content="formatSpanValue(inputValue2)"
       placement="top"
       :disabled="!isContentOverflow">
-      <span 
+      <span
         ref="contentSpan"
         :class="[multilineDisplay ? 'cellspan-multiline' : 'cellspan-p', 'display-inline-block']"
         :style="multilineDisplay ? { '-webkit-line-clamp': maxLines } : {}"
@@ -277,12 +276,12 @@ export default {
       immediate: true
     },
 
-      
+
     // --新增：监听多行显示模式变化
     multilineDisplay() {
       this.checkContentOverflow();
     },
-    
+
     maxLines() {
       this.checkContentOverflow();
     }
@@ -518,7 +517,7 @@ export default {
             this.isContentOverflow = false;
             return;
           }
-          
+
           // 检测是否超出指定行数
           const lineHeight = parseFloat(getComputedStyle(span).lineHeight);
           const maxHeight = lineHeight * this.maxLines;

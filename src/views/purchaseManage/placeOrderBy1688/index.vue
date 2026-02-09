@@ -284,7 +284,7 @@
                  <span v-if="['3','4'].includes(item.status)">{{ scope.row.purchaseQty }}</span>
                  <editTableCell
                    v-if="!['3','4'].includes(item.status)"
-                   :inputValue="scope.row.purchaseQty" @hdBlur="handleChBlur($event,scope.row, 'purchaseQty', item)"></editTableCell>
+                   :inputValue="scope.row.purchaseQty + ''" @hdBlur="handleChBlur($event,scope.row, 'purchaseQty', item)"></editTableCell>
                </template>
              </el-table-column>
              <el-table-column prop="surplusQty" label="余货/起批量/1688下单数" width="180" align="center">
@@ -295,7 +295,7 @@
                      class="surptit-span"
                      :style="{'min-width': scope.row.buyQty?'':'8px'}"
                      :readonly="['3','4'].includes(item.status)"
-                     :inputValue="scope.row.buyQty" @hdBlur="handleChBlur1688($event,scope.row, 'buyQty', item)"></editTableCell>
+                     :inputValue="scope.row.buyQty + ''" @hdBlur="handleChBlur1688($event,scope.row, 'buyQty', item)"></editTableCell>
                  </div>
 
                  </template>
@@ -3101,8 +3101,8 @@ export default {
 }
 .surptit-span{
   ::v-deep .cellspan-p{
-    min-height: 26px;
-    line-height: 24px;
+    height: 19px;
+    line-height: normal;
   }
 }
 </style>
