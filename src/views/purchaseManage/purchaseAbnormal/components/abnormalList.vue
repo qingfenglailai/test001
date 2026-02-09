@@ -21,6 +21,39 @@
           />
         </el-form-item>
   
+        <!-- 精确模糊搜索 sku 款式编码 -->
+        <el-form-item label="">
+          <el-select
+            v-model="queryParams.hhh"
+            size="small"
+            style="width: 100px"
+          >
+          <el-option label="精确搜索" :value="false"></el-option>
+          <el-option label="模糊搜索" :value="true"></el-option>
+          </el-select>
+        </el-form-item>
+        <!-- sku,款式编码 -->
+        <el-form-item label="" class="search-input-item">
+          <el-input
+            v-model="queryParams.hhh1"
+            placeholder="回车批量搜索"
+            clearable
+            size="small"
+            style="width: 320px"
+            @keyup.enter.native="mulHandleQuery(queryParams.hhh1)"
+          >
+            <el-select
+              v-model="queryParams.hhh2"
+              slot="prepend"
+              size="small"
+              style="width: 130px"
+            >
+              <el-option label="SKU" value="1"></el-option>
+              <el-option label="款式编码" value="2"></el-option>
+            </el-select>
+          </el-input>
+        </el-form-item>
+
         <!-- 客户 -->
         <el-form-item label="客户" label-width="50px">
           <el-select
@@ -213,6 +246,7 @@
       <!-- 功能按钮 -->
       <div style="margin: 10px;">
         <el-button size="mini" type="primary" plain @click="batchAudit"  v-show="queryParams.tableIdx == '1'" v-hasPermi="['purchase:abnormal:audit']">财务审核</el-button>
+        <el-button size="mini" type="primary" plain @click="batchConfirm"  v-show="queryParams.tableIdx == '5'" v-hasPermi="['purchase:abnormal:mulConfirm']">批量确认</el-button>
         <el-button size="mini" type="primary" plain :loading="deleteLoading" :disabled="deleteLoading"  v-show="queryParams.tableIdx == '1'" @click="batchDelete" v-hasPermi="['purchase:abnormal:mulDel']">批量删除</el-button>
         <el-button size="mini" type="primary" plain  :loading="exportLoading" :disabled="exportLoading" @click="exportAbnormal" v-hasPermi="['purchase:abnormal:export']">导出</el-button>
       </div>
@@ -500,6 +534,14 @@
         :auditData="auditDialogData.auditData"
         @success="handleAuditSuccess"
       />
+      <!-- 批量查询订单 -->
+      <MulSearchDialog
+        mulTitle="批量查询"
+        :show.sync="mulSearchDialogData.show"
+        labelText="请输入对应查询内容"
+        tipText="提示：每行一个查询内容,换行输入或者逗号分隔多个内容"
+        @save="saveMulSearch"
+      ></MulSearchDialog>
     </div>
   </template>
   
@@ -514,12 +556,14 @@
     // 组件
     import auditDialog from './auditDialog.vue';
     import editableCell from "@/components/PageComponents/editableCell.vue";
+    import MulSearchDialog from "../../../billManage/billDetails/components/mulSearchDialog.vue";
     
     export default {
       name: 'AbnormalList',
       components: {
         auditDialog,
-        editableCell
+        editableCell,
+        MulSearchDialog,
       },
       data() {
         return {
@@ -541,6 +585,9 @@
             sku: '', // SKU
             styleCode: '', // 款式编码
             tableIdx: '1', // 列表状态
+            hhh: false, // 是否精确
+            hhh1: '', // sku,款式编码搜索值
+            hhh2: '1', // sku,款式编码类型
           },
           isSeniorFlg: false, // 是否展开高级搜索
           tableData: [
@@ -619,6 +666,7 @@
           multipleSelection: [], // 多选
           statusTabs:[
             {dictValue: '1', dictLabel:'待审核'},
+            {dictValue: '5', dictLabel:'待确认'},
             {dictValue: '2', dictLabel:'已完成'},
             {dictValue: '3', dictLabel:'取消'},
             {dictValue: '4', dictLabel:'全部'},
@@ -629,6 +677,9 @@
           }, // 审核弹窗数据
           abnormalTypeOptions:[], // 异常类型下拉数据
           abnormalTypeNameToValueMap: {}, // 标签转值的映射
+          mulSearchDialogData: {
+            show: false
+          },
         };
       },
       async mounted() {
@@ -765,7 +816,7 @@
           const statusMap = {
             0: '未审核',
             1: '通过',
-            2: '拒绝'
+            2: '拒绝',
           };
           return statusMap[status] || '未知';
         },
@@ -775,7 +826,7 @@
           const colorMap = {
             0: '#E6A23C', // 未审核-橙色
             1: '#67C23A', // 通过-绿色
-            2: '#F56C6C'  // 拒绝-红色
+            2: '#F56C6C',  // 拒绝-红色
           };
           return colorMap[status] || '#909399';
         },
@@ -799,7 +850,9 @@
             "size",
             "timeType",
             "query2Type",
-            "tableIdx"
+            "tableIdx",
+            "hhh",
+            "hhh2",
           ];
           const result = this.checkRequiredFields(params, excludeFields);
           if (this.multipleSelection.length == 0 && !result) {
@@ -834,7 +887,9 @@
             "size",
             "timeType",
             "query2Type",
-            "tableIdx"
+            "tableIdx",
+            "hhh",
+            "hhh2",
           ];
           const result = this.checkRequiredFields(params, excludeFields);
           if (this.multipleSelection.length == 0 && !result) {
@@ -893,7 +948,9 @@
             "size",
             "timeType",
             "query2Type",
-            "tableIdx"
+            "tableIdx",
+            "hhh",
+            "hhh2",
           ];
           const result = this.checkRequiredFields(params, excludeFields);
           if (this.multipleSelection.length == 0 && !result) {
@@ -958,6 +1015,24 @@
             });
           }
         },
+        // 批量查询
+        mulHandleQuery(data) {
+          if (!data) {
+              this.mulSearchDialogData.show = true;
+            } else {
+              this.handleQuery();
+            }
+        },
+        // 批量弹窗保存
+        saveMulSearch(data) {
+          this.queryParams.hhh1 = data.replace(/[，\n]/g, ",");
+          this.handleQuery();
+          this.mulSearchDialogData.show = false;
+        },
+        // 批量确认
+        batchConfirm(){
+          console.log('批量确认');
+        },
       }
     };
     </script>
@@ -1001,5 +1076,9 @@
     ::v-deep .el-table__fixed-right .el-table__cell {
       z-index: 3 !important;
       background-color: #fff;
+    }
+
+    ::v-deep .el-form-item__content .el-input-group{
+      vertical-align: baseline;
     }
     </style>
