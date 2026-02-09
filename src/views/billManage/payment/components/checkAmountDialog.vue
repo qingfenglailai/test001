@@ -28,7 +28,7 @@
           prop="feeAmount"
         >
           <el-input
-            v-model.number="formData.feeAmount"
+            v-model="formData.feeAmount"
             placeholder="请输入手续费"
             size="small"
             clearable
