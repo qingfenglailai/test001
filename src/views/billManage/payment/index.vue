@@ -337,7 +337,10 @@
     <el-table-column prop="rechargeAmount" label="充值金额" align="center" width="120">
       <template slot-scope="scope">
         <div style="display: flex; justify-content: center;align-items: center;">
-          <span v-show="scope.row.rechargeAmount"> $ </span>
+          <!-- <span v-show="scope.row.rechargeAmount"> $ </span> -->
+          <span v-show="scope.row.rechargeAmount">
+            {{ getCurrencySymbol(scope.row.currency) }}
+          </span>
           <editableCell
             v-if="scope.row.financeConfirmationStatus === 0"
             :inputValue="scope.row.rechargeAmount"
@@ -347,7 +350,6 @@
           ></editableCell>
           <span v-else>{{ scope.row.rechargeAmount ? scope.row.rechargeAmount : '--' }}</span>
         </div>
-       
       </template>
     </el-table-column>
 
@@ -645,6 +647,7 @@ import editableCell from "@/components/PageComponents/editableCell.vue";
 // 工具
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
+import { currencySymbolObj } from "@/components/FrontTools/excelFiles/js/index.js"; 
 
 
 export default {
@@ -767,6 +770,7 @@ export default {
         show: false,
         editData: null
       },
+      currencySymbols: currencySymbolObj(),  
     };
   },
   computed: {
@@ -1290,6 +1294,11 @@ export default {
           this.addPaymentDialogData.show = false;
         }
       });
+    },
+    // 根绝币种获取币种符号
+    getCurrencySymbol(currency) {
+      if (!currency) return '$';  // 默认返回美元符号
+      return this.currencySymbols[currency] || currency;  // 找不到就返回原币种代码
     },
   }
 };
