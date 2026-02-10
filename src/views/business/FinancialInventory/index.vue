@@ -527,7 +527,7 @@ export default {
       statusOptions: [
         { dictCode: 0, dictLabel: '未确认' },
         { dictCode: 1, dictLabel: '已确认' },
-        { dictCode: 2, dictLabel: '已取消' },
+        // { dictCode: 2, dictLabel: '已取消' },
       ],
       // 表格数据
       tableData: [],
