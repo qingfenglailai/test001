@@ -448,13 +448,13 @@ export default {
       customerOptions: [],
       // 仓库代码映射
       warehouseCodeMap: {
-        china: 'china',
+        default: 'default',
         usEast: 'usEast',
         usWest: 'usWest'
       },
       // 仓库名称映射
       warehouseNameMap: {
-        china: '中国仓',
+        default: '中国仓',
         usEast: '美东仓',
         usWest: '美西仓'
       },
@@ -687,7 +687,7 @@ export default {
         // 处理中国仓
         if (this.chinaWarehouseData.some(item => item.sku)) {
           financialWarehouseInventoryCreateCommands.push(
-            this.buildWarehouseData('china', this.chinaWarehouseData)
+            this.buildWarehouseData('default', this.chinaWarehouseData)
           )
         }
 
