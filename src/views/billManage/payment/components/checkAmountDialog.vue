@@ -28,7 +28,7 @@
           prop="feeAmount"
         >
           <el-input
-            v-model.number="formData.feeAmount"
+            v-model="formData.feeAmount"
             placeholder="请输入手续费"
             size="small"
             clearable
@@ -104,7 +104,6 @@
           ],
           feeAmount: [
             { required: true, message: '请输入手续费', trigger: 'blur' },
-            { type: 'number', message: '手续费必须为数字', trigger: 'blur' }
           ],
         }
       };
