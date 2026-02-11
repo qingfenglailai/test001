@@ -117,7 +117,7 @@
           </el-table-column>
           <el-table-column
             prop="deliveryList"
-            label="发货清单"
+            label="发货消耗"
 
             align="center"
           >
@@ -134,7 +134,7 @@
           </el-table-column>
           <el-table-column
             prop="purchaseList"
-            label="采购清单"
+            label="采购库存"
 
             align="center"
           >
@@ -239,7 +239,7 @@
           </el-table-column>
           <el-table-column
             prop="deliveryList"
-            label="发货清单"
+            label="发货消耗"
 
             align="center"
           >
@@ -256,7 +256,7 @@
           </el-table-column>
           <el-table-column
             prop="purchaseList"
-            label="采购清单"
+            label="采购库存"
 
             align="center"
           >
@@ -358,7 +358,7 @@
           </el-table-column>
           <el-table-column
             prop="deliveryList"
-            label="发货清单"
+            label="发货消耗"
 
             align="center"
           >
@@ -375,7 +375,7 @@
           </el-table-column>
           <el-table-column
             prop="purchaseList"
-            label="采购清单"
+            label="采购库存"
 
             align="center"
           >

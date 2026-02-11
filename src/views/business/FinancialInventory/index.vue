@@ -64,8 +64,8 @@
               style="width: 100%"
             >
               <el-option
-                v-for="item in statusOptions"
-                :key="item.dictCode"
+                v-for="(item, index) in statusOptions"
+                :key="index"
                 :label="item.dictLabel"
                 :value="item.dictCode"
               />
@@ -525,9 +525,8 @@ export default {
       customerOptions: [],
       // 状态选项（状态码：0-未确认，1-已确认）
       statusOptions: [
-        { dictCode: 0, dictLabel: '未确认' },
-        { dictCode: 1, dictLabel: '已确认' },
-        // { dictCode: 2, dictLabel: '已取消' },
+        { dictCode: '0', dictLabel: '未确认' },
+        { dictCode: '1', dictLabel: '已确认' }
       ],
       // 表格数据
       tableData: [],
@@ -646,6 +645,7 @@ export default {
       this.searchForm = {
         cusId: '',
         skuValue: '',
+        skuType: '1',
         status: '',
         billDate: [],
         financialStaff: ''
