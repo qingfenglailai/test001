@@ -600,33 +600,7 @@
             query1Type: '1', // sku,款式编码类型
           },
           isSeniorFlg: false, // 是否展开高级搜索
-          tableData: [
-                {
-              id: 1,
-              cusCode: 'S1086K1',
-              purchaseOrderNo: '1605982',
-              sku: 'S1086K1',
-              styleCode: 'ST-001',
-              purchaseQty: 100,
-              abnormalQty: '0',
-              abnormalTime: '2025-10-23 13:11:09',
-              purchaseTime: '2025-10-23 10:00:00',
-              abnormalReason: '质量问题',
-              abnormalType: '1',
-              abnormalTypeName:'删除采购明细',
-              remark: '颜色不符合要求',
-              purchaser: 'summer',
-              financeStatus: 0,
-              financeRemark: '',
-              createByName: '张三',
-              gmtCreate: '2025-10-23 13:11:09',
-              modifiedByName: '张三',
-              gmtModified: '2025-10-23 13:11:09',
-              auditByName: '',
-              auditTime: '',
-              isExpandSku: false
-            },
-          ],
+          tableData: [],
           tableHeight: 600, // 表格高度
           cloneQueryParams: {},
           merchantOptions: [], // 客户列表
