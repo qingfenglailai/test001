@@ -24,7 +24,7 @@
         <!-- 精确模糊搜索 sku 款式编码 -->
         <el-form-item label="">
           <el-select
-            v-model="queryParams.hhh"
+            v-model="queryParams.isFuzzy"
             size="small"
             style="width: 100px"
           >
@@ -35,20 +35,20 @@
         <!-- sku,款式编码 -->
         <el-form-item label="" class="search-input-item">
           <el-input
-            v-model="queryParams.hhh1"
+            v-model="queryParams.query1Str"
             placeholder="回车批量搜索"
             clearable
             size="small"
             style="width: 320px"
-            @keyup.enter.native="mulHandleQuery(queryParams.hhh1)"
+            @keyup.enter.native="mulHandleQuery(queryParams.query1Str)"
           >
             <el-select
-              v-model="queryParams.hhh2"
+              v-model="queryParams.query1Type"
               slot="prepend"
               size="small"
               style="width: 130px"
             >
-              <el-option label="SKU" value="1"></el-option>
+              <el-option label="系统SKU" value="1"></el-option>
               <el-option label="款式编码" value="2"></el-option>
             </el-select>
           </el-input>
@@ -542,6 +542,14 @@
         tipText="提示：每行一个查询内容,换行输入或者逗号分隔多个内容"
         @save="saveMulSearch"
       ></MulSearchDialog>
+
+      <!-- 批量确认 -->
+      <MulConfimDialog
+        :show.sync="mulConfirmDialogData.show"
+        :confirmData="mulConfirmDialogData.confirmData"
+        @success="handleConfirmSuccess"
+      />
+
     </div>
   </template>
   
@@ -551,10 +559,11 @@
     import { getCustomerList } from "@/api/system/customer";
     import { getManageUsersByTypeApi } from "@/api/system/user";
     import { listUser } from "@/api/system/user";
-    import { abnormalPageApi,exportAbnormalApi,batchDeleteApi,updateAbnormalApi } from "@/api/purchaseManage/purchaseAbnormal";
+    import { abnormalPageApi,exportAbnormalApi,batchDeleteApi,updateAbnormalApi, } from "@/api/purchaseManage/purchaseAbnormal";
 
     // 组件
     import auditDialog from './auditDialog.vue';
+    import MulConfimDialog from './mulConfimDialog.vue';
     import editableCell from "@/components/PageComponents/editableCell.vue";
     import MulSearchDialog from "../../../billManage/billDetails/components/mulSearchDialog.vue";
     
@@ -564,6 +573,7 @@
         auditDialog,
         editableCell,
         MulSearchDialog,
+        MulConfimDialog,
       },
       data() {
         return {
@@ -585,9 +595,9 @@
             sku: '', // SKU
             styleCode: '', // 款式编码
             tableIdx: '1', // 列表状态
-            hhh: false, // 是否精确
-            hhh1: '', // sku,款式编码搜索值
-            hhh2: '1', // sku,款式编码类型
+            isFuzzy: false, // 是否精确
+            query1Str: '', // sku,款式编码搜索值
+            query1Type: '1', // sku,款式编码类型
           },
           isSeniorFlg: false, // 是否展开高级搜索
           tableData: [
@@ -679,6 +689,10 @@
           abnormalTypeNameToValueMap: {}, // 标签转值的映射
           mulSearchDialogData: {
             show: false
+          },
+          mulConfirmDialogData:{
+            show: false,
+            confirmData: {}
           },
         };
       },
@@ -814,9 +828,10 @@
         // 财务状态标签
         getFinanceStatusLabel(status) {
           const statusMap = {
-            0: '未审核',
-            1: '通过',
-            2: '拒绝',
+            0: '待审核',
+            1: '已完成',
+            2: '取消',
+            3: '待确认'
           };
           return statusMap[status] || '未知';
         },
@@ -827,6 +842,7 @@
             0: '#E6A23C', // 未审核-橙色
             1: '#67C23A', // 通过-绿色
             2: '#F56C6C',  // 拒绝-红色
+            3: '#409EFF', // 待确认-蓝色
           };
           return colorMap[status] || '#909399';
         },
@@ -851,8 +867,8 @@
             "timeType",
             "query2Type",
             "tableIdx",
-            "hhh",
-            "hhh2",
+            "isFuzzy",
+            "query1Type",
           ];
           const result = this.checkRequiredFields(params, excludeFields);
           if (this.multipleSelection.length == 0 && !result) {
@@ -888,8 +904,8 @@
             "timeType",
             "query2Type",
             "tableIdx",
-            "hhh",
-            "hhh2",
+            "isFuzzy",
+            "query1Type",
           ];
           const result = this.checkRequiredFields(params, excludeFields);
           if (this.multipleSelection.length == 0 && !result) {
@@ -949,8 +965,8 @@
             "timeType",
             "query2Type",
             "tableIdx",
-            "hhh",
-            "hhh2",
+            "isFuzzy",
+            "query1Type",
           ];
           const result = this.checkRequiredFields(params, excludeFields);
           if (this.multipleSelection.length == 0 && !result) {
@@ -1025,13 +1041,40 @@
         },
         // 批量弹窗保存
         saveMulSearch(data) {
-          this.queryParams.hhh1 = data.replace(/[，\n]/g, ",");
+          this.queryParams.query1Str = data.replace(/[，\n]/g, ",");
           this.handleQuery();
           this.mulSearchDialogData.show = false;
         },
         // 批量确认
         batchConfirm(){
-          console.log('批量确认');
+          const params = { ...this.queryParams };
+          for (const key in params) {
+            if (params[key] == "") {
+              delete params[key];
+            }
+          }
+          const excludeFields = [
+            "current",
+            "size",
+            "timeType",
+            "query2Type",
+            "tableIdx",
+            "isFuzzy",
+            "query1Type",
+          ];
+          const result = this.checkRequiredFields(params, excludeFields);
+          if (this.multipleSelection.length == 0 && !result) {
+            this.$message.warning("请选择数据进行确认");
+          } else {
+            this.mulConfirmDialogData.confirmData = this.multipleSelection.length > 0
+              ? { idList: this.multipleSelection }
+              : params;
+            this.mulConfirmDialogData.show = true;
+          }
+        },
+        // 批量确认成功回调
+        handleConfirmSuccess(){
+          this.handleQuery();
         },
       }
     };
