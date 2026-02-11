@@ -160,7 +160,7 @@
       <!-- 发货日期 -->
       <el-table-column
         prop="billDate"
-        label="发货日期"
+        label="账单日期"
         width="120"
         align="center"
       />
