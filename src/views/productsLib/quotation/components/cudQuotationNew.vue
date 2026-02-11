@@ -574,7 +574,7 @@
                               size="mini"
                               :readonly="isDisabled"
                               placeholder="请输入采购价"
-                              @blur="calcProductFee"
+                              @blur="handleDomesticShippingCostsBlur"
                               v-model="formData.productPrice" style="width: 200px;">
                     </el-input>
                     <span> + </span>
@@ -584,7 +584,7 @@
                               min="0"
                               size="mini"
                               :readonly="isDisabled"
-                              @blur="calcProductFee"
+                              @blur="handleDomesticShippingCostsBlur"
                               v-model="formData.domesticShippingCosts" >
                       <template slot="append" >= {{ Number(formData.productPrice) + Number(formData.domesticShippingCosts) }} RMB</template>
                     </el-input>
@@ -647,7 +647,7 @@
                         style="width: 96%"
                         clearable
                         :readonly="isDisabled"
-                        @blur="handleTotalFeeUpdate"
+                        @blur="handleTotalFeeUpdate('productFees', item)"
                       >
                         <template slot="prepend"
                         >{{ item.qus }}
@@ -742,7 +742,7 @@
                         :readonly="isDisabled"
                         class="inputbox-feebox"
                         style="width: 96%"
-                        @blur="handleTotalFeeUpdate"
+                        @blur="handleTotalFeeUpdate('stepCosts', item)"
                       >
                         <template slot="prepend"
                         >{{ item.qus
@@ -1016,7 +1016,6 @@
 <!--                          v-if="scope.row.shippingTimeliness"-->
 <!--                          >{{ scope.row.shippingTimeliness.split(' ')[0] }}</span>-->
                           <editableCell
-                            v-if="scope.row.shippingTimeliness"
                             class="tabcellbox"
                             :inputValue="scope.row.shippingTimeliness"
                             @hdBlur="handleTbRowShippingTimeliness($event, scope.row, 'shippingTimeliness')"
@@ -2214,10 +2213,11 @@ export default {
         this.$message.error('数量变更处理失败');
       }
     },
-
-    calcChange(val, attr) {
+   // 产品利润率输入修改
+    async calcChange(val, attr) {
       this.formData[attr] = val;
-      this.calcProductFee();
+      await this.calcProductFee();
+      await this.handleTotalFeeUpdate();
     },
     /**
      * 抛重 / 重量 修改触发 isInpt: 来自输入框修改时 不再执行 获取利润率
@@ -2834,8 +2834,22 @@ export default {
      费用联动计算 和 运费表格生成
      *************************/
     // 运费表格总费用更新
-    handleTotalFeeUpdate() {
-      if(!this.formData.bjyf.length === 0)return
+    async handleTotalFeeUpdate(key, item) {
+      console.log('运费表格总费用更新');
+      // 如果修改的是数量1起始数量, 要先修改后续的2/3/4数量产品费再调用下列总费修改
+      // productFees:产品费 stepCosts:续件费
+      if(key && ['productFees', 'stepCosts'].includes(key)){
+        if(item.qus === 1){
+          this.formData[key].forEach(ou=>{
+            if(ou.qus !== 1){
+              ou.cost = item.cost * ou.qus;
+            }
+          })
+
+        }
+      }
+
+      if(this.formData.bjyf.length === 0)return
       this.formData.bjyf.forEach(item => {
         if(item.batches && item.batches.length > 0){
           item.batches.forEach(batch => {
@@ -3333,8 +3347,19 @@ export default {
       // 派发到 document 上
       document.dispatchEvent(event);
     },
+    // 采购价 国内运费输入失焦 重新计算
+    async handleDomesticShippingCostsBlur() {
+      // calcProductFee
+      try{
+        await this.calcProductFee();
+        await this.handleTotalFeeUpdate();
+      }
+      catch (err){}
+    },
+
+
     // 计算产品费
-    calcProductFee() {
+    async calcProductFee() {
       // 如果是组合品情况下不计算产品费
       if (this.formData.isCombos) {
         console.log('✌️组合品标注使用✌️');
