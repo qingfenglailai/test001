@@ -388,16 +388,20 @@
               <i class="el-icon-question" style="color: #909399; margin-left: 4px; cursor: pointer;"></i>
             </el-tooltip>
           </template>
-          <template slot-scope="scope">
-            <el-button
-              v-show="scope.row.url1688"
-              type="text"
-              size="small"
-              @click="to1688Detail(scope.row.url1688)"
+          <template  slot-scope="scope">
+            <div>
+              <span v-if="scope.row.isMulti">多属性</span>
+              <el-button
+                v-else
+                v-show="scope.row.url1688"
+                type="text"
+                size="small"
+                @click="to1688Detail(scope.row.url1688)"
+                >
+                {{ scope.row.is1688Url ? '1688商品' : '非1688商品' }}
+                </el-button
               >
-              {{ scope.row.is1688Url ? '1688商品' : '非1688商品' }}
-              </el-button
-            >
+            </div>
           </template>
         </el-table-column>
         <el-table-column
@@ -631,6 +635,7 @@
       :show.sync="mulAttrDialogData.show"
       :productId="mulAttrDialogData.productId"
       :productSku="mulAttrDialogData.productSku"
+      @refresh="getList"
     />
   </div>
 </template>
