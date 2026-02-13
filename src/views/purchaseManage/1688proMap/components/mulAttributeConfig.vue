@@ -429,6 +429,7 @@ export default {
           this.$message.success("链接添加成功");
           this.newLink = "";
           this.loadData();
+          this.$emit("refresh"); 
         })
         .catch(() => {})
         .finally(() => {
@@ -482,13 +483,10 @@ export default {
             delete row.isNew;
             
             group.attributeItems.push(row);
+            this.$emit("refresh");
           }
         })
         .catch((err) => {
-          // 显示后端返回的错误信息
-          // if (err.msg) {
-          //   this.$message.error(err.msg);
-          // }
           if (!row.multiId) {
             // 新增失败，重置属性选择
             row.skuId1688 = "";
@@ -584,6 +582,7 @@ export default {
             this.$message.success("删除成功");
             // 重新加载数据
             this.loadData();
+            this.$emit("refresh");
           })
           .catch(() => {});
       },
@@ -601,7 +600,7 @@ export default {
       this.attrOptionsMap = {};
 
       this.$emit("update:show", false);
-      this.$emit("refresh");
+      // this.$emit("refresh");
     },
 
     // 处理多属性下拉框聚焦（用户点击下拉框时才加载选项）

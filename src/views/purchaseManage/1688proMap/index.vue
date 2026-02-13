@@ -520,7 +520,6 @@
               type="text"
               size="mini"
               style="margin-left: 5px"
-              v-show="scope.row.is1688Url"
               @click="handleMultiAttr(scope.row)"
               v-hasPermi="['purchase:promap:mulAttr']"
             >
