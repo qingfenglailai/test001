@@ -19,12 +19,15 @@
     >
       <el-form-item label="">
         <el-input type="text" style="width: 400px;" clearable class="append-btn" size="small" v-model="formData.url1688" placeholder="请输入1688链接">
-          <template slot="append" >
+          <!-- <template slot="append" >
             <el-button type="primary" size="mini"
                        @click="handleAdd"
+                       v-hasPermi="['purchase:promap:addMoreLink']"
                        :loading="sureLoading" :disabled="sureLoading">添加</el-button>
-          </template>
+          </template> -->
         </el-input>
+        <el-button type="primary" style="margin-left: 10px;" size="mini" @click="handleAdd" v-hasPermi="['purchase:promap:addMoreLink']" :loading="sureLoading" :disabled="sureLoading">添加</el-button>
+        <!-- <el-button type="primary" size="mini" @click="handleMulAttr" v-hasPermi="['purchase:promap:moreMulAttr']" :loading="mulAttrLoading" :disabled="mulAttrLoading">多属性</el-button> -->
       </el-form-item>
     </el-form>
     <el-table
@@ -224,6 +227,7 @@ export default {
       loading: false,
       saveLoading: false,
       sureLoading: false,
+      mulAttrLoading: false, // 多属性loading
       formData: {
         url1688: '',
       },
@@ -485,6 +489,11 @@ export default {
             this.vertifyZLoading = false;
           });
         }
+
+    },
+
+    // 多属性
+    handleMulAttr(){
 
     },
 
