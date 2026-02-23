@@ -41,12 +41,19 @@
       class="tableClass">
       <el-table-column prop="url1688" label="采购链接" align="center" width="90">
             <template slot-scope="scope">
-                <el-button type="text" size="small" @click="to1688Link(scope.row.url1688)">
+                <span v-if="scope.row.isMulti">多属性</span>
+                <el-button v-else type="text" size="small" @click="to1688Link(scope.row.url1688)">
                   {{ scope.row.is1688Url ? '1688链接' : '非1688链接' }}
                 </el-button>
             </template>
         </el-table-column>
-        <el-table-column prop="supplierName" label="供应商" align="center" width="120" show-overflow-tooltip />
+        <el-table-column prop="supplierName" label="供应商" align="center" width="120" show-overflow-tooltip >
+          <template slot-scope="scope">
+            <span v-if="scope.row.isMulti">已配置多属性</span>
+            <span v-else>{{ scope.row.supplierName }} </span>
+          </template>
+        </el-table-column>
+        
         <!-- <el-table-column label="1688图" align="center" width="80">
             <template slot-scope="scope">
                 <img v-if="scope.row.image1688" :src="scope.row.image1688" alt="" style="width: 40px; height: 40px;cursor: pointer;" />
@@ -55,6 +62,8 @@
 
         <el-table-column label="1688图" align="center" width="80">
             <template slot-scope="scope">
+              <span v-if="scope.row.isMulti">--</span>
+              <div v-else>
                 <el-popover
                     placement="right"
                     trigger="hover"
@@ -82,21 +91,29 @@
                         />
                     </div>
                 </el-popover>
-              <div v-if="scope.row.isOnePsale" class="divisonepsals">一件代发</div>
+                <div v-if="scope.row.isOnePsale" class="divisonepsals">一件代发</div>
+              </div>
+                
             </template>
         </el-table-column>
 
         <el-table-column prop="productInfo1688" label="1688商品信息" align="center" width="160">
             <template slot-scope="scope">
-                <el-tooltip :content="scope.row.productInfo1688" placement="top">
+                <span v-if="scope.row.isMulti">已配置多属性</span>
+                <div v-else>
+                  <el-tooltip :content="scope.row.productInfo1688" placement="top">
                     <div class="truncate-text">{{ scope.row.productInfo1688 }}</div>
-                </el-tooltip>
+                  </el-tooltip>
+                </div>
+                
                 <!-- <el-button style="display: block; float: right;" type="text" size="mini" @click="matchHandle(scope.row)">配对</el-button> -->
             </template>
         </el-table-column>
         <el-table-column prop="bindProductAttribute1688" label="1688属性" align="center" width="200" show-overflow-tooltip>
             <template slot-scope="scope">
-              <el-tooltip
+              <span v-if="scope.row.isMulti">已配置多属性</span>
+              <div v-else>
+                <el-tooltip
                   :content="getSelectedAttrLabel(scope.row)"
                   placement="top"
                   :disabled="!scope.row.bindProductAttribute1688 || !getSelectedAttrLabel(scope.row)"
@@ -118,7 +135,9 @@
                           :value="attr.skuId1688"
                       ></el-option>
                   </el-select>
-              </el-tooltip>
+                </el-tooltip>
+              </div>
+           
 
 
                 <!-- 多属性按钮 -->
@@ -134,12 +153,14 @@
         </el-table-column>
         <el-table-column prop="buyQtyLeast" label="起批量" align="center" width="70">
             <template slot-scope="scope">
-                <span>{{ scope.row.buyQtyLeast }}</span>
+                <span v-if="scope.row.isMulti">--</span>
+                <span v-else>{{ scope.row.buyQtyLeast }}</span>
             </template>
         </el-table-column>
         <el-table-column prop="isCommissionRefunded" label="是否返佣商品" align="center" width="100">
             <template slot-scope="scope">
-                <span>{{ scope.row.isCommissionRefunded ? '是' : '否' }}</span>
+                <span v-if="scope.row.isMulti">--</span>
+                <span v-else>{{ scope.row.isCommissionRefunded ? '是' : '否' }}</span>
             </template>
         </el-table-column>
         <el-table-column

@@ -426,7 +426,7 @@ export default {
       
       addMultiRelApi(params)
         .then(res => {
-          this.$message.success("链接添加成功");
+          this.$message.success("添加成功");
           this.newLink = "";
           this.loadData();
           this.$emit("refresh"); 
