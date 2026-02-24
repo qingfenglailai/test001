@@ -184,6 +184,10 @@ export default {
     productSku: {
       type: String,
       default: ""
+    },
+    relId: {
+      type: String,
+      default: ""
     }
   },
   data() {
@@ -215,8 +219,16 @@ export default {
   methods: {
     // 加载数据
     loadData() {
+      if (!this.relId) {
+        // this.linkGroups = [];
+        // this.loading = false;
+        return;
+      };
       this.loading = true;
-      const params = { productId: this.productId };
+      const params = { 
+        productId: this.productId,
+        relId: this.relId || "",
+      };
       
       selectMultiDetailApi(params)
         .then(res => {
@@ -421,12 +433,14 @@ export default {
       const params = {
         productId: this.productId,
         productSku: this.productSku,
-        url1688: this.newLink
+        url1688: this.newLink,
+        relId: this.relId
       };
       
       addMultiRelApi(params)
         .then(res => {
           this.$message.success("添加成功");
+          this.relId = res.data || "";
           this.newLink = "";
           this.loadData();
           this.$emit("refresh"); 
@@ -463,7 +477,8 @@ export default {
         productSku: this.productSku,
         url1688: group.url1688,
         skuId1688: row.skuId1688,
-        quantity: row.quantity || 1
+        quantity: row.quantity || 1,
+        relId: this.relId || ""
       };
       
       addSubMultiRelApi(params)
@@ -506,7 +521,8 @@ export default {
         productSku: this.productSku,
         url1688: group.url1688,
         skuId1688: item.skuId1688,
-        quantity: item.quantity
+        quantity: item.quantity,
+        relId: this.relId || ""
       };
       
       addSubMultiRelApi(params)
@@ -547,7 +563,8 @@ export default {
             const params = {
               productId: this.productId,
               productSku: this.productSku,
-              url1688: group.url1688
+              url1688: group.url1688,
+              relId: this.relId || ""
             };
             
             removeMultiRelApi(params)
@@ -574,7 +591,8 @@ export default {
           productId: this.productId,
           productSku: this.productSku,
           multiId: item.multiId,
-          url1688: group.url1688
+          url1688: group.url1688,
+          relId: this.relId || ""
         };
         
         removeMultiRelApi(params)

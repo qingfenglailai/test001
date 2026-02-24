@@ -9,191 +9,202 @@
   >
       <div class="dilog-close-box" @click="handleClose"><i class="el-icon-close"></i></div>
       <div class="dlogbody-1">{{ title }}</div>
-    <el-form
-      ref="form"
-      :model="formData"
-      :rules="rules"
-      :inline="true"
-      class="formbox"
-      v-loading="saveLoading"
-    >
-      <el-form-item label="">
-        <el-input type="text" style="width: 400px;" clearable class="append-btn" size="small" v-model="formData.url1688" placeholder="请输入1688链接">
-          <!-- <template slot="append" >
-            <el-button type="primary" size="mini"
-                       @click="handleAdd"
-                       v-hasPermi="['purchase:promap:addMoreLink']"
-                       :loading="sureLoading" :disabled="sureLoading">添加</el-button>
-          </template> -->
-        </el-input>
-        <el-button type="primary" style="margin-left: 10px;" size="mini" @click="handleAdd" v-hasPermi="['purchase:promap:addMoreLink']" :loading="sureLoading" :disabled="sureLoading">添加</el-button>
-        <!-- <el-button type="primary" size="mini" @click="handleMulAttr" v-hasPermi="['purchase:promap:moreMulAttr']" :loading="mulAttrLoading" :disabled="mulAttrLoading">多属性</el-button> -->
-      </el-form-item>
-    </el-form>
-    <el-table
-      ref="moreSourceTableRef"
-      :data="moreSourceTableData"
-      style="width: 100%"
-      v-loading="loading"
-      height="500"
-      border
-      :header-cell-style="setTableHeadStyle"
-      class="tableClass">
-      <el-table-column prop="url1688" label="采购链接" align="center" width="90">
-            <template slot-scope="scope">
-                <span v-if="scope.row.isMulti">多属性</span>
-                <el-button v-else type="text" size="small" @click="to1688Link(scope.row.url1688)">
-                  {{ scope.row.is1688Url ? '1688链接' : '非1688链接' }}
-                </el-button>
-            </template>
-        </el-table-column>
-        <el-table-column prop="supplierName" label="供应商" align="center" width="120" show-overflow-tooltip >
-          <template slot-scope="scope">
-            <span v-if="scope.row.isMulti">已配置多属性</span>
-            <span v-else>{{ scope.row.supplierName }} </span>
-          </template>
-        </el-table-column>
-        
-        <!-- <el-table-column label="1688图" align="center" width="80">
-            <template slot-scope="scope">
-                <img v-if="scope.row.image1688" :src="scope.row.image1688" alt="" style="width: 40px; height: 40px;cursor: pointer;" />
-            </template>
-        </el-table-column> -->
-
-        <el-table-column label="1688图" align="center" width="80">
-            <template slot-scope="scope">
-              <span v-if="scope.row.isMulti">--</span>
-              <div v-else>
-                <el-popover
-                    placement="right"
-                    trigger="hover"
-                    popper-class="image-popover"
-                    :offset="5"
-                >
-                    <div class="popover-image-container">
-                        <img
-                            v-if="scope.row.image1688"
-                            :src="scope.row.image1688"
-                            alt="放大预览"
-                            referrerpolicy="no-referrer"
-                            style="width: 130px; height: 130px; border-radius: 4px;"
-                        />
-                    </div>
-                    <div slot="reference">
-                        <el-image
-                            v-if="scope.row.image1688"
-                            :src="scope.row.image1688"
-                            :preview-src-list="[scope.row.image1688]"
-                            referrer-policy="no-referrer"
-                            fit="cover"
-                            alt=""
-                            style="width: 40px; height: 40px; cursor: pointer;"
-                        />
-                    </div>
-                </el-popover>
-                <div v-if="scope.row.isOnePsale" class="divisonepsals">一件代发</div>
-              </div>
-                
-            </template>
-        </el-table-column>
-
-        <el-table-column prop="productInfo1688" label="1688商品信息" align="center" width="160">
-            <template slot-scope="scope">
-                <span v-if="scope.row.isMulti">已配置多属性</span>
-                <div v-else>
-                  <el-tooltip :content="scope.row.productInfo1688" placement="top">
-                    <div class="truncate-text">{{ scope.row.productInfo1688 }}</div>
-                  </el-tooltip>
-                </div>
-                
-                <!-- <el-button style="display: block; float: right;" type="text" size="mini" @click="matchHandle(scope.row)">配对</el-button> -->
-            </template>
-        </el-table-column>
-        <el-table-column prop="bindProductAttribute1688" label="1688属性" align="center" width="200" show-overflow-tooltip>
+      <el-form
+        ref="form"
+        :model="formData"
+        :rules="rules"
+        :inline="true"
+        class="formbox"
+        v-loading="saveLoading"
+      >
+        <el-form-item label="">
+          <el-input type="text" style="width: 400px;" clearable class="append-btn" size="small" v-model="formData.url1688" placeholder="请输入1688链接">
+            <!-- <template slot="append" >
+              <el-button type="primary" size="mini"
+                        @click="handleAdd"
+                        v-hasPermi="['purchase:promap:addMoreLink']"
+                        :loading="sureLoading" :disabled="sureLoading">添加</el-button>
+            </template> -->
+          </el-input>
+          <el-button type="primary" style="margin-left: 10px;" size="mini" @click="handleAdd" v-hasPermi="['purchase:promap:addMoreLink']" :loading="sureLoading" :disabled="sureLoading">添加</el-button>
+          <el-button type="primary" size="mini" @click="handleMulAttr" v-hasPermi="['purchase:promap:moreMulAttr']" :loading="mulAttrLoading" :disabled="mulAttrLoading">多属性</el-button>
+        </el-form-item>
+      </el-form>
+      <el-table
+        ref="moreSourceTableRef"
+        :data="moreSourceTableData"
+        style="width: 100%"
+        v-loading="loading"
+        height="500"
+        border
+        :header-cell-style="setTableHeadStyle"
+        class="tableClass">
+        <el-table-column prop="url1688" label="采购链接" align="center" width="90">
+              <template slot-scope="scope">
+                  <span v-if="scope.row.isMulti">多属性</span>
+                  <el-button v-else type="text" size="small" @click="to1688Link(scope.row.url1688)">
+                    {{ scope.row.is1688Url ? '1688链接' : '非1688链接' }}
+                  </el-button>
+              </template>
+          </el-table-column>
+          <el-table-column prop="supplierName" label="供应商" align="center" width="120" show-overflow-tooltip >
             <template slot-scope="scope">
               <span v-if="scope.row.isMulti">已配置多属性</span>
-              <div v-else>
-                <el-tooltip
-                  :content="getSelectedAttrLabel(scope.row)"
-                  placement="top"
-                  :disabled="!scope.row.bindProductAttribute1688 || !getSelectedAttrLabel(scope.row)"
-                  >
-                  <el-select
-                      v-model="scope.row.bindProductAttribute1688"
-                      :disabled="!scope.row.is1688Url"
-                      clearable
-                      size="mini"
-                      placeholder="请选择属性"
-                      style="width: 100%;"
-                      @change="handleAttrChangeZ(scope.row)"
-                      @click.native="handleAttrCellClickZ(scope.row)"
-                      >
-                      <el-option
-                          v-for="attr in scope.row.productAttribute1688"
-                          :key="attr.skuId1688"
-                          :label="attr.name"
-                          :value="attr.skuId1688"
-                      ></el-option>
-                  </el-select>
-                </el-tooltip>
-              </div>
-           
-
-
-                <!-- 多属性按钮 -->
-                <!-- <el-button
-                    type="text"
-                    size="mini"
-                    @click="showMulAttrDialogZ(scope.row)"
-                    style="display:inline;float: right;"
-                    >
-                    多属性
-                </el-button> -->
-            </template>
-        </el-table-column>
-        <el-table-column prop="buyQtyLeast" label="起批量" align="center" width="70">
-            <template slot-scope="scope">
-                <span v-if="scope.row.isMulti">--</span>
-                <span v-else>{{ scope.row.buyQtyLeast }}</span>
-            </template>
-        </el-table-column>
-        <el-table-column prop="isCommissionRefunded" label="是否返佣商品" align="center" width="100">
-            <template slot-scope="scope">
-                <span v-if="scope.row.isMulti">--</span>
-                <span v-else>{{ scope.row.isCommissionRefunded ? '是' : '否' }}</span>
-            </template>
-        </el-table-column>
-        <el-table-column
-            label="操作"
-            align="center"
-          >
-            <template slot-scope="scope">
-              <div style="display: flex; justify-content: center;gap: 2px;">
-                <el-button   type="warning" round plain size="mini" style="width: 100px;" v-hasPermi="['purchase:promap:defaultSet']" @click="defaultHandle(scope.row)" >
-                  {{scope.row.isDefault ? '已默认' : '默认'}}
-                </el-button>
-                <el-button  v-show="scope.row.is1688Url"  type="primary" round plain size="mini" style="width: 100px;" v-hasPermi="['purchase:promap:match']" @click="matchHandleZ(scope.row)">配对</el-button>
-                <el-button  type="danger" round plain size="mini" style="width: 100px;" v-hasPermi="['purchase:promap:moreSourceDelete']"  @click="deleteHandle(scope.row)">删除</el-button>
-              </div>
-
+              <span v-else>{{ scope.row.supplierName }} </span>
             </template>
           </el-table-column>
-    </el-table>
-    <div slot="footer">
-      <el-button type="default" size="mini" class="cencelbox-btn" @click="handleClose">关闭</el-button>
-    </div>
-    </el-dialog>
-    <!-- 配对 -->
-    <Match1688Dialog
-      :show.sync="match1688DialogData.show"
-      @refresh-list="handleMatchRefresh"
-      @refreshBy1688="handleMatchRefreshBy1688"
-      :proId="match1688DialogData.productId"
-      :url1688="match1688DialogData.url1688"
-      :productSku="match1688DialogData.productSku"
-      :preloadData="match1688DialogData.preloadData"
-    >
-    </Match1688Dialog>
+          
+          <!-- <el-table-column label="1688图" align="center" width="80">
+              <template slot-scope="scope">
+                  <img v-if="scope.row.image1688" :src="scope.row.image1688" alt="" style="width: 40px; height: 40px;cursor: pointer;" />
+              </template>
+          </el-table-column> -->
+
+          <el-table-column label="1688图" align="center" width="80">
+              <template slot-scope="scope">
+                <span v-if="scope.row.isMulti">--</span>
+                <div v-else>
+                  <el-popover
+                      placement="right"
+                      trigger="hover"
+                      popper-class="image-popover"
+                      :offset="5"
+                  >
+                      <div class="popover-image-container">
+                          <img
+                              v-if="scope.row.image1688"
+                              :src="scope.row.image1688"
+                              alt="放大预览"
+                              referrerpolicy="no-referrer"
+                              style="width: 130px; height: 130px; border-radius: 4px;"
+                          />
+                      </div>
+                      <div slot="reference">
+                          <el-image
+                              v-if="scope.row.image1688"
+                              :src="scope.row.image1688"
+                              :preview-src-list="[scope.row.image1688]"
+                              referrer-policy="no-referrer"
+                              fit="cover"
+                              alt=""
+                              style="width: 40px; height: 40px; cursor: pointer;"
+                          />
+                      </div>
+                  </el-popover>
+                  <div v-if="scope.row.isOnePsale" class="divisonepsals">一件代发</div>
+                </div>
+                  
+              </template>
+          </el-table-column>
+
+          <el-table-column prop="productInfo1688" label="1688商品信息" align="center" width="160">
+              <template slot-scope="scope">
+                  <span v-if="scope.row.isMulti">已配置多属性</span>
+                  <div v-else>
+                    <el-tooltip :content="scope.row.productInfo1688" placement="top">
+                      <div class="truncate-text">{{ scope.row.productInfo1688 }}</div>
+                    </el-tooltip>
+                  </div>
+                  
+                  <!-- <el-button style="display: block; float: right;" type="text" size="mini" @click="matchHandle(scope.row)">配对</el-button> -->
+              </template>
+          </el-table-column>
+          <el-table-column prop="bindProductAttribute1688" label="1688属性" align="center" width="200" show-overflow-tooltip>
+              <template slot-scope="scope">
+                <span v-if="scope.row.isMulti">已配置多属性</span>
+                <div v-else>
+                  <el-tooltip
+                    :content="getSelectedAttrLabel(scope.row)"
+                    placement="top"
+                    :disabled="!scope.row.bindProductAttribute1688 || !getSelectedAttrLabel(scope.row)"
+                    >
+                    <el-select
+                        v-model="scope.row.bindProductAttribute1688"
+                        :disabled="!scope.row.is1688Url"
+                        clearable
+                        size="mini"
+                        placeholder="请选择属性"
+                        style="width: 100%;"
+                        @change="handleAttrChangeZ(scope.row)"
+                        @click.native="handleAttrCellClickZ(scope.row)"
+                        >
+                        <el-option
+                            v-for="attr in scope.row.productAttribute1688"
+                            :key="attr.skuId1688"
+                            :label="attr.name"
+                            :value="attr.skuId1688"
+                        ></el-option>
+                    </el-select>
+                  </el-tooltip>
+                </div>
+            
+
+
+                  <!-- 多属性按钮 -->
+                  <!-- <el-button
+                      type="text"
+                      size="mini"
+                      @click="showMulAttrDialogZ(scope.row)"
+                      style="display:inline;float: right;"
+                      >
+                      多属性
+                  </el-button> -->
+              </template>
+          </el-table-column>
+          <el-table-column prop="buyQtyLeast" label="起批量" align="center" width="70">
+              <template slot-scope="scope">
+                  <span v-if="scope.row.isMulti">--</span>
+                  <span v-else>{{ scope.row.buyQtyLeast }}</span>
+              </template>
+          </el-table-column>
+          <el-table-column prop="isCommissionRefunded" label="是否返佣商品" align="center" width="100">
+              <template slot-scope="scope">
+                  <span v-if="scope.row.isMulti">--</span>
+                  <span v-else>{{ scope.row.isCommissionRefunded ? '是' : '否' }}</span>
+              </template>
+          </el-table-column>
+          <el-table-column
+              label="操作"
+              align="center"
+            >
+              <template slot-scope="scope">
+                <div style="display: flex; justify-content: center;gap: 2px;">
+                  <el-button   type="warning" round plain size="mini" style="width: 100px;" v-hasPermi="['purchase:promap:defaultSet']" @click="defaultHandle(scope.row)" >
+                    {{scope.row.isDefault ? '已默认' : '默认'}}
+                  </el-button>
+                  <el-button v-show="scope.row.isMulti" type="primary" round plain size="mini" style="width: 100px;" v-hasPermi="['purchase:promap:moreMulAttr']"  @click="handleViewMulAttr(scope.row)">多属性</el-button>
+                  <el-button v-show="scope.row.is1688Url && !scope.row.isMulti"  type="primary" round plain size="mini" style="width: 100px;" v-hasPermi="['purchase:promap:match']" @click="matchHandleZ(scope.row)">配对</el-button>
+                  <el-button type="danger" round plain size="mini" style="width: 100px;" v-hasPermi="['purchase:promap:moreSourceDelete']"  @click="deleteHandle(scope.row)">删除</el-button>
+                  
+                </div>
+
+              </template>
+            </el-table-column>
+      </el-table>
+      <div slot="footer">
+        <el-button type="default" size="mini" class="cencelbox-btn" @click="handleClose">关闭</el-button>
+      </div>
+      </el-dialog>
+      <!-- 配对 -->
+      <Match1688Dialog
+        :show.sync="match1688DialogData.show"
+        @refresh-list="handleMatchRefresh"
+        @refreshBy1688="handleMatchRefreshBy1688"
+        :proId="match1688DialogData.productId"
+        :url1688="match1688DialogData.url1688"
+        :productSku="match1688DialogData.productSku"
+        :preloadData="match1688DialogData.preloadData"
+      >
+      </Match1688Dialog>
+
+      <!-- 多属性配置弹窗 -->
+      <MulAttributeConfig
+        :show.sync="mulAttrDialogData.show"
+        :productId="mulAttrDialogData.productId"
+        :productSku="mulAttrDialogData.productSku"
+        :relId="mulAttrDialogData.relId"
+        @refresh="handleMatchRefresh"
+      />
   </div>
 
 </template>
@@ -212,10 +223,13 @@ import {
 
 //  组件
 import Match1688Dialog  from "../components/match1688Dialog.vue";
+import MulAttributeConfig from "./mulAttributeConfig.vue";
+
 export default {
   name: "moreSourceDialog",
   components: {
     Match1688Dialog,
+    MulAttributeConfig
   },
   props: {
     show: {
@@ -262,12 +276,16 @@ export default {
         rowData: null
       },
       vertifyZLoading: false,
+      mulAttrDialogData: {
+        show: false,
+        productId: "",
+        productSku: ""
+      }, // 多属性弹窗
     };
   },
   watch: {
     show(val) {
       if (val) {
-        // console.log(this.proId,'获取id');
         this.getTableData();
       }
     }
@@ -513,9 +531,19 @@ export default {
 
     },
 
-    // 多属性
+    // 多属性总按钮
     handleMulAttr(){
+      this.mulAttrDialogData.productId = this.proId;
+      this.mulAttrDialogData.productSku = this.productSku;
+      this.mulAttrDialogData.show = true;
+    },
 
+    // 查看编辑
+    handleViewMulAttr(row) {
+      this.mulAttrDialogData.productId = this.proId;
+      this.mulAttrDialogData.productSku = this.productSku;
+      this.mulAttrDialogData.relId = row.relId;
+      this.mulAttrDialogData.show = true;
     },
 
   }

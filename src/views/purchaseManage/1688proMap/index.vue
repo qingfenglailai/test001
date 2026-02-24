@@ -608,6 +608,7 @@
     <moreSourceDialog
       :show.sync="moreSourceDialogData.show"
       :proId="moreSourceDialogData.productId"
+      :relId="moreSourceDialogData.relId"
       @refresh-list="getList"
     >
     </moreSourceDialog>
@@ -636,6 +637,7 @@
       :show.sync="mulAttrDialogData.show"
       :productId="mulAttrDialogData.productId"
       :productSku="mulAttrDialogData.productSku"
+      :relId="mulAttrDialogData.relId"
       @refresh="getList"
     />
   </div>
@@ -746,7 +748,8 @@ export default {
       },
       moreSourceDialogData: {
         show: false,
-        productId: ""
+        productId: "",
+        relId: "",
       },
       match1688DialogData: {
         show: false,
@@ -772,7 +775,8 @@ export default {
       mulAttrDialogData: {
         show: false,
         productId: "",
-        productSku: ""
+        productSku: "",
+        relId: "",
       }, // 多属性弹窗
     };
   },
@@ -977,6 +981,7 @@ export default {
     moreSourceHandle(data) {
       this.moreSourceDialogData.show = true;
       this.moreSourceDialogData.productId = data.id;
+      this.moreSourceDialogData.relId = '';
     },
     // 查看商品
     to1688Detail(url) {
@@ -1096,6 +1101,7 @@ export default {
     handleMultiAttr(row) {
       this.mulAttrDialogData.productId = row.id;
       this.mulAttrDialogData.productSku = row.productSku || "";
+      this.mulAttrDialogData.relId = row.relId || "";
       this.mulAttrDialogData.show = true;
     }
   }
