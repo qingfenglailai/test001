@@ -2896,7 +2896,7 @@ export default {
           const obj = {
             countryCode: item,
             shippingChannel: "",
-            shippingTimeliness: "3-12 workdays",
+            shippingTimeliness: "6-12 workdays",
             batches: []
           };
           // 插入对应数量
@@ -2910,7 +2910,7 @@ export default {
                 totalFee: 0,
                 countryCode: item,
                 shippingChannel: "",
-                shippingTimeliness: "3-12 workdays",
+                shippingTimeliness: "6-12 workdays",
                 shippingFeeProfitRate: this.formData.shippingFeeProfitRate || 0
               }
             )
@@ -2945,7 +2945,7 @@ export default {
         const obj = {
           countryCode: item,
           shippingChannel: "",
-          shippingTimeliness: "3-12 workdays",
+          shippingTimeliness: "6-12 workdays",
           batches: []
         };
         // 插入对应数量
@@ -2959,7 +2959,7 @@ export default {
               totalFee: 0,
               countryCode: item,
               shippingChannel: "",
-              shippingTimeliness: "3-12 workdays",
+              shippingTimeliness: "6-12 workdays",
               shippingFeeProfitRate: this.formData.shippingFeeProfitRate || 0
             }
           )
@@ -2999,7 +2999,7 @@ export default {
               batches: [],
               countryCode: os,
               shippingChannel: "",
-              shippingTimeliness: "3-12 workdays",
+              shippingTimeliness: "6-12 workdays",
             };
             for (let j = 0; j < this.formData.quantitys.length; j++) {
               const parantItems = row.batches.find(e=> {
@@ -3015,7 +3015,7 @@ export default {
                   totalFee: 0,
                   countryCode: os,
                   shippingChannel: "",
-                  shippingTimeliness: "3-12 workdays",
+                  shippingTimeliness: "6-12 workdays",
                   shippingFeeProfitRate: initoBksProfitRate || this.formData.shippingFeeProfitRate
                 }
               )
@@ -3654,7 +3654,7 @@ export default {
             if(res.data.countryShippingFees){
               res.data.countryShippingFees.forEach(ite=>{
                 if(!ite.shippingTimeliness){
-                  ite.shippingTimeliness = '3-12 workdays';
+                  ite.shippingTimeliness = '6-12 workdays';
                 }
                 if(ite.quotationShippingFeeDTOList.length === 0){
                   let objs = {
@@ -3666,7 +3666,7 @@ export default {
                     totalFee: 0,
                     countryCode: ite.countryCode,
                     shippingChannel: ite.shippingChannel,
-                    shippingTimeliness: "3-12 workdays",
+                    shippingTimeliness: "6-12 workdays",
                     shippingFeeProfitRate: res.data.shippingFeeProfitRate || 0,
                   }
                   ite.quotationShippingFeeDTOList.push(objs);
@@ -3897,7 +3897,7 @@ export default {
             if(res.data.countryShippingFees){
               res.data.countryShippingFees.forEach(ite=>{
                 if(!ite.shippingTimeliness){
-                  ite.shippingTimeliness = '3-12 workdays';
+                  ite.shippingTimeliness = '6-12 workdays';
                 }
                 if(ite.quotationShippingFeeDTOList.length === 0){
                   let objs = {
@@ -3909,7 +3909,7 @@ export default {
                     totalFee: 0,
                     countryCode: ite.countryCode,
                     shippingChannel: ite.shippingChannel,
-                    shippingTimeliness: "3-12 workdays",
+                    shippingTimeliness: "6-12 workdays",
                     shippingFeeProfitRate: res.data.shippingFeeProfitRate || 0,
                   }
                   ite.quotationShippingFeeDTOList.push(objs);
@@ -3944,7 +3944,7 @@ export default {
      * **/
     handleTbRowShippingTimeliness(info, row, key){
       if(!info){
-        row[key] = '3-12';
+        row[key] = '6-12';
       }
       if(info){
         row[key] = info;
