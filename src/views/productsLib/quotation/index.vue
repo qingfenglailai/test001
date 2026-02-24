@@ -2281,6 +2281,7 @@ export default {
               .then(function () {
                 cancalChangeApi(cancelPriceParams).then(res=>{
                   that.$message.success('取消改价成功');
+                  that.getList();
                 });
               }).catch(() => {});
           };
