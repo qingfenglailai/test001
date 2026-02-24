@@ -2064,9 +2064,12 @@ export default {
                 });
 
                 // this.exportToPDF(res.data);
+              }).catch(err=>{
+                this.bgLoading2 = false;
               });
             })
             .catch(() => {
+              this.bgLoading2 = false;
               this.$message({
                 type: "info",
                 message: "已取消操作"

@@ -1405,7 +1405,7 @@ export default {
            const obj = {
              countryCode: item,
              shippingChannel: "",
-             shippingTimeliness: "3-12 workdays",
+             shippingTimeliness: "6-12 workdays",
              batches: []
            };
            // 插入对应数量
@@ -1419,7 +1419,7 @@ export default {
                  totalFee: 0,
                  countryCode: item,
                  shippingChannel: "",
-                 shippingTimeliness: "3-12 workdays"
+                 shippingTimeliness: "6-12 workdays"
                }
              )
            }
@@ -1443,7 +1443,7 @@ export default {
               batches: [],
               countryCode: os,
               shippingChannel: "",
-              shippingTimeliness: "3-12 workdays",
+              shippingTimeliness: "6-12 workdays",
             };
             for (let j = 0; j < this.formData.quantitys.length; j++) {
               const parantItems = row.batches.find(e=> {
@@ -1459,7 +1459,7 @@ export default {
                   totalFee: 0,
                   countryCode: os,
                   shippingChannel: "",
-                  shippingTimeliness: "3-12 workdays"
+                  shippingTimeliness: "6-12 workdays"
                 }
               )
             }
