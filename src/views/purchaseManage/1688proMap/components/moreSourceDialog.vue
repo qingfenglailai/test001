@@ -279,7 +279,8 @@ export default {
       mulAttrDialogData: {
         show: false,
         productId: "",
-        productSku: ""
+        productSku: "",
+        relId: "",
       }, // 多属性弹窗
     };
   },

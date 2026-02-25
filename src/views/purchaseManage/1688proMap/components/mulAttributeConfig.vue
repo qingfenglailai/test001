@@ -196,7 +196,8 @@ export default {
       addLinkLoading: false,
       newLink: "",
       linkGroups: [],
-      attrOptionsMap: {}
+      attrOptionsMap: {},
+      currentRelId: null, // 保存添加链接后返回的 relId
     };
   },
   computed: {
@@ -219,15 +220,15 @@ export default {
   methods: {
     // 加载数据
     loadData() {
-      if (!this.relId) {
-        // this.linkGroups = [];
-        // this.loading = false;
+      const relId = this.currentRelId || this.relId;
+      if (!relId) {
         return;
-      };
+      }
+
       this.loading = true;
       const params = { 
         productId: this.productId,
-        relId: this.relId || "",
+        relId: relId,
       };
       
       selectMultiDetailApi(params)
@@ -434,13 +435,13 @@ export default {
         productId: this.productId,
         productSku: this.productSku,
         url1688: this.newLink,
-        relId: this.relId
+        relId: this.currentRelId || this.relId || ""
       };
       
       addMultiRelApi(params)
         .then(res => {
           this.$message.success("添加成功");
-          this.relId = res.data || "";
+          this.currentRelId = res.data || "";
           this.newLink = "";
           this.loadData();
           this.$emit("refresh"); 
@@ -478,7 +479,7 @@ export default {
         url1688: group.url1688,
         skuId1688: row.skuId1688,
         quantity: row.quantity || 1,
-        relId: this.relId || ""
+        relId: this.currentRelId || this.relId || ""
       };
       
       addSubMultiRelApi(params)
@@ -522,7 +523,7 @@ export default {
         url1688: group.url1688,
         skuId1688: item.skuId1688,
         quantity: item.quantity,
-        relId: this.relId || ""
+        relId: this.currentRelId || this.relId || ""
       };
       
       addSubMultiRelApi(params)
@@ -564,7 +565,7 @@ export default {
               productId: this.productId,
               productSku: this.productSku,
               url1688: group.url1688,
-              relId: this.relId || ""
+              relId: this.currentRelId || this.relId || ""
             };
             
             removeMultiRelApi(params)
@@ -592,7 +593,7 @@ export default {
           productSku: this.productSku,
           multiId: item.multiId,
           url1688: group.url1688,
-          relId: this.relId || ""
+          relId: this.currentRelId || this.relId || ""
         };
         
         removeMultiRelApi(params)
@@ -616,6 +617,7 @@ export default {
       this.newLink = "";
       this.linkGroups = [];
       this.attrOptionsMap = {};
+      this.currentRelId = null; 
 
       this.$emit("update:show", false);
       // this.$emit("refresh");
