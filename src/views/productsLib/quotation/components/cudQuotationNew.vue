@@ -1268,7 +1268,7 @@ import {
   getStepCostApi
 } from "@/api/productLib/quotation";
 import { listMerchantApi, listShippingMethodApi } from "@/api/pub/pubApi";
-import {listAllDefaultChannel} from "@/api/business/shippingMethod"
+import {listAllDefaultChannel, getShippingTimeliness} from "@/api/business/shippingMethod"
 import {
   getDetailInfoById,
   analysisUrl,
@@ -2590,9 +2590,13 @@ export default {
       return { padding: "0", background: '#E1F1FF',color: '#2998FF' };
     },
     // 发货方式切换
-    handleShippCel(val, row){
+    async handleShippCel(val, row){
       // 从运费模板中获取模板运费 还有tplID 计算数量下的运费/总费用
       if(this.costListByCountryWeight && val){
+        // const shipTimes = await getShippingTimeliness({smCode: val});
+        // if(shipTimes.data && shipTimes.code === 200){
+        //   row.shippingTimeliness = shipTimes.data;
+        // }
         const costItemList = this.costListByCountryWeight[row.countryCode] || [];
         let tplId = '';
         let isExit = false; // 如果勾选模板是不可达的运费默认 0 直接
@@ -2892,7 +2896,7 @@ export default {
           const obj = {
             countryCode: item,
             shippingChannel: "",
-            shippingTimeliness: "3-12 workdays",
+            shippingTimeliness: "6-12 workdays",
             batches: []
           };
           // 插入对应数量
@@ -2906,7 +2910,7 @@ export default {
                 totalFee: 0,
                 countryCode: item,
                 shippingChannel: "",
-                shippingTimeliness: "3-12 workdays",
+                shippingTimeliness: "6-12 workdays",
                 shippingFeeProfitRate: this.formData.shippingFeeProfitRate || 0
               }
             )
@@ -2941,7 +2945,7 @@ export default {
         const obj = {
           countryCode: item,
           shippingChannel: "",
-          shippingTimeliness: "3-12 workdays",
+          shippingTimeliness: "6-12 workdays",
           batches: []
         };
         // 插入对应数量
@@ -2955,7 +2959,7 @@ export default {
               totalFee: 0,
               countryCode: item,
               shippingChannel: "",
-              shippingTimeliness: "3-12 workdays",
+              shippingTimeliness: "6-12 workdays",
               shippingFeeProfitRate: this.formData.shippingFeeProfitRate || 0
             }
           )
@@ -2995,7 +2999,7 @@ export default {
               batches: [],
               countryCode: os,
               shippingChannel: "",
-              shippingTimeliness: "3-12 workdays",
+              shippingTimeliness: "6-12 workdays",
             };
             for (let j = 0; j < this.formData.quantitys.length; j++) {
               const parantItems = row.batches.find(e=> {
@@ -3011,7 +3015,7 @@ export default {
                   totalFee: 0,
                   countryCode: os,
                   shippingChannel: "",
-                  shippingTimeliness: "3-12 workdays",
+                  shippingTimeliness: "6-12 workdays",
                   shippingFeeProfitRate: initoBksProfitRate || this.formData.shippingFeeProfitRate
                 }
               )
@@ -3596,15 +3600,23 @@ export default {
         this.$set(this.formData, 'isCombos', true); // 是组合品
         console.log('✌️组合品标注', this.formData.isCombos);
       }
-       // 国家已勾选时候 不查询
-       if(this.formData.countryCode && this.formData.countryCode.length > 0)return;
+
       const strList = info.split('+');
       // 对strList 循环 获取每个值 筛除空字符, 每个值再去除所有前后以及中间的空格,再判断,每一项需要包含*, 其中一项不满足,则是失败提示 组合品格式有误
       const styleCodeList = strList.filter(item => item).map(item => item.replace(/\s+/g, ''));
       if (styleCodeList.some(item => !item.includes('*'))) {
-        this.$message.warning('组合品格式有误');
-        return;
+        this.$message.warning('组合品格式有误,数量自动改为"1"');
+        styleCodeList.forEach((rt, rdx)=> {
+          if(rt.indexOf('*') === -1){
+            styleCodeList[rdx] =  rt + '*1'
+          }
+        })
+        let sre2 = styleCodeList.join('+');
+        this.formData.styleCode = sre2;
       }
+      // 国家已勾选时候 不查询
+      if(this.formData.countryCode && this.formData.countryCode.length > 0)return;
+
       let params = {
         cusCode: this.formData.cusCode,
         styleCusCode: this.formData.styleCusCode,
@@ -3642,7 +3654,7 @@ export default {
             if(res.data.countryShippingFees){
               res.data.countryShippingFees.forEach(ite=>{
                 if(!ite.shippingTimeliness){
-                  ite.shippingTimeliness = '3-12 workdays';
+                  ite.shippingTimeliness = '6-12 workdays';
                 }
                 if(ite.quotationShippingFeeDTOList.length === 0){
                   let objs = {
@@ -3654,7 +3666,7 @@ export default {
                     totalFee: 0,
                     countryCode: ite.countryCode,
                     shippingChannel: ite.shippingChannel,
-                    shippingTimeliness: "3-12 workdays",
+                    shippingTimeliness: "6-12 workdays",
                     shippingFeeProfitRate: res.data.shippingFeeProfitRate || 0,
                   }
                   ite.quotationShippingFeeDTOList.push(objs);
@@ -3885,7 +3897,7 @@ export default {
             if(res.data.countryShippingFees){
               res.data.countryShippingFees.forEach(ite=>{
                 if(!ite.shippingTimeliness){
-                  ite.shippingTimeliness = '3-12 workdays';
+                  ite.shippingTimeliness = '6-12 workdays';
                 }
                 if(ite.quotationShippingFeeDTOList.length === 0){
                   let objs = {
@@ -3897,7 +3909,7 @@ export default {
                     totalFee: 0,
                     countryCode: ite.countryCode,
                     shippingChannel: ite.shippingChannel,
-                    shippingTimeliness: "3-12 workdays",
+                    shippingTimeliness: "6-12 workdays",
                     shippingFeeProfitRate: res.data.shippingFeeProfitRate || 0,
                   }
                   ite.quotationShippingFeeDTOList.push(objs);
@@ -3932,7 +3944,7 @@ export default {
      * **/
     handleTbRowShippingTimeliness(info, row, key){
       if(!info){
-        row[key] = '3-12';
+        row[key] = '6-12';
       }
       if(info){
         row[key] = info;
