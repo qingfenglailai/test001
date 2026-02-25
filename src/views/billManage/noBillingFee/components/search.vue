@@ -83,10 +83,10 @@
       </el-form-item>
       <!-- 费用号 -->
       <el-form-item label="费用号" v-if="isSeniorFlg">
-        <el-input 
+        <el-input
         size="small"
         placeholder="回车Enter批量搜索"
-        v-model.trim="searchParams.codes" 
+        v-model.trim="searchParams.codes"
         clearable
         @keyup.enter.native="mulHandleQuery(searchParams.codes)"
         style="width: 170px;"

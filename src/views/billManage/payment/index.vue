@@ -337,7 +337,10 @@
     <el-table-column prop="rechargeAmount" label="充值金额" align="center" width="120">
       <template slot-scope="scope">
         <div style="display: flex; justify-content: center;align-items: center;">
-          <span v-show="scope.row.rechargeAmount"> $ </span>
+          <!-- <span v-show="scope.row.rechargeAmount"> $ </span> -->
+          <span v-show="scope.row.rechargeAmount">
+            {{ getCurrencySymbol(scope.row.currency) }}
+          </span>
           <editableCell
             v-if="scope.row.financeConfirmationStatus === 0"
             :inputValue="scope.row.rechargeAmount"
@@ -347,7 +350,6 @@
           ></editableCell>
           <span v-else>{{ scope.row.rechargeAmount ? scope.row.rechargeAmount : '--' }}</span>
         </div>
-       
       </template>
     </el-table-column>
 
@@ -645,6 +647,7 @@ import editableCell from "@/components/PageComponents/editableCell.vue";
 // 工具
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
+import { currencySymbolObj } from "@/components/FrontTools/excelFiles/js/index.js"; 
 
 
 export default {
@@ -767,6 +770,7 @@ export default {
         show: false,
         editData: null
       },
+      currencySymbols: currencySymbolObj(),  
     };
   },
   computed: {
@@ -1154,19 +1158,29 @@ export default {
     downloadAsZip(urls) {
       const loading = this.$loading({ lock: true, text: '正在打包下载...' });
       const zip = new JSZip();
-      const folder = zip.folder('发票文件');
+      // const folder = zip.folder('发票文件');
       
+      // const tasks = urls.map(url => 
+      //   fetch(url)
+      //     .then(res => res.blob())
+      //     .then(blob => folder.file(this.getFileName(url), blob))
+      //     .catch(err => console.error('下载失败:', url, err))
+      // );
+
       const tasks = urls.map(url => 
         fetch(url)
           .then(res => res.blob())
-          .then(blob => folder.file(this.getFileName(url), blob))
+          .then(blob => {
+            const fileName = this.getFileName(url);
+            zip.file(fileName, blob);
+          })
           .catch(err => console.error('下载失败:', url, err))
       );
 
       Promise.all(tasks)
         .then(() => zip.generateAsync({ type: 'blob' }))
         .then(content => {
-          saveAs(content, `发票_${Date.now()}.zip`);
+          saveAs(content, `发票文件.zip`);
           loading.close();
           this.$message.success('下载成功');
         })
@@ -1178,8 +1192,10 @@ export default {
     // 提取文件名
     getFileName(url) {
       try {
-        const name = url.split('/').pop();
-        return decodeURIComponent(name);
+        let name = url.split('/').pop();
+        name = decodeURIComponent(name);
+        name = name.replace(/^\d+_/, '');
+        return name;
       } catch {
         return `文件_${Date.now()}`;
       }
@@ -1278,6 +1294,11 @@ export default {
           this.addPaymentDialogData.show = false;
         }
       });
+    },
+    // 根绝币种获取币种符号
+    getCurrencySymbol(currency) {
+      if (!currency) return '$';  // 默认返回美元符号
+      return this.currencySymbols[currency] || currency;  // 找不到就返回原币种代码
     },
   }
 };

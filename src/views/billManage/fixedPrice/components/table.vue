@@ -1293,7 +1293,10 @@ export default {
                   item.quantity = item.productInfo.split('*').pop().trim() || '';
                 }
               }
-
+              if(item.pic){
+                // 通过正则替换英文逗号改为分号
+                item.pic = item.pic.replace(/,/g, ';');
+              }
               obj.number = item.productInfo || ''; // sku信息
               obj.product_name = item.product_name || item.productInfo; // 图片
               obj.product_picture = item.pic || ''; // 图片

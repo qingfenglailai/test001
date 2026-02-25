@@ -429,6 +429,11 @@ export default {
         current: page,
         size
       };
+
+      // 处理客户cusIds 出现undiffined
+      if (data.cusIds && Array.isArray(data.cusIds)) {
+        data.cusIds = data.cusIds.filter(item => item);
+      }
       if (this.costStatus !== "-1") {
         data.costStatus = this.costStatus;
       }else {

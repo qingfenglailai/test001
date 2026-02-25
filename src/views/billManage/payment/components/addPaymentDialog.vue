@@ -227,16 +227,58 @@
             :limit="10"
             :on-exceed="handleVoucherExceed"
             accept="image/*"
-            list-type="picture-card"
+            list-type="picture"
+            drag
+            multiple
           >
-            <i class="el-icon-plus" ></i>
-            <!-- <i class="el-icon-upload" ></i>
-            <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div> -->
+            <i class="el-icon-upload" ></i>
+            <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
           </el-upload>
           <div class="el-upload__tip" style="margin-top: 5px; color: #909399; font-size: 12px;">
             您最多可以上传 10 张图，格式为 JPG、JPEG、PNG、HELF
           </div>
         </el-form-item>
+
+
+
+        <!-- 付款凭证 -->
+<!-- <el-form-item label="付款凭证">
+  <div class="upload-container"> -->
+    <!-- 拖拽上传区域 -->
+    <!-- <el-upload
+      ref="voucherUpload"
+      action="#"
+      :auto-upload="false"
+      drag
+      multiple
+      :on-change="handleVoucherChange"
+      :before-upload="beforeVoucherUpload"
+      :show-file-list="false"
+      :limit="10"
+      :on-exceed="handleVoucherExceed"
+      accept="image/*"
+    >
+      <i class="el-icon-upload"></i>
+      <div class="el-upload__text">将图片拖到此处，或<em>点击上传</em></div>
+    </el-upload> -->
+    
+    <!-- 已上传文件列表（缩略图展示） -->
+    <!-- <div v-if="voucherFileList.length > 0" style="margin-top: 10px;">
+      <el-upload
+        action="#"
+        :auto-upload="false"
+        :file-list="voucherFileList"
+        :on-remove="handleVoucherRemove"
+        list-type="picture-card"
+        :disabled="true"
+      >
+      </el-upload>
+    </div>
+  </div>
+  <div class="el-upload__tip" style="margin-top: 5px; color: #909399; font-size: 12px;">
+    支持批量选择和拖拽，您最多可以上传 10 张图，格式为 JPG、JPEG、PNG、HELF
+  </div>
+</el-form-item> -->
 
         <!-- 发票 -->
         <el-form-item label="发票">
@@ -806,4 +848,14 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
     text-align: right;
     padding: 10px 20px 0;
   }
+
+  // 优化付款凭证样式
+  // ::v-deep .el-upload-list {
+  //   display: flex;
+  //   gap: 10px;
+  //   flex-wrap: wrap;
+  // }
+  // ::v-deep .el-upload-list--picture .el-upload-list__item{
+  //   width: 48%;
+  // }
   </style>
