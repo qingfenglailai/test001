@@ -160,7 +160,7 @@
       <!-- 发货日期 -->
       <el-table-column
         prop="billDate"
-        label="发货日期"
+        label="账单日期"
         width="120"
         align="center"
       />
@@ -701,11 +701,11 @@ export default {
             this.$message.success('删除成功')
             this.loadTableData()
           } else {
-            this.$message.error(data.msg || '删除失败')
+            // this.$message.error(data.msg || '删除失败')
           }
         } catch (error) {
           console.error('删除失败:', error)
-          this.$message.error('删除失败')
+          // this.$message.error('删除失败')
         }
       }).catch(() => {})
     },

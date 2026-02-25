@@ -4437,11 +4437,13 @@ export default {
                   }
 
                   .pdf-content .data-table td .detail-text {
-                    font-size: 6px !important;
+                    font-size: 8px !important;
                     color: #495057 !important;
                     font-weight: 600 !important;
                     text-align: center !important;
-                    line-height: 1.0 !important;
+                    line-height: 1.5 !important;
+                    word-break: keep-all !important;;
+                    overflow-wrap: normal !important;;
                   }
 
                   .pdf-content .data-table tbody tr:nth-child(odd) td {
@@ -5587,11 +5589,13 @@ export default {
         }
 
         .detail-text {
-          font-size: 6px; // 进一步减小字体
+          font-size: 8px; // 进一步减小字体
           color: #495057;
           font-weight: 600;
           text-align: center;
-          line-height: 1.0; // 进一步减少行高
+          line-height: 1.5; // 进一步减少行高
+          word-break: keep-all !important;
+          overflow-wrap: normal !important;
         }
       }
 
@@ -6398,11 +6402,13 @@ export default {
         }
 
         .detail-text {
-          font-size: 6px;
+          font-size: 8px;
           color: #495057;
           font-weight: 600;
           text-align: center;
-          line-height: 1.0;
+          line-height: 1.5;
+          word-break: keep-all !important;
+          overflow-wrap: normal !important;
         }
       }
 
