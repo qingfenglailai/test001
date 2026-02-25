@@ -94,7 +94,10 @@
           placeholder="请选择"
           clearable
           size="small"
-
+          filterable
+          multiple
+          collapse-tags
+          reserve-keyword
         >
           <el-option
             v-for="item in shippingChangeOptions"
@@ -188,6 +191,10 @@
           size="small"
           placeholder="请选择"
           clearable
+          filterable
+          multiple
+          collapse-tags
+          reserve-keyword
 
         >
           <el-option
