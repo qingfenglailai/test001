@@ -53,29 +53,6 @@
           style="margin-top: 10px"
         >
           <!-- 多属性列 -->
-          <!-- <el-table-column label="多属性" align="center" width="300">
-            <template slot-scope="scope">
-              <el-select
-                v-model="scope.row.skuId1688"
-                placeholder="请选择属性"
-                size="small"
-                style="width: 100%"
-                clearable
-                @change="handleAttrChange(group, scope.row, scope.$index)"
-                @focus="handleAttrSelectFocus(group)"
-              >
-                <el-option
-                  v-for="attr in getAttrsOptions(group, scope.row)"
-                  :key="attr.key"
-                  :label="attr.value"
-                  :value="attr.key"
-                />
-              </el-select>
-            </template>
-          </el-table-column> -->
-
-
-          <!-- 多属性列 -->
           <el-table-column label="多属性" align="center" width="300">
             <template slot-scope="scope">
               <el-select
@@ -198,6 +175,8 @@ export default {
       linkGroups: [],
       attrOptionsMap: {},
       currentRelId: null, // 保存添加链接后返回的 relId
+      attrOptionsLoading: {}, // 用于记录每个链接的下拉属性选项加载状态
+      attrOptionsLoadingSet: new Set(), // 用于记录正在加载属性的链接
     };
   },
   computed: {
@@ -264,162 +243,159 @@ export default {
           this.loading = false;
         });
     },
+
+    // -----------原本的
     
-    // 加载某个链接的可选属性
+    async loadAttributes(url1688) {
+      this.$set(this.attrOptionsLoading, url1688, true);
+      this.attrOptionsLoadingSet.add(url1688);
+      try {
+        const res = await selectAttributeByUrl1688Api({ url1688 });
+        const loadedAttrs = res.data || [];
+        this.$set(this.attrOptionsMap, url1688, loadedAttrs);
+        
+        // 如果你希望保留过期的绑定显示，可以注释掉下面的代码
+        const group = this.linkGroups.find(g => g.url1688 === url1688);
+        if (group) {
+          const validAttrIds = new Set(loadedAttrs.map(attr => attr.key));
+          
+          group.displayItems.forEach(item => {
+            // 如果已绑定的属性不在最新的属性列表中，清空绑定
+            if (!item.isNew && item.skuId1688 && !validAttrIds.has(item.skuId1688)) {
+              item.skuId1688 = "";
+              item.skuAttribute = "";
+            };
+
+
+            // // 标记为过期，不直接清空
+            // if (!item.isNew && item.skuId1688 && !validAttrIds.has(item.skuId1688)) {
+            //   this.$set(item, 'isExpired', true);
+            // }
+
+            // // 如果有过期，只弹一次提示
+            // if (group.displayItems.some(item => item.isExpired)) {
+            //   this.$message.warning(`检测到过期属性，请重新选择`);
+            // }
+
+          });
+        }
+      } finally {
+        this.$set(this.attrOptionsLoading, url1688, false);
+        this.attrOptionsLoadingSet.delete(url1688);
+      }
+    },
+
+    getAttrsOptions(group, currentRow) {
+      const allAttrs = this.attrOptionsMap[group.url1688] || [];
+      
+      // 如果还没有加载属性选项（页面刚打开时）
+      if (allAttrs.length === 0) {
+        // 如果当前行有绑定的属性，返回一个临时选项用于显示
+        if (currentRow.skuId1688 && currentRow.skuAttribute) {
+          return [{
+            key: currentRow.skuId1688,
+            value: currentRow.skuAttribute
+          }];
+        }
+        // 如果是新增行，返回空数组
+        return [];
+      }
+      
+      // 已经加载了属性选项，返回真实的选项列表
+      // 过滤掉其他行已选的属性（不包括当前行）
+      const otherSelected = new Set(
+        group.displayItems
+          .filter(item => item !== currentRow && !item.isNew && item.skuId1688)
+          .map(item => item.skuId1688)
+      );
+      
+      // 返回真实的属性列表（如果当前绑定的属性不在这个列表中，自然就不会高亮）
+      return allAttrs.filter(attr => !otherSelected.has(attr.key));
+    },
+
+
+  
+    // -------------原本的
+
+
+    // -------------------------------------------------------------------
+
     // async loadAttributes(url1688) {
     //   try {
     //     const res = await selectAttributeByUrl1688Api({ url1688 });
     //     const loadedAttrs = res.data || [];
     //     this.$set(this.attrOptionsMap, url1688, loadedAttrs);
-        
-    //     // 加载完属性后，清空过期的绑定
+
     //     const group = this.linkGroups.find(g => g.url1688 === url1688);
     //     if (group) {
     //       const validAttrIds = new Set(loadedAttrs.map(attr => attr.key));
-          
+    //       let hasExpired = false;
+
     //       group.displayItems.forEach(item => {
-    //         // 如果已绑定的属性不在最新的属性列表中，清空绑定
     //         if (!item.isNew && item.skuId1688 && !validAttrIds.has(item.skuId1688)) {
-    //           item.skuId1688 = ""; // 清空属性ID
-    //           item.skuAttribute = ""; // 清空属性名称
+    //           this.$set(item, 'isExpired', true); // 标记过期，不清空
+    //           hasExpired = true;
     //         }
     //       });
-    //     }
-    //   } catch (error) {
-    //     console.error("加载属性失败:", error);
-    //   }
-    // },
 
-    // async loadAttributes(url1688) {
-    //   try {
-    //     const res = await selectAttributeByUrl1688Api({ url1688 });
-    //     const loadedAttrs = res.data || [];
-    //     this.$set(this.attrOptionsMap, url1688, loadedAttrs);
-        
-    //     // 加载完属性后，检查该链接下的绑定是否过期
-    //     this.checkExpiredAttributes(url1688, loadedAttrs);
-    //   } catch (error) {
-    //     console.error("加载属性失败:", error);
-    //   }
-    // },
-
-
-      async loadAttributes(url1688) {
-        try {
-          const res = await selectAttributeByUrl1688Api({ url1688 });
-          const loadedAttrs = res.data || [];
-          this.$set(this.attrOptionsMap, url1688, loadedAttrs);
-          
-          // 如果你希望保留过期的绑定显示，可以注释掉下面的代码
-          const group = this.linkGroups.find(g => g.url1688 === url1688);
-          if (group) {
-            const validAttrIds = new Set(loadedAttrs.map(attr => attr.key));
-            
-            group.displayItems.forEach(item => {
-              // 如果已绑定的属性不在最新的属性列表中，清空绑定
-              if (!item.isNew && item.skuId1688 && !validAttrIds.has(item.skuId1688)) {
-                item.skuId1688 = "";
-                item.skuAttribute = "";
-                this.$message.warning(`检测到过期属性，已自动清空`);
-              }
-            });
-          }
-        } catch (error) {
-          console.error("加载属性失败:", error);
-        }
-      },
-
-    // 检查并处理过期的属性绑定
-    // checkExpiredAttributes(url1688, loadedAttrs) {
-    //   const group = this.linkGroups.find(g => g.url1688 === url1688);
-    //   if (!group) return;
-      
-    //   const validAttrIds = new Set(loadedAttrs.map(attr => attr.key));
-    //   let hasExpired = false;
-      
-    //   group.displayItems.forEach(item => {
-    //     // 检查已绑定但不是新增的行
-    //     if (!item.isNew && item.skuId1688 && item.skuAttribute) {
-    //       // 如果该属性 ID 不在最新的属性列表中，标记为过期
-    //       if (!validAttrIds.has(item.skuId1688)) {
-    //         item.isExpired = true; // 标记为过期
-    //         hasExpired = true;
+    //       // 只弹一次提示
+    //       if (hasExpired) {
+    //         this.$message.warning('检测到过期属性，请重新选择');
     //       }
     //     }
-    //   });
-      
-    //   // 如果有过期属性，提示用户
-    //   if (hasExpired) {
-    //     this.$message.warning(`该链接下有属性已过期，请重新选择`);
+    //   } catch (error) {
+    //     console.error("加载属性失败:", error);
     //   }
     // },
-    
 
-    
-    // 获取下拉选项（排除其他行已选的）
     // getAttrsOptions(group, currentRow) {
-    //   const allAttrs = this.attrOptionsMap[group.url1688] || [];
-    //   // 过滤掉其他行已选的属性（不包括当前行）
-    //   const otherSelected = new Set(
-    //     group.displayItems
-    //       .filter(item => item !== currentRow && !item.isNew)
-    //       .map(item => item.skuId1688)
-    //   );
-    //   let options = allAttrs.filter(attr => !otherSelected.has(attr.key));
-    //   // 如果当前行有 skuAttribute 但不在 options 中，则添加进去（确保已选属性能显示名称）
-    //   // if (currentRow.skuAttribute && currentRow.skuId1688) {
-    //   //   const exists = options.some(opt => opt.key === currentRow.skuId1688);
-    //   //   if (!exists) {
-    //   //     options.unshift({
-    //   //       key: currentRow.skuId1688,
-    //   //       value: currentRow.skuAttribute
-    //   //     });
-    //   //   }
-    //   // }
-      
-    //   return options;
-    // },
+    //     const allAttrs = this.attrOptionsMap[group.url1688] || [];
 
-      // getAttrsOptions(group, currentRow) {
-      //   const allAttrs = this.attrOptionsMap[group.url1688] || [];
-        
-      //   // 过滤掉其他行已选的属性（不包括当前行和过期的行）
-      //   const otherSelected = new Set(
-      //     group.displayItems
-      //       .filter(item => item !== currentRow && !item.isNew && !item.isExpired)
-      //       .map(item => item.skuId1688)
-      //   );
-        
-      //   return allAttrs.filter(attr => !otherSelected.has(attr.key));
-      // },
+    //     // 属性还没加载，返回临时选项保证能正常显示绑定值
+    //     if (allAttrs.length === 0) {
+    //       if (currentRow.skuId1688 && currentRow.skuAttribute) {
+    //         return [{ key: currentRow.skuId1688, value: currentRow.skuAttribute }];
+    //       }
+    //       return [];
+    //     }
 
-      getAttrsOptions(group, currentRow) {
-        const allAttrs = this.attrOptionsMap[group.url1688] || [];
-        
-        // 如果还没有加载属性选项（页面刚打开时）
-        if (allAttrs.length === 0) {
-          // 如果当前行有绑定的属性，返回一个临时选项用于显示
-          if (currentRow.skuId1688 && currentRow.skuAttribute) {
-            return [{
-              key: currentRow.skuId1688,
-              value: currentRow.skuAttribute
-            }];
-          }
-          // 如果是新增行，返回空数组
-          return [];
-        }
-        
-        // 已经加载了属性选项，返回真实的选项列表
-        // 过滤掉其他行已选的属性（不包括当前行）
-        const otherSelected = new Set(
-          group.displayItems
-            .filter(item => item !== currentRow && !item.isNew && item.skuId1688)
-            .map(item => item.skuId1688)
-        );
-        
-        // 返回真实的属性列表（如果当前绑定的属性不在这个列表中，自然就不会高亮）
-        return allAttrs.filter(attr => !otherSelected.has(attr.key));
-      },
+    //     // 已加载属性选项
+    //     const otherSelected = new Set(
+    //       group.displayItems
+    //         .filter(item => item !== currentRow && !item.isNew && item.skuId1688)
+    //         .map(item => item.skuId1688)
+    //     );
+
+    //     const options = allAttrs.filter(attr => !otherSelected.has(attr.key));
+
+    //     // 如果当前行绑定的属性不在最新列表里，追加一个过期选项用于显示
+    //     if (currentRow.skuId1688 && currentRow.skuAttribute) {
+    //       const existsInOptions = options.some(opt => opt.key === currentRow.skuId1688);
+    //       if (!existsInOptions) {
+    //         options.unshift({
+    //           key: currentRow.skuId1688,
+    //           value: `${currentRow.skuAttribute}（已过期）`, // 显示名称加上过期标识
+    //           disabled: true  // 禁止再次选中，只用于显示
+    //         });
+    //       }
+    //     }
+
+    //     return options;
+    //   },
+
+    // ------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -485,22 +461,25 @@ export default {
       addSubMultiRelApi(params)
         .then(res => {
           this.$message.success(row.multiId ? "更新成功" : "添加成功");
+          this.$emit("refresh");
+          this.loadData(); 
           
           // 更新属性名称
-          const attr = this.attrOptionsMap[group.url1688].find(a => a.key === row.skuId1688);
-          row.skuAttribute = attr ? attr.value : "";
+          // const attrs = this.attrOptionsMap[group.url1688] || [];
+          // const attr = attrs.find(a => a.key === row.skuId1688);
+          // row.skuAttribute = attr ? attr.value : "";
           
-          // 如果是新增，更新字段
-          if (!row.multiId) {
-            row.multiId = res.data?.multiId || null;
-            row.offerSkuId = res.data?.offerSkuId || null;
-            row.openOfferId = res.data?.openOfferId || "";
-            row.specId = res.data?.specId || "";
-            delete row.isNew;
+          // // 如果是新增，更新字段
+          // if (!row.multiId) {
+          //   row.multiId = res.data?.multiId || null;
+          //   row.offerSkuId = res.data?.offerSkuId || null;
+          //   row.openOfferId = res.data?.openOfferId || "";
+          //   row.specId = res.data?.specId || "";
+          //   delete row.isNew;
             
-            group.attributeItems.push(row);
-            this.$emit("refresh");
-          }
+          //   group.attributeItems.push(row);
+          //   this.$emit("refresh");
+          // }
         })
         .catch((err) => {
           if (!row.multiId) {
@@ -529,19 +508,21 @@ export default {
       addSubMultiRelApi(params)
         .then(res => {
           this.$message.success("数量更新成功");
-          
+          this.loadData();
           // 如果是新增（没有 multiId），更新字段
-          if (!item.multiId) {
-            const attr = this.attrOptionsMap[group.url1688].find(a => a.key === item.skuId1688);
-            item.skuAttribute = attr ? attr.value : "";
-            item.multiId = res.data?.multiId || null;
-            item.offerSkuId = res.data?.offerSkuId || null;
-            item.openOfferId = res.data?.openOfferId || "";
-            item.specId = res.data?.specId || "";
-            delete item.isNew;
+          // if (!item.multiId) {
+          //   // const attr = this.attrOptionsMap[group.url1688].find(a => a.key === item.skuId1688);
+          //   const attrs = this.attrOptionsMap[group.url1688] || [];
+          //   const attr = attrs.find(a => a.key === item.skuId1688);
+          //   item.skuAttribute = attr ? attr.value : "";
+          //   item.multiId = res.data?.multiId || null;
+          //   item.offerSkuId = res.data?.offerSkuId || null;
+          //   item.openOfferId = res.data?.openOfferId || "";
+          //   item.specId = res.data?.specId || "";
+          //   delete item.isNew;
             
-            group.attributeItems.push(item);
-          }
+          //   group.attributeItems.push(item);
+          // }
         })
         .catch(() => {
           // 失败时重新加载
@@ -626,7 +607,7 @@ export default {
     // 处理多属性下拉框聚焦（用户点击下拉框时才加载选项）
     handleAttrSelectFocus(group) {
       // 如果该链接的属性选项还没有加载，则加载
-      if (!this.attrOptionsMap[group.url1688]) {
+      if (!this.attrOptionsMap[group.url1688] && !this.attrOptionsLoadingSet.has(group.url1688)) {
         this.loadAttributes(group.url1688);
       }
     },
