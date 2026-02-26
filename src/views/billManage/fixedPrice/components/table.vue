@@ -1029,7 +1029,7 @@ export default {
         .then(() => {
           this.batchReCalcLoading = true;
           systemFixedPriceBatchReCalc({ids:this.ids, cusIds: cusIds, query: sc}).then(resp => {
-              this.$message.success("确认成功！");
+              this.$message.success("重算成功！");
               this.search(this.searchCondition);
             }).finally(() => {
               this.batchReCalcLoading = false;
