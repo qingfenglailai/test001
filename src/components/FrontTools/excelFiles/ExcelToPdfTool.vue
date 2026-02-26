@@ -1251,7 +1251,6 @@ export default {
   },
   created() {
     // 设置默认时间范围
-    this.getBusinesOptions();
     this.formData.timeData = this.getDefaultTimeRange()
   },
   mounted() {
@@ -1261,8 +1260,8 @@ export default {
   },
   methods: {
     // 获取业务开发人员列表
-    getBusinesOptions() {
-      listUser({
+    async getBusinesOptions() {
+     await listUser({
         pageNum: 1,
         pageSize: 300,
         deptId: 204
@@ -1567,7 +1566,8 @@ export default {
       window.open('https://dropshipchinapro.com/', '_blank')
     },
 
-    handleSaleChange(val){
+    async handleSaleChange(val){
+      await this.getBusinesOptions();
       if(this.salespersonOptions.length > 0){
         this.salespersonOptions.forEach((items)=>{
           if(items.userId === val){

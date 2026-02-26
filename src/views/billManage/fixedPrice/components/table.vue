@@ -1935,6 +1935,9 @@ export default {
         }
       });
 
+      // 记录每列的跳过行数
+      const colSkipRows = {};
+
       // 第二步：生成表格数据，处理合并单元格和垂直居中
       tableData.forEach((row, rowIndex) => {
         const newRow = [];
@@ -1946,57 +1949,88 @@ export default {
         allColumns.forEach((col, colIndex) => {
           if (mergeColumns.includes(col)) {
             // 当前列需要合并
-            if (rowIndex === mergeGroup.startRow) { // 如果是合并组的第一行
-              if (col === 'pic' && row[col] && row[col].includes('data:image/png;base64,')) {
-                // 处理图片
-                newRow.push({
-                  image: row[col],
-                  rowSpan: mergeGroup.span,
-                  width: 50,
-                  height: (() => {
-                    // 确保row.imgLen存在，避免null或undefined错误
-                    const imgLen = row.imgLen || 0;
-                    const rows = Math.max(1, Math.ceil(imgLen / 2)); // 每行2张图片，确保至少为1
-                    if (rows === 1) {
-                      return 30; // 单行默认高度
+            if (col === 'pic') {
+                // 图片列特殊处理，保持原有逻辑，按组合并
+                if (rowIndex === mergeGroup.startRow) {
+                    if (row[col] && row[col].includes('data:image/png;base64,')) {
+                        // 处理图片
+                        newRow.push({
+                        image: row[col],
+                        rowSpan: mergeGroup.span,
+                        width: 50,
+                        height: (() => {
+                            // 确保row.imgLen存在，避免null或undefined错误
+                            const imgLen = row.imgLen || 0;
+                            const rows = Math.max(1, Math.ceil(imgLen / 2)); // 每行2张图片，确保至少为1
+                            if (rows === 1) {
+                            return 30; // 单行默认高度
+                            } else {
+                            return 30 * (1 + (rows - 1) * 0.5); // 多行时增加系数
+                            }
+                        })(),
+                        isHaveImg: true,
+                        marginTop: (() => {
+                            // 确保row.imgLen存在，避免null或undefined错误
+                            const imgLen = row.imgLen || 0;
+                            const rows = Math.max(1, Math.ceil(imgLen / 2));
+                            const imgHeight = rows === 1 ? 30 : 30 * (1 + (rows - 1) * 0.5);
+                            // 使用安全的计算方式
+                            return Math.max(0, (mergeGroup.span * (rowHeights[rowIndex] || 8) - imgHeight) / 2);
+                        })()
+                        });
                     } else {
-                      return 30 * (1 + (rows - 1) * 0.5); // 多行时增加系数
+                        // 无图片但需要占位
+                        newRow.push({
+                            text: '',
+                            rowSpan: mergeGroup.span,
+                            style: 'tableCell'
+                        });
                     }
-                  })(),
-                  isHaveImg: true,
-                  marginTop: (() => {
-                    // 确保row.imgLen存在，避免null或undefined错误
-                    const imgLen = row.imgLen || 0;
-                    const rows = Math.max(1, Math.ceil(imgLen / 2));
-                    const imgHeight = rows === 1 ? 30 : 30 * (1 + (rows - 1) * 0.5);
-                    // 使用安全的计算方式
-                    return Math.max(0, (mergeGroup.span * (rowHeights[rowIndex] || 8) - imgHeight) / 2);
-                  })()
-                });
-              } else {
-                // 处理文本
-                // 计算合并单元格的总高度
-                let totalMergedHeight = 0;
-                for (let i = 0; i < mergeGroup.span; i++) {
-                  totalMergedHeight += rowHeights[rowIndex + i];
+                } else {
+                    newRow.push('');
                 }
-
-                // 计算垂直居中的marginTop
-                const textHeight = 8; // 估计文本高度
-                const marginTopValue = Math.max(3, (totalMergedHeight - textHeight) / 2);
-
-                newRow.push({
-                  text: row[col],
-                  style: 'tableCell',
-                  rowSpan: mergeGroup.span,
-                  isHaveImg: mergeGroup.hasImage ? '1' : '',
-                  marginTop: marginTopValue,
-                  verticalAlignment: 'middle'
-                });
-              }
             } else {
-              // 如果不是合并组的第一行，跳过
-              newRow.push('');
+                // 文本列处理，增加值比对逻辑
+                if (colSkipRows[col] && colSkipRows[col] > 0) {
+                    colSkipRows[col]--;
+                    newRow.push('');
+                } else {
+                    // 计算当前列的合并行数
+                    let currentSpan = 1;
+                    // 仅在当前合并组内查找相同值的行
+                    // 必须满足：1. 同一个合并组(mergnum相同) 2. 值相同
+                    for (let i = rowIndex + 1; i < rowIndex + (mergeGroup.startRow + mergeGroup.span - rowIndex); i++) {
+                        if (i < tableData.length && tableData[i].mergnum === mergeNum && tableData[i][col] === row[col]) {
+                            currentSpan++;
+                        } else {
+                            break;
+                        }
+                    }
+
+                    if (currentSpan > 1) {
+                        colSkipRows[col] = currentSpan - 1;
+                    }
+
+                    // 计算合并单元格的总高度
+                    let totalMergedHeight = 0;
+                    for (let i = 0; i < currentSpan; i++) {
+                        totalMergedHeight += rowHeights[rowIndex + i];
+                    }
+
+                    // 计算垂直居中的marginTop
+                    const textHeight = 8; // 估计文本高度
+                    const marginTopValue = Math.max(3, (totalMergedHeight - textHeight) / 2);
+
+                    newRow.push({
+                        text: row[col],
+                        colTxt: col || '',
+                        style: 'tableCell',
+                        rowSpan: currentSpan,
+                        isHaveImg: mergeGroup.hasImage ? '1' : '',
+                        marginTop: marginTopValue,
+                        verticalAlignment: 'middle'
+                    });
+                }
             }
           } else {
             if (!['pic', 'mergnum', 'imgLen'].includes(col)) {
