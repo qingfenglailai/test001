@@ -309,3 +309,12 @@ export function imageTranslate(params) {
   });
 }
 
+// 失效报价
+
+export function batchExpired(data) {
+  return request({
+    url: "/admin/quotation/batchExpired",
+    method: "post",
+    data
+  });
+}

@@ -274,7 +274,7 @@
           type="primary"
           plain
           size="mini"
-          v-show="queryParams.status!== '4'"
+          v-show="queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:add']"
           @click="handleTableOperate('add', '')"
           >新增报价单</el-button
@@ -284,7 +284,7 @@
           plain
           size="mini"
           @click="handleButtonByType('1')"
-          v-show="queryParams.status!== '4'"
+          v-show="queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:import']"
           >导入更新报价</el-button
         >
@@ -312,7 +312,7 @@
           plain
           size="mini"
           :loading="bgLoading2"
-          v-show="queryParams.status!== '4'"
+          v-show="queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:outpeo']"
           @click="handleButtonByType('3')"
         >导出客户报价</el-button
@@ -321,16 +321,25 @@
           type="primary"
           plain
           size="mini"
-          v-show="queryParams.status!== '4'"
+          v-show="queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:delete']"
           @click="handleButtonByType('4')"
+          >删除报价</el-button
+        >
+        <el-button
+          type="primary"
+          plain
+          size="mini"
+          v-show="queryParams.status!== '9'"
+          v-hasPermi="['quotation:manage:invalid']"
+          @click="handleButtonByType('13')"
           >失效报价</el-button
         >
         <el-button
           type="primary"
           plain
           size="mini"
-          v-show="queryParams.status!== '4'"
+          v-show="queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:tobs']"
           @click="handleButtonByType('5')"
           >提交BS确认</el-button
@@ -339,7 +348,7 @@
           type="primary"
           plain
           size="mini"
-          v-show="queryParams.status!== '4'"
+          v-show="queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:batmod']"
           @click="handleButtonByType('6')"
           >批量修改</el-button
@@ -348,7 +357,7 @@
           type="primary"
           plain
           size="mini"
-          v-show="queryParams.status == '2' && queryParams.status!== '4'"
+          v-show="queryParams.status == '2' && queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:syncPrice']"
           @click="handleButtonByType('9')"
           >同步一口价</el-button
@@ -359,7 +368,7 @@
           size="mini"
           :loading="noticeBillLoading"
           :disabled="noticeBillLoading"
-          v-show="queryParams.status!== '4'"
+          v-show="queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:noticeBill']"
           @click="handleButtonByType('10')"
           >通知财务出账</el-button
@@ -370,7 +379,7 @@
           size="mini"
           :loading="noticeBillLoading"
           :disabled="noticeBillLoading"
-          v-show="queryParams.status!== '4'"
+          v-show="queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:addAQuote']"
           @click="handleButtonByType('12')"
         >添加多国家报价</el-button
@@ -478,6 +487,7 @@
             <template slot-scope="scope">
               <editableCell
                 :inputValue="scope.row.styleCode"
+                :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'styleCode')"
               ></editableCell>
             </template>
@@ -487,7 +497,7 @@
           >
             <template slot-scope="scope">
               <p class="pd0-mg0">{{ scope.row.cusCode }}</p>
-              <el-button v-show="scope.row.status !== 4" type="text" size="mini" @click="showProfit(scope.row.cusId)">各国平均</el-button>
+              <el-button v-show="scope.row.status !== 4" type="text" size="mini" @click="showProfit(scope.row.cusId,scope.row.status)">各国平均</el-button>
             </template>
           </el-table-column>
           <el-table-column
@@ -566,6 +576,7 @@
             <template slot-scope="scope">
               <editableCell
                 :inputValue="scope.row.productFee"
+                :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'productFee')"
               ></editableCell>
               <!-- <p>
@@ -613,6 +624,7 @@
               <editableCell
                 :size="'mini'"
                 :inputValue="scope.row.shippingFee"
+                :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'shippingFee')"
               ></editableCell>
               <p style="line-height: 0.9;font-size: 12px;color: #999;">
@@ -624,6 +636,7 @@
               <editableCell
                 :size="'mini'"
                 :inputValue="scope.row.shippingFeeProfitRate"
+                :readonly="scope.row.status == 9"
                 @hdBlur="
                   handleTbRowsBlur($event, scope.row, 'shippingFeeProfitRate')
                 "
@@ -708,6 +721,7 @@
             <template slot-scope="scope">
               <editableCell
                 :inputValue="scope.row.productNameCn"
+                :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'productNameCn')"
               ></editableCell>
             </template>
@@ -722,6 +736,7 @@
             ><template slot-scope="scope">
               <editableCell
                 :inputValue="scope.row.productNameEn"
+                :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'productNameEn')"
               ></editableCell>
             </template>
@@ -771,6 +786,7 @@
             <template slot-scope="scope">
               <editableCell
                 :inputValue="scope.row.customizeFee"
+                :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'customizeFee')"
               ></editableCell>
             </template>
@@ -786,6 +802,7 @@
             <template slot-scope="scope">
               <editableCell
                 :inputValue="scope.row.operateCost"
+                :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'operateCost')"
               ></editableCell>
             </template>
@@ -800,6 +817,7 @@
             <template slot-scope="scope">
               <editableCell
                 :inputValue="scope.row.stepCost"
+                :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'stepCost')"
               ></editableCell>
             </template>
@@ -834,6 +852,7 @@
             <template slot-scope="scope">
               <editableCell
                 :inputValue="scope.row.tax"
+                :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'tax')"
               ></editableCell>
               <!-- <p>
@@ -952,7 +971,7 @@
               <el-button
                 size="mini"
                 type="text"
-                v-show="scope.row.status !== 4"
+                v-show="scope.row.status !== 9"
                 v-hasPermi="['quotation:manage:edit']"
                 @click="handleTableOperate('edit', scope.row)"
                 >编辑</el-button
@@ -960,7 +979,7 @@
               <el-button
                 size="mini"
                 type="text"
-                v-show="scope.row.status !== 4"
+                v-show="scope.row.status !== 9"
                 v-hasPermi="['quotation:manage:copy']"
                 @click="handleTableOperate('copy', scope.row)"
                 >复制</el-button
@@ -1123,7 +1142,8 @@ import {
   outputForCusFile,
   syncToFixedPriceCheckApi,
   syncToFixedPriceApi,
-  quotationAddCountry
+  quotationAddCountry,
+  batchExpired
 } from "@/api/productLib/quotation"; // 报价接口
 import { notcieOutBillApi } from "@/api/billManage/fixedPrice";
 
@@ -2077,7 +2097,7 @@ export default {
             });
 
           break;
-        case "4": //失效报价
+        case "4": //删除报价
           let isEmtMultiple = true;
           if (this.multipleSelection.length > 0) {
             isEmtMultiple = false;
@@ -2086,7 +2106,7 @@ export default {
             this.$message.warning("请先选择报价单");
             return;
           }
-          this.$confirm("确定要失效此报价单吗?", "提示", {
+          this.$confirm("确定要删除此报价单吗?", "提示", {
             confirmButtonText: "确定",
             cancelButtonText: "取消",
             type: "warning"
@@ -2094,7 +2114,7 @@ export default {
             .then(() => {
               let ids = this.multipleSelection.map(e => e.id);
               batchDel(ids).then(res => {
-                this.$message.success("失效成功");
+                this.$message.success("删除成功");
                 this.handleQuery();
               });
             })
@@ -2257,6 +2277,35 @@ export default {
           break;
         case '12': //添加多国家报价
           this.addAQuoteModal.show = true;
+          break;
+
+        case '13': // 失效报价
+          let isEmtMultipleIsvalid = true;
+          if (this.multipleSelection.length > 0) {
+            isEmtMultipleIsvalid = false;
+          }
+          if (isEmtMultipleIsvalid) {
+            this.$message.warning("请先选择报价单");
+            return;
+          }
+          this.$confirm("确定要失效此报价单吗?", "提示", {
+            confirmButtonText: "确定",
+            cancelButtonText: "取消",
+            type: "warning"
+          })
+            .then(() => {
+              let ids = this.multipleSelection.map(e => e.id);
+              batchExpired(ids).then(res => {
+                this.$message.success("失效成功");
+                this.handleQuery();
+              });
+            })
+            .catch(() => {
+              this.$message({
+                type: "info",
+                message: "已取消失效"
+              });
+            });
           break;
         default:
           return;
@@ -3348,7 +3397,7 @@ export default {
       }
     },
     // 显示各国平均
-    showProfit(cusId){
+    showProfit(cusId,status){
       systemCustomerCountryProfitList(cusId).then(res => {
         this.averageProfitCountryDialog.show = true;
         this.averageProfitCountryDialog.countryProfitTableData = res.data;
