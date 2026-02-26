@@ -895,7 +895,7 @@ export default {
       return moment(date).format(format);
     },
     batchUpdateTpl() {
-      var ts = this.$refs['table'].selection;
+      var ts = this.selected;
       this.ids = [];
       ts.forEach(m => {
         this.ids.push(m.id);
@@ -922,7 +922,7 @@ export default {
     batchUpdateConfirm() {
       var sc = this.$parent.$refs.searchComponent.searchParams;
       this.searchCondition = sc;
-      var ts = this.$refs['table'].selection;
+      var ts = this.selected;
       this.ids = [];
       var cusIds = [];
       ts.forEach(m => {
@@ -1021,7 +1021,7 @@ export default {
     batchReCalc(){
       var sc = this.$parent.$refs.searchComponent.searchParams;
       this.searchCondition = sc;
-      var ts = this.$refs['table'].selection;
+      var ts = this.selected;
       this.ids = [];
       var cusIds = [];
       ts.forEach(m => {
@@ -1052,7 +1052,7 @@ export default {
         });
     },
     batchUpdateCacnel() {
-      var ts = this.$refs['table'].selection;
+      var ts = this.selected;
       this.ids = [];
       ts.forEach(m => {
         this.ids.push(m.id);
@@ -1078,7 +1078,7 @@ export default {
     // 一件取消
     batchUpdateCancelFee() {
       const params = this.$parent.$refs.searchComponent.searchParams;
-      var ts = this.$refs['table'].selection;
+      var ts = this.selected;
       const ids = ts.map(m => m.id);
       for(const key in params){
         if (params[key] === "") {
@@ -1109,7 +1109,7 @@ export default {
           });
       }
 
-      // var ts = this.$refs['table'].selection;
+      // var ts = this.selected;
       // this.ids = [];
       // ts.forEach(m => {
       //   this.ids.push(m.id);
@@ -1146,7 +1146,7 @@ export default {
     batchUpdate() {
       var sc = this.$parent.$refs.searchComponent.searchParams;
       console.log(sc);
-      var ts = this.$refs['table'].selection;
+      var ts = this.selected;
       this.ids = [];
       this.searchCondition = sc;
       this.searchCondition.Status = this.costStatus;
@@ -1166,7 +1166,7 @@ export default {
     },
     exportExcel() {
       var sc = this.$parent.$refs.searchComponent.searchParams;
-      var ts = this.$refs['table'].selection;
+      var ts = this.selected;
       this.ids = [];
       ts.forEach(m => {
         this.ids.push(m.id);
@@ -2036,7 +2036,7 @@ export default {
     /****************************************************************************/
     exportCustomerExcel(type) {
       var sc = this.$parent.$refs.searchComponent.searchParams;
-      var ts = this.$refs['table'].selection;
+      var ts = this.selected;
       this.ids = [];
       ts.forEach(m => {
         this.ids.push(m.id);
@@ -2338,7 +2338,7 @@ export default {
     // handleConfirmByYKJ(){
     //   let sc = this.$parent.$refs.searchComponent.searchParams;
     //   this.searchCondition = sc;
-    //   let ts = this.$refs['table'].selection;
+    //   let ts = this.selected;
     //   this.ids = [];
     //   let cusIds = [];
     //   ts.forEach(m => {
