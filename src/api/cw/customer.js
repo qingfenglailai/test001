@@ -134,3 +134,12 @@ export function contactInfoApi(data) {
     data
   })
 }
+
+// 无效店铺设置
+export function performanceDisableSetApi(data) {
+  return request({
+    url: '/admin/store/performanceDisable',
+    method: 'post',
+    data
+  })
+}

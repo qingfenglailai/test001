@@ -200,6 +200,29 @@
           />
         </el-select>
       </el-form-item>
+
+      <el-form-item label="订单状态" prop="type" label-width="93px" v-if="isSeniorFlg && queryParams.status == 'all'">
+        <el-select
+          v-model="queryParams.statusList"
+          placeholder="请选择订单状态"
+          clearable
+          collapse-tags
+          multiple
+          filterable
+          size="small"
+          style="width: 220px"
+          @change="handleQuery"
+        >
+          <el-option
+            v-for="item in statusTabs"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue"
+          />
+        </el-select>
+      </el-form-item>
+
+
       <el-form-item label="买家账号" prop="type" label-width="93px" v-if="isSeniorFlg">
         <el-select
           v-model="queryParams.buyerLoginIds"
@@ -354,37 +377,7 @@
           >
         </template>
       </el-table-column>
-      <el-table-column
-        prop="alipayTradeId"
-        label="外部支付交易ID"
-        align="center"
-        width="160"
-        show-overflow-tooltip
-      />
-      <el-table-column
-        prop=""
-        label="物流信息"
-        width="180"
-        header-align="center"
-        align="left"
-      >
-        <template slot-scope="scope">
-          <div>{{ scope.row.logisticsTraceTime }}</div>
-          <el-tooltip :content="scope.row.logisticsRemark" placement="top">
-            <div class="logistics-remark">{{ scope.row.logisticsRemark }}</div>
-          </el-tooltip>
-          <div :style="{ textAlign: scope.row.logisticsTraceTime ? 'center' : 'center' }">
-            <el-button
-              type="text"
-              size="mini"
-              @click="showLogistics(scope.row)"
-              v-hasPermi="['purchase:1688Order:morelogisticsInfo']"
-              >更多</el-button
-            >
-          </div>
-         
-        </template>
-      </el-table-column>
+
       <el-table-column
         prop="itemTotalQty"
         label="1688下单总数量"
@@ -427,6 +420,39 @@
         width="120"
         show-overflow-tooltip
       />
+
+
+      <el-table-column
+        prop="alipayTradeId"
+        label="外部支付交易ID"
+        align="center"
+        width="160"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop=""
+        label="物流信息"
+        width="180"
+        header-align="center"
+        align="left"
+      >
+        <template slot-scope="scope">
+          <div>{{ scope.row.logisticsTraceTime }}</div>
+          <el-tooltip :content="scope.row.logisticsRemark" placement="top">
+            <div class="logistics-remark">{{ scope.row.logisticsRemark }}</div>
+          </el-tooltip>
+          <div :style="{ textAlign: scope.row.logisticsTraceTime ? 'center' : 'center' }">
+            <el-button
+              type="text"
+              size="mini"
+              @click="showLogistics(scope.row)"
+              v-hasPermi="['purchase:1688Order:morelogisticsInfo']"
+              >更多</el-button
+            >
+          </div>
+         
+        </template>
+      </el-table-column>
       <el-table-column
         prop="buyerLoginId"
         label="买家账号"
@@ -558,6 +584,7 @@ export default {
         status: "all", // 列表状态
         logisticsStatus: "", // 物流状态
         warehouseCode: "", // 仓库
+        statusList: '', // 订单状态
       },
       isSeniorFlg: false, // 是否展开高级搜索
       tableData: [],
@@ -574,7 +601,9 @@ export default {
         { label: "1688订单号", command: "0" },
         { label: "采购单号", command: "1" },
         { label: "供应商名称", command: "2" },
-        { label: "外部支付交易ID", command: "3" }
+        { label: "外部支付交易ID", command: "3" },
+        { label: "店铺名称", command: "4" },
+        { label: "卖家账号", command: "5" },
       ],
       selectTimeTypes: [
         { label: "下单日期", command: "1" },
@@ -810,6 +839,9 @@ export default {
     // 列表切换
     handleClick(tab) {
       this.queryParams.status = tab._props.name;
+      if (tab._props.name !== 'all') {
+        this.queryParams.statusList = '';
+      }
       this.handleQuery();
     },
     // 列表勾选
@@ -855,7 +887,13 @@ export default {
     },
     // 跳转到采购管理
     toPurchase1688Order(data) {
-      console.log(data, "等做完采购单管理再跳");
+      // console.log(data, "等做完采购单管理再跳");
+      this.$router.push({
+        path: '/purchaseNew/procurementManagement',
+        query: {
+          purchaseOrderNo: data,
+        }
+      });
     },
     // 查看物流信息
     showLogistics(data) {

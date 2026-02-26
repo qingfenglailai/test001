@@ -242,14 +242,14 @@
         min-width="260"
       >
         <template slot-scope="scope">
-          <!-- <el-button
+          <el-button
             class="confirmBtn"
             size="mini"
             type="text"
             @click="viewContactInfo(scope.row)"
             v-hasPermi="['customer:list:lookCustomerInfo']"
             >查看联系方式
-          </el-button> -->
+          </el-button>
           <el-button
             class="confirmBtn"
             size="mini"
@@ -271,6 +271,14 @@
             type="text"
             @click="choiseStore(scope.row)"
             >商铺列表</el-button
+          >
+          <el-button
+            class="confirmBtn"
+            size="mini"
+            type="text"
+            v-hasPermi="['customer:list:termLink']"
+            @click="handleCopyTermLink(scope.row)"
+          >账期申请</el-button
           >
         </template>
       </el-table-column>
@@ -885,7 +893,7 @@
                     </div> -->
                   </el-collapse-item>
                 </el-collapse>
-                
+
               </div>
             </el-form-item>
           </el-col>
@@ -1208,7 +1216,7 @@
             label="币种"
             align="center"
             prop="currency"
-            width="150"
+            width="120"
           >
             <template slot-scope="scope">
               <el-select
@@ -1296,10 +1304,20 @@
             label="账单主账户"
             align="center"
             prop="masterAccount"
-            width="180"
+            width="120"
           >
             <template slot-scope="scope">
               <el-checkbox v-model="scope.row.masterAccount" @change="handleChangeIsMain($event, scope.row)"></el-checkbox>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="无效店铺"
+            align="center"
+            prop="performanceDisable"
+            width="120"
+          >
+            <template slot-scope="scope">
+              <el-checkbox v-model="scope.row.performanceDisable" @change="handleInvalidStore($event, scope.row)"></el-checkbox>
             </template>
           </el-table-column>
           <el-table-column
@@ -1374,7 +1392,8 @@ import {
   getBelong,
   getCodeNameByShopId,
   bindJuShop,
-  masterAccountSet
+  masterAccountSet,
+  performanceDisableSetApi,
 } from "@/api/cw/customer.js";
 import {
   exchangeRateList,
@@ -2207,7 +2226,6 @@ export default {
             this.$message.success('设置成功');
         })
       }
-
     },
     // 账单信用金限制处理
     // handleInputZdxyj(value){
@@ -2242,10 +2260,45 @@ export default {
       };
       this.contactDialogData.show = true;
     },
-    // 
+    //
     handleContactSave(){
       this.getList();
     },
+    // 设置无效店铺
+    handleInvalidStore(e,row){
+      console.log(e,row,'看看');
+      const params = {
+        id: row.id,
+        performanceDisable: e
+      };
+      performanceDisableSetApi(params).then(res=>{
+        this.$message.success('设置无效店铺成功!');
+      });
+    },
+    /**
+     * 复制账期申请链接
+     * **/
+    handleCopyTermLink(row){
+      // 获取当前API 末尾内容
+      // let systypeBz = process.env.VUE_APP_BASE_API.split('/').pop();
+      let strImportStr = '';
+      const  {origin} = window.location;
+      strImportStr = `${origin}/member/#/`
+
+      const text  = `${strImportStr}termApplicationForm?cusCode=${row.cusCode}`;
+      // 1. 优先用现代API
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => {
+          this.$message ? this.$message.success('已复制！') : alert('已复制！');
+        }, () => {
+          this.fallbackCopyTextToClipboard(text);
+        });
+      } else {
+        // 2. 兼容老浏览器
+        this.fallbackCopyTextToClipboard(text);
+      }
+    },
+
   }
 };
 </script>
@@ -2369,7 +2422,7 @@ export default {
   display: inline-flex;
   align-items: center;
   margin-top: -12px;
-  
+
   .collapse-icon {
     margin-left: 5px; // 箭头图标距离文字5px
     font-size: 12px;
@@ -2381,7 +2434,7 @@ export default {
   margin-top: 15px;
   padding-top: 15px;
   text-align: left;
-  
+
   .collapse-close-btn {
     color: #409EFF;
     font-weight: 500;
@@ -2390,11 +2443,11 @@ export default {
     align-items: center;
     font-size: 14px;
     transition: all 0.3s;
-    
+
     &:hover {
       color: #66B1FF;
     }
-    
+
     i {
       margin-left: 5px;
       font-size: 12px;

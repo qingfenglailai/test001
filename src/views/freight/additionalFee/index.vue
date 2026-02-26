@@ -39,6 +39,8 @@
                 collapse-tags
                 style="width: 100%"
                 @clear="handleClearLogisticsChannelList"
+                @visible-change="handleLogisticsChannelVisibleChange"
+                @change="handleLogisticsChannelChange"
               >
                 <div class="width100 contryallbox">
                   <el-checkbox v-model="isAllCountry" @change="handleChekAllCountry"
@@ -55,9 +57,33 @@
               </el-select>
             </el-form-item>
           </el-col>
-        </el-row>
+          <!-- 国家-->
+          <el-col :span="12">
+            <el-form-item label="国家" prop="countryCodes">
+              <el-select
+                v-model="formData.countryCodes"
+                placeholder="请选择国家"
+                clearable
+                multiple
+                filterable
+                collapse-tags
+                :filter-method="countryDataFilter"
+                default-first-option
+                style="width: 100%"
+              >
+                <el-option
+                  v-for="item in cuntryOptions"
+                  :key="item.countryCode"
+                  :label="item.countryCode"
+                  :value="item.countryCode"
+                >
+                  <span class="country-name">{{ item.countryCode }}</span>
+                  <span style="float: right;">{{ item.countryNameCN }}</span>
+                </el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
 
-        <el-row :gutter="20">
           <!-- 邮编 -->
           <el-col :span="12">
             <el-form-item label="邮编" prop="zips">
@@ -91,9 +117,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-        </el-row>
 
-        <el-row :gutter="20">
           <!-- 费用金额 -->
           <el-col :span="12">
             <el-form-item label="费用金额" prop="additionalFee">
@@ -127,6 +151,7 @@
               </el-select>
             </el-form-item>
           </el-col>
+
         </el-row>
 
         <!-- 操作按钮 -->
@@ -159,6 +184,7 @@
         ref="tableRef"
         :height="tableHeight"
         :header-cell-style="{ background: '#f5f7fa', color: '#333' }"
+        :cell-style="{padding: '0'}"
         class="data-table"
         highlight-current-row
         :row-key="getRowKey"
@@ -179,7 +205,7 @@
           show-overflow-tooltip
         >
           <template slot-scope="scope">
-            {{ getDictLabel(scope.row.logisticsChannelList,channelOptions,'smCode','smNameCn', true) }}
+            {{ getDictLabel(scope.row.logisticsChannelList,isAllShipMethodOptions,'smCode','smNameCn', true) }}
           </template>
         </el-table-column>
         <el-table-column
@@ -196,12 +222,23 @@
         <el-table-column
           prop="zips"
           label="邮编"
-          min-width="120"
+          min-width="100"
           align="center"
           show-overflow-tooltip
         >
           <template slot-scope="scope">
             {{ scope.row.zips || '-' }}
+          </template>
+        </el-table-column>
+        <el-table-column
+          prop="countryNames"
+          label="国家"
+          min-width="80"
+          align="center"
+          show-overflow-tooltip
+        >
+          <template slot-scope="scope">
+            {{ scope.row.countryNames.join(',') || '-' }}
           </template>
         </el-table-column>
         <el-table-column
@@ -216,7 +253,7 @@
         </el-table-column>
         <el-table-column
           label="创建信息"
-          min-width="100"
+          min-width="120"
           align="center"
         >
           <template slot-scope="scope">
@@ -227,7 +264,7 @@
         <el-table-column
           prop="countryCode"
           label="修改信息"
-          min-width="100"
+          min-width="120"
           align="center"
         >
           <template slot-scope="scope">
@@ -285,6 +322,9 @@
 import { getCustomerList } from '@/api/system/customer';
 import { listShippingMethodApi } from '@/api/pub/pubApi';
 import {saveOrUpdate, getPageList, deleteById} from '@/api/freight/additionFee.js'
+import {
+  listCountry
+} from "@/api/product/country";
 
 export default {
   name: 'AdditionalFeeManagement',
@@ -340,6 +380,8 @@ export default {
       },
 
       // ==================== 下拉选项 ====================
+      cuntryOptions: [],      // 国家选项
+      countryList: [],      // 国家选项
       customerOptions: [],      // 客户选项
       channelOptions: [],       // 物流渠道选项
       currencyOptions: [
@@ -366,13 +408,34 @@ export default {
 
   methods: {
     // ==================== 初始化相关 ====================
-
+    countryDataFilter(val) {
+      this.value = val;
+      if (val) {
+        //val存在
+        this.cuntryOptions = this.countryList.filter(item => {
+          if (
+            item.countryNameCN.indexOf(val) > -1 ||
+            item.countryCode.toUpperCase().indexOf(val.toUpperCase()) > -1
+          ) {
+            return true;
+          }
+        });
+      } else {
+        //val为空时，还原数组
+        this.cuntryOptions = this.countryList;
+      }
+    },
     /**
      * 初始化下拉选项
      */
     async initOptions() {
       await this.getCustomerOptions();
       await this.getChannelOptions();
+      // 获取国家
+      listCountry().then(res => {
+        this.cuntryOptions = res.data;
+        this.countryList = res.data;
+      });
     },
 
     /**
@@ -472,6 +535,11 @@ export default {
         currency: 'USD'
       };
 
+      // 重置物流渠道下拉选项为全部
+      this.channelOptions = this.isAllShipMethodOptions;
+      // 重置全选状态
+      this.isAllCountry = false;
+
       // 清除高亮
       this.clearCurrentRow();
     },
@@ -516,6 +584,12 @@ export default {
 
       // 填充表单数据
       this.formData = {...row};
+
+      // 如果物流渠道为空，重置下拉选项为全部
+      if (!this.formData.logisticsChannelList || this.formData.logisticsChannelList.length === 0) {
+        this.channelOptions = this.isAllShipMethodOptions;
+        this.isAllCountry = false;
+      }
 
       // 滚动到表单位置
       this.$nextTick(() => {
@@ -582,6 +656,7 @@ export default {
       // 输入中文逗号时要自动换英文逗号
       this.formData.zips = this.formData.zips.replace(/，/g, ',');
     },
+
     /**
      * 发货方式是否全选
      * **/
@@ -597,18 +672,78 @@ export default {
       } else {
         this.channelOptions = this.isAllShipMethodOptions;
       }
+      // 筛选后更新全选状态
+      this.$nextTick(() => {
+        this.isAllCountry = this.checkIfAllSelected();
+      });
     },
-    //发货方式国家是否全选
-    handleChekAllCountry(val) {
-      if (val) {
-        this.formData.logisticsChannelList = this.channelOptions.map(
-          item => item.smCode
-        );
-      } else {
-        this.formData.logisticsChannelList = [];
+
+    /**
+     * 检查是否所有可见选项都已选中
+     */
+    checkIfAllSelected() {
+      if (!this.channelOptions || this.channelOptions.length === 0) {
+        return false;
+      }
+      // 获取当前可见选项的所有 smCode
+      const visibleCodes = this.channelOptions.map(item => item.smCode);
+      // 检查是否所有可见选项都在已选中列表中
+      return visibleCodes.every(code =>
+        this.formData.logisticsChannelList.includes(code)
+      );
+    },
+
+    /**
+     * 物流渠道下拉框显示/隐藏变化
+     */
+    handleLogisticsChannelVisibleChange(visible) {
+      if (visible) {
+        // 下拉框展开时，检查是否应该勾选"全选"
+        this.isAllCountry = this.checkIfAllSelected();
       }
     },
-    handleClearLogisticsChannelList(){
+
+    /**
+     * 物流渠道选项变化
+     */
+    handleLogisticsChannelChange(value) {
+      // 如果选择为空，重置下拉选项为全部
+      if (!value || value.length === 0) {
+        this.channelOptions = this.isAllShipMethodOptions;
+      }
+      // 选项变化时，检查是否应该更新"全选"状态
+      this.$nextTick(() => {
+        this.isAllCountry = this.checkIfAllSelected();
+      });
+    },
+
+    /**
+     * 发货方式国家是否全选
+     */
+    handleChekAllCountry(val) {
+      if (val) {
+        // 全选：将当前可见的所有选项添加到已选列表
+        const smCodeList = this.channelOptions.map(item => item.smCode);
+        const newSmCodeList = this.formData.logisticsChannelList.concat(smCodeList);
+        // 数组去重
+        this.formData.logisticsChannelList = [...new Set(newSmCodeList)];
+      } else {
+        // 取消全选：移除当前可见的所有选项
+        const visibleCodes = this.channelOptions.map(item => item.smCode);
+        this.formData.logisticsChannelList = this.formData.logisticsChannelList.filter(
+          code => !visibleCodes.includes(code)
+        );
+        // 如果取消后选择为空，重置下拉选项为全部
+        if (this.formData.logisticsChannelList.length === 0) {
+          this.channelOptions = this.isAllShipMethodOptions;
+        }
+      }
+    },
+
+    /**
+     * 清除物流渠道选择
+     */
+    handleClearLogisticsChannelList() {
       this.isAllCountry = false;
       this.handleFilterByshippingMethods("");
     },

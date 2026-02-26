@@ -633,15 +633,15 @@ export default {
           row['weight_(kg)'] = 0;
         }
 
-        // 国家有UK的自动替换成GB 国家是AU1、AU2、AU3、AU4的，统一设置为国家为AU,邮编为对应的AU1、AU2、AU3、AU4；AU(1)括号剔除
+        // 国家有UK的自动替换成GB 国家是AU1、AU2、AU3、AU4的，统一设置为国家为AU(一口价加 报价单去除),邮编为对应的AU1、AU2、AU3、AU4；AU(1)括号剔除
         if (row.shipping_country && typeof row.shipping_country === 'string') {
           if (row.shipping_country.indexOf('UK') != -1) {
             row.shipping_country = 'GB';
           }
-          if (['AU1', 'AU2', 'AU3', 'AU4'].includes(row.shipping_country)) {
-            row.yb = row.shipping_country;
-            row.shipping_country = 'AU';
-          }
+          // if (['AU1', 'AU2', 'AU3', 'AU4'].includes(row.shipping_country)) {
+          //   row.yb = row.shipping_country;
+          //   row.shipping_country = 'AU';
+          // }
           if (['AUS-1', 'AUS-2', 'AUS-3', 'AUS-4'].includes(row.shipping_country.toLocaleUpperCase())) {
             row.shipping_country = `AU${row.shipping_country.split('-').pop()}`;
           }
@@ -653,7 +653,7 @@ export default {
 
         }
 
-        // 数据基础格式为f5 \n (（3-12 workdays）)
+        // 数据基础格式为f5 \n (（6-12 workdays）)
         const rsl = /\n|\s/;
         if (typeof row.shipping_channel != 'object') {
           let cpspcont = row.shipping_channel;
@@ -769,39 +769,48 @@ export default {
 
         if (row.number.split('+').length > 1) {
           let dstnumber = row.number.split('+');
-          let dstquantity = row.quantity.split('+');
-          if (dstquantity.length > 1 && dstnumber.length === dstquantity.length) {
+          // let dstquantity = row.quantity.split('+');
+          // if (dstquantity.length > 1 && dstnumber.length === dstquantity.length) {
+          //   dstnumber.forEach((e, i) => {
+          //     let iteme = e + '';
+          //     if (iteme.indexOf('*') === -1) {
+          //       dstnumber[i] = e
+          //       // dstnumber[i] = e + "*" + dstquantity[i];
+          //     } else {
+          //       dstnumber[i] = e?e.split('*')[0]: '';
+          //     }
+          //   })
+          // }
+          // if (dstnumber.length > 1 && dstquantity.length === 1) {
+          //   dstnumber.forEach((e, i) => {
+          //     let iteme = e + '';
+          //     if (iteme.indexOf('*') === -1) {
+          //       dstnumber[i] = e
+          //       // dstnumber[i] = e + "*" + dstquantity;
+          //     } else {
+          //       dstnumber[i] = e?e.split('*')[0]: '';
+          //     }
+          //   })
+          // }
+          if (dstnumber.length > 1) {
             dstnumber.forEach((e, i) => {
               let iteme = e + '';
               if (iteme.indexOf('*') === -1) {
-                dstnumber[i] = e
-                // dstnumber[i] = e + "*" + dstquantity[i];
-              } else {
-                dstnumber[i] = e?e.split('*')[0]: '';
-              }
-            })
-          }
-          if (dstnumber.length > 1 && dstquantity.length === 1) {
-            dstnumber.forEach((e, i) => {
-              let iteme = e + '';
-              if (iteme.indexOf('*') === -1) {
-                dstnumber[i] = e
+                dstnumber[i] = e + '*1'
                 // dstnumber[i] = e + "*" + dstquantity;
-              } else {
-                dstnumber[i] = e?e.split('*')[0]: '';
               }
             })
           }
-          row.number = dstnumber.join(';');
+          row.number = dstnumber.join('+');
           row.spInfo = row.number;
         } else {
           let iteme = row.number + '';
           // row.spInfo = row.number + "*" + row.quantity;
           if (iteme.indexOf('*') === -1) {
-            row.spInfo = row.number
+            row.spInfo = row.number + "*1";
             // row.spInfo = row.number + "*" + row.quantity;
           } else {
-            row.spInfo = row.number?row.number.split('*')[0]: '';
+            row.spInfo = row.number?row.number:'';
           }
         }
 

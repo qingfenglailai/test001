@@ -57,7 +57,7 @@ export function exportCusMemberApi(query) {
     url: '/admin/cusMember/export',
     method: 'post',
     data: query,
-    responseType: "blob", 
+    responseType: "blob",
   })
 }
 
@@ -112,6 +112,6 @@ export function exportOtherBenefitApi(query) {
     url: '/admin/otherBenefit/export',
     method: 'post',
     data: query,
-    responseType: "blob", 
+    responseType: "blob",
   })
 }

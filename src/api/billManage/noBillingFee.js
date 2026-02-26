@@ -148,7 +148,8 @@ export function verifyAddressApi(data) {
   return request({
     url: '/admin/ai/tool/verifyAddress',
     method: 'post',
-    data
+    data,
+    timeout: 5 * 60 * 1000
   })
 }
 // 验证导入地址

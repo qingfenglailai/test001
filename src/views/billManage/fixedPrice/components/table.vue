@@ -698,6 +698,21 @@ export default {
       let columnsBylocal = JSON.parse(tableColumns);
       const routName = this.$route.name;
       if(columnsBylocal[routName]){
+        // 比对两个columns，解决新增列
+        for(let i = 0; i < this.columns.length; i++){
+          let obj = this.columns[i];
+          let isFlg = false;
+          for(let j = 0; j < columnsBylocal[routName].length; j++){
+            let ob2 = columnsBylocal[routName][j];
+            if(obj.key === ob2.key){
+              isFlg = true;
+              break;
+            }
+          }
+          if(!isFlg){
+            columnsBylocal[routName].push(obj);
+          }
+        }
         this.columns = columnsBylocal[routName];
         this.$nextTick(()=>{
           this.resizeTableHeight();
@@ -1014,7 +1029,7 @@ export default {
         .then(() => {
           this.batchReCalcLoading = true;
           systemFixedPriceBatchReCalc({ids:this.ids, cusIds: cusIds, query: sc}).then(resp => {
-              this.$message.success("确认成功！");
+              this.$message.success("重算成功！");
               this.search(this.searchCondition);
             }).finally(() => {
               this.batchReCalcLoading = false;
@@ -1278,7 +1293,10 @@ export default {
                   item.quantity = item.productInfo.split('*').pop().trim() || '';
                 }
               }
-
+              if(item.pic){
+                // 通过正则替换英文逗号改为分号
+                item.pic = item.pic.replace(/,/g, ';');
+              }
               obj.number = item.productInfo || ''; // sku信息
               obj.product_name = item.product_name || item.productInfo; // 图片
               obj.product_picture = item.pic || ''; // 图片

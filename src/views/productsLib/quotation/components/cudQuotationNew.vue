@@ -299,7 +299,16 @@
               <el-col :span="24">
                 <el-form-item label="款式代号">
                   <div class="style-code-input">
-                    <span class="customer-prefix" v-if="formData.cusCode">{{ formData.cusCode }}</span>
+<!--                    <span class="customer-prefix" v-if="formData.styleCusCode">{{ formData.styleCusCode }}</span>-->
+                    <el-input
+                      v-if="formData.styleCusCode"
+                      v-model="formData.styleCusCode"
+                      placeholder="请输入客户编码"
+                      size="mini"
+                      :readonly="isDisabled"
+                      @hdBlur="handleStyleCodeBlur($event, formData.styleCusCode)"
+                      style="width: 118px;"
+                    />
                     <el-input
                       v-model="formData.styleCode"
                       placeholder="请输入款式代号, 组合品格式为:K1*2+K1*1"
@@ -310,6 +319,10 @@
                       @blur="handleBlurZhp(formData.styleCode)"
 
                     />
+                    <el-button type="warning"
+                               v-if="formData.isCombos"
+                               @click="handleResetCombos"
+                               size="mini">组合品刷新</el-button>
                     <el-button type="warning"
                                v-if="formData.latsStyleCode"
                                size="mini">已存在{{ formData.latsStyleCode }}</el-button>
@@ -561,7 +574,7 @@
                               size="mini"
                               :readonly="isDisabled"
                               placeholder="请输入采购价"
-                              @blur="calcProductFee"
+                              @blur="handleDomesticShippingCostsBlur"
                               v-model="formData.productPrice" style="width: 200px;">
                     </el-input>
                     <span> + </span>
@@ -571,7 +584,7 @@
                               min="0"
                               size="mini"
                               :readonly="isDisabled"
-                              @blur="calcProductFee"
+                              @blur="handleDomesticShippingCostsBlur"
                               v-model="formData.domesticShippingCosts" >
                       <template slot="append" >= {{ Number(formData.productPrice) + Number(formData.domesticShippingCosts) }} RMB</template>
                     </el-input>
@@ -634,7 +647,7 @@
                         style="width: 96%"
                         clearable
                         :readonly="isDisabled"
-                        @blur="handleTotalFeeUpdate"
+                        @blur="handleTotalFeeUpdate('productFees', item)"
                       >
                         <template slot="prepend"
                         >{{ item.qus }}
@@ -729,7 +742,7 @@
                         :readonly="isDisabled"
                         class="inputbox-feebox"
                         style="width: 96%"
-                        @blur="handleTotalFeeUpdate"
+                        @blur="handleTotalFeeUpdate('stepCosts', item)"
                       >
                         <template slot="prepend"
                         >{{ item.qus
@@ -880,8 +893,9 @@
                       multiple
                       size="mini"
                       :filter-method="countryDataFilter"
-                      @change="handleCallByCountry2"
+                      @visible-change="handleCallByCountry2($event, formData.countryCode)"
                       @keyup.enter.native="handleKeyEnter"
+                      @remove-tag="handleRemoveCountryCode"
                       :disabled="isDisabled"
                       class="width100"
                     >
@@ -998,9 +1012,14 @@
                           <p class="pd0-mg0">workDays</p>
                         </template>
                         <template slot-scope="scope">
-                          <span
-                          v-if="scope.row.shippingTimeliness"
-                          >{{ scope.row.shippingTimeliness.split(' ')[0] }}</span>
+<!--                          <span-->
+<!--                          v-if="scope.row.shippingTimeliness"-->
+<!--                          >{{ scope.row.shippingTimeliness.split(' ')[0] }}</span>-->
+                          <editableCell
+                            class="tabcellbox"
+                            :inputValue="scope.row.shippingTimeliness"
+                            @hdBlur="handleTbRowShippingTimeliness($event, scope.row, 'shippingTimeliness')"
+                          ></editableCell>
                         </template>
                       </el-table-column>
 
@@ -1249,6 +1268,7 @@ import {
   getStepCostApi
 } from "@/api/productLib/quotation";
 import { listMerchantApi, listShippingMethodApi } from "@/api/pub/pubApi";
+import {listAllDefaultChannel, getShippingTimeliness} from "@/api/business/shippingMethod"
 import {
   getDetailInfoById,
   analysisUrl,
@@ -1310,6 +1330,7 @@ export default {
         quotationNo: "",
         status: "0",
         cusCode: "",
+        styleCusCode: "",
         busUserId: "",
         productUrlPlate: "", // 平台链接
         acceptSimilarProducts: false,
@@ -1366,6 +1387,7 @@ export default {
         quotationNo: "",
         status: "0",
         cusCode: "",
+        styleCusCode: "",
         busUserId: "",
         productUrlPlate: "", // 平台链接
         acceptSimilarProducts: false,
@@ -1492,13 +1514,13 @@ export default {
       immediate: true
     },
 // 深度监听表单数据变化
-    'formData.countryCode': {
-      handler(newVal, oldVal) {
-        if (newVal === oldVal) return;
-        this.oldCountryCode = oldVal;
-      },
-      deep: true,
-    },
+//     'formData.countryCode': {
+//       handler(newVal, oldVal) {
+//         if (newVal === oldVal) return;
+//         this.oldCountryCode = oldVal;
+//       },
+//       deep: true,
+//     },
   },
   computed: {
     isDisabled() {
@@ -1931,6 +1953,7 @@ export default {
     // 业务开发人员切换
    changeCusCode(cusCodes) {
       if (cusCodes) {
+        this.formData.styleCusCode = cusCodes;
      getCustomerByCodeApi({ cusCode: cusCodes }).then(async res => {
           this.formData.busUserId = "";
           // this.businessOptions = res.data.businessMans;
@@ -2004,7 +2027,7 @@ export default {
 
     // 获取发货渠道列表
     getShipMethodOptions() {
-      listShippingMethodApi().then(res => {
+      listAllDefaultChannel().then(res => {
         this.shipMethodOptions = res.data;
       });
     },
@@ -2151,11 +2174,14 @@ export default {
               shippingTimeliness: row.shippingTimeliness,
               shipTplId: row.batches[0].shipTplId || '',
               shippingFeeExchangeRate: row.batches[0].shippingFeeExchangeRate || this.formData.exchangeRate,
+              shippingFeeProfitRate: row.batches[0].shippingFeeProfitRate || this.formData.shippingFeeProfitRate,
             };
           }
         });
       });
-
+      this.$nextTick(()=>{
+        this.$refs['yfTableRef'].doLayout();
+      })
       // 产品费处理
       const feeMap = {};
       this.formData.productFees.forEach(item => {
@@ -2187,10 +2213,11 @@ export default {
         this.$message.error('数量变更处理失败');
       }
     },
-
-    calcChange(val, attr) {
+   // 产品利润率输入修改
+    async calcChange(val, attr) {
       this.formData[attr] = val;
-      this.calcProductFee();
+      await this.calcProductFee();
+      await this.handleTotalFeeUpdate();
     },
     /**
      * 抛重 / 重量 修改触发 isInpt: 来自输入框修改时 不再执行 获取利润率
@@ -2311,7 +2338,8 @@ export default {
                   location: this.formData.location,
                   shippingChannel: row.shippingChannel,
                   qtyShipFees: [],
-                  weight: this.formData.packageWeight
+                  weight: this.formData.packageWeight,
+                  volume: this.formData.volumeWeight,
                   // quotationNo: this.formData.quotationNo || '',
                 }
                 row.batches.forEach(item => {
@@ -2331,6 +2359,9 @@ export default {
                 // res.data 数组和bjyf 的每行进行匹配 国家一致 发货方式一致 数量一致
                 const result = res.data;
                 this.formData.bjyf.forEach(row => {
+                  row.batches.forEach(ones=>{
+                    this.$set(ones, 'hasDiff', false);
+                  })
                   const countryList = result.filter(item => (item.countryCode === row.countryCode && item.shippingChannel === row.shippingChannel));
                   if (countryList && countryList.length > 0) {
                     row.batches.forEach(item2 => {
@@ -2346,7 +2377,8 @@ export default {
 
 
               })
-            })
+            });
+            this.calcTempShippingCosts();
 
           }
         } catch (error) {
@@ -2436,7 +2468,11 @@ export default {
     },
     // 表单国家change新的
     // 只针对差异国家的行进行修改
-    async handleCallByCountry2(val) {
+    async handleCallByCountry2(flg, val) {
+      if(flg){
+        this.oldCountryCode = this.formData.countryCode;
+        return
+      }
       let _this = this;
       if(val.length === 0){
         this.formData.bjyf = [];
@@ -2532,14 +2568,35 @@ export default {
         })
       }
     },
+    /**
+     * 国家编码移除
+     * **/
+    handleRemoveCountryCode(val){
+      // 从this.formData.bjyf中删除对应的countryCode , 或者是包含关系
+      // this.costListByCountryWeight也要同步删除
+      let _this = this;
+      const list = [val];
+      list.forEach(item=>{
+        _this.formData.bjyf = _this.formData.bjyf.filter(e =>{
+          return e.countryCode !== item && e.countryCode.indexOf(item) === -1
+        });
+        if(_this.costListByCountryWeight){
+          delete _this.costListByCountryWeight[item];
+        }
+      })
+    },
 
     setHeadCellStyle() {
       return { padding: "0", background: '#E1F1FF',color: '#2998FF' };
     },
     // 发货方式切换
-    handleShippCel(val, row){
+    async handleShippCel(val, row){
       // 从运费模板中获取模板运费 还有tplID 计算数量下的运费/总费用
       if(this.costListByCountryWeight && val){
+        // const shipTimes = await getShippingTimeliness({smCode: val});
+        // if(shipTimes.data && shipTimes.code === 200){
+        //   row.shippingTimeliness = shipTimes.data;
+        // }
         const costItemList = this.costListByCountryWeight[row.countryCode] || [];
         let tplId = '';
         let isExit = false; // 如果勾选模板是不可达的运费默认 0 直接
@@ -2626,7 +2683,8 @@ export default {
             location: this.formData.location,
             shippingChannel: row.shippingChannel,
             qtyShipFees: [],
-            weight: this.formData.packageWeight
+            weight: this.formData.packageWeight,
+            volume: this.formData.volumeWeight,
             // quotationNo: this.formData.quotationNo || ''
           }
           this.cusOptions.forEach(es1=>{
@@ -2644,6 +2702,7 @@ export default {
               // res.data 数组和当前行进行匹配 国家一致 发货方式一致 数量一致
               res.data.forEach(eq=>{
                 row.batches.forEach(item=>{
+                  this.$set(item, 'hasDiff', false);
                   if(eq.countryCode === row.countryCode && eq.shippingChannel === row.shippingChannel && eq.qty === item.quantity) {
                     this.$set(item, 'hasDiff', true);
                     this.$set(item, 'diffObj', [eq]);
@@ -2692,6 +2751,8 @@ export default {
       parantRow.batches[batchIdx].totalFee = totalFinallNum.myToFixed(2);
       //总费loading = false
       this.$set(parantRow.batches[batchIdx], 'totalFeeFlag', 'true');
+      // 单一数量运费利润率修改
+      this.getShippingFeeResult(item, parantRow, 'shippingFeeProfitRate')
     },
     // 运费表格行 单元格编辑失去焦点触发
     handleTbRowsBlur(val, item, batchIdx, keys){
@@ -2726,6 +2787,8 @@ export default {
           this.$refs[`sfeeRef${item.countryCode}${item.batches[batchIdx].quantity}`][0].handleEditValue(shippingFeeProfitRate)
           item.batches[batchIdx].shippingFeeProfitRate = shippingFeeProfitRate;
           item.batches[batchIdx].isEditing = false;
+          // 单一数量运费修改
+          this.getShippingFeeResult(batch, item, 'shippingFee')
         }
 
 
@@ -2775,8 +2838,22 @@ export default {
      费用联动计算 和 运费表格生成
      *************************/
     // 运费表格总费用更新
-    handleTotalFeeUpdate() {
-      if(!this.formData.bjyf.length === 0)return
+    async handleTotalFeeUpdate(key, item) {
+      console.log('运费表格总费用更新');
+      // 如果修改的是数量1起始数量, 要先修改后续的2/3/4数量产品费再调用下列总费修改
+      // productFees:产品费 stepCosts:续件费
+      if(key && ['productFees', 'stepCosts'].includes(key)){
+        if(item.qus === 1){
+          this.formData[key].forEach(ou=>{
+            if(ou.qus !== 1){
+              ou.cost = item.cost * ou.qus;
+            }
+          })
+
+        }
+      }
+
+      if(this.formData.bjyf.length === 0)return
       this.formData.bjyf.forEach(item => {
         if(item.batches && item.batches.length > 0){
           item.batches.forEach(batch => {
@@ -2819,7 +2896,7 @@ export default {
           const obj = {
             countryCode: item,
             shippingChannel: "",
-            shippingTimeliness: "3-12 workdays",
+            shippingTimeliness: "6-12 workdays",
             batches: []
           };
           // 插入对应数量
@@ -2833,7 +2910,7 @@ export default {
                 totalFee: 0,
                 countryCode: item,
                 shippingChannel: "",
-                shippingTimeliness: "3-12 workdays",
+                shippingTimeliness: "6-12 workdays",
                 shippingFeeProfitRate: this.formData.shippingFeeProfitRate || 0
               }
             )
@@ -2868,7 +2945,7 @@ export default {
         const obj = {
           countryCode: item,
           shippingChannel: "",
-          shippingTimeliness: "3-12 workdays",
+          shippingTimeliness: "6-12 workdays",
           batches: []
         };
         // 插入对应数量
@@ -2882,7 +2959,7 @@ export default {
               totalFee: 0,
               countryCode: item,
               shippingChannel: "",
-              shippingTimeliness: "3-12 workdays",
+              shippingTimeliness: "6-12 workdays",
               shippingFeeProfitRate: this.formData.shippingFeeProfitRate || 0
             }
           )
@@ -2922,7 +2999,7 @@ export default {
               batches: [],
               countryCode: os,
               shippingChannel: "",
-              shippingTimeliness: "3-12 workdays",
+              shippingTimeliness: "6-12 workdays",
             };
             for (let j = 0; j < this.formData.quantitys.length; j++) {
               const parantItems = row.batches.find(e=> {
@@ -2938,7 +3015,7 @@ export default {
                   totalFee: 0,
                   countryCode: os,
                   shippingChannel: "",
-                  shippingTimeliness: "3-12 workdays",
+                  shippingTimeliness: "6-12 workdays",
                   shippingFeeProfitRate: initoBksProfitRate || this.formData.shippingFeeProfitRate
                 }
               )
@@ -3054,7 +3131,8 @@ export default {
               location: this.formData.location,
               shippingChannel: row.shippingChannel,
               qtyShipFees: [],
-              weight: this.formData.packageWeight
+              weight: this.formData.packageWeight,
+              volume: this.formData.volumeWeight,
               // quotationNo: this.formData.quotationNo || '',
             }
             row.batches.forEach(item => {
@@ -3074,6 +3152,9 @@ export default {
             // res.data 数组和bjyf 的每行进行匹配 国家一致 发货方式一致 数量一致
             const result = res.data;
             this.formData.bjyf.forEach(row => {
+              row.batches.forEach(ones=>{
+                this.$set(ones, 'hasDiff', false);
+              })
               const countryList = result.filter(item => (item.countryCode === row.countryCode && item.shippingChannel === row.shippingChannel));
               if (countryList && countryList.length > 0) {
                   row.batches.forEach(item2 => {
@@ -3270,8 +3351,33 @@ export default {
       // 派发到 document 上
       document.dispatchEvent(event);
     },
+    // 采购价 国内运费输入失焦 重新计算
+    async handleDomesticShippingCostsBlur() {
+      // calcProductFee
+      try{
+        await this.calcProductFee();
+        await this.handleTotalFeeUpdate();
+      }
+      catch (err){}
+    },
+
+
     // 计算产品费
-    calcProductFee() {
+    async calcProductFee() {
+      // 如果是组合品情况下不计算产品费
+      if (this.formData.isCombos) {
+        console.log('✌️组合品标注使用✌️');
+        const baseFeeItem = this.formData.productFees[0];
+        const baseFee0 = parseFloat(baseFeeItem.cost || 0);
+        this.formData.productFees = this.formData.productFees.map(q => {
+          return {
+            qus: q.qus,
+            cost: !isNaN(baseFee0)?((baseFee0 * q.qus).myToFixed(2)): q.cost
+          };
+        });
+        return;
+      }
+
       let productPrice = this.formData.productPrice || 0;
       let domesticShippingCosts = this.formData.domesticShippingCosts || 0;
       let exchangeRMBRate = this.formData.exchangeRMBRate || 0;
@@ -3487,18 +3593,33 @@ export default {
 
     // 款式代号失焦 查询组合品内容
      handleBlurZhp(info){
-       // 国家已勾选时候 不查询
-       if(this.formData.countryCode && this.formData.countryCode.length > 0)return;
-      if(info.indexOf('+') === -1) return
+      if(info.indexOf('+') === -1){
+        this.$set(this.formData, 'isCombos', false);
+        return;
+      }else {
+        this.$set(this.formData, 'isCombos', true); // 是组合品
+        console.log('✌️组合品标注', this.formData.isCombos);
+      }
+
       const strList = info.split('+');
       // 对strList 循环 获取每个值 筛除空字符, 每个值再去除所有前后以及中间的空格,再判断,每一项需要包含*, 其中一项不满足,则是失败提示 组合品格式有误
       const styleCodeList = strList.filter(item => item).map(item => item.replace(/\s+/g, ''));
       if (styleCodeList.some(item => !item.includes('*'))) {
-        this.$message.warning('组合品格式有误');
-        return;
+        this.$message.warning('组合品格式有误,数量自动改为"1"');
+        styleCodeList.forEach((rt, rdx)=> {
+          if(rt.indexOf('*') === -1){
+            styleCodeList[rdx] =  rt + '*1'
+          }
+        })
+        let sre2 = styleCodeList.join('+');
+        this.formData.styleCode = sre2;
       }
+      // 国家已勾选时候 不查询
+      if(this.formData.countryCode && this.formData.countryCode.length > 0)return;
+
       let params = {
         cusCode: this.formData.cusCode,
+        styleCusCode: this.formData.styleCusCode,
         location : this.formData.location,
         styleCodes : this.formData.styleCode,
       };
@@ -3533,7 +3654,7 @@ export default {
             if(res.data.countryShippingFees){
               res.data.countryShippingFees.forEach(ite=>{
                 if(!ite.shippingTimeliness){
-                  ite.shippingTimeliness = '3-12 workdays';
+                  ite.shippingTimeliness = '6-12 workdays';
                 }
                 if(ite.quotationShippingFeeDTOList.length === 0){
                   let objs = {
@@ -3545,7 +3666,7 @@ export default {
                     totalFee: 0,
                     countryCode: ite.countryCode,
                     shippingChannel: ite.shippingChannel,
-                    shippingTimeliness: "3-12 workdays",
+                    shippingTimeliness: "6-12 workdays",
                     shippingFeeProfitRate: res.data.shippingFeeProfitRate || 0,
                   }
                   ite.quotationShippingFeeDTOList.push(objs);
@@ -3658,6 +3779,176 @@ export default {
     // 运费编辑框打开时,设置隐藏后面的icon
     hidenShipFeeCon(item){
        this.$set(item, 'isEditing', true)
+    },
+    // 运费表格单一数量运费利润率修改 获取它的运费检测结果
+    getShippingFeeResult(item, parantRow, type){
+      let objs = {
+        "countryCode": parantRow.countryCode,
+        "cusId": '',
+        "location": this.formData.location,
+        "shippingChannel": parantRow.shippingChannel,
+        "qtyShipFees": [
+          {
+            "qty": item.quantity,
+            "shippingFee": isFinite(item.shippingFee)?item.shippingFee:0
+          }
+        ],
+        weight: this.formData.packageWeight,
+        volume: this.formData.volumeWeight,
+      };
+      this.cusOptions.forEach(es1=>{
+        if(es1.cusCode === this.formData.cusCode){
+          objs.cusId = es1.id;
+        }
+      })
+
+      // 根据item 和 parantRow 从 formData中找到当前行
+      console.log(`${type},单一运费 / 运费率修改`,item, parantRow);
+      shipFeeCheckApi([objs]).then(res=>{
+        // res.data 数组和当前行进行匹配 国家一致 发货方式一致 数量一致
+        this.$set(item, 'hasDiff', false);
+        res.data.forEach(eq=>{
+          parantRow.batches.forEach(item=>{
+            if(eq.countryCode === parantRow.countryCode && eq.shippingChannel === parantRow.shippingChannel && eq.qty === item.quantity) {
+              this.$set(item, 'hasDiff', true);
+              this.$set(item, 'diffObj', [eq]);
+            }
+          })
+        })
+
+      })
+
+    },
+    /**
+     * 独立计算模板运费
+     * **/
+    calcTempShippingCosts(){
+      // 如果重量入参不存在时，禁止调用；实重和抛重进行比较，取最大值
+      if (
+        !this.formData.packageFinalWeight ||
+        !this.formData.volumeFinalWeight
+      ) {
+        console.log('独立计算模板运费失败');
+        return;
+      }
+      let maxNumbers = Math.max(
+        Number(this.formData.packageFinalWeight),
+        Number(this.formData.volumeFinalWeight)
+      );
+      // 调用getCalcAllByCountry 获取到的结果集 整合进this.costListByCountryWeight
+      getCalcAllByCountry({
+        countryCode: this.formData.countryCode,
+        weight: maxNumbers,
+        location: this.formData.location,
+      }).then(res=>{
+        this.costListByCountryWeight = res.data;
+      })
+
+    },
+    /**
+     * 组合品刷新
+     * **/
+    handleResetCombos(){
+      this.formData.countryCode = [];
+      this.formData.bjyf = [];
+      const strList = this.formData.styleCode.split('+');
+      // 对strList 循环 获取每个值 筛除空字符, 每个值再去除所有前后以及中间的空格,再判断,每一项需要包含*, 其中一项不满足,则是失败提示 组合品格式有误
+      const styleCodeList = strList.filter(item => item).map(item => item.replace(/\s+/g, ''));
+      if (styleCodeList.some(item => !item.includes('*'))) {
+        this.$message.warning('组合品格式有误');
+        return;
+      }
+      let params = {
+        cusCode: this.formData.cusCode,
+        location : this.formData.location,
+        styleCodes : this.formData.styleCode,
+        styleCusCode : this.formData.styleCusCode,
+      };
+      if(!params.cusCode || !params.styleCodes || !params.location){
+        return;
+      }
+      this.loadings = true;
+      getCombosDetailApi(params).then(async res=>{
+        this.loadings = false;
+        if(!res.data){
+          this.$message.warning('组合品获取失败')
+        }else {
+          if(!res.data.quantity){
+            res.data.quantity = 1;
+          }
+          // handleGetFinalFee(formData.packageWeight, 'packageFinalWeight')
+          const resGetWeight = await getFinallCecal({
+            location: this.formData.location,
+            weight: res.data.weight || 0,
+          });
+          this.formData.packageFinalWeight = resGetWeight.data || '0';
+          this.formData.packageWeight = res.data.weight || '0';
+          this.formData.volumeWeight = '0';
+          this.formData.volumeFinalWeight = '0';
+          this.formData.isCombos = true; // 是组合品
+          console.log('✌️组合品标注', this.formData.isCombos);
+          // 赋值前 需要重新获取国家的模板费率
+          getCalcAllByCountry({
+            countryCode: res.data.countryCode,
+            weight: resGetWeight.data || 0,
+            location: this.formData.location,
+          }).then(result=>{
+            this.costListByCountryWeight = result.data;
+            if(res.data.countryShippingFees){
+              res.data.countryShippingFees.forEach(ite=>{
+                if(!ite.shippingTimeliness){
+                  ite.shippingTimeliness = '6-12 workdays';
+                }
+                if(ite.quotationShippingFeeDTOList.length === 0){
+                  let objs = {
+                    shipTplId: ite.shipTplId || '',
+                    quantity: res.data.quantity,
+                    declaredPrice: 0,
+                    tax: 0,
+                    shippingFee: 0,
+                    totalFee: 0,
+                    countryCode: ite.countryCode,
+                    shippingChannel: ite.shippingChannel,
+                    shippingTimeliness: "6-12 workdays",
+                    shippingFeeProfitRate: res.data.shippingFeeProfitRate || 0,
+                  }
+                  ite.quotationShippingFeeDTOList.push(objs);
+                }
+                ite.batches = ite.quotationShippingFeeDTOList;
+              });
+            }else {
+              res.data.countryShippingFees = [];
+            }
+
+            Object.assign(this.formData, res.data)
+            this.formData.bjyf = res.data.countryShippingFees;
+            this.productUrlData = res.data.productUrl1688s;
+            this.handleCalcShippingFee()
+          })
+
+        }
+      }).catch(err=>{
+        console.log(err);
+        this.loadings = false;
+        this.$message.warning('组合品获取失败API')
+      })
+    },
+    /**
+     * 款式代号 - 客户代码编辑
+     * **/
+    handleStyleCodeBlur(val){
+      this.formData.styleCusCode = val;
+    },
+    /**
+     * 时效编辑替换
+     * **/
+    handleTbRowShippingTimeliness(info, row, key){
+      if(!info){
+        row[key] = '6-12';
+      }
+      if(info){
+        row[key] = info;
+      }
     },
   },
 
@@ -3975,7 +4266,7 @@ position: relative;
           background: #ffffff !important;
           .el-table__fixed-header-wrapper{
             .el-table__header tr th:last-child{
-              background: #ffffff !important;
+              background: rgb(225, 241, 255) !important;
             }
           }
 
