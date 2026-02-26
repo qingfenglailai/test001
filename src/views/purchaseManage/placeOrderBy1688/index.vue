@@ -34,10 +34,10 @@
             <el-form-item label="采购单号：" prop="code">
               <el-input v-model="formData.code" size="small" clearable
                         placeholder="回车批量检索"
-                        @keyup.enter.native="mulHandleQuery(formData.code)"
+                        @keyup.enter.native="mulHandleQuery(formData.code, '0')"
                         class="inpapendbox">
                 <template slot="append">
-                  <div class="w-full h-full pointer" @click="handleQueryInfoByCode(formData.code, 'isEvenByTouch')">
+                  <div class="w-full h-full pointer" @click="handleQueryInfoByCode(formData.code, '0', 'isEvenByTouch')">
                     <i class="el-icon-search"></i>
                   </div>
                 </template>
@@ -197,6 +197,16 @@
          <el-button class="tabsuperboxhead-right-bt3" :disabled="isExit" @click="reFrashOrder">更新分组</el-button>
          <el-button class="tabsuperboxhead-right-bt1" :disabled="isExit" @click="handleOpenBatchAddDialog">添加商品</el-button>
          <el-button class="tabsuperboxhead-right-bt2" :disabled="isExit" @click="handleClickMatchByAI">AI自动匹配</el-button>
+         <el-dropdown trigger="click" @command="handleComByArray($event)">
+           <el-button class="tabsuperboxhead-right-bt3" style="margin-left: 10px;" :disabled="isExit">
+             更多操作<i class="el-icon-arrow-down el-icon--right"></i>
+           </el-button>
+           <el-dropdown-menu slot="dropdown">
+             <el-dropdown-item command="confirm">按款分组</el-dropdown-item>
+             <el-dropdown-item command="cancel">取消按款分组</el-dropdown-item>
+           </el-dropdown-menu>
+         </el-dropdown>
+
        </div>
      </div>
      <div class="tabsuper-box-body">
@@ -240,6 +250,15 @@
                           @click="handlePlaceAnOrder(item)">下单</el-button>
                <el-button type="success" size="small"
                           @click="handleClickPreview(item)">预览</el-button>
+               <el-dropdown trigger="click" @command="handleComByRow($event, item)">
+                 <el-button type="primary" size="small" class="ml-15">
+                   更多操作<i class="el-icon-arrow-down el-icon--right"></i>
+                 </el-button>
+                 <el-dropdown-menu slot="dropdown">
+                   <el-dropdown-item command="confirm">按款分组</el-dropdown-item>
+                   <el-dropdown-item command="cancel">取消按款分组</el-dropdown-item>
+                 </el-dropdown-menu>
+               </el-dropdown>
              </div>
              <div class="supplier-actions" v-if="['3','4'].includes(item.status)">
                 <span class="stats">种类:{{ item.skuTypeCount }} 数量:{{ item.totalCount }}
@@ -582,7 +601,9 @@ import {
   saveAddrBase,
   getAddrBase,
   listFailedItem,
-  setFailedGroup
+  setFailedGroup,
+  groupByStyleCode,
+  cancelGroupByStyleCode
 } from "@/api/placeOrdApi/index.js";
 
 import match1688Dialog
@@ -786,7 +807,8 @@ export default {
     let paramsByUrl = this.$route.query;
     if(paramsByUrl.purchaseOrderNo){
       this.formData.code = paramsByUrl.purchaseOrderNo;
-      this.handleQueryInfoByCode(this.formData.code);
+      this.statusTabsObj.activeStatus = '0';
+      this.handleQueryInfoByCode(this.formData.code, this.statusTabsObj.activeStatus);
     }
   },
   activated() {
@@ -794,7 +816,8 @@ export default {
     let paramsByUrl = this.$route.query;
     if(paramsByUrl.purchaseOrderNo){
       this.formData.code = paramsByUrl.purchaseOrderNo;
-      this.handleQueryInfoByCode(this.formData.code);
+      this.statusTabsObj.activeStatus = '0';
+      this.handleQueryInfoByCode(this.formData.code, this.statusTabsObj.activeStatus);
     }
   },
   beforeDestroy(){
@@ -806,19 +829,24 @@ export default {
   methods: {
     // 防抖查询采购单
     handleQueryInfoByCodeDebounce: debounce(function(){
-      this.handleQueryInfoByCode(this.formData.code, true)
+      this.handleQueryInfoByCode(this.formData.code, this.statusTabsObj.activeStatus, true)
     }, 800),
 
     /**
      * 根据采购单号查询下单信息
-     * isEvenByTouch:  有值时, 需要重新取获取和备份全部数据
-     * isSurplus: 有值时, 需要检测余货
-     * isRefreshCurrent: 有值时, 重新获取币种
+     * @code 采购单号
+     * @status 采购单状态
+     * @isEvenByTouch  有值时, 需要重新取获取和备份全部数据
+     * @isSurplus 有值时, 需要检测余货
+     * @isRefreshCurrent 有值时, 重新获取币种
      * **/
-    async handleQueryInfoByCode(code, isEvenByTouch, isSurplus, isRefreshCurrent = true){
+    async handleQueryInfoByCode(code, status, isEvenByTouch, isSurplus, isRefreshCurrent = true){
       if(!code) return;
       this.loading = true;
-     await syncPurchaseOrder({purchaseCode: code}).then(res=>{
+     await syncPurchaseOrder({
+       purchaseCode: code,
+       status: status
+     }).then(res=>{
         this.getSaveAddr();
         this.formData.supplier1ProductList = [];
         // 根据返回的数据，给表单赋值
@@ -877,7 +905,7 @@ export default {
         }
 
         // 每次点击 查询获取 都需要备份
-        this.statusTabsObj.activeStatus = '0';
+        this.statusTabsObj.activeStatus = status;
         if(isEvenByTouch){
           this.supplier1ProductListBase = res.data;
         }
@@ -889,6 +917,7 @@ export default {
 
         let _this = this;
         this.getPlaceOrderInfo();
+
         let t = setTimeout(()=>{
           clearTimeout(t);
           res.data.forEach((items, indexs)=>{
@@ -942,9 +971,9 @@ export default {
       let isTop = Number(newNum) > Number(num) ? '0' : '1';
       return {num: Number(num), color: color, isTop: isTop}
     },
-/**
- * 下单类型切换
- * **/
+    /**
+     * 下单类型切换
+     * **/
    async handelChangeCodeType(val){
    this.formData.code = '';
     if(val !== '1'){
@@ -1042,7 +1071,7 @@ export default {
           })
           await this.handlePreviewCompleteFilter(errorListByPres);
           this.$message.success('过滤完成');
-          await this.handleQueryInfoByCode(this.formData.code, true);
+          await this.handleQueryInfoByCode(this.formData.code, this.statusTabsObj.activeStatus, true);
           isExit = true;
         } catch (cancel) {
           isExit = true;
@@ -1169,7 +1198,10 @@ export default {
         // 处理成功项
         const resultbatch = batchRes.data;
         this.handleSaveAddr(); // 保存收货地址
-        const result3 = await syncPurchaseOrder({purchaseCode: this.formData.code});
+        const result3 = await syncPurchaseOrder({
+          purchaseCode: this.formData.code,
+          status: this.statusTabsObj.activeStatus
+        });
         this.loading = false;
         result3.data.forEach(item=>{
           item.loadingFlg = false;
@@ -1239,7 +1271,10 @@ export default {
       await batchPreviewOrder(arrsList).then(async res=>{
         // this.loading = false;
         this.handleSaveAddr(); // 保存收货地址
-        const result3 = await syncPurchaseOrder({purchaseCode: this.formData.code});
+        const result3 = await syncPurchaseOrder({
+          purchaseCode: this.formData.code,
+          status: this.statusTabsObj.activeStatus
+        });
         this.loading = false;
         result3.data.forEach(item=>{
           item.loadingFlg = false;
@@ -1370,7 +1405,7 @@ export default {
         purchaseQty: val
       }).then(res=> {
         this.loading = false;
-        this.handleQueryInfoByCode(this.formData.code, true)
+        this.handleQueryInfoByCode(this.formData.code,this.statusTabsObj.activeStatus, true)
         // 调用单一更新分组
         // if(parentItem){
         //   this.refrashTableRows(item, parentItem)
@@ -1582,7 +1617,7 @@ export default {
       parentItem.loadingFlg = true;
      await updateGroupSkuInfo(params).then(res=>{
        parentItem.loadingFlg = false;
-       this.handleQueryInfoByCode(this.formData.code,true,'',false);
+       this.handleQueryInfoByCode(this.formData.code,this.statusTabsObj.activeStatus,true,'',false);
       }).catch(err=>{
        parentItem.loadingFlg = false;
      })
@@ -1808,7 +1843,7 @@ export default {
      */
     handleBatchAddProductConfirm(skuList) {
      this.batchAddProductDialogVisible = false;
-     this.handleQueryInfoByCode(this.formData.code, true);
+     this.handleQueryInfoByCode(this.formData.code,this.statusTabsObj.activeStatus, true);
     },
 
     /**
@@ -1858,7 +1893,7 @@ export default {
      * */
     handleClickMatchByAI(){
       if(this.formData.supplier1ProductList.length === 0){
-        this.$message.warning('请先添加商品');
+        this.$message.warning('暂无可用数据.');
         return
       }
      // items 中 没有 specId  和 offerId 只要其中一个不满足 就需要去配对
@@ -1915,10 +1950,10 @@ export default {
           if(parantItem.items.length === errorListByPres.length){
             isExit = false;
             this.$message.warning('暂无可用订单');
-            await this.handleQueryInfoByCode(this.formData.code, true);
+            await this.handleQueryInfoByCode(this.formData.code,this.statusTabsObj.activeStatus, true);
             return
           }
-          await this.handleQueryInfoByCode(this.formData.code, true);
+          await this.handleQueryInfoByCode(this.formData.code,this.statusTabsObj.activeStatus, true);
           isExit = true;
         } catch (cancel) {
           isExit = true;
@@ -1967,7 +2002,7 @@ export default {
         // 刷新订单列表
         this.currentCancelOrder = '';
         this.cancelOrderDialogVisible = false;
-        this.handleQueryInfoByCode(this.formData.code,true,'', false);
+        this.handleQueryInfoByCode(this.formData.code, this.statusTabsObj.activeStatus,true,'', false);
 
       }).catch(err=>{
         this.cancelOrderDialogVisible = false;
@@ -2003,7 +2038,7 @@ export default {
           this.OrderConfirmationDialogObj.modalInfoObj = {};
           this.$message.success('下单成功');
           this.handleCheckSurplusByItem(parentItem);
-          this.handleQueryInfoByCode(this.formData.code,true,'', false);
+          this.handleQueryInfoByCode(this.formData.code, this.statusTabsObj.activeStatus,true,'', false);
 
         }).catch(err=>{
           this.loading = false;
@@ -2083,7 +2118,7 @@ export default {
               const resultbatch = batchRes.data;
               this.handleSaveAddr(); // 保存当前地址信息
               _this.$message.success('一键下单成功');
-              this.handleQueryInfoByCode(this.formData.code,true,'', false);
+              this.handleQueryInfoByCode(this.formData.code, this.statusTabsObj.activeStatus,true,'', false);
             }
             catch (error) {
               this.batchRequstMultObj.progressStatus = 'exception';
@@ -2102,7 +2137,7 @@ export default {
               this.loading = false;
              this.handleSaveAddr(); // 保存当前地址信息
               _this.$message.success('一键下单成功');
-            this.handleQueryInfoByCode(this.formData.code,true,'', false);
+            this.handleQueryInfoByCode(this.formData.code, this.statusTabsObj.activeStatus,true,'', false);
           }).catch(err=>{
             this.loading = false;
             _this.$message.warning('一键下单失败');
@@ -2120,17 +2155,7 @@ export default {
      * **/
     handleTabsClick(item){
       this.statusTabsObj.activeStatus = item.dictValue;
-      this.formData.supplier1ProductList = this.supplier1ProductListBase.filter((item222)=>{
-        return this.statusTabsObj.activeStatus === '0'?item222:(item222.status === this.statusTabsObj.activeStatus)
-      });
-      let _this = this;
-      this.getPlaceOrderInfo();
-      let t = setTimeout(()=>{
-        clearTimeout(t);
-        this.formData.supplier1ProductList.forEach((items, indexs)=>{
-          _this.$refs['tableRef'+ indexs][0].doLayout();
-        })
-      }, 2000)
+      this.handleQueryInfoByCode(this.formData.code,this.statusTabsObj.activeStatus,true);
     },
     /**
      * 跳转到汪汪
@@ -2160,7 +2185,7 @@ export default {
             type: 'success',
             message: '删除成功!'
           });
-          this.handleQueryInfoByCode(this.formData.code,true,'', false);
+          this.handleQueryInfoByCode(this.formData.code,this.statusTabsObj.activeStatus,true,'', false);
         })
       }).catch(() => {
         this.$message({
@@ -2372,7 +2397,7 @@ export default {
       let _this = this;
       // 所有订单状态为1 / 2的订单 循环调用预览接口
       if(this.formData.supplier1ProductList.length === 0){
-        this.$message.warning('没有可刷新的订单');
+        this.$message.warning('暂无可用数据.');
         return
       }
       let arrs = this.formData.supplier1ProductList.filter(item =>{
@@ -2381,7 +2406,7 @@ export default {
       });
       let ids = arrs.map(item => item.id);
       if(ids.length === 0)return;
-      await  this.handleQueryInfoByCode(this.formData.code,true,'', false); // 刷新数据
+      await this.handleQueryInfoByCode(this.formData.code,this.statusTabsObj.activeStatus,true,'', false); // 刷新数据
       this.loading = true;
        batchUpdateGroupSkuInfo(ids).then(async (res)=>{
          // 删除状态1 和 2 的数据, 再加入 res.data
@@ -2469,7 +2494,7 @@ export default {
       }
       if(!isUnStop){
         setCusByCodeId({code: this.formData.code,cusId: this.formData.cusId}).then(res=>{
-          this.handleQueryInfoByCode(this.formData.code, true);
+          this.handleQueryInfoByCode(this.formData.code,this.statusTabsObj.activeStatus, true);
         })
       }
 
@@ -2482,11 +2507,11 @@ export default {
     /**
      * 采购单号回车多选 弹框触发
      * **/
-    mulHandleQuery(data){
+    mulHandleQuery(data, status){
       if (!data) {
         this.mulSearchDialogData.show = true;
       } else {
-        this.handleQueryInfoByCode(data,true);
+        this.handleQueryInfoByCode(data,status,true);
       }
     },
     /**
@@ -2495,7 +2520,7 @@ export default {
     saveMulSearch(data){
       const strInfo = data.replace(/[，\n]/g, ",");
       this.formData.code = strInfo.split(',').join('-');
-      this.handleQueryInfoByCode(this.formData.code,true);
+      this.handleQueryInfoByCode(this.formData.code,this.statusTabsObj.activeStatus,true);
       this.mulSearchDialogData.show = false;
       this.$refs['orderForm'].validateField('code')
     },
@@ -2607,6 +2632,104 @@ export default {
       console.log(row);
       this.multiSearchDialogData.show = true;
     },
+    /**
+     * 按款分组的 - row
+     * **/
+    handleComByRow(val, row){
+      switch (val) {
+        case "confirm":
+          this.$confirm('请确认要按款式编码分组吗？', '按款分组确认', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            type: 'warning'
+          }).then(() => {
+            this.$set(row, 'loadingFlg', true);
+            groupByStyleCode([row.id]).then(res=>{
+              this.$set(row, 'loadingFlg', false);
+              this.handleQueryInfoByCode(this.formData.code, this.statusTabsObj.activeStatus,true);
+              this.$message({ type: 'success', message: '操作成功!' });
+            }).catch(err=>{
+              this.$set(row, 'loadingFlg', false);
+            })
+          }).catch(() => {
+            this.$message({ type: 'info', message: '已取消操作'});
+          });
+          break;
+        case "cancel":
+          this.$confirm('请确认要取消按款式编码分组吗？', '按款分组确认', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            type: 'warning'
+          }).then(() => {
+            this.$set(row, 'loadingFlg', true);
+            cancelGroupByStyleCode([row.id]).then(res=>{
+              this.$set(row, 'loadingFlg', false);
+              this.handleQueryInfoByCode(this.formData.code, this.statusTabsObj.activeStatus,true);
+              this.$message({ type: 'success', message: '操作成功!' });
+            }).catch(err=>{
+              this.$set(row, 'loadingFlg', false);
+            })
+          }).catch(() => {
+            this.$message({ type: 'info', message: '已取消操作'});
+          });
+          break;
+        default:
+          return
+      }
+    },
+    /**
+     * 按款分组 -批量
+     * **/
+    handleComByArray(val){
+      if(this.formData.supplier1ProductList.length === 0){
+        this.$message({ type: 'warning', message: '暂无可用数据.' });
+        return;
+      }
+      switch (val) {
+        case "confirm":
+          this.$confirm('请确认要按款式编码分组吗？', '按款分组确认', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            type: 'warning'
+          }).then(() => {
+            let arr = this.formData.supplier1ProductList.filter(item=>['2'].includes(item.status));
+            let ids = arr.map(e=>e.id);
+            this.loading = true;
+            groupByStyleCode(ids).then(res=>{
+              this.loading = false;
+              this.handleQueryInfoByCode(this.formData.code,this.statusTabsObj.activeStatus, true);
+              this.$message({ type: 'success', message: '操作成功!' });
+            }).catch(err=>{
+              this.loading = false;
+            })
+          }).catch(() => {
+            this.$message({ type: 'info', message: '已取消操作'});
+          });
+          break;
+        case "cancel":
+          this.$confirm('请确认要取消按款式编码分组吗？', '按款分组确认', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            type: 'warning'
+          }).then(() => {
+            let arr = this.formData.supplier1ProductList.filter(item=>['2'].includes(item.status));
+            let ids = arr.map(e=>e.id);
+            this.loading = true;
+            cancelGroupByStyleCode(ids).then(res=>{
+              this.loading = false;
+              this.handleQueryInfoByCode(this.formData.code,this.statusTabsObj.activeStatus, true);
+              this.$message({ type: 'success', message: '操作成功!' });
+            }).catch(err=>{
+              this.loading = false;
+            })
+          }).catch(() => {
+            this.$message({ type: 'info', message: '已取消操作'});
+          });
+          break;
+        default:
+          return
+      }
+    }
   }
 };
 </script>
