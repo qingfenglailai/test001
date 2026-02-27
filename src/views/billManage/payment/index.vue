@@ -286,8 +286,8 @@
       <el-tabs v-model="queryParams.status" @tab-click="handleClick">
           <el-tab-pane label="待财务处理" name="1"></el-tab-pane>
           <el-tab-pane label="待出纳处理" name="2"></el-tab-pane>
-          <el-tab-pane label="已生效" name="all"></el-tab-pane>
           <el-tab-pane label="已完成" name="4"></el-tab-pane>
+          <el-tab-pane label="已生效" name="all"></el-tab-pane>
           <el-tab-pane label="已取消" name="3"> </el-tab-pane>
         </el-tabs>
     </div>
