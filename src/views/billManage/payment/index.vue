@@ -286,9 +286,9 @@
       <el-tabs v-model="queryParams.status" @tab-click="handleClick">
           <el-tab-pane label="待财务处理" name="1"></el-tab-pane>
           <el-tab-pane label="待出纳处理" name="2"></el-tab-pane>
-          <el-tab-pane label="已取消" name="3"> </el-tab-pane>
           <el-tab-pane label="已完成" name="4"></el-tab-pane>
-          <el-tab-pane label="全部" name="all"></el-tab-pane>
+          <el-tab-pane label="已生效" name="all"></el-tab-pane>
+          <el-tab-pane label="已取消" name="3"> </el-tab-pane>
         </el-tabs>
     </div>
     <!-- 表格部分（根据你的需求添加） -->
@@ -548,35 +548,35 @@
       <template slot-scope="scope">
         <el-button
           v-hasPermi="['billManage:payment:edit']"
-          v-if="scope.row.financeConfirmationStatus === 0 && queryParams.status === '1'  && scope.row.status === '1' && queryParams.status !== 'all'"
+          v-show="scope.row.financeConfirmationStatus === 0 && queryParams.status === '1'  && scope.row.status === '1' && queryParams.status !== 'all'"
           type="text"
           size="small"
           @click="editPayment(scope.row)"
           >编辑</el-button>
         <el-button
           v-hasPermi="['billManage:payment:financeConfirm']"
-          v-if="scope.row.financeConfirmationStatus === 0 && queryParams.status === '1' && scope.row.status === '1' && queryParams.status !== 'all'"
+          v-show="scope.row.financeConfirmationStatus === 0 && queryParams.status === '1' && scope.row.status === '1' && queryParams.status !== 'all'"
           type="text"
           size="small"
           @click="confirmHandle(scope.row)"
           >确认</el-button>
         <el-button
           v-hasPermi="['billManage:payment:checkAmount']"
-          v-if="scope.row.cashierConfirmationStatus === 0 && queryParams.status === '2'  && scope.row.status === '1' && queryParams.status !== 'all'"
+          v-show="scope.row.cashierConfirmationStatus === 0 && queryParams.status === '2'  && scope.row.status === '1' && queryParams.status !== 'all'"
           type="text"
           size="small"
           @click="checkSameHandle(scope.row)"
           >核对一致</el-button>
         <el-button
           v-hasPermi="['billManage:payment:checkAmount']"
-          v-if="scope.row.cashierConfirmationStatus === 0 && queryParams.status === '2'  && scope.row.status === '1' && queryParams.status !== 'all'"
+          v-show="scope.row.cashierConfirmationStatus === 0 && queryParams.status === '2'  && scope.row.status === '1' && queryParams.status !== 'all'"
           type="text"
           size="small"
           @click="checkDiffHandle(scope.row)"
           >核对不一致</el-button>
         <el-button
           v-hasPermi="['billManage:payment:delete']"
-          v-if="scope.row.financeConfirmationStatus === 0 && queryParams.status === '1' && scope.row.status === '1' && queryParams.status !== 'all'"
+          v-show="scope.row.financeConfirmationStatus === 0 && queryParams.status === '1' && scope.row.status === '1' && queryParams.status !== 'all'"
           type="text"
           size="small"
           @click="cancelHandle(scope.row)"

@@ -324,8 +324,8 @@
                                :key="'detail-text-' + itemIndex"
                                class="detail-text paragraph-box"
                                :style="itemIndex > 0 ? 'margin-top: 2px;' : ''"
-                          v-html=" paragraphs(item)"
                           >
+                            {{ item }}
                           </div>
                         </template>
                       </div>
@@ -787,10 +787,10 @@
                     <td v-if="shouldShowMergedCell(row, 'note', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'note')"
                         :class="getMergedCellClass(row, 'note', 'col-note')" coluKey="note">
-<!--                      {{ row.note || '' }}-->
-                      <div v-html="paragraphs(row.note || '')">
+                      {{ row.note || '' }}
+<!--                      <div v-html="paragraphs(row.note || '')">-->
 
-                      </div>
+<!--                      </div>-->
                     </td>
                   </tr>
                   </tbody>
