@@ -472,26 +472,42 @@
     </el-table-column>
 
     <!-- 财务备注 -->
-    <el-table-column prop="financeRemark" label="财务备注" align="center" width="180" show-overflow-tooltip >
+    <el-table-column prop="financeRemark" label="财务备注" align="center" width="180" >
       <template slot-scope="scope">
         <editableCell
             v-if="scope.row.status !== '2'"
             :inputValue="scope.row.financeRemark"
+            type="textarea"
+            :multilineDisplay="true"
+            :maxLines="2"
             @hdBlur="handleChBlur3($event, scope.row)"
           ></editableCell>
-          <span v-else>{{ scope.row.financeRemark ? scope.row.financeRemark : '--' }}</span>
+          <div v-else>
+            <el-tooltip :content="scope.row.financeRemark" placement="top">
+              <div class="truncate-text">{{ scope.row.financeRemark }}</div>
+            </el-tooltip>
+          </div>
+          <!-- <span v-else>{{ scope.row.financeRemark ? scope.row.financeRemark : '--' }}</span> -->
       </template>
     </el-table-column>
 
     <!-- 出纳备注 -->
-    <el-table-column prop="cashierRemark" label="出纳备注" align="center" width="180" show-overflow-tooltip >
+    <el-table-column prop="cashierRemark" label="出纳备注" align="center" width="180">
       <template slot-scope="scope">
         <editableCell
             v-if="scope.row.status !== '2'"
             :inputValue="scope.row.cashierRemark"
+            type="textarea"
+            :multilineDisplay="true"
+            :maxLines="2"
             @hdBlur="handleChBlur4($event, scope.row)"
           ></editableCell>
-          <span v-else>{{ scope.row.cashierRemark ? scope.row.cashierRemark : '--' }}</span>
+          <div v-else>
+            <el-tooltip :content="scope.row.cashierRemark" placement="top">
+              <div class="truncate-text">{{ scope.row.cashierRemark }}</div>
+            </el-tooltip>
+          </div>
+          <!-- <span v-else>{{ scope.row.cashierRemark ? scope.row.cashierRemark : '--' }}</span> -->
       </template>
     </el-table-column>
 
@@ -826,7 +842,6 @@ export default {
           delete params[key];
         }
       };
-      console.log(params,'查询参数');
       this.loading = true;
       paymentPageApi(params).then(res => {
         this.tableData = res.data.records || [];
