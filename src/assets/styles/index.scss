@@ -353,28 +353,87 @@ aside {
 
 
 
-   /* 全局修复 el-table 固定列遮盖问题 */
- .el-table__fixed {
-   z-index: 10 !important;
- }
+/* ==================== 全局修复 el-table 固定列遮盖问题 ==================== */
+/* 修复固定列滑动时内容穿透和层级错乱问题 */
 
-.el-table__fixed-left {
-  z-index: 11 !important;
-  box-shadow: 2px 0 6px rgba(0, 0, 0, 0.1) !important;
+/* 主表格容器 - 降低主体层级 */
+.el-table__body-wrapper {
+  position: relative;
+  z-index: 1 !important;
 }
 
+/* 固定列容器 - 大幅提升层级 */
+.el-table__fixed,
 .el-table__fixed-right {
+  z-index: 10 !important;
+  background-color: #fff !important;
+}
+
+/* 左固定列 */
+.el-table__fixed-left {
+  z-index: 10 !important;
+  background-color: #fff !important;
+  box-shadow: 2px 0 6px rgba(0, 0, 0, 0.12) !important;
+}
+
+/* 右固定列 */
+.el-table__fixed-right {
+  z-index: 10 !important;
+  box-shadow: -2px 0 6px rgba(0, 0, 0, 0.12) !important;
+}
+
+/* 固定列的表头 - 额外提升层级并设置背景 */
+.el-table__fixed-header-wrapper,
+.el-table__fixed-right .el-table__fixed-header-wrapper {
   z-index: 11 !important;
-  box-shadow: -2px 0 6px rgba(0, 0, 0, 0.1) !important;
+  background-color: #F8F8F9 !important;
 }
 
-/* 确保固定列有背景色 */
-.el-table__fixed .el-table__cell {
-  //background-color: #fff !important;
+/* 固定列的body - 确保背景色 */
+.el-table__fixed-body-wrapper,
+.el-table__fixed-right .el-table__fixed-body-wrapper {
+  z-index: 10 !important;
+  background-color: #fff !important;
 }
 
-/* 关键修复：防止内容穿透 */
-.el-table__fixed::before {
+/* 关键修复：为固定列单元格强制添加背景色 */
+.el-table__fixed .el-table__body .el-table__cell,
+.el-table__fixed-right .el-table__body .el-table__cell {
+  background-color: #fff !important;
+}
+
+.el-table__fixed .el-table__header .el-table__cell,
+.el-table__fixed-right .el-table__header .el-table__cell {
+  background-color: #F8F8F9 !important;
+}
+
+/* 固定列的每一行都添加背景 */
+.el-table__fixed .el-table__row,
+.el-table__fixed-right .el-table__row {
+  background-color: #fff !important;
+}
+
+/* 鼠标悬停行的背景色 - 固定列 */
+.el-table__fixed .el-table__body tr.hover-row > td.el-table__cell,
+.el-table__fixed-right .el-table__body tr.hover-row > td.el-table__cell {
+  background-color: #f5f7fa !important;
+}
+
+/* 修复斑马纹表格的固定列背景 */
+.el-table--striped .el-table__fixed .el-table__row.el-table__row--striped td.el-table__cell,
+.el-table--striped .el-table__fixed-right .el-table__row.el-table__row--striped td.el-table__cell {
+  background-color: #fafafa !important;
+}
+
+/* 修复选中行的固定列背景 */
+.el-table__fixed .el-table__body tr.current-row > td.el-table__cell,
+.el-table__fixed-right .el-table__body tr.current-row > td.el-table__cell {
+  background-color: #ecf5ff !important;
+}
+
+/* 关键修复：使用伪元素作为底层遮罩 */
+.el-table__fixed::before,
+.el-table__fixed-right::before {
   content: '';
   position: absolute;
   top: 0;
@@ -382,7 +441,8 @@ aside {
   right: 0;
   bottom: 0;
   background-color: #fff;
-  z-index: -1;
+  z-index: 0;
+  pointer-events: none;
 }
 
 .dilog-close-box{
