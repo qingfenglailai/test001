@@ -443,11 +443,19 @@
     <el-table-column prop="shipStandardRemark" label="发货标准备注" align="center" width="180" show-overflow-tooltip >
       <template slot-scope="scope">
         <editableCell
+            type="textarea"
             v-if="scope.row.financeConfirmationStatus === 0"
             :inputValue="scope.row.shipStandardRemark"
+            :multilineDisplay="true"
+            :maxLines="2"
             @hdBlur="handleChBlur5($event, scope.row)"
           ></editableCell>
-          <span v-else>{{ scope.row.shipStandardRemark ? scope.row.shipStandardRemark : '--' }}</span>
+          <div v-else>
+            <el-tooltip :content="scope.row.shipStandardRemark" placement="top">
+              <div class="truncate-text">{{ scope.row.shipStandardRemark }}</div>
+            </el-tooltip>
+          </div>
+          <!-- <span v-else>{{ scope.row.shipStandardRemark ? scope.row.shipStandardRemark : '--' }}</span> -->
       </template>
     </el-table-column>
 
