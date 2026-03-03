@@ -9,7 +9,7 @@
                  :loading="batchCancelFeeLoading" :disabled="batchCancelFeeLoading" plain>一键取消</el-button>
       <el-button type="primary" size="mini" @click="batchUpdate()" plain>批量修改</el-button>
       <el-button type="primary" size="mini" @click="batchReCalc()"
-                 :loading="batchReCalcLoading" plain>重算产品费</el-button>
+                 :loading="batchReCalcLoading" plain>重算报价产品费</el-button>
       <el-button type="primary" size="mini" plain @click="importExcel()">导入/更新</el-button>
       <el-button type="primary" size="mini" plain @click="exportExcel()">导出</el-button>
       <el-dropdown size="mini" type="primary"  class="dropbox" @command="handleDropCom" v-if="!exportCustLoading">
