@@ -351,6 +351,15 @@
           type="primary"
           plain
           size="mini"
+          v-if="queryParams.status === '1' || queryParams.status === '2'"
+          v-hasPermi="['quotation:manage:backPrice']"
+          @click="handleButtonByType('11')"
+          >一键取消改价</el-button
+        >
+        <el-button
+          type="primary"
+          plain
+          size="mini"
           :loading="noticeBillLoading"
           :disabled="noticeBillLoading"
           v-hasPermi="['quotation:manage:noticeBill']"
@@ -1113,7 +1122,8 @@ import {
   outputForCusFile,
   syncToFixedPriceCheckApi,
   syncToFixedPriceApi,
-  quotationAddCountry
+  quotationAddCountry,
+  cancalChangeApi,
 } from "@/api/productLib/quotation"; // 报价接口
 import { notcieOutBillApi } from "@/api/billManage/fixedPrice";
 
@@ -2244,6 +2254,40 @@ export default {
            }).catch(() => {
             // this.$message('用户取消了操作');
             });
+          break;
+        case "11": // 一键取消改价
+        const cancelPriceParamsObj = { ...this.queryParams };
+          for (const key in cancelPriceParamsObj) {
+            if (cancelPriceParamsObj[key] == "") {
+              delete cancelPriceParamsObj[key];
+            }
+          }
+          const cancelPriceExcludeFields = ["current", "size", "queryType", "status" ,"noteType"];
+          const cancelPriceResult = this.checkRequiredFields(
+            cancelPriceParamsObj,
+            cancelPriceExcludeFields
+          );
+          if (this.multipleSelection.length == 0 && !cancelPriceResult) {
+            this.$message.warning("请选择条件或者勾选数据后再取消改价");
+            return;
+          } else {
+            const cancelPriceIds = [...new Set(this.multipleSelection.map(e => e.id))];
+            const cancelPriceParams =
+            this.multipleSelection.length === 0 ? cancelPriceParamsObj : { ids: cancelPriceIds };
+            const that = this;
+            that.$confirm("是否确认取消改价?<br/>取消后将恢复为最近一次的报价单金额", '提示',{
+                confirmButtonText: "确定",
+                cancelButtonText: "取消",
+                type: "warning",
+                dangerouslyUseHTMLString: true,
+              })
+              .then(function () {
+                cancalChangeApi(cancelPriceParams).then(res=>{
+                  that.$message.success('取消改价成功');
+                  that.getList();
+                });
+              }).catch(() => {});
+          };
           break;
         case '12': //添加多国家报价
           this.addAQuoteModal.show = true;
