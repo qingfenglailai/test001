@@ -31,7 +31,7 @@
         <el-button type="danger" plain size="mini"  @click="searchFilter">异常利润</el-button>
       </el-tooltip>
       <el-button type="primary" size="mini" @click="noticeBill()" :loading="noticeBillLoading" plain>通知财务出账</el-button>
-
+<!--      <el-button type="primary" size="mini" @click="syncQuotationCenterClick" :loading="syncQuotationLoading" plain>一键同步到报价中心</el-button>-->
       <el-badge :value="expireTotal" :max="99" class="margin-left15">
         <el-button type="text" @click="handleGetCostStatus">即将过期报价</el-button>
       </el-badge>
@@ -83,7 +83,7 @@
         <!--      <el-table-column type="selection" width="50" fixed="left">-->
         <!--      </el-table-column>-->
         <!-- 多选 -->
-        <virtual-column width="60" type="selection" :selectable="getSelectable"></virtual-column>
+        <virtual-column width="60" type="selection" fixed="left" :selectable="getSelectable"></virtual-column>
 
       <el-table-column label="客户" align="center" prop="cusName" min-width="140px" show-overflow-tooltip :key="columns[1].key" v-if="columns[1].visible">
         <template slot-scope="scope">
@@ -552,6 +552,7 @@ import {
   notcieOutBillApi,
   batchConfirmCheckApi,
   confirmOrderCheckApi,
+  syncToQuotationApi
 } from "@/api/billManage/fixedPrice";
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
@@ -584,6 +585,7 @@ export default {
   },
   data() {
     return {
+      syncQuotationLoading: false,
       showSearch: true,
       columns:[
         { key: 0, label: `id/重算状态`, visible: true },
@@ -2528,6 +2530,31 @@ export default {
       this.batchCheckDialogVisible = false;
       this.checkParams = '';
     },
+    /**
+     * 一键同步到报价中心
+     * **/
+    syncQuotationCenterClick(){
+      const sc = this.$parent.$refs.searchComponent.searchParams;
+      const excludeFields = ["current", "size", "overProfit","Status"];
+      const result = this.checkRequiredFields(sc, excludeFields);
+      const tableFlg = (this.selected.length === 0? true : false);
+      if(!result && tableFlg){
+        return this.$message.warning('请选择条件或者勾选数据再操作');
+      }
+      const setParamsInfo = sc;
+      if(this.selected.length > 0){
+        setParamsInfo.ids = this.selected.map(item => item.id);
+      }
+      this.syncQuotationLoading = true;
+      syncToQuotationApi(setParamsInfo).then(res=>{
+        this.syncQuotationLoading = false;
+        this.$message.success('同步成功');
+      }).catch(err=>{
+        this.syncQuotationLoading = false;
+      })
+
+    },
+
   },
 };
 </script>
