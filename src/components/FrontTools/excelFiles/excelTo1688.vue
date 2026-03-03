@@ -653,7 +653,7 @@ export default {
 
         }
 
-        // 数据基础格式为f5 \n (（3-12 workdays）)
+        // 数据基础格式为f5 \n (（6-12 workdays）)
         const rsl = /\n|\s/;
         if (typeof row.shipping_channel != 'object') {
           let cpspcont = row.shipping_channel;

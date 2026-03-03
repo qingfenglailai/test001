@@ -499,7 +499,7 @@ export default {
 
         }
 
-        // 数据基础格式为f5 \n (（3-12 workdays）)
+        // 数据基础格式为f5 \n (（6-12 workdays）)
         if(typeof row.shipping_channel != 'object'){
           const rsl = /\n|\s/;
           if(row.shipping_channel){

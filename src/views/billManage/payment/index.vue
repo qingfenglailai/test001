@@ -286,9 +286,9 @@
       <el-tabs v-model="queryParams.status" @tab-click="handleClick">
           <el-tab-pane label="待财务处理" name="1"></el-tab-pane>
           <el-tab-pane label="待出纳处理" name="2"></el-tab-pane>
-          <el-tab-pane label="已取消" name="3"> </el-tab-pane>
           <el-tab-pane label="已完成" name="4"></el-tab-pane>
-          <el-tab-pane label="全部" name="all"></el-tab-pane>
+          <el-tab-pane label="已生效" name="all"></el-tab-pane>
+          <el-tab-pane label="已取消" name="3"> </el-tab-pane>
         </el-tabs>
     </div>
     <!-- 表格部分（根据你的需求添加） -->
@@ -337,7 +337,10 @@
     <el-table-column prop="rechargeAmount" label="充值金额" align="center" width="120">
       <template slot-scope="scope">
         <div style="display: flex; justify-content: center;align-items: center;">
-          <span v-show="scope.row.rechargeAmount"> $ </span>
+          <!-- <span v-show="scope.row.rechargeAmount"> $ </span> -->
+          <span v-show="scope.row.rechargeAmount">
+            {{ getCurrencySymbol(scope.row.currency) }}
+          </span>
           <editableCell
             v-if="scope.row.financeConfirmationStatus === 0"
             :inputValue="scope.row.rechargeAmount"
@@ -347,7 +350,6 @@
           ></editableCell>
           <span v-else>{{ scope.row.rechargeAmount ? scope.row.rechargeAmount : '--' }}</span>
         </div>
-       
       </template>
     </el-table-column>
 
@@ -470,26 +472,42 @@
     </el-table-column>
 
     <!-- 财务备注 -->
-    <el-table-column prop="financeRemark" label="财务备注" align="center" width="180" show-overflow-tooltip >
+    <el-table-column prop="financeRemark" label="财务备注" align="center" width="180" >
       <template slot-scope="scope">
         <editableCell
             v-if="scope.row.status !== '2'"
             :inputValue="scope.row.financeRemark"
+            type="textarea"
+            :multilineDisplay="true"
+            :maxLines="2"
             @hdBlur="handleChBlur3($event, scope.row)"
           ></editableCell>
-          <span v-else>{{ scope.row.financeRemark ? scope.row.financeRemark : '--' }}</span>
+          <div v-else>
+            <el-tooltip :content="scope.row.financeRemark" placement="top">
+              <div class="truncate-text">{{ scope.row.financeRemark }}</div>
+            </el-tooltip>
+          </div>
+          <!-- <span v-else>{{ scope.row.financeRemark ? scope.row.financeRemark : '--' }}</span> -->
       </template>
     </el-table-column>
 
     <!-- 出纳备注 -->
-    <el-table-column prop="cashierRemark" label="出纳备注" align="center" width="180" show-overflow-tooltip >
+    <el-table-column prop="cashierRemark" label="出纳备注" align="center" width="180">
       <template slot-scope="scope">
         <editableCell
             v-if="scope.row.status !== '2'"
             :inputValue="scope.row.cashierRemark"
+            type="textarea"
+            :multilineDisplay="true"
+            :maxLines="2"
             @hdBlur="handleChBlur4($event, scope.row)"
           ></editableCell>
-          <span v-else>{{ scope.row.cashierRemark ? scope.row.cashierRemark : '--' }}</span>
+          <div v-else>
+            <el-tooltip :content="scope.row.cashierRemark" placement="top">
+              <div class="truncate-text">{{ scope.row.cashierRemark }}</div>
+            </el-tooltip>
+          </div>
+          <!-- <span v-else>{{ scope.row.cashierRemark ? scope.row.cashierRemark : '--' }}</span> -->
       </template>
     </el-table-column>
 
@@ -546,35 +564,35 @@
       <template slot-scope="scope">
         <el-button
           v-hasPermi="['billManage:payment:edit']"
-          v-if="scope.row.financeConfirmationStatus === 0 && queryParams.status === '1'  && scope.row.status === '1' && queryParams.status !== 'all'"
+          v-show="scope.row.financeConfirmationStatus === 0 && queryParams.status === '1'  && scope.row.status === '1' && queryParams.status !== 'all'"
           type="text"
           size="small"
           @click="editPayment(scope.row)"
           >编辑</el-button>
         <el-button
           v-hasPermi="['billManage:payment:financeConfirm']"
-          v-if="scope.row.financeConfirmationStatus === 0 && queryParams.status === '1' && scope.row.status === '1' && queryParams.status !== 'all'"
+          v-show="scope.row.financeConfirmationStatus === 0 && queryParams.status === '1' && scope.row.status === '1' && queryParams.status !== 'all'"
           type="text"
           size="small"
           @click="confirmHandle(scope.row)"
           >确认</el-button>
         <el-button
           v-hasPermi="['billManage:payment:checkAmount']"
-          v-if="scope.row.cashierConfirmationStatus === 0 && queryParams.status === '2'  && scope.row.status === '1' && queryParams.status !== 'all'"
+          v-show="scope.row.cashierConfirmationStatus === 0 && queryParams.status === '2'  && scope.row.status === '1' && queryParams.status !== 'all'"
           type="text"
           size="small"
           @click="checkSameHandle(scope.row)"
           >核对一致</el-button>
         <el-button
           v-hasPermi="['billManage:payment:checkAmount']"
-          v-if="scope.row.cashierConfirmationStatus === 0 && queryParams.status === '2'  && scope.row.status === '1' && queryParams.status !== 'all'"
+          v-show="scope.row.cashierConfirmationStatus === 0 && queryParams.status === '2'  && scope.row.status === '1' && queryParams.status !== 'all'"
           type="text"
           size="small"
           @click="checkDiffHandle(scope.row)"
           >核对不一致</el-button>
         <el-button
           v-hasPermi="['billManage:payment:delete']"
-          v-if="scope.row.financeConfirmationStatus === 0 && queryParams.status === '1' && scope.row.status === '1' && queryParams.status !== 'all'"
+          v-show="scope.row.financeConfirmationStatus === 0 && queryParams.status === '1' && scope.row.status === '1' && queryParams.status !== 'all'"
           type="text"
           size="small"
           @click="cancelHandle(scope.row)"
@@ -645,6 +663,7 @@ import editableCell from "@/components/PageComponents/editableCell.vue";
 // 工具
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
+import { currencySymbolObj } from "@/components/FrontTools/excelFiles/js/index.js"; 
 
 
 export default {
@@ -767,6 +786,7 @@ export default {
         show: false,
         editData: null
       },
+      currencySymbols: currencySymbolObj(),  
     };
   },
   computed: {
@@ -822,7 +842,6 @@ export default {
           delete params[key];
         }
       };
-      console.log(params,'查询参数');
       this.loading = true;
       paymentPageApi(params).then(res => {
         this.tableData = res.data.records || [];
@@ -1154,19 +1173,29 @@ export default {
     downloadAsZip(urls) {
       const loading = this.$loading({ lock: true, text: '正在打包下载...' });
       const zip = new JSZip();
-      const folder = zip.folder('发票文件');
+      // const folder = zip.folder('发票文件');
       
+      // const tasks = urls.map(url => 
+      //   fetch(url)
+      //     .then(res => res.blob())
+      //     .then(blob => folder.file(this.getFileName(url), blob))
+      //     .catch(err => console.error('下载失败:', url, err))
+      // );
+
       const tasks = urls.map(url => 
         fetch(url)
           .then(res => res.blob())
-          .then(blob => folder.file(this.getFileName(url), blob))
+          .then(blob => {
+            const fileName = this.getFileName(url);
+            zip.file(fileName, blob);
+          })
           .catch(err => console.error('下载失败:', url, err))
       );
 
       Promise.all(tasks)
         .then(() => zip.generateAsync({ type: 'blob' }))
         .then(content => {
-          saveAs(content, `发票_${Date.now()}.zip`);
+          saveAs(content, `发票文件.zip`);
           loading.close();
           this.$message.success('下载成功');
         })
@@ -1178,8 +1207,10 @@ export default {
     // 提取文件名
     getFileName(url) {
       try {
-        const name = url.split('/').pop();
-        return decodeURIComponent(name);
+        let name = url.split('/').pop();
+        name = decodeURIComponent(name);
+        name = name.replace(/^\d+_/, '');
+        return name;
       } catch {
         return `文件_${Date.now()}`;
       }
@@ -1278,6 +1309,11 @@ export default {
           this.addPaymentDialogData.show = false;
         }
       });
+    },
+    // 根绝币种获取币种符号
+    getCurrencySymbol(currency) {
+      if (!currency) return '$';  // 默认返回美元符号
+      return this.currencySymbols[currency] || currency;  // 找不到就返回原币种代码
     },
   }
 };
