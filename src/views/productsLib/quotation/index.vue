@@ -618,7 +618,7 @@
           >
             <template slot-scope="scope">
               <span>{{ scope.row.shippingChannel }}</span>
-              <span>( {{ scope.row.shippingTimeliness }} )</span>
+              <span>( {{ scope.row.shippingTimeliness }} workdays)</span>
             </template>
           </el-table-column>
           <el-table-column
