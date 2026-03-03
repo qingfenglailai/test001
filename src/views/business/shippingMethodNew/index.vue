@@ -119,6 +119,11 @@
             >批量设置抛比系数</el-button
             >
           </el-form-item>
+          <el-form-item>
+            <el-button type="primary" size="mini" @click="mulSetShipTime"
+            >批量设置时效</el-button
+            >
+          </el-form-item>
         </el-form>
         <el-table
           v-loading="loadingDe"
@@ -127,7 +132,7 @@
           @selection-change="handleSelectionChange"
           :height="secondListHeight"
         >
-          <el-table-column type="selection" width="55"> </el-table-column>
+          <el-table-column type="selection" fixed width="55"> </el-table-column>
           <el-table-column
             label="序号"
             type="index"
@@ -253,6 +258,22 @@
               </el-select>
             </template>
           </el-table-column>
+          <el-table-column
+            align="center"
+            width="160"
+            prop="shippingTimeliness"
+          >
+            <template #header>
+              <span>时效</span><br/><span>workdays</span>
+            </template>
+            <template slot-scope="scope">
+              <editableCell
+                :inputValue="scope.row.shippingTimeliness"
+                :isEditBout="!scope.row.shippingTimeliness ? true : false"
+                @hdBlur="handleChBlurShippingTimeliness($event, scope.row, 'shippingTimeliness')"
+              ></editableCell>
+            </template>
+          </el-table-column>
 
           <el-table-column
             fixed="right"
@@ -316,6 +337,11 @@
           >批量设置抛比系数</el-button
           >
         </el-form-item>
+<!--        <el-form-item>-->
+<!--          <el-button type="primary" size="mini" @click="mulSetShipTime"-->
+<!--          >批量设置时效</el-button-->
+<!--          >-->
+<!--        </el-form-item>-->
       </el-form>
       <el-table
         v-loading="modelAsCodeObj.loadingDe"
@@ -324,7 +350,7 @@
         @selection-change="handleSelectionChange"
         max-height="500"
       >
-        <el-table-column type="selection" width="55"> </el-table-column>
+        <el-table-column type="selection"   fixed width="55"> </el-table-column>
         <el-table-column
           label="序号"
           type="index"
@@ -450,6 +476,22 @@
             </el-select>
           </template>
         </el-table-column>
+<!--        <el-table-column-->
+<!--          align="center"-->
+<!--          width="160"-->
+<!--          prop="shippingTimeliness"-->
+<!--        >-->
+<!--          <template #header>-->
+<!--            <span>时效</span><br/><span>workdays</span>-->
+<!--          </template>-->
+<!--          <template slot-scope="scope">-->
+<!--            <editableCell-->
+<!--              :inputValue="scope.row.shippingTimeliness"-->
+<!--              @hdBlur="handleChBlurShippingTimeliness2($event, scope.row, 'shippingTimeliness')"-->
+<!--            ></editableCell>-->
+<!--          </template>-->
+<!--        </el-table-column>-->
+
         <el-table-column
           fixed="right"
           label="操作"
@@ -556,6 +598,25 @@
         >
       </div>
     </el-dialog>
+    <!-- 详情弹窗里面的批量设置时效弹窗 -->
+    <el-dialog
+      title="批量设置时效弹窗"
+      :visible.sync="openShipTime"
+      width="500px"
+      append-to-body
+    >
+      <el-form ref="shipTimeForm" :model="shipTimeForm" label-width="80px">
+        <el-form-item label="设置时效" prop="">
+          <el-input size="small" clearable v-model="shipTimeForm.shippingTimeliness"></el-input>
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button size="small" @click="cancelShipTime">取 消</el-button>
+        <el-button size="small" type="primary" @click="submitFormShipTime"
+        >确 定</el-button
+        >
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -569,6 +630,7 @@ import {
   setFulfillWayApi,
   updateVolumeRateCoef,
   listByAsCode,
+  updateTimeliness
 } from "@/api/business/shippingMethod";
 import editableCell from "@/components/PageComponents/editableCell.vue";
 import { Checkbox } from "element-ui";
@@ -616,6 +678,7 @@ export default {
       openForm: false,
       openlevel: false,
       openCoef: false,
+      openShipTime: false,
       // 查询参数
       queryParams: {
         // current: 1,
@@ -639,6 +702,9 @@ export default {
       },
       levelForm: {
         shippingLevel: ""
+      },
+      shipTimeForm: {
+        shippingTimeliness: ""
       },
       coefForm:{
         volumeRateCoef: 'DEFAULT:'
@@ -936,6 +1002,18 @@ export default {
           });
         })
     },
+    /**
+     * 批量设置时效 层级1
+     * **/
+    mulSetShipTime(){
+      if (!this.isValidField(this.mulselectionIds)) {
+        return this.$message({
+          type: "warning",
+          message: "请选择渠道"
+        });
+      }
+      this.openShipTime = true;
+    },
 
     /**
      * 更多渠道 渠道查看详情 通过asCode
@@ -994,6 +1072,56 @@ export default {
       this.trackType = 'drawbox';
     },
 
+    /**
+     * 时效失去焦点保存 层级1
+     * **/
+    handleChBlurShippingTimeliness(info, row, key){
+      if(!info)return
+      if(info === row[key])return;
+      row[key] = info;
+      row.ids = [row.id];
+      updateTimeliness(row).then(res=>{
+        this.$message.success("设置时效成功");
+        this.searchShipCode();
+      })
+    },
+    /**
+     * 时效失去焦点保存 层级2
+     * **/
+    handleChBlurShippingTimeliness2(info, row, key){
+      if(!info)return
+      if(info === row[key])return;
+      row[key] = info;
+      row.ids = [row.id];
+      updateTimeliness(row).then(res=>{
+        this.$message.success("设置时效成功");
+        this.searchShipCode2();
+      })
+    },
+    /**
+     * 批量设置时效弹框确认 和取消
+     * **/
+    submitFormShipTime(){
+      updateTimeliness({
+        ids: this.mulselectionIds,
+        shippingTimeliness: this.shipTimeForm.shippingTimeliness
+      }).then(res => {
+        this.$message.success("批量设置时效成功");
+        this.openShipTime = false;
+        this.loadingDe = true;
+        listDefaultChannelBySpCode({
+          key: this.dialogParams.shipMethod,
+          spCode: this.dialogParams.spCode
+        }).then(dt => {
+          this.secondList = dt.data;
+          this.loadingDe = false;
+        });
+      });
+    },
+    cancelShipTime(){
+      this.openShipTime = false;
+      this.shipTimeForm.shippingTimeliness = "";
+    },
 
   }
 };
@@ -1003,5 +1131,12 @@ export default {
 .drawbox-detail{
   box-sizing: border-box;
   padding: 20px;
+}
+.text-overflow2{
+  width: 100%;
+  display: inline-block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 </style>

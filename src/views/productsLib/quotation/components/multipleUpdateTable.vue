@@ -137,6 +137,8 @@
           clearable
           filterable
           placeholder="请选择发货方式"
+          @change="handleShippingChannel"
+          @clear="handleShippingChannelClear"
         >
           <el-option
             v-for="item in shippingChannelOption"
@@ -171,7 +173,7 @@
   </el-dialog>
 </template>
 <script>
-import {listAllDefaultChannel} from "@/api/business/shippingMethod"
+import {listAllDefaultChannel, getShippingTimeliness} from "@/api/business/shippingMethod"
 // import { batchUpdate } from "@/api/productsLib/quotation";
 
 export default {
@@ -239,9 +241,9 @@ export default {
         return;
       }
       let params = { ...this.formData };
-      if(params.shippingTimeliness){
-        params.shippingTimeliness = params.shippingTimeliness + 'workdays';
-      }
+      // if(params.shippingTimeliness){
+      //   params.shippingTimeliness = params.shippingTimeliness + 'workdays';
+      // }
       this.$emit("saveUpdate", params);
     },
     handleClose() {
@@ -275,7 +277,19 @@ export default {
       } else {
         this.formData[keys] = "";
       }
-    }
+    },
+    // 发货方式change
+    async handleShippingChannel(val){
+      if(val){
+        const shipTimes = await getShippingTimeliness({smCode: val});
+        if(shipTimes.data && shipTimes.code === 200){
+          this.formData.shippingTimeliness = shipTimes.data;
+        }
+      }
+    },
+    handleShippingChannelClear(){
+      this.formData.shippingTimeliness = "";
+    },
   }
 };
 </script>
