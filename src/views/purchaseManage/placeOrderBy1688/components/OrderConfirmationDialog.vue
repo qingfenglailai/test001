@@ -19,8 +19,8 @@
       <div class="warning-section" v-if="hasWarnings">
         <div class="warning-item">
           <div class="watning-1"><i class="el-icon-warning-outline warning-icon"></i> 系统检测到:</div>
-          <div class="warning-text width100">{{ warningList }}</div>
-          <div class="warning-text width100">{{ warningList1 }}</div>
+          <div class="warning-text width100" style="margin-bottom: 5px;" :title="warningList">{{ warningList }}</div>
+          <div class="warning-text width100" :title="warningList1">{{ warningList1 }}</div>
         </div>
       </div>
     </div>
@@ -205,6 +205,11 @@ export default {
       text-align: left;
       box-sizing: border-box;
       padding-left: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
       .warning-icon {
         color: #E42222;

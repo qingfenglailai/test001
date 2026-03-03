@@ -223,6 +223,7 @@
         v-loading="loading"
         :height="tableHeight"
         class="tableClass"
+        border
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" fixed="left" />
@@ -424,6 +425,7 @@
                 />
               </div>
             </el-popover>
+            <div v-if="scope.row.isOnePsale" class="divisonepsals">一件代发</div>
           </template>
         </el-table-column>
         <el-table-column
@@ -857,7 +859,7 @@ export default {
       // this.match1688DialogData.productId = data.id;
       // this.match1688DialogData.url1688 = data.url1688;
 
-    
+
       // 显示加载状态hhh
       const loading = this.$loading({
         lock: true,
@@ -1066,7 +1068,7 @@ export default {
   ::v-deep .el-form-item__content {
     line-height: normal !important;
   }
-  
+
   ::v-deep .el-input-group {
     vertical-align: top !important;
     margin-top: 2px!important;
@@ -1090,4 +1092,13 @@ export default {
 //         padding: 0;
 //     }
 // }
+
+.divisonepsals{
+  width: 100%;
+  text-align: center;
+  font-size: 12px;
+  padding: 0;
+  margin: 0;
+  color: #E6A23C
+}
 </style>

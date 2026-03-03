@@ -6,7 +6,7 @@
       ref="queryForm"
       :inline="true"
       class="formbox-sty"
-      label-width="80px"
+      label-width="75px"
     >
       <el-form-item label="客户">
         <el-select
@@ -29,7 +29,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item v-if="isSeniorFlg">
+      <el-form-item >
         <div class="display-flex">
           <div style="width: 100px; text-align: right">
             <el-dropdown @command="handleCommand">
@@ -59,76 +59,7 @@
           </div>
         </div>
       </el-form-item>
-      <el-form-item label="运费变化" prop="shipFeeChange" v-if="isSeniorFlg">
-        <el-select
-          v-model="queryParams.shipFeeChange"
-          class="width100"
-          placeholder="请选择"
-          clearable
-          size="small"
-
-        >
-          <el-option
-            v-for="item in shippingChangeOptions"
-            :key="item.dictValue"
-            :label="item.dictLabel"
-            :value="item.dictValue"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="报价员">
-        <el-select
-          v-model="queryParams.quotationBy"
-          placeholder="请选择报价员"
-          clearable
-          collapse-tags
-          multiple
-          filterable
-          size="small"
-
-        >
-          <el-option
-            v-for="item in quoteOptions"
-            :key="item.userId"
-            :label="item.nickName"
-            :value="item.nickName"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="Location">
-        <el-select
-          v-model="queryParams.location"
-          class="width100"
-          placeholder="请选择"
-          clearable
-          size="small"
-
-        >
-          <el-option
-            v-for="item in locationTypeOptions"
-            :key="item.dictValue"
-            :label="item.dictLabel"
-            :value="item.dictValue"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="1688链接" v-if="isSeniorFlg">
-        <searchByImg
-          ref="searchByImgRef"
-          :input-value="queryParams.productUrl1688"
-          @inputInfo="getInputInfo"
-          @imgSrcHandle="getImgBySearch"
-          @clearImg="clearImgHandle"
-          :placeholder="'请输入1688商品链接'"
-          :is-clearable="true"
-          :size="'small'"
-        ></searchByImg>
-      </el-form-item>
-      <el-form-item label="最终重量" prop="weight" v-if="isSeniorFlg">
-        <el-input type="text" size="small"   placeholder="请输入最终重量" v-model="queryParams.weight" clearable
-        @keyup.enter.native="handleQuery" ></el-input>
-      </el-form-item>
-      <el-form-item label="国家">
+      <el-form-item label="国家" label-width="47px">
         <el-select
           v-model="queryParams.countryCodes"
           :filter-method="countryDataFilter"
@@ -147,33 +78,80 @@
             :value="item.countryCode"
           >
             <span style="float: right; color: #8492a6; font-size: 13px">{{
-              item.countryNameCN
-            }}</span>
+                item.countryNameCN
+              }}</span>
             <span style="float: left">{{ item.countryCode }}</span>
           </el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="邮编" v-if="isSeniorFlg">
-        <el-input type="text" size="small"   placeholder="回车Enter批量搜索" v-model="queryParams.zipCodes" clearable
-        @keyup.enter.native="mulHandleQuery(queryParams.zipCodes,'zipCodes')" ></el-input>
-      </el-form-item>
-      <el-form-item label="商品种类" v-if="isSeniorFlg">
+      <el-form-item label="发货方式" prop="shippingChannel" >
         <el-select
-          v-model="queryParams.productCate"
-          placeholder="请选择商品种类"
+          v-model="queryParams.shippingChannel"
+          placeholder="请选择发货方式"
           clearable
+          multiple
+          class="inpsele-search-width"
           collapse-tags
           filterable
+          :filter-method="handleFilterByshippingMethods"
+          size="small"
+          @visible-change="handleOpClose"
+        >
+          <div class="width100 contryallbox">
+            <el-checkbox v-model="isAllCountry" @change="handleChekAllCountry"
+            >全选</el-checkbox
+            >
+            <el-divider></el-divider>
+          </div>
+          <el-option
+            v-for="item in isAllCountryData"
+            :key="item.id"
+            :label="item.smNameCn + '(' + item.smCode + ')'"
+            :value="item.smCode"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="运费变化" prop="shipFeeChange" v-if="isSeniorFlg">
+        <el-select
+          v-model="queryParams.shipFeeChange"
+          class="width100"
+          placeholder="请选择"
+          clearable
           size="small"
 
         >
           <el-option
-            v-for="item in productTypeOptions"
+            v-for="item in shippingChangeOptions"
             :key="item.dictValue"
             :label="item.dictLabel"
             :value="item.dictValue"
           />
         </el-select>
+      </el-form-item>
+      <el-form-item label="Location" v-if="isSeniorFlg">
+        <el-select
+          v-model="queryParams.location"
+          class="width100"
+          placeholder="请选择"
+          clearable
+          size="small"
+
+        >
+          <el-option
+            v-for="item in locationTypeOptions"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="最终重量" prop="weight" v-if="isSeniorFlg">
+        <el-input type="text" size="small"   placeholder="请输入最终重量" v-model="queryParams.weight" clearable
+                  @keyup.enter.native="handleQuery" ></el-input>
+      </el-form-item>
+      <el-form-item label="邮编" v-if="isSeniorFlg">
+        <el-input type="text" size="small"   placeholder="回车Enter批量搜索" v-model="queryParams.zipCodes" clearable
+                  @keyup.enter.native="mulHandleQuery(queryParams.zipCodes,'zipCodes')" ></el-input>
       </el-form-item>
       <el-form-item label="产品属性" v-if="isSeniorFlg">
         <el-select
@@ -194,32 +172,17 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="发货方式" prop="shippingChannel" v-if="isSeniorFlg">
-        <el-select
-          v-model="queryParams.shippingChannel"
-          placeholder="请选择发货方式"
-          clearable
-          multiple
-          class="inpsele-search-width"
-          collapse-tags
-          filterable
-          :filter-method="handleFilterByshippingMethods"
-          size="small"
-          @visible-change="handleOpClose"
-        >
-          <div class="width100 contryallbox">
-            <el-checkbox v-model="isAllCountry" @change="handleChekAllCountry"
-              >全选</el-checkbox
-            >
-            <el-divider></el-divider>
-          </div>
-          <el-option
-            v-for="item in isAllCountryData"
-            :key="item.id"
-            :label="item.smNameCn + '(' + item.smCode + ')'"
-            :value="item.smCode"
-          />
-        </el-select>
+      <el-form-item label="1688链接" v-if="isSeniorFlg">
+        <searchByImg
+          ref="searchByImgRef"
+          :input-value="queryParams.productUrl1688"
+          @inputInfo="getInputInfo"
+          @imgSrcHandle="getImgBySearch"
+          @clearImg="clearImgHandle"
+          :placeholder="'请输入1688商品链接'"
+          :is-clearable="true"
+          :size="'small'"
+        ></searchByImg>
       </el-form-item>
       <el-form-item v-if="isSeniorFlg">
         <div class="display-flex">
@@ -251,7 +214,44 @@
           </div>
         </div>
       </el-form-item>
-      <el-form-item>
+      <el-form-item label="商品种类" v-if="isSeniorFlg">
+        <el-select
+          v-model="queryParams.productCate"
+          placeholder="请选择商品种类"
+          clearable
+          collapse-tags
+          filterable
+          size="small"
+
+        >
+          <el-option
+            v-for="item in productTypeOptions"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="报价员" v-if="isSeniorFlg">
+        <el-select
+          v-model="queryParams.quotationBy"
+          placeholder="请选择报价员"
+          clearable
+          collapse-tags
+          multiple
+          filterable
+          size="small"
+
+        >
+          <el-option
+            v-for="item in quoteOptions"
+            :key="item.userId"
+            :label="item.nickName"
+            :value="item.nickName"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item style="margin-right: 0;">
         <el-button
           type="primary"
           icon="el-icon-search"
@@ -531,6 +531,24 @@
             </template>
           </el-table-column>
           <el-table-column
+            label="抛重/最终(kg)"
+            align="center"
+            prop="volume"
+            width="140"
+            show-overflow-tooltip
+            :key="columns[11].key" v-if="columns[11].visible"
+          >
+            <template slot-scope="scope">
+              <p>{{ scope.row.volume }}</p>
+              <!-- <editableCell
+                :inputValue="scope.row.volume"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'volume')"
+              ></editableCell> -->
+              <p>{{ scope.row.volumeFinal }}</p>
+            </template>
+          </el-table-column>
+
+          <el-table-column
             label="产品费"
             align="center"
             prop="productFee"
@@ -555,6 +573,13 @@
               ></editableCell> -->
             </template>
           </el-table-column>
+          <el-table-column
+            label="国家"
+            align="center"
+            prop="countryCode"
+            show-overflow-tooltip
+            :key="columns[19].key" v-if="columns[19].visible"
+          />
           <el-table-column
             label="发货渠道"
             align="center"
@@ -724,23 +749,7 @@
               {{ scope.row.quantityUnit }}
             </template>
           </el-table-column>
-          <el-table-column
-            label="抛重/最终(kg)"
-            align="center"
-            prop="volume"
-            width="140"
-            show-overflow-tooltip
-            :key="columns[11].key" v-if="columns[11].visible"
-          >
-            <template slot-scope="scope">
-              <p>{{ scope.row.volume }}</p>
-              <!-- <editableCell
-                :inputValue="scope.row.volume"
-                @hdBlur="handleTbRowsBlur($event, scope.row, 'volume')"
-              ></editableCell> -->
-              <p>{{ scope.row.volumeFinal }}</p>
-            </template>
-          </el-table-column>
+
 
 
 
@@ -809,13 +818,7 @@
     <!--          />-->
     <!--        </template>-->
     <!--      </el-table-column>-->
-          <el-table-column
-            label="国家"
-            align="center"
-            prop="countryCode"
-            show-overflow-tooltip
-            :key="columns[19].key" v-if="columns[19].visible"
-          />
+
           <el-table-column label="税费" align="center" prop="tax"
                           width="180"
                           :key="columns[20].key" v-if="columns[20].visible"
@@ -2051,9 +2054,12 @@ export default {
                 });
 
                 // this.exportToPDF(res.data);
+              }).catch(err=>{
+                this.bgLoading2 = false;
               });
             })
             .catch(() => {
+              this.bgLoading2 = false;
               this.$message({
                 type: "info",
                 message: "已取消操作"
@@ -2507,7 +2513,42 @@ export default {
         item: data,
         query: this.modelMultipleUpdate.formInfo
       };
+
       batchUpdate(mulparams).then(res => {
+        const resultData = res.data;
+        if(resultData && resultData.errorNum && resultData.errorNum > 0){
+          let contentStr = `<div class="result-content">
+      <div class="result-summary">
+        <span style="display: inline-block; width: 4px; height: 16px; background-color: #409EFF;vertical-align: sub;margin-right: 8px;"></span>
+        <span>提交结果:</span>
+        ( 成功: <span style="color: #409eff;font-weight: 600;">${resultData.successNum}</span> 条;
+         失败: <span style="color: #f56c6c; font-weight: 600;">${resultData.errorNum}</span> 条 )
+      </div>`;
+          if(resultData.errorDTOList.length > 0) {
+            let str = `<div class="fail-list">
+        <ul style="list-style-type: none; padding-left: 10px;">`
+            let str1 = '';
+            resultData.errorDTOList.forEach(itr=>{
+              str1 += `<li style="padding: 5px 0; color: #F56C6C;">${itr.errorMessage}</li>`
+            })
+            let strEnd = str + str1 + `</ul></div>`
+            contentStr = contentStr + strEnd
+          }else{
+            contentStr = contentStr + `</div>`
+          }
+          this.$alert(contentStr, '提示', {
+            confirmButtonText: '确定',
+            dangerouslyUseHTMLString: true,
+            callback: action => {
+              this.modelMultipleUpdate.show = false;
+              this.modelMultipleUpdate.formInfo = null;
+              this.handleQuery();
+              this.modelMultipleUpdate.sureLoading = false;
+            }
+          });
+         return
+        }
+
         this.$message.success("批量更新成功");
         this.modelMultipleUpdate.show = false;
         this.modelMultipleUpdate.formInfo = null;
@@ -2516,7 +2557,7 @@ export default {
         this.$message.error("批量更新失败");
       }).finally(() => {
         this.modelMultipleUpdate.sureLoading = false;
-      });;
+      });
     },
     // 导出pdf
     exportToPDF(result) {

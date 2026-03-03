@@ -64,7 +64,8 @@ export function createOrder(data) {
   return request({
     url: '/admin/order/1688/createOrder',
     method: 'post',
-    data: data
+    data: data,
+    timeout: 60000
   })
 }
 
@@ -151,7 +152,8 @@ export function batchPreviewOrder(data) {
   return request({
     url: '/admin/order/1688/batchPreviewOrder',
     method: 'post',
-    data: data
+    data: data,
+    timeout: 5 * 60 * 1000
   })
 }
 
@@ -198,7 +200,8 @@ export function batchCreateOrder(data) {
   return request({
     url: '/admin/order/1688/batchCreateOrder',
     method: 'post',
-    data: data
+    data: data,
+    timeout: 5 * 60 * 1000
   })
 }
 
@@ -229,3 +232,75 @@ export function getItem(id) {
 }
 
 
+/**
+ * 保存基础地址信息
+ * @code: 采购单编号
+ * @addr: 收货地址
+ * @selectedConcat: 拼接选择
+ * @addrNote: 备注
+ * **/
+export function saveAddrBase(data) {
+  return request({
+    url: '/admin/order/1688/saveAddrBase',
+    method: 'post',
+    data: data
+  })
+}
+
+/**
+ * 获取基础地址信息
+ * @code: 采购单编号
+ * **/
+export function getAddrBase(code) {
+  return request({
+    url: `/admin/order/1688/getAddrBase/${code}`,
+    method: 'get',
+  })
+}
+
+/**
+ * 获取失败的sku列表
+ * @Array: [分组ID]
+ * **/
+export function listFailedItem(data) {
+  return request({
+    url: '/admin/order/1688/listFailedItem',
+    method: 'post',
+    data: data
+  })
+}
+/**
+ * guolv失败的sku分组
+ * @Array: [分组Item ID]
+ * **/
+export function setFailedGroup(data) {
+  return request({
+    url: '/admin/order/1688/setFailedGroup',
+    method: 'post',
+    data: data
+  })
+}
+
+/**
+ * 按款分组
+ * @param {Array} data - 分组ID
+ * **/
+export function groupByStyleCode(data) {
+  return request({
+    url: '/admin/order/1688/groupByStyleCode',
+    method: 'post',
+    data: data
+  })
+}
+
+/**
+ * 取消按款分组
+ * @param {Array} data - 分组ID
+ * **/
+export function cancelGroupByStyleCode(data) {
+  return request({
+    url: '/admin/order/1688/cancelGroupByStyleCode',
+    method: 'post',
+    data: data
+  })
+}

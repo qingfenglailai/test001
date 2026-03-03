@@ -118,6 +118,10 @@
           <el-table-column prop="sku" label="系统SKU信息" min-width="120" align="center" show-overflow-tooltip>
             <template slot-scope="scope">
               {{ scope.row.sku }}
+              <span v-if="scope.row.styleCode">
+                <br/>
+                 {{ scope.row.styleCode }}
+              </span>
             </template>
           </el-table-column>
 
@@ -411,14 +415,15 @@ export default {
      * 搜索产品
      */
     async handleSearchProduct() {
-      if (!this.queryForm.query1List) {
-        this.$message.warning('请输入搜索关键词');
-        return;
-      }
+      // if (!this.queryForm.query1List) {
+      //   this.$message.warning('请输入搜索关键词');
+      //   return;
+      // }
 
       try {
         const res = await getProcurementProductListApi(this.queryForm);
         this.productList = res.data.records || [];
+        this.total = Number(res.data.total) || 0;
       } catch (error) {
         console.error('搜索产品失败:', error);
         this.$message.error('搜索失败');

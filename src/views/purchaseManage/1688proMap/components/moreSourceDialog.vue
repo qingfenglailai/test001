@@ -79,6 +79,7 @@
                         />
                     </div>
                 </el-popover>
+              <div v-if="scope.row.isOnePsale" class="divisonepsals">一件代发</div>
             </template>
         </el-table-column>
 
@@ -233,9 +234,9 @@ export default {
         productId: '',
         url1688: '',
         preloadData: null,
+        rowData: null
       },
       vertifyZLoading: false,
-      rowData: null
     };
   },
   watch: {
@@ -296,6 +297,7 @@ export default {
           this.$message.error(res.msg);
         };
         this.getTableData();
+        this.$emit("refresh-list");
         this.$emit("modeOfOperation",{
           type: 'setTheDefault',
           data: params
@@ -342,6 +344,7 @@ export default {
       const params = {
         productId: this.proId,
         url1688: data.url1688,
+        productSku: this.productSku,
       };
       getProInfoApi(params).then(res => {
         if (res.data === null) {
@@ -350,7 +353,6 @@ export default {
           return;
         };
         if (!res.data || (typeof res.data === 'object' && Object.keys(res.data).length === 0)) {
-          console.log('汇晨看看你的脏数据');
           return;
         };
         this.match1688DialogData.show = true;
@@ -358,6 +360,7 @@ export default {
         this.match1688DialogData.url1688 = data.url1688;
         this.match1688DialogData.productSku = this.productSku;
         this.match1688DialogData.preloadData = res.data;
+        this.match1688DialogData.rowData = data;
       }).catch(error => {
         this.$message.error(errorMsg);
       })
@@ -407,6 +410,14 @@ export default {
           this.getTableData();
           this.$emit("refresh-list");
           if(data.isDefault){
+            // setAttrSkuByPd
+            console.log(data,'来自默认链接');
+            this.$emit("modeOfOperation",{
+              type: 'setTheDefault',
+              data: data.productAttribute1688.find(item=>item.skuId1688 === data.bindProductAttribute1688)
+            });
+          }else{
+            console.log(data,'来自非默认链接');
             this.$emit("modeOfOperation",{
               type: 'setAttrSku',
               data: data.productAttribute1688.find(item=>item.skuId1688 === data.bindProductAttribute1688)
@@ -563,5 +574,12 @@ export default {
     }
 
 }
-
+.divisonepsals{
+  width: 100%;
+  text-align: center;
+  font-size: 12px;
+  padding: 0;
+  margin: 0;
+  color: #E6A23C
+}
 </style>

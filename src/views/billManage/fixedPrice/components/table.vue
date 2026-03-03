@@ -68,21 +68,13 @@
       </el-popover>
     </div>
 
-    <virtual-scroll
-      ref="virtualScroll"
-      :data="tableData"
-      :item-size="48"
-      key-prop="id"
-      @change="(virtualList) => tableData2 = virtualList">
-    <el-table v-loading="tableLoading" ref="table"
-              row-key="id"
-              :data="tableData2" :height="maxHeight" stripe
+
+    <el-table v-loading="tableLoading" ref="table" :data="tableData" :height="maxHeight" stripe
               :cell-style="tableSetStyleBySelf"
-              @selection-change="handleSelectionChange">
-<!--      <el-table-column type="selection" width="50" fixed="left">-->
-<!--      </el-table-column>-->
-      <!-- 多选 -->
-      <virtual-column width="60" type="selection" :selectable="getSelectable"></virtual-column>
+      @selection-change="handleSelectionChange">
+      <el-table-column type="selection" width="50" fixed="left">
+      </el-table-column>
+
       <el-table-column label="客户" align="center" prop="cusName" min-width="140px" show-overflow-tooltip :key="columns[1].key" v-if="columns[1].visible">
         <template slot-scope="scope">
           <p class="pd0-mg0">{{ scope.row.cusName }}</p>
@@ -101,7 +93,7 @@
       </el-table-column>
       <el-table-column label="状态" align="center" prop="costStatusText" min-width="70px" show-overflow-tooltip :key="columns[4].key" v-if="columns[4].visible">
         <template slot-scope="scope">
-          <span>{{ scope.row.costStatusText }}</span>
+         <span>{{ scope.row.costStatusText }}</span>
         </template>
       </el-table-column>
       <el-table-column label="商品信息" align="center" prop="productInfo" min-width="120px" show-overflow-tooltip :key="columns[5].key" v-if="columns[5].visible">
@@ -131,8 +123,8 @@
       </el-table-column>
       <el-table-column label="发货方式" align="center" prop="smCode" min-width="120px" show-overflow-tooltip :key="columns[9].key" v-if="columns[9].visible">
         <template slot-scope="scope">
-          {{ scope.row.smCode }}
-          <span v-if="scope.row.costStatus == 0">
+        {{ scope.row.smCode }}
+        <span v-if="scope.row.costStatus == 0">
           <span class="afterChange" v-if="scope.row.smCode != scope.row.smCodeChange && scope.row.smCodeChange != null && scope.row.smCodeChange !=''">
             <br /> 改为: {{ scope.row.smCodeChange }}
           </span>
@@ -145,7 +137,7 @@
             <!-- 编辑状态 -->
             <div v-if="scope.row.isEditing">
               <el-input size="mini" style="width: 80px;" v-model="editInfo.shippingCost"
-                        type="number" @input="updateShippingCostProfitRate(scope.row)"></el-input>
+              type="number" @input="updateShippingCostProfitRate(scope.row)"></el-input>
               <!-- 运费试算 * (1 + 利润率 %) / 汇率 ) -->
               <p class="pd0-mg0">{{ editInfo.shipCalc }} * (1 + {{ editInfo.shippingCostProfit }} %) /
                 {{ editInfo.rate }}</p>
@@ -217,7 +209,7 @@
           <div v-if="scope.row.isEditing">
             <el-select v-model="editInfo.shipTplId" filterable single collapse-tags placeholder="请选择模板">
               <el-option v-for="item in importTplList" :key="item.id" :label="item.name" :value="item.id"
-                         @click.native="tplChange(scope.row, item)">
+                @click.native="tplChange(scope.row, item)">
               </el-option>
             </el-select>
             <br /> <span class="timeCls">{{ convertDt(scope.row.dtBegin) }}~{{ convertDt(scope.row.dtEnd, true) }} ({{ tplUseStatus(scope.row.currentDt, scope.row.dtBegin, scope.row.dtEnd) }})</span>
@@ -245,7 +237,7 @@
       <el-table-column label="产品费" align="center" width="100" :key="columns[12].key" v-if="columns[12].visible">
         <template slot-scope="scope">
           <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model="editInfo.productCost"
-                    type="number"></el-input>
+            type="number"></el-input>
           <span v-else>
             {{ scope.row.productCost }}
             <span v-if="scope.row.costStatus == 0">
@@ -283,7 +275,7 @@
       <el-table-column label="定制费" align="center" width="100" :key="columns[15].key" v-if="columns[15].visible">
         <template slot-scope="scope">
           <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model="editInfo.customizedCost"
-                    type="number"></el-input>
+            type="number"></el-input>
           <span v-else>
             {{ scope.row.customizedCost }}
             <span v-if="scope.row.costStatus == 0">
@@ -297,7 +289,7 @@
       <el-table-column label="操作费" align="center" width="100" :key="columns[16].key" v-if="columns[16].visible">
         <template slot-scope="scope">
           <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model="editInfo.operateCost"
-                    type="number"></el-input>
+            type="number"></el-input>
           <span v-else>
             {{ scope.row.operateCost }}
             <span v-if="scope.row.costStatus == 0">
@@ -311,7 +303,7 @@
       <el-table-column label="续件费" align="center" width="100" :key="columns[17].key" v-if="columns[17].visible">
         <template slot-scope="scope">
           <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model="editInfo.stepCost"
-                    type="number"></el-input>
+            type="number"></el-input>
           <span v-else>
             {{ scope.row.stepCost }}
             <span v-if="scope.row.costStatus == 0">
@@ -325,7 +317,7 @@
       <el-table-column label="税费" align="center" width="100" :key="columns[18].key" v-if="columns[18].visible">
         <template slot-scope="scope">
           <el-input v-if="scope.row.isEditing" size="mini" style="width: 80px;" v-model="editInfo.tax"
-                    type="number"></el-input>
+            type="number"></el-input>
           <span v-else>
             {{ scope.row.tax }}
             <span v-if="scope.row.costStatus == 0">
@@ -1044,11 +1036,11 @@ export default {
         .then(() => {
           this.batchReCalcLoading = true;
           systemFixedPriceBatchReCalc({ids:this.ids, cusIds: cusIds, query: sc}).then(resp => {
-            this.$message.success("确认成功！");
-            this.search(this.searchCondition);
-          }).finally(() => {
-            this.batchReCalcLoading = false;
-          });
+              this.$message.success("重算成功！");
+              this.search(this.searchCondition);
+            }).finally(() => {
+              this.batchReCalcLoading = false;
+            });
         });
     },
     batchUpdateCacnel() {
@@ -1308,7 +1300,10 @@ export default {
                   item.quantity = item.productInfo.split('*').pop().trim() || '';
                 }
               }
-
+              if(item.pic){
+                // 通过正则替换英文逗号改为分号
+                item.pic = item.pic.replace(/,/g, ';');
+              }
               obj.number = item.productInfo || ''; // sku信息
               obj.product_name = item.product_name || item.productInfo; // 图片
               obj.product_picture = item.pic || ''; // 图片
@@ -1947,6 +1942,9 @@ export default {
         }
       });
 
+      // 记录每列的跳过行数
+      const colSkipRows = {};
+
       // 第二步：生成表格数据，处理合并单元格和垂直居中
       tableData.forEach((row, rowIndex) => {
         const newRow = [];
@@ -1958,57 +1956,88 @@ export default {
         allColumns.forEach((col, colIndex) => {
           if (mergeColumns.includes(col)) {
             // 当前列需要合并
-            if (rowIndex === mergeGroup.startRow) { // 如果是合并组的第一行
-              if (col === 'pic' && row[col] && row[col].includes('data:image/png;base64,')) {
-                // 处理图片
-                newRow.push({
-                  image: row[col],
-                  rowSpan: mergeGroup.span,
-                  width: 50,
-                  height: (() => {
-                    // 确保row.imgLen存在，避免null或undefined错误
-                    const imgLen = row.imgLen || 0;
-                    const rows = Math.max(1, Math.ceil(imgLen / 2)); // 每行2张图片，确保至少为1
-                    if (rows === 1) {
-                      return 30; // 单行默认高度
+            if (col === 'pic') {
+                // 图片列特殊处理，保持原有逻辑，按组合并
+                if (rowIndex === mergeGroup.startRow) {
+                    if (row[col] && row[col].includes('data:image/png;base64,')) {
+                        // 处理图片
+                        newRow.push({
+                        image: row[col],
+                        rowSpan: mergeGroup.span,
+                        width: 50,
+                        height: (() => {
+                            // 确保row.imgLen存在，避免null或undefined错误
+                            const imgLen = row.imgLen || 0;
+                            const rows = Math.max(1, Math.ceil(imgLen / 2)); // 每行2张图片，确保至少为1
+                            if (rows === 1) {
+                            return 30; // 单行默认高度
+                            } else {
+                            return 30 * (1 + (rows - 1) * 0.5); // 多行时增加系数
+                            }
+                        })(),
+                        isHaveImg: true,
+                        marginTop: (() => {
+                            // 确保row.imgLen存在，避免null或undefined错误
+                            const imgLen = row.imgLen || 0;
+                            const rows = Math.max(1, Math.ceil(imgLen / 2));
+                            const imgHeight = rows === 1 ? 30 : 30 * (1 + (rows - 1) * 0.5);
+                            // 使用安全的计算方式
+                            return Math.max(0, (mergeGroup.span * (rowHeights[rowIndex] || 8) - imgHeight) / 2);
+                        })()
+                        });
                     } else {
-                      return 30 * (1 + (rows - 1) * 0.5); // 多行时增加系数
+                        // 无图片但需要占位
+                        newRow.push({
+                            text: '',
+                            rowSpan: mergeGroup.span,
+                            style: 'tableCell'
+                        });
                     }
-                  })(),
-                  isHaveImg: true,
-                  marginTop: (() => {
-                    // 确保row.imgLen存在，避免null或undefined错误
-                    const imgLen = row.imgLen || 0;
-                    const rows = Math.max(1, Math.ceil(imgLen / 2));
-                    const imgHeight = rows === 1 ? 30 : 30 * (1 + (rows - 1) * 0.5);
-                    // 使用安全的计算方式
-                    return Math.max(0, (mergeGroup.span * (rowHeights[rowIndex] || 8) - imgHeight) / 2);
-                  })()
-                });
-              } else {
-                // 处理文本
-                // 计算合并单元格的总高度
-                let totalMergedHeight = 0;
-                for (let i = 0; i < mergeGroup.span; i++) {
-                  totalMergedHeight += rowHeights[rowIndex + i];
+                } else {
+                    newRow.push('');
                 }
-
-                // 计算垂直居中的marginTop
-                const textHeight = 8; // 估计文本高度
-                const marginTopValue = Math.max(3, (totalMergedHeight - textHeight) / 2);
-
-                newRow.push({
-                  text: row[col],
-                  style: 'tableCell',
-                  rowSpan: mergeGroup.span,
-                  isHaveImg: mergeGroup.hasImage ? '1' : '',
-                  marginTop: marginTopValue,
-                  verticalAlignment: 'middle'
-                });
-              }
             } else {
-              // 如果不是合并组的第一行，跳过
-              newRow.push('');
+                // 文本列处理，增加值比对逻辑
+                if (colSkipRows[col] && colSkipRows[col] > 0) {
+                    colSkipRows[col]--;
+                    newRow.push('');
+                } else {
+                    // 计算当前列的合并行数
+                    let currentSpan = 1;
+                    // 仅在当前合并组内查找相同值的行
+                    // 必须满足：1. 同一个合并组(mergnum相同) 2. 值相同
+                    for (let i = rowIndex + 1; i < rowIndex + (mergeGroup.startRow + mergeGroup.span - rowIndex); i++) {
+                        if (i < tableData.length && tableData[i].mergnum === mergeNum && tableData[i][col] === row[col]) {
+                            currentSpan++;
+                        } else {
+                            break;
+                        }
+                    }
+
+                    if (currentSpan > 1) {
+                        colSkipRows[col] = currentSpan - 1;
+                    }
+
+                    // 计算合并单元格的总高度
+                    let totalMergedHeight = 0;
+                    for (let i = 0; i < currentSpan; i++) {
+                        totalMergedHeight += rowHeights[rowIndex + i];
+                    }
+
+                    // 计算垂直居中的marginTop
+                    const textHeight = 8; // 估计文本高度
+                    const marginTopValue = Math.max(3, (totalMergedHeight - textHeight) / 2);
+
+                    newRow.push({
+                        text: row[col],
+                        colTxt: col || '',
+                        style: 'tableCell',
+                        rowSpan: currentSpan,
+                        isHaveImg: mergeGroup.hasImage ? '1' : '',
+                        marginTop: marginTopValue,
+                        verticalAlignment: 'middle'
+                    });
+                }
             }
           } else {
             if (!['pic', 'mergnum', 'imgLen'].includes(col)) {
