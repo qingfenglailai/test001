@@ -310,7 +310,6 @@ export function imageTranslate(params) {
 }
 
 // 失效报价
-
 export function batchExpired(data) {
   return request({
     url: "/admin/quotation/batchExpired",
@@ -318,3 +317,12 @@ export function batchExpired(data) {
     data
   });
 }
+// 一键取消改价
+export function cancalChangeApi(data) {
+  return request({
+    url: "/admin/quotation/cancalChange",
+    method: "post",
+    data
+  })
+}
+
