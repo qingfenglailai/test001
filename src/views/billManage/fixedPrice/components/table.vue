@@ -69,11 +69,21 @@
     </div>
 
 
-    <el-table v-loading="tableLoading" ref="table" :data="tableData" :height="maxHeight" stripe
-              :cell-style="tableSetStyleBySelf"
-      @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="50" fixed="left">
-      </el-table-column>
+    <virtual-scroll
+      ref="virtualScroll"
+      :data="tableData"
+      :item-size="48"
+      key-prop="id"
+      @change="(virtualList) => tableData2 = virtualList">
+      <el-table v-loading="tableLoading" ref="table"
+                row-key="id"
+                :data="tableData2" :height="maxHeight" stripe
+                :cell-style="tableSetStyleBySelf"
+                @selection-change="handleSelectionChange">
+        <!--      <el-table-column type="selection" width="50" fixed="left">-->
+        <!--      </el-table-column>-->
+        <!-- 多选 -->
+        <virtual-column width="60" type="selection" :selectable="getSelectable"></virtual-column>
 
       <el-table-column label="客户" align="center" prop="cusName" min-width="140px" show-overflow-tooltip :key="columns[1].key" v-if="columns[1].visible">
         <template slot-scope="scope">
@@ -390,14 +400,14 @@
       <el-table-column label="操作" prop="title" width="160px" fixed="right" align="center">
         <template slot-scope="{ row }">
           <div class="boxbtn-fix">
-            <div v-if="row.costStatus != 2 && row.isEditing" >
+            <div v-if="row.costStatus != 2 && row.isEditing" class="boxbtn-fix-btn">
               <el-button class="btntybox" type="text" @click="saveChangeRow(row)">保存</el-button>
               <el-button class="btntybox" type="text" @click="cancelSaveChangeRow(row)">取消</el-button>
             </div>
             <div v-if="row.costStatus != 2 && !row.isEditing" >
               <el-button class="btntybox" type="text" @click="editChangeRow(row)">编辑</el-button>
             </div>
-            <div v-if="row.costStatus === 0" >
+            <div v-if="row.costStatus === 0" class="boxbtn-fix-btn">
               <el-button class="btntybox" type="text" @click="confirmOrder(row.id)">确认</el-button>
               <el-button class="btntybox" type="text" @click="confirmCancel(row.id)">取消改价</el-button>
             </div>
@@ -2669,5 +2679,9 @@ export default {
   display: flex;
   justify-content: space-around;
   align-content: center;
+  flex-wrap: wrap;
+}
+.boxbtn-fix-btn{
+  display: inline-block;
 }
 </style>
