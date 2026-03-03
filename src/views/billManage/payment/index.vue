@@ -303,9 +303,9 @@
       @selection-change="handleSelectionChange"
     >
     <el-table-column type="selection" width="55" fixed="left"></el-table-column>
-    <el-table-column prop="paymentTime"  label="付款时间" align="center" width="180" show-overflow-tooltip/>
+    <el-table-column prop="paymentTime"  label="付款时间" align="center" width="180" fixed="left" show-overflow-tooltip/>
     <!-- 客户 -->
-    <el-table-column prop="cusCode" label="客户" align="center" width="120" show-overflow-tooltip>
+    <el-table-column prop="cusCode" label="客户" align="center" width="120" fixed="left" show-overflow-tooltip>
       <template slot-scope="scope">
         <div style="display: flex; align-items: center; justify-content: center;">
           <!-- <img style="width: 20px;height: auto;" v-if="scope.row.isNewCustomer"   src="../../../assets/images/billManage/newCus.png" alt=""> -->
@@ -331,7 +331,7 @@
     </el-table-column>
 
     <!-- 店铺 -->
-    <el-table-column prop="storeName" label="店铺" align="center" width="150" show-overflow-tooltip />
+    <el-table-column prop="storeName" label="店铺" align="center" width="150" fixed="left" show-overflow-tooltip />
 
     <!-- 充值金额 -->
     <el-table-column prop="rechargeAmount" label="充值金额" align="center" width="120">
