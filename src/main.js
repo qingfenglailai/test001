@@ -20,6 +20,7 @@ import "element-ui/lib/theme-chalk/index.css";
 
 import '@/assets/styles/index.scss' // global css
 import '@/assets/styles/rice.scss' // rice css
+import ElTableFixedFix from '@/utils/el-table-fixed-fix' // 修复 el-table 固定列问题
 import App from './App'
 import store from './store'
 import router from './router'
@@ -80,6 +81,7 @@ Vue.component('RightToolbar', RightToolbar)
 
 Vue.use(permission)
 Vue.use(plugins)
+Vue.use(ElTableFixedFix) // 全局修复 el-table 固定列层级问题
 
 /**
  * If you don't want to use mock-server

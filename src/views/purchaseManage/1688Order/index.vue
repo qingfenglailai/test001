@@ -450,7 +450,7 @@
               >更多</el-button
             >
           </div>
-         
+
         </template>
       </el-table-column>
       <el-table-column
@@ -551,7 +551,7 @@ import {
   logisticsCompanyApi,
   getAccountListApi,
 } from "@/api/purchaseManage/1688Order";
-
+import {createExportTask} from '@/api/system/downloadHub'
 // 组件
 import MulSearchDialog from "../../billManage/billDetails/components/mulSearchDialog.vue";
 import LogisticsInfoDialog from "./components/logisticsInfoDialog.vue";
@@ -802,7 +802,7 @@ export default {
       }
     },
     // 导出
-    exportOrder1688() {
+    exportOrder1688Old() {
       const params = { ...this.queryParams };
       for (const key in params) {
         if (params[key] == "") {
@@ -830,6 +830,50 @@ export default {
         export1688OrderApi(exportParams)
           .then(res => {
             that.exportFile(res, "1688订单.xlsx", "application/vnd.ms-excel");
+          })
+          .finally(() => {
+            that.exportLoading = false;
+          });
+      }
+    },
+    // 导出调用下载中心
+    exportOrder1688() {
+      const params = { ...this.queryParams };
+      for (const key in params) {
+        if (params[key] == "") {
+          delete params[key];
+        }
+      }
+      const excludeFields = [
+        "current",
+        "size",
+        "status",
+        "orderNumberType",
+        "dateType",
+        "remarkType"
+      ];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (this.multipleSelection.length == 0 && !result) {
+        this.$message.warning("请选择要导出的数据");
+      } else {
+        this.exportLoading = true;
+        const exportParams =
+          this.multipleSelection == ""
+            ? params
+            : { orderIds: this.multipleSelection };
+        const that = this;
+        const paramsToOut = {
+          // taskName: 'order_1688',
+          bizCode: 'order_1688',
+          requestParams: exportParams
+        };
+        createExportTask(paramsToOut)
+          .then(res => {
+            if(res.success){
+              this.$message.success('导出任务创建成功,稍后可在下载中心查看');
+            }else {
+              this.$message.error('导出任务创建失败');
+            }
           })
           .finally(() => {
             that.exportLoading = false;

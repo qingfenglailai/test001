@@ -586,20 +586,23 @@
                               :readonly="isDisabled"
                               @blur="handleDomesticShippingCostsBlur"
                               v-model="formData.domesticShippingCosts" >
-                      <template slot="append" >= {{ Number(formData.productPrice) + Number(formData.domesticShippingCosts) }} RMB</template>
+                      <template slot="append" >= {{ (Number(formData.productPrice) + Number(formData.domesticShippingCosts)).toFixed(2) }} RMB</template>
                     </el-input>
                   </div>
 
                 </el-form-item>
               </el-col>
 
-              <el-col :span="4">
+              <el-col :span="6">
                 <el-form-item label="起批量">
-                  <el-input  v-model="formData.minOrderQuantity" :readonly="isDisabled" size="mini" />
+                  <el-input-number :min="0" v-model="formData.minOrderQuantity"
+                                   style="width: 100%"
+                                   controls-position="right"
+                                   :readonly="isDisabled" size="mini" />
                 </el-form-item>
               </el-col>
 
-              <el-col :span="8">
+              <el-col :span="6">
                 <el-form-item label="产品利润率">
                   <el-input
                     v-model="formData.productFeeProfitRate"
@@ -1805,6 +1808,7 @@ export default {
         this.formData.bjyf.forEach(ite=>{
           if(ite.countryCode != item.countryCode){
             ite.shippingChannel = item.shippingChannel;
+            ite.shippingTimeliness = item.shippingTimeliness;
             ite.batches.forEach((ite2)=>{
               ite2.shipTplId = item.batches[0].shipTplId;
             })
@@ -2593,10 +2597,10 @@ export default {
     async handleShippCel(val, row){
       // 从运费模板中获取模板运费 还有tplID 计算数量下的运费/总费用
       if(this.costListByCountryWeight && val){
-        // const shipTimes = await getShippingTimeliness({smCode: val});
-        // if(shipTimes.data && shipTimes.code === 200){
-        //   row.shippingTimeliness = shipTimes.data;
-        // }
+        const shipTimes = await getShippingTimeliness({smCode: val});
+        if(shipTimes.data && shipTimes.code === 200){
+          row.shippingTimeliness = shipTimes.data;
+        }
         const costItemList = this.costListByCountryWeight[row.countryCode] || [];
         let tplId = '';
         let isExit = false; // 如果勾选模板是不可达的运费默认 0 直接
@@ -2896,7 +2900,7 @@ export default {
           const obj = {
             countryCode: item,
             shippingChannel: "",
-            shippingTimeliness: "6-12 workdays",
+            shippingTimeliness: "6-12",
             batches: []
           };
           // 插入对应数量
@@ -2910,7 +2914,7 @@ export default {
                 totalFee: 0,
                 countryCode: item,
                 shippingChannel: "",
-                shippingTimeliness: "6-12 workdays",
+                shippingTimeliness: "6-12",
                 shippingFeeProfitRate: this.formData.shippingFeeProfitRate || 0
               }
             )
@@ -2945,7 +2949,7 @@ export default {
         const obj = {
           countryCode: item,
           shippingChannel: "",
-          shippingTimeliness: "6-12 workdays",
+          shippingTimeliness: "6-12",
           batches: []
         };
         // 插入对应数量
@@ -2959,7 +2963,7 @@ export default {
               totalFee: 0,
               countryCode: item,
               shippingChannel: "",
-              shippingTimeliness: "6-12 workdays",
+              shippingTimeliness: "6-12",
               shippingFeeProfitRate: this.formData.shippingFeeProfitRate || 0
             }
           )
@@ -2999,7 +3003,7 @@ export default {
               batches: [],
               countryCode: os,
               shippingChannel: "",
-              shippingTimeliness: "6-12 workdays",
+              shippingTimeliness: "6-12",
             };
             for (let j = 0; j < this.formData.quantitys.length; j++) {
               const parantItems = row.batches.find(e=> {
@@ -3015,7 +3019,7 @@ export default {
                   totalFee: 0,
                   countryCode: os,
                   shippingChannel: "",
-                  shippingTimeliness: "6-12 workdays",
+                  shippingTimeliness: "6-12",
                   shippingFeeProfitRate: initoBksProfitRate || this.formData.shippingFeeProfitRate
                 }
               )
@@ -3654,7 +3658,7 @@ export default {
             if(res.data.countryShippingFees){
               res.data.countryShippingFees.forEach(ite=>{
                 if(!ite.shippingTimeliness){
-                  ite.shippingTimeliness = '6-12 workdays';
+                  ite.shippingTimeliness = '6-12';
                 }
                 if(ite.quotationShippingFeeDTOList.length === 0){
                   let objs = {
@@ -3666,7 +3670,7 @@ export default {
                     totalFee: 0,
                     countryCode: ite.countryCode,
                     shippingChannel: ite.shippingChannel,
-                    shippingTimeliness: "6-12 workdays",
+                    shippingTimeliness: "6-12",
                     shippingFeeProfitRate: res.data.shippingFeeProfitRate || 0,
                   }
                   ite.quotationShippingFeeDTOList.push(objs);
@@ -3897,7 +3901,7 @@ export default {
             if(res.data.countryShippingFees){
               res.data.countryShippingFees.forEach(ite=>{
                 if(!ite.shippingTimeliness){
-                  ite.shippingTimeliness = '6-12 workdays';
+                  ite.shippingTimeliness = '6-12';
                 }
                 if(ite.quotationShippingFeeDTOList.length === 0){
                   let objs = {
@@ -3909,7 +3913,7 @@ export default {
                     totalFee: 0,
                     countryCode: ite.countryCode,
                     shippingChannel: ite.shippingChannel,
-                    shippingTimeliness: "6-12 workdays",
+                    shippingTimeliness: "6-12",
                     shippingFeeProfitRate: res.data.shippingFeeProfitRate || 0,
                   }
                   ite.quotationShippingFeeDTOList.push(objs);
