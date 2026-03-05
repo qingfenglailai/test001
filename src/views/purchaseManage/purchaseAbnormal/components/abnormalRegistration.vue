@@ -107,6 +107,7 @@
         <span style="font-weight: bold; font-size: 16px; color: #515a6e;">采购商品列表</span>
         <el-button
           type="primary"
+          v-hasPermi="['purchase:abnormal:mulRegistration']"
           size="mini"
           style="margin-left: 15px;"
           @click="batchAddDialogShow = true"
