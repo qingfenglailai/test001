@@ -280,3 +280,27 @@ export function setFailedGroup(data) {
     data: data
   })
 }
+
+/**
+ * 按款分组
+ * @param {Array} data - 分组ID
+ * **/
+export function groupByStyleCode(data) {
+  return request({
+    url: '/admin/order/1688/groupByStyleCode',
+    method: 'post',
+    data: data
+  })
+}
+
+/**
+ * 取消按款分组
+ * @param {Array} data - 分组ID
+ * **/
+export function cancelGroupByStyleCode(data) {
+  return request({
+    url: '/admin/order/1688/cancelGroupByStyleCode',
+    method: 'post',
+    data: data
+  })
+}

@@ -286,9 +286,9 @@
       <el-tabs v-model="queryParams.status" @tab-click="handleClick">
           <el-tab-pane label="待财务处理" name="1"></el-tab-pane>
           <el-tab-pane label="待出纳处理" name="2"></el-tab-pane>
-          <el-tab-pane label="已取消" name="3"> </el-tab-pane>
           <el-tab-pane label="已完成" name="4"></el-tab-pane>
-          <el-tab-pane label="全部" name="all"></el-tab-pane>
+          <el-tab-pane label="已生效" name="all"></el-tab-pane>
+          <el-tab-pane label="已取消" name="3"> </el-tab-pane>
         </el-tabs>
     </div>
     <!-- 表格部分（根据你的需求添加） -->
@@ -303,9 +303,9 @@
       @selection-change="handleSelectionChange"
     >
     <el-table-column type="selection" width="55" fixed="left"></el-table-column>
-    <el-table-column prop="paymentTime"  label="付款时间" align="center" width="180" show-overflow-tooltip/>
+    <el-table-column prop="paymentTime"  label="付款时间" align="center" width="180" fixed="left" show-overflow-tooltip/>
     <!-- 客户 -->
-    <el-table-column prop="cusCode" label="客户" align="center" width="120" show-overflow-tooltip>
+    <el-table-column prop="cusCode" label="客户" align="center" width="120" fixed="left" show-overflow-tooltip>
       <template slot-scope="scope">
         <div style="display: flex; align-items: center; justify-content: center;">
           <!-- <img style="width: 20px;height: auto;" v-if="scope.row.isNewCustomer"   src="../../../assets/images/billManage/newCus.png" alt=""> -->
@@ -331,7 +331,7 @@
     </el-table-column>
 
     <!-- 店铺 -->
-    <el-table-column prop="storeName" label="店铺" align="center" width="150" show-overflow-tooltip />
+    <el-table-column prop="storeName" label="店铺" align="center" width="150" fixed="left" show-overflow-tooltip />
 
     <!-- 充值金额 -->
     <el-table-column prop="rechargeAmount" label="充值金额" align="center" width="120">
@@ -443,11 +443,19 @@
     <el-table-column prop="shipStandardRemark" label="发货标准备注" align="center" width="180" show-overflow-tooltip >
       <template slot-scope="scope">
         <editableCell
+            type="textarea"
             v-if="scope.row.financeConfirmationStatus === 0"
             :inputValue="scope.row.shipStandardRemark"
+            :multilineDisplay="true"
+            :maxLines="2"
             @hdBlur="handleChBlur5($event, scope.row)"
           ></editableCell>
-          <span v-else>{{ scope.row.shipStandardRemark ? scope.row.shipStandardRemark : '--' }}</span>
+          <div v-else>
+            <el-tooltip :content="scope.row.shipStandardRemark" placement="top">
+              <div class="truncate-text">{{ scope.row.shipStandardRemark }}</div>
+            </el-tooltip>
+          </div>
+          <!-- <span v-else>{{ scope.row.shipStandardRemark ? scope.row.shipStandardRemark : '--' }}</span> -->
       </template>
     </el-table-column>
 
@@ -472,26 +480,42 @@
     </el-table-column>
 
     <!-- 财务备注 -->
-    <el-table-column prop="financeRemark" label="财务备注" align="center" width="180" show-overflow-tooltip >
+    <el-table-column prop="financeRemark" label="财务备注" align="center" width="180" >
       <template slot-scope="scope">
         <editableCell
             v-if="scope.row.status !== '2'"
             :inputValue="scope.row.financeRemark"
+            type="textarea"
+            :multilineDisplay="true"
+            :maxLines="2"
             @hdBlur="handleChBlur3($event, scope.row)"
           ></editableCell>
-          <span v-else>{{ scope.row.financeRemark ? scope.row.financeRemark : '--' }}</span>
+          <div v-else>
+            <el-tooltip :content="scope.row.financeRemark" placement="top">
+              <div class="truncate-text">{{ scope.row.financeRemark }}</div>
+            </el-tooltip>
+          </div>
+          <!-- <span v-else>{{ scope.row.financeRemark ? scope.row.financeRemark : '--' }}</span> -->
       </template>
     </el-table-column>
 
     <!-- 出纳备注 -->
-    <el-table-column prop="cashierRemark" label="出纳备注" align="center" width="180" show-overflow-tooltip >
+    <el-table-column prop="cashierRemark" label="出纳备注" align="center" width="180">
       <template slot-scope="scope">
         <editableCell
             v-if="scope.row.status !== '2'"
             :inputValue="scope.row.cashierRemark"
+            type="textarea"
+            :multilineDisplay="true"
+            :maxLines="2"
             @hdBlur="handleChBlur4($event, scope.row)"
           ></editableCell>
-          <span v-else>{{ scope.row.cashierRemark ? scope.row.cashierRemark : '--' }}</span>
+          <div v-else>
+            <el-tooltip :content="scope.row.cashierRemark" placement="top">
+              <div class="truncate-text">{{ scope.row.cashierRemark }}</div>
+            </el-tooltip>
+          </div>
+          <!-- <span v-else>{{ scope.row.cashierRemark ? scope.row.cashierRemark : '--' }}</span> -->
       </template>
     </el-table-column>
 
@@ -548,35 +572,35 @@
       <template slot-scope="scope">
         <el-button
           v-hasPermi="['billManage:payment:edit']"
-          v-if="scope.row.financeConfirmationStatus === 0 && queryParams.status === '1'  && scope.row.status === '1' && queryParams.status !== 'all'"
+          v-show="scope.row.financeConfirmationStatus === 0 && queryParams.status === '1'  && scope.row.status === '1' && queryParams.status !== 'all'"
           type="text"
           size="small"
           @click="editPayment(scope.row)"
           >编辑</el-button>
         <el-button
           v-hasPermi="['billManage:payment:financeConfirm']"
-          v-if="scope.row.financeConfirmationStatus === 0 && queryParams.status === '1' && scope.row.status === '1' && queryParams.status !== 'all'"
+          v-show="scope.row.financeConfirmationStatus === 0 && queryParams.status === '1' && scope.row.status === '1' && queryParams.status !== 'all'"
           type="text"
           size="small"
           @click="confirmHandle(scope.row)"
           >确认</el-button>
         <el-button
           v-hasPermi="['billManage:payment:checkAmount']"
-          v-if="scope.row.cashierConfirmationStatus === 0 && queryParams.status === '2'  && scope.row.status === '1' && queryParams.status !== 'all'"
+          v-show="scope.row.cashierConfirmationStatus === 0 && queryParams.status === '2'  && scope.row.status === '1' && queryParams.status !== 'all'"
           type="text"
           size="small"
           @click="checkSameHandle(scope.row)"
           >核对一致</el-button>
         <el-button
           v-hasPermi="['billManage:payment:checkAmount']"
-          v-if="scope.row.cashierConfirmationStatus === 0 && queryParams.status === '2'  && scope.row.status === '1' && queryParams.status !== 'all'"
+          v-show="scope.row.cashierConfirmationStatus === 0 && queryParams.status === '2'  && scope.row.status === '1' && queryParams.status !== 'all'"
           type="text"
           size="small"
           @click="checkDiffHandle(scope.row)"
           >核对不一致</el-button>
         <el-button
           v-hasPermi="['billManage:payment:delete']"
-          v-if="scope.row.financeConfirmationStatus === 0 && queryParams.status === '1' && scope.row.status === '1' && queryParams.status !== 'all'"
+          v-show="scope.row.financeConfirmationStatus === 0 && queryParams.status === '1' && scope.row.status === '1' && queryParams.status !== 'all'"
           type="text"
           size="small"
           @click="cancelHandle(scope.row)"
@@ -826,7 +850,6 @@ export default {
           delete params[key];
         }
       };
-      console.log(params,'查询参数');
       this.loading = true;
       paymentPageApi(params).then(res => {
         this.tableData = res.data.records || [];

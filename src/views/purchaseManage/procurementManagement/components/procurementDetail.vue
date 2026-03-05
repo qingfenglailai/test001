@@ -423,6 +423,7 @@ export default {
       try {
         const res = await getProcurementProductListApi(this.queryForm);
         this.productList = res.data.records || [];
+        this.total = Number(res.data.total) || 0;
       } catch (error) {
         console.error('搜索产品失败:', error);
         this.$message.error('搜索失败');
