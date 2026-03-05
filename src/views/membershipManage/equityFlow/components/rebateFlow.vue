@@ -280,6 +280,9 @@
       <el-button type="primary" plain size="mini" @click="batchReview" v-hasPermi="['point:button:batchReview']"
         >批量审核</el-button
       >
+      <el-button type="primary" plain size="mini" @click="cancelPayout" v-hasPermi="['point:button:cancelPayout']"
+        >取消发放</el-button
+      >
       <p class="currencyTip">币种: USD</p>
     </div>
     <!-- 列表 -->
@@ -1162,7 +1165,10 @@ export default {
         timeout = setTimeout(later, wait);
       };
     },
-
+    // 取消发放
+    cancelPayout(){
+      
+    },
 
   }
 };
