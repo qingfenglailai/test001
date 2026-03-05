@@ -123,7 +123,7 @@
     </el-form>
     <div ref="boxCeilingRef">
       <div style="margin: 0 0 10px 0">
-        <el-button type="primary" plain size="mini" @click="generateBill"  :disabled="createBillLoading" :loading="createBillLoading"
+        <el-button type="primary" plain size="mini" @click="generateBill"
           >生成账单</el-button
         >
         <el-button
@@ -375,8 +375,7 @@ export default {
       ],
       labelObj: {
         dateTimeType: "创建时间"
-      },
-      createBillLoading:false, // 生成账单loading
+      }
     };
   },
   methods: {
@@ -446,24 +445,14 @@ export default {
       if (this.multipleSelection.length == 0 && !result) {
         this.$message.warning("请选择要生成账单的佣金");
       } else {
-        this.$confirm('请确认要生成账单吗？', '提示', {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
-          type: 'warning'
-        }).then(() => {
-          const billParams =
+        const billParams =
           this.multipleSelection == ""
             ? params
             : { ids: this.multipleSelection.split(",") };
-            this.createBillLoading = true;
-            createCommissionApi(billParams).then(res => {
-              this.createBillDialogData.billAns = res.data;
-              this.createBillDialogData.show = true;
-            }).finally(()=>{
-              this.createBillLoading = false;
-            });
+        createCommissionApi(billParams).then(res => {
+          this.createBillDialogData.billAns = res.data;
+          this.createBillDialogData.show = true;
         });
-       
       }
     },
     markInvalidHandle(data) {

@@ -405,52 +405,38 @@ export default {
         current: page,
         size
       };
-      // const check = this.checkValidAction();
-      // if (!check.valid) {
-      //   this.$message.warning('请先填写检索条件或勾选数据');
-      //   return;
-      // }
-      // let str = '';
-      // let ids = [];
-      // if (check.useSelection) {
-      //   str = '当前将按照所选订单生成账单，是否确认？';
-      //   ids = this.multipleSelection.map(item => item.id);
-      //   data.ids = ids;
-      // } else {
-      //   str = '当前将按照搜索条件生成账单，是否确认？';
-      // }
-       
-
-      console.log(data,'看看吧');
-      for (const key in data) {
-        if (data[key] == "") {
-          delete data[key];
-        }
+      const check = this.checkValidAction();
+      if (!check.valid) {
+        this.$message.warning('请先填写检索条件或勾选数据');
+        return;
       }
-      console.log(data,'再看看呢');
-      const excludeFields = ["current", "size", "noType", "otTimeType"];
-      const result = this.checkRequiredFields(data, excludeFields);
-      if (this.multipleSelection.length == 0 && !result) {
-        this.$message.warning("请选择要生成账单的订单");
+      let str = '';
+      let ids = [];
+      if (check.useSelection) {
+        str = '当前将按照所选订单生成账单，是否确认？';
+        ids = this.multipleSelection.map(item => item.id);
+        data.ids = ids;
       } else {
-        var that = this
-        this.$confirm('请确认要生成账单吗？', {
-          confirmButtonText: "确定",
-          cancelButtonText: "取消",
-          type: "warning"
-        }).then(function () {
-          that.tableLoading = true;
-          systemBalanceOtherCreateBill(data).then(resp => {
-            that.$message({
-              type: "success",
-              message: resp.msg
-            });
-            that.search();
-          }).finally(()=>{
-            that.tableLoading = false;
-          })
-        });
-      };
+        str = '当前将按照搜索条件生成账单，是否确认？';
+      }
+
+      var that = this
+      this.$confirm(str, {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      }).then(function () {
+        that.tableLoading = true;
+        systemBalanceOtherCreateBill(data).then(resp => {
+          that.$message({
+            type: "success",
+            message: resp.msg
+          });
+          that.search();
+        }).finally(()=>{
+          that.tableLoading = false;
+        })
+      });
     },
     generateBillNewData() {
       const check = this.checkValidAction();
@@ -551,12 +537,11 @@ export default {
       this.search();
     },
     reset() {
-      this.resetForm("queryForm");
-      this.rangeDate = [];
-      this.searchParams.dtBegin = '';
-      this.searchParams.dtEnd = '';
-      this.searchParams = this._.cloneDeep(this.cloneQueryParams);
-      this.paginationData.page = 1;
+      this.resetForm("queryForm")
+      this.rangeDate = []
+      this.searchParams.dtBegin = ''
+      this.searchParams.dtEnd = ''
+      this.searchParams = this._.cloneDeep(this.cloneQueryParams)
       this.search();
       this.resetPageHeight();
     },
