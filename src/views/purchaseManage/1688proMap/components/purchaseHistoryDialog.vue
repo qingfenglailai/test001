@@ -128,8 +128,8 @@ export default {
       };
       this.loading = true;
       getPurchaseHistoryApi(param).then(res => {
-        this.historyTableData = res.data;
-        this.purchaseAveragePriceAfter = res.purchaseAveragePriceAfter;
+        this.historyTableData = res.data.records;
+        this.purchaseAveragePriceAfter = res.data.purchaseAveragePriceAfter;
       }).finally(() => {
         this.loading = false;
       });
