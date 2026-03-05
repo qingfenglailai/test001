@@ -103,8 +103,14 @@
   
     <!-- 采购商品列表标题和搜索条件 -->
     <div v-if="tableData.length > 0" style="margin-top: 20px;">
-      <div style="margin-bottom: 15px; font-weight: bold; font-size: 16px;color: #515a6e;">
-        采购商品列表
+      <div style="margin-bottom: 15px; display: flex; align-items: center;">
+        <span style="font-weight: bold; font-size: 16px; color: #515a6e;">采购商品列表</span>
+        <el-button
+          type="primary"
+          size="mini"
+          style="margin-left: 15px;"
+          @click="batchAddDialogShow = true"
+        >批量添加</el-button>
       </div>
       <!-- 商品列表表格 -->
       <el-table
@@ -295,6 +301,14 @@
       tipText="提示：每行一个查询内容,换行输入或者逗号分隔多个内容"
       @save="saveMulSearch"
     ></MulSearchDialog>
+
+    <!-- 批量添加异常登记弹窗 -->
+    <BatchAddDialog
+      :show.sync="batchAddDialogShow"
+      :purchaseOrderNo="queryParams.purchaseOrderNo"
+      :abnormalTypeOptions="abnormalTypeOptions"
+      @success="handleItemQuery"
+    />
   </div>
 </template>
 
@@ -311,11 +325,13 @@ import {
 
 // 组件
 import MulSearchDialog from "../../../billManage/billDetails/components/mulSearchDialog.vue";
+import BatchAddDialog from "./batchAddDialog.vue";
 
 export default {
   name: 'abnormalRegistration',
   components: {
-    MulSearchDialog
+    MulSearchDialog,
+    BatchAddDialog,
   },
   data() {
     return {
@@ -348,6 +364,7 @@ export default {
         title: ''
       },
       copy1loading: false,
+      batchAddDialogShow: false, // 批量添加异常登记弹窗
     };
   },
   mounted() {

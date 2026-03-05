@@ -91,3 +91,12 @@ export function syncAbnormalQtyApi(data) {
     })
 }
 
+// 批量添加异常登记
+export function batchAddAbnormalApi(data) {
+    return request({
+        url: '/purchase/abnormal/batchAdd',
+        method: 'post',
+        data
+    })
+}
+
