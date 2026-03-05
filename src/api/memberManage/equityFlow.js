@@ -115,3 +115,11 @@ export function exportOtherBenefitApi(query) {
     responseType: "blob",
   })
 }
+
+// 取消发放
+export function cancelPayoutApi(id) {
+  return request({
+    url: `/admin/cusMember/cancel/${id}`,
+    method: 'post'
+  })
+}

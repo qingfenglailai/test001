@@ -280,9 +280,6 @@
       <el-button type="primary" plain size="mini" @click="batchReview" v-hasPermi="['point:button:batchReview']"
         >批量审核</el-button
       >
-      <el-button type="primary" plain size="mini" @click="cancelPayout" v-hasPermi="['point:button:cancelPayout']"
-        >取消发放</el-button
-      >
       <p class="currencyTip">币种: USD</p>
     </div>
     <!-- 列表 -->
@@ -663,20 +660,27 @@
       <el-table-column
         label="操作"
         align="center"
-        width="120"
+        width="150"
         fixed="right"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
           <el-button
-            v-if="row.status == 0"
+            v-show="row.status == 0"
             size="mini"
             type="text"
             @click="reviewHandle(row)"
             v-hasPermi="['point:button:review']"
             >审核</el-button
           >
-          <span v-else>--</span>
+          <el-button 
+            v-show="row.status == 1 || row.status == 2"
+            type="text" 
+            size="mini" 
+            @click="cancelPayout(row)"
+            v-hasPermi="['point:button:cancelPayout']"
+            >取消发放</el-button
+          >
         </template>
       </el-table-column>
     </el-table>
@@ -727,6 +731,7 @@ import {
   dataForBatchConfirmApi,
   failedMsgApi,
   exportCusMemberApi,
+  cancelPayoutApi,
 } from "@/api/memberManage/equityFlow";
 export default {
   name: "RebateFlow",
@@ -1166,8 +1171,19 @@ export default {
       };
     },
     // 取消发放
-    cancelPayout(){
-      
+    cancelPayout(row){
+      this.$confirm("请确定要取消发放吗？", "提示", {
+        confirmButtonText: "确认",
+        cancelButtonText: "取消",
+        type: "warning"
+      }).then(() => {
+        console.log(row.id,'这');
+        
+        cancelPayoutApi(row.id).then(() => {
+          this.$message.success("取消发放成功");
+          this.getList();
+        }).catch(() => {});
+      }).catch(() => {});
     },
 
   }
