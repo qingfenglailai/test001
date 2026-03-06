@@ -813,6 +813,7 @@ export default {
         3: { text: "已过期", color: "#909399" },
         2: { text: "发放失败", color: "#F56C6C"},
         4: { text: "已使用", color: "#F56C6C"},
+        5: { text: "已取消", color: "#909399" }
       }
     };
   },
