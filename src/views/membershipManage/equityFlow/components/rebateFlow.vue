@@ -424,6 +424,7 @@
             </el-popover>
           </span>
           <span v-else-if="row.firstPointItemStatus == 3">已过期</span>
+          <span v-else-if="row.firstPointItemStatus == 5">已取消</span>
           <span v-else>已使用</span>
         </template>
       </el-table-column>
@@ -461,6 +462,7 @@
             </el-popover>
           </span>
           <span v-else-if="row.lastPointItemStatus == 3">已过期</span>
+          <span v-else-if="row.lastPointItemStatus == 5">已取消</span>
           <span v-else>已使用</span>
         </template>
       </el-table-column>
