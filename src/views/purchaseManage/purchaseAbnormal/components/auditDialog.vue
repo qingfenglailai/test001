@@ -32,7 +32,7 @@
         size="mini" 
         :loading="passLoading" 
         :disabled="passLoading || rejectLoading" 
-        @click="auditHandle('1')"
+        @click="auditHandle('3')"
       >
         审核通过
       </el-button>

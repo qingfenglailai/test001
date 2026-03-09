@@ -1,7 +1,6 @@
 <!--报价系统图片上传组件-->
 <template>
-  <div class="component-upload-image">
-
+  <div class="component-upload-image"  v-loading="uploaidng">
     <el-upload
       ref="imguploadRef"
       :action="uploadImgUrl"
@@ -15,39 +14,67 @@
       name="file"
       :file-list="innerFileList"
       :headers="headers"
-      :show-file-list="false"
+      :show-file-list="true"
       :on-exceed="onExceed"
+      class="elupbox"
     >
       <i class="el-icon-plus"></i>
+      <template #file="{ file }">
+        <div class="el-upload--picture-card">
+        <img class="thumb" :src="file.url" alt="" referrerpolicy="no-referrer" />
+        <div class="actions" v-if="!disabled">
+          <i title="设为首图"  v-if="isSetFirst"
+             @click="handleSetFirstImg(file, innerFileList)"
+             class=" icon" :class="file.firest?'el-icon-star-on':'el-icon-star-off'"></i>
+          <i
+            class="el-icon-zoom-in icon"
+            @click="handlePictureCardPreview(file)"
+          ></i>
+<!--          <i-->
+<!--            class="el-icon-set-up icon" title="翻译"-->
+<!--            @click="handlePictureTrans(file, index)"-->
+<!--          ></i>-->
+          <i class="el-icon-delete icon" @click="handleRemove(file)"></i>
+        </div>
+          <div class="acton-first" v-if="file.firest">首图</div>-->
+        </div>
+      </template>
     </el-upload>
-    <div
-      v-for="(file, index) in innerFileList"
-      :key="index"
-      class="el-upload--picture-card"
-    >
-      <img class="thumb" :src="file.url" alt="" referrerpolicy="no-referrer" />
-      <div class="actions" v-if="!disabled">
-        <i title="设为首图"  v-if="isSetFirst"
-           @click="handleSetFirstImg(file, innerFileList)"
-           class=" icon" :class="file.firest?'el-icon-star-on':'el-icon-star-off'"></i>
-        <i
-          class="el-icon-zoom-in icon"
-          @click="handlePictureCardPreview(file)"
-        ></i>
+<!--    {{ innerFileList.length }}-->
+<!--    <div-->
+<!--      v-for="(file, index) in innerFileList"-->
+<!--      :key="index"-->
+<!--      class="el-upload&#45;&#45;picture-card"-->
 
-        <i class="el-icon-delete icon" @click="handleRemove(file)"></i>
-      </div>
-      <div class="acton-first" v-if="file.firest">首图</div>
-    </div>
+<!--    >-->
+<!--      <img class="thumb" :src="file.url" alt="" referrerpolicy="no-referrer" />-->
+<!--      <div class="actions" v-if="!disabled">-->
+<!--        <i title="设为首图"  v-if="isSetFirst"-->
+<!--           @click="handleSetFirstImg(file, innerFileList)"-->
+<!--           class=" icon" :class="file.firest?'el-icon-star-on':'el-icon-star-off'"></i>-->
+<!--        <i-->
+<!--          class="el-icon-zoom-in icon"-->
+<!--          @click="handlePictureCardPreview(file)"-->
+<!--        ></i>-->
+<!--        <i-->
+<!--          class="el-icon-set-up icon" title="翻译"-->
+<!--          @click="handlePictureTrans(file, index)"-->
+<!--        ></i>-->
+<!--        <i class="el-icon-delete icon" @click="handleRemove(file)"></i>-->
+<!--      </div>-->
+<!--      <div class="acton-first" v-if="file.firest">首图</div>-->
+<!--    </div>-->
     <el-dialog
       :visible.sync="dialogVisible"
       title="预览"
       width="800"
+      custom-class="dilgbody"
       append-to-body
+      :before-close="handlePreviewClose"
     >
       <img
         :src="previewUrl"
-        style="display: block; max-width: 100%; margin: 0 auto"
+        style="display: block; width: 100%;height: 100%; margin: 0 auto"
       />
     </el-dialog>
   </div>
@@ -55,10 +82,11 @@
 
 <script>
 import { getToken } from "@/utils/auth";
-
+import {imageTranslate} from '@/api/productLib/quotation.js'
 export default {
   data() {
     return {
+      uploaidng: false,
       dialogVisible: false,
       uploadImgUrl: process.env.VUE_APP_BASE_API + "/system/images/upload",
       headers: {
@@ -124,13 +152,14 @@ export default {
               };
             });
             this.innerFileList = imgList;
-
+            console.log(this.innerFileList, 'this.innerFileList')
           }
           if (JSON.stringify(val) !== JSON.stringify(this.innerFileList)) {
             this.$emit('change', this.innerFileList);
           }
         }
-      }
+      },
+      deep: true,
     },
   },
 
@@ -173,7 +202,8 @@ export default {
           delete item.raw;
         }
       })
-      this.innerFileList = fileList;
+      // 使用扩展运算符深拷贝数组，确保引用地址变化，强制触发视图更新
+      this.innerFileList = [...fileList];
       this.$emit("change", this.innerFileList);
       this.loading.close();
     },
@@ -200,7 +230,34 @@ export default {
         type: "error",
         message: `最多上传${this.limit}张图片`
       });
-    }
+    },
+
+    //翻译
+    handlePictureTrans(file,index){
+      if(!file.url){
+        this.$message.warning('没有可用图片地址');
+        return
+      }
+      let params = {
+        url: file.url,
+        originalLanguage: 'zh',
+        targetLanguage: 'en'
+      };
+      this.uploaidng = true;
+      imageTranslate(params).then(res=>{
+        const result = res.data;
+        if(result.translatedImageUrl){
+          this.innerFileList[index].url = result.translatedImageUrl;
+        }
+        this.uploaidng = false;
+      }).catch(err=>{
+        this.uploaidng = false;
+      })
+    },
+    handlePreviewClose(){
+      this.dialogVisible = false;
+    },
+
   },
 };
 </script>
@@ -232,7 +289,7 @@ export default {
 
       z-index: 10;
       .icon {
-        margin: 0 4px;
+        //margin: 0 4px;
         font-size: 20px;
         color: #eee;
         padding: 5px;
@@ -273,5 +330,18 @@ export default {
   background-color: rgba(0, 0, 0, 0.5);
   height: 30px;
   line-height: 18px;
+}
+</style>
+<style lang="scss">
+.dilgbody{
+  .el-dialog__body{
+    height: 80vh !important;
+  }
+}
+.elupbox{
+  .el-upload-list__item{
+    width: 130px;
+    height: 130px;
+  }
 }
 </style>
