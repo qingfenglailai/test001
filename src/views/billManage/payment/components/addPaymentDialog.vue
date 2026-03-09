@@ -504,7 +504,7 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi,getCustomerDetailAp
         }
       },
       // 客户选择
-       handleCustomerChange(cusId) {
+       async handleCustomerChange(cusId) {
         // 清空店铺选择
         this.formData.storeId = '';
         this.formData.isNewCustomer = false;
@@ -518,8 +518,8 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi,getCustomerDetailAp
           return;
         };
 
-        this.loadStoresByCustomer(cusId);
-        this.verifyCustomer(cusId);
+        await this.loadStoresByCustomer(cusId);
+        await this.verifyCustomer(cusId);
 
         
         // this.loadCustomerCurrency(cusId);  // ← 新增：加载客户币种
@@ -575,6 +575,7 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi,getCustomerDetailAp
             // 触发币种验证（因为收款账户变了）
             this.$nextTick(() => {
               this.checkCurrencyConsistency();
+              this.loadCustomerCurrency(this.formData.cusId);
             });
             this.$message.success('已自动填充该客户上次登记的店铺和收款账户');
           }
