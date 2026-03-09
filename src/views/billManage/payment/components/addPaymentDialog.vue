@@ -517,17 +517,34 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi,getCustomerDetailAp
           this.loadAllStores();
           return;
         };
-        // // 先验证客户，根据结果决定是否加载店铺
-        // const needLoadStores = await this.verifyCustomer(cusId);
-        // if (needLoadStores) {
-        //   this.loadStoresByCustomer(cusId);
-        // }
 
-        this.loadStoresByCustomer(cusId),
-        this.verifyCustomer(cusId),
+        this.loadStoresByCustomer(cusId);
+        this.verifyCustomer(cusId);
 
-
-        this.loadCustomerCurrency(cusId);  // ← 新增：加载客户币种
+        
+        // this.loadCustomerCurrency(cusId);  // ← 新增：加载客户币种
+          // ========== 新增：验证客户币种 ==========
+          getCustomerDetailApi(cusId).then(res => {
+            const customerCurrency = res.data?.currency || "";
+            
+            // ⚠️ 只在选择客户时验证一次
+            if (!customerCurrency) {
+              this.$message.warning("该客户未设置币种，请联系财务到客户管理设置");
+            }
+            
+            // 如果没有店铺，直接使用客户币种
+            if (!this.formData.storeId) {
+              this.formData.cusCurrency = customerCurrency;
+              
+              // 判断是否需要加载汇率
+              if (this.formData.currency && this.formData.cusCurrency && 
+                  this.formData.currency !== this.formData.cusCurrency) {
+                this.loadExchangeRate();
+              }
+            }
+          }).catch(err => {
+            console.error("获取客户币种失败:", err);
+          });
       },
       // 根据客户获取店铺
       loadStoresByCustomer(cusId){
@@ -807,6 +824,11 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi,getCustomerDetailAp
               return;
             }
 
+            if (!this.formData.cusCurrency) {
+              this.$message.warning('该客户未设置币种，请联系财务到客户管理设置');
+              return;
+            }
+
             // 如果充值币种 ≠ 客户账单币种，则汇率必须填写
             if (this.formData.cusCurrency && 
                 this.formData.currency !== this.formData.cusCurrency && 
@@ -897,12 +919,12 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi,getCustomerDetailAp
         getCustomerDetailApi(cusId).then(res => {
           const customerCurrency = res.data?.currency || "";
           
-          // 1. 强制检查：客户是否设置了币种（无论店铺有无，都要提示）
-          if (!customerCurrency) {
-            this.$message.warning("该客户未设置币种，请联系财务到客户管理设置");
-          }
+          // 1. 强制检查：客户是否设置了币种
+          // if (!customerCurrency) {
+          //   this.$message.warning("该客户未设置币种，请联系财务到客户管理设置111");
+          // }
           
-          // 2. 确定客户账单币种（优先店铺币种，其次客户币种）
+          // 2. 确定客户账单币种（优先店铺币种，其次客户币种） 
           let finalCurrency = "";
           
           if (this.formData.storeId) {
@@ -914,10 +936,15 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi,getCustomerDetailAp
               finalCurrency = storeCurrency; // 使用店铺币种
             } else if (customerCurrency) {
               finalCurrency = customerCurrency; // 店铺无币种，使用客户币种
+            } else {
+              this.$message.warning("该客户未设置币种，请联系财务到店铺管理设置");
             }
           } else {
             // 没有选择店铺，直接使用客户币种
             finalCurrency = customerCurrency;
+            // if (!customerCurrency) {
+            //   this.$message.warning("该店铺未设置币种，请联系财务到客户管理设置");
+            // }
           }
           
           // 3. 设置客户账单币种
@@ -943,7 +970,7 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi,getCustomerDetailAp
         }
 
         const params = {
-          sourceCurrency: this.formData.currency,           // 充值币种
+          sourceCurrency: this.formData.currency, // 充值币种
           targetCurrency: this.formData.cusCurrency // 客户账单币种
         };
 
