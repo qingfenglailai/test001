@@ -335,6 +335,7 @@
                 v-model="formDate.cusCode"
                 maxlength="50"
                 placeholder="请输入客户代码"
+                :disabled="title === '修改客户'"
               />
             </el-form-item>
           </el-col>
