@@ -444,12 +444,6 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi,getCustomerDetailAp
           this.initDialog();
         }
       },
-      // 'formData.receiveAccountId'() {
-      //   this.checkCurrencyConsistency();
-      // },
-      // 'formData.currency'() {
-      //   this.checkCurrencyConsistency();
-      // },
       // 监听"发全部订单"，清空日期
       'formData.shipStandardType'(val) {
         if (val) {
@@ -470,20 +464,22 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi,getCustomerDetailAp
         }
       },
       // ========== 新增：监听充值币种变化 ==========
-      "formData.currency"(newVal) {
-        if (newVal && this.formData.cusCurrency && 
-            newVal !== this.formData.cusCurrency) {
-          this.loadExchangeRate(); // 重新加载汇率
-        } else {
-          // 币种相同，清空汇率字段
-          this.formData.googleExchangeRate = "";
-          this.formData.cusBillCurrencyAmount = "";
-        }
-      },
+      // "formData.currency"(newVal) {
+      //   if (newVal && this.formData.cusCurrency && 
+      //       newVal !== this.formData.cusCurrency) {
+      //     this.loadExchangeRate();
+      //   } else {
+      //     // 币种相同，清空汇率字段
+      //     this.formData.googleExchangeRate = "";
+      //     this.formData.cusBillCurrencyAmount = "";
+      //   }
+      // },
       // ========== 新增：监听汇率变化 ==========
       "formData.googleExchangeRate"(newVal) {
         if (newVal && this.formData.rechargeAmount) {
           this.calculateCustomerBillAmount();
+        }else {
+          this.formData.cusBillCurrencyAmount = "";
         }
       }
 
@@ -614,7 +610,7 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi,getCustomerDetailAp
       loadLastPaymentData(cusId) {
         console.log('加载客户上次登记数据:', cusId);
       },
-      // 验证所选币种是否支持收款账户
+      // 验证所选币种是否支持收款账户，验证币种和客户币种是否一致
       checkCurrencyConsistency() {
         if (!this.formData.receiveAccountId || !this.formData.currency) {
           this.currencyConsistency = true;
@@ -636,6 +632,17 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi,getCustomerDetailAp
         } else {
             // 如果没有 currencySupport 数据，默认认为一致
             this.currencyConsistency = true;
+        }
+
+        // ========== 新增：判断是否需要加载汇率 ==========
+        if (this.formData.currency && this.formData.cusCurrency && 
+            this.formData.currency !== this.formData.cusCurrency) {
+          // 充值币种 ≠ 客户账单币种 → 重新加载汇率
+          this.loadExchangeRate();
+        } else {
+          // 币种相同，清空汇率字段
+          this.formData.googleExchangeRate = "";
+          this.formData.cusBillCurrencyAmount = "";
         }
       },
       handleClose() {
@@ -799,6 +806,14 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi,getCustomerDetailAp
               this.$message.warning('请选择发货标准日期或勾选"发全部订单"');
               return;
             }
+
+            // 如果充值币种 ≠ 客户账单币种，则汇率必须填写
+            if (this.formData.cusCurrency && 
+                this.formData.currency !== this.formData.cusCurrency && 
+                !this.formData.googleExchangeRate) {
+              this.$message.warning('实时汇率不能为空');
+              return;
+            }
             this.submitLoading = true;
             const params = {
               ...this.formData,
@@ -937,10 +952,15 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi,getCustomerDetailAp
             this.formData.googleExchangeRate = Number(res.data).toFixed(4); // 保留4位小数
             this.calculateCustomerBillAmount(); // 自动计算客户账单币种金额
           } else {
-            this.$message.warning("找不到该币种的汇率，请手动输入实时汇率或者联系财务添加");
+            this.$message.warning("找不到该币种的汇率，请手动输入实时汇率或者联系财务添加11");
             this.formData.googleExchangeRate = "";
+            this.formData.cusBillCurrencyAmount = "";
           }
-        })
+        }).catch(err => {  // ← 新增错误处理
+          console.error("获取汇率失败:", err);
+          this.formData.googleExchangeRate = "";  // 清空汇率
+          this.formData.cusBillCurrencyAmount = ""; // 清空客户账单币种金额
+        });
       },
       // 计算客户账单币种的充值金额
       calculateCustomerBillAmount() {
