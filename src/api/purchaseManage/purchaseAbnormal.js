@@ -100,3 +100,12 @@ export function batchAddAbnormalApi(data) {
     })
 }
 
+// 批量确认
+export function mulConfirmApi(data) {
+    return request({
+        url: '/purchase/abnormal/confirm',
+        method: 'post',
+        data
+    })
+}
+

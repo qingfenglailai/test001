@@ -586,7 +586,7 @@
                               :readonly="isDisabled"
                               @blur="handleDomesticShippingCostsBlur"
                               v-model="formData.domesticShippingCosts" >
-                      <template slot="append" >= {{ Number(formData.productPrice) + Number(formData.domesticShippingCosts) }} RMB</template>
+                      <template slot="append" >= {{ (Number(formData.productPrice) + Number(formData.domesticShippingCosts)).toFixed(2) }} RMB</template>
                     </el-input>
                   </div>
 
