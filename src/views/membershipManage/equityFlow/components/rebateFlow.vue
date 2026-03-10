@@ -424,6 +424,7 @@
             </el-popover>
           </span>
           <span v-else-if="row.firstPointItemStatus == 3">已过期</span>
+          <span v-else-if="row.firstPointItemStatus == 5">已取消</span>
           <span v-else>已使用</span>
         </template>
       </el-table-column>
@@ -461,6 +462,7 @@
             </el-popover>
           </span>
           <span v-else-if="row.lastPointItemStatus == 3">已过期</span>
+          <span v-else-if="row.lastPointItemStatus == 5">已取消</span>
           <span v-else>已使用</span>
         </template>
       </el-table-column>
@@ -660,20 +662,27 @@
       <el-table-column
         label="操作"
         align="center"
-        width="120"
+        width="150"
         fixed="right"
         :show-overflow-tooltip="true"
       >
         <template slot-scope="{ row }">
           <el-button
-            v-if="row.status == 0"
+            v-show="row.status == 0"
             size="mini"
             type="text"
             @click="reviewHandle(row)"
             v-hasPermi="['point:button:review']"
             >审核</el-button
           >
-          <span v-else>--</span>
+          <el-button 
+            v-show="row.status == 1 || row.status == 2"
+            type="text" 
+            size="mini" 
+            @click="cancelPayout(row)"
+            v-hasPermi="['point:button:cancelPayout']"
+            >取消发放</el-button
+          >
         </template>
       </el-table-column>
     </el-table>
@@ -724,6 +733,7 @@ import {
   dataForBatchConfirmApi,
   failedMsgApi,
   exportCusMemberApi,
+  cancelPayoutApi,
 } from "@/api/memberManage/equityFlow";
 export default {
   name: "RebateFlow",
@@ -805,6 +815,7 @@ export default {
         3: { text: "已过期", color: "#909399" },
         2: { text: "发放失败", color: "#F56C6C"},
         4: { text: "已使用", color: "#F56C6C"},
+        5: { text: "已取消", color: "#909399" }
       }
     };
   },
@@ -1162,7 +1173,21 @@ export default {
         timeout = setTimeout(later, wait);
       };
     },
-
+    // 取消发放
+    cancelPayout(row){
+      this.$confirm("请确定要取消发放吗？", "提示", {
+        confirmButtonText: "确认",
+        cancelButtonText: "取消",
+        type: "warning"
+      }).then(() => {
+        console.log(row.id,'这');
+        
+        cancelPayoutApi(row.id).then(() => {
+          this.$message.success("取消发放成功");
+          this.getList();
+        }).catch(() => {});
+      }).catch(() => {});
+    },
 
   }
 };
