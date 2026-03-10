@@ -27,6 +27,29 @@
         plain @click="handleExportList"
         size="mini"
       >导出报价信息</el-button>
+
+
+    <!-- ========== 新增：批量处理安全库存 ========== -->
+    <el-dropdown 
+      size="mini" 
+      type="primary" 
+      class="dropbox" 
+      @command="handleSafetyStockCommand"
+      style="margin-left: 10px;"
+      v-hasPermi="['productsLib:local:safetyStock']"
+    >
+      <el-button type="primary" size="mini">
+        批量处理安全库存<i class="el-icon-arrow-down el-icon--right" style="font-size: 12px;"></i>
+      </el-button>
+      <el-dropdown-menu slot="dropdown" style="width: 140px;font-size: 12px;">
+        <el-dropdown-item command="export">导出安全库存</el-dropdown-item>
+        <el-dropdown-item command="import">导入安全库存</el-dropdown-item>
+      </el-dropdown-menu>
+    </el-dropdown>
+
+
+
+
     </div>
     <el-table
       v-loading="tableLoading"
@@ -146,9 +169,18 @@
 
     <!-- 导入报价模板 -->
     <updateQuotationInformation :show.sync="upQuationInfoObj.show"></updateQuotationInformation>
+
+    <!-- 导入安全库存 -->
+    <safetyStockDialog
+      :show.sync="safetyStockDialogData.show"
+    ></safetyStockDialog>
   </div>
 </template>
 <script>
+// 组件
+import safetyStockDialog
+  from "./safetyStockDialog.vue";
+
 import SettingTableHeader from "./settingTableHeader.vue";
 import PushMBDialog from "./pushMBDialog.vue";
 import ImportProductDialog from "./importProductDialog.vue";
@@ -160,7 +192,10 @@ import {
   productLocalProductOutput,
   productLocalUserConfig,
   productLocalUserUpdateConfig,
-  outputBillInfoByParams
+  outputBillInfoByParams,
+  exportSafetyStockApi,  
+  importSafetyStockApi 
+
 } from "@/api/productLib/index";
 import _ from "lodash";
 export default {
@@ -170,7 +205,8 @@ export default {
     PushMBDialog,
     ImportProductDialog,
     HistoricalCostDialog,
-    updateQuotationInformation
+    updateQuotationInformation,
+    safetyStockDialog
   },
   props:{
     quereParams:{
@@ -313,7 +349,11 @@ export default {
       "bindMerchantId": true,
       "labelName": true,
       "localSkuList": true,
-}
+},
+      safetyStockDialogData:{
+        show:false,
+      }, // 安全库存弹窗数据
+
     };
   },
   created(){
@@ -463,6 +503,69 @@ export default {
           this.exportFile(res, "本地产品库报价信息.xlsx", "application/vnd.ms-excel");
         })
       }
+    },
+
+
+
+    // 批量处理安全库存
+    handleSafetyStockCommand(command) {
+      if (command === 'export') {
+        this.exportSafetyStock();
+      } else if (command === 'import') {
+        this.importSafetyStock();
+      }
+    },
+
+    // 导出安全库存
+    exportSafetyStock() {
+      let params = JSON.parse(JSON.stringify(this.searchParams));
+      for (const key in params) {
+        if (params[key] == "" ||params[key].length === 0 ) {
+          delete params[key];
+        }
+      }
+      if(this.selected.length === 0 && Object.getOwnPropertyNames(params).length === 0) return this.$message.warning('请选择导出的数据');
+      if(this.selected.length > 0){
+        let ids = this.selected.map(item => item.id);
+
+        this.handleExportResponse({ids:ids});
+      }else {
+        this.handleExportResponse(params);
+      }
+    },
+    // 处理导出响应
+    handleExportResponse(data) {
+      exportSafetyStockApi().then(res => {
+          // 判断 Blob 的类型
+          if (res.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' || 
+              res.type === 'application/vnd.ms-excel') {
+              this.exportFile(res, "安全库存.xlsx", res.type);
+              this.$message.success('导出成功');
+          } else if (res.type === 'application/json') {
+            const reader = new FileReader();
+            reader.onload = () => {
+              try {
+                const result = JSON.parse(reader.result);
+                if (result.data === true) {
+                  this.$message.success('导出任务已提交，请稍后在下载中心查看');
+                } else {
+                  this.$message.warning(result.msg || '导出失败');
+                }
+              } catch (err) {
+                console.error('解析导出结果失败:', err);
+              }
+            };
+            reader.readAsText(res);
+          } else {
+            console.error('未知的响应类型:', res.type);
+          }
+      });
+      
+    },
+
+    // 导入安全库存
+    importSafetyStock(){
+      this.safetyStockDialogData.show = true;
     },
   }
 };
