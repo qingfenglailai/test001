@@ -222,7 +222,17 @@
             return;
         }
         // 整体替换数组，可靠检测到变化并重新渲染
-        this.rows = this.rows.map(row => ({ ...row, [field]: firstValue }));
+        // this.rows = this.rows.map(row => ({ ...row, [field]: firstValue }));
+
+
+        this.rows = this.rows.map(row => ({
+          ...row,
+          [field]: firstValue,
+          ...(field === 'abnormalType' ? { typeError: false } : {}),
+          ...(field === 'abnormalQty' ? { qtyError: false } : {})
+        }));
+
+
         this.$message.success("已应用到全部行");
       },
   
@@ -232,10 +242,11 @@
         if (!text) return;
   
         const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
-        if (lines.length <= 1) {
-          this.rows[startIndex].sku = lines[0] ? lines[0].split("\t")[0].trim() : "";
-          return;
-        }
+        if (lines.length === 0) return; 
+        // if (lines.length <= 1) {
+        //   this.rows[startIndex].sku = lines[0] ? lines[0].split("\t")[0].trim() : "";
+        //   return;
+        // }
 
         const pastedRows = lines.map(line => {
         const cols = line.split("\t");
@@ -252,14 +263,16 @@
             typeError: typeText && !matched  // 有值但匹配不上 → 标记错误
         };
         });
-  
-        this.rows.splice(startIndex, this.rows.length - startIndex, ...pastedRows);
-  
+        // 覆盖所有行
+        this.rows = pastedRows;
+
+
+        // this.rows.splice(startIndex, this.rows.length - startIndex, ...pastedRows);
         // 末尾保留一个空行
-        const lastRow = this.rows[this.rows.length - 1];
-        if (lastRow.sku) {
-          this.rows.push(this.createEmptyRow());
-        }
+        // const lastRow = this.rows[this.rows.length - 1];
+        // if (lastRow.sku) {
+        //   this.rows.push(this.createEmptyRow());
+        // }
       },
   
       // 保存

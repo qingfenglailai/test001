@@ -635,52 +635,48 @@ export default {
         this.$message.warning('请先搜索采购商品');
         return;
       }
-
-      // 找出有修改的数据
-      const modifiedItems = this.tableData.filter((item, index) => {
-        const original = this.originalTableData[index];
-        if (!original) return false;
+      // -----原有---
+      // // 找出有修改的数据
+      // const modifiedItems = this.tableData.filter((item, index) => {
+      //   const original = this.originalTableData[index];
+      //   if (!original) return false;
         
-        return item.abnormalQty !== original.abnormalQty ||
-              item.abnormalReason !== original.abnormalReason ||
-              item.abnormalType !== original.abnormalType ||
-              item.remark !== original.remark;
-      });
-
-      // 验证：没有任何修改
-      if (modifiedItems.length === 0) {
-        // this.$message.warning('没有检测到任何修改，请至少修改一条商品的异常信息');
-        this.$message.warning('请输入异常数量');
-        return;
-      }
-
-      // 验证：有修改但没填异常数量 过滤出异常数量大于0的有效数据
-      // const hasItemWithoutQty = modifiedItems.some(item => {
-      //   const qty = item.abnormalQty;
-      //   return qty === undefined || qty === null || qty === '' || Number(qty) <= 0;
+      //   return item.abnormalQty !== original.abnormalQty ||
+      //         item.abnormalReason !== original.abnormalReason ||
+      //         item.abnormalType !== original.abnormalType ||
+      //         item.remark !== original.remark;
       // });
 
-      // if (hasItemWithoutQty) {
+      // // 验证：没有任何修改
+      // if (modifiedItems.length === 0) {
+      //   // this.$message.warning('没有检测到任何修改，请至少修改一条商品的异常信息');
       //   this.$message.warning('请输入异常数量');
       //   return;
-      // };
-      const validItems = modifiedItems.filter(item => {
-        const qty = item.abnormalQty;
-        return qty !== undefined && qty !== null && qty !== '' && Number(qty) > 0;
-      });
-
-      // 如果没有任何有效数据，提示用户
-      if (validItems.length === 0) {
-        this.$message.warning('请输入异常数量');
-        return;
-      }
-
-      // 如果过滤掉了一些数据，给用户提示
-      // const filteredCount = modifiedItems.length - validItems.length;
-      // let confirmMessage = '确认提交吗？';
-      // if (filteredCount > 0) {
-      //   confirmMessage = `检测到 ${filteredCount} 条数据异常数量无效（为0或未填写），将只提交 ${validItems.length} 条有效数据，确认提交吗？`;
       // }
+      // const validItems = modifiedItems.filter(item => {
+      //   const qty = item.abnormalQty;
+      //   return qty !== undefined && qty !== null && qty !== '' && Number(qty) > 0;
+      // });
+
+      // // 如果没有任何有效数据，提示用户
+      // if (validItems.length === 0) {
+      //   this.$message.warning('请输入异常数量');
+      //   return;
+      // }
+      // 原有-----
+
+
+
+         // 过滤出有有效异常数量的行
+         const validItems = this.tableData.filter(item => {
+            const qty = item.abnormalQty;
+            return qty !== undefined && qty !== null && qty !== '' && Number(qty) > 0;
+          });
+
+          if (validItems.length === 0) {
+            this.$message.warning('请输入异常数量');
+            return;
+          }
 
       this.$confirm('确认提交吗？', {
         confirmButtonText: '确定',
