@@ -535,12 +535,13 @@ export default {
     },
     // 处理导出响应
     handleExportResponse(data) {
-      exportSafetyStockApi().then(res => {
+      exportSafetyStockApi(data).then(res => {
           // 判断 Blob 的类型
           if (res.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' || 
               res.type === 'application/vnd.ms-excel') {
               this.exportFile(res, "安全库存.xlsx", res.type);
               this.$message.success('导出成功');
+              this.search();
           } else if (res.type === 'application/json') {
             const reader = new FileReader();
             reader.onload = () => {

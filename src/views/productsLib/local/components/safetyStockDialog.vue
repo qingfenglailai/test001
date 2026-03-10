@@ -6,9 +6,9 @@
       :before-close="close"
       width="800px"
     >
-<!--      <div class="tips">-->
-<!--        注意：请通过下载指定excel模板《<el-link type="primary" @click="handleExcelOutEx">{{downTemplateName}}</el-link>》导入-->
-<!--      </div>-->
+     <div class="tips">
+       注意：请通过下载指定excel模板《<el-link type="primary" @click="handleExcelOutEx">{{downTemplateName}}</el-link>》导入
+     </div>
       <el-form
         ref="form"
         :model="formData"
@@ -63,7 +63,7 @@
     </el-dialog>
   </template>
   <script>
-  import { importSafetyStockApi } from "@/api/productLib/index";
+  import { importSafetyStockApi,downloadSafetyStockTemplate } from "@/api/productLib/index";
   export default {
     name: "SafetyStockDialog",
     props: {
@@ -74,7 +74,7 @@
       },
       downTemplateName: {
         type: String,
-        default: "导入模板"
+        default: "更新安全库存模板"
       },
       type: {
         type: String,
@@ -109,14 +109,14 @@
     methods: {
       // 下载指定模板
       handleExcelOutEx(){
-        const downloadUrl = 'https://exceltemplete.oss-cn-beijing.aliyuncs.com/app/1688ProductImport.xlsx';
-        const link = document.createElement('a');
-        link.href = downloadUrl;
-        link.download = `${this.downTemplateName}.xlsx`; // 设置下载文件名
-        link.style.display = 'none';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        downloadSafetyStockTemplate().then(res => {
+            const fileName = `${this.downTemplateName}.xlsx`;
+            this.exportFile(res, fileName, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            this.$message.success('模板下载成功');
+        }).catch(err => {
+            console.error('下载模板失败:', err);
+            // this.$message.error('模板下载失败，请重试');
+        });
       },
       handleUploadError() {
         this.$message({
@@ -146,6 +146,7 @@
   .tips {
     display: flex;
     align-items: center;
+    margin-bottom: 10px;
   }
   .form {
     //padding-top: 26px;

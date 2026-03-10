@@ -332,3 +332,12 @@ export function importSafetyStockApi(data) {
     // }
   });
 }
+
+// 安全库存模板
+export function downloadSafetyStockTemplate() {
+  return request({
+    url: "/admin/product/local/product/export/exportTemplate",
+    method: "post",
+    responseType: "blob"
+  });
+}
