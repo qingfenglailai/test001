@@ -31,7 +31,7 @@
         <el-button type="danger" plain size="mini"  @click="searchFilter">异常利润</el-button>
       </el-tooltip>
       <el-button type="primary" size="mini" @click="noticeBill()" :loading="noticeBillLoading" plain>通知财务出账</el-button>
-
+<!--      <el-button type="primary" size="mini" @click="syncQuotationCenterClick" :loading="syncQuotationLoading" plain>一键同步到报价中心</el-button>-->
       <el-badge :value="expireTotal" :max="99" class="margin-left15">
         <el-button type="text" @click="handleGetCostStatus">即将过期报价</el-button>
       </el-badge>
@@ -69,11 +69,21 @@
     </div>
 
 
-    <el-table v-loading="tableLoading" ref="table" :data="tableData" :height="maxHeight" stripe
-              :cell-style="tableSetStyleBySelf"
-      @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="50" fixed="left">
-      </el-table-column>
+    <virtual-scroll
+      ref="virtualScroll"
+      :data="tableData"
+      :item-size="48"
+      key-prop="id"
+      @change="(virtualList) => tableData2 = virtualList">
+      <el-table v-loading="tableLoading" ref="table"
+                row-key="id"
+                :data="tableData2" :height="maxHeight" stripe
+                :cell-style="tableSetStyleBySelf"
+                @selection-change="handleSelectionChange">
+        <!--      <el-table-column type="selection" width="50" fixed="left">-->
+        <!--      </el-table-column>-->
+        <!-- 多选 -->
+        <virtual-column width="60" type="selection" fixed="left" :selectable="getSelectable"></virtual-column>
 
       <el-table-column label="客户" align="center" prop="cusName" min-width="140px" show-overflow-tooltip :key="columns[1].key" v-if="columns[1].visible">
         <template slot-scope="scope">
@@ -390,14 +400,14 @@
       <el-table-column label="操作" prop="title" width="160px" fixed="right" align="center">
         <template slot-scope="{ row }">
           <div class="boxbtn-fix">
-            <div v-if="row.costStatus != 2 && row.isEditing" >
+            <div v-if="row.costStatus != 2 && row.isEditing" class="boxbtn-fix-btn">
               <el-button class="btntybox" type="text" @click="saveChangeRow(row)">保存</el-button>
               <el-button class="btntybox" type="text" @click="cancelSaveChangeRow(row)">取消</el-button>
             </div>
             <div v-if="row.costStatus != 2 && !row.isEditing" >
               <el-button class="btntybox" type="text" @click="editChangeRow(row)">编辑</el-button>
             </div>
-            <div v-if="row.costStatus === 0" >
+            <div v-if="row.costStatus === 0" class="boxbtn-fix-btn">
               <el-button class="btntybox" type="text" @click="confirmOrder(row.id)">确认</el-button>
               <el-button class="btntybox" type="text" @click="confirmCancel(row.id)">取消改价</el-button>
             </div>
@@ -542,6 +552,7 @@ import {
   notcieOutBillApi,
   batchConfirmCheckApi,
   confirmOrderCheckApi,
+  syncToQuotationApi
 } from "@/api/billManage/fixedPrice";
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
@@ -574,6 +585,7 @@ export default {
   },
   data() {
     return {
+      syncQuotationLoading: false,
       showSearch: true,
       columns:[
         { key: 0, label: `id/重算状态`, visible: true },
@@ -2518,6 +2530,31 @@ export default {
       this.batchCheckDialogVisible = false;
       this.checkParams = '';
     },
+    /**
+     * 一键同步到报价中心
+     * **/
+    syncQuotationCenterClick(){
+      const sc = this.$parent.$refs.searchComponent.searchParams;
+      const excludeFields = ["current", "size", "overProfit","Status"];
+      const result = this.checkRequiredFields(sc, excludeFields);
+      const tableFlg = (this.selected.length === 0? true : false);
+      if(!result && tableFlg){
+        return this.$message.warning('请选择条件或者勾选数据再操作');
+      }
+      const setParamsInfo = sc;
+      if(this.selected.length > 0){
+        setParamsInfo.ids = this.selected.map(item => item.id);
+      }
+      this.syncQuotationLoading = true;
+      syncToQuotationApi(setParamsInfo).then(res=>{
+        this.syncQuotationLoading = false;
+        this.$message.success('同步成功');
+      }).catch(err=>{
+        this.syncQuotationLoading = false;
+      })
+
+    },
+
   },
 };
 </script>
@@ -2669,5 +2706,9 @@ export default {
   display: flex;
   justify-content: space-around;
   align-content: center;
+  flex-wrap: wrap;
+}
+.boxbtn-fix-btn{
+  display: inline-block;
 }
 </style>

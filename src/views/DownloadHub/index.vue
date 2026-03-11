@@ -48,6 +48,11 @@
             {{ scope.row.message || '-' }}
           </template>
         </el-table-column>
+        <el-table-column prop="createByName" label="操作人"  show-overflow-tooltip align="center">
+           <template slot-scope="scope">
+            {{ scope.row.createByName || '-' }}
+          </template>
+        </el-table-column>
         <el-table-column label="操作" width="140" fixed="right" align="center">
           <template slot-scope="scope">
             <el-button

@@ -303,9 +303,9 @@
       @selection-change="handleSelectionChange"
     >
     <el-table-column type="selection" width="55" fixed="left"></el-table-column>
-    <el-table-column prop="paymentTime"  label="付款时间" align="center" width="180" show-overflow-tooltip/>
+    <el-table-column prop="paymentTime"  label="付款时间" align="center" width="180" fixed="left" show-overflow-tooltip/>
     <!-- 客户 -->
-    <el-table-column prop="cusCode" label="客户" align="center" width="120" show-overflow-tooltip>
+    <el-table-column prop="cusCode" label="客户" align="center" width="120" fixed="left" show-overflow-tooltip>
       <template slot-scope="scope">
         <div style="display: flex; align-items: center; justify-content: center;">
           <!-- <img style="width: 20px;height: auto;" v-if="scope.row.isNewCustomer"   src="../../../assets/images/billManage/newCus.png" alt=""> -->
@@ -331,13 +331,12 @@
     </el-table-column>
 
     <!-- 店铺 -->
-    <el-table-column prop="storeName" label="店铺" align="center" width="150" show-overflow-tooltip />
+    <el-table-column prop="storeName" label="店铺" align="center" width="150" fixed="left" show-overflow-tooltip />
 
     <!-- 充值金额 -->
-    <el-table-column prop="rechargeAmount" label="充值金额" align="center" width="120">
+    <el-table-column prop="rechargeAmount" label="充值金额" align="center" width="150">
       <template slot-scope="scope">
         <div style="display: flex; justify-content: center;align-items: center;">
-          <!-- <span v-show="scope.row.rechargeAmount"> $ </span> -->
           <span v-show="scope.row.rechargeAmount">
             {{ getCurrencySymbol(scope.row.currency) }}
           </span>
@@ -350,6 +349,10 @@
           ></editableCell>
           <span v-else>{{ scope.row.rechargeAmount ? scope.row.rechargeAmount : '--' }}</span>
         </div>
+        <div>
+          <span v-show="scope.row.cusBillCurrencyAmount">{{getCurrencySymbol(scope.row.cusCurrency)}}</span><span> {{scope.row.cusBillCurrencyAmount?scope.row.cusBillCurrencyAmount:'--'}}</span><br/>
+          <span>汇率: {{scope.row.googleExchangeRate?scope.row.googleExchangeRate:'--'}}</span>
+        </div>
       </template>
     </el-table-column>
 
@@ -359,7 +362,7 @@
         <!-- <span v-show="scope.row.feeAmount">$</span>
         <span>{{ scope.row.feeAmount ? scope.row.feeAmount : '--'}}</span> -->
         <div style="display: flex; justify-content: center;align-items: center;">
-          <span v-show="scope.row.feeAmount"> $ </span>
+          <span v-show="scope.row.feeAmount"> {{getCurrencySymbol(scope.row.cusCurrency)}} </span>
           <editableCell
             v-if="scope.row.financeConfirmationStatus === 0 || scope.row.cashierConfirmationStatus === 0 || scope.row.cashierConfirmationStatus === 2"
             :inputValue="scope.row.feeAmount"
@@ -375,7 +378,7 @@
     <!-- 到账金额 -->
     <el-table-column prop="receivedAmount" label="到账金额" align="center" width="120">
       <template slot-scope="scope">
-        <span v-show="scope.row.receivedAmount">$</span>
+        <span v-show="scope.row.receivedAmount">{{getCurrencySymbol(scope.row.cusCurrency)}}</span>
         <span>{{ scope.row.receivedAmount ? scope.row.receivedAmount : '--'}}</span>
       </template>
     </el-table-column>
@@ -443,11 +446,19 @@
     <el-table-column prop="shipStandardRemark" label="发货标准备注" align="center" width="180" show-overflow-tooltip >
       <template slot-scope="scope">
         <editableCell
+            type="textarea"
             v-if="scope.row.financeConfirmationStatus === 0"
             :inputValue="scope.row.shipStandardRemark"
+            :multilineDisplay="true"
+            :maxLines="2"
             @hdBlur="handleChBlur5($event, scope.row)"
           ></editableCell>
-          <span v-else>{{ scope.row.shipStandardRemark ? scope.row.shipStandardRemark : '--' }}</span>
+          <div v-else>
+            <el-tooltip :content="scope.row.shipStandardRemark" placement="top">
+              <div class="truncate-text">{{ scope.row.shipStandardRemark }}</div>
+            </el-tooltip>
+          </div>
+          <!-- <span v-else>{{ scope.row.shipStandardRemark ? scope.row.shipStandardRemark : '--' }}</span> -->
       </template>
     </el-table-column>
 
