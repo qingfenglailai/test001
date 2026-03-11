@@ -446,6 +446,7 @@
                       <imgUpload
                         v-model="formData.images"
                         isSetFirst
+                        class="upload-prubox"
                         :limit="10"
                         :disabled="isDisabled"
                         @change="handleImgChange($event, 'images')"
@@ -2427,10 +2428,10 @@ export default {
           });
           this.formData[formItem] = res.data || 0;
           // 先执行运费表格申报
-          if(!isInpt){
-            await this.getDeclaredPriceByTable();
-          }
-
+          // if(!isInpt){
+          //   await this.getDeclaredPriceByTable();
+          // }
+          await this.getDeclaredPriceByTable();
           const isFlg = this.formData.bjyf.length > 0;
           // isEmpty 为true时 再执行刷新运费获取模板以及批量change计算运费;
           // 只修改重量时 只使用 getCalcWithCountryQty
@@ -3504,7 +3505,7 @@ export default {
       })
     },
     // 获取运费表格的申报价格
-    getDeclaredPriceByTable(isinput){
+    async getDeclaredPriceByTable(isinput){
       if(this.formData.bjyf.length === 0){
         return
       }
@@ -3531,7 +3532,7 @@ export default {
         "location": this.formData.location,
         "cusCode": this.formData.cusCode,
       };
-      getDeclareAmountApi(params).then(res=>{
+      await getDeclareAmountApi(params).then(res=>{
         if(res.data && res.data.length > 0){
           for(let i = 0; i< this.formData.bjyf.length; i++){
             let objA = this.formData.bjyf[i];
@@ -4596,5 +4597,23 @@ position: relative;
 .erricon{
   color: #F56C6C;
   margin-left: 3px;
+}
+
+/* 去掉删除时的淡出动画 */
+.upload-prubox{
+  .el-upload-list__item {
+    transition: none !important;
+  }
+
+  /* 或者只针对删除动作 */
+  .el-upload-list__item.is-deleting {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  /* 去掉图片缩略图的过渡效果 */
+  .el-upload-list__item-thumbnail {
+    transition: none !important;
+  }
 }
 </style>
