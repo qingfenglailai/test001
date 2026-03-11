@@ -38,7 +38,7 @@
       style="margin-left: 10px;"
       v-hasPermi="['productsLib:local:safetyStock']"
     >
-      <el-button type="primary" size="mini">
+      <el-button type="primary" size="mini" :loading="exportSafetyStockLoading">
         批量处理安全库存<i class="el-icon-arrow-down el-icon--right" style="font-size: 12px;"></i>
       </el-button>
       <el-dropdown-menu slot="dropdown" style="width: 140px;font-size: 12px;">
@@ -353,6 +353,7 @@ export default {
       safetyStockDialogData:{
         show:false,
       }, // 安全库存弹窗数据
+      exportSafetyStockLoading: false,
 
     };
   },
@@ -535,6 +536,7 @@ export default {
     },
     // 处理导出响应
     handleExportResponse(data) {
+      this.exportSafetyStockLoading = true;
       exportSafetyStockApi(data).then(res => {
           // 判断 Blob 的类型
           if (res.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' || 
@@ -560,8 +562,9 @@ export default {
           } else {
             console.error('未知的响应类型:', res.type);
           }
+      }).finally(() => {
+        this.exportSafetyStockLoading = false;
       });
-      
     },
 
     // 导入安全库存
