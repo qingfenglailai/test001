@@ -2599,6 +2599,12 @@ export default {
     },
    // 国家批量匹配
     async handleKeyEnter(event){
+      // 防抖：清除上一次尚未执行的定时器，避免快速多次按回车时重复触发
+      if(this._keyEnterDebounceTimer) {
+        clearTimeout(this._keyEnterDebounceTimer);
+        this._keyEnterDebounceTimer = null;
+      }
+
       const resultString = event.target.value;
       // 按空格进行分割 并筛除空字符
       const resultArray = resultString.split(' ').filter(item => item.trim() !== '');
@@ -2608,11 +2614,16 @@ export default {
       const newCountryCodeArray = countryCodeArray.filter(item => !this.formData.countryCode.includes(item));
       this.formData.countryCode = [...this.formData.countryCode, ...newCountryCodeArray];
       let _this = this;
-      let ts = setTimeout(async ()=>{
-        clearTimeout(ts)
+      this._keyEnterDebounceTimer = setTimeout(async ()=>{
+        _this._keyEnterDebounceTimer = null;
+        // 关键修复：延迟执行前再次校验，只处理仍在 formData.countryCode 中的国家
+        // 防止 el-select 原生回车多次触发 toggle 导致国家被取消勾选，但表格仍添加行的数据不一致问题
+        const validCountryCodes = newCountryCodeArray.filter(item => _this.formData.countryCode.includes(item));
+        if(validCountryCodes.length === 0) return;
+
         _this.oldCountryCode = _this.formData.countryCode;
-        await _this.getProfitByCountryCode2(newCountryCodeArray);
-        await _this.handleCallByCountry2ByEnter(newCountryCodeArray)
+        await _this.getProfitByCountryCode2(validCountryCodes);
+        await _this.handleCallByCountry2ByEnter(validCountryCodes)
       },400)
 
     },
@@ -2717,13 +2728,19 @@ export default {
             weight: maxNumbers,
             location: _this.formData.location,
           }).then(res=>{
-            diffObject.added.forEach(item=>{
-              if(!_this.costListByCountryWeight){
-                _this.costListByCountryWeight = {};
-              }
+            Object.keys(res.data).forEach(item=>{
+                if(!_this.costListByCountryWeight){
+                  _this.costListByCountryWeight = {};
+                }
               _this.costListByCountryWeight[item] = res.data[item];
             })
 
+            // diffObject.added.forEach(item=>{
+            //   if(!_this.costListByCountryWeight){
+            //     _this.costListByCountryWeight = {};
+            //   }
+            //   _this.costListByCountryWeight[item] = res.data[item];
+            // })
           })
         }
       },400)
@@ -2758,12 +2775,19 @@ export default {
           weight: maxNumbers,
           location: this.formData.location,
         }).then(res=>{
-          newCountryCodeArray.forEach(item=>{
-            if(!this.costListByCountryWeight){
-              this.costListByCountryWeight = {};
-            }
-            this.costListByCountryWeight[item] = res.data[item];
+          Object.keys(res.data).forEach(item=>{
+              if(!this.costListByCountryWeight){
+                this.costListByCountryWeight = {};
+              }
+              this.costListByCountryWeight[item] = res.data[item];
           })
+
+          // newCountryCodeArray.forEach(item=>{
+          //   if(!this.costListByCountryWeight){
+          //     this.costListByCountryWeight = {};
+          //   }
+          //   this.costListByCountryWeight[item] = res.data[item];
+          // })
 
         })
       }
