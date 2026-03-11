@@ -221,6 +221,14 @@
             this.$message.warning("首行内容为空，无法应用");
             return;
         }
+        if (field === 'abnormalType') {
+          const isValid = this.abnormalTypeOptions.some(opt => opt.dictValue === firstValue);
+          if (!isValid) {
+            this.$message.warning("首行异常类型无效，无法应用");
+            return;
+          }
+        }
+
         // 整体替换数组，可靠检测到变化并重新渲染
         // this.rows = this.rows.map(row => ({ ...row, [field]: firstValue }));
 

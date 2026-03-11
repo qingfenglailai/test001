@@ -282,14 +282,14 @@
         </el-button> -->
       </div>
       <!-- 分页 -->
-      <div style="margin-top: 20px;">
+      <!-- <div style="margin-top: 20px;">
         <pagination
           :total="total"
           :page.sync="queryParams.current"
           :limit.sync="queryParams.size"
           @pagination="handleItemQuery"
         />
-      </div>
+      </div> -->
 
       
     </div>
@@ -338,8 +338,8 @@ export default {
     return {
       // 采购单查询参数
       queryParams: {
-        current: 1,
-        size: 10,
+        // current: 1,
+        // size: 10,
         purchaseOrderNo: ''
       },
       // 商品搜索条件
@@ -352,7 +352,7 @@ export default {
       merchantOptions: [], // 客户列表
       tableData: [], // 表格数据
       originalTableData: [], // 原始表格数据副本（用于对比变化）
-      total: 0,
+      // total: 0,
       loading: false,
       searchLoading: false,
       submitLoading: false,
@@ -378,7 +378,7 @@ export default {
   },
   computed: {
     showCopyButton() {
-      return (index) => this.queryParams.current === 1 && index === 0;
+      return (index) => index === 0;
     }
   },
 
@@ -405,26 +405,24 @@ export default {
       }
 
       this.searchLoading = true;
-      this.queryParams.current = 1;
+      // this.queryParams.current = 1;
       
       return  pullByPurchaseOrderNoApi({
         purchaseOrderNo: this.queryParams.purchaseOrderNo,
-        current: this.queryParams.current,
-        size: this.queryParams.size
+        // current: this.queryParams.current,
+        // size: this.queryParams.size
       }).then(res => {
         this.searchLoading = false;
-        
-        if (res.data && res.data.records) {
-          this.tableData = res.data.records.map(item => ({
+        if (res.data && Array.isArray(res.data)) {
+          this.tableData = res.data.map(item => ({
             ...item,
             abnormalQty: item.abnormalQty,
             abnormalReason: item.abnormalReason || '',
             abnormalType: item.abnormalType || '',
             remark: item.remark || ''
           }));
-
           this.originalTableData = this._.cloneDeep(this.tableData);
-          this.total = parseInt(res.data.total);
+          // this.total = parseInt(res.data.total);
 
           // 自动匹配客户
           if (this.tableData.length > 0 && this.tableData[0].cusCode) {
@@ -449,7 +447,7 @@ export default {
         } else {
           this.tableData = [];
           this.originalTableData = [];  // 清空副本
-          this.total = 0;
+          // this.total = 0;
           this.$message.info('未查询到采购商品');
         }
       }).catch(() => {
@@ -500,8 +498,8 @@ export default {
       selectPageItemsApi(params).then(res => {
         this.loading = false;
         
-        if (res.data && res.data.records) {
-          this.tableData = res.data.records.map(item => ({
+        if (res.data && Array.isArray(res.data)) {
+          this.tableData = res.data.map(item => ({
             ...item,
             abnormalQty: item.abnormalQty,
             abnormalReason: item.abnormalReason || '',
@@ -509,7 +507,7 @@ export default {
             remark: item.remark || ''
           }));
           this.originalTableData = this._.cloneDeep(this.tableData);
-          this.total = parseInt(res.data.total);
+          // this.total = parseInt(res.data.total);
         } else {
           this.tableData = [];
           this.originalTableData = [];// 清空副本
@@ -745,8 +743,8 @@ export default {
       };
       this.tableData = [];
       this.originalTableData = []; 
-      this.total = 0;
-      this.queryParams.current = 1;
+      // this.total = 0;
+      // this.queryParams.current = 1;
     },
 
     // 计算表格高度
