@@ -251,7 +251,7 @@ export default {
     /**
      * type: 调用查询类型, 特定情况下需要传值父组件
      * **/
-    getTableData(type, isDefault) {
+    getTableData(type, isDefault,silent = false) {
       if (!this.proId) {
         this.moreSourceTableData = [];
         // return;
@@ -260,7 +260,7 @@ export default {
         productId: this.proId,
         productSku: this.productSku,
       }
-      this.loading = true;
+      if (!silent) this.loading = true;
       getMoreSourceApi(params).then(res => {
         this.moreSourceTableData = res.data || [];
         // 删除完成且当前数组为0 或者是 默认链接进行的删除 调用
@@ -275,7 +275,7 @@ export default {
           console.error('获取更多货源失败:', error);
         })
         .finally(() => {
-          this.loading = false;
+          if(!silent)  this.loading = false;
         });
     },
     // 添加1688链接
@@ -319,7 +319,16 @@ export default {
       }
       defaultLinkApi(params).then(res => {
         this.$message.success('设置默认成功');
-        this.getTableData();
+        // this.moreSourceTableData.forEach(r => {
+        //   r.isDefault = (r.url1688 === row.url1688);
+        // });
+        // // 2. 把默认行移到列表第一条
+        // const idx = this.moreSourceTableData.findIndex(r => r.url1688 === row.url1688);
+        // if (idx > 0) {
+        //   const [defaultRow] = this.moreSourceTableData.splice(idx, 1);
+        //   this.moreSourceTableData.unshift(defaultRow);
+        // }
+        this.getTableData(null, null, true);
         this.$emit("refresh-list");
         this.$emit("modeOfOperation",{
           type: 'setTheDefault',
@@ -382,7 +391,7 @@ export default {
       }).then(() => {
         removeMapLinkApi(params).then(res => {
           this.$message.success('删除成功');
-          this.getTableData('byDelete', row.isDefault);
+          this.getTableData('byDelete', row.isDefault,true);
         });
       }).catch(() => {
 
@@ -407,7 +416,7 @@ export default {
         };
         bindproAttr1688Api(params).then(res=>{
           this.$message.success('1688属性更新成功');
-          this.getTableData();
+          // this.getTableData();
           this.$emit("refresh-list");
           if(data.isDefault){
             // setAttrSkuByPd
