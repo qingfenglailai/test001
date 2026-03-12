@@ -938,7 +938,7 @@
                           <!--- 支持分区 -->
                           <span
                             v-if="
-                          ['AU', 'CA', 'US', 'AR'].includes(
+                          ['AU', 'CA', 'US', 'AR', 'NZ'].includes(
                             scope.row.countryCode
                           )
                         "
@@ -1090,10 +1090,19 @@
                           </el-table-column>
                           <el-table-column
                             :prop="'batches[' + batchIdx + '].shippingFee'"
-                            label="运费"
                             width="100"
                             align="center"
+                           :label="JSON.stringify({batchIdx: batchIdx,  code: 'shippingFee'})"
                           >
+                            <template #header="column">
+                              <span>
+                                <span>运费</span>
+                                <i title="一键同步所以差异运费"
+                                  class="shipf-copyicon el-icon-document-copy"
+                                   @click="handleCopyShipFee(column)"
+                                ></i>
+                              </span>
+                            </template>
                             <template slot-scope="scope">
                               <div style="display: flex;justify-content: center;">
                                   <editableCell
@@ -2002,7 +2011,7 @@ export default {
         })
 
         // 批量重算运费
-        this.handleCalcShippingFee();
+        this.handleCalcShippingFee('byInpt');
 
 
       }else {
@@ -2025,6 +2034,7 @@ export default {
       this.$set(parantItem, 'totalFeeFlag', 'true');
       // 重算当前批次下 运费利润率
       // 根据公式反推算运费利润率  试算运费 * (1 + 运费利润率 %) / 汇率 = 运费
+      console.log(parantItem, 'parantItemparantItemparantItemparantItem')
       let shippingFeeProfitRate = ((((parantItem.shippingFee * parantItem.shippingFeeExchangeRate) / parantItem.shippingFeeOriginal) - 1) * 100).myToFixed(2);
       this.$refs[`sfeeRef${item.countryCode}${parantItem.quantity}`][0].handleEditValue(shippingFeeProfitRate)
       parantItem.shippingFeeProfitRate = shippingFeeProfitRate;
@@ -2461,12 +2471,14 @@ export default {
             listArr.forEach((e)=>{
               let obj = {
                 countryCode: e.countryCode,
+                shippingChannel: e.shippingChannel,
                 location: this.formData.location,
                 qtys: this.formData.quantitys,
                 currency: this.formData.currency,
                 weight: this.formData.packageWeight,
                 volume: this.formData.volumeWeight,
               };
+              console.log(this.costListByCountryWeight, 'costListByCountryWeightcostListByCountryWeight')
               if(e.shippingChannel && this.costListByCountryWeight){
                 const abs =  this.costListByCountryWeight[e.countryCode].filter(os=>{
                   return (os.smCode === e.shippingChannel && os.canReach);
@@ -2485,12 +2497,13 @@ export default {
             });
             // 运费和总费loading
             isInpt &&  this.setTableLoading('shipFee','totalFee','loading');
+            // 批量获取运费表格对应数量的预估运费和汇率
             getCalcWithCountryQty(params).then(res=> {
               const result = res.data;
               // 返回结果与当前国家数组进行比对, 国家有而返回没有的,知道此条数据
               // 返回格式: CA_1942076537817927680 : {} < === >  国家二字码_TPLID
               this.formData.bjyf.forEach(row => {
-                let tplID = row.shipTplId || row.batches[0].shipTplId || '';
+                let tplID = row.shippingChannel || row.batches[0].shippingChannel || '';
                 if(tplID){
                   let strs = `${row.countryCode}_${tplID}`;
                   const qutObj = result[strs];
@@ -3284,6 +3297,7 @@ export default {
         listArr.forEach((e)=>{
           let obj = {
             countryCode: e.countryCode,
+            shippingChannel: e.shippingChannel,
             location: this.formData.location,
             qtys: this.formData.quantitys,
             currency: this.formData.currency,
@@ -3306,7 +3320,7 @@ export default {
             // 筛除 obj 对象中有空值的,weight 和volume 有一个就行
           return obj.shipTplId
         });
-        console.log('批量获取预估运费失败，没有可计算的参数:', params);
+        console.log('批量获取预估运费:', params);
         // return;
         if(params.length === 0){
           console.log('批量获取预估运费失败，没有可计算的参数:', params);
@@ -3338,7 +3352,7 @@ export default {
 //返回格式: CA_1942076537817927680 : {} < === >  国家二字码_TPLID
 
           this.formData.bjyf.forEach(row => {
-            let tplID = row.shipTplId || row.batches[0].shipTplId || '';
+            let tplID = row.shippingChannel || row.batches[0].shippingChannel || '';
             if(tplID){
               let strs = `${row.countryCode}_${tplID}`;
               const qutObj = result[strs];
@@ -4075,7 +4089,43 @@ export default {
         onlyInArr2,
         allDifferences: [...onlyInArr1, ...onlyInArr2]
       };
+    },
+    /**
+     * 一键处理当前批次下 所有行的 运费一致问题
+     * **/
+    handleCopyShipFee(column){
+      // {"batchIdx": 0, "code": "shippingFee"}
+      const substrObj = JSON.parse(column.column.label);
+      if(this.formData.bjyf.length === 0)return;
+      this.$confirm('是否一键同步当前列的所有 "运费不一致" 行?', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        for(let i = 0; i < this.formData.bjyf.length; i++){
+          let row = this.formData.bjyf[i];
+          if(row.batches[substrObj.batchIdx].hasDiff){
+            const chilrRow = row.batches[substrObj.batchIdx];
+            const diffArrTable = chilrRow.diffObj || [];
+            console.log(`同步当前列的所有运费不一致行`, diffArrTable);
+            diffArrTable.forEach(item=>{
+              this.handleSetShipfeeYb(item,chilrRow)
+            })
+            this.$set(row.batches[substrObj.batchIdx], 'hasDiff', false);
+
+          }
+        }
+      }).catch(() => {
+        this.$message({
+          type: 'info',
+          message: '已取消操作'
+        });
+      });
+
+
     }
+
+
   },
 
   beforeDestroy() {
@@ -4639,5 +4689,10 @@ position: relative;
   .el-upload-list__item-thumbnail {
     transition: none !important;
   }
+}
+.shipf-copyicon{
+  margin-left: 3px;
+  font-size: 16px;
+  cursor: pointer;
 }
 </style>
