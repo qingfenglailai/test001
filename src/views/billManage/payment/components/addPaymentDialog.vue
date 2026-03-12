@@ -56,6 +56,7 @@
                 placeholder="请选择"
                 clearable
                 style="width: 100%"
+                @change="handleStoreChange"
               >
                 <el-option
                   v-for="item in storeOptions"
@@ -130,18 +131,45 @@
               </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <!-- ========== 新增：实时汇率（条件显示） ========== -->
+          <el-col 
+            :span="12"
+            v-if="formData.cusCurrency && formData.currency !== formData.cusCurrency"
+          >
+            <el-form-item label="实时汇率">
+              <el-input
+                style="width: 100px;"
+                v-model="formData.googleExchangeRate"
+                placeholder="请输入汇率"
+                size="small"
+                @input="calculateCustomerBillAmount"
+              >
+              </el-input>
+              <div  v-show="formData.rechargeAmount" style="width: 100px;display: inline-block;margin: 0 6px;">
+                <span style="margin: 0 4px;">{{ formData.cusBillCurrencyAmount }}</span>
+                <span v-show="formData.cusBillCurrencyAmount">{{ formData.cusCurrency }}</span>
+              </div>
+            </el-form-item>
+          </el-col>
+
+          <!-- <el-col :span="12"> -->
               <!-- 币种一致性提示 -->
-              <div
+              <!-- <div
                 v-if="!currencyConsistency"
                 style="color: #f56c6c; font-size: 12px; margin-top: 5px;"
               >
                 所选的收款账户不支持{{ formData.currency }}币种收款，请找财务确认！！
-              </div>
-          </el-col>
+              </div> -->
+          <!-- </el-col> -->
 
 
         </el-row>
+
+
+        
+<!-- 实时汇率和客户账单币种金额（仅当充值币种 ≠ 客户账单币种时显示） -->
+
+        
 
         <!-- 发货标准 -->
         <el-form-item label="发货标准">
@@ -319,7 +347,7 @@ import { autoUploadOSS } from '@/api/ossAli';
 
 //   接口
 import { listStoreApi, getStoreByCustomerIdApi } from "@/api/pub/pubApi";// 客户获取店铺
-import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billManage/payment"; // 客户最近一次登记内容，为空则是第一次登记
+import { customerVerifyApi,createPaymentApi,updatePaymentApi,getCustomerDetailApi, getExchangeRateApi  } from "@/api/billManage/payment"; // 客户最近一次登记内容，为空则是第一次登记
 
 
   export default {
@@ -364,6 +392,11 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
           transferVoucherUrls: [], // 转账凭证
           invoiceUrls: [], // 发票附件URL列表
           isNewCustomer: false, // 是否为新客户
+
+
+          cusCurrency: '', // ← 新增：客户账单币种
+          googleExchangeRate: '', // ← 新增：实时汇率
+          cusBillCurrencyAmount: '', // ← 新增：客户账单币种的充值金额
         },
         voucherFileList: [],
         invoiceFileList: [],
@@ -411,12 +444,6 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
           this.initDialog();
         }
       },
-      // 'formData.receiveAccountId'() {
-      //   this.checkCurrencyConsistency();
-      // },
-      // 'formData.currency'() {
-      //   this.checkCurrencyConsistency();
-      // },
       // 监听"发全部订单"，清空日期
       'formData.shipStandardType'(val) {
         if (val) {
@@ -426,7 +453,37 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
             this.formData.shipStandardDate = this.getCurrentDate();
           }
         }
+      },
+
+
+
+       // ========== 新增：监听充值金额变化 ==========
+      "formData.rechargeAmount"(newVal) {
+        if (newVal && this.formData.googleExchangeRate) {
+          this.calculateCustomerBillAmount();
+        }
+      },
+      // ========== 新增：监听充值币种变化 ==========
+      // "formData.currency"(newVal) {
+      //   if (newVal && this.formData.cusCurrency && 
+      //       newVal !== this.formData.cusCurrency) {
+      //     this.loadExchangeRate();
+      //   } else {
+      //     // 币种相同，清空汇率字段
+      //     this.formData.googleExchangeRate = "";
+      //     this.formData.cusBillCurrencyAmount = "";
+      //   }
+      // },
+      // ========== 新增：监听汇率变化 ==========
+      "formData.googleExchangeRate"(newVal) {
+        if (newVal && this.formData.rechargeAmount) {
+          this.calculateCustomerBillAmount();
+        }else {
+          this.formData.cusBillCurrencyAmount = "";
+        }
       }
+
+
     },
     methods: {
       // 获取当前日期
@@ -447,22 +504,47 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
         }
       },
       // 客户选择
-       handleCustomerChange(cusId) {
+       async handleCustomerChange(cusId) {
         // 清空店铺选择
         this.formData.storeId = '';
         this.formData.isNewCustomer = false;
+
+
+        this.formData.cusCurrency = '';  // ← 新增：清空客户账单币种
+        this.formData.googleExchangeRate = '';          // ← 新增：清空汇率
+        this.formData.cusBillCurrencyAmount = '';    // ← 新增：清空客户账单币种金额
         if (!cusId) {
           this.loadAllStores();
           return;
         };
-        // // 先验证客户，根据结果决定是否加载店铺
-        // const needLoadStores = await this.verifyCustomer(cusId);
-        // if (needLoadStores) {
-        //   this.loadStoresByCustomer(cusId);
-        // }
 
-        this.loadStoresByCustomer(cusId),
-        this.verifyCustomer(cusId)
+        await this.loadStoresByCustomer(cusId);
+        await this.verifyCustomer(cusId);
+
+        
+        // this.loadCustomerCurrency(cusId);  // ← 新增：加载客户币种
+          // ========== 新增：验证客户币种 ==========
+          getCustomerDetailApi(cusId).then(res => {
+            const customerCurrency = res.data?.currency || "";
+            
+            // ⚠️ 只在选择客户时验证一次
+            if (!customerCurrency) {
+              this.$message.warning("该客户未设置币种，请联系财务到客户管理设置");
+            }
+            
+            // 如果没有店铺，直接使用客户币种
+            if (!this.formData.storeId) {
+              this.formData.cusCurrency = customerCurrency;
+              
+              // 判断是否需要加载汇率
+              if (this.formData.currency && this.formData.cusCurrency && 
+                  this.formData.currency !== this.formData.cusCurrency) {
+                this.loadExchangeRate();
+              }
+            }
+          }).catch(err => {
+            console.error("获取客户币种失败:", err);
+          });
       },
       // 根据客户获取店铺
       loadStoresByCustomer(cusId){
@@ -493,6 +575,7 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
             // 触发币种验证（因为收款账户变了）
             this.$nextTick(() => {
               this.checkCurrencyConsistency();
+              this.loadCustomerCurrency(this.formData.cusId);
             });
             this.$message.success('已自动填充该客户上次登记的店铺和收款账户');
           }
@@ -545,7 +628,7 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
       loadLastPaymentData(cusId) {
         console.log('加载客户上次登记数据:', cusId);
       },
-      // 验证所选币种是否支持收款账户
+      // 验证所选币种是否支持收款账户，验证币种和客户币种是否一致
       checkCurrencyConsistency() {
         if (!this.formData.receiveAccountId || !this.formData.currency) {
           this.currencyConsistency = true;
@@ -557,10 +640,27 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
             this.currencyConsistency = true;
           } else {
             this.currencyConsistency = account.currencySupport.includes(this.formData.currency);
+            // ========== 修改：改为弹窗提示 ==========
+            if (!this.currencyConsistency) {
+              this.$message.warning(`所选的收款账户不支持${this.formData.currency}币种收款，请找财务确认！！`);
+            }
+
+
           }
         } else {
             // 如果没有 currencySupport 数据，默认认为一致
             this.currencyConsistency = true;
+        }
+
+        // ========== 新增：判断是否需要加载汇率 ==========
+        if (this.formData.currency && this.formData.cusCurrency && 
+            this.formData.currency !== this.formData.cusCurrency) {
+          // 充值币种 ≠ 客户账单币种 → 重新加载汇率
+          this.loadExchangeRate();
+        } else {
+          // 币种相同，清空汇率字段
+          this.formData.googleExchangeRate = "";
+          this.formData.cusBillCurrencyAmount = "";
         }
       },
       handleClose() {
@@ -581,7 +681,11 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
           bsRemark: '产品费+运费',
           transferVoucherUrls: [],
           invoiceUrls: [],
-          isNewCustomer: false
+          isNewCustomer: false,
+
+          cusCurrency: '',      // ← 新增
+          googleExchangeRate: '',               // ← 新增
+          cusBillCurrencyAmount: '',         // ← 新增
         };
         this.voucherFileList = [];
         this.invoiceFileList = [];
@@ -720,6 +824,19 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
               this.$message.warning('请选择发货标准日期或勾选"发全部订单"');
               return;
             }
+
+            if (!this.formData.cusCurrency) {
+              this.$message.warning('该客户未设置币种，请联系财务到客户管理设置');
+              return;
+            }
+
+            // 如果充值币种 ≠ 客户账单币种，则汇率必须填写
+            if (this.formData.cusCurrency && 
+                this.formData.currency !== this.formData.cusCurrency && 
+                !this.formData.googleExchangeRate) {
+              this.$message.warning('实时汇率不能为空');
+              return;
+            }
             this.submitLoading = true;
             const params = {
               ...this.formData,
@@ -793,7 +910,102 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi } from "@/api/billM
         }
       },
 
+      // 加载客户账单币种（优先店铺币种，其次客户币种）
+      loadCustomerCurrency(cusId) {
+        if (!cusId) {
+          this.formData.cusCurrency = "";
+          return;
+        }
 
+        getCustomerDetailApi(cusId).then(res => {
+          const customerCurrency = res.data?.currency || "";
+          
+          // 1. 强制检查：客户是否设置了币种
+          // if (!customerCurrency) {
+          //   this.$message.warning("该客户未设置币种，请联系财务到客户管理设置111");
+          // }
+          
+          // 2. 确定客户账单币种（优先店铺币种，其次客户币种） 
+          let finalCurrency = "";
+          
+          if (this.formData.storeId) {
+            // 如果选择了店铺，优先使用店铺币种
+            const selectedStore = this.storeOptions.find(s => s.id === this.formData.storeId);
+            const storeCurrency = selectedStore?.currency || "";
+            
+            if (storeCurrency) {
+              finalCurrency = storeCurrency; // 使用店铺币种
+            } else if (customerCurrency) {
+              finalCurrency = customerCurrency; // 店铺无币种，使用客户币种
+            } else {
+              this.$message.warning("该客户未设置币种，请联系财务到店铺管理设置");
+            }
+          } else {
+            // 没有选择店铺，直接使用客户币种
+            finalCurrency = customerCurrency;
+            // if (!customerCurrency) {
+            //   this.$message.warning("该店铺未设置币种，请联系财务到客户管理设置");
+            // }
+          }
+          
+          // 3. 设置客户账单币种
+          this.formData.cusCurrency = finalCurrency;
+
+          // 4. 判断是否需要加载汇率
+          if (this.formData.currency && this.formData.cusCurrency && 
+              this.formData.currency !== this.formData.cusCurrency) {
+            this.loadExchangeRate();
+          } else {
+            this.formData.googleExchangeRate = "";
+            this.formData.cusBillCurrencyAmount = "";
+          }
+        }).catch(err => {
+          console.error("获取客户币种失败:", err);
+          this.formData.cusCurrency = "";
+        });
+      },
+      // 加载实时汇率
+      loadExchangeRate() {
+        if (!this.formData.currency || !this.formData.cusCurrency) {
+          return;
+        }
+
+        const params = {
+          sourceCurrency: this.formData.currency, // 充值币种
+          targetCurrency: this.formData.cusCurrency // 客户账单币种
+        };
+
+        getExchangeRateApi(params).then(res => {
+          if (res.data) {
+            this.formData.googleExchangeRate = Number(res.data).toFixed(4); // 保留4位小数
+            this.calculateCustomerBillAmount(); // 自动计算客户账单币种金额
+          } else {
+            this.$message.warning("找不到该币种的汇率，请手动输入实时汇率或者联系财务添加11");
+            this.formData.googleExchangeRate = "";
+            this.formData.cusBillCurrencyAmount = "";
+          }
+        }).catch(err => {  // ← 新增错误处理
+          console.error("获取汇率失败:", err);
+          this.formData.googleExchangeRate = "";  // 清空汇率
+          this.formData.cusBillCurrencyAmount = ""; // 清空客户账单币种金额
+        });
+      },
+      // 计算客户账单币种的充值金额
+      calculateCustomerBillAmount() {
+        if (this.formData.rechargeAmount && this.formData.googleExchangeRate) {
+          const amount = Number(this.formData.rechargeAmount) / Number(this.formData.googleExchangeRate);
+          this.formData.cusBillCurrencyAmount = amount.toFixed(2); // 保留2位小数
+        } else {
+          this.formData.cusBillCurrencyAmount = "";
+        }
+      },
+      // 店铺选择变化时，重新计算客户账单币种
+      handleStoreChange(storeId) {
+        if (this.formData.cusId) {
+          // 重新加载客户账单币种（会自动应用店铺优先级）
+          this.loadCustomerCurrency(this.formData.cusId);
+        }
+      },
     }
   };
   </script>
