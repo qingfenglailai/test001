@@ -38,6 +38,16 @@
           v-model="formData.customizedCost"
         ></el-input>
       </el-form-item>
+      <el-form-item label="税费:" prop="tax">
+        <el-input
+          placeholder="请输入税费"
+          class="no-spinner width100"
+          @input="handleInput($event, 'tax')"
+          clearable
+          v-model="formData.tax"
+        ></el-input>
+      </el-form-item>
+      
       <el-form-item label="运费利率:" prop="shippingCostProfitRate">
         <el-input
           placeholder="请输入运费利率"
@@ -151,6 +161,7 @@ export default {
         stepCost: '', //续件费
         additionalFee: '', //附加费
         shippingExchangeRate: '', // 汇率
+        tax: '', // 税费
       },
       rules:{
         productCost: [
@@ -199,9 +210,12 @@ export default {
         }
 
         const paramsNews = JSON.parse(JSON.stringify(params));
+        if (paramsNews.tax !== '' && paramsNews.tax !== undefined) {
+          paramsNews.tax = parseFloat(Number(paramsNews.tax).toFixed(2));
+        }
         // 需要转number 类型
         Object.keys(paramsNews).forEach(key => {
-          const sty = ['customizedCost', 'packingCost', 'productCost', 'shippingCostProfitRate'];
+          const sty = ['customizedCost', 'packingCost', 'productCost', 'shippingCostProfitRate','tax'];
           if(sty.includes(key)){
             paramsNews[key] = Number(paramsNews[key]);
           }
