@@ -1,0 +1,680 @@
+{
+  "apifoxProject": "1.0.0",
+  "$schema": {
+    "app": "apifox",
+    "type": "project",
+    "version": "1.2.0"
+  },
+  "info": {
+    "name": "rice",
+    "description": "",
+    "mockRule": {
+      "rules": [],
+      "enableSystemRule": true
+    }
+  },
+  "projectSetting": {
+    "id": "6546837",
+    "auth": {},
+    "securityScheme": {},
+    "gateway": [],
+    "language": "zh-CN",
+    "apiStatuses": [
+      "developing",
+      "testing",
+      "released",
+      "deprecated"
+    ],
+    "mockSettings": {},
+    "preProcessors": [],
+    "postProcessors": [],
+    "advancedSettings": {
+      "enableJsonc": false,
+      "enableBigint": false,
+      "responseValidate": true,
+      "enableTestScenarioSetting": false,
+      "enableYAPICompatScript": false,
+      "isDefaultUrlEncoding": 2,
+      "publishedDocUrlRules": {
+        "defaultRule": "RESOURCE_KEY_ONLY",
+        "resourceKeyStandard": "NEW"
+      },
+      "parameterDisplayMode": "CLASSIC"
+    },
+    "initialDisabledMockIds": [],
+    "servers": [
+      {
+        "id": "default",
+        "name": "默认服务",
+        "moduleId": 5564679
+      }
+    ],
+    "cloudMock": {
+      "security": "free",
+      "enable": true,
+      "tokenKey": "apifoxToken"
+    }
+  },
+  "apiCollection": [
+    {
+      "name": "根目录",
+      "id": 58297928,
+      "auth": {},
+      "securityScheme": {},
+      "parentId": 0,
+      "serverId": "",
+      "description": "",
+      "identityPattern": {
+        "httpApi": {
+          "type": "methodAndPath",
+          "bodyType": "",
+          "fields": []
+        }
+      },
+      "shareSettings": {},
+      "visibility": "SHARED",
+      "moduleId": 5564679,
+      "preProcessors": [
+        {
+          "id": "inheritProcessors",
+          "type": "inheritProcessors",
+          "data": {}
+        }
+      ],
+      "postProcessors": [
+        {
+          "id": "inheritProcessors",
+          "type": "inheritProcessors",
+          "data": {}
+        }
+      ],
+      "inheritPostProcessors": {},
+      "inheritPreProcessors": {},
+      "items": [
+        {
+          "name": "运营端商铺管理",
+          "id": 70730287,
+          "auth": {},
+          "securityScheme": {},
+          "parentId": 0,
+          "serverId": "",
+          "description": "",
+          "identityPattern": {
+            "httpApi": {
+              "type": "inherit",
+              "bodyType": "",
+              "fields": []
+            }
+          },
+          "shareSettings": {},
+          "visibility": "INHERITED",
+          "moduleId": 5564679,
+          "preProcessors": [
+            {
+              "id": "inheritProcessors",
+              "type": "inheritProcessors",
+              "data": {}
+            }
+          ],
+          "postProcessors": [
+            {
+              "id": "inheritProcessors",
+              "type": "inheritProcessors",
+              "data": {}
+            }
+          ],
+          "inheritPostProcessors": {},
+          "inheritPreProcessors": {},
+          "items": [
+            {
+              "name": "根据客户id查询店铺,客户id不传是查所有店铺",
+              "api": {
+                "id": "408839201",
+                "method": "get",
+                "path": "/admin/store/getAllByCustomerId",
+                "parameters": {
+                  "path": [],
+                  "query": [
+                    {
+                      "name": "customerId",
+                      "required": true,
+                      "description": "",
+                      "type": "integer",
+                      "schema": {
+                        "type": "integer"
+                      },
+                      "id": "UzuINojJ8e"
+                    }
+                  ],
+                  "cookie": [],
+                  "header": []
+                },
+                "auth": {},
+                "securityScheme": {},
+                "commonParameters": {},
+                "responses": [
+                  {
+                    "id": "162367290",
+                    "code": 200,
+                    "jsonSchema": {
+                      "$ref": "#/definitions/217506561"
+                    },
+                    "itemSchema": {},
+                    "contentType": "json"
+                  }
+                ],
+                "responseExamples": [
+                  {
+                    "name": "成功示例",
+                    "data": "{\n  \"code\": 0,\n  \"msg\": \"\",\n  \"timestamp\": 0,\n  \"data\": [\n    {\n      \"id\": 0,\n      \"merchantId\": 0,\n      \"merchantName\": \"\",\n      \"email\": \"\",\n      \"codeName\": \"\",\n      \"name\": \"\",\n      \"url\": \"\",\n      \"source\": \"\",\n      \"enabled\": false,\n      \"pushSet\": 0,\n      \"emailSet\": 0,\n      \"gmtCreate\": \"\",\n      \"currency\": \"\",\n      \"shopId\": \"\",\n      \"excludedCountry\": \"\",\n      \"excludedCountries\": [\n        \"\"\n      ],\n      \"masterAccount\": false,\n      \"orderAutoDowanload\": false,\n      \"pushCustomizedInfo\": false,\n      \"pushExceptionSku\": false,\n      \"isDownloadCod\": false,\n      \"customizeConfig\": \"\",\n      \"performanceDisable\": false\n    }\n  ],\n  \"success\": false\n}",
+                    "responseId": "162367290"
+                  },
+                  {
+                    "name": "成功示例",
+                    "data": "{\n  \"code\": 0,\n  \"msg\": \"\",\n  \"timestamp\": 0,\n  \"data\": [\n    {\n      \"id\": 0,\n      \"merchantId\": 0,\n      \"merchantName\": \"\",\n      \"email\": \"\",\n      \"codeName\": \"\",\n      \"name\": \"\",\n      \"url\": \"\",\n      \"source\": \"\",\n      \"enabled\": false,\n      \"pushSet\": 0,\n      \"emailSet\": 0,\n      \"gmtCreate\": \"\",\n      \"currency\": \"\",\n      \"shopId\": \"\",\n      \"excludedCountry\": \"\",\n      \"excludedCountries\": [\n        \"\"\n      ],\n      \"masterAccount\": false,\n      \"orderAutoDowanload\": false,\n      \"pushCustomizedInfo\": false,\n      \"pushExceptionSku\": false,\n      \"isDownloadCod\": false,\n      \"customizeConfig\": \"\",\n      \"performanceDisable\": false\n    }\n  ],\n  \"success\": false\n}",
+                    "responseId": "162367290"
+                  }
+                ],
+                "requestBody": {
+                  "parameters": [],
+                  "oasExtensions": ""
+                },
+                "description": "",
+                "tags": [],
+                "status": "released",
+                "serverId": "",
+                "operationId": "",
+                "sourceUrl": "",
+                "ordering": 150,
+                "cases": [],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {},
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 5564679,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "socketCollection": [],
+  "docCollection": [],
+  "webSocketCollection": [],
+  "socketIOCollection": [],
+  "mcpClientCollection": [],
+  "responseCollection": [],
+  "schemaCollection": [
+    {
+      "id": 14701143,
+      "name": "根目录",
+      "visibility": "SHARED",
+      "moduleId": 5564679,
+      "items": [
+        {
+          "name": "APIResultListStoreDTO",
+          "displayName": "",
+          "id": "#/definitions/217506561",
+          "description": "",
+          "schema": {
+            "jsonSchema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer",
+                  "description": "状态代码，200 成功"
+                },
+                "msg": {
+                  "type": "string",
+                  "description": "响应消息",
+                  "default": "请求成功"
+                },
+                "timestamp": {
+                  "type": "integer",
+                  "description": "时间戳",
+                  "format": "int64"
+                },
+                "data": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/217506559",
+                    "description": "店铺"
+                  },
+                  "description": "返回参数"
+                },
+                "success": {
+                  "type": "boolean",
+                  "description": "是否成功",
+                  "default": true
+                }
+              },
+              "x-apifox-orders": [
+                "code",
+                "msg",
+                "timestamp",
+                "data",
+                "success"
+              ]
+            }
+          },
+          "visibility": "INHERITED",
+          "moduleId": 5564679
+        },
+        {
+          "name": "StoreDTO",
+          "displayName": "",
+          "id": "#/definitions/217506559",
+          "description": "店铺",
+          "schema": {
+            "jsonSchema": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "description": "店铺id",
+                  "format": "int64"
+                },
+                "merchantId": {
+                  "type": "integer",
+                  "description": "商户id",
+                  "format": "int64"
+                },
+                "merchantName": {
+                  "type": "string",
+                  "description": "商户名称"
+                },
+                "email": {
+                  "type": "string",
+                  "description": "商户邮箱"
+                },
+                "codeName": {
+                  "type": "string",
+                  "description": "店铺别名"
+                },
+                "name": {
+                  "type": "string",
+                  "description": "店铺名称"
+                },
+                "url": {
+                  "type": "string",
+                  "description": "店铺url"
+                },
+                "source": {
+                  "type": "string",
+                  "description": "类型(Shopify)",
+                  "enum": [
+                    "SHOPIFY",
+                    "TIKTOKSHOP",
+                    "BIGCOMMERCE",
+                    "OTHER"
+                  ],
+                  "x-apifox-enum": [
+                    {
+                      "value": "SHOPIFY",
+                      "name": "SHOPIFY",
+                      "description": "SHOPIFY"
+                    },
+                    {
+                      "value": "TIKTOKSHOP",
+                      "name": "TIKTOKSHOP",
+                      "description": "TIKTOKSHOP"
+                    },
+                    {
+                      "value": "BIGCOMMERCE",
+                      "name": "BIGCOMMERCE",
+                      "description": "BIGCOMMERCE"
+                    },
+                    {
+                      "value": "OTHER",
+                      "name": "OTHER",
+                      "description": "OTHER"
+                    }
+                  ]
+                },
+                "enabled": {
+                  "type": "boolean",
+                  "description": "是否启用"
+                },
+                "pushSet": {
+                  "type": "integer",
+                  "description": "推送设置"
+                },
+                "emailSet": {
+                  "type": "integer",
+                  "description": "标发邮件设置"
+                },
+                "gmtCreate": {
+                  "type": "string",
+                  "description": "创建日期",
+                  "x-apifox-mock": "@datetime"
+                },
+                "currency": {
+                  "type": "string",
+                  "description": "币种"
+                },
+                "shopId": {
+                  "type": "string",
+                  "description": "聚水潭的店铺Id"
+                },
+                "excludedCountry": {
+                  "type": "string",
+                  "description": ""
+                },
+                "excludedCountries": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "排除订单的国家"
+                },
+                "masterAccount": {
+                  "type": "boolean",
+                  "description": "主账户"
+                },
+                "orderAutoDowanload": {
+                  "type": "boolean",
+                  "description": "订单下载类型 null/false:定时，true：实时"
+                },
+                "pushCustomizedInfo": {
+                  "type": "boolean",
+                  "description": "是否推送定制信息 null/false:不推送， true：推送"
+                },
+                "pushExceptionSku": {
+                  "type": "boolean",
+                  "description": "是否推送异常sku null/false:不推送， true：推送"
+                },
+                "isDownloadCod": {
+                  "type": "boolean",
+                  "description": "是否下载COD订单"
+                },
+                "customizeConfig": {
+                  "type": "string",
+                  "description": "定制信息"
+                },
+                "performanceDisable": {
+                  "type": "boolean",
+                  "description": "是否Performance禁用"
+                }
+              },
+              "x-apifox-orders": [
+                "id",
+                "merchantId",
+                "merchantName",
+                "email",
+                "codeName",
+                "name",
+                "url",
+                "source",
+                "enabled",
+                "pushSet",
+                "emailSet",
+                "gmtCreate",
+                "currency",
+                "shopId",
+                "excludedCountry",
+                "excludedCountries",
+                "masterAccount",
+                "orderAutoDowanload",
+                "pushCustomizedInfo",
+                "pushExceptionSku",
+                "isDownloadCod",
+                "customizeConfig",
+                "performanceDisable"
+              ]
+            }
+          },
+          "visibility": "INHERITED",
+          "moduleId": 5564679
+        }
+      ]
+    }
+  ],
+  "securitySchemeCollection": [],
+  "oasComponentCollection": [],
+  "requestCollection": [
+    {
+      "name": "根目录",
+      "children": [],
+      "ordering": [
+        "requestFolder.6900655"
+      ],
+      "items": []
+    }
+  ],
+  "environments": [],
+  "commonScripts": [],
+  "globalVariables": [],
+  "commonParameters": {
+    "id": 851464,
+    "createdAt": "2025-09-18T02:24:59.000Z",
+    "updatedAt": "2026-03-05T06:47:30.000Z",
+    "deletedAt": null,
+    "parameters": {
+      "header": [
+        {
+          "name": "token",
+          "defaultEnable": true,
+          "type": "string",
+          "id": "wWajqVsfTi",
+          "defaultValue": "2029427306732326912",
+          "schema": {
+            "type": "string",
+            "default": "2029427306732326912"
+          }
+        },
+        {
+          "name": "x-user-id",
+          "defaultEnable": true,
+          "type": "string",
+          "id": "FR41sfndzA",
+          "defaultValue": "357",
+          "schema": {
+            "type": "string",
+            "default": "357"
+          }
+        }
+      ]
+    },
+    "projectId": 6514719,
+    "creatorId": 1869431,
+    "editorId": 1869431
+  },
+  "customFunctions": [],
+  "projectTestCaseCategories": [
+    {
+      "id": 1812621,
+      "name": "正向",
+      "description": null
+    },
+    {
+      "id": 1812622,
+      "name": "负向",
+      "description": null
+    },
+    {
+      "id": 1812623,
+      "name": "边界值",
+      "description": null
+    },
+    {
+      "id": 1812624,
+      "name": "安全性",
+      "description": null
+    },
+    {
+      "id": 1812625,
+      "name": "其他",
+      "description": null
+    }
+  ],
+  "projectTestCaseTags": [
+    {
+      "id": 11011926,
+      "name": "仅传必要字段",
+      "description": "仅发送具有有效值的必填字段，省略所有可选字段，以测试最小有效请求。"
+    },
+    {
+      "id": 11011927,
+      "name": "语义合法",
+      "description": "使用语法正确且在业务逻辑或域上下文中也有意义的值。"
+    },
+    {
+      "id": 11011928,
+      "name": "覆盖枚举组合",
+      "description": "对所有枚举型参数，应用正交设计系统地构建参数及其枚举值的测试用例组合，专用于测试枚举覆盖率"
+    },
+    {
+      "id": 11011929,
+      "name": "其他正向",
+      "description": "提供符合API规范的真实有效的输入，产生正确和预期的结果。"
+    },
+    {
+      "id": 11011930,
+      "name": "缺失必填字段",
+      "description": "在请求主体或参数中省略一个或多个必需字段。"
+    },
+    {
+      "id": 11011931,
+      "name": "无效值",
+      "description": "提供的值类型和格式正确，但在逻辑上对该字段无效。"
+    },
+    {
+      "id": 11011932,
+      "name": "类型错误",
+      "description": "使用数据类型不正确的值，例如发送字符串而不是整数。"
+    },
+    {
+      "id": 11011933,
+      "name": "格式错误",
+      "description": "以不正确的格式提供值，例如，错误的日期模式，格式错误的电子邮件地址。"
+    },
+    {
+      "id": 11011934,
+      "name": "语义非法",
+      "description": "使用语法正确且格式正确的值，这些值在逻辑上不可能或违反域规则。"
+    },
+    {
+      "id": 11011935,
+      "name": "其他负向",
+      "description": "提供无效或意外的输入，应触发错误处理或拒绝API。"
+    },
+    {
+      "id": 11011936,
+      "name": "Null",
+      "description": "必须是 JSON 字面量 `null`（不是空的，也不是 \"null\"）。"
+    },
+    {
+      "id": 11011937,
+      "name": "零值",
+      "description": "必须是数字字面值0。"
+    },
+    {
+      "id": 11011938,
+      "name": "空值",
+      "description": "必须是\"\"。"
+    },
+    {
+      "id": 11011939,
+      "name": "极大值",
+      "description": "Max/min值 - 为数字或日期字段提供精确的最小值和最大值。"
+    },
+    {
+      "id": 11011940,
+      "name": "极小值",
+      "description": "Max/min值 - 为数字或日期字段提供精确的最小值和最大值。"
+    },
+    {
+      "id": 11011941,
+      "name": "超出最大边界值",
+      "description": "过长/过短字符串 - 提供超出允许的最小或最大边界的值。"
+    },
+    {
+      "id": 11011942,
+      "name": "超出最小边界值",
+      "description": "过长/过短字符串 - 提供超出允许的最小或最大边界的值。"
+    },
+    {
+      "id": 11011943,
+      "name": "字符串过长",
+      "description": "超出范围的值 - 提供大于允许的最大长度或小于要求的最小长度的字符串。"
+    },
+    {
+      "id": 11011944,
+      "name": "字符串过短",
+      "description": "超出范围的值 - 提供大于允许的最大长度或小于要求的最小长度的字符串。"
+    },
+    {
+      "id": 11011945,
+      "name": "对象级别授权缺失",
+      "description": "对象级别授权缺失 - 用户在没有适当授权的情况下访问或操作数据对象。"
+    },
+    {
+      "id": 11011946,
+      "name": "访问控制",
+      "description": "基于角色、权限或属性来限制用户能访问哪些资源、能执行哪些操作"
+    },
+    {
+      "id": 11011947,
+      "name": "认证失败",
+      "description": "认证失败 - 认证薄弱、配置错误或被绕过，导致未授权访问。"
+    },
+    {
+      "id": 11011948,
+      "name": "SQL注入",
+      "description": "在输入字段中插入恶意SQL代码，测试是否存在SQL注入漏洞。"
+    },
+    {
+      "id": 11011949,
+      "name": "XSS注入",
+      "description": "注入JavaScript或HTML标签来测试跨站点脚本漏洞。"
+    },
+    {
+      "id": 11011950,
+      "name": "模糊输入",
+      "description": "发送大型或随机生成的有效载荷，以测试输入的有效性和稳定性。"
+    },
+    {
+      "id": 11011951,
+      "name": "命令行注入",
+      "description": "将shell命令插入输入以测试命令执行漏洞。"
+    },
+    {
+      "id": 11011952,
+      "name": "JSON注入",
+      "description": "插入恶意或意外的JSON结构来测试解析和验证。"
+    },
+    {
+      "id": 11011953,
+      "name": "NoSQL注入",
+      "description": "提供NoSQL特定的恶意查询或操作符来测试注入漏洞。"
+    },
+    {
+      "id": 11011954,
+      "name": "其他",
+      "description": "其他未归属的测试用例。"
+    }
+  ],
+  "projectAssociations": [],
+  "moduleSettings": [
+    {
+      "id": "5564679",
+      "name": "默认模块",
+      "description": "",
+      "moduleVariables": [],
+      "openApiInfo": {}
+    }
+  ]
+}

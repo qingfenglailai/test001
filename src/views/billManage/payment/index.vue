@@ -334,10 +334,9 @@
     <el-table-column prop="storeName" label="店铺" align="center" width="150" fixed="left" show-overflow-tooltip />
 
     <!-- 充值金额 -->
-    <el-table-column prop="rechargeAmount" label="充值金额" align="center" width="120">
+    <el-table-column prop="rechargeAmount" label="充值金额" align="center" width="150">
       <template slot-scope="scope">
         <div style="display: flex; justify-content: center;align-items: center;">
-          <!-- <span v-show="scope.row.rechargeAmount"> $ </span> -->
           <span v-show="scope.row.rechargeAmount">
             {{ getCurrencySymbol(scope.row.currency) }}
           </span>
@@ -350,6 +349,10 @@
           ></editableCell>
           <span v-else>{{ scope.row.rechargeAmount ? scope.row.rechargeAmount : '--' }}</span>
         </div>
+        <div>
+          <span v-show="scope.row.cusBillCurrencyAmount">{{getCurrencySymbol(scope.row.cusCurrency)}}</span><span> {{scope.row.cusBillCurrencyAmount?scope.row.cusBillCurrencyAmount:'--'}}</span><br/>
+          <span>汇率: {{scope.row.googleExchangeRate?scope.row.googleExchangeRate:'--'}}</span>
+        </div>
       </template>
     </el-table-column>
 
@@ -359,7 +362,7 @@
         <!-- <span v-show="scope.row.feeAmount">$</span>
         <span>{{ scope.row.feeAmount ? scope.row.feeAmount : '--'}}</span> -->
         <div style="display: flex; justify-content: center;align-items: center;">
-          <span v-show="scope.row.feeAmount"> $ </span>
+          <span v-show="scope.row.feeAmount"> {{getCurrencySymbol(scope.row.cusCurrency)}} </span>
           <editableCell
             v-if="scope.row.financeConfirmationStatus === 0 || scope.row.cashierConfirmationStatus === 0 || scope.row.cashierConfirmationStatus === 2"
             :inputValue="scope.row.feeAmount"
@@ -375,7 +378,7 @@
     <!-- 到账金额 -->
     <el-table-column prop="receivedAmount" label="到账金额" align="center" width="120">
       <template slot-scope="scope">
-        <span v-show="scope.row.receivedAmount">$</span>
+        <span v-show="scope.row.receivedAmount">{{getCurrencySymbol(scope.row.cusCurrency)}}</span>
         <span>{{ scope.row.receivedAmount ? scope.row.receivedAmount : '--'}}</span>
       </template>
     </el-table-column>
