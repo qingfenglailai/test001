@@ -27,6 +27,10 @@
 
       <el-button type="warning" size="mini" @click="batchUpdateCacnel()"
                  :loading="batchCancelLoading" plain>一键失效</el-button>
+
+      <el-button type="danger" size="mini" @click="batchDelete()"
+      :loading="batchDeleteLoading" plain v-hasPermi="['bill:fixedPrice:remove']">删除</el-button>
+
       <el-tooltip content="运费利润率小于等于5%或者大于50%" effect="dark" placement="top">
         <el-button type="danger" plain size="mini"  @click="searchFilter">异常利润</el-button>
       </el-tooltip>
@@ -552,7 +556,8 @@ import {
   notcieOutBillApi,
   batchConfirmCheckApi,
   confirmOrderCheckApi,
-  syncToQuotationApi
+  syncToQuotationApi,
+  hhhApi,
 } from "@/api/billManage/fixedPrice";
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
@@ -689,6 +694,7 @@ export default {
       checkType: '', // 检测类型
       checkTitle: '一键确认检测', // 检测标题
       tableData2:[],
+      batchDeleteLoading: false, // 批量删除loading
     };
   },
   props: {
@@ -2554,6 +2560,48 @@ export default {
       })
 
     },
+
+    // 批量删除
+    batchDelete() {
+        const params = this.$parent.$refs.searchComponent.searchParams;
+        const ts = this.selected;
+        const ids = ts.map(m => m.id);
+
+        for (const key in params) {
+          if (params[key] === "") {
+            delete params[key];
+          }
+        }
+        const excludeFields = ["current", "size", "overProfit", "Status"];
+        const result = this.checkRequiredFields(params, excludeFields);
+
+        if (ids.length === 0 && !result) {
+          this.$message.warning("请选择需要删除的数据");
+          return;
+        }
+        this.$confirm(
+          "确认删除符合条件的一口价吗？系统仅会删除「已失效且未生成账单」的一口价，其他数据将自动跳过。",
+          "提示",
+          {
+            confirmButtonText: "确认",
+            cancelButtonText: "取消",
+            type: "warning"
+          }
+        )
+          .then(() => {
+            this.batchDeleteLoading = true;
+            const deleteParams = ids.length === 0 ? params : { ids };
+            return
+            hhhApi(deleteParams)
+              .then(resp => {
+                this.$message.success("删除成功！");
+                this.search();
+              })
+              .finally(() => {
+                this.batchDeleteLoading = false;
+              });
+          });
+      }
 
   },
 };
