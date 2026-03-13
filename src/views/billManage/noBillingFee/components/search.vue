@@ -83,10 +83,10 @@
       </el-form-item>
       <!-- 费用号 -->
       <el-form-item label="费用号" v-if="isSeniorFlg">
-        <el-input 
+        <el-input
         size="small"
         placeholder="回车Enter批量搜索"
-        v-model.trim="searchParams.codes" 
+        v-model.trim="searchParams.codes"
         clearable
         @keyup.enter.native="mulHandleQuery(searchParams.codes)"
         style="width: 170px;"
@@ -192,6 +192,14 @@ export default {
     this.handleToggleSenior();
   },
   methods: {
+    // setParamsByURL 通过地址栏过来的参数
+    setParamsByURL(params) {
+      console.log('通过地址栏过来的参数', params)
+      this.searchParams.cusIds = [params.cusId];
+      this.searchParams.costStatus = params.costStatus;
+      this.search();
+    },
+
     dateRangeChange(res) {
       if (!res) {
         this.searchParams.dtEnd = "";

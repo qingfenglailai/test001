@@ -187,7 +187,7 @@ export function batchCancelOrderByQueryApi(data) {
   });
 }
 
-// 
+//
 export function notcieOutBillApi(data) {
   return request({
     url: "/admin/quotation/notcie/issue",
@@ -210,5 +210,14 @@ export function confirmOrderCheckApi(id) {
   return request({
     url: `/system/fixedPrice/confirmOrderCheck/${id}`,
     method: "post",
+  });
+}
+
+// 同步一口价到报价中心
+export function syncToQuotationApi(data) {
+  return request({
+    url: "/system/fixedPrice/syncToQuotation",
+    method: "post",
+    data,
   });
 }

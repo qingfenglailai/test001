@@ -26,8 +26,8 @@
             <div class="display-flex" style="margin-left: 3px;">
             <el-date-picker
                 style="width: 180px;"
-                v-model="queryParams.createTimeStart" 
-                size="small" 
+                v-model="queryParams.createTimeStart"
+                size="small"
                 placeholder="开始时间"
                 value-format="yyyy-MM-dd HH:mm:ss"
                 type="datetime"
@@ -45,10 +45,10 @@
             </div>
         </el-form-item>
         <el-form-item label="客户" label-width="50px">
-            <el-select 
-            style="width: 220px;" 
-            size="small" 
-            v-model="queryParams.cusIds" 
+            <el-select
+            style="width: 220px;"
+            size="small"
+            v-model="queryParams.cusIds"
             placeholder="请选择客户"
             multiple
             clearable
@@ -65,10 +65,10 @@
             </el-select>
         </el-form-item>
         <el-form-item label="操作人">
-            <el-select 
-            style="width: 220px;" 
-            v-model="queryParams.operators"  
-            size="small" 
+            <el-select
+            style="width: 220px;"
+            v-model="queryParams.operators"
+            size="small"
             placeholder="请选择操作人"
             multiple
             clearable
@@ -120,8 +120,16 @@
           prop="content"
           label="操作内容"
           align="center"
-          :show-overflow-tooltip="true"
-        />
+        >
+          <template slot-scope="scope">
+            <el-tooltip class="item" effect="dark"
+                        popper-class="toolbox-sp"
+                        placement="top"
+                        :content="scope.row.content">
+              <div class="tableline-3row">{{ scope.row.content }}</div>
+            </el-tooltip>
+          </template>
+        </el-table-column>
       </el-table>
     <!-- 分页 -->
     <pagination
@@ -189,7 +197,7 @@ export default {
     //       }
     //       return false;
     //     },
-        
+
     //   };
     // }
   },
@@ -213,7 +221,7 @@ export default {
         this.getList();
     },
     // 重置
-    resetQuery() { 
+    resetQuery() {
         this.queryParams = this._.cloneDeep(this.cloneQueryParams);
         this.handleQuery();
     },
@@ -257,5 +265,16 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-
+.tableline-3row{
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;  /* 限制3行 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+</style>
+<style lang="scss">
+.toolbox-sp{
+  max-width: 80vw !important;
+}
 </style>

@@ -24,7 +24,8 @@ export function import1688Api(data) {
     return request({
       url: "/admin/1688/file",
       method: "post",
-      data
+      data,
+      timeout: 5 * 60 * 1000
     });
 }
 
@@ -121,6 +122,15 @@ export function addUrl1688RelApi(data) {
   });
 }
 
+// 同步添加1688链接
+export function addUrl1688RelSync(data) {
+  return request({
+    url: "/admin/1688/addUrl1688RelSync",
+    method: "post",
+    data
+  });
+}
+
 // 设置是否默认连接
 export function defaultLinkApi(data) {
   return request({
@@ -173,6 +183,26 @@ export function batchUnmatchApi(data) {
     url: "/admin/1688/batchUnmatch",
     method: "post",
     data
+  });
+}
+
+// 列表更新
+export function updateBatchApi(data) {
+  return request({
+    url: "/admin/1688/updateBatch",
+    method: "post",
+    data
+  });
+}
+
+/**
+ * 1688映射导入初始化数据
+ * **/
+export function initToolApi(data) {
+  return request({
+    url: "/admin/1688/initTool",
+    method: "post",
+    data,
   });
 }
 

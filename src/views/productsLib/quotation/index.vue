@@ -6,7 +6,7 @@
       ref="queryForm"
       :inline="true"
       class="formbox-sty"
-      label-width="80px"
+      label-width="75px"
     >
       <el-form-item label="客户">
         <el-select
@@ -19,7 +19,7 @@
           allow-create
 
           size="small"
-          @change="handleQuery"
+
         >
           <el-option
             v-for="item in merchantOptions"
@@ -29,7 +29,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item v-if="isSeniorFlg">
+      <el-form-item >
         <div class="display-flex">
           <div style="width: 100px; text-align: right">
             <el-dropdown @command="handleCommand">
@@ -59,6 +59,58 @@
           </div>
         </div>
       </el-form-item>
+      <el-form-item label="国家" label-width="47px">
+        <el-select
+          v-model="queryParams.countryCodes"
+          :filter-method="countryDataFilter"
+          placeholder="请选择国家"
+          clearable
+          collapse-tags
+          multiple
+          filterable
+          size="small"
+
+        >
+          <el-option
+            v-for="item in contryOptions"
+            :key="item.countryCode"
+            :label="item.countryCode"
+            :value="item.countryCode"
+          >
+            <span style="float: right; color: #8492a6; font-size: 13px">{{
+                item.countryNameCN
+              }}</span>
+            <span style="float: left">{{ item.countryCode }}</span>
+          </el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="发货方式" prop="shippingChannel" >
+        <el-select
+          v-model="queryParams.shippingChannel"
+          placeholder="请选择发货方式"
+          clearable
+          multiple
+          class="inpsele-search-width"
+          collapse-tags
+          filterable
+          :filter-method="handleFilterByshippingMethods"
+          size="small"
+          @visible-change="handleOpClose"
+        >
+          <div class="width100 contryallbox">
+            <el-checkbox v-model="isAllCountry" @change="handleChekAllCountry"
+            >全选</el-checkbox
+            >
+            <el-divider></el-divider>
+          </div>
+          <el-option
+            v-for="item in isAllCountryData"
+            :key="item.id"
+            :label="item.smNameCn + '(' + item.smCode + ')'"
+            :value="item.smCode"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="运费变化" prop="shipFeeChange" v-if="isSeniorFlg">
         <el-select
           v-model="queryParams.shipFeeChange"
@@ -66,7 +118,7 @@
           placeholder="请选择"
           clearable
           size="small"
-          @change="handleQuery"
+
         >
           <el-option
             v-for="item in shippingChangeOptions"
@@ -76,36 +128,44 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="报价员">
-        <el-select
-          v-model="queryParams.quotationBy"
-          placeholder="请选择报价员"
-          clearable
-          collapse-tags
-          multiple
-          filterable
-          size="small"
-          @change="handleQuery"
-        >
-          <el-option
-            v-for="item in quoteOptions"
-            :key="item.userId"
-            :label="item.nickName"
-            :value="item.nickName"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="Location">
+      <el-form-item label="Location" v-if="isSeniorFlg">
         <el-select
           v-model="queryParams.location"
           class="width100"
           placeholder="请选择"
           clearable
           size="small"
-          @change="handleQuery"
+
         >
           <el-option
             v-for="item in locationTypeOptions"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="最终重量" prop="weight" v-if="isSeniorFlg">
+        <el-input type="text" size="small"   placeholder="请输入最终重量" v-model="queryParams.weight" clearable
+                  @keyup.enter.native="handleQuery" ></el-input>
+      </el-form-item>
+      <el-form-item label="邮编" v-if="isSeniorFlg">
+        <el-input type="text" size="small"   placeholder="回车Enter批量搜索" v-model="queryParams.zipCodes" clearable
+                  @keyup.enter.native="mulHandleQuery(queryParams.zipCodes,'zipCodes')" ></el-input>
+      </el-form-item>
+      <el-form-item label="产品属性" v-if="isSeniorFlg">
+        <el-select
+          v-model="queryParams.productAttr"
+          placeholder="请选择产品属性"
+          clearable
+          collapse-tags
+          multiple
+          filterable
+          size="small"
+
+        >
+          <el-option
+            v-for="item in productAttrOptions"
             :key="item.dictValue"
             :label="item.dictLabel"
             :value="item.dictValue"
@@ -123,106 +183,6 @@
           :is-clearable="true"
           :size="'small'"
         ></searchByImg>
-      </el-form-item>
-      <el-form-item label="最终重量" prop="weight" v-if="isSeniorFlg">
-        <el-input type="text" size="small"   placeholder="请输入最终重量" v-model="queryParams.weight" clearable
-        @keyup.enter.native="handleQuery" ></el-input>
-      </el-form-item>
-      <el-form-item label="国家">
-        <el-select
-          v-model="queryParams.countryCodes"
-          :filter-method="countryDataFilter"
-          placeholder="请选择国家"
-          clearable
-          collapse-tags
-          multiple
-          filterable
-          size="small"
-          @change="handleQuery"
-          @keyup.enter.native="handleKeyEnter"
-        >
-          <el-option
-            v-for="item in contryOptions"
-            :key="item.countryCode"
-            :label="item.countryCode"
-            :value="item.countryCode"
-          >
-            <span style="float: right; color: #8492a6; font-size: 13px">{{
-              item.countryNameCN
-            }}</span>
-            <span style="float: left">{{ item.countryCode }}</span>
-          </el-option>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="邮编" v-if="isSeniorFlg">
-        <el-input type="text" size="small"   placeholder="回车Enter批量搜索" v-model="queryParams.zipCodes" clearable
-        @keyup.enter.native="mulHandleQuery(queryParams.zipCodes,'zipCodes')" ></el-input>
-      </el-form-item>
-      <el-form-item label="商品种类" v-if="isSeniorFlg">
-        <el-select
-          v-model="queryParams.productCate"
-          placeholder="请选择商品种类"
-          clearable
-          collapse-tags
-          filterable
-          size="small"
-          @change="handleQuery"
-        >
-          <el-option
-            v-for="item in productTypeOptions"
-            :key="item.dictValue"
-            :label="item.dictLabel"
-            :value="item.dictValue"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="产品属性" v-if="isSeniorFlg">
-        <el-select
-          v-model="queryParams.productAttr"
-          placeholder="请选择产品属性"
-          clearable
-          collapse-tags
-          multiple
-          filterable
-          size="small"
-          @change="handleQuery"
-        >
-          <el-option
-            v-for="item in productAttrOptions"
-            :key="item.dictValue"
-            :label="item.dictLabel"
-            :value="item.dictValue"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="发货方式" prop="shippingChannel" v-if="isSeniorFlg">
-        <el-select
-          v-model="queryParams.shippingChannel"
-          placeholder="请选择发货方式"
-          clearable
-          multiple
-          class="inpsele-search-width"
-          collapse-tags
-          filterable
-          :filter-method="handleFilterByshippingMethods"
-          size="small"
-
-          @change="handleQuery"
-          @clear="handleClear"
-        >
-          <div class="width100 contryallbox">
-            <el-checkbox v-model="isAllCountry" @change="handleChekAllCountry"
-              >全选</el-checkbox
-            >
-            <el-divider></el-divider>
-          </div>
-          <el-option
-            v-for="item in isAllCountryData"
-            :key="item.id"
-            :label="item.smNameCn + '(' + item.smCode + ')'"
-            :value="item.smCode"
-          />
-        </el-select>
       </el-form-item>
       <el-form-item v-if="isSeniorFlg">
         <div class="display-flex">
@@ -254,7 +214,44 @@
           </div>
         </div>
       </el-form-item>
-      <el-form-item>
+      <el-form-item label="商品种类" v-if="isSeniorFlg">
+        <el-select
+          v-model="queryParams.productCate"
+          placeholder="请选择商品种类"
+          clearable
+          collapse-tags
+          filterable
+          size="small"
+
+        >
+          <el-option
+            v-for="item in productTypeOptions"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="报价员" v-if="isSeniorFlg">
+        <el-select
+          v-model="queryParams.quotationBy"
+          placeholder="请选择报价员"
+          clearable
+          collapse-tags
+          multiple
+          filterable
+          size="small"
+
+        >
+          <el-option
+            v-for="item in quoteOptions"
+            :key="item.userId"
+            :label="item.nickName"
+            :value="item.nickName"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item style="margin-right: 0;">
         <el-button
           type="primary"
           icon="el-icon-search"
@@ -277,6 +274,7 @@
           type="primary"
           plain
           size="mini"
+          v-show="queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:add']"
           @click="handleTableOperate('add', '')"
           >新增报价单</el-button
@@ -286,6 +284,7 @@
           plain
           size="mini"
           @click="handleButtonByType('1')"
+          v-show="queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:import']"
           >导入更新报价</el-button
         >
@@ -308,11 +307,26 @@
 <!--          @click="handleButtonByType('8')"-->
 <!--          >导出客户报价</el-button-->
 <!--        >-->
+
+        <!-- <el-button
+            type="primary"
+            plain
+            size="mini"
+            :loading="exportJSTLoading"
+            :disabled="exportJSTLoading"
+            v-show="queryParams.status!== '9'"
+            v-hasPermi="['quotation:manage:outJST']"
+            @click="handleButtonByType('14')"
+          >导出为聚水潭SKU</el-button
+          > （先注释）-->
+
+
         <el-button
           type="primary"
           plain
           size="mini"
           :loading="bgLoading2"
+          v-show="queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:outpeo']"
           @click="handleButtonByType('3')"
         >导出客户报价</el-button
@@ -321,6 +335,7 @@
           type="primary"
           plain
           size="mini"
+          v-show="queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:delete']"
           @click="handleButtonByType('4')"
           >删除报价</el-button
@@ -329,6 +344,16 @@
           type="primary"
           plain
           size="mini"
+          v-show="queryParams.status!== '9'"
+          v-hasPermi="['quotation:manage:invalid']"
+          @click="handleButtonByType('13')"
+          >失效报价</el-button
+        >
+        <el-button
+          type="primary"
+          plain
+          size="mini"
+          v-show="queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:tobs']"
           @click="handleButtonByType('5')"
           >提交BS确认</el-button
@@ -337,6 +362,7 @@
           type="primary"
           plain
           size="mini"
+          v-show="queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:batmod']"
           @click="handleButtonByType('6')"
           >批量修改</el-button
@@ -345,7 +371,7 @@
           type="primary"
           plain
           size="mini"
-          v-show="queryParams.status == '2'"
+          v-show="queryParams.status == '2' && queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:syncPrice']"
           @click="handleButtonByType('9')"
           >同步一口价</el-button
@@ -354,8 +380,18 @@
           type="primary"
           plain
           size="mini"
+          v-if="queryParams.status === '1' || queryParams.status === '2'"
+          v-hasPermi="['quotation:manage:backPrice']"
+          @click="handleButtonByType('11')"
+          >一键取消改价</el-button
+        >
+        <el-button
+          type="primary"
+          plain
+          size="mini"
           :loading="noticeBillLoading"
           :disabled="noticeBillLoading"
+          v-show="queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:noticeBill']"
           @click="handleButtonByType('10')"
           >通知财务出账</el-button
@@ -366,6 +402,7 @@
           size="mini"
           :loading="noticeBillLoading"
           :disabled="noticeBillLoading"
+          v-show="queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:addAQuote']"
           @click="handleButtonByType('12')"
         >添加多国家报价</el-button
@@ -473,6 +510,7 @@
             <template slot-scope="scope">
               <editableCell
                 :inputValue="scope.row.styleCode"
+                :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'styleCode')"
               ></editableCell>
             </template>
@@ -482,7 +520,7 @@
           >
             <template slot-scope="scope">
               <p class="pd0-mg0">{{ scope.row.cusCode }}</p>
-              <el-button type="text" size="mini" @click="showProfit(scope.row.cusId)">各国平均</el-button>
+              <el-button v-show="scope.row.status !== 4" type="text" size="mini" @click="showProfit(scope.row.cusId,scope.row.status)">各国平均</el-button>
             </template>
           </el-table-column>
           <el-table-column
@@ -493,7 +531,6 @@
             :key="columns[4].key" v-if="columns[4].visible"
           >
             <template slot-scope="scope">
-              <!-- <div style="display: flex; align-items: center;justify-content: center;"> -->
                 <el-image
                   style="width: 60px; height: 60px;"
                   :src="scope.row.mainImgUrl"
@@ -516,6 +553,163 @@
 
             </template>
           </el-table-column>
+
+          <el-table-column
+            label="重量/最终(kg)"
+            align="center"
+            prop="weight"
+            width="140"
+            show-overflow-tooltip
+            :key="columns[12].key" v-if="columns[12].visible"
+          >
+            <template slot-scope="scope">
+              <p>{{ scope.row.weight }}</p>
+              <!--              <editableCell-->
+              <!--                :inputValue="scope.row.weight"-->
+              <!--                @hdBlur="handleTbRowsBlur($event, scope.row, 'weight')"-->
+              <!--              ></editableCell>-->
+              <p class="width100">{{ scope.row.weightFinal }}</p>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="抛重/最终(kg)"
+            align="center"
+            prop="volume"
+            width="140"
+            show-overflow-tooltip
+            :key="columns[11].key" v-if="columns[11].visible"
+          >
+            <template slot-scope="scope">
+              <p>{{ scope.row.volume }}</p>
+              <!-- <editableCell
+                :inputValue="scope.row.volume"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'volume')"
+              ></editableCell> -->
+              <p>{{ scope.row.volumeFinal }}</p>
+            </template>
+          </el-table-column>
+
+          <el-table-column
+            label="产品费"
+            align="center"
+            prop="productFee"
+            width="110"
+            :key="columns[14].key" v-if="columns[14].visible"
+          >
+            <template slot-scope="scope">
+              <editableCell
+                :inputValue="scope.row.productFee"
+                :readonly="scope.row.status == 9"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'productFee')"
+              ></editableCell>
+              <!-- <p>
+                {{ scope.row.productPrice }} * (1 +
+                {{ scope.row.productFeeProfitRate }} % ) /
+                {{ scope.row.shippingFeeExchangeRate }}
+              </p>
+              <editableCell
+                :inputValue="scope.row.productFeeProfitRate"
+                @hdBlur="
+                  handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')
+                "
+              ></editableCell> -->
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="国家"
+            align="center"
+            prop="countryCode"
+            show-overflow-tooltip
+            :key="columns[19].key" v-if="columns[19].visible"
+          />
+          <el-table-column
+            label="发货渠道"
+            align="center"
+            width="160"
+            prop="shippingChannel"
+            show-overflow-tooltip
+            :key="columns[21].key" v-if="columns[21].visible"
+          >
+            <template slot-scope="scope">
+              <span>{{ scope.row.shippingChannel }}</span>
+              <span>( {{ scope.row.shippingTimeliness }} workdays)</span>
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="运费"
+            align="center"
+            prop="shippingFee"
+            width="220"
+            :key="columns[23].key" v-if="columns[23].visible"
+          >
+            <template slot-scope="scope">
+              <!-- <p>{{ scope.row.shippingFee }}</p> -->
+              <editableCell
+                :size="'mini'"
+                :inputValue="scope.row.shippingFee"
+                :readonly="scope.row.status == 9"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'shippingFee')"
+              ></editableCell>
+              <p style="line-height: 0.9;font-size: 12px;color: #999;">
+                {{ scope.row.shippingFeeOriginal }} * (1 +
+                {{ scope.row.shippingFeeProfitRate }} % ) /
+                {{ scope.row.shippingFeeExchangeRate }}
+              </p>
+              <!-- <p>{{ scope.row.shippingFeeProfitRate }} %</p> -->
+              <editableCell
+                :size="'mini'"
+                :inputValue="scope.row.shippingFeeProfitRate"
+                :readonly="scope.row.status == 9"
+                @hdBlur="
+                  handleTbRowsBlur($event, scope.row, 'shippingFeeProfitRate')
+                "
+              ></editableCell>
+              <p></p>
+            </template>
+          </el-table-column>
+          <el-table-column label="运费变化"
+                           align="center"
+                           width="180"
+                           show-overflow-tooltip
+                           :key="columns[31].key" v-if="columns[31].visible">
+            <template slot="header" slot-scope="scope">
+              <span>运费变化</span>
+              <el-tooltip placement="top">
+                <div  slot="content">
+                  运费变化率( % ) = ( 本期运费 - 上期运费 ) ÷ 上期运费 × 100%
+                </div>
+                <i
+                  class="el-icon-question"
+                  style="cursor: pointer; color: #909399; margin-left: 5px"
+                ></i>
+              </el-tooltip>
+            </template>
+            <template slot-scope="scope">
+              <div class="fee-change">
+                <span :class="getChangeClass(scope.row.shipFeeChangeRate)">
+                {{ getChangeText(scope.row.shipFeeChangeRate) }}
+                </span> <br/>
+                <span>{{ scope.row.shipFeeChangeAt }}</span>
+              </div>
+
+            </template>
+          </el-table-column>
+          <el-table-column
+            label="运费模板"
+            align="center"
+            width="160"
+            prop="shipTplName"
+            show-overflow-tooltip
+            :key="columns[22].key" v-if="columns[22].visible"
+            :tooltip-options="{
+              placement: 'top',
+            }"
+          >
+            <template slot-scope="scope">
+              <span class="ship-template-text">{{ scope.row.shipTplName }}</span>
+            </template>
+          </el-table-column>
+
           <el-table-column
             label="平台SKU"
             align="center"
@@ -550,6 +744,7 @@
             <template slot-scope="scope">
               <editableCell
                 :inputValue="scope.row.productNameCn"
+                :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'productNameCn')"
               ></editableCell>
             </template>
@@ -564,6 +759,7 @@
             ><template slot-scope="scope">
               <editableCell
                 :inputValue="scope.row.productNameEn"
+                :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'productNameEn')"
               ></editableCell>
             </template>
@@ -599,40 +795,9 @@
               {{ scope.row.quantityUnit }}
             </template>
           </el-table-column>
-          <el-table-column
-            label="抛重/最终(kg)"
-            align="center"
-            prop="volume"
-            width="140"
-            show-overflow-tooltip
-            :key="columns[11].key" v-if="columns[11].visible"
-          >
-            <template slot-scope="scope">
-              <p>{{ scope.row.volume }}</p>
-              <!-- <editableCell
-                :inputValue="scope.row.volume"
-                @hdBlur="handleTbRowsBlur($event, scope.row, 'volume')"
-              ></editableCell> -->
-              <p>{{ scope.row.volumeFinal }}</p>
-            </template>
-          </el-table-column>
-          <el-table-column
-            label="重量/最终(kg)"
-            align="center"
-            prop="weight"
-            width="140"
-            show-overflow-tooltip
-            :key="columns[12].key" v-if="columns[12].visible"
-          >
-            <template slot-scope="scope">
-               <p>{{ scope.row.weight }}</p>
-<!--              <editableCell-->
-<!--                :inputValue="scope.row.weight"-->
-<!--                @hdBlur="handleTbRowsBlur($event, scope.row, 'weight')"-->
-<!--              ></editableCell>-->
-              <p class="width100">{{ scope.row.weightFinal }}</p>
-            </template>
-          </el-table-column>
+
+
+
 
           <el-table-column
             label="定制费"
@@ -644,35 +809,12 @@
             <template slot-scope="scope">
               <editableCell
                 :inputValue="scope.row.customizeFee"
+                :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'customizeFee')"
               ></editableCell>
             </template>
           </el-table-column>
-          <el-table-column
-            label="产品费"
-            align="center"
-            prop="productFee"
-            width="110"
-            :key="columns[14].key" v-if="columns[14].visible"
-          >
-            <template slot-scope="scope">
-              <editableCell
-                :inputValue="scope.row.productFee"
-                @hdBlur="handleTbRowsBlur($event, scope.row, 'productFee')"
-              ></editableCell>
-              <!-- <p>
-                {{ scope.row.productPrice }} * (1 +
-                {{ scope.row.productFeeProfitRate }} % ) /
-                {{ scope.row.shippingFeeExchangeRate }}
-              </p>
-              <editableCell
-                :inputValue="scope.row.productFeeProfitRate"
-                @hdBlur="
-                  handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')
-                "
-              ></editableCell> -->
-            </template>
-          </el-table-column>
+
           <el-table-column
             label="操作费"
             align="center"
@@ -683,6 +825,7 @@
             <template slot-scope="scope">
               <editableCell
                 :inputValue="scope.row.operateCost"
+                :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'operateCost')"
               ></editableCell>
             </template>
@@ -697,6 +840,7 @@
             <template slot-scope="scope">
               <editableCell
                 :inputValue="scope.row.stepCost"
+                :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'stepCost')"
               ></editableCell>
             </template>
@@ -723,13 +867,7 @@
     <!--          />-->
     <!--        </template>-->
     <!--      </el-table-column>-->
-          <el-table-column
-            label="国家"
-            align="center"
-            prop="countryCode"
-            show-overflow-tooltip
-            :key="columns[19].key" v-if="columns[19].visible"
-          />
+
           <el-table-column label="税费" align="center" prop="tax"
                           width="180"
                           :key="columns[20].key" v-if="columns[20].visible"
@@ -737,6 +875,7 @@
             <template slot-scope="scope">
               <editableCell
                 :inputValue="scope.row.tax"
+                :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'tax')"
               ></editableCell>
               <!-- <p>
@@ -749,19 +888,7 @@
               ></editableCell> -->
             </template>
           </el-table-column>
-          <el-table-column
-            label="发货渠道"
-            align="center"
-            width="160"
-            prop="shippingChannel"
-            show-overflow-tooltip
-            :key="columns[21].key" v-if="columns[21].visible"
-          >
-            <template slot-scope="scope">
-              <span>{{ scope.row.shippingChannel }}</span>
-              <span>( {{ scope.row.shippingTimeliness }} )</span>
-            </template>
-          </el-table-column>
+
           <!-- <el-table-column
             label="运费模板"
             align="center"
@@ -770,78 +897,9 @@
             show-overflow-tooltip
           >
           </el-table-column> -->
-          <el-table-column
-            label="运费模板"
-            align="center"
-            width="160"
-            prop="shipTplName"
-            show-overflow-tooltip
-            :key="columns[22].key" v-if="columns[22].visible"
-            :tooltip-options="{
-              placement: 'top',
-            }"
-          >
-            <template slot-scope="scope">
-              <span class="ship-template-text">{{ scope.row.shipTplName }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column
-            label="运费"
-            align="center"
-            prop="shippingFee"
-            width="220"
-            :key="columns[23].key" v-if="columns[23].visible"
-          >
-            <template slot-scope="scope">
-              <!-- <p>{{ scope.row.shippingFee }}</p> -->
-              <editableCell
-                :size="'mini'"
-                :inputValue="scope.row.shippingFee"
-                @hdBlur="handleTbRowsBlur($event, scope.row, 'shippingFee')"
-              ></editableCell>
-              <p style="line-height: 0.9;font-size: 12px;color: #999;">
-                {{ scope.row.shippingFeeOriginal }} * (1 +
-                {{ scope.row.shippingFeeProfitRate }} % ) /
-                {{ scope.row.shippingFeeExchangeRate }}
-              </p>
-              <!-- <p>{{ scope.row.shippingFeeProfitRate }} %</p> -->
-              <editableCell
-                :size="'mini'"
-                :inputValue="scope.row.shippingFeeProfitRate"
-                @hdBlur="
-                  handleTbRowsBlur($event, scope.row, 'shippingFeeProfitRate')
-                "
-              ></editableCell>
-              <p></p>
-            </template>
-          </el-table-column>
-          <el-table-column label="运费变化"
-            align="center"
-            width="180"
-            show-overflow-tooltip
-            :key="columns[31].key" v-if="columns[31].visible">
-            <template slot="header" slot-scope="scope">
-              <span>运费变化</span>
-              <el-tooltip placement="top">
-                <div  slot="content">
-                  运费变化率( % ) = ( 本期运费 - 上期运费 ) ÷ 上期运费 × 100%
-                </div>
-                <i
-                    class="el-icon-question"
-                    style="cursor: pointer; color: #909399; margin-left: 5px"
-                  ></i>
-              </el-tooltip>
-            </template>
-            <template slot-scope="scope">
-              <div class="fee-change">
-                <span :class="getChangeClass(scope.row.shipFeeChangeRate)">
-                {{ getChangeText(scope.row.shipFeeChangeRate) }}
-                </span> <br/>
-                <span>{{ scope.row.shipFeeChangeAt }}</span>
-              </div>
 
-            </template>
-          </el-table-column>
+
+
           <el-table-column
             label="总费用"
             align="center"
@@ -936,6 +994,7 @@
               <el-button
                 size="mini"
                 type="text"
+                v-show="scope.row.status !== 9"
                 v-hasPermi="['quotation:manage:edit']"
                 @click="handleTableOperate('edit', scope.row)"
                 >编辑</el-button
@@ -943,6 +1002,7 @@
               <el-button
                 size="mini"
                 type="text"
+                v-show="scope.row.status !== 9"
                 v-hasPermi="['quotation:manage:copy']"
                 @click="handleTableOperate('copy', scope.row)"
                 >复制</el-button
@@ -1091,6 +1151,7 @@ import { getCustomerList } from "@/api/system/customer";
 import { listCountry } from "@/api/product/country"; //国家
 import { listUser } from "@/api/system/user";
 import { listShippingMethodApi } from "@/api/pub/pubApi"; // 发货渠道
+import {listAllDefaultChannel} from "@/api/business/shippingMethod"
 import {
   quotationPage,
   quotationPurchaseNoteById,
@@ -1104,7 +1165,10 @@ import {
   outputForCusFile,
   syncToFixedPriceCheckApi,
   syncToFixedPriceApi,
-  quotationAddCountry
+  quotationAddCountry,
+  batchExpired,
+  cancalChangeApi,
+  exportJstSkuAPi,
 } from "@/api/productLib/quotation"; // 报价接口
 import { notcieOutBillApi } from "@/api/billManage/fixedPrice";
 
@@ -1121,11 +1185,6 @@ import {
 } from "@/api/productLib/testindex";
 import modelPDFFile
   from "@/views/billManage/fixedPrice/components/modelPDFFile.vue";
-import {
-  getDictLabel
-} from "../../../utils/rice";
-import { size } from "lodash";
-import { larger } from "mathjs";
 
 export default {
   name: "Quotation",
@@ -1285,6 +1344,7 @@ export default {
       },
       bgLoading1: false, // 导出报价loading
       bgLoading2: false, // 导出客户报价loading
+      exportJSTLoading: false, // 导出聚水潭SKU
       pdfWidth: [
         "8%",
         "12%",
@@ -1413,7 +1473,6 @@ export default {
     this.handleQuery();
   },
   methods: {
-    getDictLabel,
     handleKeyEnter(event){
       const resultString = event.target.value;
       // 按空格进行分割 并筛除空字符
@@ -1980,11 +2039,6 @@ export default {
             this.$message.warning("请先选择报价单或填写检索条件");
             return;
           }
-
-          // if (isEmtMultiple3) {
-          //   this.$message.warning("请先选择报价单");
-          //   return;
-          // }
           this.$confirm("确定要导出客户报价单吗?", "提示", {
             confirmButtonText: "确定",
             cancelButtonText: "取消",
@@ -1992,6 +2046,15 @@ export default {
           })
             .then(() => {
               this.bgLoading2 = true;
+
+              // 构建聚水潭导出参数（与客户报价参数一致）（先注释）
+              // const jstParams = JSON.parse(JSON.stringify(params3));
+              // for (const key in jstParams) {
+              //   if (jstParams[key] == "" || (Array.isArray(jstParams[key]) && jstParams[key].length === 0)) {
+              //     delete jstParams[key];
+              //   }
+              // }
+
               outputForCusFile(params3).then(res => {
                 this.bgLoading2 = false;
                 const reuslt = res.data;
@@ -2013,12 +2076,17 @@ export default {
                     const newDataBycus = [];
                     dataListByCus.forEach(item => {
                       const obj = {};
+                      if(item.size){
+                        if(item.size === '0*0*0' || item.size=== '0.0*0.0*0.0'){
+                          item.size = '';
+                        }
+                      }
                       // 数量通过productInfo 的内容进行截取，取*后面的内容；当出现多个拼接如+ 或者；时不处理
                       obj.number = item.styleCode || ''; // sku信息
                       obj.product_name = item.productNameEn || item.styleCode; // 图片
                       obj.product_picture = item.productUrlPlate || ''; // 图片
                       obj.product_price = item.productFee || ''; // 产品费
-                      obj.size = item.size || ''; // 产品尺寸
+                      obj.size = (item.multiAttr?item.multiAttr + (item.size?'\n':''):'') + item.size || ''; // 产品尺寸
                       obj.quantity = item.quantity || ''; // 产品数量
                       obj.shipping_country = item.countryCode || ''; // 国家
                       obj.shipping_channel = item.shippingChannel || ''; // 渠道
@@ -2046,9 +2114,25 @@ export default {
                 });
 
                 // this.exportToPDF(res.data);
+              }).catch(err=>{
+                this.bgLoading2 = false;
               });
+
+              // 2. 聚水潭SKU（额外导出）（先注释）
+              // exportJstSkuAPi(jstParams).then(res => {
+              //   const d = new Date();
+              //   const mmdd = String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+              //   this.exportFile(res, `聚水潭SKU${mmdd}.xlsx`, "application/vnd.ms-excel");
+              // }).catch(() => {
+              //   console.log("聚水潭SKU导出失败");
+              // }).finally(() => {
+              //   // this.bgLoading2 = false;
+              // });
+
+
             })
             .catch(() => {
+              this.bgLoading2 = false;
               this.$message({
                 type: "info",
                 message: "已取消操作"
@@ -2234,8 +2318,110 @@ export default {
             // this.$message('用户取消了操作');
             });
           break;
+        case "11": // 一键取消改价
+        const cancelPriceParamsObj = { ...this.queryParams };
+          for (const key in cancelPriceParamsObj) {
+            if (cancelPriceParamsObj[key] == "") {
+              delete cancelPriceParamsObj[key];
+            }
+          }
+          const cancelPriceExcludeFields = ["current", "size", "queryType", "status" ,"noteType"];
+          const cancelPriceResult = this.checkRequiredFields(
+            cancelPriceParamsObj,
+            cancelPriceExcludeFields
+          );
+          if (this.multipleSelection.length == 0 && !cancelPriceResult) {
+            this.$message.warning("请选择条件或者勾选数据后再取消改价");
+            return;
+          } else {
+            const cancelPriceIds = [...new Set(this.multipleSelection.map(e => e.id))];
+            const cancelPriceParams =
+            this.multipleSelection.length === 0 ? cancelPriceParamsObj : { ids: cancelPriceIds };
+            const that = this;
+            that.$confirm("是否确认取消改价?<br/>取消后将恢复为最近一次的报价单金额", '提示',{
+                confirmButtonText: "确定",
+                cancelButtonText: "取消",
+                type: "warning",
+                dangerouslyUseHTMLString: true,
+              })
+              .then(function () {
+                cancalChangeApi(cancelPriceParams).then(res=>{
+                  that.$message.success('取消改价成功');
+                  that.getList();
+                });
+              }).catch(() => {});
+          };
+          break;
         case '12': //添加多国家报价
           this.addAQuoteModal.show = true;
+          break;
+
+        case '13': // 失效报价
+          let isEmtMultipleIsvalid = true;
+          if (this.multipleSelection.length > 0) {
+            isEmtMultipleIsvalid = false;
+          }
+          if (isEmtMultipleIsvalid) {
+            this.$message.warning("请先选择报价单");
+            return;
+          }
+          this.$confirm("确定要失效此报价单吗?", "提示", {
+            confirmButtonText: "确定",
+            cancelButtonText: "取消",
+            type: "warning"
+          })
+            .then(() => {
+              let ids = this.multipleSelection.map(e => e.id);
+              batchExpired(ids).then(res => {
+                this.$message.success("失效成功");
+                this.handleQuery();
+              });
+            })
+            .catch(() => {
+              this.$message({
+                type: "info",
+                message: "已取消失效"
+              });
+            });
+          break;
+        case '14':// 导出为聚水潭SKU
+          const jstExportParamsObj = { ...this.queryParams };
+          for (const key in jstExportParamsObj) {
+            if (jstExportParamsObj[key] == "" || (Array.isArray(jstExportParamsObj[key]) && jstExportParamsObj[key].length === 0)) {
+              delete jstExportParamsObj[key];
+            }
+          }
+          const jstExportExcludeFields = ["current", "size", "queryType", "status", "noteType"];
+          const jstExportResult = this.checkRequiredFields(jstExportParamsObj, jstExportExcludeFields);
+          if (this.multipleSelection.length == 0 && !jstExportResult) {
+            this.$message.warning("请选择条件或者勾选数据后再导出");
+            return;
+          }
+          const jstIds = [...new Set(this.multipleSelection.map(e => e.id))];
+          const jstExportParams = this.multipleSelection.length === 0 ? jstExportParamsObj : { ids: jstIds };
+          const that = this;
+          if (that.exportJSTLoading) return;
+          that.exportJSTLoading = true;
+          that.$confirm("是否确认导出所选报价单为聚水潭SKU?", {
+            confirmButtonText: "确定",
+            cancelButtonText: "取消",
+            type: "warning"
+          })
+            .then(function () {
+              exportJstSkuAPi(jstExportParams).then(res => {
+                const d = new Date();
+                const mmdd = String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+                that.exportFile(res, `聚水潭SKU${mmdd}.xlsx`, "application/vnd.ms-excel");
+                that.$message.success("导出成功");
+              }).catch(() => {
+                that.$message.error("导出失败");
+              }).finally(() => {
+                that.exportJSTLoading = false;
+              });
+            })
+            .catch(() => {
+              that.exportJSTLoading = false;
+            });
           break;
         default:
           return;
@@ -2406,7 +2592,7 @@ export default {
     },
     // 获取发货渠道列表
     getShipMethodOptions() {
-      listShippingMethodApi().then(res => {
+      listAllDefaultChannel().then(res => {
         this.shipMethodOptions = res.data;
         this.isAllCountryData = res.data;
       });
@@ -2502,7 +2688,42 @@ export default {
         item: data,
         query: this.modelMultipleUpdate.formInfo
       };
+
       batchUpdate(mulparams).then(res => {
+        const resultData = res.data;
+        if(resultData && resultData.errorNum && resultData.errorNum > 0){
+          let contentStr = `<div class="result-content">
+      <div class="result-summary">
+        <span style="display: inline-block; width: 4px; height: 16px; background-color: #409EFF;vertical-align: sub;margin-right: 8px;"></span>
+        <span>提交结果:</span>
+        ( 成功: <span style="color: #409eff;font-weight: 600;">${resultData.successNum}</span> 条;
+         失败: <span style="color: #f56c6c; font-weight: 600;">${resultData.errorNum}</span> 条 )
+      </div>`;
+          if(resultData.errorDTOList.length > 0) {
+            let str = `<div class="fail-list">
+        <ul style="list-style-type: none; padding-left: 10px;">`
+            let str1 = '';
+            resultData.errorDTOList.forEach(itr=>{
+              str1 += `<li style="padding: 5px 0; color: #F56C6C;">${itr.errorMessage}</li>`
+            })
+            let strEnd = str + str1 + `</ul></div>`
+            contentStr = contentStr + strEnd
+          }else{
+            contentStr = contentStr + `</div>`
+          }
+          this.$alert(contentStr, '提示', {
+            confirmButtonText: '确定',
+            dangerouslyUseHTMLString: true,
+            callback: action => {
+              this.modelMultipleUpdate.show = false;
+              this.modelMultipleUpdate.formInfo = null;
+              this.handleQuery();
+              this.modelMultipleUpdate.sureLoading = false;
+            }
+          });
+         return
+        }
+
         this.$message.success("批量更新成功");
         this.modelMultipleUpdate.show = false;
         this.modelMultipleUpdate.formInfo = null;
@@ -2511,7 +2732,7 @@ export default {
         this.$message.error("批量更新失败");
       }).finally(() => {
         this.modelMultipleUpdate.sureLoading = false;
-      });;
+      });
     },
     // 导出pdf
     exportToPDF(result) {
@@ -3181,7 +3402,28 @@ export default {
     },
     // 1688input   imag
     getImgBySearch(info) {
-      this.queryParams.image = info.fileBase64;
+      this.queryParams.image = info.fileUrl;
+      // this.queryParams表单项全部 通过 new FormData 转换
+      // this.queryParams.current = 1;
+      // const params = { ...this.queryParams };
+      // for (const key in params) {
+      //   if (params[key] === "") {
+      //     delete params[key];
+      //   }
+      // }
+      // const paramesForm = new FormData();
+      // Object.keys(params).forEach(key => {
+      //   paramesForm.append(key, this.queryParams[key]);
+      // })
+      // paramesForm.append('image', info.file);
+      // this.loading = true;
+      // quotationPage(params).then(res => {
+      //   this.loading = false;
+      //   this.quotationList = res.data.records;
+      //   this.total = parseInt(res.data.total);
+      //   this.pictureMergingCells();
+      // });
+
     },
     clearImgHandle(info) {
       this.queryParams.image = info;
@@ -3190,6 +3432,15 @@ export default {
       this.queryParams.productUrl1688 = info;
       this.handleQuery();
     },
+    /**
+     * 发货方式change展开收缩
+     * **/
+    handleOpClose(flg){
+      if(flg && (!this.queryParams.shippingChannel || (Array.isArray(this.queryParams.shippingChannel) && this.queryParams.shippingChannel.length == 0))){
+        this.isAllCountryData = this.shipMethodOptions;
+      }
+    },
+
     // 获取location字典
     getDictData() {
       this.getDicts("location_type").then(res => {
@@ -3262,7 +3513,7 @@ export default {
       }
     },
     // 显示各国平均
-    showProfit(cusId){
+    showProfit(cusId,status){
       systemCustomerCountryProfitList(cusId).then(res => {
         this.averageProfitCountryDialog.show = true;
         this.averageProfitCountryDialog.countryProfitTableData = res.data;
@@ -3280,7 +3531,7 @@ export default {
       }
      let params = {
         ids: this.multipleSelection.map(item => item.id),
-       quotationAddCountries: quoteData
+       quotationAddCountries: quoteData.quotes || []
      }
       quotationAddCountry(params).then(res=>{
         this.$message.success('多国家报价保存成功');

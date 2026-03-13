@@ -322,8 +322,9 @@
                           </div>
                           <div v-else
                                :key="'detail-text-' + itemIndex"
-                               class="detail-text"
-                               :style="itemIndex > 0 ? 'margin-top: 2px;' : ''">
+                               class="detail-text paragraph-box"
+                               :style="itemIndex > 0 ? 'margin-top: 2px;' : ''"
+                          >
                             {{ item }}
                           </div>
                         </template>
@@ -787,6 +788,9 @@
                         :rowspan="getMergedRowspan(row, 'note')"
                         :class="getMergedCellClass(row, 'note', 'col-note')" coluKey="note">
                       {{ row.note || '' }}
+<!--                      <div v-html="paragraphs(row.note || '')">-->
+
+<!--                      </div>-->
                     </td>
                   </tr>
                   </tbody>
@@ -1013,10 +1017,13 @@ export default {
         if(newInfo && newInfo.length > 0 && this.isComponents){
           console.log('通过组件式调用导出');
           let _this = this;
-          this.formData.currency = this.formInfo.currency || 'USD';
-          this.formData.location = this.formInfo.location || 'CN';
-          this.formData.clientId = this.formInfo.cusCode || '';
-          this.formData.preparedFor = this.formInfo.cusNickName || '';
+          let pt = setTimeout(()=>{
+            clearTimeout(pt);
+            _this.formData.currency = _this.formInfo.currency || 'USD';
+            _this.formData.location = _this.formInfo.location || 'CN';
+            _this.formData.clientId = _this.formInfo.cusCode || '';
+            _this.formData.preparedFor = _this.formInfo.cusNickName || '';
+          },800)
           if(this.dataList.length > 0){
               let t = setTimeout(()=>{
                 clearTimeout(t)
@@ -1240,11 +1247,10 @@ export default {
         })
       })
       return groups
-    }
+    },
   },
   created() {
     // 设置默认时间范围
-    this.getBusinesOptions();
     this.formData.timeData = this.getDefaultTimeRange()
   },
   mounted() {
@@ -1254,8 +1260,8 @@ export default {
   },
   methods: {
     // 获取业务开发人员列表
-    getBusinesOptions() {
-      listUser({
+    async getBusinesOptions() {
+     await listUser({
         pageNum: 1,
         pageSize: 300,
         deptId: 204
@@ -1560,7 +1566,8 @@ export default {
       window.open('https://dropshipchinapro.com/', '_blank')
     },
 
-    handleSaleChange(val){
+    async handleSaleChange(val){
+      await this.getBusinesOptions();
       if(this.salespersonOptions.length > 0){
         this.salespersonOptions.forEach((items)=>{
           if(items.userId === val){
@@ -3862,7 +3869,7 @@ export default {
                     background: url("${quopg2}") no-repeat top center !important;
                         background-size: 100% 60% !important;
                       background-position-y: bottom !important;
-                    height: 550px !important;
+                    height: 505px !important;
                     // -webkit-print-color-adjust: exact !important;
                     // color-adjust: exact !important;
                     // print-color-adjust: exact !important;
@@ -4031,7 +4038,7 @@ export default {
                   /* 表格区域样式 */
                   .pdf-content .table-section-outbox {
                     position: relative !important;
-                    top: -85px !important;
+                    top: -105px !important;
                     background: #FFFFFF !important;
                     z-index: 9 !important;
                     border-top-left-radius: 40px !important;
@@ -4205,7 +4212,7 @@ export default {
                   .pdf-content .data-table th.col-price { width: 7% !important; border-right: 1px solid #B7D1E2 !important; }
                   .pdf-content .data-table th.col-size { width: 5% !important; border-right: 1px solid #B7D1E2 !important; }
                   .pdf-content .data-table th.col-quantity { width: 6% !important; border-right: 1px solid #B7D1E2 !important; }
-                  .pdf-content .data-table th.col-shipping-country { width: 4% !important; border-right: 1px solid #B7D1E2 !important; }
+                  .pdf-content .data-table th.col-shipping-country { width: 6% !important; border-right: 1px solid #B7D1E2 !important; }
                   .pdf-content .data-table th.col-shipping-channel { width: 10% !important; border-right: 1px solid #B7D1E2 !important; }
                   .pdf-content .data-table th.col-tax-fee { width: 6% !important; border-right: 1px solid #B7D1E2 !important; }
                   .pdf-content .data-table th.col-packing-fee { width: 7% !important; border-right: 1px solid #B7D1E2 !important; }
@@ -4255,7 +4262,7 @@ export default {
                     border-top: 5px solid #2D986F !important;
                     z-index: 15 !important;
                   }
-                  .pdf-content .data-table th.col-more-details { width: 10% !important; }
+                  .pdf-content .data-table th.col-more-details { width: 11% !important; }
 
                   /* 底部区域背景图 */
                   .pdf-content .otherboxs {
@@ -4428,17 +4435,22 @@ export default {
                     justify-content: center !important;
                     align-items: center !important;
                   }
-
+                  .paragraph-box{
+                    white-space: pre-line;
+                    flex-wrap: wrap !important;
+                  }
                   .pdf-content .data-table td .detail-text img {
                     width: 70% !important;
                   }
 
                   .pdf-content .data-table td .detail-text {
-                    font-size: 6px !important;
+                    font-size: 8px !important;
                     color: #495057 !important;
                     font-weight: 600 !important;
-                    text-align: center !important;
-                    line-height: 1.0 !important;
+                    text-align: left !important;
+                    line-height: 1.5 !important;
+                    word-break: keep-all !important;;
+                    overflow-wrap: normal !important;;
                   }
 
                   .pdf-content .data-table tbody tr:nth-child(odd) td {
@@ -4905,7 +4917,37 @@ export default {
       return hwcStyles + hwcSpecificStyles
     },
 
+    // 按中英文句号分割文本
+    paragraphs(valTxt) {
+      if (!valTxt.trim()) return []
 
+      // 使用正则表达式匹配中文句号(。)或英文句号(.)
+      // 但排除小数点的情况（如 3.14 不被分割）
+      // 策略：匹配句号后跟空格或换行，或字符串结尾的情况
+      const text = valTxt.trim()
+
+      // 分割逻辑：按。或 . 分割，但保留分隔符
+      // 使用正向肯定查找，保留标点
+      const parts = text.split(/([。\.]+)/)
+      const sentences = [];
+
+      for (let i = 0; i < parts.length; i++) {
+        const part = parts[i];
+        if(part && !/[。\.]$/.test(part)){
+          sentences.push(part)
+        }
+      }
+
+      // 过滤空字符串并清理
+      let strArray =  sentences
+        .map(s => s.trim())
+        .filter(s => s.length > 0);
+      let str = ``
+      strArray.forEach((item, index)=>{
+        str += `<div style="width: 100%;${index < strArray.length?'margin-bottom:6px;':''}">${item}</div>`
+      })
+      return str;
+    },
 
 
   }
@@ -5007,7 +5049,7 @@ export default {
     background: url("./pdfimg/quotation-02.svg") no-repeat top center;
     background-size: 100% 60%;
     background-position-y: bottom;
-    height: 550px;
+    height: 505px;
 
     // 联系信息行
     .contact-row {
@@ -5165,7 +5207,7 @@ export default {
   // 表格区域样式
   .table-section-outbox{
     position: relative;
-    top: -85px;
+    top: -105px;
     background: #FFFFFF;
     z-index: 9;
     border-top-left-radius: 40px;
@@ -5351,7 +5393,7 @@ export default {
           border-right: 1px solid #B7D1E2;
         }
         &.col-shipping-country {
-          width: 4%; // 国家列稍大
+          width: 6%; // 国家列稍大
           border-right: 1px solid #B7D1E2;
         }
         &.col-shipping-channel {
@@ -5582,13 +5624,18 @@ export default {
             width: 70%;
           }
         }
-
+        .paragraph-box{
+          white-space: pre-line;
+          flex-wrap: wrap !important;
+        }
         .detail-text {
-          font-size: 6px; // 进一步减小字体
+          font-size: 8px; // 进一步减小字体
           color: #495057;
           font-weight: 600;
-          text-align: center;
-          line-height: 1.0; // 进一步减少行高
+          text-align: left;
+          line-height: 1.5; // 进一步减少行高
+          word-break: keep-all !important;
+          overflow-wrap: normal !important;
         }
       }
 
@@ -5841,7 +5888,7 @@ export default {
     background: url("./pdfimg/quotation-02.svg") no-repeat top center;
     background-size: 100% 60%;
     background-position-y: bottom;
-    height: 550px;
+    height: 505px;
 
     .contact-row {
       .contact-info-top {
@@ -6005,7 +6052,7 @@ export default {
   }
   .table-section-outbox{
     position: relative;
-    top: -85px;
+    top: -105px;
     background: #FFFFFF;
     z-index: 9;
     border-top-left-radius: 40px;
@@ -6393,13 +6440,18 @@ export default {
             width: 70%;
           }
         }
-
+        .paragraph-box{
+          white-space: pre-line;
+          flex-wrap: wrap !important;
+        }
         .detail-text {
-          font-size: 6px;
+          font-size: 8px;
           color: #495057;
           font-weight: 600;
-          text-align: center;
-          line-height: 1.0;
+          text-align: left;
+          line-height: 1.5;
+          word-break: keep-all !important;
+          overflow-wrap: normal !important;
         }
       }
 

@@ -19,7 +19,8 @@ export function quotationPage(data) {
   return request({
     url: "/admin/quotation/page",
     method: "post",
-    data
+    data,
+    timeout: 5 * 60 * 1000
   });
 }
 //查询采购备注
@@ -293,3 +294,46 @@ export function quotationAddCountry(data) {
   })
 }
 
+/**
+ * 翻译1688图片地址
+ * @url: 图片地址
+ * @originalLanguage 原始语言
+ * @targetLanguage 目标语言
+ * **/
+
+export function imageTranslate(params) {
+  return request({
+    url: "/admin/quotation/image/translate",
+    method: "get",
+    params
+  });
+}
+
+// 失效报价
+export function batchExpired(data) {
+  return request({
+    url: "/admin/quotation/batchExpired",
+    method: "post",
+    data
+  });
+}
+// 一键取消改价
+export function cancalChangeApi(data) {
+  return request({
+    url: "/admin/quotation/cancalChange",
+    method: "post",
+    data
+  })
+}
+
+
+// 导出聚水潭SKU
+export function exportJstSkuAPi(data) {
+  return request({
+    url: "/admin/quotation/export/sku",
+    method: "post",
+    data,
+    timeout: 600000,
+    responseType: "blob",
+  });
+}
