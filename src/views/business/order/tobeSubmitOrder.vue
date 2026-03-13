@@ -30,14 +30,14 @@
           </el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="Order ID" prop="hhh" label-width="70px">
+      <el-form-item label="Order ID" prop="orderIds" label-width="70px">
         <el-input
-          v-model="queryParams.hhh"
+          v-model="queryParams.orderIds"
           placeholder="回车批量搜索Order ID"
           clearable
           size="small"
           style="width: 210px"
-          @keyup.enter.native="mulHandleQuery(queryParams.hhh)"
+          @keyup.enter.native="mulHandleQuery(queryParams.orderIds)"
         ></el-input>
       </el-form-item>
       <el-form-item>
@@ -185,7 +185,7 @@
 </template>
 
 <script>
-import { listOrder,autoMergeInfoApi,updateAutoMergeInfoApi,subJSTOrderApi } from "@/api/business/order";
+import { listOrder,autoMergeInfoApi,updateAutoMergeInfoApi,subJSTOrderApi,invalidateOrderApi } from "@/api/business/order";
 import { listMerchant } from '@/api/business/merchant';
 import { listMerchantApi, listStoreApi } from "@/api/pub/pubApi";
 import Editor from '@/components/Editor';
@@ -234,7 +234,7 @@ export default {
         merchantId: this.$store.getters.merchantId || '',
         merchantName: this.$store.getters.merchantName || '',
         source:'0',
-        hhh: '', // order ID 
+        orderIds: '', // order ID 
       },
       cloneQueryParams: {},
       // 表单参数
@@ -476,7 +476,7 @@ export default {
     },
     // 批量弹窗保存
     saveMulSearch(data) {
-      this.queryParams.hhh = data.replace(/[，\n]/g, ",");
+      this.queryParams.orderIds = data.replace(/[，\n]/g, ",");
       this.handleQuery();
       this.mulSearchDialogData.show = false;
     },
@@ -495,12 +495,12 @@ export default {
           ids:this.multipleSelection,
         };
         console.log(params,'作废的参数');
-        // this.cancelLoading = true;
-        // hhhApi(params).then(res=>{
-        //   this.$message.success('作废成功');
-        // }).finally(()=>{
-        //   this.cancelLoading = false;
-        // });
+        this.cancelLoading = true;
+        invalidateOrderApi(params).then(res=>{
+          this.$message.success('作废成功');
+        }).finally(()=>{
+          this.cancelLoading = false;
+        });
       });
       }
     },
