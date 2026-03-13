@@ -4097,31 +4097,19 @@ export default {
       // {"batchIdx": 0, "code": "shippingFee"}
       const substrObj = JSON.parse(column.column.label);
       if(this.formData.bjyf.length === 0)return;
-      this.$confirm('是否一键同步当前列的所有 "运费不一致" 行?', '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning'
-      }).then(() => {
-        for(let i = 0; i < this.formData.bjyf.length; i++){
-          let row = this.formData.bjyf[i];
-          if(row.batches[substrObj.batchIdx].hasDiff){
-            const chilrRow = row.batches[substrObj.batchIdx];
-            const diffArrTable = chilrRow.diffObj || [];
-            console.log(`同步当前列的所有运费不一致行`, diffArrTable);
-            diffArrTable.forEach(item=>{
-              this.handleSetShipfeeYb(item,chilrRow)
-            })
-            this.$set(row.batches[substrObj.batchIdx], 'hasDiff', false);
+      for(let i = 0; i < this.formData.bjyf.length; i++){
+        let row = this.formData.bjyf[i];
+        if(row.batches[substrObj.batchIdx].hasDiff){
+          const chilrRow = row.batches[substrObj.batchIdx];
+          const diffArrTable = chilrRow.diffObj || [];
+          console.log(`同步当前列的所有运费不一致行`, diffArrTable);
+          diffArrTable.forEach(item=>{
+            this.handleSetShipfeeYb(item,chilrRow)
+          })
+          this.$set(row.batches[substrObj.batchIdx], 'hasDiff', false);
 
-          }
         }
-      }).catch(() => {
-        this.$message({
-          type: 'info',
-          message: '已取消操作'
-        });
-      });
-
+      }
 
     }
 
