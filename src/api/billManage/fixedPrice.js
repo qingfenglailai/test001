@@ -223,11 +223,10 @@ export function syncToQuotationApi(data) {
 }
 
 // 批量删除一口价（仅删除已失效且未生成账单的）
-// export function hhhApi(data) {
-//   return request({
-//     url: "/system/fixedPrice/hhhApi",
-//     method: "post",
-//     data,
-//     timeout: 600000
-//   });
-// }
+export function batchDeleteApi(data) {
+  return request({
+    url: "/system/fixedPrice/delete",
+    method: "post",
+    data,
+  });
+}

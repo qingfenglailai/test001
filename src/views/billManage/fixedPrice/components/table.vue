@@ -557,7 +557,7 @@ import {
   batchConfirmCheckApi,
   confirmOrderCheckApi,
   syncToQuotationApi,
-  hhhApi,
+  batchDeleteApi,
 } from "@/api/billManage/fixedPrice";
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
@@ -2591,8 +2591,7 @@ export default {
           .then(() => {
             this.batchDeleteLoading = true;
             const deleteParams = ids.length === 0 ? params : { ids };
-            return
-            hhhApi(deleteParams)
+            batchDeleteApi(deleteParams)
               .then(resp => {
                 this.$message.success("删除成功！");
                 this.search();
