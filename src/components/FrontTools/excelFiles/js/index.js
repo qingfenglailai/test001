@@ -16,23 +16,23 @@ export function currencySymbolObj(){
       "USD": "$",      // 美元 - United States Dollar
       "EUR": "€",      // 欧元 - Euro
       "GBP": "£",      // 英镑 - British Pound
-      "JPY": "¥",      // 日元 - Japanese Yen
+      "JPY": "JP¥",      // 日元 - Japanese Yen
       "CNY": "¥",      // 人民币 - Chinese Yuan
-      "HKD": "$",      // 港币 - Hong Kong Dollar
+      "HKD": "HK$",      // 港币 - Hong Kong Dollar
 
       // 其他美元符号货币
-      "CAD": "$",      // 加元 - Canadian Dollar
-      "AUD": "$",      // 澳元 - Australian Dollar
-      "NZD": "$",      // 新西兰元 - New Zealand Dollar
-      "SGD": "$",      // 新加坡元 - Singapore Dollar
-      "MXN": "$",      // 墨西哥比索 - Mexican Peso
+      "CAD": "C$",      // 加元 - Canadian Dollar
+      "AUD": "A$",      // 澳元 - Australian Dollar
+      "NZD": "NZ$",      // 新西兰元 - New Zealand Dollar
+      "SGD": "S$",      // 新加坡元 - Singapore Dollar
+      "MXN": "Mex$",      // 墨西哥比索 - Mexican Peso
 
       // 北欧货币
       "CHF": "CHF",    // 瑞士法郎 - Swiss Franc
-      "SEK": "kr",     // 瑞典克朗 - Swedish Krona
-      "DKK": "kr",     // 丹麦克朗 - Danish Krone
-      "NOK": "kr",     // 挪威克朗 - Norwegian Krone
-      "ISK": "kr",     // 冰岛克朗 - Icelandic Krona
+      "SEK": "SKr",     // 瑞典克朗 - Swedish Krona
+      "DKK": "Dkr",     // 丹麦克朗 - Danish Krone
+      "NOK": "Nkr",     // 挪威克朗 - Norwegian Krone
+      "ISK": "Ikr",     // 冰岛克朗 - Icelandic Krona
 
       // 新兴市场货币
       "BRL": "R$",     // 巴西雷亚尔 - Brazilian Real
@@ -63,7 +63,7 @@ export function currencySymbolObj(){
       "RON": "lei",    // 罗马尼亚列伊 - Romanian Leu
 
       // 大洋洲/其他
-      "FJD": "$",      // 斐济元 - Fijian Dollar
+      "FJD": "F$",      // 斐济元 - Fijian Dollar
       "PGK": "K",      // 巴布亚新几内亚基那 - Papua New Guinean Kina
 
       // 加密货币
@@ -77,9 +77,9 @@ export function currencySymbolOption(){
     {label: '美元 (USD - $)', value: 'USD'},
     {label: '欧元 (EUR - €)', value: 'EUR'},
     {label: '英镑 (GBP - £)', value: 'GBP'},
-    {label: '日元 (JPY - ¥)', value: 'JPY'},
+    {label: '日元 (JPY - JP¥)', value: 'JPY'},
     {label: '人民币 (CNY - ¥)', value: 'CNY'},
-    {label: '澳大利亚元 (AUD - $)', value: 'AUD'},
-    {label: '加拿大元 (CAD - $)', value: 'CAD'},
+    {label: '澳大利亚元 (AUD - A$)', value: 'AUD'},
+    {label: '加拿大元 (CAD - C$)', value: 'CAD'},
   ]
 }
