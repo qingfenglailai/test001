@@ -274,6 +274,7 @@
           type="primary"
           plain
           size="mini"
+          v-show="queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:add']"
           @click="handleTableOperate('add', '')"
           >新增报价单</el-button
@@ -283,6 +284,7 @@
           plain
           size="mini"
           @click="handleButtonByType('1')"
+          v-show="queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:import']"
           >导入更新报价</el-button
         >
@@ -305,11 +307,26 @@
 <!--          @click="handleButtonByType('8')"-->
 <!--          >导出客户报价</el-button-->
 <!--        >-->
+
+        <!-- <el-button
+            type="primary"
+            plain
+            size="mini"
+            :loading="exportJSTLoading"
+            :disabled="exportJSTLoading"
+            v-show="queryParams.status!== '9'"
+            v-hasPermi="['quotation:manage:outJST']"
+            @click="handleButtonByType('14')"
+          >导出为聚水潭SKU</el-button
+          > （先注释）-->
+
+
         <el-button
           type="primary"
           plain
           size="mini"
           :loading="bgLoading2"
+          v-show="queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:outpeo']"
           @click="handleButtonByType('3')"
         >导出客户报价</el-button
@@ -318,6 +335,7 @@
           type="primary"
           plain
           size="mini"
+          v-show="queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:delete']"
           @click="handleButtonByType('4')"
           >删除报价</el-button
@@ -326,6 +344,16 @@
           type="primary"
           plain
           size="mini"
+          v-show="queryParams.status!== '9'"
+          v-hasPermi="['quotation:manage:invalid']"
+          @click="handleButtonByType('13')"
+          >失效报价</el-button
+        >
+        <el-button
+          type="primary"
+          plain
+          size="mini"
+          v-show="queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:tobs']"
           @click="handleButtonByType('5')"
           >提交BS确认</el-button
@@ -334,6 +362,7 @@
           type="primary"
           plain
           size="mini"
+          v-show="queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:batmod']"
           @click="handleButtonByType('6')"
           >批量修改</el-button
@@ -342,7 +371,7 @@
           type="primary"
           plain
           size="mini"
-          v-show="queryParams.status == '2'"
+          v-show="queryParams.status == '2' && queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:syncPrice']"
           @click="handleButtonByType('9')"
           >同步一口价</el-button
@@ -351,8 +380,18 @@
           type="primary"
           plain
           size="mini"
+          v-if="queryParams.status === '1' || queryParams.status === '2'"
+          v-hasPermi="['quotation:manage:backPrice']"
+          @click="handleButtonByType('11')"
+          >一键取消改价</el-button
+        >
+        <el-button
+          type="primary"
+          plain
+          size="mini"
           :loading="noticeBillLoading"
           :disabled="noticeBillLoading"
+          v-show="queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:noticeBill']"
           @click="handleButtonByType('10')"
           >通知财务出账</el-button
@@ -363,6 +402,7 @@
           size="mini"
           :loading="noticeBillLoading"
           :disabled="noticeBillLoading"
+          v-show="queryParams.status!== '9'"
           v-hasPermi="['quotation:manage:addAQuote']"
           @click="handleButtonByType('12')"
         >添加多国家报价</el-button
@@ -470,6 +510,7 @@
             <template slot-scope="scope">
               <editableCell
                 :inputValue="scope.row.styleCode"
+                :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'styleCode')"
               ></editableCell>
             </template>
@@ -479,7 +520,7 @@
           >
             <template slot-scope="scope">
               <p class="pd0-mg0">{{ scope.row.cusCode }}</p>
-              <el-button type="text" size="mini" @click="showProfit(scope.row.cusId)">各国平均</el-button>
+              <el-button v-show="scope.row.status !== 4" type="text" size="mini" @click="showProfit(scope.row.cusId,scope.row.status)">各国平均</el-button>
             </template>
           </el-table-column>
           <el-table-column
@@ -558,6 +599,7 @@
             <template slot-scope="scope">
               <editableCell
                 :inputValue="scope.row.productFee"
+                :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'productFee')"
               ></editableCell>
               <!-- <p>
@@ -590,7 +632,7 @@
           >
             <template slot-scope="scope">
               <span>{{ scope.row.shippingChannel }}</span>
-              <span>( {{ scope.row.shippingTimeliness }} )</span>
+              <span>( {{ scope.row.shippingTimeliness }} workdays)</span>
             </template>
           </el-table-column>
           <el-table-column
@@ -605,6 +647,7 @@
               <editableCell
                 :size="'mini'"
                 :inputValue="scope.row.shippingFee"
+                :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'shippingFee')"
               ></editableCell>
               <p style="line-height: 0.9;font-size: 12px;color: #999;">
@@ -616,6 +659,7 @@
               <editableCell
                 :size="'mini'"
                 :inputValue="scope.row.shippingFeeProfitRate"
+                :readonly="scope.row.status == 9"
                 @hdBlur="
                   handleTbRowsBlur($event, scope.row, 'shippingFeeProfitRate')
                 "
@@ -700,6 +744,7 @@
             <template slot-scope="scope">
               <editableCell
                 :inputValue="scope.row.productNameCn"
+                :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'productNameCn')"
               ></editableCell>
             </template>
@@ -714,6 +759,7 @@
             ><template slot-scope="scope">
               <editableCell
                 :inputValue="scope.row.productNameEn"
+                :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'productNameEn')"
               ></editableCell>
             </template>
@@ -763,6 +809,7 @@
             <template slot-scope="scope">
               <editableCell
                 :inputValue="scope.row.customizeFee"
+                :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'customizeFee')"
               ></editableCell>
             </template>
@@ -778,6 +825,7 @@
             <template slot-scope="scope">
               <editableCell
                 :inputValue="scope.row.operateCost"
+                :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'operateCost')"
               ></editableCell>
             </template>
@@ -792,6 +840,7 @@
             <template slot-scope="scope">
               <editableCell
                 :inputValue="scope.row.stepCost"
+                :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'stepCost')"
               ></editableCell>
             </template>
@@ -826,6 +875,7 @@
             <template slot-scope="scope">
               <editableCell
                 :inputValue="scope.row.tax"
+                :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'tax')"
               ></editableCell>
               <!-- <p>
@@ -944,6 +994,7 @@
               <el-button
                 size="mini"
                 type="text"
+                v-show="scope.row.status !== 9"
                 v-hasPermi="['quotation:manage:edit']"
                 @click="handleTableOperate('edit', scope.row)"
                 >编辑</el-button
@@ -951,6 +1002,7 @@
               <el-button
                 size="mini"
                 type="text"
+                v-show="scope.row.status !== 9"
                 v-hasPermi="['quotation:manage:copy']"
                 @click="handleTableOperate('copy', scope.row)"
                 >复制</el-button
@@ -1113,7 +1165,10 @@ import {
   outputForCusFile,
   syncToFixedPriceCheckApi,
   syncToFixedPriceApi,
-  quotationAddCountry
+  quotationAddCountry,
+  batchExpired,
+  cancalChangeApi,
+  exportJstSkuAPi,
 } from "@/api/productLib/quotation"; // 报价接口
 import { notcieOutBillApi } from "@/api/billManage/fixedPrice";
 
@@ -1289,6 +1344,7 @@ export default {
       },
       bgLoading1: false, // 导出报价loading
       bgLoading2: false, // 导出客户报价loading
+      exportJSTLoading: false, // 导出聚水潭SKU
       pdfWidth: [
         "8%",
         "12%",
@@ -1983,11 +2039,6 @@ export default {
             this.$message.warning("请先选择报价单或填写检索条件");
             return;
           }
-
-          // if (isEmtMultiple3) {
-          //   this.$message.warning("请先选择报价单");
-          //   return;
-          // }
           this.$confirm("确定要导出客户报价单吗?", "提示", {
             confirmButtonText: "确定",
             cancelButtonText: "取消",
@@ -1995,6 +2046,15 @@ export default {
           })
             .then(() => {
               this.bgLoading2 = true;
+
+              // 构建聚水潭导出参数（与客户报价参数一致）（先注释）
+              // const jstParams = JSON.parse(JSON.stringify(params3));
+              // for (const key in jstParams) {
+              //   if (jstParams[key] == "" || (Array.isArray(jstParams[key]) && jstParams[key].length === 0)) {
+              //     delete jstParams[key];
+              //   }
+              // }
+
               outputForCusFile(params3).then(res => {
                 this.bgLoading2 = false;
                 const reuslt = res.data;
@@ -2054,9 +2114,25 @@ export default {
                 });
 
                 // this.exportToPDF(res.data);
+              }).catch(err=>{
+                this.bgLoading2 = false;
               });
+
+              // 2. 聚水潭SKU（额外导出）（先注释）
+              // exportJstSkuAPi(jstParams).then(res => {
+              //   const d = new Date();
+              //   const mmdd = String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+              //   this.exportFile(res, `聚水潭SKU${mmdd}.xlsx`, "application/vnd.ms-excel");
+              // }).catch(() => {
+              //   console.log("聚水潭SKU导出失败");
+              // }).finally(() => {
+              //   // this.bgLoading2 = false;
+              // });
+
+
             })
             .catch(() => {
+              this.bgLoading2 = false;
               this.$message({
                 type: "info",
                 message: "已取消操作"
@@ -2242,8 +2318,110 @@ export default {
             // this.$message('用户取消了操作');
             });
           break;
+        case "11": // 一键取消改价
+        const cancelPriceParamsObj = { ...this.queryParams };
+          for (const key in cancelPriceParamsObj) {
+            if (cancelPriceParamsObj[key] == "") {
+              delete cancelPriceParamsObj[key];
+            }
+          }
+          const cancelPriceExcludeFields = ["current", "size", "queryType", "status" ,"noteType"];
+          const cancelPriceResult = this.checkRequiredFields(
+            cancelPriceParamsObj,
+            cancelPriceExcludeFields
+          );
+          if (this.multipleSelection.length == 0 && !cancelPriceResult) {
+            this.$message.warning("请选择条件或者勾选数据后再取消改价");
+            return;
+          } else {
+            const cancelPriceIds = [...new Set(this.multipleSelection.map(e => e.id))];
+            const cancelPriceParams =
+            this.multipleSelection.length === 0 ? cancelPriceParamsObj : { ids: cancelPriceIds };
+            const that = this;
+            that.$confirm("是否确认取消改价?<br/>取消后将恢复为最近一次的报价单金额", '提示',{
+                confirmButtonText: "确定",
+                cancelButtonText: "取消",
+                type: "warning",
+                dangerouslyUseHTMLString: true,
+              })
+              .then(function () {
+                cancalChangeApi(cancelPriceParams).then(res=>{
+                  that.$message.success('取消改价成功');
+                  that.getList();
+                });
+              }).catch(() => {});
+          };
+          break;
         case '12': //添加多国家报价
           this.addAQuoteModal.show = true;
+          break;
+
+        case '13': // 失效报价
+          let isEmtMultipleIsvalid = true;
+          if (this.multipleSelection.length > 0) {
+            isEmtMultipleIsvalid = false;
+          }
+          if (isEmtMultipleIsvalid) {
+            this.$message.warning("请先选择报价单");
+            return;
+          }
+          this.$confirm("确定要失效此报价单吗?", "提示", {
+            confirmButtonText: "确定",
+            cancelButtonText: "取消",
+            type: "warning"
+          })
+            .then(() => {
+              let ids = this.multipleSelection.map(e => e.id);
+              batchExpired(ids).then(res => {
+                this.$message.success("失效成功");
+                this.handleQuery();
+              });
+            })
+            .catch(() => {
+              this.$message({
+                type: "info",
+                message: "已取消失效"
+              });
+            });
+          break;
+        case '14':// 导出为聚水潭SKU
+          const jstExportParamsObj = { ...this.queryParams };
+          for (const key in jstExportParamsObj) {
+            if (jstExportParamsObj[key] == "" || (Array.isArray(jstExportParamsObj[key]) && jstExportParamsObj[key].length === 0)) {
+              delete jstExportParamsObj[key];
+            }
+          }
+          const jstExportExcludeFields = ["current", "size", "queryType", "status", "noteType"];
+          const jstExportResult = this.checkRequiredFields(jstExportParamsObj, jstExportExcludeFields);
+          if (this.multipleSelection.length == 0 && !jstExportResult) {
+            this.$message.warning("请选择条件或者勾选数据后再导出");
+            return;
+          }
+          const jstIds = [...new Set(this.multipleSelection.map(e => e.id))];
+          const jstExportParams = this.multipleSelection.length === 0 ? jstExportParamsObj : { ids: jstIds };
+          const that = this;
+          if (that.exportJSTLoading) return;
+          that.exportJSTLoading = true;
+          that.$confirm("是否确认导出所选报价单为聚水潭SKU?", {
+            confirmButtonText: "确定",
+            cancelButtonText: "取消",
+            type: "warning"
+          })
+            .then(function () {
+              exportJstSkuAPi(jstExportParams).then(res => {
+                const d = new Date();
+                const mmdd = String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+                that.exportFile(res, `聚水潭SKU${mmdd}.xlsx`, "application/vnd.ms-excel");
+                that.$message.success("导出成功");
+              }).catch(() => {
+                that.$message.error("导出失败");
+              }).finally(() => {
+                that.exportJSTLoading = false;
+              });
+            })
+            .catch(() => {
+              that.exportJSTLoading = false;
+            });
           break;
         default:
           return;
@@ -3335,7 +3513,7 @@ export default {
       }
     },
     // 显示各国平均
-    showProfit(cusId){
+    showProfit(cusId,status){
       systemCustomerCountryProfitList(cusId).then(res => {
         this.averageProfitCountryDialog.show = true;
         this.averageProfitCountryDialog.countryProfitTableData = res.data;

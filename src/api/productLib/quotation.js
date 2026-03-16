@@ -309,3 +309,31 @@ export function imageTranslate(params) {
   });
 }
 
+// 失效报价
+export function batchExpired(data) {
+  return request({
+    url: "/admin/quotation/batchExpired",
+    method: "post",
+    data
+  });
+}
+// 一键取消改价
+export function cancalChangeApi(data) {
+  return request({
+    url: "/admin/quotation/cancalChange",
+    method: "post",
+    data
+  })
+}
+
+
+// 导出聚水潭SKU
+export function exportJstSkuAPi(data) {
+  return request({
+    url: "/admin/quotation/export/sku",
+    method: "post",
+    data,
+    timeout: 600000,
+    responseType: "blob",
+  });
+}

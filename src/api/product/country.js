@@ -30,7 +30,8 @@ const countryPartition = {
   AU: ['AU1', 'AU2', 'AU3', 'AU4'],
   CA: ['CA1', 'CA2', 'CA3'],
   US: ['US1', 'US2', 'US3', 'US4', 'US5', 'US6', 'US7', 'US8', 'US9'],
-  AR: ['AR1', 'AR2', 'AR3', 'AR4']
+  AR: ['AR1', 'AR2', 'AR3', 'AR4'],
+  NZ: ['NZ1', 'NZ2', 'NZ3', 'NZ4'],
 }
 export function getCountryPartition() {
   return countryPartition

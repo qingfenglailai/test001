@@ -121,5 +121,26 @@ export function listAllDefaultChannel() {
   })
 }
 
+/**
+ * 设置时效 用这个接口
+ * **/
+export function updateTimeliness(data) {
+  return request({
+    url: '/admin/shippingMethod/updateTimeliness',
+    method: 'post',
+    data: data
+  })
+}
 
+/**
+ * 获取渠道时效
+ *@smCode: 渠道代码
+ * **/
+export function getShippingTimeliness(params) {
+  return request({
+    url: '/admin/shippingMethod/getShippingTimeliness',
+    method: 'get',
+    params
+  })
+}
 

@@ -9,8 +9,8 @@
     <div class="selected-customers">
       <!-- 已选择的客户标签 -->
       <el-tag
-        v-for="customer in currentSelectedCustomers"
-        :key="customer.id"
+        v-for="(customer, index) in currentSelectedCustomers"
+        :key="index"
         closable
         @close="removeCustomer(customer)"
         class="customer-tag"
@@ -25,8 +25,7 @@
         v-model="selectedCustomerIds"
         multiple
         filterable
-        :filter-method="remoteSearch"
-        reserve-keyword
+
         placeholder="请选择客户"
         class="customer-select"
         @change="handleSelectionChange"
@@ -73,7 +72,8 @@ export default {
       customerOptions: [],
       selectedCustomerIds: [],
       // 客户数据
-      allCustomers: []
+      allCustomers: [],
+      allCustomersBase: [],
     }
   },
   computed: {
@@ -107,12 +107,24 @@ export default {
     }
   },
   methods: {
+// 根据 id 去重合并
+    mergeUnique (arr1, arr2, key = 'id'){
+      const map = new Map();
+
+      // 合并数组
+      [...arr1, ...arr2].forEach(item => {
+        map.set(item[key], item); // 重复的会被覆盖，保留最后的
+      });
+
+      return [...map.values()];
+    },
     // 初始化数据
     initializeData(isDetail) {
       listMerchantApi().then(res => {
         this.allCustomers = res.data;
         this.customerOptions = res.data;
-        this.selectedCustomerIds = this.selectedCustomers;
+        this.allCustomersBase = res.data;
+        // this.selectedCustomerIds = this.selectedCustomers;
       });
     },
 
@@ -121,15 +133,19 @@ export default {
       if (query !== '') {
 
         let arrsobj = [];
-        arrsobj = this.allCustomers.filter(customer => {
-          return customer.cusCode.toLowerCase().includes(query.toLowerCase())
+        let arrsobj2 = [];
+        this.allCustomers.forEach(customer => {
+          if(customer.cusCode.toLowerCase().includes(query.toLowerCase())){
+            arrsobj.push(customer);
+          }
+        })
+        this.selectedCustomerIds.forEach(item=>{
+          const obj = this.allCustomersBase.find(customer => customer.id === item);
+          arrsobj2.push(obj);
         })
 
-        this.selectedCustomerIds.forEach(item=>{
-          const obj = this.allCustomers.find(customer => customer.id === item);
-          arrsobj.push(obj);
-        })
-        this.customerOptions = arrsobj;
+        const arrsobj3 = this.mergeUnique(arrsobj, arrsobj2);
+        this.customerOptions = arrsobj3 || [];
 
       } else {
         this.customerOptions = this.allCustomers;

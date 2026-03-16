@@ -1,9 +1,9 @@
 <template>
   <div class="app-container">
-    <Search ref="searchbox" @search="search" @toggleSenior="handleToggleSenior" :customerList="customerList" />
+    <Search ref="searchboxBycus" @search="search" @toggleSenior="handleToggleSenior" :customerList="customerList" />
     <Table ref="table" :customerList="customerList"
     :warehouseList="warehouseList"
-    :queryForm="queryForm"
+    :queryForm="queryForm2"
     ></Table>
   </div>
 </template>
@@ -24,7 +24,7 @@ export default {
     return {
       customerList: [],
       warehouseList:[],
-      queryForm: null
+      queryForm2: null
     };
   },
   created() {
@@ -33,25 +33,7 @@ export default {
   },
 
   watch:{
-    "$route.query":{
-      handler(newVal,oldVal){
-        this.$nextTick(()=>{
-          const paramArrayList = Object.getOwnPropertyNames(newVal).filter(e=>{
-            return e !== '__ob__';
-          })
-          if(newVal && paramArrayList.length > 0){
-            this.$refs.searchbox.searchParams.cusIds = [newVal.cusId];
-            this.$refs.table.paginationData.page = 1;
-            const urlParams = this.$refs.searchbox.searchParams;
-            urlParams.costStatus = newVal.costStatus;
-            this.queryForm = urlParams;
-          }
-        })
 
-      },
-      deep:true,
-      immediate:true
-    }
   },
   methods: {
     getCustomerList() {
@@ -75,6 +57,16 @@ export default {
       this.$refs.table.updateTableHeight(searchHeight);
     }
   },
+  },
+  activated() {
+     const paramsByURL = this.$route.query;
+     if (paramsByURL && paramsByURL.cusId) {
+       console.log(paramsByURL, 'paramsByURL', this.$refs.searchboxBycus)
+       this.$refs.searchboxBycus &&  (this.$refs.searchboxBycus.setParamsByURL(paramsByURL));
+       this.$refs.table.paginationData.page = 1;
+       paramsByURL.cusIds = [paramsByURL.cusId];
+       this.queryForm2 = paramsByURL;
+     }
   }
 };
 </script>

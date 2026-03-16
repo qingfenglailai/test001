@@ -6,6 +6,9 @@
 
     <div class="right-menu">
       <template v-if="device!=='mobile'">
+        <div class="searchsvg-box" v-hasPermi="['system:download:button']"  title="下载中心" @click="openDownloadHub">
+          <svg-icon class="searchsvg" icon-class="download" />
+        </div>
         <search id="header-search" class="right-menu-item" />
 
         <screenfull id="screenfull" class="right-menu-item hover-effect" />
@@ -13,7 +16,6 @@
         <!-- <el-tooltip content="布局大小" effect="dark" placement="bottom">
           <size-select id="size-select" class="right-menu-item hover-effect" />
         </el-tooltip> -->
-
       </template>
 
       <el-dropdown class="avatar-container right-menu-item hover-effect" trigger="click">
@@ -34,6 +36,9 @@
         </el-dropdown-menu>
       </el-dropdown>
     </div>
+
+<!--下载中心-->
+    <DownloadHub ref="downloadHubRef"></DownloadHub>
   </div>
 </template>
 
@@ -44,14 +49,15 @@ import Hamburger from '@/components/Hamburger'
 import Screenfull from '@/components/Screenfull'
 import SizeSelect from '@/components/SizeSelect'
 import Search from '@/components/HeaderSearch'
-
+import DownloadHub from '@/views/DownloadHub/index.vue'
 export default {
   components: {
     Breadcrumb,
     Hamburger,
     Screenfull,
     SizeSelect,
-    Search
+    Search,
+    DownloadHub
   },
   computed: {
     ...mapGetters([
@@ -72,6 +78,9 @@ export default {
     }
   },
   methods: {
+    openDownloadHub() {
+      this.$refs.downloadHubRef.open();
+    },
     toggleSideBar() {
       this.$store.dispatch('app/toggleSideBar')
     },
@@ -174,6 +183,24 @@ export default {
         }
       }
     }
+  }
+  .searchsvg-box{
+    height: 100%;
+    padding: 0 8px;
+    font-size: 18px;
+    color: #5a5e66;
+    vertical-align: text-bottom;
+    display: inline-block;
+  }
+  .searchsvg{
+    cursor: pointer;
+    font-size: 20px;
+    font-weight: bold;
+    vertical-align: middle;
+    width: 1em;
+    height: 1em;
+    fill: currentColor;
+    overflow: hidden;
   }
 }
 </style>

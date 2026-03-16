@@ -16,7 +16,6 @@
           collapse-tags
           clearable
           reserve-keyword
-          @change="search"
         >
           <el-option
             :value="item.id"
@@ -46,7 +45,6 @@
           collapse-tags
           multiple
           filterable
-          @change="search"
           @keyup.enter.native="handleKeyEnter"
         >
           <el-option
@@ -73,7 +71,6 @@
           size="small"
           :filter-method="handleFilterByshippingMethods"
           reserve-keyword
-          @change="search"
         >
           <!--            -->
           <div class="width100 contryallbox">
@@ -97,7 +94,10 @@
           placeholder="请选择"
           clearable
           size="small"
-          @change="search"
+          filterable
+          multiple
+          collapse-tags
+          reserve-keyword
         >
           <el-option
             v-for="item in shippingChangeOptions"
@@ -126,7 +126,7 @@
           size="small"
           collapse-tags
           placeholder="请选择模板"
-          @change="search"
+
         >
           <el-option
             v-for="item in importTplList"
@@ -142,7 +142,7 @@
           size="small"
           v-model="searchParams.tplExpired"
           clearable
-          @change="search"
+
         >
           <el-option
             v-for="item in dtTypeOptions"
@@ -157,7 +157,7 @@
           size="small"
           v-model="searchParams.skuTypeCount"
           clearable
-          @change="search"
+
         >
           <el-option
             v-for="item in productTypes"
@@ -191,7 +191,11 @@
           size="small"
           placeholder="请选择"
           clearable
-          @change="search"
+          filterable
+          multiple
+          collapse-tags
+          reserve-keyword
+
         >
           <el-option
             v-for="item in sourceSel"
@@ -209,7 +213,7 @@
           placeholder="请选择"
           clearable
           size="small"
-          @change="search"
+
         >
           <el-option
             v-for="item in locationTypeOptions"
@@ -608,7 +612,7 @@ export default {
       this.getDicts("shipping_change_type").then(res => {
         this.shippingChangeOptions = res.data;
       });
-      
+
     },
     //国家搜索enter过滤
     // handleEnterSelect() {
