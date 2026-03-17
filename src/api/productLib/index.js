@@ -309,3 +309,35 @@ export function productUnbind(data) {
     data,
   });
 }
+
+// 导出安全库存
+export function exportSafetyStockApi(params) {
+  return request({
+    url: "/admin/product/local/product/export/inventory",
+    method: "get",
+    params,  
+    responseType: "blob", 
+    timeout: 1800000
+  });
+}
+
+// 导入安全库存
+export function importSafetyStockApi(data) {
+  return request({
+    url: "/admin/product/local/product/input/safetyStock",
+    method: "post",
+    data,
+    // headers: {
+    //   'Content-Type': 'multipart/form-data'
+    // }
+  });
+}
+
+// 安全库存模板
+export function downloadSafetyStockTemplate() {
+  return request({
+    url: "/admin/product/local/product/export/exportTemplate",
+    method: "post",
+    responseType: "blob"
+  });
+}

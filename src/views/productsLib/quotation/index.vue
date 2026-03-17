@@ -307,6 +307,20 @@
 <!--          @click="handleButtonByType('8')"-->
 <!--          >导出客户报价</el-button-->
 <!--        >-->
+
+        <el-button
+            type="primary"
+            plain
+            size="mini"
+            :loading="exportJSTLoading"
+            :disabled="exportJSTLoading"
+            v-show="queryParams.status!== '9'"
+            v-hasPermi="['quotation:manage:outJST']"
+            @click="handleButtonByType('14')"
+          >导出为聚水潭SKU</el-button
+          > 
+
+
         <el-button
           type="primary"
           plain
@@ -1154,6 +1168,7 @@ import {
   quotationAddCountry,
   batchExpired,
   cancalChangeApi,
+  exportJstSkuAPi,
 } from "@/api/productLib/quotation"; // 报价接口
 import { notcieOutBillApi } from "@/api/billManage/fixedPrice";
 
@@ -1329,6 +1344,7 @@ export default {
       },
       bgLoading1: false, // 导出报价loading
       bgLoading2: false, // 导出客户报价loading
+      exportJSTLoading: false, // 导出聚水潭SKU
       pdfWidth: [
         "8%",
         "12%",
@@ -2023,11 +2039,6 @@ export default {
             this.$message.warning("请先选择报价单或填写检索条件");
             return;
           }
-
-          // if (isEmtMultiple3) {
-          //   this.$message.warning("请先选择报价单");
-          //   return;
-          // }
           this.$confirm("确定要导出客户报价单吗?", "提示", {
             confirmButtonText: "确定",
             cancelButtonText: "取消",
@@ -2035,6 +2046,15 @@ export default {
           })
             .then(() => {
               this.bgLoading2 = true;
+
+              // 构建聚水潭导出参数（与客户报价参数一致）
+              const jstParams = JSON.parse(JSON.stringify(params3));
+              for (const key in jstParams) {
+                if (jstParams[key] == "" || (Array.isArray(jstParams[key]) && jstParams[key].length === 0)) {
+                  delete jstParams[key];
+                }
+              }
+
               outputForCusFile(params3).then(res => {
                 this.bgLoading2 = false;
                 const reuslt = res.data;
@@ -2097,6 +2117,19 @@ export default {
               }).catch(err=>{
                 this.bgLoading2 = false;
               });
+
+              // 2. 聚水潭SKU（额外导出）
+              exportJstSkuAPi(jstParams).then(res => {
+                const d = new Date();
+                const mmdd = String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+                this.exportFile(res, `聚水潭SKU${mmdd}.xlsx`, "application/vnd.ms-excel");
+              }).catch(() => {
+                console.log("聚水潭SKU导出失败");
+              }).finally(() => {
+                // this.bgLoading2 = false;
+              });
+
+
             })
             .catch(() => {
               this.bgLoading2 = false;
@@ -2349,6 +2382,45 @@ export default {
                 type: "info",
                 message: "已取消失效"
               });
+            });
+          break;
+        case '14':// 导出为聚水潭SKU
+          const jstExportParamsObj = { ...this.queryParams };
+          for (const key in jstExportParamsObj) {
+            if (jstExportParamsObj[key] == "" || (Array.isArray(jstExportParamsObj[key]) && jstExportParamsObj[key].length === 0)) {
+              delete jstExportParamsObj[key];
+            }
+          }
+          const jstExportExcludeFields = ["current", "size", "queryType", "status", "noteType"];
+          const jstExportResult = this.checkRequiredFields(jstExportParamsObj, jstExportExcludeFields);
+          if (this.multipleSelection.length == 0 && !jstExportResult) {
+            this.$message.warning("请选择条件或者勾选数据后再导出");
+            return;
+          }
+          const jstIds = [...new Set(this.multipleSelection.map(e => e.id))];
+          const jstExportParams = this.multipleSelection.length === 0 ? jstExportParamsObj : { ids: jstIds };
+          const that = this;
+          if (that.exportJSTLoading) return;
+          that.exportJSTLoading = true;
+          that.$confirm("是否确认导出所选报价单为聚水潭SKU?", {
+            confirmButtonText: "确定",
+            cancelButtonText: "取消",
+            type: "warning"
+          })
+            .then(function () {
+              exportJstSkuAPi(jstExportParams).then(res => {
+                const d = new Date();
+                const mmdd = String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+                that.exportFile(res, `聚水潭SKU${mmdd}.xlsx`, "application/vnd.ms-excel");
+                that.$message.success("导出成功");
+              }).catch(() => {
+                that.$message.error("导出失败");
+              }).finally(() => {
+                that.exportJSTLoading = false;
+              });
+            })
+            .catch(() => {
+              that.exportJSTLoading = false;
             });
           break;
         default:

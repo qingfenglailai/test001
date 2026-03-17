@@ -251,7 +251,7 @@ export default {
     /**
      * type: 调用查询类型, 特定情况下需要传值父组件
      * **/
-    getTableData(type, isDefault) {
+    getTableData(type, isDefault,silent = false) {
       if (!this.proId) {
         this.moreSourceTableData = [];
         // return;
@@ -260,7 +260,7 @@ export default {
         productId: this.proId,
         productSku: this.productSku,
       }
-      this.loading = true;
+      if (!silent) this.loading = true;
       getMoreSourceApi(params).then(res => {
         this.moreSourceTableData = res.data || [];
         // 删除完成且当前数组为0 或者是 默认链接进行的删除 调用
@@ -275,7 +275,7 @@ export default {
           console.error('获取更多货源失败:', error);
         })
         .finally(() => {
-          this.loading = false;
+          if(!silent)  this.loading = false;
         });
     },
     // 添加1688链接
@@ -284,11 +284,29 @@ export default {
         this.$message.warning('请输入1688链接');
         return;
       };
+      if (this.sureLoading) return; 
+
+      const url = this.formData.url1688.trim();
+      // 标准化 URL 用于比较（去掉 query、fragment、末尾斜杠）
+      const normalizeUrl = (u) => {
+        if (!u || typeof u !== 'string') return '';
+        let s = u.trim().split('?')[0].split('#')[0].replace(/\/+$/, '');
+        return s;
+      };
+      const urlNorm = normalizeUrl(url);
+      const isDuplicate = this.moreSourceTableData.some(
+        row => row.url1688 && normalizeUrl(row.url1688) === urlNorm
+      );
+      if (isDuplicate) {
+        this.$message.warning('重复添加');
+        return;
+      };
       const params = {
         url1688: this.formData.url1688,
         productId: this.proId,
         productSku: this.productSku,
       };
+      this.sureLoading = true;
       addUrl1688RelApi(params).then(res => {
         if(res.msg === '请求成功'){
           this.$message.success('添加成功');
@@ -296,14 +314,16 @@ export default {
         if(!res.data &&  res.msg === '该商品不支持在跨境渠道售卖'){
           this.$message.error(res.msg);
         };
-        this.getTableData();
+        this.getTableData(null, null, true);
         this.$emit("refresh-list");
         this.$emit("modeOfOperation",{
           type: 'setTheDefault',
           data: params
         });
       }).catch(error => {
-      })
+      }).finally(() => {
+        this.sureLoading = false;
+      });
     },
     handleClose() {
       this.$emit("update:show", false);
@@ -319,7 +339,16 @@ export default {
       }
       defaultLinkApi(params).then(res => {
         this.$message.success('设置默认成功');
-        this.getTableData();
+        // this.moreSourceTableData.forEach(r => {
+        //   r.isDefault = (r.url1688 === row.url1688);
+        // });
+        // // 2. 把默认行移到列表第一条
+        // const idx = this.moreSourceTableData.findIndex(r => r.url1688 === row.url1688);
+        // if (idx > 0) {
+        //   const [defaultRow] = this.moreSourceTableData.splice(idx, 1);
+        //   this.moreSourceTableData.unshift(defaultRow);
+        // }
+        this.getTableData(null, null, true);
         this.$emit("refresh-list");
         this.$emit("modeOfOperation",{
           type: 'setTheDefault',
@@ -381,8 +410,8 @@ export default {
         type: 'warning'
       }).then(() => {
         removeMapLinkApi(params).then(res => {
+          this.getTableData('byDelete', row.isDefault,true);
           this.$message.success('删除成功');
-          this.getTableData('byDelete', row.isDefault);
         });
       }).catch(() => {
 
@@ -407,7 +436,7 @@ export default {
         };
         bindproAttr1688Api(params).then(res=>{
           this.$message.success('1688属性更新成功');
-          this.getTableData();
+          // this.getTableData();
           this.$emit("refresh-list");
           if(data.isDefault){
             // setAttrSkuByPd
@@ -416,12 +445,17 @@ export default {
               type: 'setTheDefault',
               data: data.productAttribute1688.find(item=>item.skuId1688 === data.bindProductAttribute1688)
             });
+
+            // this.$emit("modeOfOperation",{
+            //   type: 'setAttrSku',
+            //   data: data.productAttribute1688.find(item=>item.skuId1688 === data.bindProductAttribute1688)
+            // });
           }else{
             console.log(data,'来自非默认链接');
-            this.$emit("modeOfOperation",{
-              type: 'setAttrSku',
-              data: data.productAttribute1688.find(item=>item.skuId1688 === data.bindProductAttribute1688)
-            });
+            // this.$emit("modeOfOperation",{
+            //   type: 'setAttrSku',
+            //   data: data.productAttribute1688.find(item=>item.skuId1688 === data.bindProductAttribute1688)
+            // });
           }
         });
     },
