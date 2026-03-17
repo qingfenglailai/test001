@@ -308,7 +308,7 @@
 <!--          >导出客户报价</el-button-->
 <!--        >-->
 
-        <!-- <el-button
+        <el-button
             type="primary"
             plain
             size="mini"
@@ -318,7 +318,7 @@
             v-hasPermi="['quotation:manage:outJST']"
             @click="handleButtonByType('14')"
           >导出为聚水潭SKU</el-button
-          > （先注释）-->
+          > 
 
 
         <el-button
@@ -2047,13 +2047,13 @@ export default {
             .then(() => {
               this.bgLoading2 = true;
 
-              // 构建聚水潭导出参数（与客户报价参数一致）（先注释）
-              // const jstParams = JSON.parse(JSON.stringify(params3));
-              // for (const key in jstParams) {
-              //   if (jstParams[key] == "" || (Array.isArray(jstParams[key]) && jstParams[key].length === 0)) {
-              //     delete jstParams[key];
-              //   }
-              // }
+              // 构建聚水潭导出参数（与客户报价参数一致）
+              const jstParams = JSON.parse(JSON.stringify(params3));
+              for (const key in jstParams) {
+                if (jstParams[key] == "" || (Array.isArray(jstParams[key]) && jstParams[key].length === 0)) {
+                  delete jstParams[key];
+                }
+              }
 
               outputForCusFile(params3).then(res => {
                 this.bgLoading2 = false;
@@ -2118,16 +2118,16 @@ export default {
                 this.bgLoading2 = false;
               });
 
-              // 2. 聚水潭SKU（额外导出）（先注释）
-              // exportJstSkuAPi(jstParams).then(res => {
-              //   const d = new Date();
-              //   const mmdd = String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
-              //   this.exportFile(res, `聚水潭SKU${mmdd}.xlsx`, "application/vnd.ms-excel");
-              // }).catch(() => {
-              //   console.log("聚水潭SKU导出失败");
-              // }).finally(() => {
-              //   // this.bgLoading2 = false;
-              // });
+              // 2. 聚水潭SKU（额外导出）
+              exportJstSkuAPi(jstParams).then(res => {
+                const d = new Date();
+                const mmdd = String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+                this.exportFile(res, `聚水潭SKU${mmdd}.xlsx`, "application/vnd.ms-excel");
+              }).catch(() => {
+                console.log("聚水潭SKU导出失败");
+              }).finally(() => {
+                // this.bgLoading2 = false;
+              });
 
 
             })
