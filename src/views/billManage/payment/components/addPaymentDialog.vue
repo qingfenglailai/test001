@@ -244,26 +244,32 @@
 
         <!-- 付款凭证 -->
         <el-form-item label="付款凭证">
-          <el-upload
-            ref="voucherUpload"
-            action="#"
-            :auto-upload="false"
-            :on-change="handleVoucherChange"
-            :on-remove="handleVoucherRemove"
-            :before-upload="beforeVoucherUpload"
-            :file-list="voucherFileList"
-            :limit="10"
-            :on-exceed="handleVoucherExceed"
-            accept="image/*"
-            list-type="picture"
-            drag
-            multiple
-          >
-            <i class="el-icon-upload" ></i>
-            <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
-          </el-upload>
+          <div class="voucher-upload-wrap">
+            <el-upload
+              ref="voucherUpload"
+              action="#"
+              :auto-upload="false"
+              :on-change="handleVoucherChange"
+              :on-remove="handleVoucherRemove"
+              :before-upload="beforeVoucherUpload"
+              :file-list="voucherFileList"
+              :limit="10"
+              :on-exceed="handleVoucherExceed"
+              accept="image/*,application/pdf"
+              list-type="picture"
+              drag
+              multiple
+            >
+              <i class="el-icon-upload" ></i>
+              <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
+            </el-upload>
+          </div>
           <div class="el-upload__tip" style="margin-top: 5px; color: #909399; font-size: 12px;">
-            您最多可以上传 10 张图，格式为 JPG、JPEG、PNG、HELF
+            支持拖拽、粘贴，最多 10 个文件，格式为 JPG、JPEG、PNG、HELF、PDF
+          </div>
+          <div class="voucher-paste-zone" tabindex="0">
+            <span class="paste-hint">粘贴图片/PDF：</span>
+            <span class="paste-action">点击此处后按 Ctrl+V</span>
           </div>
         </el-form-item>
 
@@ -438,10 +444,18 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi,getCustomerDetailAp
         // this.loadAllStores();
         this.getDictData();
     },
+    beforeDestroy() {
+      document.removeEventListener('paste', this.globalVoucherPasteHandler);
+    },
     watch: {
       show(val) {
         if (val) {
           this.initDialog();
+          this.$nextTick(() => {
+            document.addEventListener('paste', this.globalVoucherPasteHandler);
+          });
+        } else {
+          document.removeEventListener('paste', this.globalVoucherPasteHandler);
         }
       },
       // 监听"发全部订单"，清空日期
@@ -704,45 +718,91 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi,getCustomerDetailAp
       },
       // ========== 付款凭证上传方法 ==========
       async handleVoucherChange(file, fileList) {
-          this.voucherFileList = fileList;
-
-          // // 防止重复上传同一个文件
-          // if (this.uploadingVouchers.has(file.uid)) {
-          //   return;
-          // }
-          // // 如果文件已经有 URL（编辑模式下加载的），不需要重新上传
-          // if (file.url) {
-          //   return;
-          // }
-          // this.uploadingVouchers.add(file.uid);
-
-          try {
-            const timestamp = Date.now();
-            const fileName = `payment/vouchers/${timestamp}_${file.name}`;
-            this.submitLoading = true;
-            const fileInfo = await autoUploadOSS(file, fileName);
-            this.submitLoading = false;
-            // 找到对应的文件并设置 URL
-            for (let i = 0; i < this.voucherFileList.length; i++) {
-              const obj = this.voucherFileList[i];
-              if (obj.uid === file.uid) {
-                obj.url = fileInfo.url;
-                break;
-              }
+        this.voucherFileList = fileList;
+        // 编辑模式已有服务器 URL 则跳过；blob: 是拖拽/点击时的预览 URL，需上传
+        if (file.url && !file.url.startsWith('blob:')) return;
+        this.submitLoading = true;
+        try {
+          await this.uploadVoucherFile(file);
+        } finally {
+          this.submitLoading = false;
+        }
+      },
+      globalVoucherPasteHandler(e) {
+        if (!this.show) return;
+        const items = e.clipboardData?.items;
+        if (!items || items.length === 0) return;
+        let hasImageOrPdf = false;
+        for (let i = 0; i < items.length; i++) {
+          const item = items[i];
+          if (item.kind === 'file') {
+            const file = item.getAsFile();
+            if (file && (file.type.startsWith('image/') || file.type === 'application/pdf')) {
+              hasImageOrPdf = true;
+              break;
             }
-            // 更新表单数据
-            this.formData.transferVoucherUrls = this.voucherFileList
-              .filter(f => f.url)
-              .map(f => f.url);
-
-            // 单个上传
-            // this.$message.success('付款凭证上传成功');
-
-          } catch (error) {
-            this.submitLoading = false;
-            console.error('付款凭证上传失败:', error);
-            this.voucherFileList = this.voucherFileList.filter(f => f.uid !== file.uid);
           }
+        }
+        if (hasImageOrPdf) this.handleVoucherPaste(e);
+      },
+      async handleVoucherPaste(e) {
+        const items = e.clipboardData?.items;
+        if (!items || items.length === 0) return;
+
+        const files = [];
+        for (let i = 0; i < items.length; i++) {
+          const item = items[i];
+          if (item.kind === 'file') {
+            const file = item.getAsFile();
+            if (file && (file.type.startsWith('image/') || file.type === 'application/pdf')) {
+              files.push(file);
+            }
+          }
+        }
+        if (files.length === 0) return;
+
+        e.preventDefault();
+        if (this.voucherFileList.length + files.length > 10) {
+          this.$message.warning('最多只能上传10个付款凭证！');
+          return;
+        }
+        this.submitLoading = true;
+        const baseTime = Date.now();
+        try {
+          for (let i = 0; i < files.length; i++) {
+            const blob = files[i];
+            const ext = blob.type === 'application/pdf' ? 'pdf' : (blob.type.split('/')[1] || 'png');
+            const fileName = `pasted-${baseTime}-${i}.${ext}`;
+            const file = new File([blob], fileName, { type: blob.type });
+            const uploadFile = {
+              uid: baseTime + i + Math.random(),
+              name: fileName,
+              raw: file
+            };
+            this.voucherFileList.push(uploadFile);
+            await this.uploadVoucherFile(uploadFile);
+          }
+        } finally {
+          this.submitLoading = false;
+        }
+      },
+      async uploadVoucherFile(fileObj) {
+        try {
+          const timestamp = Date.now();
+          const fileName = `payment/vouchers/${timestamp}_${fileObj.name}`;
+          const fileInfo = await autoUploadOSS(fileObj, fileName);
+          const idx = this.voucherFileList.findIndex(f => f.uid === fileObj.uid);
+          if (idx > -1) {
+            this.$set(this.voucherFileList[idx], 'url', fileInfo.url);
+          }
+          this.formData.transferVoucherUrls = this.voucherFileList
+            .filter(f => f.url)
+            .map(f => f.url);
+        } catch (error) {
+          console.error('付款凭证上传失败:', error);
+          this.voucherFileList = this.voucherFileList.filter(f => f.uid !== fileObj.uid);
+          this.$message.error('上传失败：' + (error.message || '未知错误'));
+        }
       },
       handleVoucherRemove(file, fileList) {
         this.voucherFileList = fileList;
@@ -752,14 +812,15 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi,getCustomerDetailAp
       },
       beforeVoucherUpload(file) {
         const isImage = file.type.startsWith('image/');
+        const isPdf = file.type === 'application/pdf';
         const isLt10M = file.size / 1024 / 1024 < 10;
 
-        if (!isImage) {
-          this.$message.error('只能上传图片文件！');
+        if (!isImage && !isPdf) {
+          this.$message.error('只能上传图片或 PDF 文件！');
           return false;
         }
         if (!isLt10M) {
-          this.$message.error('图片大小不能超过 10MB！');
+          this.$message.error('文件大小不能超过 10MB！');
           return false;
         }
         return false; // 阻止自动上传
@@ -1059,6 +1120,43 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi,getCustomerDetailAp
   .dialog-footer {
     text-align: right;
     padding: 10px 20px 0;
+  }
+
+  .voucher-upload-wrap {
+    outline: none;
+  }
+
+  .voucher-paste-zone {
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: #f5f7fa;
+    border: 1px dashed #dcdfe6;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #606266;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.2s;
+
+    &:hover {
+      background: #ecf5ff;
+      border-color: #409eff;
+      color: #409eff;
+    }
+
+    &:focus {
+      border-color: #409eff;
+      background: #ecf5ff;
+    }
+
+    .paste-hint {
+      color: #909399;
+    }
+
+    .paste-action {
+      color: #409eff;
+      font-weight: 500;
+    }
   }
 
   // 优化付款凭证样式
