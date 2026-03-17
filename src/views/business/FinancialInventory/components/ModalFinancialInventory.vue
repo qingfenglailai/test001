@@ -107,7 +107,6 @@
             <template slot-scope="scope">
               <el-input-number
                 v-model="scope.row.initialInventory"
-                :min="0"
                 :precision="0"
                 controls-position="right"
                 size="small"
@@ -124,7 +123,7 @@
             <template slot-scope="scope">
               <el-input-number
                 v-model="scope.row.deliveryList"
-                :min="0"
+
                 :precision="0"
                 controls-position="right"
                 size="small"
@@ -141,7 +140,7 @@
             <template slot-scope="scope">
               <el-input-number
                 v-model="scope.row.purchaseList"
-                :min="0"
+
                 :precision="0"
                 controls-position="right"
                 size="small"
@@ -156,12 +155,9 @@
             align="center"
           >
             <template slot-scope="scope">
-              <el-input-number
+              <el-input
                 v-model="scope.row.other"
                 size="small"
-                :min="0"
-                :precision="0"
-                controls-position="right"
                 style="width: 100%"
               />
             </template>
@@ -229,7 +225,7 @@
             <template slot-scope="scope">
               <el-input-number
                 v-model="scope.row.initialInventory"
-                :min="0"
+
                 :precision="0"
                 controls-position="right"
                 size="small"
@@ -246,7 +242,7 @@
             <template slot-scope="scope">
               <el-input-number
                 v-model="scope.row.deliveryList"
-                :min="0"
+
                 :precision="0"
                 controls-position="right"
                 size="small"
@@ -263,7 +259,7 @@
             <template slot-scope="scope">
               <el-input-number
                 v-model="scope.row.purchaseList"
-                :min="0"
+
                 :precision="0"
                 controls-position="right"
                 size="small"
@@ -348,7 +344,7 @@
             <template slot-scope="scope">
               <el-input-number
                 v-model="scope.row.initialInventory"
-                :min="0"
+
                 :precision="0"
                 controls-position="right"
                 size="small"
@@ -365,7 +361,7 @@
             <template slot-scope="scope">
               <el-input-number
                 v-model="scope.row.deliveryList"
-                :min="0"
+
                 :precision="0"
                 controls-position="right"
                 size="small"
@@ -382,7 +378,7 @@
             <template slot-scope="scope">
               <el-input-number
                 v-model="scope.row.purchaseList"
-                :min="0"
+
                 :precision="0"
                 controls-position="right"
                 size="small"

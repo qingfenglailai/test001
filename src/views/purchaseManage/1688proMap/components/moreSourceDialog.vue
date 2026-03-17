@@ -445,12 +445,17 @@ export default {
               type: 'setTheDefault',
               data: data.productAttribute1688.find(item=>item.skuId1688 === data.bindProductAttribute1688)
             });
+
+            // this.$emit("modeOfOperation",{
+            //   type: 'setAttrSku',
+            //   data: data.productAttribute1688.find(item=>item.skuId1688 === data.bindProductAttribute1688)
+            // });
           }else{
             console.log(data,'来自非默认链接');
-            this.$emit("modeOfOperation",{
-              type: 'setAttrSku',
-              data: data.productAttribute1688.find(item=>item.skuId1688 === data.bindProductAttribute1688)
-            });
+            // this.$emit("modeOfOperation",{
+            //   type: 'setAttrSku',
+            //   data: data.productAttribute1688.find(item=>item.skuId1688 === data.bindProductAttribute1688)
+            // });
           }
         });
     },

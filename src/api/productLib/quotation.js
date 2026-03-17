@@ -326,3 +326,14 @@ export function cancalChangeApi(data) {
   })
 }
 
+
+// 导出聚水潭SKU
+export function exportJstSkuAPi(data) {
+  return request({
+    url: "/admin/quotation/export/sku",
+    method: "post",
+    data,
+    timeout: 600000,
+    responseType: "blob",
+  });
+}
