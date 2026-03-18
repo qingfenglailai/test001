@@ -1,6 +1,6 @@
 <template>
   <el-dialog
-    :visible="visible"
+    :visible="internalVisible"
     width="460px"
     :show-close="false"
     :close-on-click-modal="false"
@@ -24,16 +24,13 @@
       </p>
       <div class="app-update-dialog__tip">
         <p>
-          <strong>方式一（推荐）：</strong>点击下方「立即刷新」按钮
-        </p>
-        <p>
-          <strong>方式二：</strong>按键盘
+          <strong>强制清理缓存刷新（推荐）：</strong>按键盘
           <kbd>Ctrl</kbd> + <kbd>F5</kbd>
           进行强制刷新
         </p>
       </div>
       <p class="app-update-dialog__sub-text">
-        如果刷新后页面仍显示旧版本，请清除浏览器缓存后重试。
+        如果刷新后页面仍显示旧版本，请按推荐方式清除浏览器缓存后重试。
       </p>
     </div>
 
@@ -69,11 +66,14 @@ export default {
   },
   data() {
     return {
+      internalVisible: this.visible,
       closing: false
     }
   },
   watch: {
+    // 父组件传入 visible 变化时同步到本地状态
     visible(val) {
+      this.internalVisible = val
       if (val) {
         // 弹框显示时注册 Ctrl+F5 监听
         window.addEventListener('keydown', this._onKeydown)
@@ -99,7 +99,9 @@ export default {
       this.closing = true
       // 将新版本写入 localStorage，防止关闭后下次轮询再次弹框
       confirmUpdate(this.newVersion)
-      // 通知父组件关闭弹框，不刷新页面
+      // 直接操作本地状态立即关闭弹框，不依赖 prop 回传链路
+      this.internalVisible = false
+      // 同时通知父组件同步状态
       this.$emit('close')
       this.closing = false
     }

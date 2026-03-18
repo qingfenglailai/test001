@@ -1,8 +1,8 @@
 <template>
   <div id="app">
     <router-view />
-    <!-- 系统更新通知弹框：检测到新版本时自动弹出，只能点按钮关闭 -->
-    <app-update :visible="showUpdateDialog" :new-version="latestVersion" />
+    <!-- 系统更新通知弹框：检测到新版本时自动弹出，点按钮或 Ctrl+F5 关闭 -->
+    <app-update :visible="showUpdateDialog" :new-version="latestVersion" @close="showUpdateDialog = false" />
   </div>
 </template>
 
