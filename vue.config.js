@@ -9,8 +9,26 @@ function resolve(dir) {
 var webpack = require('webpack')
 const name = defaultSettings.title || '民光管理系统' // 标题
 const timeStamp= new Date().getTime() // 给打包文件增加的时间戳
+
+/**
+ * 打包时自动生成 version.json 的 webpack 插件
+ * 每次 build 都会写入新的时间戳版本号，前端轮询此文件检测是否需要刷新
+ */
+class GenerateVersionPlugin {
+  apply(compiler) {
+    compiler.hooks.emit.tapAsync('GenerateVersionPlugin', (compilation, callback) => {
+      const versionData = JSON.stringify({ version: String(timeStamp) })
+      compilation.assets['version.json'] = {
+        source: () => versionData,
+        size: () => versionData.length
+      }
+      callback()
+    })
+  }
+}
 const port = process.env.port || process.env.npm_config_port || 1024 // 端口
 
+console.log('启动环境:', process.env.VUE_APP_BASE_API)
 // vue.config.js 配置说明
 //官方vue.config.js 参考文档 https://cli.vuejs.org/zh/config/#css-loaderoptions
 // 这里只列一部分，具体配置参考文档
@@ -68,7 +86,7 @@ module.exports = {
     config.output = config.output || {};
     config.output.filename = `assert/js/js[name].${timeStamp}.js`;
     config.output.chunkFilename = `assert/js/js[name].${timeStamp}.js`;
-  
+
     // 其它配置
     config.name = name;
     config.resolve = config.resolve || {};
@@ -81,9 +99,11 @@ module.exports = {
       new webpack.ProvidePlugin({
         'window.Quill': 'quill/dist/quill.js',
         'Quill': 'quill/dist/quill.js'
-      })
+      }),
+      // 每次打包生成 version.json，用于前端检测是否需要强制刷新
+      new GenerateVersionPlugin()
     ];
-  
+
     if (process.env.NODE_ENV === 'production') {
       config.plugins.push(
         new CompressionWebpackPlugin({
