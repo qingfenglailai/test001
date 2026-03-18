@@ -166,10 +166,10 @@
                       <span class="label">BD:</span>
                       <span class="value">{{ formData.salesperson }}</span>
                     </div>
-                   <div class="contact-item-top">
-                      <span class="label">Quotation by:</span>
-                      <span class="value">{{ formData.quoterAbbr }}</span>
-                    </div>
+<!--                   <div class="contact-item-top">-->
+<!--                      <span class="label">Quotation by:</span>-->
+<!--                      <span class="value">{{ formData.quoterAbbr }}</span>-->
+<!--                    </div>-->
                    <div class="contact-item-top">
                       <span class="label">E-mail:</span>
                       <span class="value">{{ formData.email }}</span>
@@ -429,10 +429,10 @@
                                   <span class="label">BD:</span>
                                   <span class="value">{{ formData.salesperson }}</span>
                                 </span>
-                  <div class="contact-item-top">
-                    <span class="label">Quotation by:</span>
-                    <span class="value">{{ formData.quoterAbbr }}</span>
-                  </div>
+<!--                  <div class="contact-item-top">-->
+<!--                    <span class="label">Quotation by:</span>-->
+<!--                    <span class="value">{{ formData.quoterAbbr }}</span>-->
+<!--                  </div>-->
                   <span class="contact-item-top">
                                   <span class="label">E-mail:</span>
                                   <span class="value">{{ formData.email }}</span>
@@ -669,10 +669,10 @@
                                   <span class="label">BD:</span>
                                   <span class="value">{{ formData.salesperson }}</span>
                                 </span>
-                  <div class="contact-item-top">
-                    <span class="label">Quotation by:</span>
-                    <span class="value">{{ formData.quoterAbbr }}</span>
-                  </div>
+<!--                  <div class="contact-item-top">-->
+<!--                    <span class="label">Quotation by:</span>-->
+<!--                    <span class="value">{{ formData.quoterAbbr }}</span>-->
+<!--                  </div>-->
                   <span class="contact-item-top">
                                   <span class="label">E-mail:</span>
                                   <span class="value">{{ formData.email }}</span>
@@ -3886,7 +3886,7 @@ export default {
                     z-index: 2 !important;
                     background: url("${quopg2}") no-repeat top center !important;
                     background-size: 100% 58% !important;
-                  background-position-y: 225px !important;
+                  background-position-y: bottom !important;
                     height: 505px !important;
                     // -webkit-print-color-adjust: exact !important;
                     // color-adjust: exact !important;
@@ -5068,7 +5068,7 @@ export default {
     z-index: 2;
     background: url("./pdfimg/quotation-02.svg") no-repeat top center;
     background-size: 100% 58% !important;
-    background-position-y: 225px !important;
+    background-position-y: bottom !important;
     height: 505px;
 
     // 联系信息行
@@ -5909,7 +5909,7 @@ export default {
     z-index: 2;
     background: url("./pdfimg/quotation-02.svg") no-repeat top center;
     background-size: 100% 58% !important;
-    background-position-y: 225px !important;
+    background-position-y: bottom !important;
     height: 505px;
 
     .contact-row {

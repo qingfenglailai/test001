@@ -2674,6 +2674,9 @@ export default {
         }else {
           this.pictureMergingCells();
         }
+        if(this.$refs.mainTableRef){
+          this.$refs.mainTableRef.doLayout();
+        }
 
       });
     },
@@ -2905,8 +2908,8 @@ export default {
                         }
                       }
                       // 如果渠道代码为G2G 转为 usps/gofo/uni
-                      if(item.shippingChannel && item.shippingChannel.toUpperCase().includes('G2G')){
-                        item.shippingChannel = item.shippingChannel.replace(/G2G/g,'usps/gofo/uni');
+                      if(item.shippingChannel && item.shippingChannel.toUpperCase() === 'G2G'){
+                        item.shippingChannel = 'usps/gofo/uni';
                       }
                       // 数量通过productInfo 的内容进行截取，取*后面的内容；当出现多个拼接如+ 或者；时不处理
                       obj.number = item.styleCode || ''; // sku信息
@@ -4414,7 +4417,6 @@ export default {
         this.queryParams.flatQuery = true;
       }
       this.handleQuery();
-      this.$message.success(`切换为${type === 'tableConsolidation' ? '合并' : '平铺'}布局`);
     }
 
   }
