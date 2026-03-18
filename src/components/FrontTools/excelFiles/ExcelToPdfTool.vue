@@ -3885,8 +3885,8 @@ export default {
                     position: relative !important;
                     z-index: 2 !important;
                     background: url("${quopg2}") no-repeat top center !important;
-                        background-size: 100% 60% !important;
-                      background-position-y: bottom !important;
+                    background-size: 100% 58% !important;
+                  background-position-y: 225px !important;
                     height: 505px !important;
                     // -webkit-print-color-adjust: exact !important;
                     // color-adjust: exact !important;
@@ -3906,7 +3906,7 @@ export default {
                     color: #666 !important;
                     display: flex !important;
                     align-items: center !important;
-                    margin-bottom: 20px !important;
+                    margin-bottom: 10px !important;
                   }
 
                   .pdf-content .contact-item-top .label {
@@ -5067,8 +5067,8 @@ export default {
     position: relative;
     z-index: 2;
     background: url("./pdfimg/quotation-02.svg") no-repeat top center;
-    background-size: 100% 60%;
-    background-position-y: bottom;
+    background-size: 100% 58% !important;
+    background-position-y: 225px !important;
     height: 505px;
 
     // 联系信息行
@@ -5081,7 +5081,7 @@ export default {
           color: #666;
           display: flex;
           align-items: center;
-          margin-bottom: 20px;
+          margin-bottom: 10px;
           .label {
             font-weight: 600;
             color: #8A8A89;
@@ -5908,8 +5908,8 @@ export default {
     position: relative;
     z-index: 2;
     background: url("./pdfimg/quotation-02.svg") no-repeat top center;
-    background-size: 100% 60%;
-    background-position-y: bottom;
+    background-size: 100% 58% !important;
+    background-position-y: 225px !important;
     height: 505px;
 
     .contact-row {
@@ -5921,7 +5921,7 @@ export default {
           color: #666;
           display: flex;
           align-items: center;
-          margin-bottom: 20px;
+          margin-bottom: 10px;
 
           .label {
             font-weight: 600;
