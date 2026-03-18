@@ -12,7 +12,7 @@
  */
 
 const LS_KEY = 'app_version_key'
-const POLL_INTERVAL = 5 * 60 * 1000 // 5 分钟轮询一次
+const POLL_INTERVAL = 60 * 1000 // 1 分钟轮询一次，确保服务器更新后用户能尽快感知
 
 let pollingTimer = null
 const listeners = []
@@ -49,14 +49,23 @@ function notify(newVersion) {
 }
 
 /**
+ * 仅将新版本写入 localStorage，不刷新页面
+ * 用于「关闭弹框但不强制刷新」的场景
+ * @param {string} newVersion
+ */
+export function confirmUpdate(newVersion) {
+  if (newVersion) {
+    localStorage.setItem(LS_KEY, newVersion)
+  }
+}
+
+/**
  * 在用户点击「立即刷新」时调用
  * 先把新版本存入 localStorage，再刷新，确保刷新后不再弹框
  * @param {string} newVersion
  */
 export function confirmUpdateAndReload(newVersion) {
-  if (newVersion) {
-    localStorage.setItem(LS_KEY, newVersion)
-  }
+  confirmUpdate(newVersion)
   window.location.reload(true)
 }
 

@@ -42,18 +42,17 @@
       <el-button
         type="primary"
         size="medium"
-        :loading="refreshing"
-        @click="handleRefresh"
+        @click="handleClose"
       >
-        <i v-if="!refreshing" class="el-icon-refresh-right" />
-        {{ refreshing ? '刷新中...' : '立即刷新' }}
+        <i class="el-icon-check" />
+        我知道了
       </el-button>
     </div>
   </el-dialog>
 </template>
 
 <script>
-import { confirmUpdateAndReload } from '@/utils/version-check'
+import { confirmUpdate } from '@/utils/version-check'
 
 export default {
   name: 'AppUpdate',
@@ -70,17 +69,39 @@ export default {
   },
   data() {
     return {
-      refreshing: false
+      closing: false
     }
   },
+  watch: {
+    visible(val) {
+      if (val) {
+        // 弹框显示时注册 Ctrl+F5 监听
+        window.addEventListener('keydown', this._onKeydown)
+      } else {
+        // 弹框关闭时移除监听
+        window.removeEventListener('keydown', this._onKeydown)
+      }
+    }
+  },
+  beforeDestroy() {
+    window.removeEventListener('keydown', this._onKeydown)
+  },
   methods: {
-    handleRefresh() {
-      this.refreshing = true
-      setTimeout(() => {
-        // 先将新版本写入 localStorage，再 reload
-        // 这样刷新后 localVersion === serverVersion，不会再次弹框
-        confirmUpdateAndReload(this.newVersion)
-      }, 300)
+    _onKeydown(e) {
+      // Ctrl+F5：拦截默认行为，触发与按钮相同的关闭逻辑
+      if (e.ctrlKey && e.key === 'F5') {
+        e.preventDefault()
+        this.handleClose()
+      }
+    },
+    handleClose() {
+      if (this.closing) return
+      this.closing = true
+      // 将新版本写入 localStorage，防止关闭后下次轮询再次弹框
+      confirmUpdate(this.newVersion)
+      // 通知父组件关闭弹框，不刷新页面
+      this.$emit('close')
+      this.closing = false
     }
   }
 }
