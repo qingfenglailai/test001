@@ -1023,6 +1023,8 @@ export default {
             _this.formData.location = _this.formInfo.location || 'CN';
             _this.formData.clientId = _this.formInfo.cusCode || '';
             _this.formData.preparedFor = _this.formInfo.cusNickName || '';
+
+            _this.handleChangeLocation(_this.formData.location)
           },800)
           if(this.dataList.length > 0){
               let t = setTimeout(()=>{
@@ -1038,7 +1040,9 @@ export default {
               this.handleSaleChange(this.formData.salesperson1);
             },400)
           }
-
+          this.$nextTick(()=>{
+            this.makeCode('qrBox');
+          })
         }
       },
       immediate: true,
@@ -1291,18 +1295,20 @@ export default {
     },
 
     makeCode(qrBox) {
-      const box = this.$refs[qrBox]
-      // 清空旧二维码（否则会叠加）
-      box.innerHTML = ''
-      // 生成新二维码
-      new QRCode(box, {
-        text: 'https://dropshipchinapro.com',   // 这里就是要转换成二维码的网站地址
-        width: 100,
-        height: 100,
-        colorDark: '#000',
-        colorLight: '#fff',
-        correctLevel: QRCode.CorrectLevel.H
-      })
+      let _this = this;
+        const box = _this.$refs[qrBox];
+        // 清空旧二维码（否则会叠加）
+        box.innerHTML = ''
+        // 生成新二维码
+          new QRCode(box, {
+            text: 'https://dropshipchinapro.com',   // 这里就是要转换成二维码的网站地址
+            width: 100,
+            height: 100,
+            colorDark: '#000',
+            colorLight: '#fff',
+            correctLevel: QRCode.CorrectLevel.H
+          })
+
     },
     // 应用在组件中时候的数据转为PDF数据
     convertToPdfData(data) {
