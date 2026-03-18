@@ -1516,7 +1516,9 @@ export default {
 
       rules: {
         cusCode: [
-          { required: true, message: "请选择客户", trigger: "change" }
+          { required: true, message: "请选择客户", trigger: "change" },
+          // 增加一条正则匹配校验 末尾字符必须是数字
+          { pattern:  /\d$/, message: "客户代码必须是字母或数字且末尾字符必须是数字", trigger: "change" }
         ]
       },
       plateSkus: [], // sku标签tag 数组
@@ -2025,10 +2027,16 @@ export default {
       // 总费loading
       this.$set(parantItem, 'totalFeeFlag', 'loading');
       this.simulateDocumentClick();
-      // 重算总费用 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费
+      // 重算总费用 总费=对应数量的产品费(productFees)+打包费(packingFee)+操作费(operateCost)+对应数量的续件费(stepCosts)+税费+运费+定制费
+
       const itemProductFeesObj = this.formData.productFees.find(item => item.qus === parantItem.quantity);
       const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === parantItem.quantity);
-      const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(parantItem.tax) + Number(parantItem.shippingFee);
+      // 海外仓情况下才计算 操作费/ 续件费
+      let hWXJCost = 0;
+      if(this.formData.location !== 'CN'){
+        hWXJCost = Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0)
+      }
+      const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + hWXJCost + Number(parantItem.tax) + Number(parantItem.shippingFee);
       parantItem.totalFee = totalFinallNum.myToFixed(2);
       // 总费loading = false
       this.$set(parantItem, 'totalFeeFlag', 'true');
@@ -2095,7 +2103,12 @@ export default {
                  // 总费用要重新计算
                  const itemProductFeesObj = this.formData.productFees.find(item => item.qus === item.quantity);
                  const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === item.quantity);
-                 const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(item.tax) + Number(item.shippingFee);
+                 // 海外仓情况下才计算 操作费/ 续件费
+                 let hWXJCost = 0;
+                 if(this.formData.location !== 'CN'){
+                   hWXJCost = Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0)
+                 }
+                 const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + hWXJCost + Number(item.tax) + Number(item.shippingFee);
                  item.totalFee = totalFinallNum.myToFixed(2);
                  _this.$set(item, 'totalFeeFlag', 'true')
                })
@@ -2517,7 +2530,13 @@ export default {
                       // 获取当前数量下的产品费， 续件费
                       const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
                       const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
-                      const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + (this.formData.location !== 'CN' ? Number(this.formData.operateCost || 0) : 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+                      // 海外仓情况下才计算 操作费/ 续件费
+                      let hWXJCost = 0;
+                      if(this.formData.location !== 'CN'){
+                        hWXJCost = Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0)
+                      }
+
+                      const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) +  hWXJCost + Number(batch.tax) + Number(batch.shippingFee);
                       batch.totalFee = totalFinallNum.myToFixed(2);
                       this.$set(batch, 'totalFeeFlag', 'true');
                     })
@@ -2861,7 +2880,13 @@ export default {
             this.$set(batch, 'totalFeeFlag', 'loading');
             const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
             const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
-            const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + (this.formData.location !== 'CN'?Number(this.formData.operateCost || 0):0 ) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+            // 海外仓情况下才计算 操作费/ 续件费
+            let hWXJCost = 0;
+            if(this.formData.location !== 'CN'){
+              hWXJCost = Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0)
+            }
+
+            const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + hWXJCost + Number(batch.tax) + Number(batch.shippingFee);
             batch.totalFee = totalFinallNum.myToFixed(2);
             // 总费loading = false
             this.$set(batch, 'totalFeeFlag', 'true');
@@ -2904,7 +2929,12 @@ export default {
             // 获取当前数量下的产品费， 续件费
             const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
             const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
-            const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + (this.formData.location !== 'CN'?Number(this.formData.operateCost || 0):0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+            // 海外仓情况下才计算 操作费/ 续件费
+            let hWXJCost = 0;
+            if(this.formData.location !== 'CN'){
+              hWXJCost = Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0)
+            }
+            const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + hWXJCost + Number(batch.tax) + Number(batch.shippingFee);
             batch.totalFee = totalFinallNum.myToFixed(2);
             // 总费loading = false
             this.$set(batch, 'totalFeeFlag', 'true');
@@ -2989,7 +3019,14 @@ export default {
       let batch =  parantRow.batches[batchIdx];
       const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
       const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
-      const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+
+      // 海外仓情况下才计算 操作费/ 续件费
+      let hWXJCost = 0;
+      if(this.formData.location !== 'CN'){
+        hWXJCost = Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0)
+      }
+
+      const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + hWXJCost + Number(batch.tax) + Number(batch.shippingFee);
       parantRow.batches[batchIdx].totalFee = totalFinallNum.myToFixed(2);
       //总费loading = false
       this.$set(parantRow.batches[batchIdx], 'totalFeeFlag', 'true');
@@ -3005,7 +3042,14 @@ export default {
         let batch =  item.batches[batchIdx];
         const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
         const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
-        const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + (this.formData.location !== 'CN'?Number(this.formData.operateCost || 0):0 ) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+
+        // 海外仓情况下才计算 操作费/ 续件费
+        let hWXJCost = 0;
+        if(this.formData.location !== 'CN'){
+          hWXJCost = Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0)
+        }
+
+        const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + hWXJCost + Number(batch.tax) + Number(batch.shippingFee);
         item.batches[batchIdx].totalFee = totalFinallNum.myToFixed(2);
 
       }
@@ -3020,7 +3064,14 @@ export default {
         let batch =  item.batches[batchIdx];
         const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
         const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
-        const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+
+        // 海外仓情况下才计算 操作费/ 续件费
+        let hWXJCost = 0;
+        if(this.formData.location !== 'CN'){
+          hWXJCost = Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0)
+        }
+
+        const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + hWXJCost + Number(batch.tax) + Number(batch.shippingFee);
         item.batches[batchIdx].totalFee = totalFinallNum.myToFixed(2);
         if(keys === 'shippingFee'){
           // 根据公式反推算运费利润率  试算运费 * (1 + 运费利润率 %) / 汇率 = 运费
@@ -3088,7 +3139,7 @@ export default {
         if(item.qus === 1){
           this.formData[key].forEach(ou=>{
             if(ou.qus !== 1){
-              ou.cost = item.cost * ou.qus;
+              ou.cost = (item.cost * ou.qus).myToFixed(2);
             }
           })
 
@@ -3102,7 +3153,14 @@ export default {
             this.$set(batch, 'shippingFeeFlg', 'loading');
             const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
             const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
-            const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+
+            // 海外仓情况下才计算 操作费/ 续件费
+            let hWXJCost = 0;
+            if(this.formData.location !== 'CN'){
+              hWXJCost = Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0)
+            }
+
+            const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + hWXJCost + Number(batch.tax) + Number(batch.shippingFee);
             batch.totalFee = totalFinallNum.myToFixed(2);
             this.$set(batch, 'shippingFeeFlg', 'true');
           })
@@ -3366,7 +3424,14 @@ export default {
                   // 获取当前数量下的产品费， 续件费
                   const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
                   const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
-                  const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + (this.formData.location !== 'CN' ? Number(this.formData.operateCost || 0) : 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+
+                  // 海外仓情况下才计算 操作费/ 续件费
+                  let hWXJCost = 0;
+                  if(this.formData.location !== 'CN'){
+                    hWXJCost = Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0)
+                  }
+
+                  const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + hWXJCost + Number(batch.tax) + Number(batch.shippingFee);
                   batch.totalFee = totalFinallNum.myToFixed(2);
                   this.$set(batch, 'totalFeeFlag', 'true');
                 })
@@ -3594,7 +3659,15 @@ export default {
                       if(isinput){
                          const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
                          const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
-                         const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+
+                        // 海外仓情况下才计算 操作费/ 续件费
+                        let hWXJCost = 0;
+                        if(this.formData.location !== 'CN'){
+                          hWXJCost = Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0)
+                        }
+
+
+                         const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + hWXJCost + Number(batch.tax) + Number(batch.shippingFee);
                         batch.totalFee = totalFinallNum.myToFixed(2);
                         this.$set(batch, 'totalFeeFlag', 'true');
                       }
@@ -3657,7 +3730,14 @@ export default {
                       batch.tax =  this.formData.taxesRequired?(item.tax || 0):0 ;
                       const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
                       const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
-                      const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0) + Number(batch.tax) + Number(batch.shippingFee);
+
+                      // 海外仓情况下才计算 操作费/ 续件费
+                      let hWXJCost = 0;
+                      if(this.formData.location !== 'CN'){
+                        hWXJCost = Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0)
+                      }
+
+                      const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + hWXJCost + Number(batch.tax) + Number(batch.shippingFee);
                       batch.totalFee = totalFinallNum.myToFixed(2);
                       this.$set(batch, 'totalFeeFlag', 'true');
 

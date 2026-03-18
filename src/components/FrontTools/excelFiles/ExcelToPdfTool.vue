@@ -167,6 +167,10 @@
                       <span class="value">{{ formData.salesperson }}</span>
                     </div>
                    <div class="contact-item-top">
+                      <span class="label">Quotation by:</span>
+                      <span class="value">{{ formData.quoterAbbr }}</span>
+                    </div>
+                   <div class="contact-item-top">
                       <span class="label">E-mail:</span>
                       <span class="value">{{ formData.email }}</span>
                     </div>
@@ -425,6 +429,10 @@
                                   <span class="label">BD:</span>
                                   <span class="value">{{ formData.salesperson }}</span>
                                 </span>
+                  <div class="contact-item-top">
+                    <span class="label">Quotation by:</span>
+                    <span class="value">{{ formData.quoterAbbr }}</span>
+                  </div>
                   <span class="contact-item-top">
                                   <span class="label">E-mail:</span>
                                   <span class="value">{{ formData.email }}</span>
@@ -661,6 +669,10 @@
                                   <span class="label">BD:</span>
                                   <span class="value">{{ formData.salesperson }}</span>
                                 </span>
+                  <div class="contact-item-top">
+                    <span class="label">Quotation by:</span>
+                    <span class="value">{{ formData.quoterAbbr }}</span>
+                  </div>
                   <span class="contact-item-top">
                                   <span class="label">E-mail:</span>
                                   <span class="value">{{ formData.email }}</span>
@@ -1023,6 +1035,7 @@ export default {
             _this.formData.location = _this.formInfo.location || 'CN';
             _this.formData.clientId = _this.formInfo.cusCode || '';
             _this.formData.preparedFor = _this.formInfo.cusNickName || '';
+            _this.formData.quoterAbbr = _this.formInfo.quoterAbbr || '';
 
             _this.handleChangeLocation(_this.formData.location)
           },800)
@@ -1580,7 +1593,6 @@ export default {
             this.formData.salesperson = items.userName;
             this.formData.email = items.email || '';
             this.formData.whatsApp = items.whatsApp || '';
-            this.formData.quoterAbbr = items.quoterAbbr || '';
           }
         })
       }
@@ -3913,6 +3925,8 @@ export default {
                     padding-bottom: 3px !important;
                     min-width: 35px !important;
                     display: inline-block !important;
+                    box-sizing: border-box;
+                    padding-left: 3px;
                   }
 
                   /* 主标题区域 */
@@ -5082,6 +5096,8 @@ export default {
             font-size: 14px;
             border-bottom: 1px solid #666;
             padding-bottom: 3px;
+            box-sizing: border-box;
+            padding-left: 3px;
             min-width: 35px;
             display: inline-block;
           }
@@ -5922,6 +5938,8 @@ export default {
             border-bottom: 1px solid #666;
             padding-bottom: 3px;
             min-width: 35px;
+            box-sizing: border-box;
+            padding-left: 3px;
             display: inline-block;
           }
         }
