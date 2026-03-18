@@ -318,7 +318,7 @@
             v-hasPermi="['quotation:manage:outJST']"
             @click="handleButtonByType('14')"
           >导出为聚水潭SKU</el-button
-          > 
+          >
 
 
         <el-button
