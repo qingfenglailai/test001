@@ -335,6 +335,15 @@ export function cancalChangeApi(data) {
 }
 
 
+// 完成报价
+export function hhhApi(data) {
+  return request({
+    url: "/admin/quotation/hhh",
+    method: "post",
+    data
+  });
+}
+
 // 导出聚水潭SKU
 export function exportJstSkuAPi(data) {
   return request({
