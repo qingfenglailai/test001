@@ -571,6 +571,7 @@ export default {
       this.mulAttrDialogData.productId = this.proId;
       this.mulAttrDialogData.productSku = this.productSku;
       this.mulAttrDialogData.show = true;
+      this.mulAttrDialogData.relId = "";
     },
 
     // 查看编辑
