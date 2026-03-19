@@ -1,162 +1,163 @@
 <template>
   <div class="app-container">
     <!-- form -->
-    <el-form  :model="queryParams" ref="queryFormRef" :inline="true" label-width="70px">
-        <el-form-item label="功能模块">
-            <el-select style="width: 160px;" v-model="queryParams.modelCode" clearable size="small" placeholder="请选择功能模块" @change="handleQuery">
-            <el-option
-                v-for="item in funcModelOptions"
-                :key="item.dictValue"
-                :label="item.dictLabel"
-                :value="item.dictValue"
-            />
-            </el-select>
-        </el-form-item>
-        <el-form-item label="操作内容">
-            <el-input
-                size="small"
-                style="width: 180px;"
-                v-model="queryParams.contentKeyword"
-                placeholder="请输入操作内容关键字"
-                clearable
-                @keyup.enter.native="handleQuery"
-            />
-        </el-form-item>
-        <el-form-item label="业务ID">
-            <el-input
-                size="small"
-                style="width: 180px;"
-                v-model="queryParams.bizId"
-                placeholder="请输入业务ID"
-                clearable
-                @keyup.enter.native="handleQuery"
-            />
-        </el-form-item>
-        <el-form-item label="操作时间">
-            <div class="display-flex" style="margin-left: 3px;">
-            <el-date-picker
-                style="width: 180px;"
-                v-model="queryParams.createTimeStart"
-                size="small"
-                placeholder="开始时间"
-                value-format="yyyy-MM-dd HH:mm:ss"
-                type="datetime"
-                @change="handleStartTimeChange"
-            ></el-date-picker>
-            <span style="box-sizing: border-box;margin: 0 6px;">-</span>
-            <el-date-picker
-                style="width: 180px;"
-                v-model="queryParams.createTimeEnd"
-                size="small" placeholder="结束时间"
-                value-format="yyyy-MM-dd HH:mm:ss"
-                type="datetime"
-                @change="handleQuery"
-            ></el-date-picker>
-            </div>
-        </el-form-item>
-        <el-form-item label="客户" label-width="50px">
-            <el-select
-            style="width: 220px;"
+    <el-form :model="queryParams" ref="queryFormRef" :inline="true" label-width="70px">
+      <el-form-item label="功能模块">
+        <el-select style="width: 160px;" v-model="queryParams.modelCode" clearable size="small"
+                   placeholder="请选择功能模块" @change="handleQuery">
+          <el-option
+            v-for="item in funcModelOptions"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="操作内容">
+        <el-input
+          size="small"
+          style="width: 180px;"
+          v-model="queryParams.contentKeyword"
+          placeholder="请输入操作内容关键字"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="业务ID">
+        <el-input
+          size="small"
+          style="width: 180px;"
+          v-model="queryParams.bizId"
+          placeholder="请输入业务ID"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="操作时间">
+        <div class="display-flex" style="margin-left: 3px;">
+          <el-date-picker
+            style="width: 180px;"
+            v-model="queryParams.createTimeStart"
             size="small"
-            v-model="queryParams.cusIds"
-            placeholder="请选择客户"
-            multiple
-            clearable
-            collapse-tags
-            filterable
-            reserve-keyword
-            @change="handleQuery">
-            <el-option
-                v-for="item in merchantOptions"
-                :key="item.id"
-                :label="item.cusCode"
-                :value="item.id"
-            />
-            </el-select>
-        </el-form-item>
-        <el-form-item label="操作人">
-            <el-select
-            style="width: 220px;"
-            v-model="queryParams.operators"
-            size="small"
-            placeholder="请选择操作人"
-            multiple
-            clearable
-            collapse-tags
-            filterable
-            reserve-keyword
-            @change="handleQuery">
-            <el-option
-                v-for="item in cwListOption"
-                :key="item.userId"
-                :value="item.userId"
-                :label="item.nickName"
-            />
-            </el-select>
-        </el-form-item>
+            placeholder="开始时间"
+            value-format="yyyy-MM-dd HH:mm:ss"
+            type="datetime"
+            @change="handleStartTimeChange"
+          ></el-date-picker>
+          <span style="box-sizing: border-box;margin: 0 6px;">-</span>
+          <el-date-picker
+            style="width: 180px;"
+            v-model="queryParams.createTimeEnd"
+            size="small" placeholder="结束时间"
+            value-format="yyyy-MM-dd HH:mm:ss"
+            type="datetime"
+            @change="handleQuery"
+          ></el-date-picker>
+        </div>
+      </el-form-item>
+      <el-form-item label="客户" label-width="50px">
+        <el-select
+          style="width: 220px;"
+          size="small"
+          v-model="queryParams.cusIds"
+          placeholder="请选择客户"
+          multiple
+          clearable
+          collapse-tags
+          filterable
+          reserve-keyword
+          @change="handleQuery">
+          <el-option
+            v-for="item in merchantOptions"
+            :key="item.id"
+            :label="item.cusCode"
+            :value="item.id"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="操作人">
+        <el-select
+          style="width: 220px;"
+          v-model="queryParams.operators"
+          size="small"
+          placeholder="请选择操作人"
+          multiple
+          clearable
+          collapse-tags
+          filterable
+          reserve-keyword
+          @change="handleQuery">
+          <el-option
+            v-for="item in cwListOption"
+            :key="item.userId"
+            :value="item.userId"
+            :label="item.nickName"
+          />
+        </el-select>
+      </el-form-item>
 
-        <el-form-item>
-            <el-button type="primary" size="mini" @click="handleQuery">搜索</el-button>
-            <el-button  size="mini" @click="resetQuery">重置</el-button>
-        </el-form-item>
+      <el-form-item>
+        <el-button type="primary" size="mini" @click="handleQuery">搜索</el-button>
+        <el-button size="mini" @click="resetQuery">重置</el-button>
+      </el-form-item>
     </el-form>
     <!-- table -->
     <el-table
-        ref="mainTableRef"
-        :data="tableData"
-        style="width: 100%"
-        v-loading="loading"
-        :height="tableHeight"
+      ref="mainTableRef"
+      :data="tableData"
+      style="width: 100%"
+      v-loading="loading"
+      :height="tableHeight"
+    >
+      <el-table-column
+        prop="operator"
+        label="操作人"
+        align="center"
+        width="160"
+      />
+      <el-table-column
+        prop="bizId"
+        label="业务ID"
+        align="center"
+        width="180"
+      />
+      <el-table-column
+        prop="bizTable"
+        label="功能模块"
+        align="center"
+        width="120"
       >
-        <el-table-column
-          prop="operator"
-          label="操作人"
-          align="center"
-          width="160"
-        />
-        <el-table-column
-          prop="bizId"
-          label="业务ID"
-          align="center"
-          width="180"
-        />
-        <el-table-column
-          prop="bizTable"
-          label="功能模块"
-          align="center"
-          width="120"
-        >
-          <template slot-scope="scope">
-            <span>{{ getFuncModelLabel(scope.row.bizTable) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column
-          prop="operateTime"
-          label="操作时间"
-          align="center"
-           width="200"
-        />
-        <el-table-column
-          prop="cusCode"
-          label="客户"
-          align="center"
-           width="180"
-        />
-        <el-table-column
-          prop="content"
-          label="操作内容"
-          align="center"
-        >
-          <template slot-scope="scope">
-            <el-tooltip class="item" effect="dark"
-                        popper-class="toolbox-sp"
-                        placement="top"
-                        :content="scope.row.content">
-              <div class="tableline-3row">{{ scope.row.content }}</div>
-            </el-tooltip>
-          </template>
-        </el-table-column>
-      </el-table>
+        <template slot-scope="scope">
+          <span>{{ getFuncModelLabel(scope.row.bizTable) }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column
+        prop="operateTime"
+        label="操作时间"
+        align="center"
+        width="200"
+      />
+      <el-table-column
+        prop="cusCode"
+        label="客户"
+        align="center"
+        width="180"
+      />
+      <el-table-column
+        prop="content"
+        label="操作内容"
+        align="center"
+      >
+        <template slot-scope="scope">
+          <el-tooltip class="item" effect="dark"
+                      popper-class="toolbox-sp"
+                      placement="top"
+                      :content="scope.row.content">
+            <div class="tableline-3row">{{ scope.row.content }}</div>
+          </el-tooltip>
+        </template>
+      </el-table-column>
+    </el-table>
     <!-- 分页 -->
     <pagination
       v-show="total > 0"
@@ -173,32 +174,33 @@
 import { funcLogPageApi } from "@/api/monitor/funcOprateLog";
 import { listMerchantApi } from "@/api/pub/pubApi";
 import { listUser } from "@/api/system/user";
+
 export default {
-  name: '',
+  name: "",
   props: {},
   data() {
     return {
-        total: 0,
-        loading: false,
-        pageSizes: [30, 50, 100],
-        tableData: [],
-        tableHeight: 600,
-        queryParams: {
-            current: 1,
-            size: 30,
-            modelCode: '',
-            bizTable: '',
-            bizId: '',
-            contentKeyword: '',
-            createTimeStart: '',
-            createTimeEnd: '',
-            cusIds: [],
-            operators: [],
-        },
-        cloneQueryParams: {},
-        funcModelOptions: [],
-        cwListOption: [],
-        merchantOptions: [],
+      total: 0,
+      loading: false,
+      pageSizes: [30, 50, 100],
+      tableData: [],
+      tableHeight: 600,
+      queryParams: {
+        current: 1,
+        size: 30,
+        modelCode: "",
+        bizTable: "",
+        bizId: "",
+        contentKeyword: "",
+        createTimeStart: "",
+        createTimeEnd: "",
+        cusIds: [],
+        operators: []
+      },
+      cloneQueryParams: {},
+      funcModelOptions: [],
+      cwListOption: [],
+      merchantOptions: []
     };
   },
   mounted() {
@@ -231,32 +233,41 @@ export default {
   },
   methods: {
     getFuncModelLabel(val) {
-      if (val === undefined || val === null || val === '') return '';
-      const hit = (this.funcModelOptions || []).find(d => String(d.dictValue) === String(val));
-      return hit ? hit.dictLabel : val;
+      if (val === "") return "";
+      const hit = (this.funcModelOptions || []).find(d => {
+        // 精准匹配：包括null/undefined/普通值的全等对比
+        if (val === null && d.dictValue === null) return true;
+        if (val === undefined && d.dictValue === undefined) return true;
+        // 非空值再转字符串对比（兼容数字/字符串等类型不一致的情况）
+        return (val !== null && val !== undefined)
+          && (d.dictValue !== null && d.dictValue !== undefined)
+          && String(d.dictValue) === String(val);
+      });
+
+      return hit ? hit.dictLabel : (val === undefined || val === null ? "" : val);
     },
     getList() {
-        const params = { ...this.queryParams };
-        for( const key in params){
-            if(params[key] === '') delete params[key];
-        }
-        this.loading = true;
-        funcLogPageApi(params).then(res => {
-            this.tableData = res.data.records;
-            this.total = Number(res.data.total);
-            this.loading = false;
-            this.layoutTableHeight();
-        });
+      const params = { ...this.queryParams };
+      for (const key in params) {
+        if (params[key] === "") delete params[key];
+      }
+      this.loading = true;
+      funcLogPageApi(params).then(res => {
+        this.tableData = res.data.records;
+        this.total = Number(res.data.total);
+        this.loading = false;
+        this.layoutTableHeight();
+      });
     },
     // 搜索
     handleQuery() {
-        this.queryParams.current = 1;
-        this.getList();
+      this.queryParams.current = 1;
+      this.getList();
     },
     // 重置
     resetQuery() {
-        this.queryParams = this._.cloneDeep(this.cloneQueryParams);
-        this.handleQuery();
+      this.queryParams = this._.cloneDeep(this.cloneQueryParams);
+      this.handleQuery();
     },
     // 获取字典数据
     getDictData() {
@@ -272,9 +283,9 @@ export default {
     },
     // 获取操作人列表
     getOperatorOptions() {
-        listUser({}).then(res => {
-            this.cwListOption = res.rows || []; // 操作人
-        });
+      listUser({}).then(res => {
+        this.cwListOption = res.rows || []; // 操作人
+      });
     },
     // 表格高度自适应
     layoutTableHeight() {
@@ -298,16 +309,16 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.tableline-3row{
+.tableline-3row {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;  /* 限制3行 */
+  -webkit-line-clamp: 3; /* 限制3行 */
   overflow: hidden;
   text-overflow: ellipsis;
 }
 </style>
 <style lang="scss">
-.toolbox-sp{
+.toolbox-sp {
   max-width: 80vw !important;
 }
 </style>
