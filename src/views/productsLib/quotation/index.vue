@@ -3264,6 +3264,11 @@ export default {
             this.$message.warning("请选择条件或者勾选数据后再导出");
             return;
           }
+          // 按条件导出且当前查询无数据：不发起导出，避免空结果
+          if (this.multipleSelection.length === 0 && Number(this.total) === 0) {
+            this.$message.warning("当前没有可导出的数据，请重新选择后重试");
+            return;
+          }
           const jstIds = [...new Set(this.multipleSelection.map(e => e.id))];
           const jstExportParams = this.multipleSelection.length === 0 ? jstExportParamsObj : { ids: jstIds };
           const that = this;
@@ -3281,9 +3286,6 @@ export default {
                 const cd = res?.headers?.['content-disposition'] || res?.headers?.['Content-Disposition'];
                 const serverFilename = that.getFilenameFromContentDisposition(cd);
                 const filename = serverFilename || `聚水潭SKU${mmdd}.xlsx`;
-                console.log('[exportJSTSKU] headers:', res?.headers);
-                console.log('[exportJSTSKU] content-disposition:', cd);
-                console.log('[exportJSTSKU] parsed filename:', serverFilename, 'final filename:', filename);
                 that.exportFile(res.data, filename, "application/vnd.ms-excel");
                 that.$message.success("导出成功");
               }).catch(() => {
