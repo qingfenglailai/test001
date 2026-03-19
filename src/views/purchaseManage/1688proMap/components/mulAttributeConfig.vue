@@ -60,7 +60,6 @@
                 placeholder="请选择属性"
                 size="small"
                 style="width: 100%"
-                clearable
                 filterable
                 @change="handleAttrChange(group, scope.row, scope.$index)"
                 @focus="handleAttrSelectFocus(group)"
