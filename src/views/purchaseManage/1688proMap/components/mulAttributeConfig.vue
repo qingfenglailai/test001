@@ -35,9 +35,9 @@
       >
         <!-- 链接标题 -->
         <div class="link-header">
-          <el-link 
-            :href="group.url1688" 
-            target="_blank" 
+          <el-link
+            :href="group.url1688"
+            target="_blank"
             type="primary"
             style="font-weight: bold;"
           >
@@ -88,7 +88,7 @@
               />
             </template>
           </el-table-column>
-          
+
           <!-- 操作列 -->
           <el-table-column label="操作" align="center">
             <template slot-scope="scope">
@@ -165,7 +165,13 @@ export default {
     relId: {
       type: String,
       default: ""
+    },
+    // 页面来源类型 默认为'', placeOrder: 1688下单
+    sourceType: {
+      type: String,
+      default: ''
     }
+
   },
   data() {
     return {
@@ -192,7 +198,11 @@ export default {
   watch: {
     show(val) {
       if (val) {
-        this.loadData();
+        if(this.sourceType === 'placeOrder'){
+          this.loadData2();
+        }else {
+          this.loadData();
+        }
       }
     }
   },
@@ -205,32 +215,84 @@ export default {
       }
 
       this.loading = true;
-      const params = { 
+      const params = {
         productId: this.productId,
         relId: relId,
       };
-      
+
       selectMultiDetailApi(params)
         .then(res => {
           this.linkGroups = (res.data?.linkAttributeGroups || []).map(group => {
             const attributeItems = group.attributeItems || [];
-            
+
             // 如果没有数据，添加一个空行
-            const displayItems = attributeItems.length > 0 
+            const displayItems = attributeItems.length > 0
               ? [...attributeItems]
               : [{
                   isNew: true,
                   skuId1688: "",
                   quantity: 1
                 }];
-            
+
             return {
               ...group,
               attributeItems,
               displayItems
             };
           });
-          
+
+          // 为每个链接加载属性选项
+          // this.linkGroups.forEach(group => {
+          //   if (!this.attrOptionsMap[group.url1688]) {
+          //     this.loadAttributes(group.url1688);
+          //   }
+          // });
+        })
+        .catch(() => {})
+        .finally(() => {
+          this.loading = false;
+        });
+    },
+    // 适配1688下单模块
+    loadData2() {
+      const productSku = this.productSku;
+      const relId = this.relId;
+      if (!productSku) {
+        console.log('productSku 为空')
+        return;
+      }
+      if (!relId) {
+        console.log('relId 为空')
+        return;
+      }
+
+      this.loading = true;
+      const params = {
+        productSku: this.productSku,
+        relId: this.relId,
+      };
+
+      selectMultiDetailApi(params)
+        .then(res => {
+          this.linkGroups = (res.data?.linkAttributeGroups || []).map(group => {
+            const attributeItems = group.attributeItems || [];
+
+            // 如果没有数据，添加一个空行
+            const displayItems = attributeItems.length > 0
+              ? [...attributeItems]
+              : [{
+                  isNew: true,
+                  skuId1688: "",
+                  quantity: 1
+                }];
+
+            return {
+              ...group,
+              attributeItems,
+              displayItems
+            };
+          });
+
           // 为每个链接加载属性选项
           // this.linkGroups.forEach(group => {
           //   if (!this.attrOptionsMap[group.url1688]) {
@@ -245,7 +307,7 @@ export default {
     },
 
     // -----------原本的
-    
+
     async loadAttributes(url1688) {
       this.$set(this.attrOptionsLoading, url1688, true);
       this.attrOptionsLoadingSet.add(url1688);
@@ -253,12 +315,12 @@ export default {
         const res = await selectAttributeByUrl1688Api({ url1688 });
         const loadedAttrs = res.data || [];
         this.$set(this.attrOptionsMap, url1688, loadedAttrs);
-        
+
         // 如果你希望保留过期的绑定显示，可以注释掉下面的代码
         const group = this.linkGroups.find(g => g.url1688 === url1688);
         if (group) {
           const validAttrIds = new Set(loadedAttrs.map(attr => attr.key));
-          
+
           group.displayItems.forEach(item => {
             // 如果已绑定的属性不在最新的属性列表中，清空绑定
             if (!item.isNew && item.skuId1688 && !validAttrIds.has(item.skuId1688)) {
@@ -287,7 +349,7 @@ export default {
 
     getAttrsOptions(group, currentRow) {
       const allAttrs = this.attrOptionsMap[group.url1688] || [];
-      
+
       // 如果还没有加载属性选项（页面刚打开时）
       if (allAttrs.length === 0) {
         // 如果当前行有绑定的属性，返回一个临时选项用于显示
@@ -300,7 +362,7 @@ export default {
         // 如果是新增行，返回空数组
         return [];
       }
-      
+
       // 已经加载了属性选项，返回真实的选项列表
       // 过滤掉其他行已选的属性（不包括当前行）
       const otherSelected = new Set(
@@ -308,13 +370,13 @@ export default {
           .filter(item => item !== currentRow && !item.isNew && item.skuId1688)
           .map(item => item.skuId1688)
       );
-      
+
       // 返回真实的属性列表（如果当前绑定的属性不在这个列表中，自然就不会高亮）
       return allAttrs.filter(attr => !otherSelected.has(attr.key));
     },
 
 
-  
+
     // -------------原本的
 
 
@@ -405,7 +467,7 @@ export default {
         this.$message.warning("请输入1688链接");
         return;
       }
-      
+
       this.addLinkLoading = true;
       const params = {
         productId: this.productId,
@@ -413,21 +475,21 @@ export default {
         url1688: this.newLink,
         relId: this.currentRelId || this.relId || ""
       };
-      
+
       addMultiRelApi(params)
         .then(res => {
           this.$message.success("添加成功");
           this.currentRelId = res.data || "";
           this.newLink = "";
           this.loadData();
-          this.$emit("refresh"); 
+          this.$emit("refresh");
         })
         .catch(() => {})
         .finally(() => {
           this.addLinkLoading = false;
         });
     },
-    
+
     // 添加新行
     handleAddRow(group) {
       // 检查是否有未保存的新增行
@@ -436,18 +498,18 @@ export default {
         this.$message.warning("请先完成当前行的填写");
         return;
       }
-      
+
       group.displayItems.push({
         isNew: true,
         skuId1688: "",
         quantity: 1
       });
     },
-    
+
     // 属性变化（新增和更新）
     handleAttrChange(group, row, index) {
       if (!row.skuId1688) return;
-      
+
       const params = {
         multiId: row.multiId || null,
         productId: this.productId,
@@ -457,18 +519,18 @@ export default {
         quantity: row.quantity || 1,
         relId: this.currentRelId || this.relId || ""
       };
-      
+
       addSubMultiRelApi(params)
         .then(res => {
           this.$message.success(row.multiId ? "更新成功" : "添加成功");
           this.$emit("refresh");
-          this.loadData(); 
-          
+          this.loadData();
+
           // 更新属性名称
           // const attrs = this.attrOptionsMap[group.url1688] || [];
           // const attr = attrs.find(a => a.key === row.skuId1688);
           // row.skuAttribute = attr ? attr.value : "";
-          
+
           // // 如果是新增，更新字段
           // if (!row.multiId) {
           //   row.multiId = res.data?.multiId || null;
@@ -476,7 +538,7 @@ export default {
           //   row.openOfferId = res.data?.openOfferId || "";
           //   row.specId = res.data?.specId || "";
           //   delete row.isNew;
-            
+
           //   group.attributeItems.push(row);
           //   this.$emit("refresh");
           // }
@@ -488,12 +550,12 @@ export default {
           }
         });
     },
-    
+
     // 数量变化
     handleQuantityBlur(group, item) {
       // 新增行且未选择属性时，不处理
       if (!item.skuId1688) return;
-      
+
       // 统一调用接口（新增或更新）
       const params = {
         multiId: item.multiId || null,
@@ -504,7 +566,7 @@ export default {
         quantity: item.quantity,
         relId: this.currentRelId || this.relId || ""
       };
-      
+
       addSubMultiRelApi(params)
         .then(res => {
           this.$message.success("数量更新成功");
@@ -520,7 +582,7 @@ export default {
           //   item.openOfferId = res.data?.openOfferId || "";
           //   item.specId = res.data?.specId || "";
           //   delete item.isNew;
-            
+
           //   group.attributeItems.push(item);
           // }
         })
@@ -529,12 +591,12 @@ export default {
           this.loadData();
         });
     },
-    
+
     // 删除
     handleDeleteRow(group, item, index) {
         // 判断是否是最后一行
         const isLastRow = group.displayItems.length === 1;
-        
+
         // 如果是最后一行，删除整个链接分组（需要确认）
         if (isLastRow) {
           this.$confirm("该链接只剩最后一行，删除后将移除整个链接分组，确定要删除吗？", "提示", {
@@ -548,7 +610,7 @@ export default {
               url1688: group.url1688,
               relId: this.currentRelId || this.relId || ""
             };
-            
+
             removeMultiRelApi(params)
               .then(res => {
                 this.$message.success("删除成功");
@@ -557,17 +619,17 @@ export default {
               })
               .catch(() => {});
           }).catch(() => {});
-          
+
           return;
         }
-        
+
         // 不是最后一行的删除逻辑（无需确认，直接删除）
         // 如果是新增行或没有 multiId，直接前端删除
         if (item.isNew || !item.multiId) {
           group.displayItems.splice(index, 1);
           return;
         }
-        
+
         // 有 multiId，直接调用接口删除
         const params = {
           productId: this.productId,
@@ -576,7 +638,7 @@ export default {
           url1688: group.url1688,
           relId: this.currentRelId || this.relId || ""
         };
-        
+
         removeMultiRelApi(params)
           .then(res => {
             this.$message.success("删除成功");
@@ -586,19 +648,19 @@ export default {
           })
           .catch(() => {});
       },
-    
+
     // 确定
     handleConfirm() {
       this.$emit("success");
       this.handleClose();
     },
-    
+
     // 关闭弹窗
     handleClose() {
       this.newLink = "";
       this.linkGroups = [];
       this.attrOptionsMap = {};
-      this.currentRelId = null; 
+      this.currentRelId = null;
 
       this.$emit("update:show", false);
       // this.$emit("refresh");
