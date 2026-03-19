@@ -1,5 +1,6 @@
 'use strict'
 const path = require('path')
+const { execSync } = require('child_process')
 const defaultSettings = require('./src/settings.js')
 // const WorkboxPlugin = require('workbox-webpack-plugin')
 const CompressionWebpackPlugin = require('compression-webpack-plugin'); // 添加压缩
@@ -11,13 +12,30 @@ const name = defaultSettings.title || '民光管理系统' // 标题
 const timeStamp= new Date().getTime() // 给打包文件增加的时间戳
 
 /**
+ * 获取当前 git commit hash（短格式，7位）
+ * 用 hash 作为版本号：只有真正提交了新代码才会变化，
+ * 重复构建（如每日 CI）不会改变 hash，避免误弹更新通知
+ */
+function getGitCommitHash() {
+  try {
+    return execSync('git rev-parse --short HEAD', { stdio: ['pipe', 'pipe', 'pipe'] })
+      .toString()
+      .trim()
+  } catch (_) {
+    // git 不可用时（如某些 CI 环境未 checkout 完整仓库），回退到时间戳
+    return String(timeStamp)
+  }
+}
+
+/**
  * 打包时自动生成 version.json 的 webpack 插件
- * 每次 build 都会写入新的时间戳版本号，前端轮询此文件检测是否需要刷新
+ * 版本号使用 git commit hash：代码有变更才会变，纯重新构建不会触发更新通知
  */
 class GenerateVersionPlugin {
   apply(compiler) {
     compiler.hooks.emit.tapAsync('GenerateVersionPlugin', (compilation, callback) => {
-      const versionData = JSON.stringify({ version: String(timeStamp) })
+      const version = getGitCommitHash()
+      const versionData = JSON.stringify({ version })
       compilation.assets['version.json'] = {
         source: () => versionData,
         size: () => versionData.length
