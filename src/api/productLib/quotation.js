@@ -343,6 +343,7 @@ export function exportJstSkuAPi(data) {
     data,
     timeout: 600000,
     responseType: "blob",
+    returnFullResponseForBlob: true,
   });
 }
 
