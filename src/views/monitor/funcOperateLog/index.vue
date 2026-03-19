@@ -22,6 +22,16 @@
                 @keyup.enter.native="handleQuery"
             />
         </el-form-item>
+        <el-form-item label="业务ID">
+            <el-input
+                size="small"
+                style="width: 180px;"
+                v-model="queryParams.bizId"
+                placeholder="请输入业务ID"
+                clearable
+                @keyup.enter.native="handleQuery"
+            />
+        </el-form-item>
         <el-form-item label="操作时间">
             <div class="display-flex" style="margin-left: 3px;">
             <el-date-picker
@@ -105,10 +115,26 @@
           width="160"
         />
         <el-table-column
+          prop="bizId"
+          label="业务ID"
+          align="center"
+          width="180"
+        />
+        <el-table-column
+          prop="bizTable"
+          label="功能模块"
+          align="center"
+          width="120"
+        >
+          <template slot-scope="scope">
+            <span>{{ getFuncModelLabel(scope.row.bizTable) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column
           prop="operateTime"
           label="操作时间"
           align="center"
-           width="220"
+           width="200"
         />
         <el-table-column
           prop="cusCode"
@@ -161,6 +187,8 @@ export default {
             current: 1,
             size: 30,
             modelCode: '',
+            bizTable: '',
+            bizId: '',
             contentKeyword: '',
             createTimeStart: '',
             createTimeEnd: '',
@@ -202,6 +230,11 @@ export default {
     // }
   },
   methods: {
+    getFuncModelLabel(val) {
+      if (val === undefined || val === null || val === '') return '';
+      const hit = (this.funcModelOptions || []).find(d => String(d.dictValue) === String(val));
+      return hit ? hit.dictLabel : val;
+    },
     getList() {
         const params = { ...this.queryParams };
         for( const key in params){
