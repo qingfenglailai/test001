@@ -1462,7 +1462,9 @@ export default {
         ],
         cusCode: [
           { required: true, message: "代码不能为空", trigger: "blur" },
-          { min: 1, max: 50, message: "长度在 1 到 50 个字符", trigger: "blur" }
+          { min: 1, max: 50, message: "长度在 1 到 50 个字符", trigger: "blur" },
+          // 增加一条正则匹配校验 末尾字符必须是数字
+          { pattern:  /\d$/, message: "客户代码必须是字母或数字且末尾字符必须是数字", trigger: "blur" }
         ],
         // source: [
         //   { required: true, message: "来源不能为空", trigger: "blur" },
