@@ -254,13 +254,6 @@
         show-overflow-tooltip
       />
       <el-table-column
-        prop="convertRmbExchangeRate"
-        label="转人民币汇率"
-        align="center"
-        width="140"
-        show-overflow-tooltip
-      />
-      <el-table-column
         prop="totalAmountOfTheProductFeeRmb"
         label="产品费总金额（人民币）"
         align="center"
@@ -321,12 +314,24 @@
         width="120"
         show-overflow-tooltip
       >
+      
         <template slot-scope="scope">
           <span v-show="scope.row.profitMargin">
             {{ scope.row.profitMargin }} %</span
           >
         </template>
       </el-table-column>
+
+      <el-table-column
+        prop="averagePurchasePriceRecent30Days"
+        label="近30天平均采购价"
+        align="center"
+        width="140"
+        show-overflow-tooltip
+      />
+      
+      
+
       <el-table-column
         prop="refundAmount"
         label="1688退款金额"
