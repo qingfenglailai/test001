@@ -1517,8 +1517,6 @@ export default {
       rules: {
         cusCode: [
           { required: true, message: "请选择客户", trigger: "change" },
-          // 增加一条正则匹配校验 末尾字符必须是数字
-          { pattern:  /\d$/, message: "客户代码必须是字母或数字且末尾字符必须是数字", trigger: "change" }
         ]
       },
       plateSkus: [], // sku标签tag 数组
