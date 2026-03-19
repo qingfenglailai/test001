@@ -19,8 +19,12 @@
       <div class="warning-section" v-if="hasWarnings">
         <div class="warning-item">
           <div class="watning-1"><i class="el-icon-warning-outline warning-icon"></i> 系统检测到:</div>
-          <div class="warning-text width100" style="margin-bottom: 5px;" :title="warningList">{{ warningList }}</div>
-          <div class="warning-text width100" :title="warningList1">{{ warningList1 }}</div>
+          <div class="warning-text width100" style="margin-bottom: 5px;" :title="warningList">
+            <span style="color: #E42222;font-weight: bold;">产品利润下降: </span>
+            {{ warningList }}</div>
+          <div class="warning-text width100" :title="warningList1">
+            <span style="color: #E42222;font-weight: bold;">产品利润低于8%: </span>
+            {{ warningList1 }}</div>
         </div>
       </div>
     </div>
@@ -102,13 +106,13 @@ export default {
         // 处理利润下降的商品
         if (this.profitDownProducts && this.profitDownProducts.length > 0) {
           const productCodes = this.profitDownProducts.join('、');
-          this.warningList = `${productCodes}产品利润下降`;
+          this.warningList = `${productCodes}`;
         }
 
         // 处理利润低于8%的商品
         if (this.lowProfitProducts && this.lowProfitProducts.length > 0) {
           const productCodes = this.lowProfitProducts.join('、');
-          this.warningList1 =(`${productCodes}产品利润低于8%`);
+          this.warningList1 =(`${productCodes}`);
         }
       })
     },
