@@ -315,7 +315,7 @@ import {
 } from '@/api/purchaseManage/procurementManagement';
 import MulSearchDialog
   from "@/views/billManage/billDetails/components/mulSearchDialog.vue";
-
+import {createExportTask} from '@/api/system/downloadHub'
 export default {
   name: 'ProcurementManagement',
 
@@ -545,7 +545,6 @@ export default {
         params.startTime = this.queryParams.dateRange[0];
         params.endTime = this.queryParams.dateRange[1];
       }
-
       return params;
     },
 
@@ -716,10 +715,19 @@ export default {
     /**
      * 导出
      */
-    async handleExport() {
+    async handleExportOld() {
+      const queryParamsFlg = this.validateSearchConditions();
+      const tableIdxFlg = this.selectedRows.length > 0 ? true : false;
+      if(!queryParamsFlg && !tableIdxFlg){
+        return this.$message.warning('请先选择采购单或输入检索条件');
+      }
       try {
         this.downloading = true;
         const params = this.buildQueryParams();
+        if(this.selectedRows.length > 0){
+          params.idList = this.selectedRows.map(row => row.id);
+        }
+
         const res = await exportProcurementApi(params);
 
         const blob = new Blob([res], { type: 'application/vnd.ms-excel' });
@@ -734,6 +742,38 @@ export default {
       } catch (error) {
         console.error('导出失败:', error);
         this.$message.error('导出失败');
+      }
+    },
+    /**
+     * 按下载任务导出 (暂时不用)
+     * **/
+    async handleExport() {
+      const queryParamsFlg = this.validateSearchConditions();
+      const tableIdxFlg = this.selectedRows.length > 0 ? true : false;
+      if(!queryParamsFlg && !tableIdxFlg){
+        return this.$message.warning('请先选择采购单或输入检索条件');
+      }
+      try {
+        this.downloading = true;
+        const paramsByQuery = this.buildQueryParams();
+        if(this.selectedRows.length > 0){
+          paramsByQuery.idList = this.selectedRows.map(row => row.id);
+        }
+        const params = {
+          // taskName: 'test_purchase_order',
+          bizCode: 'purchase_order',
+          requestParams: paramsByQuery
+        };
+        const res = await createExportTask(params);
+        this.downloading = false;
+        if(res.success){
+          this.$message.success('导出任务创建成功,稍后可在下载中心查看');
+        }else {
+          this.$message.error('导出任务创建失败');
+        }
+      } catch (error) {
+        console.error('导出失败:', error);
+        this.$message.error('导出任务创建失败');
       }
     },
 
@@ -836,7 +876,6 @@ export default {
       this.mulSearchDialogData.show = false;
     },
     // ==================== 表格高度自适应 ====================
-
     /**
      * 重置表格高度
      */
@@ -855,7 +894,26 @@ export default {
         }
       });
     },
-
+    /**
+     * 验证搜索条件是否有输入内容
+     * **/
+    validateSearchConditions() {
+      const keyList = ['cusCodeList', 'dateRange', 'purchaseList', 'query1List', 'query2List'];
+      if(this.queryParams.dateRange === null){
+        this.$set(this.queryParams, 'dateRange', []);
+      }
+      for (let i = 0; i < keyList.length; i++) {
+        let key = keyList[i];
+        // 根据 this.queryParams[key] 值得到的是数组还是字符串自动区分, 数据时候等于0 为空, 字符串时空字符 表示false
+        if(Array.isArray(this.queryParams[key]) && this.queryParams[key].length > 0){
+          return true;
+        }
+        if(typeof this.queryParams[key] === 'string' && this.queryParams[key]){
+          return true;
+        }
+      }
+      return false;
+    },
   }
 };
 </script>

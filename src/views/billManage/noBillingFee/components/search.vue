@@ -192,6 +192,14 @@ export default {
     this.handleToggleSenior();
   },
   methods: {
+    // setParamsByURL 通过地址栏过来的参数
+    setParamsByURL(params) {
+      console.log('通过地址栏过来的参数', params)
+      this.searchParams.cusIds = [params.cusId];
+      this.searchParams.costStatus = params.costStatus;
+      this.search();
+    },
+
     dateRangeChange(res) {
       if (!res) {
         this.searchParams.dtEnd = "";

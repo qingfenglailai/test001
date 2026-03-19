@@ -97,3 +97,20 @@ export function customerVerifyApi(cusId) {
     method: "get",
   });
 }
+
+// 查询客户详情（获取客户币种）
+export function getCustomerDetailApi(id) {
+  return request({
+    url: `/system/customer/${id}`,
+    method: 'get'
+  })
+}
+
+// 查询实时汇率
+export function getExchangeRateApi(params) {
+  return request({
+    url: '/admin/query/exchangeRate',
+    method: 'get',
+    params
+  })
+}
