@@ -2527,6 +2527,7 @@ export default {
                       batch.shippingFee = (((qutObj[batch.quantity].fee * 1) * (1 + Number(batch.shippingFeeProfitRate) / 100)) / (qutObj[batch.quantity].exchangeRate)).myToFixed(2);
                       this.$set(batch, 'shippingFeeFlg', 'true');
                       batch.shippingFeeOriginal = qutObj[batch.quantity].fee;
+                      batch.shippingFeeExchangeRate = qutObj[batch.quantity].exchangeRate;
                       // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费
                       // 获取当前数量下的产品费， 续件费
                       const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
@@ -3425,6 +3426,7 @@ export default {
                   batch.shippingFee = (((qutObj[batch.quantity].fee * 1) * (1 + Number(batch.shippingFeeProfitRate) / 100)) / (qutObj[batch.quantity].exchangeRate)).myToFixed(2);
                   this.$set(batch, 'shippingFeeFlg', 'true');
                   batch.shippingFeeOriginal = qutObj[batch.quantity].fee;
+                  batch.shippingFeeExchangeRate = qutObj[batch.quantity].exchangeRate;
                   // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费
                   // 获取当前数量下的产品费， 续件费
                   const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
