@@ -21,9 +21,15 @@
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button type="primary" plain icon="el-icon-plus" size="mini" @click="addRate">新增运费模板</el-button>
-        <el-button type="primary" plain icon="el-icon-upload2" size="mini" @click="importTpl">导入</el-button>
-        <el-button type="primary" plain icon="el-icon-upload2" size="mini" @click="importTplZip">Zip导入</el-button>
+        <el-button type="primary" plain icon="el-icon-plus"
+                   v-hasPermi="['shiptplv3:page:create']"
+                   size="mini" @click="addRate">新增运费模板</el-button>
+        <el-button type="primary" plain icon="el-icon-upload2"
+                   v-hasPermi="['shiptplv3:page:import']"
+                   size="mini" @click="importTpl">导入</el-button>
+        <el-button type="primary" plain icon="el-icon-upload2"
+                   v-hasPermi="['shiptplv3:page:zipimport']"
+                   size="mini" @click="importTplZip">Zip导入</el-button>
       </el-col>
     </el-row>
 
@@ -56,21 +62,32 @@
       </el-table-column>
       <el-table-column label="操作" fixed="right" align="center" class-name="small-padding fixed-width" width="350">
         <template slot-scope="scope">
-          <el-button class="confirmBtn" size="mini" type="text" @click="clkEditRate(scope.row.id)">编辑</el-button>
-          <el-button class="confirmBtn" size="mini" type="text" @click="connMerchant(scope, false)">选择物流商渠道</el-button>
-          <el-button class="confirmBtn" size="mini" type="text" @click="showCalcWork(scope)">运费试算</el-button>
-          <el-button class="confirmBtn" size="mini" type="text" @click="copyShip(scope)">复制</el-button>
+          <el-button class="confirmBtn" size="mini" type="text"
+                     v-hasPermi="['shiptplv3:page:update']"
+                     @click="clkEditRate(scope.row.id)">编辑</el-button>
+          <el-button class="confirmBtn" size="mini" type="text"
+                     v-hasPermi="['shiptplv3:page:channel']"
+                     @click="connMerchant(scope, false)">选择物流商渠道</el-button>
+          <el-button class="confirmBtn" size="mini" type="text"
+                     v-hasPermi="['shiptplv3:page:calculation']"
+                     @click="showCalcWork(scope)">运费试算</el-button>
+          <el-button class="confirmBtn" size="mini" type="text"
+                     v-hasPermi="['shiptplv3:page:copy']"
+                     @click="copyShip(scope)">复制</el-button>
           <el-button
             size="mini"
             class="confirmBtn"
             type="text"
+            v-hasPermi="['shiptplv3:page:output']"
             icon="el-icon-download"
             @click="detailExport(scope.row, scope.row.validTplId)"
             >导出</el-button
           >
           <el-popconfirm confirm-button-text="确定" cancel-button-text="取消" icon="el-icon-info"
             @confirm="deleteRow(scope)" title="此操作将删除该运费模板，是否继续？">
-            <el-button style="margin-left:7px;" class="confirmBtn" size="mini" type="text" slot="reference">删除</el-button>
+            <el-button style="margin-left:7px;" class="confirmBtn"
+                       v-hasPermi="['shiptplv3:page:delete']"
+                       size="mini" type="text" slot="reference">删除</el-button>
           </el-popconfirm>
         </template>
       </el-table-column>
