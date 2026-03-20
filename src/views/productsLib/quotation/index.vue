@@ -558,6 +558,11 @@
             :key="columns[4].key" v-if="columns[4].visible"
           >
             <template slot-scope="scope">
+              <div
+                v-loading="imgClickLoadingId === scope.row.id"
+                element-loading-spinner="el-icon-loading"
+                style="display: inline-block; width: 60px; height: 60px;"
+              >
                 <el-image
                   style="width: 60px; height: 60px; cursor: pointer;"
                   :src="scope.row.mainImgUrl"
@@ -566,6 +571,7 @@
                   referrerPolicy="no-referrer"
                   @click.stop="handleImgClick(scope.row, scope.$index)"
                 />
+              </div>
             </template>
           </el-table-column>
 
@@ -1114,6 +1120,11 @@
             :key="columns[4].key" v-if="columns[4].visible"
           >
             <template slot-scope="scope">
+              <div
+                v-loading="imgClickLoadingId === scope.row.id"
+                element-loading-spinner="el-icon-loading"
+                style="display: inline-block; width: 60px; height: 60px;"
+              >
                 <el-image
                   style="width: 60px; height: 60px; cursor: pointer;"
                   :src="scope.row.mainImgUrl"
@@ -1122,6 +1133,7 @@
                   referrerPolicy="no-referrer"
                   @click.stop="handleImgClick(scope.row, scope.$index)"
                 />
+              </div>
             </template>
           </el-table-column>
 
@@ -1798,6 +1810,7 @@ export default {
       statusMap: {},
       popoverContent: "", // 鼠标悬停采购备注显示的内容
       loading: false,
+      imgClickLoadingId: null, // 图片点击预览时的loading标识
       // activeName: "1", //报价单tabs选中状态
       tabsMenus: [], // 报价单tabs列表
       tableHeight: 100,
@@ -3462,6 +3475,7 @@ export default {
 
     // 图片点击预览/更多
     handleImgClick(item, index, type) {
+      this.imgClickLoadingId = item.id;
       quotationImagesById(item.id).then(res => {
         const result = res.data || [];
         // 确保主图在列表中，若 API 未返回则手动补充到首位
@@ -3481,6 +3495,8 @@ export default {
         } else {
           this.$message.warning("暂无图片");
         }
+      }).finally(() => {
+        this.imgClickLoadingId = null;
       });
     },
 
