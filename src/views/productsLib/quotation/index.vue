@@ -559,25 +559,13 @@
           >
             <template slot-scope="scope">
                 <el-image
-                  style="width: 60px; height: 60px;"
+                  style="width: 60px; height: 60px; cursor: pointer;"
                   :src="scope.row.mainImgUrl"
                   :ref="'imgViewRef' + scope.$index"
                   fit="fill"
                   referrerPolicy="no-referrer"
-                  :preview-src-list="[scope.row.mainImgUrl]"
+                  @click.stop="handleImgClick(scope.row, scope.$index)"
                 />
-                <span class="pd0-mg0" style="text-align: center;margin-left: 2px;;">
-                  <!-- <i style="cursor: pointer;color: #409eff;" class="el-icon-d-arrow-right" @click="handleImgClick(scope.row, scope.$index)"></i> -->
-                  <el-button
-                    type="text"
-                    class="pd0-mg0 text-xs"
-                    style="font-size: 11px;vertical-align: middle;"
-                    @click="handleImgClick(scope.row, scope.$index)"
-                    >更多</el-button
-                  >
-                </span>
-              <!-- </div> -->
-
             </template>
           </el-table-column>
 
@@ -1127,25 +1115,13 @@
           >
             <template slot-scope="scope">
                 <el-image
-                  style="width: 60px; height: 60px;"
+                  style="width: 60px; height: 60px; cursor: pointer;"
                   :src="scope.row.mainImgUrl"
                   :ref="'imgViewRef' + scope.$index"
                   fit="fill"
                   referrerPolicy="no-referrer"
-                  :preview-src-list="[scope.row.mainImgUrl]"
+                  @click.stop="handleImgClick(scope.row, scope.$index)"
                 />
-                <span class="pd0-mg0" style="text-align: center;margin-left: 2px;;">
-                  <!-- <i style="cursor: pointer;color: #409eff;" class="el-icon-d-arrow-right" @click="handleImgClick(scope.row, scope.$index)"></i> -->
-                  <el-button
-                    type="text"
-                    class="pd0-mg0 text-xs"
-                    style="font-size: 11px;vertical-align: middle;"
-                    @click="handleImgClick(scope.row, scope.$index)"
-                    >更多</el-button
-                  >
-                </span>
-              <!-- </div> -->
-
             </template>
           </el-table-column>
 
@@ -3488,11 +3464,17 @@ export default {
     handleImgClick(item, index, type) {
       quotationImagesById(item.id).then(res => {
         const result = res.data || [];
-        if (result.length > 0) {
+        // 确保主图在列表中，若 API 未返回则手动补充到首位
+        const mainImg = item.mainImgUrl;
+        let imgList = [...result];
+        if (mainImg && !imgList.includes(mainImg)) {
+          imgList.unshift(mainImg);
+        }
+        if (imgList.length > 0) {
           this.$hevueImgPreview({
             multiple: true,
             nowImgIndex: 0,
-            imgList: result,
+            imgList,
             keyboard: true,
             clickMaskCLose: true
           });
