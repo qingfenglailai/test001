@@ -167,6 +167,10 @@
                       <span class="value">{{ formData.salesperson }}</span>
                     </div>
                    <div class="contact-item-top">
+                      <span class="label">Quotation by:</span>
+                      <span class="value">{{ formData.quoterAbbr }}</span>
+                    </div>
+                   <div class="contact-item-top">
                       <span class="label">E-mail:</span>
                       <span class="value">{{ formData.email }}</span>
                     </div>
@@ -425,6 +429,10 @@
                                   <span class="label">BD:</span>
                                   <span class="value">{{ formData.salesperson }}</span>
                                 </span>
+                  <div class="contact-item-top">
+                    <span class="label">Quotation by:</span>
+                    <span class="value">{{ formData.quoterAbbr }}</span>
+                  </div>
                   <span class="contact-item-top">
                                   <span class="label">E-mail:</span>
                                   <span class="value">{{ formData.email }}</span>
@@ -661,6 +669,10 @@
                                   <span class="label">BD:</span>
                                   <span class="value">{{ formData.salesperson }}</span>
                                 </span>
+                  <div class="contact-item-top">
+                    <span class="label">Quotation by:</span>
+                    <span class="value">{{ formData.quoterAbbr }}</span>
+                  </div>
                   <span class="contact-item-top">
                                   <span class="label">E-mail:</span>
                                   <span class="value">{{ formData.email }}</span>
@@ -1023,6 +1035,9 @@ export default {
             _this.formData.location = _this.formInfo.location || 'CN';
             _this.formData.clientId = _this.formInfo.cusCode || '';
             _this.formData.preparedFor = _this.formInfo.cusNickName || '';
+            _this.formData.quoterAbbr = _this.formInfo.quoterAbbr || '';
+
+            _this.handleChangeLocation(_this.formData.location)
           },800)
           if(this.dataList.length > 0){
               let t = setTimeout(()=>{
@@ -1038,7 +1053,9 @@ export default {
               this.handleSaleChange(this.formData.salesperson1);
             },400)
           }
-
+          this.$nextTick(()=>{
+            this.makeCode('qrBox');
+          })
         }
       },
       immediate: true,
@@ -1291,18 +1308,20 @@ export default {
     },
 
     makeCode(qrBox) {
-      const box = this.$refs[qrBox]
-      // 清空旧二维码（否则会叠加）
-      box.innerHTML = ''
-      // 生成新二维码
-      new QRCode(box, {
-        text: 'https://dropshipchinapro.com',   // 这里就是要转换成二维码的网站地址
-        width: 100,
-        height: 100,
-        colorDark: '#000',
-        colorLight: '#fff',
-        correctLevel: QRCode.CorrectLevel.H
-      })
+      let _this = this;
+        const box = _this.$refs[qrBox];
+        // 清空旧二维码（否则会叠加）
+        box.innerHTML = ''
+        // 生成新二维码
+          new QRCode(box, {
+            text: 'https://dropshipchinapro.com',   // 这里就是要转换成二维码的网站地址
+            width: 100,
+            height: 100,
+            colorDark: '#000',
+            colorLight: '#fff',
+            correctLevel: QRCode.CorrectLevel.H
+          })
+
     },
     // 应用在组件中时候的数据转为PDF数据
     convertToPdfData(data) {
@@ -1574,7 +1593,6 @@ export default {
             this.formData.salesperson = items.userName;
             this.formData.email = items.email || '';
             this.formData.whatsApp = items.whatsApp || '';
-            this.formData.quoterAbbr = items.quoterAbbr || '';
           }
         })
       }
@@ -3867,8 +3885,8 @@ export default {
                     position: relative !important;
                     z-index: 2 !important;
                     background: url("${quopg2}") no-repeat top center !important;
-                        background-size: 100% 60% !important;
-                      background-position-y: bottom !important;
+                    background-size: 100% 58% !important;
+                  background-position-y: bottom !important;
                     height: 505px !important;
                     // -webkit-print-color-adjust: exact !important;
                     // color-adjust: exact !important;
@@ -3907,6 +3925,9 @@ export default {
                     padding-bottom: 3px !important;
                     min-width: 35px !important;
                     display: inline-block !important;
+                    height: stretch;
+                    box-sizing: border-box;
+                    padding-left: 3px;
                   }
 
                   /* 主标题区域 */
@@ -4167,7 +4188,8 @@ export default {
                   }
 
                   .pdf-content .data-table th {
-                    background: linear-gradient(0, #084876, #27679B) !important;
+                    // background: linear-gradient(0, #084876, #27679B) !important;
+                    background: #3C6EB4 !important;
                     font-weight: 700 !important;
                     color: white !important;
                     padding: 6px 2px !important;
@@ -4194,16 +4216,16 @@ export default {
                     height: 0 !important;
                     border-left: 6px solid transparent !important;
                     border-right: 6px solid transparent !important;
-                    border-top: 5px solid #084876 !important;
+                    border-top: 5px solid #3C6EB4 !important;
                     z-index: 10 !important;
                   }
 
                   .pdf-content .data-table th:first-child {
-                    border-left: 1px solid #1e4d72 !important;
+                    border-left: 1px solid #3C6EB4 !important;
                   }
 
                   .pdf-content .data-table th:last-child {
-                    border-right: 1px solid #1e4d72 !important;
+                    border-right: 1px solid #3C6EB4 !important;
                   }
 
                   /* 表格列宽设置 */
@@ -4258,7 +4280,7 @@ export default {
                     color-adjust: exact !important;
                     print-color-adjust: exact !important;
                   }
-                  .pdf-content .data-table th.col-local-fulfillment::after {
+                  .pdf-content .  th.col-local-fulfillment::after {
                     border-top: 5px solid #2D986F !important;
                     z-index: 15 !important;
                   }
@@ -4468,7 +4490,7 @@ export default {
                   .pdf-content .data-table tbody tr:last-child td {
                     border-bottom: none !important;
                   }
-                  .pdf-content .data-table tbody tr:last-child td+.total-cell {
+                  .pdf-content .data-table tbody tr:last-child .total-cell {
                     border-bottom: 1px solid #f4c41e !important;
                   }
 
@@ -4714,8 +4736,8 @@ export default {
               .pdf-content-hwc .data-table th.col-shipping-channel { width: 12% !important; }
               .pdf-content-hwc .data-table th.col-quantity { width: 8% !important; }
               .pdf-content-hwc .data-table th.col-packing-fee { width: 9% !important; }
-              .pdf-content-hwc .data-table th.col-processing-fee { width: 10% !important; }
-              .pdf-content-hwc .data-table th.col-renewal-fee { width: 10% !important; }
+              .pdf-content-hwc .data-table th.col-processing-fee { width: 10% !important;border-right: 1px solid #B7D1E2 !important; }
+              .pdf-content-hwc .data-table th.col-renewal-fee { width: 10% !important; border-right: 1px solid #B7D1E2 !important;}
                .pdf-content-hwc .data-table th.col-shipping-country { width: 6% !important; }
               .pdf-content-hwc .data-table th.col-shipping-fee { width: 9% !important; }
               .pdf-content-hwc .data-table th.col-total { width: 10% !important; }
@@ -5047,8 +5069,8 @@ export default {
     position: relative;
     z-index: 2;
     background: url("./pdfimg/quotation-02.svg") no-repeat top center;
-    background-size: 100% 60%;
-    background-position-y: bottom;
+    background-size: 100% 58% !important;
+    background-position-y: bottom !important;
     height: 505px;
 
     // 联系信息行
@@ -5076,8 +5098,11 @@ export default {
             font-size: 14px;
             border-bottom: 1px solid #666;
             padding-bottom: 3px;
+            box-sizing: border-box;
+            padding-left: 3px;
             min-width: 35px;
             display: inline-block;
+            height: stretch;
           }
         }
       }
@@ -5336,7 +5361,8 @@ export default {
       font-feature-settings: "kern" 1;
 
       th {
-        background: linear-gradient(0, #084876, #27679B);
+        //background: linear-gradient(0, #084876, #27679B);
+        background: #3C6EB4;
         font-weight: 700;
         color: white;
         padding: 6px 2px; // 进一步减少padding
@@ -5358,17 +5384,17 @@ export default {
           height: 0;
           border-left: 6px solid transparent;
           border-right: 6px solid transparent;
-          border-top: 5px solid #084876;
+          border-top: 5px solid #3C6EB4;
           z-index: 10;
         }
 
 
         &:first-child {
-          border-left: 1px solid #1e4d72 !important;// 确保左边框
+          border-left: 1px solid #3C6EB4 !important;// 确保左边框
         }
 
         &:last-child {
-          border-right: 1px solid #1e4d72; // 确保右边框
+          border-right: 1px solid #3C6EB4; // 确保右边框
         }
 
         // 使用百分比分配列宽，确保14列总和为100%
@@ -5414,6 +5440,14 @@ export default {
         }
         &.col-shipping-fee {
           width: 7%; // 运费列
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-processing-fee {
+          width: 10%;
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-renewal-fee {
+          width: 10%;
           border-right: 1px solid #B7D1E2;
         }
         &.col-total {
@@ -5678,7 +5712,7 @@ export default {
         &:last-child td {
           border-bottom: none;
         }
-        &:last-child td+.total-cell {
+        &:last-child .total-cell {
           border-bottom: 1px solid #f4c41e !important;
         }
       }
@@ -5886,8 +5920,8 @@ export default {
     position: relative;
     z-index: 2;
     background: url("./pdfimg/quotation-02.svg") no-repeat top center;
-    background-size: 100% 60%;
-    background-position-y: bottom;
+    background-size: 100% 58% !important;
+    background-position-y: bottom !important;
     height: 505px;
 
     .contact-row {
@@ -5916,7 +5950,10 @@ export default {
             border-bottom: 1px solid #666;
             padding-bottom: 3px;
             min-width: 35px;
+            box-sizing: border-box;
+            padding-left: 3px;
             display: inline-block;
+            height: stretch;
           }
         }
       }
@@ -6189,7 +6226,8 @@ export default {
       font-feature-settings: "kern" 1;
 
       th {
-        background: linear-gradient(0, #084876, #27679B);
+        //background: linear-gradient(0, #084876, #27679B);
+        background: #3C6EB4;
         font-weight: 700;
         color: white;
         padding: 12px 2px;
@@ -6211,12 +6249,12 @@ export default {
           height: 0;
           border-left: 6px solid transparent;
           border-right: 6px solid transparent;
-          border-top: 5px solid #084876;
+          border-top: 5px solid #3C6EB4;
           z-index: 10;
         }
 
         &:first-child {
-          border-left: 1px solid #1e4d72 !important;
+          border-left: 1px solid #3C6EB4 !important;
         }
 
         &:last-child {
@@ -6258,6 +6296,14 @@ export default {
         }
         &.col-shipping-country {
           width: 6%;
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-processing-fee {
+          width: 10%;
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-renewal-fee {
+          width: 10%;
           border-right: 1px solid #B7D1E2;
         }
         &.col-shipping-channel {
@@ -6494,7 +6540,7 @@ export default {
         &:last-child td {
           border-bottom: none;
         }
-        &:last-child td+.total-cell {
+        &:last-child .total-cell {
           border-bottom: 1px solid #f4c41e !important;
         }
       }

@@ -94,6 +94,7 @@
           ref="dialogFormRef"
           :inline="true"
           label-width="68px"
+          @submit.native.prevent
         >
           <el-form-item label="渠道代码">
             <el-input
@@ -313,6 +314,7 @@
         ref="dialogFormRef"
         :inline="true"
         label-width="68px"
+        @submit.native.prevent
       >
         <el-form-item label="渠道代码" prop="">
           <el-input
@@ -797,6 +799,7 @@ export default {
     // 服务商 详情
     detail(row) {
       this.dialogParams.spCode = "";
+      this.dialogParams.key= "";
       this.open = true;
       this.title = `运输方式-${row.spName}`;
       this.secondList = [];
@@ -1019,6 +1022,7 @@ export default {
      * 更多渠道 渠道查看详情 通过asCode
      * **/
     getDetailByAscode(row){
+      this.modelAsCodeObj.dialogParams.key = '';
       this.modelAsCodeObj.item = row;
       this.modelAsCodeObj.open = true;
       this.modelAsCodeObj.title = `${row.smNameCn} -- ${row.asCode}`;
