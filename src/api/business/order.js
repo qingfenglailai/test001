@@ -155,3 +155,12 @@ export function subJSTOrderApi(data) {
     data: data
   })
 }
+
+// 订单作废
+export function invalidateOrderApi(data) {
+  return request({
+    url: '/admin/order/delete',
+    method: 'post',
+    data: data
+  })
+}
