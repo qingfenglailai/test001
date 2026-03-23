@@ -15,6 +15,14 @@
         <el-radio label="1">女</el-radio>
       </el-radio-group>
     </el-form-item>
+    <el-form-item label="报价员">
+      <el-input
+        v-model="user.quoterAbbr"
+        placeholder="请输入报价员"
+        clearable
+        class="sku-input"
+      />
+    </el-form-item>
     <el-form-item label="采购账号">
       <div class="sku-input-group">
         <el-input

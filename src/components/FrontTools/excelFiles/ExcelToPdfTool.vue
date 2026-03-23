@@ -166,10 +166,10 @@
                       <span class="label">BD:</span>
                       <span class="value">{{ formData.salesperson }}</span>
                     </div>
-<!--                   <div class="contact-item-top">-->
-<!--                      <span class="label">Quotation by:</span>-->
-<!--                      <span class="value">{{ formData.quoterAbbr }}</span>-->
-<!--                    </div>-->
+                   <div class="contact-item-top">
+                      <span class="label">Quotation by:</span>
+                      <span class="value">{{ formData.quoterAbbr }}</span>
+                    </div>
                    <div class="contact-item-top">
                       <span class="label">E-mail:</span>
                       <span class="value">{{ formData.email }}</span>
@@ -429,10 +429,10 @@
                                   <span class="label">BD:</span>
                                   <span class="value">{{ formData.salesperson }}</span>
                                 </span>
-<!--                  <div class="contact-item-top">-->
-<!--                    <span class="label">Quotation by:</span>-->
-<!--                    <span class="value">{{ formData.quoterAbbr }}</span>-->
-<!--                  </div>-->
+                  <div class="contact-item-top">
+                    <span class="label">Quotation by:</span>
+                    <span class="value">{{ formData.quoterAbbr }}</span>
+                  </div>
                   <span class="contact-item-top">
                                   <span class="label">E-mail:</span>
                                   <span class="value">{{ formData.email }}</span>
@@ -669,10 +669,10 @@
                                   <span class="label">BD:</span>
                                   <span class="value">{{ formData.salesperson }}</span>
                                 </span>
-<!--                  <div class="contact-item-top">-->
-<!--                    <span class="label">Quotation by:</span>-->
-<!--                    <span class="value">{{ formData.quoterAbbr }}</span>-->
-<!--                  </div>-->
+                  <div class="contact-item-top">
+                    <span class="label">Quotation by:</span>
+                    <span class="value">{{ formData.quoterAbbr }}</span>
+                  </div>
                   <span class="contact-item-top">
                                   <span class="label">E-mail:</span>
                                   <span class="value">{{ formData.email }}</span>
@@ -3906,7 +3906,7 @@ export default {
                     color: #666 !important;
                     display: flex !important;
                     align-items: center !important;
-                    margin-bottom: 10px !important;
+                    margin-bottom: 20px !important;
                   }
 
                   .pdf-content .contact-item-top .label {
@@ -3925,6 +3925,7 @@ export default {
                     padding-bottom: 3px !important;
                     min-width: 35px !important;
                     display: inline-block !important;
+                    height: stretch;
                     box-sizing: border-box;
                     padding-left: 3px;
                   }
@@ -4187,7 +4188,8 @@ export default {
                   }
 
                   .pdf-content .data-table th {
-                    background: linear-gradient(0, #084876, #27679B) !important;
+                    // background: linear-gradient(0, #084876, #27679B) !important;
+                    background: #3C6EB4 !important;
                     font-weight: 700 !important;
                     color: white !important;
                     padding: 6px 2px !important;
@@ -4214,16 +4216,16 @@ export default {
                     height: 0 !important;
                     border-left: 6px solid transparent !important;
                     border-right: 6px solid transparent !important;
-                    border-top: 5px solid #084876 !important;
+                    border-top: 5px solid #3C6EB4 !important;
                     z-index: 10 !important;
                   }
 
                   .pdf-content .data-table th:first-child {
-                    border-left: 1px solid #1e4d72 !important;
+                    border-left: 1px solid #3C6EB4 !important;
                   }
 
                   .pdf-content .data-table th:last-child {
-                    border-right: 1px solid #1e4d72 !important;
+                    border-right: 1px solid #3C6EB4 !important;
                   }
 
                   /* 表格列宽设置 */
@@ -4278,7 +4280,7 @@ export default {
                     color-adjust: exact !important;
                     print-color-adjust: exact !important;
                   }
-                  .pdf-content .data-table th.col-local-fulfillment::after {
+                  .pdf-content .  th.col-local-fulfillment::after {
                     border-top: 5px solid #2D986F !important;
                     z-index: 15 !important;
                   }
@@ -4488,7 +4490,7 @@ export default {
                   .pdf-content .data-table tbody tr:last-child td {
                     border-bottom: none !important;
                   }
-                  .pdf-content .data-table tbody tr:last-child td+.total-cell {
+                  .pdf-content .data-table tbody tr:last-child .total-cell {
                     border-bottom: 1px solid #f4c41e !important;
                   }
 
@@ -4734,8 +4736,8 @@ export default {
               .pdf-content-hwc .data-table th.col-shipping-channel { width: 12% !important; }
               .pdf-content-hwc .data-table th.col-quantity { width: 8% !important; }
               .pdf-content-hwc .data-table th.col-packing-fee { width: 9% !important; }
-              .pdf-content-hwc .data-table th.col-processing-fee { width: 10% !important; }
-              .pdf-content-hwc .data-table th.col-renewal-fee { width: 10% !important; }
+              .pdf-content-hwc .data-table th.col-processing-fee { width: 10% !important;border-right: 1px solid #B7D1E2 !important; }
+              .pdf-content-hwc .data-table th.col-renewal-fee { width: 10% !important; border-right: 1px solid #B7D1E2 !important;}
                .pdf-content-hwc .data-table th.col-shipping-country { width: 6% !important; }
               .pdf-content-hwc .data-table th.col-shipping-fee { width: 9% !important; }
               .pdf-content-hwc .data-table th.col-total { width: 10% !important; }
@@ -5081,7 +5083,7 @@ export default {
           color: #666;
           display: flex;
           align-items: center;
-          margin-bottom: 10px;
+          margin-bottom: 20px;
           .label {
             font-weight: 600;
             color: #8A8A89;
@@ -5100,6 +5102,7 @@ export default {
             padding-left: 3px;
             min-width: 35px;
             display: inline-block;
+            height: stretch;
           }
         }
       }
@@ -5358,7 +5361,8 @@ export default {
       font-feature-settings: "kern" 1;
 
       th {
-        background: linear-gradient(0, #084876, #27679B);
+        //background: linear-gradient(0, #084876, #27679B);
+        background: #3C6EB4;
         font-weight: 700;
         color: white;
         padding: 6px 2px; // 进一步减少padding
@@ -5380,17 +5384,17 @@ export default {
           height: 0;
           border-left: 6px solid transparent;
           border-right: 6px solid transparent;
-          border-top: 5px solid #084876;
+          border-top: 5px solid #3C6EB4;
           z-index: 10;
         }
 
 
         &:first-child {
-          border-left: 1px solid #1e4d72 !important;// 确保左边框
+          border-left: 1px solid #3C6EB4 !important;// 确保左边框
         }
 
         &:last-child {
-          border-right: 1px solid #1e4d72; // 确保右边框
+          border-right: 1px solid #3C6EB4; // 确保右边框
         }
 
         // 使用百分比分配列宽，确保14列总和为100%
@@ -5436,6 +5440,14 @@ export default {
         }
         &.col-shipping-fee {
           width: 7%; // 运费列
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-processing-fee {
+          width: 10%;
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-renewal-fee {
+          width: 10%;
           border-right: 1px solid #B7D1E2;
         }
         &.col-total {
@@ -5700,7 +5712,7 @@ export default {
         &:last-child td {
           border-bottom: none;
         }
-        &:last-child td+.total-cell {
+        &:last-child .total-cell {
           border-bottom: 1px solid #f4c41e !important;
         }
       }
@@ -5921,7 +5933,7 @@ export default {
           color: #666;
           display: flex;
           align-items: center;
-          margin-bottom: 10px;
+          margin-bottom: 20px;
 
           .label {
             font-weight: 600;
@@ -5941,6 +5953,7 @@ export default {
             box-sizing: border-box;
             padding-left: 3px;
             display: inline-block;
+            height: stretch;
           }
         }
       }
@@ -6213,7 +6226,8 @@ export default {
       font-feature-settings: "kern" 1;
 
       th {
-        background: linear-gradient(0, #084876, #27679B);
+        //background: linear-gradient(0, #084876, #27679B);
+        background: #3C6EB4;
         font-weight: 700;
         color: white;
         padding: 12px 2px;
@@ -6235,12 +6249,12 @@ export default {
           height: 0;
           border-left: 6px solid transparent;
           border-right: 6px solid transparent;
-          border-top: 5px solid #084876;
+          border-top: 5px solid #3C6EB4;
           z-index: 10;
         }
 
         &:first-child {
-          border-left: 1px solid #1e4d72 !important;
+          border-left: 1px solid #3C6EB4 !important;
         }
 
         &:last-child {
@@ -6282,6 +6296,14 @@ export default {
         }
         &.col-shipping-country {
           width: 6%;
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-processing-fee {
+          width: 10%;
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-renewal-fee {
+          width: 10%;
           border-right: 1px solid #B7D1E2;
         }
         &.col-shipping-channel {
@@ -6518,7 +6540,7 @@ export default {
         &:last-child td {
           border-bottom: none;
         }
-        &:last-child td+.total-cell {
+        &:last-child .total-cell {
           border-bottom: 1px solid #f4c41e !important;
         }
       }

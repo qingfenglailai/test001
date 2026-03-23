@@ -382,6 +382,25 @@
         <span>{{ scope.row.receivedAmount ? scope.row.receivedAmount : '--'}}</span>
       </template>
     </el-table-column>
+    <!-- 出纳备注 -->
+    <el-table-column prop="cashierRemark" label="出纳备注" align="center" width="180">
+      <template slot-scope="scope">
+        <editableCell
+            v-if="scope.row.status !== '2'"
+            :inputValue="scope.row.cashierRemark"
+            type="textarea"
+            :multilineDisplay="true"
+            :maxLines="2"
+            @hdBlur="handleChBlur4($event, scope.row)"
+          ></editableCell>
+          <div v-else>
+            <el-tooltip :content="scope.row.cashierRemark" placement="top">
+              <div class="truncate-text">{{ scope.row.cashierRemark }}</div>
+            </el-tooltip>
+          </div>
+          <!-- <span v-else>{{ scope.row.cashierRemark ? scope.row.cashierRemark : '--' }}</span> -->
+      </template>
+    </el-table-column>
 
     <!-- 收款方式 -->
     <el-table-column prop="" label="收款方式" align="center" width="180" show-overflow-tooltip >
@@ -499,26 +518,6 @@
             </el-tooltip>
           </div>
           <!-- <span v-else>{{ scope.row.financeRemark ? scope.row.financeRemark : '--' }}</span> -->
-      </template>
-    </el-table-column>
-
-    <!-- 出纳备注 -->
-    <el-table-column prop="cashierRemark" label="出纳备注" align="center" width="180">
-      <template slot-scope="scope">
-        <editableCell
-            v-if="scope.row.status !== '2'"
-            :inputValue="scope.row.cashierRemark"
-            type="textarea"
-            :multilineDisplay="true"
-            :maxLines="2"
-            @hdBlur="handleChBlur4($event, scope.row)"
-          ></editableCell>
-          <div v-else>
-            <el-tooltip :content="scope.row.cashierRemark" placement="top">
-              <div class="truncate-text">{{ scope.row.cashierRemark }}</div>
-            </el-tooltip>
-          </div>
-          <!-- <span v-else>{{ scope.row.cashierRemark ? scope.row.cashierRemark : '--' }}</span> -->
       </template>
     </el-table-column>
 
