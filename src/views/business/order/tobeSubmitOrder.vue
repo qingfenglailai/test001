@@ -494,10 +494,10 @@ export default {
         const params = {
           ids:this.multipleSelection,
         };
-        console.log(params,'作废的参数');
         this.cancelLoading = true;
         invalidateOrderApi(params).then(res=>{
           this.$message.success('作废成功');
+          this.getList();
         }).finally(()=>{
           this.cancelLoading = false;
         });
