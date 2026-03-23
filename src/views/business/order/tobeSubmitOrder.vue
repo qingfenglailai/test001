@@ -39,6 +39,7 @@
     <div style="margin: -10px 0 10px 0">
       <el-button type="primary" size="mini" plain  @click="subJST"  :loading="submitLoading"
       :disabled="submitLoading">提交聚水潭</el-button>
+      <el-button type="primary" size="mini" plain @click="openRedownloadDialog">重下并提交</el-button>
     </div>
     <!-- 自动合单规则 -->
     <!-- <div class="autoMergeStyle">
@@ -153,12 +154,51 @@
     >
 
     </sub-result-dialog>
+    <el-dialog
+      title="重下并提交"
+      :visible.sync="redownloadDialogVisible"
+      :close-on-click-modal="false"
+      width="620px"
+      append-to-body
+    >
+      <el-form label-width="100px">
+        <el-form-item label="店铺" required>
+          <el-select
+            v-model="redownloadForm.storeId"
+            placeholder="请选择店铺"
+            size="small"
+            filterable
+            clearable
+            style="width: 100%;"
+          >
+            <el-option
+              v-for="item in storeOptions"
+              :key="item.id"
+              :label="item.codeName || item.name"
+              :value="item.id"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="店铺单号" required>
+          <el-input
+            v-model="redownloadForm.outerOrderNoText"
+            type="textarea"
+            :rows="8"
+            placeholder="请输入店铺单号，支持逗号、空格、换行分隔"
+          />
+        </el-form-item>
+      </el-form>
+      <span slot="footer" class="dialog-footer">
+        <el-button size="mini" @click="closeRedownloadDialog">取消</el-button>
+        <el-button type="primary" size="mini" :loading="redownloadLoading" @click="submitRedownload">确定</el-button>
+      </span>
+    </el-dialog>
 
   </div>
 </template>
 
 <script>
-import { listOrder,autoMergeInfoApi,updateAutoMergeInfoApi,subJSTOrderApi } from "@/api/business/order";
+import { listOrder,autoMergeInfoApi,updateAutoMergeInfoApi,subJSTOrderApi,redownloadOrderByOuterOrderNoApi } from "@/api/business/order";
 import { listMerchant } from '@/api/business/merchant';
 import { listMerchantApi, listStoreApi } from "@/api/pub/pubApi";
 import Editor from '@/components/Editor';
@@ -235,6 +275,12 @@ export default {
       }, // 提交订单结果弹窗数据
       submitLoading: false, // 提交聚水潭loading
       sourceOptions:[], // 来源选项
+      redownloadDialogVisible: false, // 重下并提交弹窗
+      redownloadLoading: false, // 重下并提交loading
+      redownloadForm: {
+        storeId: '',
+        outerOrderNoText: ''
+      },
     };
   },
   created() {
@@ -422,6 +468,49 @@ export default {
           this.handleQuery();
         })
       }
+    },
+    // 打开重下并提交弹窗
+    openRedownloadDialog() {
+      this.redownloadDialogVisible = true;
+    },
+    // 关闭重下并提交弹窗
+    closeRedownloadDialog() {
+      this.redownloadDialogVisible = false;
+      this.redownloadForm = {
+        storeId: '',
+        outerOrderNoText: ''
+      };
+    },
+    // 提交重下并提交
+    submitRedownload() {
+      const storeId = this.redownloadForm.storeId;
+      const outerOrderNoList = (this.redownloadForm.outerOrderNoText || '')
+        .split(/[,，\n\s]+/)
+        .map(item => item.trim())
+        .filter(item => item);
+
+      if (!storeId) {
+        this.$message.warning('请选择店铺');
+        return;
+      }
+      if (outerOrderNoList.length === 0) {
+        this.$message.warning('请输入店铺单号');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('storeId', storeId);
+      outerOrderNoList.forEach(orderNo => {
+        formData.append('outerOrderNoList', orderNo);
+      });
+
+      this.redownloadLoading = true;
+      redownloadOrderByOuterOrderNoApi(formData).then(() => {
+        this.$message.success('操作成功');
+        this.closeRedownloadDialog();
+      }).finally(() => {
+        this.redownloadLoading = false;
+      });
     },
     // 获取字典信息
     getDictOptionData() {

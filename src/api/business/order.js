@@ -155,3 +155,15 @@ export function subJSTOrderApi(data) {
     data: data
   })
 }
+
+// 待提交订单 - 按店铺和店铺单号重新下载并提交
+export function redownloadOrderByOuterOrderNoApi(data) {
+  return request({
+    url: '/admin/order/redownloadOrderByOuterOrderNo',
+    method: 'post',
+    data,
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
+  })
+}
