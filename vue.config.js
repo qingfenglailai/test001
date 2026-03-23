@@ -1,5 +1,6 @@
 'use strict'
 const path = require('path')
+const { execSync } = require('child_process')
 const defaultSettings = require('./src/settings.js')
 // const WorkboxPlugin = require('workbox-webpack-plugin')
 const CompressionWebpackPlugin = require('compression-webpack-plugin'); // 添加压缩
@@ -9,8 +10,43 @@ function resolve(dir) {
 var webpack = require('webpack')
 const name = defaultSettings.title || '民光管理系统' // 标题
 const timeStamp= new Date().getTime() // 给打包文件增加的时间戳
+
+/**
+ * 获取当前 git commit hash（短格式，7位）
+ * 用 hash 作为版本号：只有真正提交了新代码才会变化，
+ * 重复构建（如每日 CI）不会改变 hash，避免误弹更新通知
+ */
+function getGitCommitHash() {
+  try {
+    return execSync('git rev-parse --short HEAD', { stdio: ['pipe', 'pipe', 'pipe'] })
+      .toString()
+      .trim()
+  } catch (_) {
+    // git 不可用时（如某些 CI 环境未 checkout 完整仓库），回退到时间戳
+    return String(timeStamp)
+  }
+}
+
+/**
+ * 打包时自动生成 version.json 的 webpack 插件
+ * 版本号使用 git commit hash：代码有变更才会变，纯重新构建不会触发更新通知
+ */
+class GenerateVersionPlugin {
+  apply(compiler) {
+    compiler.hooks.emit.tapAsync('GenerateVersionPlugin', (compilation, callback) => {
+      const version = getGitCommitHash()
+      const versionData = JSON.stringify({ version })
+      compilation.assets['version.json'] = {
+        source: () => versionData,
+        size: () => versionData.length
+      }
+      callback()
+    })
+  }
+}
 const port = process.env.port || process.env.npm_config_port || 1024 // 端口
 
+console.log('启动环境:', process.env.VUE_APP_BASE_API)
 // vue.config.js 配置说明
 //官方vue.config.js 参考文档 https://cli.vuejs.org/zh/config/#css-loaderoptions
 // 这里只列一部分，具体配置参考文档
@@ -71,7 +107,7 @@ module.exports = {
     config.output = config.output || {};
     config.output.filename = `assert/js/js[name].${timeStamp}.js`;
     config.output.chunkFilename = `assert/js/js[name].${timeStamp}.js`;
-  
+
     // 其它配置
     config.name = name;
     config.resolve = config.resolve || {};
@@ -84,9 +120,11 @@ module.exports = {
       new webpack.ProvidePlugin({
         'window.Quill': 'quill/dist/quill.js',
         'Quill': 'quill/dist/quill.js'
-      })
+      }),
+      // 每次打包生成 version.json，用于前端检测是否需要强制刷新
+      new GenerateVersionPlugin()
     ];
-  
+
     if (process.env.NODE_ENV === 'production') {
       config.plugins.push(
         new CompressionWebpackPlugin({

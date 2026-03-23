@@ -210,17 +210,28 @@ export default {
         }
 
         const paramsNews = JSON.parse(JSON.stringify(params));
-        if (paramsNews.tax !== '' && paramsNews.tax !== undefined) {
+        if (paramsNews.tax === '' || paramsNews.tax === null || paramsNews.tax === undefined) {
+          paramsNews.tax = null;
+        } else {
           paramsNews.tax = parseFloat(Number(paramsNews.tax).toFixed(2));
         }
         // 需要转number 类型
+        // Object.keys(paramsNews).forEach(key => {
+        //   const sty = ['customizedCost', 'packingCost', 'productCost', 'shippingCostProfitRate','tax'];
+        //   if(sty.includes(key)){
+        //     paramsNews[key] = Number(paramsNews[key]);
+        //   }
+        // })
+
+        // 改为 - 空字符串传 null，有值才转 Number
+        const numericFields = ['customizedCost', 'packingCost', 'productCost', 'shippingCostProfitRate',
+                              'operateCost', 'stepCost', 'additionalFee', 'shippingExchangeRate', 'tax'];
         Object.keys(paramsNews).forEach(key => {
-          const sty = ['customizedCost', 'packingCost', 'productCost', 'shippingCostProfitRate','tax'];
-          if(sty.includes(key)){
-            paramsNews[key] = Number(paramsNews[key]);
+          if (numericFields.includes(key)) {
+            const val = paramsNews[key];
+            paramsNews[key] = (val === '' || val === null || val === undefined) ? null : Number(val);
           }
         })
-
         batchUpdate(paramsNews).then(res=>{
           this.$message.success('修改成功');
           this.$emit('handleClose', true)
