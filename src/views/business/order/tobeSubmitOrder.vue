@@ -39,7 +39,7 @@
     <div style="margin: -10px 0 10px 0">
       <el-button type="primary" size="mini" plain  @click="subJST"  :loading="submitLoading"
       :disabled="submitLoading">提交聚水潭</el-button>
-      <el-button type="primary" size="mini" plain @click="openRedownloadDialog">重下并提交</el-button>
+      <el-button type="primary" size="mini" plain @click="openRedownloadDialog" v-hasPermi="['system:order:redownload']">重下并提交</el-button>
     </div>
     <!-- 自动合单规则 -->
     <!-- <div class="autoMergeStyle">
