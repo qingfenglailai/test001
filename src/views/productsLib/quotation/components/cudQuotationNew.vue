@@ -2094,13 +2094,12 @@ export default {
         if(this.formData.bjyf.length > 0){
           this.formData.bjyf.forEach(items=>{
              if(items.batches && items.batches.length > 0){
-               console.log(items.batches);
                items.batches.forEach(item=>{
                 this.$set(item, 'totalFeeFlag', 'loading')
                  item.tax = 0;
                  // 总费用要重新计算
-                 const itemProductFeesObj = this.formData.productFees.find(item => item.qus === item.quantity);
-                 const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === item.quantity);
+                 const itemProductFeesObj = this.formData.productFees.find(item0 => item0.qus === item.quantity);
+                 const itemStepCostsObj = this.formData.stepCosts.find(item0 => item0.qus === item.quantity);
                  // 海外仓情况下才计算 操作费/ 续件费
                  let hWXJCost = 0;
                  if(this.formData.location !== 'CN'){
@@ -2448,7 +2447,7 @@ export default {
             weight: info,
           });
           this.formData[formItem] = res.data || 0;
-          // 先执行运费表格申报
+          // 获取运费表格的申报价格
           // if(!isInpt){
           //   await this.getDeclaredPriceByTable();
           // }
@@ -2521,9 +2520,14 @@ export default {
                   if (qutObj && Object.getOwnPropertyNames(qutObj).length > 0) {
                     row.batches.forEach(batch => {
                       //运费 = 对应数量的商品的运费模板预估运费*（1 + 运费利润率 %）/ 汇率
+                      console.log(`运费计算`, `qutObj:${qutObj}`);
+                      console.log('预估运费', qutObj[batch.quantity].fee);
+                      console.log('运费利润率', batch.shippingFeeProfitRate);
+                      console.log('汇率', qutObj[batch.quantity].exchangeRate);
                       batch.shippingFee = (((qutObj[batch.quantity].fee * 1) * (1 + Number(batch.shippingFeeProfitRate) / 100)) / (qutObj[batch.quantity].exchangeRate)).myToFixed(2);
                       this.$set(batch, 'shippingFeeFlg', 'true');
                       batch.shippingFeeOriginal = qutObj[batch.quantity].fee;
+                      batch.shippingFeeExchangeRate = qutObj[batch.quantity].exchangeRate;
                       // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费
                       // 获取当前数量下的产品费， 续件费
                       const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
@@ -2535,6 +2539,7 @@ export default {
                       }
 
                       const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) +  hWXJCost + Number(batch.tax) + Number(batch.shippingFee);
+
                       batch.totalFee = totalFinallNum.myToFixed(2);
                       this.$set(batch, 'totalFeeFlag', 'true');
                     })
@@ -3074,6 +3079,9 @@ export default {
         if(keys === 'shippingFee'){
           // 根据公式反推算运费利润率  试算运费 * (1 + 运费利润率 %) / 汇率 = 运费
           let feeRatenum = ((((item.batches[batchIdx].shippingFee * item.batches[batchIdx].shippingFeeExchangeRate) / item.batches[batchIdx].shippingFeeOriginal) - 1) * 100);
+          console.log('公式反推算运费利润率 shippingFee:', item.batches[batchIdx].shippingFee);
+          console.log('公式反推算运费利润率 shippingFeeExchangeRate:', item.batches[batchIdx].shippingFeeExchangeRate);
+          console.log('公式反推算运费利润率 shippingFeeOriginal:', item.batches[batchIdx].shippingFeeOriginal);
           let shippingFeeProfitRate =  Number.isFinite(feeRatenum)?feeRatenum.myToFixed(2):0;
           this.$refs[`sfeeRef${item.countryCode}${item.batches[batchIdx].quantity}`][0].handleEditValue(shippingFeeProfitRate)
           item.batches[batchIdx].shippingFeeProfitRate = shippingFeeProfitRate;
@@ -3418,6 +3426,7 @@ export default {
                   batch.shippingFee = (((qutObj[batch.quantity].fee * 1) * (1 + Number(batch.shippingFeeProfitRate) / 100)) / (qutObj[batch.quantity].exchangeRate)).myToFixed(2);
                   this.$set(batch, 'shippingFeeFlg', 'true');
                   batch.shippingFeeOriginal = qutObj[batch.quantity].fee;
+                  batch.shippingFeeExchangeRate = qutObj[batch.quantity].exchangeRate;
                   // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费
                   // 获取当前数量下的产品费， 续件费
                   const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);

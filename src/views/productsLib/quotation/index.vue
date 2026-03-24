@@ -2073,6 +2073,16 @@ export default {
     this.handleQuery();
   },
   methods: {
+    getFilenameFromContentDisposition(cd) {
+      if (!cd) return '';
+      const star = cd.match(/filename\*\s*=\s*([^;]+)/i)?.[1];
+      if (star) {
+        const v = star.trim().replace(/^utf-8''/i, '').replace(/^["']|["']$/g, '');
+        try { return decodeURIComponent(v); } catch { return v; }
+      }
+      const plain = cd.match(/filename\s*=\s*([^;]+)/i)?.[1];
+      return plain?.trim().replace(/^["']|["']$/g, '') || '';
+    },
     handleKeyEnter(event){
       const resultString = event.target.value;
       // 按空格进行分割 并筛除空字符
@@ -3254,6 +3264,11 @@ export default {
             this.$message.warning("请选择条件或者勾选数据后再导出");
             return;
           }
+          // 按条件导出且当前查询无数据：不发起导出，避免空结果
+          if (this.multipleSelection.length === 0 && Number(this.total) === 0) {
+            this.$message.warning("当前没有可导出的数据，请重新选择后重试");
+            return;
+          }
           const jstIds = [...new Set(this.multipleSelection.map(e => e.id))];
           const jstExportParams = this.multipleSelection.length === 0 ? jstExportParamsObj : { ids: jstIds };
           const that = this;
@@ -3268,7 +3283,10 @@ export default {
               exportJstSkuAPi(jstExportParams).then(res => {
                 const d = new Date();
                 const mmdd = String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
-                that.exportFile(res, `聚水潭SKU${mmdd}.xlsx`, "application/vnd.ms-excel");
+                const cd = res?.headers?.['content-disposition'] || res?.headers?.['Content-Disposition'];
+                const serverFilename = that.getFilenameFromContentDisposition(cd);
+                const filename = serverFilename || `聚水潭SKU${mmdd}.xlsx`;
+                that.exportFile(res.data, filename, "application/vnd.ms-excel");
                 that.$message.success("导出成功");
               }).catch(() => {
                 that.$message.error("导出失败");
