@@ -1424,6 +1424,7 @@ export default {
   components: { MerchantDialog, TagChoise, SelCustomerDialog, EditableCell,ContactInfoDialog },
   data() {
     return {
+      modelType: 'add',// 弹框类型默认是新增 / 编辑
       countryList: [], //国家列表
       bindCountryList: [], //商户列表那边的绑定国家列表
       channelOptions: [], // 渠道列表
@@ -1462,7 +1463,9 @@ export default {
         ],
         cusCode: [
           { required: true, message: "代码不能为空", trigger: "blur" },
-          { min: 1, max: 50, message: "长度在 1 到 50 个字符", trigger: "blur" }
+          { min: 1, max: 50, message: "长度在 1 到 50 个字符", trigger: "blur" },
+          // 增加一条正则匹配校验 末尾字符必须是数字
+          { pattern:  /\d$/, message: "客户代码必须是字母或数字且末尾字符必须是数字", trigger: "blur" }
         ],
         // source: [
         //   { required: true, message: "来源不能为空", trigger: "blur" },
@@ -1943,7 +1946,12 @@ export default {
     // 编辑弹窗
     async editRate(scope) {
       this.reset();
+      this.modelType = 'edit';
       this.title = "修改客户";
+      this.addRules.cusCode = [
+        { required: true, message: "代码不能为空", trigger: "blur" },
+        { min: 1, max: 50, message: "长度在 1 到 50 个字符", trigger: "blur" },
+      ];
       this.currentId = scope.row.id;
       await systemCustomerCountryProfitList(scope.row.id).then(res => {
         this.countryRateList = res.data;
@@ -1994,7 +2002,14 @@ export default {
     // 新增按钮
     async addRate() {
       this.reset();
+      this.modelType = 'add';
       this.title = "添加客户";
+      this.addRules.cusCode = [
+        { required: true, message: "代码不能为空", trigger: "blur" },
+        { min: 1, max: 50, message: "长度在 1 到 50 个字符", trigger: "blur" },
+        // 增加一条正则匹配校验 末尾字符必须是数字
+        { pattern:  /\d$/, message: "客户代码必须是字母或数字且末尾字符必须是数字", trigger: "blur" }
+      ];
       this.formDate = {
         id: "",
         weightRegion: "1",

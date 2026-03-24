@@ -69,6 +69,14 @@ export function batchDel(data) {
     data
   });
 }
+// 批量删除 新改
+export function batchDelByView(data) {
+  return request({
+    url: "/admin/quotation/batchDelByView",
+    method: "post",
+    data
+  });
+}
 // 推送BS确认
 export function bsConfirm(data) {
   return request({
@@ -326,3 +334,30 @@ export function cancalChangeApi(data) {
   })
 }
 
+
+// 导出聚水潭SKU
+export function exportJstSkuAPi(data) {
+  return request({
+    url: "/admin/quotation/export/sku",
+    method: "post",
+    data,
+    timeout: 600000,
+    responseType: "blob",
+    returnFullResponseForBlob: true,
+  });
+}
+
+/**
+ * 按属性完全匹配查询运输方式
+ * @countryCode: <Array> 国家编码
+ * @weight: <number > 重量
+ * @location: <string > CN / US
+ * @attr: <Array > 属性数组
+ * **/
+export function calcBestByAttr(data) {
+  return request({
+    url: "/system/shipTplV3/calcBestByAttr",
+    method: "post",
+    data
+  })
+}

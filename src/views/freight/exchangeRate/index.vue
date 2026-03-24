@@ -82,6 +82,16 @@
         </template>
       </el-table-column>
       <el-table-column
+        label="结算汇率"
+        align="center"
+        prop="realTimeExchangeRate"
+        width="200"
+      >
+        <template slot-scope="scope">
+          <span>{{ scope.row.settleRate }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column
         label="最后修改时间"
         align="center"
         prop="gmtModified"
@@ -102,6 +112,13 @@
         min-width="100"
       >
         <template slot-scope="scope">
+          <el-button
+            class="confirmBtn"
+            size="mini"
+            type="text"
+            v-hasPermi="['exchangeRate:page:update']"
+            @click="handleMainTheSetExchangeRate(scope)"
+          >维护结算汇率</el-button>
           <el-button
             class="confirmBtn"
             size="mini"
@@ -195,8 +212,8 @@
         </el-form-item>
         </el-col>
       </el-row>
-        
-       
+
+
         <el-form-item label="基础汇率:" prop="exchangeRate">
           <div class="itemValue">
             <el-input
@@ -214,6 +231,8 @@
         <el-button type="primary" @click="submitForm" :loading="loadingBtn">确认</el-button>
       </span>
     </el-dialog>
+
+    <MainTheSetRateModal ref="mainTheSetRateModal" @refresh="getList"></MainTheSetRateModal>
   </div>
 </template>
 
@@ -225,9 +244,11 @@ import {
   exchangeRateDel,
   updateTimeApi
 } from "@/api/freight/exchangeRate.js";
+import MainTheSetRateModal
+  from "@/views/freight/exchangeRate/components/MainTheSetRateModal.vue";
 export default {
   name: "exchangeRate",
-  components: {},
+  components: {MainTheSetRateModal},
   data() {
     return {
       // 遮罩层
@@ -426,9 +447,15 @@ export default {
       this.rateList = data.map(item => {
         item.edit = false;
       })
-    }
+    },
+    /**
+     * 维护结算汇率按钮事件
+     * **/
+    handleMainTheSetExchangeRate(scope){
+      this.$refs.mainTheSetRateModal.init(scope.row);
+    },
   }
-  
+
 };
 </script>
 <style lang="scss" scoped>

@@ -2527,9 +2527,11 @@ export default {
       if (!this.dateRange1) {
         this.queryParams.gmtCreateBefore = "";
         this.queryParams.gmtCreateAfter = "";
+        this.dateRange1 = [];
       } else if (!this.dateRange2) {
         this.queryParams.reviewAtBefore = "";
         this.queryParams.reviewAtAfter = "";
+        this.dateRange2 = [];
       } else {
         this.queryParams.gmtCreateBefore = this.dateRange1[0];
         this.queryParams.gmtCreateAfter = this.dateRange1[1];
@@ -3021,10 +3023,14 @@ export default {
     //导出
     exportExcel() {
       var that = this;
-      that.queryParams.gmtCreateBefore = that.dateRange1[0];
-      that.queryParams.gmtCreateAfter = that.dateRange1[1];
-      that.queryParams.reviewAtBefore = that.dateRange2[0];
-      that.queryParams.reviewAtAfter = that.dateRange2[1];
+      if(that.dateRange1 && Array.isArray(that.dateRange1) && that.dateRange1.length > 0){
+        that.queryParams.gmtCreateBefore = that.dateRange1[0];
+        that.queryParams.gmtCreateAfter = that.dateRange1[1];
+      }
+      if(that.dateRange2 && Array.isArray(that.dateRange2) && that.dateRange2.length > 0){
+        that.queryParams.reviewAtBefore = that.dateRange2[0];
+        that.queryParams.reviewAtAfter = that.dateRange2[1];
+      }
       that.queryParams.ids = that.multipleSelection;
 
       const params = Object.assign({}, that.queryParams);

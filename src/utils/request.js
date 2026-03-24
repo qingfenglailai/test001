@@ -76,6 +76,11 @@ service.interceptors.response.use(res => {
     const requestKey = `${url.split('/').pop()}:${method}-${url}${123456}`;
     pendingRequests.delete(requestKey);
 
+    // Blob 下载：仅当单接口显式要求时，返回完整响应以读取 headers（避免影响其它页面）
+    if (res?.config?.responseType === 'blob' && res?.config?.returnFullResponseForBlob) {
+      return res
+    }
+
     // 未设置状态码则默认成功状态
     const code = res.data.code || 200;
     // 获取错误信息
