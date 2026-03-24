@@ -353,6 +353,8 @@
 // 工具
 import { getToken } from '@/utils/auth';
 import { autoUploadOSS } from '@/api/ossAli';
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf';
+pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';
 
 //   接口
 import { listStoreApi, getStoreByCustomerIdApi } from "@/api/pub/pubApi";// 客户获取店铺
@@ -763,7 +765,34 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi,getCustomerDetailAp
         this.processVoucherFiles(namedFiles);
       },
 
-      // 统一处理文件（校验 + 生成预览 + 上传）
+      // 将 PDF File 对象的每一页渲染为图片 File 数组
+      async convertPdfFileToImages(pdfFile) {
+        const arrayBuffer = await pdfFile.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const totalPages = pdf.numPages;
+        const imageFiles = [];
+        const baseName = pdfFile.name.replace(/\.pdf$/i, '');
+
+        for (let i = 1; i <= totalPages; i++) {
+          const page = await pdf.getPage(i);
+          const viewport = page.getViewport({ scale: 2.0 });
+          const canvas = document.createElement('canvas');
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          const ctx = canvas.getContext('2d');
+          await page.render({ canvasContext: ctx, viewport }).promise;
+
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+          const fileName = totalPages > 1
+            ? `${baseName}_page${i}.png`
+            : `${baseName}.png`;
+          const imgFile = new File([blob], fileName, { type: 'image/png' });
+          imageFiles.push(imgFile);
+        }
+        return imageFiles;
+      },
+
+      // 统一处理文件（校验 + PDF转图片 + 生成预览 + 上传）
       async processVoucherFiles(rawFiles) {
         if (!rawFiles || rawFiles.length === 0) return;
 
@@ -783,20 +812,57 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi,getCustomerDetailAp
 
         if (validFiles.length === 0) return;
 
-        if (this.voucherFileList.length + validFiles.length > 10) {
+        // 将 PDF 文件转换为图片，图片文件保持不变
+        let finalFiles = [];
+        for (const f of validFiles) {
+          if (f.type === 'application/pdf') {
+            try {
+              const pdfPlaceholderUid = Date.now() + Math.random();
+              const pdfPlaceholder = {
+                uid: pdfPlaceholderUid,
+                name: `${f.name} 转换中...`,
+                uploading: true,
+                url: '',
+                thumbUrl: '',
+              };
+              this.voucherFileList.push(pdfPlaceholder);
+
+              const imageFiles = await this.convertPdfFileToImages(f);
+
+              this.voucherFileList = this.voucherFileList.filter(
+                item => item.uid !== pdfPlaceholderUid
+              );
+
+              finalFiles.push(...imageFiles);
+              this.$message.success(`${f.name} 已转换为 ${imageFiles.length} 张图片`);
+            } catch (err) {
+              console.error('PDF转图片失败:', err);
+              this.voucherFileList = this.voucherFileList.filter(
+                item => item.name !== `${f.name} 转换中...`
+              );
+              this.$message.error(`${f.name}：PDF解析失败，请确认文件完整性`);
+            }
+          } else {
+            finalFiles.push(f);
+          }
+        }
+
+        if (finalFiles.length === 0) return;
+
+        if (this.voucherFileList.length + finalFiles.length > 10) {
           this.$message.warning('最多只能上传 10 个付款凭证！');
           return;
         }
 
         // 逐一创建条目并上传
-        for (const f of validFiles) {
+        for (const f of finalFiles) {
           const uid = Date.now() + Math.random();
           const entry = {
             uid,
             name: f.name,
             uploading: true,
             url: '',
-            thumbUrl: f.type.startsWith('image/') ? URL.createObjectURL(f) : '',
+            thumbUrl: URL.createObjectURL(f),
             raw: f,
           };
           this.voucherFileList.push(entry);
