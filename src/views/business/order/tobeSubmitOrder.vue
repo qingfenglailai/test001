@@ -236,8 +236,7 @@
 </template>
 
 <script>
-import { listOrder,autoMergeInfoApi,updateAutoMergeInfoApi,subJSTOrderApi,invalidateOrderApi } from "@/api/business/order";
-import { listOrder,autoMergeInfoApi,updateAutoMergeInfoApi,subJSTOrderApi,redownloadOrderByOuterOrderNoApi } from "@/api/business/order";
+import { listOrder,autoMergeInfoApi,updateAutoMergeInfoApi,subJSTOrderApi,invalidateOrderApi,redownloadOrderByOuterOrderNoApi } from "@/api/business/order";
 import { listMerchant } from '@/api/business/merchant';
 import { listMerchantApi, listStoreApi } from "@/api/pub/pubApi";
 import Editor from '@/components/Editor';
