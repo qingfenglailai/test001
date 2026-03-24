@@ -187,6 +187,16 @@
             placeholder="请输入店铺单号，支持逗号、空格、换行分隔"
           />
         </el-form-item>
+        <el-form-item label="是否提交" required>
+          <el-radio-group v-model="redownloadForm.submit" class="submit-choice-group">
+            <el-radio-button :label="true">
+              <span class="submit-choice-text">是</span>
+            </el-radio-button>
+            <el-radio-button :label="false">
+              <span class="submit-choice-text">否</span>
+            </el-radio-button>
+          </el-radio-group>
+        </el-form-item>
       </el-form>
       <span slot="footer" class="dialog-footer">
         <el-button size="mini" @click="closeRedownloadDialog">取消</el-button>
@@ -279,7 +289,8 @@ export default {
       redownloadLoading: false, // 重下并提交loading
       redownloadForm: {
         storeId: '',
-        outerOrderNoText: ''
+        outerOrderNoText: '',
+        submit: false
       },
     };
   },
@@ -478,7 +489,8 @@ export default {
       this.redownloadDialogVisible = false;
       this.redownloadForm = {
         storeId: '',
-        outerOrderNoText: ''
+        outerOrderNoText: '',
+        submit: false
       };
     },
     // 提交重下并提交
@@ -503,6 +515,7 @@ export default {
       outerOrderNoList.forEach(orderNo => {
         formData.append('outerOrderNoList', orderNo);
       });
+      formData.append('submit', this.redownloadForm.submit);
 
       this.redownloadLoading = true;
       redownloadOrderByOuterOrderNoApi(formData).then(() => {
@@ -550,6 +563,48 @@ export default {
 
 }
 
+.submit-choice-group {
+  width: 150px;
+  display: flex;
+}
 
+::v-deep .submit-choice-group .el-radio-button {
+  flex: 1;
+}
+
+::v-deep .submit-choice-group .el-radio-button__inner {
+  width: 100%;
+  height: 28px;
+  line-height: 26px;
+  border-radius: 0;
+  border: 1px solid #dcdfe6;
+  background: #f7f9fc;
+  color: #606266;
+  transition: all 0.2s ease;
+  padding: 0 10px;
+  font-size: 11px;
+}
+
+::v-deep .submit-choice-group .el-radio-button:first-child .el-radio-button__inner {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  margin-right: 4px;
+}
+
+::v-deep .submit-choice-group .el-radio-button:last-child .el-radio-button__inner {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+::v-deep .submit-choice-group .el-radio-button__orig-radio:checked + .el-radio-button__inner {
+  background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);
+  border-color: #409eff;
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(64, 158, 255, 0.25);
+}
+
+.submit-choice-text {
+  font-weight: 500;
+}
 
 </style>
