@@ -1112,7 +1112,6 @@
                                     v-if="scope.row.batches[batchIdx]"
                                     class="tabcellbox"
                                     :inputValue="scope.row.batches[batchIdx].shippingFee + ''"
-                                    :readonly="scope.row.isNoCountry"
                                     @hdBlur="handleTbRowsBlur($event, scope.row, batchIdx, 'shippingFee')"
                                    @addDefault="hidenShipFeeCon(scope.row.batches[batchIdx])"
                                   ></editableCell>
@@ -1152,7 +1151,7 @@
                             align="center"
                           >
                             <template slot-scope="scope">
-                              <span>{{ scope.row.batches[batchIdx].totalFee + '' }}</span>
+                              <span>{{ Number.isFinite(Number(scope.row.batches[batchIdx].totalFee)) ? scope.row.batches[batchIdx].totalFee : 0 }}</span>
                               <span
                                 v-if="scope.row.batches[batchIdx].totalFeeFlag"
                                 >
@@ -1692,9 +1691,9 @@ export default {
           + Number(this.formData.packingFee || 0)
           + Number(this.formData.customizeFee || 0)
           + hWXJCost
-          + Number(batch.tax)
-          + Number(batch.shippingFee);
-        batch.totalFee = totalFinallNum.myToFixed(2);
+          + Number(batch.tax || 0)
+          + Number(batch.shippingFee || 0);
+        batch.totalFee = Number.isFinite(totalFinallNum) ? totalFinallNum.myToFixed(2) : '0';
       });
     },
     // ===========================
@@ -3110,6 +3109,12 @@ export default {
      * @isFlg // 是否重算运费 总费
      * **/
     handleTbRowsBlurByRate(val, parantRow, batchIdx, item, isFlg){
+      // 无国家行：只保存利润率，重算总费用，不走运费模板计算
+      if(parantRow.isNoCountry) {
+        item.shippingFeeProfitRate = val;
+        this.calcNoCountryTotalFee();
+        return;
+      }
       //运费 loading
       this.$set(item, 'shippingFeeFlg', 'loading');
       // 公式: 试算运费 * (1 + 运费利润率 %) / 汇率
@@ -3144,6 +3149,14 @@ export default {
     },
     // 运费表格行 单元格编辑失去焦点触发
     handleTbRowsBlur(val, item, batchIdx, keys){
+      // 无国家行禁止编辑申报价、税费
+      if(item.isNoCountry && ['declaredPrice', 'tax'].includes(keys)) return;
+      // 无国家行编辑运费后，保存值并重算总费用
+      if(item.isNoCountry && keys === 'shippingFee') {
+        item.batches[batchIdx][keys] = val;
+        this.calcNoCountryTotalFee();
+        return;
+      }
       item.batches[batchIdx][keys] = val;
       if(keys === 'declaredPrice' && item.batches[batchIdx].taxRate){
         item.batches[batchIdx].tax = this.formData.taxesRequired? ((item.batches[batchIdx].declaredPrice * (item.batches[batchIdx].taxRate / 100)) / this.formData.exchangeRate).myToFixed(2) : 0;
@@ -3251,7 +3264,8 @@ export default {
         if(item.qus === 1){
           this.formData[key].forEach(ou=>{
             if(ou.qus !== 1){
-              ou.cost = (item.cost * ou.qus).myToFixed(2);
+              const val = item.cost * ou.qus;
+              ou.cost = Number.isFinite(val) ? val.myToFixed(2) : '0';
             }
           })
 
@@ -3272,8 +3286,8 @@ export default {
               hWXJCost = Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0)
             }
 
-            const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + hWXJCost + Number(batch.tax) + Number(batch.shippingFee);
-            batch.totalFee = totalFinallNum.myToFixed(2);
+            const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + hWXJCost + Number(batch.tax || 0) + Number(batch.shippingFee || 0);
+            batch.totalFee = Number.isFinite(totalFinallNum) ? totalFinallNum.myToFixed(2) : '0';
             if(!item.isNoCountry) this.$set(batch, 'shippingFeeFlg', 'true');
           })
         }
@@ -3706,16 +3720,18 @@ export default {
         // this.formData.productFees[0]= 0;
         console.log('产品费计算字段缺失: 默认为0');
       }
-      const baseFee =
-        (((parseFloat(productPrice) + parseFloat(domesticShippingCosts)) /
-            parseFloat(exchangeRMBRate)) *
-          (1 + parseFloat(productFeeProfitRate) / 100)).toFixed(2);
+      const rmbRate = parseFloat(exchangeRMBRate);
+      const baseFeeRaw = rmbRate
+        ? (((parseFloat(productPrice) + parseFloat(domesticShippingCosts)) / rmbRate) *
+          (1 + parseFloat(productFeeProfitRate) / 100))
+        : 0;
+      const baseFee = Number.isFinite(baseFeeRaw) ? baseFeeRaw.toFixed(2) : '0';
       console.log(baseFee,domesticShippingCosts, productFeeProfitRate,'pppccc');
-      // baseFee 详情可能为NaN
       this.formData.productFees = this.formData.productFees.map(q => {
+        const val = baseFee * q.qus;
         return {
           qus: q.qus,
-          cost: !isNaN(baseFee)?((baseFee * q.qus).myToFixed(2)): q.cost
+          cost: Number.isFinite(val) ? val.myToFixed(2) : q.cost
         };
       });
     },
