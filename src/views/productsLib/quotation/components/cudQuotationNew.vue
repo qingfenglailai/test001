@@ -2945,9 +2945,8 @@ export default {
     },
     // 清空国家
     handleClearCountryCode(){
-      // this.ensureNoCountryRow();
       this.formData.bjyf = [];
-      this.formData.bjyf.unshift(this.createNoCountryRow());
+      this.ensureNoCountryRow();
     },
 
     setHeadCellStyle() {
