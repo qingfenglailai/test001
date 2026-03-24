@@ -297,8 +297,7 @@
                 v-else
                 :src="file.thumbUrl || file.url"
                 class="voucher-thumb-img"
-                @mouseenter="showVoucherPreview($event, file)"
-                @mouseleave="hideVoucherPreview"
+                @click="previewVoucherImage(index)"
               />
               <!-- 删除按钮 -->
               <span class="voucher-thumb-delete" @click.stop="removeVoucherFile(index)">
@@ -307,14 +306,6 @@
             </div>
           </div>
 
-          <!-- 大图悬浮预览层 -->
-          <div
-            v-if="voucherHoverPreview.visible"
-            class="voucher-hover-preview"
-            :style="voucherHoverPreview.style"
-          >
-            <img :src="voucherHoverPreview.url" class="voucher-hover-preview-img" />
-          </div>
         </el-form-item>
 
         <!-- 发票 -->
@@ -414,11 +405,6 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi,getCustomerDetailAp
         currencyOptions:[], // 币种下拉选项
         voucherDragover: false,
         voucherPasteActive: false,
-        voucherHoverPreview: {
-          visible: false,
-          url: '',
-          style: {},
-        },
         rules: {
           cusId: [
             { required: true, message: '请选择客户', trigger: 'change' }
@@ -912,39 +898,28 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi,getCustomerDetailAp
         return file.name && file.name.toLowerCase().endsWith('.pdf');
       },
 
-      // 鼠标悬停显示大图预览
-      showVoucherPreview(e, file) {
-        const url = file.url || file.thumbUrl;
-        if (!url) return;
-        const rect = e.target.getBoundingClientRect();
-        const previewSize = 240;
-        const gap = 10;
-        const viewW = window.innerWidth;
-        const viewH = window.innerHeight;
+      // 点击缩略图，全屏预览所有凭证图片
+      previewVoucherImage(clickedIndex) {
+        const imgList = this.voucherFileList
+          .filter(f => !f.uploading && !this.isPdfFile(f))
+          .map(f => f.url || f.thumbUrl)
+          .filter(Boolean);
+        if (imgList.length === 0) return;
 
-        // 优先显示在右侧，右侧不够则显示在左侧
-        let left = rect.right + gap;
-        if (left + previewSize > viewW) {
-          left = rect.left - previewSize - gap;
+        if (imgList.length === 1) {
+          this.$hevueImgPreview(imgList[0]);
+          return;
         }
-        // 垂直方向：以缩略图中心对齐，超出则贴边
-        let top = rect.top + rect.height / 2 - previewSize / 2;
-        top = Math.max(8, Math.min(top, viewH - previewSize - 8));
 
-        this.voucherHoverPreview = {
-          visible: true,
-          url,
-          style: {
-            left: left + 'px',
-            top: top + 'px',
-            width: previewSize + 'px',
-            height: previewSize + 'px',
-          },
-        };
-      },
+        const clickedFile = this.voucherFileList[clickedIndex];
+        const clickedUrl = clickedFile.url || clickedFile.thumbUrl;
+        const nowImgIndex = imgList.indexOf(clickedUrl);
 
-      hideVoucherPreview() {
-        this.voucherHoverPreview.visible = false;
+        this.$hevueImgPreview({
+          multiple: true,
+          nowImgIndex: nowImgIndex >= 0 ? nowImgIndex : 0,
+          imgList: imgList,
+        });
       },
       // ========== 发票上传方法（完全参考工单） ==========
       async handleInvoiceChange(file, fileList) {
@@ -1397,21 +1372,4 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi,getCustomerDetailAp
     to { transform: rotate(360deg); }
   }
 
-  // 大图悬浮预览
-  .voucher-hover-preview {
-    position: fixed;
-    z-index: 9999;
-    border-radius: 6px;
-    overflow: hidden;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-    background: #fff;
-    pointer-events: none;
-
-    .voucher-hover-preview-img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-    }
-  }
   </style>
