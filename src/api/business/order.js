@@ -96,8 +96,8 @@ export function saveTrackNoEnd(cmd) {
 
 /**
  * 依据选择id进行推送物流信息
- * @param {*} cmd 
- * @returns 
+ * @param {*} cmd
+ * @returns
  */
 export function pushFulfillmentByIds(cmd) {
   return request({
@@ -109,8 +109,8 @@ export function pushFulfillmentByIds(cmd) {
 
 /**
  * 推送全部条件订单
- * @param {*} cmd 
- * @returns 
+ * @param {*} cmd
+ * @returns
  */
 export function pushFulfillmentAll(cmd) {
   return request({
@@ -151,6 +151,15 @@ export function updateAdressApi(data) {
 export function subJSTOrderApi(data) {
   return request({
     url: '/admin/order/submit/order',
+    method: 'post',
+    data: data
+  })
+}
+
+// 订单作废
+export function invalidateOrderApi(data) {
+  return request({
+    url: '/admin/order/delete',
     method: 'post',
     data: data
   })

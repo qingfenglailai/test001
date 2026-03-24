@@ -4481,6 +4481,7 @@ export default {
 
                   .pdf-content .data-table tbody tr:nth-child(even) td {
                     background: #DFEEF9 !important;
+                    z-index: 12 !important;
                   }
 
                   .pdf-content .data-table tbody tr:nth-child(even) .col-total {
@@ -5693,7 +5694,7 @@ export default {
         &:nth-child(even) {
           td {
             background: #DFEEF9;
-
+            z-index: 12;
             // 确保合并列样式优先级更高
             &.merged-column-cell {
               background: #ffffff !important;
@@ -6521,7 +6522,7 @@ export default {
         &:nth-child(even) {
           td {
             background: #DFEEF9;
-
+            z-index: 12;
             // 确保合并列样式优先级更高
             &.merged-column-cell {
               background: #ffffff !important;
