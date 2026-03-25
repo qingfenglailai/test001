@@ -2296,6 +2296,7 @@ export default {
             // 运费表格申报加
        await this.getDeclaredPriceByTable();
        await this.calcProductFee(); //详情获取对应汇率后再执行重算
+       this.calcNoCountryTotalFee();
         });
 
       }
