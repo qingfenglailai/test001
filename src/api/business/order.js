@@ -96,8 +96,8 @@ export function saveTrackNoEnd(cmd) {
 
 /**
  * 依据选择id进行推送物流信息
- * @param {*} cmd 
- * @returns 
+ * @param {*} cmd
+ * @returns
  */
 export function pushFulfillmentByIds(cmd) {
   return request({
@@ -109,8 +109,8 @@ export function pushFulfillmentByIds(cmd) {
 
 /**
  * 推送全部条件订单
- * @param {*} cmd 
- * @returns 
+ * @param {*} cmd
+ * @returns
  */
 export function pushFulfillmentAll(cmd) {
   return request({
@@ -162,5 +162,17 @@ export function invalidateOrderApi(data) {
     url: '/admin/order/delete',
     method: 'post',
     data: data
+  })
+}
+
+// 待提交订单 - 按店铺和店铺单号重新下载并提交
+export function redownloadOrderByOuterOrderNoApi(data) {
+  return request({
+    url: '/admin/order/redownloadOrderByOuterOrderNo',
+    method: 'post',
+    data,
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
   })
 }
