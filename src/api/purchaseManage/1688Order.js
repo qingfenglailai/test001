@@ -89,3 +89,21 @@ export function getAccountListApi(query) {
       params: query
     });
 }
+
+// 映射本地产品
+export function queryLocalProductApi(data) {
+    return request({
+        url: '/admin/product/short/local/page',
+        method: 'post',
+        data
+    })
+}
+
+// 保存产品关系
+export function saveProductRelationApi(data) {
+    return request({
+        url: "/admin/order/1688/save/product/relation",
+        method: "post",
+        data
+    });
+}
