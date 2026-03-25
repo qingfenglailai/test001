@@ -163,6 +163,24 @@ export default {
       #edf5ff 72%,
       #e8f2ff 100%
     );
+    position: relative;
+
+    // 右上角蓝色渐变高光（不裁切铃铛：不用 overflow hidden，而是只裁切这一层）
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        560px 460px at 90% 12%,
+        rgba(64, 158, 255, 0.46) 0%,
+        rgba(64, 158, 255, 0.22) 42%,
+        rgba(64, 158, 255, 0) 74%
+      );
+      clip-path: inset(0 round 30px);
+      pointer-events: none;
+      z-index: 0;
+    }
 
     .el-dialog__header {
       padding: 24px 20px 16px;
@@ -189,6 +207,7 @@ export default {
       padding: 20px 56px 28px;
       position: relative;
       overflow: unset !important;
+      z-index: 1;
     }
 
     .el-dialog__footer {
@@ -202,9 +221,9 @@ export default {
 .dialog-content {
   .confirmation-title {
     text-align: center;
-    font-size: 18px;
+    font-size: 20px;
     font-weight: 500;
-    color: #1890FF;
+    color: #070404;
     margin-bottom: 16px;
   }
 
@@ -242,7 +261,7 @@ export default {
     border: 1px solid #d7dbe3;
     border-radius: 10px;
     min-height: 88px;
-    background: #f7f8fa;
+    background: #fff;
     padding: 24px 20px 14px;
     display: flex;
     align-items: flex-start;
@@ -278,6 +297,8 @@ export default {
   position: absolute;
   left: calc(50% - 66px);
   top: -40px;
+  z-index: 2;
+  pointer-events: none;
 }
 .dlg-top{
   width: 100%;
