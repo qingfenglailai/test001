@@ -204,7 +204,7 @@ export default {
     }
 
     .el-dialog__body {
-      padding: 20px 56px 28px;
+      padding: 20px 56px 23px;
       position: relative;
       overflow: unset !important;
       z-index: 1;
@@ -219,6 +219,10 @@ export default {
 }
 
 .dialog-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
   .confirmation-title {
     text-align: center;
     font-size: 20px;
@@ -230,12 +234,16 @@ export default {
   .warning-section {
     width: 100%;
     box-sizing: border-box;
-    padding: 0 20px;
+    padding: 0;
   }
 
   .warning-card {
     position: relative;
     margin-bottom: 24px;
+    width: 100%;
+    max-width: 560px;
+    margin-left: auto;
+    margin-right: auto;
 
     &:last-child {
       margin-bottom: 0;
@@ -261,22 +269,22 @@ export default {
     border: 1px solid #d7dbe3;
     border-radius: 10px;
     min-height: 88px;
+    max-height: 232px; /* 超过则内部滚动 */
     background: #fff;
     padding: 24px 20px 14px;
     display: flex;
     align-items: flex-start;
+    justify-content: center;
+    overflow: auto;
 
     .warning-text {
       width: 100%;
       color: #666;
       font-size: 14px;
       line-height: 1.7;
-      text-align: left;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      text-align: center;
+      white-space: normal;
+      word-break: break-word;
     }
   }
 }
@@ -307,7 +315,7 @@ export default {
   font-size: 16px;
   font-style: normal;
   font-weight: 500;
-  margin-top: 105px;
+  margin-top: 100px;
   margin-bottom: 22px;
 }
 
