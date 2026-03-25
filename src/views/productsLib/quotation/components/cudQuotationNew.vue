@@ -4290,7 +4290,8 @@ export default {
          let obj1 = this.formData.bjyf[i];
          for(let j = 0; j < diffCountry.length; j++){
            let obj2 = diffCountry[j];
-           if(obj1.countryCode === obj2 && !obj1.shippingChannel){
+           // 国家编码相同 是有渠道 且 最近渠道中包含了当前国家
+           if(obj1.countryCode === obj2 && !obj1.shippingChannel && result[obj2]){
              this.formData.bjyf[i].shippingChannel = result[obj2]?.smCode;
              this.formData.bjyf[i].shipTplId = result[obj2]?.tplId;
              this.formData.bjyf[i].batches.forEach(lk => {
@@ -4305,14 +4306,14 @@ export default {
          }
        }
 
-       // 最优渠道返回为空时关闭 运费loading
-        if(Object.getOwnPropertyNames(result).length === 0 && this.formData.bjyf.length > 0){
-          this.formData.bjyf.forEach(item=>{
-            item.batches.forEach(lk => {
-              this.$set(lk, 'shippingFeeFlg', 'true');
-            })
-          })
-        }
+       // // 最优渠道返回为空时关闭 运费loading
+       //  if(Object.getOwnPropertyNames(result).length === 0 && this.formData.bjyf.length > 0){
+       //    this.formData.bjyf.forEach(item=>{
+       //      item.batches.forEach(lk => {
+       //        this.$set(lk, 'shippingFeeFlg', 'true');
+       //      })
+       //    })
+       //  }
 
        // 编辑下清空国家再加入
         if(type === 'byWeight'){
