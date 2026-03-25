@@ -109,6 +109,153 @@
           </el-option>
         </el-select>
       </el-form-item>
+      <el-form-item label="账单情况" class="custom-form-item" prop="billSituation">
+        <el-select
+          style="width: 230px"
+          v-model="queryParams.billSituation"
+          placeholder="请选择账单情况"
+          size="small"
+          clearable
+        >
+          <el-option
+            v-for="item in billSituationList"
+            :key="item.id"
+            :label="item.name"
+            :value="item.id"
+          />
+        </el-select>
+      </el-form-item>
+
+      <el-form-item>
+        <el-button type="text" class="advanced-search-toggle" @click="toggleAdvancedSearch">
+          <i :class="advancedSearchExpanded ? 'el-icon-arrow-up' : 'el-icon-arrow-down'" />
+          {{ advancedSearchExpanded ? "收起高级搜索" : "展开高级搜索" }}
+        </el-button>
+      </el-form-item>
+
+      <div v-if="advancedSearchExpanded" class="advanced-search-line-break"></div>
+      <template v-if="advancedSearchExpanded">
+        <el-form-item label="财务" class="custom-form-item" prop="financeUserIds">
+          <el-select
+            v-model="queryParams.financeUserIds"
+            multiple
+            collapse-tags
+            clearable
+            filterable
+            placeholder="请选择（可多选）"
+            size="small"
+            style="width: 230px"
+          >
+            <el-option label="无财务" :value="0" />
+            <el-option
+              v-for="item in financeUserOptions"
+              :key="'f-' + item.userId"
+              :label="item.userName"
+              :value="item.userId"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="采购" class="custom-form-item" prop="procurementUserIds">
+          <el-select
+            v-model="queryParams.procurementUserIds"
+            multiple
+            collapse-tags
+            clearable
+            filterable
+            placeholder="请选择（可多选）"
+            size="small"
+            style="width: 230px"
+          >
+            <el-option label="无采购" :value="0" />
+            <el-option
+              v-for="item in procurementUserOptions"
+              :key="'p-' + item.userId"
+              :label="item.userName"
+              :value="item.userId"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="BS" class="custom-form-item" prop="bsUserIds">
+          <el-select
+            v-model="queryParams.bsUserIds"
+            multiple
+            collapse-tags
+            clearable
+            filterable
+            placeholder="请选择（可多选）"
+            size="small"
+            style="width: 230px"
+          >
+            <el-option label="无BS" :value="0" />
+            <el-option
+              v-for="item in bsUserOptions"
+              :key="'b-' + item.userId"
+              :label="item.userName"
+              :value="item.userId"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="订单" class="custom-form-item" prop="orderUserIds">
+          <el-select
+            v-model="queryParams.orderUserIds"
+            multiple
+            collapse-tags
+            clearable
+            filterable
+            placeholder="请选择（可多选）"
+            size="small"
+            style="width: 230px"
+          >
+            <el-option label="无订单人员" :value="0" />
+            <el-option
+              v-for="item in orderUserOptions"
+              :key="'o-' + item.userId"
+              :label="item.userName"
+              :value="item.userId"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="业务开发" class="custom-form-item" prop="developmentUserIds">
+          <el-select
+            v-model="queryParams.developmentUserIds"
+            multiple
+            collapse-tags
+            clearable
+            filterable
+            placeholder="请选择（可多选）"
+            size="small"
+            style="width: 230px"
+          >
+            <el-option label="无业务开发" :value="0" />
+            <el-option
+              v-for="item in developmentUserOptions"
+              :key="'d-' + item.userId"
+              :label="item.userName"
+              :value="item.userId"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="质检" class="custom-form-item" prop="qualityUserIds">
+          <el-select
+            v-model="queryParams.qualityUserIds"
+            multiple
+            collapse-tags
+            clearable
+            filterable
+            placeholder="请选择（可多选）"
+            size="small"
+            style="width: 230px"
+          >
+            <el-option label="无质检" :value="0" />
+            <el-option
+              v-for="item in qualityUserOptions"
+              :key="'q-' + item.userId"
+              :label="item.userName"
+              :value="item.userId"
+            />
+          </el-select>
+        </el-form-item>
+      </template>
 
       <el-form-item>
         <el-button
@@ -135,6 +282,16 @@
           >新增客户</el-button
         >
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="warning"
+          plain
+          icon="el-icon-edit"
+          size="mini"
+          @click="openBatchBillSituationDialog"
+          >批量设置账单情况</el-button
+        >
+      </el-col>
     </el-row>
 
     <el-table
@@ -142,7 +299,10 @@
       :data="customerList"
       show-overflow-tooltip
       :row-class-name="rowActive"
+      @selection-change="handleSelectionChange"
+      ref="customerTable"
     >
+      <el-table-column type="selection" width="50" align="center" />
       <el-table-column
         label="序号"
         type="index"
@@ -600,6 +760,32 @@
           <span class="blueIcon"></span>
           账单信息
         </p>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item
+              class="custom-form-item"
+              prop="billSituation"
+              label="账单情况"
+              label-width="144px"
+            >
+              <el-select
+                v-model="formDate.billSituation"
+                placeholder="请选择账单情况"
+                size="small"
+                clearable
+              >
+                <el-option
+                  v-for="item in billSituationList"
+                  :key="item.id"
+                  :label="item.name"
+                  :value="item.id"
+                >
+                </el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12"></el-col>
+        </el-row>
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item
@@ -1375,6 +1561,30 @@
       :contactData="contactDialogData.currentContactData"
       @save="handleContactSave"
     />
+    <el-dialog
+      title="批量设置账单情况"
+      :visible.sync="batchBillSituationDialog.show"
+      width="420px"
+      append-to-body
+      :close-on-click-modal="false"
+    >
+      <el-form label-width="90px">
+        <el-form-item label="账单情况" required>
+          <el-radio-group v-model="batchBillSituationDialog.billSituation">
+            <el-radio :label="1">一般</el-radio>
+            <el-radio :label="2">稍难</el-radio>
+            <el-radio :label="3">复杂</el-radio>
+          </el-radio-group>
+        </el-form-item>
+      </el-form>
+      <div style="color: #909399; font-size: 12px;">
+        优先按勾选客户更新；未勾选时按当前筛选条件更新。
+      </div>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="batchBillSituationDialog.show = false">取 消</el-button>
+        <el-button type="primary" :loading="batchBillSituationDialog.loading" @click="submitBatchBillSituation">确 定</el-button>
+      </span>
+    </el-dialog>
   </div>
 </template>
 
@@ -1395,13 +1605,14 @@ import {
   bindJuShop,
   masterAccountSet,
   performanceDisableSetApi,
+  batchBillSituationApi,
 } from "@/api/cw/customer.js";
 import {
   exchangeRateList,
   listDistinctCode
 } from "@/api/freight/exchangeRate.js";
 import EditableCell from "@/components/PageComponents/editableCell.vue";
-import { listUser } from "@/api/system/user";
+import { listUser, getManageUsersByTypeApi } from "@/api/system/user";
 import {
   getMerchantDetail,
   activeMerchantNew,
@@ -1424,6 +1635,12 @@ export default {
   components: { MerchantDialog, TagChoise, SelCustomerDialog, EditableCell,ContactInfoDialog },
   data() {
     return {
+      selectedCustomerIds: [], // 勾选客户ID
+      batchBillSituationDialog: {
+        show: false,
+        loading: false,
+        billSituation: 1
+      },
       modelType: 'add',// 弹框类型默认是新增 / 编辑
       countryList: [], //国家列表
       bindCountryList: [], //商户列表那边的绑定国家列表
@@ -1480,9 +1697,17 @@ export default {
       // 表格数据
       customerList: [],
       // 查询参数
+      advancedSearchExpanded: false,
       queryParams: {
         current: 1,
-        size: 10
+        size: 10,
+        billSituation: undefined,
+        financeUserIds: [],
+        procurementUserIds: [],
+        bsUserIds: [],
+        orderUserIds: [],
+        developmentUserIds: [],
+        qualityUserIds: []
       },
       formDate: {
         weightRegion: "1",
@@ -1497,6 +1722,7 @@ export default {
         foreignOpFee: 0.41, //海外仓储费
         foreignStepFunc: 'N-1', //海外仓储费
         foreignShipMethod: '0',
+        billSituation: 1,
         billRemark:''
       },
       levelList: [
@@ -1523,6 +1749,11 @@ export default {
         { id: 0, name: "未关联" },
         { id: 1, name: "已关联" }
       ],
+      billSituationList: [
+        { id: 1, name: "一般" },
+        { id: 2, name: "稍难" },
+        { id: 3, name: "复杂" }
+      ],
       // 表单参数
       form: {},
       isShow: false,
@@ -1531,6 +1762,13 @@ export default {
       currencyList: [],
       userList: [],
       allUserList: [],
+      // 高级搜索-人员下拉（按类型获取）
+      financeUserOptions: [],
+      procurementUserOptions: [],
+      bsUserOptions: [],
+      orderUserOptions: [],
+      developmentUserOptions: [],
+      qualityUserOptions: [],
       myTagList: [],
       sel: {
         id: "",
@@ -1964,6 +2202,7 @@ export default {
         this.formDate.packMethod = this.formDate.packMethod + "";
         this.formDate.shippingConfigs = this.formDate.shippingConfigs || [];
         this.formDate.foreignShipMethod = this.formDate.foreignShipMethod + '';
+        this.formDate.billSituation = this.formDate.billSituation || 1;
         if (this.formDate.level == 0) {
           this.formDate.level = "";
         }
@@ -2024,6 +2263,7 @@ export default {
         foreignOpFee: 0.41, //海外仓储费
         foreignStepFunc: 'N-1', //海外仓储费
         foreignShipMethod: '0',
+        billSituation: 1,
         billRemark: '', // 客户账单备注
       };
       this.manBusId = [];
@@ -2049,6 +2289,7 @@ export default {
         shippingConfigs: [],
         isProductCostShowInBillOrder: false,
         packingExclude: true,
+        billSituation: 1,
       };
       this.resetForm("addForm");
     },
@@ -2060,7 +2301,46 @@ export default {
     /** 重置按钮操作 */
     resetQuery() {
       this.resetForm("queryForm");
+      this.queryParams.financeUserIds = [];
+      this.queryParams.procurementUserIds = [];
+      this.queryParams.bsUserIds = [];
+      this.queryParams.orderUserIds = [];
+      this.queryParams.developmentUserIds = [];
+      this.queryParams.qualityUserIds = [];
       this.handleQuery();
+    },
+    /** 展开/收起高级搜索；首次展开时拉取用户列表供多选 */
+    toggleAdvancedSearch() {
+      this.advancedSearchExpanded = !this.advancedSearchExpanded;
+      if (
+        this.advancedSearchExpanded &&
+        (!this.financeUserOptions || this.financeUserOptions.length === 0)
+      ) {
+        this.loadAdvancedSearchUserOptions();
+      }
+    },
+
+    // 高级搜索-人员下拉：按类型复用统一接口 getManageUsersByType
+    loadAdvancedSearchUserOptions() {
+      // 0：业务开发, 1：业务维护(BS), 2：采购, 3：订单, 4：财务, 5：质检
+      getManageUsersByTypeApi({ manType: "4" }).then(res => {
+        this.financeUserOptions = res.data || [];
+      });
+      getManageUsersByTypeApi({ manType: "2" }).then(res => {
+        this.procurementUserOptions = res.data || [];
+      });
+      getManageUsersByTypeApi({ manType: "1" }).then(res => {
+        this.bsUserOptions = res.data || [];
+      });
+      getManageUsersByTypeApi({ manType: "3" }).then(res => {
+        this.orderUserOptions = res.data || [];
+      });
+      getManageUsersByTypeApi({ manType: "0" }).then(res => {
+        this.developmentUserOptions = res.data || [];
+      });
+      getManageUsersByTypeApi({ manType: "5" }).then(res => {
+        this.qualityUserOptions = res.data || [];
+      });
     },
 
     rowActive({ row }) {
@@ -2197,6 +2477,76 @@ export default {
     getMerchantOptions() {
       listMerchantApi().then(res => {
         this.merchantOptions = res.data;
+      });
+    },
+    // 客户表格勾选
+    handleSelectionChange(selection) {
+      this.selectedCustomerIds = (selection || []).map(item => item.id);
+    },
+    // 打开批量设置账单情况弹窗
+    openBatchBillSituationDialog() {
+      this.batchBillSituationDialog.billSituation = 1;
+      this.batchBillSituationDialog.show = true;
+    },
+    // 组装当前页面筛选条件（与/system/customer/page保持一致）
+    buildBatchListQuery() {
+      const listQuery = {
+        nickName: this.queryParams.nickName,
+        cusCode: this.queryParams.cusCode,
+        source: this.queryParams.source,
+        status: this.queryParams.status,
+        level: this.queryParams.level,
+        merchantActive: this.queryParams.merchantActive,
+        tagName: this.queryParams.tagName,
+        billSituation: this.queryParams.billSituation,
+        financeUserIds: this.queryParams.financeUserIds,
+        procurementUserIds: this.queryParams.procurementUserIds,
+        bsUserIds: this.queryParams.bsUserIds,
+        orderUserIds: this.queryParams.orderUserIds,
+        developmentUserIds: this.queryParams.developmentUserIds,
+        qualityUserIds: this.queryParams.qualityUserIds
+      };
+      Object.keys(listQuery).forEach(key => {
+        const val = listQuery[key];
+        if (Array.isArray(val)) {
+          if (val.length === 0) {
+            delete listQuery[key];
+          }
+        } else if (val === "" || val === undefined || val === null) {
+          delete listQuery[key];
+        }
+      });
+      return listQuery;
+    },
+    // 批量设置账单情况
+    async submitBatchBillSituation() {
+      const cmd = {
+        billSituation: this.batchBillSituationDialog.billSituation,
+        confirmAll: true
+      };
+      if (this.selectedCustomerIds.length > 0) {
+        cmd.customerIds = this.selectedCustomerIds;
+      } else {
+        const listQuery = this.buildBatchListQuery();
+        const hasAnyFilter = Object.keys(listQuery).length > 0;
+        if (!hasAnyFilter) {
+          this.$alert("请先勾选客户或设置查询条件后再进行批量设置。", "提示", {
+            confirmButtonText: "确定",
+            type: "warning"
+          }).then(() => {
+            this.batchBillSituationDialog.show = false;
+          });
+          return;
+        }
+        cmd.listQuery = listQuery;
+      }
+      this.batchBillSituationDialog.loading = true;
+      batchBillSituationApi(cmd).then(() => {
+        this.$message.success("批量设置成功");
+        this.batchBillSituationDialog.show = false;
+        this.getList();
+      }).finally(() => {
+        this.batchBillSituationDialog.loading = false;
       });
     },
 
@@ -2357,6 +2707,11 @@ export default {
 .custom-form-item .el-input,
 .custom-form-item .el-select {
   width: 100%;
+}
+
+.advanced-search-line-break {
+  width: 100%;
+  height: 0;
 }
 .imgplus-icon {
   width: 100%;
