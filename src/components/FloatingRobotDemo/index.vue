@@ -77,7 +77,8 @@
                   size="mini"
                   type="primary"
                   class="supervisor-search-btn"
-                  @click="fetchPanel"
+                  :loading="supervisorPanelLoading"
+                  @click="fetchPanel()"
                 >搜索</el-button>
                 <el-button size="mini" @click="resetSupervisorFilter">重置</el-button>
                 <div v-if="panel.canViewSupervisorPerspective" class="supervisor-export-wrap">
@@ -91,9 +92,15 @@
               </div>
             </div>
 
-            <div v-if="activeView === 'supervisor'" class="robot-dialog-body">
+            <div
+              v-if="activeView === 'supervisor'"
+              v-loading="supervisorPanelLoading"
+              element-loading-text="加载中..."
+              class="robot-dialog-body robot-dialog-body--supervisor"
+            >
               <el-table
                 :data="tableRows"
+                :max-height="supervisorTableMaxHeight"
                 size="mini"
                 border
                 style="width: 100%"
@@ -184,6 +191,8 @@ export default {
     return {
       visible: false,
       supervisorExportLoading: false,
+      /** 主管视角：查询/刷新看板数据时的 loading */
+      supervisorPanelLoading: false,
       panelPollTimer: null, // 弹窗打开时每 10s 拉取看板；关闭后清除
       loveTimer: null,
       loveBursting: false,
@@ -202,7 +211,9 @@ export default {
         canViewBillClerkPerspective: true,
         resolvedView: "",
         panelData: {}
-      }
+      },
+      /** 主管表格表体最大高度，超出则表内纵向滚动 */
+      supervisorTableMaxHeight: 420
     };
   },
   computed: {
@@ -232,7 +243,16 @@ export default {
       return Math.min(100, Math.round((done / shouldDo) * 100));
     }
   },
+  mounted() {
+    this.updateSupervisorTableMaxHeight();
+    if (typeof window !== "undefined") {
+      window.addEventListener("resize", this.updateSupervisorTableMaxHeight);
+    }
+  },
   beforeDestroy() {
+    if (typeof window !== "undefined") {
+      window.removeEventListener("resize", this.updateSupervisorTableMaxHeight);
+    }
     this.stopPanelPolling();
     if (this.loveTimer) {
       clearTimeout(this.loveTimer);
@@ -240,6 +260,12 @@ export default {
     }
   },
   methods: {
+    /** 根据视口高度计算主管表格滚动区高度 */
+    updateSupervisorTableMaxHeight() {
+      if (typeof window === "undefined") return;
+      const h = window.innerHeight;
+      this.supervisorTableMaxHeight = Math.max(280, Math.min(560, h - 260));
+    },
     stopPanelPolling() {
       if (this.panelPollTimer) {
         clearInterval(this.panelPollTimer);
@@ -250,7 +276,7 @@ export default {
     startPanelPolling() {
       this.stopPanelPolling();
       this.panelPollTimer = setInterval(() => {
-        this.fetchPanel();
+        this.fetchPanel(true);
       }, 10000);
     },
     /** 由操作登记页「今日待办」点击打开 */
@@ -258,6 +284,7 @@ export default {
       this.activeView = "clerk";
       this.applyQuickDate("today", false);
       this.visible = true;
+      this.updateSupervisorTableMaxHeight();
       this.fetchPanel();
       this.startPanelPolling();
     },
@@ -290,7 +317,10 @@ export default {
         this.applyQuickDate(this.activeQuickDate || "today", false);
       }
     },
-    fetchPanel() {
+    /**
+     * @param {boolean} silent 为 true 时不展示主管表格 loading（用于 10s 自动刷新，避免闪烁）
+     */
+    fetchPanel(silent = false) {
       const shouldPrefetchSupervisorRange = this.activeView === "supervisor"
         || this.panel?.canViewSupervisorPerspective
         || this.panel?.financeSupervisor;
@@ -299,7 +329,12 @@ export default {
       }
       // 主管用户在账单员视角下也预取主管区间数据，切换 Tab 可秒开
       const apiQuery = shouldPrefetchSupervisorRange ? this.query : {};
-      getFinanceOutboardPanelApi(apiQuery).then(res => {
+      const showSupervisorLoading = this.activeView === "supervisor" && !silent;
+      if (showSupervisorLoading) {
+        this.supervisorPanelLoading = true;
+      }
+      getFinanceOutboardPanelApi(apiQuery)
+        .then(res => {
         const data = res?.data || {};
         this.panel = {
           showPanel: !!data.showPanel,
@@ -332,7 +367,8 @@ export default {
         if (!this.panel.canViewBillClerkPerspective && this.activeView === "clerk" && this.panel.canViewSupervisorPerspective) {
           this.activeView = "supervisor";
         }
-      }).catch(() => {
+      })
+        .catch(() => {
         this.stopPanelPolling();
         this.panel = {
           showPanel: false,
@@ -345,6 +381,11 @@ export default {
         };
         this.visible = false;
         this.$message.error("看板数据加载失败");
+      })
+        .finally(() => {
+        if (showSupervisorLoading) {
+          this.supervisorPanelLoading = false;
+        }
       });
     },
     formatDate(date) {
@@ -557,6 +598,14 @@ export default {
 .robot-dialog-body {
   padding: 18px;
   min-height: 460px;
+}
+
+/* 主管视角：表格固定可视高度，多行数据在表体内滚动 */
+.robot-dialog-body--supervisor {
+  min-height: 0;
+  max-height: calc(100vh - 200px);
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 .tag {

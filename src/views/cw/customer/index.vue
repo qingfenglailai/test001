@@ -969,7 +969,6 @@
                 v-model="formDate.billSituation"
                 placeholder="请选择账单情况"
                 size="small"
-                clearable
               >
                 <el-option
                   v-for="item in billSituationList"
