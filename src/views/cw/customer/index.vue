@@ -126,15 +126,7 @@
         </el-select>
       </el-form-item>
 
-      <el-form-item>
-        <el-button type="text" class="advanced-search-toggle" @click="toggleAdvancedSearch">
-          <i :class="advancedSearchExpanded ? 'el-icon-arrow-up' : 'el-icon-arrow-down'" />
-          {{ advancedSearchExpanded ? "收起高级搜索" : "展开高级搜索" }}
-        </el-button>
-      </el-form-item>
-
-      <div v-if="advancedSearchExpanded" class="advanced-search-line-break"></div>
-      <template v-if="advancedSearchExpanded">
+      <template v-if="isSeniorFlg">
         <el-form-item label="财务" class="custom-form-item" prop="financeUserIds">
           <el-select
             v-model="queryParams.financeUserIds"
@@ -150,7 +142,7 @@
             <el-option
               v-for="item in financeUserOptions"
               :key="'f-' + item.userId"
-              :label="item.userName"
+              :label="item.nickName"
               :value="item.userId"
             />
           </el-select>
@@ -170,7 +162,7 @@
             <el-option
               v-for="item in procurementUserOptions"
               :key="'p-' + item.userId"
-              :label="item.userName"
+              :label="item.nickName"
               :value="item.userId"
             />
           </el-select>
@@ -190,7 +182,7 @@
             <el-option
               v-for="item in bsUserOptions"
               :key="'b-' + item.userId"
-              :label="item.userName"
+              :label="item.nickName"
               :value="item.userId"
             />
           </el-select>
@@ -210,7 +202,7 @@
             <el-option
               v-for="item in orderUserOptions"
               :key="'o-' + item.userId"
-              :label="item.userName"
+              :label="item.nickName"
               :value="item.userId"
             />
           </el-select>
@@ -230,7 +222,7 @@
             <el-option
               v-for="item in developmentUserOptions"
               :key="'d-' + item.userId"
-              :label="item.userName"
+              :label="item.nickName"
               :value="item.userId"
             />
           </el-select>
@@ -250,14 +242,14 @@
             <el-option
               v-for="item in qualityUserOptions"
               :key="'q-' + item.userId"
-              :label="item.userName"
+              :label="item.nickName"
               :value="item.userId"
             />
           </el-select>
         </el-form-item>
       </template>
 
-      <el-form-item>
+      <el-form-item style="margin-right: 0;">
         <el-button
           type="primary"
           icon="el-icon-search"
@@ -268,6 +260,9 @@
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
           >重置</el-button
         >
+        <el-button type="primary" size="mini" @click="handleToggleSenior">{{
+          isSeniorFlg ? "收起高级检索" : "展开高级搜索"
+        }}</el-button>
       </el-form-item>
     </el-form>
 
@@ -761,29 +756,7 @@
           账单信息
         </p>
         <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item
-              class="custom-form-item"
-              prop="billSituation"
-              label="账单情况"
-              label-width="144px"
-            >
-              <el-select
-                v-model="formDate.billSituation"
-                placeholder="请选择账单情况"
-                size="small"
-                clearable
-              >
-                <el-option
-                  v-for="item in billSituationList"
-                  :key="item.id"
-                  :label="item.name"
-                  :value="item.id"
-                >
-                </el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
+
           <el-col :span="12"></el-col>
         </el-row>
         <el-row :gutter="20">
@@ -981,6 +954,45 @@
               </el-input>
             </el-form-item>
           </el-col>
+
+
+
+
+          <el-col :span="12">
+            <el-form-item
+              class="custom-form-item"
+              prop="billSituation"
+              label="账单情况"
+              label-width="144px"
+            >
+              <el-select
+                v-model="formDate.billSituation"
+                placeholder="请选择账单情况"
+                size="small"
+                clearable
+              >
+                <el-option
+                  v-for="item in billSituationList"
+                  :key="item.id"
+                  :label="item.name"
+                  :value="item.id"
+                >
+                </el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+
+
+
+
+
+
+
+
+
+
+
+
           <el-col :span="12">
             <el-form-item
               class="custom-form-item"
@@ -1697,7 +1709,7 @@ export default {
       // 表格数据
       customerList: [],
       // 查询参数
-      advancedSearchExpanded: false,
+      isSeniorFlg: false, // 是否展开高级搜索（与报价中心一致）
       queryParams: {
         current: 1,
         size: 10,
@@ -2309,11 +2321,11 @@ export default {
       this.queryParams.qualityUserIds = [];
       this.handleQuery();
     },
-    /** 展开/收起高级搜索；首次展开时拉取用户列表供多选 */
-    toggleAdvancedSearch() {
-      this.advancedSearchExpanded = !this.advancedSearchExpanded;
+    /** 展开/收起高级搜索（与报价中心一致：按钮始终在搜索区最后） */
+    handleToggleSenior() {
+      this.isSeniorFlg = !this.isSeniorFlg;
       if (
-        this.advancedSearchExpanded &&
+        this.isSeniorFlg &&
         (!this.financeUserOptions || this.financeUserOptions.length === 0)
       ) {
         this.loadAdvancedSearchUserOptions();
@@ -2707,11 +2719,6 @@ export default {
 .custom-form-item .el-input,
 .custom-form-item .el-select {
   width: 100%;
-}
-
-.advanced-search-line-break {
-  width: 100%;
-  height: 0;
 }
 .imgplus-icon {
   width: 100%;

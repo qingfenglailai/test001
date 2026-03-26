@@ -254,13 +254,15 @@
           <div class="spacer"></div> <!-- 占位元素 -->
           <span class="optionbox-btn-rd-wrap">
             <span
-              v-if="todoHintRedDot"
+              v-if="todoHintRedDot || todoHintFinanceDept"
               class="todo-hint-line"
               @click.stop="openFinanceOutboardPanel"
             >
-              <span v-if="todoHintPendingBillCount > 0" class="todo-hint-dot"></span>
-              <span class="todo-hint-text">今日待办</span>
-              <span class="todo-hint-count">{{ todoHintPendingBillCount }}</span>
+              <span v-if="todoHintRedDot" class="todo-hint-dot"></span>
+              <template v-if="todoHintFinanceDept">
+                <span class="todo-hint-text">今日待办</span>
+                <span class="todo-hint-count">{{ todoHintPendingBillCount }}</span>
+              </template>
             </span>
             <span class="optionbox-btn-rd"
               >出账单量：
@@ -703,7 +705,8 @@ export default {
       isCalendarVisible: true,
       afterSaleOrders: "",
       sumSaleNum: 0, // 出账总量
-      todoHintRedDot: false, // 接口 showRedDot：为 true 才展示红点+今日待办+数量
+      todoHintRedDot: false, // 接口 showRedDot：是否展示红点
+      todoHintFinanceDept: false, // 接口 financeDept：是否展示「今日待办」+ 数量
       todoHintPendingBillCount: 0, // 今日待办单量
       todoHintTimer: null, // 红点轮询定时器
       // 财务确认弹窗数据
@@ -1128,14 +1131,16 @@ export default {
         this.sumSaleNum = res.data ? res.data : 0;
       });
     },
-    // 获取操作登记今日待办提示（红点）
+    // 获取操作登记今日待办提示（showRedDot=红点，financeDept=今日待办+数量）
     fetchTodoHint() {
       getTodoHintApi().then(res => {
         const data = (res && res.data) || {};
         this.todoHintRedDot = !!data.showRedDot;
+        this.todoHintFinanceDept = !!data.financeDept;
         this.todoHintPendingBillCount = Number(data.pendingBillCount || 0);
       }).catch(() => {
         this.todoHintRedDot = false;
+        this.todoHintFinanceDept = false;
         this.todoHintPendingBillCount = 0;
       });
     },
