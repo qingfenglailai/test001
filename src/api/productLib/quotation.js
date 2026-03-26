@@ -335,10 +335,10 @@ export function cancalChangeApi(data) {
 }
 
 
-// 完成报价
-export function hhhApi(data) {
+// 确认报价（完成报价）
+export function completeQuotationApi(data) {
   return request({
-    url: "/admin/quotation/hhh",
+    url: "/admin/quotation/confirmed",
     method: "post",
     data
   });

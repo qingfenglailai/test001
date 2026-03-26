@@ -1633,7 +1633,7 @@
                 content="请完成点击完成报价后解锁报价单更多操作"
                 placement="top"
               >
-                <i class="el-icon-lock" style="cursor: pointer; color: #909399; margin-left: 4px; font-size: 14px;"></i>
+                <i class="el-icon-lock" style="cursor: pointer; color: #409EFF; margin-left: 8px; font-size: 14px;"></i>
               </el-tooltip>
             </template>
           </el-table-column>
@@ -1792,7 +1792,7 @@ import {
   batchExpired,
   cancalChangeApi,
   exportJstSkuAPi,
-  hhhApi,
+  completeQuotationApi,
 } from "@/api/productLib/quotation"; // 报价接口
 import { notcieOutBillApi } from "@/api/billManage/fixedPrice";
 
@@ -3303,6 +3303,11 @@ export default {
             const completeRequestParams = completeHasSelected
               ? { ids: completeIds }
               : completeParamsObj;
+            if (this.tableType === 'table' && this.multipleSelection.length > 0) {
+              completeRequestParams.countryCodes = this.multipleSelection.map(e => e.countryCode);
+              completeRequestParams.flatQuery = true;
+              completeRequestParams.shippingChannel = this.multipleSelection.map(e => e.shippingChannel);
+            }
             this.completeLoading = true;
             completeQuotationApi(completeRequestParams).then(() => {
               this.$message.success("完成报价成功");
