@@ -1,6 +1,6 @@
 <template>
   <el-dialog
-    :visible="visible"
+    :visible="internalVisible"
     width="460px"
     :show-close="false"
     :close-on-click-modal="false"
@@ -24,16 +24,13 @@
       </p>
       <div class="app-update-dialog__tip">
         <p>
-          <strong>方式一（推荐）：</strong>点击下方「立即刷新」按钮
-        </p>
-        <p>
-          <strong>方式二：</strong>按键盘
+          <strong>强制清理缓存刷新（推荐）：</strong>按键盘
           <kbd>Ctrl</kbd> + <kbd>F5</kbd>
           进行强制刷新
         </p>
       </div>
       <p class="app-update-dialog__sub-text">
-        如果刷新后页面仍显示旧版本，请清除浏览器缓存后重试。
+        如果刷新后页面仍显示旧版本，请按推荐方式清除浏览器缓存后重试。
       </p>
     </div>
 
@@ -42,18 +39,17 @@
       <el-button
         type="primary"
         size="medium"
-        :loading="refreshing"
-        @click="handleRefresh"
+        @click="handleClose"
       >
-        <i v-if="!refreshing" class="el-icon-refresh-right" />
-        {{ refreshing ? '刷新中...' : '立即刷新' }}
+        <i class="el-icon-check" />
+        我知道了
       </el-button>
     </div>
   </el-dialog>
 </template>
 
 <script>
-import { confirmUpdateAndReload } from '@/utils/version-check'
+import { confirmUpdate } from '@/utils/version-check'
 
 export default {
   name: 'AppUpdate',
@@ -70,17 +66,44 @@ export default {
   },
   data() {
     return {
-      refreshing: false
+      internalVisible: this.visible,
+      closing: false
     }
   },
+  watch: {
+    // 父组件传入 visible 变化时同步到本地状态
+    visible(val) {
+      this.internalVisible = val
+      if (val) {
+        // 弹框显示时注册 Ctrl+F5 监听
+        window.addEventListener('keydown', this._onKeydown)
+      } else {
+        // 弹框关闭时移除监听
+        window.removeEventListener('keydown', this._onKeydown)
+      }
+    }
+  },
+  beforeDestroy() {
+    window.removeEventListener('keydown', this._onKeydown)
+  },
   methods: {
-    handleRefresh() {
-      this.refreshing = true
-      setTimeout(() => {
-        // 先将新版本写入 localStorage，再 reload
-        // 这样刷新后 localVersion === serverVersion，不会再次弹框
-        confirmUpdateAndReload(this.newVersion)
-      }, 300)
+    _onKeydown(e) {
+      // Ctrl+F5：拦截默认行为，触发与按钮相同的关闭逻辑
+      if (e.ctrlKey && e.key === 'F5') {
+        e.preventDefault()
+        this.handleClose()
+      }
+    },
+    handleClose() {
+      if (this.closing) return
+      this.closing = true
+      // 将新版本写入 localStorage，防止关闭后下次轮询再次弹框
+      confirmUpdate(this.newVersion)
+      // 直接操作本地状态立即关闭弹框，不依赖 prop 回传链路
+      this.internalVisible = false
+      // 同时通知父组件同步状态
+      this.$emit('close')
+      this.closing = false
     }
   }
 }

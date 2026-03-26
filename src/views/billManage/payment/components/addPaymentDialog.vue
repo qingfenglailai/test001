@@ -55,6 +55,7 @@
                 v-model="formData.storeId"
                 placeholder="请选择"
                 clearable
+                filterable
                 style="width: 100%"
                 @change="handleStoreChange"
               >

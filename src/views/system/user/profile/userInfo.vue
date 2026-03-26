@@ -1,5 +1,5 @@
 <template>
-  <el-form ref="form" :model="user" :rules="rules" label-width="80px">
+  <el-form ref="form" :model="user" :rules="rules" label-width="100px">
     <el-form-item label="用户昵称" prop="nickName">
       <el-input v-model="user.nickName" />
     </el-form-item>
@@ -14,6 +14,14 @@
         <el-radio label="0">男</el-radio>
         <el-radio label="1">女</el-radio>
       </el-radio-group>
+    </el-form-item>
+    <el-form-item label="报价员简称">
+      <el-input
+        v-model="user.quoterAbbr"
+        placeholder="请输入报价员简称"
+        clearable
+        class="sku-input"
+      />
     </el-form-item>
     <el-form-item label="采购账号">
       <div class="sku-input-group">

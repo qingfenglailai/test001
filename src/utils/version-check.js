@@ -12,7 +12,7 @@
  */
 
 const LS_KEY = 'app_version_key'
-const POLL_INTERVAL = 5 * 60 * 1000 // 5 分钟轮询一次
+const POLL_INTERVAL = 60 * 1000 // 1 分钟轮询一次，确保服务器更新后用户能尽快感知
 
 let pollingTimer = null
 const listeners = []
@@ -49,14 +49,23 @@ function notify(newVersion) {
 }
 
 /**
+ * 仅将新版本写入 localStorage，不刷新页面
+ * 用于「关闭弹框但不强制刷新」的场景
+ * @param {string} newVersion
+ */
+export function confirmUpdate(newVersion) {
+  if (newVersion) {
+    localStorage.setItem(LS_KEY, newVersion)
+  }
+}
+
+/**
  * 在用户点击「立即刷新」时调用
  * 先把新版本存入 localStorage，再刷新，确保刷新后不再弹框
  * @param {string} newVersion
  */
 export function confirmUpdateAndReload(newVersion) {
-  if (newVersion) {
-    localStorage.setItem(LS_KEY, newVersion)
-  }
+  confirmUpdate(newVersion)
   window.location.reload(true)
 }
 
@@ -90,13 +99,12 @@ export async function startVersionPolling() {
     // 首次访问：直接记录当前版本，不弹框
     localStorage.setItem(LS_KEY, serverVersion)
   } else if (localVersion !== serverVersion) {
-    // ✅ 核心逻辑：页面刚加载就发现版本不一致 → 立即弹框
-    stopVersionPolling()
+    // 页面刚加载就发现版本不一致 → 立即弹框
+    // 注意：不再 return，继续往下启动轮询，确保后续部署也能感知
     notify(serverVersion)
-    return
   }
 
-  // 版本一致 → 启动后台轮询，检测「挂机」期间的新部署
+  // 无论是否刚刚弹框，都启动后台轮询，检测「挂机」期间的新部署
   if (pollingTimer) clearInterval(pollingTimer)
 
   pollingTimer = setInterval(async () => {
@@ -105,7 +113,8 @@ export async function startVersionPolling() {
 
     const stored = localStorage.getItem(LS_KEY)
     if (stored && latest !== stored) {
-      stopVersionPolling()
+      // 发现新版本 → 弹框通知，但不停止轮询
+      // 这样用户关闭弹框后，下一次部署依然能被检测到
       notify(latest)
     }
   }, POLL_INTERVAL)

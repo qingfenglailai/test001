@@ -2101,6 +2101,16 @@ export default {
     this.handleQuery();
   },
   methods: {
+    getFilenameFromContentDisposition(cd) {
+      if (!cd) return '';
+      const star = cd.match(/filename\*\s*=\s*([^;]+)/i)?.[1];
+      if (star) {
+        const v = star.trim().replace(/^utf-8''/i, '').replace(/^["']|["']$/g, '');
+        try { return decodeURIComponent(v); } catch { return v; }
+      }
+      const plain = cd.match(/filename\s*=\s*([^;]+)/i)?.[1];
+      return plain?.trim().replace(/^["']|["']$/g, '') || '';
+    },
     handleKeyEnter(event){
       const resultString = event.target.value;
       // 按空格进行分割 并筛除空字符
@@ -2702,6 +2712,9 @@ export default {
         }else {
           this.pictureMergingCells();
         }
+        if(this.$refs.mainTableRef){
+          this.$refs.mainTableRef.doLayout();
+        }
 
       });
     },
@@ -2898,13 +2911,13 @@ export default {
             .then(() => {
               this.bgLoading2 = true;
 
-              // 构建聚水潭导出参数（与客户报价参数一致）
-              const jstParams = JSON.parse(JSON.stringify(params3));
-              for (const key in jstParams) {
-                if (jstParams[key] == "" || (Array.isArray(jstParams[key]) && jstParams[key].length === 0)) {
-                  delete jstParams[key];
-                }
-              }
+              // 构建聚水潭导出参数（与客户报价参数一致）（先注释）
+              // const jstParams = JSON.parse(JSON.stringify(params3));
+              // for (const key in jstParams) {
+              //   if (jstParams[key] == "" || (Array.isArray(jstParams[key]) && jstParams[key].length === 0)) {
+              //     delete jstParams[key];
+              //   }
+              // }
 
               outputForCusFile(params3).then(res => {
                 this.bgLoading2 = false;
@@ -2933,8 +2946,8 @@ export default {
                         }
                       }
                       // 如果渠道代码为G2G 转为 usps/gofo/uni
-                      if(item.shippingChannel && item.shippingChannel.toUpperCase().includes('G2G')){
-                        item.shippingChannel = item.shippingChannel.replace(/G2G/g,'usps/gofo/uni');
+                      if(item.shippingChannel && item.shippingChannel.toUpperCase() === 'G2G'){
+                        item.shippingChannel = 'usps/gofo/uni';
                       }
                       // 数量通过productInfo 的内容进行截取，取*后面的内容；当出现多个拼接如+ 或者；时不处理
                       obj.number = item.styleCode || ''; // sku信息
@@ -2973,16 +2986,16 @@ export default {
                 this.bgLoading2 = false;
               });
 
-              // 2. 聚水潭SKU（额外导出）
-              exportJstSkuAPi(jstParams).then(res => {
-                const d = new Date();
-                const mmdd = String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
-                this.exportFile(res, `聚水潭SKU${mmdd}.xlsx`, "application/vnd.ms-excel");
-              }).catch(() => {
-                console.log("聚水潭SKU导出失败");
-              }).finally(() => {
-                // this.bgLoading2 = false;
-              });
+              // 2. 聚水潭SKU（额外导出）（先注释）
+              // exportJstSkuAPi(jstParams).then(res => {
+              //   const d = new Date();
+              //   const mmdd = String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+              //   this.exportFile(res, `聚水潭SKU${mmdd}.xlsx`, "application/vnd.ms-excel");
+              // }).catch(() => {
+              //   console.log("聚水潭SKU导出失败");
+              // }).finally(() => {
+              //   // this.bgLoading2 = false;
+              // });
 
 
             })
@@ -3313,6 +3326,11 @@ export default {
             this.$message.warning("请选择条件或者勾选数据后再导出");
             return;
           }
+          // 按条件导出且当前查询无数据：不发起导出，避免空结果
+          if (this.multipleSelection.length === 0 && Number(this.total) === 0) {
+            this.$message.warning("当前没有可导出的数据，请重新选择后重试");
+            return;
+          }
           const jstIds = [...new Set(this.multipleSelection.map(e => e.id))];
           const jstExportParams = this.multipleSelection.length === 0 ? jstExportParamsObj : { ids: jstIds };
           const that = this;
@@ -3327,7 +3345,10 @@ export default {
               exportJstSkuAPi(jstExportParams).then(res => {
                 const d = new Date();
                 const mmdd = String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
-                that.exportFile(res, `聚水潭SKU${mmdd}.xlsx`, "application/vnd.ms-excel");
+                const cd = res?.headers?.['content-disposition'] || res?.headers?.['Content-Disposition'];
+                const serverFilename = that.getFilenameFromContentDisposition(cd);
+                const filename = serverFilename || `聚水潭SKU${mmdd}.xlsx`;
+                that.exportFile(res.data, filename, "application/vnd.ms-excel");
                 that.$message.success("导出成功");
               }).catch(() => {
                 that.$message.error("导出失败");
@@ -4476,7 +4497,6 @@ export default {
         this.queryParams.flatQuery = true;
       }
       this.handleQuery();
-      this.$message.success(`切换为${type === 'tableConsolidation' ? '合并' : '平铺'}布局`);
     }
 
   }

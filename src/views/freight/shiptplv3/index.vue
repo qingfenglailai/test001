@@ -21,9 +21,15 @@
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button type="primary" plain icon="el-icon-plus" size="mini" @click="addRate">新增运费模板</el-button>
-        <el-button type="primary" plain icon="el-icon-upload2" size="mini" @click="importTpl">导入</el-button>
-        <el-button type="primary" plain icon="el-icon-upload2" size="mini" @click="importTplZip">Zip导入</el-button>
+        <el-button type="primary" plain icon="el-icon-plus"
+                   v-hasPermi="['shiptplv3:page:create']"
+                   size="mini" @click="addRate">新增运费模板</el-button>
+        <el-button type="primary" plain icon="el-icon-upload2"
+                   v-hasPermi="['shiptplv3:page:import']"
+                   size="mini" @click="importTpl">导入</el-button>
+        <el-button type="primary" plain icon="el-icon-upload2"
+                   v-hasPermi="['shiptplv3:page:zipimport']"
+                   size="mini" @click="importTplZip">Zip导入</el-button>
       </el-col>
     </el-row>
 
@@ -56,21 +62,35 @@
       </el-table-column>
       <el-table-column label="操作" fixed="right" align="center" class-name="small-padding fixed-width" width="350">
         <template slot-scope="scope">
-          <el-button class="confirmBtn" size="mini" type="text" @click="clkEditRate(scope.row.id)">编辑</el-button>
-          <el-button class="confirmBtn" size="mini" type="text" @click="connMerchant(scope, false)">选择物流商渠道</el-button>
-          <el-button class="confirmBtn" size="mini" type="text" @click="showCalcWork(scope)">运费试算</el-button>
-          <el-button class="confirmBtn" size="mini" type="text" @click="copyShip(scope)">复制</el-button>
+          <el-button class="confirmBtn" size="mini" type="text"
+                     v-hasPermi="['shiptplv3:page:detail']"
+                     @click="clkDetailRate(scope.row.id)">查看</el-button>
+          <el-button class="confirmBtn" size="mini" type="text"
+                     v-hasPermi="['shiptplv3:page:update']"
+                     @click="clkEditRate(scope.row.id)">编辑</el-button>
+          <el-button class="confirmBtn" size="mini" type="text"
+                     v-hasPermi="['shiptplv3:page:channel']"
+                     @click="connMerchant(scope, false)">选择物流商渠道</el-button>
+          <el-button class="confirmBtn" size="mini" type="text"
+                     v-hasPermi="['shiptplv3:page:calculation']"
+                     @click="showCalcWork(scope)">运费试算</el-button>
+          <el-button class="confirmBtn" size="mini" type="text"
+                     v-hasPermi="['shiptplv3:page:copy']"
+                     @click="copyShip(scope)">复制</el-button>
           <el-button
             size="mini"
             class="confirmBtn"
             type="text"
+            v-hasPermi="['shiptplv3:page:output']"
             icon="el-icon-download"
             @click="detailExport(scope.row, scope.row.validTplId)"
             >导出</el-button
           >
           <el-popconfirm confirm-button-text="确定" cancel-button-text="取消" icon="el-icon-info"
             @confirm="deleteRow(scope)" title="此操作将删除该运费模板，是否继续？">
-            <el-button style="margin-left:7px;" class="confirmBtn" size="mini" type="text" slot="reference">删除</el-button>
+            <el-button style="margin-left:7px;" class="confirmBtn"
+                       v-hasPermi="['shiptplv3:page:delete']"
+                       size="mini" type="text" slot="reference">删除</el-button>
           </el-popconfirm>
         </template>
       </el-table-column>
@@ -87,18 +107,24 @@
             <el-row :gutter="0">
               <el-col :span="8">
                 <el-form-item class="custom-form-item" label="运费模板名称" prop="name">
-                  <el-input v-model="formDate.name" maxlength="50" placeholder="请输入运费模板名称" />
+                  <el-input v-model="formDate.name" maxlength="50"
+                            :readonly="tableRowType === 'detail'"
+                            placeholder="请输入运费模板名称" />
                 </el-form-item>
               </el-col>
               <el-col :span="8">
                 <el-form-item class="custom-form-item" label="生效开始日期" prop="dtBegin">
-                  <el-date-picker v-model="formDate.dtBegin" type="date" placeholder="开始日期">
+                  <el-date-picker v-model="formDate.dtBegin" type="date"
+                                  :disabled="tableRowType === 'detail'"
+                                  placeholder="开始日期">
                   </el-date-picker>
                 </el-form-item>
               </el-col>
               <el-col :span="8">
                 <el-form-item class="custom-form-item" label="生效截止日期" prop="dtEnd">
-                  <el-date-picker v-model="formDate.dtEnd" type="date" placeholder="截止日期">
+                  <el-date-picker v-model="formDate.dtEnd" type="date"
+                                  :disabled="tableRowType === 'detail'"
+                                  placeholder="截止日期">
                   </el-date-picker>
                 </el-form-item>
               </el-col>
@@ -106,7 +132,7 @@
             <el-row :gutter="0">
               <el-col :span="8">
                 <el-form-item label="计费方式" prop="tplType">
-                  <el-radio-group v-model="formDate.tplType">
+                  <el-radio-group v-model="formDate.tplType" :disabled="tableRowType === 'detail'">
                     <el-radio @click.native="changeTpl" v-for="item in typeList" :disabled="formDate.id != 0"
                       :key="item.id" :label="item.id">{{ item.name }}</el-radio>
                   </el-radio-group>
@@ -123,6 +149,7 @@
                     placeholder="请选择币种"
                     size="small"
                     clearable
+                    :disabled="tableRowType === 'detail'"
                   >
                     <el-option
                       v-for="item in currencyList"
@@ -140,7 +167,9 @@
               <el-col :span="24">
                 <el-form-item label="备注:" prop="remark" :rows="5" :autosize="{ minRows: 5, maxRows: 10 }">
                   <div class="itemValue">
-                    <el-input v-model="formDate.remark" style="" type="textarea" placeholder="请输入内容" />
+                    <el-input v-model="formDate.remark"
+                              :disabled="tableRowType === 'detail'"
+                              style="" type="textarea" placeholder="请输入内容" />
                   </div>
                 </el-form-item>
               </el-col>
@@ -155,7 +184,9 @@
                 条件设置 运费= (费用({{formDate.currency}}/KG)*重量 + 挂号费) * 折扣 + 其他费用
               </span>
               </div>
-              <el-button type="primary" plain icon="el-icon-plus" size="mini" style="margin-bottom:10px;"
+              <el-button type="primary" plain
+                         v-if="tableRowType !== 'detail'"
+                         icon="el-icon-plus" size="mini" style="margin-bottom:10px;"
                 @click="choiseCountry">添加国家</el-button>
               <div>
                 <el-table v-loading="loading" :data="myWeightList" height="300">
@@ -203,15 +234,20 @@
                   <el-table-column key="8" label="折扣(%)" align="center" prop="discount" min-width="100" />
                   <el-table-column key="9" label="其他费用" align="center" prop="otherFee" min-width="100" />
                   <el-table-column key="10" label="操作" fixed="right" align="center"
+                                   v-if="tableRowType !== 'detail'"
                     class-name="small-padding fixed-width" min-width="150">
                     <template slot-scope="scope">
                       <el-button class="Btn" size="mini" type="text" @click="editCusRow(scope)"
+
                         slot="reference">编辑</el-button>
                       <el-button class="Btn" size="mini" type="text" @click="addCusRow(scope)"
+
                         slot="reference">添加分区</el-button>
                       <el-popconfirm confirm-button-text="确定" cancel-button-text="取消" icon="el-icon-info"
                         @confirm="delCusRow(scope)" title="确定删除吗？">
-                        <el-button class="Btn"  style="margin-left:7px;" size="mini" type="text" slot="reference">删除</el-button>
+                        <el-button class="Btn"
+
+                                   style="margin-left:7px;" size="mini" type="text" slot="reference">删除</el-button>
                       </el-popconfirm>
                     </template>
                   </el-table-column>
@@ -219,13 +255,18 @@
               </div>
             </div>
             <div style="float: right;margin-top: 20px;">
-              <el-button @click="handleClose">取 消</el-button>
-              <el-button type="primary" @click="submitForm" :loading="loadingBtn">确认</el-button>
+              <div v-if="tableRowType !== 'detail'">
+                <el-button @click="handleClose">取 消</el-button>
+                <el-button type="primary" @click="submitForm" :loading="loadingBtn">确认</el-button>
+              </div>
+
+              <el-button v-if="tableRowType === 'detail'" @click="handleClose">关 闭</el-button>
             </div>
           </el-form>
         </el-tab-pane>
         <el-tab-pane label="维护将来模板" name="second">
           <el-button type="primary" plain icon="el-icon-delete" size="mini" style="margin-bottom:10px;"
+                     v-if="tableRowType !== 'detail'"
             @click="batchSubDel">批量删除</el-button>
           <el-table v-loading="loading" ref="subTplTable" :data="subTplList" :row-class-name="rowActive">
             <!-- <el-table-column label="序号" type="index" show-overflow-tooltip width="50" /> -->
@@ -255,20 +296,21 @@
               </template>
             </el-table-column>
             <el-table-column label="操作" fixed="right" align="center" class-name="small-padding fixed-width"
+                             v-if="tableRowType !== 'detail'"
               min-width="200">
               <template slot-scope="scope">
-                <el-button class="confirmBtn" size="mini" type="text"
-                           v-hasPermi="['shiptplv3:edit:impupdate']"
-                           @click="ImpUpdates(scope.row)">导入更新</el-button>
-                <el-button class="confirmBtn" size="mini" type="text" @click="editSubRate(scope)">编辑</el-button>
-                <el-button class="confirmBtn" size="mini" type="text" @click="showCalc(scope.row.id)">运费试算</el-button>
-                <el-button class="confirmBtn" size="mini" type="text" @click="copyShip(scope, true)">复制</el-button>
-                <el-button
-                  size="mini"
-                  class="confirmBtn"
-                  type="text"
-                  icon="el-icon-download"
-                  @click="detailExport(scope.row)"
+                  <el-button class="confirmBtn" size="mini" type="text"
+                             v-hasPermi="['shiptplv3:edit:impupdate']"
+                             @click="ImpUpdates(scope.row)">导入更新</el-button>
+                  <el-button class="confirmBtn" size="mini" type="text" @click="editSubRate(scope)">编辑</el-button>
+                  <el-button class="confirmBtn" size="mini" type="text" @click="showCalc(scope.row.id)">运费试算</el-button>
+                  <el-button class="confirmBtn" size="mini" type="text" @click="copyShip(scope, true)">复制</el-button>
+                  <el-button
+                    size="mini"
+                    class="confirmBtn"
+                    type="text"
+                    icon="el-icon-download"
+                    @click="detailExport(scope.row)"
                   >导出</el-button>
               </template>
             </el-table-column>
@@ -616,6 +658,7 @@ export default {
   components: { SelCountry, SubEditDialog },
   data() {
     return {
+      tableRowType: '', // 表格按钮操作类型 详情需要隐藏所有按钮
       activeName: 'first',
       activeImportName: 'add',
       tagDialogVisible: false,
@@ -1256,6 +1299,32 @@ export default {
       this.editRate(id);
       this.activeName = 'first';
     },
+    // 查看
+    async clkDetailRate(id){
+      this.currentId = id;
+      this.reset();
+      this.title = "查看运费模板";
+      // this.currentId = scope.row.id;
+      await getshipTplV3(id).then(response => {
+        this.subTplList = response.data.subTpl;
+        var t = this.subTplList.filter(m=>m.useStatus==1);
+        if (t.length>0) {
+          this.activeSubEdit(t[0].id)
+        }else{
+          this.formDate = response.data;
+          if (!!this.formDate.dtBegin) {
+            this.formDate.dtBegin = moment(this.formDate.dtBegin, 'YYYY-MM-DD');
+          }
+          if (!!this.formDate.dtEnd) {
+            this.formDate.dtEnd =  moment(this.formDate.dtEnd, 'YYYY-MM-DD');
+          }
+          this.myWeightList = this.formDate.details;
+        }
+      });
+      this.tableRowType = 'detail';
+      this.open = true;
+      this.activeName = 'first';
+    },
     // 编辑弹窗
     async editRate(id) {
       this.currentId = id;
@@ -1278,6 +1347,7 @@ export default {
           this.myWeightList = this.formDate.details;
         }
       });
+      this.tableRowType = 'edit';
       this.open = true;
     },
     async activeSubEdit(id){
@@ -1306,6 +1376,7 @@ export default {
       this.reset();
       this.activeName = 'first';
       this.title = "添加运费模板";
+      this.tableRowType =  `add`;
       this.formDate = {
         id: "",
         dt: [],
