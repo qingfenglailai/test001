@@ -901,9 +901,9 @@
                       @visible-change="handleCallByCountry2($event, formData.countryCode)"
                       @keyup.enter.native="handleKeyEnter"
                       @remove-tag="handleRemoveCountryCode"
+                      @clear="handleClearCountryCode"
                       :disabled="isDisabled"
                       class="width100"
-                   @clear="formData.bjyf = []"
                     >
                       <el-option
                         v-for="item in cuntryOptions"
@@ -932,28 +932,27 @@
                     >
                       <el-table-column prop="countryCode" label="国家" width="90" align="center" fixed="left">
                         <template slot-scope="scope">
-                          <span>{{ scope.row.countryCode }}</span>
-                          <span v-if="!isDisabled" title="复制当前行">
-                            <i class="el-icon-document-copy icons"  style="font-size: 14px"  @click="handleCopyTableRow(scope.row, scope.$index)"></i>
-                          </span>
-                          <!--- 支持分区 -->
-                          <span
-                            v-if="
-                          ['AU', 'CA', 'US', 'AR', 'NZ'].includes(
-                            scope.row.countryCode
-                          )
-                        "
-                            title="国家分区"
-                          >
-                        <i
-                          class="el-icon-share icons"
-                          v-if="!isDisabled"
-                          style="font-size: 14px"
-                          @click="
-                            handleCountryPartition(scope.row, scope.$index)
-                          "
-                        ></i>
-                      </span>
+                          <template v-if="scope.row.isNoCountry">
+                            <span style="color:#999;">无国家</span>
+                          </template>
+                          <template v-else>
+                            <span>{{ scope.row.countryCode }}</span>
+                            <span v-if="!isDisabled" title="复制当前行">
+                              <i class="el-icon-document-copy icons"  style="font-size: 14px"  @click="handleCopyTableRow(scope.row, scope.$index)"></i>
+                            </span>
+                            <!--- 支持分区 -->
+                            <span
+                              v-if="['AU', 'CA', 'US', 'AR', 'NZ'].includes(scope.row.countryCode)"
+                              title="国家分区"
+                            >
+                              <i
+                                class="el-icon-share icons"
+                                v-if="!isDisabled"
+                                style="font-size: 14px"
+                                @click="handleCountryPartition(scope.row, scope.$index)"
+                              ></i>
+                            </span>
+                          </template>
                         </template>
                       </el-table-column>
                       <el-table-column
@@ -971,7 +970,7 @@
                               filterable
                               size="small"
                               class="fhfsselect-box"
-                              :disabled="isDisabled"
+                              :disabled="isDisabled || scope.row.isNoCountry"
                               @change="handleShippCel($event, scope.row)"
                               @clear="handleClearShippByRow(scope.row)"
                             >
@@ -983,7 +982,7 @@
                               />
                             </el-select>
                             <el-popover
-                              v-if="!isDisabled"
+                              v-if="!isDisabled && !scope.row.isNoCountry"
                               placement="top-start"
                               width="500"
                               trigger="click"
@@ -1001,7 +1000,7 @@
                               </template>
                               <i class="el-icon-truck icons" slot="reference"></i>
                             </el-popover>
-                            <el-tooltip class="item" effect="dark" content="复制到所有">
+                            <el-tooltip v-if="!scope.row.isNoCountry" class="item" effect="dark" content="复制到所有">
                               <i class="el-icon-document-copy icons"
                                  @click="handleSetshippingChannel(scope.row)"
                                  style="font-size: 18px;"></i>
@@ -1052,6 +1051,7 @@
                                 v-if="scope.row.batches[batchIdx]"
                                 class="tabcellbox"
                                 :inputValue="scope.row.batches[batchIdx].declaredPrice + ''"
+                                :readonly="scope.row.isNoCountry"
                                 @hdBlur="handleTbRowsBlur($event, scope.row, batchIdx, 'declaredPrice')"
                               ></editableCell>
                             </template>
@@ -1067,6 +1067,7 @@
                                 v-if="scope.row.batches[batchIdx]"
                                 class="tabcellbox"
                                 :inputValue="scope.row.batches[batchIdx].tax + ''"
+                                :readonly="scope.row.isNoCountry"
                                 @hdBlur="handleTbRowsBlur($event, scope.row, batchIdx, 'tax')"
                               ></editableCell>
                             </template>
@@ -1099,7 +1100,8 @@
                             <template #header="column">
                               <span>
                                 <span>运费</span>
-                                <i title="一键同步所以差异运费"
+                                <i v-if="!formData.bjyf.some(r => r.isNoCountry)"
+                                  title="一键同步所以差异运费"
                                   class="shipf-copyicon el-icon-document-copy"
                                    @click="handleCopyShipFee(column)"
                                 ></i>
@@ -1114,7 +1116,7 @@
                                     @hdBlur="handleTbRowsBlur($event, scope.row, batchIdx, 'shippingFee')"
                                    @addDefault="hidenShipFeeCon(scope.row.batches[batchIdx])"
                                   ></editableCell>
-                                  <span v-if="!isDisabled && !scope.row.batches[batchIdx].isEditing">
+                                  <span v-if="!isDisabled && !scope.row.isNoCountry && !scope.row.batches[batchIdx].isEditing">
                                      <el-popover
                                        width="400"
                                        v-if="scope.row.batches[batchIdx] && scope.row.batches[batchIdx].hasDiff"
@@ -1150,7 +1152,7 @@
                             align="center"
                           >
                             <template slot-scope="scope">
-                              <span>{{ scope.row.batches[batchIdx].totalFee + '' }}</span>
+                              <span>{{ Number.isFinite(Number(scope.row.batches[batchIdx].totalFee)) ? scope.row.batches[batchIdx].totalFee : 0 }}</span>
                               <span
                                 v-if="scope.row.batches[batchIdx].totalFeeFlag"
                                 >
@@ -1589,6 +1591,8 @@ export default {
               this.getDetailById();
             } else {
               this.isEdit = false;
+              // 新增时默认添加"无国家"行
+              this.ensureNoCountryRow();
             }
             // 初始化滚动监听（延迟到下一个 tick，确保 DOM 与 refs 全部就绪）
             this.$nextTick(() => {
@@ -1620,6 +1624,81 @@ export default {
   },
 
   methods: {
+
+    // ===== 无国家行辅助方法 =====
+    // 创建"无国家"默认行
+    createNoCountryRow() {
+      const row = {
+        countryCode: '',
+        isNoCountry: true,
+        shippingChannel: '',
+        shippingTimeliness: '',
+        otherListByCountry: [],
+        batches: []
+      };
+      for (let i = 0; i < this.formData.quantitys.length; i++) {
+        row.batches.push({
+          quantity: this.formData.quantitys[i],
+          declaredPrice: 0,
+          tax: 0,
+          shippingFee: 0,
+          totalFee: 0,
+          countryCode: '',
+          shippingChannel: '',
+          shippingTimeliness: '',
+          shippingFeeProfitRate: this.formData.shippingFeeProfitRate || 0
+        });
+      }
+      return row;
+    },
+    // 确保有且只有一行"无国家"行，并同步运费利润率，同时计算总费用
+    ensureNoCountryRow() {
+      const noCountryRows = this.formData.bjyf.filter(r => r.isNoCountry);
+      if (noCountryRows.length === 0) {
+        this.formData.bjyf.unshift(this.createNoCountryRow());
+      } else {
+        // 同步运费利润率
+        noCountryRows[0].batches.forEach(b => {
+          b.shippingFeeProfitRate = this.formData.shippingFeeProfitRate || 0;
+        });
+        // 移除多余的无国家行，只保留第一行
+        let found = false;
+        this.formData.bjyf = this.formData.bjyf.filter(r => {
+          if (r.isNoCountry) {
+            if (!found) { found = true; return true; }
+            return false;
+          }
+          return true;
+        });
+      }
+      // 计算无国家行的总费用
+      this.calcNoCountryTotalFee();
+    },
+    // 移除所有"无国家"行
+    removeNoCountryRows() {
+      this.formData.bjyf = this.formData.bjyf.filter(r => !r.isNoCountry);
+    },
+    // 计算无国家行的总费用（总费用 = 产品费 + 打包费 + 定制费 + 操作费 + 续件费 + 税费 + 运费）
+    calcNoCountryTotalFee() {
+      const noCountryRow = this.formData.bjyf.find(r => r.isNoCountry);
+      if (!noCountryRow || !noCountryRow.batches) return;
+      noCountryRow.batches.forEach(batch => {
+        const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
+        const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
+        let hWXJCost = 0;
+        if (this.formData.location !== 'CN') {
+          hWXJCost = Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0);
+        }
+        const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0)
+          + Number(this.formData.packingFee || 0)
+          + Number(this.formData.customizeFee || 0)
+          + hWXJCost
+          + Number(batch.tax || 0)
+          + Number(batch.shippingFee || 0);
+        batch.totalFee = Number.isFinite(totalFinallNum) ? totalFinallNum.myToFixed(2) : '0';
+      });
+    },
+    // ===========================
 
     // 报价运费表格行复制
     handleCopyTableRow(row, index){
@@ -1653,6 +1732,11 @@ export default {
         if (res.data) {
           res.data.countryShippingFees.forEach(ite=>{
             ite.batches = ite.quotationShippingFeeDTOList;
+            // 恢复"无国家"行标记
+            if(ite.countryCode === '' || ite.countryCode === null || ite.countryCode === undefined){
+              ite.countryCode = '';
+              ite.isNoCountry = true;
+            }
           });
           Object.assign(this.formData, res.data);
           this.formData.bjyf = res.data.countryShippingFees;
@@ -2214,6 +2298,7 @@ export default {
             // 运费表格申报加
        await this.getDeclaredPriceByTable();
        await this.calcProductFee(); //详情获取对应汇率后再执行重算
+       this.calcNoCountryTotalFee();
         });
 
       }
@@ -2441,6 +2526,8 @@ export default {
         let isEmpty = false; //
         if (this.formData.packageWeight && this.formData.countryCode.length === 0) {
           this.formData.countryCode = ['US', 'AU', 'CA', 'GB'];
+          // 自动填充国家时移除"无国家"行
+          this.removeNoCountryRows();
           isEmpty = true;
         }
         // 计算最终附加重量
@@ -2675,8 +2762,12 @@ export default {
     async handleCallByCountry(val, isDetail, isInpt) {
       if(val.length === 0){
         this.formData.bjyf = [];
+        // 国家为空时恢复"无国家"默认行
+        this.ensureNoCountryRow();
         return;
       }
+      // 有国家时移除"无国家"行
+      this.removeNoCountryRows();
       // 如果重量入参不存在时，禁止调用；实重和抛重进行比较，取最大值
       if (
         !this.formData.packageFinalWeight ||
@@ -2735,6 +2826,8 @@ export default {
       let _this = this;
       if(val.length === 0){
         this.formData.bjyf = [];
+        // 国家全部清空时恢复"无国家"默认行
+        this.ensureNoCountryRow();
         return;
       }
 
@@ -2768,6 +2861,8 @@ export default {
           })
         }
         if(diffObject.added.length > 0){
+          // 有国家加入时，先移除"无国家"行
+          _this.removeNoCountryRows();
           // bjyf报价运费表格也要插入新增的表格行
           await _this.creatTableRows2(diffObject.added);
           // 调用getCalcAllByCountry 获取到的结果集 整合进this.costListByCountryWeight
@@ -2860,6 +2955,15 @@ export default {
           delete _this.costListByCountryWeight[item];
         }
       })
+      // 国家全部移除后，恢复"无国家"默认行
+      if(this.formData.countryCode.length === 0){
+        this.ensureNoCountryRow();
+      }
+    },
+    // 清空国家
+    handleClearCountryCode(){
+      this.formData.bjyf = [];
+      this.ensureNoCountryRow();
     },
 
     setHeadCellStyle() {
@@ -3022,6 +3126,12 @@ export default {
      * @isFlg // 是否重算运费 总费
      * **/
     handleTbRowsBlurByRate(val, parantRow, batchIdx, item, isFlg){
+      // 无国家行：只保存利润率，重算总费用，不走运费模板计算
+      if(parantRow.isNoCountry) {
+        item.shippingFeeProfitRate = val;
+        this.calcNoCountryTotalFee();
+        return;
+      }
       //运费 loading
       this.$set(item, 'shippingFeeFlg', 'loading');
       // 公式: 试算运费 * (1 + 运费利润率 %) / 汇率
@@ -3056,6 +3166,14 @@ export default {
     },
     // 运费表格行 单元格编辑失去焦点触发
     handleTbRowsBlur(val, item, batchIdx, keys){
+      // 无国家行禁止编辑申报价、税费
+      if(item.isNoCountry && ['declaredPrice', 'tax'].includes(keys)) return;
+      // 无国家行编辑运费后，保存值并重算总费用
+      if(item.isNoCountry && keys === 'shippingFee') {
+        item.batches[batchIdx][keys] = val;
+        this.calcNoCountryTotalFee();
+        return;
+      }
       item.batches[batchIdx][keys] = val;
       if(keys === 'declaredPrice' && item.batches[batchIdx].taxRate){
         item.batches[batchIdx].tax = this.formData.taxesRequired? ((item.batches[batchIdx].declaredPrice * (item.batches[batchIdx].taxRate / 100)) / this.formData.exchangeRate).myToFixed(2) : 0;
@@ -3163,7 +3281,8 @@ export default {
         if(item.qus === 1){
           this.formData[key].forEach(ou=>{
             if(ou.qus !== 1){
-              ou.cost = (item.cost * ou.qus).myToFixed(2);
+              const val = item.cost * ou.qus;
+              ou.cost = Number.isFinite(val) ? val.myToFixed(2) : '0';
             }
           })
 
@@ -3174,7 +3293,7 @@ export default {
       this.formData.bjyf.forEach(item => {
         if(item.batches && item.batches.length > 0){
           item.batches.forEach(batch => {
-            this.$set(batch, 'shippingFeeFlg', 'loading');
+            if(!item.isNoCountry) this.$set(batch, 'shippingFeeFlg', 'loading');
             const itemProductFeesObj = this.formData.productFees.find(item => item.qus === batch.quantity);
             const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === batch.quantity);
 
@@ -3184,9 +3303,9 @@ export default {
               hWXJCost = Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0)
             }
 
-            const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + hWXJCost + Number(batch.tax) + Number(batch.shippingFee);
-            batch.totalFee = totalFinallNum.myToFixed(2);
-            this.$set(batch, 'shippingFeeFlg', 'true');
+            const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + hWXJCost + Number(batch.tax || 0) + Number(batch.shippingFee || 0);
+            batch.totalFee = Number.isFinite(totalFinallNum) ? totalFinallNum.myToFixed(2) : '0';
+            if(!item.isNoCountry) this.$set(batch, 'shippingFeeFlg', 'true');
           })
         }
 
@@ -3197,8 +3316,11 @@ export default {
     async creatTableRows(rows) {
       if (rows.length === 0) {
         this.formData.bjyf = [];
+        this.ensureNoCountryRow();
         return;
       }
+      // 有国家时先移除"无国家"行
+      this.removeNoCountryRows();
       let batchMap = {};
       let contyList = [];
       // 数组删除多余项
@@ -3265,6 +3387,8 @@ export default {
       if (rows.length === 0) {
         return;
       }
+      // 有国家时先移除"无国家"行
+      this.removeNoCountryRows();
       rows.forEach(item => {
         const obj = {
           countryCode: item,
@@ -3363,6 +3487,15 @@ export default {
         console.log('运费表格数据:',this.formData.bjyf);
         const listArr = this.formData.bjyf.filter(e=> e.shippingChannel);
         if(listArr.length === 0){
+          // 只有无国家行时，同步利润率并计算总费用
+          if(type){
+            this.formData.bjyf.forEach(e => {
+              e.batches.forEach(batch => {
+                batch.shippingFeeProfitRate = this.formData.shippingFeeProfitRate || batch.shippingFeeProfitRate;
+              });
+            });
+          }
+          this.calcNoCountryTotalFee();
           console.log(`handleCalcShippingFee计算运费,可用数据为0`, this.formData.bjyf, listArr)
           return
         }
@@ -3390,14 +3523,17 @@ export default {
             weight: this.formData.packageWeight,
             volume: this.formData.volumeWeight,
           };
-          if(e.shippingChannel && this.costListByCountryWeight){
-            const abs =  this.costListByCountryWeight[e.countryCode].filter(os=>{
-              return (os.smCode === e.shippingChannel && os.canReach);
-            })
-            if(abs.length > 0){
-              obj.shipTplId = abs[0].tplId;
-            }else{
-              obj.shipTplId = '';
+          if(e.shippingChannel && this.costListByCountryWeight && !e.isNoCountry){
+            const countryWeightList = this.costListByCountryWeight[e.countryCode];
+            if(countryWeightList){
+              const abs = countryWeightList.filter(os=>{
+                return (os.smCode === e.shippingChannel && os.canReach);
+              })
+              if(abs.length > 0){
+                obj.shipTplId = abs[0].tplId;
+              }else{
+                obj.shipTplId = '';
+              }
             }
           }
           params.push(obj);
@@ -3616,16 +3752,18 @@ export default {
         // this.formData.productFees[0]= 0;
         console.log('产品费计算字段缺失: 默认为0');
       }
-      const baseFee =
-        (((parseFloat(productPrice) + parseFloat(domesticShippingCosts)) /
-            parseFloat(exchangeRMBRate)) *
-          (1 + parseFloat(productFeeProfitRate) / 100)).toFixed(2);
+      const rmbRate = parseFloat(exchangeRMBRate);
+      const baseFeeRaw = rmbRate
+        ? (((parseFloat(productPrice) + parseFloat(domesticShippingCosts)) / rmbRate) *
+          (1 + parseFloat(productFeeProfitRate) / 100))
+        : 0;
+      const baseFee = Number.isFinite(baseFeeRaw) ? baseFeeRaw.toFixed(2) : '0';
       console.log(baseFee,domesticShippingCosts, productFeeProfitRate,'pppccc');
-      // baseFee 详情可能为NaN
       this.formData.productFees = this.formData.productFees.map(q => {
+        const val = baseFee * q.qus;
         return {
           qus: q.qus,
-          cost: !isNaN(baseFee)?((baseFee * q.qus).myToFixed(2)): q.cost
+          cost: Number.isFinite(val) ? val.myToFixed(2) : q.cost
         };
       });
     },
