@@ -2204,6 +2204,10 @@ export default {
         smCode = row.smCodeChange;
       }
       await this.getAllTpl(row.id, smCode);
+      // 当前行编辑开启前 其他行的的可编辑状态关闭
+      this.tableData.forEach(m => {
+        m.isEditing = false;
+      })
       row.isEditing = true;
       if (row.shipTplChangeId!=null && row.shipTplChangeId != 0) {
         this.editInfo.shipTplId = row.shipTplChangeId;
