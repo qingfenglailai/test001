@@ -295,7 +295,7 @@
           :loading="completeLoading"
           :disabled="completeLoading"
           @click="handleButtonByType('15')"
-          v-show="queryParams.status === '0'"
+          v-show="queryParams.status === '0' && tableType === 'tableConsolidation'"
           v-hasPermi="['quotation:manage:complete']"
           >完成报价</el-button
         >
@@ -3286,7 +3286,7 @@ export default {
               delete completeParamsObj[key];
             }
           }
-          const completeExcludeFields = ["current", "size", "queryType", "status", "noteType"];
+          const completeExcludeFields = ["current", "size", "queryType", "status", "noteType", "flatQuery"];
           const completeHasSearch = this.checkRequiredFields(completeParamsObj, completeExcludeFields);
           const completeHasSelected = this.multipleSelection.length > 0;
 
@@ -3303,11 +3303,11 @@ export default {
             const completeRequestParams = completeHasSelected
               ? { ids: completeIds }
               : completeParamsObj;
-            if (this.tableType === 'table' && this.multipleSelection.length > 0) {
-              completeRequestParams.countryCodes = this.multipleSelection.map(e => e.countryCode);
-              completeRequestParams.flatQuery = true;
-              completeRequestParams.shippingChannel = this.multipleSelection.map(e => e.shippingChannel);
-            }
+            // if (this.tableType === 'table' && this.multipleSelection.length > 0) {
+            //   completeRequestParams.countryCodes = this.multipleSelection.map(e => e.countryCode);
+            //   completeRequestParams.flatQuery = true;
+            //   completeRequestParams.shippingChannel = this.multipleSelection.map(e => e.shippingChannel);
+            // }
             this.completeLoading = true;
             completeQuotationApi(completeRequestParams).then(() => {
               this.$message.success("完成报价成功");
