@@ -143,3 +143,12 @@ export function performanceDisableSetApi(data) {
     data
   })
 }
+
+// 批量设置账单情况
+export function batchBillSituationApi(data) {
+  return request({
+    url: '/system/customer/batch/billSituation',
+    method: 'post',
+    data
+  })
+}

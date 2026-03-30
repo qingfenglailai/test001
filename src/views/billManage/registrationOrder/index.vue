@@ -252,10 +252,23 @@
             >新增</el-button
           >
           <div class="spacer"></div> <!-- 占位元素 -->
-          <span class="optionbox-btn-rd"
-            >出账单量：
-            <span class="optionbox-btn-rd2">{{ sumSaleNum }}</span></span
-          >
+          <span class="optionbox-btn-rd-wrap">
+            <span
+              v-if="todoHintRedDot || todoHintFinanceDept"
+              class="todo-hint-line"
+              @click.stop="openFinanceOutboardPanel"
+            >
+              <span v-if="todoHintRedDot" class="todo-hint-dot"></span>
+              <template v-if="todoHintFinanceDept">
+                <span class="todo-hint-text">今日待办</span>
+                <span class="todo-hint-count">{{ todoHintPendingBillCount }}</span>
+              </template>
+            </span>
+            <span class="optionbox-btn-rd"
+              >出账单量：
+              <span class="optionbox-btn-rd2">{{ sumSaleNum }}</span></span
+            >
+          </span>
         </div>
         <!-- 表格 -->
         <el-table
@@ -620,6 +633,7 @@
       @confirm-all="handleConfirmAll"
       @close="handleConfirmCancel"
     />
+    <FloatingRobotDemo ref="financeOutboardPanel" />
   </div>
 </template>
 
@@ -634,17 +648,19 @@ import {
   deleteRegistrationApi,
   getRegistrationSumSaleNum,
   financeConfirmMulApi,
-  checkNotFinanceConfirmedMonthlyApi
+  checkNotFinanceConfirmedMonthlyApi,
+  getTodoHintApi
 } from "@/api/registration/registrationOrder";
 import moment from "moment";
 import MulSearchDialog from "@/views/billManage/billDetails/components/mulSearchDialog.vue";
 import FinanceConfirmDialog from "./components/FinanceConfirmDialog.vue"; // 财务确认查询弹窗
+import FloatingRobotDemo from "@/components/FloatingRobotDemo";
 import editableCell from "@/components/PageComponents/editableCell.vue";
 import store from "@/store";
 import { listUser } from "@/api/system/user";
 export default {
   name: "Registration",
-  components: { MulSearchDialog, editableCell, FinanceConfirmDialog },
+  components: { MulSearchDialog, editableCell, FinanceConfirmDialog, FloatingRobotDemo },
   props: {},
   data() {
     return {
@@ -689,6 +705,10 @@ export default {
       isCalendarVisible: true,
       afterSaleOrders: "",
       sumSaleNum: 0, // 出账总量
+      todoHintRedDot: false, // 接口 showRedDot：是否展示红点
+      todoHintFinanceDept: false, // 接口 financeDept：是否展示「今日待办」+ 数量
+      todoHintPendingBillCount: 0, // 今日待办单量
+      todoHintTimer: null, // 红点轮询定时器
       // 财务确认弹窗数据
       financeConfirmDialog: {
         visible: false,
@@ -1111,6 +1131,25 @@ export default {
         this.sumSaleNum = res.data ? res.data : 0;
       });
     },
+    // 获取操作登记今日待办提示（showRedDot=红点，financeDept=今日待办+数量）
+    fetchTodoHint() {
+      getTodoHintApi().then(res => {
+        const data = (res && res.data) || {};
+        this.todoHintRedDot = !!data.showRedDot;
+        this.todoHintFinanceDept = !!data.financeDept;
+        this.todoHintPendingBillCount = Number(data.pendingBillCount || 0);
+      }).catch(() => {
+        this.todoHintRedDot = false;
+        this.todoHintFinanceDept = false;
+        this.todoHintPendingBillCount = 0;
+      });
+    },
+    openFinanceOutboardPanel() {
+      const panel = this.$refs.financeOutboardPanel;
+      if (panel && typeof panel.openPanel === "function") {
+        panel.openPanel();
+      }
+    },
     // 高级检索按钮展开/收起
     handleToggleSenior() {
       this.isSeniorFlg = !this.isSeniorFlg;
@@ -1239,11 +1278,21 @@ export default {
     this.handleCureChange();
     this.getDictOptionData();
     this.getList();
+    this.fetchTodoHint();
+    this.todoHintTimer = setInterval(() => {
+      this.fetchTodoHint();
+    }, 10000);
     this.getMerchantOptions();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
     window.onresize = () => {
       this.layoutTableHeight();
     };
+  },
+  beforeDestroy() {
+    if (this.todoHintTimer) {
+      clearInterval(this.todoHintTimer);
+      this.todoHintTimer = null;
+    }
   }
 };
 </script>
@@ -1315,6 +1364,38 @@ export default {
     color: #f59a23;
     font-weight: bold;
   }
+  .optionbox-btn-rd-wrap {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    min-width: 120px;
+  }
+  .todo-hint-line {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 2px;
+    cursor: pointer;
+  }
+  .todo-hint-text {
+    color: #1890ff;
+    font-size: 14px;
+  }
+  .todo-hint-count {
+    color: #f59a23;
+    font-size: 14px;
+    font-weight: 700;
+    margin-left: 6px;
+  }
+  .todo-hint-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f5222d;
+    margin-right: 6px;
+    box-shadow: 0 0 0 0 rgba(245, 34, 45, 0.55);
+    animation: redDotBreath 1.8s ease-in-out infinite;
+  }
 }
 .formbox-sty {
   .el-form-item {
@@ -1324,6 +1405,24 @@ export default {
 .tablehead-tit {
   .tablehead-tit-icon {
     cursor: pointer;
+  }
+}
+
+@keyframes redDotBreath {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.92);
+    box-shadow: 0 0 0 0 rgba(245, 34, 45, 0.45);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+    box-shadow: 0 0 0 6px rgba(245, 34, 45, 0.08);
+  }
+  100% {
+    opacity: 0.4;
+    transform: scale(0.92);
+    box-shadow: 0 0 0 0 rgba(245, 34, 45, 0.45);
   }
 }
 </style>

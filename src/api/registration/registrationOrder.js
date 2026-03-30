@@ -81,3 +81,31 @@ export function getRegistrationSumSaleNum(query) {
     params: query
   })
 }
+
+// 操作登记入口-今日待办提示（财务部门红点等）
+export function getTodoHintApi() {
+  return request({
+    url: '/system/operateRegistration/todoHint',
+    method: 'get'
+  })
+}
+
+// 财务出账看板浮窗
+export function getFinanceOutboardPanelApi(query) {
+  return request({
+    url: '/system/financeOutboard/panel',
+    method: 'get',
+    params: query
+  })
+}
+
+// 财务出账看板-主管视角导出（与 supervisorClerkRows 同口径）
+export function financeOutboardSupervisorExportApi(params) {
+  return request({
+    url: '/system/financeOutboard/supervisorExport',
+    method: 'get',
+    params,
+    responseType: 'blob',
+    timeout: 0
+  })
+}
