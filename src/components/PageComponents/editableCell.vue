@@ -393,12 +393,17 @@ export default {
       if(!this.isEditButton){
         this.editable = false;
       }
+      const rawBeforePlaceholder = this.inputValue2;
       if(!this.inputValue2){
         this.inputValue2 = this.defaultTxt;
 
       }
-      // this.inputValue = this.inputValue2;
-      this.$emit('hdBlur', this.inputValue2);
+      // 用户清空时仍展示占位符，但回传空字符串，避免父组件把占位符当成业务值（如内部备注无法保存为空）
+      const blurEmitVal =
+        rawBeforePlaceholder === '' || rawBeforePlaceholder === null || rawBeforePlaceholder === undefined
+          ? ''
+          : rawBeforePlaceholder;
+      this.$emit('hdBlur', blurEmitVal);
       // let rowInfoObj = this.rowItemObj;
       // rowInfoObj[this.rowKeyName] = this.inputValue2
 

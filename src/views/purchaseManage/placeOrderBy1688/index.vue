@@ -1498,13 +1498,15 @@ export default {
       })
     },
     handleInternalRemarkBlur(val, row){
-      if(val === '/' || val === row.internalRemark) return;
+      const nextVal = val == null ? '' : String(val);
+      const prevVal = row.internalRemark == null ? '' : String(row.internalRemark);
+      if (nextVal === prevVal) return;
       const params = {
         itemId: row.id,
-        internalRemark: val || ''
+        internalRemark: nextVal
       };
       updateInternalRemark(params).then(res=>{
-        this.$set(row, 'internalRemark', val);
+        this.$set(row, 'internalRemark', nextVal);
         this.$message.success('内部备注更新成功');
       }).catch(()=>{
         this.$message.error('内部备注修改失败');
