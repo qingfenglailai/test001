@@ -465,9 +465,19 @@
           <el-tab-pane
             v-for="(item, index) in tabsMenus"
             :key="index"
-            :label="item.label"
             :name="item.name"
-          ></el-tab-pane>
+          >
+            <template #label>
+              <span>{{ item.label }}</span>
+              <el-tooltip
+                v-if="item.name === '0'"
+                content="请完成点击完成报价后解锁报价单更多操作"
+                placement="top"
+              >
+                <i class="el-icon-lock" style="cursor: pointer; color: #409EFF; margin-left: 4px; font-size: 14px;"></i>
+              </el-tooltip>
+            </template>
+          </el-tab-pane>
         </el-tabs>
         <el-popover
           v-if="isShowCgbz"
@@ -1053,13 +1063,6 @@
                 @click="handleTableOperate('detail', scope.row)"
                 >详情</el-button
               >
-              <el-tooltip
-                v-if="scope.row.status === 0"
-                content="请完成点击完成报价后解锁报价单更多操作"
-                placement="top"
-              >
-                <i class="el-icon-lock" style="cursor: pointer; color: #409EFF; margin-left: 8px; font-size: 14px;"></i>
-              </el-tooltip>
             </template>
           </el-table-column>
         </el-table>
@@ -1628,13 +1631,6 @@
                 @click="handleTableOperate('detail', scope.row)"
                 >详情</el-button
               >
-              <el-tooltip
-                v-if="scope.row.status === 0"
-                content="请完成点击完成报价后解锁报价单更多操作"
-                placement="top"
-              >
-                <i class="el-icon-lock" style="cursor: pointer; color: #409EFF; margin-left: 8px; font-size: 14px;"></i>
-              </el-tooltip>
             </template>
           </el-table-column>
         </el-table>
