@@ -326,7 +326,21 @@
                  <p class="productfee-cnybox" v-if="scope.row.productFeeCny">{{ scope.row.productFeeCny }} CNY</p>
                  </template>
              </el-table-column>
-             <el-table-column prop="internalRemark" align="center" label="内部备注" width="130" show-overflow-tooltip></el-table-column>
+             <el-table-column prop="internalRemark" align="center" label="内部备注" width="130">
+               <template slot-scope="scope">
+                 <editTableCell
+                   :inputValue="scope.row.internalRemark"
+                   :rowItemObj="scope.row"
+                   rowKeyName="internalRemark"
+                   type="textarea"
+                   :autosize="{ minRows: 1, maxRows: 4 }"
+                   :placeholder="'双击编辑内部备注'"
+                   :defaultTxt="'/'"
+                   isOverflowHidden
+                   @hdBlur="handleInternalRemarkBlur($event, scope.row)"
+                 ></editTableCell>
+               </template>
+             </el-table-column>
 
              <el-table-column prop="img1688" label="1688图" width="80" align="center">
                <template slot-scope="scope">
@@ -603,7 +617,8 @@ import {
   listFailedItem,
   setFailedGroup,
   groupByStyleCode,
-  cancelGroupByStyleCode
+  cancelGroupByStyleCode,
+  updateInternalRemark
 } from "@/api/placeOrdApi/index.js";
 
 import match1688Dialog
@@ -1480,6 +1495,19 @@ export default {
 
       }).catch(err=>{
         this.$set(item, 'isStartEdit', false);
+      })
+    },
+    handleInternalRemarkBlur(val, row){
+      if(val === '/' || val === row.internalRemark) return;
+      const params = {
+        itemId: row.id,
+        internalRemark: val || ''
+      };
+      updateInternalRemark(params).then(res=>{
+        this.$set(row, 'internalRemark', val);
+        this.$message.success('内部备注更新成功');
+      }).catch(()=>{
+        this.$message.error('内部备注修改失败');
       })
     },
     /**
