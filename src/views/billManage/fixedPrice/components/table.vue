@@ -1310,6 +1310,10 @@ export default {
             const newDataBycus = [];
             dataListByCus.forEach(item => {
               const obj = {};
+              // 如果渠道代码为G2G 转为 usps/gofo/uni
+              if(item.smCode && item.smCode.toUpperCase() === 'G2G'){
+                item.smCode = 'usps/gofo/uni';
+              }
               // 数量通过productInfo 的内容进行截取，取*后面的内容；当出现多个拼接如+ 或者；时不处理
               if(item.productInfo){
                 if(item.productInfo.indexOf('+') > -1 || item.productInfo.indexOf(';') > -1 || item.productInfo.indexOf('；') > -1){
@@ -1323,7 +1327,7 @@ export default {
                 item.pic = item.pic.replace(/,/g, ';');
               }
               obj.number = item.productInfo || ''; // sku信息
-              obj.product_name = item.product_name || item.productInfo; // 图片
+              obj.product_name = item.productNameEn || item.productInfo; // 图片
               obj.product_picture = item.pic || ''; // 图片
               obj.product_price = item.productCost || ''; // 产品费
               obj.size = item.size || ''; // 产品尺寸

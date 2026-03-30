@@ -4434,6 +4434,8 @@ export default {
              this.formData.bjyf[i].shipTplId = result[obj2]?.tplId;
              this.formData.bjyf[i].batches.forEach(lk => {
                this.$set(lk, 'shippingFeeFlg', 'loading');
+               lk.shippingChannel = result[obj2]?.smCode;
+               lk.shipTplId = result[obj2]?.tplId;
              })
              // 调用渠道切换方法自动计算运费
              if(type === 'byRow'){
