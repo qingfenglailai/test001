@@ -239,14 +239,14 @@
                   <tbody>
                   <tr v-for="(row, rowIndex) in group.rows" :key="rowIndex">
                     <!-- Number列 - 总是合并整个表格 -->
-                    <td v-if="rowIndex === 0" :rowspan="group.rows.length" class="col-number merged-cell" coluKey="number">
+                    <td v-if="rowIndex === 0" :rowspan="group.rows.length" :class="['col-number', 'merged-cell', getRowZebraClass(group, rowIndex, 'shipping_country')]" coluKey="number">
                       {{ group.mergedData.number || (groupIndex + 1) }}
                     </td>
 
                     <!-- Product Picture列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'product_picture', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'product_picture')"
-                        :class="getMergedCellClass(row, 'product_picture', 'col-picture')" coluKey="product_picture">
+                        :class="[getMergedCellClass(row, 'product_picture', 'col-picture'), getRowZebraClass(group, rowIndex, 'shipping_country')]" coluKey="product_picture">
                       <div v-if="row.product_picture" class="product-image">
                         <template v-for="(item, itemIndex) in parseMultipleItems(row.product_picture)">
                           <img v-if="isImageUrl(item)"
@@ -270,27 +270,27 @@
                     <!-- Product Price列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'product_price', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'product_price')"
-                        :class="getMergedCellClass(row, 'product_price', 'col-price')" coluKey="product_price">
+                        :class="[getMergedCellClass(row, 'product_price', 'col-price'), getRowZebraClass(group, rowIndex, 'shipping_country')]" coluKey="product_price">
                       {{ formatMoneyValue(row.product_price) }}
                     </td>
 
                     <!-- Size列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'size', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'size')"
-                        :class="getMergedCellClass(row, 'size', 'col-size')" coluKey="size">
+                        :class="[getMergedCellClass(row, 'size', 'col-size'), getRowZebraClass(group, rowIndex, 'shipping_country')]" coluKey="size">
                       {{ row.size || '' }}
                     </td>
 
                     <!-- Quantity列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'quantity', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'quantity')"
-                        :class="getMergedCellClass(row, 'quantity', 'col-quantity')" coluKey="quantity">
+                        :class="[getMergedCellClass(row, 'quantity', 'col-quantity'), getRowZebraClass(group, rowIndex, 'shipping_country')]" coluKey="quantity">
                       {{ row.quantity || '' }}
                     </td>
                     <!--shipping_country - 按列智能合并，但始终显示列-->
                     <td v-if="shouldShowMergedCell(row, 'shipping_country', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'shipping_country')"
-                        :class="getMergedCellClass(row, 'shipping_country', 'col-shipping-country')" coluKey="shipping_country">
+                        :class="[getMergedCellClass(row, 'shipping_country', 'col-shipping-country'), getRowZebraClass(group, rowIndex, 'shipping_country')]" coluKey="shipping_country">
                       {{ row.shipping_country || '' }}
                     </td>
 
@@ -305,14 +305,14 @@
                     <!-- Local Fulfillment列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'local_fulfillment', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'local_fulfillment')"
-                        :class="getMergedCellClass(row, 'local_fulfillment', 'col-local-fulfillment fulfillment-cell')" coluKey="local_fulfillment">
+                        :class="[getMergedCellClass(row, 'local_fulfillment', 'col-local-fulfillment fulfillment-cell'), getRowZebraClass(group, rowIndex, 'shipping_country')]" coluKey="local_fulfillment">
                       {{ formatMoneyValue(row.local_fulfillment) }}
                     </td>
 
                     <!-- More Details列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'more_details', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'more_details')"
-                        :class="getMergedCellClass(row, 'more_details', 'col-more-details')" coluKey="more_details">
+                        :class="[getMergedCellClass(row, 'more_details', 'col-more-details'), getRowZebraClass(group, rowIndex, 'shipping_country')]" coluKey="more_details">
                       <div v-if="row.more_details" class="detail-container-pdf">
                         <template v-for="(item, itemIndex) in parseMultipleItems(row.more_details)">
                           <div v-if="isImageUrl(item)"
@@ -501,14 +501,14 @@
                   <tbody>
                   <tr v-for="(row, rowIndex) in group.rows" :key="rowIndex">
                     <!-- Number列 - 总是合并整个表格 -->
-                    <td v-if="rowIndex === 0" :rowspan="group.rows.length" class="col-number merged-cell" coluKey="number">
+                    <td v-if="rowIndex === 0" :rowspan="group.rows.length" :class="['col-number', 'merged-cell', getRowZebraClass(group, rowIndex)]" coluKey="number">
                       {{ group.mergedData.number || (groupIndex + 1) }}
                     </td>
 
                     <!-- Product Picture列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'product_picture', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'product_picture')"
-                        :class="getMergedCellClass(row, 'product_picture', 'col-picture')" coluKey="product_picture">
+                        :class="[getMergedCellClass(row, 'product_picture', 'col-picture'), getRowZebraClass(group, rowIndex)]" coluKey="product_picture">
                       <div v-if="row.product_picture" class="product-image">
                         <template v-for="(item, itemIndex) in parseMultipleItems(row.product_picture)">
                           <img v-if="isImageUrl(item)"
@@ -532,38 +532,38 @@
                     <!-- Size列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'size', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'size')"
-                        :class="getMergedCellClass(row, 'size', 'col-size')" coluKey="size">
+                        :class="[getMergedCellClass(row, 'size', 'col-size'), getRowZebraClass(group, rowIndex)]" coluKey="size">
                       {{ row.size || '' }}
                     </td>
                     <!-- shipping_channel - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'shipping_channel', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'shipping_channel')"
-                        :class="getMergedCellClass(row, 'shipping_channel', 'col-shipping-channel')" coluKey="shipping_channel">{{ row.shipping_channel || '' }}</td>
+                        :class="[getMergedCellClass(row, 'shipping_channel', 'col-shipping-channel'), getRowZebraClass(group, rowIndex)]" coluKey="shipping_channel">{{ row.shipping_channel || '' }}</td>
                     <!-- Quantity列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'quantity', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'quantity')"
-                        :class="getMergedCellClass(row, 'quantity', 'col-quantity')" coluKey="quantity">
+                        :class="[getMergedCellClass(row, 'quantity', 'col-quantity'), getRowZebraClass(group, rowIndex)]" coluKey="quantity">
                       {{ row.quantity || '' }}
                     </td>
 
                     <!-- Packing Fee列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'packing_fee', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'packing_fee')"
-                        :class="getMergedCellClass(row, 'packing_fee', 'col-packing-fee')" coluKey="packing_fee">
+                        :class="[getMergedCellClass(row, 'packing_fee', 'col-packing-fee'), getRowZebraClass(group, rowIndex)]" coluKey="packing_fee">
                       {{ formatMoneyValue(row.packing_fee) }}
                     </td>
 
                     <!-- processing Fee列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'processing_fee', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'processing_fee')"
-                        :class="getMergedCellClass(row, 'processing_fee', 'col-processing-fee')" coluKey="processing_fee">
+                        :class="[getMergedCellClass(row, 'processing_fee', 'col-processing-fee'), getRowZebraClass(group, rowIndex)]" coluKey="processing_fee">
                       {{ formatMoneyValue(row.processing_fee) }}
                     </td>
 
                     <!-- Renewal Fee列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'renewal_fee', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'renewal_fee')"
-                        :class="getMergedCellClass(row, 'renewal_fee', 'col-renewal-fee')" coluKey="renewal_fee">
+                        :class="[getMergedCellClass(row, 'renewal_fee', 'col-renewal-fee'), getRowZebraClass(group, rowIndex)]" coluKey="renewal_fee">
                       {{ formatMoneyValue(row.renewal_fee) }}
                     </td>
 
@@ -740,14 +740,14 @@
                   <tbody>
                   <tr v-for="(row, rowIndex) in group.rows" :key="rowIndex">
                     <!-- Number列 - 总是合并整个表格 -->
-                    <td v-if="rowIndex === 0" :rowspan="group.rows.length" class="col-number merged-cell" coluKey="number">
+                    <td v-if="rowIndex === 0" :rowspan="group.rows.length" :class="['col-number', 'merged-cell', getRowZebraClass(group, rowIndex)]" coluKey="number">
                       {{ group.mergedData.number || (groupIndex + 1) }}
                     </td>
 
                     <!-- Product Picture列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'product_picture', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'product_picture')"
-                        :class="getMergedCellClass(row, 'product_picture', 'col-picture')" coluKey="product_picture">
+                        :class="[getMergedCellClass(row, 'product_picture', 'col-picture'), getRowZebraClass(group, rowIndex)]" coluKey="product_picture">
                       <div v-if="row.product_picture" class="product-image">
                         <template v-for="(item, itemIndex) in parseMultipleItems(row.product_picture)">
                           <img v-if="isImageUrl(item)"
@@ -770,27 +770,27 @@
                     <!-- Quantity列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'quantity', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'quantity')"
-                        :class="getMergedCellClass(row, 'quantity', 'col-quantity')" coluKey="quantity">
+                        :class="[getMergedCellClass(row, 'quantity', 'col-quantity'), getRowZebraClass(group, rowIndex)]" coluKey="quantity">
                       {{ row.quantity || '' }}
                     </td>
 
                     <!-- Product Fee列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'product_fee', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'product_fee')"
-                        :class="getMergedCellClass(row, 'product_fee', 'col-product-fee')" coluKey="product_fee">
+                        :class="[getMergedCellClass(row, 'product_fee', 'col-product-fee'), getRowZebraClass(group, rowIndex)]" coluKey="product_fee">
                       {{ formatMoneyValue(row.product_fee) }}
                     </td>
 
                     <!-- processing Fee列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'the_cost_of_shipping_to_overseas_warehouses_in_the_us', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'the_cost_of_shipping_to_overseas_warehouses_in_the_us')"
-                        :class="getMergedCellClass(row, 'the_cost_of_shipping_to_overseas_warehouses_in_the_us', 'col-other-fee')" coluKey="the_cost_of_shipping_to_overseas_warehouses_in_the_us">
+                        :class="[getMergedCellClass(row, 'the_cost_of_shipping_to_overseas_warehouses_in_the_us', 'col-other-fee'), getRowZebraClass(group, rowIndex)]" coluKey="the_cost_of_shipping_to_overseas_warehouses_in_the_us">
                       {{ formatMoneyValue(row.the_cost_of_shipping_to_overseas_warehouses_in_the_us) }}
                     </td>
                     <!-- Packing Fee列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'packing_fee', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'packing_fee')"
-                        :class="getMergedCellClass(row, 'packing_fee', 'col-packing-fee')" coluKey="packing_fee">
+                        :class="[getMergedCellClass(row, 'packing_fee', 'col-packing-fee'), getRowZebraClass(group, rowIndex)]" coluKey="packing_fee">
                       {{ formatMoneyValue(row.packing_fee) }}
                     </td>
                     <!-- 不合并的列，每行显示各自的数据 -->
@@ -798,7 +798,7 @@
                     <!-- Note列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'note', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'note')"
-                        :class="getMergedCellClass(row, 'note', 'col-note')" coluKey="note">
+                        :class="[getMergedCellClass(row, 'note', 'col-note'), getRowZebraClass(group, rowIndex)]" coluKey="note">
                       {{ row.note || '' }}
 <!--                      <div v-html="paragraphs(row.note || '')">-->
 
@@ -1501,6 +1501,43 @@ export default {
 
       // 合并时添加merged-cell类
       return row._mergeInfo[columnKey].rowspan > 1 ? `${baseClass} merged-cell` : baseClass
+    },
+
+    // 获取合并列单元格的CSS类（白底 + 分组分割线）
+    // dividerColumn: 指定用于判断分组分割线的列名，不传则检查所有合并列
+    getRowZebraClass(group, rowIndex, dividerColumn) {
+      const classes = ['merge-col-cell']
+      // 判断当前行是否为新分组的起始行（排除第一行）
+      if (rowIndex > 0) {
+        const row = group.rows[rowIndex]
+        if (row && row._mergeInfo) {
+          const mergeInfo = row._mergeInfo
+          let hasNewGroup = false
+
+          if (dividerColumn) {
+            // CN模式：使用指定列（如shipping_country）判断分组
+            if (mergeInfo[dividerColumn] && mergeInfo[dividerColumn].isFirst) {
+              hasNewGroup = true
+            }
+          } else {
+            // HWC/DH模式：检查任意合并列是否有新分组
+            for (const colKey of Object.keys(mergeInfo)) {
+              if (mergeInfo[colKey] && mergeInfo[colKey].isFirst) {
+                hasNewGroup = true
+                break
+              }
+            }
+          }
+
+          if (hasNewGroup) {
+            classes.push('merge-group-divider')
+          }
+        } else {
+          // 没有合并信息时，每行视为独立组，添加分割线
+          classes.push('merge-group-divider')
+        }
+      }
+      return classes
     },
 
     // 防重复提交的PDF生成包装器
@@ -4259,9 +4296,9 @@ export default {
                   .pdf-content .data-table th.col-total::after {
                     content: '' !important;
                     position: absolute !important;
-                    bottom: -3px !important;
+                    bottom: -4px !important;
                     left: 50% !important;
-                    transform: translateX(-50%) scale(1.2) !important;
+                    transform: translateX(-50%) !important;
                     width: 0 !important;
                     height: 0 !important;
                     border-left: 6px solid transparent !important;
@@ -4280,7 +4317,7 @@ export default {
                     color-adjust: exact !important;
                     print-color-adjust: exact !important;
                   }
-                  .pdf-content .  th.col-local-fulfillment::after {
+                  .pdf-content .data-table th.col-local-fulfillment::after {
                     border-top: 5px solid #2D986F !important;
                     z-index: 15 !important;
                   }
@@ -4328,15 +4365,23 @@ export default {
                     border-bottom: 0 !important;
                   }
 
-                  /* 确保合并列样式优先级更高 */
-                  .pdf-content .data-table tbody tr:nth-child(odd) td.merged-column-cell,
-                  .pdf-content .data-table tbody tr:nth-child(even) td.merged-column-cell {
+                  /* 合并列单元格去掉底边框避免与分割线叠加 */
+                  .pdf-content .data-table tbody td.merge-col-cell,
+                  .pdf-content .data-table tbody td.merge-col-cell.merged-column-cell,
+                  .pdf-content .data-table tbody td.merge-col-cell.last-merged-cell {
+                    background: #ffffff !important;
+                    border-bottom: none !important;
+                  }
+
+                  /* 非合并列的merged-column-cell保留原有边框 */
+                  .pdf-content .data-table tbody tr:nth-child(odd) td.merged-column-cell:not(.merge-col-cell),
+                  .pdf-content .data-table tbody tr:nth-child(even) td.merged-column-cell:not(.merge-col-cell) {
                     background: #ffffff !important;
                     border-bottom: 1px solid #B7D1E2 !important;
                   }
 
-                  .pdf-content .data-table tbody tr:nth-child(odd) td.last-merged-cell,
-                  .pdf-content .data-table tbody tr:nth-child(even) td.last-merged-cell {
+                  .pdf-content .data-table tbody tr:nth-child(odd) td.last-merged-cell:not(.merge-col-cell),
+                  .pdf-content .data-table tbody tr:nth-child(even) td.last-merged-cell:not(.merge-col-cell) {
                     border-bottom: 0 !important;
                   }
 
@@ -4475,6 +4520,7 @@ export default {
                     overflow-wrap: normal !important;;
                   }
 
+                  /* 默认斑马纹（不参与合并的列使用nth-child逐行交替） */
                   .pdf-content .data-table tbody tr:nth-child(odd) td {
                     background: #ffffff !important;
                   }
@@ -4486,6 +4532,17 @@ export default {
 
                   .pdf-content .data-table tbody tr:nth-child(even) .col-total {
                     background: #FDF4D7 !important;
+                  }
+
+                  /* 合并列单元格 - 统一白色背景，去掉底边框避免与分割线叠加 */
+                  .pdf-content .data-table tbody td.merge-col-cell {
+                    background: #ffffff !important;
+                    border-bottom: none !important;
+                  }
+
+                  /* 合并列分组分割线 */
+                  .pdf-content .data-table tbody td.merge-group-divider {
+                    border-top: 1px solid #B7D1E2 !important;
                   }
 
                   .pdf-content .data-table tbody tr:last-child td {
@@ -4747,7 +4804,20 @@ export default {
               .pdf-content-hwc .data-table th.col-product-fee { width: 10% !important; border-right: 1px solid #B7D1E2 !important; }
               .pdf-content-hwc .data-table th.col-other-fee { width: 30% !important; border-right: 1px solid #B7D1E2 !important; }
 
-              .pdf-content-hwc .data-table th.col-total::after{ display: none !important;}
+              .pdf-content-hwc .data-table th.col-total::after {
+                  content: '';
+                  position: absolute;
+                  bottom: -4px; // 向下移动更多，确保可见
+                  left: 50%;
+                  transform: translateX(-50%); // 放大箭头并居中
+                  width: 0;
+                  height: 0;
+                  border-left: 6px solid transparent;
+                  border-right: 6px solid transparent;
+                  border-top: 5px solid #F4C41E; // 向下的箭头，使用金黄色，加大尺寸
+                  z-index: 999; // 设置非常高的层级
+                  pointer-events: none; // 确保不影响交互
+              }
               .pdf-content-hwc .data-table th:last-child { border-right: 0 !important; }
                           /* 海外仓二维码URL输入框样式 */
               .pdf-content-hwc .terms-section{
@@ -5467,9 +5537,9 @@ export default {
           &::after {
             content: '';
             position: absolute;
-            bottom: -3px; // 向下移动更多，确保可见
+            bottom: -4px; // 向下移动更多，确保可见
             left: 50%;
-            transform: translateX(-50%) scale(1.2); // 放大箭头并居中
+            transform: translateX(-50%); // 放大箭头并居中
             width: 0;
             height: 0;
             border-left: 6px solid transparent;
@@ -5675,19 +5745,10 @@ export default {
       }
 
       tbody tr {
+        // 默认斑马纹（不参与合并的列使用nth-child逐行交替）
         &:nth-child(odd) {
           td {
             background: #ffffff;
-
-            // 确保合并列样式优先级更高
-            &.merged-column-cell {
-              background: #ffffff !important;
-              border-bottom: 1px solid #B7D1E2 !important;
-            }
-
-            &.last-merged-cell {
-              border-bottom: 0 !important;
-            }
           }
         }
 
@@ -5695,19 +5756,30 @@ export default {
           td {
             background: #DFEEF9;
             z-index: 12;
-            // 确保合并列样式优先级更高
-            &.merged-column-cell {
-              background: #ffffff !important;
-              border-bottom: 1px solid #B7D1E2 !important;
-            }
-
-            &.last-merged-cell {
-              border-bottom: 0 !important;
-            }
           }
           .col-total{
             background: #FDF4D7;
           }
+        }
+
+        // 合并列单元格 - 统一白色背景，去掉底边框避免与分割线叠加
+        td.merge-col-cell {
+          background: #ffffff !important;
+          border-bottom: none !important;
+
+          &.merged-column-cell {
+            background: #ffffff !important;
+            border-bottom: none !important;
+          }
+
+          &.last-merged-cell {
+            border-bottom: none !important;
+          }
+        }
+
+        // 合并列分组分割线（shipping_country分组间唯一的线条）
+        td.merge-group-divider {
+          border-top: 1px solid #B7D1E2 !important;
         }
 
         &:last-child td {
@@ -6323,16 +6395,30 @@ export default {
           //filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
           z-index: 10;
           position: relative;
+          //&::after {
+          //  display: none;
+          //  content: '';
+          //  position: absolute;
+          //  bottom: 0;
+          //  left: 50%;
+          //  width: 0;
+          //  height: 0;
+          //  z-index: 0;
+          //  pointer-events: none;
+          //}
           &::after {
-            display: none;
             content: '';
             position: absolute;
-            bottom: 0;
+            bottom: -4px; // 向下移动更多，确保可见
             left: 50%;
+            transform: translateX(-50%); // 放大箭头并居中
             width: 0;
             height: 0;
-            z-index: 0;
-            pointer-events: none;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 5px solid #F4C41E; // 向下的箭头，使用金黄色，加大尺寸
+            z-index: 999; // 设置非常高的层级
+            pointer-events: none; // 确保不影响交互
           }
         }
 
@@ -6503,19 +6589,10 @@ export default {
       }
 
       tbody tr {
+        // 默认斑马纹（不参与合并的列使用nth-child逐行交替）
         &:nth-child(odd) {
           td {
             background: #ffffff;
-
-            // 确保合并列样式优先级更高
-            &.merged-column-cell {
-              background: #ffffff !important;
-              border-bottom: 1px solid #B7D1E2 !important;
-            }
-
-            &.last-merged-cell {
-              border-bottom: 0 !important;
-            }
           }
         }
 
@@ -6523,19 +6600,30 @@ export default {
           td {
             background: #DFEEF9;
             z-index: 12;
-            // 确保合并列样式优先级更高
-            &.merged-column-cell {
-              background: #ffffff !important;
-              border-bottom: 1px solid #B7D1E2 !important;
-            }
-
-            &.last-merged-cell {
-              border-bottom: 0 !important;
-            }
           }
           .col-total{
             background: #FDF4D7;
           }
+        }
+
+        // 合并列单元格 - 统一白色背景，去掉底边框避免与分割线叠加
+        td.merge-col-cell {
+          background: #ffffff !important;
+          border-bottom: none !important;
+
+          &.merged-column-cell {
+            background: #ffffff !important;
+            border-bottom: none !important;
+          }
+
+          &.last-merged-cell {
+            border-bottom: none !important;
+          }
+        }
+
+        // 合并列分组分割线（分组间唯一的线条）
+        td.merge-group-divider {
+          border-top: 1px solid #B7D1E2 !important;
         }
 
         &:last-child td {
