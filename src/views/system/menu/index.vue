@@ -37,6 +37,15 @@
           v-hasPermi="['system:menu:add']"
         >新增</el-button>
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="primary"
+          plain
+          icon="el-icon-setting"
+          size="mini"
+          @click="handleOpenInvisibleMenu"
+        >配置商户端不可见菜单</el-button>
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -86,6 +95,9 @@
         </template>
       </el-table-column>
     </el-table>
+
+    <!-- 商户端不可见菜单配置弹框 -->
+    <merchant-invisible-menu ref="invisibleMenuRef" />
 
     <!-- 添加或修改菜单对话框 -->
     <el-dialog :title="title" :visible.sync="open" width="600px" append-to-body>
@@ -228,10 +240,11 @@ import { listMenu, getMenu, delMenu, addMenu, updateMenu } from "@/api/system/me
 import Treeselect from "@riophae/vue-treeselect";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 import IconSelect from "@/components/IconSelect";
+import MerchantInvisibleMenu from "./components/MerchantInvisibleMenu";
 
 export default {
   name: "Menu",
-  components: { Treeselect, IconSelect },
+  components: { Treeselect, IconSelect, MerchantInvisibleMenu },
   data() {
     return {
       // 遮罩层
@@ -404,6 +417,10 @@ export default {
           }
         }
       });
+    },
+    /** 打开商户端不可见菜单配置弹框 */
+    handleOpenInvisibleMenu() {
+      this.$refs.invisibleMenuRef.open();
     },
     /** 删除按钮操作 */
     handleDelete(row) {

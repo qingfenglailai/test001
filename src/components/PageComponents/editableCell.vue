@@ -231,6 +231,11 @@ export default {
     isOverflowHidden:{
       type: Boolean,
       default: false
+    },
+    // 是否开启 失焦为空时 还保持 输入状态
+    isEmptToInput:{
+      type: Boolean,
+      default: false
     }
   },
 
@@ -397,6 +402,12 @@ export default {
         this.inputValue2 = this.defaultTxt;
 
       }
+
+      // 开启 失焦为空时 还保持 输入状态时保持 输入框
+      if(this.isEmptToInput && !this.inputValue2){
+        this.editable = true;
+      }
+
       // this.inputValue = this.inputValue2;
       this.$emit('hdBlur', this.inputValue2);
       // let rowInfoObj = this.rowItemObj;

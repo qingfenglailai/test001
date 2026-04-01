@@ -58,3 +58,40 @@ export function delMenu(menuId) {
     method: 'delete'
   })
 }
+
+// ===================== 客户定制化菜单（商户端不可见菜单）=====================
+
+// 查询客户定制菜单列表
+export function listCusMenu(query) {
+  return request({
+    url: '/admin/cusMenuExclude/list',
+    method: 'post',
+    params: query
+  })
+}
+
+// 新增客户定制菜单
+export function addCusMenu(data) {
+  return request({
+    url: '/admin/cusMenuExclude/add',
+    method: 'post',
+    data: data
+  })
+}
+
+// 更新客户定制菜单
+export function updateCusMenu(data) {
+  return request({
+    url: '/admin/cusMenuExclude/update',
+    method: 'post',
+    data: data
+  })
+}
+
+// 删除客户定制菜单（支持逗号分隔的多个ID）
+export function delCusMenu(ids) {
+  return request({
+    url: '/admin/cusMenuExclude/delete/' + ids,
+    method: 'post'
+  })
+}
