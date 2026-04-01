@@ -335,6 +335,15 @@ export function cancalChangeApi(data) {
 }
 
 
+// 确认报价（完成报价）
+export function completeQuotationApi(data) {
+  return request({
+    url: "/admin/quotation/confirmed",
+    method: "post",
+    data
+  });
+}
+
 // 导出聚水潭SKU
 export function exportJstSkuAPi(data) {
   return request({
@@ -343,6 +352,7 @@ export function exportJstSkuAPi(data) {
     data,
     timeout: 600000,
     responseType: "blob",
+    returnFullResponseForBlob: true,
   });
 }
 

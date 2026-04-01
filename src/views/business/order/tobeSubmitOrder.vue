@@ -30,15 +30,31 @@
           </el-option>
         </el-select>
       </el-form-item>
+      <el-form-item label="Order ID" prop="orderIds" label-width="70px">
+        <el-input
+          v-model="queryParams.orderIds"
+          placeholder="回车批量搜索Order ID"
+          clearable
+          size="small"
+          style="width: 210px"
+          @keyup.enter.native="mulHandleQuery(queryParams.orderIds)"
+        ></el-input>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+        <!-- <el-button type="primary" size="mini" @click="handleToggleSenior">{{
+          isSeniorFlg ? "收起高级检索" : "展开高级搜索"
+        }}</el-button> -->
       </el-form-item>
     </el-form>
     <!-- 批量提交聚水潭 -->
     <div style="margin: -10px 0 10px 0">
-      <el-button type="primary" size="mini" plain  @click="subJST"  :loading="submitLoading"
+      <el-button type="primary" size="mini" plain  @click="subJST"  :loading="submitLoading" v-hasPermi="['business:orderTobeSub:subJST']"
       :disabled="submitLoading">提交聚水潭</el-button>
+      <el-button type="primary" size="mini" plain  @click="cancelHandle"  :loading="cancelLoading" v-hasPermi="['business:orderTobeSub:cancel']"
+      :disabled="cancelLoading">作废</el-button>
+      <el-button type="primary" size="mini" plain @click="openRedownloadDialog" v-hasPermi="['system:order:redownload']">重下并提交</el-button>
     </div>
     <!-- 自动合单规则 -->
     <!-- <div class="autoMergeStyle">
@@ -84,7 +100,7 @@
         </span>
       </el-dialog>
     </div> -->
-    <el-table v-loading="loading" :data="noticeList" @selection-change="handleSelectionChange" :row-class-name="rowActive">
+    <el-table ref="mainTableRef"  :height="tableHeight" v-loading="loading" :data="noticeList" @selection-change="handleSelectionChange" :row-class-name="rowActive">
       <el-table-column type="selection" width="55"></el-table-column>
       <el-table-column label="序号" type="index" show-overflow-tooltip width="50"/>
       <el-table-column label="商户名" align="center" prop="merchantName"  />
@@ -115,13 +131,18 @@
       </el-table-column>
     </el-table>
 
-    <pagination
-      v-show="total>0"
-      :total="total"
-      :page.sync="queryParams.current"
-      :limit.sync="queryParams.size"
-      @pagination="getList"
-    />
+     <!-- 分页 -->
+     <div>
+      <pagination
+        v-show="total>0"
+        :total="total"
+        :page.sync="queryParams.current"
+        :page-sizes="pageSizes"
+        :limit.sync="queryParams.size"
+        @pagination="getList"
+      />
+     </div>
+
     <el-dialog :title="title" :visible.sync="open" append-to-body>
       <div>
         <el-table v-loading="loading" :data="storeList">
@@ -153,18 +174,76 @@
     >
 
     </sub-result-dialog>
+    <!-- 批量查询订单 -->
+    <MulSearchDialog
+      mulTitle="批量查询"
+      :show.sync="mulSearchDialogData.show"
+      labelText="请输入对应查询内容"
+      tipText="提示：每行一个查询内容,换行输入或者逗号分隔多个内容"
+      @save="saveMulSearch"
+    ></MulSearchDialog>
+    <el-dialog
+      title="重下并提交"
+      :visible.sync="redownloadDialogVisible"
+      :close-on-click-modal="false"
+      width="620px"
+      append-to-body
+    >
+      <el-form label-width="100px">
+        <el-form-item label="店铺" required>
+          <el-select
+            v-model="redownloadForm.storeId"
+            placeholder="请选择店铺"
+            size="small"
+            filterable
+            clearable
+            style="width: 100%;"
+          >
+            <el-option
+              v-for="item in storeOptions"
+              :key="item.id"
+              :label="item.codeName || item.name"
+              :value="item.id"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="店铺单号" required>
+          <el-input
+            v-model="redownloadForm.outerOrderNoText"
+            type="textarea"
+            :rows="8"
+            placeholder="请输入店铺单号，支持逗号、空格、换行分隔"
+          />
+        </el-form-item>
+        <el-form-item label="是否提交" required>
+          <el-radio-group v-model="redownloadForm.submit" class="submit-choice-group">
+            <el-radio-button :label="true">
+              <span class="submit-choice-text">是</span>
+            </el-radio-button>
+            <el-radio-button :label="false">
+              <span class="submit-choice-text">否</span>
+            </el-radio-button>
+          </el-radio-group>
+        </el-form-item>
+      </el-form>
+      <span slot="footer" class="dialog-footer">
+        <el-button size="mini" @click="closeRedownloadDialog">取消</el-button>
+        <el-button type="primary" size="mini" :loading="redownloadLoading" @click="submitRedownload">确定</el-button>
+      </span>
+    </el-dialog>
 
   </div>
 </template>
 
 <script>
-import { listOrder,autoMergeInfoApi,updateAutoMergeInfoApi,subJSTOrderApi } from "@/api/business/order";
+import { listOrder,autoMergeInfoApi,updateAutoMergeInfoApi,subJSTOrderApi,invalidateOrderApi,redownloadOrderByOuterOrderNoApi } from "@/api/business/order";
 import { listMerchant } from '@/api/business/merchant';
 import { listMerchantApi, listStoreApi } from "@/api/pub/pubApi";
 import Editor from '@/components/Editor';
 import OrderDetailDialog from './OrderDetailDialog';
 import MerchantDialog from './MerchantDialog';
 import SubResultDialog from "./components/subResultDialog.vue";
+import MulSearchDialog from "../../billManage/billDetails/components/mulSearchDialog.vue";
 import { result } from "lodash";
 
 export default {
@@ -174,6 +253,7 @@ export default {
     OrderDetailDialog,
     MerchantDialog,
     SubResultDialog,
+    MulSearchDialog
   },
   data() {
     return {
@@ -189,6 +269,7 @@ export default {
       showSearch: true,
       // 总条数
       total: 0,
+      pageSizes: [100, 200, 300],
       // 表格数据
       noticeList: [],
       // 弹出层标题
@@ -198,12 +279,13 @@ export default {
       // 查询参数
       queryParams: {
         current: 1,
-        size: 10,
+        size: 100,
         keyword: undefined,
         status: 'TO_BE_SUBMITTED',
         merchantId: this.$store.getters.merchantId || '',
         merchantName: this.$store.getters.merchantName || '',
-        source:'0'
+        source:'0',
+        orderIds: '', // order ID
       },
       cloneQueryParams: {},
       // 表单参数
@@ -235,6 +317,19 @@ export default {
       }, // 提交订单结果弹窗数据
       submitLoading: false, // 提交聚水潭loading
       sourceOptions:[], // 来源选项
+      redownloadDialogVisible: false, // 重下并提交弹窗
+      redownloadLoading: false, // 重下并提交loading
+      redownloadForm: {
+        storeId: '',
+        outerOrderNoText: '',
+        submit: false
+      },
+      mulSearchDialogData: {
+        show: false
+      },
+      cancelLoading: false, // 作废Loading
+      isSeniorFlg: true, // 是否展开高级搜索
+      tableHeight: 600, // 表格高度
     };
   },
   created() {
@@ -423,16 +518,116 @@ export default {
         })
       }
     },
+    // 打开重下并提交弹窗
+    openRedownloadDialog() {
+      this.redownloadDialogVisible = true;
+    },
+    // 关闭重下并提交弹窗
+    closeRedownloadDialog() {
+      this.redownloadDialogVisible = false;
+      this.redownloadForm = {
+        storeId: '',
+        outerOrderNoText: '',
+        submit: false
+      };
+    },
+    // 提交重下并提交
+    submitRedownload() {
+      const storeId = this.redownloadForm.storeId;
+      const outerOrderNoList = (this.redownloadForm.outerOrderNoText || '')
+        .split(/[,，\n\s]+/)
+        .map(item => item.trim())
+        .filter(item => item);
+
+      if (!storeId) {
+        this.$message.warning('请选择店铺');
+        return;
+      }
+      if (outerOrderNoList.length === 0) {
+        this.$message.warning('请输入店铺单号');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('storeId', storeId);
+      outerOrderNoList.forEach(orderNo => {
+        formData.append('outerOrderNoList', orderNo);
+      });
+      formData.append('submit', this.redownloadForm.submit);
+
+      this.redownloadLoading = true;
+      redownloadOrderByOuterOrderNoApi(formData).then(() => {
+        this.$message.success('操作成功');
+        this.closeRedownloadDialog();
+      }).finally(() => {
+        this.redownloadLoading = false;
+      });
+    },
     // 获取字典信息
     getDictOptionData() {
       this.getDicts("merchant_source_type").then(res => {
         this.sourceOptions = res.data || [];
       });
     },
+    // 批量查询
+    mulHandleQuery(data) {
+      if (!data) {
+        this.mulSearchDialogData.show = true;
+      } else {
+        this.handleQuery();
+      }
+    },
+    // 批量弹窗保存
+    saveMulSearch(data) {
+      this.queryParams.orderIds = data.replace(/[，\n]/g, ",");
+      this.handleQuery();
+      this.mulSearchDialogData.show = false;
+    },
+    // 作废
+    cancelHandle(){
+      if(this.multipleSelection.length == 0){
+        this.$message.warning('请勾选订单再作废');
+      } else {
+        this.$confirm("确认要作废吗？作废后这笔订单我们将不会进行更新和推送到erp", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      }).then(() => {
+
+        const params = {
+          ids:this.multipleSelection,
+        };
+        this.cancelLoading = true;
+        invalidateOrderApi(params).then(res=>{
+          this.$message.success('作废成功');
+          this.getList();
+        }).finally(()=>{
+          this.cancelLoading = false;
+        });
+      });
+      }
+    },
+     // 计算表格高度
+     calculateTableHeight() {
+      this.$nextTick(() => {
+        let hnum = this.$refs.queryForm?.$el?.offsetHeight || 0;
+        this.tableHeight = `calc(100vh - ${214 + hnum}px)`;
+        this.$refs.mainTableRef?.doLayout();
+      });
+    },
+     // 高级检索按钮展开/收起
+    //  handleToggleSenior() {
+    //   this.isSeniorFlg = !this.isSeniorFlg;
+    //   this.calculateTableHeight();
+    // },
   },
 
   mounted() {
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
+    this.calculateTableHeight();
+    window.onresize = () => {
+      this.calculateTableHeight();
+    };
   },
 };
 </script>
@@ -461,6 +656,48 @@ export default {
 
 }
 
+.submit-choice-group {
+  width: 150px;
+  display: flex;
+}
 
+::v-deep .submit-choice-group .el-radio-button {
+  flex: 1;
+}
+
+::v-deep .submit-choice-group .el-radio-button__inner {
+  width: 100%;
+  height: 28px;
+  line-height: 26px;
+  border-radius: 0;
+  border: 1px solid #dcdfe6;
+  background: #f7f9fc;
+  color: #606266;
+  transition: all 0.2s ease;
+  padding: 0 10px;
+  font-size: 11px;
+}
+
+::v-deep .submit-choice-group .el-radio-button:first-child .el-radio-button__inner {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  margin-right: 4px;
+}
+
+::v-deep .submit-choice-group .el-radio-button:last-child .el-radio-button__inner {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+::v-deep .submit-choice-group .el-radio-button__orig-radio:checked + .el-radio-button__inner {
+  background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);
+  border-color: #409eff;
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(64, 158, 255, 0.25);
+}
+
+.submit-choice-text {
+  font-weight: 500;
+}
 
 </style>

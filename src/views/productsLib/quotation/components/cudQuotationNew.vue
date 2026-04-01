@@ -784,7 +784,7 @@
               <!-- 产品属性选择 -->
               <el-col :span="24">
                 <el-form-item label="产品属性" prop="productAttr">
-                  <el-checkbox-group v-model="formData.productAttr" :disabled="isDisabled">
+                  <el-checkbox-group v-model="formData.productAttr" :disabled="isDisabled" @change="handleProductAttrChange">
                     <el-checkbox
                       v-for="(item, index) in productAttriOptions"
                       :key="index"
@@ -903,6 +903,7 @@
                       @remove-tag="handleRemoveCountryCode"
                       :disabled="isDisabled"
                       class="width100"
+                   @clear="formData.bjyf = []"
                     >
                       <el-option
                         v-for="item in cuntryOptions"
@@ -972,6 +973,7 @@
                               class="fhfsselect-box"
                               :disabled="isDisabled"
                               @change="handleShippCel($event, scope.row)"
+                              @clear="handleClearShippByRow(scope.row)"
                             >
                               <el-option
                                 v-for="item in shipMethodOptions"
@@ -1349,7 +1351,8 @@ import {
   getDeclareAmountApi,
   getCalcAllByShipMethods,
   getCalcWithCountryQty,
-  shipFeeCheckApi
+  shipFeeCheckApi,
+  calcBestByAttr
 } from "@/api/productLib/quotation.js";
 import { listDistinctCode } from "@/api/system/customer";
 import channelSelector from "@/views/productsLib/quotation/components/ChannelSelector.vue";
@@ -1376,7 +1379,7 @@ export default {
       urlTableLoading: false, // 多采购链接管理表格
       currentSection: 'basic', // 当前激活的导航项
       activeCollapse: [ 'basic','requirement', 'product', 'productFee', 'otherFee', 'shipping', 'other'], // 默认展开的面板
-      productAttr: 'normal', // 产品属性
+      productAttr: ["Common"], // 产品属性
 
       // 左侧导航配置
       navItems: [
@@ -1410,7 +1413,7 @@ export default {
         plateSku: "",
         targetPrice: "",
         dailyAverageOrders: "",
-        taxesRequired: true,
+        taxesRequired: false,
         cooperationType: "",
         otherDes: "", // 其他描述
 
@@ -1467,7 +1470,7 @@ export default {
         plateSku: "",
         targetPrice: "",
         dailyAverageOrders: "",
-        taxesRequired: true,
+        taxesRequired: false,
         cooperationType: "",
         otherDes: "", // 其他描述
 
@@ -2456,6 +2459,7 @@ export default {
           // isEmpty 为true时 再执行刷新运费获取模板以及批量change计算运费;
           // 只修改重量时 只使用 getCalcWithCountryQty
           if(isEmpty){
+            console.log(`抛重 / 重量 修改触发`, isEmpty);
             this.handleCallByCountry(this.formData.countryCode, false, 'isInpt');
           }else {
             if(!this.costListByCountryWeight){
@@ -2657,12 +2661,17 @@ export default {
         if(validCountryCodes.length === 0) return;
 
         _this.oldCountryCode = _this.formData.countryCode;
+        //获取客户国家平均利润率
         await _this.getProfitByCountryCode2(validCountryCodes);
         await _this.handleCallByCountry2ByEnter(validCountryCodes)
       },400)
 
     },
-    // 国家change 事件
+    /**
+     * 国家change 事件
+     * @isDetail 区分编辑还算新增
+     * @isInpt 区分是否是输入框触发
+     * **/
     async handleCallByCountry(val, isDetail, isInpt) {
       if(val.length === 0){
         this.formData.bjyf = [];
@@ -2682,18 +2691,22 @@ export default {
         Number(this.formData.volumeFinalWeight)
       );
       if(!isDetail && !isInpt){
+        //获取客户国家平均利润率
         await this.getProfitByCountryCode();
       }
-     // // 总费 运费开始loading
+     //总费 运费开始loading
       !isDetail && this.setTableLoading('shipFee','totalFee','loading')
 
       // 批量试算运费：根据国家+较大重量（实重和抛重进行比较）算出运费模板维护内所有渠道的运费
+      console.log(isDetail, '**//**')
+      !isDetail && await this.creatTableRows(val);
+      !isDetail && await this.getMatchByAtt(val);
       getCalcAllByCountry({
         countryCode: val,
         weight: maxNumbers,
         location: this.formData.location,
       })
-        .then(res => {
+        .then(async res => {
           this.costListByCountryWeight = res.data;
           // 运费重计算
           !isDetail &&  this.handleCalcShippingFee();
@@ -2703,7 +2716,7 @@ export default {
           // // 重置运费 总费的load效果
           // this.setTableLoading('shipFee','totalFee','err')
         });
-      !isDetail && this.creatTableRows(val);
+
     },
     // 表单国家change新的
     // 只针对差异国家的行进行修改
@@ -2738,7 +2751,7 @@ export default {
         Number(this.formData.packageFinalWeight),
         Number(this.formData.volumeFinalWeight)
       );
-      let t2 = setTimeout(()=>{
+      let t2 = setTimeout(async ()=>{
         clearTimeout(t2)
         let diffObject = compareArrayChanges(_this.oldCountryCode, _this.formData.countryCode);
         // 返回结果集形式:  added: [{ name: 'C' }], removed: [{ name: 'A' }]
@@ -2756,9 +2769,11 @@ export default {
         }
         if(diffObject.added.length > 0){
           // bjyf报价运费表格也要插入新增的表格行
-          _this.creatTableRows2(diffObject.added);
+          await _this.creatTableRows2(diffObject.added);
           // 调用getCalcAllByCountry 获取到的结果集 整合进this.costListByCountryWeight
-          getCalcAllByCountry({
+          // 调用获取最优渠道接口
+          await _this.getMatchByAtt(diffObject.added, 'byRow')
+          await getCalcAllByCountry({
             countryCode: diffObject.added,
             weight: maxNumbers,
             location: _this.formData.location,
@@ -2803,9 +2818,10 @@ export default {
       );
       if(newCountryCodeArray.length > 0){
         // bjyf报价运费表格也要插入新增的表格行
-        this.creatTableRows2(newCountryCodeArray);
+       await this.creatTableRows2(newCountryCodeArray);
         // 调用getCalcAllByCountry 获取到的结果集 整合进this.costListByCountryWeight
-        getCalcAllByCountry({
+        await this.getMatchByAtt(newCountryCodeArray, 'byWeight')
+       await getCalcAllByCountry({
           countryCode: newCountryCodeArray,
           weight: maxNumbers,
           location: this.formData.location,
@@ -2825,6 +2841,7 @@ export default {
           // })
 
         })
+
       }
     },
     /**
@@ -2856,6 +2873,7 @@ export default {
         if(shipTimes.data && shipTimes.code === 200){
           row.shippingTimeliness = shipTimes.data;
         }
+        console.log(`发货方式切换方法:`, this.costListByCountryWeight);
         const costItemList = this.costListByCountryWeight[row.countryCode] || [];
         let tplId = '';
         let isExit = false; // 如果勾选模板是不可达的运费默认 0 直接
@@ -2894,7 +2912,7 @@ export default {
             // 总费loading = false
             this.$set(batch, 'totalFeeFlag', 'true');
           })
-          console.log('当前模板不可达');
+          console.log('当前模板不可达', costItemList);
           return;
         }
 
@@ -3176,7 +3194,7 @@ export default {
     },
 
     // 运费table插入行
-    creatTableRows(rows) {
+    async creatTableRows(rows) {
       if (rows.length === 0) {
         this.formData.bjyf = [];
         return;
@@ -3238,11 +3256,11 @@ export default {
         }
       }
       // 获取申报价格
-      this.getDeclaredPriceByTable('isinput')
+      await this.getDeclaredPriceByTable('isinput')
 
     },
     // 运费table插入行 - 只插入差异数据
-    creatTableRows2(rows) {
+    async creatTableRows2(rows) {
 
       if (rows.length === 0) {
         return;
@@ -3287,6 +3305,7 @@ export default {
       }
       // 获取申报价格
       this.getDeclaredPriceByTable2(rows)
+      //获取客户国家平均利润率
      this.getProfitByCountryCode2(rows)
     },
     // 指定国家表格行分区插入
@@ -3339,9 +3358,12 @@ export default {
     },
     // 数量/国家等批量change 计算运费
     handleCalcShippingFee(type){
+      console.log(`handleCalcShippingFee 运费表格:${this.formData.bjyf.length}`)
       if(this.formData.bjyf.length > 0){
+        console.log('运费表格数据:',this.formData.bjyf);
         const listArr = this.formData.bjyf.filter(e=> e.shippingChannel);
         if(listArr.length === 0){
+          console.log(`handleCalcShippingFee计算运费,可用数据为0`, this.formData.bjyf, listArr)
           return
         }
         let params = [];
@@ -3384,12 +3406,23 @@ export default {
             // 筛除 obj 对象中有空值的,weight 和volume 有一个就行
           return obj.shipTplId
         });
-        console.log('批量获取预估运费:', params);
+        // 没有shippingChannel的不参与计算运费, 清除运费loading 动效
+        let notplIdLsit = this.formData.bjyf.filter(obj =>{
+          return !obj.shippingChannel
+        });
+        if(notplIdLsit.length > 0) {
+          for (let i = 0; i < notplIdLsit.length; i++) {
+            let obj1 = notplIdLsit[i];
+            obj1.batches.forEach((e3) => {
+              this.$set(e3, 'shippingFeeFlg', '');
+            })
+          }
+        }
         // return;
         if(params.length === 0){
           console.log('批量获取预估运费失败，没有可计算的参数:', params);
           console.log('listArr:', listArr);
-          console.log('costListByCountryWeight:', this.costListByCountryWeight);
+          console.log('按国家重量批量试算运费costListByCountryWeight:', this.costListByCountryWeight);
           return;
         }
         //批量获取运费表格对应数量的预估运费和汇率
@@ -3936,7 +3969,7 @@ export default {
       })
     },
     // 国家change获取客户国家平均利润率 只针对 差异新增的值
-    getProfitByCountryCode2(newCountryCodeArray){
+     async getProfitByCountryCode2(newCountryCodeArray){
       if(newCountryCodeArray.length === 0 || !this.formData.cusCode || !this.formData.location){
         console.log('缺少参数:getProfitByCountryCode:',this.formData.countryCode, this.formData.cusCode, this.formData.location)
         return
@@ -3946,7 +3979,7 @@ export default {
         cusCode: this.formData.cusCode,
         location: this.formData.location
       };
-      getAverageProfitApi(params).then(res=>{
+     await getAverageProfitApi(params).then(res=>{
         if(res.data && res.data.length > 0){
           // 数组处理为对象模式
           let obj = {};
@@ -4198,9 +4231,128 @@ export default {
         }
       }
 
+    },
+     /**
+      * 根据属性获取最优渠道
+      * @diffCountry 国家数组
+      * @type 调用来源类型 byRow:通过国家勾选调用  byWeight: 通过重量新增调用 默认 ''
+      * **/
+    async getMatchByAtt(diffCountry, type){
+       if(this.formData.productAttr && typeof this.formData.productAttr === 'string'){
+         this.formData.productAttr = [this.formData.productAttr];
+       }
+       console.log(`获取最优渠道${diffCountry}, 产品属性:${this.formData.productAttr}`)
+      if(!this.formData.productAttr || this.formData.productAttr.length === 0){
+        console.log(`获取最优渠道失败: 缺少产品属性`)
+        return
+      }
+      let arr = this.formData.productAttr;
+       let maxNumbers = Math.max(
+         Number(this.formData.packageFinalWeight),
+         Number(this.formData.volumeFinalWeight)
+       );
+      let parmas = {
+        countryCode: diffCountry,
+        weight: maxNumbers,
+        location: this.formData.location,
+        attr: arr,
+      };
+
+      await calcBestByAttr(parmas).then(res=>{
+        // calcAll 结果集: this.costListByCountryWeight
+        // 新增国家 diffCountry
+        //  console.log('获取最优渠道返回结果', res.data);
+        const result = res.data;
+        // diffCountry [] 和 formData.bjyf [] 匹配找到相同项
+        // 结果{} 对象 与this.costListByCountryWeight {}比较, 不包含当前国家时,要先插入
+        console.log(this.costListByCountryWeight, 'this.costListByCountryWeight222');
+        Object.keys(result).forEach(item=>{
+          if(!this.costListByCountryWeight){
+            this.costListByCountryWeight = {};
+          }
+          if(!this.costListByCountryWeight[item]){
+            this.costListByCountryWeight[item] = [result[item]]; // 需要转为[]
+          }else {
+            const ars = this.costListByCountryWeight[item];
+            Array.isArray(ars) && ars.forEach(lh => {
+              if (lh.smCode !== result[item].smCode) {
+                this.costListByCountryWeight[item].push(result[item]);
+                }
+            })
+          }
+
+        })
+
+
+
+
+       for(let i = 0; i < this.formData.bjyf.length; i++){
+         let obj1 = this.formData.bjyf[i];
+         for(let j = 0; j < diffCountry.length; j++){
+           let obj2 = diffCountry[j];
+           // 国家编码相同 是有渠道 且 最近渠道中包含了当前国家
+           if(obj1.countryCode === obj2 && !obj1.shippingChannel && result[obj2]){
+             this.formData.bjyf[i].shippingChannel = result[obj2]?.smCode;
+             this.formData.bjyf[i].shipTplId = result[obj2]?.tplId;
+             this.formData.bjyf[i].batches.forEach(lk => {
+               this.$set(lk, 'shippingFeeFlg', 'loading');
+               lk.shippingChannel = result[obj2]?.smCode;
+               lk.shipTplId = result[obj2]?.tplId;
+             })
+             // 调用渠道切换方法自动计算运费
+             if(type === 'byRow'){
+               console.log(`调用渠道切换方法加入`);
+               this.handleShippCel(this.formData.bjyf[i].shippingChannel, this.formData.bjyf[i])
+             }
+           }
+         }
+       }
+
+       // // 最优渠道返回为空时关闭 运费loading
+       //  if(Object.getOwnPropertyNames(result).length === 0 && this.formData.bjyf.length > 0){
+       //    this.formData.bjyf.forEach(item=>{
+       //      item.batches.forEach(lk => {
+       //        this.$set(lk, 'shippingFeeFlg', 'true');
+       //      })
+       //    })
+       //  }
+
+       // 编辑下清空国家再加入
+        if(type === 'byWeight'){
+          console.log(`清空加入`);
+          this.handleCalcShippingFee('byInput')
+        }
+       }).catch(err=>{
+         console.error(err)
+      })
+     },
+ // 切换产品属性 重新计算
+    handleProductAttrChange(val){
+      if(val.length === 0)return
+      if(this.formData.bjyf.length === 0)return;
+      this.getMatchByAtt(this.formData.countryCode, 'byWeight')
+    },
+    // 运费表格行清空渠道重新计算运费
+    handleClearShippByRow(row){
+      // 运费清0 , 重新计算总费
+      row.batches.forEach(item99 => {
+        item99.shippingFee = 0;
+        this.$set(item99, 'isEditing', '');
+        this.$set(item99, 'shippingFeeFlg', '');
+        this.$set(item99, 'hasDiff', false);
+        this.$set(item99, 'totalFeeFlag', 'loading');
+        const itemProductFeesObj = this.formData.productFees.find(item => item.qus === item99.quantity);
+        const itemStepCostsObj = this.formData.stepCosts.find(item => item.qus === item99.quantity);
+        // 海外仓情况下才计算 操作费/ 续件费
+        let hWXJCost = 0;
+        if(this.formData.location !== 'CN'){
+          hWXJCost = Number(this.formData.operateCost || 0) + (itemStepCostsObj ? Number(itemStepCostsObj.cost) : 0)
+        }
+        const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0) + Number(this.formData.packingFee || 0) + Number(this.formData.customizeFee || 0) + hWXJCost + Number(item99.tax) + Number(item99.shippingFee);
+        item99.totalFee = totalFinallNum.myToFixed(2);
+        this.$set(item99, 'totalFeeFlag', 'true');
+      })
     }
-
-
   },
 
   beforeDestroy() {
