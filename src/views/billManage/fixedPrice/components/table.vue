@@ -28,7 +28,7 @@
       <el-button type="warning" size="mini" @click="batchUpdateCacnel()"
                  :loading="batchCancelLoading" plain>一键失效</el-button>
 
-      <el-button type="danger" size="mini" @click="batchDelete()"
+      <el-button v-if="costStatus === '2'" type="danger" size="mini" @click="batchDelete()"
       :loading="batchDeleteLoading" plain v-hasPermi="['bill:fixedPrice:remove']">删除</el-button>
 
       <el-tooltip content="运费利润率小于等于5%或者大于50%" effect="dark" placement="top">
