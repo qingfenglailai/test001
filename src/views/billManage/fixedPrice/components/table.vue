@@ -1303,6 +1303,7 @@ export default {
         if(dataLengs > 1){
           this.$message.warning('一口价导出PDF不支持客户多选, 默认导出第一个');
         }
+        /** 注意导出接口的字段调整为了 和报价中心一致, 所以导出字段改为报价中心  **/
         Object.keys(datas).forEach((key, index) => {
           if(index === 0){
             const dataListByCus = datas[key];
@@ -1315,35 +1316,35 @@ export default {
                 item.smCode = 'usps/gofo/uni';
               }
               // 数量通过productInfo 的内容进行截取，取*后面的内容；当出现多个拼接如+ 或者；时不处理
-              if(item.productInfo){
-                if(item.productInfo.indexOf('+') > -1 || item.productInfo.indexOf(';') > -1 || item.productInfo.indexOf('；') > -1){
+              if(item.styleCode){
+                if(item.styleCode.indexOf('+') > -1 || item.styleCode.indexOf(';') > -1 || item.styleCode.indexOf('；') > -1){
                   item.quantity = '';
                 }else{
-                  item.quantity = item.productInfo.split('*').pop().trim() || '';
+                  item.quantity = item.styleCode.split('*').pop().trim() || '';
                 }
               }
-              if(item.pic){
+              if(item.productUrlPlate){
                 // 通过正则替换英文逗号改为分号
-                item.pic = item.pic.replace(/,/g, ';');
+                item.productUrlPlate = item.productUrlPlate.replace(/,/g, ';');
               }
-              obj.number = item.productInfo || ''; // sku信息
-              obj.product_name = item.productNameEn || item.productInfo; // 图片
-              obj.product_picture = item.pic || ''; // 图片
-              obj.product_price = item.productCost || ''; // 产品费
-              obj.size = item.size || ''; // 产品尺寸
+              obj.number = item.styleCode || ''; // sku信息
+              obj.product_name = item.productNameEn || item.styleCode; // 图片
+              obj.product_picture = item.productUrlPlate || ''; // 图片
+              obj.product_price = item.productFee || ''; // 产品费
+              obj.size = (item.multiAttr?item.multiAttr + (item.size?'\n':''):'') + item.size || ''; // 产品尺寸
               obj.quantity = item.quantity || ''; // 产品数量
               obj.shipping_country = item.countryCode || ''; // 国家
-              obj.shipping_channel = item.smCode || ''; // 渠道
+              obj.shipping_channel = item.shippingChannel || ''; // 渠道
               obj.tax_fee = item.tax || ''; // 税费
-              obj.packing_fee = item.packingCost || ''; // 打包费
-              obj.customization_fee = item.customizedCost || ''; // 定制费
-              obj.shipping_fee = item.shippingCost || ''; // 运费
-              obj.total = item.totalCost || ''; // 总费用
+              obj.packing_fee = item.packingFee || ''; // 打包费
+              obj.customization_fee = item.customizeFee || ''; // 定制费
+              obj.shipping_fee = item.shippingFee || ''; // 运费
+              obj.total = item.total || ''; // 总费用
               obj.local_fulfillment = item.local_fulfillment || '';
-              obj.more_details = item.moreDetails || ''; // 更多详情
+              obj.more_details = (item.moreDetail || '') + (item.note?(';'+ item.note):''); // 更多详情
               obj.processing_fee = item.operateCost || ''; // 操作费
               obj.renewal_fee = item.stepCost || ''; // 续件费
-              obj.product_fee = item.productCost || ''; // 产品费
+              obj.product_fee = item.productFee || ''; // 产品费
               obj.the_cost_of_shipping_to_overseas_warehouses_in_the_us = item.otherFee || '';
               obj.note = item.note || ''; // 备注
               newDataBycus.push(obj);
@@ -1387,7 +1388,7 @@ export default {
           this.$message.warning('一口价导出PDF不支持客户多选, 默认导出第一个');
         }
         let columnsData = [
-          { title: "Number", dataKey: "productInfo" },
+          { title: "Number", dataKey: "styleCode" },
           { title: "Pic", dataKey: "pic" },
           { title: "Currency", dataKey: "currency" },
           { title: "Product Price", dataKey: "productCost" },
@@ -1445,14 +1446,15 @@ export default {
 
             // 数字保留两位小数
             listAr2.forEach(item => {
-              item.productCost = toFixed2(item.productCost);
-              item.customizedCost = toFixed2(item.customizedCost);
+              item.pic = item.productUrlPlate || ''; // 图片
+              item.productCost = toFixed2(item.productFee);
+              item.customizedCost = toFixed2(item.customizeFee);
               item.operateCost = toFixed2(item.operateCost);
               item.stepCost = toFixed2(item.stepCost);
-              item.packingCost = toFixed2(item.packingCost);
+              item.packingCost = toFixed2(item.packingFee);
               item.tax = toFixed2(item.tax);
-              item.shippingCost = toFixed2(item.shippingCost);
-              item.totalCost = toFixed2(item.totalCost);
+              item.shippingCost = toFixed2(item.shippingFee);
+              item.totalCost = toFixed2(item.total);
               item.weight = toFixed2(item.weight);
             });
 
@@ -2563,6 +2565,7 @@ export default {
       syncToQuotationApi(setParamsInfo).then(res=>{
         this.syncQuotationLoading = false;
         this.$message.success('同步成功');
+        // this.$refs.table.clearSelection();
       }).catch(err=>{
         this.syncQuotationLoading = false;
       })
