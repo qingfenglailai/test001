@@ -112,7 +112,14 @@
                 <el-table-column label="已做" prop="doneCustomerCount" width="120" align="center" />
                 <el-table-column label="应做" prop="shouldDoCount" width="120" align="center" />
                 <el-table-column label="客户总数" prop="totalCustomerCount" width="120" align="center" />
-                <el-table-column label="活跃客户数" prop="activeCustomerCount" width="120" align="center" />
+                <el-table-column prop="activeCustomerCount" width="140" align="center">
+                  <template slot="header">
+                    <span>活跃客户数</span>
+                    <el-tooltip content="近 15天出单客户" placement="top">
+                      <i class="el-icon-question supervisor-th-help-icon" />
+                    </el-tooltip>
+                  </template>
+                </el-table-column>
                 <el-table-column
                   label="负责客户账单情况分布"
                   min-width="260"
@@ -608,6 +615,14 @@ export default {
   box-sizing: border-box;
 }
 
+.supervisor-th-help-icon {
+  margin-left: 4px;
+  color: #909399;
+  font-size: 13px;
+  cursor: help;
+  vertical-align: middle;
+}
+
 .tag {
   display: inline-block;
   padding: 2px 12px;
@@ -697,6 +712,16 @@ export default {
   cursor: pointer;
   position: relative;
   overflow: hidden;
+  transform-origin: center;
+  transition: transform 0.22s ease, background-color 0.22s ease, color 0.22s ease;
+}
+
+.clerk-footer-tip:hover {
+  transform: scale(1.05);
+  background: #ffe4ef;
+  color: #c41e6e;
+  overflow: visible;
+  z-index: 2;
 }
 
 .heart-inline {

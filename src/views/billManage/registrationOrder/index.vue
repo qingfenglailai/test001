@@ -252,23 +252,21 @@
             >新增</el-button
           >
           <div class="spacer"></div> <!-- 占位元素 -->
-          <span class="optionbox-btn-rd-wrap">
-            <span
-              v-if="todoHintRedDot || todoHintFinanceDept"
-              class="todo-hint-line"
-              @click.stop="openFinanceOutboardPanel"
-            >
-              <span v-if="todoHintRedDot" class="todo-hint-dot"></span>
-              <template v-if="todoHintFinanceDept">
-                <span class="todo-hint-text">今日待办</span>
-                <span class="todo-hint-count">{{ todoHintPendingBillCount }}</span>
-              </template>
-            </span>
-            <span class="optionbox-btn-rd"
-              >出账单量：
-              <span class="optionbox-btn-rd2">{{ sumSaleNum }}</span></span
-            >
+          <span
+            v-if="todoHintRedDot || todoHintFinanceDept"
+            class="todo-hint-line"
+            @click.stop="openFinanceOutboardPanel"
+          >
+            <span v-if="todoHintRedDot" class="todo-hint-dot"></span>
+            <template v-if="todoHintFinanceDept">
+              <span class="todo-hint-text">今日待办</span>
+              <span class="todo-hint-count">{{ todoHintPendingBillCount }}</span>
+            </template>
           </span>
+          <span class="optionbox-btn-rd"
+            >出账单量：
+            <span class="optionbox-btn-rd2">{{ sumSaleNum }}</span></span
+          >
         </div>
         <!-- 表格 -->
         <el-table
@@ -1352,29 +1350,25 @@ export default {
 .optionbox-btn {
   margin: 0 0 10px 20px;
   display: flex;
+  align-items: center;
   justify-content: space-between;
   .spacer{
     flex: 1;
   }
   .optionbox-btn-rd {
     font-size: 13px;
+    flex-shrink: 0;
   }
   .optionbox-btn-rd2 {
     font-size: 14px;
     color: #f59a23;
     font-weight: bold;
   }
-  .optionbox-btn-rd-wrap {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-end;
-    min-width: 120px;
-  }
   .todo-hint-line {
     display: inline-flex;
     align-items: center;
-    margin-bottom: 2px;
+    flex-shrink: 0;
+    margin-right: 12px;
     cursor: pointer;
   }
   .todo-hint-text {
