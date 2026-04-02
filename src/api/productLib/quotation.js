@@ -370,3 +370,30 @@ export function calcBestByAttr(data) {
     data
   })
 }
+
+/** 报价单历史快照列表 */
+export function getQuotationArchiveList(quotationId) {
+  return request({
+    url: "/admin/quotation/getArchiveList",
+    method: "get",
+    params: { id: quotationId }
+  });
+}
+
+/** 按快照 id 预览（结构与详情接口一致） */
+export function previewArchive(archiveId) {
+  return request({
+    url: "/admin/quotation/previewArchive",
+    method: "get",
+    params: { id: archiveId }
+  });
+}
+
+/** 用当前快照替换正式报价单 */
+export function cancalChangeSingle(archiveId) {
+  return request({
+    url: "/admin/quotation/cancalChangeSingle",
+    method: "get",
+    params: { id: archiveId }
+  });
+}
