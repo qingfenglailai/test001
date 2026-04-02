@@ -392,7 +392,7 @@
           type="primary"
           plain
           size="mini"
-          v-if="queryParams.status === '1' || queryParams.status === '2'"
+          v-if="queryParams.status === '0' || queryParams.status === '1' || queryParams.status === '2' || queryParams.status === '3'"
           v-hasPermi="['quotation:manage:backPrice']"
           @click="handleButtonByType('11')"
           >一键取消改价</el-button
