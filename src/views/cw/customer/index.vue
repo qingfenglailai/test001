@@ -618,7 +618,7 @@
                 multiple
               >
                 <el-option
-                  v-for="item in allUserList"
+                  v-for="item in businessDeveloperList"
                   :key="item.userId"
                   :label="item.nickName"
                   :value="item.userId"
@@ -1773,6 +1773,7 @@ export default {
       currencyList: [],
       userList: [],
       allUserList: [],
+      businessDeveloperList: [], // 业务员
       // 高级搜索-人员下拉（按类型获取）
       financeUserOptions: [],
       procurementUserOptions: [],
@@ -2022,6 +2023,8 @@ export default {
     getAllUserList() {
       listUser({ pageSize: 10000000 }).then(response => {
         this.allUserList = response.rows;
+        // 业务开发 部分ID 204
+        this.businessDeveloperList = response.rows.filter(m => m.deptId == 204);
       });
     },
     chkSubCus() {
