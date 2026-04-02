@@ -1,9 +1,15 @@
 'use strict'
 const path = require('path')
+const crypto = require('crypto')
 const { execSync } = require('child_process')
 const defaultSettings = require('./src/settings.js')
 // const WorkboxPlugin = require('workbox-webpack-plugin')
 const CompressionWebpackPlugin = require('compression-webpack-plugin'); // 添加压缩
+
+// 兼容 Node.js 17+ OpenSSL 3.0 废弃 MD4 导致 webpack4 构建报错
+const origCreateHash = crypto.createHash
+crypto.createHash = algorithm => origCreateHash(algorithm === 'md4' ? 'md5' : algorithm)
+
 function resolve(dir) {
   return path.join(__dirname, dir)
 }
