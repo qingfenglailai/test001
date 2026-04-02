@@ -346,7 +346,7 @@
 import { getToken } from '@/utils/auth';
 import { autoUploadOSS } from '@/api/ossAli';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf';
-pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc = `${process.env.BASE_URL}pdf.worker.min.js`;
 
 //   接口
 import { listStoreApi, getStoreByCustomerIdApi } from "@/api/pub/pubApi";// 客户获取店铺

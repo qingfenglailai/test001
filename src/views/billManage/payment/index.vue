@@ -673,7 +673,7 @@ import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 import { currencySymbolObj } from "@/components/FrontTools/excelFiles/js/index.js";
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf';
-pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc = `${process.env.BASE_URL}pdf.worker.min.js`;
 
 
 export default {
