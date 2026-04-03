@@ -1268,9 +1268,10 @@ export default {
   },
   created() {
     // 设置默认时间范围
-    this.formData.timeData = this.getDefaultTimeRange()
+    this.formData.timeData = this.getDefaultTimeRange();
   },
   mounted() {
+    this.getBusinesOptions();
     this.$nextTick(()=>{
       this.makeCode('qrBox');
     })
