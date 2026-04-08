@@ -110,19 +110,27 @@
 
         <el-form-item>
           <!--          :disabled="excelLoading || rawTableData.length === 0 || loading"-->
-          <el-button type="success" @click="handleGeneratePDFByLocation" :loading="loading" >
+          <el-button type="success" @click="handleGeneratePDFByLocation" :loading="loading" :disabled="loading || isEqualizing">
             <i class="el-icon-printer"></i>
-            {{ loading ? '生成中...' : '生成PDF' }}
+            {{ loading ? '生成中...' : isEqualizing ? '排版中...' : '生成PDF' }}
           </el-button>
-          <el-button @click="resetForm" :disabled="excelLoading || loading">重置</el-button>
+<!--          <el-button type="success" @click="handleGenerateHtml" :loading="loading" :disabled="loading || isEqualizing">-->
+<!--            <i class="el-icon-printer"></i>-->
+<!--            {{ loading ? '生成中...' : isEqualizing ? '排版中...' : '生成HTML' }}-->
+<!--          </el-button>-->
+          <el-button @click="resetForm" :disabled="excelLoading || loading || isEqualizing">重置</el-button>
           <span v-if="excelLoading" class="excel-loading-text">
                   <i class="el-icon-loading"></i>
                   正在解析Excel文件...
                 </span>
+          <span v-if="isEqualizing && !loading" class="pdf-loading-text">
+                    <i class="el-icon-loading"></i>
+                    正在排版，请稍候...
+                  </span>
           <span v-if="loading" class="pdf-loading-text">
                     <i class="el-icon-loading"></i>
                     正在生成PDF，请耐心等待...
-                </span>
+                  </span>
         </el-form-item>
       </el-form>
     </el-card>
@@ -926,6 +934,7 @@ export default {
       salespersonOptions: [], // 销售人员选项
       loading: false,
       excelLoading: false, // Excel解析loading状态
+      isEqualizing: false,   // 行高均分进行中，期间禁用 PDF/HTML 按钮
       formData: {
         timeData: [], // 新增时间范围字段，默认为当前日期到往前一周
         salesperson1: '',
@@ -1061,17 +1070,14 @@ export default {
       immediate: true,
       deep: true,
     },
-    // 数据变化时（含 Excel 上传场景）延迟均分行高
+    // 数据变化时（含 Excel 上传场景）等图片加载完再均分行高
     rawTableData(newVal) {
       if (!newVal || newVal.length === 0) return
-      const t = setTimeout(() => {
-        clearTimeout(t)
-        this.$nextTick(() => {
-          this.equalizeGroupRowHeights(this.$refs.pdfContent)
-          this.equalizeGroupRowHeights(this.$refs.pdfContentHwc)
-          this.equalizeGroupRowHeights(this.$refs.pdfContentDH)
-        })
-      }, 2000)
+      this.$nextTick(() => {
+        this.waitImagesAndEqualize(this.$refs.pdfContent)
+        this.waitImagesAndEqualize(this.$refs.pdfContentHwc)
+        this.waitImagesAndEqualize(this.$refs.pdfContentDH)
+      })
     },
   },
   computed: {
@@ -1281,6 +1287,8 @@ export default {
   created() {
     // 设置默认时间范围
     this.formData.timeData = this.getDefaultTimeRange();
+    // 均分行高并发计数器（普通属性，不需要响应式）
+    this._equalizingCount = 0;
   },
   mounted() {
     this.getBusinesOptions();
@@ -1340,15 +1348,7 @@ export default {
     convertToPdfData(data) {
       console.log(data, 'zujianpDF2');
       this.rawTableData = data;
-      // 预览时：延迟等待图片渲染完成后再均分行高
-      const t = setTimeout(() => {
-        clearTimeout(t)
-        this.$nextTick(() => {
-          this.equalizeGroupRowHeights(this.$refs.pdfContent)
-          this.equalizeGroupRowHeights(this.$refs.pdfContentHwc)
-          this.equalizeGroupRowHeights(this.$refs.pdfContentDH)
-        })
-      }, 2000)
+      // rawTableData watcher 会自动触发 waitImagesAndEqualize，无需重复调用
     },
 
     // 获取默认时间范围（当前日期到往前一周）
@@ -2834,6 +2834,50 @@ export default {
 
       // 调试：检查图片合并结果
       // this.debugImageMerging(dataRows)
+    },
+
+    // 等容器内所有图片加载完成后再均分行高
+    // 比固定延迟更可靠：图片加载快时立即执行，慢时耐心等待，超时兜底
+    // 期间通过 isEqualizing 锁定 PDF/HTML 按钮，均分结束后解锁
+    waitImagesAndEqualize(containerEl) {
+      if (!containerEl) return
+
+      // 开始计数，标记进入均分状态
+      this._equalizingCount++
+      this.isEqualizing = true
+
+      const finish = () => {
+        this.equalizeGroupRowHeights(containerEl)
+        this._equalizingCount--
+        if (this._equalizingCount <= 0) {
+          this._equalizingCount = 0
+          this.isEqualizing = false
+        }
+      }
+
+      const imgs = Array.from(containerEl.querySelectorAll('img'))
+      const unloaded = imgs.filter(img => !img.complete)
+
+      if (unloaded.length === 0) {
+        finish()
+        return
+      }
+
+      let resolved = false
+      const run = () => {
+        if (resolved) return
+        resolved = true
+        finish()
+      }
+      // 每张图片 load/error 后检查是否全部完成
+      let done = 0
+      const check = () => { if (++done >= unloaded.length) run() }
+      unloaded.forEach(img => {
+        img.addEventListener('load', check, { once: true })
+        img.addEventListener('error', check, { once: true })
+      })
+      // 3 秒兜底，防止个别图片永远不触发事件
+      setTimeout(run, 3000)
     },
 
     // 均分 More Details 合并单元格所在分组的各行高度
@@ -5180,7 +5224,87 @@ export default {
       })
       return str;
     },
+    /** 生成HTML - 将当前表格数据导出为独立 HTML 文件 **/
+    async handleGenerateHtml() {
+      if (this.rawTableData.length === 0) {
+        this.$message.error('请先上传Excel文件或导入数据！')
+        return
+      }
+      if (this.loading) {
+        this.$message.warning('正在处理中，请稍候...')
+        return
+      }
 
+      this.loading = true
+      try {
+        const hostUrl = window.location.origin
+
+        // 根据 location 选择对应容器和样式
+        let container, styles
+        if (this.formData.location === 'CN') {
+          container = this.$refs.pdfContent
+          styles = this.getPrintStyles(210, 800, hostUrl)
+        } else if (this.formData.location === 'US') {
+          container = this.$refs.pdfContentHwc
+          styles = this.getHwcPrintStyles(210, 800, hostUrl)
+        } else {
+          container = this.$refs.pdfContentDH
+          styles = this.getHwcPrintStyles(210, 800, hostUrl)
+        }
+
+        if (!container) {
+          this.$message.error('无法获取内容容器')
+          return
+        }
+
+        // 行高均分（与 PDF 生成保持一致）
+        await this.$nextTick()
+        this.equalizeGroupRowHeights(container)
+
+        // 克隆节点，避免直接操作 DOM
+        const cloned = container.cloneNode(true)
+        // 确保克隆节点可见（去掉 v-show 添加的 display:none）
+        cloned.style.display = 'block'
+
+        const contentHtml = cloned.outerHTML
+        const fileName = this.generateFileName()
+
+        const fullHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${fileName}</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; padding: 16px; background: #f5f5f5; }
+    ${styles}
+  </style>
+</head>
+<body>
+${contentHtml}
+</body>
+</html>`
+
+        // 触发文件下载
+        const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' })
+        const url = URL.createObjectURL(blob)
+        const anchor = document.createElement('a')
+        anchor.href = url
+        anchor.download = `${fileName}.html`
+        document.body.appendChild(anchor)
+        anchor.click()
+        document.body.removeChild(anchor)
+        URL.revokeObjectURL(url)
+
+        this.$message.success('HTML 文件生成成功！')
+      } catch (error) {
+        console.error('HTML 生成失败:', error)
+        this.$message.error('HTML 生成失败: ' + (error.message || '未知错误'))
+      } finally {
+        this.loading = false
+      }
+    },
 
   }
 }
