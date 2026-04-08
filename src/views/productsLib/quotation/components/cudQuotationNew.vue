@@ -1415,7 +1415,7 @@ export default {
         plateSku: "",
         targetPrice: "",
         dailyAverageOrders: "",
-        taxesRequired: true,
+        taxesRequired: false,
         cooperationType: "",
         otherDes: "", // 其他描述
 
@@ -1472,7 +1472,7 @@ export default {
         plateSku: "",
         targetPrice: "",
         dailyAverageOrders: "",
-        taxesRequired: true,
+        taxesRequired: false,
         cooperationType: "",
         otherDes: "", // 其他描述
 
