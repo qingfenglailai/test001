@@ -642,26 +642,27 @@
             label="产品费"
             align="center"
             prop="productFee"
-            width="110"
+            width="220"
             :key="columns[14].key" v-if="columns[14].visible"
           >
             <template slot-scope="scope">
               <editableCell
+                :size="'mini'"
                 :inputValue="scope.row.productFee"
                 :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'productFee')"
               ></editableCell>
-              <!-- <p>
-                {{ scope.row.productPrice }} * (1 +
-                {{ scope.row.productFeeProfitRate }} % ) /
-                {{ scope.row.shippingFeeExchangeRate }}
+              <p style="line-height: 0.9;font-size: 12px;color: #999;">
+                ({{ scope.row.productPrice || 0 }}+{{ scope.row.domesticShippingCosts || 0 }})
+                * (1 + {{ scope.row.productFeeProfitRate || 0 }} %) /
+                {{ scope.row.shippingFeeExchangeRate || 0 }}
               </p>
               <editableCell
+                :size="'mini'"
                 :inputValue="scope.row.productFeeProfitRate"
-                @hdBlur="
-                  handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')
-                "
-              ></editableCell> -->
+                :readonly="scope.row.status == 9"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')"
+              ></editableCell>
             </template>
           </el-table-column>
           <el-table-column
@@ -1210,26 +1211,27 @@
             label="产品费"
             align="center"
             prop="productFee"
-            width="110"
+            width="220"
             :key="columns[14].key" v-if="columns[14].visible"
           >
             <template slot-scope="scope">
               <editableCell
+                :size="'mini'"
                 :inputValue="scope.row.productFee"
                 :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'productFee')"
               ></editableCell>
-              <!-- <p>
-                {{ scope.row.productPrice }} * (1 +
-                {{ scope.row.productFeeProfitRate }} % ) /
-                {{ scope.row.shippingFeeExchangeRate }}
+              <p style="line-height: 0.9;font-size: 12px;color: #999;">
+                ({{ scope.row.productPrice || 0 }}+{{ scope.row.domesticShippingCosts || 0 }})
+                * (1 + {{ scope.row.productFeeProfitRate || 0 }} %) /
+                {{ scope.row.shippingFeeExchangeRate || 0 }}
               </p>
               <editableCell
+                :size="'mini'"
                 :inputValue="scope.row.productFeeProfitRate"
-                @hdBlur="
-                  handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')
-                "
-              ></editableCell> -->
+                :readonly="scope.row.status == 9"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')"
+              ></editableCell>
             </template>
           </el-table-column>
           <el-table-column
@@ -3427,6 +3429,28 @@ export default {
     // 单元格编辑失焦事件
     handleTbRowsBlur(info, row, key) {
       row[key] = info;
+
+      // 修改产品利润率 → 重新计算产品费(hhh,等接口字段采购，国内运费，产品利润率，产品汇率)
+      if (key === 'productFeeProfitRate') {
+        const productPrice = parseFloat(row.productPrice) || 0;
+        const domesticShippingCosts = parseFloat(row.domesticShippingCosts) || 0;
+        const exchangeRate = parseFloat(row.shippingFeeExchangeRate) || 1;
+        const profitRate = parseFloat(info) || 0;
+        row.productFee = ((productPrice + domesticShippingCosts) / exchangeRate * (1 + profitRate / 100)).toFixed(2);
+      }
+
+      // 修改产品费 → 反算产品利润率
+      if (key === 'productFee') {
+        const productPrice = parseFloat(row.productPrice) || 0;
+        const domesticShippingCosts = parseFloat(row.domesticShippingCosts) || 0;
+        const exchangeRate = parseFloat(row.shippingFeeExchangeRate) || 1;
+        const productFee = parseFloat(info) || 0;
+        const costSum = productPrice + domesticShippingCosts;
+        if (costSum > 0 && exchangeRate > 0) {
+          row.productFeeProfitRate = ((productFee * exchangeRate / costSum - 1) * 100).toFixed(2);
+        }
+      }
+
       const containkey = [
         "styleCode",
         "productNameCn",
