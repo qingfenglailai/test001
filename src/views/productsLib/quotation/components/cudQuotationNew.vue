@@ -2259,17 +2259,48 @@ export default {
           if(res.data.busUserId){
             this.formData.busUserId =  res.data.busUserId;
           }else {
-             // 根据cusCode 的 字符串正则匹配的第一组字母, 去业务开发人员中进行对应
-            let mathArr = cusCodes.match(/[a-zA-Z]+/g);
-            if(mathArr.length === 0){
-              this.formData.busUserId = this.businessOptions[0].userId;
-            }
-            let  strs = mathArr[0].toLowerCase();
-            let  arr = this.businessOptions.filter(item=>item.nickName.toLowerCase().startsWith(strs));
-            if(arr.length > 0){
-              this.formData.busUserId = arr[0].userId;
-            }else {
-              this.formData.busUserId = this.businessOptions[0].userId;
+             // 从cusCode开头提取连续字母，按优先级映射表进行最长前缀路由匹配
+            let prefixMatch = cusCodes.match(/^[a-zA-Z]+/);
+            if (!prefixMatch) {
+              this.formData.busUserId = '';
+            } else {
+              let prefix = prefixMatch[0].toLowerCase();
+              // 前缀→人员映射表，按前缀长度降序排列（最长匹配优先）
+              const prefixPriorityMap = [
+                { prefix: 'je', nickName: 'jessa' },
+                { prefix: 'lm', nickName: 'luca' },
+                { prefix: 'd', nickName: 'dalal' },
+                { prefix: 's', nickName: 'sackod' },
+                { prefix: 'l', nickName: 'luca' },
+                { prefix: 'j', nickName: 'jovana' },
+                { prefix: 'm', nickName: 'mohamed' },
+              ];
+              let matched = null;
+              for (let entry of prefixPriorityMap) {
+                if (prefix.startsWith(entry.prefix)) {
+                  matched = this.businessOptions.find(
+                    item => item.nickName.toLowerCase().startsWith(entry.nickName)
+                  );
+                  if (matched) break;
+                }
+              }
+              // 映射表未匹配时，回退到nickName最长公共前缀匹配
+              if (!matched) {
+                let bestMatchLen = 0;
+                for (let item of this.businessOptions) {
+                  let name = item.nickName.toLowerCase();
+                  let matchLen = 0;
+                  for (let i = 0; i < Math.min(prefix.length, name.length); i++) {
+                    if (prefix[i] === name[i]) matchLen++;
+                    else break;
+                  }
+                  if (matchLen > bestMatchLen) {
+                    bestMatchLen = matchLen;
+                    matched = item;
+                  }
+                }
+              }
+              this.formData.busUserId = matched ? matched.userId : '';
             }
           }
 
