@@ -942,7 +942,7 @@
                             </span>
                             <!--- 支持分区 -->
                             <span
-                              v-if="['AU', 'CA', 'US', 'AR', 'NZ'].includes(scope.row.countryCode)"
+                              v-if="nationalZoning.includes(scope.row.countryCode)"
                               title="国家分区"
                             >
                               <i
@@ -1393,7 +1393,7 @@ export default {
         { key: 'shipping', title: '运费', icon: 'el-icon-truck' },
         { key: 'other', title: '其他信息', icon: 'el-icon-more' }
       ],
-
+      nationalZoning: [], // 国家分区
       cusOptions: [], // 客户列表Option
       modelImgInfo: {
         show: false,
@@ -1577,6 +1577,12 @@ export default {
     visibleShow: {
       handler(newInfo) {
         if (newInfo) {
+          // 可分区国家获取
+          this.nationalZoning = [];
+          const countryLc = getCountryPartition();
+          Object.keys(countryLc).forEach(key => {
+            this.nationalZoning.push(key);
+          });
           this.getBusinesOptions();
           this.getMerchantOptions();
           this.getDictData();
