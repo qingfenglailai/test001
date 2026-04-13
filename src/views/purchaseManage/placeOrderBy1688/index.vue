@@ -131,7 +131,7 @@
           <el-col :span="4">
             <el-form-item label="城镇：" label-width="60px">
               <el-input
-                v-model="formData.addr.hhh"
+                v-model="formData.addr.townText"
                 placeholder="城镇"
                 size="mini"
               />
@@ -245,7 +245,7 @@
              </div>
               <i class="el-icon-location-information adrebox-icon"
                  v-if="['3','4'].includes(item.status)"
-                  :title="(item.addr.addressCodeText || '') + (item.addr.hhh ? ' ' + item.addr.hhh : '') + ' ' + (item.addr.address || '')"></i>
+                  :title="(item.addr.addressCodeText || '') + (item.addr.townText ? ' ' + item.addr.townText : '') + ' ' + (item.addr.address || '')"></i>
              </div>
              <div class="trapezoid suppliertext-overflow"
                   :title="item.errorMsg"
@@ -698,7 +698,7 @@ export default {
           fullName: '',
           mobilePhone: '',
           addressCodeText: '',
-          hhh: '', // 城镇
+          townText: '', // 城镇
           address: '',
         }, // 地址信息
         // 表单数据
@@ -1382,10 +1382,11 @@ export default {
     handleAddressConfirm(addressInfo) {
       this.modelInfoByAddSelc.addressId = addressInfo.addressId;
       this.formData.shippingAddressObj = addressInfo;
-      this.formData.addr = JSON.parse(JSON.stringify(addressInfo));
+      const addrCopy = JSON.parse(JSON.stringify(addressInfo));
+      addrCopy.townText = addrCopy.townName || '';
+      this.formData.addr = addrCopy;
       this.handleRetToItem(addressInfo, 'shippingAddressObj');
       this.$message.success('地址更新成功！');
-
     },
 
     /**
