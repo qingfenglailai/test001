@@ -292,8 +292,20 @@
           type="primary"
           plain
           size="mini"
+          :loading="completeLoading"
+          :disabled="completeLoading"
+          @click="handleButtonByType('15')"
+          v-show="queryParams.status === '0' && tableType === 'tableConsolidation'"
+          v-hasPermi="['quotation:manage:complete']"
+          >完成报价</el-button
+        >
+        <el-button
+          type="primary"
+          plain
+          size="mini"
           :loading="exLoading"
           :disabled="exLoading"
+          v-show="queryParams.status !== '0'"
           v-hasPermi="['quotation:manage:output']"
           @click="handleButtonByType('2')"
           >导出报价</el-button
@@ -314,7 +326,7 @@
             size="mini"
             :loading="exportJSTLoading"
             :disabled="exportJSTLoading"
-            v-show="queryParams.status!== '9'"
+            v-show="queryParams.status !== '9' && queryParams.status !== '0'"
             v-hasPermi="['quotation:manage:outJST']"
             @click="handleButtonByType('14')"
           >导出为聚水潭SKU</el-button
@@ -326,7 +338,7 @@
           plain
           size="mini"
           :loading="bgLoading2"
-          v-show="queryParams.status!== '9'"
+          v-show="queryParams.status !== '9' && queryParams.status !== '0'"
           v-hasPermi="['quotation:manage:outpeo']"
           @click="handleButtonByType('3')"
         >导出客户报价</el-button
@@ -344,7 +356,7 @@
           type="primary"
           plain
           size="mini"
-          v-show="queryParams.status!== '9'  && tableType === 'tableConsolidation'"
+          v-show="queryParams.status !== '9' && queryParams.status !== '0' && tableType === 'tableConsolidation'"
           v-hasPermi="['quotation:manage:invalid']"
           @click="handleButtonByType('13')"
           >失效报价</el-button
@@ -353,7 +365,7 @@
           type="primary"
           plain
           size="mini"
-          v-show="queryParams.status!== '9' && tableType === 'tableConsolidation'"
+          v-show="queryParams.status !== '9' && queryParams.status !== '0' && tableType === 'tableConsolidation'"
           v-hasPermi="['quotation:manage:tobs']"
           @click="handleButtonByType('5')"
           >提交BS确认</el-button
@@ -362,7 +374,7 @@
           type="primary"
           plain
           size="mini"
-          v-show="queryParams.status!== '9'"
+          v-show="queryParams.status !== '9' && queryParams.status !== '0'"
           v-hasPermi="['quotation:manage:batmod']"
           @click="handleButtonByType('6')"
           >批量修改</el-button
@@ -380,7 +392,7 @@
           type="primary"
           plain
           size="mini"
-          v-if="queryParams.status === '1' || queryParams.status === '2'"
+          v-if="queryParams.status === '0' || queryParams.status === '1' || queryParams.status === '2' || queryParams.status === '3' || queryParams.status === '10'"
           v-hasPermi="['quotation:manage:backPrice']"
           @click="handleButtonByType('11')"
           >一键取消改价</el-button
@@ -391,7 +403,7 @@
           size="mini"
           :loading="noticeBillLoading"
           :disabled="noticeBillLoading"
-          v-show="queryParams.status!== '9'"
+          v-show="queryParams.status !== '9' && queryParams.status !== '0'"
           v-hasPermi="['quotation:manage:noticeBill']"
           @click="handleButtonByType('10')"
           >通知财务出账</el-button
@@ -402,7 +414,7 @@
           size="mini"
           :loading="noticeBillLoading"
           :disabled="noticeBillLoading"
-          v-show="queryParams.status!== '9'"
+          v-show="queryParams.status !== '9' && queryParams.status !== '0'"
           v-hasPermi="['quotation:manage:addAQuote']"
           @click="handleButtonByType('12')"
         >添加多国家报价</el-button
@@ -453,9 +465,19 @@
           <el-tab-pane
             v-for="(item, index) in tabsMenus"
             :key="index"
-            :label="item.label"
             :name="item.name"
-          ></el-tab-pane>
+          >
+            <template #label>
+              <span>{{ item.label }}</span>
+              <el-tooltip
+                v-if="item.name === '0'"
+                content="请完成点击完成报价后解锁报价单更多操作"
+                placement="top"
+              >
+                <i class="el-icon-lock" style="cursor: pointer; color: #409EFF; margin-left: 4px; font-size: 14px;"></i>
+              </el-tooltip>
+            </template>
+          </el-tab-pane>
         </el-tabs>
         <el-popover
           v-if="isShowCgbz"
@@ -1766,6 +1788,7 @@ import {
   batchExpired,
   cancalChangeApi,
   exportJstSkuAPi,
+  completeQuotationApi,
 } from "@/api/productLib/quotation"; // 报价接口
 import { notcieOutBillApi } from "@/api/billManage/fixedPrice";
 
@@ -2020,6 +2043,7 @@ export default {
       exLoading: false, // 导出按钮状态
       mulType:"", // 批量查询字段
       noticeBillLoading: false,
+      completeLoading: false, // 完成报价按钮状态
       shippingChangeOptions: [], // 运费变化选项
       addAQuoteModal:{
         show: false
@@ -3251,6 +3275,45 @@ export default {
               });
             });
           break;
+        case '15': // 完成报价
+          const completeParamsObj = { ...this.queryParams };
+          for (const key in completeParamsObj) {
+            if (completeParamsObj[key] == "" || (Array.isArray(completeParamsObj[key]) && completeParamsObj[key].length === 0)) {
+              delete completeParamsObj[key];
+            }
+          }
+          const completeExcludeFields = ["current", "size", "queryType", "status", "noteType", "flatQuery"];
+          const completeHasSearch = this.checkRequiredFields(completeParamsObj, completeExcludeFields);
+          const completeHasSelected = this.multipleSelection.length > 0;
+
+          if (!completeHasSelected && !completeHasSearch) {
+            this.$message.warning("请选择条件或者勾选数据后再操作");
+            return;
+          }
+          this.$confirm("请确定是否完成报价？完成报价后系统将自动将您的报价发给采购经理审核。", "提示", {
+            confirmButtonText: "确定",
+            cancelButtonText: "取消",
+            type: "warning"
+          }).then(() => {
+            const completeIds = [...new Set(this.multipleSelection.map(e => e.id))];
+            const completeRequestParams = completeHasSelected
+              ? { ids: completeIds }
+              : completeParamsObj;
+            // if (this.tableType === 'table' && this.multipleSelection.length > 0) {
+            //   completeRequestParams.countryCodes = this.multipleSelection.map(e => e.countryCode);
+            //   completeRequestParams.flatQuery = true;
+            //   completeRequestParams.shippingChannel = this.multipleSelection.map(e => e.shippingChannel);
+            // }
+            this.completeLoading = true;
+            completeQuotationApi(completeRequestParams).then(() => {
+              this.$message.success("完成报价成功");
+              this.handleQuery();
+            }).finally(() => {
+              this.completeLoading = false;
+            });
+          }).catch(() => {});
+          break;
+
         case '14':// 导出为聚水潭SKU
           const jstExportParamsObj = { ...this.queryParams };
           for (const key in jstExportParamsObj) {

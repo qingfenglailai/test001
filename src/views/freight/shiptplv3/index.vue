@@ -441,7 +441,7 @@
                     clearable
                   >
                     <el-option
-                      v-for="item in currencyList"
+                      v-for="item in importCurrencyList"
                       :key="item"
                       :label="item"
                       :value="item"
@@ -492,7 +492,7 @@
                     clearable
                   >
                     <el-option
-                      v-for="item in currencyList"
+                      v-for="item in importCurrencyList"
                       :key="item"
                       :label="item"
                       :value="item"
@@ -591,7 +591,7 @@
               clearable
             >
               <el-option
-                v-for="item in currencyList"
+                v-for="item in importCurrencyList"
                 :key="item"
                 :label="item"
                 :value="item"
@@ -643,7 +643,7 @@ import {
   batchSubDelete,exportTpl, exportTemplateTpl, shipTplV3GetWorkCalcId, importUpdate
 } from "@/api/freight/shippingv3.js";
 import { pageShippingMethod } from "@/api/business/shippingMethod";
-import { listDistinctCode } from "@/api/freight/exchangeRate.js";
+import { listDistinctCodeByOrder } from "@/api/freight/exchangeRate.js";
 
 import SelCountry from "@/views/freight/shiptplv3/SelCountry.vue";
 import SubEditDialog from "@/views/freight/shiptplv3/SubEditDialog.vue";
@@ -718,6 +718,7 @@ export default {
       open: false,
       openStoreDialog: false,
       currencyList: [],
+      importCurrencyList: [],
       sel: {
         id: '',
         mId: ''
@@ -789,7 +790,7 @@ export default {
   },
   methods: {
     async getCurrencyList() {
-      const { data } = await listDistinctCode();
+      const { data } = await listDistinctCodeByOrder();
       this.currencyList = data.map(item => {
         // item.edit = false;
         return item;
@@ -1400,6 +1401,12 @@ export default {
       shipTplV3GetAll().then(response => {
         this.importTplList = response.data;
       });
+      listDistinctCodeByOrder().then(res => {
+        const { data } = res;
+        this.importCurrencyList = (data || []).map(item => item);
+      }).catch(() => {
+        this.importCurrencyList = [];
+      });
       this.isShowImport = true;
     },
     importTplZip(){
@@ -1615,6 +1622,12 @@ export default {
      * 更新导入 弹框打开
      * **/
     ImpUpdates(row){
+      listDistinctCodeByOrder().then(res => {
+        const { data } = res;
+        this.importCurrencyList = (data || []).map(item => item);
+      }).catch(() => {
+        this.importCurrencyList = [];
+      });
       this.tempImpUpTheFutureModal.show = true;
       this.tempImpUpTheFutureModal.formData = {};
       this.tempImpUpTheFutureModal.formData.subTplId = row.id;
