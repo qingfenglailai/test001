@@ -19,6 +19,42 @@
     </div>
     <!-- 主内容区域 -->
     <div class="main-content">
+      <!-- 汇率与价卡更新提醒 -->
+      <transition name="update-reminder-fade">
+        <div v-if="updateReminderVisible" class="update-reminder-card">
+          <div class="update-reminder-header">
+            <i class="el-icon-warning-outline update-reminder-icon"></i>
+            <span class="update-reminder-title">温馨提示</span>
+            <i class="el-icon-close update-reminder-close" @click="updateReminderVisible = false"></i>
+          </div>
+          <div class="update-reminder-body">
+            <div class="update-reminder-label">检测到以下变更：</div>
+            <ul class="update-reminder-list">
+              <template v-if="updateReminderInfo.exchangeRateChanged || updateReminderInfo.exchangeRMBRateChanged">
+                <li v-if="updateReminderInfo.exchangeRateChanged">
+                  汇率：美元→{{ formData.currency }}，从 {{ updateReminderInfo.oldExchangeRate }} 调整为 {{ updateReminderInfo.newExchangeRate }}
+                </li>
+                <li v-if="updateReminderInfo.exchangeRMBRateChanged">
+                  汇率：人民币→{{ formData.currency }}，从 {{ updateReminderInfo.oldExchangeRMBRate }} 调整为 {{ updateReminderInfo.newExchangeRMBRate }}
+                </li>
+              </template>
+              <li v-for="card in updateReminderInfo.priceCardChanges" :key="card.smCode">
+                价卡 {{ card.smCode }} 更新为：{{ card.newDisplayName }}
+              </li>
+            </ul>
+            <div class="update-reminder-confirm-text">确认一键更新为最新信息</div>
+          </div>
+          <div class="update-reminder-footer">
+            <el-button
+              type="primary"
+              size="mini"
+              :loading="updateConfirmLoading"
+              @click="handleConfirmUpdate"
+            >确定更新</el-button>
+          </div>
+        </div>
+      </transition>
+
       <el-form
         :model="formData"
         :rules="rules"
@@ -1352,7 +1388,8 @@ import {
   getCalcAllByShipMethods,
   getCalcWithCountryQty,
   shipFeeCheckApi,
-  calcBestByAttr
+  calcBestByAttr,
+  getLatestPriceCardAndExchangeRateApi
 } from "@/api/productLib/quotation.js";
 import { listDistinctCode } from "@/api/system/customer";
 import channelSelector from "@/views/productsLib/quotation/components/ChannelSelector.vue";
@@ -1568,6 +1605,20 @@ export default {
       stickyHeaderTop: 0,
       stickyHeaderWidth: 0,
 
+      // 汇率与价卡更新提醒
+      updateReminderVisible: false,
+      updateConfirmLoading: false,
+      updateReminderInfo: {
+        exchangeRateChanged: false,
+        exchangeRMBRateChanged: false,
+        oldExchangeRate: '',
+        newExchangeRate: '',
+        oldExchangeRMBRate: '',
+        newExchangeRMBRate: '',
+        priceCardChanges: [],
+      },
+      latestPriceCardData: null,
+
     };
   },
 
@@ -1673,6 +1724,10 @@ export default {
             _this.oldCountryCode = res.data.countryCode;
 
           },1000)
+          // 检测汇率和价卡是否有更新
+          this.$nextTick(() => {
+            this.checkUpdateReminder();
+          });
         }
       }).catch(err=>{
         this.loadings = false;
@@ -2067,6 +2122,7 @@ export default {
       this.$refs['ruleForm'].validate((valid) => {
         if (valid) {
           const params = {...this.formData};
+          params.exchangeRMBRate = this.formData.exchangeRMBRate;
           params.bjyf.forEach(ite=>{
             ite.quotationShippingFeeDTOList = ite.batches;
           })
@@ -3835,6 +3891,151 @@ export default {
      费用联动计算 和 运费表格生成 end
      *************************/
 
+    /*********************
+     汇率与价卡更新检测 start
+     *************************/
+
+    // 格式化价卡显示名称：smCode + dtBegin日期
+    formatPriceCardDisplayName(smCode, dtBegin) {
+      if (!dtBegin) return smCode;
+      const date = dtBegin.substring(0, 10).replace(/-/g, '.');
+      return `${smCode}-${date}`;
+    },
+
+    // 检测汇率和价卡是否有更新
+    async checkUpdateReminder() {
+      if (!this.isEdit) return;
+      const smCodes = [...new Set(
+        this.formData.bjyf
+          .map(row => row.shippingChannel)
+          .filter(Boolean)
+      )];
+      if (!this.formData.currency) return;
+
+      try {
+        const res = await getLatestPriceCardAndExchangeRateApi({
+          cusCurrency: this.formData.currency,
+          smCodes: smCodes
+        });
+        if (!res || !res.data) return;
+        const data = res.data;
+
+        // 校验汇率变化
+        const oldExchangeRate = String(parseFloat(this.formData.exchangeRate) || '');
+        const newExchangeRate = String(parseFloat(data.exchangeRate) || '');
+        const oldExchangeRMBRate = String(parseFloat(this.formData.exchangeRMBRate) || '');
+        const newExchangeRMBRate = String(parseFloat(data.exchangeRMBRate) || '');
+
+        const exchangeRateChanged = this.formData.exchangeRate &&
+          data.exchangeRate &&
+          parseFloat(this.formData.exchangeRate) !== parseFloat(data.exchangeRate);
+        const exchangeRMBRateChanged = this.formData.exchangeRMBRate &&
+          data.exchangeRMBRate &&
+          parseFloat(this.formData.exchangeRMBRate) !== parseFloat(data.exchangeRMBRate);
+
+        // 校验价卡变化
+        const priceCardChanges = [];
+        smCodes.forEach(smCode => {
+          const latestCard = data.latestPriceCard && data.latestPriceCard[smCode];
+          if (!latestCard) return;
+          const row = this.formData.bjyf.find(r => r.shippingChannel === smCode);
+          if (!row) return;
+          const currentTplId = row.batches && row.batches[0] && row.batches[0].shipTplId;
+          if (currentTplId && String(currentTplId) !== String(latestCard.id)) {
+            priceCardChanges.push({
+              smCode,
+              oldTplId: currentTplId,
+              newTplId: latestCard.id,
+              newName: latestCard.name,
+              dtBegin: latestCard.dtBegin,
+              newDisplayName: this.formatPriceCardDisplayName(smCode, latestCard.dtBegin),
+            });
+          }
+        });
+
+        if (!exchangeRateChanged && !exchangeRMBRateChanged && priceCardChanges.length === 0) return;
+
+        this.updateReminderInfo = {
+          exchangeRateChanged: !!exchangeRateChanged,
+          exchangeRMBRateChanged: !!exchangeRMBRateChanged,
+          oldExchangeRate,
+          newExchangeRate,
+          oldExchangeRMBRate,
+          newExchangeRMBRate,
+          priceCardChanges,
+        };
+        this.latestPriceCardData = data;
+        this.updateReminderVisible = true;
+      } catch (e) {
+        console.error('检测汇率/价卡更新失败:', e);
+      }
+    },
+
+    // 确定更新：同步最新汇率、价卡，并保持运费不变重算利润率
+    async handleConfirmUpdate() {
+      this.updateConfirmLoading = true;
+      try {
+        const data = this.latestPriceCardData;
+
+        // 更新汇率
+        if (this.updateReminderInfo.exchangeRateChanged) {
+          this.formData.exchangeRate = data.exchangeRate;
+        }
+        if (this.updateReminderInfo.exchangeRMBRateChanged) {
+          this.formData.exchangeRMBRate = data.exchangeRMBRate;
+        }
+
+        // 逐个更新价卡并保持运费不变，重算运费利润率
+        for (const change of this.updateReminderInfo.priceCardChanges) {
+          const matchedRows = this.formData.bjyf.filter(r => r.shippingChannel === change.smCode);
+          for (const row of matchedRows) {
+            if (!row.batches || row.batches.length === 0) continue;
+            try {
+              const params = {
+                countryCode: row.countryCode,
+                currency: this.formData.currency,
+                weight: this.formData.packageWeight,
+                volume: this.formData.volumeWeight,
+                qtys: this.formData.quantitys,
+                shipTplId: change.newTplId,
+                location: this.formData.location,
+              };
+              const feeRes = await getCalcAllByShipMethods(params);
+              const result = feeRes.data;
+              row.batches.forEach(batch => {
+                const qtyResult = result[batch.quantity];
+                if (!qtyResult) return;
+                const newFee = Number(qtyResult.fee);
+                const newExRate = Number(qtyResult.exchangeRate);
+                if (newFee > 0 && newExRate > 0 && Number(batch.shippingFee) > 0) {
+                  // 保持运费不变，重算利润率
+                  const newProfitRate = (Number(batch.shippingFee) * newExRate / newFee - 1) * 100;
+                  batch.shippingFeeProfitRate = newProfitRate.toFixed(2);
+                }
+                batch.shipTplId = change.newTplId;
+                batch.shippingFeeOriginal = qtyResult.fee;
+                batch.shippingFeeExchangeRate = qtyResult.exchangeRate;
+              });
+            } catch (err) {
+              console.error(`更新价卡 ${change.smCode} 运费失败:`, err);
+            }
+          }
+        }
+
+        this.updateReminderVisible = false;
+        this.$message.success('汇率与价卡已更新');
+      } catch (e) {
+        console.error('确定更新失败:', e);
+        this.$message.error('更新失败，请重试');
+      } finally {
+        this.updateConfirmLoading = false;
+      }
+    },
+
+    /*********************
+     汇率与价卡更新检测 end
+     *************************/
+
     // 款式代号失焦 查询组合品内容
      handleBlurZhp(info){
       if(info.indexOf('+') === -1){
@@ -4921,5 +5122,77 @@ position: relative;
   margin-left: 3px;
   font-size: 16px;
   cursor: pointer;
+}
+
+/* 汇率与价卡更新提醒卡片 */
+.update-reminder-card {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #ecf5ff;
+  border: 1px solid #b3d8ff;
+  border-radius: 6px;
+  padding: 12px 16px 10px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(64,158,255,0.08);
+}
+.update-reminder-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.update-reminder-icon {
+  font-size: 16px;
+  color: #409EFF;
+  margin-right: 6px;
+}
+.update-reminder-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+  flex: 1;
+}
+.update-reminder-close {
+  cursor: pointer;
+  color: #909399;
+  font-size: 14px;
+  &:hover { color: #303133; }
+}
+.update-reminder-body {
+  font-size: 13px;
+  color: #606266;
+  margin-bottom: 10px;
+}
+.update-reminder-label {
+  font-weight: 500;
+  margin-bottom: 4px;
+  color: #303133;
+}
+.update-reminder-list {
+  margin: 0 0 6px 0;
+  padding-left: 18px;
+  li {
+    margin-bottom: 2px;
+    line-height: 1.6;
+  }
+}
+.update-reminder-confirm-text {
+  color: #909399;
+  font-size: 12px;
+  margin-top: 4px;
+}
+.update-reminder-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+/* 过渡动画 */
+.update-reminder-fade-enter-active,
+.update-reminder-fade-leave-active {
+  transition: all 0.3s ease;
+}
+.update-reminder-fade-enter,
+.update-reminder-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
 }
 </style>
