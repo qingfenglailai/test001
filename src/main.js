@@ -34,6 +34,8 @@ import { getDicts } from "@/api/system/dict/data";
 import { getConfigKey } from "@/api/system/config";
 import { parseTime, resetForm, addDateRange, selectDictLabel, selectDictLabels, download,downloadNew,
   exportFile,checkRequiredFields,convertArraysToStrings,updateDateRange, handleTree, getDictLabel, isQueryParamEmpty } from "@/utils/rice";
+import {initDict} from '@/api/product/country.js'
+initDict();
 import Pagination from "@/components/Pagination";
 // 自定义表格工具扩展
 import RightToolbar from "@/components/RightToolbar"
