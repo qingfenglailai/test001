@@ -1712,7 +1712,7 @@ export default {
           // res.data.cusCurrency && (this.formData.currency = res.data.cusCurrency); // 客户默认币种
           res.data.cusExchangeRate && (this.formData.exchangeRate = res.data.cusExchangeRate); // 客户初始汇率
           res.data.cusLatsStyleCode && (this.formData.latsStyleCode = res.data.cusLatsStyleCode)
-          // this.formData.exchangeRMBRate = res.data.exchangeRMBRate; // RMB 对其他币种汇率
+          this.formData.exchangeRMBRate = res.data.exchangeRMBRate; // RMB 对其他币种汇率
           if(res.data.businessMans && res.data.businessMans.length > 0 && res.data.filled && !res.data.busUserId){
             this.formData.busUserId = res.data.businessMans[0].userId;
           }
@@ -2122,7 +2122,7 @@ export default {
       this.$refs['ruleForm'].validate((valid) => {
         if (valid) {
           const params = {...this.formData};
-          params.exchangeRMBRate = this.formData.exchangeRMBRate;
+          // params.exchangeRMBRate = this.formData.exchangeRMBRate;
           params.bjyf.forEach(ite=>{
             ite.quotationShippingFeeDTOList = ite.batches;
           })
@@ -5129,12 +5129,12 @@ position: relative;
   position: sticky;
   top: 0;
   z-index: 100;
-  background: #ecf5ff;
-  border: 1px solid #b3d8ff;
+  background: #fff8e6;
+  border: 1px solid #ffd666;
   border-radius: 6px;
   padding: 12px 16px 10px;
   margin-bottom: 12px;
-  box-shadow: 0 2px 8px rgba(64,158,255,0.08);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
 }
 .update-reminder-header {
   display: flex;
@@ -5143,30 +5143,30 @@ position: relative;
 }
 .update-reminder-icon {
   font-size: 16px;
-  color: #409EFF;
+  color: #faad14;
   margin-right: 6px;
 }
 .update-reminder-title {
   font-size: 14px;
   font-weight: 600;
-  color: #303133;
+  color: #333;
   flex: 1;
 }
 .update-reminder-close {
   cursor: pointer;
-  color: #909399;
+  color: #999;
   font-size: 14px;
-  &:hover { color: #303133; }
+  &:hover { color: #333; }
 }
 .update-reminder-body {
   font-size: 13px;
-  color: #606266;
+  color: #555;
   margin-bottom: 10px;
 }
 .update-reminder-label {
   font-weight: 500;
   margin-bottom: 4px;
-  color: #303133;
+  color: #333;
 }
 .update-reminder-list {
   margin: 0 0 6px 0;
@@ -5177,7 +5177,7 @@ position: relative;
   }
 }
 .update-reminder-confirm-text {
-  color: #909399;
+  color: #888;
   font-size: 12px;
   margin-top: 4px;
 }
