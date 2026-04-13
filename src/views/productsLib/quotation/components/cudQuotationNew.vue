@@ -2122,7 +2122,7 @@ export default {
       this.$refs['ruleForm'].validate((valid) => {
         if (valid) {
           const params = {...this.formData};
-          // params.exchangeRMBRate = this.formData.exchangeRMBRate;
+          params.exchangeRMBRate = this.formData.exchangeRMBRate;
           params.bjyf.forEach(ite=>{
             ite.quotationShippingFeeDTOList = ite.batches;
           })
@@ -5129,12 +5129,12 @@ position: relative;
   position: sticky;
   top: 0;
   z-index: 100;
-  background: #fff8e6;
-  border: 1px solid #ffd666;
+  background: #e8f4ff;
+  border: 1px solid #91caff;
   border-radius: 6px;
   padding: 12px 16px 10px;
   margin-bottom: 12px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
 }
 .update-reminder-header {
   display: flex;
@@ -5143,13 +5143,13 @@ position: relative;
 }
 .update-reminder-icon {
   font-size: 16px;
-  color: #faad14;
+  color: #1890ff;
   margin-right: 6px;
 }
 .update-reminder-title {
   font-size: 14px;
   font-weight: 600;
-  color: #333;
+  color: #1a1a1a;
   flex: 1;
 }
 .update-reminder-close {
@@ -5160,13 +5160,13 @@ position: relative;
 }
 .update-reminder-body {
   font-size: 13px;
-  color: #555;
+  color: #333;
   margin-bottom: 10px;
 }
 .update-reminder-label {
   font-weight: 500;
   margin-bottom: 4px;
-  color: #333;
+  color: #1a1a1a;
 }
 .update-reminder-list {
   margin: 0 0 6px 0;
@@ -5174,10 +5174,11 @@ position: relative;
   li {
     margin-bottom: 2px;
     line-height: 1.6;
+    color: #333;
   }
 }
 .update-reminder-confirm-text {
-  color: #888;
+  color: #555;
   font-size: 12px;
   margin-top: 4px;
 }
