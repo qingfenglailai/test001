@@ -2177,15 +2177,48 @@ export default {
           // console.log(params, '记得保存打开注释');
           // this.loadings = false;
           // return
-          addOrUpdate(params).then(res => {
-            this.loadings = false;
-            this.$message.success(
-              this.pageType === "add" ? "新增成功" : "修改成功"
-            );
-            this.back();
-          }).catch(err=>{
-            this.loadings = false;
+          const doSave = () => {
+            addOrUpdate(params).then(res => {
+              this.loadings = false;
+              this.$message.success(
+                this.pageType === "add" ? "新增成功" : "修改成功"
+              );
+              this.back();
+            }).catch(err=>{
+              this.loadings = false;
+            });
+          };
+
+          const warnings = [];
+          this.formData.bjyf.forEach(row => {
+            if (row.isNoCountry || !row.countryCode || !row.shippingChannel) return;
+            row.batches && row.batches.forEach((batch, batchIdx) => {
+              const zeroItems = [];
+              if (Number(batch.shippingFee) === 0) zeroItems.push('运费');
+              if (Number(batch.totalFee) === 0) zeroItems.push('总费');
+              if (zeroItems.length > 0) {
+                warnings.push(
+                  `国家 <b>${row.countryCode}</b>，渠道 <b>${row.shippingChannel}</b>，第${batchIdx + 1}批次的 ${zeroItems.join('和')} 为0`
+                );
+              }
+            });
           });
+
+          if (warnings.length > 0) {
+            const msg = `以下运费数据存在异常：<br><br>${warnings.join('<br>')}<br><br>是否继续保存？`;
+            this.$confirm(msg, '提示', {
+              confirmButtonText: '继续保存',
+              cancelButtonText: '取消',
+              type: 'warning',
+              dangerouslyUseHTMLString: true,
+            }).then(() => {
+              doSave();
+            }).catch(() => {
+              this.loadings = false;
+            });
+          } else {
+            doSave();
+          }
         } else {
           this.loadings = false;
           return false;
