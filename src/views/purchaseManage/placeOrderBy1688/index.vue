@@ -119,7 +119,7 @@
               />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="5">
             <el-form-item label="省市区：">
               <el-input
                 v-model="formData.addr.addressCodeText"
@@ -128,7 +128,16 @@
               />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="4">
+            <el-form-item label="城镇：" label-width="60px">
+              <el-input
+                v-model="formData.addr.townText"
+                placeholder="城镇"
+                size="mini"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="3">
             <el-form-item label="" class="formitem-content-ml0">
              <el-button
                type="primary"
@@ -234,9 +243,9 @@
                  <i :class="item.isToggleHeight?'el-icon-caret-top':'el-icon-caret-bottom'"></i>
                </div>
              </div>
-               <i class="el-icon-location-information adrebox-icon"
-                  v-if="['3','4'].includes(item.status)"
-                  :title="item.addr.address"></i>
+              <i class="el-icon-location-information adrebox-icon"
+                 v-if="['3','4'].includes(item.status)"
+                  :title="(item.addr.addressCodeText || '') + (item.addr.townText ? ' ' + item.addr.townText : '') + ' ' + (item.addr.address || '')"></i>
              </div>
              <div class="trapezoid suppliertext-overflow"
                   :title="item.errorMsg"
@@ -705,6 +714,7 @@ export default {
           fullName: '',
           mobilePhone: '',
           addressCodeText: '',
+          townText: '', // 城镇
           address: '',
         }, // 地址信息
         // 表单数据
@@ -1388,10 +1398,11 @@ export default {
     handleAddressConfirm(addressInfo) {
       this.modelInfoByAddSelc.addressId = addressInfo.addressId;
       this.formData.shippingAddressObj = addressInfo;
-      this.formData.addr = JSON.parse(JSON.stringify(addressInfo));
+      const addrCopy = JSON.parse(JSON.stringify(addressInfo));
+      addrCopy.townText = addrCopy.townName || '';
+      this.formData.addr = addrCopy;
       this.handleRetToItem(addressInfo, 'shippingAddressObj');
       this.$message.success('地址更新成功！');
-
     },
 
     /**
