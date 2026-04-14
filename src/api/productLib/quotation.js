@@ -357,6 +357,17 @@ export function exportJstSkuAPi(data) {
 }
 
 /**
+ * 更新汇率/价卡后重算运费及费用
+ **/
+export function recalculationApi(data) {
+  return request({
+    url: "/admin/quotation/recalculation",
+    method: 'post',
+    data
+  });
+}
+
+/**
  * 获取最新价卡和汇率
  * @cusCurrency: 报价币种
  * @smCodes: 运费渠道编码数组

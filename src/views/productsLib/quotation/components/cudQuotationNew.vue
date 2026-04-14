@@ -1271,6 +1271,13 @@
       <!-- 底部操作按钮 -->
       <div class="footer-actions">
         <el-button size="mini" @click="back">返回列表</el-button>
+        <el-button
+          v-if="isEdit && !isDisabled"
+          size="mini"
+          type="primary"
+          :loading="recalcLoading"
+          @click="handleOneKeyRecalc"
+        >一键重算</el-button>
         <el-button size="mini" type="primary" v-if="!isDisabled" @click="save">保存</el-button>
       </div>
     </div>
@@ -1389,11 +1396,13 @@ import {
   getCalcWithCountryQty,
   shipFeeCheckApi,
   calcBestByAttr,
-  getLatestPriceCardAndExchangeRateApi
+  getLatestPriceCardAndExchangeRateApi,
+  recalculationApi
 } from "@/api/productLib/quotation.js";
 import { listDistinctCode } from "@/api/system/customer";
 import channelSelector from "@/views/productsLib/quotation/components/ChannelSelector.vue";
 import {compareArrayChanges} from "@/utils/rice";
+import { log } from "mathjs";
 export default {
   name: "CudQuotationNew",
   props: {
@@ -1618,6 +1627,9 @@ export default {
         priceCardChanges: [],
       },
       latestPriceCardData: null,
+
+      // 一键重算
+      recalcLoading: false,
 
     };
   },
@@ -3212,6 +3224,7 @@ export default {
      *************************/
     // 运费表格总费用更新
     async handleTotalFeeUpdate(key, item) {
+      debugger;
       console.log('运费表格总费用更新');
       // 如果修改的是数量1起始数量, 要先修改后续的2/3/4数量产品费再调用下列总费修改
       // productFees:产品费 stepCosts:续件费
@@ -3225,7 +3238,7 @@ export default {
 
         }
       }
-
+      console.log(this.formData, 'ooo');
       if(this.formData.bjyf.length === 0)return
       this.formData.bjyf.forEach(item => {
         if(item.batches && item.batches.length > 0){
@@ -3649,6 +3662,7 @@ export default {
 
     // 计算产品费
     async calcProductFee() {
+      debugger;
       // 如果是组合品情况下不计算产品费
       if (this.formData.isCombos) {
         console.log('✌️组合品标注使用✌️');
@@ -3684,6 +3698,7 @@ export default {
           cost: !isNaN(baseFee)?((baseFee * q.qus).myToFixed(2)): q.cost
         };
       });
+      console.log(this.formData.productFees, 'formData.productFeesformData.productFees')
     },
     // 计算续件费
     calcStepCost(){
@@ -3917,7 +3932,10 @@ export default {
           cusCurrency: this.formData.currency,
           smCodes: smCodes
         });
-        if (!res || !res.data) return;
+        if (!res || !res.data) {
+          this.$message.error('价卡/汇率获取失败');
+          return;
+        }
         const data = res.data;
 
         // 校验汇率变化
@@ -3968,58 +3986,50 @@ export default {
         this.updateReminderVisible = true;
       } catch (e) {
         console.error('检测汇率/价卡更新失败:', e);
+        this.$message.error('价卡/汇率获取失败');
       }
     },
 
-    // 确定更新：同步最新汇率、价卡，并保持运费不变重算利润率
+    // 确定更新：仅同步最新汇率、价卡 ID 到 formData，不调重算接口
     async handleConfirmUpdate() {
       this.updateConfirmLoading = true;
       try {
-        const data = this.latestPriceCardData;
+        const latest = this.latestPriceCardData;
 
-        // 更新汇率
+        // 1. 更新 formData 汇率
         if (this.updateReminderInfo.exchangeRateChanged) {
-          this.formData.exchangeRate = data.exchangeRate;
+          this.formData.exchangeRate = latest.exchangeRate;
         }
         if (this.updateReminderInfo.exchangeRMBRateChanged) {
-          this.formData.exchangeRMBRate = data.exchangeRMBRate;
+          this.formData.exchangeRMBRate = latest.exchangeRMBRate;
         }
 
-        // 逐个更新价卡并保持运费不变，重算运费利润率
-        for (const change of this.updateReminderInfo.priceCardChanges) {
-          const matchedRows = this.formData.bjyf.filter(r => r.shippingChannel === change.smCode);
-          for (const row of matchedRows) {
-            if (!row.batches || row.batches.length === 0) continue;
-            try {
-              const params = {
-                countryCode: row.countryCode,
-                currency: this.formData.currency,
-                weight: this.formData.packageWeight,
-                volume: this.formData.volumeWeight,
-                qtys: this.formData.quantitys,
-                shipTplId: change.newTplId,
-                location: this.formData.location,
-              };
-              const feeRes = await getCalcAllByShipMethods(params);
-              const result = feeRes.data;
+        // 2. 更新 bjyf 中对应价卡的模板 ID
+        this.updateReminderInfo.priceCardChanges.forEach(change => {
+          this.formData.bjyf.forEach(row => {
+            if (row.shippingChannel !== change.smCode) return;
+            if (row.batches) {
               row.batches.forEach(batch => {
-                const qtyResult = result[batch.quantity];
-                if (!qtyResult) return;
-                const newFee = Number(qtyResult.fee);
-                const newExRate = Number(qtyResult.exchangeRate);
-                if (newFee > 0 && newExRate > 0 && Number(batch.shippingFee) > 0) {
-                  // 保持运费不变，重算利润率
-                  const newProfitRate = (Number(batch.shippingFee) * newExRate / newFee - 1) * 100;
-                  batch.shippingFeeProfitRate = newProfitRate.toFixed(2);
-                }
                 batch.shipTplId = change.newTplId;
-                batch.shippingFeeOriginal = qtyResult.fee;
-                batch.shippingFeeExchangeRate = qtyResult.exchangeRate;
               });
-            } catch (err) {
-              console.error(`更新价卡 ${change.smCode} 运费失败:`, err);
             }
-          }
+          });
+        });
+
+        // 2-b. 同步更新 costListByCountryWeight 中对应渠道的 tplId 和 name
+        if (this.costListByCountryWeight) {
+          this.updateReminderInfo.priceCardChanges.forEach(change => {
+            Object.keys(this.costListByCountryWeight).forEach(countryCode => {
+              const channelList = this.costListByCountryWeight[countryCode];
+              if (!Array.isArray(channelList)) return;
+              channelList.forEach(channel => {
+                if (channel.smCode === change.smCode) {
+                  channel.tplId = change.newTplId;
+                  if (change.newName) channel.name = change.newName;
+                }
+              });
+            });
+          });
         }
 
         this.updateReminderVisible = false;
@@ -4029,6 +4039,107 @@ export default {
         this.$message.error('更新失败，请重试');
       } finally {
         this.updateConfirmLoading = false;
+      }
+    },
+
+    // 一键重算：调重算接口 → 直接更新页面数据 → console 输出差异字段
+    async handleOneKeyRecalc() {
+      if (!this.formData.cusCode) {
+        this.$message.warning('请先选择客户代码');
+        return;
+      }
+      this.recalcLoading = true;
+      try {
+        const countryShippingFees = this.formData.bjyf
+          .filter(row => !!row.shippingChannel)
+          .map(row => ({
+            countryCode: row.countryCode,
+            shippingChannel: row.shippingChannel,
+            shippingTimeliness: row.shippingTimeliness,
+            quotationShippingFeeDTOList: (row.batches || []).map(batch => ({
+              countryCode: row.countryCode,
+              quantity: batch.quantity,
+              shipTplId: batch.shipTplId,
+              shippingChannel: row.shippingChannel,
+              shippingFeeProfitRate: Number(batch.shippingFeeProfitRate || this.formData.shippingFeeProfitRate || 15),
+              shippingTimeliness: row.shippingTimeliness,
+            })),
+          }));
+
+        if (countryShippingFees.length === 0) {
+          this.$message.warning('暂无可重算的运费行（请先选择渠道）');
+          return;
+        }
+
+        const recalcParams = {
+          countryShippingFees,
+          currency: this.formData.currency,
+          cusCode: this.formData.cusCode,
+          customizeFee: this.formData.customizeFee,
+          location: this.formData.location,
+          operateCost: this.formData.operateCost,
+          packageWeight: this.formData.packageWeight,
+          packingFee: this.formData.packingFee,
+          productFees: this.formData.productFees,
+          quantitys: this.formData.quantitys,
+          stepCosts: this.formData.stepCosts,
+          taxesRequired: this.formData.taxesRequired,
+          volumeWeight: this.formData.volumeWeight,
+        };
+
+        const recalcRes = await recalculationApi(recalcParams);
+        if (!recalcRes || !recalcRes.data) throw new Error('重算接口返回数据为空');
+        const resData = recalcRes.data;
+        const diffLogs = [];
+
+        // 更新批次数据，记录与页面不一致的字段
+        (resData.countryShippingFees || []).forEach(resRow => {
+          const pageRow = this.formData.bjyf.find(r => r.countryCode === resRow.countryCode);
+          if (!pageRow) return;
+          (resRow.quotationShippingFeeDTOList || []).forEach(resBatch => {
+            const pageBatch = (pageRow.batches || []).find(b => b.quantity === resBatch.quantity);
+            if (!pageBatch) return;
+            Object.keys(resBatch).forEach(field => {
+              if (resBatch[field] === undefined || resBatch[field] === null) return;
+              const oldVal = pageBatch[field];
+              const newVal = resBatch[field];
+              if (String(oldVal) !== String(newVal)) {
+                diffLogs.push({
+                  位置: `${resRow.countryCode} qty=${resBatch.quantity}`,
+                  字段: field,
+                  旧值: oldVal,
+                  新值: newVal,
+                });
+                this.$set(pageBatch, field, newVal);
+              }
+            });
+          });
+        });
+
+        // 更新顶层字段
+        const topFields = ['productFees', 'stepCosts', 'exchangeRate', 'exchangeRMBRate',
+          'packingFee', 'operateCost', 'customizeFee'];
+        topFields.forEach(field => {
+          if (resData[field] === undefined) return;
+          const oldVal = JSON.stringify(this.formData[field]);
+          const newVal = JSON.stringify(resData[field]);
+          if (oldVal !== newVal) {
+            diffLogs.push({ 位置: 'formData', 字段: field, 旧值: this.formData[field], 新值: resData[field] });
+            this.$set(this.formData, field, resData[field]);
+          }
+        });
+
+        if (diffLogs.length > 0) {
+          console.log('[一键重算] 以下字段与页面不一致已更新：');
+          console.table(diffLogs);
+        } else {
+          console.log('[一键重算] 重算完成，所有字段与页面一致');
+        }
+      } catch (e) {
+        console.error('一键重算失败:', e);
+        this.$message.error('重算失败，请稍后重试');
+      } finally {
+        this.recalcLoading = false;
       }
     },
 
@@ -5196,4 +5307,5 @@ position: relative;
   opacity: 0;
   transform: translateY(-8px);
 }
+
 </style>
