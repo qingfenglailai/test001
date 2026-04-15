@@ -1839,6 +1839,10 @@ export default {
           this.analyze1688ByDetail(res.data.productUrl1688); // 获取产品属性
           this.handleCallByCountry(this.formData.countryCode, true); // 获取运费模板运费
           this.oldCountryCode = [...(res.data.countryCode || [])];
+          // 检测汇率和价卡是否有更新
+          this.$nextTick(() => {
+            this.checkUpdateReminder();
+          });
         }
       }).catch(err=>{
         this.loadings = false;
