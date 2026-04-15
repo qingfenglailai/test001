@@ -733,8 +733,9 @@ export default {
         await addOrUpdateFinancialInventoryApi(submitData).then(res=>{
           this.loading = false;
           this.$message.success('添加库存成功')
+          const submittedFormData = { ...this.formData }
           this.handleClose()
-          this.$emit('success')
+          this.$emit('success', submittedFormData)
         }).catch(err=>{
           this.loading = false;
           this.$message.error(data.msg || '添加库存失败')
