@@ -50,361 +50,209 @@
     <!-- 仓库表格区域 -->
     <div class="warehouse-box" v-loading="loading">
       <el-scrollbar class="warehouse-container">
-      <!-- 中国仓 -->
-      <div class="warehouse-section">
-        <div class="warehouse-header">
-          <div class="warehouse-title">中国仓</div>
-          <el-button
-            type="danger"
-            size="mini"
-            plain
-            @click="handleClearWarehouse('china')"
-          >
-            一键清空
-          </el-button>
+        <!-- 中国仓 -->
+        <div class="warehouse-card">
+          <div class="warehouse-header">
+            <div class="warehouse-title">中国仓</div>
+          </div>
+          <p class="paste-desc">
+            重要提示：请确保从 Excel 复制的数据<span class="paste-desc-highlight">【包含表头列】</span>黏贴到下方文本框，否则系统无法识别对应字段。
+          </p>
+          <el-input
+            type="textarea"
+            v-model="chinaPasteText"
+            :rows="6"
+            placeholder="在此粘贴从 Excel 复制的数据..."
+            resize="vertical"
+            @paste.native="handlePasteClean($event, 'china')"
+          />
+          <div class="warehouse-actions">
+            <el-button type="primary" size="small" icon="el-icon-s-grid" @click="handleGenerateTable('china')">
+              生成表格
+            </el-button>
+            <el-button type="danger" size="small" icon="el-icon-delete" @click="handleClearWarehouse('china')">
+              清空
+            </el-button>
+          </div>
+          <div v-if="chinaWarehouseData.length" class="table-result">
+            <div class="table-stats">
+              <span class="table-stats-left">
+                共 <strong>{{ chinaWarehouseData.length }}</strong> 条数据，显示 <strong>{{ tableColumns.length }}</strong> 列
+                <template v-if="chinaWarehouseData.length > pageSize">
+                  ｜当前第 <strong>{{ (chinaCurrentPage - 1) * pageSize + 1 }}</strong> - <strong>{{ Math.min(chinaCurrentPage * pageSize, chinaWarehouseData.length) }}</strong> 条
+                </template>
+              </span>
+              <span class="table-stats-totals">
+                合计:
+                <span v-for="prop in totalColumns" :key="prop" class="total-item">
+                  {{ columnsZn[prop] }}: <strong>{{ chinaTotals[prop] }}</strong>
+                </span>
+              </span>
+            </div>
+            <el-table
+              :data="chinaPageData"
+              border
+              :max-height="maxTableHeight"
+              style="width: 100%"
+            >
+              <el-table-column label="#" width="80" align="center">
+                <template slot-scope="scope">{{ (chinaCurrentPage - 1) * pageSize + scope.$index + 1 }}</template>
+              </el-table-column>
+              <el-table-column
+                v-for="col in tableColumns"
+                :key="col.prop"
+                :prop="col.prop"
+                :label="col.label"
+                align="center"
+                show-overflow-tooltip
+              />
+            </el-table>
+            <el-pagination
+              v-if="chinaWarehouseData.length > pageSize"
+              class="table-pagination"
+              layout="prev, pager, next, jumper"
+              :current-page.sync="chinaCurrentPage"
+              :page-size="pageSize"
+              :total="chinaWarehouseData.length"
+            />
+          </div>
         </div>
-        <el-table
-          :data="chinaWarehouseData"
-          border
-          :max-height="maxTableHeight"
-          style="width: 100%"
-        >
-          <el-table-column
-            prop="sku"
-            label="SKU"
 
-            align="center"
-          >
-            <template slot-scope="scope">
-              <el-input
-                v-model="scope.row.sku"
-                placeholder="SKU"
-                size="small"
-                @paste.native="handlePaste($event, 'china', scope.$index)"
+        <!-- 美东仓 -->
+        <div class="warehouse-card">
+          <div class="warehouse-header">
+            <div class="warehouse-title">美东仓</div>
+          </div>
+          <p class="paste-desc">
+            重要提示：请确保从 Excel 复制的数据<span class="paste-desc-highlight">【包含表头列】</span>黏贴到下方文本框，否则系统无法识别对应字段。
+          </p>
+          <el-input
+            type="textarea"
+            v-model="usEastPasteText"
+            :rows="6"
+            placeholder="在此粘贴从 Excel 复制的数据..."
+            resize="vertical"
+            @paste.native="handlePasteClean($event, 'usEast')"
+          />
+          <div class="warehouse-actions">
+            <el-button type="primary" size="small" icon="el-icon-s-grid" @click="handleGenerateTable('usEast')">
+              生成表格
+            </el-button>
+            <el-button type="danger" size="small" icon="el-icon-delete" @click="handleClearWarehouse('usEast')">
+              清空
+            </el-button>
+          </div>
+          <div v-if="usEastWarehouseData.length" class="table-result">
+            <div class="table-stats">
+              <span class="table-stats-left">
+                共 <strong>{{ usEastWarehouseData.length }}</strong> 条数据，显示 <strong>{{ tableColumns.length }}</strong> 列
+                <template v-if="usEastWarehouseData.length > pageSize">
+                  ｜当前第 <strong>{{ (usEastCurrentPage - 1) * pageSize + 1 }}</strong> - <strong>{{ Math.min(usEastCurrentPage * pageSize, usEastWarehouseData.length) }}</strong> 条
+                </template>
+              </span>
+              <span class="table-stats-totals">
+                合计:
+                <span v-for="prop in totalColumns" :key="prop" class="total-item">
+                  {{ columnsZn[prop] }}: <strong>{{ usEastTotals[prop] }}</strong>
+                </span>
+              </span>
+            </div>
+            <el-table
+              :data="usEastPageData"
+              border
+              :max-height="maxTableHeight"
+              style="width: 100%"
+            >
+              <el-table-column label="#" width="50" align="center">
+                <template slot-scope="scope">{{ (usEastCurrentPage - 1) * pageSize + scope.$index + 1 }}</template>
+              </el-table-column>
+              <el-table-column
+                v-for="col in tableColumns"
+                :key="col.prop"
+                :prop="col.prop"
+                :label="col.label"
+                align="center"
+                show-overflow-tooltip
               />
-            </template>
-          </el-table-column>
-          <el-table-column
-            prop="productName"
-            label="商品名称"
-
-            align="center"
-          >
-            <template slot-scope="scope">
-              <el-input
-                v-model="scope.row.productName"
-                placeholder="商品名称"
-                size="small"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column
-            prop="initialInventory"
-            label="期初库存"
-
-            align="center"
-          >
-            <template slot-scope="scope">
-              <el-input-number
-                v-model="scope.row.initialInventory"
-                :precision="0"
-                controls-position="right"
-                size="small"
-                style="width: 100%"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column
-            prop="deliveryList"
-            label="发货消耗"
-
-            align="center"
-          >
-            <template slot-scope="scope">
-              <el-input-number
-                v-model="scope.row.deliveryList"
-
-                :precision="0"
-                controls-position="right"
-                size="small"
-                style="width: 100%"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column
-            prop="purchaseList"
-            label="采购库存"
-
-            align="center"
-          >
-            <template slot-scope="scope">
-              <el-input-number
-                v-model="scope.row.purchaseList"
-
-                :precision="0"
-                controls-position="right"
-                size="small"
-                style="width: 100%"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column
-            prop="other"
-            label="其他"
-
-            align="center"
-          >
-            <template slot-scope="scope">
-              <el-input
-                v-model="scope.row.other"
-                size="small"
-                style="width: 100%"
-              />
-            </template>
-          </el-table-column>
-        </el-table>
-        <div class="paste-tip">
-          提示：只能在第一行的SKU列粘贴Excel数据，将自动覆盖当前分组全部数据
+            </el-table>
+            <el-pagination
+              v-if="usEastWarehouseData.length > pageSize"
+              class="table-pagination"
+              layout="prev, pager, next, jumper"
+              :current-page.sync="usEastCurrentPage"
+              :page-size="pageSize"
+              :total="usEastWarehouseData.length"
+            />
+          </div>
         </div>
-      </div>
 
-      <!-- 美东仓 -->
-      <div class="warehouse-section">
-        <div class="warehouse-header">
-          <div class="warehouse-title">美东仓</div>
-          <el-button
-            type="danger"
-            size="mini"
-            plain
-            @click="handleClearWarehouse('usEast')"
-          >
-            一键清空
-          </el-button>
+        <!-- 美西仓 -->
+        <div class="warehouse-card">
+          <div class="warehouse-header">
+            <div class="warehouse-title">美西仓</div>
+          </div>
+          <p class="paste-desc">
+            重要提示：请确保从 Excel 复制的数据<span class="paste-desc-highlight">【包含表头列】</span>黏贴到下方文本框，否则系统无法识别对应字段。
+          </p>
+          <el-input
+            type="textarea"
+            v-model="usWestPasteText"
+            :rows="6"
+            placeholder="在此粘贴从 Excel 复制的数据..."
+            resize="vertical"
+            @paste.native="handlePasteClean($event, 'usWest')"
+          />
+          <div class="warehouse-actions">
+            <el-button type="primary" size="small" icon="el-icon-s-grid" @click="handleGenerateTable('usWest')">
+              生成表格
+            </el-button>
+            <el-button type="danger" size="small" icon="el-icon-delete" @click="handleClearWarehouse('usWest')">
+              清空
+            </el-button>
+          </div>
+          <div v-if="usWestWarehouseData.length" class="table-result">
+            <div class="table-stats">
+              <span class="table-stats-left">
+                共 <strong>{{ usWestWarehouseData.length }}</strong> 条数据，显示 <strong>{{ tableColumns.length }}</strong> 列
+                <template v-if="usWestWarehouseData.length > pageSize">
+                  ｜当前第 <strong>{{ (usWestCurrentPage - 1) * pageSize + 1 }}</strong> - <strong>{{ Math.min(usWestCurrentPage * pageSize, usWestWarehouseData.length) }}</strong> 条
+                </template>
+              </span>
+              <span class="table-stats-totals">
+                合计:
+                <span v-for="prop in totalColumns" :key="prop" class="total-item">
+                  {{ columnsZn[prop] }}: <strong>{{ usWestTotals[prop] }}</strong>
+                </span>
+              </span>
+            </div>
+            <el-table
+              :data="usWestPageData"
+              border
+              :max-height="maxTableHeight"
+              style="width: 100%"
+            >
+              <el-table-column label="#" width="50" align="center">
+                <template slot-scope="scope">{{ (usWestCurrentPage - 1) * pageSize + scope.$index + 1 }}</template>
+              </el-table-column>
+              <el-table-column
+                v-for="col in tableColumns"
+                :key="col.prop"
+                :prop="col.prop"
+                :label="col.label"
+                align="center"
+                show-overflow-tooltip
+              />
+            </el-table>
+            <el-pagination
+              v-if="usWestWarehouseData.length > pageSize"
+              class="table-pagination"
+              layout="prev, pager, next, jumper"
+              :current-page.sync="usWestCurrentPage"
+              :page-size="pageSize"
+              :total="usWestWarehouseData.length"
+            />
+          </div>
         </div>
-        <el-table
-          :data="usEastWarehouseData"
-          border
-          :max-height="maxTableHeight"
-          style="width: 100%"
-        >
-          <el-table-column
-            prop="sku"
-            label="SKU"
-
-            align="center"
-          >
-            <template slot-scope="scope">
-              <el-input
-                v-model="scope.row.sku"
-                placeholder="SKU"
-                size="small"
-                @paste.native="handlePaste($event, 'usEast', scope.$index)"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column
-            prop="productName"
-            label="商品名称"
-
-            align="center"
-          >
-            <template slot-scope="scope">
-              <el-input
-                v-model="scope.row.productName"
-                placeholder="商品名称"
-                size="small"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column
-            prop="initialInventory"
-            label="期初库存"
-
-            align="center"
-          >
-            <template slot-scope="scope">
-              <el-input-number
-                v-model="scope.row.initialInventory"
-
-                :precision="0"
-                controls-position="right"
-                size="small"
-                style="width: 100%"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column
-            prop="deliveryList"
-            label="发货消耗"
-
-            align="center"
-          >
-            <template slot-scope="scope">
-              <el-input-number
-                v-model="scope.row.deliveryList"
-
-                :precision="0"
-                controls-position="right"
-                size="small"
-                style="width: 100%"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column
-            prop="purchaseList"
-            label="采购库存"
-
-            align="center"
-          >
-            <template slot-scope="scope">
-              <el-input-number
-                v-model="scope.row.purchaseList"
-
-                :precision="0"
-                controls-position="right"
-                size="small"
-                style="width: 100%"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column
-            prop="other"
-            label="其他"
-
-            align="center"
-          >
-            <template slot-scope="scope">
-              <el-input
-                v-model="scope.row.other"
-                size="small"
-                style="width: 100%"
-              />
-            </template>
-          </el-table-column>
-        </el-table>
-        <div class="paste-tip">
-          提示：只能在第一行的SKU列粘贴Excel数据，将自动覆盖当前分组全部数据
-        </div>
-      </div>
-
-      <!-- 美西仓 -->
-      <div class="warehouse-section">
-        <div class="warehouse-header">
-          <div class="warehouse-title">美西仓</div>
-          <el-button
-            type="danger"
-            size="mini"
-            plain
-            @click="handleClearWarehouse('usWest')"
-          >
-            一键清空
-          </el-button>
-        </div>
-        <el-table
-          :data="usWestWarehouseData"
-          border
-          :max-height="maxTableHeight"
-          style="width: 100%"
-        >
-          <el-table-column
-            prop="sku"
-            label="SKU"
-
-            align="center"
-          >
-            <template slot-scope="scope">
-              <el-input
-                v-model="scope.row.sku"
-                placeholder="SKU"
-                size="small"
-                @paste.native="handlePaste($event, 'usWest', scope.$index)"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column
-            prop="productName"
-            label="商品名称"
-
-            align="center"
-          >
-            <template slot-scope="scope">
-              <el-input
-                v-model="scope.row.productName"
-                placeholder="商品名称"
-                size="small"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column
-            prop="initialInventory"
-            label="期初库存"
-
-            align="center"
-          >
-            <template slot-scope="scope">
-              <el-input-number
-                v-model="scope.row.initialInventory"
-
-                :precision="0"
-                controls-position="right"
-                size="small"
-                style="width: 100%"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column
-            prop="deliveryList"
-            label="发货消耗"
-
-            align="center"
-          >
-            <template slot-scope="scope">
-              <el-input-number
-                v-model="scope.row.deliveryList"
-
-                :precision="0"
-                controls-position="right"
-                size="small"
-                style="width: 100%"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column
-            prop="purchaseList"
-            label="采购库存"
-
-            align="center"
-          >
-            <template slot-scope="scope">
-              <el-input-number
-                v-model="scope.row.purchaseList"
-
-                :precision="0"
-                controls-position="right"
-                size="small"
-                style="width: 100%"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column
-            prop="other"
-            label="其他"
-
-            align="center"
-          >
-            <template slot-scope="scope">
-              <el-input
-                v-model="scope.row.other"
-                size="small"
-                style="width: 100%"
-              />
-            </template>
-          </el-table-column>
-        </el-table>
-        <div class="paste-tip">
-          提示：只能在第一行的SKU列粘贴Excel数据，将自动覆盖当前分组全部数据
-        </div>
-      </div>
       </el-scrollbar>
     </div>
 
@@ -454,13 +302,41 @@ export default {
         usEast: '美东仓',
         usWest: '美西仓'
       },
+      // 粘贴文本
+      chinaPasteText: '',
+      usEastPasteText: '',
+      usWestPasteText: '',
       // 中国仓数据
-      chinaWarehouseData: this.createEmptyRows(1),
+      chinaWarehouseData: [],
       // 美东仓数据
-      usEastWarehouseData: this.createEmptyRows(1),
+      usEastWarehouseData: [],
       // 美西仓数据
-      usWestWarehouseData: this.createEmptyRows(1),
+      usWestWarehouseData: [],
       financiaWarehouse:[],
+      // 系统字段名 → Excel 表头名 对照映射（单一数据源，tableColumns 由 computed 自动生成）
+      columnsZn: {
+        "systemSku": 'SKU',
+        "systemProductName": '商品名称',
+        "initialInventory": '期初库存',
+        "shipmentConsumption": '发货消耗',
+        "purchase": '采购库存',
+        "other": '其他',
+      }, // 表头中文映射
+      headerComparisonObject: {
+        "systemSku": 'SKU',
+        "systemProductName": 'Product Name',
+        "initialInventory": 'Previous Stock',
+        "shipmentConsumption": 'Consumption Stock',
+        "purchase": 'Purchase Quantity',
+        "other": 'Other',
+      },
+      // 需要统计合计的列（prop 名称）
+      totalColumns: ['initialInventory', 'shipmentConsumption', 'purchase', 'other'],
+      // 分页（B页面 PAGE_SIZE / currentPage 逻辑）
+      pageSize: 200,
+      chinaCurrentPage: 1,
+      usEastCurrentPage: 1,
+      usWestCurrentPage: 1,
     }
   },
   watch: {
@@ -473,6 +349,35 @@ export default {
     },
     visible(val) {
       this.$emit('update:dialogVisible', val)
+    }
+  },
+  computed: {
+    tableColumns() {
+      return Object.entries(this.columnsZn).map(([prop, label]) => ({
+        prop,
+        label
+      }))
+    },
+    chinaTotals() {
+      return this.calcColumnTotals(this.chinaWarehouseData)
+    },
+    usEastTotals() {
+      return this.calcColumnTotals(this.usEastWarehouseData)
+    },
+    usWestTotals() {
+      return this.calcColumnTotals(this.usWestWarehouseData)
+    },
+    chinaPageData() {
+      const start = (this.chinaCurrentPage - 1) * this.pageSize
+      return this.chinaWarehouseData.slice(start, start + this.pageSize)
+    },
+    usEastPageData() {
+      const start = (this.usEastCurrentPage - 1) * this.pageSize
+      return this.usEastWarehouseData.slice(start, start + this.pageSize)
+    },
+    usWestPageData() {
+      const start = (this.usWestCurrentPage - 1) * this.pageSize
+      return this.usWestWarehouseData.slice(start, start + this.pageSize)
     }
   },
   methods: {
@@ -488,24 +393,6 @@ export default {
     },
 
     /**
-     * 创建空行数据
-     */
-    createEmptyRows(count) {
-      const rows = []
-      for (let i = 0; i < count; i++) {
-        rows.push({
-          sku: '',
-          productName: '',
-          initialInventory: 0,
-          deliveryList: 0,
-          purchaseList: 0,
-          other: ''
-        })
-      }
-      return rows
-    },
-
-    /**
      * 初始化数据
      */
     initData() {
@@ -513,9 +400,15 @@ export default {
         cusId: '',
         billDate: this.getCurrentDate()
       }
-      this.chinaWarehouseData = this.createEmptyRows(1)
-      this.usEastWarehouseData = this.createEmptyRows(1)
-      this.usWestWarehouseData = this.createEmptyRows(1)
+      this.chinaPasteText = ''
+      this.usEastPasteText = ''
+      this.usWestPasteText = ''
+      this.chinaWarehouseData = []
+      this.usEastWarehouseData = []
+      this.usWestWarehouseData = []
+      this.chinaCurrentPage = 1
+      this.usEastCurrentPage = 1
+      this.usWestCurrentPage = 1
     },
 
     /**
@@ -529,102 +422,229 @@ export default {
     },
 
     /**
-     * 处理粘贴事件
-     * @param {Event} event - 粘贴事件对象
-     * @param {String} warehouseType - 仓库类型
-     * @param {Number} rowIndex - 当前行索引
+     * 从 textarea 生成表格数据（B页面核心逻辑：表头匹配 + 列过滤 + 列统计）
      */
-    handlePaste(event, warehouseType, rowIndex) {
-      event.preventDefault()
-
-      // 只允许在第一行的第一个单元格（SKU列）粘贴
-      if (rowIndex !== 0) {
-        this.$message.warning('只能在第一行的SKU列粘贴数据')
+    handleGenerateTable(warehouseType) {
+      const pasteTextMap = {
+        china: 'chinaPasteText',
+        usEast: 'usEastPasteText',
+        usWest: 'usWestPasteText'
+      }
+      const text = this[pasteTextMap[warehouseType]]
+      if (!text || !text.trim()) {
+        this.$message.warning('请先粘贴 Excel 数据')
         return
       }
 
-      // 获取剪贴板数据
-      const clipboardData = event.clipboardData || window.clipboardData
-      const pastedData = clipboardData.getData('text')
-
-      if (!pastedData) {
-        return
-      }
-
-      // 解析粘贴的数据
-      const rows = this.parsePastedData(pastedData)
-
+      let rows = this.parseExcelTSV(text.trim())
       if (rows.length === 0) {
-        this.$message.warning('粘贴的数据格式不正确')
+        this.$message.warning('未检测到有效数据')
         return
       }
 
-      // 创建新的数据数组（从第一行开始填充）
-      const newData = rows.map(row => ({
-        sku: row[0] || '',
-        productName: row[1] || '',
-        initialInventory: this.parseNumber(row[2]),
-        deliveryList: this.parseNumber(row[3]),
-        purchaseList: this.parseNumber(row[4]),
-        other: row[5] || ''
-      }))
-
-      // 根据仓库类型替换对应的数据
-      switch (warehouseType) {
-        case 'china':
-          this.chinaWarehouseData = newData
-          break
-        case 'usEast':
-          this.usEastWarehouseData = newData
-          break
-        case 'usWest':
-          this.usWestWarehouseData = newData
-          break
-      }
-
-      this.$message.success('数据粘贴成功')
-    },
-
-    /**
-     * 一键清空仓库数据
-     */
-    handleClearWarehouse(warehouseType) {
-      this.$confirm('确定要清空当前分组的所有数据吗？', '提示', {
-        type: 'warning'
-      }).then(() => {
-        switch (warehouseType) {
-          case 'china':
-            this.chinaWarehouseData = this.createEmptyRows(1)
-            break
-          case 'usEast':
-            this.usEastWarehouseData = this.createEmptyRows(1)
-            break
-          case 'usWest':
-            this.usWestWarehouseData = this.createEmptyRows(1)
-            break
-        }
-        this.$message.success('清空成功')
-      }).catch(() => {})
-    },
-
-    /**
-     * 解析粘贴的数据
-     */
-    parsePastedData(data) {
-      const rows = []
-      const lines = data.split('\n')
-
-      lines.forEach(line => {
-        if (line.trim()) {
-          // 按制表符或多个空格分割
-          const columns = line.split(/\t/)
-          if (columns.length > 0) {
-            rows.push(columns)
-          }
-        }
+      // 统一列数：以最大列数为准，不足的补空（B页面逻辑）
+      const maxCols = Math.max(...rows.map(r => r.length))
+      rows = rows.map(row => {
+        while (row.length < maxCols) row.push('')
+        return row
       })
 
+      // 分离表头和数据行
+      const headerRow = rows[0]
+      const allRows = rows.slice(1)
+
+      // 根据 headerComparisonObject（英文表头）匹配 Excel 列索引，同时保留 prop 用于数据映射
+      const colMapping = Object.entries(this.headerComparisonObject).map(([prop, enLabel]) => {
+        const idx = headerRow.findIndex(h =>
+          this.normalizeKey(h) === this.normalizeKey(enLabel)
+        )
+        return { prop, colIndex: idx }
+      })
+      const matchedCols = colMapping.filter(c => c.colIndex !== -1)
+
+      // 区分数值型字段和文本型字段（仅 systemSku / systemProductName 为文本）
+      const numericProps = this.tableColumns
+        .filter(c => c.prop !== 'systemSku' && c.prop !== 'systemProductName')
+        .map(c => c.prop)
+
+      let newData
+      if (matchedCols.length > 0) {
+        // 表头匹配成功 → 按匹配索引提取数据（B页面的 submitArray 生成逻辑）
+        newData = allRows.map(row => {
+          const obj = {}
+          colMapping.forEach(col => {
+            const cell = col.colIndex !== -1 ? (row[col.colIndex] || '').trim() : ''
+            obj[col.prop] = numericProps.includes(col.prop) ? this.parseNumber(cell) : cell
+          })
+          return obj
+        }).filter(item => item.systemSku)
+      } else {
+        // 表头未匹配 → 回退到按位置顺序映射
+        newData = allRows.map(row => ({
+          systemSku: (row[0] || '').trim(),
+          systemProductName: (row[1] || '').trim(),
+          initialInventory: this.parseNumber(row[2]),
+          shipmentConsumption: this.parseNumber(row[3]),
+          purchase: this.parseNumber(row[4]),
+          other: this.parseNumber(row[5])
+        })).filter(item => item.systemSku)
+      }
+
+      if (newData.length === 0) {
+        this.$message.warning('未检测到有效的SKU数据')
+        return
+      }
+
+      const dataMap = {
+        china: 'chinaWarehouseData',
+        usEast: 'usEastWarehouseData',
+        usWest: 'usWestWarehouseData'
+      }
+      const pageMap = {
+        china: 'chinaCurrentPage',
+        usEast: 'usEastCurrentPage',
+        usWest: 'usWestCurrentPage'
+      }
+      this[dataMap[warehouseType]] = newData
+      this[pageMap[warehouseType]] = 1
+
+      this.$message.success(
+        `成功生成 ${newData.length} 条数据` +
+        (matchedCols.length > 0 ? `，匹配 ${matchedCols.length} / ${this.tableColumns.length} 列` : '')
+      )
+    },
+
+    /**
+     * 清空仓库数据
+     */
+    handleClearWarehouse(warehouseType) {
+      const pasteTextMap = {
+        china: 'chinaPasteText',
+        usEast: 'usEastPasteText',
+        usWest: 'usWestPasteText'
+      }
+      const dataMap = {
+        china: 'chinaWarehouseData',
+        usEast: 'usEastWarehouseData',
+        usWest: 'usWestWarehouseData'
+      }
+      const pageMap = {
+        china: 'chinaCurrentPage',
+        usEast: 'usEastCurrentPage',
+        usWest: 'usWestCurrentPage'
+      }
+      this[pasteTextMap[warehouseType]] = ''
+      this[dataMap[warehouseType]] = []
+      this[pageMap[warehouseType]] = 1
+      this.$message.success('清空成功')
+    },
+
+    /**
+     * 解析 Excel 复制的 TSV 数据（支持单元格内换行和引号转义）
+     */
+    parseExcelTSV(text) {
+      const rows = []
+      let currentRow = []
+      let currentCell = ''
+      let inQuotes = false
+      let i = 0
+
+      while (i < text.length) {
+        const ch = text[i]
+        if (inQuotes) {
+          if (ch === '"') {
+            if (i + 1 < text.length && text[i + 1] === '"') {
+              currentCell += '"'
+              i += 2
+            } else {
+              inQuotes = false
+              i++
+            }
+          } else {
+            currentCell += ch
+            i++
+          }
+        } else {
+          if (ch === '"' && currentCell === '') {
+            inQuotes = true
+            i++
+          } else if (ch === '\t') {
+            currentRow.push(currentCell)
+            currentCell = ''
+            i++
+          } else if (ch === '\r') {
+            i++
+          } else if (ch === '\n') {
+            currentRow.push(currentCell)
+            currentCell = ''
+            if (currentRow.some(c => c.trim() !== '')) {
+              rows.push(currentRow)
+            }
+            currentRow = []
+            i++
+          } else {
+            currentCell += ch
+            i++
+          }
+        }
+      }
+
+      currentRow.push(currentCell)
+      if (currentRow.some(c => c.trim() !== '')) {
+        rows.push(currentRow)
+      }
+
       return rows
+    },
+
+    /**
+     * 将字段名规范化为 key（B页面 normalizeKey）
+     */
+    normalizeKey(str) {
+      return str.trim().toLowerCase().replace(/\s+/g, '_')
+    },
+
+    /**
+     * 拦截粘贴事件，清理 Excel 富文本样式（B页面粘贴拦截逻辑）
+     */
+    handlePasteClean(e, warehouseType) {
+      e.preventDefault()
+      let plainText = (e.clipboardData || window.clipboardData).getData('text/plain')
+      plainText = plainText
+        .replace(/\r\n/g, '\n')
+        .replace(/\r/g, '\n')
+        .replace(/\u00A0/g, ' ')
+        .replace(/[\u200B-\u200D\uFEFF]/g, '')
+
+      const pasteTextMap = {
+        china: 'chinaPasteText',
+        usEast: 'usEastPasteText',
+        usWest: 'usWestPasteText'
+      }
+      const key = pasteTextMap[warehouseType]
+      const textarea = e.target
+      const start = textarea.selectionStart
+      const end = textarea.selectionEnd
+      const current = this[key]
+      this[key] = current.substring(0, start) + plainText + current.substring(end)
+
+      this.$nextTick(() => {
+        textarea.selectionStart = textarea.selectionEnd = start + plainText.length
+      })
+    },
+
+    /**
+     * 计算指定数据的列合计（等效 B 页面的 countObj 统计）
+     */
+    calcColumnTotals(data) {
+      const result = {}
+      this.totalColumns.forEach(prop => {
+        result[prop] = data.reduce((sum, row) => {
+          const num = Number(row[prop])
+          return sum + (isNaN(num) ? 0 : num)
+        }, 0)
+      })
+      return result
     },
 
     /**
@@ -668,9 +688,9 @@ export default {
       }
 
       // 检查是否至少有一个仓库有数据
-      const hasData = this.chinaWarehouseData.some(item => item.sku) ||
-                      this.usEastWarehouseData.some(item => item.sku) ||
-                      this.usWestWarehouseData.some(item => item.sku)
+      const hasData = this.chinaWarehouseData.some(item => item.systemSku) ||
+                      this.usEastWarehouseData.some(item => item.systemSku) ||
+                      this.usWestWarehouseData.some(item => item.systemSku)
       if (!hasData) {
         this.$message.warning('请至少填写一个仓库的库存数据')
         return
@@ -681,21 +701,21 @@ export default {
         const financialWarehouseInventoryCreateCommands = []
 
         // 处理中国仓
-        if (this.chinaWarehouseData.some(item => item.sku)) {
+        if (this.chinaWarehouseData.some(item => item.systemSku)) {
           financialWarehouseInventoryCreateCommands.push(
             this.buildWarehouseData('default', this.chinaWarehouseData)
           )
         }
 
         // 处理美东仓
-        if (this.usEastWarehouseData.some(item => item.sku)) {
+        if (this.usEastWarehouseData.some(item => item.systemSku)) {
           financialWarehouseInventoryCreateCommands.push(
             this.buildWarehouseData('usEast', this.usEastWarehouseData)
           )
         }
 
         // 处理美西仓
-        if (this.usWestWarehouseData.some(item => item.sku)) {
+        if (this.usWestWarehouseData.some(item => item.systemSku)) {
           financialWarehouseInventoryCreateCommands.push(
             this.buildWarehouseData('usWest', this.usWestWarehouseData)
           )
@@ -734,22 +754,21 @@ export default {
         warehouse: this.warehouseNameMap[warehouseType],
         warehouseCode: this.warehouseCodeMap[warehouseType],
         warehouseInventoryItemCommands: warehouseData
-          .filter(item => item.sku)
+          .filter(item => item.systemSku)
           .map(item => {
-            // 计算期末库存 = 期初库存 + 采购 + 其他 - 发货消耗
             const initialInventory = this.parseNumber(item.initialInventory)
-            const purchase = this.parseNumber(item.purchaseList)
+            const shipmentConsumption = this.parseNumber(item.shipmentConsumption)
+            const purchase = this.parseNumber(item.purchase)
             const other = this.parseNumber(item.other)
-            const shipmentConsumption = this.parseNumber(item.deliveryList)
-            const endingInventory = initialInventory + purchase + this.parseNumber(other) - shipmentConsumption
+            const endingInventory = initialInventory + purchase + other - shipmentConsumption
 
             return {
-              systemSku: item.sku,
-              systemProductName: item.productName || '',
+              systemSku: item.systemSku,
+              systemProductName: item.systemProductName || '',
               initialInventory,
               shipmentConsumption,
               purchase,
-              other: this.parseNumber(item.other),
+              other,
               endingInventory
             }
           })
@@ -792,8 +811,12 @@ export default {
   overflow-x: hidden;
 }
 
-.warehouse-section {
-  margin-bottom: 30px;
+.warehouse-card {
+  padding: 20px;
+  background: #fff;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
 
   .warehouse-header {
     display: flex;
@@ -810,11 +833,48 @@ export default {
     border-left: 4px solid #409eff;
   }
 
-  .paste-tip {
-    font-size: 12px;
+  .paste-desc {
     color: #909399;
-    margin-top: 5px;
-    padding-left: 10px;
+    font-size: 13px;
+    margin-bottom: 10px;
+  }
+
+  .paste-desc-highlight {
+    color: red;
+    font-weight: bold;
+  }
+
+  .warehouse-actions {
+    margin-top: 10px;
+    display: flex;
+    gap: 10px;
+  }
+
+  .table-result {
+    margin-top: 20px;
+  }
+
+  .table-stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: #606266;
+    margin-bottom: 8px;
+  }
+
+  .table-stats-totals {
+    color: #e6a23c;
+    font-size: 13px;
+
+    .total-item {
+      margin-left: 16px;
+    }
+  }
+
+  .table-pagination {
+    margin-top: 12px;
+    text-align: right;
   }
 }
 
@@ -822,7 +882,12 @@ export default {
   text-align: right;
 }
 
-::v-deep .el-input-number .el-input__inner {
-  text-align: left;
+::v-deep .el-textarea__inner {
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 14px;
+  &:focus {
+    border-color: #409eff;
+  }
 }
 </style>

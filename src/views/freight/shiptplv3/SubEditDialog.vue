@@ -158,7 +158,7 @@ import {
   shipTplV3Edit,
   bind, copy, getshipRuleTplV3, shipTplV3Calc
 } from "@/api/freight/shippingv3.js";
-import { listDistinctCode } from "@/api/freight/exchangeRate.js";
+import { listDistinctCodeByOrder } from "@/api/freight/exchangeRate.js";
 
 import SelCountry from "@/views/freight/shiptplv3/SelCountry.vue";
 
@@ -265,7 +265,7 @@ export default {
   },
   methods: {
     async getCurrencyList() {
-      const { data } = await listDistinctCode();
+      const { data } = await listDistinctCodeByOrder();
       this.currencyList = data.map(item => {
         // item.edit = false;
         return item;

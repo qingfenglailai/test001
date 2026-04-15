@@ -392,7 +392,7 @@
           type="primary"
           plain
           size="mini"
-          v-if="queryParams.status === '1' || queryParams.status === '2'"
+          v-if="queryParams.status === '0' || queryParams.status === '1' || queryParams.status === '2' || queryParams.status === '3' || queryParams.status === '10'"
           v-hasPermi="['quotation:manage:backPrice']"
           @click="handleButtonByType('11')"
           >一键取消改价</el-button
@@ -1051,7 +1051,7 @@
               <el-button
                 size="mini"
                 type="text"
-                v-show="scope.row.status !== 9 && scope.row.status !== 0"
+                v-show="scope.row.status !== 9"
                 v-hasPermi="['quotation:manage:copy']"
                 @click="handleTableOperate('copy', scope.row)"
                 >复制</el-button
@@ -1619,7 +1619,7 @@
               <el-button
                 size="mini"
                 type="text"
-                v-show="scope.row.status !== 9 && scope.row.status !== 0"
+                v-show="scope.row.status !== 9"
                 v-hasPermi="['quotation:manage:copy']"
                 @click="handleTableOperate('copy', scope.row)"
                 >复制</el-button

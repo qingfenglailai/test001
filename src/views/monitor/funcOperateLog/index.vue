@@ -63,6 +63,16 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="业务编号">
+        <el-input
+          size="small"
+          style="width: 180px;"
+          v-model="queryParams.bizNo"
+          placeholder="支持模糊查询"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="操作时间">
         <div class="display-flex" style="margin-left: 3px;">
           <el-date-picker
@@ -129,13 +139,14 @@
         prop="cusCode"
         label="客户"
         align="center"
-        width="180"
+        width="90"
       />
+
       <el-table-column
-        prop="bizId"
-        label="业务ID"
+        prop="bizNo"
+        label="业务编号"
         align="center"
-        width="180"
+        width="200"
       />
       <el-table-column
         prop="bizTable"
@@ -210,7 +221,7 @@ import { listMerchantApi } from "@/api/pub/pubApi";
 import { listUser } from "@/api/system/user";
 
 export default {
-  name: "",
+  name: "FuncOperateLog",
   props: {},
   data() {
     return {
@@ -226,6 +237,7 @@ export default {
         bizTable: "",
         actionNameKeyword: "",
         bizId: "",
+        bizNo: "",
         contentKeyword: "",
         createTimeStart: "",
         createTimeEnd: "",
