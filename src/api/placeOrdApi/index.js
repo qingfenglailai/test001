@@ -304,3 +304,15 @@ export function cancelGroupByStyleCode(data) {
     data: data
   })
 }
+
+/**
+ * 补充留言（临时接口名称，待后端提供）
+ * @param {Object} data - { groupNumber: string, remark1688: string }
+ * **/
+export function hhhApi(data) {
+  return request({
+    url: '/admin/order/1688/hhhApi',
+    method: 'post',
+    data: data
+  })
+}
