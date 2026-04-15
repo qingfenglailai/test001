@@ -686,6 +686,14 @@ export default {
      */
     handleAddInventorySuccess(formData) {
       if (formData) {
+        this.searchForm = {
+          cusId: '',
+          skuValue: '',
+          skuType: '1',
+          status: '',
+          billDate: [],
+          financialStaff: ''
+        }
         this.searchForm.cusId = formData.cusId || ''
         this.searchForm.billDate = formData.billDate ? [formData.billDate, formData.billDate] : []
       }
@@ -1068,7 +1076,7 @@ export default {
     background-color: #fff;
     padding: 6px 20px;
     border-radius: 4px;
-  
+
   }
   .acbtn-count{
     width: 100%;
