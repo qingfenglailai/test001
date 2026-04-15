@@ -491,6 +491,7 @@
                 maxlength="50"
                 placeholder="请输入客户代码"
                 :disabled="title === '修改客户'"
+                @blur="handleCusCodeBlurLastQuotationBuyer"
               />
             </el-form-item>
           </el-col>
@@ -668,7 +669,7 @@
                 multiple
               >
                 <el-option
-                  v-for="item in allUserList"
+                  v-for="item in buyerPersonnelSelectOptions"
                   :key="item.userId"
                   :label="item.nickName"
                   :value="item.userId"
@@ -1641,6 +1642,7 @@ import {
 } from "@/api/pub/pubApi";
 import { debounce } from "@/utils/index.js";
 import ContactInfoDialog from "@/views/cw/customer/components/ContactInfoDialog";
+import { lastQuotationQuoterByCusCode } from "@/api/productLib/quotation.js";
 export default {
   name: "Customer",
   components: { MerchantDialog, TagChoise, SelCustomerDialog, EditableCell,ContactInfoDialog },
@@ -1773,6 +1775,8 @@ export default {
       currencyList: [],
       userList: [],
       allUserList: [],
+      /** 最近报价单报价员：若不在全量用户列表中则并入采购下拉选项 */
+      lastQuotationBuyerExtra: [],
       businessDeveloperList: [], // 业务员
       // 高级搜索-人员下拉（按类型获取）
       financeUserOptions: [],
@@ -1811,6 +1815,25 @@ export default {
         currentContactData: {},
       }, // 客户联系方式弹窗数据
     };
+  },
+  computed: {
+    buyerPersonnelSelectOptions() {
+      const map = new Map();
+      (this.allUserList || []).forEach(u => {
+        if (u != null && u.userId != null) {
+          map.set(String(u.userId), u);
+        }
+      });
+      (this.lastQuotationBuyerExtra || []).forEach(u => {
+        if (u != null && u.userId != null && !map.has(String(u.userId))) {
+          map.set(String(u.userId), {
+            userId: u.userId,
+            nickName: u.nickName || ""
+          });
+        }
+      });
+      return Array.from(map.values());
+    }
   },
   created() {
     this.getList();
@@ -2026,6 +2049,41 @@ export default {
         // 业务开发 部分ID 204
         this.businessDeveloperList = response.rows.filter(m => m.deptId == 204);
       });
+    },
+    /** 添加客户：客户代码失焦后拉取最近报价单报价员，写入采购下拉并选中 */
+    handleCusCodeBlurLastQuotationBuyer() {
+      if (this.modelType !== "add" || !this.open) {
+        return;
+      }
+      const code = (this.formDate.cusCode || "").trim();
+      if (!code) {
+        this.lastQuotationBuyerExtra = [];
+        return;
+      }
+      lastQuotationQuoterByCusCode(code)
+        .then(res => {
+          const dto = res && res.data;
+          if (dto && dto.userId != null && dto.userId !== "") {
+            const uid = dto.userId;
+            const inList = (this.allUserList || []).some(
+              u => String(u.userId) === String(uid)
+            );
+            if (!inList) {
+              this.lastQuotationBuyerExtra = [
+                { userId: uid, nickName: dto.nickName || "" }
+              ];
+            } else {
+              this.lastQuotationBuyerExtra = [];
+            }
+            this.manBuyerId = [uid];
+          } else {
+            this.lastQuotationBuyerExtra = [];
+            this.manBuyerId = [];
+          }
+        })
+        .catch(() => {
+          this.lastQuotationBuyerExtra = [];
+        });
     },
     chkSubCus() {
       for (let i = 0; i < this.myCusList.length; i++) {
@@ -2286,6 +2344,7 @@ export default {
       this.manOrderId = [];
       this.manCwId = [];
       this.manQualityId = [];
+      this.lastQuotationBuyerExtra = [];
       this.myTagList = [];
       this.myCusList = [];
       this.merchantInfo = {};
@@ -2296,6 +2355,7 @@ export default {
     },
     // 表单重置
     reset() {
+      this.lastQuotationBuyerExtra = [];
       this.formDate = {
         weightRegion: "1",
         lessAddBill: "1",
