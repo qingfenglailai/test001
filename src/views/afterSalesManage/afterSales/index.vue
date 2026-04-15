@@ -119,6 +119,46 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="财务" prop="financeUserIdList" label-width="70px" v-if="isSeniorFlg">
+        <el-select
+          v-model="queryParams.financeUserIdList"
+          placeholder="请选择财务"
+          :loading="!financeOperatorLoaded"
+          clearable
+          collapse-tags
+          multiple
+          filterable
+          size="small"
+          @change="handleQuery"
+        >
+          <el-option
+            v-for="(item, index) in financeSelectOptions"
+            :key="'finance-opt-' + index"
+            :label="item.nickName"
+            :value="item.userId"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="BS" prop="bsUserIdList" label-width="70px" v-if="isSeniorFlg">
+        <el-select
+          v-model="queryParams.bsUserIdList"
+          placeholder="请选择BS"
+          :loading="!bsOperatorLoaded"
+          clearable
+          collapse-tags
+          multiple
+          filterable
+          size="small"
+          @change="handleQuery"
+        >
+          <el-option
+            v-for="(item, index) in bsSelectOptions"
+            :key="'bs-opt-' + index"
+            :label="item.nickName"
+            :value="item.userId"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="审核时间" label-width="100px" v-if="isSeniorFlg">
         <el-date-picker
           v-model="dateRange2"
@@ -2022,6 +2062,8 @@ export default {
         status: "", // 列表状态
         fulfillStatus: "", //标发状态
         operatorUserIdList: "", // 操作人
+        financeUserIdList: "", // 财务操作人（与列表/导出请求体字段名一致）
+        bsUserIdList: "" // BS操作人（与列表/导出请求体字段名一致）
       },
       cloneQueryParams: {},
       selectNumLabel: "平台交易单号", // 搜索选择单号label值
@@ -2240,7 +2282,11 @@ export default {
       mulSearchDialogData: {
         show: false
       },
-      operatorOptions: [], // 操作人员列表
+      operatorOptions: [], // 操作人员列表（部门：操作）
+      operatorOptionsFinance: [], // 财务部门人员
+      operatorOptionsBs: [], // BS 下拉：业务维护1组 + 业务维护2组 接口结果合并
+      financeOperatorLoaded: false, // 财务人员接口是否已返回（返回后才展示含「无财务」的选项）
+      bsOperatorLoaded: false // BS 人员接口是否已返回
     };
   },
   components: {
@@ -2289,6 +2335,22 @@ export default {
         default:
           return;
       }
+    },
+    /** 财务下拉：接口返回后才渲染选项；第一项固定「无财务」userId=0 */
+    financeSelectOptions() {
+      if (!this.financeOperatorLoaded) return [];
+      return [
+        { userId: 0, nickName: "无财务" },
+        ...(this.operatorOptionsFinance || [])
+      ];
+    },
+    /** BS 下拉：接口返回后才渲染选项；第一项固定「无BS」userId=0 */
+    bsSelectOptions() {
+      if (!this.bsOperatorLoaded) return [];
+      return [
+        { userId: 0, nickName: "无BS" },
+        ...(this.operatorOptionsBs || [])
+      ];
     }
   },
 
@@ -2417,7 +2479,7 @@ export default {
         this.queryParams.reviewAtAfter = this.dateRange2[1];
       }
       this.loading = true;
-      listAfterSalesApi(this.queryParams).then(res => {
+      listAfterSalesApi(this.buildAfterSalesListParams()).then(res => {
         this.afterSalesList = res.data.records;
         this.afterSalesList.forEach(item => {
           this.$set(item, "isEditing", false);
@@ -2909,7 +2971,7 @@ export default {
       }
       that.queryParams.ids = that.multipleSelection;
 
-      const params = Object.assign({}, that.queryParams);
+      const params = Object.assign({}, that.buildAfterSalesListParams());
       params.size = that.total;
       params.current = 1;
       const excludeFields = ["current", "size", "codeType"];
@@ -3634,11 +3696,53 @@ export default {
         _this.$refs.mainTableRef.doLayout();
       }, 400);
     },
-    // 获取操作人员列表
-    getOperatorOptions(){
-      selectByUserDeptNameApi({deptName:'操作'}).then(res => {
-        this.operatorOptions = res.data;
+    // 列表/导出请求体：与 queryParams 一致，含 financeUserIdList、bsUserIdList
+    buildAfterSalesListParams() {
+      return { ...this.queryParams };
+    },
+    // 合并 BS 两组人员，按 userId 去重
+    mergeBsOperatorLists(list1, list2) {
+      const map = new Map();
+      [...(list1 || []), ...(list2 || [])].forEach(item => {
+        if (item != null && item.userId != null && !map.has(item.userId)) {
+          map.set(item.userId, item);
+        }
       });
+      return Array.from(map.values());
+    },
+    // 获取操作人员列表（操作 / 财务 / BS；BS 为「业务维护1组」+「业务维护2组」合并）
+    getOperatorOptions() {
+      this.financeOperatorLoaded = false;
+      this.bsOperatorLoaded = false;
+      selectByUserDeptNameApi({ deptName: "操作" }).then(res => {
+        this.operatorOptions = res.data || [];
+      });
+      selectByUserDeptNameApi({ deptName: "财务" })
+        .then(res => {
+          this.operatorOptionsFinance = res.data || [];
+        })
+        .catch(() => {
+          this.operatorOptionsFinance = [];
+        })
+        .finally(() => {
+          this.financeOperatorLoaded = true;
+        });
+      Promise.all([
+        selectByUserDeptNameApi({ deptName: "业务维护1组" }),
+        selectByUserDeptNameApi({ deptName: "业务维护2组" })
+      ])
+        .then(([res1, res2]) => {
+          this.operatorOptionsBs = this.mergeBsOperatorLists(
+            res1.data,
+            res2.data
+          );
+        })
+        .catch(() => {
+          this.operatorOptionsBs = [];
+        })
+        .finally(() => {
+          this.bsOperatorLoaded = true;
+        });
     },
   },
 
