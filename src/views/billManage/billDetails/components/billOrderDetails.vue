@@ -154,6 +154,16 @@
           </div>
         </div>
       </el-form-item>
+      <el-form-item label="邮编">
+        <el-input
+          type="text"
+          v-model="queryParams.zipCode"
+          size="small"
+          placeholder="请输入邮编"
+          clearable
+          @keyup.enter.native="handleQuery"
+        ></el-input>
+      </el-form-item>
       <el-form-item label="国家" prop="countryCodes">
         <el-select
           v-model="queryParams.countryCodes"
@@ -173,10 +183,23 @@
             :value="item.countryCode"
           >
             <span style="float: right; color: #8492a6; font-size: 13px">{{
-              item.countryNameCN
-            }}</span>
+                item.countryNameCN
+              }}</span>
             <span style="float: left">{{ item.countryCode }}</span>
           </el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="Location" prop="type">
+        <el-select
+          v-model="queryParams.location" class="width100"
+          placeholder="请选择"
+          clearable size="small" @change="handleQuery">
+          <el-option
+            v-for="item in locationTypeOptions"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue"
+          />
         </el-select>
       </el-form-item>
       <el-form-item label="是否有货" prop="hasGoods" v-if="isSeniorFlg">
@@ -326,29 +349,8 @@
           <el-option label="否" value="0"></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="邮编">
-        <el-input
-          type="text"
-          v-model="queryParams.zipCode"
-          size="small"
-          placeholder="请输入邮编"
-          clearable
-          @keyup.enter.native="handleQuery"
-        ></el-input>
-      </el-form-item>
-      <el-form-item label="Location" prop="type">
-        <el-select
-          v-model="queryParams.location" class="width100"
-          placeholder="请选择"
-          clearable size="small" @change="handleQuery">
-          <el-option
-            v-for="item in locationTypeOptions"
-            :key="item.dictValue"
-            :label="item.dictLabel"
-            :value="item.dictValue"
-          />
-        </el-select>
-      </el-form-item>
+
+
       <el-form-item style="margin-right: 0">
         <el-button
           type="primary"
@@ -2041,16 +2043,31 @@ export default {
     if (tableColumns) {
       let columnsBylocal = JSON.parse(tableColumns);
       const routName = this.$route.name;
+
       if(columnsBylocal[routName]){
-        const hcColums = columnsBylocal[routName];
-        if(hcColums.length < this.columns.length){
-          columnsBylocal[routName] = this.columns;
-          localStorage.setItem("fiexePriceColumns", JSON.stringify(columnsBylocal));
+        const routName = this.$route.name;
+        if(columnsBylocal[routName]){
+          // 比对两个columns，解决新增列
+          for(let i = 0; i < this.columns.length; i++){
+            let obj = this.columns[i];
+            let isFlg = false;
+            for(let j = 0; j < columnsBylocal[routName].length; j++){
+              let ob2 = columnsBylocal[routName][j];
+              if(obj.key === ob2.key){
+                isFlg = true;
+                break;
+              }
+            }
+            if(!isFlg){
+              columnsBylocal[routName].push(obj);
+            }
+          }
+          this.columns = columnsBylocal[routName];
+
+          this.$nextTick(()=>{
+            this.resetPageHeight();
+          })
         }
-        this.columns = columnsBylocal[routName];
-        this.$nextTick(()=>{
-          this.resetPageHeight();
-        });
       }
 
     }

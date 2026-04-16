@@ -13,6 +13,16 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="动作">
+        <el-input
+          size="small"
+          style="width: 180px;"
+          v-model="queryParams.actionNameKeyword"
+          placeholder="请输入动作关键字"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="操作内容">
         <el-input
           size="small"
@@ -23,12 +33,42 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="客户" label-width="50px">
+        <el-select
+          style="width: 220px;"
+          size="small"
+          v-model="queryParams.cusIds"
+          placeholder="请选择客户"
+          multiple
+          clearable
+          collapse-tags
+          filterable
+          reserve-keyword
+          @change="handleQuery">
+          <el-option
+            v-for="item in merchantOptions"
+            :key="item.id"
+            :label="item.cusCode"
+            :value="item.id"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="业务ID">
         <el-input
           size="small"
           style="width: 180px;"
           v-model="queryParams.bizId"
           placeholder="请输入业务ID"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="业务编号">
+        <el-input
+          size="small"
+          style="width: 180px;"
+          v-model="queryParams.bizNo"
+          placeholder="支持模糊查询"
           clearable
           @keyup.enter.native="handleQuery"
         />
@@ -54,26 +94,6 @@
             @change="handleQuery"
           ></el-date-picker>
         </div>
-      </el-form-item>
-      <el-form-item label="客户" label-width="50px">
-        <el-select
-          style="width: 220px;"
-          size="small"
-          v-model="queryParams.cusIds"
-          placeholder="请选择客户"
-          multiple
-          clearable
-          collapse-tags
-          filterable
-          reserve-keyword
-          @change="handleQuery">
-          <el-option
-            v-for="item in merchantOptions"
-            :key="item.id"
-            :label="item.cusCode"
-            :value="item.id"
-          />
-        </el-select>
       </el-form-item>
       <el-form-item label="操作人">
         <el-select
@@ -116,10 +136,17 @@
         width="160"
       />
       <el-table-column
-        prop="bizId"
-        label="业务ID"
+        prop="cusCode"
+        label="客户"
         align="center"
-        width="180"
+        width="90"
+      />
+
+      <el-table-column
+        prop="bizNo"
+        label="业务编号"
+        align="center"
+        width="200"
       />
       <el-table-column
         prop="bizTable"
@@ -132,16 +159,34 @@
         </template>
       </el-table-column>
       <el-table-column
+        prop="action"
+        label="动作"
+        align="center"
+        width="180"
+      >
+        <template slot-scope="scope">
+          <el-tooltip
+            class="item"
+            effect="dark"
+            placement="top"
+            popper-class="toolbox-sp func-log-action-tooltip"
+            :content="getRowParamTooltip(scope.row)"
+            :disabled="!getRowParamTooltip(scope.row)"
+          >
+            <div
+              class="action-cell-text"
+              :class="{ 'action-cell-text-multiline': hasLineBreak(getRowActionLabel(scope.row)) }"
+            >
+              {{ getRowActionLabel(scope.row) }}
+            </div>
+          </el-tooltip>
+        </template>
+      </el-table-column>
+      <el-table-column
         prop="operateTime"
         label="操作时间"
         align="center"
         width="200"
-      />
-      <el-table-column
-        prop="cusCode"
-        label="客户"
-        align="center"
-        width="180"
       />
       <el-table-column
         prop="content"
@@ -176,7 +221,7 @@ import { listMerchantApi } from "@/api/pub/pubApi";
 import { listUser } from "@/api/system/user";
 
 export default {
-  name: "",
+  name: "FuncOperateLog",
   props: {},
   data() {
     return {
@@ -190,7 +235,9 @@ export default {
         size: 30,
         modelCode: "",
         bizTable: "",
+        actionNameKeyword: "",
         bizId: "",
+        bizNo: "",
         contentKeyword: "",
         createTimeStart: "",
         createTimeEnd: "",
@@ -232,6 +279,26 @@ export default {
     // }
   },
   methods: {
+    getRowActionLabel(row) {
+      if (!row) return "";
+      if (row.action != null && String(row.action).trim() !== "") {
+        return String(row.action);
+      }
+      return row.actionName != null ? String(row.actionName) : "";
+    },
+    getRowParamTooltip(row) {
+      if (!row || row.param == null) return "";
+      const p = row.param;
+      if (typeof p === "string") return p;
+      try {
+        return JSON.stringify(p, null, 2);
+      } catch (e) {
+        return String(p);
+      }
+    },
+    hasLineBreak(text) {
+      return typeof text === "string" && text.includes("\n");
+    },
     getFuncModelLabel(val) {
       if (val === "") return "";
       const hit = (this.funcModelOptions || []).find(d => {
@@ -316,9 +383,25 @@ export default {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+.action-cell-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.action-cell-text-multiline {
+  white-space: pre-line;
+  overflow: visible;
+}
 </style>
 <style lang="scss">
 .toolbox-sp {
   max-width: 80vw !important;
+}
+
+.func-log-action-tooltip {
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 </style>
