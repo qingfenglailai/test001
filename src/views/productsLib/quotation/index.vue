@@ -174,7 +174,7 @@
             </el-dropdown>
           </div>
           <el-input
-            v-model="queryParams.hhh1"
+            v-model="queryParams.profitMarginStart"
             placeholder="利润率开始值"
             size="small"
             clearable
@@ -183,7 +183,7 @@
           ></el-input>
           <span style="margin: 0 4px;">~</span>
           <el-input
-            v-model="queryParams.hhh2"
+            v-model="queryParams.profitMarginEnd"
             placeholder="利润率截止值"
             size="small"
             clearable
@@ -293,7 +293,7 @@
       </el-form-item>
       <el-form-item label="运费模板" v-if="isSeniorFlg">
         <el-select
-          v-model="queryParams.hhh3"
+          v-model="queryParams.tplIds"
           placeholder="请选择运费模板"
           clearable
           collapse-tags
@@ -1930,9 +1930,9 @@ export default {
         noteType: "1", // 备注类型
         note: "", // 备注内容
         shipFeeChange: '', // 运费变化
-        hhh1: '', // 利润率区间-最小值
-        hhh2: '', // 利润率区间-最大值
-        hhh3: '', // 运费模板
+        profitMarginStart: '', // 利润率区间-最小值
+        profitMarginEnd: '', // 利润率区间-最大值
+        tplIds: '', // 运费模板
       },
       pageSizes: [20, 30, 50],
       total: 0,
@@ -1944,11 +1944,11 @@ export default {
       productAttrOptions: [], // 产品属性列表
       shipMethodOptions: [], // 发货方式列表
       shipTplOptions: [], // 运费模板列表
-      hhh4: 'shipping', // 利润率搜索类型：shipping=运费利润率, product=产品利润率
+      profitMarginType: '1', // 利润率搜索类型：1=运费利润率, 2=产品利润率
       profitRateSearchLabel: '运费利润率', // 利润率搜索下拉显示标签
       profitRateSearchTypes: [
-        { label: "运费利润率", command: "shipping" },
-        { label: "产品利润率", command: "product" },
+        { label: "运费利润率", command: "1" },
+        { label: "产品利润率", command: "2" },
       ],
       selectNumLabel: "款式",
       selectNoteLabel: "报价备注",
@@ -2761,8 +2761,8 @@ export default {
     },
     getList() {
       const params = { ...this.queryParams };
-      if (params.hhh1 || params.hhh2) {
-        params.hhh4 = this.hhh4;
+      if (params.profitMarginStart || params.profitMarginEnd) {
+        params.profitMarginType = this.profitMarginType;
       }
 
       for (const key in params) {
@@ -2799,7 +2799,7 @@ export default {
     // 重置搜索
     resetQuery() {
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
-      this.hhh4 = 'shipping';
+      this.profitMarginType = '1';
       this.profitRateSearchLabel = '运费利润率';
       this.handleCommand("1");
       this.handleCommand1("1");
@@ -2837,7 +2837,7 @@ export default {
       if (selectedItem) {
         this.profitRateSearchLabel = selectedItem.label;
       }
-      this.hhh4 = command;
+      this.profitMarginType = command;
     },
     handleCommand1(command) {
       const selectedItem = this.selectNoteTypes.find(
