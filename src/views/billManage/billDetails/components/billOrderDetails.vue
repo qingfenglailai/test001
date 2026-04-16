@@ -2026,7 +2026,7 @@ export default {
           this.columns = columnsBylocal[routName];
 
           this.$nextTick(()=>{
-            this.resizeTableHeight();
+            this.resetPageHeight();
           })
         }
       }
