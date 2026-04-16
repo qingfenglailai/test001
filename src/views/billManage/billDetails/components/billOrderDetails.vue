@@ -1165,6 +1165,7 @@ import {
   listShipTplApi,
   listShippingMethodApi
 } from "@/api/pub/pubApi";
+import {getCustomerListInit} from "@/api/system/customer.js"
 import SyncOrdersDialog from "./syncOrdersDialog";
 import CreateBillDialog from "./createBillDialog";
 import MulSearchDialog from "./mulSearchDialog";
@@ -1448,9 +1449,10 @@ export default {
     },
     // 获取商户列表
     getMerchantOptions() {
-      listMerchantApi().then(res => {
-        this.merchantOptions = res.data;
-      });
+      // listMerchantApi().then(res => {
+      //   this.merchantOptions = res.data;
+      // });
+      this.merchantOptions = getCustomerListInit()
     },
     // 获取店铺列表
     getStoreOptions() {
