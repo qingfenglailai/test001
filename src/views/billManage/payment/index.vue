@@ -382,6 +382,25 @@
         <span>{{ scope.row.receivedAmount ? scope.row.receivedAmount : '--'}}</span>
       </template>
     </el-table-column>
+    <!-- 出纳备注 -->
+    <el-table-column prop="cashierRemark" label="出纳备注" align="center" width="180">
+      <template slot-scope="scope">
+        <editableCell
+            v-if="scope.row.status !== '2'"
+            :inputValue="scope.row.cashierRemark"
+            type="textarea"
+            :multilineDisplay="true"
+            :maxLines="2"
+            @hdBlur="handleChBlur4($event, scope.row)"
+          ></editableCell>
+          <div v-else>
+            <el-tooltip :content="scope.row.cashierRemark" placement="top">
+              <div class="truncate-text">{{ scope.row.cashierRemark }}</div>
+            </el-tooltip>
+          </div>
+          <!-- <span v-else>{{ scope.row.cashierRemark ? scope.row.cashierRemark : '--' }}</span> -->
+      </template>
+    </el-table-column>
 
     <!-- 收款方式 -->
     <el-table-column prop="" label="收款方式" align="center" width="180" show-overflow-tooltip >
@@ -409,21 +428,19 @@
           type="text" 
           size="small" 
           v-hasPermi="['billManage:payment:seeTransferVoucherUrls']"
-          @click="viewVoucher(scope.row.transferVoucherUrls, scope.$index)"
+          :loading="voucherLoadingMap[scope.row.id]"
+          @click="viewVoucher(scope.row.transferVoucherUrls, scope.row.id)"
         >
           查看
-          <!-- <span v-if="scope.row.transferVoucherUrls && scope.row.transferVoucherUrls.length > 0">
-            ({{ scope.row.transferVoucherUrls.length }})
-          </span> -->
         </el-button>
         
-        <!-- 隐藏的图片预览组件 -->
+        <!-- 隐藏的图片预览组件，预览列表使用转换后的地址 -->
         <el-image
-          v-if="scope.row.transferVoucherUrls && scope.row.transferVoucherUrls.length > 0"
-          :ref="`voucherImage_${scope.$index}`"
+          v-if="voucherPreviewMap[scope.row.id] && voucherPreviewMap[scope.row.id].length > 0"
+          :ref="`voucherImage_${scope.row.id}`"
           style="display: none;"
-          :src="scope.row.transferVoucherUrls[0]"
-          :preview-src-list="scope.row.transferVoucherUrls"
+          :src="voucherPreviewMap[scope.row.id][0]"
+          :preview-src-list="voucherPreviewMap[scope.row.id]"
         />
       </template>
     </el-table-column>
@@ -499,26 +516,6 @@
             </el-tooltip>
           </div>
           <!-- <span v-else>{{ scope.row.financeRemark ? scope.row.financeRemark : '--' }}</span> -->
-      </template>
-    </el-table-column>
-
-    <!-- 出纳备注 -->
-    <el-table-column prop="cashierRemark" label="出纳备注" align="center" width="180">
-      <template slot-scope="scope">
-        <editableCell
-            v-if="scope.row.status !== '2'"
-            :inputValue="scope.row.cashierRemark"
-            type="textarea"
-            :multilineDisplay="true"
-            :maxLines="2"
-            @hdBlur="handleChBlur4($event, scope.row)"
-          ></editableCell>
-          <div v-else>
-            <el-tooltip :content="scope.row.cashierRemark" placement="top">
-              <div class="truncate-text">{{ scope.row.cashierRemark }}</div>
-            </el-tooltip>
-          </div>
-          <!-- <span v-else>{{ scope.row.cashierRemark ? scope.row.cashierRemark : '--' }}</span> -->
       </template>
     </el-table-column>
 
@@ -674,7 +671,9 @@ import editableCell from "@/components/PageComponents/editableCell.vue";
 // 工具
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
-import { currencySymbolObj } from "@/components/FrontTools/excelFiles/js/index.js"; 
+import { currencySymbolObj } from "@/components/FrontTools/excelFiles/js/index.js";
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf';
+pdfjsLib.GlobalWorkerOptions.workerSrc = `${process.env.BASE_URL}pdf.worker.min.js`;
 
 
 export default {
@@ -797,7 +796,11 @@ export default {
         show: false,
         editData: null
       },
-      currencySymbols: currencySymbolObj(),  
+      currencySymbols: currencySymbolObj(),
+      // 凭证预览：key 为行索引，value 为转换后的图片 URL 数组
+      voucherPreviewMap: {},
+      // 凭证加载中状态：key 为行索引
+      voucherLoadingMap: {},
     };
   },
   computed: {
@@ -854,6 +857,9 @@ export default {
         }
       };
       this.loading = true;
+      // 列表刷新时清空凭证缓存，避免旧数据错位
+      this.voucherPreviewMap = {};
+      this.voucherLoadingMap = {};
       paymentPageApi(params).then(res => {
         this.tableData = res.data.records || [];
         this.total = parseInt(res.data.total);
@@ -1121,22 +1127,73 @@ export default {
         });
       });
     },
-    // 转账凭证查看
-    viewVoucher(urls, index) {
-      // 判断是否有图片
+    // 将单个 PDF URL 的第一页渲染为 base64 图片
+    async convertPdfToImage(pdfUrl) {
+      const loadingTask = pdfjsLib.getDocument({ url: pdfUrl, withCredentials: false });
+      const pdf = await loadingTask.promise;
+      const page = await pdf.getPage(1);
+      const viewport = page.getViewport({ scale: 2.0 });
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      const ctx = canvas.getContext('2d');
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      return canvas.toDataURL('image/png');
+    },
+
+    // 转账凭证查看：PDF 地址自动转为图片后预览
+    async viewVoucher(urls, rowId) {
       if (!urls || urls.length === 0) {
         this.$message.warning('暂无凭证图片');
         return;
       }
-      
-      // 触发隐藏的 el-image 预览
-      this.$nextTick(() => {
-        const imageRef = this.$refs[`voucherImage_${index}`];
-        if (imageRef) {
-          const imageComponent = Array.isArray(imageRef) ? imageRef[0] : imageRef;
-          imageComponent.clickHandler();
-        }
-      });
+
+      // 若已转换过，直接打开预览
+      if (this.voucherPreviewMap[rowId]) {
+        this.$nextTick(() => {
+          const imageRef = this.$refs[`voucherImage_${rowId}`];
+          if (imageRef) {
+            const imageComponent = Array.isArray(imageRef) ? imageRef[0] : imageRef;
+            imageComponent.clickHandler();
+          }
+        });
+        return;
+      }
+
+      // 标记加载中
+      this.$set(this.voucherLoadingMap, rowId, true);
+
+      try {
+        const convertedUrls = await Promise.all(
+          urls.map(async (url) => {
+            if (url && /\.pdf(\?.*)?$/i.test(url)) {
+              try {
+                return await this.convertPdfToImage(url);
+              } catch (e) {
+                console.error('PDF 转图片失败:', url, e);
+                return url;
+              }
+            }
+            return url;
+          })
+        );
+
+        this.$set(this.voucherPreviewMap, rowId, convertedUrls);
+
+        // 等待 el-image 渲染后再触发预览
+        this.$nextTick(() => {
+          const imageRef = this.$refs[`voucherImage_${rowId}`];
+          if (imageRef) {
+            const imageComponent = Array.isArray(imageRef) ? imageRef[0] : imageRef;
+            imageComponent.clickHandler();
+          }
+        });
+      } catch (e) {
+        console.error('凭证预览失败:', e);
+        this.$message.error('凭证预览失败，请稍后重试');
+      } finally {
+        this.$set(this.voucherLoadingMap, rowId, false);
+      }
     },
     // 下载发票
     downInvoice(invoiceUrls){
