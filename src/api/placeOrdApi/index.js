@@ -306,12 +306,12 @@ export function cancelGroupByStyleCode(data) {
 }
 
 /**
- * 补充留言（临时接口名称，待后端提供）
- * @param {Object} data - { groupNumber: string, remark1688: string }
+ * 1688 补充订单留言（成功后同步主表 1688 留言）
+ * @param {Object} data - { id: number, remark1688: string } 采购主单 id + 补充留言内容
  * **/
-export function hhhApi(data) {
+export function tradeAddFeedbackApi(data) {
   return request({
-    url: '/admin/order/1688/hhhApi',
+    url: '/admin/order/1688/tradeAddFeedback',
     method: 'post',
     data: data
   })

@@ -422,14 +422,13 @@
                 <div class="footer-item">
                   <span class="label">1688留言：</span>
                   <el-input v-model="item.remark1688"
-                            :disabled="item.status === '4'"
                             :maxlength="500"
                             class="inpapendbox"
-                            :style="{ width: item.status === '3' ? '45%' : '60%' }"
+                            :style="{ width: ['3', '4'].includes(item.status) ? '45%' : '60%' }"
                             placeholder="显示1688采购的留言" size="small"  >
                   </el-input>
                   <el-button
-                    v-if="item.status === '3'"
+                    v-if="['3', '4'].includes(item.status)"
                     type="primary"
                     size="small"
                     :loading="item.supplementRemarkLoading"
@@ -612,7 +611,7 @@ import {
   setFailedGroup,
   groupByStyleCode,
   cancelGroupByStyleCode,
-  hhhApi
+  tradeAddFeedbackApi
 } from "@/api/placeOrdApi/index.js";
 
 import match1688Dialog
@@ -1521,30 +1520,31 @@ export default {
           if(!['3','4'].includes(item.status)){
             item[type] = info;
           }
-          if(type === 'remark1688' && item.status === '3'){
+          if (type === 'remark1688' && ['3', '4'].includes(item.status)) {
             item.remark1688 = info;
           }
         })
       }
     },
-    // 已下单的状态下  补充留言
-    handleSupplementRemark(item){
+    // 已下单 / 已付款状态下补充留言
+    handleSupplementRemark(item) {
+      if (!['3', '4'].includes(String(item.status))) return;
       const current = (item.remark1688 == null ? '' : String(item.remark1688)).trim();
       const original = (item.remark1688Original == null ? '' : String(item.remark1688Original)).trim();
-      if(current === original){
+      if (current === original) {
         this.$message.warning('请更新留言后再补充');
         return;
       }
-      if(current.length > 500){
+      if (current.length > 500) {
         this.$message.warning('留言内容不能超过500个字符');
         return;
       }
       this.$set(item, 'supplementRemarkLoading', true);
-      hhhApi({
-        groupNumber: item.groupNumber,
+      tradeAddFeedbackApi({
+        id: item.id,
         remark1688: current
       }).then(() => {
-        this.$message.success('补充留言成功,' + current);
+        this.$message.success('补充留言成功,新留言为' + current);
         this.$set(item, 'remark1688Original', current);
       }).catch(() => {
         // this.$message.error('补充留言失败');
