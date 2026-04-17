@@ -1052,7 +1052,7 @@
               <el-button
                 size="mini"
                 type="text"
-                v-show="scope.row.status !== 9 && scope.row.status !== 0"
+                v-show="scope.row.status !== 9"
                 v-hasPermi="['quotation:manage:copy']"
                 @click="handleTableOperate('copy', scope.row)"
                 >复制</el-button
@@ -1621,7 +1621,7 @@
               <el-button
                 size="mini"
                 type="text"
-                v-show="scope.row.status !== 9 && scope.row.status !== 0"
+                v-show="scope.row.status !== 9"
                 v-hasPermi="['quotation:manage:copy']"
                 @click="handleTableOperate('copy', scope.row)"
                 >复制</el-button
