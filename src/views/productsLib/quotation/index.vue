@@ -3301,7 +3301,14 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`
                    }
                  })
                }
-               console.log(resultYF)
+               if(resultYF && resultYF.length === 0){
+                 syncToFixedPriceCheckApi(syncparams1).then(res => {
+                   this.fixedPricedialogVisible = true;
+                   this.content = res.data.content;
+                   this.showCheck = res.data.showRadio;
+                   this.syncConfirmParams = {...syncparams1};
+                 })
+               }
             }).catch(err => {
 
             })
