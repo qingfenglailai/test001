@@ -141,9 +141,10 @@
     <div class="acbtn-count">
       <span>合计：</span>
       <span class="acbtn-count-right">期初库存：{{ pageCount.initialInventory }}</span>
-      <span class="acbtn-count-right">发货消耗：{{ pageCount.shipmentConsumption }}</span>
-      <span class="acbtn-count-right">采购：{{ pageCount.purchase }}</span>
-      <span >其他：{{ pageCount.other }}</span>
+      <span class="acbtn-count-right">出库：{{ pageCount.shipmentConsumption }}</span>
+      <span class="acbtn-count-right">入库：{{ pageCount.purchase }}</span>
+      <span class="acbtn-count-right">其他：{{ pageCount.other }}</span>
+      <span >期末库存：{{ pageCount.endingInventoryTotal }}</span>
     </div>
 
     <!-- 数据表格 -->
@@ -308,10 +309,10 @@
         </template>
       </el-table-column>
 
-      <!--发货(消耗） -->
+      <!--出库 -->
       <el-table-column
         prop="shipmentConsumption"
-        label="发货(消耗)"
+        label="出库"
         width="120"
         align="center"
       >
@@ -325,10 +326,10 @@
         </template>
       </el-table-column>
 
-      <!-- 采购 -->
+      <!-- 入库 -->
       <el-table-column
         prop="purchase"
-        label="采购"
+        label="入库"
         width="100"
         align="center"
       >
@@ -483,6 +484,7 @@ export default {
         shipmentConsumption: 0,
         purchase: 0,
         other: 0,
+        endingInventoryTotal: 0,
       },
       tableLoading: false,
       statusTagColor:{
@@ -607,6 +609,7 @@ export default {
           this.pageCount.shipmentConsumption = rscountObj.shipmentConsumptionTotal || 0;
           this.pageCount.purchase = rscountObj.purchaseTotal || 0;
           this.pageCount.other = rscountObj.otherTotal || 0;
+          this.pageCount.endingInventoryTotal = rscountObj.endingInventoryTotal || 0;
         }).catch(err=>{
           this.tableData = [];
           this.tableLoading = false;
