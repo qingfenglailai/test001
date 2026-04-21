@@ -708,17 +708,19 @@
                 :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'productFee')"
               ></editableCell>
-              <p style="line-height: 0.9;font-size: 12px;color: #999;">
-                ({{ scope.row.productPrice || 0 }}+{{ scope.row.domesticShippingCosts || 0 }})
-                * (1 + {{ scope.row.productFeeProfitRate || 0 }} %)
-                / {{ scope.row.exchangeRmbRate || 0 }}
-              </p>
-              <editableCell
-                :size="'mini'"
-                :inputValue="scope.row.productFeeProfitRate"
-                :readonly="scope.row.status == 9"
-                @hdBlur="handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')"
-              ></editableCell>
+              <template v-if="scope.row.quantity == 1">
+                <p style="line-height: 0.9;font-size: 12px;color: #999;">
+                  ({{ scope.row.productPrice || 0 }}+{{ scope.row.domesticShippingCosts || 0 }})
+                  * (1 + {{ scope.row.productFeeProfitRate || 0 }} %)
+                  / {{ scope.row.exchangeRmbRate || 0 }}
+                </p>
+                <editableCell
+                  :size="'mini'"
+                  :inputValue="scope.row.productFeeProfitRate"
+                  :readonly="scope.row.status == 9"
+                  @hdBlur="handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')"
+                ></editableCell>
+              </template>
             </template>
           </el-table-column>
           <el-table-column
@@ -1276,17 +1278,19 @@
                 :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'productFee')"
               ></editableCell>
-              <p style="line-height: 0.9;font-size: 12px;color: #999;">
-                ({{ scope.row.productPrice || 0 }}+{{ scope.row.domesticShippingCosts || 0 }})
-                * (1 + {{ scope.row.productFeeProfitRate || 0 }} %)
-                / {{ scope.row.exchangeRmbRate || 0 }}
-              </p>
-              <editableCell
-                :size="'mini'"
-                :inputValue="scope.row.productFeeProfitRate"
-                :readonly="scope.row.status == 9"
-                @hdBlur="handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')"
-              ></editableCell>
+              <template v-if="scope.row.quantity == 1">
+                <p style="line-height: 0.9;font-size: 12px;color: #999;">
+                  ({{ scope.row.productPrice || 0 }}+{{ scope.row.domesticShippingCosts || 0 }})
+                  * (1 + {{ scope.row.productFeeProfitRate || 0 }} %)
+                  / {{ scope.row.exchangeRmbRate || 0 }}
+                </p>
+                <editableCell
+                  :size="'mini'"
+                  :inputValue="scope.row.productFeeProfitRate"
+                  :readonly="scope.row.status == 9"
+                  @hdBlur="handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')"
+                ></editableCell>
+              </template>
             </template>
           </el-table-column>
           <el-table-column
@@ -3675,14 +3679,26 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`
         "productNameEn",
         "volume",
         "weight",
-        "productFee",
         "operateCost",
         "stepCost",
         "customizeFee"
       ];
+      const containkeyByQuantity = [
+        "productFee"
+      ];
       if (containkey.includes(key)) {
         const updatedRows = this.quotationList.filter(
           item => item.quotationNo === row.quotationNo
+        );
+        updatedRows.forEach(item => {
+          item[key] = info;
+        });
+        this.quotationList = [...this.quotationList, ...updatedRows];
+        delete row.countryCode;
+      }
+      if (containkeyByQuantity.includes(key)) {
+        const updatedRows = this.quotationList.filter(
+          item => item.quotationNo === row.quotationNo && item.quantity === row.quantity
         );
         updatedRows.forEach(item => {
           item[key] = info;
