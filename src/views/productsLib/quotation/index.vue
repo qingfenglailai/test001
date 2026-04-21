@@ -653,7 +653,7 @@
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'productFee')"
               ></editableCell>
               <p style="line-height: 0.9;font-size: 12px;color: #999;">
-                ({{ scope.row.productPrice || 0 }}+{{ scope.row.shippingFee || 0 }})
+                ({{ scope.row.productPrice || 0 }}+{{ scope.row.domesticShippingCosts || 0 }})
                 / {{ scope.row.exchangeRmbRate || 0 }}
                 * (1 + {{ scope.row.productFeeProfitRate || 0 }} %)
               </p>
@@ -1222,7 +1222,7 @@
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'productFee')"
               ></editableCell>
               <p style="line-height: 0.9;font-size: 12px;color: #999;">
-                ({{ scope.row.productPrice || 0 }}+{{ scope.row.shippingFee || 0 }})
+                ({{ scope.row.productPrice || 0 }}+{{ scope.row.domesticShippingCosts || 0 }})
                 / {{ scope.row.exchangeRmbRate || 0 }}
                 * (1 + {{ scope.row.productFeeProfitRate || 0 }} %)
               </p>
@@ -3430,21 +3430,21 @@ export default {
     handleTbRowsBlur(info, row, key) {
       row[key] = info;
 
-      // 产品费 = (采购价 productPrice + 国内运费 shippingFee) / 产品汇率 exchangeRmbRate * (1 + 产品利润率 productFeeProfitRate%)
+      // 产品费 = (采购价 productPrice + 国内运费 domesticShippingCosts) / 产品汇率 exchangeRmbRate * (1 + 产品利润率 productFeeProfitRate%)
       if (key === 'productFeeProfitRate') {
         const productPrice = parseFloat(row.productPrice) || 0;
-        const shippingFee = parseFloat(row.shippingFee) || 0;
+        const domesticShippingCosts = parseFloat(row.domesticShippingCosts) || 0;
         const exchangeRmbRate = parseFloat(row.exchangeRmbRate) || 1;
         const profitRate = parseFloat(info) || 0;
-        row.productFee = ((productPrice + shippingFee) / exchangeRmbRate * (1 + profitRate / 100)).toFixed(2);
+        row.productFee = ((productPrice + domesticShippingCosts) / exchangeRmbRate * (1 + profitRate / 100)).toFixed(2);
       }
 
       if (key === 'productFee') {
         const productPrice = parseFloat(row.productPrice) || 0;
-        const shippingFee = parseFloat(row.shippingFee) || 0;
+        const domesticShippingCosts = parseFloat(row.domesticShippingCosts) || 0;
         const exchangeRmbRate = parseFloat(row.exchangeRmbRate) || 1;
         const productFee = parseFloat(info) || 0;
-        const costSum = productPrice + shippingFee;
+        const costSum = productPrice + domesticShippingCosts;
         if (costSum > 0 && exchangeRmbRate > 0) {
           row.productFeeProfitRate = ((productFee * exchangeRmbRate / costSum - 1) * 100).toFixed(2);
         }
