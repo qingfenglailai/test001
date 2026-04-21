@@ -1138,13 +1138,15 @@
                                   ></editableCell>
                                   <span v-if="!isDisabled && !scope.row.isNoCountry && !scope.row.batches[batchIdx].isEditing">
                                      <el-popover
-                                       width="400"
+                                       width="500"
                                        v-if="scope.row.batches[batchIdx] && scope.row.batches[batchIdx].hasDiff"
                                        trigger="click"
                                        :ref="`popThRef${scope.row.batches[batchIdx].quantity}`"
                                       >
-                                         <el-table :data="scope.row.batches[batchIdx].diffObj">
-                                            <el-table-column property="styleCode" label="报价商品"></el-table-column>
+                                         <el-table :data="scope.row.batches[batchIdx].diffObj"
+                                             max-height="400"
+                                         >
+                                            <el-table-column property="styleCode" label="报价商品" min-width="200"></el-table-column>
                                             <el-table-column  property="shippingFee" label="运费"></el-table-column>
                                             <el-table-column  label="操作">
                                                <template slot-scope="scope2">
@@ -2967,13 +2969,14 @@ export default {
                   row.batches.forEach(ones=>{
                     this.$set(ones, 'hasDiff', false);
                   })
+                  if(result.length === 0)return
                   const countryList = result.filter(item => (item.countryCode === row.countryCode && item.shippingChannel === row.shippingChannel));
                   if (countryList && countryList.length > 0) {
                     row.batches.forEach(item2 => {
-                      const qtyObj = countryList.find(item3 => item3.qty === item2.quantity);
-                      if (qtyObj) {
+                      const qtyObj = countryList.filter(item3 => item3.qty === item2.quantity);
+                      if (qtyObj && qtyObj.length > 0) {
                         this.$set(item2, 'hasDiff', true);
-                        this.$set(item2, 'diffObj', [qtyObj]);
+                        this.$set(item2, 'diffObj', qtyObj);
                       }
                     })
 
@@ -3422,19 +3425,27 @@ export default {
             shipFeeCheckApi([paramsByFee]).then(res=>{
               // res.data 数组和当前行进行匹配 国家一致 发货方式一致 数量一致
               if(res.data.length === 0){
-                row.batches.forEach(tr=>{
-                  this.$set(tr, 'hasDiff', false);
-                })
+                return
               }
-              res.data.forEach(eq=>{
-                row.batches.forEach(item=>{
-                  this.$set(item, 'hasDiff', false);
-                  if(eq.countryCode === row.countryCode && eq.shippingChannel === row.shippingChannel && eq.qty === item.quantity) {
-                    this.$set(item, 'hasDiff', true);
-                    this.$set(item, 'diffObj', [eq]);
-                  }
-                  })
-                })
+              row.batches.forEach(tr=>{
+                this.$set(tr, 'hasDiff', false);
+              })
+              for(let i = 0; i < row.batches.length; i++){
+                let item = row.batches[i];
+                let arrs = res.data.filter(eq => eq.countryCode === row.countryCode && eq.shippingChannel === row.shippingChannel && eq.qty === item.quantity);
+                this.$set(item, 'hasDiff', arrs.length > 0);
+                this.$set(item, 'diffObj', arrs);
+              }
+
+              // res.data.forEach(eq=>{
+              //   row.batches.forEach(item=>{
+              //     this.$set(item, 'hasDiff', false);
+              //     if(eq.countryCode === row.countryCode && eq.shippingChannel === row.shippingChannel && eq.qty === item.quantity) {
+              //       this.$set(item, 'hasDiff', true);
+              //       this.$set(item, 'diffObj', [eq]);
+              //     }
+              //     })
+              //   })
 
               })
 
@@ -3958,6 +3969,7 @@ export default {
           shipFeeCheckApi(feeParamsObj).then(res => {
             // res.data 数组和bjyf 的每行进行匹配 国家一致 发货方式一致 数量一致
             const result = res.data;
+            if(result.length === 0)return;
             this.formData.bjyf.forEach(row => {
               row.batches.forEach(ones=>{
                 this.$set(ones, 'hasDiff', false);
@@ -3965,10 +3977,10 @@ export default {
               const countryList = result.filter(item => (item.countryCode === row.countryCode && item.shippingChannel === row.shippingChannel));
               if (countryList && countryList.length > 0) {
                   row.batches.forEach(item2 => {
-                    const qtyObj = countryList.find(item3 => item3.qty === item2.quantity);
-                    if (qtyObj) {
+                    const qtyObj = countryList.filter(item3 => item3.qty === item2.quantity);
+                    if (qtyObj && qtyObj.length > 0) {
                       this.$set(item2, 'hasDiff', true);
-                      this.$set(item2, 'diffObj', [qtyObj]);
+                      this.$set(item2, 'diffObj', qtyObj);
                     }
                   })
 
@@ -4528,14 +4540,22 @@ export default {
       shipFeeCheckApi([objs]).then(res=>{
         // res.data 数组和当前行进行匹配 国家一致 发货方式一致 数量一致
         this.$set(item, 'hasDiff', false);
-        res.data.forEach(eq=>{
-          parantRow.batches.forEach(item=>{
-            if(eq.countryCode === parantRow.countryCode && eq.shippingChannel === parantRow.shippingChannel && eq.qty === item.quantity) {
-              this.$set(item, 'hasDiff', true);
-              this.$set(item, 'diffObj', [eq]);
-            }
-          })
-        })
+        if(res.data.length === 0)return
+        for(let i = 0; i < parantRow.batches.length; i++){
+          let item = parantRow.batches[i];
+          let arrs = res.data.filter(eq => eq.countryCode === item.countryCode && eq.shippingChannel === item.shippingChannel && eq.qty === item.quantity);
+          this.$set(item, 'hasDiff', arrs.length > 0);
+          this.$set(item, 'diffObj', arrs);
+        }
+
+        // res.data.forEach(eq=>{
+        //   parantRow.batches.forEach(item=>{
+        //     if(eq.countryCode === parantRow.countryCode && eq.shippingChannel === parantRow.shippingChannel && eq.qty === item.quantity) {
+        //       this.$set(item, 'hasDiff', true);
+        //       this.$set(item, 'diffObj', [eq]);
+        //     }
+        //   })
+        // })
 
       })
 
@@ -4702,12 +4722,10 @@ export default {
         let row = this.formData.bjyf[i];
         if(row.batches[substrObj.batchIdx].hasDiff){
           const chilrRow = row.batches[substrObj.batchIdx];
-          const diffArrTable = chilrRow.diffObj || [];
-          console.log(`同步当前列的所有运费不一致行`, diffArrTable);
-          diffArrTable.forEach(item=>{
-            this.handleSetShipfeeYb(item,chilrRow)
-          })
-          this.$set(row.batches[substrObj.batchIdx], 'hasDiff', false);
+          const diffArrTableRow = chilrRow.diffObj[0] || [];
+          console.log(`同步当前列的所有运费不一致行`, diffArrTableRow, `diffobj是否大于0:`, chilrRow.diffObj.length > 0);
+          this.handleSetShipfeeYb(diffArrTableRow,chilrRow)
+          this.$set(row.batches[substrObj.batchIdx], 'hasDiff', chilrRow.diffObj.length > 0);
 
         }
       }
