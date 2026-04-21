@@ -337,7 +337,7 @@
                                :key="'detail-text-' + itemIndex"
                                class="detail-text paragraph-box"
                                :style="itemIndex > 0 ? 'margin-top: 2px;' : ''">
-                            {{ item }}
+                            {{ item?item.replace(/([,\-])/g,'$1\u200B'):'' }}
                           </div>
                         </template>
                       </div>
@@ -600,7 +600,7 @@
                                :key="'detail-text-' + itemIndex"
                                class="detail-text paragraph-box"
                                :style="itemIndex > 0 ? 'margin-top: 2px;' : ''">
-                            {{ item }}
+                            {{ item?item.replace(/([,\-])/g,'$1\u200B'):'' }}
                           </div>
                         </template>
                       </div>
@@ -4724,8 +4724,9 @@ export default {
                     font-weight: 600 !important;
                     text-align: left !important;
                     line-height: 1.5 !important;
-                    word-break: keep-all !important;;
-                    overflow-wrap: normal !important;;
+                    // word-break: keep-all !important;
+                    word-break: break-word !important;
+                    overflow-wrap: normal !important;
                   }
 
                   /* 默认斑马纹（不参与合并的列使用nth-child逐行交替） */
@@ -6075,7 +6076,8 @@ ${contentHtml}
           font-weight: 600;
           text-align: left;
           line-height: 1.5; // 进一步减少行高
-          word-break: keep-all !important;
+          //word-break: keep-all !important;
+          word-break: break-word !important;
           overflow-wrap: normal !important;
         }
       }
@@ -6925,7 +6927,8 @@ ${contentHtml}
           font-weight: 600;
           text-align: left;
           line-height: 1.5;
-          word-break: keep-all !important;
+          //word-break: keep-all !important;
+          word-break: break-word !important;
           overflow-wrap: normal !important;
         }
       }
