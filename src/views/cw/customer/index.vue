@@ -2019,6 +2019,25 @@ export default {
       deep: true
     }
   },
+  computed: {
+    buyerPersonnelSelectOptions() {
+      const map = new Map();
+      (this.allUserList || []).forEach(u => {
+        if (u != null && u.userId != null) {
+          map.set(String(u.userId), u);
+        }
+      });
+      (this.lastQuotationBuyerExtra || []).forEach(u => {
+        if (u != null && u.userId != null && !map.has(String(u.userId))) {
+          map.set(String(u.userId), {
+            userId: u.userId,
+            nickName: u.nickName || ""
+          });
+        }
+      });
+      return Array.from(map.values());
+    }
+  },
   created() {
     this._taxExemptPlusBindings = { country: null, channel: null };
     this.getList();
@@ -2378,6 +2397,41 @@ export default {
         // 业务开发 部分ID 204
         this.businessDeveloperList = response.rows.filter(m => m.deptId == 204);
       });
+    },
+    /** 添加客户：客户代码失焦后拉取最近报价单报价员，写入采购下拉并选中 */
+    handleCusCodeBlurLastQuotationBuyer() {
+      if (this.modelType !== "add" || !this.open) {
+        return;
+      }
+      const code = (this.formDate.cusCode || "").trim();
+      if (!code) {
+        this.lastQuotationBuyerExtra = [];
+        return;
+      }
+      lastQuotationQuoterByCusCode(code)
+        .then(res => {
+          const dto = res && res.data;
+          if (dto && dto.userId != null && dto.userId !== "") {
+            const uid = dto.userId;
+            const inList = (this.allUserList || []).some(
+              u => String(u.userId) === String(uid)
+            );
+            if (!inList) {
+              this.lastQuotationBuyerExtra = [
+                { userId: uid, nickName: dto.nickName || "" }
+              ];
+            } else {
+              this.lastQuotationBuyerExtra = [];
+            }
+            this.manBuyerId = [uid];
+          } else {
+            this.lastQuotationBuyerExtra = [];
+            this.manBuyerId = [];
+          }
+        })
+        .catch(() => {
+          this.lastQuotationBuyerExtra = [];
+        });
     },
     /** 添加客户：客户代码失焦后拉取最近报价单报价员，写入采购下拉并选中 */
     handleCusCodeBlurLastQuotationBuyer() {
@@ -2814,6 +2868,7 @@ export default {
     },
     // 表单重置
     reset() {
+      this.lastQuotationBuyerExtra = [];
       this.lastQuotationBuyerExtra = [];
       this.taxExemptRuleDirty = false;
       this.clearTaxExemptRuleOnSubmit = false;

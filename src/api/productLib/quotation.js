@@ -362,6 +362,16 @@ export function exportJstSkuAPi(data) {
   });
 }
 
+// 同步一口价运费检测
+export function syncFixedPriceCheckApi(data) {
+  return request({
+    url: "/admin/quotation/syncShipFeeCheck",
+    method: "post",
+    data
+  });
+}
+
+
 /**
  * 按属性完全匹配查询运输方式
  * @countryCode: <Array> 国家编码
