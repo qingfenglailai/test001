@@ -1904,6 +1904,63 @@ export default {
     handleImgChange(imgList, formItem){
       this.formData[formItem] = imgList;
     },
+    matchesDeclaredPriceResult(tableRow, resultDto) {
+      const rc = tableRow.countryCode;
+      const rcc = resultDto.countryCode;
+      const sameCountry =
+        rc === rcc ||
+        (typeof rc === "string" &&
+          typeof rcc === "string" &&
+          rc.includes(rcc));
+      if (!sameCountry) {
+        return false;
+      }
+      const rs = resultDto.shippingChannel;
+      if (rs !== undefined && rs !== null && String(rs) !== "") {
+        return String(tableRow.shippingChannel || "") === String(rs);
+      }
+      return true;
+    },
+    buildCalcDeclaredPriceParams(filterCountryCodes) {
+      const qtys = (this.formData.quantitys || [])
+        .map(q => parseInt(Number(q), 10))
+        .filter(q => !Number.isNaN(q));
+      const w = Number(this.formData.packageWeight);
+      const pairs = [];
+      const seen = new Set();
+      for (let i = 0; i < this.formData.bjyf.length; i++) {
+        const row = this.formData.bjyf[i];
+        if (row.isNoCountry) {
+          continue;
+        }
+        const cc = row.countryCode;
+        if (cc === undefined || cc === null || cc === "") {
+          continue;
+        }
+        if (filterCountryCodes && filterCountryCodes.length) {
+          if (!filterCountryCodes.some(fc => fc === cc)) {
+            continue;
+          }
+        }
+        const sm = row.shippingChannel != null ? String(row.shippingChannel) : "";
+        const key = `${cc}\0${sm}`;
+        if (seen.has(key)) {
+          continue;
+        }
+        seen.add(key);
+        pairs.push({
+          countryCode: typeof cc === "string" ? cc : String(cc),
+          shippingChannel: sm
+        });
+      }
+      return {
+        cusCode: this.formData.cusCode,
+        currency: this.formData.currency,
+        weight: Number.isFinite(w) ? w : null,
+        qtys,
+        countryAndChannels: pairs
+      };
+    },
     // 获取运费表格的申报价格
     getDeclaredPriceByTable(){
       if(this.formData.bjyf.length === 0){
@@ -1914,15 +1971,10 @@ export default {
         console.log('申报价格更新失败: 缺少必填项');
         return ;
       }
-      let params = {
-        "countryCodes": this.formData.countryCode,
-        "currency":this.formData.currency,
-        "weight": this.formData.packageWeight,
-        "volume": this.formData.volumeWeight,
-        "qtys":this.formData.quantitys,
-        "location": this.formData.location,
-        "cusCode": this.formData.cusCode,
-      };
+      const params = this.buildCalcDeclaredPriceParams(null);
+      if (!params.countryAndChannels.length) {
+        return;
+      }
       getDeclareAmountApi(params).then(res=>{
          if(res.data && res.data.length > 0){
            for(let i = 0; i< this.formData.bjyf.length; i++){
@@ -1930,7 +1982,7 @@ export default {
              for(let j = 0; j < res.data.length; j++){
                let objB = res.data[j];
                // 获取相同国家下的对象内容
-               if(objA.countryCode.includes(objB.countryCode)){
+               if(this.matchesDeclaredPriceResult(objA, objB)){
                  objA.batches.forEach(batch=>{
                    objB.declaredPriceDetailDTOList.forEach(item=>{
                      // 获取相同数量值下的对象内容

@@ -200,16 +200,15 @@ export function getFinallCecal(query) {
   });
 }
 
-/***
- 报价单获取申报金额
- @countryCodes: ["AD"] 国家
- @currency: "USD" 币种
- @weight:"1" 实重
- @volume:"2" 抛重
- @qtys:[1] 数量
- @location":"CN" location值
- @cusCode: '' 客户编码
- ***/
+/**
+ * 报价单获取申报金额 POST /admin/quotation/calcDeclaredPrice
+ * @param {Object} data DeclaredPriceCommand
+ * @param {string} data.cusCode 客户编码
+ * @param {string} data.currency 币种
+ * @param {number} data.weight 重量
+ * @param {number[]} data.qtys 数量列表
+ * @param {{ countryCode: string, shippingChannel: string }[]} data.countryAndChannels 国家+发货方式
+ */
 export function getDeclareAmountApi(data) {
   return request({
     url: "/admin/quotation/calcDeclaredPrice",
