@@ -654,8 +654,8 @@
               ></editableCell>
               <p style="line-height: 0.9;font-size: 12px;color: #999;">
                 ({{ scope.row.productPrice || 0 }}+{{ scope.row.domesticShippingCosts || 0 }})
-                / {{ scope.row.exchangeRmbRate || 0 }}
                 * (1 + {{ scope.row.productFeeProfitRate || 0 }} %)
+                / {{ scope.row.exchangeRmbRate || 0 }}
               </p>
               <editableCell
                 :size="'mini'"
@@ -1223,8 +1223,8 @@
               ></editableCell>
               <p style="line-height: 0.9;font-size: 12px;color: #999;">
                 ({{ scope.row.productPrice || 0 }}+{{ scope.row.domesticShippingCosts || 0 }})
-                / {{ scope.row.exchangeRmbRate || 0 }}
                 * (1 + {{ scope.row.productFeeProfitRate || 0 }} %)
+                / {{ scope.row.exchangeRmbRate || 0 }}
               </p>
               <editableCell
                 :size="'mini'"
@@ -3430,7 +3430,7 @@ export default {
     handleTbRowsBlur(info, row, key) {
       row[key] = info;
 
-      // 产品费 = (采购价 productPrice + 国内运费 domesticShippingCosts) / 产品汇率 exchangeRmbRate * (1 + 产品利润率 productFeeProfitRate%)
+      // 产品费 = (采购价 productPrice + 国内运费 domesticShippingCosts) * (1 + 产品利润率 productFeeProfitRate%) / 产品汇率 exchangeRmbRate
       if (key === 'productFeeProfitRate') {
         const productPrice = parseFloat(row.productPrice) || 0;
         const domesticShippingCosts = parseFloat(row.domesticShippingCosts) || 0;
