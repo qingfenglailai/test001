@@ -1150,7 +1150,7 @@
                                             <el-table-column  property="shippingFee" label="运费"></el-table-column>
                                             <el-table-column  label="操作">
                                                <template slot-scope="scope2">
-                                                 <el-button type="text" @click="handleSetShipfeeYb(scope2.row, scope.row.batches[batchIdx])">运费一致</el-button>
+                                                 <el-button type="text" @click="handleSetShipfeeYb(scope2.row, scope.row.batches[batchIdx], 'inputButton')">运费一致</el-button>
                                                  <i class="el-icon-document-copy copyivon" title="复制一口价ID" @click="handleCopyYkjId(scope2.row)"></i>
                                                </template>
                                             </el-table-column>
@@ -2347,8 +2347,11 @@ export default {
       }
     },
 
-    // 同重量不同运费 单行 运费一致
-    handleSetShipfeeYb(item, parantItem){
+    /**
+     * 同重量不同运费 单行 运费一致
+     * sorceType: 如果来自copy 不做任何处理 ,inputButton 来自行内点击
+     * **/
+    handleSetShipfeeYb(item, parantItem, sorceType){
       parantItem.shippingFee = item.shippingFee;
       // 总费loading
       this.$set(parantItem, 'totalFeeFlag', 'loading');
@@ -2366,6 +2369,9 @@ export default {
         }
         parantItem.shippingFeeProfitRate = shippingFeeProfitRate;
       }
+       if(sorceType === 'inputButton'){
+         this.handleIsagereeShippingFee('byRow', parantItem, item)
+       }
 
 
 
@@ -4724,12 +4730,12 @@ export default {
           const chilrRow = row.batches[substrObj.batchIdx];
           const diffArrTableRow = chilrRow.diffObj[0] || [];
           console.log(`同步当前列的所有运费不一致行`, diffArrTableRow, `diffobj是否大于0:`, chilrRow.diffObj.length > 0);
-          this.handleSetShipfeeYb(diffArrTableRow,chilrRow)
-          this.$set(row.batches[substrObj.batchIdx], 'hasDiff', chilrRow.diffObj.length > 0);
+          this.handleSetShipfeeYb(diffArrTableRow,chilrRow, 'byCopy')
+          // this.$set(row.batches[substrObj.batchIdx], 'hasDiff', chilrRow.diffObj.length > 0);
 
         }
       }
-
+      this.handleIsagereeShippingFee('global');
     },
      /**
       * 根据属性获取最优渠道
@@ -4914,6 +4920,118 @@ export default {
       }
       fallbackCopy();
     },
+    /**
+     * 全局公共调用运费表格同重量不同运费
+     * type: byRow, global
+     * row: 运费表格行数据包含所有的pc
+     * rowBatchs: 当前pc 下的数据
+     * **/
+    handleIsagereeShippingFee(type, row, rowBatchs) {
+      if(this.formData.bjyf.length === 0) return;
+      if(!this.formData.cusCode) return;
+      const cusObj = this.cusOptions.find(item => item.cusCode === this.formData.cusCode);
+      if (!cusObj) return;
+      if(type === 'global'){
+        let params = [];
+        this.formData.bjyf.forEach(row => {
+          let paramsByFee = {
+            countryCode: row.countryCode,
+            cusId: cusObj.id,
+            location: this.formData.location,
+            shippingChannel: row.shippingChannel,
+            qtyShipFees: [],
+            weight: this.formData.packageWeight,
+            volume: this.formData.volumeWeight,
+            // quotationNo: this.formData.quotationNo || '',
+          }
+          row.batches.forEach(item => {
+            paramsByFee.qtyShipFees.push({
+              qty: item.quantity,
+              shippingFee: isFinite(item.shippingFee)?item.shippingFee:0
+            })
+          })
+          params.push(paramsByFee)
+        })
+        const feeParamsObj = [...params];
+        // 插入表单ID
+        feeParamsObj.forEach((item)=>{
+          item.id = this.formData.id || '';
+        })
+        shipFeeCheckApi(feeParamsObj).then(res => {
+          // res.data 数组和bjyf 的每行进行匹配 国家一致 发货方式一致 数量一致
+          const result = res.data;
+          this.formData.bjyf.forEach(row => {
+            row.batches.forEach(ones=>{
+              this.$set(ones, 'hasDiff', false);
+            })
+            if(result.length === 0)return
+            const countryList = result.filter(item => (item.countryCode === row.countryCode && item.shippingChannel === row.shippingChannel));
+            if (countryList && countryList.length > 0) {
+              row.batches.forEach(item2 => {
+                const qtyObj = countryList.filter(item3 => item3.qty === item2.quantity);
+                if (qtyObj && qtyObj.length > 0) {
+                  this.$set(item2, 'hasDiff', true);
+                  this.$set(item2, 'diffObj', qtyObj);
+                }
+              })
+
+            }
+          })
+
+
+        })
+      }
+      if(type === 'byRow' && row && rowBatchs) {
+        // console.log(row, rowBatchs, '22');
+        // return;
+        let paramsByFee = {
+          id: this.formData.id || '',
+          countryCode: row.countryCode,
+          cusId: cusObj.id,
+          location: this.formData.location,
+          shippingChannel: row.shippingChannel,
+          qtyShipFees: [
+            {
+              qty: rowBatchs.qty,
+              shippingFee: isFinite(rowBatchs.shippingFee)?rowBatchs.shippingFee:0
+            }
+          ],
+          weight: this.formData.packageWeight,
+          volume: this.formData.volumeWeight,
+        }
+        shipFeeCheckApi([paramsByFee]).then(res=>{
+          // res.data 数组和当前行进行匹配 国家一致 发货方式一致 数量一致
+          if(res.data.length === 0){
+            this.formData.bjyf.forEach((oprt, oprtIndex) => {
+              if(oprt.countryCode === row.countryCode && oprt.shippingChannel === row.shippingChannel){
+                oprt.batches.forEach(btcItem => {
+                  if(btcItem.quantity === row.quantity) {
+                    this.$set(btcItem, 'hasDiff', false);
+                  }
+                })
+
+              }
+            })
+            return
+          }
+          this.formData.bjyf.forEach((oprt, oprtIndex) => {
+            if(oprt.countryCode === row.countryCode && oprt.shippingChannel === row.shippingChannel){
+              oprt.batches.forEach(btcItem => {
+                if(btcItem.quantity === row.quantity) {
+                  this.$set(btcItem, 'hasDiff', res.data.length > 0);
+                  this.$set(btcItem, 'diffObj', res.data);
+                }
+              })
+
+            }
+          })
+
+        })
+      }
+
+
+    }
+
   },
 
   beforeDestroy() {
