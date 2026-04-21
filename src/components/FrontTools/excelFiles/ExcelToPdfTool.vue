@@ -281,7 +281,9 @@
                         :class="[getMergedCellClass(row, 'product_price', 'col-price'), getRowZebraClass(group, rowIndex, 'shipping_country'), mergedSubgroupClass(row, 'product_price', rowIndex)]" coluKey="product_price">
                       {{ formatMoneyValue(row.product_price) }}
                       <br v-if="row.moq_text" />
-                      <span style="color: #4A78B9;font-size: 6px;font-weight: bold;" v-if="row.moq_text">( MOQ:{{ row.moq_text }} )</span>
+                      <span style="color: #4A78B9;font-size: 6px;font-weight: bold;" v-if="row.moq_text">
+                        (MOQ: {{ row.moq_text }})
+                       </span>
                     </td>
 
                     <!-- Size列 - 按列智能合并，但始终显示列 -->

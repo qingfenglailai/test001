@@ -1188,12 +1188,14 @@
                                       >
                                         <el-table-column label="MOQ" align="center">
                                           <template slot-scope="s">
-                                            <span>{{ s.row.moqMin === s.row.moqMax ? s.row.moqMin : (s.row.moqMin + '-' + s.row.moqMax) }}</span>
+                                            <span v-if = "s.row.moqMin"> {{ s.row.moqMin }}</span>
+                                            <span v-if = "s.row.moqMin && s.row.moqMax"> - </span>
+                                            <span v-if = "s.row.moqMax"> {{ s.row.moqMax }}</span>
                                           </template>
                                         </el-table-column>
                                         <el-table-column prop="totalFee" label="总费用" align="center" />
                                       </el-table>
-                                      <div v-if="!totalFeePopperData.list.length" style="text-align:center;color:#999;padding:8px 0;font-size:12px;">暂无数据</div>
+                                   <!--  <div v-if="!totalFeePopperData.list.length" style="text-align:center;color:#999;padding:8px 0;font-size:12px;">暂无数据</div>-->
                                     </template>
                                   </div>
                                   <!-- 触发区（费用值 + i） -->
@@ -1358,6 +1360,16 @@
       :close-on-click-modal="false"
       :before-close="cancelMoqDialog"
     >
+      <!-- 新增moq行按钮 -->
+      <div style="margin-bottom:10px;text-align:right;">
+        <el-button
+          type="primary"
+          size="mini"
+          plain
+          :disabled="moqDialog.loading"
+          @click="addMoqRow"
+        >新增</el-button>
+      </div>
       <div v-if="moqDialog.loading" style="text-align:center;padding:30px 0;">
         <i class="el-icon-loading" style="font-size:24px;color:#409EFF;"></i>
         <p style="margin-top:8px;color:#999;font-size:13px;">加载中...</p>
@@ -1408,7 +1420,7 @@
         <el-table-column label="操作" align="center" width="100">
           <template slot-scope="scope">
             <el-button
-              v-if="scope.$index > 0"
+
               type="text"
               size="mini"
               style="color:#F56C6C;"
@@ -2411,49 +2423,71 @@ export default {
       this.moqDialog.currentIndex = index;
       this.moqDialog.currentItem = item;
       this.moqDialog.tableData = [];
-      this.moqDialog.loading = true;
+      // this.moqDialog.loading = true;
       this.moqDialog.show = true;
-
-      try {
-        // 有报价单 ID 时从后端拉取最新 MOQ 数据
-        if (this.formData.id) {
-          const res = await getMoqListApi({
-            quotationId: this.formData.id,
-            quantity: item.qus,
-            quantityUnit: this.formData.quantityUnit,
-            shippingFeeId: undefined   // 仅查列表，不需要总费用计算
-          });
-          if (res && res.code === 200 && res.data && res.data.length) {
-            this.moqDialog.tableData = res.data.map(r => ({
-              id: r.id || undefined,
-              moqStart: String(r.moqMin || ''),
-              moqEnd: (r.moqMax && r.moqMax !== r.moqMin) ? String(r.moqMax) : '',
-              productFee: r.productFee != null ? String(r.productFee) : '',
-              sort: r.sort || undefined,
-              _moqError: ''
-            }));
-            return;
-          }
-        }
-        // 无 ID 或接口无数据 → 回退到 quotationMoqList 本地暂存或空行
-        const localEntry = this.formData.quotationMoqList.find(m => Number(m.quantity) === Number(item.qus));
-        const existList = localEntry && localEntry.moqs && localEntry.moqs.length
-          ? localEntry.moqs.map(r => ({
-              id: r.id || undefined,
-              moqStart: String(r.moqMin || ''),
-              moqEnd: (r.moqMax && r.moqMax !== r.moqMin) ? String(r.moqMax) : '',
-              productFee: r.productFee != null ? String(r.productFee) : '',
-              sort: r.sort || undefined,
-              _moqError: ''
-            }))
-          : [{ moqStart: '', moqEnd: '', productFee: '', _moqError: '' }];
-        this.moqDialog.tableData = existList;
-      } catch (e) {
-        console.error('查询MOQ列表失败', e);
-        this.moqDialog.tableData = [{ moqStart: '', moqEnd: '', productFee: '', _moqError: '' }];
-      } finally {
-        this.moqDialog.loading = false;
+      // 如果quotationMoqList为空，直接插入一行
+      if(this.formData.quotationMoqList.length === 0){
+        this.moqDialog.tableData.push({ moqStart: '', moqEnd: '', productFee: '', _moqError: '' });
+        return;
       }
+      // quotationMoqList 如果数量大于1
+      if(this.formData.quotationMoqList.length > 0){
+        let formMoqArray = JSON.parse(JSON.stringify(this.formData.quotationMoqList));
+        let itempp = formMoqArray.find(m => Number(m.quantity) === Number(item.qus));
+        if(itempp){
+          itempp.moqs.forEach(m=>{
+            m.moqStart = String(m.moqMin || '');
+            m.moqEnd = String(m.moqMax || '');
+            m.productFee = m.productFee != null ? String(m.productFee) : '';
+            m.sort = m.sort || 0;
+            m._moqError = '';
+          })
+          this.moqDialog.tableData = itempp.moqs;
+        }
+      }
+
+
+
+      // try {
+      //   // 有报价单 ID 时从后端拉取最新 MOQ 数据
+      //   if (this.formData.id) {
+      //     const res = await getMoqListApi({
+      //       quotationId: this.formData.id,
+      //       quantity: item.qus,
+      //       quantityUnit: this.formData.quantityUnit,
+      //       shippingFeeId: undefined   // 仅查列表，不需要总费用计算
+      //     });
+      //     if (res && res.code === 200 && res.data && res.data.length) {
+      //       this.moqDialog.tableData = res.data.map(r => ({
+      //         id: r.id || undefined,
+      //         moqStart: String(r.moqMin || ''),
+      //         moqEnd: (r.moqMax && r.moqMax !== r.moqMin) ? String(r.moqMax) : '',
+      //         productFee: r.productFee != null ? String(r.productFee) : '',
+      //         sort: r.sort || undefined,
+      //         _moqError: ''
+      //       }));
+      //       return;
+      //     }
+      //   }
+      //   // 无 ID 或接口无数据 → 回退到 quotationMoqList 本地暂存或空行
+      //   const localEntry = this.formData.quotationMoqList.find(m => Number(m.quantity) === Number(item.qus));
+      //   const existList = localEntry && localEntry.moqs && localEntry.moqs.length
+      //     ? localEntry.moqs.map(r => ({
+      //         id: r.id || undefined,
+      //         moqStart: String(r.moqMin || ''),
+      //         moqEnd: (r.moqMax && r.moqMax !== r.moqMin) ? String(r.moqMax) : '',
+      //         productFee: r.productFee != null ? String(r.productFee) : '',
+      //         sort: r.sort || undefined,
+      //         _moqError: ''
+      //       }))
+      //     : [{ moqStart: '', moqEnd: '', productFee: '', _moqError: '' }];
+      //   this.moqDialog.tableData = existList;
+      // } catch (e) {
+      //   console.error('查询MOQ列表失败', e);
+      //   this.moqDialog.tableData = [{ moqStart: '', moqEnd: '', productFee: '', _moqError: '' }];
+      // } finally {
+      //   this.moqDialog.loading = false;
+      // }
     },
 
     /** 添加一行 */
@@ -2552,7 +2586,7 @@ export default {
       const moqs = list.map((r, i) => ({
         ...(r.id ? { id: r.id } : {}),
         moqMin: parseInt(r.moqStart),
-        moqMax: r.moqEnd ? parseInt(r.moqEnd) : parseInt(r.moqStart),
+        moqMax: r.moqEnd ? parseInt(r.moqEnd) : '',
         productFee: r.productFee !== '' ? parseFloat(r.productFee) : undefined,
         sort: r.sort || (i + 1)
       }));
