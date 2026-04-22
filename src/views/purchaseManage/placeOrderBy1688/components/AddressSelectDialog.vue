@@ -33,6 +33,7 @@
                    <span class="address-fullName">({{ address.fullName }})</span>
                    <span class="address-text">{{ address.mobilePhone }}</span>
                    <span class="address-text">{{ address.addressCodeText }}</span>
+                   <span v-if="address.townName" class="address-text">{{ address.townName }}</span>
                    <span class="address-text">{{ address.address }}</span>
                  </div>
                  <div
