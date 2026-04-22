@@ -66,8 +66,8 @@ if(pageVType === 'apidevv1'){
   apiUrl = ''
 }
 module.exports = {
-  // 让 Babel 转译 pdfjs-dist（该包含有 ES2020 可选链等新语法，Webpack 4 默认不处理 node_modules）
-  transpileDependencies: ['pdfjs-dist'],
+  // 让 Babel 转译含现代语法的依赖（Webpack 4 默认不处理 node_modules）
+  transpileDependencies: ['pdfjs-dist', 'quill'],
 
   // 部署生产环境和开发环境下的URL。
   // 默认情况下，Vue CLI 会假设你的应用是被部署在一个域名的根路径上

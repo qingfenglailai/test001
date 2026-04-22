@@ -119,7 +119,7 @@
               />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="5">
             <el-form-item label="省市区：">
               <el-input
                 v-model="formData.addr.addressCodeText"
@@ -128,7 +128,16 @@
               />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="4">
+            <el-form-item label="城镇：" label-width="60px">
+              <el-input
+                v-model="formData.addr.townText"
+                placeholder="城镇"
+                size="mini"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="3">
             <el-form-item label="" class="formitem-content-ml0">
              <el-button
                type="primary"
@@ -234,9 +243,9 @@
                  <i :class="item.isToggleHeight?'el-icon-caret-top':'el-icon-caret-bottom'"></i>
                </div>
              </div>
-               <i class="el-icon-location-information adrebox-icon"
-                  v-if="['3','4'].includes(item.status)"
-                  :title="item.addr.address"></i>
+              <i class="el-icon-location-information adrebox-icon"
+                 v-if="['3','4'].includes(item.status)"
+                  :title="(item.addr.addressCodeText || '') + (item.addr.townText ? ' ' + item.addr.townText : '') + ' ' + (item.addr.address || '')"></i>
              </div>
              <div class="trapezoid suppliertext-overflow"
                   :title="item.errorMsg"
@@ -326,7 +335,21 @@
                  <p class="productfee-cnybox" v-if="scope.row.productFeeCny">{{ scope.row.productFeeCny }} CNY</p>
                  </template>
              </el-table-column>
-             <el-table-column prop="internalRemark" align="center" label="内部备注" width="130" show-overflow-tooltip></el-table-column>
+             <el-table-column prop="internalRemark" align="center" label="内部备注" width="130">
+               <template slot-scope="scope">
+                 <editTableCell
+                   :inputValue="scope.row.internalRemark"
+                   :rowItemObj="scope.row"
+                   rowKeyName="internalRemark"
+                   type="textarea"
+                   :autosize="{ minRows: 1, maxRows: 4 }"
+                   :placeholder="'双击编辑内部备注'"
+                   :defaultTxt="'/'"
+                   isOverflowHidden
+                   @hdBlur="handleInternalRemarkBlur($event, scope.row)"
+                 ></editTableCell>
+               </template>
+             </el-table-column>
 
              <el-table-column prop="img1688" label="1688图" width="80" align="center">
                <template slot-scope="scope">
@@ -603,7 +626,9 @@ import {
   listFailedItem,
   setFailedGroup,
   groupByStyleCode,
-  cancelGroupByStyleCode
+  cancelGroupByStyleCode,
+  updateInternalRemark,
+  clearFailedMsg
 } from "@/api/placeOrdApi/index.js";
 
 import match1688Dialog
@@ -689,6 +714,7 @@ export default {
           fullName: '',
           mobilePhone: '',
           addressCodeText: '',
+          townText: '', // 城镇
           address: '',
         }, // 地址信息
         // 表单数据
@@ -1372,10 +1398,11 @@ export default {
     handleAddressConfirm(addressInfo) {
       this.modelInfoByAddSelc.addressId = addressInfo.addressId;
       this.formData.shippingAddressObj = addressInfo;
-      this.formData.addr = JSON.parse(JSON.stringify(addressInfo));
+      const addrCopy = JSON.parse(JSON.stringify(addressInfo));
+      addrCopy.townText = addrCopy.townName || '';
+      this.formData.addr = addrCopy;
       this.handleRetToItem(addressInfo, 'shippingAddressObj');
       this.$message.success('地址更新成功！');
-
     },
 
     /**
@@ -1476,10 +1503,33 @@ export default {
         }else{
           this.$message.success('1688商品链接修改成功');
         }
-        this.refrashTableRows(item, parentItem);
+        if(item.failedMsg){
+          clearFailedMsg(item.id).then(()=>{
+            this.$set(item, 'failedMsg', '');
+          }).finally(()=>{
+            this.refrashTableRows(item, parentItem);
+          })
+        }else{
+          this.refrashTableRows(item, parentItem);
+        }
 
       }).catch(err=>{
         this.$set(item, 'isStartEdit', false);
+      })
+    },
+    handleInternalRemarkBlur(val, row){
+      const nextVal = val == null ? '' : String(val);
+      const prevVal = row.internalRemark == null ? '' : String(row.internalRemark);
+      if (nextVal === prevVal) return;
+      const params = {
+        itemId: row.id,
+        internalRemark: nextVal
+      };
+      updateInternalRemark(params).then(res=>{
+        this.$set(row, 'internalRemark', nextVal);
+        this.$message.success('内部备注更新成功');
+      }).catch(()=>{
+        this.$message.error('内部备注修改失败');
       })
     },
     /**
@@ -1654,29 +1704,37 @@ export default {
       };
       this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', true);
       setSkuAttr(params).then(res=>{
-        getItem(this.tableRow.id).then(res2=>{
-          this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
-          const result = res2.data;
-          // 如果当前行的属性是从无到有也需要分组
-          if(this.tableRow.is1688Url && this.tableRow.skuAttr){
-            this.formData.supplier1ProductList.forEach((parentItem, parentIndex)=>{
-              if(parentItem.id === this.tableRowByParant.id){
-                parentItem.items.forEach((skuItem, skuIndex)=>{
-                  if(skuItem.id === result.id){
-                    this.formData.supplier1ProductList[parentIndex].items.splice(skuIndex, 1, result)
-                    console.log('属性替换');
-                  }
-                })
-              }
-            })
-          }
-          if(this.tableRow.is1688Url && !this.tableRow.skuAttr){
-            this.refrashTableRows(this.tableRow, this.tableRowByParant);
-          }
-        }).catch(err=>{
-          this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
-
-        })
+        const fetchItem = ()=>{
+          getItem(this.tableRow.id).then(res2=>{
+            this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
+            const result = res2.data;
+            if(this.tableRow.is1688Url && this.tableRow.skuAttr){
+              this.formData.supplier1ProductList.forEach((parentItem, parentIndex)=>{
+                if(parentItem.id === this.tableRowByParant.id){
+                  parentItem.items.forEach((skuItem, skuIndex)=>{
+                    if(skuItem.id === result.id){
+                      this.formData.supplier1ProductList[parentIndex].items.splice(skuIndex, 1, result)
+                    }
+                  })
+                }
+              })
+            }
+            if(this.tableRow.is1688Url && !this.tableRow.skuAttr){
+              this.refrashTableRows(this.tableRow, this.tableRowByParant);
+            }
+          }).catch(err=>{
+            this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
+          })
+        };
+        if(this.tableRow.failedMsg){
+          clearFailedMsg(this.tableRow.id).then(()=>{
+            this.$set(this.tableRow, 'failedMsg', '');
+          }).finally(()=>{
+            fetchItem();
+          })
+        }else{
+          fetchItem();
+        }
       }).catch(err=>{
         this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
       })

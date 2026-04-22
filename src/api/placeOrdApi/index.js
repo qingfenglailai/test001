@@ -304,3 +304,22 @@ export function cancelGroupByStyleCode(data) {
     data: data
   })
 }
+
+/**
+ * 编辑item内部备注
+ * @param {Object} data - { itemId: number, internalRemark: string }
+ * **/
+export function updateInternalRemark(data) {
+  return request({
+    url: '/admin/order/1688/updateInternalRemark',
+    method: 'post',
+    data: data
+  })
+}
+
+export function clearFailedMsg(itemId) {
+  return request({
+    url: `/admin/order/1688/clearFailedMsg/${itemId}`,
+    method: 'post',
+  })
+}

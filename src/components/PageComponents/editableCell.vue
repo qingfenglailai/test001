@@ -398,18 +398,23 @@ export default {
       if(!this.isEditButton){
         this.editable = false;
       }
+      const rawBeforePlaceholder = this.inputValue2;
       if(!this.inputValue2){
         this.inputValue2 = this.defaultTxt;
 
       }
+      // 用户清空时仍展示占位符，但回传空字符串，避免父组件把占位符当成业务值（如内部备注无法保存为空）
+      const blurEmitVal =
+        rawBeforePlaceholder === '' || rawBeforePlaceholder === null || rawBeforePlaceholder === undefined
+          ? ''
+          : rawBeforePlaceholder;
 
       // 开启 失焦为空时 还保持 输入状态时保持 输入框
       if(this.isEmptToInput && !this.inputValue2){
         this.editable = true;
       }
 
-      // this.inputValue = this.inputValue2;
-      this.$emit('hdBlur', this.inputValue2);
+      this.$emit('hdBlur', blurEmitVal);
       // let rowInfoObj = this.rowItemObj;
       // rowInfoObj[this.rowKeyName] = this.inputValue2
 

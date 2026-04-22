@@ -92,12 +92,25 @@
           </el-col>
 
           <!--Redelivery 额外费用-->
-          <el-col :span="12" v-if="formData.type === 'Redelivery'">
-            <el-form-item label="额外费用:" prop="redeliveryFee">
+          <el-col :span="24" v-if="formData.type === 'Redelivery'">
+            <el-form-item label="额外费用:" prop="redeliveryFeeName">
+              <el-select 
+                v-model="formData.redeliveryFeeName" 
+                placeholder="请选择" 
+                size="small"
+                style="width: 90px;">
+                <el-option
+                  v-for="item in afterRedeliveryList"
+                  :key="item.dictValue"
+                  :label="item.dictLabel"
+                  :value="item.dictValue">
+                </el-option>
+              </el-select>
               <el-input
                 v-model="formData.redeliveryFee"
                 size="small"
-                placeholder="请输入额外费用">
+                placeholder="请输入额外费用"
+                style="width: 194px;margin: 0 6px;vertical-align: baseline;">
                 <template slot="append">USD</template>
               </el-input>
             </el-form-item>
@@ -107,6 +120,16 @@
             <el-form-item label="补发类型:" prop="resendType">
               <el-radio-group v-model="formData.resendType" @input="formData.resendFeeType = ''">
                 <el-radio v-for="(item, index) in afterReissueTypeList" :key="index"
+                          style="margin-bottom: 5px;"
+                          :label="item.dictValue">{{ item.dictLabel }}</el-radio>
+              </el-radio-group>
+            </el-form-item>
+          </el-col>
+          <!-- Resend 补发类型 客户自购产品免费补发-->
+          <el-col :span="24"  v-if="formData.type === 'Resend' && formData.resendType == '3'">
+            <el-form-item label="退产品费:" prop="resendFeeType">
+              <el-radio-group v-model="formData.resendFeeType">
+                <el-radio v-for="(item, index) in afterSaleResendProFeeList" :key="index"
                           style="margin-bottom: 5px;"
                           :label="item.dictValue">{{ item.dictLabel }}</el-radio>
               </el-radio-group>
@@ -126,6 +149,16 @@
                         placeholder="请输入补发费用">
                 <template slot="append">USD</template>
               </el-input>
+            </el-form-item>
+          </el-col>
+          <!-- return 退产品费选项，默认不退产品费 -->
+          <el-col :span="12" v-if="formData.type === 'Return'">
+            <el-form-item label="退产品费:" prop="returnType">
+              <el-radio-group v-model="formData.returnType">
+                <el-radio v-for="(item, index) in afterSaleReturnProFeeList" :key="index"
+                          style="margin-bottom: 5px;"
+                          :label="item.dictValue">{{ item.dictLabel }}</el-radio>
+              </el-radio-group>
             </el-form-item>
           </el-col>
 
@@ -232,7 +265,6 @@
         <el-button size="small" @click="handleCloseRepeat">关 闭</el-button>
       </span>
     </el-dialog>
-
   </div>
 
 
@@ -254,11 +286,23 @@ export default {
       type: String,
       default: "add"
     },
-    data: Array
+    data: Array,
+    afterRedeliveryList:{
+      type: Array,
+      default: () => []
+    }
   },
   data() {
     return {
       afterSaleInvenList: [], // 退库存list
+      afterSaleReturnProFeeList:[
+        {dictValue: 1,dictLabel: '不退产品费'},
+        {dictValue: 2,dictLabel: '退产品费'},
+      ], // return退产品费选项
+      afterSaleResendProFeeList:[
+        {dictValue: 5,dictLabel: '不退产品费'},
+        {dictValue: 6,dictLabel: '退产品费'},
+      ], // resend退产品费选项
       loading: false,
       loadingInit: false, // 里层校验
       typeOptions: [], // 售后类型list
@@ -271,12 +315,14 @@ export default {
         note: '', // 售后备注,
         refundType: '', // 退款类型
         resendType: '', // 补发类型
-        resendFeeType: '', // 补发费用类型
+        resendFeeType: '', // 补发费用类型  包含是否退产品费
         redeliveryFee: 0, // 额外费用
         resendFee: 0, // 自定以补发费用
         deductInventory: false, // 退库存
         importDataType: 0, //导入的数据过滤类型 0:首次导入，1：重复记录过滤重复导入 2：直接导入
         importType: 0, //已有的数据过滤类型 0:首次导入，1：重复记录过滤重复导入 2：直接导入
+        returnType: 1, // return是否退产品费
+        redeliveryFeeName: '重派费', //额外收费类型
       },
       rules: {
         type: [
@@ -338,9 +384,18 @@ export default {
          })
          this.$refs.form.resetFields();
          this.handleCloseRepeat();
-       })
+       });
+       console.log(this.afterRedeliveryList,'额外收费list');
+       
       }
-    }
+    },
+    "formData.resendType": function (newVal) {
+        if (newVal == '3') {
+          this.formData.resendFeeType = 5;
+        } else if (newVal == '4') {
+          this.formData.resendFeeType = '1';
+        };
+    },
   },
   created() {
     this.getAfterTypeData();
@@ -385,6 +440,8 @@ export default {
           formData.append("resendFee", this.formData.resendFee);
           formData.append("importDataType", this.formData.importDataType);
           formData.append("importType", this.formData.importType);
+          formData.append("returnType", this.formData.returnType);
+          formData.append("redeliveryFeeName", this.formData.redeliveryFeeName);
           this.loading = true;
           importAfterSaleFromJushuitan(formData)
             .then(res => {
@@ -425,6 +482,8 @@ export default {
       this.formData.resendFee = 0;
       this.formData.refundType = 1;
       this.formData.deductInventory = false;
+      this.formData.returnType = 1;
+      this.formData.redeliveryFeeName ='重派费';
       if(val === 'Refund'){
         this.formData.refundType = '1';
       }else {
