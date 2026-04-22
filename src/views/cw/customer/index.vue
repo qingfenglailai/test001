@@ -1812,6 +1812,25 @@ export default {
       }, // 客户联系方式弹窗数据
     };
   },
+  computed: {
+    buyerPersonnelSelectOptions() {
+      const map = new Map();
+      (this.allUserList || []).forEach(u => {
+        if (u != null && u.userId != null) {
+          map.set(String(u.userId), u);
+        }
+      });
+      (this.lastQuotationBuyerExtra || []).forEach(u => {
+        if (u != null && u.userId != null && !map.has(String(u.userId))) {
+          map.set(String(u.userId), {
+            userId: u.userId,
+            nickName: u.nickName || ""
+          });
+        }
+      });
+      return Array.from(map.values());
+    }
+  },
   created() {
     this.getList();
     this.getMerchantOptions();
@@ -2026,6 +2045,188 @@ export default {
         // 业务开发 部分ID 204
         this.businessDeveloperList = response.rows.filter(m => m.deptId == 204);
       });
+    },
+    /** 添加客户：客户代码失焦后拉取最近报价单报价员，写入采购下拉并选中 */
+    handleCusCodeBlurLastQuotationBuyer() {
+      if (this.modelType !== "add" || !this.open) {
+        return;
+      }
+      const code = (this.formDate.cusCode || "").trim();
+      if (!code) {
+        this.lastQuotationBuyerExtra = [];
+        return;
+      }
+      lastQuotationQuoterByCusCode(code)
+        .then(res => {
+          const dto = res && res.data;
+          if (dto && dto.userId != null && dto.userId !== "") {
+            const uid = dto.userId;
+            const inList = (this.allUserList || []).some(
+              u => String(u.userId) === String(uid)
+            );
+            if (!inList) {
+              this.lastQuotationBuyerExtra = [
+                { userId: uid, nickName: dto.nickName || "" }
+              ];
+            } else {
+              this.lastQuotationBuyerExtra = [];
+            }
+            this.manBuyerId = [uid];
+          } else {
+            this.lastQuotationBuyerExtra = [];
+            this.manBuyerId = [];
+          }
+        })
+        .catch(() => {
+          this.lastQuotationBuyerExtra = [];
+        });
+    },
+    /** 添加客户：客户代码失焦后拉取最近报价单报价员，写入采购下拉并选中 */
+    handleCusCodeBlurLastQuotationBuyer() {
+      if (this.modelType !== "add" || !this.open) {
+        return;
+      }
+      const code = (this.formDate.cusCode || "").trim();
+      if (!code) {
+        this.lastQuotationBuyerExtra = [];
+        return;
+      }
+      lastQuotationQuoterByCusCode(code)
+        .then(res => {
+          const dto = res && res.data;
+          if (dto && dto.userId != null && dto.userId !== "") {
+            const uid = dto.userId;
+            const inList = (this.allUserList || []).some(
+              u => String(u.userId) === String(uid)
+            );
+            if (!inList) {
+              this.lastQuotationBuyerExtra = [
+                { userId: uid, nickName: dto.nickName || "" }
+              ];
+            } else {
+              this.lastQuotationBuyerExtra = [];
+            }
+            this.manBuyerId = [uid];
+          } else {
+            this.lastQuotationBuyerExtra = [];
+            this.manBuyerId = [];
+          }
+        })
+        .catch(() => {
+          this.lastQuotationBuyerExtra = [];
+        });
+    },
+    hasTaxExemptRuleContent(r) {
+      if (!r) {
+        return false;
+      }
+      if ((r.countryCodes || []).length > 0) {
+        return true;
+      }
+      if ((r.shippingMethodCodes || []).length > 0) {
+        return true;
+      }
+      return false;
+    },
+    normalizeTaxExemptRuleFromApi(tr) {
+      if (!tr) {
+        return {
+          countryCodes: [],
+          shippingMethodCodes: []
+        };
+      }
+      return {
+        countryCodes: (tr.countryCodes || []).map(c =>
+          String(c)
+            .trim()
+            .toUpperCase()
+        ),
+        shippingMethodCodes: (tr.shippingMethodCodes || []).map(c =>
+          String(c).trim()
+        )
+      };
+    },
+    normalizeTaxExemptRuleForPayload(r) {
+      const countryCodes = (r.countryCodes || [])
+        .map(c => String(c).trim().toUpperCase())
+        .filter(Boolean);
+      const shippingMethodCodes = (r.shippingMethodCodes || [])
+        .map(c => String(c).trim())
+        .filter(Boolean);
+      return {
+        countryCodes,
+        shippingMethodCodes
+      };
+    },
+    openTaxExemptDialog() {
+      const r = this.formDate.taxExemptRule;
+      this.taxExemptDialog = {
+        countryCodes: r && r.countryCodes ? [...r.countryCodes] : [],
+        shippingMethodCodes:
+          r && r.shippingMethodCodes ? [...r.shippingMethodCodes] : []
+      };
+      this.taxExemptDialogVisible = true;
+    },
+    confirmTaxExemptDialog() {
+      const d = this.taxExemptDialog;
+      const hasCountry = (d.countryCodes || []).length > 0;
+      const hasChannel = (d.shippingMethodCodes || []).length > 0;
+      if (!hasCountry && !hasChannel) {
+        this.$message.warning("请至少选择国家或发货渠道中的一项");
+        return;
+      }
+      this.$set(this.formDate, "taxExemptRule", {
+        countryCodes: (d.countryCodes || [])
+          .map(c => String(c).trim().toUpperCase())
+          .filter(Boolean),
+        shippingMethodCodes: (d.shippingMethodCodes || [])
+          .map(c => String(c).trim())
+          .filter(Boolean)
+      });
+      this.taxExemptRuleDirty = true;
+      this.clearTaxExemptRuleOnSubmit = false;
+      this.taxExemptDialogVisible = false;
+    },
+    clearTaxExemptDialogDraft() {
+      this.taxExemptDialog = {
+        countryCodes: [],
+        shippingMethodCodes: []
+      };
+    },
+    applyClearSavedTaxExemptRule() {
+      this.clearTaxExemptRuleOnSubmit = true;
+      this.taxExemptRuleDirty = true;
+      this.$set(this.formDate, "taxExemptRule", {
+        countryCodes: [],
+        shippingMethodCodes: []
+      });
+      this.taxExemptDialogVisible = false;
+      this.$message.success("已标记清空不收税规则，保存客户后生效");
+    },
+    applyTaxExemptRuleToSubmitPayload(subForm) {
+      if (this.modelType === "add") {
+        delete subForm.clearTaxExemptRule;
+        if (this.hasTaxExemptRuleContent(this.formDate.taxExemptRule)) {
+          subForm.taxExemptRule = this.normalizeTaxExemptRuleForPayload(
+            this.formDate.taxExemptRule
+          );
+        } else {
+          delete subForm.taxExemptRule;
+        }
+        return;
+      }
+      if (this.clearTaxExemptRuleOnSubmit) {
+        subForm.clearTaxExemptRule = true;
+        delete subForm.taxExemptRule;
+      } else if (this.taxExemptRuleDirty) {
+        subForm.taxExemptRule = this.normalizeTaxExemptRuleForPayload(
+          this.formDate.taxExemptRule
+        );
+        delete subForm.clearTaxExemptRule;
+      } else {
+        delete subForm.taxExemptRule;
+        delete subForm.clearTaxExemptRule;
+      }
     },
     chkSubCus() {
       for (let i = 0; i < this.myCusList.length; i++) {
@@ -2296,6 +2497,11 @@ export default {
     },
     // 表单重置
     reset() {
+      this.lastQuotationBuyerExtra = [];
+      this.lastQuotationBuyerExtra = [];
+      this.taxExemptRuleDirty = false;
+      this.clearTaxExemptRuleOnSubmit = false;
+      this.taxExemptDialogVisible = false;
       this.formDate = {
         weightRegion: "1",
         lessAddBill: "1",
