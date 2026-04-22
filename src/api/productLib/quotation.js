@@ -45,13 +45,6 @@ export function queryStyleCode(cusCode) {
     method: "get",
   });
 }
-/** 按客户编号查询该客户最近一条报价单（报价员非空）的报价员用户ID与昵称 */
-export function lastQuotationQuoterByCusCode(cusCode) {
-  return request({
-    url: "/admin/quotation/lastQuotationQuoter/" + encodeURIComponent(cusCode),
-    method: "get",
-  });
-}
 // 导入更新报价
 export function quotationImport(data) {
   return request({

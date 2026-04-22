@@ -491,7 +491,6 @@
                 maxlength="50"
                 placeholder="请输入客户代码"
                 :disabled="title === '修改客户'"
-                @blur="handleCusCodeBlurLastQuotationBuyer"
               />
             </el-form-item>
           </el-col>
@@ -669,7 +668,7 @@
                 multiple
               >
                 <el-option
-                  v-for="item in buyerPersonnelSelectOptions"
+                  v-for="item in allUserList"
                   :key="item.userId"
                   :label="item.nickName"
                   :value="item.userId"
@@ -1010,19 +1009,6 @@
                 step="0.01"
               >
               </el-input>
-            </el-form-item>
-          </el-col>
-
-          <el-col :span="12">
-            <el-form-item
-              label="不收税设置"
-              class="custom-form-item"
-              label-width="144px"
-            >
-              <el-button type="primary" plain size="small" @click="openTaxExemptDialog">
-                不收税设置
-              </el-button>
-              <span class="tax-exempt-summary">{{ taxExemptRuleSummaryText }}</span>
             </el-form-item>
           </el-col>
         </el-row>
@@ -1610,64 +1596,6 @@
         <el-button type="primary" :loading="batchBillSituationDialog.loading" @click="submitBatchBillSituation">确 定</el-button>
       </span>
     </el-dialog>
-
-    <!-- 客户不收税规则：国家 OR 渠道命中即不收税 -->
-    <el-dialog
-      title="客户管理—不收税设置"
-      :visible.sync="taxExemptDialogVisible"
-      width="560px"
-      append-to-body
-      :close-on-click-modal="false"
-    >
-      <p class="tax-exempt-dialog-tip">请选择国家、发货渠道；支持仅国家、仅渠道或组合。国家命中与渠道命中为「或」关系。</p>
-      <el-form label-width="120px" size="small">
-        <el-form-item label="国家">
-          <el-select
-            v-model="taxExemptDialog.countryCodes"
-            multiple
-            filterable
-            collapse-tags
-            placeholder="请选择国家（多选）"
-            class="tax-exempt-dialog-select"
-          >
-            <el-option
-              v-for="item in countryList"
-              :key="item.countryCode"
-              :label="item.countryNameCN + ' (' + item.countryCode + ')'"
-              :value="item.countryCode"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="发货渠道">
-          <el-select
-            v-model="taxExemptDialog.shippingMethodCodes"
-            multiple
-            filterable
-            collapse-tags
-            placeholder="请选择发货渠道（多选）"
-            class="tax-exempt-dialog-select"
-          >
-            <el-option
-              v-for="item in taxExemptChannelSelectOptions"
-              :key="item.smCode"
-              :label="item.label"
-              :value="item.smCode"
-            />
-          </el-select>
-        </el-form-item>
-      </el-form>
-      <span slot="footer" class="dialog-footer">
-        <el-button
-          v-if="modelType === 'edit' && formDate.id"
-          type="warning"
-          plain
-          @click="applyClearSavedTaxExemptRule"
-        >清空已保存规则</el-button>
-        <el-button v-else type="warning" plain @click="clearTaxExemptDialogDraft">清空当前选择</el-button>
-        <el-button @click="taxExemptDialogVisible = false">取 消</el-button>
-        <el-button type="primary" @click="confirmTaxExemptDialog">确 定</el-button>
-      </span>
-    </el-dialog>
   </div>
 </template>
 
@@ -1713,7 +1641,6 @@ import {
 } from "@/api/pub/pubApi";
 import { debounce } from "@/utils/index.js";
 import ContactInfoDialog from "@/views/cw/customer/components/ContactInfoDialog";
-import { lastQuotationQuoterByCusCode } from "@/api/productLib/quotation.js";
 export default {
   name: "Customer",
   components: { MerchantDialog, TagChoise, SelCustomerDialog, EditableCell,ContactInfoDialog },
@@ -1846,8 +1773,6 @@ export default {
       currencyList: [],
       userList: [],
       allUserList: [],
-      /** 最近报价单报价员：若不在全量用户列表中则并入采购下拉选项 */
-      lastQuotationBuyerExtra: [],
       businessDeveloperList: [], // 业务员
       // 高级搜索-人员下拉（按类型获取）
       financeUserOptions: [],
@@ -1885,66 +1810,7 @@ export default {
         show: false,
         currentContactData: {},
       }, // 客户联系方式弹窗数据
-      taxExemptDialogVisible: false,
-      taxExemptDialog: {
-        countryCodes: [],
-        shippingMethodCodes: []
-      },
-      /** 是否在保存时提交 taxExemptRule（编辑且未改规则时不传，避免覆盖后端） */
-      taxExemptRuleDirty: false,
-      /** 编辑客户：为 true 时提交 clearTaxExemptRule */
-      clearTaxExemptRuleOnSubmit: false
     };
-  },
-  computed: {
-    taxExemptChannelSelectOptions() {
-      const map = new Map();
-      (this.channelOptions || []).forEach(sp => {
-        (sp.shippingMethodDOList || []).forEach(sm => {
-          if (sm && sm.smCode && !map.has(sm.smCode)) {
-            map.set(sm.smCode, {
-              smCode: sm.smCode,
-              label: (sm.smNameCn || sm.smCode)
-            });
-          }
-        });
-      });
-      return Array.from(map.values());
-    },
-    taxExemptRuleSummaryText() {
-      if (this.clearTaxExemptRuleOnSubmit) {
-        return "（保存后将清空不收税规则）";
-      }
-      const r = this.formDate && this.formDate.taxExemptRule;
-      if (!this.hasTaxExemptRuleContent(r)) {
-        return "未配置";
-      }
-      const parts = [];
-      if ((r.countryCodes || []).length) {
-        parts.push(`${r.countryCodes.length}个国家`);
-      }
-      if ((r.shippingMethodCodes || []).length) {
-        parts.push(`${r.shippingMethodCodes.length}个渠道`);
-      }
-      return "已配置：" + parts.join("，");
-    },
-    buyerPersonnelSelectOptions() {
-      const map = new Map();
-      (this.allUserList || []).forEach(u => {
-        if (u != null && u.userId != null) {
-          map.set(String(u.userId), u);
-        }
-      });
-      (this.lastQuotationBuyerExtra || []).forEach(u => {
-        if (u != null && u.userId != null && !map.has(String(u.userId))) {
-          map.set(String(u.userId), {
-            userId: u.userId,
-            nickName: u.nickName || ""
-          });
-        }
-      });
-      return Array.from(map.values());
-    }
   },
   created() {
     this.getList();
@@ -2161,153 +2027,6 @@ export default {
         this.businessDeveloperList = response.rows.filter(m => m.deptId == 204);
       });
     },
-    /** 添加客户：客户代码失焦后拉取最近报价单报价员，写入采购下拉并选中 */
-    handleCusCodeBlurLastQuotationBuyer() {
-      if (this.modelType !== "add" || !this.open) {
-        return;
-      }
-      const code = (this.formDate.cusCode || "").trim();
-      if (!code) {
-        this.lastQuotationBuyerExtra = [];
-        return;
-      }
-      lastQuotationQuoterByCusCode(code)
-        .then(res => {
-          const dto = res && res.data;
-          if (dto && dto.userId != null && dto.userId !== "") {
-            const uid = dto.userId;
-            const inList = (this.allUserList || []).some(
-              u => String(u.userId) === String(uid)
-            );
-            if (!inList) {
-              this.lastQuotationBuyerExtra = [
-                { userId: uid, nickName: dto.nickName || "" }
-              ];
-            } else {
-              this.lastQuotationBuyerExtra = [];
-            }
-            this.manBuyerId = [uid];
-          } else {
-            this.lastQuotationBuyerExtra = [];
-            this.manBuyerId = [];
-          }
-        })
-        .catch(() => {
-          this.lastQuotationBuyerExtra = [];
-        });
-    },
-    hasTaxExemptRuleContent(r) {
-      if (!r) {
-        return false;
-      }
-      if ((r.countryCodes || []).length > 0) {
-        return true;
-      }
-      if ((r.shippingMethodCodes || []).length > 0) {
-        return true;
-      }
-      return false;
-    },
-    normalizeTaxExemptRuleFromApi(tr) {
-      if (!tr) {
-        return {
-          countryCodes: [],
-          shippingMethodCodes: []
-        };
-      }
-      return {
-        countryCodes: (tr.countryCodes || []).map(c =>
-          String(c)
-            .trim()
-            .toUpperCase()
-        ),
-        shippingMethodCodes: (tr.shippingMethodCodes || []).map(c =>
-          String(c).trim()
-        )
-      };
-    },
-    normalizeTaxExemptRuleForPayload(r) {
-      const countryCodes = (r.countryCodes || [])
-        .map(c => String(c).trim().toUpperCase())
-        .filter(Boolean);
-      const shippingMethodCodes = (r.shippingMethodCodes || [])
-        .map(c => String(c).trim())
-        .filter(Boolean);
-      return {
-        countryCodes,
-        shippingMethodCodes
-      };
-    },
-    openTaxExemptDialog() {
-      const r = this.formDate.taxExemptRule;
-      this.taxExemptDialog = {
-        countryCodes: r && r.countryCodes ? [...r.countryCodes] : [],
-        shippingMethodCodes:
-          r && r.shippingMethodCodes ? [...r.shippingMethodCodes] : []
-      };
-      this.taxExemptDialogVisible = true;
-    },
-    confirmTaxExemptDialog() {
-      const d = this.taxExemptDialog;
-      const hasCountry = (d.countryCodes || []).length > 0;
-      const hasChannel = (d.shippingMethodCodes || []).length > 0;
-      if (!hasCountry && !hasChannel) {
-        this.$message.warning("请至少选择国家或发货渠道中的一项");
-        return;
-      }
-      this.$set(this.formDate, "taxExemptRule", {
-        countryCodes: (d.countryCodes || [])
-          .map(c => String(c).trim().toUpperCase())
-          .filter(Boolean),
-        shippingMethodCodes: (d.shippingMethodCodes || [])
-          .map(c => String(c).trim())
-          .filter(Boolean)
-      });
-      this.taxExemptRuleDirty = true;
-      this.clearTaxExemptRuleOnSubmit = false;
-      this.taxExemptDialogVisible = false;
-    },
-    clearTaxExemptDialogDraft() {
-      this.taxExemptDialog = {
-        countryCodes: [],
-        shippingMethodCodes: []
-      };
-    },
-    applyClearSavedTaxExemptRule() {
-      this.clearTaxExemptRuleOnSubmit = true;
-      this.taxExemptRuleDirty = true;
-      this.$set(this.formDate, "taxExemptRule", {
-        countryCodes: [],
-        shippingMethodCodes: []
-      });
-      this.taxExemptDialogVisible = false;
-      this.$message.success("已标记清空不收税规则，保存客户后生效");
-    },
-    applyTaxExemptRuleToSubmitPayload(subForm) {
-      if (this.modelType === "add") {
-        delete subForm.clearTaxExemptRule;
-        if (this.hasTaxExemptRuleContent(this.formDate.taxExemptRule)) {
-          subForm.taxExemptRule = this.normalizeTaxExemptRuleForPayload(
-            this.formDate.taxExemptRule
-          );
-        } else {
-          delete subForm.taxExemptRule;
-        }
-        return;
-      }
-      if (this.clearTaxExemptRuleOnSubmit) {
-        subForm.clearTaxExemptRule = true;
-        delete subForm.taxExemptRule;
-      } else if (this.taxExemptRuleDirty) {
-        subForm.taxExemptRule = this.normalizeTaxExemptRuleForPayload(
-          this.formDate.taxExemptRule
-        );
-        delete subForm.clearTaxExemptRule;
-      } else {
-        delete subForm.taxExemptRule;
-        delete subForm.clearTaxExemptRule;
-      }
-    },
     chkSubCus() {
       for (let i = 0; i < this.myCusList.length; i++) {
         const el = this.myCusList[i];
@@ -2386,11 +2105,6 @@ export default {
         }
         subForm.tags = this.myTagList;
         subForm.tplIds = this.formDate.tplIds;
-
-        if (subForm.taxExemptRuleJson !== undefined) {
-          delete subForm.taxExemptRuleJson;
-        }
-        this.applyTaxExemptRuleToSubmitPayload(subForm);
 
         // 当formDate.shippingConfigs 财务计费渠道新增渠道但是未选值时提示并中止
         if (this.formDate.shippingConfigs.length > 0) {
@@ -2513,13 +2227,6 @@ export default {
         this.manCwId = this.getManByType(this.formDate.mans, 4);
         this.manQualityId = this.getManByType(this.formDate.mans, 5);
         this.myTagList = response.data.tags;
-        this.$set(
-          this.formDate,
-          "taxExemptRule",
-          this.normalizeTaxExemptRuleFromApi(this.formDate.taxExemptRule)
-        );
-        this.taxExemptRuleDirty = false;
-        this.clearTaxExemptRuleOnSubmit = false;
       });
       await this.getCurrencyList();
       this.getUserList();
@@ -2572,20 +2279,13 @@ export default {
         foreignShipMethod: '0',
         billSituation: 1,
         billRemark: '', // 客户账单备注
-        taxExemptRule: {
-          countryCodes: [],
-          shippingMethodCodes: []
-        }
       };
-      this.taxExemptRuleDirty = false;
-      this.clearTaxExemptRuleOnSubmit = false;
       this.manBusId = [];
       this.manBusAssistantId = [];
       this.manBuyerId = [];
       this.manOrderId = [];
       this.manCwId = [];
       this.manQualityId = [];
-      this.lastQuotationBuyerExtra = [];
       this.myTagList = [];
       this.myCusList = [];
       this.merchantInfo = {};
@@ -2596,10 +2296,6 @@ export default {
     },
     // 表单重置
     reset() {
-      this.lastQuotationBuyerExtra = [];
-      this.taxExemptRuleDirty = false;
-      this.clearTaxExemptRuleOnSubmit = false;
-      this.taxExemptDialogVisible = false;
       this.formDate = {
         weightRegion: "1",
         lessAddBill: "1",
@@ -3137,22 +2833,6 @@ export default {
       font-size: 12px;
     }
   }
-}
-
-.tax-exempt-summary {
-  margin-left: 12px;
-  color: #909399;
-  font-size: 12px;
-  vertical-align: middle;
-}
-.tax-exempt-dialog-tip {
-  margin: 0 0 16px;
-  color: #909399;
-  font-size: 12px;
-  line-height: 1.5;
-}
-.tax-exempt-dialog-select {
-  width: 100%;
 }
 
 </style>
