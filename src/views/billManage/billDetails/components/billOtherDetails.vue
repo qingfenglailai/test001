@@ -199,7 +199,7 @@
 <script>
 
 import { listUser } from "@/api/system/user";
-import { getCustomerList, getCustomerListInit } from "@/api/system/customer";
+import { getCustomerList } from "@/api/system/customer";
 import { systemBalanceOtherPage, systemBalanceOtherCreateBill, cancelOrderGxApi, activeBillApi, changeBillPriceApi, generalNewBillDataGxApi, exportDataApi } from "@/api/billManage/billBalanceOther";
 import { row } from "mathjs";
 import dayjs from "dayjs";
@@ -365,10 +365,9 @@ export default {
       row.otFee = sum;
     },
     getCustomerList() {
-      // getCustomerList().then(res => {
-      //   this.customerList = res.data;
-      // });
-      this.customerList = getCustomerListInit();
+      getCustomerList().then(res => {
+        this.customerList = res.data;
+      });
     },
     getAllUserList() {
       listUser().then(response => {

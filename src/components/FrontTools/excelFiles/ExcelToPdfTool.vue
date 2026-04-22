@@ -504,7 +504,6 @@
                     <th class="col-shipping-country" columKey="shipping_country">Shipping<br>Country</th>
                     <th class="col-shipping-fee" columKey="shipping_fee">Shipping<br>Fee</th>
                     <th class="col-total" columKey="total">Total</th>
-                    <th class="col-more-details" columKey="more_details">More<br>details</th>
                   </tr>
                   </thead>
                   <tbody>
@@ -580,31 +579,6 @@
                     <td class="col-shipping-country" coluKey="shipping_country">{{ row.shipping_country || '' }}</td>
                     <td class="col-shipping-fee" coluKey="shipping_fee">{{ formatMoneyValue(row.shipping_fee) }}</td>
                     <td class="col-total total-cell" coluKey="total">{{ formatMoneyValue(row.total) }}</td>
-                    <!-- More Details列 - 合并显示，去重后保留差异内容 -->
-                    <td v-if="rowIndex === 0"
-                        :rowspan="group.rows.length"
-                        class="col-more-details merged-cell col-more-details-merged"
-                        coluKey="more_details">
-                      <div v-if="group.mergedData.more_details" class="detail-container-pdf">
-                        <template v-for="(item, itemIndex) in parseMultipleItems(group.mergedData.more_details)">
-                          <div v-if="isImageUrl(item)"
-                               :key="'detail-img-' + itemIndex"
-                               class="detail-image"
-                               :style="itemIndex > 0 ? 'margin-top: 2px;' : ''">
-                            <img :src="getImageUrl(item)"
-                                 alt="Details"
-                                 referrerpolicy="no-referrer"
-                                 @error="handleImageError" />
-                          </div>
-                          <div v-else
-                               :key="'detail-text-' + itemIndex"
-                               class="detail-text paragraph-box"
-                               :style="itemIndex > 0 ? 'margin-top: 2px;' : ''">
-                            {{ item }}
-                          </div>
-                        </template>
-                      </div>
-                    </td>
                   </tr>
                   </tbody>
                 </table>
@@ -613,16 +587,16 @@
           </div>
 
         </div>
-<!--        <el-divider class="tbdivider2"></el-divider>-->
+        <el-divider class="tbdivider2"></el-divider>
 
         <!-- 底部区域 -->
-        <div class="otherboxs pdfother-relative">
+        <div class="otherboxs">
           <!-- Terms & Conditions -->
           <div class="terms-section">
-            <h3 style="display: none;">Terms <span class="terms-section-span"> & Conditions</span></h3>
-            <p style="display: none;">Make Sure to Check The Full Terms & Conditions</p>
-            <div class="terms-content terms-content-bghwdh" >
-              <div class="qr-code" style="display: none;">
+            <h3>Terms <span class="terms-section-span"> & Conditions</span></h3>
+            <p>Make Sure to Check The Full Terms & Conditions</p>
+            <div class="terms-content">
+              <div class="qr-code">
                 <div class="qr-placeholder">
                   <div class="qr-inner" ref="qrBox2" id="qrBox2">
                   </div>
@@ -848,13 +822,13 @@
         <el-divider class="tbdivider2"></el-divider>
 
         <!-- 底部区域 -->
-        <div class="otherboxs  pdfother-relative">
+        <div class="otherboxs">
           <!-- Terms & Conditions -->
           <div class="terms-section">
-            <h3 style="display: none;">Terms <span class="terms-section-span"> & Conditions</span></h3>
-            <p style="display: none;">Make Sure to Check The Full Terms & Conditions</p>
-            <div class="terms-content terms-content-bghwdh" >
-              <div class="qr-code" style="display: none;">
+            <h3>Terms <span class="terms-section-span"> & Conditions</span></h3>
+            <p>Make Sure to Check The Full Terms & Conditions</p>
+            <div class="terms-content">
+              <div class="qr-code">
                 <div class="qr-placeholder">
                   <div class="qr-inner" ref="qrBox3" id="qrBox3">
                   </div>
@@ -1017,7 +991,6 @@ export default {
         { key: 'shipping_country', label: 'Shipping Country', class: 'col-shipping-country' },
         { key: 'shipping_fee', label: 'Shipping Fee', class: 'col-shipping-fee' },
         { key: 'total', label: 'Total', class: 'col-total' },
-        { key: 'more_details', label: 'More details', class: 'col-more-details' }
       ],
       displayColumnsDH: [
         { key: 'number', label: 'Number', class: 'col-number' },
@@ -1358,11 +1331,10 @@ export default {
     makeCode(qrBox) {
       let _this = this;
         const box = _this.$refs[qrBox];
-        if(!box)return
         // 清空旧二维码（否则会叠加）
         box.innerHTML = ''
         // 生成新二维码
-       new QRCode(box, {
+          new QRCode(box, {
             text: 'https://dropshipchinapro.com',   // 这里就是要转换成二维码的网站地址
             width: 100,
             height: 100,
@@ -3827,7 +3799,7 @@ export default {
 
         // 添加一些额外的高度缓冲，避免内容被截断
         // 增加缓冲区以确保底部图片完整显示，特别是580px高的底部背景图
-        const heightBuffer = 10 // 增加到100px缓冲，确保底部图片不被截断
+        const heightBuffer = 100 // 增加到100px缓冲，确保底部图片不被截断
         const adjustedHeight = containerHeight + heightBuffer
 
         console.log(`📏 海外仓容器尺寸: ${containerWidth}px × ${containerHeight}px (调整后: ${adjustedHeight}px)`)
@@ -3940,7 +3912,7 @@ export default {
 
         // 添加一些额外的高度缓冲，避免内容被截断
         // 增加缓冲区以确保底部图片完整显示，特别是580px高的底部背景图
-        const heightBuffer = 10 // 增加到100px缓冲，确保底部图片不被截断
+        const heightBuffer = 100 // 增加到100px缓冲，确保底部图片不被截断
         const adjustedHeight = containerHeight + heightBuffer
 
         console.log(`📏 大货容器尺寸: ${containerWidth}px × ${containerHeight}px (调整后: ${adjustedHeight}px)`)
@@ -3990,9 +3962,7 @@ export default {
       }
     },
 
-/********************
- pdf导出打印 重命名
- *****************************/
+/******************** pdf导出打印 重命名 *****************************/
     generateFileName() {
       // Quotation-客户昵称（客户代码）-报价员缩写-最新日期.pdf
   const now = new Date()
@@ -5007,12 +4977,11 @@ export default {
               .pdf-content-hwc .data-table th.col-shipping-channel { width: 12% !important; }
               .pdf-content-hwc .data-table th.col-quantity { width: 8% !important; }
               .pdf-content-hwc .data-table th.col-packing-fee { width: 9% !important; }
-              .pdf-content-hwc .data-table th.col-processing-fee { width: 8% !important;border-right: 1px solid #B7D1E2 !important; }
-              .pdf-content-hwc .data-table th.col-renewal-fee { width: 8% !important; border-right: 1px solid #B7D1E2 !important;}
-               .pdf-content-hwc .data-table th.col-shipping-country { width: 8% !important; }
+              .pdf-content-hwc .data-table th.col-processing-fee { width: 10% !important;border-right: 1px solid #B7D1E2 !important; }
+              .pdf-content-hwc .data-table th.col-renewal-fee { width: 10% !important; border-right: 1px solid #B7D1E2 !important;}
+               .pdf-content-hwc .data-table th.col-shipping-country { width: 6% !important; }
               .pdf-content-hwc .data-table th.col-shipping-fee { width: 9% !important; }
-              .pdf-content-hwc .data-table th.col-total { width: 8% !important; }
-              .pdf-content-hwc .data-table th.col-more-details { width: 12% !important; border-right: 1px solid #B7D1E2 !important;}
+              .pdf-content-hwc .data-table th.col-total { width: 10% !important; }
 
               .pdf-content-hwc .data-table th.col-note { width: 10% !important; }
               .pdf-content-hwc .data-table th.col-product-fee { width: 10% !important; border-right: 1px solid #B7D1E2 !important; }
@@ -5042,17 +5011,6 @@ export default {
                   margin: 0 !important;
 
               }
-              .pdfother-relative{
-                position: relative;
-               }
-              .terms-content-bghwdh {
-                  height: 150px;
-                  position: absolute;
-                  width: 100%;
-                  top: -150px;
-                  background: linear-gradient(to top, #D5E3F0, #ffffff);
-            }
-
            .terms-content {
                     display: flex !important;
                     justify-content: center !important;
@@ -5228,9 +5186,6 @@ export default {
                     image-rendering: high-quality !important;
                     image-rendering: -webkit-optimize-contrast !important;
                     image-rendering: crisp-edges !important;
-                  }
-                  .table-section-outbox{
-                    padding-bottom: 10px !important;
                   }
             `
 
@@ -6706,19 +6661,19 @@ ${contentHtml}
           border-right: 1px solid #B7D1E2;
         }
         &.col-more-details {
-          width: 12%;
+          width: 10%;
           border-right: 1px solid #B7D1E2;
         }
         &.col-shipping-country {
-          width: 8%;
+          width: 6%;
           border-right: 1px solid #B7D1E2;
         }
         &.col-processing-fee {
-          width: 8%;
+          width: 10%;
           border-right: 1px solid #B7D1E2;
         }
         &.col-renewal-fee {
-          width: 8%;
+          width: 10%;
           border-right: 1px solid #B7D1E2;
         }
         &.col-shipping-channel {
@@ -6726,7 +6681,7 @@ ${contentHtml}
           border-right: 1px solid #B7D1E2;
         }
         &.col-total {
-          width: 8%;
+          width: 12%;
           background: #F4C41E;
           color: white;
           font-weight: 800;
@@ -7161,16 +7116,8 @@ ${contentHtml}
   }
 
 }
-.pdfother-relative{
-  position: relative;
-}
-.terms-content-bghwdh {
-  height: 150px;
-  position: absolute;
-  width: 100%;
-  top: -150px;
-  background: linear-gradient(to top, #D5E3F0, #ffffff);
-}
+
+
 // 响应式
 @media print {
   .no-print, nav, footer, aside { display: none !important; }

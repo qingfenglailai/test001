@@ -118,18 +118,11 @@ export default {
   },
   methods: {
     handleCgCus(val){
-      this.formData.cusCode = '';
-      let matched = false;
       this.merchantOptions.forEach(e=>{
         if(e.id == val){
           this.formData.cusCode = e.cusCode;
-          matched = true;
         }
       })
-      // 手动输入时未找到匹配选项，将输入值直接作为 cusCode
-      if (!matched && val) {
-        this.formData.cusCode = val;
-      }
       this.handleQuerySKU(this.formData.cusCode);
     },
     // 获取商户列表
@@ -154,7 +147,7 @@ export default {
         if(res.data){
           this.isRepeatInfo.isRepeat = true;
           const nums = res.data.match(/\d+/g).pop() + '';
-          let index = res.data.lastIndexOf(nums);
+          let index = res.data.indexOf(nums);
           const ovj = res.data.slice(0,index);
           this.formData.styleCode = ovj + (nums * 1 + 1);
           this.isRepeatInfo.repeatInfo = res.data;
@@ -175,13 +168,7 @@ export default {
           }).then(() => {
             this.saveLoading = true;
             this.handleCgCus(this.formData.cusId);
-            // 判断是否从下拉选项中选择（选择时 cusId 为数字 id，手动输入时为字符串）
-            const isSelectedFromOptions = this.merchantOptions.some(e => e.id == this.formData.cusId);
-            const payload = {
-              ...this.formData,
-              cusId: isSelectedFromOptions ? this.formData.cusId : 0
-            };
-            quotationClone(payload).then(res=>{
+            quotationClone(this.formData).then(res=>{
               this.$message.success('复制成功');
               this.saveLoading = false;
               this.$emit("copySuccess", true);
