@@ -374,6 +374,30 @@ export function syncFixedPriceCheckApi(data) {
 
 
 /**
+ * 更新汇率/价卡后重算运费及费用
+ **/
+export function recalculationApi(data) {
+  return request({
+    url: "/admin/quotation/recalculation",
+    method: 'post',
+    data
+  });
+}
+
+/**
+ * 获取最新价卡和汇率
+ * @cusCurrency: 报价币种
+ * @smCodes: 运费渠道编码数组
+ **/
+export function getLatestPriceCardAndExchangeRateApi(data) {
+  return request({
+    url: "/admin/quotation/getLatestPirceCardAndExchangeRate",
+    method: 'post',
+    data
+  });
+}
+
+/**
  * 按属性完全匹配查询运输方式
  * @countryCode: <Array> 国家编码
  * @weight: <number > 重量

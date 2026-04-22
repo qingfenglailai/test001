@@ -19,6 +19,42 @@
     </div>
     <!-- 主内容区域 -->
     <div class="main-content">
+      <!-- 汇率与价卡更新提醒 -->
+      <transition name="update-reminder-fade">
+        <div v-if="updateReminderVisible" class="update-reminder-card">
+          <div class="update-reminder-header">
+            <i class="el-icon-warning-outline update-reminder-icon"></i>
+            <span class="update-reminder-title">温馨提示</span>
+            <i class="el-icon-close update-reminder-close" @click="updateReminderVisible = false"></i>
+          </div>
+          <div class="update-reminder-body">
+            <div class="update-reminder-label">检测到以下变更：</div>
+            <ul class="update-reminder-list">
+              <template v-if="updateReminderInfo.exchangeRateChanged || updateReminderInfo.exchangeRMBRateChanged">
+                <li v-if="updateReminderInfo.exchangeRateChanged">
+                  汇率：美元→{{ formData.currency }}，从 {{ updateReminderInfo.oldExchangeRate }} 调整为 {{ updateReminderInfo.newExchangeRate }}
+                </li>
+                <li v-if="updateReminderInfo.exchangeRMBRateChanged">
+                  汇率：人民币→{{ formData.currency }}，从 {{ updateReminderInfo.oldExchangeRMBRate }} 调整为 {{ updateReminderInfo.newExchangeRMBRate }}
+                </li>
+              </template>
+              <li v-for="card in updateReminderInfo.priceCardChanges" :key="card.smCode">
+                价卡 {{ card.smCode }} 更新为：{{ card.newDisplayName }}
+              </li>
+            </ul>
+            <div class="update-reminder-confirm-text">确认一键更新为最新信息</div>
+          </div>
+          <div class="update-reminder-footer">
+            <el-button
+              type="primary"
+              size="mini"
+              :loading="updateConfirmLoading"
+              @click="handleConfirmUpdate"
+            >确定更新</el-button>
+          </div>
+        </div>
+      </transition>
+
       <el-form
         :model="formData"
         :rules="rules"
@@ -1258,6 +1294,13 @@
       <!-- 底部操作按钮 -->
       <div class="footer-actions">
         <el-button size="mini" @click="back">返回列表</el-button>
+        <el-button
+          v-if="isEdit && !isDisabled"
+          size="mini"
+          type="primary"
+          :loading="recalcLoading"
+          @click="handleOneKeyRecalc"
+        >一键重算</el-button>
         <el-button size="mini" type="primary" v-if="!isDisabled" @click="save">保存</el-button>
       </div>
     </div>
@@ -1410,11 +1453,14 @@ import {
   getCalcAllByShipMethods,
   getCalcWithCountryQty,
   shipFeeCheckApi,
-  calcBestByAttr
+  calcBestByAttr,
+  getLatestPriceCardAndExchangeRateApi,
+  recalculationApi
 } from "@/api/productLib/quotation.js";
 import { listDistinctCode } from "@/api/system/customer";
 import channelSelector from "@/views/productsLib/quotation/components/ChannelSelector.vue";
 import {compareArrayChanges} from "@/utils/rice";
+import { log } from "mathjs";
 export default {
   name: "CudQuotationNew",
   props: {
@@ -1645,6 +1691,23 @@ export default {
       stickyHeaderLeft: 0,
       stickyHeaderTop: 0,
       stickyHeaderWidth: 0,
+
+      // 汇率与价卡更新提醒
+      updateReminderVisible: false,
+      updateConfirmLoading: false,
+      updateReminderInfo: {
+        exchangeRateChanged: false,
+        exchangeRMBRateChanged: false,
+        oldExchangeRate: '',
+        newExchangeRate: '',
+        oldExchangeRMBRate: '',
+        newExchangeRMBRate: '',
+        priceCardChanges: [],
+      },
+      latestPriceCardData: null,
+
+      // 一键重算
+      recalcLoading: false,
 
     };
   },
@@ -1985,13 +2048,17 @@ export default {
           // res.data.cusCurrency && (this.formData.currency = res.data.cusCurrency); // 客户默认币种
           res.data.cusExchangeRate && (this.formData.exchangeRate = res.data.cusExchangeRate); // 客户初始汇率
           res.data.cusLatsStyleCode && (this.formData.latsStyleCode = res.data.cusLatsStyleCode)
-          // this.formData.exchangeRMBRate = res.data.exchangeRMBRate; // RMB 对其他币种汇率
+          this.formData.exchangeRMBRate = res.data.exchangeRMBRate; // RMB 对其他币种汇率
           if(res.data.businessMans && res.data.businessMans.length > 0 && res.data.filled && !res.data.busUserId){
             this.formData.busUserId = res.data.businessMans[0].userId;
           }
           this.analyze1688ByDetail(res.data.productUrl1688); // 获取产品属性
           this.handleCallByCountry(this.formData.countryCode, true); // 获取运费模板运费
           this.oldCountryCode = [...(res.data.countryCode || [])];
+          // 检测汇率和价卡是否有更新
+          this.$nextTick(() => {
+            this.checkUpdateReminder();
+          });
         }
       }).catch(err=>{
         this.loadings = false;
@@ -4253,6 +4320,247 @@ export default {
      费用联动计算 和 运费表格生成 end
      *************************/
 
+    /*********************
+     汇率与价卡更新检测 start
+     *************************/
+
+    // 格式化价卡显示名称：smCode + dtBegin日期
+    formatPriceCardDisplayName(smCode, dtBegin) {
+      if (!dtBegin) return smCode;
+      const date = dtBegin.substring(0, 10).replace(/-/g, '.');
+      return `${smCode}-${date}`;
+    },
+
+    // 检测汇率和价卡是否有更新
+    async checkUpdateReminder() {
+      if (!this.isEdit) return;
+      const smCodes = [...new Set(
+        this.formData.bjyf
+          .map(row => row.shippingChannel)
+          .filter(Boolean)
+      )];
+      if (!this.formData.currency) return;
+
+      try {
+        const res = await getLatestPriceCardAndExchangeRateApi({
+          cusCurrency: this.formData.currency,
+          smCodes: smCodes
+        });
+        if (!res || !res.data) {
+          this.$message.error('价卡/汇率获取失败');
+          return;
+        }
+        const data = res.data;
+
+        // 校验汇率变化
+        const oldExchangeRate = String(parseFloat(this.formData.exchangeRate) || '');
+        const newExchangeRate = String(parseFloat(data.exchangeRate) || '');
+        const oldExchangeRMBRate = String(parseFloat(this.formData.exchangeRMBRate) || '');
+        const newExchangeRMBRate = String(parseFloat(data.exchangeRMBRate) || '');
+
+        const exchangeRateChanged = this.formData.exchangeRate &&
+          data.exchangeRate &&
+          parseFloat(this.formData.exchangeRate) !== parseFloat(data.exchangeRate);
+        const exchangeRMBRateChanged = this.formData.exchangeRMBRate &&
+          data.exchangeRMBRate &&
+          parseFloat(this.formData.exchangeRMBRate) !== parseFloat(data.exchangeRMBRate);
+
+        // 校验价卡变化
+        const priceCardChanges = [];
+        smCodes.forEach(smCode => {
+          const latestCard = data.latestPriceCard && data.latestPriceCard[smCode];
+          if (!latestCard) return;
+          const row = this.formData.bjyf.find(r => r.shippingChannel === smCode);
+          if (!row) return;
+          const currentTplId = row.batches && row.batches[0] && row.batches[0].shipTplId;
+          if (currentTplId && String(currentTplId) !== String(latestCard.id)) {
+            priceCardChanges.push({
+              smCode,
+              oldTplId: currentTplId,
+              newTplId: latestCard.id,
+              newName: latestCard.name,
+              dtBegin: latestCard.dtBegin,
+              newDisplayName: this.formatPriceCardDisplayName(smCode, latestCard.dtBegin),
+            });
+          }
+        });
+
+        if (!exchangeRateChanged && !exchangeRMBRateChanged && priceCardChanges.length === 0) return;
+
+        this.updateReminderInfo = {
+          exchangeRateChanged: !!exchangeRateChanged,
+          exchangeRMBRateChanged: !!exchangeRMBRateChanged,
+          oldExchangeRate,
+          newExchangeRate,
+          oldExchangeRMBRate,
+          newExchangeRMBRate,
+          priceCardChanges,
+        };
+        this.latestPriceCardData = data;
+        this.updateReminderVisible = true;
+      } catch (e) {
+        console.error('检测汇率/价卡更新失败:', e);
+        this.$message.error('价卡/汇率获取失败');
+      }
+    },
+
+    // 确定更新：仅同步最新汇率、价卡 ID 到 formData，不调重算接口
+    async handleConfirmUpdate() {
+      this.updateConfirmLoading = true;
+      try {
+        const latest = this.latestPriceCardData;
+
+        // 1. 更新 formData 汇率
+        if (this.updateReminderInfo.exchangeRateChanged) {
+          this.formData.exchangeRate = latest.exchangeRate;
+        }
+        if (this.updateReminderInfo.exchangeRMBRateChanged) {
+          this.formData.exchangeRMBRate = latest.exchangeRMBRate;
+        }
+
+        // 2. 更新 bjyf 中对应价卡的模板 ID
+        this.updateReminderInfo.priceCardChanges.forEach(change => {
+          this.formData.bjyf.forEach(row => {
+            if (row.shippingChannel !== change.smCode) return;
+            if (row.batches) {
+              row.batches.forEach(batch => {
+                batch.shipTplId = change.newTplId;
+              });
+            }
+          });
+        });
+
+        // 2-b. 同步更新 costListByCountryWeight 中对应渠道的 tplId 和 name
+        if (this.costListByCountryWeight) {
+          this.updateReminderInfo.priceCardChanges.forEach(change => {
+            Object.keys(this.costListByCountryWeight).forEach(countryCode => {
+              const channelList = this.costListByCountryWeight[countryCode];
+              if (!Array.isArray(channelList)) return;
+              channelList.forEach(channel => {
+                if (channel.smCode === change.smCode) {
+                  channel.tplId = change.newTplId;
+                  if (change.newName) channel.name = change.newName;
+                }
+              });
+            });
+          });
+        }
+
+        this.updateReminderVisible = false;
+        this.$message.success('汇率与价卡已更新');
+      } catch (e) {
+        console.error('确定更新失败:', e);
+        this.$message.error('更新失败，请重试');
+      } finally {
+        this.updateConfirmLoading = false;
+      }
+    },
+
+    // 一键重算：调重算接口 → 直接更新页面数据 → console 输出差异字段
+    async handleOneKeyRecalc() {
+      if (!this.formData.cusCode) {
+        this.$message.warning('请先选择客户代码');
+        return;
+      }
+      this.recalcLoading = true;
+      try {
+        const countryShippingFees = this.formData.bjyf
+          .filter(row => !!row.shippingChannel)
+          .map(row => ({
+            countryCode: row.countryCode,
+            shippingChannel: row.shippingChannel,
+            shippingTimeliness: row.shippingTimeliness,
+            quotationShippingFeeDTOList: (row.batches || []).map(batch => ({
+              countryCode: row.countryCode,
+              quantity: batch.quantity,
+              shipTplId: batch.shipTplId,
+              shippingChannel: row.shippingChannel,
+              shippingFeeProfitRate: Number(batch.shippingFeeProfitRate || this.formData.shippingFeeProfitRate || 15),
+              shippingTimeliness: row.shippingTimeliness,
+            })),
+          }));
+
+        if (countryShippingFees.length === 0) {
+          this.$message.warning('暂无可重算的运费行（请先选择渠道）');
+          return;
+        }
+
+        const recalcParams = {
+          countryShippingFees,
+          currency: this.formData.currency,
+          cusCode: this.formData.cusCode,
+          customizeFee: this.formData.customizeFee,
+          location: this.formData.location,
+          operateCost: this.formData.operateCost,
+          packageWeight: this.formData.packageWeight,
+          packingFee: this.formData.packingFee,
+          productFees: this.formData.productFees,
+          quantitys: this.formData.quantitys,
+          stepCosts: this.formData.stepCosts,
+          taxesRequired: this.formData.taxesRequired,
+          volumeWeight: this.formData.volumeWeight,
+        };
+
+        const recalcRes = await recalculationApi(recalcParams);
+        if (!recalcRes || !recalcRes.data) throw new Error('重算接口返回数据为空');
+        const resData = recalcRes.data;
+        const diffLogs = [];
+
+        // 更新批次数据，记录与页面不一致的字段
+        (resData.countryShippingFees || []).forEach(resRow => {
+          const pageRow = this.formData.bjyf.find(r => r.countryCode === resRow.countryCode);
+          if (!pageRow) return;
+          (resRow.quotationShippingFeeDTOList || []).forEach(resBatch => {
+            const pageBatch = (pageRow.batches || []).find(b => b.quantity === resBatch.quantity);
+            if (!pageBatch) return;
+            Object.keys(resBatch).forEach(field => {
+              if (resBatch[field] === undefined || resBatch[field] === null) return;
+              const oldVal = pageBatch[field];
+              const newVal = resBatch[field];
+              if (String(oldVal) !== String(newVal)) {
+                diffLogs.push({
+                  位置: `${resRow.countryCode} qty=${resBatch.quantity}`,
+                  字段: field,
+                  旧值: oldVal,
+                  新值: newVal,
+                });
+                this.$set(pageBatch, field, newVal);
+              }
+            });
+          });
+        });
+
+        // 更新顶层字段
+        const topFields = ['productFees', 'stepCosts', 'exchangeRate', 'exchangeRMBRate',
+          'packingFee', 'operateCost', 'customizeFee'];
+        topFields.forEach(field => {
+          if (resData[field] === undefined) return;
+          const oldVal = JSON.stringify(this.formData[field]);
+          const newVal = JSON.stringify(resData[field]);
+          if (oldVal !== newVal) {
+            diffLogs.push({ 位置: 'formData', 字段: field, 旧值: this.formData[field], 新值: resData[field] });
+            this.$set(this.formData, field, resData[field]);
+          }
+        });
+
+        if (diffLogs.length > 0) {
+          console.log('[一键重算] 以下字段与页面不一致已更新：');
+          console.table(diffLogs);
+        } else {
+          console.log('[一键重算] 重算完成，所有字段与页面一致');
+        }
+      } catch (e) {
+        console.error('一键重算失败:', e);
+        this.$message.error('重算失败，请稍后重试');
+      } finally {
+        this.recalcLoading = false;
+      }
+    },
+
+    /*********************
+     汇率与价卡更新检测 end
+     *************************/
+
     // 款式代号失焦 查询组合品内容
      handleBlurZhp(info){
       if(info.indexOf('+') === -1){
@@ -5452,6 +5760,80 @@ position: relative;
   font-size: 16px;
   cursor: pointer;
 }
+
+/* 汇率与价卡更新提醒卡片 */
+.update-reminder-card {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #e8f4ff;
+  border: 1px solid #91caff;
+  border-radius: 6px;
+  padding: 12px 16px 10px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.update-reminder-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.update-reminder-icon {
+  font-size: 16px;
+  color: #1890ff;
+  margin-right: 6px;
+}
+.update-reminder-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a1a;
+  flex: 1;
+}
+.update-reminder-close {
+  cursor: pointer;
+  color: #999;
+  font-size: 14px;
+  &:hover { color: #333; }
+}
+.update-reminder-body {
+  font-size: 13px;
+  color: #333;
+  margin-bottom: 10px;
+}
+.update-reminder-label {
+  font-weight: 500;
+  margin-bottom: 4px;
+  color: #1a1a1a;
+}
+.update-reminder-list {
+  margin: 0 0 6px 0;
+  padding-left: 18px;
+  li {
+    margin-bottom: 2px;
+    line-height: 1.6;
+    color: #333;
+  }
+}
+.update-reminder-confirm-text {
+  color: #555;
+  font-size: 12px;
+  margin-top: 4px;
+}
+.update-reminder-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+/* 过渡动画 */
+.update-reminder-fade-enter-active,
+.update-reminder-fade-leave-active {
+  transition: all 0.3s ease;
+}
+.update-reminder-fade-enter,
+.update-reminder-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
 .yf-filter-popover {
   .el-input {
     margin-bottom: 8px;
