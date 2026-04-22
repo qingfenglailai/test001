@@ -3287,18 +3287,14 @@ export default {
         for (const batch66 of row.batches) {
           if (!batch66.autoFilled) continue;
 
-          const qtyOne = parseInt(batch66.quantity, 10);
           const params = {
-            cusCode: this.formData.cusCode,
+            countryCodes: [row.countryCode],
             currency: this.formData.currency,
-            weight: Number(this.formData.packageWeight),
-            qtys: Number.isFinite(qtyOne) ? [qtyOne] : [],
-            countryAndChannels: [
-              {
-                countryCode: row.countryCode,
-                shippingChannel: val != null && val !== undefined ? String(val) : ""
-              }
-            ]
+            weight: this.formData.packageWeight,
+            volume: this.formData.volumeWeight,
+            qtys: batch66.quantity,
+            location: this.formData.location,
+            cusCode: this.formData.cusCode,
           };
           batch66.shippingFeeProfitRate = this.formData.shippingFeeProfitRate;
           try {
@@ -3309,7 +3305,7 @@ export default {
                 for(let j = 0; j < resShippCel.data.length; j++){
                   let objB = resShippCel.data[j];
                   // 获取相同国家下的对象内容
-                  if(this.matchesDeclaredPriceResult(objA, objB)){
+                  if(objA.countryCode.includes(objB.countryCode)){
                     objA.batches.forEach(batch=>{
                       objB.declaredPriceDetailDTOList.forEach(item=>{
                         // 获取相同数量值下的对象内容
@@ -4109,69 +4105,6 @@ export default {
         }));
       });
     },
-    /**
-     * calcDeclaredPrice 返回项与运费表格行匹配（含发货渠道）
-     */
-    matchesDeclaredPriceResult(tableRow, resultDto) {
-      const rc = tableRow.countryCode;
-      const rcc = resultDto.countryCode;
-      const sameCountry =
-        rc === rcc ||
-        (typeof rc === "string" &&
-          typeof rcc === "string" &&
-          rc.includes(rcc));
-      if (!sameCountry) {
-        return false;
-      }
-      const rs = resultDto.shippingChannel;
-      if (rs !== undefined && rs !== null && String(rs) !== "") {
-        return String(tableRow.shippingChannel || "") === String(rs);
-      }
-      return true;
-    },
-    /**
-     * 组装 DeclaredPriceCommand；filterCountryCodes 传国家编码数组则只包含这些国家行（申报价批量补单行用）
-     */
-    buildCalcDeclaredPriceParams(filterCountryCodes) {
-      const qtys = (this.formData.quantitys || [])
-        .map(q => parseInt(Number(q), 10))
-        .filter(q => !Number.isNaN(q));
-      const w = Number(this.formData.packageWeight);
-      const pairs = [];
-      const seen = new Set();
-      for (let i = 0; i < this.formData.bjyf.length; i++) {
-        const row = this.formData.bjyf[i];
-        if (row.isNoCountry) {
-          continue;
-        }
-        const cc = row.countryCode;
-        if (cc === undefined || cc === null || cc === "") {
-          continue;
-        }
-        if (filterCountryCodes && filterCountryCodes.length) {
-          if (!filterCountryCodes.some(fc => fc === cc)) {
-            continue;
-          }
-        }
-        const sm = row.shippingChannel != null ? String(row.shippingChannel) : "";
-        const key = `${cc}\0${sm}`;
-        if (seen.has(key)) {
-          continue;
-        }
-        seen.add(key);
-        pairs.push({
-          countryCode: typeof cc === "string" ? cc : String(cc),
-          shippingChannel: sm
-        });
-      }
-      return {
-        cusCode: this.formData.cusCode,
-        currency: this.formData.currency,
-        weight: Number.isFinite(w) ? w : null,
-        qtys,
-        countryAndChannels: pairs
-      };
-    },
     // 获取运费表格的申报价格
     async getDeclaredPriceByTable(isinput){
       if(this.formData.bjyf.length === 0){
@@ -4191,10 +4124,15 @@ export default {
       //   })
       // }
 
-      const params = this.buildCalcDeclaredPriceParams(null);
-      if (!params.countryAndChannels.length) {
-        return;
-      }
+      let params = {
+        "countryCodes": this.formData.countryCode,
+        "currency":this.formData.currency,
+        "weight": this.formData.packageWeight,
+        "volume": this.formData.volumeWeight,
+        "qtys":this.formData.quantitys,
+        "location": this.formData.location,
+        "cusCode": this.formData.cusCode,
+      };
       await getDeclareAmountApi(params).then(res=>{
         if(res.data && res.data.length > 0){
           for(let i = 0; i< this.formData.bjyf.length; i++){
@@ -4202,7 +4140,7 @@ export default {
             for(let j = 0; j < res.data.length; j++){
               let objB = res.data[j];
               // 获取相同国家下的对象内容
-              if(this.matchesDeclaredPriceResult(objA, objB)){
+              if(objA.countryCode.includes(objB.countryCode)){
                 objA.batches.forEach(batch=>{
                   objB.declaredPriceDetailDTOList.forEach(item=>{
                     // 获取相同数量值下的对象内容
@@ -4251,10 +4189,15 @@ export default {
         return ;
       }
 
-      const params = this.buildCalcDeclaredPriceParams(rows);
-      if (!params.countryAndChannels.length) {
-        return;
-      }
+      let params = {
+        "countryCodes": rows,
+        "currency":this.formData.currency,
+        "weight": this.formData.packageWeight,
+        "volume": this.formData.volumeWeight,
+        "qtys":this.formData.quantitys,
+        "location": this.formData.location,
+        "cusCode": this.formData.cusCode,
+      };
       await getDeclareAmountApi(params).then(res=>{
         if(res.data && res.data.length > 0){
           for(let i = 0; i< this.formData.bjyf.length; i++){
@@ -4262,7 +4205,7 @@ export default {
             for(let j = 0; j < res.data.length; j++){
               let objB = res.data[j];
               // 获取相同国家下的对象内容
-              if(this.matchesDeclaredPriceResult(objA, objB)){
+              if(objA.countryCode.includes(objB.countryCode)){
                 objA.batches.forEach(batch=>{
                   objB.declaredPriceDetailDTOList.forEach(item=>{
                     // 获取相同数量值下的对象内容

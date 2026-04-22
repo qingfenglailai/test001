@@ -55,9 +55,7 @@
           <div class="warehouse-header">
             <div class="warehouse-title">中国仓</div>
           </div>
-          <p class="paste-desc">
-            重要提示：请确保从 Excel 复制的数据<span class="paste-desc-highlight">【包含表头列】</span>黏贴到下方文本框，否则系统无法识别对应字段。
-          </p>
+          <p class="paste-desc">从 Excel 复制数据后粘贴到下方文本框，点击按钮生成表格</p>
           <el-input
             type="textarea"
             v-model="chinaPasteText"
@@ -123,9 +121,7 @@
           <div class="warehouse-header">
             <div class="warehouse-title">美东仓</div>
           </div>
-          <p class="paste-desc">
-            重要提示：请确保从 Excel 复制的数据<span class="paste-desc-highlight">【包含表头列】</span>黏贴到下方文本框，否则系统无法识别对应字段。
-          </p>
+          <p class="paste-desc">从 Excel 复制数据后粘贴到下方文本框，点击按钮生成表格</p>
           <el-input
             type="textarea"
             v-model="usEastPasteText"
@@ -191,9 +187,7 @@
           <div class="warehouse-header">
             <div class="warehouse-title">美西仓</div>
           </div>
-          <p class="paste-desc">
-            重要提示：请确保从 Excel 复制的数据<span class="paste-desc-highlight">【包含表头列】</span>黏贴到下方文本框，否则系统无法识别对应字段。
-          </p>
+          <p class="paste-desc">从 Excel 复制数据后粘贴到下方文本框，点击按钮生成表格</p>
           <el-input
             type="textarea"
             v-model="usWestPasteText"
@@ -318,8 +312,8 @@ export default {
         "systemSku": 'SKU',
         "systemProductName": '商品名称',
         "initialInventory": '期初库存',
-        "shipmentConsumption": '出库',
-        "purchase": '入库',
+        "shipmentConsumption": '发货消耗',
+        "purchase": '采购库存',
         "other": '其他',
       }, // 表头中文映射
       headerComparisonObject: {
@@ -328,7 +322,7 @@ export default {
         "initialInventory": 'Previous Stock',
         "shipmentConsumption": 'Consumption Stock',
         "purchase": 'Purchase Quantity',
-        "other": 'Other',
+        "other": 'Current Stock',
       },
       // 需要统计合计的列（prop 名称）
       totalColumns: ['initialInventory', 'shipmentConsumption', 'purchase', 'other'],
@@ -733,9 +727,8 @@ export default {
         await addOrUpdateFinancialInventoryApi(submitData).then(res=>{
           this.loading = false;
           this.$message.success('添加库存成功')
-          const submittedFormData = { ...this.formData }
           this.handleClose()
-          this.$emit('success', submittedFormData)
+          this.$emit('success')
         }).catch(err=>{
           this.loading = false;
           this.$message.error(data.msg || '添加库存失败')
@@ -838,11 +831,6 @@ export default {
     color: #909399;
     font-size: 13px;
     margin-bottom: 10px;
-  }
-
-  .paste-desc-highlight {
-    color: red;
-    font-weight: bold;
   }
 
   .warehouse-actions {

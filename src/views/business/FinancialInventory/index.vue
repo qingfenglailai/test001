@@ -138,14 +138,6 @@
         导出
       </el-button>
     </div>
-    <div class="acbtn-count">
-      <span>合计：</span>
-      <span class="acbtn-count-right">期初库存：{{ pageCount.initialInventory }}</span>
-      <span class="acbtn-count-right">出库：{{ pageCount.shipmentConsumption }}</span>
-      <span class="acbtn-count-right">入库：{{ pageCount.purchase }}</span>
-      <span class="acbtn-count-right">其他：{{ pageCount.other }}</span>
-      <span >期末库存：{{ pageCount.endingInventoryTotal }}</span>
-    </div>
 
     <!-- 数据表格 -->
     <el-table
@@ -309,10 +301,10 @@
         </template>
       </el-table-column>
 
-      <!--出库 -->
+      <!--发货(消耗） -->
       <el-table-column
         prop="shipmentConsumption"
-        label="出库"
+        label="发货(消耗)"
         width="120"
         align="center"
       >
@@ -326,10 +318,10 @@
         </template>
       </el-table-column>
 
-      <!-- 入库 -->
+      <!-- 采购 -->
       <el-table-column
         prop="purchase"
-        label="入库"
+        label="采购"
         width="100"
         align="center"
       >
@@ -479,13 +471,6 @@ export default {
   },
   data() {
     return {
-      pageCount: {
-        initialInventory: 0,
-        shipmentConsumption: 0,
-        purchase: 0,
-        other: 0,
-        endingInventoryTotal: 0,
-      },
       tableLoading: false,
       statusTagColor:{
         0:'',
@@ -600,16 +585,8 @@ export default {
         this.tableData = [];
         await getFinancialInventoryPageApi(params).then(res=>{
           this.tableLoading = false;
-          const tableDatas = res.data.pageResultInfo;
-          this.tableData = tableDatas.records || [];
-          this.pagination.total = Number(tableDatas.total) || 0;
-          // 统计数量
-          const rscountObj = res.data;
-          this.pageCount.initialInventory = rscountObj.initialInventoryTotal || 0;
-          this.pageCount.shipmentConsumption = rscountObj.shipmentConsumptionTotal || 0;
-          this.pageCount.purchase = rscountObj.purchaseTotal || 0;
-          this.pageCount.other = rscountObj.otherTotal || 0;
-          this.pageCount.endingInventoryTotal = rscountObj.endingInventoryTotal || 0;
+          this.tableData = res.data.records || [];
+          this.pagination.total = Number(res.data.total) || 0
         }).catch(err=>{
           this.tableData = [];
           this.tableLoading = false;
@@ -687,20 +664,8 @@ export default {
     /**
      * 添加库存成功回调
      */
-    handleAddInventorySuccess(formData) {
-      if (formData) {
-        this.searchForm = {
-          cusId: '',
-          skuValue: '',
-          skuType: '1',
-          status: '',
-          billDate: [],
-          financialStaff: ''
-        }
-        this.searchForm.cusId = formData.cusId || ''
-        this.searchForm.billDate = formData.billDate ? [formData.billDate, formData.billDate] : []
-      }
-      this.handleSearch()
+    handleAddInventorySuccess() {
+      this.loadTableData()
     },
 
     /**
@@ -1079,17 +1044,9 @@ export default {
     background-color: #fff;
     padding: 6px 20px;
     border-radius: 4px;
+    margin-bottom: 20px;
+  }
 
-  }
-  .acbtn-count{
-    width: 100%;
-    text-align: right;
-    font-size: 13px;
-    color: #409EFF;
-  }
-  .acbtn-count-right{
-    margin-right: 5px;
-  }
   // 分页容器
   .pagination-container {
     background-color: #fff;
