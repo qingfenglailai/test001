@@ -17,7 +17,7 @@ npm run dev
 
 浏览器访问 http://localhost:1024
 
-## 发布
+## 发布cj
 
 ```bash
 # 构建测试环境

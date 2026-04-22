@@ -441,18 +441,25 @@
            </el-table>
            <div class="table-footer">
              <el-row :gutter="0">
-               <el-col :span="12" style="margin-bottom: 8px;">
-                 <div class="footer-item">
-                   <span class="label">1688留言：</span>
-                   <el-input v-model="item.remark1688"
-                             :disabled="['3','4'].includes(item.status)"
-                             class="inpapendbox width60" placeholder="显示1688采购的留言" size="small"  >
-<!--                     <template slot="append">-->
-<!--                       <i class="el-icon-refresh"></i>-->
-<!--                     </template>-->
-                   </el-input>
-                 </div>
-               </el-col>
+              <el-col :span="12" style="margin-bottom: 8px;">
+                <div class="footer-item">
+                  <span class="label">1688留言：</span>
+                  <el-input v-model="item.remark1688"
+                            :maxlength="500"
+                            class="inpapendbox"
+                            :style="{ width: ['3', '4'].includes(item.status) ? '45%' : '60%' }"
+                            placeholder="显示1688采购的留言" size="small"  >
+                  </el-input>
+                  <el-button
+                    v-if="['3', '4'].includes(item.status)"
+                    type="primary"
+                    size="small"
+                    :loading="item.supplementRemarkLoading"
+                    @click="handleSupplementRemark(item)"
+                    style="margin-left: 6px;"
+                  >补充留言</el-button>
+                </div>
+              </el-col>
                <el-col :span="12" style="margin-bottom: 8px;">
                  <div class="footer-item">
                    <span class="label">1688订单：</span>
@@ -628,7 +635,8 @@ import {
   groupByStyleCode,
   cancelGroupByStyleCode,
   updateInternalRemark,
-  clearFailedMsg
+  clearFailedMsg,
+  tradeAddFeedbackApi
 } from "@/api/placeOrdApi/index.js";
 
 import match1688Dialog
@@ -890,7 +898,9 @@ export default {
 
         res.data.forEach(item=>{
           item.loadingFlg = false;
+          item.supplementRemarkLoading = false;
           item.status = item.status + '';
+          item.remark1688Original = item.remark1688 || '';
           // 只有状态为1 /2 时 再把下面的内容统一使用表单项
           if(['1','2'].includes(item.status)){
             item.useCoupon = item.useCoupon?item.useCoupon:this.formData.useCoupon; //统一是否用红包
@@ -1560,9 +1570,38 @@ export default {
           if(!['3','4'].includes(item.status)){
             item[type] = info;
           }
-
+          if (type === 'remark1688' && ['3', '4'].includes(item.status)) {
+            item.remark1688 = info;
+          }
         })
       }
+    },
+    // 已下单 / 已付款状态下补充留言
+    handleSupplementRemark(item) {
+      if (!['3', '4'].includes(String(item.status))) return;
+      const current = (item.remark1688 == null ? '' : String(item.remark1688)).trim();
+      const original = (item.remark1688Original == null ? '' : String(item.remark1688Original)).trim();
+      if (current === original) {
+        this.$message.warning('请更新留言后再补充');
+        return;
+      }
+      if (current.length > 500) {
+        this.$message.warning('留言内容不能超过500个字符');
+        return;
+      }
+      this.$set(item, 'supplementRemarkLoading', true);
+      tradeAddFeedbackApi({
+        id: item.id,
+        remark1688: current
+      }).then(() => {
+        this.$message.success('补充留言成功,新留言为' + current);
+        this.$set(item, 'remark1688Original', current);
+      }).catch(() => {
+        // this.$message.error('补充留言失败');
+        console.log('补充留言失败');
+      }).finally(() => {
+        this.$set(item, 'supplementRemarkLoading', false);
+      });
     },
 
     /**
