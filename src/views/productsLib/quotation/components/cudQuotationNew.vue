@@ -2435,6 +2435,7 @@ export default {
               cancelButtonText: '取消',
               type: 'warning',
               dangerouslyUseHTMLString: true,
+              customClass: 'errormag-box'
             }).then(() => {
               doSave();
             }).catch(() => {
@@ -5577,6 +5578,13 @@ position: relative;
 }
 </style>
 <style lang="scss">
+.errormag-box{
+  .el-message-box__content{
+    max-height: 40vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+}
 .copyivon{
   color: #409EFF;
   margin-left: 5px;
