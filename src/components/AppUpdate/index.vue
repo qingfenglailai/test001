@@ -1,7 +1,7 @@
 <template>
   <el-dialog
     :visible="internalVisible"
-    width="460px"
+    width="776px"
     :show-close="false"
     :close-on-click-modal="false"
     :close-on-press-escape="false"
@@ -9,40 +9,38 @@
     custom-class="app-update-dialog"
     center
   >
-    <!-- 顶部图标 + 标题 -->
-    <div slot="title" class="app-update-dialog__header">
-      <div class="app-update-dialog__icon">
-        <i class="el-icon-refresh" />
-      </div>
-      <span class="app-update-dialog__title">系统更新通知</span>
-    </div>
 
-    <!-- 内容区 -->
     <div class="app-update-dialog__body">
+      <div><span class="app-update-dialog__title">系统更新提醒</span></div>
       <p class="app-update-dialog__main-text">
-        🎉 系统已完成更新，请刷新页面后继续访问。
+        检测到系统已完成新版本更新，请立即刷新页面
       </p>
-      <div class="app-update-dialog__tip">
-        <p>
-          <strong>强制清理缓存刷新（推荐）：</strong>按键盘
-          <kbd>Ctrl</kbd> + <kbd>F5</kbd>
-          进行强制刷新
-        </p>
+
+      <div class="app-update-dialog__warning">
+        如未刷新，可能会导致部分功能显示异常或无法正常使用
       </div>
-      <p class="app-update-dialog__sub-text">
-        如果刷新后页面仍显示旧版本，请按推荐方式清除浏览器缓存后重试。
+
+      <p class="app-update-dialog__tip-text">
+        <span class="app-update-dialog__warn-icon">!</span>
+        推荐刷新方式：按 <strong>【 Ctrl + F5 】</strong> 强制刷新
       </p>
     </div>
 
-    <!-- 底部按钮 -->
     <div slot="footer" class="app-update-dialog__footer">
       <el-button
         type="primary"
         size="medium"
+        class="app-update-dialog__btn-primary"
+        @click="handleRefresh"
+      >
+        立即刷新
+      </el-button>
+      <el-button
+        size="medium"
+        class="app-update-dialog__btn-default"
         @click="handleClose"
       >
-        <i class="el-icon-check" />
-        我知道了
+        稍后处理
       </el-button>
     </div>
   </el-dialog>
@@ -58,7 +56,6 @@ export default {
       type: Boolean,
       default: false
     },
-    // 新版本号，用于刷新前写入 localStorage，防止刷新后再次弹框
     newVersion: {
       type: String,
       default: ''
@@ -71,14 +68,11 @@ export default {
     }
   },
   watch: {
-    // 父组件传入 visible 变化时同步到本地状态
     visible(val) {
       this.internalVisible = val
       if (val) {
-        // 弹框显示时注册 Ctrl+F5 监听
         window.addEventListener('keydown', this._onKeydown)
       } else {
-        // 弹框关闭时移除监听
         window.removeEventListener('keydown', this._onKeydown)
       }
     }
@@ -88,20 +82,21 @@ export default {
   },
   methods: {
     _onKeydown(e) {
-      // Ctrl+F5：拦截默认行为，触发与按钮相同的关闭逻辑
       if (e.ctrlKey && e.key === 'F5') {
         e.preventDefault()
-        this.handleClose()
+        this.handleRefresh()
       }
+    },
+    handleRefresh() {
+      confirmUpdate(this.newVersion)
+      // 强制刷新，绕过缓存，等同于 Ctrl + F5
+      window.location.reload(true)
     },
     handleClose() {
       if (this.closing) return
       this.closing = true
-      // 将新版本写入 localStorage，防止关闭后下次轮询再次弹框
       confirmUpdate(this.newVersion)
-      // 直接操作本地状态立即关闭弹框，不依赖 prop 回传链路
       this.internalVisible = false
-      // 同时通知父组件同步状态
       this.$emit('close')
       this.closing = false
     }
@@ -111,121 +106,128 @@ export default {
 
 <style>
 .app-update-dialog {
-  border-radius: 12px !important;
   overflow: hidden;
+  border-radius: 30px !important;
+  background: linear-gradient(65deg, #EEF1F6 0%, #FFF 67.69%, #94CCFF 107.6%);
 }
 
 .app-update-dialog .el-dialog__header {
-  background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);
-  padding: 20px 24px 16px;
+  background: linear-gradient(135deg, #e8f3ff 0%, #f5faff 100%);
+  padding: 22px 24px 18px;
+  display: none;
 }
 
 .app-update-dialog .el-dialog__body {
-  padding: 24px 28px 8px;
+  padding: 50px 32px 8px;
+  box-sizing: border-box;
 }
 
 .app-update-dialog .el-dialog__footer {
-  padding: 12px 28px 24px;
+  padding: 8px 28px 28px;
   text-align: center;
 }
 </style>
 
-<style scoped>
-.app-update-dialog__header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  justify-content: center;
-}
-
-.app-update-dialog__icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.25);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.app-update-dialog__icon .el-icon-refresh {
-  font-size: 20px;
-  color: #fff;
-  animation: spin 2s linear infinite;
-}
-
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
-}
-
+<style scoped lang="scss">
 .app-update-dialog__title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #fff;
-  letter-spacing: 1px;
+  color: #333;
+  text-align: center;
+  font-size: 32px;
+  font-style: normal;
+  font-weight: 700;
 }
 
 .app-update-dialog__body {
   text-align: center;
+
 }
 
 .app-update-dialog__main-text {
+  margin: 11px 0 18px;
+  color: rgba(51, 51, 51, 0.70);
+  text-align: center;
   font-size: 16px;
-  color: #303133;
+  font-style: normal;
   font-weight: 500;
-  margin-bottom: 16px;
-  line-height: 1.6;
 }
 
-.app-update-dialog__tip {
-  background: #f0f9ff;
-  border: 1px solid #b3d8ff;
+.app-update-dialog__warning {
   border-radius: 8px;
-  padding: 12px 16px;
-  text-align: left;
-  margin-bottom: 14px;
+  background: #FFF;
+  box-sizing: border-box;
+  padding: 26px 40px;
+  color: #1890FF;
+  text-align: center;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 700;
+  margin-bottom: 15px;
 }
 
-.app-update-dialog__tip p {
-  font-size: 14px;
-  color: #606266;
-  margin: 4px 0;
-  line-height: 1.8;
+.app-update-dialog__tip-text {
+  color: rgba(51, 51, 51, 0.70);
+  text-align: center;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
 }
 
-.app-update-dialog__tip strong {
-  color: #409eff;
+.app-update-dialog__tip-text strong {
+  color: #303133;
+  font-weight: 600;
 }
 
-kbd {
-  display: inline-block;
-  padding: 2px 7px;
-  font-size: 12px;
-  color: #444;
-  background: #fff;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.15);
-  font-family: monospace;
-  margin: 0 2px;
-}
-
-.app-update-dialog__sub-text {
-  font-size: 12px;
-  color: #909399;
-  margin-top: 0;
+.app-update-dialog__warn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f56c6c;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  font-style: normal;
+  margin-right: 4px;
+  vertical-align: 1px;
 }
 
 .app-update-dialog__footer {
-  text-align: center;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
 }
 
 .app-update-dialog__footer .el-button {
-  min-width: 160px;
-  height: 42px;
-  font-size: 15px;
-  border-radius: 21px;
-  letter-spacing: 1px;
+  width: 178px;
+  height: 46px;
+  font-size: 14px;
+  border-radius: 40px;
+  margin: 0;
+}
+
+.app-update-dialog__btn-primary {
+  background: #2b7cff !important;
+  border-color: #2b7cff !important;
+}
+
+.app-update-dialog__btn-primary:hover,
+.app-update-dialog__btn-primary:focus {
+  background: #4690ff !important;
+  border-color: #4690ff !important;
+}
+
+.app-update-dialog__btn-default {
+  color: #606266 !important;
+  background: #fff !important;
+  border-color: #dcdfe6 !important;
+}
+
+.app-update-dialog__btn-default:hover,
+.app-update-dialog__btn-default:focus {
+  color: #2b7cff !important;
+  background: #ecf5ff !important;
+  border-color: #b3d8ff !important;
 }
 </style>
