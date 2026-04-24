@@ -370,6 +370,8 @@
                                 @editStart="handleEditStart($event, scope.row)"
                                 v-if="['2', '1'].includes(item.status)"
                                 isOverflowHidden
+                                :isEmptToInput="true"
+                                @hdFocus="handleFouce2($event,scope.row, 'productName1688', item)"
                                 @hdBlur="handleChBlur2($event,scope.row, 'productName1688', item)"></editTableCell>
                  <el-button class="pdbox-tag pointer"
                        v-if="['2', '1'].includes(item.status) && !scope.row.isStartEdit && scope.row.productName1688"
@@ -1446,6 +1448,7 @@ export default {
       this.formData.addr = addrCopy;
       this.handleRetToItem(addressInfo, 'shippingAddressObj');
       this.$message.success('地址更新成功！');
+
     },
 
     /**
