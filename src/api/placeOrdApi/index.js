@@ -304,3 +304,18 @@ export function cancelGroupByStyleCode(data) {
     data: data
   })
 }
+
+export function updateInternalRemark(data) {
+  return request({
+    url: '/admin/order/1688/updateInternalRemark',
+    method: 'post',
+    data: data
+  })
+}
+
+export function clearFailedMsg(itemId) {
+  return request({
+    url: `/admin/order/1688/clearFailedMsg/${itemId}`,
+    method: 'post',
+  })
+}

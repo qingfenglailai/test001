@@ -326,7 +326,21 @@
                  <p class="productfee-cnybox" v-if="scope.row.productFeeCny">{{ scope.row.productFeeCny }} CNY</p>
                  </template>
              </el-table-column>
-             <el-table-column prop="internalRemark" align="center" label="内部备注" width="130" show-overflow-tooltip></el-table-column>
+             <el-table-column prop="internalRemark" align="center" label="内部备注" width="130">
+               <template slot-scope="scope">
+                 <editTableCell
+                   :inputValue="scope.row.internalRemark"
+                   :rowItemObj="scope.row"
+                   rowKeyName="internalRemark"
+                   type="textarea"
+                   :autosize="{ minRows: 1, maxRows: 4 }"
+                   :placeholder="'双击编辑内部备注'"
+                   :defaultTxt="'/'"
+                   isOverflowHidden
+                   @hdBlur="handleInternalRemarkBlur($event, scope.row)"
+                 ></editTableCell>
+               </template>
+             </el-table-column>
 
              <el-table-column prop="img1688" label="1688图" width="80" align="center">
                <template slot-scope="scope">
@@ -603,7 +617,9 @@ import {
   listFailedItem,
   setFailedGroup,
   groupByStyleCode,
-  cancelGroupByStyleCode
+  cancelGroupByStyleCode,
+  updateInternalRemark,
+  clearFailedMsg
 } from "@/api/placeOrdApi/index.js";
 
 import match1688Dialog
@@ -1476,10 +1492,31 @@ export default {
         }else{
           this.$message.success('1688商品链接修改成功');
         }
-        this.refrashTableRows(item, parentItem);
+        if(item.failedMsg){
+          clearFailedMsg(item.id).then(()=>{
+            this.$set(item, 'failedMsg', '');
+          }).finally(()=>{
+            this.refrashTableRows(item, parentItem);
+          })
+        }else{
+          this.refrashTableRows(item, parentItem);
+        }
 
       }).catch(err=>{
         this.$set(item, 'isStartEdit', false);
+      })
+    },
+    handleInternalRemarkBlur(val, row){
+      if(val === '/' || val === row.internalRemark) return;
+      const params = {
+        itemId: row.id,
+        internalRemark: val || ''
+      };
+      updateInternalRemark(params).then(res=>{
+        this.$set(row, 'internalRemark', val);
+        this.$message.success('内部备注更新成功');
+      }).catch(()=>{
+        this.$message.error('内部备注更新失败');
       })
     },
     /**
@@ -1654,29 +1691,37 @@ export default {
       };
       this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', true);
       setSkuAttr(params).then(res=>{
-        getItem(this.tableRow.id).then(res2=>{
-          this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
-          const result = res2.data;
-          // 如果当前行的属性是从无到有也需要分组
-          if(this.tableRow.is1688Url && this.tableRow.skuAttr){
-            this.formData.supplier1ProductList.forEach((parentItem, parentIndex)=>{
-              if(parentItem.id === this.tableRowByParant.id){
-                parentItem.items.forEach((skuItem, skuIndex)=>{
-                  if(skuItem.id === result.id){
-                    this.formData.supplier1ProductList[parentIndex].items.splice(skuIndex, 1, result)
-                    console.log('属性替换');
-                  }
-                })
-              }
-            })
-          }
-          if(this.tableRow.is1688Url && !this.tableRow.skuAttr){
-            this.refrashTableRows(this.tableRow, this.tableRowByParant);
-          }
-        }).catch(err=>{
-          this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
-
-        })
+        const fetchItem = ()=>{
+          getItem(this.tableRow.id).then(res2=>{
+            this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
+            const result = res2.data;
+            if(this.tableRow.is1688Url && this.tableRow.skuAttr){
+              this.formData.supplier1ProductList.forEach((parentItem, parentIndex)=>{
+                if(parentItem.id === this.tableRowByParant.id){
+                  parentItem.items.forEach((skuItem, skuIndex)=>{
+                    if(skuItem.id === result.id){
+                      this.formData.supplier1ProductList[parentIndex].items.splice(skuIndex, 1, result)
+                    }
+                  })
+                }
+              })
+            }
+            if(this.tableRow.is1688Url && !this.tableRow.skuAttr){
+              this.refrashTableRows(this.tableRow, this.tableRowByParant);
+            }
+          }).catch(err=>{
+            this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
+          })
+        };
+        if(this.tableRow.failedMsg){
+          clearFailedMsg(this.tableRow.id).then(()=>{
+            this.$set(this.tableRow, 'failedMsg', '');
+          }).finally(()=>{
+            fetchItem();
+          })
+        }else{
+          fetchItem();
+        }
       }).catch(err=>{
         this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
       })
