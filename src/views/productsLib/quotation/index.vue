@@ -1793,7 +1793,8 @@ import {
   cancalChangeApi,
   exportJstSkuAPi,
   completeQuotationApi,
-  syncFixedPriceCheckApi
+  syncFixedPriceCheckApi,
+  syncFixedPriceMultiChannelShipFeeCheck
 } from "@/api/productLib/quotation"; // 报价接口
 import { notcieOutBillApi } from "@/api/billManage/fixedPrice";
 
@@ -2256,6 +2257,47 @@ export default {
     closeDialog(){
       this.drawer = false;
       this.getList();
+    },
+    // 同国家多渠道取运费最低值检测并执行同步到一口价
+    checkMultiChannelAndSync(syncparams1) {
+      syncFixedPriceMultiChannelShipFeeCheck(syncparams1).then(res => {
+        const multiList = res.data;
+        if (multiList && multiList.length > 0) {
+          let strsHTML = ``;
+          multiList.forEach(item => {
+            strsHTML += `<p class="text-overflow22" title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
+          });
+          this.$confirm(`
+            <div style="width: 100%">
+              ${strsHTML}
+            </div>
+          `, '同国家多渠道最低运费提示', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            customClass: 'syncyf-boxmd',
+            dangerouslyUseHTMLString: true,
+            callback: (action) => {
+              if (action === 'confirm') {
+                syncToFixedPriceCheckApi(syncparams1).then(r => {
+                  this.fixedPricedialogVisible = true;
+                  this.content = r.data.content;
+                  this.showCheck = r.data.showRadio;
+                  this.syncConfirmParams = { ...syncparams1 };
+                });
+              } else {
+                this.$message.info('已取消操作');
+              }
+            }
+          });
+        } else {
+          syncToFixedPriceCheckApi(syncparams1).then(r => {
+            this.fixedPricedialogVisible = true;
+            this.content = r.data.content;
+            this.showCheck = r.data.showRadio;
+            this.syncConfirmParams = { ...syncparams1 };
+          });
+        }
+      }).catch(() => {});
     },
     // pdf新版弹框关闭
     handleOutPdfNewClose(){
@@ -3293,28 +3335,18 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`
                    cancelButtonText: '取消',
                    customClass: 'syncyf-boxmd',
                    dangerouslyUseHTMLString: true,
-                   callback: (action, instance) => {
-                     if (action === 'confirm') {
-                       syncToFixedPriceCheckApi(syncparams1).then(res => {
-                         this.fixedPricedialogVisible = true;
-                         this.content = res.data.content;
-                         this.showCheck = res.data.showRadio;
-                         this.syncConfirmParams = {...syncparams1};
-                       })
-                     } else {
-                       this.$message.info('已取消同步');
-                     }
-                   }
-                 })
-               }
-               if(resultYF && resultYF.length === 0){
-                 syncToFixedPriceCheckApi(syncparams1).then(res => {
-                   this.fixedPricedialogVisible = true;
-                   this.content = res.data.content;
-                   this.showCheck = res.data.showRadio;
-                   this.syncConfirmParams = {...syncparams1};
-                 })
-               }
+                  callback: (action, instance) => {
+                    if (action === 'confirm') {
+                      this.checkMultiChannelAndSync(syncparams1);
+                    } else {
+                      this.$message.info('已取消同步');
+                    }
+                  }
+                })
+              }
+              if(resultYF && resultYF.length === 0){
+                this.checkMultiChannelAndSync(syncparams1);
+              }
             }).catch(err => {
 
             })

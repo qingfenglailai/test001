@@ -387,3 +387,14 @@ export function calcBestByAttr(data) {
     data
   })
 }
+
+/**
+ * 报价同步一口价——同国家多渠道取运费最低值
+ * **/
+export function syncFixedPriceMultiChannelShipFeeCheck(data) {
+  return request({
+    url: "/admin/quotation/syncFixedPriceMultiChannelShipFeeCheck",
+    method: "post",
+    data
+  })
+}
