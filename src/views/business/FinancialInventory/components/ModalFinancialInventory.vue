@@ -318,8 +318,8 @@ export default {
         "systemSku": 'SKU',
         "systemProductName": '商品名称',
         "initialInventory": '期初库存',
-        "shipmentConsumption": '发货消耗',
-        "purchase": '采购库存',
+        "shipmentConsumption": '出库',
+        "purchase": '入库',
         "other": '其他',
       }, // 表头中文映射
       headerComparisonObject: {
