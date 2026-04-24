@@ -524,17 +524,20 @@
             prop="quotationNo"
             fixed="left"
             width="180"
+            class-name="czlist-sticky-col czlist-sticky-col-text"
             show-overflow-tooltip
           >
             <template slot-scope="scope">
-              <p class="text-overflow">{{ scope.row.quotationNo }}</p>
-              <!-- <p>{{ scope.row.status === 0 ? "待报价" :(scope.row.status === 1 ? "待确认" : "已报价")  }} </p> -->
-              <p style="line-height: 0.9;">{{ statusMap[scope.row.status] }}</p>
-              <p v-if="scope.row.subList && scope.row.subList.length > 0 && !scope.row.isExpend" style="color: #409eff; cursor: pointer;font-size: 12px" @click="handleOpenRowItem(scope.row, scope.$index)">
-                展开({{ scope.row.subList.length }})</p>
-              <p v-if="scope.row.isExpend" style="color: #409eff; cursor: pointer;"
-                @click="handleCloseRowItem(scope.row, scope.$index)"
-              >收起</p>
+              <div class="czlist-sticky-inner">
+                <p class="text-overflow">{{ scope.row.quotationNo }}</p>
+                <!-- <p>{{ scope.row.status === 0 ? "待报价" :(scope.row.status === 1 ? "待确认" : "已报价")  }} </p> -->
+                <p style="line-height: 0.9;">{{ statusMap[scope.row.status] }}</p>
+                <p v-if="scope.row.subList && scope.row.subList.length > 0 && !scope.row.isExpend" style="color: #409eff; cursor: pointer;font-size: 12px" @click="handleOpenRowItem(scope.row, scope.$index)">
+                  展开({{ scope.row.subList.length }})</p>
+                <p v-if="scope.row.isExpend" style="color: #409eff; cursor: pointer;"
+                  @click="handleCloseRowItem(scope.row, scope.$index)"
+                >收起</p>
+              </div>
             </template>
           </el-table-column>
           <el-table-column
@@ -580,26 +583,20 @@
             :key="columns[4].key" v-if="columns[4].visible"
           >
             <template slot-scope="scope">
+              <div
+                v-loading="imgClickLoadingId === scope.row.id"
+                element-loading-spinner="el-icon-loading"
+                style="display: inline-block; width: 60px; height: 60px;"
+              >
                 <el-image
-                  style="width: 60px; height: 60px;"
+                  style="width: 60px; height: 60px; cursor: pointer;"
                   :src="scope.row.mainImgUrl"
                   :ref="'imgViewRef' + scope.$index"
                   fit="fill"
                   referrerPolicy="no-referrer"
-                  :preview-src-list="[scope.row.mainImgUrl]"
+                  @click.stop="handleImgClick(scope.row, scope.$index)"
                 />
-                <span class="pd0-mg0" style="text-align: center;margin-left: 2px;;">
-                  <!-- <i style="cursor: pointer;color: #409eff;" class="el-icon-d-arrow-right" @click="handleImgClick(scope.row, scope.$index)"></i> -->
-                  <el-button
-                    type="text"
-                    class="pd0-mg0 text-xs"
-                    style="font-size: 11px;vertical-align: middle;"
-                    @click="handleImgClick(scope.row, scope.$index)"
-                    >更多</el-button
-                  >
-                </span>
-              <!-- </div> -->
-
+              </div>
             </template>
           </el-table-column>
 
@@ -642,26 +639,29 @@
             label="产品费"
             align="center"
             prop="productFee"
-            width="110"
+            width="220"
             :key="columns[14].key" v-if="columns[14].visible"
           >
             <template slot-scope="scope">
               <editableCell
+                :size="'mini'"
                 :inputValue="scope.row.productFee"
                 :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'productFee')"
               ></editableCell>
-              <!-- <p>
-                {{ scope.row.productPrice }} * (1 +
-                {{ scope.row.productFeeProfitRate }} % ) /
-                {{ scope.row.shippingFeeExchangeRate }}
-              </p>
-              <editableCell
-                :inputValue="scope.row.productFeeProfitRate"
-                @hdBlur="
-                  handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')
-                "
-              ></editableCell> -->
+              <template v-if="scope.row.quantity == 1">
+                <p style="line-height: 0.9;font-size: 12px;color: #999;">
+                  ({{ scope.row.productPrice || 0 }}+{{ scope.row.domesticShippingCosts || 0 }})
+                  * (1 + {{ scope.row.productFeeProfitRate || 0 }} %)
+                  / {{ scope.row.exchangeRmbRate || 0 }}
+                </p>
+                <editableCell
+                  :size="'mini'"
+                  :inputValue="scope.row.productFeeProfitRate"
+                  :readonly="scope.row.status == 9"
+                  @hdBlur="handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')"
+                ></editableCell>
+              </template>
             </template>
           </el-table-column>
           <el-table-column
@@ -1037,32 +1037,34 @@
             align="center"
             prop="czlist"
             width="200"
-            class-name="small-padding fixed-width"
+            class-name="small-padding fixed-width czlist-sticky-col"
           >
             <template slot-scope="scope">
-              <el-button
-                size="mini"
-                type="text"
-                v-show="scope.row.status !== 9"
-                v-hasPermi="['quotation:manage:edit']"
-                @click="handleTableOperate('edit', scope.row)"
-                >编辑</el-button
-              >
-              <el-button
-                size="mini"
-                type="text"
-                v-show="scope.row.status !== 9"
-                v-hasPermi="['quotation:manage:copy']"
-                @click="handleTableOperate('copy', scope.row)"
-                >复制</el-button
-              >
-              <el-button
-                size="mini"
-                type="text"
-                v-hasPermi="['quotation:manage:detail']"
-                @click="handleTableOperate('detail', scope.row)"
-                >详情</el-button
-              >
+              <div class="czlist-sticky-inner">
+                <el-button
+                  size="mini"
+                  type="text"
+                  v-show="scope.row.status !== 9"
+                  v-hasPermi="['quotation:manage:edit']"
+                  @click="handleTableOperate('edit', scope.row)"
+                  >编辑</el-button
+                >
+                <el-button
+                  size="mini"
+                  type="text"
+                  v-show="scope.row.status !== 9"
+                  v-hasPermi="['quotation:manage:copy']"
+                  @click="handleTableOperate('copy', scope.row)"
+                  >复制</el-button
+                >
+                <el-button
+                  size="mini"
+                  type="text"
+                  v-hasPermi="['quotation:manage:detail']"
+                  @click="handleTableOperate('detail', scope.row)"
+                  >详情</el-button
+                >
+              </div>
             </template>
           </el-table-column>
         </el-table>
@@ -1092,17 +1094,20 @@
             prop="quotationNo"
             fixed="left"
             width="180"
+            class-name="czlist-sticky-col czlist-sticky-col-text"
             show-overflow-tooltip
           >
             <template slot-scope="scope">
-              <p class="text-overflow">{{ scope.row.quotationNo }}</p>
-              <!-- <p>{{ scope.row.status === 0 ? "待报价" :(scope.row.status === 1 ? "待确认" : "已报价")  }} </p> -->
-              <p style="line-height: 0.9;">{{ statusMap[scope.row.status] }}</p>
-              <p v-if="scope.row.subList && scope.row.subList.length > 0 && !scope.row.isExpend" style="color: #409eff; cursor: pointer;font-size: 12px" @click="handleOpenRowItem(scope.row, scope.$index)">
-                展开({{ scope.row.subList.length }})</p>
-              <p v-if="scope.row.isExpend" style="color: #409eff; cursor: pointer;"
-                 @click="handleCloseRowItem(scope.row, scope.$index)"
-              >收起</p>
+              <div class="czlist-sticky-inner">
+                <p class="text-overflow">{{ scope.row.quotationNo }}</p>
+                <!-- <p>{{ scope.row.status === 0 ? "待报价" :(scope.row.status === 1 ? "待确认" : "已报价")  }} </p> -->
+                <p style="line-height: 0.9;">{{ statusMap[scope.row.status] }}</p>
+                <p v-if="scope.row.subList && scope.row.subList.length > 0 && !scope.row.isExpend" style="color: #409eff; cursor: pointer;font-size: 12px" @click="handleOpenRowItem(scope.row, scope.$index)">
+                  展开({{ scope.row.subList.length }})</p>
+                <p v-if="scope.row.isExpend" style="color: #409eff; cursor: pointer;"
+                   @click="handleCloseRowItem(scope.row, scope.$index)"
+                >收起</p>
+              </div>
             </template>
           </el-table-column>
           <el-table-column
@@ -1148,26 +1153,20 @@
             :key="columns[4].key" v-if="columns[4].visible"
           >
             <template slot-scope="scope">
+              <div
+                v-loading="imgClickLoadingId === scope.row.id"
+                element-loading-spinner="el-icon-loading"
+                style="display: inline-block; width: 60px; height: 60px;"
+              >
                 <el-image
-                  style="width: 60px; height: 60px;"
+                  style="width: 60px; height: 60px; cursor: pointer;"
                   :src="scope.row.mainImgUrl"
                   :ref="'imgViewRef' + scope.$index"
                   fit="fill"
                   referrerPolicy="no-referrer"
-                  :preview-src-list="[scope.row.mainImgUrl]"
+                  @click.stop="handleImgClick(scope.row, scope.$index)"
                 />
-                <span class="pd0-mg0" style="text-align: center;margin-left: 2px;;">
-                  <!-- <i style="cursor: pointer;color: #409eff;" class="el-icon-d-arrow-right" @click="handleImgClick(scope.row, scope.$index)"></i> -->
-                  <el-button
-                    type="text"
-                    class="pd0-mg0 text-xs"
-                    style="font-size: 11px;vertical-align: middle;"
-                    @click="handleImgClick(scope.row, scope.$index)"
-                    >更多</el-button
-                  >
-                </span>
-              <!-- </div> -->
-
+              </div>
             </template>
           </el-table-column>
 
@@ -1210,26 +1209,29 @@
             label="产品费"
             align="center"
             prop="productFee"
-            width="110"
+            width="220"
             :key="columns[14].key" v-if="columns[14].visible"
           >
             <template slot-scope="scope">
               <editableCell
+                :size="'mini'"
                 :inputValue="scope.row.productFee"
                 :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'productFee')"
               ></editableCell>
-              <!-- <p>
-                {{ scope.row.productPrice }} * (1 +
-                {{ scope.row.productFeeProfitRate }} % ) /
-                {{ scope.row.shippingFeeExchangeRate }}
-              </p>
-              <editableCell
-                :inputValue="scope.row.productFeeProfitRate"
-                @hdBlur="
-                  handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')
-                "
-              ></editableCell> -->
+              <template v-if="scope.row.quantity == 1">
+                <p style="line-height: 0.9;font-size: 12px;color: #999;">
+                  ({{ scope.row.productPrice || 0 }}+{{ scope.row.domesticShippingCosts || 0 }})
+                  * (1 + {{ scope.row.productFeeProfitRate || 0 }} %)
+                  / {{ scope.row.exchangeRmbRate || 0 }}
+                </p>
+                <editableCell
+                  :size="'mini'"
+                  :inputValue="scope.row.productFeeProfitRate"
+                  :readonly="scope.row.status == 9"
+                  @hdBlur="handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')"
+                ></editableCell>
+              </template>
             </template>
           </el-table-column>
           <el-table-column
@@ -1605,32 +1607,34 @@
             align="center"
             prop="czlist"
             width="200"
-            class-name="small-padding fixed-width"
+            class-name="small-padding fixed-width czlist-sticky-col"
           >
             <template slot-scope="scope">
-              <el-button
-                size="mini"
-                type="text"
-                v-show="scope.row.status !== 9"
-                v-hasPermi="['quotation:manage:edit']"
-                @click="handleTableOperate('edit', scope.row)"
-                >编辑</el-button
-              >
-              <el-button
-                size="mini"
-                type="text"
-                v-show="scope.row.status !== 9"
-                v-hasPermi="['quotation:manage:copy']"
-                @click="handleTableOperate('copy', scope.row)"
-                >复制</el-button
-              >
-              <el-button
-                size="mini"
-                type="text"
-                v-hasPermi="['quotation:manage:detail']"
-                @click="handleTableOperate('detail', scope.row)"
-                >详情</el-button
-              >
+              <div class="czlist-sticky-inner">
+                <el-button
+                  size="mini"
+                  type="text"
+                  v-show="scope.row.status !== 9"
+                  v-hasPermi="['quotation:manage:edit']"
+                  @click="handleTableOperate('edit', scope.row)"
+                  >编辑</el-button
+                >
+                <el-button
+                  size="mini"
+                  type="text"
+                  v-show="scope.row.status !== 9"
+                  v-hasPermi="['quotation:manage:copy']"
+                  @click="handleTableOperate('copy', scope.row)"
+                  >复制</el-button
+                >
+                <el-button
+                  size="mini"
+                  type="text"
+                  v-hasPermi="['quotation:manage:detail']"
+                  @click="handleTableOperate('detail', scope.row)"
+                  >详情</el-button
+                >
+              </div>
             </template>
           </el-table-column>
         </el-table>
@@ -1789,6 +1793,7 @@ import {
   cancalChangeApi,
   exportJstSkuAPi,
   completeQuotationApi,
+  syncFixedPriceCheckApi
 } from "@/api/productLib/quotation"; // 报价接口
 import { notcieOutBillApi } from "@/api/billManage/fixedPrice";
 
@@ -1845,6 +1850,7 @@ export default {
       statusMap: {},
       popoverContent: "", // 鼠标悬停采购备注显示的内容
       loading: false,
+      imgClickLoadingId: null, // 图片点击预览时的loading标识
       // activeName: "1", //报价单tabs选中状态
       tabsMenus: [], // 报价单tabs列表
       tableHeight: 100,
@@ -2052,7 +2058,17 @@ export default {
   },
   mounted() {
     this.resetPageHeight();
+    this.$nextTick(() => {
+      this.bindCzlistStickyScroll();
+      this.updateCzlistStickyOffsets();
+    });
     // this.exportToPDF();
+  },
+  beforeDestroy() {
+    this.unbindCzlistStickyScroll();
+  },
+  deactivated() {
+    this.unbindCzlistStickyScroll();
   },
   created() {
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
@@ -2095,8 +2111,79 @@ export default {
   },
   activated() {
     this.handleQuery();
+    this.$nextTick(() => {
+      this.bindCzlistStickyScroll();
+      this.updateCzlistStickyOffsets();
+    });
   },
   methods: {
+    /** 固定列外层 overflow:hidden 会导致 sticky 失效，用 transform 把操作按钮压在表格可视区内 */
+    bindCzlistStickyScroll() {
+      this.unbindCzlistStickyScroll();
+      if (!this._czlistStickyOnScroll) {
+        this._czlistStickyOnScroll = () => {
+          if (this._czlistStickyRafPending) return;
+          this._czlistStickyRafPending = true;
+          requestAnimationFrame(() => {
+            this._czlistStickyRafPending = false;
+            this.updateCzlistStickyOffsets();
+          });
+        };
+      }
+      const table = this.$refs.mainTableRef;
+      if (table && table.bodyWrapper) {
+        this._czlistStickyBodyWrapper = table.bodyWrapper;
+        table.bodyWrapper.addEventListener(
+          "scroll",
+          this._czlistStickyOnScroll,
+          { passive: true }
+        );
+      }
+      window.addEventListener("scroll", this._czlistStickyOnScroll, {
+        passive: true
+      });
+      window.addEventListener("resize", this._czlistStickyOnScroll, {
+        passive: true
+      });
+    },
+    unbindCzlistStickyScroll() {
+      if (this._czlistStickyBodyWrapper && this._czlistStickyOnScroll) {
+        this._czlistStickyBodyWrapper.removeEventListener(
+          "scroll",
+          this._czlistStickyOnScroll
+        );
+      }
+      this._czlistStickyBodyWrapper = null;
+      if (this._czlistStickyOnScroll) {
+        window.removeEventListener("scroll", this._czlistStickyOnScroll);
+        window.removeEventListener("resize", this._czlistStickyOnScroll);
+      }
+    },
+    updateCzlistStickyOffsets() {
+      const table = this.$refs.mainTableRef;
+      const wrap = table && table.bodyWrapper;
+      const root = table && table.$el;
+      if (!wrap || !root) return;
+      const wrapRect = wrap.getBoundingClientRect();
+      const inners = root.querySelectorAll(".czlist-sticky-inner");
+      const list = Array.prototype.slice.call(inners);
+      list.forEach(el => {
+        el.style.transform = "";
+      });
+      void wrap.offsetHeight;
+      list.forEach(el => {
+        const td = el.closest("td");
+        if (!td) return;
+        const tdRect = td.getBoundingClientRect();
+        const innerRect = el.getBoundingClientRect();
+        const innerH = innerRect.height;
+        if (!innerH) return;
+        let shift = wrapRect.top - innerRect.top;
+        const maxShift = Math.max(0, tdRect.bottom - innerH - innerRect.top);
+        shift = Math.max(0, Math.min(shift, maxShift));
+        el.style.transform = shift ? `translateY(${shift}px)` : "";
+      });
+    },
     getFilenameFromContentDisposition(cd) {
       if (!cd) return '';
       const star = cd.match(/filename\*\s*=\s*([^;]+)/i)?.[1];
@@ -2136,6 +2223,12 @@ export default {
       }
 
        row.isExpend = true;
+      this.$nextTick(() => {
+        if (this.$refs.mainTableRef) {
+          this.$refs.mainTableRef.doLayout();
+        }
+        this.updateCzlistStickyOffsets();
+      });
     },
     // 收起更多
     handleCloseRowItem(row, rowIndex){
@@ -2153,6 +2246,12 @@ export default {
         this.pictureMergingCellsByDetail();
       }
       delete  row.isExpend;
+      this.$nextTick(() => {
+        if (this.$refs.mainTableRef) {
+          this.$refs.mainTableRef.doLayout();
+        }
+        this.updateCzlistStickyOffsets();
+      });
     },
     closeDialog(){
       this.drawer = false;
@@ -2708,9 +2807,13 @@ export default {
         }else {
           this.pictureMergingCells();
         }
-        if(this.$refs.mainTableRef){
-          this.$refs.mainTableRef.doLayout();
-        }
+        this.$nextTick(() => {
+          if (this.$refs.mainTableRef) {
+            this.$refs.mainTableRef.doLayout();
+          }
+          this.bindCzlistStickyScroll();
+          this.updateCzlistStickyOffsets();
+        });
 
       });
     },
@@ -3171,13 +3274,51 @@ export default {
             const ids = [...new Set(this.multipleSelection.map(e => e.id))];
             const countryCodestt = this.multipleSelection.map(e => e.countryCode);
             const syncparams1 = this.multipleSelection.length === 0 ? syncparams : { ids: ids, countryCodes: countryCodestt };
-            syncToFixedPriceCheckApi(syncparams1).then(res => {
-              this.fixedPricedialogVisible = true;
-              this.content = res.data.content;
-              this.showCheck = res.data.showRadio;
-              this.syncConfirmParams = {...syncparams1};
+            // 先调用同步一口价运费检测
+            syncFixedPriceCheckApi(syncparams1).then(res => {
+               const resultYF = res.data;
+               if(resultYF && resultYF.length > 0) {
+                 let strsHTML = ``;
+                 resultYF.forEach(item => {
+                   strsHTML += `<p class="text-overflow22"
+title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`
+                 })
+
+                 this.$confirm(`
+                 <div style="width: 100%">
+                   ${strsHTML}
+                 </div>
+                 `, '同克重运费不一致提示', {
+                   confirmButtonText: '确定',
+                   cancelButtonText: '取消',
+                   customClass: 'syncyf-boxmd',
+                   dangerouslyUseHTMLString: true,
+                   callback: (action, instance) => {
+                     if (action === 'confirm') {
+                       syncToFixedPriceCheckApi(syncparams1).then(res => {
+                         this.fixedPricedialogVisible = true;
+                         this.content = res.data.content;
+                         this.showCheck = res.data.showRadio;
+                         this.syncConfirmParams = {...syncparams1};
+                       })
+                     } else {
+                       this.$message.info('已取消同步');
+                     }
+                   }
+                 })
+               }
+               if(resultYF && resultYF.length === 0){
+                 syncToFixedPriceCheckApi(syncparams1).then(res => {
+                   this.fixedPricedialogVisible = true;
+                   this.content = res.data.content;
+                   this.showCheck = res.data.showRadio;
+                   this.syncConfirmParams = {...syncparams1};
+                 })
+               }
+            }).catch(err => {
 
             })
+
           }
 
           break;
@@ -3427,20 +3568,53 @@ export default {
     // 单元格编辑失焦事件
     handleTbRowsBlur(info, row, key) {
       row[key] = info;
+
+      // 产品费 = (采购价 productPrice + 国内运费 domesticShippingCosts) * (1 + 产品利润率 productFeeProfitRate%) / 产品汇率 exchangeRmbRate
+      if (key === 'productFeeProfitRate') {
+        const productPrice = parseFloat(row.productPrice) || 0;
+        const domesticShippingCosts = parseFloat(row.domesticShippingCosts) || 0;
+        const exchangeRmbRate = parseFloat(row.exchangeRmbRate) || 1;
+        const profitRate = parseFloat(info) || 0;
+        row.productFee = ((productPrice + domesticShippingCosts) / exchangeRmbRate * (1 + profitRate / 100)).toFixed(2);
+      }
+
+      if (key === 'productFee') {
+        const productPrice = parseFloat(row.productPrice) || 0;
+        const domesticShippingCosts = parseFloat(row.domesticShippingCosts) || 0;
+        const exchangeRmbRate = parseFloat(row.exchangeRmbRate) || 1;
+        const productFee = parseFloat(info) || 0;
+        const costSum = productPrice + domesticShippingCosts;
+        if (costSum > 0 && exchangeRmbRate > 0) {
+          row.productFeeProfitRate = ((productFee * exchangeRmbRate / costSum - 1) * 100).toFixed(2);
+        }
+      }
+
       const containkey = [
         "styleCode",
         "productNameCn",
         "productNameEn",
         "volume",
         "weight",
-        "productFee",
         "operateCost",
         "stepCost",
         "customizeFee"
       ];
+      const containkeyByQuantity = [
+        "productFee"
+      ];
       if (containkey.includes(key)) {
         const updatedRows = this.quotationList.filter(
           item => item.quotationNo === row.quotationNo
+        );
+        updatedRows.forEach(item => {
+          item[key] = info;
+        });
+        this.quotationList = [...this.quotationList, ...updatedRows];
+        delete row.countryCode;
+      }
+      if (containkeyByQuantity.includes(key)) {
+        const updatedRows = this.quotationList.filter(
+          item => item.quotationNo === row.quotationNo && item.quantity === row.quantity
         );
         updatedRows.forEach(item => {
           item[key] = info;
@@ -3567,19 +3741,28 @@ export default {
 
     // 图片点击预览/更多
     handleImgClick(item, index, type) {
+      this.imgClickLoadingId = item.id;
       quotationImagesById(item.id).then(res => {
         const result = res.data || [];
-        if (result.length > 0) {
+        // 确保主图在列表中，若 API 未返回则手动补充到首位
+        const mainImg = item.mainImgUrl;
+        let imgList = [...result];
+        if (mainImg && !imgList.includes(mainImg)) {
+          imgList.unshift(mainImg);
+        }
+        if (imgList.length > 0) {
           this.$hevueImgPreview({
             multiple: true,
             nowImgIndex: 0,
-            imgList: result,
+            imgList,
             keyboard: true,
             clickMaskCLose: true
           });
         } else {
           this.$message.warning("暂无图片");
         }
+      }).finally(() => {
+        this.imgClickLoadingId = null;
       });
     },
 
@@ -4530,6 +4713,36 @@ export default {
   ::v-deep .cell{
     width: 100% !important;
   }
+  /* 合并行很高时，操作列按钮随表格竖向滚动始终贴在可视区域顶部 */
+  ::v-deep td.czlist-sticky-col {
+    vertical-align: top;
+    background-color: #fff;
+  }
+  ::v-deep td.czlist-sticky-col .cell {
+    overflow: visible !important;
+  }
+  /* 竖向位置由 updateCzlistStickyOffsets 的 transform 控制（固定列父级 overflow:hidden 会使 sticky 失效） */
+  ::v-deep .hover-row .czlist-sticky-inner {
+    background-color: #f5f7fa !important;
+  }
+  ::v-deep .czlist-sticky-inner {
+    z-index: 6;
+    background-color: #fff;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 2px;
+    padding: 2px 0;
+    box-sizing: border-box;
+    will-change: transform;
+  }
+  /* 文本型 sticky 列（例如报价编号）需要多行纵向排列 */
+  ::v-deep td.czlist-sticky-col-text .czlist-sticky-inner {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
   p {
     width: 100%;
     padding: 0 !important;
@@ -4616,5 +4829,20 @@ export default {
       color: #606266;
     }
   }
+}
+</style>
+<style lang="scss">
+.syncyf-boxmd {
+  width: 42vw !important;
+  .el-message-box__content{
+    max-height: 72vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+}
+.text-overflow22{
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
 }
 </style>
