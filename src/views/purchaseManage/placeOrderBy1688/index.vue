@@ -205,7 +205,7 @@
          <!--         <el-button class="tabsuperboxhead-right-bt3" :disabled="isExit" @click="removeOrder">一键取消</el-button>-->
          <el-button class="tabsuperboxhead-right-bt3" :disabled="isExit" @click="reFrashOrder">更新分组</el-button>
          <el-button class="tabsuperboxhead-right-bt1" :disabled="isExit" @click="handleOpenBatchAddDialog">添加商品</el-button>
-         <el-button class="tabsuperboxhead-right-bt2" :disabled="isExit" @click="handleClickMatchByAI">AI自动匹配</el-button>
+         <el-button class="tabsuperboxhead-right-bt2" :disabled="isExit || isUpdateComplate" @click="handleClickMatchByAI">AI自动匹配</el-button>
          <el-dropdown trigger="click" @command="handleComByArray($event)">
            <el-button class="tabsuperboxhead-right-bt3" style="margin-left: 10px;" :disabled="isExit">
              更多操作<i class="el-icon-arrow-down el-icon--right"></i>
@@ -375,6 +375,7 @@
                        v-if="['2', '1'].includes(item.status) && !scope.row.isStartEdit && scope.row.productName1688"
                        @click="handleClickMatch(scope.row, item)">配对</el-button>
                  <div class="faildmag-box" v-if="scope.row.failedMsg">1688链接发生变化，请重新映射!</div>
+                 <!--报错信息-->
                  <el-tooltip class="item" effect="dark"
                              :content="scope.row.failedMsg" v-if="scope.row.failedMsg" :disabled="scope.row.failedMsg.length <= 15">
                    <div class="faildmag-box">{{ scope.row.failedMsg }}</div>
@@ -579,7 +580,10 @@
 
     <!--多属性-->
 <!--    <MultiattributeConfig-->
-<!--    :visible.sync="multiSearchDialogData.show"-->
+<!--    :show.sync="multiSearchDialogData.show"-->
+<!--    :sourceType="'placeOrder'"-->
+<!--    :productSku="multiSearchDialogData.productSku"-->
+<!--    :relId="multiSearchDialogData.relId"-->
 <!--    ></MultiattributeConfig>-->
   </div>
 </template>
@@ -646,7 +650,7 @@ import MulSearchDialog
 import {debounce} from '@/utils/index.js'
 import { MultiThreadBatchRequest   } from '@/utils/batchRequest'
 // import MultiattributeConfig
-//   from "@/views/purchaseManage/placeOrderBy1688/components/MultiattributeConfig.vue";
+//   from "@/views/purchaseManage/1688proMap/components/mulAttributeConfig.vue";
 export default {
   name: "Placeorder1688",
   components:{
@@ -662,6 +666,7 @@ export default {
   },
   data() {
     return {
+      isUpdateComplate: false, // 是否更新完成
       wsObj: null, // websocket对象
       tableRow:{}, // 配对表格行信息
       tableRowByParant:{}, // 最大层表格行
@@ -829,11 +834,39 @@ export default {
         mtRequest: null
       },
       multiSearchDialogData: {
-        show: false
+        show: false,
+        productId: '',
+        productSku: '',
+        relId: ''
       },
     }
   },
-
+  watch:{
+    "formData.supplier1ProductList":{
+      handler(){
+        let _this = this;
+        let t = setTimeout(()=>{
+          clearTimeout(t);
+          let flg = false;
+          if(_this.formData.supplier1ProductList.length > 0){
+            try {
+              _this.formData.supplier1ProductList.forEach((ret)=>{
+                if(ret.isUpdateFlag){
+                  throw new Error(false)
+                }
+              })
+            }
+            catch (err){
+              flg = true
+            }
+          }
+          _this.isUpdateComplate =  flg;
+        },200)
+      },
+      deep: true,
+      immediate: true
+    },
+  },
   created() {
     this.supplier1ProductListBase = this.formData.supplier1ProductList;
     this.getBaseInfo();
@@ -1483,11 +1516,23 @@ export default {
      * **/
     handleChBlur2(val,item, keys, parentItem){
 
-      if(!val)return this.$set(item, 'isStartEdit', false);
+      if (!val) {
+        this.$set(parentItem, 'isUpdateFlag', false);
+         this.$set(item, 'isStartEdit', false);
+        return
+      }
 
-      if(val === item[keys])return this.$set(item, 'isStartEdit', false);
+      if(val === item[keys]) {
+        this.$set(parentItem, 'isUpdateFlag', false);
+        this.$set(item, 'isStartEdit', false)
+        return
+      };
 
-      if(item.url1688 && val === item.url1688)return this.$set(item, 'isStartEdit', false);
+      if(item.url1688 && val === item.url1688) {
+        this.$set(parentItem, 'isUpdateFlag', false);
+        this.$set(item, 'isStartEdit', false);
+        return;
+      }
 
       if((item.url1688 && val !== item.url1688) || !item.url1688){
         item.isChangeURL = true;
@@ -1499,13 +1544,14 @@ export default {
         productSku: item.sku,
       };
 
+      // 修改过程中需要添加一个当前行标记: 最终提交必须所有标记为 false 完成以后才可以提交,
+      this.$set(parentItem, 'isUpdateFlag', true);
       /**
        * 1 1688
        * 2 不是1688
        * 3 / null ： 是1688但是是无效链接，但是这个接口我不会返回给你
        * **/
-
-      addUrl1688RelSync(params).then(res=>{
+      addUrl1688RelSync(params).then( async res=>{
        // await this.refrashTableRows(item, parentItem);
         this.$set(item, 'isStartEdit', false);
         if(!res.data &&  res.msg === '该商品不支持在跨境渠道售卖'){
@@ -1513,18 +1559,25 @@ export default {
         }else{
           this.$message.success('1688商品链接修改成功');
         }
-        if(item.failedMsg){
-          clearFailedMsg(item.id).then(()=>{
-            this.$set(item, 'failedMsg', '');
-          }).finally(()=>{
-            this.refrashTableRows(item, parentItem);
-          })
+        // 如果是未下单不进行自动刷新
+        if(['1', 1].includes(parentItem.status)){
+          this.$message.success('映射好了，请手动更新分组后再下单');
         }else{
-          this.refrashTableRows(item, parentItem);
+          if(item.failedMsg){
+            await clearFailedMsg(item.id).then(()=>{
+              this.$set(item, 'failedMsg', '');
+            }).finally(async ()=>{
+              await this.refrashTableRows(item, parentItem);
+            })
+          }else{
+            await this.refrashTableRows(item, parentItem);
+          }
         }
 
+         this.$set(parentItem, 'isUpdateFlag', false);
       }).catch(err=>{
         this.$set(item, 'isStartEdit', false);
+        this.$set(parentItem, 'isUpdateFlag', false);
       })
     },
     handleInternalRemarkBlur(val, row){
@@ -1715,8 +1768,8 @@ export default {
      * **/
       getTableDataByMatch(modObj){
 
-      // 链接地址更换进行分组
-      if(this.tableRow.isChangeURL){
+      // 链接地址更换进行分组 且必须是非未下单的
+      if(this.tableRow.isChangeURL && ![1, '1'].includes(this.tableRowByParant.status)){
         this.refrashTableRows(this.tableRow, this.tableRowByParant);
         return;
       }
@@ -1745,6 +1798,8 @@ export default {
           getItem(this.tableRow.id).then(res2=>{
             this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
             const result = res2.data;
+            // 如果当前行的属性是从无到有也需要分组
+            console.log(this.tableRow, '当前操作行');
             if(this.tableRow.is1688Url && this.tableRow.skuAttr){
               this.formData.supplier1ProductList.forEach((parentItem, parentIndex)=>{
                 if(parentItem.id === this.tableRowByParant.id){
@@ -1756,8 +1811,22 @@ export default {
                 }
               })
             }
-            if(this.tableRow.is1688Url && !this.tableRow.skuAttr){
+            // 如果当前行是1688链接，且属性为空，非未下单 时则进行分组
+            if(this.tableRow.is1688Url && !this.tableRow.skuAttr && ![1, '1'].includes(this.tableRowByParant.status)){
               this.refrashTableRows(this.tableRow, this.tableRowByParant);
+            }
+            // 如果当前行是1688链接，且属性为空，未下单 时则不进行分组直接替换属性
+            if(this.tableRow.is1688Url && !this.tableRow.skuAttr && [1, '1'].includes(this.tableRowByParant.status)){
+              this.formData.supplier1ProductList.forEach((parentItem, parentIndex)=>{
+                if(parentItem.id === this.tableRowByParant.id){
+                  parentItem.items.forEach((skuItem, skuIndex)=>{
+                    if(skuItem.id === result.id){
+                      this.formData.supplier1ProductList[parentIndex].items.splice(skuIndex, 1, result)
+                      console.log('属性替换2');
+                    }
+                  })
+                }
+              })
             }
           }).catch(err=>{
             this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
@@ -2552,6 +2621,13 @@ export default {
         this.formData.addr.mobile = val;
       }
     },
+    /**
+     * 1688商品信息输入框聚焦
+     * **/
+    handleFouce2(val,item, keys, parentItem){
+      // 未下单 下单中输入激活 禁止执行AI自动配对
+      this.$set(parentItem, 'isUpdateFlag', true);
+    },
 
     /**
      * 刷新表格高度
@@ -2721,13 +2797,6 @@ export default {
 
     },
     /**
-     * 多属性弹框
-     * **/
-    handleOpenMultSets(row){
-      console.log(row);
-      this.multiSearchDialogData.show = true;
-    },
-    /**
      * 按款分组的 - row
      * **/
     handleComByRow(val, row){
@@ -2824,7 +2893,15 @@ export default {
         default:
           return
       }
+    },
+    // 多属性按钮点击
+    handleMultiAttrblt(item, parantItem){
+      console.log(item, parantItem);
+      this.multiSearchDialogData.show = true;
+      this.multiSearchDialogData.productSku = item.sku;
+      this.multiSearchDialogData.relId = item.relId;
     }
+
   }
 };
 </script>
@@ -3322,6 +3399,12 @@ export default {
     height: 19px;
     line-height: normal;
   }
+}
+.infomag-box{
+  width: 100%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
 }
 </style>
 
