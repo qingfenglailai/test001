@@ -891,8 +891,8 @@ export default {
   },
   beforeDestroy(){
     // 组件销毁时取消未完成的请求
-    if (this.batchRequest) {
-      this.batchRequest.cancel();
+    if (this.batchRequstMultObj && this.batchRequstMultObj.mtRequest && typeof this.batchRequstMultObj.mtRequest.cancel === 'function') {
+      this.batchRequstMultObj.mtRequest.cancel();
     }
   },
   methods: {
@@ -1409,7 +1409,7 @@ export default {
      * 保存订单草稿
      */
     async saveOrder() {
-      if(!this.formData.supplier1ProductList.length === 0){
+      if(this.formData.supplier1ProductList.length === 0){
         return this.$message.warning('暂无可用订单');
       }
       let params = [];
@@ -1518,22 +1518,28 @@ export default {
      * 配对匹配修改
      * **/
     handleChBlur2(val,item, keys, parentItem){
-
       if (!val) {
         this.$set(parentItem, 'isUpdateFlag', false);
-         this.$set(item, 'isStartEdit', false);
+        this.$set(item, 'isStartEdit', false);
+        item[keys] = item.baseProdcutName1688 || item.url1688 || '';
+        delete item.baseProdcutName1688;
         return
       }
 
       if(val === item[keys]) {
         this.$set(parentItem, 'isUpdateFlag', false);
         this.$set(item, 'isStartEdit', false)
+        item[keys] = item.baseProdcutName1688 || item.url1688 || '';
+        delete item.baseProdcutName1688;
         return
-      };
+      }
 
       if(item.url1688 && val === item.url1688) {
         this.$set(parentItem, 'isUpdateFlag', false);
         this.$set(item, 'isStartEdit', false);
+        item[keys] = item.baseProdcutName1688 || item.url1688 || '';
+        delete item.baseProdcutName1688;
+
         return;
       }
 
@@ -1557,6 +1563,9 @@ export default {
       addUrl1688RelSync(params).then( async res=>{
        // await this.refrashTableRows(item, parentItem);
         this.$set(item, 'isStartEdit', false);
+        // res.data: 1=是1688, 2=不是1688, 3/null=是1688但是无效链接
+        this.$set(item, 'is1688Url', res.data !== 2);
+
         if(!res.data &&  res.msg === '该商品不支持在跨境渠道售卖'){
           this.$message.error(res.msg);
         }else{
@@ -1789,11 +1798,14 @@ export default {
       let skAttrListStr = skAttrList.join(';');
       //1. 调用新接口
       //2. 刷新当前item
+
       let params = {
         id: this.tableRow.id,
         skuAttr: skAttrListStr,
         img1688: modObj.data2?.skuImageUrl || modObj.data2?.image1688 || this.tableRow.img1688,
         specId: modObj.data2?.specId || this.tableRow.specId,
+        productName1688: modObj.data2?.subject || '',
+        url1688: modObj.data2?.link || ''
       };
       this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', true);
       setSkuAttr(params).then(res=>{
@@ -2075,6 +2087,7 @@ export default {
       })
       if(params.skuList.length === 0){
         this.$message.warning('所有商品都已匹配完成');
+        this.loading = false;
       }else {
         this.loading = true;
         matchAiSync(params).then(res=>{
@@ -2229,7 +2242,7 @@ export default {
           this.OrderConfirmationDialogObj.availableList.forEach(eet=>{
             eet.selectedConcat = this.handleSaveAddressByFlg();
           })
-          console.log(this.OrderConfirmationDialogObj,'this.OrderConfirmationDialogObj');
+
           let lenNum = this.OrderConfirmationDialogObj.availableList.length;
           /*************** web works 批量下单 ***********************/
           if(lenNum >= this.batchRequstMultObj.batchStartNumber){
@@ -2369,11 +2382,11 @@ export default {
       let isAllDown = false;
 
       try {
-        // 只对未下单 和下单中 no_url
-        this.formData.supplier1ProductList = this.supplier1ProductListBase.filter((item)=>{
+        // 只对未下单 和下单中 no_url，仅作检测，不修改页面数据
+        const checkList = this.supplier1ProductListBase.filter((item)=>{
           return !['3','4'].includes(item.status) && item.groupType !== 'NO_URL'
         });
-        this.formData.supplier1ProductList.forEach((item)=> {
+        checkList.forEach((item)=> {
           if (item.items && item.items.length > 0) {
             item.items.forEach((items) => {
               if (Number(items.surplusQty) > 0) {
@@ -2400,7 +2413,7 @@ export default {
           })
         }).catch(() => {
           this.$message({
-            type: 'ingo',
+            type: 'info',
             message: '取消通知发送!'
           });
         })
@@ -2436,7 +2449,7 @@ export default {
           })
         }).catch(() => {
           this.$message({
-            type: 'ingo',
+            type: 'info',
             message: '取消通知发送!'
           });
         })
@@ -2458,7 +2471,7 @@ export default {
         })
       }).catch(() => {
         this.$message({
-          type: 'ingo',
+          type: 'info',
           message: '取消通知发送!'
         });
       })
@@ -2514,6 +2527,8 @@ export default {
             skuAttr: moreSourceObj.data?.name,
             img1688: this.tableRow.img1688,
             specId: moreSourceObj.data?.specId,
+            productName1688: moreSourceObj.data?.productInfo1688 || '',
+            url1688: moreSourceObj.data?.url1688 || ''
           };
           this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', true);
           setSkuAttr(params).then(res=>{
@@ -2628,6 +2643,13 @@ export default {
      * 1688商品信息输入框聚焦
      * **/
     handleFouce2(val,item, keys, parentItem){
+      const itemBase = JSON.parse(JSON.stringify(item));
+      item.baseProdcutName1688 = itemBase.productName1688;
+      // 下单中时,产品名称为中文的自动改为链接地址
+      // if (!['1',1].includes(parentItem.status)) {
+      //   item[keys] = item.url1688 || item.productName1688 || '';
+      // }
+      item[keys] = item.url1688 || item.productName1688 || '';
       // 未下单 下单中输入激活 禁止执行AI自动配对
       this.$set(parentItem, 'isUpdateFlag', true);
     },

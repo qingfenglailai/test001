@@ -262,6 +262,17 @@ export default {
       }
       if (!silent) this.loading = true;
       getMoreSourceApi(params).then(res => {
+        if (res.data.length > 0) {
+          const sourceData = res.data;
+          sourceData.forEach(item => {
+            if(item.productAttribute1688 && item.productAttribute1688.length > 0) {
+              item.productAttribute1688.forEach(attrInfo => {
+                attrInfo.productInfo1688 = item.productInfo1688 || '';
+                attrInfo.url1688 = item.url1688 || '';
+              })
+            }
+          })
+        }
         this.moreSourceTableData = res.data || [];
         // 删除完成且当前数组为0 或者是 默认链接进行的删除 调用
         if((type === 'byDelete' && res.data.length === 0) || isDefault){
@@ -284,7 +295,7 @@ export default {
         this.$message.warning('请输入1688链接');
         return;
       };
-      if (this.sureLoading) return; 
+      if (this.sureLoading) return;
 
       const url = this.formData.url1688.trim();
       // 标准化 URL 用于比较（去掉 query、fragment、末尾斜杠）
