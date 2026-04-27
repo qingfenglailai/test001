@@ -1593,13 +1593,15 @@ export default {
       })
     },
     handleInternalRemarkBlur(val, row){
-      if(val === '/' || val === row.internalRemark) return;
+      const effectiveVal = val === '/' ? '' : val;
+      const effectiveOriginal = row.internalRemark || '';
+      if(effectiveVal === effectiveOriginal) return;
       const params = {
         itemId: row.id,
-        internalRemark: val || ''
+        internalRemark: effectiveVal
       };
       updateInternalRemark(params).then(res=>{
-        this.$set(row, 'internalRemark', val);
+        this.$set(row, 'internalRemark', effectiveVal);
         this.$message.success('内部备注更新成功');
       }).catch(()=>{
         this.$message.error('内部备注更新失败');
