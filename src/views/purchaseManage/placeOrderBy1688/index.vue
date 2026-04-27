@@ -1611,12 +1611,43 @@ export default {
       })
     },
     handleClearFailedMsgResponse(data){
-      if(!data || !Array.isArray(data)) return;
-      data.forEach(item => {
-        item.status = item.status + '';
-      });
-      this.formData.supplier1ProductList = data;
-    },
+        if(!data || !Array.isArray(data)) return;
+        data.forEach(item => {
+          item.loadingFlg = false;
+          item.supplementRemarkLoading = false;
+          item.status = item.status + '';
+          item.remark1688Original = item.remark1688 || '';
+          if(['1','2'].includes(item.status)){
+            item.useCoupon = item.useCoupon ? item.useCoupon : this.formData.useCoupon;
+            item.flowType = item.flowType ? item.flowType : this.formData.flowType;
+          }
+          if(['3','4'].includes(item.status)){
+            item.flowType = item.flow;
+          }
+          item.isToggleHeight = true;
+          if(item.groupNumber === '#NO_URL'){
+            item.companyName = '以下商品需与1688商品进行配对，否则无法下单';
+          }
+          if(item.groupNumber === '#NO_BUY'){
+            item.companyName = '以下商品使用余货仓库存，无需1688下单';
+          }
+          if(item.groupNumber === '#FAILED' && item.status === '1'){
+            item.status = '5';
+          }
+        });
+        this.formData.supplier1ProductList = data;
+        let _this = this;
+        this.$nextTick(()=>{
+          let t = setTimeout(()=>{
+            clearTimeout(t);
+            data.forEach((items, indexs)=>{
+              if(_this.$refs['tableRef'+ indexs]){
+                _this.$refs['tableRef'+ indexs][0].doLayout();
+              }
+            })
+          }, 500);
+        });
+      },
     /**
      * 1688订单下单方式
      * **/
