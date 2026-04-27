@@ -109,8 +109,8 @@
                       @click.native="handleAttrCellClickZ(scope.row)"
                       >
                       <el-option
-                          v-for="attr in scope.row.productAttribute1688"
-                          :key="attr.skuId1688"
+                          v-for="(attr, indexCC) in scope.row.productAttribute1688"
+                          :key="indexCC"
                           :label="attr.name"
                           :value="attr.skuId1688"
                       ></el-option>
