@@ -1574,12 +1574,15 @@ export default {
         // 如果是未下单不进行自动刷新
         if(['1', 1].includes(parentItem.status)){
           this.$message.success('映射好了，请手动更新分组后再下单');
+          if(item.failedMsg){
+            await clearFailedMsg(item.id).then((res)=>{
+              this.handleClearFailedMsgResponse(res.data);
+            })
+          }
         }else{
           if(item.failedMsg){
-            await clearFailedMsg(item.id).then(()=>{
-              this.$set(item, 'failedMsg', '');
-            }).finally(async ()=>{
-              await this.refrashTableRows(item, parentItem);
+            await clearFailedMsg(item.id).then((res)=>{
+              this.handleClearFailedMsgResponse(res.data);
             })
           }else{
             await this.refrashTableRows(item, parentItem);
@@ -1606,6 +1609,13 @@ export default {
       }).catch(()=>{
         this.$message.error('内部备注更新失败');
       })
+    },
+    handleClearFailedMsgResponse(data){
+      if(!data || !Array.isArray(data)) return;
+      data.forEach(item => {
+        item.status = item.status + '';
+      });
+      this.formData.supplier1ProductList = data;
     },
     /**
      * 1688订单下单方式
@@ -1784,7 +1794,13 @@ export default {
 
       // 链接地址更换进行分组 且必须是非未下单的
       if(this.tableRow.isChangeURL && ![1, '1'].includes(this.tableRowByParant.status)){
-        this.refrashTableRows(this.tableRow, this.tableRowByParant);
+        if(this.tableRow.failedMsg){
+          clearFailedMsg(this.tableRow.id).then((res)=>{
+            this.handleClearFailedMsgResponse(res.data);
+          })
+        }else{
+          this.refrashTableRows(this.tableRow, this.tableRowByParant);
+        }
         return;
       }
 
@@ -1850,10 +1866,8 @@ export default {
           })
         };
         if(this.tableRow.failedMsg){
-          clearFailedMsg(this.tableRow.id).then(()=>{
-            this.$set(this.tableRow, 'failedMsg', '');
-          }).finally(()=>{
-            fetchItem();
+          clearFailedMsg(this.tableRow.id).then((res)=>{
+            this.handleClearFailedMsgResponse(res.data);
           })
         }else{
           fetchItem();
