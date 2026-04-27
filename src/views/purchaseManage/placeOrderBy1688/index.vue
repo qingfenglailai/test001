@@ -1521,8 +1521,11 @@ export default {
       if (!val) {
         this.$set(parentItem, 'isUpdateFlag', false);
         this.$set(item, 'isStartEdit', false);
-        item[keys] = item.baseProdcutName1688 || item.url1688 || '';
-        delete item.baseProdcutName1688;
+        if(item.productName1688) {
+          item[keys] = item.baseProdcutName1688 || item.url1688 || '';
+          delete item.baseProdcutName1688;
+        }
+
         return
       }
 
@@ -1551,19 +1554,21 @@ export default {
       const params = {
         url1688: val,
         productSku: item.sku,
+        itemId: item.id
       };
 
       // 修改过程中需要添加一个当前行标记: 最终提交必须所有标记为 false 完成以后才可以提交,
-      this.$set(parentItem, 'isUpdateFlag', true);
+      this.$set(this.formData.supplier1ProductList.find( item => item.id === parentItem.id), 'loadingFlg', true);
       /**
        * 1 1688
        * 2 不是1688
        * 3 / null ： 是1688但是是无效链接，但是这个接口我不会返回给你
        * **/
-      addUrl1688RelSync(params).then( async res=>{
+      addUrl1688RelSync(params).then( async res => {
+        this.$set(this.formData.supplier1ProductList.find( item => item.id === parentItem.id), 'loadingFlg', false);
        // await this.refrashTableRows(item, parentItem);
         this.$set(item, 'isStartEdit', false);
-        // res.data: 1=是1688, 2=不是1688, 3/null=是1688但是无效链接
+        // res.data: 1=是1688, 2=不是1688, 3/null=是1688但是无效链接 99单属性需要执行getItem 刷新当前条数据
         this.$set(item, 'is1688Url', res.data !== 2);
 
         if(!res.data &&  res.msg === '该商品不支持在跨境渠道售卖'){
@@ -1573,11 +1578,38 @@ export default {
         }
         // 如果是未下单不进行自动刷新
         if(['1', 1].includes(parentItem.status)){
-          this.$message.success('映射好了，请手动更新分组后再下单');
-          if(item.failedMsg){
-            await clearFailedMsg(item.id).then((res)=>{
-              this.handleClearFailedMsgResponse(res.data);
+          if(res.data === 99) {
+            this.$set(this.formData.supplier1ProductList.find( item => item.id === parentItem.id), 'loadingFlg', true);
+            getItem(item.id).then(res22 => {
+              this.$set(this.formData.supplier1ProductList.find( item => item.id === parentItem.id), 'loadingFlg', false);
+              const result22 = res22.data;
+              const itemsBohs =  Object.assign(item, result22);
+              this.formData.supplier1ProductList.forEach((parentItemCC, parentIndex)=>{
+                if(parentItemCC.id === parentItem.id){
+                  parentItemCC.items.forEach((skuItemCC3, skuIndexCC2)=>{
+                    if(skuItemCC3.id === result22.id){
+                      this.formData.supplier1ProductList[parentIndex].items.splice(skuIndexCC2, 1, itemsBohs)
+                      console.log('属性替换2');
+                    }
+                  })
+                }
+              })
+            
+            if(item.failedMsg){
+               clearFailedMsg(item.id).then((res)=>{
+                this.handleClearFailedMsgResponse(res.data);
+              })
+            }
+            }).catch(err => {
+              this.$set(this.formData.supplier1ProductList.find( item => item.id === parentItem.id), 'loadingFlg', false);
             })
+          }else {
+            this.$message.success('映射好了，请手动更新分组后再下单');
+            if(item.failedMsg){
+              await clearFailedMsg(item.id).then((res)=>{
+                this.handleClearFailedMsgResponse(res.data);
+              })
+            }
           }
         }else{
           if(item.failedMsg){
@@ -1590,7 +1622,8 @@ export default {
         }
 
          this.$set(parentItem, 'isUpdateFlag', false);
-      }).catch(err=>{
+      }).catch(err =>{
+        this.$set(this.formData.supplier1ProductList.find( item => item.id === parentItem.id), 'loadingFlg', true);
         this.$set(item, 'isStartEdit', false);
         this.$set(parentItem, 'isUpdateFlag', false);
       })
@@ -1857,7 +1890,7 @@ export default {
         url1688: modObj.data2?.link || ''
       };
       this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', true);
-      setSkuAttr(params).then(res=>{
+      setSkuAttr(params).then( res => {
         const fetchItem = ()=>{
           getItem(this.tableRow.id).then(res2=>{
             this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
@@ -2690,13 +2723,16 @@ export default {
      * 1688商品信息输入框聚焦
      * **/
     handleFouce2(val,item, keys, parentItem){
-      const itemBase = JSON.parse(JSON.stringify(item));
-      item.baseProdcutName1688 = itemBase.productName1688;
-      // 下单中时,产品名称为中文的自动改为链接地址
-      // if (!['1',1].includes(parentItem.status)) {
-      //   item[keys] = item.url1688 || item.productName1688 || '';
-      // }
-      item[keys] = item.url1688 || item.productName1688 || '';
+      if(item.productName1688) {
+        const itemBase = JSON.parse(JSON.stringify(item));
+        item.baseProdcutName1688 = itemBase.productName1688;
+        // 下单中时,产品名称为中文的自动改为链接地址
+        // if (!['1',1].includes(parentItem.status)) {
+        //   item[keys] = item.url1688 || item.productName1688 || '';
+        // }
+        item[keys] = item.url1688 || item.productName1688 || '';
+      }
+
       // 未下单 下单中输入激活 禁止执行AI自动配对
       this.$set(parentItem, 'isUpdateFlag', true);
     },
