@@ -1667,6 +1667,20 @@
 
     <!--导出PDF新版-->
     <modelPDFFile :modelInfo="confirmModelInfoPDF" @closeModel="handleOutPdfNewClose"></modelPDFFile>
+    <!--完成报价-预览报价-->
+    <modelPDFFile :modelInfo="previewQuotationPDF" :isPreviewOnly="true" @closeModel="handlePreviewPdfClose"></modelPDFFile>
+    <!--完成报价确认弹窗-->
+    <el-dialog title="提示" :visible.sync="completeConfirmDialog.visible" width="420px" :close-on-click-modal="false" custom-class="complete-confirm-dialog">
+      <div style="display: flex; align-items: flex-start;">
+        <i class="el-icon-warning" style="color: #E6A23C; font-size: 24px; margin-right: 12px; margin-top: 2px;"></i>
+        <span style="font-size: 14px; word-break: break-all;">请确定是否完成报价？完成报价后系统将自动将您的报价发给采购经理审核。</span>
+      </div>
+      <span slot="footer" class="dialog-footer">
+        <el-button size="mini" @click="completeConfirmDialog.visible = false">取 消</el-button>
+        <el-button size="mini" type="warning" :loading="completeConfirmDialog.previewLoading" @click="handleCompletePreview">预览报价</el-button>
+        <el-button size="mini" type="primary" :loading="completeLoading" @click="handleCompleteConfirm">确 定</el-button>
+      </span>
+    </el-dialog>
     <!-- 批量查询订单 -->
     <MulSearchDialog
       mulTitle="批量查询"
@@ -2050,6 +2064,21 @@ export default {
       mulType:"", // 批量查询字段
       noticeBillLoading: false,
       completeLoading: false, // 完成报价按钮状态
+      completeConfirmDialog: {
+        visible: false,
+        previewLoading: false,
+      },
+      completeRequestParamsCache: null, // 缓存完成报价请求参数
+      previewQuotationPDF: {
+        visible: false,
+        data: null,
+        formInfo: {
+          clientId: '',
+          location: '',
+          currency: '',
+          preparedFor: '',
+        }
+      },
       shippingChangeOptions: [], // 运费变化选项
       addAQuoteModal:{
         show: false
@@ -2261,6 +2290,88 @@ export default {
     handleOutPdfNewClose(){
       this.bgLoading2 = false;
       this.confirmModelInfoPDF.visible = false;
+    },
+    // 预览报价弹框关闭
+    handlePreviewPdfClose(){
+      this.previewQuotationPDF.visible = false;
+    },
+    // 完成报价-确定
+    handleCompleteConfirm(){
+      this.completeLoading = true;
+      this.completeConfirmDialog.visible = false;
+      completeQuotationApi(this.completeRequestParamsCache).then(() => {
+        this.$message.success("完成报价成功");
+        this.handleQuery();
+      }).finally(() => {
+        this.completeLoading = false;
+      });
+    },
+    // 完成报价-预览报价
+    handleCompletePreview(){
+      const params = JSON.parse(JSON.stringify(this.queryParams));
+      if (this.multipleSelection.length > 0) {
+        params.ids = this.multipleSelection.map(e => e.id);
+      }
+      this.completeConfirmDialog.previewLoading = true;
+      outputForCusFile(params).then(res => {
+        const reuslt = res.data;
+        if (!reuslt) {
+          return this.$message.error('获取预览数据失败');
+        }
+        this.previewQuotationPDF.visible = true;
+        const lengs = Object.getOwnPropertyNames(reuslt).length;
+        if (lengs > 1) {
+          this.$message.warning('客户报价单预览不支持客户多选, 默认预览第一个');
+        }
+        Object.keys(reuslt).forEach((itkey, index) => {
+          reuslt[itkey].forEach(items => {
+            items.styleCode = items.styleCode.replace(/;/g, "\n");
+          });
+          if (index === 0) {
+            const dataListByCus = reuslt[itkey];
+            const newDataBycus = [];
+            dataListByCus.forEach(item => {
+              const obj = {};
+              if (item.size) {
+                if (item.size === '0*0*0' || item.size === '0.0*0.0*0.0') {
+                  item.size = '';
+                }
+              }
+              if (item.shippingChannel && item.shippingChannel.toUpperCase() === 'G2G') {
+                item.shippingChannel = 'usps/gofo/uni';
+              }
+              obj.number = item.styleCode || '';
+              obj.product_name = item.productNameEn || item.styleCode;
+              obj.product_picture = item.productUrlPlate || '';
+              obj.product_price = item.productFee || '';
+              obj.size = (item.multiAttr ? item.multiAttr + (item.size ? '\n' : '') : '') + item.size || '';
+              obj.quantity = item.quantity || '';
+              obj.shipping_country = item.countryCode || '';
+              obj.shipping_channel = item.shippingChannel || '';
+              obj.tax_fee = item.tax || '';
+              obj.packing_fee = item.packingFee || '';
+              obj.customization_fee = item.customizeFee || '';
+              obj.shipping_fee = item.shippingFee || '';
+              obj.total = item.total || '';
+              obj.local_fulfillment = item.local_fulfillment || '';
+              obj.more_details = (item.moreDetail || '') + (item.note ? (';' + item.note) : '');
+              obj.processing_fee = item.operateCost || '';
+              obj.renewal_fee = item.stepCost || '';
+              obj.the_cost_of_shipping_to_overseas_warehouses_in_the_us = item.otherFee || '';
+              obj.note = item.note || '';
+              newDataBycus.push(obj);
+            });
+            if (dataListByCus.length > 0) {
+              this.previewQuotationPDF.formInfo = dataListByCus[0];
+            }
+            this.previewQuotationPDF.data = newDataBycus;
+          }
+        });
+      }).catch(() => {
+        this.$message.error('获取预览数据失败');
+      }).finally(() => {
+        this.completeConfirmDialog.previewLoading = false;
+      });
     },
     // 单元格合并
     arraySpanMethod(params, table) {
@@ -3431,28 +3542,14 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`
             this.$message.warning("请选择条件或者勾选数据后再操作");
             return;
           }
-          this.$confirm("请确定是否完成报价？完成报价后系统将自动将您的报价发给采购经理审核。", "提示", {
-            confirmButtonText: "确定",
-            cancelButtonText: "取消",
-            type: "warning"
-          }).then(() => {
+          {
             const completeIds = [...new Set(this.multipleSelection.map(e => e.id))];
             const completeRequestParams = completeHasSelected
               ? { ids: completeIds }
               : completeParamsObj;
-            // if (this.tableType === 'table' && this.multipleSelection.length > 0) {
-            //   completeRequestParams.countryCodes = this.multipleSelection.map(e => e.countryCode);
-            //   completeRequestParams.flatQuery = true;
-            //   completeRequestParams.shippingChannel = this.multipleSelection.map(e => e.shippingChannel);
-            // }
-            this.completeLoading = true;
-            completeQuotationApi(completeRequestParams).then(() => {
-              this.$message.success("完成报价成功");
-              this.handleQuery();
-            }).finally(() => {
-              this.completeLoading = false;
-            });
-          }).catch(() => {});
+            this.completeRequestParamsCache = completeRequestParams;
+            this.completeConfirmDialog.visible = true;
+          }
           break;
 
         case '14':// 导出为聚水潭SKU
@@ -4844,5 +4941,12 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
+}
+.complete-confirm-dialog {
+  .el-dialog__body {
+    padding: 15px 20px;
+    font-size: 14px;
+    word-break: break-all;
+  }
 }
 </style>
