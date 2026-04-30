@@ -3069,6 +3069,7 @@ export default {
                       // obj.product_fee = item.productFee || ''; // 产品费
                       obj.the_cost_of_shipping_to_overseas_warehouses_in_the_us = item.otherFee || '';
                       obj.note = item.note || ''; // 备注
+                      obj.currency = item.currency || 'USD'; // 币种
                       newDataBycus.push(obj);
                     })
                     if(dataListByCus.length > 0){
