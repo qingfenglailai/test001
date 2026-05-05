@@ -168,6 +168,7 @@
                       v-model="formData.productUrlPlate"
                       placeholder="请输入需要报价的产品链接"
                       clearable
+                      v-trim
                       size="mini"
                       :readonly="isDisabled"
                       class="cpljbox-inp"
@@ -215,6 +216,7 @@
                     v-model="formData.targetPrice"
                     placeholder="请输入目标价格"
                     clearable
+                    v-trim
                     size="mini"
                     :readonly="isDisabled"
                   />
@@ -227,6 +229,7 @@
                     v-model="formData.dailyAverageOrders"
                     placeholder="请输入日均单量"
                     clearable
+                    v-trim
                     size="mini"
                     :readonly="isDisabled"
                   />
@@ -305,6 +308,7 @@
                       v-model="formData.styleCusCode"
                       placeholder="请输入客户编码"
                       size="mini"
+                      v-trim
                       :readonly="isDisabled"
                       @hdBlur="handleStyleCodeBlur($event, formData.styleCusCode)"
                       style="width: 118px;"
@@ -313,6 +317,7 @@
                       v-model="formData.styleCode"
                       placeholder="请输入款式代号, 组合品格式为:K1*2+K1*1"
                       clearable
+                      v-trim
                       size="mini"
                       class="width50"
                       :readonly="isDisabled"
@@ -338,6 +343,7 @@
                     placeholder="请输入1688链接"
                     clearable
                     size="mini"
+                    v-trim
                     :readonly="isDisabled"
                     style="width: 60%"
                     @blur="handleProductUrlBlur"
@@ -363,6 +369,7 @@
                         v-model="productUrlInfo"
                         size="mini"
                         placeholder="请输入"
+                        v-trim
                         clearable
                         style="width: 50%"
                       ></el-input>
@@ -573,6 +580,7 @@
                               type="number"
                               min="0"
                               size="mini"
+                              v-trim
                               :readonly="isDisabled"
                               placeholder="请输入采购价"
                               @blur="handleDomesticShippingCostsBlur"
@@ -583,6 +591,7 @@
                               placeholder="请输入运费"
                               type="number"
                               min="0"
+                              v-trim
                               size="mini"
                               :readonly="isDisabled"
                               @blur="handleDomesticShippingCostsBlur"
@@ -598,6 +607,7 @@
                 <el-form-item label="起批量">
                   <el-input-number :min="0" v-model="formData.minOrderQuantity"
                                    style="width: 100%"
+                                   v-trim
                                    controls-position="right"
                                    :readonly="isDisabled" size="mini" />
                 </el-form-item>
@@ -610,6 +620,7 @@
                     type="number"
                     placeholder="请输入产品利润率"
                     clearable
+                    v-trim
                     size="mini"
                     :readonly="isDisabled"
                     @change="calcChange($event, 'productFeeProfitRate')"
@@ -647,6 +658,7 @@
                         class="inputbox-feebox"
                         type="number"
                         title=""
+                        v-trim
                         size="mini"
                         style="width: 96%"
                         clearable
@@ -693,6 +705,7 @@
                     type="number"
                     placeholder="请输入打包费"
                     clearable
+                    v-trim
                     size="mini"
                     :readonly="isDisabled"
                     @blur="handleTotalFeeUpdate"
@@ -707,6 +720,7 @@
                     type="number"
                     placeholder="请输入定制费"
                     clearable
+                    v-trim
                     size="mini"
                     :readonly="isDisabled"
                     @blur="handleTotalFeeUpdate"
@@ -719,6 +733,7 @@
                   <el-input
                     v-model="formData.operateCost"
                     type="number"
+                    v-trim
                     placeholder="请输入操作费"
                     clearable
                     :readonly="isDisabled"
@@ -742,6 +757,7 @@
                         type="number"
                         placeholder="请输入续件费"
                         clearable
+                        v-trim
                         title=""
                         :readonly="isDisabled"
                         class="inputbox-feebox"
@@ -809,6 +825,7 @@
                       type="number"
                       placeholder="请输入重量"
                       clearable
+                      v-trim
                       size="mini"
                       class="width50"
                       :readonly="isDisabled"
@@ -826,6 +843,7 @@
                       type="number"
                       placeholder="请输入抛重"
                       clearable
+                      v-trim
                        size="mini"
                       :readonly="isDisabled"
                       class="width50"
@@ -844,6 +862,7 @@
                         type="number"
                         placeholder="长"
                         clearable
+                        v-trim
                         size="mini"
                         class="lineinput-1"
                         :readonly="isDisabled"
@@ -854,6 +873,7 @@
                         type="number"
                         placeholder="宽"
                         clearable
+                        v-trim
                         size="mini"
                         class="lineinput-1"
                         :readonly="isDisabled"
@@ -864,6 +884,7 @@
                         type="number"
                         placeholder="高"
                         clearable
+                        v-trim
                         size="mini"
                         class="lineinput-1"
                         :readonly="isDisabled"
@@ -882,6 +903,7 @@
                       placeholder="请输入运费利润率"
                       clearable
                       size="mini"
+                      v-trim
                       :disabled="diableInput"
                       :readonly="isDisabled"
                       @blur="handleCalcShippingFee('byInpt')"
@@ -1043,6 +1065,7 @@
 <!--                          >{{ scope.row.shippingTimeliness.split(' ')[0] }}</span>-->
                           <editableCell
                             class="tabcellbox"
+                             :isTrim="'hasTrim'"
                             :inputValue="scope.row.shippingTimeliness"
                             @hdBlur="handleTbRowShippingTimeliness($event, scope.row, 'shippingTimeliness')"
                           ></editableCell>
@@ -1070,6 +1093,7 @@
                               <editableCell
                                 v-if="scope.row.batches[batchIdx]"
                                 class="tabcellbox"
+                                :isTrim="'hasTrim'"
                                 :inputValue="scope.row.batches[batchIdx].declaredPrice + ''"
                                 :readonly="scope.row.isNoCountry"
                                 @hdBlur="handleTbRowsBlur($event, scope.row, batchIdx, 'declaredPrice')"
@@ -1086,6 +1110,7 @@
                               <editableCell
                                 v-if="scope.row.batches[batchIdx]"
                                 class="tabcellbox"
+                                :isTrim="'hasTrim'"
                                 :inputValue="scope.row.batches[batchIdx].tax + ''"
                                 :readonly="scope.row.isNoCountry"
                                 @hdBlur="handleTbRowsBlur($event, scope.row, batchIdx, 'tax')"
@@ -1104,6 +1129,7 @@
                                   <editableCell
                                     v-if="scope.row.batches[batchIdx]"
                                     class="tabcellbox"
+                                    :isTrim="'hasTrim'"
                                     :ref="`sfeeRef${scope.row.countryCode}${scope.row.batches[batchIdx].quantity}`"
                                     :inputValue="scope.row.batches[batchIdx].shippingFeeProfitRate + ''"
                                     @hdBlur="handleTbRowsBlurByRate($event, scope.row, batchIdx, scope.row.batches[batchIdx])"
@@ -1132,6 +1158,7 @@
                                   <editableCell
                                     v-if="scope.row.batches[batchIdx]"
                                     class="tabcellbox"
+                                    :isTrim="'hasTrim'"
                                     :inputValue="scope.row.batches[batchIdx].shippingFee + ''"
                                     @hdBlur="handleTbRowsBlur($event, scope.row, batchIdx, 'shippingFee')"
                                    @addDefault="hidenShipFeeCon(scope.row.batches[batchIdx])"

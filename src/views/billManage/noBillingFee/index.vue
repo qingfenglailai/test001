@@ -60,12 +60,17 @@ export default {
   },
   activated() {
      const paramsByURL = this.$route.query;
+     let _this = this;
      if (paramsByURL && paramsByURL.cusId) {
        console.log(paramsByURL, 'paramsByURL', this.$refs.searchboxBycus)
-       this.$refs.searchboxBycus &&  (this.$refs.searchboxBycus.setParamsByURL(paramsByURL));
-       this.$refs.table.paginationData.page = 1;
-       paramsByURL.cusIds = [paramsByURL.cusId];
-       this.queryForm2 = paramsByURL;
+       let t = setTimeout(() => {
+         clearTimeout(t);
+         _this.$refs.searchboxBycus &&  (_this.$refs.searchboxBycus.setParamsByURL(paramsByURL));
+         _this.$refs.table.paginationData.page = 1;
+         paramsByURL.cusIds = [paramsByURL.cusId];
+         _this.queryForm2 = paramsByURL;
+       }, 200)
+
      }
   }
 };

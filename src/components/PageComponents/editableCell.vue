@@ -21,6 +21,7 @@
         @change="handleChange"
         @blur="handleBlur"
         @clear="handleClear"
+        v-trim="isTrim"
       />
     </div>
     <div v-if="cellType === 'select'">
@@ -236,7 +237,12 @@ export default {
     isEmptToInput:{
       type: Boolean,
       default: false
-    }
+    },
+    // 是否开启输入值首尾空格trim
+    isTrim:{
+      type: String,
+      default: 'noIsTrim'
+    },
   },
 
   computed: {
