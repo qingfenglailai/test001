@@ -639,26 +639,29 @@
             label="产品费"
             align="center"
             prop="productFee"
-            width="110"
+            width="220"
             :key="columns[14].key" v-if="columns[14].visible"
           >
             <template slot-scope="scope">
               <editableCell
+                :size="'mini'"
                 :inputValue="scope.row.productFee"
                 :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'productFee')"
               ></editableCell>
-              <!-- <p>
-                {{ scope.row.productPrice }} * (1 +
-                {{ scope.row.productFeeProfitRate }} % ) /
-                {{ scope.row.shippingFeeExchangeRate }}
-              </p>
-              <editableCell
-                :inputValue="scope.row.productFeeProfitRate"
-                @hdBlur="
-                  handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')
-                "
-              ></editableCell> -->
+              <template v-if="scope.row.quantity == 1">
+                <p style="line-height: 0.9;font-size: 12px;color: #999;">
+                  ({{ scope.row.productPrice || 0 }}+{{ scope.row.domesticShippingCosts || 0 }})
+                  * (1 + {{ scope.row.productFeeProfitRate || 0 }} %)
+                  / {{ scope.row.exchangeRmbRate || 0 }}
+                </p>
+                <editableCell
+                  :size="'mini'"
+                  :inputValue="scope.row.productFeeProfitRate"
+                  :readonly="scope.row.status == 9"
+                  @hdBlur="handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')"
+                ></editableCell>
+              </template>
             </template>
           </el-table-column>
           <el-table-column
@@ -1206,26 +1209,29 @@
             label="产品费"
             align="center"
             prop="productFee"
-            width="110"
+            width="220"
             :key="columns[14].key" v-if="columns[14].visible"
           >
             <template slot-scope="scope">
               <editableCell
+                :size="'mini'"
                 :inputValue="scope.row.productFee"
                 :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'productFee')"
               ></editableCell>
-              <!-- <p>
-                {{ scope.row.productPrice }} * (1 +
-                {{ scope.row.productFeeProfitRate }} % ) /
-                {{ scope.row.shippingFeeExchangeRate }}
-              </p>
-              <editableCell
-                :inputValue="scope.row.productFeeProfitRate"
-                @hdBlur="
-                  handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')
-                "
-              ></editableCell> -->
+              <template v-if="scope.row.quantity == 1">
+                <p style="line-height: 0.9;font-size: 12px;color: #999;">
+                  ({{ scope.row.productPrice || 0 }}+{{ scope.row.domesticShippingCosts || 0 }})
+                  * (1 + {{ scope.row.productFeeProfitRate || 0 }} %)
+                  / {{ scope.row.exchangeRmbRate || 0 }}
+                </p>
+                <editableCell
+                  :size="'mini'"
+                  :inputValue="scope.row.productFeeProfitRate"
+                  :readonly="scope.row.status == 9"
+                  @hdBlur="handleTbRowsBlur($event, scope.row, 'productFeeProfitRate')"
+                ></editableCell>
+              </template>
             </template>
           </el-table-column>
           <el-table-column
@@ -3063,6 +3069,7 @@ export default {
                       // obj.product_fee = item.productFee || ''; // 产品费
                       obj.the_cost_of_shipping_to_overseas_warehouses_in_the_us = item.otherFee || '';
                       obj.note = item.note || ''; // 备注
+                      obj.currency = item.currency || 'USD'; // 币种
                       newDataBycus.push(obj);
                     })
                     if(dataListByCus.length > 0){
@@ -3562,20 +3569,53 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`
     // 单元格编辑失焦事件
     handleTbRowsBlur(info, row, key) {
       row[key] = info;
+
+      // 产品费 = (采购价 productPrice + 国内运费 domesticShippingCosts) * (1 + 产品利润率 productFeeProfitRate%) / 产品汇率 exchangeRmbRate
+      if (key === 'productFeeProfitRate') {
+        const productPrice = parseFloat(row.productPrice) || 0;
+        const domesticShippingCosts = parseFloat(row.domesticShippingCosts) || 0;
+        const exchangeRmbRate = parseFloat(row.exchangeRmbRate) || 1;
+        const profitRate = parseFloat(info) || 0;
+        row.productFee = ((productPrice + domesticShippingCosts) / exchangeRmbRate * (1 + profitRate / 100)).toFixed(2);
+      }
+
+      if (key === 'productFee') {
+        const productPrice = parseFloat(row.productPrice) || 0;
+        const domesticShippingCosts = parseFloat(row.domesticShippingCosts) || 0;
+        const exchangeRmbRate = parseFloat(row.exchangeRmbRate) || 1;
+        const productFee = parseFloat(info) || 0;
+        const costSum = productPrice + domesticShippingCosts;
+        if (costSum > 0 && exchangeRmbRate > 0) {
+          row.productFeeProfitRate = ((productFee * exchangeRmbRate / costSum - 1) * 100).toFixed(2);
+        }
+      }
+
       const containkey = [
         "styleCode",
         "productNameCn",
         "productNameEn",
         "volume",
         "weight",
-        "productFee",
         "operateCost",
         "stepCost",
         "customizeFee"
       ];
+      const containkeyByQuantity = [
+        "productFee"
+      ];
       if (containkey.includes(key)) {
         const updatedRows = this.quotationList.filter(
           item => item.quotationNo === row.quotationNo
+        );
+        updatedRows.forEach(item => {
+          item[key] = info;
+        });
+        this.quotationList = [...this.quotationList, ...updatedRows];
+        delete row.countryCode;
+      }
+      if (containkeyByQuantity.includes(key)) {
+        const updatedRows = this.quotationList.filter(
+          item => item.quotationNo === row.quotationNo && item.quantity === row.quantity
         );
         updatedRows.forEach(item => {
           item[key] = info;

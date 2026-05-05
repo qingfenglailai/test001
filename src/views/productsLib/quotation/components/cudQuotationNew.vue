@@ -1130,7 +1130,7 @@
                                     v-if="scope.row.batches[batchIdx]"
                                     class="tabcellbox"
                                     :isTrim="'hasTrim'"
-                                    :ref="`sfeeRef${scope.row.countryCode}${scope.row.batches[batchIdx].quantity}`"
+                                    :ref="`sfeeRef${scope.row.countryCode}${scope.row.shippingChannel}${scope.row.batches[batchIdx].quantity}`"
                                     :inputValue="scope.row.batches[batchIdx].shippingFeeProfitRate + ''"
                                     @hdBlur="handleTbRowsBlurByRate($event, scope.row, batchIdx, scope.row.batches[batchIdx])"
                                   ></editableCell>
@@ -3553,7 +3553,7 @@ export default {
           if (batchItem.shippingFeeOriginal) {
             let feeRatenum = ((((batchItem.shippingFee * batchItem.shippingFeeExchangeRate) / batchItem.shippingFeeOriginal) - 1) * 100);
             let shippingFeeProfitRate = Number.isFinite(feeRatenum) ? feeRatenum.myToFixed(2) : 0;
-            const refKey = `sfeeRef${item.countryCode}${batchItem.quantity}`;
+            const refKey = `sfeeRef${item.countryCode}${item.shippingChannel}${batchItem.quantity}`;
             if (this.$refs[refKey] && this.$refs[refKey][0]) {
               this.$refs[refKey][0].handleEditValue(shippingFeeProfitRate);
             }
@@ -3561,7 +3561,7 @@ export default {
           }
           item.batches[batchIdx].isEditing = false;
           // 单一数量运费修改
-          this.getShippingFeeResult(batch, item, 'shippingFee')
+          this.getShippingFeeResult(batchItem, item, 'shippingFee')
         }
 
 
