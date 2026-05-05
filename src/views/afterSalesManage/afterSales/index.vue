@@ -1102,9 +1102,9 @@
                     >{{addBaseForm.redeliveryFeeName}} &nbsp;&nbsp; {{ addBaseForm.redeliveryFee }} USD</span
                   >
                   <div v-else>
-                    <el-select 
-                      v-model="addBaseForm.redeliveryFeeName" 
-                      placeholder="请选择" 
+                    <el-select
+                      v-model="addBaseForm.redeliveryFeeName"
+                      placeholder="请选择"
                       size="small"
                       style="width: 90px;">
                       <el-option
@@ -1510,7 +1510,7 @@
                     visibleType == 'review' ||
                     visibleType == 'canceled' ||
                     visibleType == 'completed' ||
-                    !scope.row.refundQuantity || 
+                    !scope.row.refundQuantity ||
                     Number(scope.row.refundQuantity) == 0
                   "
                   v-model="scope.row.needRefundFreight"
@@ -2465,7 +2465,7 @@ export default {
       } else {
         this.baseInfoRules.resendFeeType[0].required = false;
       };
-      
+
       if (this.visibleType === 'add') {
         // 根据 resendType 设置默认的 resendFeeType
         if (newVal === 3) {
@@ -3876,7 +3876,7 @@ export default {
       selectByUserDeptNameApi({ deptName: "操作" }).then(res => {
         this.operatorOptions = res.data || [];
       });
-      selectByUserDeptNameApi({ deptName: "财务" })
+      selectByUserDeptNameApi({ deptName: "财务部" })
         .then(res => {
           this.operatorOptionsFinance = res.data || [];
         })
@@ -3932,8 +3932,8 @@ export default {
       const allChecked = this.updateProTableData.every(item => item.needRefund);
       const newCheckedState = !allChecked;
       this.updateProTableData.forEach(item => {
-      if (!(this.visibleType == 'review' || 
-              this.visibleType == 'canceled' || 
+      if (!(this.visibleType == 'review' ||
+              this.visibleType == 'canceled' ||
               this.visibleType == 'completed')) {
           this.$set(item, 'needRefund', newCheckedState);
         }
