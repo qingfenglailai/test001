@@ -247,7 +247,7 @@
         v-hasPermi="['billManage:payment:add']"
       >
       新增Payment</el-button
-      > 
+      >
       <el-button
         size="mini"
         type="primary"
@@ -257,7 +257,7 @@
         v-show="queryParams.status === '1'"
       >
       财务确认</el-button
-      > 
+      >
       <el-button
         size="mini"
         type="primary"
@@ -267,7 +267,7 @@
         v-show="queryParams.status === '2'"
       >
         核对金额</el-button
-      > 
+      >
       <el-button
         size="mini"
         type="primary"
@@ -278,7 +278,7 @@
         :disabled="exportLoading"
       >
         导出</el-button
-      >  
+      >
     </div>
 
     <!-- 列表切换 -->
@@ -311,16 +311,16 @@
           <!-- <img style="width: 20px;height: auto;" v-if="scope.row.isNewCustomer"   src="../../../assets/images/billManage/newCus.png" alt=""> -->
           <span>{{ scope.row.cusCode }}</span>
           <!-- 币种不一致提示 -->
-          <el-tooltip 
+          <el-tooltip
             v-if="!scope.row.currencyConsistency"
-            effect="dark" 
+            effect="dark"
             placement="right"
           >
             <div slot="content">
               所选的收款账户不支持{{ scope.row.currency }}币种收款，<br/>请找财务确认！！
             </div>
-            <i 
-              class="el-icon-warning" 
+            <i
+              class="el-icon-warning"
               style="color: #F56C6C; margin-left: 4px; font-size: 16px; cursor: pointer;"
             ></i>
           </el-tooltip>
@@ -414,9 +414,9 @@
     <el-table-column prop="transferVoucherUrls" label="转账凭证" align="center" width="100" >
       <template slot-scope="scope">
         <!-- <div v-if="scope.row.transferVoucherUrls && scope.row.transferVoucherUrls.length > 0">
-          <el-image 
+          <el-image
             style="width: 60px; height: 60px;"
-            :src="scope.row.transferVoucherUrls[0]" 
+            :src="scope.row.transferVoucherUrls[0]"
             :preview-src-list="scope.row.transferVoucherUrls">
           </el-image>
         </div>
@@ -424,16 +424,16 @@
 
 
         <!-- 查看按钮 -->
-        <el-button 
-          type="text" 
-          size="small" 
+        <el-button
+          type="text"
+          size="small"
           v-hasPermi="['billManage:payment:seeTransferVoucherUrls']"
           :loading="voucherLoadingMap[scope.row.id]"
           @click="viewVoucher(scope.row.transferVoucherUrls, scope.row.id)"
         >
           查看
         </el-button>
-        
+
         <!-- 隐藏的图片预览组件，预览列表使用转换后的地址 -->
         <el-image
           v-if="voucherPreviewMap[scope.row.id] && voucherPreviewMap[scope.row.id].length > 0"
@@ -649,7 +649,7 @@
 import { getCustomerList } from "@/api/system/customer";
 import { listUser } from "@/api/system/user";
 import { getManageUsersByTypeApi } from "@/api/system/user"; // 0：业务开发, 1：业务维护, 2：采购, 3：订单, 4：财务, 5：质检
-import { 
+import {
   getPayAccountListApi,
   paymentPageApi,
   paymentDeleteApi,
@@ -659,7 +659,7 @@ import {
   editInfoApi,
   updatePaymentApi,
   detailPaymentApi,
-  
+
 } from "@/api/billManage/payment"; // 收款账号接口待补充
 
 // 组件
@@ -826,6 +826,12 @@ export default {
     this.calculateTableHeight();
   },
   mounted() {
+    console.log(this.$router.query)
+    const paramsByURL = this.$route.query;
+    if(paramsByURL.cuCode){
+      this.queryParams.cusIds = [paramsByURL.cusId];
+      this.handleClick('1');
+    }
     this.calculateTableHeight();
     window.onresize = () => {
       this.calculateTableHeight();
@@ -868,7 +874,7 @@ export default {
         this.loading = false;
       });
     },
-    
+
     // 搜索
     handleQuery() {
       this.queryParams.current = 1;
@@ -918,49 +924,49 @@ export default {
         this.merchantOptions = res.data || [];
       });
     },
-    
+
     // 获取人员列表
     getUserList() {
       // 获取财务人员
       getManageUsersByTypeApi({ manType: '4' }).then(res => {
         this.cwListOption = res.data || [];
       });
-      
+
       // // 获取BD人员
       getManageUsersByTypeApi({ manType:'0' }).then(res => {
         this.bdListOption = res.data || [];
       });
-      
+
       // // 获取BS人员
       getManageUsersByTypeApi({ manType: '1'}).then(res => {
         this.bsListOption = res.data || [];
       });
-      
+
       // 获取创建人等其他人员
       listUser().then(res => {
         this.selectUserOptions2 = res.rows || [];
       });
     },
-    
+
     // 获取收款账号列表（待接口）
     getAccountList() {
       getPayAccountListApi().then(res => {
         this.accountOptions = res.data || [];
       });
     },
-    
+
     // 下拉切换
     handleCommand(command, p1) {
       this.labelObj[p1] = command.label;
       this.queryParams[p1] = command.command;
-      
+
       // 如果是切换人员类型，清空已选人员
       if (p1 === 'managerType') {
         this.queryParams.userIds = [];
       }
       // this.handleQuery();
     },
-    
+
     // 获取状态标签类型
     getStatusType(status) {
       const typeMap = {
@@ -1079,7 +1085,7 @@ export default {
         that.checkAmountDialogData.checkParams = checkParams;
         that.checkAmountDialogData.show = true;
         console.log(that.checkAmountDialogData,'88888888');
-        
+
       };
 
 
@@ -1217,7 +1223,7 @@ export default {
       link.href = url;
       link.download = fileName;
       link.target = '_blank';
-      
+
       fetch(url)
         .then(res => {
           if (!res.ok) throw new Error('下载失败');
@@ -1242,15 +1248,15 @@ export default {
       const loading = this.$loading({ lock: true, text: '正在打包下载...' });
       const zip = new JSZip();
       // const folder = zip.folder('发票文件');
-      
-      // const tasks = urls.map(url => 
+
+      // const tasks = urls.map(url =>
       //   fetch(url)
       //     .then(res => res.blob())
       //     .then(blob => folder.file(this.getFileName(url), blob))
       //     .catch(err => console.error('下载失败:', url, err))
       // );
 
-      const tasks = urls.map(url => 
+      const tasks = urls.map(url =>
         fetch(url)
           .then(res => res.blob())
           .then(blob => {
