@@ -335,6 +335,7 @@
 </template>
 
 <script>
+import {getCustomerListInit} from "@/api/system/customer.js"
 import { listMerchantApi } from "@/api/pub/pubApi";
 import { listUser } from "@/api/system/user";
 import {
@@ -411,9 +412,10 @@ export default {
       this.resetPageHeight();
     },
     getMerchantOptions() {
-      listMerchantApi().then(res => {
-        this.merchantOptions = res.data;
-      });
+      // listMerchantApi().then(res => {
+      //   this.merchantOptions = res.data;
+      // });
+      this.merchantOptions = getCustomerListInit();
     },
     getBillByOptions() {
       listUser().then(response => {

@@ -925,13 +925,23 @@
                       </div>
                     </template>
                     <el-table
-                      :data="formData.bjyf"
+                      :data="filteredBjyf"
                       ref="yfTableRef"
                       class="tftable-box"
                       :header-cell-style="setHeadCellStyle"
                       :row-class-name="rowClassName"
                     >
-                      <el-table-column prop="countryCode" label="国家" width="90" align="center" fixed="left">
+                      <el-table-column prop="countryCode" width="90" align="center" fixed="left">
+                        <template #header>
+                          <div class="yf-filter-header">
+                            <span>国家</span>
+                            <i
+                              :class="yfFilter.countryCode.applied.length > 0 ? 'el-icon-finished yf-filter-icon yf-filter-icon--active' : 'el-icon-s-operation yf-filter-icon'"
+                              title="国家筛选"
+                              @click.stop="openYfFilterPanel('countryCode', $event)"
+                            ></i>
+                          </div>
+                        </template>
                         <template slot-scope="scope">
                           <template v-if="scope.row.isNoCountry">
                             <span style="color:#999;">无国家</span>
@@ -939,7 +949,7 @@
                           <template v-else>
                             <span>{{ scope.row.countryCode }}</span>
                             <span v-if="!isDisabled" title="复制当前行">
-                              <i class="el-icon-document-copy icons"  style="font-size: 14px"  @click="handleCopyTableRow(scope.row, scope.$index)"></i>
+                              <i class="el-icon-document-copy icons"  style="font-size: 14px"  @click="handleCopyTableRow(scope.row, getBjyfRealIndex(scope.row))"></i>
                             </span>
                             <!--- 支持分区 -->
                             <span
@@ -950,7 +960,7 @@
                                 class="el-icon-share icons"
                                 v-if="!isDisabled"
                                 style="font-size: 14px"
-                                @click="handleCountryPartition(scope.row, scope.$index)"
+                                @click="handleCountryPartition(scope.row, getBjyfRealIndex(scope.row))"
                               ></i>
                             </span>
                           </template>
@@ -958,10 +968,19 @@
                       </el-table-column>
                       <el-table-column
                         prop="shippingChannel"
-                        label="发货方式"
                         width="280"
                         align="center"
                       >
+                        <template #header>
+                          <div class="yf-filter-header">
+                            <span>发货方式</span>
+                            <i
+                              :class="yfFilter.shippingChannel.applied.length > 0 ? 'el-icon-finished yf-filter-icon yf-filter-icon--active' : 'el-icon-s-operation yf-filter-icon'"
+                              title="发货方式筛选"
+                              @click.stop="openYfFilterPanel('shippingChannel', $event)"
+                            ></i>
+                          </div>
+                        </template>
                         <template slot-scope="scope">
                           <div class="display-flex fhbox-1">
                             <el-select
@@ -995,13 +1014,13 @@
                                   :dataList="scope.row.otherListByCountry"
                                   :valueInfo="scope.row.shippingChannel"
                                   @changeSelectorConfirm="
-                                changeSelectorConfirm($event, scope.row,  scope.$index)
+                                changeSelectorConfirm($event, scope.row, getBjyfRealIndex(scope.row))
                               "
                                 ></channelSelector>
                               </template>
                               <i class="el-icon-truck icons" slot="reference"></i>
                             </el-popover>
-                            <el-tooltip v-if="!scope.row.isNoCountry" class="item" effect="dark" content="复制到所有">
+                            <el-tooltip v-if="!isDisabled && !scope.row.isNoCountry" class="item" effect="dark" content="复制到所有">
                               <i class="el-icon-document-copy icons"
                                  @click="handleSetshippingChannel(scope.row)"
                                  style="font-size: 18px;"></i>
@@ -1085,7 +1104,7 @@
                                   <editableCell
                                     v-if="scope.row.batches[batchIdx]"
                                     class="tabcellbox"
-                                    :ref="`sfeeRef${scope.row.countryCode}${scope.row.batches[batchIdx].quantity}`"
+                                    :ref="`sfeeRef${scope.row.countryCode}${scope.row.shippingChannel}${scope.row.batches[batchIdx].quantity}`"
                                     :inputValue="scope.row.batches[batchIdx].shippingFeeProfitRate + ''"
                                     @hdBlur="handleTbRowsBlurByRate($event, scope.row, batchIdx, scope.row.batches[batchIdx])"
                                   ></editableCell>
@@ -1119,17 +1138,20 @@
                                   ></editableCell>
                                   <span v-if="!isDisabled && !scope.row.isNoCountry && !scope.row.batches[batchIdx].isEditing">
                                      <el-popover
-                                       width="400"
+                                       width="500"
                                        v-if="scope.row.batches[batchIdx] && scope.row.batches[batchIdx].hasDiff"
                                        trigger="click"
                                        :ref="`popThRef${scope.row.batches[batchIdx].quantity}`"
                                       >
-                                         <el-table :data="scope.row.batches[batchIdx].diffObj">
-                                            <el-table-column property="styleCode" label="报价商品"></el-table-column>
+                                         <el-table :data="scope.row.batches[batchIdx].diffObj"
+                                             max-height="400"
+                                         >
+                                            <el-table-column property="styleCode" label="报价商品" min-width="200"></el-table-column>
                                             <el-table-column  property="shippingFee" label="运费"></el-table-column>
                                             <el-table-column  label="操作">
                                                <template slot-scope="scope2">
-                                                 <el-button type="text" @click="handleSetShipfeeYb(scope2.row, scope.row.batches[batchIdx])">运费一致</el-button>
+                                                 <el-button type="text" @click="handleSetShipfeeYb(scope2.row, scope.row.batches[batchIdx], 'inputButton')">运费一致</el-button>
+                                                 <i class="el-icon-document-copy copyivon" title="复制一口价ID" @click="handleCopyYkjId(scope2.row)"></i>
                                                </template>
                                             </el-table-column>
                                           </el-table>
@@ -1179,7 +1201,7 @@
                             type="primary" round
                             size="small"
                             class="bjyftable-btn"
-                            @click="handleDelTableRow(scope.row, scope.$index)"
+                            @click="handleDelTableRow(scope.row, getBjyfRealIndex(scope.row))"
                           >删除</el-button
                           >
                         </template>
@@ -1327,6 +1349,41 @@
         <el-button size="mini" type="primary" @click="handleSaveModeImg">确 定</el-button>
       </span>
     </el-dialog>
+
+    <!-- 运费表头筛选面板（fixed 定位，不受任何父级 overflow 影响） -->
+    <div
+      v-if="yfFilterPanel.visible"
+      class="yf-filter-panel"
+      :style="{ top: yfFilterPanel.top + 'px', left: yfFilterPanel.left + 'px' }"
+      @click.stop
+    >
+      <div class="yf-filter-popover">
+        <el-input
+          v-model="yfFilter[yfFilterPanel.type].searchText"
+          :placeholder="yfFilterPanel.type === 'countryCode' ? '搜索国家' : '搜索发货方式'"
+          size="mini"
+          clearable
+          prefix-icon="el-icon-search"
+        />
+        <div class="yf-filter-actions">
+          <el-button type="text" size="mini" @click="handleYfFilterSelectAll(yfFilterPanel.type)">全选</el-button>
+          <el-button type="text" size="mini" @click="handleYfFilterInverse(yfFilterPanel.type)">反选</el-button>
+        </div>
+        <div class="yf-filter-list">
+          <el-checkbox-group v-model="yfFilter[yfFilterPanel.type].tempSelected">
+            <el-checkbox
+              v-for="opt in (yfFilterPanel.type === 'countryCode' ? yfCountryFilterOptions : yfShippingFilterOptions)"
+              :key="opt"
+              :label="opt"
+            >{{ yfFilterPanel.type === 'shippingChannel' ? getShipChannelLabel(opt) : opt }}</el-checkbox>
+          </el-checkbox-group>
+        </div>
+        <div class="yf-filter-btns">
+          <el-button size="mini" @click="handleYfFilterReset()">重置</el-button>
+          <el-button type="primary" size="mini" @click="handleYfFilterConfirm(yfFilterPanel.type)">确定</el-button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -1565,6 +1622,26 @@ export default {
       productUrlInfo: '', // 采购链接pover弹框中
       oldCountryCode: [], // 报价运费 国家 备份: 记录修改前
 
+      // 运费表格表头筛选
+      yfFilter: {
+        countryCode: {
+          searchText: '',
+          tempSelected: [],
+          applied: []
+        },
+        shippingChannel: {
+          searchText: '',
+          tempSelected: [],
+          applied: []
+        }
+      },
+      yfFilterPanel: {
+        visible: false,
+        type: 'countryCode',
+        top: 0,
+        left: 0
+      },
+
       // 运费表格吸顶表头相关
       showStickyHeader: false,
       stickyHeaderLeft: 0,
@@ -1624,9 +1701,147 @@ export default {
       const pageType = this.detailObj && this.detailObj.type;
       return pageType === 'detail';
     },
+    filteredBjyf() {
+      let list = this.formData.bjyf;
+      const countryFilter = this.yfFilter.countryCode.applied;
+      const shippingFilter = this.yfFilter.shippingChannel.applied;
+      if (countryFilter.length > 0) {
+        list = list.filter(row => row.isNoCountry || countryFilter.includes(row.countryCode));
+      }
+      if (shippingFilter.length > 0) {
+        list = list.filter(row => row.isNoCountry || shippingFilter.includes(row.shippingChannel));
+      }
+      return list;
+    },
+    yfCountryFilterOptions() {
+      const searchText = this.yfFilter.countryCode.searchText.toLowerCase();
+      const shippingApplied = this.yfFilter.shippingChannel.applied;
+      let source = this.formData.bjyf.filter(r => !r.isNoCountry && r.countryCode);
+      if (shippingApplied.length > 0) {
+        source = source.filter(r => shippingApplied.includes(r.shippingChannel));
+      }
+      const dataSet = new Set(source.map(r => r.countryCode));
+      this.yfFilter.countryCode.applied.forEach(v => dataSet.add(v));
+      this.yfFilter.countryCode.tempSelected.forEach(v => dataSet.add(v));
+      const codes = [...dataSet];
+      if (!searchText) return codes;
+      return codes.filter(c => c.toLowerCase().includes(searchText));
+    },
+    yfShippingFilterOptions() {
+      const searchText = this.yfFilter.shippingChannel.searchText.toLowerCase();
+      const countryApplied = this.yfFilter.countryCode.applied;
+      let source = this.formData.bjyf.filter(r => !r.isNoCountry && r.shippingChannel);
+      if (countryApplied.length > 0) {
+        source = source.filter(r => countryApplied.includes(r.countryCode));
+      }
+      const dataSet = new Set(source.map(r => r.shippingChannel));
+      this.yfFilter.shippingChannel.applied.forEach(v => dataSet.add(v));
+      this.yfFilter.shippingChannel.tempSelected.forEach(v => dataSet.add(v));
+      const channels = [...dataSet];
+      if (!searchText) return channels;
+      return channels.filter(c => {
+        if (c.toLowerCase().includes(searchText)) return true;
+        const opt = this.shipMethodOptions.find(o => o.smCode === c);
+        return opt && opt.smNameCn.toLowerCase().includes(searchText);
+      });
+    },
   },
 
   methods: {
+
+    // ===== 运费表格表头筛选 =====
+    getBjyfRealIndex(row) {
+      return this.formData.bjyf.indexOf(row);
+    },
+    getShipChannelLabel(smCode) {
+      const opt = this.shipMethodOptions.find(o => o.smCode === smCode);
+      return opt ? `(${smCode})${opt.smNameCn}` : smCode;
+    },
+    openYfFilterPanel(type, e) {
+      if (this.yfFilterPanel.visible && this.yfFilterPanel.type === type) {
+        this.closeYfFilterPanel();
+        return;
+      }
+      const icon = e.currentTarget;
+      const iconRect = icon.getBoundingClientRect();
+      this.yfFilter[type].searchText = '';
+      this.yfFilter[type].tempSelected = [...this.yfFilter[type].applied];
+      this.yfFilterPanel.type = type;
+      this.yfFilterPanel.top = iconRect.bottom + 4;
+      this.yfFilterPanel.left = iconRect.left - 60;
+      this.yfFilterPanel.visible = true;
+      this.$nextTick(() => {
+        if (this._yfFilterCloseHandler) {
+          document.removeEventListener('click', this._yfFilterCloseHandler);
+        }
+        this._yfFilterCloseHandler = (evt) => {
+          const panelEl = this.$el && this.$el.querySelector('.yf-filter-panel');
+          if (panelEl && panelEl.contains(evt.target)) return;
+          this.closeYfFilterPanel();
+        };
+        document.addEventListener('click', this._yfFilterCloseHandler);
+      });
+    },
+    closeYfFilterPanel() {
+      this.yfFilterPanel.visible = false;
+      if (this._yfFilterCloseHandler) {
+        document.removeEventListener('click', this._yfFilterCloseHandler);
+        this._yfFilterCloseHandler = null;
+      }
+    },
+    handleYfFilterSelectAll(type) {
+      const options = type === 'countryCode' ? this.yfCountryFilterOptions : this.yfShippingFilterOptions;
+      const current = new Set(this.yfFilter[type].tempSelected);
+      options.forEach(opt => current.add(opt));
+      this.yfFilter[type].tempSelected = [...current];
+    },
+    handleYfFilterInverse(type) {
+      const options = type === 'countryCode' ? this.yfCountryFilterOptions : this.yfShippingFilterOptions;
+      const current = new Set(this.yfFilter[type].tempSelected);
+      const result = [];
+      this.yfFilter[type].tempSelected.forEach(v => {
+        if (!options.includes(v)) result.push(v);
+      });
+      options.forEach(opt => {
+        if (!current.has(opt)) result.push(opt);
+      });
+      this.yfFilter[type].tempSelected = result;
+    },
+    handleYfFilterConfirm(type) {
+      this.yfFilter[type].applied = [...this.yfFilter[type].tempSelected];
+      this.closeYfFilterPanel();
+    },
+    handleYfFilterReset() {
+      this.yfFilter.countryCode = { searchText: '', tempSelected: [], applied: [] };
+      this.yfFilter.shippingChannel = { searchText: '', tempSelected: [], applied: [] };
+      this.closeYfFilterPanel();
+    },
+    /** 国家分区后：若当前行国家在国家筛选中已勾选，则把分区国家一并并入 applied（面板打开时同步 tempSelected） */
+    mergeCountryPartitionIntoYfFilter(parentCountryCode, partitionCodes) {
+      const applied = this.yfFilter.countryCode.applied;
+      if (!applied || applied.length === 0 || !parentCountryCode || !partitionCodes || !partitionCodes.length) return;
+      if (!applied.includes(parentCountryCode)) return;
+      const merged = new Set([...applied, ...partitionCodes]);
+      this.yfFilter.countryCode.applied = [...merged];
+      if (this.yfFilterPanel.visible && this.yfFilterPanel.type === 'countryCode') {
+        const ts = this.yfFilter.countryCode.tempSelected;
+        this.yfFilter.countryCode.tempSelected = [...new Set([...ts, ...partitionCodes])];
+      }
+    },
+    /** 已开启发货方式筛选时，行内改渠道会把行筛没；把新渠道并入筛选条件并保持勾选 */
+    ensureShippingChannelInYfFilter(val, row) {
+      if (!val || !row || row.isNoCountry) return;
+      const applied = this.yfFilter.shippingChannel.applied;
+      if (!applied || applied.length === 0) return;
+      if (applied.includes(val)) return;
+      this.yfFilter.shippingChannel.applied = [...applied, val];
+      if (this.yfFilterPanel.visible && this.yfFilterPanel.type === 'shippingChannel') {
+        const ts = this.yfFilter.shippingChannel.tempSelected;
+        if (!ts.includes(val)) {
+          this.yfFilter.shippingChannel.tempSelected = [...ts, val];
+        }
+      }
+    },
 
     // ===== 无国家行辅助方法 =====
     // 创建"无国家"默认行
@@ -1715,6 +1930,9 @@ export default {
       this.formData = JSON.parse(JSON.stringify(this.BaseFormData));
       this.pageType = (this.detailObj && this.detailObj.type) || 'add';
       this.formData.bjyf = [];
+      this.yfFilter.countryCode = { searchText: '', tempSelected: [], applied: [] };
+      this.yfFilter.shippingChannel = { searchText: '', tempSelected: [], applied: [] };
+      this.closeYfFilterPanel();
       this.productUrlData = [];
       this.plateSkus = [];
       this.deClassInfoObj =  {
@@ -2119,7 +2337,7 @@ export default {
             })
           }
         })
-
+        this.ensureShippingChannelInYfFilter(item.shippingChannel, item);
         // 批量重算运费
         this.handleCalcShippingFee('byInpt');
 
@@ -2129,8 +2347,11 @@ export default {
       }
     },
 
-    // 同重量不同运费 单行 运费一致
-    handleSetShipfeeYb(item, parantItem){
+    /**
+     * 同重量不同运费 单行 运费一致
+     * sorceType: 如果来自copy 不做任何处理 ,inputButton 来自行内点击
+     * **/
+    handleSetShipfeeYb(item, parantItem, sorceType){
       parantItem.shippingFee = item.shippingFee;
       // 总费loading
       this.$set(parantItem, 'totalFeeFlag', 'loading');
@@ -2148,6 +2369,9 @@ export default {
         }
         parantItem.shippingFeeProfitRate = shippingFeeProfitRate;
       }
+       if(sorceType === 'inputButton'){
+         this.handleIsagereeShippingFee('byRow', parantItem, item)
+       }
 
 
 
@@ -2211,6 +2435,7 @@ export default {
               cancelButtonText: '取消',
               type: 'warning',
               dangerouslyUseHTMLString: true,
+              customClass: 'errormag-box'
             }).then(() => {
               doSave();
             }).catch(() => {
@@ -2751,13 +2976,14 @@ export default {
                   row.batches.forEach(ones=>{
                     this.$set(ones, 'hasDiff', false);
                   })
+                  if(result.length === 0)return
                   const countryList = result.filter(item => (item.countryCode === row.countryCode && item.shippingChannel === row.shippingChannel));
                   if (countryList && countryList.length > 0) {
                     row.batches.forEach(item2 => {
-                      const qtyObj = countryList.find(item3 => item3.qty === item2.quantity);
-                      if (qtyObj) {
+                      const qtyObj = countryList.filter(item3 => item3.qty === item2.quantity);
+                      if (qtyObj && qtyObj.length > 0) {
                         this.$set(item2, 'hasDiff', true);
-                        this.$set(item2, 'diffObj', [qtyObj]);
+                        this.$set(item2, 'diffObj', qtyObj);
                       }
                     })
 
@@ -3051,6 +3277,7 @@ export default {
     },
     // 发货方式切换
     async handleShippCel(val, row){
+      this.ensureShippingChannelInYfFilter(val, row);
       /**
        * 增加对当前row 的判断, 判断当前row行的batchs中是否存在 autoFilled = true
        * 为true 的国家批次 需要独立请求一次申报价 税费 运费利润率的填充
@@ -3201,19 +3428,27 @@ export default {
             shipFeeCheckApi([paramsByFee]).then(res=>{
               // res.data 数组和当前行进行匹配 国家一致 发货方式一致 数量一致
               if(res.data.length === 0){
-                row.batches.forEach(tr=>{
-                  this.$set(tr, 'hasDiff', false);
-                })
+                return
               }
-              res.data.forEach(eq=>{
-                row.batches.forEach(item=>{
-                  this.$set(item, 'hasDiff', false);
-                  if(eq.countryCode === row.countryCode && eq.shippingChannel === row.shippingChannel && eq.qty === item.quantity) {
-                    this.$set(item, 'hasDiff', true);
-                    this.$set(item, 'diffObj', [eq]);
-                  }
-                  })
-                })
+              row.batches.forEach(tr=>{
+                this.$set(tr, 'hasDiff', false);
+              })
+              for(let i = 0; i < row.batches.length; i++){
+                let item = row.batches[i];
+                let arrs = res.data.filter(eq => eq.countryCode === row.countryCode && eq.shippingChannel === row.shippingChannel && eq.qty === item.quantity);
+                this.$set(item, 'hasDiff', arrs.length > 0);
+                this.$set(item, 'diffObj', arrs);
+              }
+
+              // res.data.forEach(eq=>{
+              //   row.batches.forEach(item=>{
+              //     this.$set(item, 'hasDiff', false);
+              //     if(eq.countryCode === row.countryCode && eq.shippingChannel === row.shippingChannel && eq.qty === item.quantity) {
+              //       this.$set(item, 'hasDiff', true);
+              //       this.$set(item, 'diffObj', [eq]);
+              //     }
+              //     })
+              //   })
 
               })
 
@@ -3291,7 +3526,7 @@ export default {
           if (batchItem.shippingFeeOriginal) {
             let feeRatenum = ((((batchItem.shippingFee * batchItem.shippingFeeExchangeRate) / batchItem.shippingFeeOriginal) - 1) * 100);
             let shippingFeeProfitRate = Number.isFinite(feeRatenum) ? feeRatenum.myToFixed(2) : 0;
-            const refKey = `sfeeRef${item.countryCode}${batchItem.quantity}`;
+            const refKey = `sfeeRef${item.countryCode}${item.shippingChannel}${batchItem.quantity}`;
             if (this.$refs[refKey] && this.$refs[refKey][0]) {
               this.$refs[refKey][0].handleEditValue(shippingFeeProfitRate);
             }
@@ -3299,7 +3534,7 @@ export default {
           }
           item.batches[batchIdx].isEditing = false;
           // 单一数量运费修改
-          this.getShippingFeeResult(batch, item, 'shippingFee')
+          this.getShippingFeeResult(batchItem, item, 'shippingFee')
         }
 
 
@@ -3547,6 +3782,7 @@ export default {
       this.formData.bjyf.splice(rowIndex + 1, 0, ...Object.values(partitionList));
       // 调用获取最优渠道接口
       let diffCountryCode = Object.keys(partitionList).map(e => e);
+      this.mergeCountryPartitionIntoYfFilter(row.countryCode, diffCountryCode);
       if(diffCountryCode.length > 0){
         let maxNumbers = Math.max(
           Number(this.formData.packageFinalWeight),
@@ -3736,6 +3972,7 @@ export default {
           shipFeeCheckApi(feeParamsObj).then(res => {
             // res.data 数组和bjyf 的每行进行匹配 国家一致 发货方式一致 数量一致
             const result = res.data;
+            if(result.length === 0)return;
             this.formData.bjyf.forEach(row => {
               row.batches.forEach(ones=>{
                 this.$set(ones, 'hasDiff', false);
@@ -3743,10 +3980,10 @@ export default {
               const countryList = result.filter(item => (item.countryCode === row.countryCode && item.shippingChannel === row.shippingChannel));
               if (countryList && countryList.length > 0) {
                   row.batches.forEach(item2 => {
-                    const qtyObj = countryList.find(item3 => item3.qty === item2.quantity);
-                    if (qtyObj) {
+                    const qtyObj = countryList.filter(item3 => item3.qty === item2.quantity);
+                    if (qtyObj && qtyObj.length > 0) {
                       this.$set(item2, 'hasDiff', true);
-                      this.$set(item2, 'diffObj', [qtyObj]);
+                      this.$set(item2, 'diffObj', qtyObj);
                     }
                   })
 
@@ -4253,14 +4490,22 @@ export default {
       shipFeeCheckApi([objs]).then(res=>{
         // res.data 数组和当前行进行匹配 国家一致 发货方式一致 数量一致
         this.$set(item, 'hasDiff', false);
-        res.data.forEach(eq=>{
-          parantRow.batches.forEach(item=>{
-            if(eq.countryCode === parantRow.countryCode && eq.shippingChannel === parantRow.shippingChannel && eq.qty === item.quantity) {
-              this.$set(item, 'hasDiff', true);
-              this.$set(item, 'diffObj', [eq]);
-            }
-          })
-        })
+        if(res.data.length === 0)return
+        for(let i = 0; i < parantRow.batches.length; i++){
+          let item = parantRow.batches[i];
+          let arrs = res.data.filter(eq => eq.countryCode === item.countryCode && eq.shippingChannel === item.shippingChannel && eq.qty === item.quantity);
+          this.$set(item, 'hasDiff', arrs.length > 0);
+          this.$set(item, 'diffObj', arrs);
+        }
+
+        // res.data.forEach(eq=>{
+        //   parantRow.batches.forEach(item=>{
+        //     if(eq.countryCode === parantRow.countryCode && eq.shippingChannel === parantRow.shippingChannel && eq.qty === item.quantity) {
+        //       this.$set(item, 'hasDiff', true);
+        //       this.$set(item, 'diffObj', [eq]);
+        //     }
+        //   })
+        // })
 
       })
 
@@ -4427,16 +4672,14 @@ export default {
         let row = this.formData.bjyf[i];
         if(row.batches[substrObj.batchIdx].hasDiff){
           const chilrRow = row.batches[substrObj.batchIdx];
-          const diffArrTable = chilrRow.diffObj || [];
-          console.log(`同步当前列的所有运费不一致行`, diffArrTable);
-          diffArrTable.forEach(item=>{
-            this.handleSetShipfeeYb(item,chilrRow)
-          })
-          this.$set(row.batches[substrObj.batchIdx], 'hasDiff', false);
+          const diffArrTableRow = chilrRow.diffObj[0] || [];
+          console.log(`同步当前列的所有运费不一致行`, diffArrTableRow, `diffobj是否大于0:`, chilrRow.diffObj.length > 0);
+          this.handleSetShipfeeYb(diffArrTableRow,chilrRow, 'byCopy')
+          // this.$set(row.batches[substrObj.batchIdx], 'hasDiff', chilrRow.diffObj.length > 0);
 
         }
       }
-
+      this.handleIsagereeShippingFee('global');
     },
      /**
       * 根据属性获取最优渠道
@@ -4576,9 +4819,167 @@ export default {
       arrSublist = [...new Set(arrSublist)]
       return arrSublist;
     },
+    // 复制一口价ID（Clipboard API + execCommand 回退，兼容多浏览器/旧版）
+    handleCopyYkjId(row) {
+      const raw = row && row.fixedPriceId;
+      if (raw === undefined || raw === null || String(raw).trim() === '') {
+        this.$message.warning('暂无一口价ID可复制');
+        return;
+      }
+      const text = String(raw);
+      const onOk = () => this.$message.success('一口价ID已复制到剪贴板');
+      const onFail = () => this.$message.error('复制失败，请手动复制');
+
+      const fallbackCopy = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', 'readonly');
+        ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;font-size:12pt;';
+        document.body.appendChild(ta);
+        ta.focus();
+        if (typeof ta.setSelectionRange === 'function') {
+          ta.setSelectionRange(0, text.length);
+        } else {
+          ta.select();
+        }
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (e) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        if (ok) onOk();
+        else onFail();
+      };
+
+      if (
+        typeof navigator !== 'undefined' &&
+        navigator.clipboard &&
+        typeof navigator.clipboard.writeText === 'function' &&
+        window.isSecureContext
+      ) {
+        navigator.clipboard.writeText(text).then(onOk).catch(fallbackCopy);
+        return;
+      }
+      fallbackCopy();
+    },
+    /**
+     * 全局公共调用运费表格同重量不同运费
+     * type: byRow, global
+     * row: 运费表格行数据包含所有的pc
+     * rowBatchs: 当前pc 下的数据
+     * **/
+    handleIsagereeShippingFee(type, row, rowBatchs) {
+      if(this.formData.bjyf.length === 0) return;
+      if(!this.formData.cusCode) return;
+      const cusObj = this.cusOptions.find(item => item.cusCode === this.formData.cusCode);
+      if (!cusObj) return;
+      if(type === 'global'){
+        let params = [];
+        this.formData.bjyf.forEach(row => {
+          let paramsByFee = {
+            countryCode: row.countryCode,
+            cusId: cusObj.id,
+            location: this.formData.location,
+            shippingChannel: row.shippingChannel,
+            qtyShipFees: [],
+            weight: this.formData.packageWeight,
+            volume: this.formData.volumeWeight,
+            // quotationNo: this.formData.quotationNo || '',
+          }
+          row.batches.forEach(item => {
+            paramsByFee.qtyShipFees.push({
+              qty: item.quantity,
+              shippingFee: isFinite(item.shippingFee)?item.shippingFee:0
+            })
+          })
+          params.push(paramsByFee)
+        })
+        const feeParamsObj = [...params];
+        // 插入表单ID
+        feeParamsObj.forEach((item)=>{
+          item.id = this.formData.id || '';
+        })
+        shipFeeCheckApi(feeParamsObj).then(res => {
+          // res.data 数组和bjyf 的每行进行匹配 国家一致 发货方式一致 数量一致
+          const result = res.data;
+          this.formData.bjyf.forEach(row => {
+            row.batches.forEach(ones=>{
+              this.$set(ones, 'hasDiff', false);
+            })
+            if(result.length === 0)return
+            const countryList = result.filter(item => (item.countryCode === row.countryCode && item.shippingChannel === row.shippingChannel));
+            if (countryList && countryList.length > 0) {
+              row.batches.forEach(item2 => {
+                const qtyObj = countryList.filter(item3 => item3.qty === item2.quantity);
+                if (qtyObj && qtyObj.length > 0) {
+                  this.$set(item2, 'hasDiff', true);
+                  this.$set(item2, 'diffObj', qtyObj);
+                }
+              })
+
+            }
+          })
+
+
+        })
+      }
+      if(type === 'byRow' && row && rowBatchs) {
+        // console.log(row, rowBatchs, '22');
+        // return;
+        let paramsByFee = {
+          id: this.formData.id || '',
+          countryCode: row.countryCode,
+          cusId: cusObj.id,
+          location: this.formData.location,
+          shippingChannel: row.shippingChannel,
+          qtyShipFees: [
+            {
+              qty: rowBatchs.qty,
+              shippingFee: isFinite(rowBatchs.shippingFee)?rowBatchs.shippingFee:0
+            }
+          ],
+          weight: this.formData.packageWeight,
+          volume: this.formData.volumeWeight,
+        }
+        shipFeeCheckApi([paramsByFee]).then(res=>{
+          // res.data 数组和当前行进行匹配 国家一致 发货方式一致 数量一致
+          if(res.data.length === 0){
+            this.formData.bjyf.forEach((oprt, oprtIndex) => {
+              if(oprt.countryCode === row.countryCode && oprt.shippingChannel === row.shippingChannel){
+                oprt.batches.forEach(btcItem => {
+                  if(btcItem.quantity === row.quantity) {
+                    this.$set(btcItem, 'hasDiff', false);
+                  }
+                })
+
+              }
+            })
+            return
+          }
+          this.formData.bjyf.forEach((oprt, oprtIndex) => {
+            if(oprt.countryCode === row.countryCode && oprt.shippingChannel === row.shippingChannel){
+              oprt.batches.forEach(btcItem => {
+                if(btcItem.quantity === row.quantity) {
+                  this.$set(btcItem, 'hasDiff', res.data.length > 0);
+                  this.$set(btcItem, 'diffObj', res.data);
+                }
+              })
+
+            }
+          })
+
+        })
+      }
+
+
+    }
+
   },
 
   beforeDestroy() {
+    this.closeYfFilterPanel();
     if (this._countryChangeTimer) {
       clearTimeout(this._countryChangeTimer);
       this._countryChangeTimer = null;
@@ -4604,6 +5005,36 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.yf-filter-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.yf-filter-icon {
+  cursor: pointer;
+  font-size: 15px;
+  color: #909399;
+  font-weight: bold;
+  transition: color .2s;
+  box-sizing: border-box;
+  margin-left: 5px;
+  &:hover {
+    color: #409EFF;
+  }
+  &.yf-filter-icon--active {
+    color: #409EFF;
+  }
+}
+.yf-filter-panel {
+  position: fixed;
+  z-index: 9999;
+  background: #fff;
+  border: 1px solid #EBEEF5;
+  border-radius: 4px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  padding: 12px;
+  min-width: 220px;
+}
 .collagebox-item{
   display: flex;
   justify-content: space-between;
@@ -5090,6 +5521,18 @@ position: relative;
 }
 </style>
 <style lang="scss">
+.errormag-box{
+  .el-message-box__content{
+    max-height: 40vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+}
+.copyivon{
+  color: #409EFF;
+  margin-left: 5px;
+  cursor: pointer;
+}
 .inputbox-feebox{
   .el-input-group__prepend{
     color: #FFF !important;
@@ -5152,5 +5595,40 @@ position: relative;
   margin-left: 3px;
   font-size: 16px;
   cursor: pointer;
+}
+.yf-filter-popover {
+  .el-input {
+    margin-bottom: 8px;
+  }
+  .yf-filter-actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #EBEEF5;
+  }
+  .yf-filter-list {
+    max-height: 220px;
+    overflow-y: auto;
+    margin-bottom: 8px;
+    .el-checkbox-group {
+      display: flex;
+      flex-direction: column;
+      .el-checkbox {
+        margin-left: 0;
+        margin-bottom: 4px;
+        &:last-child {
+          margin-bottom: 0;
+        }
+      }
+    }
+  }
+  .yf-filter-btns {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #EBEEF5;
+  }
 }
 </style>

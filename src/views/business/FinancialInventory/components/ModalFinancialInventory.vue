@@ -318,8 +318,8 @@ export default {
         "systemSku": 'SKU',
         "systemProductName": '商品名称',
         "initialInventory": '期初库存',
-        "shipmentConsumption": '发货消耗',
-        "purchase": '采购库存',
+        "shipmentConsumption": '出库',
+        "purchase": '入库',
         "other": '其他',
       }, // 表头中文映射
       headerComparisonObject: {
@@ -733,8 +733,9 @@ export default {
         await addOrUpdateFinancialInventoryApi(submitData).then(res=>{
           this.loading = false;
           this.$message.success('添加库存成功')
+          const submittedFormData = { ...this.formData }
           this.handleClose()
-          this.$emit('success')
+          this.$emit('success', submittedFormData)
         }).catch(err=>{
           this.loading = false;
           this.$message.error(data.msg || '添加库存失败')
