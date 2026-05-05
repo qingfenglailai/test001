@@ -21,6 +21,7 @@
         @change="handleChange"
         @blur="handleBlur"
         @clear="handleClear"
+        @focus="handleFocusInp"
       />
     </div>
     <div v-if="cellType === 'select'">
@@ -418,6 +419,9 @@ export default {
       // let rowInfoObj = this.rowItemObj;
       // rowInfoObj[this.rowKeyName] = this.inputValue2
 
+    },
+    handleFocusInp(){
+      this.$emit('hdFocus', this.inputValue2);
     },
     // 下拉失焦
     handleBlurBySelect(){
