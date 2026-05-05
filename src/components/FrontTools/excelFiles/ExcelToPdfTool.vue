@@ -10,7 +10,7 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="BD" prop="salesperson1">
-              <el-select v-model="formData.salesperson1" placeholder="请选择销售人员姓名" class="width100" @change="handleSaleChange">
+              <el-select v-model="formData.salesperson1" placeholder="请选择销售人员姓名" class="width100" @change="handleSaleChange" :disabled="isPreviewOnly">
                 <el-option
                   v-for="(item, index) in salespersonOptions"
                   :key="index"
@@ -22,7 +22,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="E-mail" prop="email">
-              <el-input v-model="formData.email" placeholder="请输入邮箱地址"></el-input>
+              <el-input v-model="formData.email" placeholder="请输入邮箱地址" :disabled="isPreviewOnly"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
@@ -30,12 +30,12 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="WhatsApp" prop="whatsApp">
-              <el-input v-model="formData.whatsApp" placeholder="请输入WhatsApp号码"></el-input>
+              <el-input v-model="formData.whatsApp" placeholder="请输入WhatsApp号码" :disabled="isPreviewOnly"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="Prepared for" prop="preparedFor">
-              <el-input v-model="formData.preparedFor" placeholder="请输入准备对象"></el-input>
+              <el-input v-model="formData.preparedFor" placeholder="请输入准备对象" :disabled="isPreviewOnly"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
@@ -43,12 +43,12 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="Client ID" prop="clientId">
-              <el-input v-model="formData.clientId" placeholder="请输入客户ID"></el-input>
+              <el-input v-model="formData.clientId" placeholder="请输入客户ID" :disabled="isPreviewOnly"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12" v-if="!isCurrencyByComp">
             <el-form-item label="币种" prop="currency">
-              <el-select v-model="formData.currency" placeholder="请选择币种" style="width: 100%">
+              <el-select v-model="formData.currency" placeholder="请选择币种" style="width: 100%" :disabled="isPreviewOnly">
                 <el-option
                   v-for="(item,index) in moneyOptions" :key="index"
                   :label="item.label" :value="item.value" />
@@ -60,7 +60,7 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="Location" prop="location">
-              <el-select v-model="formData.location" placeholder="请选择发货地点" style="width: 100%" @change="handleChangeLocation">
+              <el-select v-model="formData.location" placeholder="请选择发货地点" style="width: 100%" @change="handleChangeLocation" :disabled="isPreviewOnly">
                 <el-option label="国内直发" value="CN" />
                 <el-option label="海外仓" value="US" />
                 <el-option label="大货" value="DH" />
@@ -81,6 +81,7 @@
                 start-placeholder="开始日期"
                 end-placeholder="结束日期"
                 class="width100"
+                :disabled="isPreviewOnly"
                 :picker-options="pickerOptions">
               </el-date-picker>
             </el-form-item>
@@ -108,7 +109,7 @@
           </el-upload>
         </el-form-item>
 
-        <el-form-item>
+        <el-form-item v-if="!isPreviewOnly">
           <!--          :disabled="excelLoading || rawTableData.length === 0 || loading"-->
           <el-button type="success" @click="handleGeneratePDFByLocation" :loading="loading" :disabled="loading || isEqualizing">
             <i class="el-icon-printer"></i>
@@ -1051,6 +1052,10 @@ export default {
       type: Boolean,
       default: false,
     }, // 是否是组件
+    isPreviewOnly: {
+      type: Boolean,
+      default: false,
+    }, // 是否为只读预览模式
     formInfo:{
       type: Object,
       default: () => {}
