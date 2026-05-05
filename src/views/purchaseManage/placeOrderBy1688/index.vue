@@ -1594,19 +1594,27 @@ export default {
                   })
                 }
               })
+            
+            if(item.failedMsg){
+               clearFailedMsg(item.id).then((res)=>{
+                this.handleClearFailedMsgResponse(res.data);
+              })
+            }
             }).catch(err => {
               this.$set(this.formData.supplier1ProductList.find( item => item.id === parentItem.id), 'loadingFlg', false);
             })
           }else {
             this.$message.success('映射好了，请手动更新分组后再下单');
+            if(item.failedMsg){
+              await clearFailedMsg(item.id).then((res)=>{
+                this.handleClearFailedMsgResponse(res.data);
+              })
+            }
           }
-
         }else{
           if(item.failedMsg){
-            await clearFailedMsg(item.id).then(()=>{
-              this.$set(item, 'failedMsg', '');
-            }).finally(async ()=>{
-              await this.refrashTableRows(item, parentItem);
+            await clearFailedMsg(item.id).then((res)=>{
+              this.handleClearFailedMsgResponse(res.data);
             })
           }else{
             await this.refrashTableRows(item, parentItem);
@@ -1635,6 +1643,44 @@ export default {
         this.$message.error('内部备注修改失败');
       })
     },
+    handleClearFailedMsgResponse(data){
+        if(!data || !Array.isArray(data)) return;
+        data.forEach(item => {
+          item.loadingFlg = false;
+          item.supplementRemarkLoading = false;
+          item.status = item.status + '';
+          item.remark1688Original = item.remark1688 || '';
+          if(['1','2'].includes(item.status)){
+            item.useCoupon = item.useCoupon ? item.useCoupon : this.formData.useCoupon;
+            item.flowType = item.flowType ? item.flowType : this.formData.flowType;
+          }
+          if(['3','4'].includes(item.status)){
+            item.flowType = item.flow;
+          }
+          item.isToggleHeight = true;
+          if(item.groupNumber === '#NO_URL'){
+            item.companyName = '以下商品需与1688商品进行配对，否则无法下单';
+          }
+          if(item.groupNumber === '#NO_BUY'){
+            item.companyName = '以下商品使用余货仓库存，无需1688下单';
+          }
+          if(item.groupNumber === '#FAILED' && item.status === '1'){
+            item.status = '5';
+          }
+        });
+        this.formData.supplier1ProductList = data;
+        let _this = this;
+        this.$nextTick(()=>{
+          let t = setTimeout(()=>{
+            clearTimeout(t);
+            data.forEach((items, indexs)=>{
+              if(_this.$refs['tableRef'+ indexs]){
+                _this.$refs['tableRef'+ indexs][0].doLayout();
+              }
+            })
+          }, 500);
+        });
+      },
     /**
      * 1688订单下单方式
      * **/
@@ -1812,7 +1858,13 @@ export default {
 
       // 链接地址更换进行分组 且必须是非未下单的
       if(this.tableRow.isChangeURL && ![1, '1'].includes(this.tableRowByParant.status)){
-        this.refrashTableRows(this.tableRow, this.tableRowByParant);
+        if(this.tableRow.failedMsg){
+          clearFailedMsg(this.tableRow.id).then((res)=>{
+            this.handleClearFailedMsgResponse(res.data);
+          })
+        }else{
+          this.refrashTableRows(this.tableRow, this.tableRowByParant);
+        }
         return;
       }
 
@@ -1878,10 +1930,8 @@ export default {
           })
         };
         if(this.tableRow.failedMsg){
-          clearFailedMsg(this.tableRow.id).then(()=>{
-            this.$set(this.tableRow, 'failedMsg', '');
-          }).finally(()=>{
-            fetchItem();
+          clearFailedMsg(this.tableRow.id).then((res)=>{
+            this.handleClearFailedMsgResponse(res.data);
           })
         }else{
           fetchItem();
