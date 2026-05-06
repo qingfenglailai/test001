@@ -4477,24 +4477,16 @@ export default {
           });
         });
 
-        // 2-b. 同步更新 costListByCountryWeight 中对应渠道的 tplId 和 name
-        if (this.costListByCountryWeight) {
-          this.updateReminderInfo.priceCardChanges.forEach(change => {
-            Object.keys(this.costListByCountryWeight).forEach(countryCode => {
-              const channelList = this.costListByCountryWeight[countryCode];
-              if (!Array.isArray(channelList)) return;
-              channelList.forEach(channel => {
-                if (channel.smCode === change.smCode) {
-                  channel.tplId = change.newTplId;
-                  if (change.newName) channel.name = change.newName;
-                }
-              });
-            });
-          });
-        }
-
         this.updateReminderVisible = false;
-        this.$message.success('汇率与价卡已更新');
+        const rateChanged = this.updateReminderInfo.exchangeRateChanged || this.updateReminderInfo.exchangeRMBRateChanged;
+        const cardChanged = this.updateReminderInfo.priceCardChanges && this.updateReminderInfo.priceCardChanges.length > 0;
+        if (rateChanged && cardChanged) {
+          this.$message.success('汇率与价卡已更新');
+        } else if (rateChanged) {
+          this.$message.success('汇率已更新');
+        } else if (cardChanged) {
+          this.$message.success('价卡已更新');
+        }
       } catch (e) {
         console.error('确定更新失败:', e);
         this.$message.error('更新失败，请重试');
@@ -4511,6 +4503,7 @@ export default {
       }
       this.recalcLoading = true;
       try {
+        console.log("开始重算formData.bjyf：",`${this.formData.bjyf}`);
         const countryShippingFees = this.formData.bjyf
           .filter(row => !!row.shippingChannel)
           .map(row => ({
@@ -4522,6 +4515,7 @@ export default {
               quantity: batch.quantity,
               shipTplId: batch.shipTplId,
               shippingChannel: row.shippingChannel,
+              shippingFee: batch.shippingFee,
               shippingFeeProfitRate: Number(batch.shippingFeeProfitRate || this.formData.shippingFeeProfitRate || 15),
               shippingTimeliness: row.shippingTimeliness,
             })),
@@ -4559,6 +4553,7 @@ export default {
           shippingFee:         '运费',
           shippingFeeOriginal: '试算运费',
           totalFee:            '总费用',
+          shippingFeeProfitRate:            '运费利润率'
         };
         const compareBatchFields = Object.keys(batchFieldNameMap);
 
