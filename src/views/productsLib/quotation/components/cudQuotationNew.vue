@@ -4397,11 +4397,10 @@ export default {
           return;
         }
         const data = res.data;
-        console.log('最新价卡和汇率数据:', data);
         // 校验汇率变化
-        const oldExchangeRate = String(parseFloat(this.formData.exchangeRate) || '');
+        const oldExchangeRate = isNaN(parseFloat(this.formData.exchangeRate)) ? '': String(parseFloat(this.formData.exchangeRate));
         const newExchangeRate = String(parseFloat(data.exchangeRate) || '');
-        const oldExchangeRMBRate = String(parseFloat(this.formData.exchangeRMBRate) || '');
+        const oldExchangeRMBRate = isNaN(parseFloat(this.formData.exchangeRMBRate)) ? '': String(parseFloat(this.formData.exchangeRMBRate));
         const newExchangeRMBRate = String(parseFloat(data.exchangeRMBRate) || '');
         const currencyName = String(data.currencyName || '');
 
