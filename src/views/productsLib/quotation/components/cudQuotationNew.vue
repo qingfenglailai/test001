@@ -4351,7 +4351,6 @@ export default {
           return;
         }
         const data = res.data;
-        console.log('最新价卡和汇率数据:', data);
         // 校验汇率变化
         const oldExchangeRate = String(parseFloat(this.formData.exchangeRate) || '');
         const newExchangeRate = String(parseFloat(data.exchangeRate) || '');
