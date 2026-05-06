@@ -1410,6 +1410,7 @@ export default {
       } else {
         tip = '是否依据当前查询条件进行数据导出？';
       }
+      sc.Status = this.costStatus === '-1' ? '' : this.costStatus;
       this.$confirm(tip, "提示", {
         confirmButtonText: "确定",
         cancelButtonText: "取消",
@@ -1462,7 +1463,8 @@ export default {
         return info;
       }
     },
-    costStatusChange() {
+    costStatusChange(info) {
+      this.costStatus = info.name;
       this.search();
       this.$parent.$refs.searchComponent.searchParams.Status = this.costStatus;
     },
