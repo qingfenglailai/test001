@@ -4551,52 +4551,74 @@ export default {
         const recalcRes = await recalculationApi(recalcParams);
         if (!recalcRes || !recalcRes.data) throw new Error('重算接口返回数据为空');
         const resData = recalcRes.data;
-        const diffLogs = [];
 
-        // 更新批次数据，记录与页面不一致的字段
+        // 需要对比和更新的字段及其中文名
+        const batchFieldNameMap = {
+          declaredPrice:       '申报价',
+          tax:                 '税费',
+          shippingFee:         '运费',
+          shippingFeeOriginal: '试算运费',
+          totalFee:            '总费用',
+        };
+        const compareBatchFields = Object.keys(batchFieldNameMap);
+
+        // 第一步：遍历接口数据，检测与页面的差异（仅用于确认提示，不写页面）
+        const changedLabels = new Set();
+        let hasDiff = false;
         (resData.countryShippingFees || []).forEach(resRow => {
           const pageRow = this.formData.bjyf.find(r => r.countryCode === resRow.countryCode);
           if (!pageRow) return;
           (resRow.quotationShippingFeeDTOList || []).forEach(resBatch => {
-            const pageBatch = (pageRow.batches || []).find(b => b.quantity === resBatch.quantity);
+            const pageBatch = (pageRow.batches || []).find(b => String(b.quantity) === String(resBatch.quantity));
             if (!pageBatch) return;
-            Object.keys(resBatch).forEach(field => {
+            compareBatchFields.forEach(field => {
               if (resBatch[field] === undefined || resBatch[field] === null) return;
-              const oldVal = pageBatch[field];
-              const newVal = resBatch[field];
-              if (String(oldVal) !== String(newVal)) {
-                diffLogs.push({
-                  位置: `${resRow.countryCode} qty=${resBatch.quantity}`,
-                  字段: field,
-                  旧值: oldVal,
-                  新值: newVal,
-                });
-                this.$set(pageBatch, field, newVal);
+              if (parseFloat(pageBatch[field]) !== parseFloat(resBatch[field])) {
+                changedLabels.add(batchFieldNameMap[field]);
+                hasDiff = true;
               }
             });
           });
         });
 
-        // 更新顶层字段
-        const topFields = ['productFees', 'stepCosts', 'exchangeRate', 'exchangeRMBRate',
-          'packingFee', 'operateCost', 'customizeFee'];
-        topFields.forEach(field => {
-          if (resData[field] === undefined) return;
-          const oldVal = JSON.stringify(this.formData[field]);
-          const newVal = JSON.stringify(resData[field]);
-          if (oldVal !== newVal) {
-            diffLogs.push({ 位置: 'formData', 字段: field, 旧值: this.formData[field], 新值: resData[field] });
-            this.$set(this.formData, field, resData[field]);
-          }
-        });
-
-        if (diffLogs.length > 0) {
-          console.log('[一键重算] 以下字段与页面不一致已更新：');
-          console.table(diffLogs);
-        } else {
-          console.log('[一键重算] 重算完成，所有字段与页面一致');
+        if (!hasDiff) {
+          this.$message.success('重算完成，所有数据与当前页面一致，无需更新');
+          return;
         }
+
+        // 第二步：弹出确认框，展示具体变更字段
+        const labelStr = [...changedLabels].map(n => `【${n}】`).join('');
+        this.recalcLoading = false;
+        await this.$confirm(
+          `检测到${labelStr}页面计算结果与后台计算结果不一致，是否更新为后台最新结果？`,
+          '重算提示',
+          {
+            confirmButtonText: '一键更新',
+            cancelButtonText: '取消',
+            type: 'warning',
+          }
+        );
+        // 第三步：用户确认 —— 用索引替换批次对象，确保 Vue 2 响应式更新
+        (resData.countryShippingFees || []).forEach(resRow => {
+          const pageRow = this.formData.bjyf.find(r => r.countryCode === resRow.countryCode);
+          if (!pageRow) return;
+          (resRow.quotationShippingFeeDTOList || []).forEach(resBatch => {
+            const batchIndex = (pageRow.batches || []).findIndex(b => String(b.quantity) === String(resBatch.quantity));
+            if (batchIndex === -1) return;
+            // 浅拷贝原批次对象再覆盖字段，然后用 $set 替换数组索引触发响应式
+            const merged = Object.assign({}, pageRow.batches[batchIndex]);
+            compareBatchFields.forEach(field => {
+              if (resBatch[field] !== undefined && resBatch[field] !== null) {
+                merged[field] = resBatch[field];
+              }
+            });
+            this.$set(pageRow.batches, batchIndex, merged);
+          });
+        });
+        this.$message.success('页面数据已更新');
+
       } catch (e) {
+        if (e === 'cancel' || e === 'close') return; // 取消或关闭弹窗不处理
         console.error('一键重算失败:', e);
         this.$message.error('重算失败，请稍后重试');
       } finally {
