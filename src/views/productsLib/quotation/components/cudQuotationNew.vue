@@ -32,10 +32,10 @@
             <ul class="update-reminder-list">
               <template v-if="updateReminderInfo.exchangeRateChanged || updateReminderInfo.exchangeRMBRateChanged">
                 <li v-if="updateReminderInfo.exchangeRateChanged">
-                  汇率：美元→{{ formData.currency }}，从 {{ updateReminderInfo.oldExchangeRate }} 调整为 {{ updateReminderInfo.newExchangeRate }}
+                  汇率：{{updateReminderInfo.currencyName}}→美元，从 {{ updateReminderInfo.oldExchangeRate }} 调整为 {{ updateReminderInfo.newExchangeRate }}
                 </li>
                 <li v-if="updateReminderInfo.exchangeRMBRateChanged">
-                  汇率：人民币→{{ formData.currency }}，从 {{ updateReminderInfo.oldExchangeRMBRate }} 调整为 {{ updateReminderInfo.newExchangeRMBRate }}
+                  汇率：{{updateReminderInfo.currencyName}}→人民币，从 {{ updateReminderInfo.oldExchangeRMBRate }} 调整为 {{ updateReminderInfo.newExchangeRMBRate }}
                 </li>
               </template>
               <li v-for="card in updateReminderInfo.priceCardChanges" :key="card.smCode">
@@ -4397,12 +4397,13 @@ export default {
           return;
         }
         const data = res.data;
-
+        console.log('最新价卡和汇率数据:', data);
         // 校验汇率变化
         const oldExchangeRate = String(parseFloat(this.formData.exchangeRate) || '');
         const newExchangeRate = String(parseFloat(data.exchangeRate) || '');
         const oldExchangeRMBRate = String(parseFloat(this.formData.exchangeRMBRate) || '');
         const newExchangeRMBRate = String(parseFloat(data.exchangeRMBRate) || '');
+        const currencyName = String(data.currencyName || '');
 
         const exchangeRateChanged = this.formData.exchangeRate &&
           data.exchangeRate &&
@@ -4441,6 +4442,7 @@ export default {
           oldExchangeRMBRate,
           newExchangeRMBRate,
           priceCardChanges,
+          currencyName
         };
         this.latestPriceCardData = data;
         this.updateReminderVisible = true;
