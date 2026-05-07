@@ -201,21 +201,72 @@ export function getFinallCecal(query) {
 }
 
 /***
- 报价单获取申报金额
- @countryCodes: ["AD"] 国家
- @currency: "USD" 币种
- @weight:"1" 实重
- @volume:"2" 抛重
- @qtys:[1] 数量
- @location":"CN" location值
- @cusCode: '' 客户编码
+ * 报价单获取申报金额（新）：DeclaredPriceNewCommand
+ * @param {object} data - { needTax, cusCode, currency, weight, qtys, countryChannels: [{ countryCode, shippingChannel }] }
  ***/
 export function getDeclareAmountApi(data) {
   return request({
-    url: "/admin/quotation/calcDeclaredPrice",
-    method: 'post',
+    url: "/admin/quotation/calcDeclaredPriceNew",
+    method: "post",
     data
   });
+}
+
+/**
+ * 从报价运费表行收集「国家 + 发货渠道」列表（去重），与 DeclaredPriceNewCommand.countryChannels 一致
+ * @param {Array} bjyfRows
+ * @param {(row: object) => boolean} [filterFn]
+ */
+export function collectCountryChannelsFromBjyf(bjyfRows, filterFn) {
+  const list = [];
+  const seen = new Set();
+  (bjyfRows || []).forEach(r => {
+    if (!r || r.isNoCountry || !r.countryCode || !r.shippingChannel) {
+      return;
+    }
+    if (filterFn && !filterFn(r)) {
+      return;
+    }
+    const k = `${r.countryCode}\0${r.shippingChannel}`;
+    if (seen.has(k)) {
+      return;
+    }
+    seen.add(k);
+    list.push({
+      countryCode: r.countryCode,
+      shippingChannel: r.shippingChannel
+    });
+  });
+  return list;
+}
+
+/**
+ * 组装申报金额试算（新）请求体
+ * @param {object} formLike - 含 taxesRequired（是否需要税费）、cusCode、currency、packageWeight、quantitys
+ * @param {{ countryChannels: Array<{countryCode:string, shippingChannel:string}>, needTax?: boolean }} options
+ */
+export function buildCalcDeclaredPriceNewBody(formLike, { countryChannels, needTax }) {
+  const qtyRaw = formLike.quantitys;
+  const qtys = Array.isArray(qtyRaw)
+    ? qtyRaw.map(q => parseInt(q, 10) || 0)
+    : qtyRaw != null && qtyRaw !== ""
+      ? [parseInt(qtyRaw, 10) || 0]
+      : [];
+  const resolvedNeedTax =
+    needTax !== undefined && needTax !== null
+      ? !!needTax
+      : !!formLike.taxesRequired;
+  return {
+    needTax: resolvedNeedTax,
+    cusCode: formLike.cusCode,
+    currency: formLike.currency,
+    weight:
+      formLike.packageWeight != null && formLike.packageWeight !== ""
+        ? Number(formLike.packageWeight)
+        : null,
+    qtys,
+    countryChannels: countryChannels || []
+  };
 }
 
 /***
