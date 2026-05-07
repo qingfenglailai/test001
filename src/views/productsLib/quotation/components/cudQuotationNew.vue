@@ -1752,12 +1752,12 @@ export default {
 //     },
   },
   computed: {
-    isDisabled() {
+      isDisabled() {
       if (!this.detailObj) return false;
       const pageType = this.detailObj && this.detailObj.type;
       return pageType === "detail" || pageType === "previewArchive";
     },
-    isPreviewArchiveMode() {
+isPreviewArchiveMode() {
       return !!(this.detailObj && this.detailObj.type === "previewArchive");
     },
     navTitleText() {
