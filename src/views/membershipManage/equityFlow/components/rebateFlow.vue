@@ -323,12 +323,25 @@
         :show-overflow-tooltip="true"
       />
       <el-table-column
-        label="月总消费"
         align="center"
         prop="consumptionAmount"
         width="150"
         :show-overflow-tooltip="true"
       >
+        <template #header>
+          <span>
+            月总消费
+            <el-tooltip :content="`
+            上月有效消费金额 = 上月 (产品费用 + 运费 - 退款) - 上月末未偿还欠款；\n
+            以上月最后一日账户余额判定：余额≥0 无欠款，全部消费均为有效消费；\n
+            余额＜0 有欠款时，统计次月 1-4 日充值还款总额；\n
+            充值≥欠款：欠款全额结清，消费全部算有效；\n
+            充值＜欠款：仅按实际充值抵扣欠款，剩余未还欠款需从消费中扣除，剩余部分计入有效消费。
+            `" placement="top" popper-class="popbox-span">
+              <i class="el-icon-question"></i>
+            </el-tooltip>
+          </span>
+        </template>
         <template slot-scope="{ row }">
           <editableCell
             :readonly="row.status !== 0"
@@ -675,10 +688,10 @@
             v-hasPermi="['point:button:review']"
             >审核</el-button
           >
-          <el-button 
+          <el-button
             v-show="row.status == 1 || row.status == 2"
-            type="text" 
-            size="mini" 
+            type="text"
+            size="mini"
             @click="cancelPayout(row)"
             v-hasPermi="['point:button:cancelPayout']"
             >取消发放</el-button
@@ -1181,7 +1194,7 @@ export default {
         type: "warning"
       }).then(() => {
         console.log(row.id,'这');
-        
+
         cancelPayoutApi(row.id).then(() => {
           this.$message.success("取消发放成功");
           this.getList();
@@ -1253,6 +1266,9 @@ export default {
 }
 </style>
 <style lang="scss" >
+.popbox-span {
+  white-space: pre-line;
+}
 .failure-reason-popover {
   // max-width: 180px !important;
   .failReaseClass {

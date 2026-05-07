@@ -304,7 +304,7 @@
                   <div class="style-code-input">
 <!--                    <span class="customer-prefix" v-if="formData.styleCusCode">{{ formData.styleCusCode }}</span>-->
                     <el-input
-                      v-if="formData.styleCusCode"
+                      v-if="isShowStyleCusCode"
                       v-model="formData.styleCusCode"
                       placeholder="请输入客户编码"
                       size="mini"
@@ -529,7 +529,15 @@
 
             <el-row :gutter="20">
               <el-col :span="12">
-                <el-form-item label="产品数量">
+                <el-form-item >
+                  <template #label>
+                    <span>
+                      产品数量
+                      <el-tooltip class="item" effect="dark" content="支持直接输入你想要的数字，例如输入500">
+                        <i class="el-icon-question"></i>
+                        </el-tooltip>
+                    </span>
+                  </template>
                   <el-select
                     v-model="formData.quantitys"
                     placeholder="请选择数量"
@@ -1772,6 +1780,14 @@ export default {
         return opt && opt.smNameCn.toLowerCase().includes(searchText);
       });
     },
+    isShowStyleCusCode() {
+       let isShowFlg = true;
+       // 只有当前styleCusCode 和 cusCode 都为空时，才隐藏
+      if(!this.formData.styleCusCode && !this.formData.cusCode) {
+        isShowFlg = false;
+      }
+       return isShowFlg;
+    }
   },
 
   methods: {
@@ -2914,7 +2930,7 @@ export default {
                 const countryWeightList = this.costListByCountryWeight[e.countryCode];
                 if(!countryWeightList){ params.push(obj); return; }
                 const abs = countryWeightList.filter(os=>{
-                  return (os.smCode === e.shippingChannel && os.canReach);
+                  return (os.smCode === e.shippingChannel );
                 })
                 if(abs.length > 0){
                   obj.shipTplId = abs[0].tplId;
@@ -3881,7 +3897,7 @@ export default {
             let abs =  [];
             if(this.costListByCountryWeight[e.countryCode]){
               abs =  this.costListByCountryWeight[e.countryCode].filter(os=>{
-                return (os.smCode === e.shippingChannel && os.canReach);
+                return (os.smCode === e.shippingChannel );
               })
             }
 
