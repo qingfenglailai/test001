@@ -14,6 +14,13 @@ export function listDistinctCode() {
   });
 }
 
+export function listDistinctCodeByOrder() {
+  return request({
+    url: "/admin/exchangeRate/listDistinctCodeByOrder",
+    method: "get"
+  });
+}
+
 export function exchangeRateAdd(data) {
   return request({
     url: "/admin/exchangeRate/add",

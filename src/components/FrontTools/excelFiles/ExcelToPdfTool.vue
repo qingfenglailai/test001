@@ -10,7 +10,7 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="BD" prop="salesperson1">
-              <el-select v-model="formData.salesperson1" placeholder="请选择销售人员姓名" class="width100" @change="handleSaleChange">
+              <el-select v-model="formData.salesperson1" placeholder="请选择销售人员姓名" class="width100" @change="handleSaleChange" :disabled="isPreviewOnly">
                 <el-option
                   v-for="(item, index) in salespersonOptions"
                   :key="index"
@@ -22,7 +22,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="E-mail" prop="email">
-              <el-input v-model="formData.email" placeholder="请输入邮箱地址"></el-input>
+              <el-input v-model="formData.email" placeholder="请输入邮箱地址" :disabled="isPreviewOnly"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
@@ -30,12 +30,12 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="WhatsApp" prop="whatsApp">
-              <el-input v-model="formData.whatsApp" placeholder="请输入WhatsApp号码"></el-input>
+              <el-input v-model="formData.whatsApp" placeholder="请输入WhatsApp号码" :disabled="isPreviewOnly"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="Prepared for" prop="preparedFor">
-              <el-input v-model="formData.preparedFor" placeholder="请输入准备对象"></el-input>
+              <el-input v-model="formData.preparedFor" placeholder="请输入准备对象" :disabled="isPreviewOnly"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
@@ -43,12 +43,12 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="Client ID" prop="clientId">
-              <el-input v-model="formData.clientId" placeholder="请输入客户ID"></el-input>
+              <el-input v-model="formData.clientId" placeholder="请输入客户ID" :disabled="isPreviewOnly"></el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="12" v-if="!isCurrencyByComp">
             <el-form-item label="币种" prop="currency">
-              <el-select v-model="formData.currency" placeholder="请选择币种" style="width: 100%">
+              <el-select v-model="formData.currency" placeholder="请选择币种" style="width: 100%" :disabled="isPreviewOnly">
                 <el-option
                   v-for="(item,index) in moneyOptions" :key="index"
                   :label="item.label" :value="item.value" />
@@ -60,7 +60,7 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="Location" prop="location">
-              <el-select v-model="formData.location" placeholder="请选择发货地点" style="width: 100%" @change="handleChangeLocation">
+              <el-select v-model="formData.location" placeholder="请选择发货地点" style="width: 100%" @change="handleChangeLocation" :disabled="isPreviewOnly">
                 <el-option label="国内直发" value="CN" />
                 <el-option label="海外仓" value="US" />
                 <el-option label="大货" value="DH" />
@@ -81,6 +81,7 @@
                 start-placeholder="开始日期"
                 end-placeholder="结束日期"
                 class="width100"
+                :disabled="isPreviewOnly"
                 :picker-options="pickerOptions">
               </el-date-picker>
             </el-form-item>
@@ -108,21 +109,29 @@
           </el-upload>
         </el-form-item>
 
-        <el-form-item>
+        <el-form-item v-if="!isPreviewOnly">
           <!--          :disabled="excelLoading || rawTableData.length === 0 || loading"-->
-          <el-button type="success" @click="handleGeneratePDFByLocation" :loading="loading" >
+          <el-button type="success" @click="handleGeneratePDFByLocation" :loading="loading" :disabled="loading || isEqualizing">
             <i class="el-icon-printer"></i>
-            {{ loading ? '生成中...' : '生成PDF' }}
+            {{ loading ? '生成中...' : isEqualizing ? '排版中...' : '生成PDF' }}
           </el-button>
-          <el-button @click="resetForm" :disabled="excelLoading || loading">重置</el-button>
+<!--          <el-button type="success" @click="handleGenerateHtml" :loading="loading" :disabled="loading || isEqualizing">-->
+<!--            <i class="el-icon-printer"></i>-->
+<!--            {{ loading ? '生成中...' : isEqualizing ? '排版中...' : '生成HTML' }}-->
+<!--          </el-button>-->
+          <el-button @click="resetForm" :disabled="excelLoading || loading || isEqualizing">重置</el-button>
           <span v-if="excelLoading" class="excel-loading-text">
                   <i class="el-icon-loading"></i>
                   正在解析Excel文件...
                 </span>
+          <span v-if="isEqualizing && !loading" class="pdf-loading-text">
+                    <i class="el-icon-loading"></i>
+                    正在排版，请稍候...
+                  </span>
           <span v-if="loading" class="pdf-loading-text">
                     <i class="el-icon-loading"></i>
                     正在生成PDF，请耐心等待...
-                </span>
+                  </span>
         </el-form-item>
       </el-form>
     </el-card>
@@ -270,51 +279,52 @@
                     <!-- Product Price列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'product_price', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'product_price')"
-                        :class="[getMergedCellClass(row, 'product_price', 'col-price'), getRowZebraClass(group, rowIndex, 'shipping_country')]" coluKey="product_price">
-                      {{ formatMoneyValue(row.product_price) }}
+                        :class="[getMergedCellClass(row, 'product_price', 'col-price'), getRowZebraClass(group, rowIndex, 'shipping_country'), mergedSubgroupClass(row, 'product_price', rowIndex)]" coluKey="product_price">
+                      {{ formatMoneyValue(row.product_price, row) }}
                     </td>
 
                     <!-- Size列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'size', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'size')"
-                        :class="[getMergedCellClass(row, 'size', 'col-size'), getRowZebraClass(group, rowIndex, 'shipping_country')]" coluKey="size">
+                        :class="[getMergedCellClass(row, 'size', 'col-size'), getRowZebraClass(group, rowIndex, 'shipping_country'), mergedSubgroupClass(row, 'size', rowIndex)]" coluKey="size">
                       {{ row.size || '' }}
                     </td>
 
                     <!-- Quantity列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'quantity', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'quantity')"
-                        :class="[getMergedCellClass(row, 'quantity', 'col-quantity'), getRowZebraClass(group, rowIndex, 'shipping_country')]" coluKey="quantity">
+                        :class="[getMergedCellClass(row, 'quantity', 'col-quantity'), getRowZebraClass(group, rowIndex, 'shipping_country'), mergedSubgroupClass(row, 'quantity', rowIndex)]" coluKey="quantity">
                       {{ row.quantity || '' }}
                     </td>
                     <!--shipping_country - 按列智能合并，但始终显示列-->
                     <td v-if="shouldShowMergedCell(row, 'shipping_country', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'shipping_country')"
-                        :class="[getMergedCellClass(row, 'shipping_country', 'col-shipping-country'), getRowZebraClass(group, rowIndex, 'shipping_country')]" coluKey="shipping_country">
+                        :class="[getMergedCellClass(row, 'shipping_country', 'col-shipping-country'), getRowZebraClass(group, rowIndex, 'shipping_country'), mergedSubgroupClass(row, 'shipping_country', rowIndex)]" coluKey="shipping_country">
                       {{ row.shipping_country || '' }}
                     </td>
 
                     <!-- 不合并的列，每行显示各自的数据 -->
                     <!--                    <td class="col-shipping-country" coluKey="shipping_country">{{ row.shipping_country || '' }}</td>-->
                     <td class="col-shipping-channel" coluKey="shipping_channel">{{ row.shipping_channel || '' }}</td>
-                    <td class="col-tax-fee" coluKey="tax_fee">{{ formatMoneyValue(row.tax_fee) }}</td>
-                    <td class="col-packing-fee" coluKey="packing_fee">{{ formatMoneyValue(row.packing_fee) }}</td>
-                    <td class="col-customization-fee" coluKey="customization_fee">{{ formatMoneyValue(row.customization_fee) }}</td>
-                    <td class="col-shipping-fee" coluKey="shipping_fee">{{ formatMoneyValue(row.shipping_fee) }}</td>
-                    <td class="col-total total-cell" coluKey="total">{{ formatMoneyValue(row.total) }}</td>
+                    <td class="col-tax-fee" coluKey="tax_fee">{{ formatMoneyValue(row.tax_fee, row) }}</td>
+                    <td class="col-packing-fee" coluKey="packing_fee">{{ formatMoneyValue(row.packing_fee, row) }}</td>
+                    <td class="col-customization-fee" coluKey="customization_fee">{{ formatMoneyValue(row.customization_fee, row) }}</td>
+                    <td class="col-shipping-fee" coluKey="shipping_fee">{{ formatMoneyValue(row.shipping_fee, row) }}</td>
+                    <td class="col-total total-cell" coluKey="total">{{ formatMoneyValue(row.total, row) }}</td>
                     <!-- Local Fulfillment列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'local_fulfillment', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'local_fulfillment')"
-                        :class="[getMergedCellClass(row, 'local_fulfillment', 'col-local-fulfillment fulfillment-cell'), getRowZebraClass(group, rowIndex, 'shipping_country')]" coluKey="local_fulfillment">
-                      {{ formatMoneyValue(row.local_fulfillment) }}
+                        :class="[getMergedCellClass(row, 'local_fulfillment', 'col-local-fulfillment fulfillment-cell'), getRowZebraClass(group, rowIndex, 'shipping_country'), mergedSubgroupClass(row, 'local_fulfillment', rowIndex)]" coluKey="local_fulfillment">
+                      {{ formatMoneyValue(row.local_fulfillment, row) }}
                     </td>
 
-                    <!-- More Details列 - 按列智能合并，但始终显示列 -->
-                    <td v-if="shouldShowMergedCell(row, 'more_details', rowIndex)"
-                        :rowspan="getMergedRowspan(row, 'more_details')"
-                        :class="[getMergedCellClass(row, 'more_details', 'col-more-details'), getRowZebraClass(group, rowIndex, 'shipping_country')]" coluKey="more_details">
-                      <div v-if="row.more_details" class="detail-container-pdf">
-                        <template v-for="(item, itemIndex) in parseMultipleItems(row.more_details)">
+                    <!-- More Details列 - 合并显示，去重后保留差异内容 -->
+                    <td v-if="rowIndex === 0"
+                        :rowspan="group.rows.length"
+                        class="col-more-details merged-cell col-more-details-merged"
+                        coluKey="more_details">
+                      <div v-if="group.mergedData.more_details" class="detail-container-pdf">
+                        <template v-for="(item, itemIndex) in parseMultipleItems(group.mergedData.more_details)">
                           <div v-if="isImageUrl(item)"
                                :key="'detail-img-' + itemIndex"
                                class="detail-image"
@@ -327,9 +337,8 @@
                           <div v-else
                                :key="'detail-text-' + itemIndex"
                                class="detail-text paragraph-box"
-                               :style="itemIndex > 0 ? 'margin-top: 2px;' : ''"
-                          >
-                            {{ item }}
+                               :style="itemIndex > 0 ? 'margin-top: 2px;' : ''">
+                            {{ item?item.replace(/([,\-])/g,'$1\u200B'):'' }}
                           </div>
                         </template>
                       </div>
@@ -496,6 +505,7 @@
                     <th class="col-shipping-country" columKey="shipping_country">Shipping<br>Country</th>
                     <th class="col-shipping-fee" columKey="shipping_fee">Shipping<br>Fee</th>
                     <th class="col-total" columKey="total">Total</th>
+                    <th class="col-more-details" columKey="more_details">More<br>details</th>
                   </tr>
                   </thead>
                   <tbody>
@@ -532,45 +542,70 @@
                     <!-- Size列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'size', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'size')"
-                        :class="[getMergedCellClass(row, 'size', 'col-size'), getRowZebraClass(group, rowIndex)]" coluKey="size">
+                        :class="[getMergedCellClass(row, 'size', 'col-size'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'size', rowIndex)]" coluKey="size">
                       {{ row.size || '' }}
                     </td>
                     <!-- shipping_channel - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'shipping_channel', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'shipping_channel')"
-                        :class="[getMergedCellClass(row, 'shipping_channel', 'col-shipping-channel'), getRowZebraClass(group, rowIndex)]" coluKey="shipping_channel">{{ row.shipping_channel || '' }}</td>
+                        :class="[getMergedCellClass(row, 'shipping_channel', 'col-shipping-channel'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'shipping_channel', rowIndex)]" coluKey="shipping_channel">{{ row.shipping_channel || '' }}</td>
                     <!-- Quantity列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'quantity', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'quantity')"
-                        :class="[getMergedCellClass(row, 'quantity', 'col-quantity'), getRowZebraClass(group, rowIndex)]" coluKey="quantity">
+                        :class="[getMergedCellClass(row, 'quantity', 'col-quantity'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'quantity', rowIndex)]" coluKey="quantity">
                       {{ row.quantity || '' }}
                     </td>
 
                     <!-- Packing Fee列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'packing_fee', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'packing_fee')"
-                        :class="[getMergedCellClass(row, 'packing_fee', 'col-packing-fee'), getRowZebraClass(group, rowIndex)]" coluKey="packing_fee">
-                      {{ formatMoneyValue(row.packing_fee) }}
+                        :class="[getMergedCellClass(row, 'packing_fee', 'col-packing-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'packing_fee', rowIndex)]" coluKey="packing_fee">
+                      {{ formatMoneyValue(row.packing_fee, row) }}
                     </td>
 
                     <!-- processing Fee列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'processing_fee', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'processing_fee')"
-                        :class="[getMergedCellClass(row, 'processing_fee', 'col-processing-fee'), getRowZebraClass(group, rowIndex)]" coluKey="processing_fee">
-                      {{ formatMoneyValue(row.processing_fee) }}
+                        :class="[getMergedCellClass(row, 'processing_fee', 'col-processing-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'processing_fee', rowIndex)]" coluKey="processing_fee">
+                      {{ formatMoneyValue(row.processing_fee, row) }}
                     </td>
 
                     <!-- Renewal Fee列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'renewal_fee', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'renewal_fee')"
-                        :class="[getMergedCellClass(row, 'renewal_fee', 'col-renewal-fee'), getRowZebraClass(group, rowIndex)]" coluKey="renewal_fee">
-                      {{ formatMoneyValue(row.renewal_fee) }}
+                        :class="[getMergedCellClass(row, 'renewal_fee', 'col-renewal-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'renewal_fee', rowIndex)]" coluKey="renewal_fee">
+                      {{ formatMoneyValue(row.renewal_fee, row) }}
                     </td>
 
                     <!-- 不合并的列，每行显示各自的数据 -->
                     <td class="col-shipping-country" coluKey="shipping_country">{{ row.shipping_country || '' }}</td>
-                    <td class="col-shipping-fee" coluKey="shipping_fee">{{ formatMoneyValue(row.shipping_fee) }}</td>
-                    <td class="col-total total-cell" coluKey="total">{{ formatMoneyValue(row.total) }}</td>
+                    <td class="col-shipping-fee" coluKey="shipping_fee">{{ formatMoneyValue(row.shipping_fee, row) }}</td>
+                    <td class="col-total total-cell" coluKey="total">{{ formatMoneyValue(row.total, row) }}</td>
+                    <!-- More Details列 - 合并显示，去重后保留差异内容 -->
+                    <td v-if="rowIndex === 0"
+                        :rowspan="group.rows.length"
+                        class="col-more-details merged-cell col-more-details-merged"
+                        coluKey="more_details">
+                      <div v-if="group.mergedData.more_details" class="detail-container-pdf">
+                        <template v-for="(item, itemIndex) in parseMultipleItems(group.mergedData.more_details)">
+                          <div v-if="isImageUrl(item)"
+                               :key="'detail-img-' + itemIndex"
+                               class="detail-image"
+                               :style="itemIndex > 0 ? 'margin-top: 2px;' : ''">
+                            <img :src="getImageUrl(item)"
+                                 alt="Details"
+                                 referrerpolicy="no-referrer"
+                                 @error="handleImageError" />
+                          </div>
+                          <div v-else
+                               :key="'detail-text-' + itemIndex"
+                               class="detail-text paragraph-box"
+                               :style="itemIndex > 0 ? 'margin-top: 2px;' : ''">
+                            {{ item?item.replace(/([,\-])/g,'$1\u200B'):'' }}
+                          </div>
+                        </template>
+                      </div>
+                    </td>
                   </tr>
                   </tbody>
                 </table>
@@ -579,16 +614,16 @@
           </div>
 
         </div>
-        <el-divider class="tbdivider2"></el-divider>
+<!--        <el-divider class="tbdivider2"></el-divider>-->
 
         <!-- 底部区域 -->
-        <div class="otherboxs">
+        <div class="otherboxs pdfother-relative">
           <!-- Terms & Conditions -->
           <div class="terms-section">
-            <h3>Terms <span class="terms-section-span"> & Conditions</span></h3>
-            <p>Make Sure to Check The Full Terms & Conditions</p>
-            <div class="terms-content">
-              <div class="qr-code">
+            <h3 style="display: none;">Terms <span class="terms-section-span"> & Conditions</span></h3>
+            <p style="display: none;">Make Sure to Check The Full Terms & Conditions</p>
+            <div class="terms-content terms-content-bghwdh" >
+              <div class="qr-code" style="display: none;">
                 <div class="qr-placeholder">
                   <div class="qr-inner" ref="qrBox2" id="qrBox2">
                   </div>
@@ -770,35 +805,35 @@
                     <!-- Quantity列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'quantity', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'quantity')"
-                        :class="[getMergedCellClass(row, 'quantity', 'col-quantity'), getRowZebraClass(group, rowIndex)]" coluKey="quantity">
+                        :class="[getMergedCellClass(row, 'quantity', 'col-quantity'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'quantity', rowIndex)]" coluKey="quantity">
                       {{ row.quantity || '' }}
                     </td>
 
                     <!-- Product Fee列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'product_fee', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'product_fee')"
-                        :class="[getMergedCellClass(row, 'product_fee', 'col-product-fee'), getRowZebraClass(group, rowIndex)]" coluKey="product_fee">
-                      {{ formatMoneyValue(row.product_fee) }}
+                        :class="[getMergedCellClass(row, 'product_fee', 'col-product-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'product_fee', rowIndex)]" coluKey="product_fee">
+                      {{ formatMoneyValue(row.product_fee, row) }}
                     </td>
 
                     <!-- processing Fee列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'the_cost_of_shipping_to_overseas_warehouses_in_the_us', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'the_cost_of_shipping_to_overseas_warehouses_in_the_us')"
-                        :class="[getMergedCellClass(row, 'the_cost_of_shipping_to_overseas_warehouses_in_the_us', 'col-other-fee'), getRowZebraClass(group, rowIndex)]" coluKey="the_cost_of_shipping_to_overseas_warehouses_in_the_us">
-                      {{ formatMoneyValue(row.the_cost_of_shipping_to_overseas_warehouses_in_the_us) }}
+                        :class="[getMergedCellClass(row, 'the_cost_of_shipping_to_overseas_warehouses_in_the_us', 'col-other-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'the_cost_of_shipping_to_overseas_warehouses_in_the_us', rowIndex)]" coluKey="the_cost_of_shipping_to_overseas_warehouses_in_the_us">
+                      {{ formatMoneyValue(row.the_cost_of_shipping_to_overseas_warehouses_in_the_us, row) }}
                     </td>
                     <!-- Packing Fee列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'packing_fee', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'packing_fee')"
-                        :class="[getMergedCellClass(row, 'packing_fee', 'col-packing-fee'), getRowZebraClass(group, rowIndex)]" coluKey="packing_fee">
-                      {{ formatMoneyValue(row.packing_fee) }}
+                        :class="[getMergedCellClass(row, 'packing_fee', 'col-packing-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'packing_fee', rowIndex)]" coluKey="packing_fee">
+                      {{ formatMoneyValue(row.packing_fee, row) }}
                     </td>
                     <!-- 不合并的列，每行显示各自的数据 -->
-                    <td class="col-total total-cell" coluKey="total">{{ formatMoneyValue(row.total) }}</td>
+                    <td class="col-total total-cell" coluKey="total">{{ formatMoneyValue(row.total, row) }}</td>
                     <!-- Note列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'note', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'note')"
-                        :class="[getMergedCellClass(row, 'note', 'col-note'), getRowZebraClass(group, rowIndex)]" coluKey="note">
+                        :class="[getMergedCellClass(row, 'note', 'col-note'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'note', rowIndex)]" coluKey="note">
                       {{ row.note || '' }}
 <!--                      <div v-html="paragraphs(row.note || '')">-->
 
@@ -814,13 +849,13 @@
         <el-divider class="tbdivider2"></el-divider>
 
         <!-- 底部区域 -->
-        <div class="otherboxs">
+        <div class="otherboxs  pdfother-relative">
           <!-- Terms & Conditions -->
           <div class="terms-section">
-            <h3>Terms <span class="terms-section-span"> & Conditions</span></h3>
-            <p>Make Sure to Check The Full Terms & Conditions</p>
-            <div class="terms-content">
-              <div class="qr-code">
+            <h3 style="display: none;">Terms <span class="terms-section-span"> & Conditions</span></h3>
+            <p style="display: none;">Make Sure to Check The Full Terms & Conditions</p>
+            <div class="terms-content terms-content-bghwdh" >
+              <div class="qr-code" style="display: none;">
                 <div class="qr-placeholder">
                   <div class="qr-inner" ref="qrBox3" id="qrBox3">
                   </div>
@@ -892,6 +927,7 @@ export default {
   name: 'ExcelToPdfTool',
   data() {
     return {
+      isCurrencyByComp: false, //是否是通过组件调用进入, 组件调用时使用数据中的.
       fileList: [],
       cusTitleInfo: 'From US To US Customer', // 海外仓大货的标题
       moneyOptions: currencySymbolOption(), // 币种选项
@@ -926,6 +962,7 @@ export default {
       salespersonOptions: [], // 销售人员选项
       loading: false,
       excelLoading: false, // Excel解析loading状态
+      isEqualizing: false,   // 行高均分进行中，期间禁用 PDF/HTML 按钮
       formData: {
         timeData: [], // 新增时间范围字段，默认为当前日期到往前一周
         salesperson1: '',
@@ -982,6 +1019,7 @@ export default {
         { key: 'shipping_country', label: 'Shipping Country', class: 'col-shipping-country' },
         { key: 'shipping_fee', label: 'Shipping Fee', class: 'col-shipping-fee' },
         { key: 'total', label: 'Total', class: 'col-total' },
+        { key: 'more_details', label: 'More details', class: 'col-more-details' }
       ],
       displayColumnsDH: [
         { key: 'number', label: 'Number', class: 'col-number' },
@@ -1014,6 +1052,10 @@ export default {
       type: Boolean,
       default: false,
     }, // 是否是组件
+    isPreviewOnly: {
+      type: Boolean,
+      default: false,
+    }, // 是否为只读预览模式
     formInfo:{
       type: Object,
       default: () => {}
@@ -1027,8 +1069,9 @@ export default {
     dataList:{
       handler(newInfo, oldInfo){
         if(newInfo && newInfo.length > 0 && this.isComponents){
-          console.log('通过组件式调用导出');
+          console.log('通过组件式调用导出', newInfo);
           let _this = this;
+          this.isCurrencyByComp = true;
           let pt = setTimeout(()=>{
             clearTimeout(pt);
             _this.formData.currency = _this.formInfo.currency || 'USD';
@@ -1060,7 +1103,16 @@ export default {
       },
       immediate: true,
       deep: true,
-    }
+    },
+    // 数据变化时（含 Excel 上传场景）等图片加载完再均分行高
+    rawTableData(newVal) {
+      if (!newVal || newVal.length === 0) return
+      this.$nextTick(() => {
+        this.waitImagesAndEqualize(this.$refs.pdfContent)
+        this.waitImagesAndEqualize(this.$refs.pdfContentHwc)
+        this.waitImagesAndEqualize(this.$refs.pdfContentDH)
+      })
+    },
   },
   computed: {
     quotationDate() {
@@ -1104,7 +1156,19 @@ export default {
     // 获取货币符号
     currencySymbol() {
       const symbols = currencySymbolObj();
-      return symbols[this.formData.currency] || '$'
+      if(!this.isCurrencyByComp) {
+        return (rowItem) => {
+          return symbols[this.formData.currency] || '$'
+        }
+
+      }
+      return (rowItem) => {
+        if(rowItem && rowItem.currency) {
+          return  symbols[rowItem.currency]
+        }else {
+          return '$'
+        }
+      }
     },
     processedTableData() {
       return this.rawTableData.map(row => {
@@ -1123,7 +1187,10 @@ export default {
             processedRow[baseFieldKey] = row[unitFieldKey]
           }
         })
-
+        // 额外增加币种字段
+        if(this.isCurrencyByComp) {
+          processedRow.currency = row.currency || 'USD'
+        }
         return processedRow
       })
     },
@@ -1144,7 +1211,10 @@ export default {
             processedRow[baseFieldKey] = row[unitFieldKey]
           }
         })
-
+        // 额外增加币种字段
+        if(this.isCurrencyByComp) {
+          processedRow.currency = row.currency || 'USD'
+        }
         return processedRow
       })
     },
@@ -1165,6 +1235,10 @@ export default {
             processedRow[baseFieldKey] = row[unitFieldKey]
           }
         })
+        // 额外增加币种字段
+        if(this.isCurrencyByComp) {
+          processedRow.currency = row.currency || 'USD'
+        }
 
         return processedRow
       })
@@ -1268,9 +1342,12 @@ export default {
   },
   created() {
     // 设置默认时间范围
-    this.formData.timeData = this.getDefaultTimeRange()
+    this.formData.timeData = this.getDefaultTimeRange();
+    // 均分行高并发计数器（普通属性，不需要响应式）
+    this._equalizingCount = 0;
   },
   mounted() {
+    this.getBusinesOptions();
     this.$nextTick(()=>{
       this.makeCode('qrBox');
     })
@@ -1310,10 +1387,11 @@ export default {
     makeCode(qrBox) {
       let _this = this;
         const box = _this.$refs[qrBox];
+        if(!box)return
         // 清空旧二维码（否则会叠加）
         box.innerHTML = ''
         // 生成新二维码
-          new QRCode(box, {
+       new QRCode(box, {
             text: 'https://dropshipchinapro.com',   // 这里就是要转换成二维码的网站地址
             width: 100,
             height: 100,
@@ -1327,6 +1405,7 @@ export default {
     convertToPdfData(data) {
       console.log(data, 'zujianpDF2');
       this.rawTableData = data;
+      // rawTableData watcher 会自动触发 waitImagesAndEqualize，无需重复调用
     },
 
     // 获取默认时间范围（当前日期到往前一周）
@@ -1471,6 +1550,39 @@ export default {
       const value = row[columnKey]
       if (value === null || value === undefined) return ''
       return String(value).trim()
+    },
+
+    // 将 more_details 内容均匀分配到组内各行
+    // 避免所有内容挤在一个 rowspan 合并单元格导致最后一行异常高
+    getMoreDetailsItemsForRow(group, rowIndex) {
+      const moreDetailsValue = (group.mergedData && group.mergedData.more_details)
+        || (group.rows && group.rows[0] && group.rows[0].more_details)
+        || ''
+      if (!moreDetailsValue) return []
+
+      const allItems = this.parseMultipleItems(moreDetailsValue)
+      if (allItems.length === 0) return []
+
+      const numRows = group.rows ? group.rows.length : 1
+      if (numRows <= 1) return allItems
+
+      // 将 allItems 均匀分配：每行约 ceil(total/numRows) 个
+      const itemsPerRow = Math.ceil(allItems.length / numRows)
+      const startIdx = rowIndex * itemsPerRow
+      if (startIdx >= allItems.length) return []
+      const endIdx = Math.min(startIdx + itemsPerRow, allItems.length)
+      return allItems.slice(startIdx, endIdx)
+    },
+
+    // 返回合并格子组分割线 class：当某列在非首行开始新的值组时，需要 border-top
+    // 场景1：shipping_country 全部相同时，product_price/quantity 等列子组分割线丢失
+    // 场景2：rowspan=1（每行值各不同），同样需要在非首行添加 border-top
+    mergedSubgroupClass(row, columnKey, rowIndex) {
+      if (rowIndex === 0) return ''
+      if (!row._mergeInfo || !row._mergeInfo[columnKey]) return ''
+      const info = row._mergeInfo[columnKey]
+      // isFirst=true 表示此行是该列新值组的起点（rowspan=1 或 >1 均适用）
+      return info.isFirst ? 'merge-subgroup-divider' : ''
     },
 
     // 判断是否应该显示合并单元格
@@ -2781,6 +2893,86 @@ export default {
       // this.debugImageMerging(dataRows)
     },
 
+    // 等容器内所有图片加载完成后再均分行高
+    // 比固定延迟更可靠：图片加载快时立即执行，慢时耐心等待，超时兜底
+    // 期间通过 isEqualizing 锁定 PDF/HTML 按钮，均分结束后解锁
+    waitImagesAndEqualize(containerEl) {
+      if (!containerEl) return
+
+      // 开始计数，标记进入均分状态
+      this._equalizingCount++
+      this.isEqualizing = true
+
+      const finish = () => {
+        this.equalizeGroupRowHeights(containerEl)
+        this._equalizingCount--
+        if (this._equalizingCount <= 0) {
+          this._equalizingCount = 0
+          this.isEqualizing = false
+        }
+      }
+
+      const imgs = Array.from(containerEl.querySelectorAll('img'))
+      const unloaded = imgs.filter(img => !img.complete)
+
+      if (unloaded.length === 0) {
+        finish()
+        return
+      }
+
+      let resolved = false
+      const run = () => {
+        if (resolved) return
+        resolved = true
+        finish()
+      }
+      // 每张图片 load/error 后检查是否全部完成
+      let done = 0
+      const check = () => { if (++done >= unloaded.length) run() }
+      unloaded.forEach(img => {
+        img.addEventListener('load', check, { once: true })
+        img.addEventListener('error', check, { once: true })
+      })
+      // 3 秒兜底，防止个别图片永远不触发事件
+      setTimeout(run, 3000)
+    },
+
+    // 均分 More Details 合并单元格所在分组的各行高度
+    // 原理：获取 rowspan 合并格实际渲染高度，再除以行数，强制每行等高
+    equalizeGroupRowHeights(containerEl) {
+      const container = containerEl || this.$el
+      if (!container) return
+
+      const groups = container.querySelectorAll('.individual-table')
+      groups.forEach(group => {
+        const tbody = group.querySelector('tbody')
+        if (!tbody) return
+        const rows = Array.from(tbody.querySelectorAll('tr'))
+        if (rows.length <= 1) return
+
+        // 先重置所有行的强制高度，获得浏览器自然布局
+        rows.forEach(tr => { tr.style.height = '' })
+
+        // 找到 more_details 合并单元格（rowspan 跨越所有行）
+        const moreCell = tbody.querySelector('td.col-more-details-merged')
+        if (!moreCell) return
+
+        // getBoundingClientRect 强制同步 reflow，获取真实渲染高度
+        const totalHeight = moreCell.getBoundingClientRect().height
+        if (totalHeight <= 0) return
+
+        const equalHeight = Math.floor(totalHeight / rows.length)
+        if (equalHeight <= 0) return
+
+        console.log(`均分行高: 合并格总高=${totalHeight}px, 行数=${rows.length}, 每行=${equalHeight}px`)
+
+        // 对每一行设置强制等高
+        rows.forEach(tr => {
+          tr.style.height = equalHeight + 'px'
+        })
+      })
+    },
+
     // 预加载图片到浏览器缓存
     async preloadImages() {
       const imageUrls = new Set()
@@ -2886,6 +3078,14 @@ export default {
         await this.preloadImages()
         const preloadTime = Date.now() - preloadStart
         console.log(`📸 阶段1完成：图片预加载耗时 ${(preloadTime / 1000).toFixed(2)}秒`)
+
+        // ⚖️ 阶段1.5：图片加载完毕后均分 More Details 各行高度
+        await this.$nextTick()
+        const pdfContainer = this.formData.location === 'CN'
+          ? this.$refs.pdfContent
+          : (this.formData.location === 'US' ? this.$refs.pdfContentHwc : this.$refs.pdfContentDH)
+        this.equalizeGroupRowHeights(pdfContainer)
+        console.log('⚖️ 行高均分完成')
 
         // 🎨 阶段2：分区域渲染
         const renderStart = Date.now()
@@ -3272,7 +3472,7 @@ export default {
       return mergedRow
     },
 
-    formatMoneyValue(value) {
+    formatMoneyValue(value, rowItem) {
       if (value === null || value === undefined || value === '' || value === '0' || value === 0) {
         return ''
       }
@@ -3287,7 +3487,7 @@ export default {
         return ''
       }
 
-      return `${this.currencySymbol}${numericValue.toFixed(2)}`
+      return `${this.currencySymbol(rowItem)}${numericValue.toFixed(2)}`
     },
 
     // 处理多图片/文本字符串，按分号分割为数组
@@ -3656,7 +3856,7 @@ export default {
 
         // 添加一些额外的高度缓冲，避免内容被截断
         // 增加缓冲区以确保底部图片完整显示，特别是580px高的底部背景图
-        const heightBuffer = 100 // 增加到100px缓冲，确保底部图片不被截断
+        const heightBuffer = 10 // 增加到100px缓冲，确保底部图片不被截断
         const adjustedHeight = containerHeight + heightBuffer
 
         console.log(`📏 海外仓容器尺寸: ${containerWidth}px × ${containerHeight}px (调整后: ${adjustedHeight}px)`)
@@ -3769,7 +3969,7 @@ export default {
 
         // 添加一些额外的高度缓冲，避免内容被截断
         // 增加缓冲区以确保底部图片完整显示，特别是580px高的底部背景图
-        const heightBuffer = 100 // 增加到100px缓冲，确保底部图片不被截断
+        const heightBuffer = 10 // 增加到100px缓冲，确保底部图片不被截断
         const adjustedHeight = containerHeight + heightBuffer
 
         console.log(`📏 大货容器尺寸: ${containerWidth}px × ${containerHeight}px (调整后: ${adjustedHeight}px)`)
@@ -3819,7 +4019,9 @@ export default {
       }
     },
 
-/******************** pdf导出打印 重命名 *****************************/
+/********************
+ pdf导出打印 重命名
+ *****************************/
     generateFileName() {
       // Quotation-客户昵称（客户代码）-报价员缩写-最新日期.pdf
   const now = new Date()
@@ -4393,6 +4595,15 @@ export default {
                     border-left: none !important;
                   }
 
+                  /* More Details 合并列：无内部分割线，白色背景，顶部对齐 */
+                  .pdf-content .data-table td.col-more-details-merged {
+                    vertical-align: top !important;
+                    background: #ffffff !important;
+                    border-top: none !important;
+                    border-bottom: none !important;
+                    padding-top: 6px !important;
+                  }
+
                   .pdf-content .data-table td.total-cell {
                     font-weight: 700 !important;
                     color: #1D5488 !important;
@@ -4480,6 +4691,32 @@ export default {
                     gap: 2px !important;
                   }
 
+                  .pdf-content .data-table td .detail-container-pdf.detail-container-fill {
+                    height: 100% !important;
+                    justify-content: stretch !important;
+                  }
+
+                  .pdf-content .data-table td .detail-container-fill .detail-image-fill {
+                    flex: 1 !important;
+                    width: 100% !important;
+                    min-height: 0 !important;
+                    display: flex !important;
+                    justify-content: center !important;
+                    align-items: center !important;
+                  }
+
+                  .pdf-content .data-table td .detail-container-fill .detail-image-fill img {
+                    width: 100% !important;
+                    height: 100% !important;
+                    max-width: 100% !important;
+                    object-fit: contain !important;
+                    image-rendering: high-quality !important;
+                    image-rendering: -webkit-optimize-contrast !important;
+                    image-rendering: crisp-edges !important;
+                    -webkit-backface-visibility: hidden !important;
+                    backface-visibility: hidden !important;
+                  }
+
                   .pdf-content .data-table td .detail-image {
                     display: flex !important;
                     justify-content: center !important;
@@ -4516,8 +4753,9 @@ export default {
                     font-weight: 600 !important;
                     text-align: left !important;
                     line-height: 1.5 !important;
-                    word-break: keep-all !important;;
-                    overflow-wrap: normal !important;;
+                    // word-break: keep-all !important;
+                    word-break: break-word !important;
+                    overflow-wrap: normal !important;
                   }
 
                   /* 默认斑马纹（不参与合并的列使用nth-child逐行交替） */
@@ -4542,6 +4780,11 @@ export default {
 
                   /* 合并列分组分割线 */
                   .pdf-content .data-table tbody td.merge-group-divider {
+                    border-top: 1px solid #B7D1E2 !important;
+                  }
+
+                  /* 合并格子组分割线：shipping_country相同时，其他列子组之间的分割线 */
+                  .pdf-content .data-table tbody td.merge-subgroup-divider {
                     border-top: 1px solid #B7D1E2 !important;
                   }
 
@@ -4794,11 +5037,12 @@ export default {
               .pdf-content-hwc .data-table th.col-shipping-channel { width: 12% !important; }
               .pdf-content-hwc .data-table th.col-quantity { width: 8% !important; }
               .pdf-content-hwc .data-table th.col-packing-fee { width: 9% !important; }
-              .pdf-content-hwc .data-table th.col-processing-fee { width: 10% !important;border-right: 1px solid #B7D1E2 !important; }
-              .pdf-content-hwc .data-table th.col-renewal-fee { width: 10% !important; border-right: 1px solid #B7D1E2 !important;}
-               .pdf-content-hwc .data-table th.col-shipping-country { width: 6% !important; }
+              .pdf-content-hwc .data-table th.col-processing-fee { width: 8% !important;border-right: 1px solid #B7D1E2 !important; }
+              .pdf-content-hwc .data-table th.col-renewal-fee { width: 8% !important; border-right: 1px solid #B7D1E2 !important;}
+               .pdf-content-hwc .data-table th.col-shipping-country { width: 8% !important; }
               .pdf-content-hwc .data-table th.col-shipping-fee { width: 9% !important; }
-              .pdf-content-hwc .data-table th.col-total { width: 10% !important; }
+              .pdf-content-hwc .data-table th.col-total { width: 8% !important; }
+              .pdf-content-hwc .data-table th.col-more-details { width: 12% !important; border-right: 1px solid #B7D1E2 !important;}
 
               .pdf-content-hwc .data-table th.col-note { width: 10% !important; }
               .pdf-content-hwc .data-table th.col-product-fee { width: 10% !important; border-right: 1px solid #B7D1E2 !important; }
@@ -4828,6 +5072,17 @@ export default {
                   margin: 0 !important;
 
               }
+              .pdfother-relative{
+                position: relative;
+               }
+              .terms-content-bghwdh {
+                  height: 150px;
+                  position: absolute;
+                  width: 100%;
+                  top: -150px;
+                  background: linear-gradient(to top, #D5E3F0, #ffffff);
+            }
+
            .terms-content {
                     display: flex !important;
                     justify-content: center !important;
@@ -5004,6 +5259,9 @@ export default {
                     image-rendering: -webkit-optimize-contrast !important;
                     image-rendering: crisp-edges !important;
                   }
+                  .table-section-outbox{
+                    padding-bottom: 10px !important;
+                  }
             `
 
       // return hwcSpecificStyles
@@ -5041,7 +5299,87 @@ export default {
       })
       return str;
     },
+    /** 生成HTML - 将当前表格数据导出为独立 HTML 文件 **/
+    async handleGenerateHtml() {
+      if (this.rawTableData.length === 0) {
+        this.$message.error('请先上传Excel文件或导入数据！')
+        return
+      }
+      if (this.loading) {
+        this.$message.warning('正在处理中，请稍候...')
+        return
+      }
 
+      this.loading = true
+      try {
+        const hostUrl = window.location.origin
+
+        // 根据 location 选择对应容器和样式
+        let container, styles
+        if (this.formData.location === 'CN') {
+          container = this.$refs.pdfContent
+          styles = this.getPrintStyles(210, 800, hostUrl)
+        } else if (this.formData.location === 'US') {
+          container = this.$refs.pdfContentHwc
+          styles = this.getHwcPrintStyles(210, 800, hostUrl)
+        } else {
+          container = this.$refs.pdfContentDH
+          styles = this.getHwcPrintStyles(210, 800, hostUrl)
+        }
+
+        if (!container) {
+          this.$message.error('无法获取内容容器')
+          return
+        }
+
+        // 行高均分（与 PDF 生成保持一致）
+        await this.$nextTick()
+        this.equalizeGroupRowHeights(container)
+
+        // 克隆节点，避免直接操作 DOM
+        const cloned = container.cloneNode(true)
+        // 确保克隆节点可见（去掉 v-show 添加的 display:none）
+        cloned.style.display = 'block'
+
+        const contentHtml = cloned.outerHTML
+        const fileName = this.generateFileName()
+
+        const fullHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${fileName}</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; padding: 16px; background: #f5f5f5; }
+    ${styles}
+  </style>
+</head>
+<body>
+${contentHtml}
+</body>
+</html>`
+
+        // 触发文件下载
+        const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' })
+        const url = URL.createObjectURL(blob)
+        const anchor = document.createElement('a')
+        anchor.href = url
+        anchor.download = `${fileName}.html`
+        document.body.appendChild(anchor)
+        anchor.click()
+        document.body.removeChild(anchor)
+        URL.revokeObjectURL(url)
+
+        this.$message.success('HTML 文件生成成功！')
+      } catch (error) {
+        console.error('HTML 生成失败:', error)
+        this.$message.error('HTML 生成失败: ' + (error.message || '未知错误'))
+      } finally {
+        this.loading = false
+      }
+    },
 
   }
 }
@@ -5596,6 +5934,15 @@ export default {
 
         }
 
+        // More Details 合并单元格：无内部分割线，白色背景，顶部对齐
+        &.col-more-details-merged {
+          vertical-align: top !important;
+          background: #ffffff !important;
+          border-top: none !important;
+          border-bottom: none !important;
+          padding-top: 6px !important;
+        }
+
         // 新增：合并列的单元格样式
         &.merged-column-cell {
           background: #ffffff !important;
@@ -5700,6 +6047,25 @@ export default {
           justify-content: center;
           align-items: center;
           gap: 2px;
+
+          // 平分模式：撑满整个单元格高度，每个 item flex:1 均分
+          &.detail-container-fill {
+            height: 100%;
+            justify-content: stretch;
+
+            .detail-image-fill {
+              flex: 1;
+              width: 100%;
+              min-height: 0; // 允许 flex 子项缩小
+
+              img {
+                width: 100%;
+                height: 100%;
+                max-width: 100%;
+                object-fit: contain;
+              }
+            }
+          }
         }
 
         .detail-image {
@@ -5739,7 +6105,8 @@ export default {
           font-weight: 600;
           text-align: left;
           line-height: 1.5; // 进一步减少行高
-          word-break: keep-all !important;
+          //word-break: keep-all !important;
+          word-break: break-word !important;
           overflow-wrap: normal !important;
         }
       }
@@ -5779,6 +6146,12 @@ export default {
 
         // 合并列分组分割线（shipping_country分组间唯一的线条）
         td.merge-group-divider {
+          border-top: 1px solid #B7D1E2 !important;
+        }
+
+        // 合并格子组分割线：当某列（如 product_price/quantity）在非首行开始新的合并子组时
+        // 用于 shipping_country 全部相同时，其他列子组之间的分割线
+        td.merge-subgroup-divider {
           border-top: 1px solid #B7D1E2 !important;
         }
 
@@ -6364,19 +6737,19 @@ export default {
           border-right: 1px solid #B7D1E2;
         }
         &.col-more-details {
-          width: 10%;
+          width: 12%;
           border-right: 1px solid #B7D1E2;
         }
         &.col-shipping-country {
-          width: 6%;
+          width: 8%;
           border-right: 1px solid #B7D1E2;
         }
         &.col-processing-fee {
-          width: 10%;
+          width: 8%;
           border-right: 1px solid #B7D1E2;
         }
         &.col-renewal-fee {
-          width: 10%;
+          width: 8%;
           border-right: 1px solid #B7D1E2;
         }
         &.col-shipping-channel {
@@ -6384,7 +6757,7 @@ export default {
           border-right: 1px solid #B7D1E2;
         }
         &.col-total {
-          width: 12%;
+          width: 8%;
           background: #F4C41E;
           color: white;
           font-weight: 800;
@@ -6583,7 +6956,8 @@ export default {
           font-weight: 600;
           text-align: left;
           line-height: 1.5;
-          word-break: keep-all !important;
+          //word-break: keep-all !important;
+          word-break: break-word !important;
           overflow-wrap: normal !important;
         }
       }
@@ -6623,6 +6997,11 @@ export default {
 
         // 合并列分组分割线（分组间唯一的线条）
         td.merge-group-divider {
+          border-top: 1px solid #B7D1E2 !important;
+        }
+
+        // 合并格子组分割线
+        td.merge-subgroup-divider {
           border-top: 1px solid #B7D1E2 !important;
         }
 
@@ -6814,8 +7193,16 @@ export default {
   }
 
 }
-
-
+.pdfother-relative{
+  position: relative;
+}
+.terms-content-bghwdh {
+  height: 150px;
+  position: absolute;
+  width: 100%;
+  top: -150px;
+  background: linear-gradient(to top, #D5E3F0, #ffffff);
+}
 // 响应式
 @media print {
   .no-print, nav, footer, aside { display: none !important; }

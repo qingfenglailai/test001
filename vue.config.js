@@ -1,9 +1,15 @@
 'use strict'
 const path = require('path')
+const crypto = require('crypto')
 const { execSync } = require('child_process')
 const defaultSettings = require('./src/settings.js')
 // const WorkboxPlugin = require('workbox-webpack-plugin')
 const CompressionWebpackPlugin = require('compression-webpack-plugin'); // 添加压缩
+
+// 兼容 Node.js 17+ OpenSSL 3.0 废弃 MD4 导致 webpack4 构建报错
+const origCreateHash = crypto.createHash
+crypto.createHash = algorithm => origCreateHash(algorithm === 'md4' ? 'md5' : algorithm)
+
 function resolve(dir) {
   return path.join(__dirname, dir)
 }
@@ -60,6 +66,9 @@ if(pageVType === 'apidevv1'){
   apiUrl = ''
 }
 module.exports = {
+  // 让 Babel 转译含现代语法的依赖（Webpack 4 默认不处理 node_modules）
+  transpileDependencies: ['pdfjs-dist', 'quill'],
+
   // 部署生产环境和开发环境下的URL。
   // 默认情况下，Vue CLI 会假设你的应用是被部署在一个域名的根路径上
   // 如果应用被部署在一个子路径上，你就需要用这个选项指定这个子路径。例如，如果你的应用被部署在 https://domain/admin/，则设置 baseUrl 为 /admin/。
@@ -136,6 +145,7 @@ module.exports = {
   chainWebpack(config) {
     config.plugins.delete('preload') // TODO: need test
     config.plugins.delete('prefetch') // TODO: need test
+
 
      // 确保 service-worker.js 不被打包
     //  config.entry('service-worker').add('./service-worker.js').end()

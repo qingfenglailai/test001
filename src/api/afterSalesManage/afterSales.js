@@ -244,8 +244,10 @@ export function getDeptToList() {
     { value: "质量原因", label: "质量原因" },
     { value: "采购部门", label: "采购部门" },
     { value: "IT部门", label: "IT部门" },
-    { value: "杭州质检", label: "杭州质检" },
-    { value: "杭州打包", label: "杭州打包" },
+    { value: "杭州A仓质检", label: "杭州A仓质检" },
+    { value: "杭州A仓打包 ", label: "杭州A仓打包" },
+    { value: "杭州B仓质检", label: "杭州B仓质检" },
+    { value: "杭州B仓打包 ", label: "杭州B仓打包" },
     { value: "东莞质检", label: "东莞质检" },
     { value: "东莞打包", label: "东莞打包" },
     { value: "美东仓", label: "美东仓" },
@@ -262,6 +264,13 @@ export function selectByUserDeptNameApi(query) {
   })
 }
 
-
+// resend计算 产品费
+export function calcProductFeeApi(data) {
+  return request({
+    url: `/admin/afterSale/calcProductFee`,
+    method: 'post',
+    data,
+  })
+}
 
 

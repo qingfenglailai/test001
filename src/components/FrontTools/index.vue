@@ -101,6 +101,8 @@
 
 <!--  导出新版pdf-->
   <ExcelToPdfTool></ExcelToPdfTool>
+  <!--一口价导出PDF-->
+<!--  <ApiToPdfTool></ApiToPdfTool>-->
 
 </div>
 </template>
@@ -109,6 +111,8 @@ import {getCountryPartition} from "@/api/product/country";
 import excelTo1688 from "@/components/FrontTools/excelFiles/excelTo1688.vue";
 import ExcelToPdfTool
   from "@/components/FrontTools/excelFiles/ExcelToPdfTool.vue";
+// import ApiToPdfTool
+//   from "@/components/FrontTools/excelFiles/ApiToPdfTool.vue";
 const ExcelJS = require('exceljs');
 export default {
   name: "index",
