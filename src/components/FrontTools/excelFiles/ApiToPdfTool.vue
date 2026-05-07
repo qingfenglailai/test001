@@ -522,9 +522,9 @@ export default {
     // 构造打印用的纯 CSS（拍平自下方 <style> 中 .apipdf-tool 下的全部 SCSS 嵌套）
     // 注意：print-js type:'html' 会把 pdfContent 节点直接克隆到 iframe，外层不再有 .apipdf-tool 祖先，
     //       因此这里所有选择器都不再带 .apipdf-tool 前缀，直接以 iframe 内独立样式作用域生效
-    buildPrintStyle(pageWidthMm, pageHeightPx, pageMarginPx) {
+    buildPrintStyle(pageWidthMm, pageHeightMm, pageMarginPx) {
       return `
-        @page { size: ${pageWidthMm}mm ${pageHeightPx}px; margin: ${pageMarginPx}px; }
+        @page { size: ${pageWidthMm}mm ${pageHeightMm}mm; margin: 0; }
         html, body { margin: 0 !important; padding: 0 !important; background: #fff; }
         body {
           -webkit-print-color-adjust: exact !important;
@@ -542,7 +542,7 @@ export default {
           background: #fff;
           position: relative;
           margin: 0;
-          padding: 0;
+          padding: ${pageMarginPx}px;
           overflow: visible;
         }
 
@@ -695,7 +695,10 @@ export default {
     },
 
     // 自建 iframe 打印：替代 print-js（其 loadIframeImages 在图片失败时会无限轮询导致打印弹框永不弹出）
-    printViaIframe({ html, css, title }) {
+    // buildCss(pageWidthMm, pageHeightMm) -> 返回完整打印 css，可两次调用：
+    //   - 第一次给一个超大临时高度，先在 iframe 内测量真实渲染高度
+    //   - 第二次用测量到的真实高度生成最终 @page，确保单页装下且无多余留白
+    printViaIframe({ html, buildCss, title }) {
       return new Promise((resolve) => {
         let finished = false;
         const finish = () => { if (finished) return; finished = true; resolve(); };
@@ -705,10 +708,12 @@ export default {
         iframe.style.position = 'fixed';
         iframe.style.right = '0';
         iframe.style.bottom = '0';
-        iframe.style.width = '0';
-        iframe.style.height = '0';
+        // 给 iframe 一个足够大的可视区域，确保内部布局按真实 210mm 宽度渲染（而不是 0 宽）
+        iframe.style.width = '260mm';
+        iframe.style.height = '600px';
         iframe.style.border = '0';
         iframe.style.visibility = 'hidden';
+        iframe.style.pointerEvents = 'none';
         document.body.appendChild(iframe);
 
         const cleanup = () => {
@@ -717,7 +722,9 @@ export default {
         };
 
         const safeTitle = (title || '').replace(/[<>]/g, '');
-        const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${safeTitle}</title><style>${css}</style></head><body>${html}</body></html>`;
+        // 第一次注入：超大高度先让内容自然铺开用于测量
+        const measureCss = buildCss(210, 4000);
+        const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${safeTitle}</title><style id="__print_style__">${measureCss}</style></head><body>${html}</body></html>`;
 
         iframe.onload = async () => {
           try {
@@ -727,6 +734,26 @@ export default {
 
             // 等图片加载，但带硬超时（图片失败/超时也直接继续打印）
             await this.waitIframeImagesWithTimeout(doc, 5000, 8000);
+
+            // 在 iframe 内真实测量 .pdf-content 的渲染高度（与打印环境完全一致：同 DOM 同样式同字体同列宽）
+            const target = doc.querySelector('.pdf-content') || doc.body;
+            // 强制一次回流
+            // eslint-disable-next-line no-unused-expressions
+            target.offsetHeight;
+            const realHeightPx = Math.max(target.scrollHeight, Math.ceil(target.getBoundingClientRect().height));
+            const PX_PER_MM = 96 / 25.4;
+            // +2mm 缓冲，吸收最后一行边框/抗锯齿等亚像素差，避免单页溢出被分页
+            const contentHeightMm = Math.ceil(realHeightPx / PX_PER_MM) + 2;
+            // 最小高度=A4 纸张高度（297mm）：内容少时用标准 A4，内容超出时用真实高度
+            const A4_HEIGHT_MM = 297;
+            const finalHeightMm = Math.max(contentHeightMm, A4_HEIGHT_MM);
+
+            // 第二次注入：替换为最终 @page 尺寸
+            const styleEl = doc.getElementById('__print_style__');
+            if (styleEl) styleEl.textContent = buildCss(210, finalHeightMm);
+
+            // 等浏览器应用新样式
+            await new Promise(r => setTimeout(r, 50));
 
             // 监听打印对话框关闭，关闭后 cleanup
             const onAfterPrint = () => { cleanup(); };
@@ -765,29 +792,25 @@ export default {
       this.loading = true;
       const originalTitle = document.title;
       try {
-        // 1. 等待所有图片加载完成，避免打印缺图
+        // 1. 等待预览区图片加载（让用户看到的预览不缺图，iframe 打印时还会再次等待）
         await this.waitForPdfImagesLoaded();
-        // 等一帧让最终布局稳定后再测量高度
         await new Promise(resolve => this.$nextTick(() => resolve()));
 
-        // 2. 根据 pdfContent 实际高度计算自定义纸张高度（宽 210mm，高度=内容实际像素高度，单页装下全部）
-        const rect = root.getBoundingClientRect();
-        const heightPx = Math.max(root.scrollHeight, Math.ceil(rect.height));
-        const pageMarginPx = 20; // @page 上下左右各 20px 边距
-        const pageHeightPx = heightPx + pageMarginPx * 2;
-        const pageWidthMm = 210;
+        const pageMarginPx = 20; // 视觉留白（作用在 .pdf-content 的 padding 上，而非 @page margin）
 
-        // 3. 设置 documentTitle，多数浏览器会作为「另存为 PDF」时的默认文件名
+        // 2. 设置 documentTitle，多数浏览器会作为「另存为 PDF」时的默认文件名
         const title = (this.fileName && String(this.fileName).trim()) || 'Quotation';
         document.title = title;
 
-        // 4. 拍平样式（不带 .apipdf-tool 祖先前缀）
-        const printStyle = this.buildPrintStyle(pageWidthMm, pageHeightPx, pageMarginPx);
-
-        // 5. 直接拼 HTML（一次性 outerHTML，比 print-js 的递归 cloneNode 单节点克隆快得多）
+        // 3. 直接拼 HTML（一次性 outerHTML，比 print-js 的递归 cloneNode 单节点克隆快得多）
         const html = root.outerHTML;
 
-        await this.printViaIframe({ html, css: printStyle, title });
+        // 4. css 用工厂函数：iframe 内会先用临时大高度渲染并测量实际高度，
+        //    再用真实高度替换 @page，确保打印渲染高度严格等于纸张高度，
+        //    既不被分页，也无多余底部留白。
+        const buildCss = (widthMm, heightMm) => this.buildPrintStyle(widthMm, heightMm, pageMarginPx);
+
+        await this.printViaIframe({ html, buildCss, title });
       } catch (e) {
         this.$message && this.$message.error('生成PDF失败：' + (e && e.message ? e.message : e));
       } finally {
