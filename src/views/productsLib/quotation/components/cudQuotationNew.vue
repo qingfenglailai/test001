@@ -3346,6 +3346,8 @@ export default {
        * 增加对当前row 的判断, 判断当前row行的batchs中是否存在 autoFilled = true
        * 为true 的国家批次 需要独立请求一次申报价 税费 运费利润率的填充
        * **/
+
+      let declareApiFlg = false; // 解决autoFilled 为true 时, 重复请求的问题
       if (row.batches && row.batches.length > 0) {
         const declareBatches = row.batches.filter(b => b.autoFilled);
         if (declareBatches.length > 0) {
@@ -3363,6 +3365,7 @@ export default {
               batch66.shippingFeeProfitRate = this.formData.shippingFeeProfitRate;
               try {
                 const resShippCel = await getDeclareAmountApi(params);
+                declareApiFlg = true;
                 if(resShippCel.data && resShippCel.data.length > 0){
                   for(let i = 0; i< this.formData.bjyf.length; i++){
                     let objA = this.formData.bjyf[i];
@@ -3395,7 +3398,10 @@ export default {
           }
         }
       }
-
+      // 调用新版的获取申报价
+      if(!declareApiFlg) {
+        await this.getDeclaredPriceByTable2([row])
+      }
 
       // 从运费模板中获取模板运费 还有tplID 计算数量下的运费/总费用
       if(this.costListByCountryWeight && val){
@@ -4214,7 +4220,7 @@ export default {
       const countryChannels = collectCountryChannelsFromBjyf(this.formData.bjyf);
       if (countryChannels.length === 0) {
         console.log("申报价格更新失败: 无有效的国家+发货渠道（请为每行选择发货方式）");
-        return;
+       return
       }
 
       const params = buildCalcDeclaredPriceNewBody(this.formData, { countryChannels });
@@ -4277,7 +4283,7 @@ export default {
       );
       if (countryChannels.length === 0) {
         console.log("申报价格更新失败: 增量国家无有效的国家+发货渠道");
-        return;
+       return
       }
 
       const params = buildCalcDeclaredPriceNewBody(this.formData, { countryChannels });

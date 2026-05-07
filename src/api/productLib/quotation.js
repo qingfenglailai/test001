@@ -213,30 +213,19 @@ export function getDeclareAmountApi(data) {
 }
 
 /**
+ * 申报价 与发货渠道无关:有关项currency cusCode packageWeight quantitys countryCode
  * 从报价运费表行收集「国家 + 发货渠道」列表（去重），与 DeclaredPriceNewCommand.countryChannels 一致
  * @param {Array} bjyfRows
  * @param {(row: object) => boolean} [filterFn]
  */
 export function collectCountryChannelsFromBjyf(bjyfRows, filterFn) {
   const list = [];
-  const seen = new Set();
-  (bjyfRows || []).forEach(r => {
-    if (!r || r.isNoCountry || !r.countryCode || !r.shippingChannel) {
-      return;
-    }
-    if (filterFn && !filterFn(r)) {
-      return;
-    }
-    const k = `${r.countryCode}\0${r.shippingChannel}`;
-    if (seen.has(k)) {
-      return;
-    }
-    seen.add(k);
+  bjyfRows.forEach((row, rowIndex) => {
     list.push({
-      countryCode: r.countryCode,
-      shippingChannel: r.shippingChannel
+      countryCode: row.countryCode,
+      shippingChannel: row.shippingChannel
     });
-  });
+  })
   return list;
 }
 
