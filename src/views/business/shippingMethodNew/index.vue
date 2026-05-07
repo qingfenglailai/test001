@@ -151,6 +151,20 @@
           <!-- <el-table-column label="AP服务代码" align="center" prop="asCode" width="100"/> -->
           <!-- <el-table-column label="承运商英文名" align="center" prop="smCarrierName" width="100"/> -->
            <el-table-column label="渠道中文名" align="center" prop="smNameCn" width="150" show-overflow-tooltip/>
+          <el-table-column label="报价别称" align="center" min-width="140" show-overflow-tooltip>
+            <template slot-scope="scope">
+              <el-input
+                size="mini"
+                :value="scope.row.quoteAlias == null ? '' : scope.row.quoteAlias"
+                clearable
+                maxlength="200"
+                placeholder="可选"
+                @focus="onQuoteAliasFocus(scope.row)"
+                @input="val => { scope.row.quoteAlias = val }"
+                @blur="handleQuoteAliasBlur(scope.row)"
+              />
+            </template>
+          </el-table-column>
           <el-table-column label="轨迹地址" align="center" prop="url" min-width="200" show-overflow-tooltip />
           <el-table-column label="抛比系数" align="center" min-width="100" show-overflow-tooltip>
             <template slot="header" slot-scope="scope">
@@ -280,7 +294,7 @@
             fixed="right"
             label="操作"
             align="center"
-            width="150"
+            width="200"
             class-name="small-padding fixed-width"
           >
             <template slot-scope="scope">
@@ -298,6 +312,12 @@
                 @click="getDetailByAscode(scope.row)"
               >更多渠道</el-button
               >
+              <el-button
+                size="mini"
+                type="text"
+                class="btn-delete-danger"
+                @click="handleDeleteChannel(scope.row, 'second')"
+              >删除</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -371,6 +391,20 @@
         <!-- <el-table-column label="AP服务代码" align="center" prop="asCode" width="100"/> -->
         <!-- <el-table-column label="承运商英文名" align="center" prop="smCarrierName" width="100"/> -->
         <!-- <el-table-column label="承运商中文名" align="center" prop="smCarrierNameCn" width="100"/> -->
+        <el-table-column label="报价别称" align="center" min-width="140" show-overflow-tooltip>
+          <template slot-scope="scope">
+            <el-input
+              size="mini"
+              :value="scope.row.quoteAlias == null ? '' : scope.row.quoteAlias"
+              clearable
+              maxlength="200"
+              placeholder="可选"
+              @focus="onQuoteAliasFocus(scope.row)"
+              @input="val => { scope.row.quoteAlias = val }"
+              @blur="handleQuoteAliasBlur(scope.row)"
+            />
+          </template>
+        </el-table-column>
         <el-table-column label="轨迹地址" align="center" prop="url" min-width="200" show-overflow-tooltip />
         <el-table-column label="抛比系数" align="center" min-width="100" show-overflow-tooltip>
           <template slot="header" slot-scope="scope">
@@ -498,7 +532,7 @@
           fixed="right"
           label="操作"
           align="center"
-          width="150"
+          width="220"
           class-name="small-padding fixed-width"
         >
           <template slot-scope="scope">
@@ -520,6 +554,12 @@
               @click="setTheTrackAddress(scope.row)"
             >轨迹</el-button
             >
+            <el-button
+              size="mini"
+              type="text"
+              class="btn-delete-danger"
+              @click="handleDeleteChannel(scope.row, 'ascode')"
+            >删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -544,6 +584,18 @@
                 clearable
                 maxlength="150"
                 placeholder="地址必需包括“http://”,并且不可以添加“?”、“%”等特殊字符  例如：http://www.17track.net/"
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="24">
+            <el-form-item label="报价别称" label-width="200">
+              <el-input
+                v-model="form.quoteAlias"
+                clearable
+                maxlength="200"
+                placeholder="报价展示用别称，可选"
               />
             </el-form-item>
           </el-col>
@@ -627,6 +679,7 @@ import {
   listProvider,
   listDefaultChannelBySpCode,
   updateShippingMethod,
+  deleteShippingMethodChannel,
   syncShippingMethod,
   updateShippingLevel,
   setFulfillWayApi,
@@ -687,8 +740,14 @@ export default {
         // size: 10,
         key: ''
       },
-      // 表单参数
-      form: {},
+      // 表单参数（须预先声明字段，否则 Vue2 对后续动态添加的属性不是响应式，报价别称无 @input 强刷时会无法输入）
+      form: {
+        id: null,
+        spCode: "",
+        scCode: "",
+        url: "",
+        quoteAlias: ""
+      },
       rules: {
         url: [
           { required: true, message: "自定义轨迹地址不能为空", trigger: "blur" }
@@ -754,7 +813,11 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          updateShippingMethod(this.form).then(response => {
+          updateShippingMethod({
+            id: this.form.id,
+            url: this.form.url,
+            quoteAlias: this.form.quoteAlias
+          }).then(response => {
             this.msgSuccess("修改成功");
             this.openForm = false;
             this.loadingDe = true;
@@ -826,6 +889,49 @@ export default {
       this.form.spCode = row.spCode;
       this.form.scCode = row.scCode;
       this.form.url = row.url;
+      this.form.quoteAlias = row.quoteAlias != null ? row.quoteAlias : "";
+    },
+    /** 进入报价别称输入框时记下原始值，便于失焦时判断是否真的改过（v-model 已实时改 row） */
+    onQuoteAliasFocus(row) {
+      row._quoteAliasBeforeEdit =
+        row.quoteAlias != null ? String(row.quoteAlias) : "";
+    },
+    /** 表格内联保存报价别称 */
+    handleQuoteAliasBlur(row) {
+      const t = (row.quoteAlias != null ? String(row.quoteAlias) : "").trim();
+      const prev = (row._quoteAliasBeforeEdit != null
+        ? String(row._quoteAliasBeforeEdit)
+        : ""
+      ).trim();
+      if (t === prev) {
+        return;
+      }
+      updateShippingMethod({ id: row.id, quoteAlias: t })
+        .then(() => {
+          this.$message.success("报价别称已保存");
+          row.quoteAlias = t;
+          row._quoteAliasBeforeEdit = t;
+        })
+        .catch(() => {});
+    },
+    /** listType: second=抽屉列表，ascode=衍生渠道弹窗列表 */
+    handleDeleteChannel(row, listType) {
+      this.$confirm(
+        "确认删除该运输方式渠道？删除后不可恢复（仅超级管理员可操作）",
+        "提示",
+        { type: "warning" }
+      )
+        .then(() => {
+          deleteShippingMethodChannel(row.id).then(() => {
+            this.$message.success("删除成功");
+            if (listType === "second") {
+              this.searchShipCode();
+            } else {
+              this.searchShipCode2();
+            }
+          });
+        })
+        .catch(() => {});
     },
     rowActive({ row, rowIndex }) {
       if (!row.active) {
@@ -1037,9 +1143,7 @@ export default {
      * 设为默认渠道
      * **/
     setAsDefault(row){
-      let params = {...row};
-      params.defaultChannel = true;
-      updateShippingMethod(params).then(res=>{
+      updateShippingMethod({ id: row.id, defaultChannel: true }).then(res=>{
         this.modelAsCodeObj.loadingDe = true;
         this.$message.success("设置默认渠道成功");
         listByAsCode({asCode: this.modelAsCodeObj.item.asCode}).then(res=>{
@@ -1054,7 +1158,11 @@ export default {
     setTheTrackAddress(row){
       this.openForm = true;
       this.titleForm = row.spName;
-      this.form = {...row};
+      this.form.id = row.id;
+      this.form.spCode = row.spCode;
+      this.form.scCode = row.scCode;
+      this.form.url = row.url;
+      this.form.quoteAlias = row.quoteAlias != null ? row.quoteAlias : "";
     },
 
     /**
@@ -1142,5 +1250,13 @@ export default {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* 文字按钮删除：Element text 类型 danger 类不一定生效，强制红色 */
+.btn-delete-danger {
+  color: #f56c6c !important;
+}
+.btn-delete-danger:hover,
+.btn-delete-danger:focus {
+  color: #f78989 !important;
 }
 </style>
