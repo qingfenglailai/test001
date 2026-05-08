@@ -548,6 +548,9 @@
                     filterable
                     :disabled="isDisabled"
                     @change="quantityChange"
+                    @focus="onFieldFocus('quantitys')"
+                    @blur="onFieldBlur('quantitys')"
+                    @visible-change="(v) => !v && onFieldBlur('quantitys')"
                     class="width100"
                   >
                     <el-option
@@ -591,7 +594,8 @@
                               v-trim
                               :readonly="isDisabled"
                               placeholder="请输入采购价"
-                              @blur="handleDomesticShippingCostsBlur"
+                              @focus="onFieldFocus('productPrice')"
+                              @blur="onFieldBlur('productPrice'); handleDomesticShippingCostsBlur($event)"
                               v-model="formData.productPrice" style="width: 200px;">
                     </el-input>
                     <span> + </span>
@@ -602,7 +606,8 @@
                               v-trim
                               size="mini"
                               :readonly="isDisabled"
-                              @blur="handleDomesticShippingCostsBlur"
+                              @focus="onFieldFocus('domesticShippingCosts')"
+                              @blur="onFieldBlur('domesticShippingCosts'); handleDomesticShippingCostsBlur($event)"
                               v-model="formData.domesticShippingCosts" >
                       <template slot="append" >= {{ (Number(formData.productPrice) + Number(formData.domesticShippingCosts)).toFixed(2) }} RMB</template>
                     </el-input>
@@ -631,6 +636,8 @@
                     v-trim
                     size="mini"
                     :readonly="isDisabled"
+                    @focus="onFieldFocus('productFeeProfitRate')"
+                    @blur="onFieldBlur('productFeeProfitRate')"
                     @change="calcChange($event, 'productFeeProfitRate')"
                   >
                     <template slot="append">%</template>
@@ -671,7 +678,8 @@
                         style="width: 96%"
                         clearable
                         :readonly="isDisabled"
-                        @blur="handleTotalFeeUpdate('productFees', item)"
+                        @focus="onFieldFocus('productFees_' + index)"
+                        @blur="onFieldBlur('productFees_' + index); handleTotalFeeUpdate('productFees', item)"
                       >
                         <template slot="prepend"
                         >{{ item.qus }}
@@ -716,7 +724,8 @@
                     v-trim
                     size="mini"
                     :readonly="isDisabled"
-                    @blur="handleTotalFeeUpdate"
+                    @focus="onFieldFocus('packingFee')"
+                    @blur="onFieldBlur('packingFee'); handleTotalFeeUpdate($event)"
                   />
                 </el-form-item>
               </el-col>
@@ -745,7 +754,8 @@
                     placeholder="请输入操作费"
                     clearable
                     :readonly="isDisabled"
-                    @blur="handleTotalFeeUpdate"
+                    @focus="onFieldFocus('operateCost')"
+                    @blur="onFieldBlur('operateCost'); handleTotalFeeUpdate($event)"
                   />
                 </el-form-item>
               </el-col>
@@ -770,7 +780,8 @@
                         :readonly="isDisabled"
                         class="inputbox-feebox"
                         style="width: 96%"
-                        @blur="handleTotalFeeUpdate('stepCosts', item)"
+                        @focus="onFieldFocus('stepCosts_' + index)"
+                        @blur="onFieldBlur('stepCosts_' + index); handleTotalFeeUpdate('stepCosts', item)"
                       >
                         <template slot="prepend"
                         >{{ item.qus
@@ -837,7 +848,8 @@
                       size="mini"
                       class="width50"
                       :readonly="isDisabled"
-                      @blur="handleGetFinalFee(formData.packageWeight, 'packageFinalWeight', 'input')"
+                      @focus="onFieldFocus('packageWeight')"
+                      @blur="onFieldBlur('packageWeight'); handleGetFinalFee(formData.packageWeight, 'packageFinalWeight', 'input')"
                     />
                     <span class="mglf8"
                     >附加重：{{ formData.packageFinalWeight }}</span
@@ -855,7 +867,8 @@
                        size="mini"
                       :readonly="isDisabled"
                       class="width50"
-                      @blur="handleGetFinalFee(formData.volumeWeight, 'volumeFinalWeight', 'input')"
+                      @focus="onFieldFocus('volumeWeight')"
+                      @blur="onFieldBlur('volumeWeight'); handleGetFinalFee(formData.volumeWeight, 'volumeFinalWeight', 'input')"
                     />
                     <span class="mglf8"
                     >附加重：{{ formData.volumeFinalWeight }}</span
@@ -914,7 +927,8 @@
                       v-trim
                       :disabled="diableInput"
                       :readonly="isDisabled"
-                      @blur="handleCalcShippingFee('byInpt')"
+                      @focus="onFieldFocus('shippingFeeProfitRate')"
+                      @blur="onFieldBlur('shippingFeeProfitRate'); handleCalcShippingFee('byInpt')"
                     />
                   </el-form-item>
                 </el-col>
@@ -928,10 +942,12 @@
                       multiple
                       size="mini"
                       :filter-method="countryDataFilter"
-                      @visible-change="handleCallByCountry2($event, formData.countryCode)"
+                      @visible-change="(v) => { handleCallByCountry2(v, formData.countryCode); if(!v) onFieldBlur('countryCode'); }"
                       @keyup.enter.native="handleKeyEnter"
                       @remove-tag="handleRemoveCountryCode"
                       @clear="handleClearCountryCode"
+                      @focus="onFieldFocus('countryCode')"
+                      @blur="onFieldBlur('countryCode')"
                       :disabled="isDisabled"
                       class="width100"
 
@@ -1295,7 +1311,7 @@
       <!-- 底部操作按钮 -->
       <div class="footer-actions">
         <el-button size="mini" @click="back">返回列表</el-button>
-        <el-button size="mini" type="primary" v-if="!isDisabled" @click="save">保存</el-button>
+        <el-button size="mini" type="primary" v-if="!isDisabled" :disabled="saveDisabled" @click="save">保存</el-button>
       </div>
     </div>
 
@@ -1470,6 +1486,7 @@ export default {
   data() {
     return {
       diableInput: false, // 禁止修改 特殊时才开启
+      focusedFields: {}, // 关键字段聚焦状态映射（key:fieldName -> true/false）用于禁用保存按钮
       loadings: false,
       urlTableLoading: false, // 多采购链接管理表格
       currentSection: 'basic', // 当前激活的导航项
@@ -1780,6 +1797,24 @@ export default {
         return opt && opt.smNameCn.toLowerCase().includes(searchText);
       });
     },
+    // 运费表格中是否存在 shippingFeeFlg 或 totalFeeFlag 处于 loading 状态的批次
+    hasLoadingShippingRow() {
+      const list = this.formData.bjyf || [];
+      for (const row of list) {
+        const batches = row.batches || [];
+        for (const batch of batches) {
+          if (batch.shippingFeeFlg === 'loading' || batch.totalFeeFlag === 'loading') {
+            return true;
+          }
+        }
+      }
+      return false;
+    },
+    // 保存按钮是否禁用（关键字段聚焦中或运费正在计算中）
+    saveDisabled() {
+      const focusing = Object.keys(this.focusedFields).some(k => this.focusedFields[k]);
+      return focusing || this.hasLoadingShippingRow;
+    },
     isShowStyleCusCode() {
        let isShowFlg = true;
        // 只有当前styleCusCode 和 cusCode 都为空时，才隐藏
@@ -1791,6 +1826,19 @@ export default {
   },
 
   methods: {
+    // ===== 关键字段聚焦/失焦：用于禁用保存按钮 =====
+    onFieldFocus(key) {
+      this.$set(this.focusedFields, key, true);
+    },
+    onFieldBlur(key) {
+    // 延迟800ms 再设置为 false
+    let _this = this;
+      let ts =  setTimeout(() => {
+        clearTimeout(ts);
+        _this.$set(_this.focusedFields, key, false);
+      }, 800);
+      // this.$set(this.focusedFields, key, false);
+    },
 
     // ===== 运费表格表头筛选 =====
     getBjyfRealIndex(row) {
