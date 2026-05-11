@@ -1314,8 +1314,6 @@
 
       <!-- 底部操作按钮 -->
       <div class="footer-actions">
-        <el-button size="mini" @click="back">返回列表</el-button>
-        <el-button size="mini" type="primary" v-if="!isDisabled" :disabled="saveDisabled" @click="save">保存</el-button>
         <template v-if="isPreviewArchiveMode">
           <el-button size="mini" @click="back">返回列表</el-button>
           <el-button
@@ -1329,9 +1327,7 @@
         </template>
         <template v-else>
           <el-button size="mini" @click="back">返回列表</el-button>
-          <el-button size="mini" type="primary" v-if="!isDisabled" @click="save"
-            >保存</el-button
-          >
+          <el-button size="mini" type="primary" v-if="!isDisabled" :disabled="saveDisabled" @click="save">保存</el-button>
         </template>
       </div>
     </div>
