@@ -1039,6 +1039,7 @@
                               :disabled="isDisabled || scope.row.isNoCountry"
                               @change="handleShippCel($event, scope.row)"
                               @clear="handleClearShippByRow(scope.row)"
+                              @visible-change="(v) => { v ? onFieldFocus('shippingChannel') : onFieldBlur('shippingChannel') }"
                             >
                               <el-option
                                 v-for="item in shipMethodOptions"
@@ -1054,6 +1055,7 @@
                               trigger="click"
                               :ref="`popRef${scope.row.countryCode}`"
                               @show="handleShowPopover(scope.row)"
+                              @hide="onFieldBlur('shippingChannelPopover')"
                             >
                               <template #default>
                                 <channelSelector
@@ -4090,6 +4092,7 @@ export default {
         }
     },
     handleShowPopover(row) {
+      this.onFieldFocus('shippingChannelPopover');
       if (this.costListByCountryWeight) {
         Object.keys(this.costListByCountryWeight).forEach(e => {
           if (e === row.countryCode) {
