@@ -3670,28 +3670,14 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
             this.$message.warning("请选择条件或者勾选数据后再操作");
             return;
           }
-          this.$confirm("请确定是否完成报价？完成报价后系统将自动将您的报价发给采购经理审核。", "提示", {
-            confirmButtonText: "确定",
-            cancelButtonText: "取消",
-            type: "warning"
-          }).then(() => {
+          {
             const completeIds = [...new Set(this.multipleSelection.map(e => e.id))];
             const completeRequestParams = completeHasSelected
               ? { ids: completeIds }
               : completeParamsObj;
-            // if (this.tableType === 'table' && this.multipleSelection.length > 0) {
-            //   completeRequestParams.countryCodes = this.multipleSelection.map(e => e.countryCode);
-            //   completeRequestParams.flatQuery = true;
-            //   completeRequestParams.shippingChannel = this.multipleSelection.map(e => e.shippingChannel);
-            // }
-            this.completeLoading = true;
-            completeQuotationApi(completeRequestParams).then(() => {
-              this.$message.success("完成报价成功");
-              this.handleQuery();
-            }).finally(() => {
-              this.completeLoading = false;
-            });
-          }).catch(() => {});
+            this.completeRequestParamsCache = completeRequestParams;
+            this.completeConfirmDialog.visible = true;
+          }
           break;
 
         case '14':// 导出为聚水潭SKU
