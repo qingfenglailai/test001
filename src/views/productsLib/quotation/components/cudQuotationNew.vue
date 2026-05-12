@@ -49,6 +49,9 @@
                 :disabled="isDisabled"
                 style="width: 100%"
                 @change="currencyChange"
+                @focus="onFieldFocus('currency')"
+                @blur="onFieldBlur('currency')"
+                @visible-change="(v) => !v && onFieldBlur('currency')"
               >
                 <el-option
                   v-for="item in currenOptions"
@@ -109,6 +112,9 @@
                     size="mini"
                     @change="changeCusCode"
                     @clear="clearCusCode"
+                    @focus="onFieldFocus('cusCode')"
+                    @blur="onFieldBlur('cusCode')"
+                    @visible-change="(v) => !v && onFieldBlur('cusCode')"
                   >
                     <el-option
                       v-for="item in cusOptions"
