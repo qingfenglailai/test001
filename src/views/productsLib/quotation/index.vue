@@ -1620,6 +1620,29 @@
           >
             <template slot-scope="scope">
               <div class="czlist-sticky-inner">
+                <el-button
+                  size="mini"
+                  type="text"
+                  v-show="scope.row.status !== 9"
+                  v-hasPermi="['quotation:manage:edit']"
+                  @click="handleTableOperate('edit', scope.row)"
+                >编辑</el-button
+                >
+                <el-button
+                  size="mini"
+                  type="text"
+                  v-show="scope.row.status !== 9"
+                  v-hasPermi="['quotation:manage:copy']"
+                  @click="handleTableOperate('copy', scope.row)"
+                >复制</el-button
+                >
+                <el-button
+                  size="mini"
+                  type="text"
+                  v-hasPermi="['quotation:manage:detail']"
+                  @click="handleTableOperate('detail', scope.row)"
+                >详情</el-button
+                >
               </div>
               <el-button
                 size="mini"
