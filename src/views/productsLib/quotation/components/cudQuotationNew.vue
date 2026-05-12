@@ -37,6 +37,10 @@
                 <span v-if="item.remark">({{ item.remark }})</span>
                 </el-radio>
               </el-radio-group>
+              <!--是否大货-->
+              <span v-if="formData.location === 'CN'" class="dhbox-checkout-btn">
+                <el-checkbox v-model="formData.largeCargo">是否大货</el-checkbox>
+              </span>
             </el-col>
             <el-col :span="12">
               <div class="section-title">币种</div>
@@ -1498,6 +1502,7 @@ export default {
 
       // 表单数据
       formData: {
+        largeCargo: false,
         quotationNo: "",
         status: "0",
         cusCode: "",
@@ -1555,6 +1560,7 @@ export default {
         exchangeRMBRate: '', // 人民币汇率
       },
       BaseFormData: {
+        largeCargo: false,
         quotationNo: "",
         status: "0",
         cusCode: "",
@@ -5564,6 +5570,9 @@ position: relative;
 }
 </style>
 <style lang="scss">
+.dhbox-checkout-btn {
+  margin-left: 20px;
+}
 .errormag-box{
   .el-message-box__content{
     max-height: 40vh;
