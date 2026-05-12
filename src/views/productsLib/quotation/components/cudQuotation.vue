@@ -1006,6 +1006,8 @@ import {
   addOrUpdate,
   getFinallCecal,
   getDeclareAmountApi,
+  collectCountryChannelsFromBjyf,
+  buildCalcDeclaredPriceNewBody,
   getCalcAllByShipMethods,
   getCalcWithCountryQty,
 } from "@/api/productLib/quotation.js";
@@ -1914,15 +1916,12 @@ export default {
         console.log('申报价格更新失败: 缺少必填项');
         return ;
       }
-      let params = {
-        "countryCodes": this.formData.countryCode,
-        "currency":this.formData.currency,
-        "weight": this.formData.packageWeight,
-        "volume": this.formData.volumeWeight,
-        "qtys":this.formData.quantitys,
-        "location": this.formData.location,
-        "cusCode": this.formData.cusCode,
-      };
+      const countryChannels = collectCountryChannelsFromBjyf(this.formData.bjyf);
+      if (countryChannels.length === 0) {
+        console.log("申报价格更新失败: 无有效的国家+发货渠道（请为每行选择发货方式）");
+        return;
+      }
+      const params = buildCalcDeclaredPriceNewBody(this.formData, { countryChannels });
       getDeclareAmountApi(params).then(res=>{
          if(res.data && res.data.length > 0){
            for(let i = 0; i< this.formData.bjyf.length; i++){

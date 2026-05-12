@@ -304,3 +304,30 @@ export function cancelGroupByStyleCode(data) {
     data: data
   })
 }
+
+export function updateInternalRemark(data) {
+  return request({
+    url: '/admin/order/1688/updateInternalRemark',
+    method: 'post',
+    data: data
+  })
+}
+
+/**
+ * 1688 补充订单留言（成功后同步主表 1688 留言）
+ * @param {Object} data - { id: number, remark1688: string } 采购主单 id + 补充留言内容
+ * **/
+export function tradeAddFeedbackApi(data) {
+  return request({
+    url: '/admin/order/1688/tradeAddFeedback',
+    method: 'post',
+    data: data
+  })
+}
+
+export function clearFailedMsg(itemId) {
+  return request({
+    url: `/admin/order/1688/clearFailedMsg/${itemId}`,
+    method: 'post',
+  })
+}
