@@ -576,6 +576,7 @@
                     filterable
                     :disabled="isDisabled"
                     @change="quantityChange"
+                    @remove-tag="handleRemoveTag"
                     class="width100"
                   >
                     <el-option
@@ -689,30 +690,38 @@
                       v-for="(item, index) in formData.productFees"
                       :key="index"
                     >
-                      <el-input
-                        v-model="item.cost"
-                        class="inputbox-feebox"
-                        type="number"
-                        title=""
-                        v-trim
-                        size="mini"
-                        style="width: 96%"
-                        clearable
-                        :readonly="isDisabled"
-                        @blur="handleTotalFeeUpdate('productFees', item)"
-                      >
-                        <template slot="prepend"
-                        >{{ item.qus }}
-                          {{
-                            getDictLabel(
-                              formData.quantityUnit,
-                              unitOptions,
-                              "dictValue",
-                              "dictLabel"
-                            )
-                          }}
-                        </template>
-                      </el-input>
+                      <div style="display:flex;align-items:center;gap:4px;margin-bottom:4px;">
+                        <el-input
+                          v-model="item.cost"
+                          class="inputbox-feebox"
+                          type="number"
+                          title=""
+                          v-trim
+                          size="mini"
+                          style="flex:1;min-width:0;"
+                          clearable
+                          :readonly="isDisabled"
+                          @blur="handleTotalFeeUpdate('productFees', item)"
+                        >
+                          <template slot="prepend"
+                          >{{ item.qus }}
+                            {{
+                              getDictLabel(
+                                formData.quantityUnit,
+                                unitOptions,
+                                "dictValue",
+                                "dictLabel"
+                              )
+                            }}
+                          </template>
+                        </el-input>
+                        <el-button
+                          size="mini"
+                          type="text"
+                          style="white-space:nowrap;flex-shrink:0;"
+                          @click="openMoqDialog(item, index)"
+                        ><i class="el-icon-setting"></i> 维护MOQ</el-button>
+                      </div>
                     </el-col>
                   </el-row>
                 </el-form-item>
@@ -1234,18 +1243,61 @@
                           <el-table-column
                             :prop="'batches[' + batchIdx + '].totalFee'"
                             label="总费用"
-                            width="100"
+                            width="130"
                             align="center"
                           >
                             <template slot-scope="scope">
-                              <span>{{ Number.isFinite(Number(scope.row.batches[batchIdx].totalFee)) ? scope.row.batches[batchIdx].totalFee : 0 }}</span>
-                              <span
-                                v-if="scope.row.batches[batchIdx].totalFeeFlag"
+                              <div style="display:inline-flex;align-items:center;justify-content:center;gap:4px;">
+                                <span>{{ Number.isFinite(Number(scope.row.batches[batchIdx].totalFee)) ? scope.row.batches[batchIdx].totalFee : 0 }}</span>
+                                <!-- 总费用值 + i 图标触发 popover -->
+                                <el-popover
+                                  placement="left"
+                                  width="260"
+                                  trigger="hover"
+                                  v-if="scope.row.batches[batchIdx].hasMoq"
+                                  popper-class="totalfee-detail-popper"
+                                  @show="fetchTotalFeeDetail(scope.row, batchIdx)"
+                                >
+                                  <!-- popper 内容 -->
+                                  <div class="tf-popper-wrap">
+                                    <div v-if="totalFeePopperData.loading" style="text-align:center;padding:10px 0;">
+                                      <i class="el-icon-loading"></i> 加载中...
+                                    </div>
+                                    <template v-else>
+                                      <el-table
+                                        :data="totalFeePopperData.list"
+                                        size="mini"
+                                        border
+                                        :header-cell-style="{ background:'#f5f5f5', color:'#333', padding:'4px 0' }"
+                                        style="width:100%;"
+                                      >
+                                        <el-table-column label="MOQ" align="center">
+                                          <template slot-scope="s">
+                                            <span v-if = "s.row.moqMin"> {{ s.row.moqMin }}</span>
+                                            <span v-if = "s.row.moqMin && s.row.moqMax"> - </span>
+                                            <span v-if = "s.row.moqMax"> {{ s.row.moqMax }}</span>
+                                          </template>
+                                        </el-table-column>
+                                        <el-table-column prop="totalFee" label="总费用" align="center" />
+                                      </el-table>
+                                   <!--  <div v-if="!totalFeePopperData.list.length" style="text-align:center;color:#999;padding:8px 0;font-size:12px;">暂无数据</div>-->
+                                    </template>
+                                  </div>
+                                  <!-- 触发区（费用值 + i） -->
+                                  <span slot="reference" style="display:inline-flex;align-items:center;gap:3px;cursor:pointer;" >
+
+                                    <i class="el-icon-info" style="color:#409EFF;font-size:14px;flex-shrink:0;"></i>
+                                  </span>
+                                </el-popover>
+                                <!-- 状态 icon -->
+                                <span
+                                  v-if="scope.row.batches[batchIdx].totalFeeFlag"
                                 >
                                 <span class="loadicon" v-if="scope.row.batches[batchIdx].totalFeeFlag === 'loading'"><i class="el-icon-loading"></i></span>
                                 <span class="suceicon" v-if="scope.row.batches[batchIdx].totalFeeFlag === 'true'"><i class="el-icon-success"></i></span>
                                 <span class="erricon" v-if="scope.row.batches[batchIdx].totalFeeFlag === 'err'"><i class="el-icon-error"></i></span>
                               </span>
+                              </div>
                             </template>
                           </el-table-column>
                         </el-table-column>
@@ -1391,6 +1443,97 @@
       </el-table>
     </div>
 
+    <!-- 维护MOQ 弹窗 -->
+    <el-dialog
+      :visible.sync="moqDialog.show"
+      title="维护MOQ"
+      width="46vw"
+      append-to-body
+      :close-on-click-modal="false"
+      :before-close="cancelMoqDialog"
+    >
+      <!-- 新增moq行按钮 -->
+      <div style="margin-bottom:10px;text-align:right;">
+        <el-button
+          type="primary"
+          size="mini"
+          plain
+          :disabled="moqDialog.loading"
+          @click="addMoqRow"
+        >新增</el-button>
+      </div>
+      <div v-if="moqDialog.loading" style="text-align:center;padding:30px 0;">
+        <i class="el-icon-loading" style="font-size:24px;color:#409EFF;"></i>
+        <p style="margin-top:8px;color:#999;font-size:13px;">加载中...</p>
+      </div>
+      <el-table
+        v-else
+        :data="moqDialog.tableData"
+        border
+        size="mini"
+        style="width:100%"
+        :header-cell-style="{ background: '#f5f5f5', color: '#333' }"
+      >
+        <el-table-column label="MOQ" align="center">
+
+          <template slot-scope="scope">
+            <div style="display:flex;align-items:center;gap:4px;">
+              <el-input
+                v-model.trim="scope.row.moqStart"
+                size="mini"
+                placeholder="如: 10"
+                style="flex:1;min-width:0;"
+                @input="scope.row._moqError = ''"
+                @blur="syncMoqRowError(scope.row)"
+              />
+              <span style="color:#999;flex-shrink:0;">-</span>
+              <el-input
+                v-model.trim="scope.row.moqEnd"
+                size="mini"
+                placeholder="如: 50（可空）"
+                style="flex:1;min-width:0;"
+                @input="scope.row._moqError = ''"
+                @blur="syncMoqRowError(scope.row)"
+              />
+            </div>
+            <div v-if="scope.row._moqError" style="color:#F56C6C;font-size:11px;line-height:1.4;margin-top:2px;">{{ scope.row._moqError }}</div>
+          </template>
+        </el-table-column>
+        <el-table-column label="产品费" align="center">
+          <template slot-scope="scope">
+            <el-input
+              v-model="scope.row.productFee"
+              size="mini"
+              type="number"
+              placeholder="请输入费用"
+            />
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" align="center" width="100">
+          <template slot-scope="scope">
+            <el-button
+
+              type="text"
+              size="mini"
+              style="color:#F56C6C;"
+              @click="removeMoqRow(scope.$index)"
+            >删除</el-button>
+            <el-button
+              v-if="scope.$index === moqDialog.tableData.length - 1"
+              type="text"
+              size="mini"
+              style="color:#409EFF;"
+              @click="addMoqRow"
+            >添加</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <span slot="footer" class="dialog-footer">
+        <el-button size="mini" @click="cancelMoqDialog">取 消</el-button>
+        <el-button size="mini" type="primary" @click="saveMoqData">确 定</el-button>
+      </span>
+    </el-dialog>
+
     <!-- 图片上传对话框 -->
     <el-dialog
       :visible.sync="modelImgInfo.show"
@@ -1484,12 +1627,13 @@ import {
   shipFeeCheckApi,
   calcBestByAttr,
   getLatestPriceCardAndExchangeRateApi,
-  recalculationApi
+  recalculationApi,
+  getMoqListApi,
+  saveMoqApi
 } from "@/api/productLib/quotation.js";
 import { listDistinctCode } from "@/api/system/customer";
 import channelSelector from "@/views/productsLib/quotation/components/ChannelSelector.vue";
 import {compareArrayChanges} from "@/utils/rice";
-import { log } from "mathjs";
 export default {
   name: "CudQuotationNew",
   props: {
@@ -1510,6 +1654,21 @@ export default {
       diableInput: false, // 禁止修改 特殊时才开启
       loadings: false,
       urlTableLoading: false, // 多采购链接管理表格
+
+      // 维护MOQ 弹窗
+      moqDialog: {
+        show: false,
+        loading: false,      // 查询接口加载中
+        currentIndex: -1,   // 当前操作的 productFees 下标
+        currentItem: null,   // 当前操作的 productFees item
+        tableData: []        // 弹窗内编辑中的临时数据
+      },
+
+      // 总费用明细 popper
+      totalFeePopperData: {
+        loading: false,
+        list: []             // [{ moq: '10', totalFee: '5.20' }, ...]
+      },
       currentSection: 'basic', // 当前激活的导航项
       activeCollapse: [ 'basic','requirement', 'product', 'productFee', 'otherFee', 'shipping', 'other'], // 默认展开的面板
       productAttr: ["Common"], // 产品属性
@@ -1591,6 +1750,7 @@ export default {
         internalNote: "", //采购备注
         exchangeRate: "", // 汇率
         exchangeRMBRate: '', // 人民币汇率
+        quotationMoqList: [], // 各数量对应的MOQ暂存数据，格式：[{ quantity, moqs: [...] }]
       },
       BaseFormData: {
         quotationNo: "",
@@ -1648,6 +1808,7 @@ export default {
         internalNote: "", //采购备注
         exchangeRate: "", // 汇率
         exchangeRMBRate: '', // 人民币汇率
+        quotationMoqList: [], // 各数量对应的MOQ暂存数据
       }, // 初始化备份form
 
       rules: {
@@ -2077,7 +2238,7 @@ export default {
           // res.data.cusCurrency && (this.formData.currency = res.data.cusCurrency); // 客户默认币种
           res.data.cusExchangeRate && (this.formData.exchangeRate = res.data.cusExchangeRate); // 客户初始汇率
           res.data.cusLatsStyleCode && (this.formData.latsStyleCode = res.data.cusLatsStyleCode)
-          this.formData.exchangeRMBRate = res.data.exchangeRMBRate; // RMB 对其他币种汇率
+          // this.formData.exchangeRMBRate = res.data.exchangeRMBRate; // RMB 对其他币种汇率
           if(res.data.businessMans && res.data.businessMans.length > 0 && res.data.filled && !res.data.busUserId){
             this.formData.busUserId = res.data.businessMans[0].userId;
           }
@@ -2575,6 +2736,227 @@ export default {
       this.modelImgInfo.form.imgType = type;
     },
 
+    // ==================== 总费用明细 popper ====================
+
+    /**
+     * 悬浮"总费用"单元格时调用，拉取当前数量下的 MOQ 费用明细列表
+     * GET /admin/quotation/moq/list
+     * @param {Object} row      bjyf 行数据（含 id / countryCode）
+     * @param {Number} batchIdx 数量列下标
+     */
+    async fetchTotalFeeDetail(row, batchIdx) {
+      this.totalFeePopperData.loading = true;
+      this.totalFeePopperData.list = [];
+      try {
+        const batch = row.batches[batchIdx];
+        const res = await getMoqListApi({
+          quotationId: this.formData.id,
+          quantity: batch.quantity,
+          quantityUnit: this.formData.quantityUnit,
+          shippingFeeId: batch.shippingFeeId
+        });
+        if (res && res.code === 200) {
+          this.totalFeePopperData.list = res.data || [];
+        }
+      } catch (e) {
+        console.error('获取MOQ费用明细失败', e);
+      } finally {
+        this.totalFeePopperData.loading = false;
+      }
+    },
+
+    // ==================== END 总费用明细 ====================
+
+    // ==================== 维护MOQ 相关方法 ====================
+
+    /** 打开 MOQ 弹窗，先展示弹窗再请求接口 */
+    async openMoqDialog(item, index) {
+      this.moqDialog.currentIndex = index;
+      this.moqDialog.currentItem = item;
+      this.moqDialog.tableData = [];
+      // this.moqDialog.loading = true;
+      this.moqDialog.show = true;
+      // 如果quotationMoqList为空，直接插入一行
+      if(this.formData.quotationMoqList.length === 0){
+        this.moqDialog.tableData.push({ moqStart: '', moqEnd: '', productFee: '', _moqError: '' });
+        return;
+      }
+      // quotationMoqList 如果数量大于1
+      if(this.formData.quotationMoqList.length > 0){
+        let formMoqArray = JSON.parse(JSON.stringify(this.formData.quotationMoqList));
+        let itempp = formMoqArray.find(m => Number(m.quantity) === Number(item.qus));
+        if(itempp){
+          itempp.moqs.forEach(m=>{
+            m.moqStart = String(m.moqMin || '');
+            m.moqEnd = String(m.moqMax || '');
+            m.productFee = m.productFee != null ? String(m.productFee) : '';
+            m.sort = m.sort || 0;
+            m._moqError = '';
+          })
+          this.moqDialog.tableData = itempp.moqs;
+        }
+      }
+
+
+
+      // try {
+      //   // 有报价单 ID 时从后端拉取最新 MOQ 数据
+      //   if (this.formData.id) {
+      //     const res = await getMoqListApi({
+      //       quotationId: this.formData.id,
+      //       quantity: item.qus,
+      //       quantityUnit: this.formData.quantityUnit,
+      //       shippingFeeId: undefined   // 仅查列表，不需要总费用计算
+      //     });
+      //     if (res && res.code === 200 && res.data && res.data.length) {
+      //       this.moqDialog.tableData = res.data.map(r => ({
+      //         id: r.id || undefined,
+      //         moqStart: String(r.moqMin || ''),
+      //         moqEnd: (r.moqMax && r.moqMax !== r.moqMin) ? String(r.moqMax) : '',
+      //         productFee: r.productFee != null ? String(r.productFee) : '',
+      //         sort: r.sort || undefined,
+      //         _moqError: ''
+      //       }));
+      //       return;
+      //     }
+      //   }
+      //   // 无 ID 或接口无数据 → 回退到 quotationMoqList 本地暂存或空行
+      //   const localEntry = this.formData.quotationMoqList.find(m => Number(m.quantity) === Number(item.qus));
+      //   const existList = localEntry && localEntry.moqs && localEntry.moqs.length
+      //     ? localEntry.moqs.map(r => ({
+      //         id: r.id || undefined,
+      //         moqStart: String(r.moqMin || ''),
+      //         moqEnd: (r.moqMax && r.moqMax !== r.moqMin) ? String(r.moqMax) : '',
+      //         productFee: r.productFee != null ? String(r.productFee) : '',
+      //         sort: r.sort || undefined,
+      //         _moqError: ''
+      //       }))
+      //     : [{ moqStart: '', moqEnd: '', productFee: '', _moqError: '' }];
+      //   this.moqDialog.tableData = existList;
+      // } catch (e) {
+      //   console.error('查询MOQ列表失败', e);
+      //   this.moqDialog.tableData = [{ moqStart: '', moqEnd: '', productFee: '', _moqError: '' }];
+      // } finally {
+      //   this.moqDialog.loading = false;
+      // }
+    },
+
+    /** 添加一行 */
+    addMoqRow() {
+      this.moqDialog.tableData.push({ moqStart: '', moqEnd: '', productFee: '', _moqError: '' });
+    },
+
+    /** 删除某行 */
+    removeMoqRow(idx) {
+      this.moqDialog.tableData.splice(idx, 1);
+    },
+
+    /** 关闭弹窗（取消） */
+    cancelMoqDialog() {
+      this.moqDialog.show = false;
+      this.moqDialog.tableData = [];
+      this.moqDialog.currentIndex = -1;
+    },
+
+    /** 校验单行 MOQ：开始/结束须为正整数；若填结束值则须 ≥ 开始值 */
+    _validateMoqValue(row) {
+      const start = String(row.moqStart || '').trim();
+      const end = String(row.moqEnd || '').trim();
+      if (!start) return '请输入MOQ开始值';
+      if (!/^\d+$/.test(start) || parseInt(start) <= 0) return 'MOQ开始值必须为正整数';
+      if (end !== '') {
+        if (!/^\d+$/.test(end) || parseInt(end) <= 0) return 'MOQ结束值必须为正整数';
+        if (parseInt(end) < parseInt(start)) return 'MOQ结束值不能小于开始值';
+      }
+      return '';
+    },
+
+    /** MOQ 弹窗内输入失焦时刷新单行错误提示 */
+    syncMoqRowError(row) {
+      row._moqError = this._validateMoqValue(row);
+    },
+
+    /** 将行数据组合成 moq 字符串（有结束值则为区间，否则为单值） */
+    _buildMoqStr(row) {
+      const start = String(row.moqStart || '').trim();
+      const end = String(row.moqEnd || '').trim();
+      return end ? `${start}-${end}` : start;
+    },
+
+    /** 保存 MOQ 数据 */
+    async saveMoqData() {
+      const list = this.moqDialog.tableData;
+      let hasError = false;
+
+      // 1. 逐行格式校验
+      list.forEach(row => {
+        row._moqError = this._validateMoqValue(row);
+        if (row._moqError) hasError = true;
+      });
+
+      if (hasError) {
+        this.$message.warning('请检查MOQ填写是否正确');
+        return;
+      }
+
+      // 2. 重复校验
+      const seen = []; // 已处理行的 { start, end, rowIdx }
+      for (let i = 0; i < list.length; i++) {
+        const curStart = parseInt(list[i].moqStart);
+        const curEnd = list[i].moqEnd ? parseInt(list[i].moqEnd) : parseInt(list[i].moqStart);
+
+        // 规则1：同行 moqStart 与 moqEnd 完全相同（即填了结束值且与开始值相同）
+        if (list[i].moqEnd && curStart === curEnd) {
+          list[i]._moqError = 'MOQ开始值与结束值不能相同';
+          hasError = true;
+          continue;
+        }
+
+        // 规则2：行与行之间起止值完全相同
+        for (let j = 0; j < seen.length; j++) {
+          const { start: ps, end: pe } = seen[j];
+          if (curStart === ps && curEnd === pe) {
+            list[i]._moqError = `与第${j + 1}行的MOQ范围完全相同`;
+            hasError = true;
+            break;
+          }
+        }
+        seen.push({ start: curStart, end: curEnd });
+      }
+
+      if (hasError) {
+        this.$message.warning('存在重复的MOQ值，请检查');
+        return;
+      }
+
+      // 3. 校验通过 → 暂存到 formData.quotationMoqList
+      const idx = this.moqDialog.currentIndex;
+      if (idx < 0 || idx >= this.formData.productFees.length) return;
+
+      const feeItem = this.formData.productFees[idx];
+      const moqs = list.map((r, i) => ({
+        ...(r.id ? { id: r.id } : {}),
+        moqMin: parseInt(r.moqStart),
+        moqMax: r.moqEnd ? parseInt(r.moqEnd) : '',
+        productFee: r.productFee !== '' ? parseFloat(r.productFee) : undefined,
+        sort: r.sort || (i + 1)
+      }));
+
+      // 写入 quotationMoqList：quantity 统一存为 Number，避免字符串/数字类型不一致
+      const saveQuantity = Number(feeItem.qus);
+      const existIdx = this.formData.quotationMoqList.findIndex(m => Number(m.quantity) === saveQuantity);
+      if (existIdx >= 0) {
+        this.$set(this.formData.quotationMoqList, existIdx, { quantity: saveQuantity, quantityUnit: this.formData.quantityUnit, moqs });
+      } else {
+        this.formData.quotationMoqList.push({ quantity: saveQuantity, quantityUnit: this.formData.quantityUnit, moqs });
+      }
+
+      this.$message.success('MOQ保存成功');
+      this.cancelMoqDialog();
+    },
+
+    // ==================== END 维护MOQ ====================
+
     handleCloseModeImg() {
       this.modelImgInfo.form.imgurl = "";
       this.modelImgInfo.show = false;
@@ -2889,6 +3271,11 @@ export default {
 
       // 进行产品费排序
       this.formData.productFees.sort((a, b) => a.qus - b.qus);
+
+      // 同步 quotationMoqList：移除已不存在数量的条目，保留仍存在的（用 Number 转换避免字符串/数字类型不一致）
+      this.formData.quotationMoqList = this.formData.quotationMoqList.filter(
+        m => newQuantitys.some(q => Number(q) === Number(m.quantity))
+      );
 
       // 续件费 必须location为海外仓时才可以操作
       if (this.formData.location === 'CN') {
@@ -5128,6 +5515,17 @@ export default {
          console.error(err)
       })
      },
+    /**
+     * 产品数量移除标签时，清空该数量下的 MOQ 数据（moqs = []）
+     * @param {number|string} val 被移除的数量值
+     * **/
+    handleRemoveTag(val) {
+      // 从 quotationMoqList 中移除对应数量的条目
+      const idx = this.formData.quotationMoqList.findIndex(m => Number(m.quantity) === Number(val));
+      if (idx >= 0) {
+        this.formData.quotationMoqList.splice(idx, 1);
+      }
+    },
  // 切换产品属性 重新计算
     handleProductAttrChange(val){
       if(val.length === 0)return
@@ -6057,5 +6455,15 @@ position: relative;
     padding-top: 8px;
     border-top: 1px solid #EBEEF5;
   }
+}
+</style>
+
+<style>
+/* 总费用明细 popper —— 全局样式，覆盖 el-popover */
+.totalfee-detail-popper {
+  padding: 10px !important;
+}
+.totalfee-detail-popper .tf-popper-wrap {
+  min-width: 220px;
 }
 </style>

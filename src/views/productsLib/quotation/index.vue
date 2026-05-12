@@ -149,7 +149,7 @@
         <el-input type="text" size="small"   placeholder="请输入最终重量" v-model="queryParams.weight" clearable
                   @keyup.enter.native="handleQuery" ></el-input>
       </el-form-item>
-  
+
       <el-form-item label="邮编" v-if="isSeniorFlg">
         <el-input type="text" size="small"   placeholder="回车Enter批量搜索" v-model="queryParams.zipCodes" clearable
                   @keyup.enter.native="mulHandleQuery(queryParams.zipCodes,'zipCodes')" ></el-input>
@@ -1014,7 +1014,51 @@
             prop="totalFee"
             show-overflow-tooltip
             :key="columns[24].key" v-if="columns[24].visible"
-          />
+          >
+            <template slot-scope="scope">
+              <span>{{ scope.row.totalFee }}</span>
+              <!-- 总费用值 + i 图标触发 popover -->
+              <el-popover
+                placement="left"
+                width="260"
+                trigger="hover"
+                v-if="scope.row.hasMoq"
+                @show="fetchTotalFeeDetail(scope.row, scope.$index)"
+              >
+                <!-- popper 内容 -->
+                <div class="tf-popper-wrap">
+                  <div v-if="totalFeePopperData.loading" style="text-align:center;padding:10px 0;">
+                    <i class="el-icon-loading"></i> 加载中...
+                  </div>
+                  <template v-else>
+                    <el-table
+                      :data="totalFeePopperData.list"
+                      size="mini"
+                      border
+                      :header-cell-style="{ background:'#f5f5f5', color:'#333', padding:'4px 0' }"
+                      style="width:100%;"
+                    >
+                      <el-table-column label="MOQ" align="center">
+                        <template slot-scope="s">
+<!--                          <span>{{ s.row.moqMin === s.row.moqMax ? s.row.moqMin : (s.row.moqMin + '-' + s.row.moqMax) }}</span>-->
+                          <span v-if = "s.row.moqMin"> {{ s.row.moqMin }}</span>
+                          <span v-if = "s.row.moqMin && s.row.moqMax"> - </span>
+                          <span v-if = "s.row.moqMax"> {{ s.row.moqMax }}</span>
+                        </template>
+                      </el-table-column>
+                      <el-table-column prop="totalFee" label="总费用" align="center" />
+                    </el-table>
+<!--                    <div v-if="!totalFeePopperData.list.length" style="text-align:center;color:#999;padding:8px 0;font-size:12px;">暂无数据</div>-->
+                  </template>
+                </div>
+                <!-- 触发区（费用值 + i） -->
+                <span slot="reference" style="display:inline-flex;align-items:center;gap:3px;cursor:pointer;" >
+
+                                    <i class="el-icon-info quotpage-popper" style="color:#409EFF;font-size:14px;flex-shrink:0;"></i>
+                                  </span>
+              </el-popover>
+            </template>
+          </el-table-column>
           <el-table-column
             label="1688链接"
             align="center"
@@ -1866,7 +1910,8 @@ import {
   cancalChangeApi,
   exportJstSkuAPi,
   completeQuotationApi,
-  syncFixedPriceCheckApi
+  syncFixedPriceCheckApi,
+  getMoqListApi
 } from "@/api/productLib/quotation"; // 报价接口
 import { notcieOutBillApi } from "@/api/billManage/fixedPrice";
 
@@ -1915,6 +1960,11 @@ export default {
   props: {},
   data() {
     return {
+      // 总费用明细 MOQ popper
+      totalFeePopperData: {
+        loading: false,
+        list: []             // [{ moq: '10', totalFee: '5.20' }, ...]
+      },
       tableType: 'tableConsolidation', // 表格视图, table 为平铺 / tableConsolidation 为合并
       tableKeys: 0,
       drawerTitle: '报价单详情', // 报价单修改编辑详情标题
@@ -2015,7 +2065,8 @@ export default {
         "weight",
         "productFee",
         "customizeFee",
-        "packingFee"
+        "packingFee",
+         'moq_text'
       ], // 数量之后的合并列
       quotationList: [], // 报价单列表
       modalImportUpdated: {
@@ -3081,7 +3132,7 @@ export default {
         case "2": //导出报价
         const exportParamsObj = { ...this.queryParams };
           for (const key in exportParamsObj) {
-            if (exportParamsObj[key] == "") {
+            if (exportParamsObj[key] === "") {
               delete exportParamsObj[key];
             }
           }
@@ -3090,7 +3141,7 @@ export default {
             exportParamsObj,
             exportExcludeFields
           );
-          if (this.multipleSelection.length == 0 && !exportResult) {
+          if (this.multipleSelection.length === 0 && !exportResult) {
             this.$message.warning("请选择条件或者勾选数据后再导出");
             return;
           } else {
@@ -3264,6 +3315,7 @@ export default {
                       // obj.product_fee = item.productFee || ''; // 产品费
                       obj.the_cost_of_shipping_to_overseas_warehouses_in_the_us = item.otherFee || '';
                       obj.note = item.note || ''; // 备注
+                      obj.moq_text = item.moqText || ''; // MOQ信息
                       obj.currency = item.currency || 'USD'; // 币种
                       newDataBycus.push(obj);
                     })
@@ -4869,7 +4921,34 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`
         this.queryParams.flatQuery = true;
       }
       this.handleQuery();
-    }
+    },
+
+    /**
+     * 悬浮"总费用"单元格时调用，拉取当前数量下的 MOQ 费用明细列表
+     * GET /admin/quotation/moq/list
+     * @param {Object} row      bjyf 行数据（含 id / countryCode）
+     * @param {Number} rowIndex 行列下标
+     */
+    async fetchTotalFeeDetail(row, rowIndex) {
+      this.totalFeePopperData.loading = true;
+      this.totalFeePopperData.list = [];
+      try {
+        const batch = row;
+        const res = await getMoqListApi({
+          quotationId: row.id,
+          quantity: batch.quantity,
+          quantityUnit: row.quantityUnit,
+          shippingFeeId: batch.shippingFeeId
+        });
+        if (res && res.code === 200) {
+          this.totalFeePopperData.list = res.data || [];
+        }
+      } catch (e) {
+        console.error('获取MOQ费用明细失败', e);
+      } finally {
+        this.totalFeePopperData.loading = false;
+      }
+    },
 
   }
 };
@@ -5039,5 +5118,8 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`
     font-size: 14px;
     word-break: break-all;
   }
+}
+.quotpage-popper {
+  margin-left: 5px !important;
 }
 </style>
