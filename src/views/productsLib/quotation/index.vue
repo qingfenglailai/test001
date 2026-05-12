@@ -1730,7 +1730,7 @@
                   v-show="scope.row.status !== 9"
                   v-hasPermi="['quotation:manage:edit']"
                   @click="handleTableOperate('edit', scope.row)"
-                  >编辑</el-button
+                >编辑</el-button
                 >
                 <el-button
                   size="mini"
@@ -1738,24 +1738,24 @@
                   v-show="scope.row.status !== 9"
                   v-hasPermi="['quotation:manage:copy']"
                   @click="handleTableOperate('copy', scope.row)"
-                  >复制</el-button
+                >复制</el-button
                 >
                 <el-button
                   size="mini"
                   type="text"
                   v-hasPermi="['quotation:manage:detail']"
                   @click="handleTableOperate('detail', scope.row)"
-                  >详情</el-button
-                >
-                <el-button
-                  size="mini"
-                  type="text"
-                  v-show="quotationRowHasArchive(scope.row)"
-                  v-hasPermi="['quotation:manage:detail']"
-                  @click="openQuotationArchiveDialog(scope.row)"
-                >查看历史报价</el-button
+                >详情</el-button
                 >
               </div>
+              <el-button
+                size="mini"
+                type="text"
+                v-show="quotationRowHasArchive(scope.row)"
+                v-hasPermi="['quotation:manage:detail']"
+                @click="openQuotationArchiveDialog(scope.row)"
+                >查看历史报价</el-button
+                >
             </template>
           </el-table-column>
         </el-table>
