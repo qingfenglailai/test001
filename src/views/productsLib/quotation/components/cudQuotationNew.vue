@@ -1,9 +1,13 @@
 <!--报价单新增/编辑/详情 - 重构版本-->
 <template>
-  <div class="quotation-page" v-loading="loadings">
+  <div
+    class="quotation-page"
+    :class="{ 'is-preview-archive': isPreviewArchiveMode }"
+    v-loading="loadings"
+  >
     <!-- 左侧导航 -->
     <div class="sidebar-nav">
-      <div class="nav-title">报价单详情</div>
+      <div class="nav-title">{{ navTitleText }}</div>
       <div class="nav-list">
         <div
           v-for="item in navItems"
@@ -1323,8 +1327,21 @@
 
       <!-- 底部操作按钮 -->
       <div class="footer-actions">
-        <el-button size="mini" @click="back">返回列表</el-button>
-        <el-button size="mini" type="primary" v-if="!isDisabled" :disabled="saveDisabled" @click="save">保存</el-button>
+        <template v-if="isPreviewArchiveMode">
+          <el-button size="mini" @click="back">返回列表</el-button>
+          <el-button
+            size="mini"
+            type="primary"
+            class="btn-archive-replace"
+            :loading="replaceArchiveLoading"
+            @click="confirmReplaceWithArchive"
+            >替换</el-button
+          >
+        </template>
+        <template v-else>
+          <el-button size="mini" @click="back">返回列表</el-button>
+          <el-button size="mini" type="primary" v-if="!isDisabled" :disabled="saveDisabled" @click="save">保存</el-button>
+        </template>
       </div>
     </div>
 
@@ -1478,7 +1495,9 @@ import {
   getCalcAllByShipMethods,
   getCalcWithCountryQty,
   shipFeeCheckApi,
-  calcBestByAttr
+  calcBestByAttr,
+  previewArchive,
+  cancalChangeSingle
 } from "@/api/productLib/quotation.js";
 import { listDistinctCode } from "@/api/system/customer";
 import channelSelector from "@/views/productsLib/quotation/components/ChannelSelector.vue";
@@ -1717,6 +1736,7 @@ export default {
       stickyHeaderTop: 0,
       stickyHeaderWidth: 0,
 
+      replaceArchiveLoading: false
     };
   },
 
@@ -1742,6 +1762,12 @@ export default {
             if (this.detailObj && this.detailObj.id) {
               this.isEdit = true;
               this.getDetailById();
+            } else if (
+              this.detailObj.type === "previewArchive" &&
+              this.detailObj.archiveId != null
+            ) {
+              this.isEdit = true;
+              this.getPreviewArchiveById();
             } else {
               this.isEdit = false;
               // 新增时默认添加"无国家"行
@@ -1766,9 +1792,16 @@ export default {
 //     },
   },
   computed: {
-    isDisabled() {
+      isDisabled() {
+      if (!this.detailObj) return false;
       const pageType = this.detailObj && this.detailObj.type;
-      return pageType === 'detail';
+      return pageType === "detail" || pageType === "previewArchive";
+    },
+isPreviewArchiveMode() {
+      return !!(this.detailObj && this.detailObj.type === "previewArchive");
+    },
+    navTitleText() {
+      return this.isPreviewArchiveMode ? "报价预览" : "报价单详情";
     },
     filteredBjyf() {
       let list = this.formData.bjyf;
@@ -1839,6 +1872,14 @@ export default {
         isShowFlg = false;
       }
        return isShowFlg;
+    },
+    /** 历史报价替换二次确认文案（xxxx = 历史报价创建时间） */
+    archiveReplaceConfirmMessage() {
+      const d = this.detailObj || {};
+      let t = (d.archiveSnapTime && String(d.archiveSnapTime).trim()) || "";
+      if (t === "—") t = "";
+      const timeLabel = t || "未知时间";
+      return `该操作会使用${timeLabel}的历史报价替换当前报价，请谨慎操作`;
     }
   },
 
@@ -2037,6 +2078,8 @@ export default {
       if (this.$refs.ruleForm) this.$refs.ruleForm.resetFields();
       this.formData = JSON.parse(JSON.stringify(this.BaseFormData));
       this.pageType = (this.detailObj && this.detailObj.type) || 'add';
+      if (!this.detailObj) return;
+      this.$refs.ruleForm.resetFields();
       this.formData.bjyf = [];
       this.yfFilter.countryCode = { searchText: '', tempSelected: [], applied: [] };
       this.yfFilter.shippingChannel = { searchText: '', tempSelected: [], applied: [] };
@@ -2068,6 +2111,37 @@ export default {
         + Number(batch.shippingFee);
       batch.totalFee = total.myToFixed(2);
       return batch.totalFee;
+    },
+    /** 将详情/历史报价接口返回写入表单（与 /detail 一致） */
+    applyQuotationDetailPayload(resData) {
+      if (!resData) return;
+      const fees = resData.countryShippingFees || [];
+      fees.forEach(ite => {
+        ite.batches = ite.quotationShippingFeeDTOList;
+      });
+      Object.assign(this.formData, resData);
+      this.formData.bjyf = fees;
+      this.filled = resData.filled;
+      this.plateSkus = resData.plateSkus || [];
+      resData.cusExchangeRate &&
+        (this.formData.exchangeRate = resData.cusExchangeRate);
+      resData.cusLatsStyleCode &&
+        (this.formData.latsStyleCode = resData.cusLatsStyleCode);
+      if (
+        resData.businessMans &&
+        resData.businessMans.length > 0 &&
+        resData.filled &&
+        !resData.busUserId
+      ) {
+        this.formData.busUserId = resData.businessMans[0].userId;
+      }
+      this.analyze1688ByDetail(resData.productUrl1688);
+      this.handleCallByCountry(this.formData.countryCode, true);
+      const _this = this;
+      const t = setTimeout(() => {
+        clearTimeout(t);
+        _this.oldCountryCode = resData.countryCode;
+      }, 1000);
     },
     // 根据ID获取详情
     getDetailById() {
@@ -2106,6 +2180,79 @@ export default {
       }).catch(err=>{
         this.loadings = false;
       });
+      getDetailInfoById({ id: urlParams.id })
+        .then(res => {
+          this.loadings = false;
+          if (res.data) {
+            this.applyQuotationDetailPayload(res.data);
+          }
+        })
+        .catch(() => {
+          this.loadings = false;
+        });
+    },
+    getPreviewArchiveById() {
+      const aid =
+        this.detailObj && this.detailObj.archiveId != null
+          ? this.detailObj.archiveId
+          : null;
+      if (aid == null) {
+        this.$message.warning("请通过历史报价ID进行查询");
+        return;
+      }
+      this.loadings = true;
+      previewArchive(aid)
+        .then(res => {
+          this.loadings = false;
+          if (res.data) {
+            this.applyQuotationDetailPayload(res.data);
+            this.$nextTick(() => {
+              this.emitArchivePreviewDrawerTitle();
+            });
+          }
+        })
+        .catch(() => {
+          this.loadings = false;
+        });
+    },
+    emitArchivePreviewDrawerTitle() {
+      if (!this.isPreviewArchiveMode) return;
+      const d = this.detailObj || {};
+      const no =
+        (this.formData && this.formData.quotationNo) ||
+        d.archiveQuotationNo ||
+        "";
+      let time = (d.archiveSnapTime && String(d.archiveSnapTime).trim()) || "";
+      if (time === "—") time = "";
+      const prefix = [no, time].filter(t => t && String(t).trim()).join(" ");
+      const title = prefix ? `${prefix} 历史报价预览` : "历史报价预览";
+      this.$emit("archive-preview-drawer-title", title);
+    },
+    confirmReplaceWithArchive() {
+      const aid = this.detailObj && this.detailObj.archiveId;
+      if (aid == null) {
+        this.$message.warning("缺少历史报价ID");
+        return;
+      }
+      this.$confirm(this.archiveReplaceConfirmMessage, "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      })
+        .then(() => {
+          this.replaceArchiveLoading = true;
+          cancalChangeSingle(aid)
+            .then(() => {
+              this.$message.success("替换成功");
+              this.$emit("archiveReplaceSuccess");
+              this.back();
+            })
+            .catch(() => {})
+            .finally(() => {
+              this.replaceArchiveLoading = false;
+            });
+        })
+        .catch(() => {});
     },
     rowClassName({ row }) {
       return row.isTitle ? "table-title-row" : "";
@@ -5532,10 +5679,54 @@ position: relative;
       display: flex;
       justify-content: flex-end;
       align-items: center;
+      gap: 10px;
       background: #fff;
       border-top: 1px solid #e6e6e6;
       padding: 0 20px;
       z-index: 100;
+
+      .btn-archive-replace {
+        background-color: #9b7fd4;
+        border-color: #9b7fd4;
+        &:hover,
+        &:focus {
+          background-color: #8a6bc9;
+          border-color: #8a6bc9;
+        }
+      }
+    }
+  }
+
+  /* 历史报价预览紫色主题（写在默认蓝色之后，避免被覆盖） */
+  &.is-preview-archive {
+    .collagebox-item .collagebox-item-ri {
+      color: #9254de;
+    }
+    .sidebar-nav {
+      .nav-title {
+        background: #722ed1;
+      }
+      .nav-list .nav-item {
+        &:hover {
+          background: #f9f0ff;
+          color: #722ed1;
+        }
+        &.active {
+          color: #722ed1;
+          border-bottom-color: #722ed1;
+        }
+      }
+    }
+    .main-content {
+      .header-section .section-title {
+        color: #722ed1;
+      }
+      .quotation-collapse ::v-deep .el-collapse-item .el-collapse-item__header {
+        background: #f3e8ff;
+        .collapse-title::before {
+          background: #722ed1;
+        }
+      }
     }
   }
 
