@@ -73,6 +73,10 @@
                 <span v-if="item.remark">({{ item.remark }})</span>
                 </el-radio>
               </el-radio-group>
+              <!--是否大货-->
+              <span v-if="formData.location === 'CN'" class="dhbox-checkout-btn">
+                <el-checkbox v-model="formData.largeCargo">是否大货</el-checkbox>
+              </span>
             </el-col>
             <el-col :span="12">
               <div class="section-title">币种</div>
@@ -340,7 +344,7 @@
                   <div class="style-code-input">
 <!--                    <span class="customer-prefix" v-if="formData.styleCusCode">{{ formData.styleCusCode }}</span>-->
                     <el-input
-                      v-if="formData.styleCusCode"
+                      v-if="isShowStyleCusCode"
                       v-model="formData.styleCusCode"
                       placeholder="请输入客户编码"
                       size="mini"
@@ -565,7 +569,15 @@
 
             <el-row :gutter="20">
               <el-col :span="12">
-                <el-form-item label="产品数量">
+                <el-form-item >
+                  <template #label>
+                    <span>
+                      产品数量
+                      <el-tooltip class="item" effect="dark" content="支持直接输入你想要的数字，例如输入500">
+                        <i class="el-icon-question"></i>
+                        </el-tooltip>
+                    </span>
+                  </template>
                   <el-select
                     v-model="formData.quantitys"
                     placeholder="请选择数量"
@@ -1695,6 +1707,7 @@ export default {
 
       // 表单数据
       formData: {
+        largeCargo: false,
         quotationNo: "",
         status: "0",
         cusCode: "",
@@ -1753,6 +1766,7 @@ export default {
         quotationMoqList: [], // 各数量对应的MOQ暂存数据，格式：[{ quantity, moqs: [...] }]
       },
       BaseFormData: {
+        largeCargo: false,
         quotationNo: "",
         status: "0",
         cusCode: "",
@@ -1996,6 +2010,14 @@ export default {
         return opt && opt.smNameCn.toLowerCase().includes(searchText);
       });
     },
+    isShowStyleCusCode() {
+       let isShowFlg = true;
+       // 只有当前styleCusCode 和 cusCode 都为空时，才隐藏
+      if(!this.formData.styleCusCode && !this.formData.cusCode) {
+        isShowFlg = false;
+      }
+       return isShowFlg;
+    }
   },
 
   methods: {
@@ -3368,7 +3390,7 @@ export default {
                 const countryWeightList = this.costListByCountryWeight[e.countryCode];
                 if(!countryWeightList){ params.push(obj); return; }
                 const abs = countryWeightList.filter(os=>{
-                  return (os.smCode === e.shippingChannel && os.canReach);
+                  return (os.smCode === e.shippingChannel );
                 })
                 if(abs.length > 0){
                   obj.shipTplId = abs[0].tplId;
@@ -4335,7 +4357,7 @@ export default {
             let abs =  [];
             if(this.costListByCountryWeight[e.countryCode]){
               abs =  this.costListByCountryWeight[e.countryCode].filter(os=>{
-                return (os.smCode === e.shippingChannel && os.canReach);
+                return (os.smCode === e.shippingChannel );
               })
             }
 
@@ -6272,6 +6294,9 @@ position: relative;
 }
 </style>
 <style lang="scss">
+.dhbox-checkout-btn {
+  margin-left: 20px;
+}
 .errormag-box{
   .el-message-box__content{
     max-height: 40vh;
