@@ -1120,6 +1120,7 @@
           >
             <template slot-scope="scope">
               {{ scope.row.location === "US" ? "海外仓" : "国内直发" }}
+              <span v-if="scope.row.largeCargo" style="color: #409EFF;">(大货)</span>
             </template>
           </el-table-column>
           <el-table-column
