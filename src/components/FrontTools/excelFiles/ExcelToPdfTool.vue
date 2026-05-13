@@ -495,10 +495,12 @@
                   <tr>
                     <th class="col-number" columKey="number">Number</th>
                     <th class="col-picture" columKey="product_picture">Product<br>Picture</th>
+                    <th class="col-price" columKey="product_price">Product<br>Price</th>
                     <th class="col-size" columKey="size">Size<br>(cm)</th>
                     <th class="col-shipping-channel" columKey="shipping_channel">Shipping<br>Channel</th>
                     <th class="col-quantity" columKey="quantity">Quantity</th>
                     <th class="col-packing-fee" columKey="packing_fee">Packing<br>Fee</th>
+                    <th class="col-customization-fee" columKey="customization_fee">Customization<br>fee</th>
                     <th class="col-processing-fee" columKey="processing_fee">Processing<br>fee</th>
 
                     <th class="col-renewal-fee" columKey="renewal_fee">Renewal<br>Fee</th>
@@ -538,7 +540,12 @@
                       </div>
                       <div v-else class="product-placeholder"></div>
                     </td>
-
+                    <!-- Product Price列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'product_price', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'product_price')"
+                        :class="[getMergedCellClass(row, 'product_price', 'col-price'), getRowZebraClass(group, rowIndex, 'shipping_country'), mergedSubgroupClass(row, 'product_price', rowIndex)]" coluKey="product_price">
+                      {{ formatMoneyValue(row.product_price, row) }}
+                    </td>
                     <!-- Size列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'size', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'size')"
@@ -561,6 +568,13 @@
                         :rowspan="getMergedRowspan(row, 'packing_fee')"
                         :class="[getMergedCellClass(row, 'packing_fee', 'col-packing-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'packing_fee', rowIndex)]" coluKey="packing_fee">
                       {{ formatMoneyValue(row.packing_fee, row) }}
+                    </td>
+                    <!-- 定制费-->
+<!--                    <td class="col-customization-fee" coluKey="customization_fee">{{ formatMoneyValue(row.customization_fee, row) }}</td>-->
+                    <td v-if="shouldShowMergedCell(row, 'customization_fee', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'customization_fee')"
+                        :class="[getMergedCellClass(row, 'customization_fee', 'col-customization-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'customization_fee', rowIndex)]" coluKey="customization_fee">
+                      {{ formatMoneyValue(row.customization_fee, row) }}
                     </td>
 
                     <!-- processing Fee列 - 按列智能合并，但始终显示列 -->
@@ -1034,10 +1048,12 @@ export default {
       displayColumnsHYC: [
         { key: 'number', label: 'Number', class: 'col-number' },
         { key: 'product_picture', label: 'Product Picture', class: 'col-picture' },
+        { key: 'product_price', label: 'Product Price', class: 'col-price' },
         { key: 'size', label: 'Size', class: 'col-size' },
         { key: 'shipping_channel', label: 'Shipping Channel', class: 'col-shipping-channel' },
         { key: 'quantity', label: 'Quantity', class: 'col-quantity' },
         { key: 'packing_fee', label: 'Packing Fee', class: 'col-packing-fee' },
+        { key: 'customization_fee', label: 'Customization fee', class: 'col-customization-fee' },
         { key: 'processing_fee', label: 'Processing Fee', class: 'col-processing-fee' },
         { key: 'renewal_fee', label: 'Renewal fee', class: 'col-renewal-fee' },
         { key: 'shipping_country', label: 'Shipping Country', class: 'col-shipping-country' },
@@ -1059,7 +1075,7 @@ export default {
       // 需要合并的列配置
       mergeColumns: ['number', 'product_picture', 'product_price', 'shipping_country', 'size', 'quantity', 'local_fulfillment', 'more_details'],
       // 海外仓需要合并的列配置
-      mergeColumnsHwc: ['number', 'product_picture', 'size', 'shipping_channel', 'quantity', 'packing_fee', 'processing_fee', 'renewal_fee'],
+      mergeColumnsHwc: ['number', 'product_picture','product_price', 'size', 'shipping_channel', 'quantity', 'packing_fee','customization_fee' ,'processing_fee', 'renewal_fee'],
       // 大货需要合并的列配置
       mergeColumnsDH: ['number', 'product_picture',  'quantity', 'packing_fee', 'product_price','shipping_fee', 'more_details'],
       // 需要添加货币符号的列
@@ -5068,10 +5084,12 @@ export default {
               .pdf-content-hwc .data-table th{ padding: 12px 2px !important; }
               .pdf-content-hwc .data-table th.col-number { width: 8% !important; }
               .pdf-content-hwc .data-table th.col-picture { width: 10% !important; }
-              .pdf-content-hwc .data-table th.col-size { width: 8% !important; }
+               .pdf-content-hwc .data-table th.col-price { width: 7% !important; border-right: 1px solid #B7D1E2 !important; }
+              .pdf-content-hwc .data-table th.col-size { width: 6% !important; }
               .pdf-content-hwc .data-table th.col-shipping-channel { width: 12% !important; }
               .pdf-content-hwc .data-table th.col-quantity { width: 8% !important; }
-              .pdf-content-hwc .data-table th.col-packing-fee { width: 9% !important; }
+              .pdf-content-hwc .data-table th.col-packing-fee { width: 8% !important; }
+              .pdf-content-hwc .data-table th.col-customization-fee { width: 10% !important; border-right: 1px solid #B7D1E2 !important; }
               .pdf-content-hwc .data-table th.col-processing-fee { width: 8% !important;border-right: 1px solid #B7D1E2 !important; }
               .pdf-content-hwc .data-table th.col-renewal-fee { width: 8% !important; border-right: 1px solid #B7D1E2 !important;}
                .pdf-content-hwc .data-table th.col-shipping-country { width: 8% !important; }
@@ -6749,6 +6767,10 @@ ${contentHtml}
         }
         &.col-picture {
           width: 8%;
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-price {
+          width: 7%; // 价格列
           border-right: 1px solid #B7D1E2;
         }
         &.col-size {
