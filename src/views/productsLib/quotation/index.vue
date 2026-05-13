@@ -1932,6 +1932,7 @@ export default {
         shipFeeChange: '', // 运费变化
         profitMarginStart: '', // 利润率区间-最小值
         profitMarginEnd: '', // 利润率区间-最大值
+        profitMarginType: '1', // 利润率搜索类型：1=运费利润率, 2=产品利润率
         tplIds: '', // 运费模板
       },
       pageSizes: [20, 30, 50],
@@ -1944,7 +1945,6 @@ export default {
       productAttrOptions: [], // 产品属性列表
       shipMethodOptions: [], // 发货方式列表
       shipTplOptions: [], // 运费模板列表
-      profitMarginType: '1', // 利润率搜索类型：1=运费利润率, 2=产品利润率
       profitRateSearchLabel: '运费利润率', // 利润率搜索下拉显示标签
       profitRateSearchTypes: [
         { label: "运费利润率", command: "1" },
@@ -2761,8 +2761,8 @@ export default {
     },
     getList() {
       const params = { ...this.queryParams };
-      if (params.profitMarginStart || params.profitMarginEnd) {
-        params.profitMarginType = this.profitMarginType;
+      if (!params.profitMarginStart && !params.profitMarginEnd) {
+        delete params.profitMarginType;
       }
 
       for (const key in params) {
@@ -2799,7 +2799,6 @@ export default {
     // 重置搜索
     resetQuery() {
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
-      this.profitMarginType = '1';
       this.profitRateSearchLabel = '运费利润率';
       this.handleCommand("1");
       this.handleCommand1("1");
@@ -2837,7 +2836,7 @@ export default {
       if (selectedItem) {
         this.profitRateSearchLabel = selectedItem.label;
       }
-      this.profitMarginType = command;
+      this.queryParams.profitMarginType = command;
     },
     handleCommand1(command) {
       const selectedItem = this.selectNoteTypes.find(
@@ -2871,7 +2870,7 @@ export default {
               delete exportParamsObj[key];
             }
           }
-          const exportExcludeFields = ["current", "size", "queryType", "status" ,"noteType"];
+          const exportExcludeFields = ["current", "size", "queryType", "status" ,"noteType","profitMarginType"];
           const exportResult = this.checkRequiredFields(
             exportParamsObj,
             exportExcludeFields
