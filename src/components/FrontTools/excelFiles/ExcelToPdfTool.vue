@@ -1137,6 +1137,17 @@ export default {
         this.waitImagesAndEqualize(this.$refs.pdfContentDH)
       })
     },
+    // 三个 PDF 容器互斥 v-show：当前隐藏的容器在 rawTableData 变化时均分会因高度为 0 被跳过。
+    // 切换 location 后对应容器变为可见，需对当前模式再执行一次 waitImagesAndEqualize，避免「先 DH/US 再切 CN」时
+    // CN 仍为未均分的自然行高（如 48px），而 US/DH 已是均分高度（如 55px）的不一致。
+    'formData.location'(val) {
+      if (!this.rawTableData || !this.rawTableData.length) return
+      this.$nextTick(() => {
+        if (val === 'CN') this.waitImagesAndEqualize(this.$refs.pdfContent)
+        else if (val === 'US') this.waitImagesAndEqualize(this.$refs.pdfContentHwc)
+        else if (val === 'DH') this.waitImagesAndEqualize(this.$refs.pdfContentDH)
+      })
+    },
   },
   computed: {
     quotationDate() {
