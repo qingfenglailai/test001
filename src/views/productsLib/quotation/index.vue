@@ -2493,10 +2493,13 @@ export default {
       this.drawer = false;
       this.getList();
     },
-    // 同国家多渠道取运费最低值检测并执行同步到一口价
+    // 先同国家多渠道最低运费检测，再同步一口价运费（同克重）检测，通过后打开同步一口价弹窗
     checkMultiChannelAndSync(syncparams1) {
       syncFixedPriceMultiChannelShipFeeCheck(syncparams1).then(res => {
         const multiList = res.data;
+        const afterMultiChannel = () => {
+          this.runSyncFixedPriceYfCheckThenOpenDialog(syncparams1);
+        };
         if (multiList && multiList.length > 0) {
           let strsHTML = ``;
           multiList.forEach(item => {
@@ -2513,26 +2516,58 @@ export default {
             dangerouslyUseHTMLString: true,
             callback: (action) => {
               if (action === 'confirm') {
-                syncToFixedPriceCheckApi(syncparams1).then(r => {
-                  this.fixedPricedialogVisible = true;
-                  this.content = r.data.content;
-                  this.showCheck = r.data.showRadio;
-                  this.syncConfirmParams = { ...syncparams1 };
-                });
+                afterMultiChannel();
               } else {
                 this.$message.info('已取消操作');
               }
             }
           });
         } else {
-          syncToFixedPriceCheckApi(syncparams1).then(r => {
-            this.fixedPricedialogVisible = true;
-            this.content = r.data.content;
-            this.showCheck = r.data.showRadio;
-            this.syncConfirmParams = { ...syncparams1 };
-          });
+          afterMultiChannel();
         }
       }).catch(() => {});
+    },
+    runSyncFixedPriceYfCheckThenOpenDialog(syncparams1) {
+      syncFixedPriceCheckApi(syncparams1).then(res => {
+        const resultYF = res.data;
+        if (resultYF && resultYF.length > 0) {
+          let strsHTML = ``;
+          resultYF.forEach(item => {
+            strsHTML += `<p class="text-overflow22"
+title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
+          });
+          this.$confirm(`
+            <div style="width: 100%">
+              ${strsHTML}
+            </div>
+            `, '同克重运费不一致提示', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            customClass: 'syncyf-boxmd',
+            dangerouslyUseHTMLString: true,
+            callback: (action, instance) => {
+              if (action === 'confirm') {
+                this.openSyncToFixedPriceCheckDialog(syncparams1);
+              } else {
+                this.$message.info('已取消同步');
+              }
+            }
+          });
+        }
+        if (resultYF && resultYF.length === 0) {
+          this.openSyncToFixedPriceCheckDialog(syncparams1);
+        }
+      }).catch(err => {
+
+      });
+    },
+    openSyncToFixedPriceCheckDialog(syncparams1) {
+      syncToFixedPriceCheckApi(syncparams1).then(r => {
+        this.fixedPricedialogVisible = true;
+        this.content = r.data.content;
+        this.showCheck = r.data.showRadio;
+        this.syncConfirmParams = { ...syncparams1 };
+      });
     },
     handleArchiveReplaceSuccess() {
       this.getList();
@@ -3657,40 +3692,7 @@ export default {
             const ids = [...new Set(this.multipleSelection.map(e => e.id))];
             const countryCodestt = this.multipleSelection.map(e => e.countryCode);
             const syncparams1 = this.multipleSelection.length === 0 ? syncparams : { ids: ids, countryCodes: countryCodestt };
-            // 先调用同步一口价运费检测
-            syncFixedPriceCheckApi(syncparams1).then(res => {
-               const resultYF = res.data;
-               if(resultYF && resultYF.length > 0) {
-                 let strsHTML = ``;
-                 resultYF.forEach(item => {
-                   strsHTML += `<p class="text-overflow22"
-title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`
-                 })
-
-                 this.$confirm(`
-                 <div style="width: 100%">
-                   ${strsHTML}
-                 </div>
-                 `, '同克重运费不一致提示', {
-                   confirmButtonText: '确定',
-                   cancelButtonText: '取消',
-                   customClass: 'syncyf-boxmd',
-                   dangerouslyUseHTMLString: true,
-                  callback: (action, instance) => {
-                    if (action === 'confirm') {
-                      this.checkMultiChannelAndSync(syncparams1);
-                    } else {
-                      this.$message.info('已取消同步');
-                    }
-                  }
-                })
-              }
-              if(resultYF && resultYF.length === 0){
-                this.checkMultiChannelAndSync(syncparams1);
-              }
-            }).catch(err => {
-
-            })
+            this.checkMultiChannelAndSync(syncparams1);
 
           }
 
@@ -3804,28 +3806,14 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`
             this.$message.warning("请选择条件或者勾选数据后再操作");
             return;
           }
-          this.$confirm("请确定是否完成报价？完成报价后系统将自动将您的报价发给采购经理审核。", "提示", {
-            confirmButtonText: "确定",
-            cancelButtonText: "取消",
-            type: "warning"
-          }).then(() => {
+          {
             const completeIds = [...new Set(this.multipleSelection.map(e => e.id))];
             const completeRequestParams = completeHasSelected
               ? { ids: completeIds }
               : completeParamsObj;
-            // if (this.tableType === 'table' && this.multipleSelection.length > 0) {
-            //   completeRequestParams.countryCodes = this.multipleSelection.map(e => e.countryCode);
-            //   completeRequestParams.flatQuery = true;
-            //   completeRequestParams.shippingChannel = this.multipleSelection.map(e => e.shippingChannel);
-            // }
-            this.completeLoading = true;
-            completeQuotationApi(completeRequestParams).then(() => {
-              this.$message.success("完成报价成功");
-              this.handleQuery();
-            }).finally(() => {
-              this.completeLoading = false;
-            });
-          }).catch(() => {});
+            this.completeRequestParamsCache = completeRequestParams;
+            this.completeConfirmDialog.visible = true;
+          }
           break;
 
         case '14':// 导出为聚水潭SKU
