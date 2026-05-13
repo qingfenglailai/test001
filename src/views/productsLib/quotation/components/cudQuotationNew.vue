@@ -2180,16 +2180,6 @@ isPreviewArchiveMode() {
       }).catch(err=>{
         this.loadings = false;
       });
-      getDetailInfoById({ id: urlParams.id })
-        .then(res => {
-          this.loadings = false;
-          if (res.data) {
-            this.applyQuotationDetailPayload(res.data);
-          }
-        })
-        .catch(() => {
-          this.loadings = false;
-        });
     },
     getPreviewArchiveById() {
       const aid =
