@@ -3148,6 +3148,8 @@ isPreviewArchiveMode() {
             });
             // 运费和总费loading
             isInpt &&  this.setTableLoading('shipFee','totalFee','loading');
+            // 更新运费表格中的TPLID
+            this.changeTPLIdByCalcAll(this.costListByCountryWeight);
             // 批量获取运费表格对应数量的预估运费和汇率
             getCalcWithCountryQty(params).then(res=> {
               const result = res.data;
@@ -4161,7 +4163,8 @@ isPreviewArchiveMode() {
             })
           })
         }
-
+        // 更新运费表格中的TPLID
+        this.changeTPLIdByCalcAll(this.costListByCountryWeight);
         getCalcWithCountryQty(params).then(res=> {
           const result = res.data;
           // 返回结果与当前国家数组进行比对, 国家有而返回没有的,知道此条数据
@@ -5282,6 +5285,26 @@ isPreviewArchiveMode() {
       }
 
 
+    },
+    /**
+     * 费用计算时cacallALl 接口的返回结果要去替换当前运费表格的tplID
+     * @param dataListObj {Object} 费用计算结果数据: {US: []}
+     * **/
+    changeTPLIdByCalcAll(dataListObj) {
+      if(!dataListObj) return;
+      this.formData.bjyf.forEach((item) => {
+          if(dataListObj[item.countryCode] && item.shippingChannel) {
+             const tplObj = dataListObj[item.countryCode].find(item2 => item2.smCode === item.shippingChannel);
+             if(tplObj) {
+               item.shipTplId = tplObj.tplId;
+               if(item.batches && item.batches.length > 0) {
+                 item.batches.forEach(item3 => {
+                   item3.shipTplId = tplObj.tplId;
+                 })
+               }
+             }
+          }
+      })
     }
 
   },
