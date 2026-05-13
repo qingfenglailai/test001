@@ -466,7 +466,7 @@
                   <div class="header-content">
                     <div class="left-section">
 
-                      <div class="product-tag" v-if="groupIndex === 0">
+                      <div class="product-tag" >
                         <span class="tag-text">Product Name</span>
                       </div>
 
@@ -746,7 +746,7 @@
                   <div class="header-content">
                     <div class="left-section">
 
-                      <div class="product-tag" v-if="groupIndex === 0">
+                      <div class="product-tag" >
                         <span class="tag-text">Product Name</span>
                       </div>
 
@@ -756,7 +756,7 @@
                             {{ group.mergedData.product_name || group.product_name || 'Product ' + group.number }}
                           </div>
 
-                          <span class="us-customer-text" v-if="groupIndex === 0">{{ cusTitleInfo }}</span>
+                          <span class="us-customer-text" v-if="groupIndex === 0"></span>
 
                           <div class="right-section">
                             <img src="./pdfimg/logo.svg" referrerpolicy="no-referrer"  class="header-logo" alt="Logo">
