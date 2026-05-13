@@ -1036,8 +1036,8 @@
             label="操作"
             align="center"
             prop="czlist"
-            width="200"
-            class-name="small-padding fixed-width czlist-sticky-col"
+            width="300"
+            class-name="small-padding fixed-width"
           >
             <template slot-scope="scope">
               <div class="czlist-sticky-inner">
@@ -1065,6 +1065,15 @@
                   >详情</el-button
                 >
               </div>
+
+              <el-button
+                size="mini"
+                type="text"
+                v-show="quotationRowHasArchive(scope.row)"
+                v-hasPermi="['quotation:manage:detail']"
+                @click="openQuotationArchiveDialog(scope.row)"
+                >查看历史报价</el-button
+              >
             </template>
           </el-table-column>
         </el-table>
@@ -1606,7 +1615,7 @@
             label="操作"
             align="center"
             prop="czlist"
-            width="200"
+            width="300"
             class-name="small-padding fixed-width czlist-sticky-col"
           >
             <template slot-scope="scope">
@@ -1617,7 +1626,7 @@
                   v-show="scope.row.status !== 9"
                   v-hasPermi="['quotation:manage:edit']"
                   @click="handleTableOperate('edit', scope.row)"
-                  >编辑</el-button
+                >编辑</el-button
                 >
                 <el-button
                   size="mini"
@@ -1625,16 +1634,24 @@
                   v-show="scope.row.status !== 9"
                   v-hasPermi="['quotation:manage:copy']"
                   @click="handleTableOperate('copy', scope.row)"
-                  >复制</el-button
+                >复制</el-button
                 >
                 <el-button
                   size="mini"
                   type="text"
                   v-hasPermi="['quotation:manage:detail']"
                   @click="handleTableOperate('detail', scope.row)"
-                  >详情</el-button
+                >详情</el-button
                 >
               </div>
+              <el-button
+                size="mini"
+                type="text"
+                v-show="quotationRowHasArchive(scope.row)"
+                v-hasPermi="['quotation:manage:detail']"
+                @click="openQuotationArchiveDialog(scope.row)"
+                >查看历史报价</el-button
+              >
             </template>
           </el-table-column>
         </el-table>
@@ -1657,13 +1674,63 @@
       :visible.sync="drawer"
       size="70%"
       class="drawbox"
+      :custom-class="quotationDrawerPanelClass"
       :wrapperClosable="false"
       :close-on-press-escape="false"
       >
+      <template slot="title">
+        <span class="quotation-el-drawer-title">{{ drawerTitle }}</span>
+      </template>
       <cudQuotation ref="cudQuotation" :detailObj="detailObj"
                     @closeDialog="closeDialog"
+                    @archiveReplaceSuccess="handleArchiveReplaceSuccess"
+                    @archive-preview-drawer-title="handleArchivePreviewDrawerTitle"
                     :visibleShow="drawer"></cudQuotation>
     </el-drawer>
+
+    <!-- 报价历史历史报价 -->
+    <el-dialog
+      title="历史报价"
+      :visible.sync="archiveDialog.visible"
+      width="640px"
+      append-to-body
+      @closed="onArchiveDialogClosed"
+    >
+      <el-table
+        v-loading="archiveDialog.loading"
+        :data="archiveDialog.list"
+        border
+        size="small"
+        max-height="440"
+      >
+        <el-table-column type="index" label="序号" width="70" align="center" />
+        <el-table-column
+          label="历史报价时间"
+          min-width="200"
+          align="center"
+          show-overflow-tooltip
+        >
+          <template slot-scope="scope">
+            {{ archiveTimeDisplay(scope.row) }}
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="100" align="center" fixed="right">
+          <template slot-scope="scope">
+            <el-button
+              type="text"
+              size="mini"
+              @click="openArchivePreview(scope.row)"
+              >预览</el-button
+            >
+          </template>
+        </el-table-column>
+      </el-table>
+      <span slot="footer" class="dialog-footer">
+        <el-button size="small" @click="archiveDialog.visible = false"
+          >关 闭</el-button
+        >
+      </span>
+    </el-dialog>
 
     <!--导出PDF新版-->
     <modelPDFFile :modelInfo="confirmModelInfoPDF" @closeModel="handleOutPdfNewClose"></modelPDFFile>
@@ -1807,7 +1874,9 @@ import {
   cancalChangeApi,
   exportJstSkuAPi,
   completeQuotationApi,
-  syncFixedPriceCheckApi
+  syncFixedPriceCheckApi,
+  syncFixedPriceMultiChannelShipFeeCheck,
+  getQuotationArchiveList
 } from "@/api/productLib/quotation"; // 报价接口
 import { notcieOutBillApi } from "@/api/billManage/fixedPrice";
 
@@ -1839,6 +1908,15 @@ export default {
         isflg = true;
       }
       return isflg;
+    },
+    isArchivePreviewDrawer() {
+      return !!(this.detailObj && this.detailObj.type === "previewArchive");
+    },
+    quotationDrawerPanelClass() {
+      const base = "quotation-cud-drawer";
+      return this.isArchivePreviewDrawer
+        ? `${base} quotation-cud-drawer--archive-preview`
+        : base;
     }
   },
   components: {
@@ -1970,6 +2048,13 @@ export default {
           cusPurchaseNote: ""
         }
       }, // 采购备注信息弹窗
+      archiveDialog: {
+        visible: false,
+        loading: false,
+        list: [],
+        quotationId: null,
+        quotationNo: ""
+      },
       tableItemInfo: null,
       modelImgListInfo: {
         show: false,
@@ -2285,6 +2370,91 @@ export default {
     closeDialog(){
       this.drawer = false;
       this.getList();
+    },
+    // 先同国家多渠道最低运费检测，再同步一口价运费（同克重）检测，通过后打开同步一口价弹窗
+    checkMultiChannelAndSync(syncparams1) {
+      syncFixedPriceMultiChannelShipFeeCheck(syncparams1).then(res => {
+        const multiList = res.data;
+        const afterMultiChannel = () => {
+          this.runSyncFixedPriceYfCheckThenOpenDialog(syncparams1);
+        };
+        if (multiList && multiList.length > 0) {
+          let strsHTML = ``;
+          multiList.forEach(item => {
+            strsHTML += `<p class="text-overflow22" title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
+          });
+          this.$confirm(`
+            <div style="width: 100%">
+              ${strsHTML}
+            </div>
+          `, '同国家多渠道最低运费提示', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            customClass: 'syncyf-boxmd',
+            dangerouslyUseHTMLString: true,
+            callback: (action) => {
+              if (action === 'confirm') {
+                afterMultiChannel();
+              } else {
+                this.$message.info('已取消操作');
+              }
+            }
+          });
+        } else {
+          afterMultiChannel();
+        }
+      }).catch(() => {});
+    },
+    runSyncFixedPriceYfCheckThenOpenDialog(syncparams1) {
+      syncFixedPriceCheckApi(syncparams1).then(res => {
+        const resultYF = res.data;
+        if (resultYF && resultYF.length > 0) {
+          let strsHTML = ``;
+          resultYF.forEach(item => {
+            strsHTML += `<p class="text-overflow22"
+title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
+          });
+          this.$confirm(`
+            <div style="width: 100%">
+              ${strsHTML}
+            </div>
+            `, '同克重运费不一致提示', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            customClass: 'syncyf-boxmd',
+            dangerouslyUseHTMLString: true,
+            callback: (action, instance) => {
+              if (action === 'confirm') {
+                this.openSyncToFixedPriceCheckDialog(syncparams1);
+              } else {
+                this.$message.info('已取消同步');
+              }
+            }
+          });
+        }
+        if (resultYF && resultYF.length === 0) {
+          this.openSyncToFixedPriceCheckDialog(syncparams1);
+        }
+      }).catch(err => {
+
+      });
+    },
+    openSyncToFixedPriceCheckDialog(syncparams1) {
+      syncToFixedPriceCheckApi(syncparams1).then(r => {
+        this.fixedPricedialogVisible = true;
+        this.content = r.data.content;
+        this.showCheck = r.data.showRadio;
+        this.syncConfirmParams = { ...syncparams1 };
+      });
+    },
+    handleArchiveReplaceSuccess() {
+      this.getList();
+      this.archiveDialog.visible = false;
+    },
+    handleArchivePreviewDrawerTitle(title) {
+      if (this.detailObj && this.detailObj.type === "previewArchive") {
+        this.drawerTitle = title;
+      }
     },
     // pdf新版弹框关闭
     handleOutPdfNewClose(){
@@ -3386,50 +3556,7 @@ export default {
             const ids = [...new Set(this.multipleSelection.map(e => e.id))];
             const countryCodestt = this.multipleSelection.map(e => e.countryCode);
             const syncparams1 = this.multipleSelection.length === 0 ? syncparams : { ids: ids, countryCodes: countryCodestt };
-            // 先调用同步一口价运费检测
-            syncFixedPriceCheckApi(syncparams1).then(res => {
-               const resultYF = res.data;
-               if(resultYF && resultYF.length > 0) {
-                 let strsHTML = ``;
-                 resultYF.forEach(item => {
-                   strsHTML += `<p class="text-overflow22"
-title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`
-                 })
-
-                 this.$confirm(`
-                 <div style="width: 100%">
-                   ${strsHTML}
-                 </div>
-                 `, '同克重运费不一致提示', {
-                   confirmButtonText: '确定',
-                   cancelButtonText: '取消',
-                   customClass: 'syncyf-boxmd',
-                   dangerouslyUseHTMLString: true,
-                   callback: (action, instance) => {
-                     if (action === 'confirm') {
-                       syncToFixedPriceCheckApi(syncparams1).then(res => {
-                         this.fixedPricedialogVisible = true;
-                         this.content = res.data.content;
-                         this.showCheck = res.data.showRadio;
-                         this.syncConfirmParams = {...syncparams1};
-                       })
-                     } else {
-                       this.$message.info('已取消同步');
-                     }
-                   }
-                 })
-               }
-               if(resultYF && resultYF.length === 0){
-                 syncToFixedPriceCheckApi(syncparams1).then(res => {
-                   this.fixedPricedialogVisible = true;
-                   this.content = res.data.content;
-                   this.showCheck = res.data.showRadio;
-                   this.syncConfirmParams = {...syncparams1};
-                 })
-               }
-            }).catch(err => {
-
-            })
+            this.checkMultiChannelAndSync(syncparams1);
 
           }
 
@@ -3656,6 +3783,90 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`
         default:
           return;
       }
+    },
+    /** 列表行是否展示「查看历史报价」（与后端 QuotationListDTO.hasArchive 对齐） */
+    quotationRowHasArchive(row) {
+      if (!row) return false;
+      const v = row.hasArchive;
+      if (v === true || v === 1) return true;
+      if (typeof v === "string") {
+        const s = v.trim().toLowerCase();
+        return s === "1" || s === "true";
+      }
+      return false;
+    },
+    openQuotationArchiveDialog(row) {
+      if (!row || row.id == null) {
+        this.$message.warning("缺少报价单ID");
+        return;
+      }
+      this.archiveDialog.quotationId = row.id;
+      this.archiveDialog.quotationNo =
+        row.quotationNo || row.quotation_no || "";
+      this.archiveDialog.list = [];
+      this.archiveDialog.visible = true;
+      this.fetchQuotationArchiveList();
+    },
+    fetchQuotationArchiveList() {
+      const id = this.archiveDialog.quotationId;
+      if (id == null) return;
+      this.archiveDialog.loading = true;
+      getQuotationArchiveList(id)
+        .then(res => {
+          const raw = res && res.data;
+          this.archiveDialog.list = Array.isArray(raw)
+            ? raw
+            : raw && Array.isArray(raw.records)
+              ? raw.records
+              : [];
+        })
+        .catch(() => {
+          this.archiveDialog.list = [];
+        })
+        .finally(() => {
+          this.archiveDialog.loading = false;
+        });
+    },
+    onArchiveDialogClosed() {
+      this.archiveDialog.quotationId = null;
+      this.archiveDialog.quotationNo = "";
+      this.archiveDialog.list = [];
+    },
+    archiveTimeDisplay(row) {
+      const r = row || {};
+      return (
+        r.gmtCreate ||
+        r.createTime ||
+        r.archiveTime ||
+        r.snapshotTime ||
+        r.gmtModified ||
+        "—"
+      );
+    },
+    openArchivePreview(row) {
+      if (!row || row.id == null) {
+        this.$message.warning("缺少历史报价ID");
+        return;
+      }
+      const qNo =
+        row.quotationNo ||
+        row.quotation_no ||
+        this.archiveDialog.quotationNo ||
+        "";
+      const snapTime = this.archiveTimeDisplay(row);
+      const timePart =
+        snapTime && String(snapTime).trim() && snapTime !== "—"
+          ? snapTime
+          : "";
+      const prefix = [qNo, timePart].filter(t => t && String(t).trim()).join(" ");
+      this.drawerTitle = prefix ? `${prefix} 历史报价预览` : "历史报价预览";
+      this.detailObj = {
+        type: "previewArchive",
+        archiveId: row.id,
+        archiveSnapTime: snapTime,
+        archiveQuotationNo: qNo
+      };
+      this.drawer = true;
     },
     //售后备注
     handleOpenAfterSales(item) {
@@ -4786,15 +4997,42 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`
 </script>
 
 <style scoped lang="scss">
-.drawbox{
-  ::v-deep .el-drawer__header{
-    background: #1890FF;
-    color: #FFFFFF;
-    margin-bottom: 8px!important;
+.drawbox {
+  /*
+   * 长标题 + Element 默认「第一个子元素 flex:1」时，若标题再设 max-width，
+   * 整块标题区变窄，关闭按钮不会贴右，右侧会空出一截紫色条。
+   * 做法：标题区占满剩余宽度（min-width:0 才能省略号），关闭按钮 flex-shrink:0 靠右。
+   */
+  ::v-deep .quotation-cud-drawer > .el-drawer__header {
+    align-items: center;
+    background: #1890ff;
+    color: #fff;
+    margin-bottom: 8px !important;
     padding-bottom: 13px;
     padding-top: 13px;
+    > :first-child {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .el-drawer__close-btn {
+      flex-shrink: 0;
+    }
   }
-  ::v-deep .el-drawer__body{
+  ::v-deep .quotation-el-drawer-title {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  ::v-deep .quotation-cud-drawer--archive-preview > .el-drawer__header {
+    background: #722ed1;
+  }
+  ::v-deep .quotation-cud-drawer--archive-preview > .el-drawer__close-btn {
+    color: #fff;
+  }
+  ::v-deep .quotation-cud-drawer .el-drawer__body {
     overflow: hidden;
   }
 }
