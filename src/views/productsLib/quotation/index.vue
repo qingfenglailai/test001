@@ -2138,7 +2138,8 @@ export default {
         "operateCost",
         "stepCost",
         "czlist",
-        'internalNote'
+        'internalNote',
+
       ], // 合并单元格列
       mergeColumnsQuality: [
         "volume",
@@ -3486,8 +3487,8 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
                       // obj.product_fee = item.productFee || ''; // 产品费
                       obj.the_cost_of_shipping_to_overseas_warehouses_in_the_us = item.otherFee || '';
                       obj.note = item.note || ''; // 备注
-                      obj.moq_text = item.moqText || ''; // MOQ信息
                       obj.currency = item.currency || 'USD'; // 币种
+                      obj.moq_text = item.moqText || ''; // MOQ信息
                       newDataBycus.push(obj);
                     })
                     if(dataListByCus.length > 0){
@@ -5353,14 +5354,14 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
   text-overflow: ellipsis;
   overflow: hidden;
 }
+.quotpage-popper {
+  margin-left: 5px !important;
+}
 .complete-confirm-dialog {
   .el-dialog__body {
     padding: 15px 20px;
     font-size: 14px;
     word-break: break-all;
   }
-}
-.quotpage-popper {
-  margin-left: 5px !important;
 }
 </style>
