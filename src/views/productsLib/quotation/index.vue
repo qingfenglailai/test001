@@ -549,6 +549,7 @@
           >
             <template slot-scope="scope">
               {{ scope.row.location === "US" ? "海外仓" : "国内直发" }}
+              <span v-if="scope.row.largeCargo" style="color: #409EFF;">(大货)</span>
             </template>
           </el-table-column>
           <el-table-column
@@ -1128,6 +1129,7 @@
           >
             <template slot-scope="scope">
               {{ scope.row.location === "US" ? "海外仓" : "国内直发" }}
+              <span v-if="scope.row.largeCargo" style="color: #409EFF;">(大货)</span>
             </template>
           </el-table-column>
           <el-table-column
@@ -4875,6 +4877,8 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
     getDictData() {
       this.getDicts("location_type").then(res => {
         this.locationTypeOptions = res.data;
+        // 插入一条 DH
+        this.locationTypeOptions.push({ dictLabel: "国内直发(大货)", dictValue: "DH" });
       });
       this.getDicts("quotation_status").then(res => {
         this.tabsMenus = res.data || [];
