@@ -348,7 +348,7 @@ export default {
         zips: '',       // 邮编（多个用;分隔）
         cusCodeList: [],      // 客户ID数组
         additionalFee: null,      // 费用金额
-        currency: 'USD'       // 币种，默认人民币
+        currency: 'CNY'
       },
 
       // 表单验证规则
@@ -385,9 +385,9 @@ export default {
       customerOptions: [],      // 客户选项
       channelOptions: [],       // 物流渠道选项
       currencyOptions: [
-        { dictLabel: '$', dictValue: 'USD', id: '1', nmcn: '美元'},
         { dictLabel: '￥', dictValue: 'CNY', id: '2', nmcn: '人民币' },
-      ],       // 币种选项
+        { dictLabel: '$', dictValue: 'USD', id: '1', nmcn: '美元'},
+      ],
 
       // ==================== 表格数据 ====================
       tableData: [],
@@ -532,7 +532,7 @@ export default {
         zips: '',
         cusCodeList: [],
         additionalFee: null,
-        currency: 'USD'
+        currency: 'CNY'
       };
 
       // 重置物流渠道下拉选项为全部

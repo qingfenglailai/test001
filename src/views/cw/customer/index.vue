@@ -109,8 +109,147 @@
           </el-option>
         </el-select>
       </el-form-item>
+      <el-form-item label="账单情况" class="custom-form-item" prop="billSituation">
+        <el-select
+          style="width: 230px"
+          v-model="queryParams.billSituation"
+          placeholder="请选择账单情况"
+          size="small"
+          clearable
+        >
+          <el-option
+            v-for="item in billSituationList"
+            :key="item.id"
+            :label="item.name"
+            :value="item.id"
+          />
+        </el-select>
+      </el-form-item>
 
-      <el-form-item>
+      <template v-if="isSeniorFlg">
+        <el-form-item label="财务" class="custom-form-item" prop="financeUserIds">
+          <el-select
+            v-model="queryParams.financeUserIds"
+            multiple
+            collapse-tags
+            clearable
+            filterable
+            placeholder="请选择（可多选）"
+            size="small"
+            style="width: 230px"
+          >
+            <el-option label="无财务" :value="0" />
+            <el-option
+              v-for="item in financeUserOptions"
+              :key="'f-' + item.userId"
+              :label="item.nickName"
+              :value="item.userId"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="采购" class="custom-form-item" prop="procurementUserIds">
+          <el-select
+            v-model="queryParams.procurementUserIds"
+            multiple
+            collapse-tags
+            clearable
+            filterable
+            placeholder="请选择（可多选）"
+            size="small"
+            style="width: 230px"
+          >
+            <el-option label="无采购" :value="0" />
+            <el-option
+              v-for="item in procurementUserOptions"
+              :key="'p-' + item.userId"
+              :label="item.nickName"
+              :value="item.userId"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="BS" class="custom-form-item" prop="bsUserIds">
+          <el-select
+            v-model="queryParams.bsUserIds"
+            multiple
+            collapse-tags
+            clearable
+            filterable
+            placeholder="请选择（可多选）"
+            size="small"
+            style="width: 230px"
+          >
+            <el-option label="无BS" :value="0" />
+            <el-option
+              v-for="item in bsUserOptions"
+              :key="'b-' + item.userId"
+              :label="item.nickName"
+              :value="item.userId"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="订单" class="custom-form-item" prop="orderUserIds">
+          <el-select
+            v-model="queryParams.orderUserIds"
+            multiple
+            collapse-tags
+            clearable
+            filterable
+            placeholder="请选择（可多选）"
+            size="small"
+            style="width: 230px"
+          >
+            <el-option label="无订单人员" :value="0" />
+            <el-option
+              v-for="item in orderUserOptions"
+              :key="'o-' + item.userId"
+              :label="item.nickName"
+              :value="item.userId"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="业务开发" class="custom-form-item" prop="developmentUserIds">
+          <el-select
+            v-model="queryParams.developmentUserIds"
+            multiple
+            collapse-tags
+            clearable
+            filterable
+            placeholder="请选择（可多选）"
+            size="small"
+            style="width: 230px"
+          >
+            <el-option label="无业务开发" :value="0" />
+            <el-option
+              v-for="item in developmentUserOptions"
+              :key="'d-' + item.userId"
+              :label="item.nickName"
+              :value="item.userId"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="质检" class="custom-form-item" prop="qualityUserIds">
+          <el-select
+            v-model="queryParams.qualityUserIds"
+            multiple
+            collapse-tags
+            clearable
+            filterable
+            placeholder="请选择（可多选）"
+            size="small"
+            style="width: 230px"
+          >
+            <el-option label="无质检" :value="0" />
+            <el-option
+              v-for="item in qualityUserOptions"
+              :key="'q-' + item.userId"
+              :label="item.nickName"
+              :value="item.userId"
+            />
+          </el-select>
+        </el-form-item>
+      </template>
+
+      <el-form-item style="margin-right: 0;">
         <el-button
           type="primary"
           icon="el-icon-search"
@@ -121,6 +260,9 @@
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
           >重置</el-button
         >
+        <el-button type="primary" size="mini" @click="handleToggleSenior">{{
+          isSeniorFlg ? "收起高级检索" : "展开高级搜索"
+        }}</el-button>
       </el-form-item>
     </el-form>
 
@@ -135,6 +277,16 @@
           >新增客户</el-button
         >
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="warning"
+          plain
+          icon="el-icon-edit"
+          size="mini"
+          @click="openBatchBillSituationDialog"
+          >批量设置账单情况</el-button
+        >
+      </el-col>
     </el-row>
 
     <el-table
@@ -142,7 +294,10 @@
       :data="customerList"
       show-overflow-tooltip
       :row-class-name="rowActive"
+      @selection-change="handleSelectionChange"
+      ref="customerTable"
     >
+      <el-table-column type="selection" width="50" align="center" />
       <el-table-column
         label="序号"
         type="index"
@@ -336,6 +491,7 @@
                 maxlength="50"
                 placeholder="请输入客户代码"
                 :disabled="title === '修改客户'"
+                @blur="handleCusCodeBlurLastQuotationBuyer"
               />
             </el-form-item>
           </el-col>
@@ -463,7 +619,7 @@
                 multiple
               >
                 <el-option
-                  v-for="item in allUserList"
+                  v-for="item in businessDeveloperList"
                   :key="item.userId"
                   :label="item.nickName"
                   :value="item.userId"
@@ -513,7 +669,7 @@
                 multiple
               >
                 <el-option
-                  v-for="item in allUserList"
+                  v-for="item in buyerPersonnelSelectOptions"
                   :key="item.userId"
                   :label="item.nickName"
                   :value="item.userId"
@@ -600,6 +756,10 @@
           <span class="blueIcon"></span>
           账单信息
         </p>
+        <el-row :gutter="20">
+
+          <el-col :span="12"></el-col>
+        </el-row>
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item
@@ -795,6 +955,44 @@
               </el-input>
             </el-form-item>
           </el-col>
+
+
+
+
+          <el-col :span="12">
+            <el-form-item
+              class="custom-form-item"
+              prop="billSituation"
+              label="账单情况"
+              label-width="144px"
+            >
+              <el-select
+                v-model="formDate.billSituation"
+                placeholder="请选择账单情况"
+                size="small"
+              >
+                <el-option
+                  v-for="item in billSituationList"
+                  :key="item.id"
+                  :label="item.name"
+                  :value="item.id"
+                >
+                </el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+
+
+
+
+
+
+
+
+
+
+
+
           <el-col :span="12">
             <el-form-item
               class="custom-form-item"
@@ -812,6 +1010,19 @@
                 step="0.01"
               >
               </el-input>
+            </el-form-item>
+          </el-col>
+
+          <el-col :span="12">
+            <el-form-item
+              label="不收税设置"
+              class="custom-form-item"
+              label-width="144px"
+            >
+              <el-button type="primary" plain size="small" @click="openTaxExemptDialog">
+                不收税设置
+              </el-button>
+              <span class="tax-exempt-summary">{{ taxExemptRuleSummaryText }}</span>
             </el-form-item>
           </el-col>
         </el-row>
@@ -1375,6 +1586,134 @@
       :contactData="contactDialogData.currentContactData"
       @save="handleContactSave"
     />
+    <el-dialog
+      title="批量设置账单情况"
+      :visible.sync="batchBillSituationDialog.show"
+      width="420px"
+      append-to-body
+      :close-on-click-modal="false"
+    >
+      <el-form label-width="90px">
+        <el-form-item label="账单情况" required>
+          <el-radio-group v-model="batchBillSituationDialog.billSituation">
+            <el-radio :label="1">一般</el-radio>
+            <el-radio :label="2">稍难</el-radio>
+            <el-radio :label="3">复杂</el-radio>
+          </el-radio-group>
+        </el-form-item>
+      </el-form>
+      <div style="color: #909399; font-size: 12px;">
+        优先按勾选客户更新；未勾选时按当前筛选条件更新。
+      </div>
+      <span slot="footer" class="dialog-footer">
+        <el-button @click="batchBillSituationDialog.show = false">取 消</el-button>
+        <el-button type="primary" :loading="batchBillSituationDialog.loading" @click="submitBatchBillSituation">确 定</el-button>
+      </span>
+    </el-dialog>
+
+    <!-- 客户不收税规则：国家 OR 渠道命中即不收税 -->
+    <el-dialog
+      title="客户管理—不收税设置"
+      :visible.sync="taxExemptDialogVisible"
+      width="560px"
+      append-to-body
+      :close-on-click-modal="false"
+      @opened="onTaxExemptDialogOpened"
+    >
+      <p class="tax-exempt-dialog-tip">请选择国家、发货渠道；支持仅国家、仅渠道或组合。国家命中与渠道命中为「或」关系。</p>
+      <el-form label-width="120px" size="small">
+        <el-form-item label="国家">
+          <div class="tax-exempt-tooltip-select-wrap">
+            <el-select
+              ref="taxExemptCountrySelect"
+              v-model="taxExemptDialog.countryCodes"
+              multiple
+              filterable
+              collapse-tags
+              placeholder="请选择国家（多选）"
+              class="tax-exempt-dialog-select"
+            >
+              <el-option
+                v-for="item in countryList"
+                :key="item.countryCode"
+                :label="item.countryNameCN + ' (' + item.countryCode + ')'"
+                :value="item.countryCode"
+              />
+            </el-select>
+          </div>
+        </el-form-item>
+        <el-form-item label="发货渠道">
+          <div class="tax-exempt-tooltip-select-wrap">
+            <el-select
+              ref="taxExemptChannelSelect"
+              v-model="taxExemptDialog.shippingMethodCodes"
+              multiple
+              filterable
+              collapse-tags
+              placeholder="请选择发货渠道（多选）"
+              class="tax-exempt-dialog-select"
+            >
+              <el-option
+                v-for="item in taxExemptChannelSelectOptions"
+                :key="item.smCode"
+                :label="item.label"
+                :value="item.smCode"
+              />
+            </el-select>
+          </div>
+        </el-form-item>
+      </el-form>
+      <!-- 仅悬停「+N」折叠标签时展示（fixed，避免再包裹整框触发） -->
+      <div
+        v-show="taxExemptCollapseTip.country.show"
+        ref="taxExemptFloatCountry"
+        class="tax-exempt-collapse-float-panel"
+        :style="{
+          top: taxExemptCollapseTip.country.top + 'px',
+          left: taxExemptCollapseTip.country.left + 'px'
+        }"
+        @mouseenter="onTaxExemptCollapseFloatEnter('country')"
+        @mouseleave="onTaxExemptCollapseFloatLeave('country')"
+      >
+        <div class="tax-exempt-tooltip-tags">
+          <span
+            v-for="(text, idx) in taxExemptCountryTooltipLabels"
+            :key="'tax-exempt-float-country-' + idx"
+            class="tax-exempt-tooltip-chip"
+          >{{ text }}</span>
+        </div>
+      </div>
+      <div
+        v-show="taxExemptCollapseTip.channel.show"
+        ref="taxExemptFloatChannel"
+        class="tax-exempt-collapse-float-panel"
+        :style="{
+          top: taxExemptCollapseTip.channel.top + 'px',
+          left: taxExemptCollapseTip.channel.left + 'px'
+        }"
+        @mouseenter="onTaxExemptCollapseFloatEnter('channel')"
+        @mouseleave="onTaxExemptCollapseFloatLeave('channel')"
+      >
+        <div class="tax-exempt-tooltip-tags">
+          <span
+            v-for="(text, idx) in taxExemptChannelTooltipLabels"
+            :key="'tax-exempt-float-ch-' + idx"
+            class="tax-exempt-tooltip-chip"
+          >{{ text }}</span>
+        </div>
+      </div>
+      <span slot="footer" class="dialog-footer">
+        <el-button
+          v-if="modelType === 'edit' && formDate.id"
+          type="warning"
+          plain
+          @click="applyClearSavedTaxExemptRule"
+        >清空已保存规则</el-button>
+        <el-button v-else type="warning" plain @click="clearTaxExemptDialogDraft">清空当前选择</el-button>
+        <el-button @click="taxExemptDialogVisible = false">取 消</el-button>
+        <el-button type="primary" @click="confirmTaxExemptDialog">确 定</el-button>
+      </span>
+    </el-dialog>
   </div>
 </template>
 
@@ -1395,13 +1734,14 @@ import {
   bindJuShop,
   masterAccountSet,
   performanceDisableSetApi,
+  batchBillSituationApi,
 } from "@/api/cw/customer.js";
 import {
   exchangeRateList,
   listDistinctCode
 } from "@/api/freight/exchangeRate.js";
 import EditableCell from "@/components/PageComponents/editableCell.vue";
-import { listUser } from "@/api/system/user";
+import { listUser, getManageUsersByTypeApi } from "@/api/system/user";
 import {
   getMerchantDetail,
   activeMerchantNew,
@@ -1419,11 +1759,19 @@ import {
 } from "@/api/pub/pubApi";
 import { debounce } from "@/utils/index.js";
 import ContactInfoDialog from "@/views/cw/customer/components/ContactInfoDialog";
+import { lastQuotationQuoterByCusCode } from "@/api/productLib/quotation.js";
 export default {
   name: "Customer",
   components: { MerchantDialog, TagChoise, SelCustomerDialog, EditableCell,ContactInfoDialog },
   data() {
     return {
+      selectedCustomerIds: [], // 勾选客户ID
+      batchBillSituationDialog: {
+        show: false,
+        loading: false,
+        billSituation: 1
+      },
+      modelType: 'add',// 弹框类型默认是新增 / 编辑
       countryList: [], //国家列表
       bindCountryList: [], //商户列表那边的绑定国家列表
       channelOptions: [], // 渠道列表
@@ -1479,9 +1827,17 @@ export default {
       // 表格数据
       customerList: [],
       // 查询参数
+      isSeniorFlg: false, // 是否展开高级搜索（与报价中心一致）
       queryParams: {
         current: 1,
-        size: 10
+        size: 10,
+        billSituation: undefined,
+        financeUserIds: [],
+        procurementUserIds: [],
+        bsUserIds: [],
+        orderUserIds: [],
+        developmentUserIds: [],
+        qualityUserIds: []
       },
       formDate: {
         weightRegion: "1",
@@ -1496,6 +1852,7 @@ export default {
         foreignOpFee: 0.41, //海外仓储费
         foreignStepFunc: 'N-1', //海外仓储费
         foreignShipMethod: '0',
+        billSituation: 1,
         billRemark:''
       },
       levelList: [
@@ -1522,6 +1879,11 @@ export default {
         { id: 0, name: "未关联" },
         { id: 1, name: "已关联" }
       ],
+      billSituationList: [
+        { id: 1, name: "一般" },
+        { id: 2, name: "稍难" },
+        { id: 3, name: "复杂" }
+      ],
       // 表单参数
       form: {},
       isShow: false,
@@ -1530,6 +1892,16 @@ export default {
       currencyList: [],
       userList: [],
       allUserList: [],
+      /** 最近报价单报价员：若不在全量用户列表中则并入采购下拉选项 */
+      lastQuotationBuyerExtra: [],
+      businessDeveloperList: [], // 业务员
+      // 高级搜索-人员下拉（按类型获取）
+      financeUserOptions: [],
+      procurementUserOptions: [],
+      bsUserOptions: [],
+      orderUserOptions: [],
+      developmentUserOptions: [],
+      qualityUserOptions: [],
       myTagList: [],
       sel: {
         id: "",
@@ -1559,7 +1931,109 @@ export default {
         show: false,
         currentContactData: {},
       }, // 客户联系方式弹窗数据
+      taxExemptDialogVisible: false,
+      taxExemptDialog: {
+        countryCodes: [],
+        shippingMethodCodes: []
+      },
+      /** 是否在保存时提交 taxExemptRule（编辑且未改规则时不传，避免覆盖后端） */
+      taxExemptRuleDirty: false,
+      /** 编辑客户：为 true 时提交 clearTaxExemptRule */
+      clearTaxExemptRuleOnSubmit: false,
+      /** 「+N」折叠标签悬浮层（仅绑定 .el-select__tags-text，不用整框 el-tooltip） */
+      taxExemptCollapseTip: {
+        country: { show: false, top: 0, left: 0 },
+        channel: { show: false, top: 0, left: 0 }
+      }
     };
+  },
+  computed: {
+    taxExemptChannelSelectOptions() {
+      const map = new Map();
+      (this.channelOptions || []).forEach(sp => {
+        (sp.shippingMethodDOList || []).forEach(sm => {
+          if (sm && sm.smCode && !map.has(sm.smCode)) {
+            map.set(sm.smCode, {
+              smCode: sm.smCode,
+              label: (sm.smNameCn || sm.smCode)
+            });
+          }
+        });
+      });
+      return Array.from(map.values());
+    },
+    taxExemptCountryTooltipLabels() {
+      const codes = this.taxExemptDialog.countryCodes || [];
+      return codes.map(code => {
+        const row = (this.countryList || []).find(
+          c => c.countryCode === code
+        );
+        return row
+          ? `${row.countryNameCN} (${row.countryCode})`
+          : String(code);
+      });
+    },
+    taxExemptChannelTooltipLabels() {
+      const codes = this.taxExemptDialog.shippingMethodCodes || [];
+      const opts = this.taxExemptChannelSelectOptions || [];
+      return codes.map(smCode => {
+        const row = opts.find(o => o.smCode === smCode);
+        return row ? row.label : String(smCode);
+      });
+    },
+    taxExemptRuleSummaryText() {
+      if (this.clearTaxExemptRuleOnSubmit) {
+        return "（保存后将清空不收税规则）";
+      }
+      const r = this.formDate && this.formDate.taxExemptRule;
+      if (!this.hasTaxExemptRuleContent(r)) {
+        return "未配置";
+      }
+      const parts = [];
+      if ((r.countryCodes || []).length) {
+        parts.push(`${r.countryCodes.length}个国家`);
+      }
+      if ((r.shippingMethodCodes || []).length) {
+        parts.push(`${r.shippingMethodCodes.length}个渠道`);
+      }
+      return "已配置：" + parts.join("，");
+    },
+    buyerPersonnelSelectOptions() {
+      const map = new Map();
+      (this.allUserList || []).forEach(u => {
+        if (u != null && u.userId != null) {
+          map.set(String(u.userId), u);
+        }
+      });
+      (this.lastQuotationBuyerExtra || []).forEach(u => {
+        if (u != null && u.userId != null && !map.has(String(u.userId))) {
+          map.set(String(u.userId), {
+            userId: u.userId,
+            nickName: u.nickName || ""
+          });
+        }
+      });
+      return Array.from(map.values());
+    }
+  },
+  watch: {
+    taxExemptDialogVisible(val) {
+      if (!val) {
+        this.unbindAllTaxExemptCollapseListeners();
+        this.taxExemptCollapseTip.country.show = false;
+        this.taxExemptCollapseTip.channel.show = false;
+      } else {
+        this.$nextTick(() => this.bindTaxExemptCollapseTagListeners());
+      }
+    },
+    taxExemptDialog: {
+      deep: true,
+      handler() {
+        if (this.taxExemptDialogVisible) {
+          this.$nextTick(() => this.bindTaxExemptCollapseTagListeners());
+        }
+      }
+    }
   },
   created() {
     this.getList();
@@ -1573,6 +2047,27 @@ export default {
   },
   mounted() {
     this.getAllTpl();
+    this._taxExemptHideTimers = { country: null, channel: null };
+    this._taxExemptWindowScroll = () => {
+      if (
+        this.taxExemptCollapseTip.country.show ||
+        this.taxExemptCollapseTip.channel.show
+      ) {
+        this.taxExemptCollapseTip.country.show = false;
+        this.taxExemptCollapseTip.channel.show = false;
+      }
+    };
+    window.addEventListener("scroll", this._taxExemptWindowScroll, true);
+  },
+  beforeDestroy() {
+    if (this._taxExemptWindowScroll) {
+      window.removeEventListener("scroll", this._taxExemptWindowScroll, true);
+    }
+    this.unbindAllTaxExemptCollapseListeners();
+    if (this._taxExemptHideTimers) {
+      clearTimeout(this._taxExemptHideTimers.country);
+      clearTimeout(this._taxExemptHideTimers.channel);
+    }
   },
   methods: {
     // 国家全选
@@ -1772,7 +2267,304 @@ export default {
     getAllUserList() {
       listUser({ pageSize: 10000000 }).then(response => {
         this.allUserList = response.rows;
+        // 业务开发 部分ID 204
+        this.businessDeveloperList = response.rows.filter(m => m.deptId == 204);
       });
+    },
+    /** 添加客户：客户代码失焦后拉取最近报价单报价员，写入采购下拉并选中 */
+    handleCusCodeBlurLastQuotationBuyer() {
+      if (this.modelType !== "add" || !this.open) {
+        return;
+      }
+      const code = (this.formDate.cusCode || "").trim();
+      if (!code) {
+        this.lastQuotationBuyerExtra = [];
+        return;
+      }
+      lastQuotationQuoterByCusCode(code)
+        .then(res => {
+          const dto = res && res.data;
+          if (dto && dto.userId != null && dto.userId !== "") {
+            const uid = dto.userId;
+            const inList = (this.allUserList || []).some(
+              u => String(u.userId) === String(uid)
+            );
+            if (!inList) {
+              this.lastQuotationBuyerExtra = [
+                { userId: uid, nickName: dto.nickName || "" }
+              ];
+            } else {
+              this.lastQuotationBuyerExtra = [];
+            }
+            this.manBuyerId = [uid];
+          } else {
+            this.lastQuotationBuyerExtra = [];
+            this.manBuyerId = [];
+          }
+        })
+        .catch(() => {
+          this.lastQuotationBuyerExtra = [];
+        });
+    },
+    hasTaxExemptRuleContent(r) {
+      if (!r) {
+        return false;
+      }
+      if ((r.countryCodes || []).length > 0) {
+        return true;
+      }
+      if ((r.shippingMethodCodes || []).length > 0) {
+        return true;
+      }
+      return false;
+    },
+    normalizeTaxExemptRuleFromApi(tr) {
+      if (!tr) {
+        return {
+          countryCodes: [],
+          shippingMethodCodes: []
+        };
+      }
+      return {
+        countryCodes: (tr.countryCodes || []).map(c =>
+          String(c)
+            .trim()
+            .toUpperCase()
+        ),
+        shippingMethodCodes: (tr.shippingMethodCodes || []).map(c =>
+          String(c).trim()
+        )
+      };
+    },
+    normalizeTaxExemptRuleForPayload(r) {
+      const countryCodes = (r.countryCodes || [])
+        .map(c => String(c).trim().toUpperCase())
+        .filter(Boolean);
+      const shippingMethodCodes = (r.shippingMethodCodes || [])
+        .map(c => String(c).trim())
+        .filter(Boolean);
+      return {
+        countryCodes,
+        shippingMethodCodes
+      };
+    },
+    openTaxExemptDialog() {
+      const r = this.formDate.taxExemptRule;
+      this.taxExemptDialog = {
+        countryCodes: r && r.countryCodes ? [...r.countryCodes] : [],
+        shippingMethodCodes:
+          r && r.shippingMethodCodes ? [...r.shippingMethodCodes] : []
+      };
+      this.taxExemptDialogVisible = true;
+    },
+    /** 动画结束后再绑定「+N」节点（refs/DOM 才稳定） */
+    onTaxExemptDialogOpened() {
+      this.$nextTick(() => this.bindTaxExemptCollapseTagListeners());
+    },
+    /**
+     * collapse-tags 时第一个 .el-select__tags-text 是第一个选项文案，
+     * 「+N」在后面的同名节点里，不能用 querySelector 只取第一个。
+     */
+    findTaxExemptCollapseCountEl(selectRootEl) {
+      if (!selectRootEl) {
+        return null;
+      }
+      const texts = selectRootEl.querySelectorAll(".el-select__tags-text");
+      for (let i = 0; i < texts.length; i++) {
+        const el = texts[i];
+        const t = (el.textContent || "").replace(/\s+/g, " ").trim();
+        if (/^\+\s*\d+$/.test(t) || /^\+\d+$/.test(t)) {
+          return el;
+        }
+      }
+      const tagNodes = selectRootEl.querySelectorAll(".el-select__tags .el-tag");
+      if (tagNodes.length >= 2) {
+        const lastTag = tagNodes[tagNodes.length - 1];
+        const inner = lastTag.querySelector(".el-select__tags-text");
+        if (inner) {
+          return inner;
+        }
+        return lastTag;
+      }
+      return null;
+    },
+    unbindAllTaxExemptCollapseListeners() {
+      this.clearTaxExemptCollapseListener("country");
+      this.clearTaxExemptCollapseListener("channel");
+    },
+    clearTaxExemptCollapseListener(which) {
+      if (!this._taxExemptCollapseListeners) {
+        return;
+      }
+      const h = this._taxExemptCollapseListeners[which];
+      if (h && h.span) {
+        h.span.removeEventListener("mouseenter", h.enter);
+        h.span.removeEventListener("mouseleave", h.leave);
+      }
+      this._taxExemptCollapseListeners[which] = null;
+    },
+    cancelHideTaxExemptCollapseTip(which) {
+      if (this._taxExemptHideTimers && this._taxExemptHideTimers[which]) {
+        clearTimeout(this._taxExemptHideTimers[which]);
+        this._taxExemptHideTimers[which] = null;
+      }
+    },
+    scheduleHideTaxExemptCollapseTip(which) {
+      this.cancelHideTaxExemptCollapseTip(which);
+      this._taxExemptHideTimers[which] = setTimeout(() => {
+        this.taxExemptCollapseTip[which].show = false;
+        this._taxExemptHideTimers[which] = null;
+      }, 180);
+    },
+    onTaxExemptCollapseFloatEnter(which) {
+      this.cancelHideTaxExemptCollapseTip(which);
+    },
+    onTaxExemptCollapseFloatLeave(which) {
+      this.scheduleHideTaxExemptCollapseTip(which);
+    },
+    bindTaxExemptCollapseTagListeners(retryAttempt) {
+      if (!this.taxExemptDialogVisible) {
+        return;
+      }
+      const attempt =
+        retryAttempt === undefined || retryAttempt === null ? 0 : retryAttempt;
+      if (!this._taxExemptCollapseListeners) {
+        this._taxExemptCollapseListeners = { country: null, channel: null };
+      }
+      let needRetry = false;
+      ["country", "channel"].forEach(which => {
+        this.clearTaxExemptCollapseListener(which);
+        const refName =
+          which === "country"
+            ? "taxExemptCountrySelect"
+            : "taxExemptChannelSelect";
+        const sel = this.$refs[refName];
+        const labelsLen =
+          which === "country"
+            ? (this.taxExemptCountryTooltipLabels || []).length
+            : (this.taxExemptChannelTooltipLabels || []).length;
+        if (labelsLen <= 1) {
+          return;
+        }
+        if (!sel || !sel.$el) {
+          needRetry = true;
+          return;
+        }
+        const span = this.findTaxExemptCollapseCountEl(sel.$el);
+        if (!span) {
+          needRetry = true;
+          return;
+        }
+        const enter = () => {
+          if (
+            which === "country" &&
+            this.taxExemptCountryTooltipLabels.length <= 1
+          ) {
+            return;
+          }
+          if (
+            which === "channel" &&
+            this.taxExemptChannelTooltipLabels.length <= 1
+          ) {
+            return;
+          }
+          this.cancelHideTaxExemptCollapseTip(which);
+          const rect = span.getBoundingClientRect();
+          const tip = this.taxExemptCollapseTip[which];
+          tip.show = true;
+          tip.top = rect.bottom + 6;
+          tip.left = rect.left;
+          this.$nextTick(() => {
+            const refKey =
+              which === "country"
+                ? "taxExemptFloatCountry"
+                : "taxExemptFloatChannel";
+            const panel = this.$refs[refKey];
+            if (!panel || !tip.show) {
+              return;
+            }
+            const pw = panel.offsetWidth;
+            const vw = window.innerWidth || document.documentElement.clientWidth;
+            let left = tip.left;
+            if (left + pw > vw - 12) {
+              left = Math.max(12, vw - pw - 12);
+            }
+            tip.left = left;
+          });
+        };
+        const leave = () => {
+          this.scheduleHideTaxExemptCollapseTip(which);
+        };
+        span.addEventListener("mouseenter", enter);
+        span.addEventListener("mouseleave", leave);
+        this._taxExemptCollapseListeners[which] = { span, enter, leave };
+      });
+      if (needRetry && attempt < 8) {
+        setTimeout(() => {
+          this.bindTaxExemptCollapseTagListeners(attempt + 1);
+        }, 50);
+      }
+    },
+    confirmTaxExemptDialog() {
+      const d = this.taxExemptDialog;
+      const hasCountry = (d.countryCodes || []).length > 0;
+      const hasChannel = (d.shippingMethodCodes || []).length > 0;
+      if (!hasCountry && !hasChannel) {
+        this.$message.warning("请至少选择国家或发货渠道中的一项");
+        return;
+      }
+      this.$set(this.formDate, "taxExemptRule", {
+        countryCodes: (d.countryCodes || [])
+          .map(c => String(c).trim().toUpperCase())
+          .filter(Boolean),
+        shippingMethodCodes: (d.shippingMethodCodes || [])
+          .map(c => String(c).trim())
+          .filter(Boolean)
+      });
+      this.taxExemptRuleDirty = true;
+      this.clearTaxExemptRuleOnSubmit = false;
+      this.taxExemptDialogVisible = false;
+    },
+    clearTaxExemptDialogDraft() {
+      this.taxExemptDialog = {
+        countryCodes: [],
+        shippingMethodCodes: []
+      };
+    },
+    applyClearSavedTaxExemptRule() {
+      this.clearTaxExemptRuleOnSubmit = true;
+      this.taxExemptRuleDirty = true;
+      this.$set(this.formDate, "taxExemptRule", {
+        countryCodes: [],
+        shippingMethodCodes: []
+      });
+      this.taxExemptDialogVisible = false;
+      this.$message.success("已标记清空不收税规则，保存客户后生效");
+    },
+    applyTaxExemptRuleToSubmitPayload(subForm) {
+      if (this.modelType === "add") {
+        delete subForm.clearTaxExemptRule;
+        if (this.hasTaxExemptRuleContent(this.formDate.taxExemptRule)) {
+          subForm.taxExemptRule = this.normalizeTaxExemptRuleForPayload(
+            this.formDate.taxExemptRule
+          );
+        } else {
+          delete subForm.taxExemptRule;
+        }
+        return;
+      }
+      if (this.clearTaxExemptRuleOnSubmit) {
+        subForm.clearTaxExemptRule = true;
+        delete subForm.taxExemptRule;
+      } else if (this.taxExemptRuleDirty) {
+        subForm.taxExemptRule = this.normalizeTaxExemptRuleForPayload(
+          this.formDate.taxExemptRule
+        );
+        delete subForm.clearTaxExemptRule;
+      } else {
+        delete subForm.taxExemptRule;
+        delete subForm.clearTaxExemptRule;
+      }
     },
     chkSubCus() {
       for (let i = 0; i < this.myCusList.length; i++) {
@@ -1852,6 +2644,11 @@ export default {
         }
         subForm.tags = this.myTagList;
         subForm.tplIds = this.formDate.tplIds;
+
+        if (subForm.taxExemptRuleJson !== undefined) {
+          delete subForm.taxExemptRuleJson;
+        }
+        this.applyTaxExemptRuleToSubmitPayload(subForm);
 
         // 当formDate.shippingConfigs 财务计费渠道新增渠道但是未选值时提示并中止
         if (this.formDate.shippingConfigs.length > 0) {
@@ -1945,7 +2742,12 @@ export default {
     // 编辑弹窗
     async editRate(scope) {
       this.reset();
+      this.modelType = 'edit';
       this.title = "修改客户";
+      this.addRules.cusCode = [
+        { required: true, message: "代码不能为空", trigger: "blur" },
+        { min: 1, max: 50, message: "长度在 1 到 50 个字符", trigger: "blur" },
+      ];
       this.currentId = scope.row.id;
       await systemCustomerCountryProfitList(scope.row.id).then(res => {
         this.countryRateList = res.data;
@@ -1958,6 +2760,7 @@ export default {
         this.formDate.packMethod = this.formDate.packMethod + "";
         this.formDate.shippingConfigs = this.formDate.shippingConfigs || [];
         this.formDate.foreignShipMethod = this.formDate.foreignShipMethod + '';
+        this.formDate.billSituation = this.formDate.billSituation || 1;
         if (this.formDate.level == 0) {
           this.formDate.level = "";
         }
@@ -1968,6 +2771,13 @@ export default {
         this.manCwId = this.getManByType(this.formDate.mans, 4);
         this.manQualityId = this.getManByType(this.formDate.mans, 5);
         this.myTagList = response.data.tags;
+        this.$set(
+          this.formDate,
+          "taxExemptRule",
+          this.normalizeTaxExemptRuleFromApi(this.formDate.taxExemptRule)
+        );
+        this.taxExemptRuleDirty = false;
+        this.clearTaxExemptRuleOnSubmit = false;
       });
       await this.getCurrencyList();
       this.getUserList();
@@ -1996,7 +2806,14 @@ export default {
     // 新增按钮
     async addRate() {
       this.reset();
+      this.modelType = 'add';
       this.title = "添加客户";
+      this.addRules.cusCode = [
+        { required: true, message: "代码不能为空", trigger: "blur" },
+        { min: 1, max: 50, message: "长度在 1 到 50 个字符", trigger: "blur" },
+        // 增加一条正则匹配校验 末尾字符必须是数字
+        { pattern:  /\d$/, message: "客户代码必须是字母或数字且末尾字符必须是数字", trigger: "blur" }
+      ];
       this.formDate = {
         id: "",
         weightRegion: "1",
@@ -2011,14 +2828,22 @@ export default {
         foreignOpFee: 0.41, //海外仓储费
         foreignStepFunc: 'N-1', //海外仓储费
         foreignShipMethod: '0',
+        billSituation: 1,
         billRemark: '', // 客户账单备注
+        taxExemptRule: {
+          countryCodes: [],
+          shippingMethodCodes: []
+        }
       };
+      this.taxExemptRuleDirty = false;
+      this.clearTaxExemptRuleOnSubmit = false;
       this.manBusId = [];
       this.manBusAssistantId = [];
       this.manBuyerId = [];
       this.manOrderId = [];
       this.manCwId = [];
       this.manQualityId = [];
+      this.lastQuotationBuyerExtra = [];
       this.myTagList = [];
       this.myCusList = [];
       this.merchantInfo = {};
@@ -2029,6 +2854,10 @@ export default {
     },
     // 表单重置
     reset() {
+      this.lastQuotationBuyerExtra = [];
+      this.taxExemptRuleDirty = false;
+      this.clearTaxExemptRuleOnSubmit = false;
+      this.taxExemptDialogVisible = false;
       this.formDate = {
         weightRegion: "1",
         lessAddBill: "1",
@@ -2036,6 +2865,7 @@ export default {
         shippingConfigs: [],
         isProductCostShowInBillOrder: false,
         packingExclude: true,
+        billSituation: 1,
       };
       this.resetForm("addForm");
     },
@@ -2047,7 +2877,46 @@ export default {
     /** 重置按钮操作 */
     resetQuery() {
       this.resetForm("queryForm");
+      this.queryParams.financeUserIds = [];
+      this.queryParams.procurementUserIds = [];
+      this.queryParams.bsUserIds = [];
+      this.queryParams.orderUserIds = [];
+      this.queryParams.developmentUserIds = [];
+      this.queryParams.qualityUserIds = [];
       this.handleQuery();
+    },
+    /** 展开/收起高级搜索（与报价中心一致：按钮始终在搜索区最后） */
+    handleToggleSenior() {
+      this.isSeniorFlg = !this.isSeniorFlg;
+      if (
+        this.isSeniorFlg &&
+        (!this.financeUserOptions || this.financeUserOptions.length === 0)
+      ) {
+        this.loadAdvancedSearchUserOptions();
+      }
+    },
+
+    // 高级搜索-人员下拉：按类型复用统一接口 getManageUsersByType
+    loadAdvancedSearchUserOptions() {
+      // 0：业务开发, 1：业务维护(BS), 2：采购, 3：订单, 4：财务, 5：质检
+      getManageUsersByTypeApi({ manType: "4" }).then(res => {
+        this.financeUserOptions = res.data || [];
+      });
+      getManageUsersByTypeApi({ manType: "2" }).then(res => {
+        this.procurementUserOptions = res.data || [];
+      });
+      getManageUsersByTypeApi({ manType: "1" }).then(res => {
+        this.bsUserOptions = res.data || [];
+      });
+      getManageUsersByTypeApi({ manType: "3" }).then(res => {
+        this.orderUserOptions = res.data || [];
+      });
+      getManageUsersByTypeApi({ manType: "0" }).then(res => {
+        this.developmentUserOptions = res.data || [];
+      });
+      getManageUsersByTypeApi({ manType: "5" }).then(res => {
+        this.qualityUserOptions = res.data || [];
+      });
     },
 
     rowActive({ row }) {
@@ -2184,6 +3053,76 @@ export default {
     getMerchantOptions() {
       listMerchantApi().then(res => {
         this.merchantOptions = res.data;
+      });
+    },
+    // 客户表格勾选
+    handleSelectionChange(selection) {
+      this.selectedCustomerIds = (selection || []).map(item => item.id);
+    },
+    // 打开批量设置账单情况弹窗
+    openBatchBillSituationDialog() {
+      this.batchBillSituationDialog.billSituation = 1;
+      this.batchBillSituationDialog.show = true;
+    },
+    // 组装当前页面筛选条件（与/system/customer/page保持一致）
+    buildBatchListQuery() {
+      const listQuery = {
+        nickName: this.queryParams.nickName,
+        cusCode: this.queryParams.cusCode,
+        source: this.queryParams.source,
+        status: this.queryParams.status,
+        level: this.queryParams.level,
+        merchantActive: this.queryParams.merchantActive,
+        tagName: this.queryParams.tagName,
+        billSituation: this.queryParams.billSituation,
+        financeUserIds: this.queryParams.financeUserIds,
+        procurementUserIds: this.queryParams.procurementUserIds,
+        bsUserIds: this.queryParams.bsUserIds,
+        orderUserIds: this.queryParams.orderUserIds,
+        developmentUserIds: this.queryParams.developmentUserIds,
+        qualityUserIds: this.queryParams.qualityUserIds
+      };
+      Object.keys(listQuery).forEach(key => {
+        const val = listQuery[key];
+        if (Array.isArray(val)) {
+          if (val.length === 0) {
+            delete listQuery[key];
+          }
+        } else if (val === "" || val === undefined || val === null) {
+          delete listQuery[key];
+        }
+      });
+      return listQuery;
+    },
+    // 批量设置账单情况
+    async submitBatchBillSituation() {
+      const cmd = {
+        billSituation: this.batchBillSituationDialog.billSituation,
+        confirmAll: true
+      };
+      if (this.selectedCustomerIds.length > 0) {
+        cmd.customerIds = this.selectedCustomerIds;
+      } else {
+        const listQuery = this.buildBatchListQuery();
+        const hasAnyFilter = Object.keys(listQuery).length > 0;
+        if (!hasAnyFilter) {
+          this.$alert("请先勾选客户或设置查询条件后再进行批量设置。", "提示", {
+            confirmButtonText: "确定",
+            type: "warning"
+          }).then(() => {
+            this.batchBillSituationDialog.show = false;
+          });
+          return;
+        }
+        cmd.listQuery = listQuery;
+      }
+      this.batchBillSituationDialog.loading = true;
+      batchBillSituationApi(cmd).then(() => {
+        this.$message.success("批量设置成功");
+        this.batchBillSituationDialog.show = false;
+        this.getList();
+      }).finally(() => {
+        this.batchBillSituationDialog.loading = false;
       });
     },
 
@@ -2458,4 +3397,52 @@ export default {
   }
 }
 
+.tax-exempt-summary {
+  margin-left: 12px;
+  color: #909399;
+  font-size: 12px;
+  vertical-align: middle;
+}
+.tax-exempt-dialog-tip {
+  margin: 0 0 16px;
+  color: #909399;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.tax-exempt-dialog-select {
+  width: 100%;
+}
+.tax-exempt-tooltip-select-wrap {
+  display: block;
+  width: 100%;
+}
+
+</style>
+
+<style lang="scss">
+/* 不收税弹窗：仅「+N」触发，fixed 浮层（非 el-tooltip 包裹整框） */
+.tax-exempt-collapse-float-panel {
+  position: fixed;
+  z-index: 5000;
+  max-width: 420px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: #303133;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.15);
+  pointer-events: auto;
+  .tax-exempt-tooltip-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    line-height: 1.5;
+  }
+  .tax-exempt-tooltip-chip {
+    display: inline-block;
+    padding: 2px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 4px;
+    font-size: 12px;
+    color: #fff;
+  }
+}
 </style>

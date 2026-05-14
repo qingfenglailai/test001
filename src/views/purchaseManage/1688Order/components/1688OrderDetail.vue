@@ -106,12 +106,21 @@
         prop="sku"
         label="系统SKU信息"
         align="center"
-        width="120"
+        width="160"
         show-overflow-tooltip
       >
         <template slot-scope="scope">
           <div>{{ scope.row.sku }}</div>
           <div>{{ scope.row.styleCode }}</div>
+
+          <el-button
+            type="text"
+            icon="el-icon-edit"
+            size="mini"
+            v-hasPermi="['purchase:1688Order:detailEdit']"
+            @click="handleSelectProduct(scope.row)"
+          >编辑</el-button>
+
         </template>
       </el-table-column>
       <el-table-column
@@ -222,6 +231,36 @@
             </el-tooltip>
         </template>
       </el-table-column>
+
+      <el-table-column
+        prop="productFeeUnitPrice"
+        label="产品费单价"
+        align="center"
+        width="140"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop="totalAmountOfTheProductFee"
+        label="产品费总金额"
+        align="center"
+        width="140"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop="convertRmbExchangeRate"
+        label="转人民币汇率"
+        align="center"
+        width="140"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop="totalAmountOfTheProductFeeRmb"
+        label="产品费总金额（人民币）"
+        align="center"
+        width="180"
+        show-overflow-tooltip
+      />
+
       <el-table-column
         prop="purchasePirce"
         label="采购单价（分摊前）"
@@ -236,6 +275,15 @@
         width="140"
         show-overflow-tooltip
       />
+
+      <el-table-column
+        prop="totalAmountOfPurchasesBeforeApportionment"
+        label="分摊前采购总金额"
+        align="center"
+        width="140"
+        show-overflow-tooltip
+      />
+
       <el-table-column
         prop="apportionPrice"
         label="分摊金额"
@@ -250,6 +298,15 @@
         width="120"
         show-overflow-tooltip
       />
+
+      <el-table-column
+        prop="grossProfit"
+        label="毛利"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      />
+
       <el-table-column
         prop="profitMargin"
         label="利润率"
@@ -257,12 +314,24 @@
         width="120"
         show-overflow-tooltip
       >
+      
         <template slot-scope="scope">
           <span v-show="scope.row.profitMargin">
             {{ scope.row.profitMargin }} %</span
           >
         </template>
       </el-table-column>
+
+      <el-table-column
+        prop="averagePurchasePriceRecent30Days"
+        label="近30天平均采购价"
+        align="center"
+        width="140"
+        show-overflow-tooltip
+      />
+      
+      
+
       <el-table-column
         prop="refundAmount"
         label="1688退款金额"
@@ -286,6 +355,12 @@
       :show.sync="logisticsTrackDialogData.show"
       :logisticsId=logisticsTrackDialogData.logisticsId>
     </LogisticsTrackDialog>
+    <!-- 选择本地弹窗 -->
+    <SelectProDialog
+      :show.sync="selectProDialogData.show"
+      :order1688ItemId="selectProDialogData.order1688ItemId"
+      @success="handleSelectSuccess"
+    ></SelectProDialog>
   </div>
 </template>
 
@@ -294,10 +369,14 @@
 import { order1688DetailApi } from "@/api/purchaseManage/1688Order";
 // 组件
 import LogisticsTrackDialog from "./logisticsTrackDialog.vue";
+import SelectProDialog from "./selectProDialog.vue";
+
+
 export default {
   name: "1688OrderDetail",
   components: {
     LogisticsTrackDialog,
+    SelectProDialog,
   },
   props: {},
   data() {
@@ -328,7 +407,12 @@ export default {
       logisticsTrackDialogData: {
         show: false,
         logisticsId: "",
-      }
+      },
+      selectProDialogData: {
+        show: false,
+        order1688ItemId: ""
+      }, // 选择本地产品弹窗
+
     };
   },
   watch: {
@@ -414,7 +498,15 @@ export default {
       });
 
       return sums;
-    }
+    },
+    // 选择产品
+    handleSelectProduct(row) {
+      this.selectProDialogData.order1688ItemId = row.id; // 1688订单商品ID
+      this.selectProDialogData.show = true;
+    },
+    handleSelectSuccess(product) {
+      this.getOrderDetail();
+    },
   }
 };
 </script>

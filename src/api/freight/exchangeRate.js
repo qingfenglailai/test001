@@ -14,6 +14,13 @@ export function listDistinctCode() {
   });
 }
 
+export function listDistinctCodeByOrder() {
+  return request({
+    url: "/admin/exchangeRate/listDistinctCodeByOrder",
+    method: "get"
+  });
+}
+
 export function exchangeRateAdd(data) {
   return request({
     url: "/admin/exchangeRate/add",
@@ -51,3 +58,29 @@ export function updateTimeApi() {
     method: "get"
   });
 }
+
+// 获取结算汇率列表
+export function settleExchangeRateList(data) {
+  return request({
+    url: "/admin/settleExchangeRate/list",
+    method: "post",
+    data
+  });
+}
+// 新增编辑结算汇率
+export function settleExchangeRateAddOrUpdate(data) {
+  return request({
+    url: "/admin/settleExchangeRate/addOrUpdate",
+    method: "post",
+    data
+  });
+}
+//删除结算汇率
+export function settleExchangeRateDelete(id) {
+  return request({
+    url: "/admin/settleExchangeRate/delete/" + id,
+    method: "delete"
+  });
+}
+
+

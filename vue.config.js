@@ -1,8 +1,15 @@
 'use strict'
 const path = require('path')
+const crypto = require('crypto')
+const { execSync } = require('child_process')
 const defaultSettings = require('./src/settings.js')
 // const WorkboxPlugin = require('workbox-webpack-plugin')
 const CompressionWebpackPlugin = require('compression-webpack-plugin'); // 添加压缩
+
+// 兼容 Node.js 17+ OpenSSL 3.0 废弃 MD4 导致 webpack4 构建报错
+const origCreateHash = crypto.createHash
+crypto.createHash = algorithm => origCreateHash(algorithm === 'md4' ? 'md5' : algorithm)
+
 function resolve(dir) {
   return path.join(__dirname, dir)
 }
@@ -11,13 +18,30 @@ const name = defaultSettings.title || '民光管理系统' // 标题
 const timeStamp= new Date().getTime() // 给打包文件增加的时间戳
 
 /**
+ * 获取当前 git commit hash（短格式，7位）
+ * 用 hash 作为版本号：只有真正提交了新代码才会变化，
+ * 重复构建（如每日 CI）不会改变 hash，避免误弹更新通知
+ */
+function getGitCommitHash() {
+  try {
+    return execSync('git rev-parse --short HEAD', { stdio: ['pipe', 'pipe', 'pipe'] })
+      .toString()
+      .trim()
+  } catch (_) {
+    // git 不可用时（如某些 CI 环境未 checkout 完整仓库），回退到时间戳
+    return String(timeStamp)
+  }
+}
+
+/**
  * 打包时自动生成 version.json 的 webpack 插件
- * 每次 build 都会写入新的时间戳版本号，前端轮询此文件检测是否需要刷新
+ * 版本号使用 git commit hash：代码有变更才会变，纯重新构建不会触发更新通知
  */
 class GenerateVersionPlugin {
   apply(compiler) {
     compiler.hooks.emit.tapAsync('GenerateVersionPlugin', (compilation, callback) => {
-      const versionData = JSON.stringify({ version: String(timeStamp) })
+      const version = getGitCommitHash()
+      const versionData = JSON.stringify({ version })
       compilation.assets['version.json'] = {
         source: () => versionData,
         size: () => versionData.length
@@ -42,6 +66,9 @@ if(pageVType === 'apidevv1'){
   apiUrl = ''
 }
 module.exports = {
+  // 让 Babel 转译含现代语法的依赖（Webpack 4 默认不处理 node_modules）
+  transpileDependencies: ['pdfjs-dist', 'quill'],
+
   // 部署生产环境和开发环境下的URL。
   // 默认情况下，Vue CLI 会假设你的应用是被部署在一个域名的根路径上
   // 如果应用被部署在一个子路径上，你就需要用这个选项指定这个子路径。例如，如果你的应用被部署在 https://domain/admin/，则设置 baseUrl 为 /admin/。
@@ -118,6 +145,7 @@ module.exports = {
   chainWebpack(config) {
     config.plugins.delete('preload') // TODO: need test
     config.plugins.delete('prefetch') // TODO: need test
+
 
      // 确保 service-worker.js 不被打包
     //  config.entry('service-worker').add('./service-worker.js').end()

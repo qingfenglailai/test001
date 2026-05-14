@@ -815,11 +815,17 @@ export default {
         }
 
         if (row.tax && typeof row.tax === 'object') {
+
           if (row.tax.formula) {
             if (row.tax.formula.includes('ROUND')) {
               row.tax = row.tax.result ? (Math.round(eval(row.tax.result) * 100) / 100) : 0;
             } else {
-              row.tax = row.tax.formula ? (Math.round(eval(row.tax.formula) * 100) / 100) : 0;
+              // formula:"(1.01+3*(0.5+0.05)+1.01*2%)*19%" 这种的解析不了
+              if(row.tax.result){
+                row.tax = Math.round(row.tax.result * 100) / 100;
+              }else{
+                row.tax = row.tax.formula ? (Math.round(eval(row.tax.formula) * 100) / 100) : 0;
+              }
             }
           }
 

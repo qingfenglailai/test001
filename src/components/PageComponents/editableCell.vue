@@ -21,6 +21,8 @@
         @change="handleChange"
         @blur="handleBlur"
         @clear="handleClear"
+        v-trim="isTrim"
+        @focus="handleFocusInp"
       />
     </div>
     <div v-if="cellType === 'select'">
@@ -231,7 +233,17 @@ export default {
     isOverflowHidden:{
       type: Boolean,
       default: false
-    }
+    },
+    // 是否开启 失焦为空时 还保持 输入状态
+    isEmptToInput:{
+      type: Boolean,
+      default: false
+    },
+    // 是否开启输入值首尾空格trim
+    isTrim:{
+      type: String,
+      default: 'noIsTrim'
+    },
   },
 
   computed: {
@@ -397,11 +409,20 @@ export default {
         this.inputValue2 = this.defaultTxt;
 
       }
+
+      // 开启 失焦为空时 还保持 输入状态时保持 输入框
+      if(this.isEmptToInput && !this.inputValue2){
+        this.editable = true;
+      }
+
       // this.inputValue = this.inputValue2;
       this.$emit('hdBlur', this.inputValue2);
       // let rowInfoObj = this.rowItemObj;
       // rowInfoObj[this.rowKeyName] = this.inputValue2
 
+    },
+    handleFocusInp(){
+      this.$emit('hdFocus', this.inputValue2);
     },
     // 下拉失焦
     handleBlurBySelect(){

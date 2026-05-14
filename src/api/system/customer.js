@@ -16,3 +16,15 @@ export function listDistinctCode(query) {
     params: query
   });
 }
+
+// 查询客户列表初始调度 没有入参
+let customerListData = []
+export function getCustomerListInit() {
+  return customerListData
+}
+export async function setCustomerListInit(data) {
+  const result = await getCustomerList();
+  if(result.code === 200){
+    customerListData = result.data || [];
+  }
+}
