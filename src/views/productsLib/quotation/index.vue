@@ -149,9 +149,49 @@
         <el-input type="text" size="small"   placeholder="请输入最终重量" v-model="queryParams.weight" clearable
                   @keyup.enter.native="handleQuery" ></el-input>
       </el-form-item>
+  
       <el-form-item label="邮编" v-if="isSeniorFlg">
         <el-input type="text" size="small"   placeholder="回车Enter批量搜索" v-model="queryParams.zipCodes" clearable
                   @keyup.enter.native="mulHandleQuery(queryParams.zipCodes,'zipCodes')" ></el-input>
+      </el-form-item>
+      <el-form-item v-if="isSeniorFlg" label-width="0">
+        <div class="display-flex" style="align-items: center;">
+          <div style="width: 100px; text-align: right; flex-shrink: 0;">
+            <el-dropdown @command="handleProfitRateTypeCommand">
+              <span class="el-dropdown-link">
+                {{ profitRateSearchLabel
+                }}<i class="el-icon-arrow-down el-icon--right"></i>
+              </span>
+              <el-dropdown-menu slot="dropdown">
+                <el-dropdown-item
+                  v-for="item in profitRateSearchTypes"
+                  :key="item.command"
+                  :command="item.command"
+                >
+                  {{ item.label }}
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </el-dropdown>
+          </div>
+          <el-input
+            v-model="queryParams.profitMarginStart"
+            placeholder="利润率开始值"
+            size="small"
+            clearable
+            style="width: 150px; margin-left: 3px;"
+            @keyup.enter.native="handleQuery"
+          ></el-input>
+          <span style="margin: 0 4px;">~</span>
+          <el-input
+            v-model="queryParams.profitMarginEnd"
+            placeholder="利润率截止值"
+            size="small"
+            clearable
+            style="width: 150px;"
+            @keyup.enter.native="handleQuery"
+          ></el-input>
+          <span style="margin-left: 4px; flex-shrink: 0;">%</span>
+        </div>
       </el-form-item>
       <el-form-item label="产品属性" v-if="isSeniorFlg">
         <el-select
@@ -248,6 +288,25 @@
             :key="item.userId"
             :label="item.nickName"
             :value="item.nickName"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="运费模板" v-if="isSeniorFlg">
+        <el-select
+          v-model="queryParams.tplIds"
+          placeholder="请选择运费模板"
+          clearable
+          collapse-tags
+          multiple
+          filterable
+          class="inpsele-search-width"
+          size="small"
+        >
+          <el-option
+            v-for="item in shipTplOptions"
+            :key="item.id"
+            :label="item.name"
+            :value="item.id"
           />
         </el-select>
       </el-form-item>
@@ -1856,7 +1915,7 @@ import QuickAddMultiCountryQuoteDialog from "./components/QuickAddMultiCountryQu
 import { getCustomerList } from "@/api/system/customer";
 import { listCountry } from "@/api/product/country"; //国家
 import { listUser } from "@/api/system/user";
-import { listShippingMethodApi } from "@/api/pub/pubApi"; // 发货渠道
+import { listShippingMethodApi, listShipTplApi } from "@/api/pub/pubApi"; // 发货渠道, 运费模板
 import {listAllDefaultChannel} from "@/api/business/shippingMethod"
 import {
   quotationPage,
@@ -1971,6 +2030,10 @@ export default {
         noteType: "1", // 备注类型
         note: "", // 备注内容
         shipFeeChange: '', // 运费变化
+        profitMarginStart: '', // 利润率区间-最小值
+        profitMarginEnd: '', // 利润率区间-最大值
+        profitMarginType: '1', // 利润率搜索类型：1=运费利润率, 2=产品利润率
+        tplIds: '', // 运费模板
       },
       pageSizes: [20, 30, 50],
       total: 0,
@@ -1981,6 +2044,12 @@ export default {
       productTypeOptions: [], // 商品种类列表
       productAttrOptions: [], // 产品属性列表
       shipMethodOptions: [], // 发货方式列表
+      shipTplOptions: [], // 运费模板列表
+      profitRateSearchLabel: '运费利润率', // 利润率搜索下拉显示标签
+      profitRateSearchTypes: [
+        { label: "运费利润率", command: "1" },
+        { label: "产品利润率", command: "2" },
+      ],
       selectNumLabel: "款式",
       selectNoteLabel: "报价备注",
       selectNumTypes: [
@@ -2195,6 +2264,7 @@ export default {
     this.getProType();
     this.getProAttribute();
     this.getShipMethodOptions();
+    this.getShipTplOptions();
     this.getDictData();
     // 表格列的显隐控制根据缓存进行调整
     let tableColumns = localStorage.getItem("fiexePriceColumns");
@@ -3073,6 +3143,9 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
     },
     getList() {
       const params = { ...this.queryParams };
+      if (!params.profitMarginStart && !params.profitMarginEnd) {
+        delete params.profitMarginType;
+      }
 
       for (const key in params) {
         if (params[key] === "") {
@@ -3112,6 +3185,7 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
     // 重置搜索
     resetQuery() {
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
+      this.profitRateSearchLabel = '运费利润率';
       this.handleCommand("1");
       this.handleCommand1("1");
       this.queryParams.productUrl1688 = "";
@@ -3140,6 +3214,15 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
         this.selectNumLabel = selectedItem.label;
       }
       this.queryParams.queryType = command;
+    },
+    handleProfitRateTypeCommand(command) {
+      const selectedItem = this.profitRateSearchTypes.find(
+        item => item.command === command
+      );
+      if (selectedItem) {
+        this.profitRateSearchLabel = selectedItem.label;
+      }
+      this.queryParams.profitMarginType = command;
     },
     handleCommand1(command) {
       const selectedItem = this.selectNoteTypes.find(
@@ -3173,7 +3256,7 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
               delete exportParamsObj[key];
             }
           }
-          const exportExcludeFields = ["current", "size", "queryType", "status" ,"noteType"];
+          const exportExcludeFields = ["current", "size", "queryType", "status" ,"noteType","profitMarginType"];
           const exportResult = this.checkRequiredFields(
             exportParamsObj,
             exportExcludeFields
@@ -4011,6 +4094,12 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
     getProAttribute() {
       this.getDicts("product_attribute").then(res => {
         this.productAttrOptions = res.data;
+      });
+    },
+    // 获取运费模板列表
+    getShipTplOptions() {
+      listShipTplApi().then(res => {
+        this.shipTplOptions = res.data || [];
       });
     },
     // 获取发货渠道列表
