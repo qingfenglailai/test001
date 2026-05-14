@@ -1685,7 +1685,7 @@ export default {
         // 数量/价格/重量/国家等表单字段异步联动期间禁止保存
         formLinkage: false,
       },
-      _formLinkageLockDepth: 0,
+      formLinkageLockDepth: 0,
       loadings: false,
       urlTableLoading: false, // 多采购链接管理表格
 
@@ -2091,18 +2091,18 @@ isPreviewArchiveMode() {
 
     /** 产品数量/价格/重量/国家等表单联动（可嵌套调用，引用计数） */
     beginFormLinkageSaveBlock() {
-      const d = (this._formLinkageLockDepth || 0) + 1;
-      this._formLinkageLockDepth = d;
+      const d = (this.formLinkageLockDepth || 0) + 1;
+      this.formLinkageLockDepth = d;
       if (d === 1) {
         this.setSaveLinkagePending('formLinkage', true);
       }
     },
     endFormLinkageSaveBlock() {
-      if (!this._formLinkageLockDepth) {
+      if (!this.formLinkageLockDepth) {
         return;
       }
-      this._formLinkageLockDepth -= 1;
-      if (this._formLinkageLockDepth === 0) {
+      this.formLinkageLockDepth -= 1;
+      if (this.formLinkageLockDepth === 0) {
         this.setSaveLinkagePending('formLinkage', false);
       }
     },
@@ -2299,7 +2299,7 @@ isPreviewArchiveMode() {
       this.saveLinkagePending.currency = false;
       this.saveLinkagePending.cusCode = false;
       this.saveLinkagePending.formLinkage = false;
-      this._formLinkageLockDepth = 0;
+      this.formLinkageLockDepth = 0;
       if (this.$refs.ruleForm) this.$refs.ruleForm.resetFields();
       this.formData = JSON.parse(JSON.stringify(this.BaseFormData));
       this.pageType = (this.detailObj && this.detailObj.type) || 'add';
