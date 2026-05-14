@@ -149,7 +149,7 @@
         <el-input type="text" size="small"   placeholder="请输入最终重量" v-model="queryParams.weight" clearable
                   @keyup.enter.native="handleQuery" ></el-input>
       </el-form-item>
-  
+
       <el-form-item label="邮编" v-if="isSeniorFlg">
         <el-input type="text" size="small"   placeholder="回车Enter批量搜索" v-model="queryParams.zipCodes" clearable
                   @keyup.enter.native="mulHandleQuery(queryParams.zipCodes,'zipCodes')" ></el-input>
@@ -3349,7 +3349,9 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
                 }).finally(() => {
                   that.exLoading = false;
                 });
-              });
+              }).catch( () => {
+                that.exLoading = false;
+            });
           }
           // let params2 = JSON.parse(JSON.stringify(this.queryParams));
           // let isFlg = this.checkRequiredFields(params2, [
