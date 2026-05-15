@@ -642,7 +642,8 @@ import {
   cancelGroupByStyleCode,
   updateInternalRemark,
   clearFailedMsg,
-  tradeAddFeedbackApi
+  tradeAddFeedbackApi,
+  update1688Mapping
 } from "@/api/placeOrdApi/index.js";
 
 import match1688Dialog
@@ -735,7 +736,7 @@ export default {
         // 表单数据
         codeType: '1',
         cusId: '',
-        code: '', //1588498  1596226 1597884 1602809 1603114 1605982
+        code: '首饰工作室yangping20260116000008', //1588498  1596226 1597884 1602809 1603114 1605982
         account1688: '',
         flowType: '1',
         useCoupon: false,
@@ -1890,7 +1891,7 @@ export default {
         url1688: modObj.data2?.link || ''
       };
       this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', true);
-      setSkuAttr(params).then( res => {
+      update1688Mapping(params).then( res => {
         const fetchItem = ()=>{
           getItem(this.tableRow.id).then(res2=>{
             this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
@@ -2600,19 +2601,21 @@ export default {
      * 更多货源列表为空时刷新
      * **/
     async handleMoreSourceDialog(moreSourceObj){
+      let params = {
+        id: this.tableRow.id,
+        skuAttr: moreSourceObj.data?.name,
+        img1688: this.tableRow.img1688,
+        specId: moreSourceObj.data?.specId,
+        productName1688: moreSourceObj.data?.productInfo1688 || '',
+        url1688: moreSourceObj.data?.url1688 || ''
+      };
+      let _this = this;
+      console.log(moreSourceObj, 'moreSourceObjm')
       switch (moreSourceObj.type){
         case 'setAttrSku': // 更新属性
-          let params = {
-            id: this.tableRow.id,
-            skuAttr: moreSourceObj.data?.name,
-            img1688: this.tableRow.img1688,
-            specId: moreSourceObj.data?.specId,
-            productName1688: moreSourceObj.data?.productInfo1688 || '',
-            url1688: moreSourceObj.data?.url1688 || ''
-          };
           this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', true);
-          setSkuAttr(params).then(res=>{
-            getItem(this.tableRow.id).then(res2=>{
+          update1688Mapping(params).then(res=>{
+            getItem(this.tableRow.id).then(res2 => {
               this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
               const result = res2.data;
               this.formData.supplier1ProductList.forEach((parentItem, parentIndex)=>{
@@ -2633,7 +2636,36 @@ export default {
           })
           break;
         case 'setTheDefault': // 设置默认链接
-          await this.refrashTableRows(this.tableRow, this.tableRowByParant);
+          // 非未下单的才执行自动分组
+          if(!['1', 1].includes(this.tableRowByParant.status)){
+            await this.refrashTableRows(this.tableRow, this.tableRowByParant);
+          }else {
+            //   let t = setTimeout(() => {
+            //     clearTimeout(t);
+            //     _this.$message.warning('已修改默认链接, 请手动更新分组');
+            //   }, 300)
+            // }
+            update1688Mapping(params).then(res=>{
+              getItem(this.tableRow.id).then(res2 => {
+                this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
+                const result = res2.data;
+                this.formData.supplier1ProductList.forEach((parentItem, parentIndex)=>{
+                  if(parentItem.id === this.tableRowByParant.id){
+                    parentItem.items.forEach((skuItem, skuIndex)=>{
+                      if(skuItem.id === result.id){
+                        this.formData.supplier1ProductList[parentIndex].items.splice(skuIndex, 1, result)
+                        console.log('属性替换');
+                      }
+                    })
+                  }
+                })
+              }).catch(err=>{
+                this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
+              })
+            }).catch(err=>{
+              this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
+            })
+          }
           break;
         case 'setAttrSkuByPd': // 配对更换属性
           if(moreSourceObj.data){

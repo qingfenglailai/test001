@@ -335,3 +335,15 @@ export function clearFailedMsg(itemId) {
     method: 'post',
   })
 }
+
+/**
+ * 更新1688映射信息
+ * @id:下单行ID
+ *
+ * **/
+export function update1688Mapping(data) {
+  return request({
+    url: `/admin/order/1688/updateMapping/${data.id}`,
+    method: 'post',
+  })
+}
