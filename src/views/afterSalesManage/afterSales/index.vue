@@ -2511,21 +2511,6 @@ export default {
       deep: true,
       immediate: true
     },
-    $route: {
-      handler(newVal, oldVal) {
-        if (newVal.query.cusId) {
-          const paramsUrl = newVal.query;
-          this.queryParams.cusIds = [paramsUrl.cusId];
-          this.queryParams.hasNewTrack = '1'
-          this.isSeniorFlg = false;
-          this.handleClick({name: paramsUrl.status})
-          this.$router.replace({
-            query: {}
-          });
-        }
-      },
-      immediate: true
-    },
 
     "addBaseForm.resendFeeType": function(newVal, oldVal) {
       // 当 resendType 为 3 且 resendFeeType 为 6（退产品费）时，调用接口计算费用
@@ -2533,6 +2518,21 @@ export default {
         this.calculateResendProductFee();
       }
     },
+  },
+  activated() {
+    let params = this.$route.query;
+    console.log('售后请求参数:', params)
+    if (params.cusId) {
+      this.queryParams.cusIds = [params.cusId];
+      this.queryParams.hasNewTrack = '1'
+      this.isSeniorFlg = false;
+      this.handleClick({name: params.status})
+      this.$nextTick(() => {
+        this.$router.replace({
+          query: {}
+        });
+      })
+    }
   },
   methods: {
     // 回车批量（订单号，平台交易号支持多选）

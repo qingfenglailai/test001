@@ -2460,6 +2460,7 @@ isPreviewArchiveMode() {
           if(res.data.businessMans && res.data.businessMans.length > 0 && res.data.filled && !res.data.busUserId){
             this.formData.busUserId = res.data.businessMans[0].userId;
           }
+          this.productUrlData = res.data.productUrl1688s || [];
           this.analyze1688ByDetail(res.data.productUrl1688); // 获取产品属性
           this.handleCallByCountry(this.formData.countryCode, true); // 获取运费模板运费
           this.oldCountryCode = [...(res.data.countryCode || [])];
@@ -3706,8 +3707,8 @@ isPreviewArchiveMode() {
         _this.beginFormLinkageSaveBlock();
         try {
           _this.oldCountryCode = _this.formData.countryCode;
-          //获取客户国家平均利润率
-          await _this.getProfitByCountryCode2(validCountryCodes);
+          // //获取客户国家平均利润率
+          // await _this.getProfitByCountryCode2(validCountryCodes);
           await _this.handleCallByCountry2ByEnter(validCountryCodes);
         } finally {
           _this.endFormLinkageSaveBlock();
@@ -3741,16 +3742,17 @@ isPreviewArchiveMode() {
         Number(this.formData.packageFinalWeight),
         Number(this.formData.volumeFinalWeight)
       );
-      if (!isDetail && !isInpt) {
-        await this.getProfitByCountryCode();
-      }
       !isDetail && this.setTableLoading('shipFee', 'totalFee', 'loading');
 
       console.log(isDetail, '**//**');
       if (!isDetail) {
         await this.creatTableRows(val);
         await this.getMatchByAtt(val);
+        await this.getProfitByCountryCode(val);
       }
+      // if (!isDetail && !isInpt) {
+      //   await this.getProfitByCountryCode();
+      // }
       const fqlist = this.getCountryFqList(val);
       try {
         const res = await getCalcAllByCountry({
@@ -3866,6 +3868,8 @@ isPreviewArchiveMode() {
       );
       if(newCountryCodeArray.length > 0){
         await this.creatTableRows2(newCountryCodeArray);
+        // //获取客户国家平均利润率
+        // await this.getProfitByCountryCode2(newCountryCodeArray);
         await this.getMatchByAtt(newCountryCodeArray, 'byWeight');
         const fqlist = this.getCountryFqList(newCountryCodeArray);
         const res = await getCalcAllByCountry({
@@ -4450,7 +4454,10 @@ isPreviewArchiveMode() {
         if (type) {
           this.formData.bjyf.forEach(e => {
             e.batches.forEach(batch => {
-              batch.shippingFeeProfitRate = this.formData.shippingFeeProfitRate || batch.shippingFeeProfitRate;
+              // batch.shippingFeeProfitRate = this.formData.shippingFeeProfitRate || batch.shippingFeeProfitRate;
+              if(!batch.shippingFeeProfitRate || batch.shippingFeeProfitRate == 0){
+                batch.shippingFeeProfitRate = this.formData.shippingFeeProfitRate;
+              }
             });
           });
         }
@@ -4464,7 +4471,10 @@ isPreviewArchiveMode() {
           batch.autoFilled = false;
           batch.shippingFeeExchangeRate = this.formData.exchangeRMBRate || batch.shippingFeeExchangeRate;
           if (type) {
-            batch.shippingFeeProfitRate = this.formData.shippingFeeProfitRate || batch.shippingFeeProfitRate;
+            // batch.shippingFeeProfitRate = this.formData.shippingFeeProfitRate || batch.shippingFeeProfitRate;
+            if(!batch.shippingFeeProfitRate || batch.shippingFeeProfitRate == 0){
+              batch.shippingFeeProfitRate = this.formData.shippingFeeProfitRate;
+            }
           }
         });
       });
@@ -5335,17 +5345,17 @@ isPreviewArchiveMode() {
 
     },
     // 国家change获取客户国家平均利润率
-     getProfitByCountryCode(){
-      if(this.formData.countryCode.length === 0 || !this.formData.cusCode || !this.formData.location){
-        console.log('缺少参数:getProfitByCountryCode:',this.formData.countryCode, this.formData.cusCode, this.formData.location)
+     async getProfitByCountryCode(countryCodes){
+      if(countryCodes.length === 0 || !this.formData.cusCode || !this.formData.location){
+        console.log('缺少参数:getProfitByCountryCode:',countryCodes, this.formData.cusCode, this.formData.location)
         return
       }
       let params = {
-        countryCodes: this.formData.countryCode,
+        countryCodes: countryCodes,
         cusCode: this.formData.cusCode,
         location: this.formData.location
       };
-      getAverageProfitApi(params).then(res=>{
+      await getAverageProfitApi(params).then(res=>{
         if(res.data && res.data.length > 0){
           // 数组处理为对象模式
           let obj = {};
@@ -5674,7 +5684,6 @@ isPreviewArchiveMode() {
         const result = res.data;
         // diffCountry [] 和 formData.bjyf [] 匹配找到相同项
         // 结果{} 对象 与this.costListByCountryWeight {}比较, 不包含当前国家时,要先插入
-        console.log(this.costListByCountryWeight, 'this.costListByCountryWeight222');
         Object.keys(result).forEach(item=>{
           if(!this.costListByCountryWeight){
             this.costListByCountryWeight = {};
