@@ -281,6 +281,10 @@
                         :rowspan="getMergedRowspan(row, 'product_price')"
                         :class="[getMergedCellClass(row, 'product_price', 'col-price'), getRowZebraClass(group, rowIndex, 'shipping_country'), mergedSubgroupClass(row, 'product_price', rowIndex)]" coluKey="product_price">
                       {{ formatMoneyValue(row.product_price, row) }}
+                      <br v-if="row.moq_text" />
+                      <span style="color: #4A78B9;font-size: 6px;font-weight: bold;" v-if="row.moq_text">
+                        (MOQ: {{ row.moq_text }})
+                       </span>
                     </td>
 
                     <!-- Size列 - 按列智能合并，但始终显示列 -->
@@ -545,6 +549,10 @@
                         :rowspan="getMergedRowspan(row, 'product_price')"
                         :class="[getMergedCellClass(row, 'product_price', 'col-price'), getRowZebraClass(group, rowIndex, 'shipping_country'), mergedSubgroupClass(row, 'product_price', rowIndex)]" coluKey="product_price">
                       {{ formatMoneyValue(row.product_price, row) }}
+                      <br v-if="row.moq_text" />
+                      <span style="color: #4A78B9;font-size: 6px;font-weight: bold;" v-if="row.moq_text">
+                        (MOQ: {{ row.moq_text }})
+                       </span>
                     </td>
                     <!-- Size列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'size', rowIndex)"
@@ -828,6 +836,10 @@
                         :rowspan="getMergedRowspan(row, 'product_price')"
                         :class="[getMergedCellClass(row, 'product_price', 'col-product-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'product_price', rowIndex)]" coluKey="product_price">
                       {{ formatMoneyValue(row.product_price, row) }}
+                      <br v-if="row.moq_text" />
+                      <span style="color: #4A78B9;font-size: 6px;font-weight: bold;" v-if="row.moq_text">
+                        (MOQ: {{ row.moq_text }})
+                       </span>
                     </td>
 
                     <!-- processing Fee列 - 按列智能合并，但始终显示列 -->
@@ -1059,7 +1071,8 @@ export default {
         { key: 'shipping_country', label: 'Shipping Country', class: 'col-shipping-country' },
         { key: 'shipping_fee', label: 'Shipping Fee', class: 'col-shipping-fee' },
         { key: 'total', label: 'Total', class: 'col-total' },
-        { key: 'more_details', label: 'More details', class: 'col-more-details' }
+        { key: 'more_details', label: 'More details', class: 'col-more-details' },
+        { key: 'moq_text', label: 'MOQ', class: 'col-moq-text' }
       ],
       displayColumnsDH: [
         { key: 'number', label: 'Number', class: 'col-number' },
@@ -1070,7 +1083,7 @@ export default {
         { key: 'packing_fee', label: 'Packing Fee', class: 'col-packing-fee' },
         { key: 'total', label: 'Total', class: 'col-total' },
         { key: 'more_details', label: 'Note', class: 'col-note' },
-
+        { key: 'moq_text', label: 'MOQ', class: 'col-moq-text' }
       ],
       // 需要合并的列配置
       mergeColumns: ['number', 'product_picture', 'product_price', 'shipping_country', 'size', 'quantity', 'local_fulfillment', 'more_details'],
@@ -1324,6 +1337,7 @@ export default {
           product_name: this.rawTableData.find(row => row.number === number)?.product_name || number,
         })
       })
+      console.log(groups, 'groups');
       return groups
     },
     // 海外仓按number分组并处理合并的数据
@@ -3203,7 +3217,8 @@ export default {
         { key: 'shipping_fee', label: 'Shipping Fee', class: 'col-shipping-fee' },
         { key: 'total', label: 'Total', class: 'col-total' },
         { key: 'local_fulfillment', label: 'Local Fulfillment (Start from)', class: 'col-local-fulfillment' },
-        { key: 'more_details', label: 'More details', class: 'col-more-details' }
+        { key: 'more_details', label: 'More details', class: 'col-more-details' },
+        { key: 'moq_text', label: 'MOQ', class: 'col-moq-text' }
       ]
     },
 
