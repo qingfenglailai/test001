@@ -149,9 +149,49 @@
         <el-input type="text" size="small"   placeholder="请输入最终重量" v-model="queryParams.weight" clearable
                   @keyup.enter.native="handleQuery" ></el-input>
       </el-form-item>
+
       <el-form-item label="邮编" v-if="isSeniorFlg">
         <el-input type="text" size="small"   placeholder="回车Enter批量搜索" v-model="queryParams.zipCodes" clearable
                   @keyup.enter.native="mulHandleQuery(queryParams.zipCodes,'zipCodes')" ></el-input>
+      </el-form-item>
+      <el-form-item v-if="isSeniorFlg" label-width="0">
+        <div class="display-flex" style="align-items: center;">
+          <div style="width: 100px; text-align: right; flex-shrink: 0;">
+            <el-dropdown @command="handleProfitRateTypeCommand">
+              <span class="el-dropdown-link">
+                {{ profitRateSearchLabel
+                }}<i class="el-icon-arrow-down el-icon--right"></i>
+              </span>
+              <el-dropdown-menu slot="dropdown">
+                <el-dropdown-item
+                  v-for="item in profitRateSearchTypes"
+                  :key="item.command"
+                  :command="item.command"
+                >
+                  {{ item.label }}
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </el-dropdown>
+          </div>
+          <el-input
+            v-model="queryParams.profitMarginStart"
+            placeholder="利润率开始值"
+            size="small"
+            clearable
+            style="width: 150px; margin-left: 3px;"
+            @keyup.enter.native="handleQuery"
+          ></el-input>
+          <span style="margin: 0 4px;">~</span>
+          <el-input
+            v-model="queryParams.profitMarginEnd"
+            placeholder="利润率截止值"
+            size="small"
+            clearable
+            style="width: 150px;"
+            @keyup.enter.native="handleQuery"
+          ></el-input>
+          <span style="margin-left: 4px; flex-shrink: 0;">%</span>
+        </div>
       </el-form-item>
       <el-form-item label="产品属性" v-if="isSeniorFlg">
         <el-select
@@ -248,6 +288,25 @@
             :key="item.userId"
             :label="item.nickName"
             :value="item.nickName"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="运费模板" v-if="isSeniorFlg">
+        <el-select
+          v-model="queryParams.tplIds"
+          placeholder="请选择运费模板"
+          clearable
+          collapse-tags
+          multiple
+          filterable
+          class="inpsele-search-width"
+          size="small"
+        >
+          <el-option
+            v-for="item in shipTplOptions"
+            :key="item.id"
+            :label="item.name"
+            :value="item.id"
           />
         </el-select>
       </el-form-item>
@@ -549,6 +608,7 @@
           >
             <template slot-scope="scope">
               {{ scope.row.location === "US" ? "海外仓" : "国内直发" }}
+              <span v-if="scope.row.largeCargo" style="color: #409EFF;">(大货)</span>
             </template>
           </el-table-column>
           <el-table-column
@@ -955,7 +1015,51 @@
             prop="totalFee"
             show-overflow-tooltip
             :key="columns[24].key" v-if="columns[24].visible"
-          />
+          >
+            <template slot-scope="scope">
+              <span>{{ scope.row.totalFee }}</span>
+              <!-- 总费用值 + i 图标触发 popover -->
+              <el-popover
+                placement="left"
+                width="260"
+                trigger="hover"
+                v-if="scope.row.hasMoq"
+                @show="fetchTotalFeeDetail(scope.row, scope.$index)"
+              >
+                <!-- popper 内容 -->
+                <div class="tf-popper-wrap">
+                  <div v-if="totalFeePopperData.loading" style="text-align:center;padding:10px 0;">
+                    <i class="el-icon-loading"></i> 加载中...
+                  </div>
+                  <template v-else>
+                    <el-table
+                      :data="totalFeePopperData.list"
+                      size="mini"
+                      border
+                      :header-cell-style="{ background:'#f5f5f5', color:'#333', padding:'4px 0' }"
+                      style="width:100%;"
+                    >
+                      <el-table-column label="MOQ" align="center">
+                        <template slot-scope="s">
+<!--                          <span>{{ s.row.moqMin === s.row.moqMax ? s.row.moqMin : (s.row.moqMin + '-' + s.row.moqMax) }}</span>-->
+                          <span v-if = "s.row.moqMin"> {{ s.row.moqMin }}</span>
+                          <span v-if = "s.row.moqMin && s.row.moqMax"> - </span>
+                          <span v-if = "s.row.moqMax"> {{ s.row.moqMax }}</span>
+                        </template>
+                      </el-table-column>
+                      <el-table-column prop="totalFee" label="总费用" align="center" />
+                    </el-table>
+<!--                    <div v-if="!totalFeePopperData.list.length" style="text-align:center;color:#999;padding:8px 0;font-size:12px;">暂无数据</div>-->
+                  </template>
+                </div>
+                <!-- 触发区（费用值 + i） -->
+                <span slot="reference" style="display:inline-flex;align-items:center;gap:3px;cursor:pointer;" >
+
+                                    <i class="el-icon-info quotpage-popper" style="color:#409EFF;font-size:14px;flex-shrink:0;"></i>
+                                  </span>
+              </el-popover>
+            </template>
+          </el-table-column>
           <el-table-column
             label="1688链接"
             align="center"
@@ -1036,8 +1140,8 @@
             label="操作"
             align="center"
             prop="czlist"
-            width="200"
-            class-name="small-padding fixed-width czlist-sticky-col"
+            width="300"
+            class-name="small-padding fixed-width"
           >
             <template slot-scope="scope">
               <div class="czlist-sticky-inner">
@@ -1065,6 +1169,15 @@
                   >详情</el-button
                 >
               </div>
+
+              <el-button
+                size="mini"
+                type="text"
+                v-show="quotationRowHasArchive(scope.row)"
+                v-hasPermi="['quotation:manage:detail']"
+                @click="openQuotationArchiveDialog(scope.row)"
+                >查看历史报价</el-button
+              >
             </template>
           </el-table-column>
         </el-table>
@@ -1119,6 +1232,7 @@
           >
             <template slot-scope="scope">
               {{ scope.row.location === "US" ? "海外仓" : "国内直发" }}
+              <span v-if="scope.row.largeCargo" style="color: #409EFF;">(大货)</span>
             </template>
           </el-table-column>
           <el-table-column
@@ -1606,7 +1720,7 @@
             label="操作"
             align="center"
             prop="czlist"
-            width="200"
+            width="300"
             class-name="small-padding fixed-width czlist-sticky-col"
           >
             <template slot-scope="scope">
@@ -1617,7 +1731,7 @@
                   v-show="scope.row.status !== 9"
                   v-hasPermi="['quotation:manage:edit']"
                   @click="handleTableOperate('edit', scope.row)"
-                  >编辑</el-button
+                >编辑</el-button
                 >
                 <el-button
                   size="mini"
@@ -1625,16 +1739,24 @@
                   v-show="scope.row.status !== 9"
                   v-hasPermi="['quotation:manage:copy']"
                   @click="handleTableOperate('copy', scope.row)"
-                  >复制</el-button
+                >复制</el-button
                 >
                 <el-button
                   size="mini"
                   type="text"
                   v-hasPermi="['quotation:manage:detail']"
                   @click="handleTableOperate('detail', scope.row)"
-                  >详情</el-button
+                >详情</el-button
                 >
               </div>
+              <el-button
+                size="mini"
+                type="text"
+                v-show="quotationRowHasArchive(scope.row)"
+                v-hasPermi="['quotation:manage:detail']"
+                @click="openQuotationArchiveDialog(scope.row)"
+                >查看历史报价</el-button
+              >
             </template>
           </el-table-column>
         </el-table>
@@ -1657,16 +1779,80 @@
       :visible.sync="drawer"
       size="70%"
       class="drawbox"
+      :custom-class="quotationDrawerPanelClass"
       :wrapperClosable="false"
       :close-on-press-escape="false"
       >
+      <template slot="title">
+        <span class="quotation-el-drawer-title">{{ drawerTitle }}</span>
+      </template>
       <cudQuotation ref="cudQuotation" :detailObj="detailObj"
                     @closeDialog="closeDialog"
+                    @archiveReplaceSuccess="handleArchiveReplaceSuccess"
+                    @archive-preview-drawer-title="handleArchivePreviewDrawerTitle"
                     :visibleShow="drawer"></cudQuotation>
     </el-drawer>
 
+    <!-- 报价历史历史报价 -->
+    <el-dialog
+      title="历史报价"
+      :visible.sync="archiveDialog.visible"
+      width="640px"
+      append-to-body
+      @closed="onArchiveDialogClosed"
+    >
+      <el-table
+        v-loading="archiveDialog.loading"
+        :data="archiveDialog.list"
+        border
+        size="small"
+        max-height="440"
+      >
+        <el-table-column type="index" label="序号" width="70" align="center" />
+        <el-table-column
+          label="历史报价时间"
+          min-width="200"
+          align="center"
+          show-overflow-tooltip
+        >
+          <template slot-scope="scope">
+            {{ archiveTimeDisplay(scope.row) }}
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="100" align="center" fixed="right">
+          <template slot-scope="scope">
+            <el-button
+              type="text"
+              size="mini"
+              @click="openArchivePreview(scope.row)"
+              >预览</el-button
+            >
+          </template>
+        </el-table-column>
+      </el-table>
+      <span slot="footer" class="dialog-footer">
+        <el-button size="small" @click="archiveDialog.visible = false"
+          >关 闭</el-button
+        >
+      </span>
+    </el-dialog>
+
     <!--导出PDF新版-->
     <modelPDFFile :modelInfo="confirmModelInfoPDF" @closeModel="handleOutPdfNewClose"></modelPDFFile>
+    <!--完成报价-预览报价-->
+    <modelPDFFile :modelInfo="previewQuotationPDF" :isPreviewOnly="true" @closeModel="handlePreviewPdfClose"></modelPDFFile>
+    <!--完成报价确认弹窗-->
+    <el-dialog title="提示" :visible.sync="completeConfirmDialog.visible" width="420px" :close-on-click-modal="false" custom-class="complete-confirm-dialog">
+      <div style="display: flex; align-items: flex-start;">
+        <i class="el-icon-warning" style="color: #E6A23C; font-size: 24px; margin-right: 12px; margin-top: 2px;"></i>
+        <span style="font-size: 14px; word-break: break-all;">请确定是否完成报价？完成报价后系统将自动将您的报价发给采购经理审核。</span>
+      </div>
+      <span slot="footer" class="dialog-footer">
+        <el-button size="mini" @click="completeConfirmDialog.visible = false">取 消</el-button>
+        <el-button size="mini" type="warning" :loading="completeConfirmDialog.previewLoading" @click="handleCompletePreview">预览报价</el-button>
+        <el-button size="mini" type="primary" :loading="completeLoading" @click="handleCompleteConfirm">确 定</el-button>
+      </span>
+    </el-dialog>
     <!-- 批量查询订单 -->
     <MulSearchDialog
       mulTitle="批量查询"
@@ -1773,7 +1959,7 @@ import QuickAddMultiCountryQuoteDialog from "./components/QuickAddMultiCountryQu
 import { getCustomerList } from "@/api/system/customer";
 import { listCountry } from "@/api/product/country"; //国家
 import { listUser } from "@/api/system/user";
-import { listShippingMethodApi } from "@/api/pub/pubApi"; // 发货渠道
+import { listShippingMethodApi, listShipTplApi } from "@/api/pub/pubApi"; // 发货渠道, 运费模板
 import {listAllDefaultChannel} from "@/api/business/shippingMethod"
 import {
   quotationPage,
@@ -1793,7 +1979,10 @@ import {
   cancalChangeApi,
   exportJstSkuAPi,
   completeQuotationApi,
-  syncFixedPriceCheckApi
+  syncFixedPriceCheckApi,
+  syncFixedPriceMultiChannelShipFeeCheck,
+  getQuotationArchiveList,
+  getMoqListApi
 } from "@/api/productLib/quotation"; // 报价接口
 import { notcieOutBillApi } from "@/api/billManage/fixedPrice";
 
@@ -1825,6 +2014,15 @@ export default {
         isflg = true;
       }
       return isflg;
+    },
+    isArchivePreviewDrawer() {
+      return !!(this.detailObj && this.detailObj.type === "previewArchive");
+    },
+    quotationDrawerPanelClass() {
+      const base = "quotation-cud-drawer";
+      return this.isArchivePreviewDrawer
+        ? `${base} quotation-cud-drawer--archive-preview`
+        : base;
     }
   },
   components: {
@@ -1842,6 +2040,11 @@ export default {
   props: {},
   data() {
     return {
+      // 总费用明细 MOQ popper
+      totalFeePopperData: {
+        loading: false,
+        list: []             // [{ moq: '10', totalFee: '5.20' }, ...]
+      },
       tableType: 'tableConsolidation', // 表格视图, table 为平铺 / tableConsolidation 为合并
       tableKeys: 0,
       drawerTitle: '报价单详情', // 报价单修改编辑详情标题
@@ -1877,6 +2080,10 @@ export default {
         noteType: "1", // 备注类型
         note: "", // 备注内容
         shipFeeChange: '', // 运费变化
+        profitMarginStart: '', // 利润率区间-最小值
+        profitMarginEnd: '', // 利润率区间-最大值
+        profitMarginType: '1', // 利润率搜索类型：1=运费利润率, 2=产品利润率
+        tplIds: '', // 运费模板
       },
       pageSizes: [20, 30, 50],
       total: 0,
@@ -1887,6 +2094,12 @@ export default {
       productTypeOptions: [], // 商品种类列表
       productAttrOptions: [], // 产品属性列表
       shipMethodOptions: [], // 发货方式列表
+      shipTplOptions: [], // 运费模板列表
+      profitRateSearchLabel: '运费利润率', // 利润率搜索下拉显示标签
+      profitRateSearchTypes: [
+        { label: "运费利润率", command: "1" },
+        { label: "产品利润率", command: "2" },
+      ],
       selectNumLabel: "款式",
       selectNoteLabel: "报价备注",
       selectNumTypes: [
@@ -1925,14 +2138,16 @@ export default {
         "operateCost",
         "stepCost",
         "czlist",
-        'internalNote'
+        'internalNote',
+
       ], // 合并单元格列
       mergeColumnsQuality: [
         "volume",
         "weight",
         "productFee",
         "customizeFee",
-        "packingFee"
+        "packingFee",
+         'moq_text'
       ], // 数量之后的合并列
       quotationList: [], // 报价单列表
       modalImportUpdated: {
@@ -1956,6 +2171,13 @@ export default {
           cusPurchaseNote: ""
         }
       }, // 采购备注信息弹窗
+      archiveDialog: {
+        visible: false,
+        loading: false,
+        list: [],
+        quotationId: null,
+        quotationNo: ""
+      },
       tableItemInfo: null,
       modelImgListInfo: {
         show: false,
@@ -2050,6 +2272,21 @@ export default {
       mulType:"", // 批量查询字段
       noticeBillLoading: false,
       completeLoading: false, // 完成报价按钮状态
+      completeConfirmDialog: {
+        visible: false,
+        previewLoading: false,
+      },
+      completeRequestParamsCache: null, // 缓存完成报价请求参数
+      previewQuotationPDF: {
+        visible: false,
+        data: null,
+        formInfo: {
+          clientId: '',
+          location: '',
+          currency: '',
+          preparedFor: '',
+        }
+      },
       shippingChangeOptions: [], // 运费变化选项
       addAQuoteModal:{
         show: false
@@ -2079,6 +2316,7 @@ export default {
     this.getProType();
     this.getProAttribute();
     this.getShipMethodOptions();
+    this.getShipTplOptions();
     this.getDictData();
     // 表格列的显隐控制根据缓存进行调整
     let tableColumns = localStorage.getItem("fiexePriceColumns");
@@ -2257,10 +2495,179 @@ export default {
       this.drawer = false;
       this.getList();
     },
+    // 先同国家多渠道最低运费检测，再同步一口价运费（同克重）检测，通过后打开同步一口价弹窗
+    checkMultiChannelAndSync(syncparams1) {
+      syncFixedPriceMultiChannelShipFeeCheck(syncparams1).then(res => {
+        const multiList = res.data;
+        const afterMultiChannel = () => {
+          this.runSyncFixedPriceYfCheckThenOpenDialog(syncparams1);
+        };
+        if (multiList && multiList.length > 0) {
+          let strsHTML = ``;
+          multiList.forEach(item => {
+            strsHTML += `<p class="text-overflow22" title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
+          });
+          this.$confirm(`
+            <div style="width: 100%">
+              ${strsHTML}
+            </div>
+          `, '同国家多渠道最低运费提示', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            customClass: 'syncyf-boxmd',
+            dangerouslyUseHTMLString: true,
+            callback: (action) => {
+              if (action === 'confirm') {
+                afterMultiChannel();
+              } else {
+                this.$message.info('已取消操作');
+              }
+            }
+          });
+        } else {
+          afterMultiChannel();
+        }
+      }).catch(() => {});
+    },
+    runSyncFixedPriceYfCheckThenOpenDialog(syncparams1) {
+      syncFixedPriceCheckApi(syncparams1).then(res => {
+        const resultYF = res.data;
+        if (resultYF && resultYF.length > 0) {
+          let strsHTML = ``;
+          resultYF.forEach(item => {
+            strsHTML += `<p class="text-overflow22"
+title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
+          });
+          this.$confirm(`
+            <div style="width: 100%">
+              ${strsHTML}
+            </div>
+            `, '同克重运费不一致提示', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            customClass: 'syncyf-boxmd',
+            dangerouslyUseHTMLString: true,
+            callback: (action, instance) => {
+              if (action === 'confirm') {
+                this.openSyncToFixedPriceCheckDialog(syncparams1);
+              } else {
+                this.$message.info('已取消同步');
+              }
+            }
+          });
+        }
+        if (resultYF && resultYF.length === 0) {
+          this.openSyncToFixedPriceCheckDialog(syncparams1);
+        }
+      }).catch(err => {
+
+      });
+    },
+    openSyncToFixedPriceCheckDialog(syncparams1) {
+      syncToFixedPriceCheckApi(syncparams1).then(r => {
+        this.fixedPricedialogVisible = true;
+        this.content = r.data.content;
+        this.showCheck = r.data.showRadio;
+        this.syncConfirmParams = { ...syncparams1 };
+      });
+    },
+    handleArchiveReplaceSuccess() {
+      this.getList();
+      this.archiveDialog.visible = false;
+    },
+    handleArchivePreviewDrawerTitle(title) {
+      if (this.detailObj && this.detailObj.type === "previewArchive") {
+        this.drawerTitle = title;
+      }
+    },
     // pdf新版弹框关闭
     handleOutPdfNewClose(){
       this.bgLoading2 = false;
       this.confirmModelInfoPDF.visible = false;
+    },
+    // 预览报价弹框关闭
+    handlePreviewPdfClose(){
+      this.previewQuotationPDF.visible = false;
+    },
+    // 完成报价-确定
+    handleCompleteConfirm(){
+      this.completeLoading = true;
+      this.completeConfirmDialog.visible = false;
+      completeQuotationApi(this.completeRequestParamsCache).then(() => {
+        this.$message.success("完成报价成功");
+        this.handleQuery();
+      }).finally(() => {
+        this.completeLoading = false;
+      });
+    },
+    // 完成报价-预览报价
+    handleCompletePreview(){
+      const params = JSON.parse(JSON.stringify(this.queryParams));
+      if (this.multipleSelection.length > 0) {
+        params.ids = this.multipleSelection.map(e => e.id);
+      }
+      this.completeConfirmDialog.previewLoading = true;
+      outputForCusFile(params).then(res => {
+        const reuslt = res.data;
+        if (!reuslt) {
+          return this.$message.error('获取预览数据失败');
+        }
+        this.previewQuotationPDF.visible = true;
+        const lengs = Object.getOwnPropertyNames(reuslt).length;
+        if (lengs > 1) {
+          this.$message.warning('客户报价单预览不支持客户多选, 默认预览第一个');
+        }
+        Object.keys(reuslt).forEach((itkey, index) => {
+          reuslt[itkey].forEach(items => {
+            items.styleCode = items.styleCode.replace(/;/g, "\n");
+          });
+          if (index === 0) {
+            const dataListByCus = reuslt[itkey];
+            const newDataBycus = [];
+            dataListByCus.forEach(item => {
+              const obj = {};
+              if (item.size) {
+                if (item.size === '0*0*0' || item.size === '0.0*0.0*0.0') {
+                  item.size = '';
+                }
+              }
+              if (item.shippingChannel && item.shippingChannel.toUpperCase() === 'G2G') {
+                item.shippingChannel = 'usps/gofo/uni';
+              }
+              obj.number = item.styleCode || '';
+              obj.product_name = item.productNameEn || item.styleCode;
+              obj.product_picture = item.productUrlPlate || '';
+              obj.product_price = item.productFee || '';
+              obj.size = (item.multiAttr ? item.multiAttr + (item.size ? '\n' : '') : '') + item.size || '';
+              obj.quantity = item.quantity || '';
+              obj.shipping_country = item.countryCode || '';
+              obj.shipping_channel = item.shippingChannel || '';
+              obj.tax_fee = item.tax || '';
+              obj.packing_fee = item.packingFee || '';
+              obj.customization_fee = item.customizeFee || '';
+              obj.shipping_fee = item.shippingFee || '';
+              obj.total = item.total || '';
+              obj.local_fulfillment = item.local_fulfillment || '';
+              obj.more_details = (item.moreDetail || '') + (item.note ? (';' + item.note) : '');
+              obj.processing_fee = item.operateCost || '';
+              obj.renewal_fee = item.stepCost || '';
+              obj.the_cost_of_shipping_to_overseas_warehouses_in_the_us = item.otherFee || '';
+              obj.note = item.note || '';
+              obj.currency = item.currency || 'USD'; // 币种
+              obj.moq_text = item.moqText || ''; // MOQ信息
+              newDataBycus.push(obj);
+            });
+            if (dataListByCus.length > 0) {
+              this.previewQuotationPDF.formInfo = dataListByCus[0];
+            }
+            this.previewQuotationPDF.data = newDataBycus;
+          }
+        });
+      }).catch(() => {
+        this.$message.error('获取预览数据失败');
+      }).finally(() => {
+        this.completeConfirmDialog.previewLoading = false;
+      });
     },
     // 单元格合并
     arraySpanMethod(params, table) {
@@ -2790,6 +3197,9 @@ export default {
     },
     getList() {
       const params = { ...this.queryParams };
+      if (!params.profitMarginStart && !params.profitMarginEnd) {
+        delete params.profitMarginType;
+      }
 
       for (const key in params) {
         if (params[key] === "") {
@@ -2829,6 +3239,7 @@ export default {
     // 重置搜索
     resetQuery() {
       this.queryParams = this._.cloneDeep(this.cloneQueryParams);
+      this.profitRateSearchLabel = '运费利润率';
       this.handleCommand("1");
       this.handleCommand1("1");
       this.queryParams.productUrl1688 = "";
@@ -2858,6 +3269,15 @@ export default {
       }
       this.queryParams.queryType = command;
     },
+    handleProfitRateTypeCommand(command) {
+      const selectedItem = this.profitRateSearchTypes.find(
+        item => item.command === command
+      );
+      if (selectedItem) {
+        this.profitRateSearchLabel = selectedItem.label;
+      }
+      this.queryParams.profitMarginType = command;
+    },
     handleCommand1(command) {
       const selectedItem = this.selectNoteTypes.find(
         item => item.command === command
@@ -2886,16 +3306,16 @@ export default {
         case "2": //导出报价
         const exportParamsObj = { ...this.queryParams };
           for (const key in exportParamsObj) {
-            if (exportParamsObj[key] == "") {
+            if (exportParamsObj[key] === "") {
               delete exportParamsObj[key];
             }
           }
-          const exportExcludeFields = ["current", "size", "queryType", "status" ,"noteType"];
+          const exportExcludeFields = ["current", "size", "queryType", "status" ,"noteType","profitMarginType"];
           const exportResult = this.checkRequiredFields(
             exportParamsObj,
             exportExcludeFields
           );
-          if (this.multipleSelection.length == 0 && !exportResult) {
+          if (this.multipleSelection.length === 0 && !exportResult) {
             this.$message.warning("请选择条件或者勾选数据后再导出");
             return;
           } else {
@@ -2929,7 +3349,9 @@ export default {
                 }).finally(() => {
                   that.exLoading = false;
                 });
-              });
+              }).catch( () => {
+                that.exLoading = false;
+            });
           }
           // let params2 = JSON.parse(JSON.stringify(this.queryParams));
           // let isFlg = this.checkRequiredFields(params2, [
@@ -3069,6 +3491,8 @@ export default {
                       // obj.product_fee = item.productFee || ''; // 产品费
                       obj.the_cost_of_shipping_to_overseas_warehouses_in_the_us = item.otherFee || '';
                       obj.note = item.note || ''; // 备注
+                      obj.currency = item.currency || 'USD'; // 币种
+                      obj.moq_text = item.moqText || ''; // MOQ信息
                       newDataBycus.push(obj);
                     })
                     if(dataListByCus.length > 0){
@@ -3274,50 +3698,7 @@ export default {
             const ids = [...new Set(this.multipleSelection.map(e => e.id))];
             const countryCodestt = this.multipleSelection.map(e => e.countryCode);
             const syncparams1 = this.multipleSelection.length === 0 ? syncparams : { ids: ids, countryCodes: countryCodestt };
-            // 先调用同步一口价运费检测
-            syncFixedPriceCheckApi(syncparams1).then(res => {
-               const resultYF = res.data;
-               if(resultYF && resultYF.length > 0) {
-                 let strsHTML = ``;
-                 resultYF.forEach(item => {
-                   strsHTML += `<p class="text-overflow22"
-title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`
-                 })
-
-                 this.$confirm(`
-                 <div style="width: 100%">
-                   ${strsHTML}
-                 </div>
-                 `, '同克重运费不一致提示', {
-                   confirmButtonText: '确定',
-                   cancelButtonText: '取消',
-                   customClass: 'syncyf-boxmd',
-                   dangerouslyUseHTMLString: true,
-                   callback: (action, instance) => {
-                     if (action === 'confirm') {
-                       syncToFixedPriceCheckApi(syncparams1).then(res => {
-                         this.fixedPricedialogVisible = true;
-                         this.content = res.data.content;
-                         this.showCheck = res.data.showRadio;
-                         this.syncConfirmParams = {...syncparams1};
-                       })
-                     } else {
-                       this.$message.info('已取消同步');
-                     }
-                   }
-                 })
-               }
-               if(resultYF && resultYF.length === 0){
-                 syncToFixedPriceCheckApi(syncparams1).then(res => {
-                   this.fixedPricedialogVisible = true;
-                   this.content = res.data.content;
-                   this.showCheck = res.data.showRadio;
-                   this.syncConfirmParams = {...syncparams1};
-                 })
-               }
-            }).catch(err => {
-
-            })
+            this.checkMultiChannelAndSync(syncparams1);
 
           }
 
@@ -3431,28 +3812,14 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`
             this.$message.warning("请选择条件或者勾选数据后再操作");
             return;
           }
-          this.$confirm("请确定是否完成报价？完成报价后系统将自动将您的报价发给采购经理审核。", "提示", {
-            confirmButtonText: "确定",
-            cancelButtonText: "取消",
-            type: "warning"
-          }).then(() => {
+          {
             const completeIds = [...new Set(this.multipleSelection.map(e => e.id))];
             const completeRequestParams = completeHasSelected
               ? { ids: completeIds }
               : completeParamsObj;
-            // if (this.tableType === 'table' && this.multipleSelection.length > 0) {
-            //   completeRequestParams.countryCodes = this.multipleSelection.map(e => e.countryCode);
-            //   completeRequestParams.flatQuery = true;
-            //   completeRequestParams.shippingChannel = this.multipleSelection.map(e => e.shippingChannel);
-            // }
-            this.completeLoading = true;
-            completeQuotationApi(completeRequestParams).then(() => {
-              this.$message.success("完成报价成功");
-              this.handleQuery();
-            }).finally(() => {
-              this.completeLoading = false;
-            });
-          }).catch(() => {});
+            this.completeRequestParamsCache = completeRequestParams;
+            this.completeConfirmDialog.visible = true;
+          }
           break;
 
         case '14':// 导出为聚水潭SKU
@@ -3558,6 +3925,90 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`
         default:
           return;
       }
+    },
+    /** 列表行是否展示「查看历史报价」（与后端 QuotationListDTO.hasArchive 对齐） */
+    quotationRowHasArchive(row) {
+      if (!row) return false;
+      const v = row.hasArchive;
+      if (v === true || v === 1) return true;
+      if (typeof v === "string") {
+        const s = v.trim().toLowerCase();
+        return s === "1" || s === "true";
+      }
+      return false;
+    },
+    openQuotationArchiveDialog(row) {
+      if (!row || row.id == null) {
+        this.$message.warning("缺少报价单ID");
+        return;
+      }
+      this.archiveDialog.quotationId = row.id;
+      this.archiveDialog.quotationNo =
+        row.quotationNo || row.quotation_no || "";
+      this.archiveDialog.list = [];
+      this.archiveDialog.visible = true;
+      this.fetchQuotationArchiveList();
+    },
+    fetchQuotationArchiveList() {
+      const id = this.archiveDialog.quotationId;
+      if (id == null) return;
+      this.archiveDialog.loading = true;
+      getQuotationArchiveList(id)
+        .then(res => {
+          const raw = res && res.data;
+          this.archiveDialog.list = Array.isArray(raw)
+            ? raw
+            : raw && Array.isArray(raw.records)
+              ? raw.records
+              : [];
+        })
+        .catch(() => {
+          this.archiveDialog.list = [];
+        })
+        .finally(() => {
+          this.archiveDialog.loading = false;
+        });
+    },
+    onArchiveDialogClosed() {
+      this.archiveDialog.quotationId = null;
+      this.archiveDialog.quotationNo = "";
+      this.archiveDialog.list = [];
+    },
+    archiveTimeDisplay(row) {
+      const r = row || {};
+      return (
+        r.gmtCreate ||
+        r.createTime ||
+        r.archiveTime ||
+        r.snapshotTime ||
+        r.gmtModified ||
+        "—"
+      );
+    },
+    openArchivePreview(row) {
+      if (!row || row.id == null) {
+        this.$message.warning("缺少历史报价ID");
+        return;
+      }
+      const qNo =
+        row.quotationNo ||
+        row.quotation_no ||
+        this.archiveDialog.quotationNo ||
+        "";
+      const snapTime = this.archiveTimeDisplay(row);
+      const timePart =
+        snapTime && String(snapTime).trim() && snapTime !== "—"
+          ? snapTime
+          : "";
+      const prefix = [qNo, timePart].filter(t => t && String(t).trim()).join(" ");
+      this.drawerTitle = prefix ? `${prefix} 历史报价预览` : "历史报价预览";
+      this.detailObj = {
+        type: "previewArchive",
+        archiveId: row.id,
+        archiveSnapTime: snapTime,
+        archiveQuotationNo: qNo
+      };
+      this.drawer = true;
     },
     //售后备注
     handleOpenAfterSales(item) {
@@ -3700,6 +4151,12 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`
     getProAttribute() {
       this.getDicts("product_attribute").then(res => {
         this.productAttrOptions = res.data;
+      });
+    },
+    // 获取运费模板列表
+    getShipTplOptions() {
+      listShipTplApi().then(res => {
+        this.shipTplOptions = res.data || [];
       });
     },
     // 获取发货渠道列表
@@ -4566,6 +5023,8 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`
     getDictData() {
       this.getDicts("location_type").then(res => {
         this.locationTypeOptions = res.data;
+        // 插入一条 DH
+        this.locationTypeOptions.push({ dictLabel: "国内直发(大货)", dictValue: "DH" });
       });
       this.getDicts("quotation_status").then(res => {
         this.tabsMenus = res.data || [];
@@ -4681,22 +5140,76 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`
         this.queryParams.flatQuery = true;
       }
       this.handleQuery();
-    }
+    },
+
+    /**
+     * 悬浮"总费用"单元格时调用，拉取当前数量下的 MOQ 费用明细列表
+     * GET /admin/quotation/moq/list
+     * @param {Object} row      bjyf 行数据（含 id / countryCode）
+     * @param {Number} rowIndex 行列下标
+     */
+    async fetchTotalFeeDetail(row, rowIndex) {
+      this.totalFeePopperData.loading = true;
+      this.totalFeePopperData.list = [];
+      try {
+        const batch = row;
+        const res = await getMoqListApi({
+          quotationId: row.id,
+          quantity: batch.quantity,
+          quantityUnit: row.quantityUnit,
+          shippingFeeId: batch.shippingFeeId
+        });
+        if (res && res.code === 200) {
+          this.totalFeePopperData.list = res.data || [];
+        }
+      } catch (e) {
+        console.error('获取MOQ费用明细失败', e);
+      } finally {
+        this.totalFeePopperData.loading = false;
+      }
+    },
 
   }
 };
 </script>
 
 <style scoped lang="scss">
-.drawbox{
-  ::v-deep .el-drawer__header{
-    background: #1890FF;
-    color: #FFFFFF;
-    margin-bottom: 8px!important;
+.drawbox {
+  /*
+   * 长标题 + Element 默认「第一个子元素 flex:1」时，若标题再设 max-width，
+   * 整块标题区变窄，关闭按钮不会贴右，右侧会空出一截紫色条。
+   * 做法：标题区占满剩余宽度（min-width:0 才能省略号），关闭按钮 flex-shrink:0 靠右。
+   */
+  ::v-deep .quotation-cud-drawer > .el-drawer__header {
+    align-items: center;
+    background: #1890ff;
+    color: #fff;
+    margin-bottom: 8px !important;
     padding-bottom: 13px;
     padding-top: 13px;
+    > :first-child {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .el-drawer__close-btn {
+      flex-shrink: 0;
+    }
   }
-  ::v-deep .el-drawer__body{
+  ::v-deep .quotation-el-drawer-title {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  ::v-deep .quotation-cud-drawer--archive-preview > .el-drawer__header {
+    background: #722ed1;
+  }
+  ::v-deep .quotation-cud-drawer--archive-preview > .el-drawer__close-btn {
+    color: #fff;
+  }
+  ::v-deep .quotation-cud-drawer .el-drawer__body {
     overflow: hidden;
   }
 }
@@ -4844,5 +5357,15 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
+}
+.quotpage-popper {
+  margin-left: 5px !important;
+}
+.complete-confirm-dialog {
+  .el-dialog__body {
+    padding: 15px 20px;
+    font-size: 14px;
+    word-break: break-all;
+  }
 }
 </style>

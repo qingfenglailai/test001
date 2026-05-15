@@ -1,13 +1,14 @@
 <!--新版PDF 一口价导出-->
 <template>
   <el-dialog
-    title="生成新版报价单小工具"
+    :title="isPreviewOnly ? '客户报价预览' : '生成新版报价单小工具'"
     :visible.sync="visibleInfo"
     width="80%"
     class="modelparant"
     :before-close="handleClose">
     <div class="modelbox">
       <ExcelToPdfTool ref="pdfToolTRef" :isComponents="true"
+                      :isPreviewOnly="isPreviewOnly"
                       :formInfo="formObj"
                       :dataList="dataLists"></ExcelToPdfTool>
     </div>
@@ -26,7 +27,11 @@ export default {
     modelInfo: {
       type: Object,
       default: () => {}
-    }
+    },
+    isPreviewOnly: {
+      type: Boolean,
+      default: false,
+    },
   },
   data(){
     return {

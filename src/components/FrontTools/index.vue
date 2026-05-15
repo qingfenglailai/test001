@@ -101,6 +101,8 @@
 
 <!--  导出新版pdf-->
   <ExcelToPdfTool></ExcelToPdfTool>
+  <!--一口价导出PDF-->
+<!--  <ApiToPdfTool></ApiToPdfTool>-->
 
 </div>
 </template>
@@ -109,6 +111,8 @@ import {getCountryPartition} from "@/api/product/country";
 import excelTo1688 from "@/components/FrontTools/excelFiles/excelTo1688.vue";
 import ExcelToPdfTool
   from "@/components/FrontTools/excelFiles/ExcelToPdfTool.vue";
+// import ApiToPdfTool
+//   from "@/components/FrontTools/excelFiles/ApiToPdfTool.vue";
 const ExcelJS = require('exceljs');
 export default {
   name: "index",
@@ -745,50 +749,49 @@ export default {
             const proxyList = ["cdn.shopify.com", "zjj29v5.eccang.com"];
             const whiteImgList = []; // 不处理
 
-            tableDataParams.forEach((e, i) => {
+            const imgTasks = [];
+
+            tableDataParams.forEach((e) => {
+              e.gmtModified = e.gmtModified.substring(0, 10);
               console.log('e.pic-------:',e.pic);
               if(e.pic){
                 let pclist = e.pic.split(",");
-                pclist.forEach((e, i) => {
-                  if (e && e.includes("/noimg")) {
-                    e = "";
+                pclist.forEach((it, i) => {
+                  if (it && it.includes("/noimg")) {
+                    it = "";
                   }
-                  if(e && e === 'null'){
-                    e = ''
+                  if(it && it === 'null'){
+                    it = ''
                   }
-                  const containsAny = proxyList.some(item => e.includes(item));
-                  const whiteImgObj = whiteImgList.some(item => e.includes(item));
-                  if (e.indexOf("?") === -1) {
+                  const containsAny = proxyList.some(item => it.includes(item));
+                  const whiteImgObj = whiteImgList.some(item => it.includes(item));
+                  if (it.indexOf("?") === -1) {
                     if (containsAny) {
-                      pclist[i] = e ? e + "?width=300&height300" : "";
+                      pclist[i] = it ? it + "?width=300&height300" : "";
                     } else if(whiteImgObj) {
-                      pclist[i] = e ? e : "";
+                      pclist[i] = it ? it : "";
                     }else{
-                      pclist[i] = e ? e + "?x-oss-process=image/resize,m_pad,w_300,h_300" : "";
+                      pclist[i] = it ? it + "?x-oss-process=image/resize,m_pad,w_300,h_300" : "";
                     }
                   } else {
                     if (containsAny) {
-                      pclist[i] = e ? e.split("?")[0] + "?width=300&height300" : "";
+                      pclist[i] = it ? it.split("?")[0] + "?width=300&height300" : "";
                     }else if(whiteImgObj){
-                      pclist[i] = e ? e.split("?")[0] : "";
+                      pclist[i] = it ? it.split("?")[0] : "";
                     } else {
-                      pclist[i] = e ? e.split("?")[0] + "?x-oss-process=image/resize,m_pad,w_300,h_300" : "";
+                      pclist[i] = it ? it.split("?")[0] + "?x-oss-process=image/resize,m_pad,w_300,h_300" : "";
                     }
                   }
                 });
-                pclist = pclist.filter(e=> e);
+                pclist = pclist.filter(x => x);
                 e.pic = pclist.join(";");
-                let pclist2 = e.pic.split(";");
-                _this.getImgs(pclist2, e);
+                const pclist2 = e.pic.split(";");
+                imgTasks.push(_this.getImgsAsync(pclist2, e));
               }
-
             });
-
-            const ctvData = tableDataParams;
-            let t = setTimeout(() => {
-              clearTimeout(t);
-              _this.creatExcelByVue(ctvData);
-            }, 1000);
+            // 等所有图片加载并合成完毕后，再生成 Excel，避免第一次因网络慢导致 pic 还是 URL 被清空
+            await Promise.all(imgTasks);
+            await _this.creatExcelByVue(tableDataParams);
           }
 
         }else {
@@ -1099,24 +1102,17 @@ export default {
       window.URL.revokeObjectURL(url);
 
     },
-    urlToBase64(urlList) {
-      let _this = this;
-
-       if(urlList.length > 0){
-         return new Promise( async (resolve) => {
-           let obj = {pic: null};
-           await _this.getImgs(urlList, obj, 'isImgWidth');
-           let t = setTimeout(() => {
-             clearTimeout(t);
-             resolve(obj.pic);
-           }, 200);
-         });
-       }
+    async urlToBase64(urlList) {
+      if (!urlList || urlList.length === 0) {
+        return null;
+      }
+      const obj = { pic: null };
+      await this.getImgsAsync(urlList, obj, 'isImgWidth');
+      return obj.pic;
     },
-    // 图片合成
+    // 图片合成（原方法，保留以兼容已有调用）
    getImgs(list, row, isImgWidth){
       let _this = this;
-      // 用于存储加载完成的图片
       let images = [];
       let loadedCount = 0;
       list.forEach((url, index) => {
@@ -1128,7 +1124,6 @@ export default {
             images[index] = img;
             loadedCount++;
             if (loadedCount === list.length) {
-              // 所有图片加载完成后，合成图片
               _this.combineImages(images, row, isImgWidth);
             }
           };
@@ -1139,7 +1134,43 @@ export default {
           img.src = url;
         }
       });
-
+    },
+    // 异步版本：返回 Promise，等所有图片（成功或失败）都处理完后再合成。
+    // 仅用于 HTML 转 Excel 流程，避免 onerror 卡死、以及外部用 setTimeout 等候导致首次没图。
+    getImgsAsync(list, row, isImgWidth){
+      let _this = this;
+      const validList = (list || []).filter(u => !!u);
+      if(validList.length === 0){
+        return Promise.resolve();
+      }
+      return new Promise((resolve) => {
+        const images = [];
+        let finishedCount = 0;
+        const done = () => {
+          finishedCount++;
+          if (finishedCount === validList.length) {
+            const successImgs = images.filter(Boolean);
+            if (successImgs.length > 0) {
+              _this.combineImages(successImgs, row, isImgWidth);
+            }
+            resolve();
+          }
+        };
+        validList.forEach((url, index) => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.referrerPolicy = 'no-referrer';
+          img.onload = () => {
+            images[index] = img;
+            done();
+          };
+          img.onerror = () => {
+            console.warn('image load error:', url);
+            done();
+          };
+          img.src = url;
+        });
+      });
     },
     /** 图片合成 **/
     combineImages(images,row,isImgWidth){
