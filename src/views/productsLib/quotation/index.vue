@@ -2653,6 +2653,8 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
               obj.renewal_fee = item.stepCost || '';
               obj.the_cost_of_shipping_to_overseas_warehouses_in_the_us = item.otherFee || '';
               obj.note = item.note || '';
+              obj.currency = item.currency || 'USD'; // 币种
+              obj.moq_text = item.moqText || ''; // MOQ信息
               newDataBycus.push(obj);
             });
             if (dataListByCus.length > 0) {
@@ -3347,7 +3349,9 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
                 }).finally(() => {
                   that.exLoading = false;
                 });
-              });
+              }).catch( () => {
+                that.exLoading = false;
+            });
           }
           // let params2 = JSON.parse(JSON.stringify(this.queryParams));
           // let isFlg = this.checkRequiredFields(params2, [

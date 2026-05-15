@@ -470,7 +470,7 @@
                   <div class="header-content">
                     <div class="left-section">
 
-                      <div class="product-tag" v-if="groupIndex === 0">
+                      <div class="product-tag" >
                         <span class="tag-text">Product Name</span>
                       </div>
 
@@ -549,6 +549,10 @@
                         :rowspan="getMergedRowspan(row, 'product_price')"
                         :class="[getMergedCellClass(row, 'product_price', 'col-price'), getRowZebraClass(group, rowIndex, 'shipping_country'), mergedSubgroupClass(row, 'product_price', rowIndex)]" coluKey="product_price">
                       {{ formatMoneyValue(row.product_price, row) }}
+                      <br v-if="row.moq_text" />
+                      <span style="color: #4A78B9;font-size: 6px;font-weight: bold;" v-if="row.moq_text">
+                        (MOQ: {{ row.moq_text }})
+                       </span>
                     </td>
                     <!-- Size列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'size', rowIndex)"
@@ -750,7 +754,7 @@
                   <div class="header-content">
                     <div class="left-section">
 
-                      <div class="product-tag" v-if="groupIndex === 0">
+                      <div class="product-tag" >
                         <span class="tag-text">Product Name</span>
                       </div>
 
@@ -760,7 +764,7 @@
                             {{ group.mergedData.product_name || group.product_name || 'Product ' + group.number }}
                           </div>
 
-                          <span class="us-customer-text" v-if="groupIndex === 0">{{ cusTitleInfo }}</span>
+                          <span class="us-customer-text" v-if="groupIndex === 0"></span>
 
                           <div class="right-section">
                             <img src="./pdfimg/logo.svg" referrerpolicy="no-referrer"  class="header-logo" alt="Logo">
@@ -832,6 +836,10 @@
                         :rowspan="getMergedRowspan(row, 'product_price')"
                         :class="[getMergedCellClass(row, 'product_price', 'col-product-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'product_price', rowIndex)]" coluKey="product_price">
                       {{ formatMoneyValue(row.product_price, row) }}
+                      <br v-if="row.moq_text" />
+                      <span style="color: #4A78B9;font-size: 6px;font-weight: bold;" v-if="row.moq_text">
+                        (MOQ: {{ row.moq_text }})
+                       </span>
                     </td>
 
                     <!-- processing Fee列 - 按列智能合并，但始终显示列 -->
@@ -1063,7 +1071,8 @@ export default {
         { key: 'shipping_country', label: 'Shipping Country', class: 'col-shipping-country' },
         { key: 'shipping_fee', label: 'Shipping Fee', class: 'col-shipping-fee' },
         { key: 'total', label: 'Total', class: 'col-total' },
-        { key: 'more_details', label: 'More details', class: 'col-more-details' }
+        { key: 'more_details', label: 'More details', class: 'col-more-details' },
+        { key: 'moq_text', label: 'MOQ', class: 'col-moq-text' }
       ],
       displayColumnsDH: [
         { key: 'number', label: 'Number', class: 'col-number' },
@@ -1074,7 +1083,7 @@ export default {
         { key: 'packing_fee', label: 'Packing Fee', class: 'col-packing-fee' },
         { key: 'total', label: 'Total', class: 'col-total' },
         { key: 'more_details', label: 'Note', class: 'col-note' },
-
+        { key: 'moq_text', label: 'MOQ', class: 'col-moq-text' }
       ],
       // 需要合并的列配置
       mergeColumns: ['number', 'product_picture', 'product_price', 'shipping_country', 'size', 'quantity', 'local_fulfillment', 'more_details'],
