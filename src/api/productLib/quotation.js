@@ -378,6 +378,37 @@ export function batchExpired(data) {
     data
   });
 }
+/**
+ * 查询报价单MOQ列表（含总费用计算）
+ * @quotationId  {integer} 报价单ID（必填）
+ * @quantity     {integer} 数量-对应产品费数量（必填）
+ * @quantityUnit {string}  数量单位（必填）
+ * @shippingFeeId {integer} 运费行ID（必填）
+ */
+export function getMoqListApi(params) {
+  return request({
+    url: "/admin/quotation/moq/list",
+    method: "get",
+    params
+  });
+}
+
+/**
+ * 保存报价单MOQ（全量覆盖）
+ * @quotationId  {integer}          报价单ID（必填）
+ * @quantity     {integer}          数量-对应产品费数量（必填）
+ * @quantityUnit {string}           数量单位（必填）
+ * @moqs         {QuotationMoqDTO[]} MOQ列表
+ *   每项字段: id?, moqMin, moqMax, productFee?, sort?
+ */
+export function saveMoqApi(data) {
+  return request({
+    url: "/admin/quotation/moq/save",
+    method: "post",
+    data
+  });
+}
+
 // 一键取消改价
 export function cancalChangeApi(data) {
   return request({
