@@ -1,9 +1,13 @@
 <!--报价单新增/编辑/详情 - 重构版本-->
 <template>
-  <div class="quotation-page" v-loading="loadings">
+  <div
+    class="quotation-page"
+    :class="{ 'is-preview-archive': isPreviewArchiveMode }"
+    v-loading="loadings"
+  >
     <!-- 左侧导航 -->
     <div class="sidebar-nav">
-      <div class="nav-title">报价单详情</div>
+      <div class="nav-title">{{ navTitleText }}</div>
       <div class="nav-list">
         <div
           v-for="item in navItems"
@@ -37,6 +41,10 @@
                 <span v-if="item.remark">({{ item.remark }})</span>
                 </el-radio>
               </el-radio-group>
+              <!--是否大货-->
+              <span v-if="formData.location === 'CN'" class="dhbox-checkout-btn">
+                <el-checkbox v-model="formData.largeCargo">是否大货</el-checkbox>
+              </span>
             </el-col>
             <el-col :span="12">
               <div class="section-title">币种</div>
@@ -49,6 +57,9 @@
                 :disabled="isDisabled"
                 style="width: 100%"
                 @change="currencyChange"
+                @focus="onFieldFocus('currency')"
+                @blur="onFieldBlur('currency')"
+                @visible-change="(v) => !v && onFieldBlur('currency')"
               >
                 <el-option
                   v-for="item in currenOptions"
@@ -109,6 +120,9 @@
                     size="mini"
                     @change="changeCusCode"
                     @clear="clearCusCode"
+                    @focus="onFieldFocus('cusCode')"
+                    @blur="onFieldBlur('cusCode')"
+                    @visible-change="(v) => !v && onFieldBlur('cusCode')"
                   >
                     <el-option
                       v-for="item in cusOptions"
@@ -551,6 +565,7 @@
                     @focus="onFieldFocus('quantitys')"
                     @blur="onFieldBlur('quantitys')"
                     @visible-change="(v) => !v && onFieldBlur('quantitys')"
+                    @remove-tag="handleRemoveTag"
                     class="width100"
                   >
                     <el-option
@@ -668,31 +683,39 @@
                       v-for="(item, index) in formData.productFees"
                       :key="index"
                     >
-                      <el-input
-                        v-model="item.cost"
-                        class="inputbox-feebox"
-                        type="number"
-                        title=""
-                        v-trim
-                        size="mini"
-                        style="width: 96%"
-                        clearable
-                        :readonly="isDisabled"
-                        @focus="onFieldFocus('productFees_' + index)"
-                        @blur="onFieldBlur('productFees_' + index); handleTotalFeeUpdate('productFees', item)"
-                      >
-                        <template slot="prepend"
-                        >{{ item.qus }}
-                          {{
-                            getDictLabel(
-                              formData.quantityUnit,
-                              unitOptions,
-                              "dictValue",
-                              "dictLabel"
-                            )
-                          }}
-                        </template>
-                      </el-input>
+                      <div style="display:flex;align-items:center;gap:4px;margin-bottom:4px;">
+                        <el-input
+                          v-model="item.cost"
+                          class="inputbox-feebox"
+                          type="number"
+                          title=""
+                          v-trim
+                          size="mini"
+                          style="flex:1;min-width:0;"
+                          clearable
+                          :readonly="isDisabled"
+                          @focus="onFieldFocus('productFees_' + index)"
+                          @blur="onFieldBlur('productFees_' + index); handleTotalFeeUpdate('productFees', item)"
+                        >
+                          <template slot="prepend"
+                          >{{ item.qus }}
+                            {{
+                              getDictLabel(
+                                formData.quantityUnit,
+                                unitOptions,
+                                "dictValue",
+                                "dictLabel"
+                              )
+                            }}
+                          </template>
+                        </el-input>
+                        <el-button
+                          size="mini"
+                          type="text"
+                          style="white-space:nowrap;flex-shrink:0;"
+                          @click="openMoqDialog(item, index)"
+                        ><i class="el-icon-setting"></i> 维护MOQ</el-button>
+                      </div>
                     </el-col>
                   </el-row>
                 </el-form-item>
@@ -928,7 +951,7 @@
                       :disabled="diableInput"
                       :readonly="isDisabled"
                       @focus="onFieldFocus('shippingFeeProfitRate')"
-                      @blur="onFieldBlur('shippingFeeProfitRate'); handleCalcShippingFee('byInpt')"
+                      @blur="handleShippingFeeProfitRateBlur"
                     />
                   </el-form-item>
                 </el-col>
@@ -1037,8 +1060,9 @@
                               size="small"
                               class="fhfsselect-box"
                               :disabled="isDisabled || scope.row.isNoCountry"
-                              @change="handleShippCel($event, scope.row)"
+                              @change="handleShippCelChangeFromTable($event, scope.row)"
                               @clear="handleClearShippByRow(scope.row)"
+                              @visible-change="(v) => { v ? onFieldFocus('shippingChannel') : onFieldBlur('shippingChannel') }"
                             >
                               <el-option
                                 v-for="item in shipMethodOptions"
@@ -1054,6 +1078,7 @@
                               trigger="click"
                               :ref="`popRef${scope.row.countryCode}`"
                               @show="handleShowPopover(scope.row)"
+                              @hide="onFieldBlur('shippingChannelPopover')"
                             >
                               <template #default>
                                 <channelSelector
@@ -1131,14 +1156,25 @@
                             align="center"
                           >
                             <template slot-scope="scope">
-                              <editableCell
-                                v-if="scope.row.batches[batchIdx]"
-                                class="tabcellbox"
-                                :isTrim="'hasTrim'"
-                                :inputValue="scope.row.batches[batchIdx].tax + ''"
-                                :readonly="scope.row.isNoCountry"
-                                @hdBlur="handleTbRowsBlur($event, scope.row, batchIdx, 'tax')"
-                              ></editableCell>
+                              <div style="display: flex; justify-content: center; align-items: center;">
+                                <editableCell
+                                  v-if="scope.row.batches[batchIdx]"
+                                  class="tabcellbox"
+                                  :isTrim="'hasTrim'"
+                                  :inputValue="scope.row.batches[batchIdx].tax + ''"
+                                  :readonly="scope.row.isNoCountry"
+                                  @hdBlur="handleTbRowsBlur($event, scope.row, batchIdx, 'tax')"
+                                ></editableCell>
+                                <span
+                                  v-if="scope.row.batches[batchIdx].taxFlg && !scope.row.isNoCountry"
+                                  class="tax-flg-icons"
+                                >
+                                  <span
+                                    v-if="scope.row.batches[batchIdx].taxFlg === 'loading'"
+                                    class="loadicon"
+                                  ><i class="el-icon-loading"></i></span>
+                                </span>
+                              </div>
                             </template>
                           </el-table-column>
 
@@ -1222,18 +1258,61 @@
                           <el-table-column
                             :prop="'batches[' + batchIdx + '].totalFee'"
                             label="总费用"
-                            width="100"
+                            width="130"
                             align="center"
                           >
                             <template slot-scope="scope">
-                              <span>{{ Number.isFinite(Number(scope.row.batches[batchIdx].totalFee)) ? scope.row.batches[batchIdx].totalFee : 0 }}</span>
-                              <span
-                                v-if="scope.row.batches[batchIdx].totalFeeFlag"
+                              <div style="display:inline-flex;align-items:center;justify-content:center;gap:4px;">
+                                <span>{{ Number.isFinite(Number(scope.row.batches[batchIdx].totalFee)) ? scope.row.batches[batchIdx].totalFee : 0 }}</span>
+                                <!-- 总费用值 + i 图标触发 popover -->
+                                <el-popover
+                                  placement="left"
+                                  width="260"
+                                  trigger="hover"
+                                  v-if="scope.row.batches[batchIdx].hasMoq"
+                                  popper-class="totalfee-detail-popper"
+                                  @show="fetchTotalFeeDetail(scope.row, batchIdx)"
+                                >
+                                  <!-- popper 内容 -->
+                                  <div class="tf-popper-wrap">
+                                    <div v-if="totalFeePopperData.loading" style="text-align:center;padding:10px 0;">
+                                      <i class="el-icon-loading"></i> 加载中...
+                                    </div>
+                                    <template v-else>
+                                      <el-table
+                                        :data="totalFeePopperData.list"
+                                        size="mini"
+                                        border
+                                        :header-cell-style="{ background:'#f5f5f5', color:'#333', padding:'4px 0' }"
+                                        style="width:100%;"
+                                      >
+                                        <el-table-column label="MOQ" align="center">
+                                          <template slot-scope="s">
+                                            <span v-if = "s.row.moqMin"> {{ s.row.moqMin }}</span>
+                                            <span v-if = "s.row.moqMin && s.row.moqMax"> - </span>
+                                            <span v-if = "s.row.moqMax"> {{ s.row.moqMax }}</span>
+                                          </template>
+                                        </el-table-column>
+                                        <el-table-column prop="totalFee" label="总费用" align="center" />
+                                      </el-table>
+                                   <!--  <div v-if="!totalFeePopperData.list.length" style="text-align:center;color:#999;padding:8px 0;font-size:12px;">暂无数据</div>-->
+                                    </template>
+                                  </div>
+                                  <!-- 触发区（费用值 + i） -->
+                                  <span slot="reference" style="display:inline-flex;align-items:center;gap:3px;cursor:pointer;" >
+
+                                    <i class="el-icon-info" style="color:#409EFF;font-size:14px;flex-shrink:0;"></i>
+                                  </span>
+                                </el-popover>
+                                <!-- 状态 icon -->
+                                <span
+                                  v-if="scope.row.batches[batchIdx].totalFeeFlag"
                                 >
                                 <span class="loadicon" v-if="scope.row.batches[batchIdx].totalFeeFlag === 'loading'"><i class="el-icon-loading"></i></span>
                                 <span class="suceicon" v-if="scope.row.batches[batchIdx].totalFeeFlag === 'true'"><i class="el-icon-success"></i></span>
                                 <span class="erricon" v-if="scope.row.batches[batchIdx].totalFeeFlag === 'err'"><i class="el-icon-error"></i></span>
                               </span>
+                              </div>
                             </template>
                           </el-table-column>
                         </el-table-column>
@@ -1310,8 +1389,21 @@
 
       <!-- 底部操作按钮 -->
       <div class="footer-actions">
-        <el-button size="mini" @click="back">返回列表</el-button>
-        <el-button size="mini" type="primary" v-if="!isDisabled" :disabled="saveDisabled" @click="save">保存</el-button>
+        <template v-if="isPreviewArchiveMode">
+          <el-button size="mini" @click="back">返回列表</el-button>
+          <el-button
+            size="mini"
+            type="primary"
+            class="btn-archive-replace"
+            :loading="replaceArchiveLoading"
+            @click="confirmReplaceWithArchive"
+            >替换</el-button
+          >
+        </template>
+        <template v-else>
+          <el-button size="mini" @click="back">返回列表</el-button>
+          <el-button size="mini" type="primary" v-if="!isDisabled" :disabled="saveDisabled" @click="save">保存</el-button>
+        </template>
       </div>
     </div>
 
@@ -1371,6 +1463,97 @@
         </el-table-column>
       </el-table>
     </div>
+
+    <!-- 维护MOQ 弹窗 -->
+    <el-dialog
+      :visible.sync="moqDialog.show"
+      title="维护MOQ"
+      width="46vw"
+      append-to-body
+      :close-on-click-modal="false"
+      :before-close="cancelMoqDialog"
+    >
+      <!-- 新增moq行按钮 -->
+      <div style="margin-bottom:10px;text-align:right;">
+        <el-button
+          type="primary"
+          size="mini"
+          plain
+          :disabled="moqDialog.loading"
+          @click="addMoqRow"
+        >新增</el-button>
+      </div>
+      <div v-if="moqDialog.loading" style="text-align:center;padding:30px 0;">
+        <i class="el-icon-loading" style="font-size:24px;color:#409EFF;"></i>
+        <p style="margin-top:8px;color:#999;font-size:13px;">加载中...</p>
+      </div>
+      <el-table
+        v-else
+        :data="moqDialog.tableData"
+        border
+        size="mini"
+        style="width:100%"
+        :header-cell-style="{ background: '#f5f5f5', color: '#333' }"
+      >
+        <el-table-column label="MOQ" align="center">
+
+          <template slot-scope="scope">
+            <div style="display:flex;align-items:center;gap:4px;">
+              <el-input
+                v-model.trim="scope.row.moqStart"
+                size="mini"
+                placeholder="如: 10"
+                style="flex:1;min-width:0;"
+                @input="scope.row._moqError = ''"
+                @blur="syncMoqRowError(scope.row)"
+              />
+              <span style="color:#999;flex-shrink:0;">-</span>
+              <el-input
+                v-model.trim="scope.row.moqEnd"
+                size="mini"
+                placeholder="如: 50（可空）"
+                style="flex:1;min-width:0;"
+                @input="scope.row._moqError = ''"
+                @blur="syncMoqRowError(scope.row)"
+              />
+            </div>
+            <div v-if="scope.row._moqError" style="color:#F56C6C;font-size:11px;line-height:1.4;margin-top:2px;">{{ scope.row._moqError }}</div>
+          </template>
+        </el-table-column>
+        <el-table-column label="产品费" align="center">
+          <template slot-scope="scope">
+            <el-input
+              v-model="scope.row.productFee"
+              size="mini"
+              type="number"
+              placeholder="请输入费用"
+            />
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" align="center" width="100">
+          <template slot-scope="scope">
+            <el-button
+
+              type="text"
+              size="mini"
+              style="color:#F56C6C;"
+              @click="removeMoqRow(scope.$index)"
+            >删除</el-button>
+            <el-button
+              v-if="scope.$index === moqDialog.tableData.length - 1"
+              type="text"
+              size="mini"
+              style="color:#409EFF;"
+              @click="addMoqRow"
+            >添加</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <span slot="footer" class="dialog-footer">
+        <el-button size="mini" @click="cancelMoqDialog">取 消</el-button>
+        <el-button size="mini" type="primary" @click="saveMoqData">确 定</el-button>
+      </span>
+    </el-dialog>
 
     <!-- 图片上传对话框 -->
     <el-dialog
@@ -1460,10 +1643,16 @@ import {
   addOrUpdate,
   getFinallCecal,
   getDeclareAmountApi,
+  collectCountryChannelsFromBjyf,
+  buildCalcDeclaredPriceNewBody,
   getCalcAllByShipMethods,
   getCalcWithCountryQty,
   shipFeeCheckApi,
-  calcBestByAttr
+  calcBestByAttr,
+  getMoqListApi,
+  saveMoqApi,
+  previewArchive,
+  cancalChangeSingle
 } from "@/api/productLib/quotation.js";
 import { listDistinctCode } from "@/api/system/customer";
 import channelSelector from "@/views/productsLib/quotation/components/ChannelSelector.vue";
@@ -1487,8 +1676,33 @@ export default {
     return {
       diableInput: false, // 禁止修改 特殊时才开启
       focusedFields: {}, // 关键字段聚焦状态映射（key:fieldName -> true/false）用于禁用保存按钮
+      /** calcDeclaredPriceNew 进行中计数：>0 时税费列 loading、保存禁用 */
+      declaredPriceApiPending: 0,
+      // 币种 / 客户代码 切换时异步联动未完成前禁止保存（与 focusedFields 并列）
+      saveLinkagePending: {
+        currency: false,
+        cusCode: false,
+        // 数量/价格/重量/国家等表单字段异步联动期间禁止保存
+        formLinkage: false,
+      },
+      formLinkageLockDepth: 0,
       loadings: false,
       urlTableLoading: false, // 多采购链接管理表格
+
+      // 维护MOQ 弹窗
+      moqDialog: {
+        show: false,
+        loading: false,      // 查询接口加载中
+        currentIndex: -1,   // 当前操作的 productFees 下标
+        currentItem: null,   // 当前操作的 productFees item
+        tableData: []        // 弹窗内编辑中的临时数据
+      },
+
+      // 总费用明细 popper
+      totalFeePopperData: {
+        loading: false,
+        list: []             // [{ moq: '10', totalFee: '5.20' }, ...]
+      },
       currentSection: 'basic', // 当前激活的导航项
       activeCollapse: [ 'basic','requirement', 'product', 'productFee', 'otherFee', 'shipping', 'other'], // 默认展开的面板
       productAttr: ["Common"], // 产品属性
@@ -1515,6 +1729,7 @@ export default {
 
       // 表单数据
       formData: {
+        largeCargo: false,
         quotationNo: "",
         status: "0",
         cusCode: "",
@@ -1570,8 +1785,10 @@ export default {
         internalNote: "", //采购备注
         exchangeRate: "", // 汇率
         exchangeRMBRate: '', // 人民币汇率
+        quotationMoqList: [], // 各数量对应的MOQ暂存数据，格式：[{ quantity, moqs: [...] }]
       },
       BaseFormData: {
+        largeCargo: false,
         quotationNo: "",
         status: "0",
         cusCode: "",
@@ -1627,6 +1844,7 @@ export default {
         internalNote: "", //采购备注
         exchangeRate: "", // 汇率
         exchangeRMBRate: '', // 人民币汇率
+        quotationMoqList: [], // 各数量对应的MOQ暂存数据
       }, // 初始化备份form
 
       rules: {
@@ -1700,6 +1918,7 @@ export default {
       stickyHeaderTop: 0,
       stickyHeaderWidth: 0,
 
+      replaceArchiveLoading: false
     };
   },
 
@@ -1725,6 +1944,12 @@ export default {
             if (this.detailObj && this.detailObj.id) {
               this.isEdit = true;
               this.getDetailById();
+            } else if (
+              this.detailObj.type === "previewArchive" &&
+              this.detailObj.archiveId != null
+            ) {
+              this.isEdit = true;
+              this.getPreviewArchiveById();
             } else {
               this.isEdit = false;
               // 新增时默认添加"无国家"行
@@ -1749,9 +1974,16 @@ export default {
 //     },
   },
   computed: {
-    isDisabled() {
+      isDisabled() {
+      if (!this.detailObj) return false;
       const pageType = this.detailObj && this.detailObj.type;
-      return pageType === 'detail';
+      return pageType === "detail" || pageType === "previewArchive";
+    },
+isPreviewArchiveMode() {
+      return !!(this.detailObj && this.detailObj.type === "previewArchive");
+    },
+    navTitleText() {
+      return this.isPreviewArchiveMode ? "报价预览" : "报价单详情";
     },
     filteredBjyf() {
       let list = this.formData.bjyf;
@@ -1810,10 +2042,14 @@ export default {
       }
       return false;
     },
-    // 保存按钮是否禁用（关键字段聚焦中或运费正在计算中）
+    // 保存按钮是否禁用（关键字段聚焦中、运费 loading、或各类异步联动进行中）
     saveDisabled() {
       const focusing = Object.keys(this.focusedFields).some(k => this.focusedFields[k]);
-      return focusing || this.hasLoadingShippingRow;
+      const linkage =
+        this.saveLinkagePending.currency
+        || this.saveLinkagePending.cusCode
+        || this.saveLinkagePending.formLinkage;
+      return focusing || this.hasLoadingShippingRow || linkage;
     },
     isShowStyleCusCode() {
        let isShowFlg = true;
@@ -1822,6 +2058,14 @@ export default {
         isShowFlg = false;
       }
        return isShowFlg;
+    },
+    /** 历史报价替换二次确认文案（xxxx = 历史报价创建时间） */
+    archiveReplaceConfirmMessage() {
+      const d = this.detailObj || {};
+      let t = (d.archiveSnapTime && String(d.archiveSnapTime).trim()) || "";
+      if (t === "—") t = "";
+      const timeLabel = t || "未知时间";
+      return `该操作会使用${timeLabel}的历史报价替换当前报价，请谨慎操作`;
     }
   },
 
@@ -1838,6 +2082,40 @@ export default {
         _this.$set(_this.focusedFields, key, false);
       }, 800);
       // this.$set(this.focusedFields, key, false);
+    },
+
+    /** 币种 / 客户切换等异步联动期间禁用保存 */
+    setSaveLinkagePending(key, val) {
+      this.$set(this.saveLinkagePending, key, val);
+    },
+
+    /** 产品数量/价格/重量/国家等表单联动（可嵌套调用，引用计数） */
+    beginFormLinkageSaveBlock() {
+      const d = (this.formLinkageLockDepth || 0) + 1;
+      this.formLinkageLockDepth = d;
+      if (d === 1) {
+        this.setSaveLinkagePending('formLinkage', true);
+      }
+    },
+    endFormLinkageSaveBlock() {
+      if (!this.formLinkageLockDepth) {
+        return;
+      }
+      this.formLinkageLockDepth -= 1;
+      if (this.formLinkageLockDepth === 0) {
+        this.setSaveLinkagePending('formLinkage', false);
+      }
+    },
+
+    /** 运费利润率失焦：等运费批量计算完成后再允许保存 */
+    async handleShippingFeeProfitRateBlur() {
+      this.onFieldBlur('shippingFeeProfitRate');
+      this.beginFormLinkageSaveBlock();
+      try {
+        await this.handleCalcShippingFee('byInpt');
+      } finally {
+        this.endFormLinkageSaveBlock();
+      }
     },
 
     // ===== 运费表格表头筛选 =====
@@ -2016,10 +2294,17 @@ export default {
     },
     //重置表单内容
     resetModelForm(){
-      this._cusCodeSeq = (this._cusCodeSeq || 0);
+      this._cusCodeSeq = (this._cusCodeSeq || 0) + 1;
+      this._currencyChangeSeq = (this._currencyChangeSeq || 0) + 1;
+      this.saveLinkagePending.currency = false;
+      this.saveLinkagePending.cusCode = false;
+      this.saveLinkagePending.formLinkage = false;
+      this.formLinkageLockDepth = 0;
       if (this.$refs.ruleForm) this.$refs.ruleForm.resetFields();
       this.formData = JSON.parse(JSON.stringify(this.BaseFormData));
       this.pageType = (this.detailObj && this.detailObj.type) || 'add';
+      if (!this.detailObj) return;
+      this.$refs.ruleForm.resetFields();
       this.formData.bjyf = [];
       this.yfFilter.countryCode = { searchText: '', tempSelected: [], applied: [] };
       this.yfFilter.shippingChannel = { searchText: '', tempSelected: [], applied: [] };
@@ -2051,6 +2336,37 @@ export default {
         + Number(batch.shippingFee);
       batch.totalFee = total.myToFixed(2);
       return batch.totalFee;
+    },
+    /** 将详情/历史报价接口返回写入表单（与 /detail 一致） */
+    applyQuotationDetailPayload(resData) {
+      if (!resData) return;
+      const fees = resData.countryShippingFees || [];
+      fees.forEach(ite => {
+        ite.batches = ite.quotationShippingFeeDTOList;
+      });
+      Object.assign(this.formData, resData);
+      this.formData.bjyf = fees;
+      this.filled = resData.filled;
+      this.plateSkus = resData.plateSkus || [];
+      resData.cusExchangeRate &&
+        (this.formData.exchangeRate = resData.cusExchangeRate);
+      resData.cusLatsStyleCode &&
+        (this.formData.latsStyleCode = resData.cusLatsStyleCode);
+      if (
+        resData.businessMans &&
+        resData.businessMans.length > 0 &&
+        resData.filled &&
+        !resData.busUserId
+      ) {
+        this.formData.busUserId = resData.businessMans[0].userId;
+      }
+      this.analyze1688ByDetail(resData.productUrl1688);
+      this.handleCallByCountry(this.formData.countryCode, true);
+      const _this = this;
+      const t = setTimeout(() => {
+        clearTimeout(t);
+        _this.oldCountryCode = resData.countryCode;
+      }, 1000);
     },
     // 根据ID获取详情
     getDetailById() {
@@ -2089,6 +2405,69 @@ export default {
       }).catch(err=>{
         this.loadings = false;
       });
+    },
+    getPreviewArchiveById() {
+      const aid =
+        this.detailObj && this.detailObj.archiveId != null
+          ? this.detailObj.archiveId
+          : null;
+      if (aid == null) {
+        this.$message.warning("请通过历史报价ID进行查询");
+        return;
+      }
+      this.loadings = true;
+      previewArchive(aid)
+        .then(res => {
+          this.loadings = false;
+          if (res.data) {
+            this.applyQuotationDetailPayload(res.data);
+            this.$nextTick(() => {
+              this.emitArchivePreviewDrawerTitle();
+            });
+          }
+        })
+        .catch(() => {
+          this.loadings = false;
+        });
+    },
+    emitArchivePreviewDrawerTitle() {
+      if (!this.isPreviewArchiveMode) return;
+      const d = this.detailObj || {};
+      const no =
+        (this.formData && this.formData.quotationNo) ||
+        d.archiveQuotationNo ||
+        "";
+      let time = (d.archiveSnapTime && String(d.archiveSnapTime).trim()) || "";
+      if (time === "—") time = "";
+      const prefix = [no, time].filter(t => t && String(t).trim()).join(" ");
+      const title = prefix ? `${prefix} 历史报价预览` : "历史报价预览";
+      this.$emit("archive-preview-drawer-title", title);
+    },
+    confirmReplaceWithArchive() {
+      const aid = this.detailObj && this.detailObj.archiveId;
+      if (aid == null) {
+        this.$message.warning("缺少历史报价ID");
+        return;
+      }
+      this.$confirm(this.archiveReplaceConfirmMessage, "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      })
+        .then(() => {
+          this.replaceArchiveLoading = true;
+          cancalChangeSingle(aid)
+            .then(() => {
+              this.$message.success("替换成功");
+              this.$emit("archiveReplaceSuccess");
+              this.back();
+            })
+            .catch(() => {})
+            .finally(() => {
+              this.replaceArchiveLoading = false;
+            });
+        })
+        .catch(() => {});
     },
     rowClassName({ row }) {
       return row.isTitle ? "table-title-row" : "";
@@ -2572,6 +2951,227 @@ export default {
       this.modelImgInfo.form.imgType = type;
     },
 
+    // ==================== 总费用明细 popper ====================
+
+    /**
+     * 悬浮"总费用"单元格时调用，拉取当前数量下的 MOQ 费用明细列表
+     * GET /admin/quotation/moq/list
+     * @param {Object} row      bjyf 行数据（含 id / countryCode）
+     * @param {Number} batchIdx 数量列下标
+     */
+    async fetchTotalFeeDetail(row, batchIdx) {
+      this.totalFeePopperData.loading = true;
+      this.totalFeePopperData.list = [];
+      try {
+        const batch = row.batches[batchIdx];
+        const res = await getMoqListApi({
+          quotationId: this.formData.id,
+          quantity: batch.quantity,
+          quantityUnit: this.formData.quantityUnit,
+          shippingFeeId: batch.shippingFeeId
+        });
+        if (res && res.code === 200) {
+          this.totalFeePopperData.list = res.data || [];
+        }
+      } catch (e) {
+        console.error('获取MOQ费用明细失败', e);
+      } finally {
+        this.totalFeePopperData.loading = false;
+      }
+    },
+
+    // ==================== END 总费用明细 ====================
+
+    // ==================== 维护MOQ 相关方法 ====================
+
+    /** 打开 MOQ 弹窗，先展示弹窗再请求接口 */
+    async openMoqDialog(item, index) {
+      this.moqDialog.currentIndex = index;
+      this.moqDialog.currentItem = item;
+      this.moqDialog.tableData = [];
+      // this.moqDialog.loading = true;
+      this.moqDialog.show = true;
+      // 如果quotationMoqList为空，直接插入一行
+      if(this.formData.quotationMoqList.length === 0){
+        this.moqDialog.tableData.push({ moqStart: '', moqEnd: '', productFee: '', _moqError: '' });
+        return;
+      }
+      // quotationMoqList 如果数量大于1
+      if(this.formData.quotationMoqList.length > 0){
+        let formMoqArray = JSON.parse(JSON.stringify(this.formData.quotationMoqList));
+        let itempp = formMoqArray.find(m => Number(m.quantity) === Number(item.qus));
+        if(itempp){
+          itempp.moqs.forEach(m=>{
+            m.moqStart = String(m.moqMin || '');
+            m.moqEnd = String(m.moqMax || '');
+            m.productFee = m.productFee != null ? String(m.productFee) : '';
+            m.sort = m.sort || 0;
+            m._moqError = '';
+          })
+          this.moqDialog.tableData = itempp.moqs;
+        }
+      }
+
+
+
+      // try {
+      //   // 有报价单 ID 时从后端拉取最新 MOQ 数据
+      //   if (this.formData.id) {
+      //     const res = await getMoqListApi({
+      //       quotationId: this.formData.id,
+      //       quantity: item.qus,
+      //       quantityUnit: this.formData.quantityUnit,
+      //       shippingFeeId: undefined   // 仅查列表，不需要总费用计算
+      //     });
+      //     if (res && res.code === 200 && res.data && res.data.length) {
+      //       this.moqDialog.tableData = res.data.map(r => ({
+      //         id: r.id || undefined,
+      //         moqStart: String(r.moqMin || ''),
+      //         moqEnd: (r.moqMax && r.moqMax !== r.moqMin) ? String(r.moqMax) : '',
+      //         productFee: r.productFee != null ? String(r.productFee) : '',
+      //         sort: r.sort || undefined,
+      //         _moqError: ''
+      //       }));
+      //       return;
+      //     }
+      //   }
+      //   // 无 ID 或接口无数据 → 回退到 quotationMoqList 本地暂存或空行
+      //   const localEntry = this.formData.quotationMoqList.find(m => Number(m.quantity) === Number(item.qus));
+      //   const existList = localEntry && localEntry.moqs && localEntry.moqs.length
+      //     ? localEntry.moqs.map(r => ({
+      //         id: r.id || undefined,
+      //         moqStart: String(r.moqMin || ''),
+      //         moqEnd: (r.moqMax && r.moqMax !== r.moqMin) ? String(r.moqMax) : '',
+      //         productFee: r.productFee != null ? String(r.productFee) : '',
+      //         sort: r.sort || undefined,
+      //         _moqError: ''
+      //       }))
+      //     : [{ moqStart: '', moqEnd: '', productFee: '', _moqError: '' }];
+      //   this.moqDialog.tableData = existList;
+      // } catch (e) {
+      //   console.error('查询MOQ列表失败', e);
+      //   this.moqDialog.tableData = [{ moqStart: '', moqEnd: '', productFee: '', _moqError: '' }];
+      // } finally {
+      //   this.moqDialog.loading = false;
+      // }
+    },
+
+    /** 添加一行 */
+    addMoqRow() {
+      this.moqDialog.tableData.push({ moqStart: '', moqEnd: '', productFee: '', _moqError: '' });
+    },
+
+    /** 删除某行 */
+    removeMoqRow(idx) {
+      this.moqDialog.tableData.splice(idx, 1);
+    },
+
+    /** 关闭弹窗（取消） */
+    cancelMoqDialog() {
+      this.moqDialog.show = false;
+      this.moqDialog.tableData = [];
+      this.moqDialog.currentIndex = -1;
+    },
+
+    /** 校验单行 MOQ：开始/结束须为正整数；若填结束值则须 ≥ 开始值 */
+    _validateMoqValue(row) {
+      const start = String(row.moqStart || '').trim();
+      const end = String(row.moqEnd || '').trim();
+      if (!start) return '请输入MOQ开始值';
+      if (!/^\d+$/.test(start) || parseInt(start) <= 0) return 'MOQ开始值必须为正整数';
+      if (end !== '') {
+        if (!/^\d+$/.test(end) || parseInt(end) <= 0) return 'MOQ结束值必须为正整数';
+        if (parseInt(end) < parseInt(start)) return 'MOQ结束值不能小于开始值';
+      }
+      return '';
+    },
+
+    /** MOQ 弹窗内输入失焦时刷新单行错误提示 */
+    syncMoqRowError(row) {
+      row._moqError = this._validateMoqValue(row);
+    },
+
+    /** 将行数据组合成 moq 字符串（有结束值则为区间，否则为单值） */
+    _buildMoqStr(row) {
+      const start = String(row.moqStart || '').trim();
+      const end = String(row.moqEnd || '').trim();
+      return end ? `${start}-${end}` : start;
+    },
+
+    /** 保存 MOQ 数据 */
+    async saveMoqData() {
+      const list = this.moqDialog.tableData;
+      let hasError = false;
+
+      // 1. 逐行格式校验
+      list.forEach(row => {
+        row._moqError = this._validateMoqValue(row);
+        if (row._moqError) hasError = true;
+      });
+
+      if (hasError) {
+        this.$message.warning('请检查MOQ填写是否正确');
+        return;
+      }
+
+      // 2. 重复校验
+      const seen = []; // 已处理行的 { start, end, rowIdx }
+      for (let i = 0; i < list.length; i++) {
+        const curStart = parseInt(list[i].moqStart);
+        const curEnd = list[i].moqEnd ? parseInt(list[i].moqEnd) : parseInt(list[i].moqStart);
+
+        // 规则1：同行 moqStart 与 moqEnd 完全相同（即填了结束值且与开始值相同）
+        if (list[i].moqEnd && curStart === curEnd) {
+          list[i]._moqError = 'MOQ开始值与结束值不能相同';
+          hasError = true;
+          continue;
+        }
+
+        // 规则2：行与行之间起止值完全相同
+        for (let j = 0; j < seen.length; j++) {
+          const { start: ps, end: pe } = seen[j];
+          if (curStart === ps && curEnd === pe) {
+            list[i]._moqError = `与第${j + 1}行的MOQ范围完全相同`;
+            hasError = true;
+            break;
+          }
+        }
+        seen.push({ start: curStart, end: curEnd });
+      }
+
+      if (hasError) {
+        this.$message.warning('存在重复的MOQ值，请检查');
+        return;
+      }
+
+      // 3. 校验通过 → 暂存到 formData.quotationMoqList
+      const idx = this.moqDialog.currentIndex;
+      if (idx < 0 || idx >= this.formData.productFees.length) return;
+
+      const feeItem = this.formData.productFees[idx];
+      const moqs = list.map((r, i) => ({
+        ...(r.id ? { id: r.id } : {}),
+        moqMin: parseInt(r.moqStart),
+        moqMax: r.moqEnd ? parseInt(r.moqEnd) : '',
+        productFee: r.productFee !== '' ? parseFloat(r.productFee) : undefined,
+        sort: r.sort || (i + 1)
+      }));
+
+      // 写入 quotationMoqList：quantity 统一存为 Number，避免字符串/数字类型不一致
+      const saveQuantity = Number(feeItem.qus);
+      const existIdx = this.formData.quotationMoqList.findIndex(m => Number(m.quantity) === saveQuantity);
+      if (existIdx >= 0) {
+        this.$set(this.formData.quotationMoqList, existIdx, { quantity: saveQuantity, quantityUnit: this.formData.quantityUnit, moqs });
+      } else {
+        this.formData.quotationMoqList.push({ quantity: saveQuantity, quantityUnit: this.formData.quantityUnit, moqs });
+      }
+
+      this.$message.success('MOQ保存成功');
+      this.cancelMoqDialog();
+    },
+
+    // ==================== END 维护MOQ ====================
+
     handleCloseModeImg() {
       this.modelImgInfo.form.imgurl = "";
       this.modelImgInfo.show = false;
@@ -2609,72 +3209,71 @@ export default {
 
     // 业务开发人员切换
    changeCusCode(cusCodes) {
-      if (cusCodes) {
-        this.formData.styleCusCode = cusCodes;
-        const seq = ++this._cusCodeSeq;
-     getCustomerByCodeApi({ cusCode: cusCodes }).then(async res => {
-          if (seq !== this._cusCodeSeq) return;
-          this.formData.busUserId = "";
-          // this.businessOptions = res.data.businessMans;
-          // 修改后默认自动填充第一个
-          this.filled = res.data.filled; // 已成交未成交
-          if(res.data.busUserId){
-            this.formData.busUserId =  res.data.busUserId;
-          }else {
-             // 从cusCode开头提取连续字母，按优先级映射表进行最长前缀路由匹配
-            let prefixMatch = cusCodes.match(/^[a-zA-Z]+/);
-            if (!prefixMatch) {
-              this.formData.busUserId = '';
-            } else {
-              let prefix = prefixMatch[0].toLowerCase();
-              // 前缀→人员映射表，按前缀长度降序排列（最长匹配优先）
-              const prefixPriorityMap = [
-                { prefix: 'je', nickName: 'jessa' },
-                { prefix: 'lm', nickName: 'luca' },
-                { prefix: 'd', nickName: 'dalal' },
-                { prefix: 's', nickName: 'sackod' },
-                { prefix: 'l', nickName: 'luca' },
-                { prefix: 'j', nickName: 'jovana' },
-                { prefix: 'm', nickName: 'mohamed' },
-              ];
-              let matched = null;
-              for (let entry of prefixPriorityMap) {
-                if (prefix.startsWith(entry.prefix)) {
-                  matched = this.businessOptions.find(
-                    item => item.nickName.toLowerCase().startsWith(entry.nickName)
-                  );
-                  if (matched) break;
-                }
-              }
-              // 映射表未匹配时，回退到nickName最长公共前缀匹配
-              if (!matched) {
-                let bestMatchLen = 0;
-                for (let item of this.businessOptions) {
-                  let name = item.nickName.toLowerCase();
-                  let matchLen = 0;
-                  for (let i = 0; i < Math.min(prefix.length, name.length); i++) {
-                    if (prefix[i] === name[i]) matchLen++;
-                    else break;
-                  }
-                  if (matchLen > bestMatchLen) {
-                    bestMatchLen = matchLen;
-                    matched = item;
-                  }
-                }
-              }
-              this.formData.busUserId = matched ? matched.userId : '';
-            }
+      if (!cusCodes) {
+        return;
+      }
+      this.formData.styleCusCode = cusCodes;
+      this._cusCodeSeq = (this._cusCodeSeq || 0) + 1;
+      const seq = this._cusCodeSeq;
+      this.setSaveLinkagePending('cusCode', true);
+      getCustomerByCodeApi({ cusCode: cusCodes })
+        .then(async res => {
+          if (seq !== this._cusCodeSeq) {
+            return;
           }
+          try {
+            this.formData.busUserId = "";
+            this.filled = res.data.filled;
+            if (res.data.busUserId) {
+              this.formData.busUserId = res.data.busUserId;
+            } else {
+              let prefixMatch = cusCodes.match(/^[a-zA-Z]+/);
+              if (!prefixMatch) {
+                this.formData.busUserId = '';
+              } else {
+                let prefix = prefixMatch[0].toLowerCase();
+                const prefixPriorityMap = [
+                  { prefix: 'je', nickName: 'jessa' },
+                  { prefix: 'lm', nickName: 'luca' },
+                  { prefix: 'd', nickName: 'dalal' },
+                  { prefix: 's', nickName: 'sackod' },
+                  { prefix: 'l', nickName: 'luca' },
+                  { prefix: 'j', nickName: 'jovana' },
+                  { prefix: 'm', nickName: 'mohamed' },
+                ];
+                let matched = null;
+                for (let entry of prefixPriorityMap) {
+                  if (prefix.startsWith(entry.prefix)) {
+                    matched = this.businessOptions.find(
+                      item => item.nickName.toLowerCase().startsWith(entry.nickName)
+                    );
+                    if (matched) break;
+                  }
+                }
+                if (!matched) {
+                  let bestMatchLen = 0;
+                  for (let item of this.businessOptions) {
+                    let name = item.nickName.toLowerCase();
+                    let matchLen = 0;
+                    for (let i = 0; i < Math.min(prefix.length, name.length); i++) {
+                      if (prefix[i] === name[i]) matchLen++;
+                      else break;
+                    }
+                    if (matchLen > bestMatchLen) {
+                      bestMatchLen = matchLen;
+                      matched = item;
+                    }
+                  }
+                }
+                this.formData.busUserId = matched ? matched.userId : '';
+              }
+            }
 
-
-          this.formData.currency = res.data.currency; // 客户默认币种
-          this.formData.exchangeRate = res.data.exchangeRate; // 客户初始汇率
-          this.formData.exchangeRMBRate = res.data.exchangeRMBRate; // RMB 对其他币种汇率
-          // if(this.formData.location !== 'CN'){
-          this.formData.operateCost = res.data.foreignOpFee; // 客户操作费
-          // }
-          this.formData.latsStyleCode = res.data.latsStyleCode; // 款式代号
-          // 款式最大代号相关计算
+            this.formData.currency = res.data.currency;
+            this.formData.exchangeRate = res.data.exchangeRate;
+            this.formData.exchangeRMBRate = res.data.exchangeRMBRate;
+            this.formData.operateCost = res.data.foreignOpFee;
+            this.formData.latsStyleCode = res.data.latsStyleCode;
             if (!this.formData.latsStyleCode) {
               this.formData.styleCode = "K1";
             } else {
@@ -2688,17 +3287,48 @@ export default {
             } else {
               this.formData.packingFee = 0.5;
             }
-            // 运费表格申报加
-       await this.getDeclaredPriceByTable();
-       await this.calcProductFee(); //详情获取对应汇率后再执行重算
-       this.calcNoCountryTotalFee();
+            if (seq !== this._cusCodeSeq) {
+              return;
+            }
+            await this.calcProductFee();
+            if (seq !== this._cusCodeSeq) {
+              return;
+            }
+            await this.calcStepCost();
+            if (seq !== this._cusCodeSeq) {
+              return;
+            }
+            await this.getDeclaredPriceByTable();
+            if (seq !== this._cusCodeSeq) {
+              return;
+            }
+            await this.handleCalcShippingFee();
+            if (seq !== this._cusCodeSeq) {
+              return;
+            }
+            this.calcNoCountryTotalFee();
+          } catch (e) {
+            console.error('客户代码变更联动失败:', e);
+            this.$message.error('客户代码变更处理失败');
+          } finally {
+            if (seq === this._cusCodeSeq) {
+              this.setSaveLinkagePending('cusCode', false);
+            }
+          }
+        })
+        .catch(err => {
+          console.error('获取客户信息失败:', err);
+          if (seq === this._cusCodeSeq) {
+            this.setSaveLinkagePending('cusCode', false);
+            this.$message.error('获取客户信息失败');
+          }
         });
-
-      }
     },
 
     // 清空客户，清空成交状态
     clearCusCode() {
+      this._cusCodeSeq = (this._cusCodeSeq || 0) + 1;
+      this.setSaveLinkagePending('cusCode', false);
       this.filled = "";
       this.formData.busUserId = '';
     },
@@ -2835,261 +3465,134 @@ export default {
 
     // 切换数量
     async quantityChange(newQuantitys) {
-      // 数量最少要有一个
-      if (newQuantitys.length === 0) {
-        this.$message.warning("数量不能为空");
-        this.formData.quantitys = [1];
-        await this.quantityChange([1]);
-        return;
-      }
-
-      // 运费插入列
-      this.formData.bjyf.forEach(row => {
-        // 1. 缓存原有batches
-        const batchMap = {};
-        row.batches.forEach(batch => {
-          batchMap[batch.quantity] = { ...batch };
-        });
-        row.batches = newQuantitys.map(q => {
-          if (batchMap[q]) {
-            return { ...batchMap[q], quantity: q }; // 保留原有内容
-          } else {
-            const firstBatch = row.batches && row.batches[0] ? row.batches[0] : {};
-            return {
-              declaredPrice: 0,
-              tax: 0,
-              shippingFee: 0,
-              totalFee: 0,
-              quantity: q,
-              countryCode: row.countryCode,
-              shippingChannel: row.shippingChannel,
-              shippingTimeliness: row.shippingTimeliness,
-              shipTplId: firstBatch.shipTplId || '',
-              shippingFeeExchangeRate: firstBatch.shippingFeeExchangeRate || this.formData.exchangeRate,
-              shippingFeeProfitRate: firstBatch.shippingFeeProfitRate || this.formData.shippingFeeProfitRate,
-            };
-          }
-        });
-      });
-      this.$nextTick(()=>{
-        this.$refs['yfTableRef'].doLayout();
-      })
-      // 产品费处理
-      const feeMap = {};
-      this.formData.productFees.forEach(item => {
-        feeMap[item.qus] = item.cost;
-      });
-      this.formData.productFees = newQuantitys.map(q => ({
-        qus: q,
-        cost: feeMap[q] !== undefined ? feeMap[q] : ''
-      }));
-
-      // 进行产品费排序
-      this.formData.productFees.sort((a, b) => a.qus - b.qus);
-
-      // 续件费 必须location为海外仓时才可以操作
-      if (this.formData.location === 'CN') {
-        this.formData.stepCosts = [{ cost: 0, qus: 1 }];
-      } else {
-        this.calcStepCost();
-      }
+      this.beginFormLinkageSaveBlock();
       try {
-        // 产品费重新计算
-        await this.calcProductFee();
-        // 运费表格申报加
-        await this.getDeclaredPriceByTable();
-        // 运费重计算（等待前面两个方法完成后再执行）
-        this.handleCalcShippingFee();
-      } catch (error) {
-        console.error('数量变更处理过程中出错:', error);
-        this.$message.error('数量变更处理失败');
+        if (newQuantitys.length === 0) {
+          this.$message.warning("数量不能为空");
+          this.formData.quantitys = [1];
+          await this.quantityChange([1]);
+          return;
+        }
+
+        // 运费插入列
+        this.formData.bjyf.forEach(row => {
+          // 1. 缓存原有batches
+          const batchMap = {};
+          row.batches.forEach(batch => {
+            batchMap[batch.quantity] = { ...batch };
+          });
+          row.batches = newQuantitys.map(q => {
+            if (batchMap[q]) {
+              return { ...batchMap[q], quantity: q }; // 保留原有内容
+            } else {
+              const firstBatch = row.batches && row.batches[0] ? row.batches[0] : {};
+              return {
+                declaredPrice: 0,
+                tax: 0,
+                shippingFee: 0,
+                totalFee: 0,
+                quantity: q,
+                countryCode: row.countryCode,
+                shippingChannel: row.shippingChannel,
+                shippingTimeliness: row.shippingTimeliness,
+                shipTplId: firstBatch.shipTplId || '',
+                shippingFeeExchangeRate: firstBatch.shippingFeeExchangeRate || this.formData.exchangeRate,
+                shippingFeeProfitRate: firstBatch.shippingFeeProfitRate || this.formData.shippingFeeProfitRate,
+              };
+            }
+          });
+        });
+        this.$nextTick(()=>{
+          this.$refs['yfTableRef'].doLayout();
+        })
+        // 产品费处理
+        const feeMap = {};
+        this.formData.productFees.forEach(item => {
+          feeMap[item.qus] = item.cost;
+        });
+        this.formData.productFees = newQuantitys.map(q => ({
+          qus: q,
+          cost: feeMap[q] !== undefined ? feeMap[q] : ''
+        }));
+
+        // 进行产品费排序
+        this.formData.productFees.sort((a, b) => a.qus - b.qus);
+        // 同步 quotationMoqList：移除已不存在数量的条目，保留仍存在的（用 Number 转换避免字符串/数字类型不一致）
+        this.formData.quotationMoqList = this.formData.quotationMoqList.filter(
+          m => newQuantitys.some(q => Number(q) === Number(m.quantity))
+        );
+        // 续件费 必须location为海外仓时才可以操作
+        if (this.formData.location === 'CN') {
+          this.formData.stepCosts = [{ cost: 0, qus: 1 }];
+        } else {
+          await this.calcStepCost();
+        }
+        try {
+          await this.calcProductFee();
+          await this.getDeclaredPriceByTable();
+          await this.handleCalcShippingFee();
+        } catch (error) {
+          console.error('数量变更处理过程中出错:', error);
+          this.$message.error('数量变更处理失败');
+        }
+      } finally {
+        this.endFormLinkageSaveBlock();
       }
     },
    // 产品利润率输入修改
     async calcChange(val, attr) {
-      this.formData[attr] = val;
-      await this.calcProductFee();
-      await this.handleTotalFeeUpdate();
+      this.beginFormLinkageSaveBlock();
+      try {
+        this.formData[attr] = val;
+        await this.calcProductFee();
+        await this.handleTotalFeeUpdate();
+      } finally {
+        this.endFormLinkageSaveBlock();
+      }
     },
     /**
      * 抛重 / 重量 修改触发 isInpt: 来自输入框修改时 不再执行 获取利润率
      * **/
     async handleGetFinalFee(info, formItem, isInpt) {
-      if (info) {
-        // 重量和抛重全部满足时，国家默认 英，美，澳，加
-        let isEmpty = false; //
+      if (!info) {
+        return;
+      }
+      this.beginFormLinkageSaveBlock();
+      try {
+        let isEmpty = false;
         if (this.formData.packageWeight && this.formData.countryCode.length === 0) {
           this.formData.countryCode = ['US', 'AU', 'CA', 'GB'];
           // 自动填充国家时移除"无国家"行
           this.removeNoCountryRows();
           isEmpty = true;
         }
-        // 计算最终附加重量
         try {
           const res = await getFinallCecal({
             location: this.formData.location,
             weight: info,
           });
           this.formData[formItem] = res.data || 0;
-          // 获取运费表格的申报价格
-          // if(!isInpt){
-          //   await this.getDeclaredPriceByTable();
-          // }
           await this.getDeclaredPriceByTable();
-          const isFlg = this.formData.bjyf.length > 0;
-          // isEmpty 为true时 再执行刷新运费获取模板以及批量change计算运费;
-          // 只修改重量时 只使用 getCalcWithCountryQty
-          if(isEmpty){
+          if (isEmpty) {
             console.log(`抛重 / 重量 修改触发`, isEmpty);
-            this.handleCallByCountry(this.formData.countryCode, false, 'isInpt');
-          }else {
-            if(!this.costListByCountryWeight){
+            await this.handleCallByCountry(this.formData.countryCode, false, 'isInpt');
+          } else {
+            if (!this.costListByCountryWeight) {
               this.$message.warning('暂无可用的运费模板数据');
-              return
+              return;
             }
-            const listArr = this.formData.bjyf.filter(e=> e.shippingChannel);
-            if(listArr.length === 0){
-              return
+            const listArr = this.formData.bjyf.filter(e => e.shippingChannel);
+            if (listArr.length === 0) {
+              return;
             }
-            let params = [];
-            // this.formData.bjyf.forEach(e=>{
-            //   e.batches.forEach(batch=>{
-            //     batch.shippingFeeExchangeRate = this.formData.exchangeRMBRate || batch.shippingFeeExchangeRate;
-            //     // 修改 表单运费利润率 统一修改 运费表格的运费利润率
-            //     // 如果来自inpt 修改时, 需要重新赋值到运费表格的每一项
-            //     if(isInpt){
-            //       batch.shippingFeeProfitRate = this.formData.shippingFeeProfitRate || batch.shippingFeeProfitRate;
-            //     }
-            //
-            //   })
-            // })
-            listArr.forEach((e)=>{
-              let obj = {
-                countryCode: e.countryCode,
-                shippingChannel: e.shippingChannel,
-                location: this.formData.location,
-                qtys: this.formData.quantitys,
-                currency: this.formData.currency,
-                weight: this.formData.packageWeight,
-                volume: this.formData.volumeWeight,
-              };
-              console.log(this.costListByCountryWeight, 'costListByCountryWeightcostListByCountryWeight')
-              if(e.shippingChannel && this.costListByCountryWeight){
-                const countryWeightList = this.costListByCountryWeight[e.countryCode];
-                if(!countryWeightList){ params.push(obj); return; }
-                const abs = countryWeightList.filter(os=>{
-                  return (os.smCode === e.shippingChannel );
-                })
-                if(abs.length > 0){
-                  obj.shipTplId = abs[0].tplId;
-                }else{
-                  obj.shipTplId = '';
-                }
-              }
-              params.push(obj);
-            })
-            params = params.filter(obj =>{
-              // 筛除 obj 对象中有空值的,weight 和volume 有一个就行
-              return obj.shipTplId
-            });
-            // 运费和总费loading
-            isInpt &&  this.setTableLoading('shipFee','totalFee','loading');
-            // 批量获取运费表格对应数量的预估运费和汇率
-            getCalcWithCountryQty(params).then(res=> {
-              const result = res.data;
-              // 返回结果与当前国家数组进行比对, 国家有而返回没有的,知道此条数据
-              // 返回格式: CA_1942076537817927680 : {} < === >  国家二字码_TPLID
-              this.formData.bjyf.forEach(row => {
-                let tplID = row.shippingChannel || (row.batches[0] && row.batches[0].shippingChannel) || '';
-                if(tplID){
-                  let strs = `${row.countryCode}_${tplID}`;
-                  const qutObj = result[strs];
-                  if (qutObj && Object.getOwnPropertyNames(qutObj).length > 0) {
-                    row.batches.forEach(batch => {
-                      batch.autoFilled = false; // 自动填充只要数据被修改 就置为false
-                      //运费 = 对应数量的商品的运费模板预估运费*（1 + 运费利润率 %）/ 汇率
-                      console.log(`运费计算`, `qutObj:${qutObj}`);
-                      console.log('预估运费', qutObj[batch.quantity].fee);
-                      console.log('运费利润率', batch.shippingFeeProfitRate);
-                      console.log('汇率', qutObj[batch.quantity].exchangeRate);
-                      batch.shippingFee = (((qutObj[batch.quantity].fee * 1) * (1 + Number(batch.shippingFeeProfitRate) / 100)) / (qutObj[batch.quantity].exchangeRate)).myToFixed(2);
-                      this.$set(batch, 'shippingFeeFlg', 'true');
-                      batch.shippingFeeOriginal = qutObj[batch.quantity].fee;
-                      batch.shippingFeeExchangeRate = qutObj[batch.quantity].exchangeRate;
-                      this.calcBatchTotalFee(batch);
-                      this.$set(batch, 'totalFeeFlag', 'true');
-                    })
-                  }
-                  if(!qutObj){
-                    row.batches.forEach(batch => {
-                      this.$set(batch, 'shippingFeeFlg', '');
-                      this.$set(batch, 'totalFeeFlag', '');
-                    })
-                  }
-                }
-              })
-
-              // 重新查询 运费检测是否属于同重量不同运费
-              if (!this.formData.cusCode) {
-                return
-              }
-              const cusObj = this.cusOptions.find(item => item.cusCode === this.formData.cusCode);
-              if (!cusObj) { console.warn('shipFeeCheck: 未找到客户信息', this.formData.cusCode); return }
-              let params = [];
-              this.formData.bjyf.forEach(row => {
-                let paramsByFee = {
-                  countryCode: row.countryCode,
-                  cusId: cusObj.id,
-                  location: this.formData.location,
-                  shippingChannel: row.shippingChannel,
-                  qtyShipFees: [],
-                  weight: this.formData.packageWeight,
-                  volume: this.formData.volumeWeight,
-                  // quotationNo: this.formData.quotationNo || '',
-                }
-                row.batches.forEach(item => {
-                  paramsByFee.qtyShipFees.push({
-                    qty: item.quantity,
-                    shippingFee: isFinite(item.shippingFee)?item.shippingFee:0
-                  })
-                })
-                params.push(paramsByFee)
-              })
-              const feeParamsObj = [...params];
-              // 插入表单ID
-              feeParamsObj.forEach((item)=>{
-                item.id = this.formData.id || '';
-              })
-              shipFeeCheckApi(feeParamsObj).then(res => {
-                // res.data 数组和bjyf 的每行进行匹配 国家一致 发货方式一致 数量一致
-                const result = res.data;
-                this.formData.bjyf.forEach(row => {
-                  row.batches.forEach(ones=>{
-                    this.$set(ones, 'hasDiff', false);
-                  })
-                  if(result.length === 0)return
-                  const countryList = result.filter(item => (item.countryCode === row.countryCode && item.shippingChannel === row.shippingChannel));
-                  if (countryList && countryList.length > 0) {
-                    row.batches.forEach(item2 => {
-                      const qtyObj = countryList.filter(item3 => item3.qty === item2.quantity);
-                      if (qtyObj && qtyObj.length > 0) {
-                        this.$set(item2, 'hasDiff', true);
-                        this.$set(item2, 'diffObj', qtyObj);
-                      }
-                    })
-
-                  }
-                })
-
-
-              })
-            });
+            await this.handleCalcShippingFee(isInpt);
             this.calcTempShippingCosts();
-
           }
         } catch (error) {
           console.error('处理最终费用时出错:', error);
         }
+      } finally {
+        this.endFormLinkageSaveBlock();
       }
     },
 
@@ -3134,10 +3637,15 @@ export default {
         const validCountryCodes = newCountryCodeArray.filter(item => _this.formData.countryCode.includes(item));
         if(validCountryCodes.length === 0) return;
 
-        _this.oldCountryCode = _this.formData.countryCode;
-        //获取客户国家平均利润率
-        await _this.getProfitByCountryCode2(validCountryCodes);
-        await _this.handleCallByCountry2ByEnter(validCountryCodes)
+        _this.beginFormLinkageSaveBlock();
+        try {
+          _this.oldCountryCode = _this.formData.countryCode;
+          //获取客户国家平均利润率
+          await _this.getProfitByCountryCode2(validCountryCodes);
+          await _this.handleCallByCountry2ByEnter(validCountryCodes);
+        } finally {
+          _this.endFormLinkageSaveBlock();
+        }
       },400)
 
     },
@@ -3147,7 +3655,7 @@ export default {
      * @isInpt 区分是否是输入框触发
      * **/
     async handleCallByCountry(val, isDetail, isInpt) {
-      if(val.length === 0){
+      if (val.length === 0) {
         this.formData.bjyf = [];
         // 国家为空时恢复"无国家"默认行
         this.ensureNoCountryRow();
@@ -3160,43 +3668,37 @@ export default {
         !this.formData.packageFinalWeight ||
         !this.formData.volumeFinalWeight
       ) {
-
         !isDetail && this.$message.warning("请获取附加重量信息");
         return;
       }
-      let maxNumbers = Math.max(
+      const maxNumbers = Math.max(
         Number(this.formData.packageFinalWeight),
         Number(this.formData.volumeFinalWeight)
       );
-      if(!isDetail && !isInpt){
-        //获取客户国家平均利润率
+      if (!isDetail && !isInpt) {
         await this.getProfitByCountryCode();
       }
-     //总费 运费开始loading
-      !isDetail && this.setTableLoading('shipFee','totalFee','loading')
+      !isDetail && this.setTableLoading('shipFee', 'totalFee', 'loading');
 
-      // 批量试算运费：根据国家+较大重量（实重和抛重进行比较）算出运费模板维护内所有渠道的运费
-      console.log(isDetail, '**//**')
-      !isDetail && await this.creatTableRows(val);
-      !isDetail && await this.getMatchByAtt(val);
-      // 获取对应的国家分区
-      let fqlist = this.getCountryFqList(val);
-      getCalcAllByCountry({
-        countryCode: val.concat(fqlist),
-        weight: maxNumbers,
-        location: this.formData.location,
-      })
-        .then(async res => {
-          this.costListByCountryWeight = res.data;
-          // 运费重计算
-          !isDetail &&  this.handleCalcShippingFee();
-        })
-        .catch(err => {
-          this.costListByCountryWeight = null;
-          // // 重置运费 总费的load效果
-          // this.setTableLoading('shipFee','totalFee','err')
+      console.log(isDetail, '**//**');
+      if (!isDetail) {
+        await this.creatTableRows(val);
+        await this.getMatchByAtt(val);
+      }
+      const fqlist = this.getCountryFqList(val);
+      try {
+        const res = await getCalcAllByCountry({
+          countryCode: val.concat(fqlist),
+          weight: maxNumbers,
+          location: this.formData.location,
         });
-
+        this.costListByCountryWeight = res.data;
+        if (!isDetail) {
+          await this.handleCalcShippingFee();
+        }
+      } catch (err) {
+        this.costListByCountryWeight = null;
+      }
     },
     // 表单国家change新的
     // 只针对差异国家的行进行修改
@@ -3237,53 +3739,43 @@ export default {
         clearTimeout(this._countryChangeTimer);
         this._countryChangeTimer = null;
       }
-      this._countryChangeTimer = setTimeout(async ()=>{
-        this._countryChangeTimer = null;
-        let diffObject = compareArrayChanges(_this.oldCountryCode, _this.formData.countryCode);
-        // 返回结果集形式:  added: [{ name: 'C' }], removed: [{ name: 'A' }]
-        if(diffObject.removed.length > 0){
-          // 从this.formData.bjyf中删除对应的countryCode , 或者是包含关系
-          // this.costListByCountryWeight也要同步删除
-          diffObject.removed.forEach(item=>{
-            _this.formData.bjyf = _this.formData.bjyf.filter(e =>{
-              return e.countryCode !== item && e.countryCode.indexOf(item) === -1
+      this._countryChangeTimer = setTimeout(async () => {
+        _this._countryChangeTimer = null;
+        _this.beginFormLinkageSaveBlock();
+        try {
+          const diffObject = compareArrayChanges(_this.oldCountryCode, _this.formData.countryCode);
+          if (diffObject.removed.length > 0) {
+            diffObject.removed.forEach(item => {
+              _this.formData.bjyf = _this.formData.bjyf.filter(e => {
+                return e.countryCode !== item && e.countryCode.indexOf(item) === -1;
+              });
+              if (_this.costListByCountryWeight) {
+                delete _this.costListByCountryWeight[item];
+              }
             });
-            if(_this.costListByCountryWeight){
-              delete _this.costListByCountryWeight[item];
-            }
-          })
-        }
-        if(diffObject.added.length > 0){
-          // 有国家加入时，先移除"无国家"行
-          _this.removeNoCountryRows();
-          // bjyf报价运费表格也要插入新增的表格行
-          await _this.creatTableRows2(diffObject.added);
-          // 调用getCalcAllByCountry 获取到的结果集 整合进this.costListByCountryWeight
-          // 调用获取最优渠道接口
-          await _this.getMatchByAtt(diffObject.added, 'byRow');
-          // 获取对应的国家分区
-          let fqlist = this.getCountryFqList(diffObject.added);
-          await getCalcAllByCountry({
-            countryCode: diffObject.added.concat(fqlist),
-            weight: maxNumbers,
-            location: _this.formData.location,
-          }).then(res=>{
-            Object.keys(res.data).forEach(item=>{
-                if(!_this.costListByCountryWeight){
-                  _this.costListByCountryWeight = {};
-                }
+          }
+          if (diffObject.added.length > 0) {
+            _this.removeNoCountryRows();
+            await _this.creatTableRows2(diffObject.added);
+            await _this.getMatchByAtt(diffObject.added, 'byRow');
+            const fqlist = _this.getCountryFqList(diffObject.added);
+            const res = await getCalcAllByCountry({
+              countryCode: diffObject.added.concat(fqlist),
+              weight: maxNumbers,
+              location: _this.formData.location,
+            });
+            Object.keys(res.data).forEach(item => {
+              if (!_this.costListByCountryWeight) {
+                _this.costListByCountryWeight = {};
+              }
               _this.costListByCountryWeight[item] = res.data[item];
-            })
-
-            // diffObject.added.forEach(item=>{
-            //   if(!_this.costListByCountryWeight){
-            //     _this.costListByCountryWeight = {};
-            //   }
-            //   _this.costListByCountryWeight[item] = res.data[item];
-            // })
-          })
+            });
+          }
+          await _this.handleCalcShippingFee();
+        } finally {
+          _this.endFormLinkageSaveBlock();
         }
-      },400)
+      }, 400);
 
 
 
@@ -3307,33 +3799,21 @@ export default {
         Number(this.formData.volumeFinalWeight)
       );
       if(newCountryCodeArray.length > 0){
-        // bjyf报价运费表格也要插入新增的表格行
-       await this.creatTableRows2(newCountryCodeArray);
-        // 调用getCalcAllByCountry 获取到的结果集 整合进this.costListByCountryWeight
-        await this.getMatchByAtt(newCountryCodeArray, 'byWeight')
-        // 获取对应的国家分区
-        let fqlist = this.getCountryFqList(newCountryCodeArray);
-       await getCalcAllByCountry({
+        await this.creatTableRows2(newCountryCodeArray);
+        await this.getMatchByAtt(newCountryCodeArray, 'byWeight');
+        const fqlist = this.getCountryFqList(newCountryCodeArray);
+        const res = await getCalcAllByCountry({
           countryCode: newCountryCodeArray.concat(fqlist),
           weight: maxNumbers,
           location: this.formData.location,
-        }).then(res=>{
-          Object.keys(res.data).forEach(item=>{
-              if(!this.costListByCountryWeight){
-                this.costListByCountryWeight = {};
-              }
-              this.costListByCountryWeight[item] = res.data[item];
-          })
-
-          // newCountryCodeArray.forEach(item=>{
-          //   if(!this.costListByCountryWeight){
-          //     this.costListByCountryWeight = {};
-          //   }
-          //   this.costListByCountryWeight[item] = res.data[item];
-          // })
-
-        })
-
+        });
+        Object.keys(res.data).forEach(item=>{
+          if(!this.costListByCountryWeight){
+            this.costListByCountryWeight = {};
+          }
+          this.costListByCountryWeight[item] = res.data[item];
+        });
+        await this.handleCalcShippingFee();
       }
     },
     /**
@@ -3373,52 +3853,62 @@ export default {
        * 增加对当前row 的判断, 判断当前row行的batchs中是否存在 autoFilled = true
        * 为true 的国家批次 需要独立请求一次申报价 税费 运费利润率的填充
        * **/
-      if (row.batches && row.batches.length > 0) {
-        // 使用 for...of 可以正确 await
-        for (const batch66 of row.batches) {
-          if (!batch66.autoFilled) continue;
 
-          const params = {
-            countryCodes: [row.countryCode],
-            currency: this.formData.currency,
-            weight: this.formData.packageWeight,
-            volume: this.formData.volumeWeight,
-            qtys: batch66.quantity,
-            location: this.formData.location,
-            cusCode: this.formData.cusCode,
-          };
-          batch66.shippingFeeProfitRate = this.formData.shippingFeeProfitRate;
+      let declareApiFlg = false; // 解决autoFilled 为true 时, 重复请求的问题
+      if (row.batches && row.batches.length > 0) {
+        const declareBatches = row.batches.filter(b => b.autoFilled);
+        if (declareBatches.length > 0) {
+          this.beginDeclaredPriceApi([row]);
           try {
-            const resShippCel = await getDeclareAmountApi(params);
-            if(resShippCel.data && resShippCel.data.length > 0){
-              for(let i = 0; i< this.formData.bjyf.length; i++){
-                let objA = this.formData.bjyf[i];
-                for(let j = 0; j < resShippCel.data.length; j++){
-                  let objB = resShippCel.data[j];
-                  // 获取相同国家下的对象内容
-                  if(objA.countryCode.includes(objB.countryCode)){
-                    objA.batches.forEach(batch=>{
-                      objB.declaredPriceDetailDTOList.forEach(item=>{
-                        // 获取相同数量值下的对象内容
-                        if(batch.quantity === item.qty){
-                          batch.declaredPrice = item.declaredPrice;
-                          this.formData.exchangeRate = item.exchangeRate;
-                          batch.taxRate = item.taxRate;
-                          // 处理税费 税费=对应数量的申报价*税率/汇率(不用除100) 是否需要税费，否直接置为0
-                          batch.tax =  this.formData.taxesRequired?(item.tax || 0):0 ;
-                        }
-                      })
-                    })
+            for (const batch66 of declareBatches) {
+              const params = buildCalcDeclaredPriceNewBody(this.formData, {
+                countryChannels: [
+                  {
+                    countryCode: row.countryCode,
+                    shippingChannel: val || row.shippingChannel
+                  }
+                ]
+              });
+              batch66.shippingFeeProfitRate = this.formData.shippingFeeProfitRate;
+              try {
+                const resShippCel = await getDeclareAmountApi(params);
+                declareApiFlg = true;
+                if(resShippCel.data && resShippCel.data.length > 0){
+                  for(let i = 0; i< this.formData.bjyf.length; i++){
+                    let objA = this.formData.bjyf[i];
+                    for(let j = 0; j < resShippCel.data.length; j++){
+                      let objB = resShippCel.data[j];
+                      // 获取相同国家下的对象内容
+                      if(objA.countryCode.includes(objB.countryCode)){
+                        objA.batches.forEach(batch=>{
+                          objB.declaredPriceDetailDTOList.forEach(item=>{
+                            // 获取相同数量值下的对象内容
+                            if(batch.quantity === item.qty){
+                              batch.declaredPrice = item.declaredPrice;
+                              this.formData.exchangeRate = item.exchangeRate;
+                              batch.taxRate = item.taxRate;
+                              // 处理税费 税费=对应数量的申报价*税率/汇率(不用除100) 是否需要税费，否直接置为0
+                              batch.tax =  this.formData.taxesRequired?(item.tax || 0):0 ;
+                            }
+                          })
+                        })
+                      }
+                    }
                   }
                 }
+              } catch (err) {
+                console.error('获取申报金额失败:', err);
               }
             }
-          } catch (err) {
-            console.error('获取申报金额失败:', err);
+          } finally {
+            this.endDeclaredPriceApi([row]);
           }
         }
       }
-
+      // 调用新版的获取申报价
+      if(!declareApiFlg) {
+        await this.getDeclaredPriceByTable2([row])
+      }
 
       // 从运费模板中获取模板运费 还有tplID 计算数量下的运费/总费用
       if(this.costListByCountryWeight && val){
@@ -3472,11 +3962,11 @@ export default {
           qtys: this.formData.quantitys, // 数量
           shipTplId: tplId, // 运费模板id
           location: this.formData.location, // 仓库
-        }
-        // 获取根据发货方式获取对应数量的预估运费和汇率
-        getCalcAllByShipMethods(params).then(res=> {
+        };
+        try {
+          const res = await getCalcAllByShipMethods(params);
           const result = res.data;
-          row.batches.forEach(batch=>{
+          row.batches.forEach(batch => {
             batch.autoFilled = false; // 自动填充只要数据被修改 就置为false
             batch.shipTplId = tplId;
             batch.shippingFeeExchangeRate = result[batch.quantity].exchangeRate; // 汇率
@@ -3484,18 +3974,15 @@ export default {
             batch.shippingChannel = row.shippingChannel;
             //运费 = 对应数量的商品的运费模板预估运费*（1 + 运费利润率 %）/ 汇率
             batch.shippingFee = (((result[batch.quantity].fee * 1) * (1 + Number(batch.shippingFeeProfitRate || this.formData.shippingFeeProfitRate) / 100)) / (result[batch.quantity].exchangeRate)).myToFixed(2);
-            // 运费loading = false
             this.$set(batch, 'shippingFeeFlg', 'true');
-
             this.calcBatchTotalFee(batch);
             this.$set(batch, 'totalFeeFlag', 'true');
-          })
+          });
 
-          // 单挑发货方式切换 执行 运费检测
-          if(!this.formData.cusCode){
-            return
+          if (!this.formData.cusCode) {
+            return;
           }
-          let paramsByFee = {
+          const paramsByFee = {
             countryCode: row.countryCode,
             cusId: '',
             location: this.formData.location,
@@ -3503,51 +3990,34 @@ export default {
             qtyShipFees: [],
             weight: this.formData.packageWeight,
             volume: this.formData.volumeWeight,
-            // quotationNo: this.formData.quotationNo || ''
-          }
-          this.cusOptions.forEach(es1=>{
-            if(es1.cusCode === this.formData.cusCode){
+          };
+          this.cusOptions.forEach(es1 => {
+            if (es1.cusCode === this.formData.cusCode) {
               paramsByFee.cusId = es1.id;
             }
-          })
-          row.batches.forEach(item=>{
+          });
+          row.batches.forEach(item => {
             paramsByFee.qtyShipFees.push({
               qty: item.quantity,
-              shippingFee: isFinite(item.shippingFee)?item.shippingFee:0
-            })
-          })
-            shipFeeCheckApi([paramsByFee]).then(res=>{
-              // res.data 数组和当前行进行匹配 国家一致 发货方式一致 数量一致
-              if(res.data.length === 0){
-                return
-              }
-              row.batches.forEach(tr=>{
-                this.$set(tr, 'hasDiff', false);
-              })
-              for(let i = 0; i < row.batches.length; i++){
-                let item = row.batches[i];
-                let arrs = res.data.filter(eq => eq.countryCode === row.countryCode && eq.shippingChannel === row.shippingChannel && eq.qty === item.quantity);
-                this.$set(item, 'hasDiff', arrs.length > 0);
-                this.$set(item, 'diffObj', arrs);
-              }
-
-              // res.data.forEach(eq=>{
-              //   row.batches.forEach(item=>{
-              //     this.$set(item, 'hasDiff', false);
-              //     if(eq.countryCode === row.countryCode && eq.shippingChannel === row.shippingChannel && eq.qty === item.quantity) {
-              //       this.$set(item, 'hasDiff', true);
-              //       this.$set(item, 'diffObj', [eq]);
-              //     }
-              //     })
-              //   })
-
-              })
-
-
-        }).catch(err=>{
-          // 接口调用失败
-          this.setTableLoading('shipFee','totalFee','err')
-        })
+              shippingFee: isFinite(item.shippingFee) ? item.shippingFee : 0
+            });
+          });
+          const checkRes = await shipFeeCheckApi([paramsByFee]);
+          if (checkRes.data.length === 0) {
+            return;
+          }
+          row.batches.forEach(tr => {
+            this.$set(tr, 'hasDiff', false);
+          });
+          for (let i = 0; i < row.batches.length; i++) {
+            const item = row.batches[i];
+            const arrs = checkRes.data.filter(eq => eq.countryCode === row.countryCode && eq.shippingChannel === row.shippingChannel && eq.qty === item.quantity);
+            this.$set(item, 'hasDiff', arrs.length > 0);
+            this.$set(item, 'diffObj', arrs);
+          }
+        } catch (err) {
+          this.setTableLoading('shipFee', 'totalFee', 'err');
+        }
 
       }
     },
@@ -3676,32 +4146,37 @@ export default {
      *************************/
     // 运费表格总费用更新
     async handleTotalFeeUpdate(key, item) {
-      console.log('运费表格总费用更新');
-      // 如果修改的是数量1起始数量, 要先修改后续的2/3/4数量产品费再调用下列总费修改
-      // productFees:产品费 stepCosts:续件费
-      if(key && ['productFees', 'stepCosts'].includes(key)){
-        if(item.qus === 1){
-          this.formData[key].forEach(ou=>{
-            if(ou.qus !== 1){
-              const val = item.cost * ou.qus;
-              ou.cost = Number.isFinite(val) ? val.myToFixed(2) : '0';
-            }
-          })
+      this.beginFormLinkageSaveBlock();
+      try {
+        console.log('运费表格总费用更新');
+        // 如果修改的是数量1起始数量, 要先修改后续的2/3/4数量产品费再调用下列总费修改
+        // productFees:产品费 stepCosts:续件费
+        if(key && ['productFees', 'stepCosts'].includes(key)){
+          if(item.qus === 1){
+            this.formData[key].forEach(ou=>{
+              if(ou.qus !== 1){
+                const val = item.cost * ou.qus;
+                ou.cost = Number.isFinite(val) ? val.myToFixed(2) : '0';
+              }
+            })
 
+          }
         }
+
+        if(this.formData.bjyf.length === 0)return
+        this.formData.bjyf.forEach(item => {
+          if(item.batches && item.batches.length > 0){
+            item.batches.forEach(batch => {
+              if(!item.isNoCountry) this.$set(batch, 'shippingFeeFlg', 'loading');
+              this.calcBatchTotalFee(batch);
+              if(!item.isNoCountry) this.$set(batch, 'shippingFeeFlg', 'true');
+            })
+          }
+
+        })
+      } finally {
+        this.endFormLinkageSaveBlock();
       }
-
-      if(this.formData.bjyf.length === 0)return
-      this.formData.bjyf.forEach(item => {
-        if(item.batches && item.batches.length > 0){
-          item.batches.forEach(batch => {
-            if(!item.isNoCountry) this.$set(batch, 'shippingFeeFlg', 'loading');
-            this.calcBatchTotalFee(batch);
-            if(!item.isNoCountry) this.$set(batch, 'shippingFeeFlg', 'true');
-          })
-        }
-
-      })
     },
 
     // 运费table插入行
@@ -3897,199 +4372,183 @@ export default {
       }
 
     },
-    // 数量/国家等批量change 计算运费
-    handleCalcShippingFee(type){
-      console.log(`handleCalcShippingFee 运费表格:${this.formData.bjyf.length}`)
-      if(this.formData.bjyf.length > 0){
-        console.log('运费表格数据:',this.formData.bjyf);
-        const listArr = this.formData.bjyf.filter(e=> e.shippingChannel);
-        if(listArr.length === 0){
-          // 只有无国家行时，同步利润率并计算总费用
-          if(type){
-            this.formData.bjyf.forEach(e => {
-              e.batches.forEach(batch => {
-                batch.shippingFeeProfitRate = this.formData.shippingFeeProfitRate || batch.shippingFeeProfitRate;
-              });
+    // 数量/国家等批量change 计算运费（返回 Promise，便于 await 串联联动）
+    handleCalcShippingFee(type) {
+      console.log(`handleCalcShippingFee 运费表格:${this.formData.bjyf.length}`);
+      if (!this.formData.bjyf || this.formData.bjyf.length === 0) {
+        return Promise.resolve();
+      }
+      console.log('运费表格数据:', this.formData.bjyf);
+      const listArr = this.formData.bjyf.filter(e => e.shippingChannel);
+      if (listArr.length === 0) {
+        if (type) {
+          this.formData.bjyf.forEach(e => {
+            e.batches.forEach(batch => {
+              batch.shippingFeeProfitRate = this.formData.shippingFeeProfitRate || batch.shippingFeeProfitRate;
+            });
+          });
+        }
+        this.calcNoCountryTotalFee();
+        console.log(`handleCalcShippingFee计算运费,可用数据为0`, this.formData.bjyf, listArr);
+        return Promise.resolve();
+      }
+      let params = [];
+      this.formData.bjyf.forEach(e => {
+        e.batches.forEach(batch => {
+          batch.autoFilled = false;
+          batch.shippingFeeExchangeRate = this.formData.exchangeRMBRate || batch.shippingFeeExchangeRate;
+          if (type) {
+            batch.shippingFeeProfitRate = this.formData.shippingFeeProfitRate || batch.shippingFeeProfitRate;
+          }
+        });
+      });
+
+      listArr.forEach((e) => {
+        let obj = {
+          countryCode: e.countryCode,
+          shippingChannel: e.shippingChannel,
+          location: this.formData.location,
+          qtys: this.formData.quantitys,
+          currency: this.formData.currency,
+          weight: this.formData.packageWeight,
+          volume: this.formData.volumeWeight,
+        };
+        if (e.shippingChannel && this.costListByCountryWeight && !e.isNoCountry) {
+          let abs = [];
+          if (this.costListByCountryWeight[e.countryCode]) {
+            abs = this.costListByCountryWeight[e.countryCode].filter(os => {
+              return (os.smCode === e.shippingChannel);
             });
           }
-          this.calcNoCountryTotalFee();
-          console.log(`handleCalcShippingFee计算运费,可用数据为0`, this.formData.bjyf, listArr)
-          return
+
+          if (abs.length > 0) {
+            obj.shipTplId = abs[0].tplId;
+          } else {
+            obj.shipTplId = '';
+          }
         }
-        let params = [];
-        // 币种切换后 运费表格中的 shippingFeeExchangeRate 切换为对应币种的汇率
-        this.formData.bjyf.forEach(e=>{
-          e.batches.forEach(batch=>{
-            batch.autoFilled = false; // 自动填充只要数据被修改 就置为false
-            batch.shippingFeeExchangeRate = this.formData.exchangeRMBRate || batch.shippingFeeExchangeRate;
-            // 修改 表单运费利润率 统一修改 运费表格的运费利润率
-            // 如果来自inpt 修改时, 需要重新赋值到运费表格的每一项
-            if(type){
-              batch.shippingFeeProfitRate = this.formData.shippingFeeProfitRate || batch.shippingFeeProfitRate;
+        params.push(obj);
+      });
+      params = params.filter(obj => {
+        return obj.shipTplId;
+      });
+      let notplIdLsit = this.formData.bjyf.filter(obj => {
+        return !obj.shippingChannel;
+      });
+      if (notplIdLsit.length > 0) {
+        for (let i = 0; i < notplIdLsit.length; i++) {
+          let obj1 = notplIdLsit[i];
+          obj1.batches.forEach((e3) => {
+            this.$set(e3, 'shippingFeeFlg', '');
+          });
+        }
+      }
+      if (params.length === 0) {
+        console.log('批量获取预估运费失败，没有可计算的参数:', params);
+        console.log('listArr:', listArr);
+        console.log('按国家重量批量试算运费costListByCountryWeight:', this.costListByCountryWeight);
+        return Promise.resolve();
+      }
+      type && this.setTableLoading('shipFee', 'totalFee', 'loading');
+      const diffArrayList = this.getArrayDifferencesOptimized(listArr, params, 'countryCode');
+      if (diffArrayList.allDifferences.length > 0) {
+        diffArrayList.allDifferences.forEach((e1) => {
+          this.formData.bjyf.forEach((e2) => {
+            if (e1.countryCode === e2.countryCode) {
+              e2.batches.forEach((e3) => {
+                this.$set(e3, 'shippingFeeFlg', '');
+                this.$set(e3, 'totalFeeFlag', '');
+              });
             }
+          });
+        });
+      }
+      // 更新运费表格中的TPLID
+      this.changeTPLIdByCalcAll(this.costListByCountryWeight);
+      return getCalcWithCountryQty(params).then(res => {
+        const result = res.data;
 
-          })
-        })
+        this.formData.bjyf.forEach(row => {
+          let tplID = row.shippingChannel || (row.batches[0] && row.batches[0].shippingChannel) || '';
+          if (tplID) {
+            let strs = `${row.countryCode}_${tplID}`;
+            const qutObj = result[strs];
+            if (qutObj && Object.getOwnPropertyNames(qutObj).length > 0) {
+              row.batches.forEach(batch => {
+                batch.autoFilled = false;
+                batch.shippingFee = (((qutObj[batch.quantity].fee * 1) * (1 + Number(batch.shippingFeeProfitRate) / 100)) / (qutObj[batch.quantity].exchangeRate)).myToFixed(2);
+                this.$set(batch, 'shippingFeeFlg', 'true');
+                batch.shippingFeeOriginal = qutObj[batch.quantity].fee;
+                batch.shippingFeeExchangeRate = qutObj[batch.quantity].exchangeRate;
+                this.calcBatchTotalFee(batch);
+                this.$set(batch, 'totalFeeFlag', 'true');
+              });
+            }
+            if (!qutObj) {
+              row.batches.forEach(batch => {
+                this.$set(batch, 'shippingFeeFlg', '');
+                this.$set(batch, 'totalFeeFlag', '');
+              });
+            }
+          }
+        });
 
-        listArr.forEach((e)=>{
-          let obj = {
-            countryCode: e.countryCode,
-            shippingChannel: e.shippingChannel,
+        if (!this.formData.cusCode) {
+          return Promise.resolve();
+        }
+        const cusObj = this.cusOptions.find(item => item.cusCode === this.formData.cusCode);
+        if (!cusObj) {
+          console.warn('shipFeeCheck: 未找到客户信息', this.formData.cusCode);
+          return Promise.resolve();
+        }
+        let feeCheckParams = [];
+        this.formData.bjyf.forEach(row => {
+          let paramsByFee = {
+            countryCode: row.countryCode,
+            cusId: cusObj.id,
             location: this.formData.location,
-            qtys: this.formData.quantitys,
-            currency: this.formData.currency,
+            shippingChannel: row.shippingChannel,
+            qtyShipFees: [],
             weight: this.formData.packageWeight,
             volume: this.formData.volumeWeight,
           };
-          if(e.shippingChannel && this.costListByCountryWeight  && !e.isNoCountry){
-            let abs =  [];
-            if(this.costListByCountryWeight[e.countryCode]){
-              abs =  this.costListByCountryWeight[e.countryCode].filter(os=>{
-                return (os.smCode === e.shippingChannel );
-              })
-            }
-
-            if(abs.length > 0){
-              obj.shipTplId = abs[0].tplId;
-            }else{
-              obj.shipTplId = '';
-            }
-          }
-          params.push(obj);
-        })
-        params = params.filter(obj =>{
-            // 筛除 obj 对象中有空值的,weight 和volume 有一个就行
-          return obj.shipTplId
+          row.batches.forEach(item => {
+            paramsByFee.qtyShipFees.push({
+              qty: item.quantity,
+              shippingFee: isFinite(item.shippingFee) ? item.shippingFee : 0
+            });
+          });
+          feeCheckParams.push(paramsByFee);
         });
-        // 没有shippingChannel的不参与计算运费, 清除运费loading 动效
-        let notplIdLsit = this.formData.bjyf.filter(obj =>{
-          return !obj.shippingChannel
+        const feeParamsObj = [...feeCheckParams];
+        feeParamsObj.forEach((item) => {
+          item.id = this.formData.id || '';
         });
-        if(notplIdLsit.length > 0) {
-          for (let i = 0; i < notplIdLsit.length; i++) {
-            let obj1 = notplIdLsit[i];
-            obj1.batches.forEach((e3) => {
-              this.$set(e3, 'shippingFeeFlg', '');
-            })
-          }
-        }
-        // return;
-        if(params.length === 0){
-          console.log('批量获取预估运费失败，没有可计算的参数:', params);
-          console.log('listArr:', listArr);
-          console.log('按国家重量批量试算运费costListByCountryWeight:', this.costListByCountryWeight);
-          return;
-        }
-        //批量获取运费表格对应数量的预估运费和汇率
-        // 运费和总费loading
-        type && this.setTableLoading('shipFee','totalFee','loading');
-        // 对比原始数组listArr 和参数数组params, 得到差异对象国家
-        const diffArrayList = this.getArrayDifferencesOptimized(listArr,params,'countryCode');
-        if(diffArrayList.allDifferences.length > 0){
-          diffArrayList.allDifferences.forEach((e1)=>{
-            this.formData.bjyf.forEach((e2)=>{
-             if(e1.countryCode === e2.countryCode){
-               e2.batches.forEach((e3)=>{
-                 this.$set(e3, 'shippingFeeFlg', '');
-                 this.$set(e3, 'totalFeeFlag', '');
-               })
-             }
-            })
-          })
-        }
-
-        getCalcWithCountryQty(params).then(res=> {
-          const result = res.data;
-          // 返回结果与当前国家数组进行比对, 国家有而返回没有的,知道此条数据
-//返回格式: CA_1942076537817927680 : {} < === >  国家二字码_TPLID
-
+        return shipFeeCheckApi(feeParamsObj).then(res => {
+          const checkResult = res.data;
+          if (checkResult.length === 0) return;
           this.formData.bjyf.forEach(row => {
-            let tplID = row.shippingChannel || (row.batches[0] && row.batches[0].shippingChannel) || '';
-            if(tplID){
-              let strs = `${row.countryCode}_${tplID}`;
-              const qutObj = result[strs];
-              if (qutObj && Object.getOwnPropertyNames(qutObj).length > 0) {
-                row.batches.forEach(batch => {
-                  batch.autoFilled = false; // 自动填充只要数据被修改 就置为false
-                  //运费 = 对应数量的商品的运费模板预估运费*（1 + 运费利润率 %）/ 汇率
-                  batch.shippingFee = (((qutObj[batch.quantity].fee * 1) * (1 + Number(batch.shippingFeeProfitRate) / 100)) / (qutObj[batch.quantity].exchangeRate)).myToFixed(2);
-                  this.$set(batch, 'shippingFeeFlg', 'true');
-                  batch.shippingFeeOriginal = qutObj[batch.quantity].fee;
-                  batch.shippingFeeExchangeRate = qutObj[batch.quantity].exchangeRate;
-                  this.calcBatchTotalFee(batch);
-                  this.$set(batch, 'totalFeeFlag', 'true');
-                })
-              }
-              if(!qutObj){
-                row.batches.forEach(batch => {
-                  this.$set(batch, 'shippingFeeFlg', '');
-                  this.$set(batch, 'totalFeeFlag', '');
-                })
-              }
+            row.batches.forEach(ones => {
+              this.$set(ones, 'hasDiff', false);
+            });
+            const countryList = checkResult.filter(item => (item.countryCode === row.countryCode && item.shippingChannel === row.shippingChannel));
+            if (countryList && countryList.length > 0) {
+              row.batches.forEach(item2 => {
+                const qtyObj = countryList.filter(item3 => item3.qty === item2.quantity);
+                if (qtyObj && qtyObj.length > 0) {
+                  this.$set(item2, 'hasDiff', true);
+                  this.$set(item2, 'diffObj', qtyObj);
+                }
+              });
             }
-          })
-
-          // 重新查询 运费检测是否属于同重量不同运费
-          if (!this.formData.cusCode) {
-            return
-          }
-          const cusObj = this.cusOptions.find(item => item.cusCode === this.formData.cusCode);
-          if (!cusObj) { console.warn('shipFeeCheck: 未找到客户信息', this.formData.cusCode); return }
-          let params = [];
-          this.formData.bjyf.forEach(row => {
-            let paramsByFee = {
-              countryCode: row.countryCode,
-              cusId: cusObj.id,
-              location: this.formData.location,
-              shippingChannel: row.shippingChannel,
-              qtyShipFees: [],
-              weight: this.formData.packageWeight,
-              volume: this.formData.volumeWeight,
-              // quotationNo: this.formData.quotationNo || '',
-            }
-            row.batches.forEach(item => {
-              paramsByFee.qtyShipFees.push({
-                qty: item.quantity,
-                shippingFee: isFinite(item.shippingFee)?item.shippingFee: 0
-              })
-            })
-            params.push(paramsByFee)
-          })
-          const feeParamsObj = [...params];
-          // 插入表单ID
-          feeParamsObj.forEach((item)=>{
-            item.id = this.formData.id || '';
-          })
-          shipFeeCheckApi(feeParamsObj).then(res => {
-            // res.data 数组和bjyf 的每行进行匹配 国家一致 发货方式一致 数量一致
-            const result = res.data;
-            if(result.length === 0)return;
-            this.formData.bjyf.forEach(row => {
-              row.batches.forEach(ones=>{
-                this.$set(ones, 'hasDiff', false);
-              })
-              const countryList = result.filter(item => (item.countryCode === row.countryCode && item.shippingChannel === row.shippingChannel));
-              if (countryList && countryList.length > 0) {
-                  row.batches.forEach(item2 => {
-                    const qtyObj = countryList.filter(item3 => item3.qty === item2.quantity);
-                    if (qtyObj && qtyObj.length > 0) {
-                      this.$set(item2, 'hasDiff', true);
-                      this.$set(item2, 'diffObj', qtyObj);
-                    }
-                  })
-
-              }
-            })
-
-
-          })
-        }).catch(err=>{
-          // 运费和总费接口失败
-          // this.setTableLoading('shipFee','totalFee','err')
-        })
-        }
+          });
+        });
+      }).catch(() => {
+        // 运费和总费接口失败
+      });
     },
     handleShowPopover(row) {
+      this.onFieldFocus('shippingChannelPopover');
       if (this.costListByCountryWeight) {
         Object.keys(this.costListByCountryWeight).forEach(e => {
           if (e === row.countryCode) {
@@ -4105,15 +4564,28 @@ export default {
     handleCalcShippingFee2(countryCode){
       return;
     },
-    //运费发货方式 pover 模板运费选择
-    changeSelectorConfirm(item, rows, index) {
+    //运费发货方式 pover 模板运费选择（联动完成前禁止保存）
+    async changeSelectorConfirm(item, rows, index) {
       if (item.type === "confirm") {
         rows.shippingChannel = item.value.smCode;
         this.calcFeeByItemRow(rows, item.value);
-        // 发货方式change
-        this.handleShippCel(item.value.smCode, rows)
+        this.beginFormLinkageSaveBlock();
+        try {
+          await this.handleShippCel(item.value.smCode, rows);
+        } finally {
+          this.endFormLinkageSaveBlock();
+        }
       }
       this.simulateDocumentClick();
+    },
+    /** 运费表格内发货方式 el-select 变更：与 Popover 一致，等 handleShippCel 全链路完成后再允许保存 */
+    async handleShippCelChangeFromTable(val, row) {
+      this.beginFormLinkageSaveBlock();
+      try {
+        await this.handleShippCel(val, row);
+      } finally {
+        this.endFormLinkageSaveBlock();
+      }
     },
     // 运费发货方式 pover 模拟点击其他空白处关闭
     simulateDocumentClick() {
@@ -4128,12 +4600,14 @@ export default {
     },
     // 采购价 国内运费输入失焦 重新计算
     async handleDomesticShippingCostsBlur() {
-      // calcProductFee
-      try{
+      this.beginFormLinkageSaveBlock();
+      try {
         await this.calcProductFee();
         await this.handleTotalFeeUpdate();
+      } catch (err) {}
+      finally {
+        this.endFormLinkageSaveBlock();
       }
-      catch (err){}
     },
 
 
@@ -4196,6 +4670,69 @@ export default {
         }));
       });
     },
+    /** calcDeclaredPriceNew 请求开始：计数 + 税费列 loading（仅首次嵌套置标） */
+    /**
+     * targetRows 有值：仅这些行的税费列转圈（增量试算）
+     * 无值：整表转圈；并发时用 pending，仅在最后一次整表请求结束时统一关掉
+     */
+    beginDeclaredPriceApi(targetRows = null) {
+      this.declaredPriceApiPending++;
+      const scoped = Array.isArray(targetRows) && targetRows.length > 0;
+      if (scoped) {
+        this.setTaxFlgForDeclaredPriceCalc(true, targetRows);
+      } else if (this.declaredPriceApiPending === 1) {
+        this.setTaxFlgForDeclaredPriceCalc(true, null);
+      }
+    },
+    endDeclaredPriceApi(targetRows = null) {
+      const scoped = Array.isArray(targetRows) && targetRows.length > 0;
+      if (scoped) {
+        this.declaredPriceApiPending = Math.max(0, this.declaredPriceApiPending - 1);
+        this.setTaxFlgForDeclaredPriceCalc(false, targetRows);
+      } else {
+        this.declaredPriceApiPending = Math.max(0, this.declaredPriceApiPending - 1);
+        if (this.declaredPriceApiPending === 0) {
+          this.setTaxFlgForDeclaredPriceCalc(false, null);
+        }
+      }
+    },
+    /**
+     * 税费列 loading；targetRows 有值时只作用于这些运费行，否则整表（不含无国家行）
+     */
+    setTaxFlgForDeclaredPriceCalc(loading, targetRows = null) {
+      const rows =
+        targetRows != null && targetRows.length
+          ? targetRows
+          : this.formData.bjyf.filter(r => !r.isNoCountry);
+      rows.forEach(row => {
+        if (row.isNoCountry) {
+          return;
+        }
+        (row.batches || []).forEach(batch => {
+          if (loading) {
+            this.$set(batch, "taxFlg", "loading");
+          } else if (batch.taxFlg === "loading") {
+            this.$set(batch, "taxFlg", "");
+          }
+        });
+      });
+    },
+    /**
+     * getDeclaredPriceByTable2 入参可能是：① 国家代码字符串数组（creatTableRows2） ② 运费表行对象数组（如 [row]）
+     */
+    resolveBjyfRowsForDeclaredPrice(rows) {
+      if (!rows || !rows.length) {
+        return [];
+      }
+      const first = rows[0];
+      if (typeof first === "string") {
+        const codeSet = new Set(rows);
+        return this.formData.bjyf.filter(
+          r => !r.isNoCountry && codeSet.has(r.countryCode)
+        );
+      }
+      return rows;
+    },
     // 获取运费表格的申报价格
     async getDeclaredPriceByTable(isinput){
       if(this.formData.bjyf.length === 0){
@@ -4206,25 +4743,16 @@ export default {
         console.log('申报价格更新失败: 缺少必填项:',`currency: ${this.formData.currency}, cusCode:${this.formData.cusCode}, packageWeight: ${this.formData.packageWeight}, quantitys:${this.formData.quantitys}, countryCode: ${this.formData.countryCode}`);
         return ;
       }
-      // // 总费loading
-      // let _this = this;
-      // for(let i = 0; i< this.formData.bjyf.length; i++){
-      //   let obj = this.formData.bjyf[i];
-      //   obj.batches.forEach(batch=>{
-      //     this.$set(batch, 'totalFeeFlag', 'loading');
-      //   })
-      // }
+      const countryChannels = collectCountryChannelsFromBjyf(this.formData.bjyf);
+      if (countryChannels.length === 0) {
+        console.log("申报价格更新失败: 无有效的国家+发货渠道（请为每行选择发货方式）");
+       return
+      }
 
-      let params = {
-        "countryCodes": this.formData.countryCode,
-        "currency":this.formData.currency,
-        "weight": this.formData.packageWeight,
-        "volume": this.formData.volumeWeight,
-        "qtys":this.formData.quantitys,
-        "location": this.formData.location,
-        "cusCode": this.formData.cusCode,
-      };
-      await getDeclareAmountApi(params).then(res=>{
+      const params = buildCalcDeclaredPriceNewBody(this.formData, { countryChannels });
+      this.beginDeclaredPriceApi();
+      try {
+        const res = await getDeclareAmountApi(params);
         if(res.data && res.data.length > 0){
           for(let i = 0; i< this.formData.bjyf.length; i++){
             let objA = this.formData.bjyf[i];
@@ -4259,15 +4787,11 @@ export default {
             }
           }
         }
-      }).catch(err=>{
-        // 总费接口调用失败
-        // for(let i = 0; i< this.formData.bjyf.length; i++){
-        //   let obj = this.formData.bjyf[i];
-        //   obj.batches.forEach(batch=>{
-        //     this.$set(batch, 'totalFeeFlag', 'err');
-        //   })
-        // }
-      })
+      } catch (err) {
+        console.error("申报金额试算失败:", err);
+      } finally {
+        this.endDeclaredPriceApi();
+      }
     },
     // 获取运费表格的申报价格 - 只获取差异的新增行
     async getDeclaredPriceByTable2(rows){
@@ -4279,17 +4803,17 @@ export default {
         console.log('申报价格更新失败: 缺少必填项:',`currency: ${this.formData.currency}, cusCode:${this.formData.cusCode}, packageWeight: ${this.formData.packageWeight}, quantitys:${this.formData.quantitys}, countryCode: ${this.formData.countryCode}`);
         return ;
       }
+      const targetRows = this.resolveBjyfRowsForDeclaredPrice(rows);
+      const countryChannels = collectCountryChannelsFromBjyf(targetRows);
+      if (countryChannels.length === 0) {
+        console.log("申报价格更新失败: 增量国家无有效的国家+发货渠道");
+       return
+      }
 
-      let params = {
-        "countryCodes": rows,
-        "currency":this.formData.currency,
-        "weight": this.formData.packageWeight,
-        "volume": this.formData.volumeWeight,
-        "qtys":this.formData.quantitys,
-        "location": this.formData.location,
-        "cusCode": this.formData.cusCode,
-      };
-      await getDeclareAmountApi(params).then(res=>{
+      const params = buildCalcDeclaredPriceNewBody(this.formData, { countryChannels });
+      this.beginDeclaredPriceApi(targetRows);
+      try {
+        const res = await getDeclareAmountApi(params);
         if(res.data && res.data.length > 0){
           for(let i = 0; i< this.formData.bjyf.length; i++){
             let objA = this.formData.bjyf[i];
@@ -4316,7 +4840,9 @@ export default {
             }
           }
         }
-      })
+      } finally {
+        this.endDeclaredPriceApi(targetRows);
+      }
     },
     // 运费表格行计算费用
     calcFeeByItemRow(row, itemObj) {
@@ -4327,25 +4853,43 @@ export default {
     },
     // 切换币种获取新的汇率 isDetail true 只获取汇率
     async currencyChange(val) {
+      this._currencyChangeSeq = (this._currencyChangeSeq || 0) + 1;
+      const seq = this._currencyChangeSeq;
+      this.setSaveLinkagePending('currency', true);
       const params = {
         cusCode: this.formData.cusCode,
         currencyTarget: val
       };
       try {
         const res = await getExchangeRateApi(params);
+        if (seq !== this._currencyChangeSeq) {
+          return;
+        }
         this.formData.exchangeRate = res.data.exchangeRate;
         this.formData.exchangeRMBRate = res.data.exchangeRMBRate;
         // 产品费计算
         await this.calcProductFee();
-        // 计算续件费
+        if (seq !== this._currencyChangeSeq) {
+          return;
+        }
         await this.calcStepCost();
-        // 运费表格申报加
+        if (seq !== this._currencyChangeSeq) {
+          return;
+        }
         await this.getDeclaredPriceByTable();
-        // 运费表格整体change（等待前面两个方法完成后再执行）
-        this.handleCalcShippingFee();
+        if (seq !== this._currencyChangeSeq) {
+          return;
+        }
+        await this.handleCalcShippingFee();
       } catch (error) {
-        console.error('币种变更处理过程中出错:', error);
-        this.$message.error('币种变更处理失败');
+        if (seq === this._currencyChangeSeq) {
+          console.error('币种变更处理过程中出错:', error);
+          this.$message.error('币种变更处理失败');
+        }
+      } finally {
+        if (seq === this._currencyChangeSeq) {
+          this.setSaveLinkagePending('currency', false);
+        }
       }
     },
     /**
@@ -4866,6 +5410,17 @@ export default {
          console.error(err)
       })
      },
+    /**
+     * 产品数量移除标签时，清空该数量下的 MOQ 数据（moqs = []）
+     * @param {number|string} val 被移除的数量值
+     * **/
+    handleRemoveTag(val) {
+      // 从 quotationMoqList 中移除对应数量的条目
+      const idx = this.formData.quotationMoqList.findIndex(m => Number(m.quantity) === Number(val));
+      if (idx >= 0) {
+        this.formData.quotationMoqList.splice(idx, 1);
+      }
+    },
  // 切换产品属性 重新计算
     handleProductAttrChange(val){
       if(val.length === 0)return
@@ -5065,6 +5620,26 @@ export default {
       }
 
 
+    },
+    /**
+     * 费用计算时cacallALl 接口的返回结果要去替换当前运费表格的tplID
+     * @param dataListObj {Object} 费用计算结果数据: {US: []}
+     * **/
+    changeTPLIdByCalcAll(dataListObj) {
+      if(!dataListObj) return;
+      this.formData.bjyf.forEach((item) => {
+          if(dataListObj[item.countryCode] && item.shippingChannel) {
+             const tplObj = dataListObj[item.countryCode].find(item2 => item2.smCode === item.shippingChannel);
+             if(tplObj) {
+               item.shipTplId = tplObj.tplId;
+               if(item.batches && item.batches.length > 0) {
+                 item.batches.forEach(item3 => {
+                   item3.shipTplId = tplObj.tplId;
+                 })
+               }
+             }
+          }
+      })
     }
 
   },
@@ -5452,10 +6027,54 @@ position: relative;
       display: flex;
       justify-content: flex-end;
       align-items: center;
+      gap: 10px;
       background: #fff;
       border-top: 1px solid #e6e6e6;
       padding: 0 20px;
       z-index: 100;
+
+      .btn-archive-replace {
+        background-color: #9b7fd4;
+        border-color: #9b7fd4;
+        &:hover,
+        &:focus {
+          background-color: #8a6bc9;
+          border-color: #8a6bc9;
+        }
+      }
+    }
+  }
+
+  /* 历史报价预览紫色主题（写在默认蓝色之后，避免被覆盖） */
+  &.is-preview-archive {
+    .collagebox-item .collagebox-item-ri {
+      color: #9254de;
+    }
+    .sidebar-nav {
+      .nav-title {
+        background: #722ed1;
+      }
+      .nav-list .nav-item {
+        &:hover {
+          background: #f9f0ff;
+          color: #722ed1;
+        }
+        &.active {
+          color: #722ed1;
+          border-bottom-color: #722ed1;
+        }
+      }
+    }
+    .main-content {
+      .header-section .section-title {
+        color: #722ed1;
+      }
+      .quotation-collapse ::v-deep .el-collapse-item .el-collapse-item__header {
+        background: #f3e8ff;
+        .collapse-title::before {
+          background: #722ed1;
+        }
+      }
     }
   }
 
@@ -5612,6 +6231,9 @@ position: relative;
 }
 </style>
 <style lang="scss">
+.dhbox-checkout-btn {
+  margin-left: 20px;
+}
 .errormag-box{
   .el-message-box__content{
     max-height: 40vh;
@@ -5721,5 +6343,15 @@ position: relative;
     padding-top: 8px;
     border-top: 1px solid #EBEEF5;
   }
+}
+</style>
+
+<style>
+/* 总费用明细 popper —— 全局样式，覆盖 el-popover */
+.totalfee-detail-popper {
+  padding: 10px !important;
+}
+.totalfee-detail-popper .tf-popper-wrap {
+  min-width: 220px;
 }
 </style>
