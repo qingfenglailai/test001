@@ -1,0 +1,1111 @@
+<template>
+  <div class="app-container bill-summary-page" :class="{ 'is-sidebar-collapsed': sidebarCollapsed }">
+    <div class="bill-summary-layout">
+      <aside class="bill-summary-sidebar" :class="{ 'is-collapsed': sidebarCollapsed }">
+        <div class="sidebar-top-stack">
+          <div class="sidebar-row-collapse">
+            <span class="sidebar-collapse-link" @click="toggleSidebar">
+              <i class="el-icon-s-operation"></i> 收起
+              <i class="el-icon-arrow-left el-icon--right"></i>
+            </span>
+          </div>
+          <div class="sidebar-row-actions">
+            <el-button type="primary" size="small" class="sidebar-action-btn sidebar-action-btn--primary" @click="handleQuery">搜索</el-button>
+            <el-button size="small" class="sidebar-action-btn" @click="resetQuery">重置</el-button>
+          </div>
+        </div>
+        <el-scrollbar class="sidebar-scroll" :native="false">
+          <el-form ref="queryForm" :model="queryForm" class="sidebar-form" size="small">
+            <el-form-item>
+              <div class="field-shell field-shell-multi">
+                <el-select
+                  v-model="queryForm.cusIds"
+                  multiple
+                  collapse-tags
+                  filterable
+                  clearable
+                  placeholder="请选择"
+                  size="small"
+                  class="field-input"
+                >
+                  <el-option v-for="item in customerList" :key="item.id" :label="item.cusCode" :value="item.id" />
+                </el-select>
+                <span class="field-tag is-static" title="客户">客户</span>
+              </div>
+            </el-form-item>
+            <el-form-item>
+              <div class="field-shell field-shell-type">
+                <el-dropdown
+                  class="field-tag field-tag-block"
+                  trigger="click"
+                  @command="cmd => handleTagCommand(cmd, 'timeQueryType', timeQueryTypeOptions)"
+                >
+                  <span class="field-tag-inner">
+                    <span class="label-text" :title="getTagLabel('timeQueryType', timeQueryTypeOptions)">
+                      {{ getTagLabel("timeQueryType", timeQueryTypeOptions) }}
+                    </span>
+                    <i class="el-icon-arrow-down"></i>
+                  </span>
+                  <el-dropdown-menu slot="dropdown">
+                    <el-dropdown-item v-for="item in timeQueryTypeOptions" :key="'t_' + item.value" :command="item.value">
+                      {{ item.label }}
+                    </el-dropdown-item>
+                  </el-dropdown-menu>
+                </el-dropdown>
+              </div>
+              <div class="field-shell field-shell-secondary">
+                <el-date-picker
+                  v-model="billDateStart"
+                  type="date"
+                  placeholder="开始时间"
+                  value-format="yyyy-MM-dd"
+                  size="small"
+                  clearable
+                  class="field-input field-input-full field-input-date"
+                />
+              </div>
+              <div class="field-shell field-shell-secondary">
+                <el-date-picker
+                  v-model="billDateEnd"
+                  type="date"
+                  placeholder="结束时间"
+                  value-format="yyyy-MM-dd"
+                  size="small"
+                  clearable
+                  class="field-input field-input-full field-input-date"
+                />
+              </div>
+            </el-form-item>
+            <el-form-item>
+              <div class="field-shell">
+                <el-input
+                  v-model="queryForm.keyWords"
+                  clearable
+                  size="small"
+                  placeholder="双击/回车批量搜索"
+                  class="field-input"
+                  @keyup.enter.native="handleQuery"
+                />
+                <el-dropdown
+                  class="field-tag"
+                  trigger="click"
+                  @command="cmd => handleTagCommand(cmd, 'keyWordType', keyWordTypeOptions)"
+                >
+                  <span class="field-tag-inner">
+                    <span class="label-text" :title="getTagLabel('keyWordType', keyWordTypeOptions)">
+                      {{ getTagLabel("keyWordType", keyWordTypeOptions) || "关键词" }}
+                    </span>
+                    <i class="el-icon-arrow-down"></i>
+                  </span>
+                  <el-dropdown-menu slot="dropdown">
+                    <el-dropdown-item v-for="opt in keyWordTypeOptions" :key="'k_' + opt.value" :command="opt.value">
+                      {{ opt.label }}
+                    </el-dropdown-item>
+                  </el-dropdown-menu>
+                </el-dropdown>
+              </div>
+            </el-form-item>
+            <el-form-item>
+              <div class="field-shell">
+                <el-input
+                  v-model="queryForm.storeName"
+                  clearable
+                  size="small"
+                  placeholder="聚水潭店铺"
+                  class="field-input"
+                  @keyup.enter.native="handleQuery"
+                />
+                <span class="field-tag is-static" title="店铺">聚水潭店铺</span>
+              </div>
+            </el-form-item>
+        
+            
+            <el-form-item>
+              <div class="field-shell field-shell-multi">
+                <el-select
+                  v-model="queryForm.shippingChannel"
+                  multiple
+                  collapse-tags
+                  filterable
+                  clearable
+                  placeholder="全部"
+                  size="small"
+                  class="field-input"
+                  :filter-method="filterShipMethod"
+                >
+                  <el-option v-for="item in shipMethodFiltered" :key="item.smCode" :label="`${item.smNameCn}(${item.smCode})`" :value="item.smCode" />
+                </el-select>
+                <span class="field-tag is-static" title="发货方式">发货方式</span>
+              </div>
+            </el-form-item>
+            <el-form-item>
+              <div class="field-shell field-shell-multi">
+                <el-select
+                  v-model="queryForm.countryCodes"
+                  multiple
+                  collapse-tags
+                  filterable
+                  clearable
+                  placeholder="全部"
+                  size="small"
+                  class="field-input"
+                  :filter-method="countryDataFilter"
+                >
+                  <el-option v-for="item in bindCountryList" :key="item.countryCode" :value="item.countryCode" :label="item.countryCode">
+                    <span style="float: left">{{ item.countryCode }}</span>
+                    <span style="float: right; color: #8492a6; font-size: 12px">{{ item.countryNameCN }}</span>
+                  </el-option>
+                </el-select>
+                <span class="field-tag is-static" title="国家">国家</span>
+              </div>
+            </el-form-item>
+            <el-form-item>
+              <div class="field-shell field-shell-type">
+                <el-dropdown
+                  class="field-tag field-tag-block"
+                  trigger="click"
+                  @command="cmd => handleTagCommand(cmd, 'rangeType', rangeTypeOptions)"
+                >
+                  <span class="field-tag-inner">
+                    <span class="label-text" :title="getTagLabel('rangeType', rangeTypeOptions)">
+                      {{ getTagLabel("rangeType", rangeTypeOptions) }}
+                    </span>
+                    <i class="el-icon-arrow-down"></i>
+                  </span>
+                  <el-dropdown-menu slot="dropdown">
+                    <el-dropdown-item v-for="opt in rangeTypeOptions" :key="'r_' + opt.value" :command="opt.value">
+                      {{ opt.label }}
+                    </el-dropdown-item>
+                  </el-dropdown-menu>
+                </el-dropdown>
+              </div>
+              <div class="field-shell field-shell-secondary">
+                <el-input
+                  v-model="rangeStartStr"
+                  clearable
+                  size="small"
+                  placeholder="开始值"
+                  class="field-input field-input-full"
+                  @keyup.enter.native="handleQuery"
+                  @blur="syncRangeFromInputs"
+                />
+              </div>
+              <div class="field-shell field-shell-secondary">
+                <el-input
+                  v-model="rangeEndStr"
+                  clearable
+                  size="small"
+                  placeholder="结束值"
+                  class="field-input field-input-full"
+                  @keyup.enter.native="handleQuery"
+                  @blur="syncRangeFromInputs"
+                />
+              </div>
+            </el-form-item>
+            <el-form-item>
+              <div class="field-shell">
+                <el-select v-model="queryForm.tag" clearable filterable placeholder="请选择" size="small" class="field-input">
+                  <el-option
+                    v-for="(opt, idx) in tagFilterOptions"
+                    :key="'tag_' + idx + '_' + (opt.label || '')"
+                    :label="opt.label"
+                    :value="opt.label"
+                  />
+                </el-select>
+                <span class="field-tag is-static" title="标签">标签</span>
+              </div>
+            </el-form-item>
+            <el-form-item>
+              <div class="field-shell">
+                <el-select v-model="queryForm.location" clearable placeholder="全部" size="small" class="field-input">
+                  <el-option v-for="item in locationTypeOptions" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue" />
+                </el-select>
+                <span class="field-tag is-static" title="location">location</span>
+              </div>
+            </el-form-item>
+            <el-form-item>
+              <div class="field-shell">
+                <el-select v-model="queryForm.hasAfterSale" clearable placeholder="全部" size="small" class="field-input">
+                  <el-option label="是" :value="true" />
+                  <el-option label="否" :value="false" />
+                </el-select>
+                <span class="field-tag is-static" title="是否有售后">是否有售后</span>
+              </div>
+            </el-form-item>
+            <el-form-item>
+              <div class="field-shell field-shell-multi">
+                <el-select
+                  v-model="queryForm.shipTplIds"
+                  multiple
+                  collapse-tags
+                  filterable
+                  clearable
+                  placeholder="请选择"
+                  size="small"
+                  class="field-input"
+                >
+                  <el-option v-for="item in tplList" :key="item.id" :label="item.name" :value="item.id" />
+                </el-select>
+                <span class="field-tag is-static" title="运费模板">运费模板</span>
+              </div>
+            </el-form-item>
+            <el-form-item>
+              <div class="field-shell field-shell-multi">
+                <el-select
+                  v-model="queryForm.rolePeopleIds"
+                  multiple
+                  collapse-tags
+                  filterable
+                  clearable
+                  placeholder="请选择人员"
+                  size="small"
+                  class="field-input"
+                >
+                  <el-option v-for="u in rolePeopleOptions" :key="u.userId" :label="u.nickName" :value="u.userId" />
+                </el-select>
+                <el-dropdown class="field-tag field-tag-role" trigger="click" @command="handleRoleTypeCommand">
+                  <span class="field-tag-inner">
+                    <span class="label-text" :title="getRoleTypeFilterLabel()">{{ getRoleTypeFilterLabel() }}</span>
+                    <i class="el-icon-arrow-down"></i>
+                  </span>
+                  <el-dropdown-menu slot="dropdown">
+                    <el-dropdown-item v-for="opt in roleTypeFilterOptions" :key="'rt_' + opt.value" :command="opt.value">
+                      {{ opt.label }}
+                    </el-dropdown-item>
+                  </el-dropdown-menu>
+                </el-dropdown>
+              </div>
+            </el-form-item>
+            <el-form-item>
+              <div class="field-shell">
+                <el-select v-model="queryForm.hasLogisticsCost" clearable placeholder="全部" size="small" class="field-input">
+                  <el-option label="是" :value="true" />
+                  <el-option label="否" :value="false" />
+                </el-select>
+                <span class="field-tag is-static" title="是否有物流成本">是否有物流成本</span>
+              </div>
+            </el-form-item>
+            <el-form-item>
+              <div class="field-shell">
+                <el-select v-model="queryForm.takePickWeight" clearable placeholder="全部" size="small" class="field-input">
+                  <el-option label="是" :value="true" />
+                  <el-option label="否" :value="false" />
+                </el-select>
+                <span class="field-tag is-static" title="是否取抛重">是否取抛重</span>
+              </div>
+            </el-form-item>
+          </el-form>
+        </el-scrollbar>
+      </aside>
+
+      <div v-show="sidebarCollapsed" class="sidebar-expand-btn" @click="toggleSidebar">
+        <i class="el-icon-s-operation"></i>
+        <span>展开</span>
+        <i class="el-icon-arrow-right"></i>
+      </div>
+
+      <main class="main-panel">
+        <div class="main-toolbar" ref="mainToolbarRef">
+          <div class="action-bar">
+            <el-button type="primary" size="mini" plain @click="tipTodo('导入物流成本')">导入物流成本</el-button>
+            <el-button type="primary" size="mini" plain @click="tipTodo('重置结算汇率')">重置结算汇率</el-button>
+            <el-button type="primary" size="mini" plain @click="tipTodo('批量关联')">批量关联</el-button>
+            <el-button type="primary" size="mini" plain @click="tipTodo('导出')">导出</el-button>
+            <el-button type="primary" size="mini" plain @click="tipTodo('取消关联')">取消关联</el-button>
+            <el-button type="primary" size="mini" plain @click="tipTodo('失效账单')">失效账单</el-button>
+          </div>
+          <div class="tabs-wrap">
+            <el-tabs v-model="reconcileTab" @tab-click="onReconcileTabClick">
+              <el-tab-pane label="未对账" name="0" />
+              <el-tab-pane label="已关账" name="1" />
+              <el-tab-pane label="已作废" name="2" />
+              <el-tab-pane label="全部" name="99" />
+            </el-tabs>
+          </div>
+        </div>
+        <el-table v-loading="loading" :data="tableData" stripe border :max-height="tableMaxHeight" row-key="id" @selection-change="handleSelectionChange">
+          <el-table-column type="selection" width="48" fixed="left" />
+          <el-table-column label="账单时间/批次号" min-width="160" fixed="left" show-overflow-tooltip>
+            <template slot-scope="{ row }">
+              <div>{{ row.billDate }}</div>
+              <div>{{ row.billGroupNo }}</div>
+              <el-tag v-if="row.reconcileStatusText" size="mini" :type="reconcileTagType(row.reconcileStatus)">{{ row.reconcileStatusText }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="cusCode" label="客户" width="100" align="center" show-overflow-tooltip />
+          <el-table-column prop="storeName" label="店铺" min-width="110" show-overflow-tooltip />
+          <el-table-column prop="orderNo" label="订单号" min-width="120" show-overflow-tooltip />
+          <el-table-column prop="location" label="Location" width="100" align="center" show-overflow-tooltip />
+          <el-table-column label="国家/邮编" min-width="120" show-overflow-tooltip>
+            <template slot-scope="{ row }">
+              <span>{{ row.country || row.countryCode }}</span>
+              <span v-if="row.zipCode"> / {{ row.zipCode }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="运费/账单汇率" min-width="130" align="center">
+            <template slot-scope="{ row }">
+              <div>{{ fmtNum(row.billShippingFee) }}</div>
+              <div class="sub-muted">运毛率 {{ fmtPercent(row.shippingCostProfitRate) }}</div>
+              <div class="sub-muted">账单率 {{ fmtPercent(row.billProfitRate) }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column prop="currency" label="币种" width="72" align="center" />
+          <el-table-column prop="trackNo" label="跟踪号" min-width="120" show-overflow-tooltip />
+          <el-table-column prop="stockSkus" label="商品信息" min-width="140" show-overflow-tooltip />
+          <el-table-column label="计算基础" align="center">
+            <el-table-column label="账单/物流重量" min-width="130" align="center">
+              <template slot-scope="{ row }">
+                <div>账单 {{ fmtNum(row.weight) }}</div>
+                <div>最终 {{ fmtNum(row.weightFinal) }}</div>
+                <div class="sub-muted">实重 {{ fmtNum(row.actualWeight) }}</div>
+              </template>
+            </el-table-column>
+            <el-table-column label="发货方式" min-width="120" show-overflow-tooltip>
+              <template slot-scope="{ row }">{{ row.shippingMethodCn || row.shippingMethod }}</template>
+            </el-table-column>
+          </el-table-column>
+          <el-table-column label="订单结算明细(账单币种)" align="center">
+            <el-table-column prop="totalCost" label="账单总费用" width="110" align="right">
+              <template slot-scope="{ row }">{{ fmtNum(row.totalCost) }}</template>
+            </el-table-column>
+            <el-table-column prop="productCost" label="产品费" width="90" align="right">
+              <template slot-scope="{ row }">{{ fmtNum(row.productCost) }}</template>
+            </el-table-column>
+            <el-table-column prop="packingCost" label="打包费" width="90" align="right">
+              <template slot-scope="{ row }">{{ fmtNum(row.packingCost) }}</template>
+            </el-table-column>
+            <el-table-column prop="billShippingFee" label="账单运费" width="90" align="right">
+              <template slot-scope="{ row }">{{ fmtNum(row.billShippingFee) }}</template>
+            </el-table-column>
+          </el-table-column>
+          <el-table-column label="操作" width="90" fixed="right" align="center">
+            <template slot-scope="{ row }">
+              <el-link type="primary" :underline="false" @click="tipTodo('查看详情', row)">查看详情</el-link>
+            </template>
+          </el-table-column>
+        </el-table>
+        <div class="pagination-container">
+          <el-pagination
+            background
+            :current-page="pagination.current"
+            :page-sizes="[10, 20, 50, 100]"
+            :page-size="pagination.size"
+            layout="total, sizes, prev, pager, next, jumper"
+            :total="pagination.total"
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
+          />
+        </div>
+      </main>
+    </div>
+  </div>
+</template>
+
+<script>
+import store from "@/store";
+import { getCustomerList } from "@/api/system/customer";
+import { listCountry } from "@/api/product/country";
+import { shipTplV3GetAll } from "@/api/freight/shippingv3";
+import { listShippingMethodApi } from "@/api/pub/pubApi";
+import { getManageUsersByTypeApi } from "@/api/system/user";
+import { billSummaryPageApi, billSummaryTagListApi } from "@/api/billManage/billSummary";
+
+/** 默认：结束=今天，开始=今天往前 7 天 */
+function getDefaultBillDates() {
+  const end = new Date();
+  const start = new Date(end.getTime());
+  start.setDate(start.getDate() - 7);
+  const fmt = d => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  };
+  return { billDateStart: fmt(start), billDateEnd: fmt(end) };
+}
+
+const emptyForm = () => ({
+  timeQueryType: 1,
+  cusIds: [],
+  storeName: "",
+  keyWordType: 1,
+  keyWords: "",
+  shippingChannel: [],
+  countryCodes: [],
+  rangeType: 1,
+  rangeStartValue: undefined,
+  rangeEndValue: undefined,
+  tag: "",
+  location: "",
+  hasAfterSale: undefined,
+  shipTplIds: [],
+  roleType: 1,
+  rolePeopleIds: [],
+  hasLogisticsCost: undefined,
+  takePickWeight: undefined
+});
+
+export default {
+  name: "BillSummary",
+  data() {
+    const billDates = getDefaultBillDates();
+    return {
+      sidebarCollapsed: false,
+      loading: false,
+      billDateStart: billDates.billDateStart,
+      billDateEnd: billDates.billDateEnd,
+      rangeStartStr: "",
+      rangeEndStr: "",
+      queryForm: emptyForm(),
+      reconcileTab: "0",
+      customerList: [],
+      countryList: [],
+      bindCountryList: [],
+      shipMethodOptions: [],
+      shipMethodFiltered: [],
+      tplList: [],
+      locationTypeOptions: [],
+      rolePeopleOptions: [],
+      tableData: [],
+      selectionRows: [],
+      pagination: {
+        current: 1,
+        size: 20,
+        total: 0
+      },
+      tableMaxHeight: 520,
+      timeQueryTypeOptions: [
+        { label: "账单时间", value: 1 },
+        { label: "创建时间", value: 2 },
+        { label: "更新时间", value: 3 },
+        { label: "关帐时间", value: 4 },
+        { label: "汇率创建时间", value: 5 },
+        { label: "汇率更新时间", value: 6 }
+      ],
+      keyWordTypeOptions: [
+        { label: "账单批次ID", value: 1 },
+        { label: "内部单号", value: 2 },
+        { label: "线上单号", value: 3 },
+        { label: "运费费用备注", value: 4 },
+        { label: "毛利率异常备注", value: 5 },
+        { label: "系统SKU", value: 6 },
+        { label: "平台SKU", value: 7 }
+      ],
+      rangeTypeOptions: [
+        { label: "运费毛利润(RMB)", value: 1 },
+        { label: "账单利润率", value: 2 },
+        { label: "一口价综合平均利润率", value: 3 },
+        { label: "国家平均利润率", value: 4 },
+        { label: "重量差", value: 5 }
+      ],
+      /** 账单查询 roleType：1=财务 2=业务维护；人员接口 manType：财务=4，业务维护=1 */
+      roleTypeFilterOptions: [
+        { label: "财务", value: 1 },
+        { label: "业务维护", value: 2 }
+      ],
+      /** GET /bill/summary/tag/list 返回的 BillTagDTO 列表 */
+      tagFilterOptions: []
+    };
+  },
+  computed: {
+    userInfo() {
+      return store.state.user.userInfo;
+    }
+  },
+  watch: {
+    sidebarCollapsed() {
+      this.$nextTick(() => this.calcTableHeight());
+    },
+    "queryForm.rangeStartValue"(v) {
+      this.rangeStartStr = v === undefined || v === null || v === "" ? "" : String(v);
+    },
+    "queryForm.rangeEndValue"(v) {
+      this.rangeEndStr = v === undefined || v === null || v === "" ? "" : String(v);
+    }
+  },
+  created() {
+    this.initOptions();
+    this.getCustomerList();
+    this.loadBillTagOptions();
+  },
+  mounted() {
+    this.calcTableHeight();
+    window.addEventListener("resize", this.calcTableHeight);
+    this.loadRolePeopleOptions().finally(() => {
+      this.handleQuery();
+    });
+  },
+  beforeDestroy() {
+    window.removeEventListener("resize", this.calcTableHeight);
+  },
+  methods: {
+    toggleSidebar() {
+      this.sidebarCollapsed = !this.sidebarCollapsed;
+    },
+    getTagLabel(formField, options) {
+      const v = this.queryForm[formField];
+      if (v === undefined || v === null || v === "") {
+        return "";
+      }
+      const found = options.find(o => o.value === v);
+      return found ? found.label : "";
+    },
+    handleTagCommand(cmd, formField, options) {
+      const n = Number(cmd);
+      const val = Number.isNaN(n) ? cmd : n;
+      const opt = options.find(o => o.value === val);
+      this.$set(this.queryForm, formField, opt ? opt.value : val);
+    },
+    syncRangeFromInputs() {
+      const parseNum = s => {
+        if (s === "" || s === null || s === undefined) return undefined;
+        const x = Number(s);
+        return Number.isNaN(x) ? undefined : x;
+      };
+      this.queryForm.rangeStartValue = parseNum(this.rangeStartStr);
+      this.queryForm.rangeEndValue = parseNum(this.rangeEndStr);
+    },
+    tipTodo(name, row) {
+      if (row && row.id) {
+        this.$message.info(`${name}（id=${row.id}）功能待接入`);
+      } else {
+        this.$message.info(`${name}功能待接入`);
+      }
+    },
+    reconcileTagType(status) {
+      if (status === 0) return "warning";
+      if (status === 1) return "success";
+      if (status === 2) return "danger";
+      return "info";
+    },
+    fmtNum(v) {
+      if (v === null || v === undefined || v === "") return "-";
+      const n = Number(v);
+      if (Number.isNaN(n)) return v;
+      return n.toFixed(2);
+    },
+    fmtPercent(v) {
+      if (v === null || v === undefined || v === "") return "-";
+      const n = Number(v);
+      if (Number.isNaN(n)) return v;
+      return `${n.toFixed(2)}%`;
+    },
+    calcTableHeight() {
+      this.$nextTick(() => {
+        const h = window.innerHeight;
+        const toolbarH = this.$refs.mainToolbarRef ? this.$refs.mainToolbarRef.offsetHeight : 72;
+        this.tableMaxHeight = Math.max(280, h - toolbarH - 320);
+      });
+    },
+    loadBillTagOptions() {
+      billSummaryTagListApi()
+        .then(res => {
+          const list = res.data;
+          this.tagFilterOptions = Array.isArray(list) ? list : [];
+        })
+        .catch(() => {
+          this.tagFilterOptions = [];
+        });
+    },
+    initOptions() {
+      listCountry().then(res => {
+        this.countryList = res.data || [];
+        this.bindCountryList = this.countryList;
+      });
+      listShippingMethodApi().then(res => {
+        this.shipMethodOptions = res.data || [];
+        this.shipMethodFiltered = this.shipMethodOptions;
+      });
+      shipTplV3GetAll().then(res => {
+        this.tplList = res.data || [];
+      });
+      this.getDicts("location_type").then(res => {
+        this.locationTypeOptions = res.data || [];
+      });
+    },
+    getCustomerList() {
+      const params = {};
+      if (this.userInfo && this.userInfo.roles) {
+        this.userInfo.roles.forEach(item => {
+          if (item.roleKey === "ywzhuli") {
+            params.belongFlag = true;
+          }
+        });
+      }
+      getCustomerList(params).then(res => {
+        this.customerList = res.data || [];
+      });
+    },
+    countryDataFilter(val) {
+      if (!val) {
+        this.bindCountryList = this.countryList;
+        return;
+      }
+      const q = val.toUpperCase();
+      this.bindCountryList = this.countryList.filter(
+        item => item.countryNameCN.indexOf(val) > -1 || (item.countryCode && item.countryCode.toUpperCase().indexOf(q) > -1)
+      );
+    },
+    filterShipMethod(query) {
+      if (!query) {
+        this.shipMethodFiltered = this.shipMethodOptions;
+        return;
+      }
+      const q = query.toLowerCase();
+      this.shipMethodFiltered = this.shipMethodOptions.filter(
+        item =>
+          (item.smNameCn && item.smNameCn.toLowerCase().includes(q)) || (item.smCode && item.smCode.toLowerCase().includes(q))
+      );
+    },
+    getRoleTypeFilterLabel() {
+      const v = this.queryForm.roleType;
+      const opt = this.roleTypeFilterOptions.find(o => o.value === v);
+      return opt ? opt.label : "角色类型";
+    },
+    /** 与后端 getManageUsersByType：4=财务 1=业务维护 */
+    roleTypeToManType() {
+      const rt = this.queryForm.roleType;
+      if (rt === 1) return "4";
+      if (rt === 2) return "1";
+      return null;
+    },
+    loadRolePeopleOptions() {
+      const manType = this.roleTypeToManType();
+      if (manType == null) {
+        this.rolePeopleOptions = [];
+        return Promise.resolve();
+      }
+      return getManageUsersByTypeApi({ manType }).then(res => {
+        this.rolePeopleOptions = res.data || [];
+      });
+    },
+    handleRoleTypeCommand(cmd) {
+      const val = Number(cmd);
+      if (Number.isNaN(val) || this.queryForm.roleType === val) return;
+      this.$set(this.queryForm, "roleType", val);
+      this.onRoleTypeChangeAndQuery();
+    },
+    onRoleTypeChangeAndQuery() {
+      this.queryForm.rolePeopleIds = [];
+      return this.loadRolePeopleOptions();
+    },
+    onReconcileTabClick() {
+      this.pagination.current = 1;
+      this.getList();
+    },
+    handleSelectionChange(rows) {
+      this.selectionRows = rows;
+    },
+    handleSizeChange(size) {
+      this.pagination.size = size;
+      this.pagination.current = 1;
+      this.getList();
+    },
+    handleCurrentChange(page) {
+      this.pagination.current = page;
+      this.getList();
+    },
+    handleQuery() {
+      this.syncRangeFromInputs();
+      this.pagination.current = 1;
+      this.getList();
+    },
+    resetQuery() {
+      this.queryForm = emptyForm();
+      const billDates = getDefaultBillDates();
+      this.billDateStart = billDates.billDateStart;
+      this.billDateEnd = billDates.billDateEnd;
+      this.rangeStartStr = "";
+      this.rangeEndStr = "";
+      this.reconcileTab = "0";
+      this.pagination.current = 1;
+      this.loadRolePeopleOptions().finally(() => {
+        this.getList();
+      });
+    },
+    /** 与接口约定：dateType 区分维度，起止统一 billStartDate / billEndDate（Apifox BillSummaryQuery） */
+    appendTimeRangeToBody(body) {
+      const start = this.billDateStart;
+      const end = this.billDateEnd;
+      if (!start && !end) return;
+      const t = this.queryForm.timeQueryType || 1;
+      body.dateType = t;
+      if (start) body.billStartDate = start;
+      if (end) body.billEndDate = end;
+    },
+    buildRequestBody() {
+      const body = {
+        current: this.pagination.current,
+        size: this.pagination.size
+      };
+      const q = { ...this.queryForm };
+      if (q.cusIds && q.cusIds.length) body.cusIds = q.cusIds;
+      if (q.storeName) body.storeName = q.storeName.trim();
+      if (q.keyWordType != null && q.keyWords && String(q.keyWords).trim()) {
+        body.keyWordType = q.keyWordType;
+        body.keyWords = String(q.keyWords).trim();
+      }
+      if (q.shippingChannel && q.shippingChannel.length) body.shippingChannel = q.shippingChannel;
+      if (q.countryCodes && q.countryCodes.length) body.countryCodes = q.countryCodes;
+      if (q.rangeType != null && q.rangeType !== "") {
+        body.rangeType = q.rangeType;
+        if (q.rangeStartValue != null && q.rangeStartValue !== "") body.rangeStartValue = q.rangeStartValue;
+        if (q.rangeEndValue != null && q.rangeEndValue !== "") body.rangeEndValue = q.rangeEndValue;
+      }
+      if (q.tag) body.tag = q.tag.trim();
+      if (q.location) body.location = q.location;
+      if (q.hasAfterSale === true || q.hasAfterSale === false) body.hasAfterSale = q.hasAfterSale;
+      if (q.shipTplIds && q.shipTplIds.length) body.shipTplIds = q.shipTplIds;
+      if (q.roleType != null && q.roleType !== "") {
+        body.roleType = q.roleType;
+        if (q.rolePeopleIds && q.rolePeopleIds.length) body.rolePeopleIds = q.rolePeopleIds;
+      }
+      if (q.hasLogisticsCost === true || q.hasLogisticsCost === false) body.hasLogisticsCost = q.hasLogisticsCost;
+      if (q.takePickWeight === true || q.takePickWeight === false) body.takePickWeight = q.takePickWeight;
+      this.appendTimeRangeToBody(body);
+      if (this.reconcileTab !== "all") {
+        body.reconcileStatus = Number(this.reconcileTab);
+      }
+      return body;
+    },
+    getList() {
+      this.loading = true;
+      billSummaryPageApi(this.buildRequestBody())
+        .then(res => {
+          const page = res.data || {};
+          this.tableData = page.records || [];
+          this.pagination.total = parseInt(page.total || 0, 10);
+        })
+        .finally(() => {
+          this.loading = false;
+        });
+    }
+  }
+};
+</script>
+
+<style scoped>
+.bill-summary-page.app-container {
+  padding: 0 !important;
+  margin: 0;
+}
+.bill-summary-layout {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  height: calc(100vh - 84px);
+  min-height: 480px;
+  margin: 0;
+  padding: 0;
+  background: #f5f7fa;
+  overflow: hidden;
+}
+.bill-summary-sidebar {
+  width: 260px;
+  min-width: 220px;
+  background: #fff;
+  border: none;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  transition: width 0.3s ease, min-width 0.3s ease, opacity 0.3s ease;
+}
+.bill-summary-sidebar .sidebar-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+.bill-summary-sidebar .sidebar-scroll >>> .el-scrollbar__wrap {
+  overflow-x: hidden;
+}
+.bill-summary-sidebar .sidebar-scroll >>> .el-scrollbar__view {
+  display: flex;
+  flex-direction: column;
+}
+.bill-summary-sidebar.is-collapsed {
+  width: 28px !important;
+  min-width: 28px !important;
+  overflow: hidden;
+}
+.bill-summary-sidebar.is-collapsed > * {
+  visibility: hidden;
+  opacity: 0;
+}
+.sidebar-top-stack {
+  flex: 0 0 auto;
+  background: #fff;
+}
+.sidebar-row-collapse {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+.sidebar-row-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 0 12px 8px;
+}
+.sidebar-row-actions .sidebar-action-btn {
+  flex: 1;
+  min-width: 0;
+  margin: 0 !important;
+}
+.sidebar-row-actions .sidebar-action-btn--primary {
+  background: #188ffe !important;
+  border-color: #188ffe !important;
+  color: #fff !important;
+}
+.sidebar-row-actions .sidebar-action-btn--primary:hover,
+.sidebar-row-actions .sidebar-action-btn--primary:focus {
+  background: #2f9bff !important;
+  border-color: #2f9bff !important;
+}
+.sidebar-collapse-link {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 13px;
+  color: #606266;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+.sidebar-collapse-link:hover {
+  color: #409eff;
+}
+.sidebar-form {
+  padding: 10px 10px 14px;
+  flex: 0 0 auto;
+}
+.sidebar-form >>> .el-form-item {
+  display: block;
+  margin-bottom: 10px !important;
+  margin-right: 0;
+}
+.sidebar-form >>> .el-form-item__content {
+  line-height: 1;
+  width: 100%;
+}
+.sidebar-form >>> .el-input,
+.sidebar-form >>> .el-select {
+  width: 100%;
+}
+.field-shell {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #dcdfe6;
+  border-radius: 6px;
+  min-height: 36px;
+  padding: 2px 4px 2px 2px;
+  transition: border-color 0.18s ease;
+}
+.field-shell:hover,
+.field-shell:focus-within {
+  border-color: #188ffe;
+}
+.field-shell-multi {
+  align-items: flex-start;
+  min-height: 36px;
+}
+.field-input {
+  flex: 1;
+  min-width: 0;
+}
+.field-input >>> .el-input__inner {
+  border: none !important;
+  background: transparent !important;
+  height: 30px;
+  line-height: 30px;
+  padding-left: 8px;
+  padding-right: 6px;
+  box-shadow: none !important;
+}
+.field-input >>> .el-input__suffix {
+  right: 2px;
+}
+.field-input.field-input-full {
+  width: 100%;
+}
+.field-input-date >>> .el-input__inner {
+  padding-left: 28px !important;
+}
+.field-input >>> .el-select__tags {
+  background: transparent;
+  max-width: calc(100% - 24px) !important;
+}
+.field-tag {
+  flex: 0 0 90px;
+  width: 90px;
+  min-height: 28px;
+  line-height: 1.25;
+  padding: 4px 6px;
+  border-radius: 5px;
+  background: #e2f1ff;
+  color: #188ffe;
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-left: auto;
+  box-sizing: border-box;
+}
+.field-tag.is-static {
+  cursor: default;
+}
+.field-tag.field-tag-block {
+  flex: 1 1 auto;
+  width: 100%;
+  margin-left: 0;
+  justify-content: space-between;
+}
+.field-tag.field-tag-role {
+  flex: 0 0 90px;
+  width: 90px;
+  min-width: 90px;
+}
+.field-tag-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+.field-tag-inner .label-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.field-tag-inner i {
+  margin-left: 2px;
+  font-size: 12px;
+}
+.field-shell-type {
+  padding: 2px;
+}
+.field-shell-secondary {
+  margin-top: 6px;
+}
+.sidebar-expand-btn {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  z-index: 10;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 28px;
+  padding: 10px 0;
+  background: #e2f1ff;
+  color: #188ffe;
+  border-radius: 0 6px 6px 0;
+  cursor: pointer;
+  user-select: none;
+  font-size: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.sidebar-expand-btn:hover {
+  background: #188ffe;
+  color: #fff;
+}
+.sidebar-expand-btn span {
+  writing-mode: vertical-rl;
+  letter-spacing: 4px;
+}
+.main-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0 12px 12px 0;
+  background-color: #fff;
+  overflow: auto;
+  border: none;
+}
+.main-panel >>> .el-table.el-table--border .el-table__body-wrapper .el-table__body tr td:last-child {
+  border-right: none;
+}
+.main-panel >>> .el-table.el-table--border .el-table__header thead tr > th:last-child:not(.gutter) {
+  border-right: none;
+}
+.main-panel >>> .el-table.el-table--border th.gutter {
+  border-right: none;
+}
+.main-panel >>> .el-table.el-table--group.el-table--border::after {
+  display: none;
+}
+/* fixed=\"right\" 列在主表区域之外，需单独去掉最右侧格线 */
+.main-panel >>> .el-table__fixed-right .el-table__fixed-body-wrapper tr td.el-table__cell:last-child,
+.main-panel >>> .el-table__fixed-right .el-table__fixed-header-wrapper tr th.el-table__cell:last-child {
+  border-right: none !important;
+}
+.main-panel >>> .el-table.el-table--border .el-table__fixed-right::after {
+  display: none !important;
+}
+.main-toolbar {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+}
+.action-bar {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-bottom: none;
+}
+.action-bar .el-button {
+  margin: 0;
+}
+.tabs-wrap {
+  flex-shrink: 0;
+  width: 100%;
+}
+/* 去掉操作栏下方与 Tabs 之间的灰色横线（el-tabs nav-wrap 伪元素） */
+.tabs-wrap >>> .el-tabs__header {
+  margin-bottom: 8px;
+  margin-top: 0;
+  border-bottom: none;
+}
+.tabs-wrap >>> .el-tabs__nav-wrap::after {
+  display: none;
+}
+.sub-muted {
+  font-size: 12px;
+  color: #909399;
+  line-height: 1.3;
+}
+.pagination-container {
+  margin-top: 12px;
+  text-align: right;
+}
+</style>
