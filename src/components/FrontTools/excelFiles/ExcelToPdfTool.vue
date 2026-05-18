@@ -231,8 +231,8 @@
                   <tr>
                     <th class="col-number" columKey="number">Number</th>
                     <th class="col-picture" columKey="product_picture">Product<br>Picture</th>
-                    <th class="col-price" columKey="product_price">Product<br>Price</th>
                     <th class="col-size" columKey="size">Size</th>
+                    <th class="col-price" columKey="product_price">Product<br>Price</th>
                     <th class="col-quantity" columKey="quantity">Quantity</th>
                     <th class="col-shipping-country" columKey="shipping_country">Shipping<br>Country</th>
                     <th class="col-shipping-channel" columKey="shipping_channel">Shipping<br>Channel</th>
@@ -276,6 +276,13 @@
                       <div v-else class="product-placeholder"></div>
                     </td>
 
+                    <!-- Size列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'size', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'size')"
+                        :class="[getMergedCellClass(row, 'size', 'col-size'), getRowZebraClass(group, rowIndex, 'shipping_country'), mergedSubgroupClass(row, 'size', rowIndex)]" coluKey="size">
+                      {{ row.size || '' }}
+                    </td>
+
                     <!-- Product Price列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'product_price', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'product_price')"
@@ -285,13 +292,6 @@
                       <span style="color: #4A78B9;font-size: 6px;font-weight: bold;" v-if="row.moq_text">
                         (MOQ: {{ row.moq_text }})
                        </span>
-                    </td>
-
-                    <!-- Size列 - 按列智能合并，但始终显示列 -->
-                    <td v-if="shouldShowMergedCell(row, 'size', rowIndex)"
-                        :rowspan="getMergedRowspan(row, 'size')"
-                        :class="[getMergedCellClass(row, 'size', 'col-size'), getRowZebraClass(group, rowIndex, 'shipping_country'), mergedSubgroupClass(row, 'size', rowIndex)]" coluKey="size">
-                      {{ row.size || '' }}
                     </td>
 
                     <!-- Quantity列 - 按列智能合并，但始终显示列 -->
@@ -499,9 +499,9 @@
                   <tr>
                     <th class="col-number" columKey="number">Number</th>
                     <th class="col-picture" columKey="product_picture">Product<br>Picture</th>
-                    <th class="col-price" columKey="product_price">Product<br>Price</th>
                     <th class="col-size" columKey="size">Size<br>(cm)</th>
-
+                    <th class="col-price" columKey="product_price">Product<br>Price</th>
+                    <th class="col-shipping-channel" columKey="shipping_channel">Shipping<br>Channel</th>
                     <th class="col-quantity" columKey="quantity">Quantity</th>
                     <th class="col-packing-fee" columKey="packing_fee">Packing<br>Fee</th>
                     <th class="col-customization-fee" columKey="customization_fee">Customization<br>fee</th>
@@ -545,6 +545,12 @@
                       </div>
                       <div v-else class="product-placeholder"></div>
                     </td>
+                    <!-- Size列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'size', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'size')"
+                        :class="[getMergedCellClass(row, 'size', 'col-size'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'size', rowIndex)]" coluKey="size">
+                      {{ row.size || '' }}
+                    </td>
                     <!-- Product Price列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'product_price', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'product_price')"
@@ -555,13 +561,10 @@
                         (MOQ: {{ row.moq_text }})
                        </span>
                     </td>
-                    <!-- Size列 - 按列智能合并，但始终显示列 -->
-                    <td v-if="shouldShowMergedCell(row, 'size', rowIndex)"
-                        :rowspan="getMergedRowspan(row, 'size')"
-                        :class="[getMergedCellClass(row, 'size', 'col-size'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'size', rowIndex)]" coluKey="size">
-                      {{ row.size || '' }}
-                    </td>
-
+                    <!-- shipping_channel - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'shipping_channel', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'shipping_channel')"
+                        :class="[getMergedCellClass(row, 'shipping_channel', 'col-shipping-channel'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'shipping_channel', rowIndex)]" coluKey="shipping_channel">{{ row.shipping_channel || '' }}</td>
                     <!-- Quantity列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'quantity', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'quantity')"
