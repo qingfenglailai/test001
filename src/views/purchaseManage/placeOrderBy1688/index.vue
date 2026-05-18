@@ -309,7 +309,7 @@
              <el-table-column prop="productNameSys" label="系统商品名称" align="center" width="180" ></el-table-column>
              <el-table-column prop="purchaseQty" label="采购数/多属性采购数" width="145" align="center" show-overflow-tooltip>
                <template slot-scope="scope">
-                 <span v-if="['3','4'].includes(item.status)">采购数:{{ scope.row.purchaseQty }}</span>
+                 <span v-if="['3','4'].includes(item.status)" class="caigbox">采购数:{{ scope.row.purchaseQty }}</span>
                  <div v-if="!['3','4'].includes(item.status)" class="caigbox">采购数:
                     <editTableCell
                       :inputValue="scope.row.purchaseQty + ''" @hdBlur="handleChBlur($event,scope.row, 'purchaseQty', item)"></editTableCell>
