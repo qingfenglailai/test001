@@ -82,9 +82,9 @@
                   v-model="queryForm.keyWords"
                   clearable
                   size="small"
-                  placeholder="双击/回车批量搜索"
+                  placeholder="双击批量搜索"
                   class="field-input"
-                  @keyup.enter.native="handleQuery"
+                  @dblclick.native="openKeyWordsBatchDialog"
                 />
                 <el-dropdown
                   class="field-tag"
@@ -218,7 +218,7 @@
             <el-form-item>
               <div class="field-shell">
                 <el-select v-model="queryForm.location" clearable placeholder="全部" size="small" class="field-input">
-                  <el-option v-for="item in locationTypeOptions" :key="item.dictValue" :label="item.dictLabel" :value="item.dictValue" />
+                  <el-option v-for="item in locationTypeOptions" :key="item.dictValue" :label="item.dictLabel" :value="item.dictLabel" />
                 </el-select>
                 <span class="field-tag is-static" title="location">location</span>
               </div>
@@ -308,10 +308,10 @@
         <div class="main-toolbar" ref="mainToolbarRef">
           <div class="action-bar">
             <el-button type="primary" size="mini" plain @click="tipTodo('导入物流成本')">导入物流成本</el-button>
-            <el-button type="primary" size="mini" plain @click="tipTodo('重置结算汇率')">重置结算汇率</el-button>
-            <el-button type="primary" size="mini" plain @click="tipTodo('批量关联')">批量关联</el-button>
+            <el-button type="primary" size="mini" plain @click="tipTodo('重算结算汇率')">重算结算汇率</el-button>
+            <el-button type="primary" size="mini" plain @click="tipTodo('批量关账')">批量关账</el-button>
             <el-button type="primary" size="mini" plain @click="tipTodo('导出')">导出</el-button>
-            <el-button type="primary" size="mini" plain @click="tipTodo('取消关联')">取消关联</el-button>
+            <el-button type="primary" size="mini" plain @click="tipTodo('取消关账')">取消关账</el-button>
             <el-button type="primary" size="mini" plain @click="tipTodo('失效账单')">失效账单</el-button>
           </div>
           <div class="tabs-wrap">
@@ -336,13 +336,13 @@
           <el-table-column prop="storeName" label="店铺" min-width="110" show-overflow-tooltip />
           <el-table-column prop="orderNo" label="订单号" min-width="120" show-overflow-tooltip />
           <el-table-column prop="location" label="Location" width="100" align="center" show-overflow-tooltip />
-          <el-table-column label="国家/邮编" min-width="120" show-overflow-tooltip>
+          <el-table-column label="国家/邮编分区" min-width="120" show-overflow-tooltip>
             <template slot-scope="{ row }">
               <span>{{ row.country || row.countryCode }}</span>
               <span v-if="row.zipCode"> / {{ row.zipCode }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="运费/账单汇率" min-width="130" align="center">
+          <el-table-column label="运费/账单毛利率" min-width="130" align="center">
             <template slot-scope="{ row }">
               <div>{{ fmtNum(row.billShippingFee) }}</div>
               <div class="sub-muted">运毛率 {{ fmtPercent(row.shippingCostProfitRate) }}</div>
@@ -398,6 +398,11 @@
         </div>
       </main>
     </div>
+    <MulSearchDialog
+      mulTitle="批量查询"
+      :show.sync="mulSearchDialogData.show"
+      @save="saveMulKeyWordsSearch"
+    />
   </div>
 </template>
 
@@ -409,6 +414,7 @@ import { shipTplV3GetAll } from "@/api/freight/shippingv3";
 import { listShippingMethodApi } from "@/api/pub/pubApi";
 import { getManageUsersByTypeApi } from "@/api/system/user";
 import { billSummaryPageApi, billSummaryTagListApi } from "@/api/billManage/billSummary";
+import MulSearchDialog from "@/views/billManage/billDetails/components/mulSearchDialog";
 
 /** 默认：结束=今天，开始=今天往前 7 天 */
 function getDefaultBillDates() {
@@ -445,8 +451,14 @@ const emptyForm = () => ({
   takePickWeight: undefined
 });
 
+/** 支持回车/双击打开 MulSearchDialog 的关键词类型（含备注类 4、5，多值逗号拼接与接口约定一致） */
+const KEY_WORD_BATCH_TYPES = [1, 2, 3, 4, 5, 6, 7];
+
 export default {
   name: "BillSummary",
+  components: {
+    MulSearchDialog
+  },
   data() {
     const billDates = getDefaultBillDates();
     return {
@@ -458,6 +470,9 @@ export default {
       rangeEndStr: "",
       queryForm: emptyForm(),
       reconcileTab: "0",
+      mulSearchDialogData: {
+        show: false
+      },
       customerList: [],
       countryList: [],
       bindCountryList: [],
@@ -704,6 +719,21 @@ export default {
     handleCurrentChange(page) {
       this.pagination.current = page;
       this.getList();
+    },
+    /** 关键词：输入为空且类型支持批量时双击打开 MulSearchDialog */
+    openKeyWordsBatchDialog() {
+      const empty =
+        this.queryForm.keyWords === undefined ||
+        this.queryForm.keyWords === null ||
+        String(this.queryForm.keyWords).trim() === "";
+      if (empty && KEY_WORD_BATCH_TYPES.includes(this.queryForm.keyWordType)) {
+        this.mulSearchDialogData.show = true;
+      }
+    },
+    saveMulKeyWordsSearch(data) {
+      this.queryForm.keyWords = data.replace(/[，\n]/g, ",");
+      this.mulSearchDialogData.show = false;
+      this.handleQuery();
     },
     handleQuery() {
       this.syncRangeFromInputs();
@@ -1077,7 +1107,7 @@ export default {
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-start;
-  gap: 8px;
+  gap: 12px;
   box-sizing: border-box;
   min-height: 44px;
   padding: 8px 12px;
@@ -1085,6 +1115,11 @@ export default {
 }
 .action-bar .el-button {
   margin: 0;
+  padding-left: 10px;
+  padding-right: 10px;
+}
+.action-bar .el-button + .el-button {
+  margin-left: 0;
 }
 .tabs-wrap {
   flex-shrink: 0;
