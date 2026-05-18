@@ -307,12 +307,16 @@
                  </template>
              </el-table-column>
              <el-table-column prop="productNameSys" label="系统商品名称" align="center" width="180" ></el-table-column>
-             <el-table-column prop="purchaseQty" label="采购数" width="100" align="center" show-overflow-tooltip>
+             <el-table-column prop="purchaseQty" label="采购数/多属性采购数" width="145" align="center" show-overflow-tooltip>
                <template slot-scope="scope">
-                 <span v-if="['3','4'].includes(item.status)">{{ scope.row.purchaseQty }}</span>
-                 <editTableCell
-                   v-if="!['3','4'].includes(item.status)"
-                   :inputValue="scope.row.purchaseQty + ''" @hdBlur="handleChBlur($event,scope.row, 'purchaseQty', item)"></editTableCell>
+                 <span v-if="['3','4'].includes(item.status)" class="caigbox">采购数:{{ scope.row.purchaseQty }}</span>
+                 <div v-if="!['3','4'].includes(item.status)" class="caigbox">采购数:
+                    <editTableCell
+                      :inputValue="scope.row.purchaseQty + ''" @hdBlur="handleChBlur($event,scope.row, 'purchaseQty', item)"></editTableCell>
+                 </div>
+
+                 <!--多属性采购数  -->
+                 <span v-if="scope.row.isMulti">多属性采购数:{{ scope.row.multiQuantity }}</span>
                </template>
              </el-table-column>
              <el-table-column prop="surplusQty" label="余货/起批量/1688下单数" width="180" align="center">
@@ -363,19 +367,35 @@
              </el-table-column>
              <el-table-column prop="productName1688" label="1688商品信息" align="center" width="240">
                <template slot-scope="scope">
-                 <span v-if="['3', '4'].includes(item.status)">{{ scope.row.productName1688 }}</span>
-                 <editTableCell :inputValue="scope.row.productName1688"
-                                :isEditBout="scope.row.productName1688?false:true"
-                                :placeholder="'请输入1688商品链接'"
-                                @editStart="handleEditStart($event, scope.row)"
-                                v-if="['2', '1'].includes(item.status)"
-                                isOverflowHidden
-                                :isEmptToInput="true"
-                                @hdFocus="handleFouce2($event,scope.row, 'productName1688', item)"
-                                @hdBlur="handleChBlur2($event,scope.row, 'productName1688', item)"></editTableCell>
-                 <el-button class="pdbox-tag pointer"
-                       v-if="['2', '1'].includes(item.status) && !scope.row.isStartEdit && scope.row.productName1688"
-                       @click="handleClickMatch(scope.row, item)">配对</el-button>
+                 <!-- 非多属性 -->
+                 <div v-if="!scope.row.isMulti">
+                   <span v-if="['3', '4'].includes(item.status)">{{ scope.row.productName1688 }}</span>
+                   <editTableCell :inputValue="scope.row.productName1688"
+                                  :isEditBout="scope.row.productName1688?false:true"
+                                  :placeholder="'请输入1688商品链接'"
+                                  @editStart="handleEditStart($event, scope.row)"
+                                  v-if="['2', '1'].includes(item.status)"
+                                  isOverflowHidden
+                                  :isEmptToInput="true"
+                                  @hdFocus="handleFouce2($event,scope.row, 'productName1688', item)"
+                                  @hdBlur="handleChBlur2($event,scope.row, 'productName1688', item)"></editTableCell>
+                   <el-button class="pdbox-tag pointer"
+                              v-if="['2', '1'].includes(item.status) && !scope.row.isStartEdit && scope.row.productName1688"
+                              @click="handleClickMatch(scope.row, item)">配对</el-button>
+                 </div>
+                 <!-- 多属性 -->
+                 <div v-if="scope.row.isMulti">
+                   <el-tooltip class="item" effect="dark"
+                               :content="scope.row.productName1688" v-if="scope.row.productName1688" :disabled="scope.row.productName1688.length <= 15">
+                     <div class="infomag-box">{{ scope.row.productName1688 }}</div>
+                   </el-tooltip>
+                   <el-link type="primary" style="font-size: 12px;">已配置多属性</el-link>
+                   <el-button class="pdbox-tag pointer"
+                              v-if="['2', '1'].includes(item.status) && !scope.row.isStartEdit && scope.row.productName1688"
+                              @click="handleMultiAttrblt(scope.row, item)">多属性</el-button>
+                 </div>
+
+                 <!--报错信息-->
                  <div class="faildmag-box" v-if="scope.row.failedMsg">1688链接发生变化，请重新映射!</div>
                  <!--报错信息-->
                  <el-tooltip class="item" effect="dark"
@@ -581,12 +601,12 @@
     ></MulSearchDialog>
 
     <!--多属性-->
-<!--    <MultiattributeConfig-->
-<!--    :show.sync="multiSearchDialogData.show"-->
-<!--    :sourceType="'placeOrder'"-->
-<!--    :productSku="multiSearchDialogData.productSku"-->
-<!--    :relId="multiSearchDialogData.relId"-->
-<!--    ></MultiattributeConfig>-->
+    <MultiattributeConfig
+    :show.sync="multiSearchDialogData.show"
+    :sourceType="'placeOrder'"
+    :productSku="multiSearchDialogData.productSku"
+    :relId="multiSearchDialogData.relId"
+    ></MultiattributeConfig>
   </div>
 </template>
 
@@ -652,12 +672,12 @@ import MulSearchDialog
   from "@/views/billManage/billDetails/components/mulSearchDialog.vue";
 import {debounce} from '@/utils/index.js'
 import { MultiThreadBatchRequest   } from '@/utils/batchRequest'
-// import MultiattributeConfig
-//   from "@/views/purchaseManage/1688proMap/components/mulAttributeConfig.vue";
+import MultiattributeConfig
+  from "@/views/purchaseManage/1688proMap/components/mulAttributeConfig.vue";
 export default {
   name: "Placeorder1688",
   components:{
-    // MultiattributeConfig,
+    MultiattributeConfig,
     MulSearchDialog,
     addressSelectDialog,
     editTableCell,
@@ -3545,6 +3565,12 @@ export default {
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
+}
+.caigbox{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
 }
 </style>
 
