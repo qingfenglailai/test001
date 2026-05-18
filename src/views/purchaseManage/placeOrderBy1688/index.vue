@@ -309,12 +309,14 @@
              <el-table-column prop="productNameSys" label="系统商品名称" align="center" width="180" ></el-table-column>
              <el-table-column prop="purchaseQty" label="采购数/多属性采购数" width="145" align="center" show-overflow-tooltip>
                <template slot-scope="scope">
-                 <span v-if="['3','4'].includes(item.status)">{{ scope.row.purchaseQty }}</span>
-                 <editTableCell
-                   v-if="!['3','4'].includes(item.status)"
-                   :inputValue="scope.row.purchaseQty + ''" @hdBlur="handleChBlur($event,scope.row, 'purchaseQty', item)"></editTableCell>
+                 <span v-if="['3','4'].includes(item.status)">采购数:{{ scope.row.purchaseQty }}</span>
+                 <div v-if="!['3','4'].includes(item.status)" class="caigbox">采购数:
+                    <editTableCell
+                      :inputValue="scope.row.purchaseQty + ''" @hdBlur="handleChBlur($event,scope.row, 'purchaseQty', item)"></editTableCell>
+                 </div>
+
                  <!--多属性采购数  -->
-                 <span v-if="scope.row.isMulti">{{ scope.row.multiQuantity }}</span>
+                 <span v-if="scope.row.isMulti">多属性采购数:{{ scope.row.multiQuantity }}</span>
                </template>
              </el-table-column>
              <el-table-column prop="surplusQty" label="余货/起批量/1688下单数" width="180" align="center">
@@ -3481,6 +3483,12 @@ export default {
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
+}
+.caigbox{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
 }
 </style>
 
