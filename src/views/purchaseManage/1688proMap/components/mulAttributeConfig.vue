@@ -82,8 +82,8 @@
                 v-model="scope.row.quantity"
                 :min="1"
                 size="small"
-                controls-position="right"
-                @blur="handleQuantityBlur(group, scope.row)"
+                :controls="false"
+                @change="handleQuantityChange(group, scope.row)"
               />
             </template>
           </el-table-column>
@@ -551,8 +551,8 @@ export default {
         });
     },
 
-    // 数量变化
-    handleQuantityBlur(group, item) {
+    // 数量变化（含右侧加减按钮与手动输入提交，失焦仅 blur 无法覆盖按钮场景）
+    handleQuantityChange(group, item) {
       // 新增行且未选择属性时，不处理
       if (!item.skuId1688) return;
 
