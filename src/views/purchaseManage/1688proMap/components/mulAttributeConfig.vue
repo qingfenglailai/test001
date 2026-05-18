@@ -217,6 +217,7 @@ export default {
       const params = {
         productId: this.productId,
         relId: relId,
+        productSku: this.productSku
       };
 
       selectMultiDetailApi(params)
