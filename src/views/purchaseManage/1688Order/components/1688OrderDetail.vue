@@ -147,14 +147,14 @@
         </template>
       </el-table-column>
       <el-table-column
-        prop="buyQty"
+        prop="multiQuantity"
         label="多属性采购数"
         align="center"
         width="120"
         show-overflow-tooltip
       >
         <template slot-scope="scope">
-          {{ scope.row.buyQty }}
+          {{ scope.row.multiQuantity }}
         </template>
       </el-table-column>
       <el-table-column
