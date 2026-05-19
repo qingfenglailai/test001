@@ -231,8 +231,8 @@
                   <tr>
                     <th class="col-number" columKey="number">Number</th>
                     <th class="col-picture" columKey="product_picture">Product<br>Picture</th>
-                    <th class="col-price" columKey="product_price">Product<br>Price</th>
                     <th class="col-size" columKey="size">Size</th>
+                    <th class="col-price" columKey="product_price">Product<br>Price</th>
                     <th class="col-quantity" columKey="quantity">Quantity</th>
                     <th class="col-shipping-country" columKey="shipping_country">Shipping<br>Country</th>
                     <th class="col-shipping-channel" columKey="shipping_channel">Shipping<br>Channel</th>
@@ -276,6 +276,13 @@
                       <div v-else class="product-placeholder"></div>
                     </td>
 
+                    <!-- Size列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'size', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'size')"
+                        :class="[getMergedCellClass(row, 'size', 'col-size'), getRowZebraClass(group, rowIndex, 'shipping_country'), mergedSubgroupClass(row, 'size', rowIndex)]" coluKey="size">
+                      {{ row.size || '' }}
+                    </td>
+
                     <!-- Product Price列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'product_price', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'product_price')"
@@ -285,13 +292,6 @@
                       <span style="color: #4A78B9;font-size: 6px;font-weight: bold;" v-if="row.moq_text">
                         (MOQ: {{ row.moq_text }})
                        </span>
-                    </td>
-
-                    <!-- Size列 - 按列智能合并，但始终显示列 -->
-                    <td v-if="shouldShowMergedCell(row, 'size', rowIndex)"
-                        :rowspan="getMergedRowspan(row, 'size')"
-                        :class="[getMergedCellClass(row, 'size', 'col-size'), getRowZebraClass(group, rowIndex, 'shipping_country'), mergedSubgroupClass(row, 'size', rowIndex)]" coluKey="size">
-                      {{ row.size || '' }}
                     </td>
 
                     <!-- Quantity列 - 按列智能合并，但始终显示列 -->
@@ -499,15 +499,15 @@
                   <tr>
                     <th class="col-number" columKey="number">Number</th>
                     <th class="col-picture" columKey="product_picture">Product<br>Picture</th>
-                    <th class="col-price" columKey="product_price">Product<br>Price</th>
                     <th class="col-size" columKey="size">Size<br>(cm)</th>
-                    <th class="col-shipping-channel" columKey="shipping_channel">Shipping<br>Channel</th>
+                    <th class="col-price" columKey="product_price">Product<br>Price</th>
                     <th class="col-quantity" columKey="quantity">Quantity</th>
                     <th class="col-packing-fee" columKey="packing_fee">Packing<br>Fee</th>
                     <th class="col-customization-fee" columKey="customization_fee">Customization<br>fee</th>
                     <th class="col-processing-fee" columKey="processing_fee">Processing<br>fee</th>
 
                     <th class="col-renewal-fee" columKey="renewal_fee">Renewal<br>Fee</th>
+                    <th class="col-shipping-channel" columKey="shipping_channel">Shipping<br>Channel</th>
                     <th class="col-shipping-country" columKey="shipping_country">Shipping<br>Country</th>
                     <th class="col-shipping-fee" columKey="shipping_fee">Shipping<br>Fee</th>
                     <th class="col-total" columKey="total">Total</th>
@@ -544,6 +544,12 @@
                       </div>
                       <div v-else class="product-placeholder"></div>
                     </td>
+                    <!-- Size列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'size', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'size')"
+                        :class="[getMergedCellClass(row, 'size', 'col-size'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'size', rowIndex)]" coluKey="size">
+                      {{ row.size || '' }}
+                    </td>
                     <!-- Product Price列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'product_price', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'product_price')"
@@ -554,16 +560,6 @@
                         (MOQ: {{ row.moq_text }})
                        </span>
                     </td>
-                    <!-- Size列 - 按列智能合并，但始终显示列 -->
-                    <td v-if="shouldShowMergedCell(row, 'size', rowIndex)"
-                        :rowspan="getMergedRowspan(row, 'size')"
-                        :class="[getMergedCellClass(row, 'size', 'col-size'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'size', rowIndex)]" coluKey="size">
-                      {{ row.size || '' }}
-                    </td>
-                    <!-- shipping_channel - 按列智能合并，但始终显示列 -->
-                    <td v-if="shouldShowMergedCell(row, 'shipping_channel', rowIndex)"
-                        :rowspan="getMergedRowspan(row, 'shipping_channel')"
-                        :class="[getMergedCellClass(row, 'shipping_channel', 'col-shipping-channel'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'shipping_channel', rowIndex)]" coluKey="shipping_channel">{{ row.shipping_channel || '' }}</td>
                     <!-- Quantity列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'quantity', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'quantity')"
@@ -598,7 +594,10 @@
                         :class="[getMergedCellClass(row, 'renewal_fee', 'col-renewal-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'renewal_fee', rowIndex)]" coluKey="renewal_fee">
                       {{ formatMoneyValue(row.renewal_fee, row) }}
                     </td>
-
+                    <!-- shipping_channel - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'shipping_channel', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'shipping_channel')"
+                        :class="[getMergedCellClass(row, 'shipping_channel', 'col-shipping-channel'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'shipping_channel', rowIndex)]" coluKey="shipping_channel">{{ row.shipping_channel || '' }}</td>
                     <!-- 不合并的列，每行显示各自的数据 -->
                     <td class="col-shipping-country" coluKey="shipping_country">{{ row.shipping_country || '' }}</td>
                     <td class="col-shipping-fee" coluKey="shipping_fee">{{ formatMoneyValue(row.shipping_fee, row) }}</td>
@@ -959,7 +958,6 @@ import ExcelJS from 'exceljs'
 import JSZip from 'jszip'
 import {uploadImageToOss} from "@/api/ossAli"
 import { BDCodeObj,currencySymbolObj, currencySymbolOption } from './js/index'
-import print from 'print-js'
 import QRCode from 'qrcodejs2'
 import quopg2 from '@/components/FrontTools/excelFiles/pdfimg/quotation-02.svg'
 import quopg4 from '@/components/FrontTools/excelFiles/pdfimg/quotation-04.svg'
@@ -3744,344 +3742,274 @@ export default {
       return columnInfo
     },
 
+    // 等待 iframe 内图片加载（参考 ApiToPdfTool，避免失败图片阻塞打印）
+    waitIframeImagesWithTimeout(doc, perImageTimeout = 5000, globalTimeout = 8000) {
+      const imgs = Array.from(doc.getElementsByTagName('img'))
+      if (imgs.length === 0) return Promise.resolve()
+      const tasks = imgs.map(img => {
+        if (img.complete && img.naturalWidth > 0) return Promise.resolve()
+        return new Promise(resolve => {
+          let done = false
+          const finish = () => { if (done) return; done = true; resolve() }
+          img.addEventListener('load', finish, { once: true })
+          img.addEventListener('error', finish, { once: true })
+          setTimeout(finish, perImageTimeout)
+        })
+      })
+      return Promise.race([
+        Promise.all(tasks),
+        new Promise(resolve => setTimeout(resolve, globalTimeout))
+      ])
+    },
 
-    // 使用print-js导出PDF
+    // 预览区图片就绪后再导出（与 ApiToPdfTool 一致）
+    waitForPdfImagesLoadedInRoot(root, timeout = 10000) {
+      if (!root) return Promise.resolve()
+      const imgs = Array.from(root.querySelectorAll('img'))
+      const tasks = imgs.map(img => {
+        if (img.complete && img.naturalWidth > 0) return Promise.resolve()
+        return new Promise(resolve => {
+          let done = false
+          const finish = () => { if (done) return; done = true; resolve() }
+          img.addEventListener('load', finish, { once: true })
+          img.addEventListener('error', finish, { once: true })
+          setTimeout(finish, timeout)
+        })
+      })
+      return Promise.all(tasks)
+    },
+
+    /**
+     * iframe 内测量报价根节点像素高度：综合 scrollHeight 与子元素最大下边距，
+     * 避免绝对定位/负 margin 导致 scrollHeight 低估，进而 @page 过短出现分页。
+     */
+    measurePdfContentHeightPx(rootEl) {
+      if (!rootEl) return 0
+      try {
+        const rootRect = rootEl.getBoundingClientRect()
+        let maxBottom = rootRect.height
+        const nodes = rootEl.querySelectorAll('*')
+        for (let i = 0; i < nodes.length; i++) {
+          const cr = nodes[i].getBoundingClientRect()
+          const bottom = cr.bottom - rootRect.top
+          if (bottom > maxBottom) maxBottom = bottom
+        }
+        const sh = rootEl.scrollHeight
+        const oh = rootEl.offsetHeight
+        return Math.ceil(Math.max(sh, oh, maxBottom, rootRect.height))
+      } catch (e) {
+        return Math.ceil(Math.max(rootEl.scrollHeight || 0, rootEl.offsetHeight || 0))
+      }
+    },
+
+    /**
+     * 自建 iframe 打印（与 ApiToPdfTool.printViaIframe 一致）：
+     * 先用较大 @page 高度在 iframe 内测量真实内容高度，再写入最终 @page，避免底部多余留白。
+     */
+    printViaIframe({ html, buildCss, title, contentSelector = '.pdf-content', onCleanup }) {
+      return new Promise((resolve) => {
+        let finished = false
+        const finish = () => { if (finished) return; finished = true; resolve() }
+
+        const iframe = document.createElement('iframe')
+        iframe.setAttribute('aria-hidden', 'true')
+        iframe.style.position = 'fixed'
+        iframe.style.right = '0'
+        iframe.style.bottom = '0'
+        iframe.style.width = '260mm'
+        iframe.style.height = '600px'
+        iframe.style.border = '0'
+        iframe.style.visibility = 'hidden'
+        iframe.style.pointerEvents = 'none'
+        document.body.appendChild(iframe)
+
+        const cleanup = () => {
+          try { document.body.removeChild(iframe) } catch (e) { /* noop */ }
+          if (typeof onCleanup === 'function') onCleanup()
+          finish()
+        }
+
+        const safeTitle = (title || '').replace(/[<>]/g, '')
+        const measureCss = buildCss(210, 4000)
+        const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${safeTitle}</title><style id="__print_style__">${measureCss}</style></head><body>${html}</body></html>`
+
+        iframe.onload = async () => {
+          try {
+            const win = iframe.contentWindow
+            const doc = iframe.contentDocument || (win && win.document)
+            if (!doc || !win) { cleanup(); return }
+
+            await this.waitIframeImagesWithTimeout(doc, 5000, 8000)
+
+            const target = doc.querySelector(contentSelector) || doc.body
+            win.scrollTo(0, 0)
+            // eslint-disable-next-line no-unused-expressions
+            target.offsetHeight
+            const PX_PER_MM = 96 / 25.4
+            const A4_HEIGHT_MM = 297
+            const MM_BUFFER = 8
+
+            const realHeightPx = this.measurePdfContentHeightPx(target)
+            let contentHeightMm = Math.ceil(realHeightPx / PX_PER_MM) + MM_BUFFER
+            let finalHeightMm = Math.max(contentHeightMm, A4_HEIGHT_MM)
+
+            const styleEl = doc.getElementById('__print_style__')
+            if (styleEl) styleEl.textContent = buildCss(210, finalHeightMm)
+
+            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+            await new Promise(r => setTimeout(r, 80))
+
+            win.scrollTo(0, 0)
+            const realHeightPx2 = this.measurePdfContentHeightPx(target)
+            const contentHeightMm2 = Math.ceil(realHeightPx2 / PX_PER_MM) + MM_BUFFER
+            if (contentHeightMm2 > finalHeightMm) {
+              finalHeightMm = Math.max(contentHeightMm2, A4_HEIGHT_MM)
+              if (styleEl) styleEl.textContent = buildCss(210, finalHeightMm)
+              await new Promise(r => setTimeout(r, 50))
+            }
+
+            win.addEventListener('afterprint', () => { cleanup() }, { once: true })
+            const onFocus = () => {
+              setTimeout(cleanup, 300)
+              window.removeEventListener('focus', onFocus)
+            }
+            setTimeout(() => window.addEventListener('focus', onFocus), 0)
+
+            try {
+              win.focus()
+              win.print()
+            } catch (e) {
+              cleanup()
+            }
+          } catch (e) {
+            cleanup()
+          }
+        }
+
+        iframe.srcdoc = fullHtml
+      })
+    },
+
+    // 国内直发：iframe 内测量高度后打印（参考 ApiToPdfTool）
     async downloadPDFNative(originalTitle) {
-      let _this = this;
-      // 验证数据
       if (this.rawTableData.length === 0) {
         this.$message.error('请先上传Excel文件!')
         return
       }
       console.log('🖨️ 开始导出PDF')
       try {
-        // 获取pdf-content容器
         const pdfContent = this.$refs.pdfContent
-        if (!pdfContent) {
-          throw new Error('未找到PDF内容容器')
-        }
+        if (!pdfContent) throw new Error('未找到PDF内容容器')
 
-        // 应用表格单元格样式
         await this.applyTableCellStyles()
         await this.$nextTick()
-
-        // 等待一小段时间确保DOM完全更新
         await new Promise(resolve => setTimeout(resolve, 100))
 
-        // 强制重新计算布局
         pdfContent.style.display = 'block'
         pdfContent.style.visibility = 'visible'
-
-        // 等待浏览器重新计算布局
         await new Promise(resolve => setTimeout(resolve, 50))
 
-        // 获取容器的实际高度，用于设置PDF页面高度
-        // 使用多种方法确保获取准确的内容高度
-        const scrollHeight = pdfContent.scrollHeight
-        const offsetHeight = pdfContent.offsetHeight
-        const clientHeight = pdfContent.clientHeight
+        await this.waitForPdfImagesLoadedInRoot(pdfContent)
 
-        // 获取所有子元素的边界框来计算真实内容高度
-        const rect = pdfContent.getBoundingClientRect()
-        const children = pdfContent.querySelectorAll('*')
-        let maxBottom = 0
+        const hostUrl = window.location.origin
+        const html = pdfContent.outerHTML
+        const title = document.title || 'Quotation'
 
-        // 特别关注底部区域元素
-        const bottomSections = pdfContent.querySelectorAll('.bottom-section, .bottom-bg, .otherboxs')
-
-        children.forEach(child => {
-          const childRect = child.getBoundingClientRect()
-          const relativeBottom = childRect.bottom - rect.top
-          maxBottom = Math.max(maxBottom, relativeBottom)
+        await this.printViaIframe({
+          html,
+          buildCss: (w, h) => this.getPrintStyles(w, h, hostUrl),
+          title,
+          contentSelector: '.pdf-content',
+          onCleanup: () => { this.restoreTitle(originalTitle) }
         })
 
-        // 确保底部区域的高度被完全计算在内
-        bottomSections.forEach(bottomElement => {
-          const bottomRect = bottomElement.getBoundingClientRect()
-          const bottomRelativeBottom = bottomRect.bottom - rect.top
-          maxBottom = Math.max(maxBottom, bottomRelativeBottom)
-        })
-
-        // 选择最大的高度值
-        const containerHeight = Math.max(scrollHeight, offsetHeight, clientHeight, maxBottom)
-        const containerWidth = pdfContent.offsetWidth
-        const hostUrl = window.location.origin;
-
-        // 添加一些额外的高度缓冲，避免内容被截断
-        // 增加缓冲区以确保底部图片完整显示，特别是580px高的底部背景图
-        const heightBuffer = 30 // 增加到100px缓冲，确保底部图片不被截断
-        const adjustedHeight = containerHeight + heightBuffer
-
-        console.log(`📏 容器尺寸: ${containerWidth}px × ${containerHeight}px (调整后: ${adjustedHeight}px)`)
-
-        // 计算A4纸张比例的高度（以210mm宽度为基准）
-        const a4WidthMm = 210
-        const pixelToMm = a4WidthMm / containerWidth
-        // 添加额外的毫米缓冲以确保底部内容完整
-        const pdfHeightMm = (adjustedHeight * pixelToMm) + 10 // 额外增加10mm
-
-        console.log(`📄 PDF尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(2)}mm`)
-
-        // 显示用户提示信息
-        this.$message({
-          message: `正在导出PDF，页面尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(0)}mm`,
-          type: 'info',
-          duration: 3000
-        })
-
-        let focuerdElement = setTimeout(()=>window.dispatchEvent(new Event('focus')), 500)
-        // 使用print-js导出PDF
-        print({
-          printable: pdfContent,
-          type: 'html',
-          targetStyles: ['*'], // 包含所有样式
-          style: this.getPrintStyles(a4WidthMm, pdfHeightMm, hostUrl),
-          scanStyles: false, // 不扫描现有样式，使用我们提供的样式
-          onPrintDialogClose: () => {
-            // console.log('📄 PDF导出完成');
-            _this.$nextTick(() => {
-              console.log('📄 PDF导出完成');
-              clearTimeout(focuerdElement);
-              _this.restoreTitle(originalTitle)
-            })
-          },
-          onError: (error) => {
-            console.error('打印错误:', error)
-            _this.restoreTitle(originalTitle)
-          }
-        })
-
-
+        console.log('📄 PDF导出完成（iframe 打印）')
       } catch (error) {
         console.error('❌ PDF导出失败:', error)
-        this.$message.error('PDF导出失败: ' + error.message)
+        this.$message.error('PDF导出失败: ' + (error && error.message ? error.message : error))
+        this.restoreTitle(originalTitle)
       }
     },
 
-    // 海外仓使用print-js导出PDF
+    // 海外仓：同上
     async downloadPDFNativeHwc(originalTitle) {
-      let _this = this;
-      // 验证数据
       if (this.rawTableData.length === 0) {
         this.$message.error('请先上传Excel文件!')
         return
       }
       console.log('🖨️ 开始导出海外仓PDF')
       try {
-        // 获取pdf-content-hwc容器
         const pdfContent = this.$refs.pdfContentHwc
-        if (!pdfContent) {
-          throw new Error('未找到海外仓PDF内容容器')
-        }
+        if (!pdfContent) throw new Error('未找到海外仓PDF内容容器')
 
-        // 应用表格单元格样式
         await this.applyTableCellStyles()
         await this.$nextTick()
-
-        // 等待一小段时间确保DOM完全更新
         await new Promise(resolve => setTimeout(resolve, 100))
 
-        // 强制重新计算布局
         pdfContent.style.display = 'block'
         pdfContent.style.visibility = 'visible'
-
-        // 等待浏览器重新计算布局
         await new Promise(resolve => setTimeout(resolve, 50))
 
-        // 获取容器的实际高度，用于设置PDF页面高度
-        // 使用多种方法确保获取准确的内容高度
-        const scrollHeight = pdfContent.scrollHeight
-        const offsetHeight = pdfContent.offsetHeight
-        const clientHeight = pdfContent.clientHeight
+        await this.waitForPdfImagesLoadedInRoot(pdfContent)
 
-        // 获取所有子元素的边界框来计算真实内容高度
-        const rect = pdfContent.getBoundingClientRect()
-        const children = pdfContent.querySelectorAll('*')
-        let maxBottom = 0
+        const hostUrl = window.location.origin
+        const html = pdfContent.outerHTML
+        const title = document.title || 'Quotation'
 
-        // 特别关注底部区域元素
-        const bottomSections = pdfContent.querySelectorAll('.bottom-section, .bottom-bg, .otherboxs')
-
-        children.forEach(child => {
-          const childRect = child.getBoundingClientRect()
-          const relativeBottom = childRect.bottom - rect.top
-          maxBottom = Math.max(maxBottom, relativeBottom)
+        await this.printViaIframe({
+          html,
+          buildCss: (w, h) => this.getHwcPrintStyles(w, h, hostUrl),
+          title,
+          contentSelector: '.pdf-content-hwc',
+          onCleanup: () => { this.restoreTitle(originalTitle) }
         })
 
-        // 确保底部区域的高度被完全计算在内
-        bottomSections.forEach(bottomElement => {
-          const bottomRect = bottomElement.getBoundingClientRect()
-          const bottomRelativeBottom = bottomRect.bottom - rect.top
-          maxBottom = Math.max(maxBottom, bottomRelativeBottom)
-        })
-
-        // 选择最大的高度值
-        const containerHeight = Math.max(scrollHeight, offsetHeight, clientHeight, maxBottom)
-        const containerWidth = pdfContent.offsetWidth
-        const hostUrl = window.location.origin;
-
-        // 添加一些额外的高度缓冲，避免内容被截断
-        // 增加缓冲区以确保底部图片完整显示，特别是580px高的底部背景图
-        const heightBuffer = 10 // 增加到100px缓冲，确保底部图片不被截断
-        const adjustedHeight = containerHeight + heightBuffer
-
-        console.log(`📏 海外仓容器尺寸: ${containerWidth}px × ${containerHeight}px (调整后: ${adjustedHeight}px)`)
-
-        // 计算A4纸张比例的高度（以210mm宽度为基准）
-        const a4WidthMm = 210
-        const pixelToMm = a4WidthMm / containerWidth
-        // 添加额外的毫米缓冲以确保底部内容完整
-        const pdfHeightMm = (adjustedHeight * pixelToMm) + 10 // 额外增加10mm
-
-        console.log(`📄 海外仓PDF尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(2)}mm`)
-
-        // 显示用户提示信息
-        this.$message({
-          message: `正在导出海外仓PDF，页面尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(0)}mm`,
-          type: 'info',
-          duration: 3000
-        })
-        let focuerdElement = setTimeout(()=>window.dispatchEvent(new Event('focus')), 500)
-        // 使用print-js导出PDF
-        print({
-          printable: pdfContent,
-          type: 'html',
-          targetStyles: ['*'], // 包含所有样式
-          style: this.getHwcPrintStyles(a4WidthMm, pdfHeightMm, hostUrl),
-          scanStyles: false, // 不扫描现有样式，使用我们提供的样式
-          onPrintDialogClose: () => {
-
-            _this.$nextTick(() => {
-              console.log('🖨️ 海外仓打印对话框已关闭');
-              clearTimeout(focuerdElement);
-              _this.restoreTitle(originalTitle)
-            })
-          },
-          onError: (error) => {
-            console.error('❌ 海外仓PDF导出失败:', error)
-            this.$message.error('海外仓PDF导出失败: ' + error.message)
-          }
-        })
-
-        console.log('✅ 海外仓print-js PDF导出初始化完成')
-
+        console.log('🖨️ 海外仓 PDF 导出完成（iframe 打印）')
       } catch (error) {
         console.error('❌ 海外仓PDF导出失败:', error)
-        _this.restoreTitle(originalTitle)
-        this.$message.error('海外仓PDF导出失败: ' + error.message)
+        this.restoreTitle(originalTitle)
+        this.$message.error('海外仓PDF导出失败: ' + (error && error.message ? error.message : error))
       }
     },
-    // 大货使用print-js导出PDF
+
+    // 大货：同上
     async downloadPDFNativeDH(originalTitle) {
-      let _this = this;
-      // 验证数据
       if (this.rawTableData.length === 0) {
         this.$message.error('请先上传Excel文件!')
         return
       }
       console.log('🖨️ 开始导出大货PDF')
       try {
-        // 获取pdf-content-hwc容器
         const pdfContent = this.$refs.pdfContentDH
-        if (!pdfContent) {
-          throw new Error('未找到大货PDF内容容器')
-        }
+        if (!pdfContent) throw new Error('未找到大货PDF内容容器')
 
-        // 应用表格单元格样式
         await this.applyTableCellStyles()
         await this.$nextTick()
-
-        // 等待一小段时间确保DOM完全更新
         await new Promise(resolve => setTimeout(resolve, 100))
 
-        // 强制重新计算布局
         pdfContent.style.display = 'block'
         pdfContent.style.visibility = 'visible'
-
-        // 等待浏览器重新计算布局
         await new Promise(resolve => setTimeout(resolve, 50))
 
-        // 获取容器的实际高度，用于设置PDF页面高度
-        // 使用多种方法确保获取准确的内容高度
-        const scrollHeight = pdfContent.scrollHeight
-        const offsetHeight = pdfContent.offsetHeight
-        const clientHeight = pdfContent.clientHeight
+        await this.waitForPdfImagesLoadedInRoot(pdfContent)
 
-        // 获取所有子元素的边界框来计算真实内容高度
-        const rect = pdfContent.getBoundingClientRect()
-        const children = pdfContent.querySelectorAll('*')
-        let maxBottom = 0
+        const hostUrl = window.location.origin
+        const html = pdfContent.outerHTML
+        const title = document.title || 'Quotation'
 
-        // 特别关注底部区域元素
-        const bottomSections = pdfContent.querySelectorAll('.bottom-section, .bottom-bg, .otherboxs')
-
-        children.forEach(child => {
-          const childRect = child.getBoundingClientRect()
-          const relativeBottom = childRect.bottom - rect.top
-          maxBottom = Math.max(maxBottom, relativeBottom)
+        await this.printViaIframe({
+          html,
+          buildCss: (w, h) => this.getHwcPrintStyles(w, h, hostUrl),
+          title,
+          contentSelector: '.pdf-content-hwc',
+          onCleanup: () => { this.restoreTitle(originalTitle) }
         })
 
-        // 确保底部区域的高度被完全计算在内
-        bottomSections.forEach(bottomElement => {
-          const bottomRect = bottomElement.getBoundingClientRect()
-          const bottomRelativeBottom = bottomRect.bottom - rect.top
-          maxBottom = Math.max(maxBottom, bottomRelativeBottom)
-        })
-
-        // 选择最大的高度值
-        const containerHeight = Math.max(scrollHeight, offsetHeight, clientHeight, maxBottom)
-        const containerWidth = pdfContent.offsetWidth
-        const hostUrl = window.location.origin;
-
-        // 添加一些额外的高度缓冲，避免内容被截断
-        // 增加缓冲区以确保底部图片完整显示，特别是580px高的底部背景图
-        const heightBuffer = 10 // 增加到100px缓冲，确保底部图片不被截断
-        const adjustedHeight = containerHeight + heightBuffer
-
-        console.log(`📏 大货容器尺寸: ${containerWidth}px × ${containerHeight}px (调整后: ${adjustedHeight}px)`)
-
-        // 计算A4纸张比例的高度（以210mm宽度为基准）
-        const a4WidthMm = 210
-        const pixelToMm = a4WidthMm / containerWidth
-        // 添加额外的毫米缓冲以确保底部内容完整
-        const pdfHeightMm = (adjustedHeight * pixelToMm) + 10 // 额外增加10mm
-
-        console.log(`📄 大货PDF尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(2)}mm`)
-
-        // 显示用户提示信息
-        this.$message({
-          message: `正在导出大货PDF，页面尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(0)}mm`,
-          type: 'info',
-          duration: 3000
-        })
-        let focuerdElement = setTimeout(()=>window.dispatchEvent(new Event('focus')), 500)
-        // 使用print-js导出PDF
-        print({
-          printable: pdfContent,
-          type: 'html',
-          targetStyles: ['*'], // 包含所有样式
-          style: this.getHwcPrintStyles(a4WidthMm, pdfHeightMm, hostUrl),
-          scanStyles: false, // 不扫描现有样式，使用我们提供的样式
-          onPrintDialogClose: () => {
-
-            _this.$nextTick(() => {
-              console.log('🖨️ 大货打印对话框已关闭');
-              clearTimeout(focuerdElement);
-              _this.restoreTitle(originalTitle)
-            })
-          },
-          onError: (error) => {
-            console.error('❌ 大货PDF导出失败:', error);
-            _this.restoreTitle(originalTitle)
-            this.$message.error('大货PDF导出失败: ' + error.message)
-          }
-        })
-
-        console.log('✅ 大货print-js PDF导出初始化完成')
-
+        console.log('🖨️ 大货 PDF 导出完成（iframe 打印）')
       } catch (error) {
         console.error('❌ 大货PDF导出失败:', error)
-        this.$message.error('大货PDF导出失败: ' + error.message)
+        this.$message.error('大货PDF导出失败: ' + (error && error.message ? error.message : error))
+        this.restoreTitle(originalTitle)
       }
     },
 
@@ -4136,15 +4064,15 @@ export default {
                     print-color-adjust: exact;
                   }
 
-                  /* 重置浏览器默认的打印样式 */
+                  /* 与 ApiToPdfTool 一致：避免 html/body 固定高度导致测量/打印多出空白 */
                   html, body {
                     margin: 0 !important;
                     padding: 0 !important;
-                    width: 100% !important;
-                    height: 100% !important;
+                    background: #fff !important;
+                    width: auto !important;
+                    height: auto !important;
                   }
 
-                  /* 确保打印内容完全填充页面 */
                   body > div {
                     margin: 0 !important;
                     padding: 0 !important;
@@ -4157,17 +4085,18 @@ export default {
                     print-color-adjust: exact !important;
                   }
 
-                  /* PDF内容容器 - 完全按照原始样式 */
+                  /* 高度由内容撑开，@page 尺寸由 iframe 二次测量写入，避免底部留白过大 */
                   .pdf-content {
                     width: ${a4WidthMm}mm !important;
                     min-width: ${a4WidthMm}mm !important;
                     max-width: ${a4WidthMm}mm !important;
-                    height: ${pdfHeightMm.toFixed(2)}mm !important;
+                    min-height: auto !important;
+                    height: auto !important;
                     background: white !important;
 
-                    position: absolute !important;
-                    top: 0 !important;
-                    left: 0 !important;
+                    position: relative !important;
+                    top: auto !important;
+                    left: auto !important;
                     margin: 0 !important;
                     padding: 0 !important;
                     box-sizing: border-box !important;
@@ -4386,7 +4315,8 @@ export default {
 
                   .pdf-content .individual-table {
                     margin-bottom: 20px !important;
-                    page-break-inside: avoid !important;
+                    page-break-inside: auto !important;
+                    break-inside: auto !important;
                     page-break-after: auto !important;
                   }
 
@@ -4490,6 +4420,11 @@ export default {
                     -moz-osx-font-smoothing: grayscale !important;
                     text-rendering: optimizeLegibility !important;
                     font-feature-settings: "kern" 1 !important;
+                  }
+
+                  /* 单页长纸：避免 thead 以 table-header-group 参与多页排版导致额外分页 */
+                  .pdf-content .data-table thead {
+                    display: table-row-group !important;
                   }
 
                   .pdf-content .data-table th {
