@@ -7,7 +7,7 @@
         <span class="tool-btn" @click="resetQuery">
           <i class="el-icon-refresh-left"></i> 重置
         </span>
-        <el-button class="tool-btn toolbtn-bg" @click="handleQuery" size="mini" type="primary" icon="el-icon-search">查询</el-button>
+        <el-button class="toolbtn-bg" @click="handleQuery" size="mini" type="primary" icon="el-icon-search">查询</el-button>
         <span class="tool-btn tool-btn-filter" @click="toggleSidebar">
 <!--          <i class="el-icon-s-operation"></i> -->
           收起
@@ -95,26 +95,27 @@
         </div>
       </el-form-item>
       <!-- SKU/款号（右侧 dropdown 切换 SKU/款号） -->
+      <!-- SKU / 款号（参考订单利润率样式：第一行类型选择，第二行输入；精确/模糊放入下拉） -->
       <el-form-item>
-        <div class="field-shell">
-          <el-input
-            v-model.trim="queryParams.skuKeyword"
-            placeholder="回车批量搜索"
-            clearable
-            size="small"
-            class="field-input"
-            @keyup.enter.native="mulHandleQuery(queryParams.skuKeyword,'skuKeyword')"
-          />
+        <div class="field-shell field-shell-type">
           <el-dropdown
-            class="field-tag"
+            class="field-tag field-tag-block"
             trigger="click"
+            :hide-on-click="false"
             @command="cmd => handleTagCommand(cmd, 'skuSearchType', selectSkuTypes)"
           >
             <span class="field-tag-inner">
-              <span class="label-text" :title="getTagLabel('skuSearchType', selectSkuTypes)">{{ getTagLabel('skuSearchType', selectSkuTypes) }}</span>
+              <span class="label-text" :title="skuTagLabel">{{ skuTagLabel }}</span>
               <i class="el-icon-arrow-down"></i>
             </span>
-            <el-dropdown-menu slot="dropdown">
+            <el-dropdown-menu slot="dropdown" class="sku-dropdown-menu">
+              <div class="el-dropdown-menu__item sku-match-line" @click.stop>
+                <el-radio-group v-model="queryParams.batchMatchType" size="mini" @change="handleQuery">
+                  <el-radio label="0">模糊</el-radio>
+                  <el-radio label="1">精确</el-radio>
+                </el-radio-group>
+              </div>
+              <div class="el-dropdown-menu__item--divided eldropbox"></div>
               <el-dropdown-item
                 v-for="(item, index) in selectSkuTypes"
                 :key="'sku_' + item.command + '_' + index"
@@ -123,11 +124,15 @@
             </el-dropdown-menu>
           </el-dropdown>
         </div>
-        <div class="sub-radio-line">
-          <el-radio-group v-model="queryParams.batchMatchType" size="mini" @change="handleQuery">
-            <el-radio label="1">精确</el-radio>
-            <el-radio label="0">模糊</el-radio>
-          </el-radio-group>
+        <div class="field-shell field-shell-secondary">
+          <el-input
+            v-model.trim="queryParams.skuKeyword"
+            placeholder="回车批量搜索"
+            clearable
+            size="small"
+            class="field-input"
+            @keyup.enter.native="mulHandleQuery(queryParams.skuKeyword,'skuKeyword')"
+          />
         </div>
       </el-form-item>
       <!-- 客户 -->
@@ -644,6 +649,7 @@
       :show.sync="mulSearchDialogData.show"
       labelText="请输入对应查询内容"
       tipText="提示：每行一个查询内容,换行输入或者逗号分隔多个内容"
+      :placeholdMsg="placeholdMsgInfo"
       @save="saveMulSearch"
       class="mulsearch-dialog-box"
     ></MulSearchDialog>
@@ -696,6 +702,7 @@ export default {
   props: {},
   data() {
     return {
+      placeholdMsgInfo: '', // 批量查询提示语
       total: 0,
       loading: false,
       pageSizes: [30, 50, 100],
@@ -838,6 +845,14 @@ export default {
       this.calculateTableHeight();
     };
   },
+  computed: {
+    // SKU/款号字段右侧标签显示：类型(精确/模糊)
+    skuTagLabel() {
+      const typeLabel = this.getTagLabel('skuSearchType', this.selectSkuTypes) || '';
+      const matchLabel = this.queryParams.batchMatchType === '1' ? '精确' : '模糊';
+      return typeLabel ? `${typeLabel}(${matchLabel})` : matchLabel;
+    },
+  },
   methods: {
     getList() {
       const params = { ...this.queryParams };
@@ -950,6 +965,22 @@ export default {
         this.statusTabs = res.data;
       });
     },
+    // 根据字段名获取批量搜索弹框提示语
+    getMulSearchPlaceholder(fieldName) {
+      const map = {
+        orderNo: '1688订单号',
+        purchase1688OrderCode: '采购单号',
+        shopName: '店铺名称',
+      };
+      let label = map[fieldName] || '查询内容';
+      if (fieldName === 'orderNumber') {
+        label = this.labelObj.orderNumberType || '供应商名称';
+      } else if (fieldName === 'skuKeyword') {
+        const skuLabel = this.labelObj.skuSearchType || 'SKU批量搜索';
+        label = skuLabel.replace('批量搜索', '');
+      }
+      return `请输入${label}`;
+    },
     // 批量查询
     mulHandleQuery(data, fieldName) {
       if (!data) {
@@ -958,6 +989,7 @@ export default {
           this.openMulSelectDialog(fieldName);
           return;
         }
+        this.placeholdMsgInfo = this.getMulSearchPlaceholder(fieldName);
         this.mulSearchDialogData.fieldName = fieldName;
         this.mulSearchDialogData.show = true;
       } else {
@@ -1689,7 +1721,7 @@ export default {
 
   /* 子辅助行（精确/模糊 等） */
   .sub-radio-line {
-    margin-top: 10px;
+    margin-bottom: 10px;
     padding-left: 2px;
     text-align: center;
     ::v-deep .el-radio {
@@ -1921,5 +1953,31 @@ export default {
 <style lang="scss">
 .mulsearch-dialog-box {
   z-index: 9999 !important;
+}
+.eldropbox{
+  &::before{
+    width: 100% !important;
+    margin: 0 !important;
+  }
+}
+/* SKU/款号 下拉中：模糊/精确 单选行（el-dropdown-menu 通过 popper 挂到 body，需用非 scoped 样式） */
+.sku-dropdown-menu {
+  .sku-match-line {
+    cursor: default;
+    padding: 4px 20px;
+    background: transparent !important;
+    color: inherit !important;
+    line-height: 1.6;
+    &:hover {
+      background: transparent !important;
+    }
+    .el-radio {
+      margin-right: 12px;
+    }
+    .el-radio__label {
+      font-size: 12px;
+      padding-left: 4px;
+    }
+  }
 }
 </style>
