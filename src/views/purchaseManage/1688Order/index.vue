@@ -7,11 +7,10 @@
         <span class="tool-btn" @click="resetQuery">
           <i class="el-icon-refresh-left"></i> 重置
         </span>
-        <span class="tool-btn" @click="handleQuery">
-          <i class="el-icon-refresh"></i> 刷新
-        </span>
+        <el-button class="tool-btn toolbtn-bg" @click="handleQuery" size="mini" type="primary" icon="el-icon-search">查询</el-button>
         <span class="tool-btn tool-btn-filter" @click="toggleSidebar">
-          <i class="el-icon-s-operation"></i> 收起
+<!--          <i class="el-icon-s-operation"></i> -->
+          收起
           <i class="el-icon-arrow-left el-icon--right"></i>
         </span>
       </div>
@@ -301,10 +300,10 @@
         <div class="field-shell">
           <el-select
             v-model="queryParams.logisticsStatus"
-            placeholder="请选择物流状态"
+            placeholder="请选择"
             clearable
             size="small"
-            class="field-input"
+            class="field-input field-inp-placeholder"
             @change="handleQuery"
           >
             <el-option
@@ -335,16 +334,16 @@
         </div>
       </el-form-item>
       <!-- 搜索按钮 -->
-      <el-form-item class="search-btn-item">
-        <el-button
-          type="primary"
-          size="small"
-          round
-          class="sidebar-search-btn"
-          @click="handleQuery"
-          >搜索</el-button
-        >
-      </el-form-item>
+<!--      <el-form-item class="search-btn-item">-->
+<!--        <el-button-->
+<!--          type="primary"-->
+<!--          size="small"-->
+<!--          round-->
+<!--          class="sidebar-search-btn"-->
+<!--          @click="handleQuery"-->
+<!--          >搜索</el-button-->
+<!--        >-->
+<!--      </el-form-item>-->
     </el-form>
     <!-- 订单状态（原 tabs 改为左侧状态列表） -->
     <div class="sidebar-status">
@@ -880,7 +879,7 @@ export default {
       return ids.join(',');
     },
     handleQuery() {
-      this.queryParams.current = 1;      
+      this.queryParams.current = 1;
       this.getList();
     },
     resetQuery() {
@@ -1316,7 +1315,7 @@ export default {
     },
     // 表格头部样式
     setTableHeadStyle({row, column, rowIndex, columnIndex}) {
-    
+
       // 表头第一个单元格 和最后一个单元格分别增加圆角
       if (columnIndex === 0) {
         return {
@@ -1324,9 +1323,9 @@ export default {
           borderColor: '#E4E4E4'
         }
       }
-      
+
       let lastColumnIndex = this.$refs.mainTableRef.columns.length - 1;
-    
+
       if (columnIndex === lastColumnIndex) {
         return {
           borderTopRightRadius: '20px',
@@ -1474,6 +1473,9 @@ export default {
   color: #606266;
   background: #fafbfc;
 
+  .toolbtn-bg {
+    background: #188FFE;
+  }
   .tool-btn {
     cursor: pointer;
     margin-right: 12px;
@@ -1537,6 +1539,11 @@ export default {
         padding-left: 28px !important;
       }
     }
+    ::v-deep .el-input {
+        &:has(.el-input__suffix:hover) .el-input__inner {
+          padding-right: 22px !important;
+        }
+      }
     .field-input {
       flex: 1;
       min-width: 0;
@@ -1549,10 +1556,14 @@ export default {
         padding-left: 8px;
         padding-right: 6px;
         box-shadow: none !important;
+        &:hover {
+          padding-right: 22px;
+        }
       }
       ::v-deep .el-input__suffix {
         right: 2px;
       }
+
       ::v-deep .el-input-group__append {
         background: transparent;
         border: none;
@@ -1564,6 +1575,12 @@ export default {
         background: transparent;
         max-width: calc(100% - 24px) !important;
       }
+    }
+    .field-inp-placeholder {
+      ::v-deep .el-input__inner {
+         padding-right: 22px;
+      }
+
     }
 
     /* 右侧标签：统一宽度，蓝底圆角，可作静态文字或下拉触发器 */
@@ -1716,7 +1733,7 @@ export default {
     background: #188FFE !important;
     border-color: #188FFE !important;
     color: #fff !important;
-  
+
     font-size: 14px;
     font-weight: 500;
     letter-spacing: 2px;
