@@ -336,52 +336,63 @@
         </div>
         <el-table v-loading="loading" :data="tableData" stripe border :max-height="tableMaxHeight" row-key="id" @selection-change="handleSelectionChange">
           <el-table-column type="selection" width="48" fixed="left" />
-          <el-table-column label="账单时间/批次号" min-width="160" fixed="left" show-overflow-tooltip>
-            <template slot-scope="{ row }">
-              <div>{{ row.billDate }}</div>
-              <div>{{ row.billGroupNo }}</div>
-              <el-tag v-if="row.reconcileStatusText" size="mini" :type="reconcileTagType(row.reconcileStatus)">{{ row.reconcileStatusText }}</el-tag>
-            </template>
+          <el-table-column label="订单基本信息" align="center">
+            <el-table-column label="账单时间/批次号" min-width="160" fixed="left" show-overflow-tooltip>
+              <template slot-scope="{ row }">
+                <div>{{ row.billDate }}</div>
+                <div>{{ row.billGroupNo }}</div>
+                <el-tag v-if="row.reconcileStatusText" size="mini" :type="reconcileTagType(row.reconcileStatus)">{{ row.reconcileStatusText }}</el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column prop="cusCode" label="客户" width="100" align="center" show-overflow-tooltip />
+            <el-table-column label="店铺" min-width="140">
+              <template slot-scope="{ row }">
+                <div class="ellipsis-1" :title="row.storeCodeName || ''">{{ row.storeCodeName || "-" }}</div>
+                <div class="ellipsis-1 sub-muted" :title="row.storeName || ''">{{ row.storeName || "-" }}</div>
+              </template>
+            </el-table-column>
+            <el-table-column label="订单号" min-width="140">
+              <template slot-scope="{ row }">
+                <div class="ellipsis-1" :title="row.orderNo || ''">{{ row.orderNo || "-" }}</div>
+                <div class="ellipsis-1 sub-muted" :title="row.outerOrderNo || ''">{{ row.outerOrderNo || "-" }}</div>
+              </template>
+            </el-table-column>
+            <el-table-column prop="location" label="Location" width="100" align="center" show-overflow-tooltip />
+            <el-table-column label="国家/邮编分区" min-width="140">
+              <template slot-scope="{ row }">
+                <div class="ellipsis-1" :title="row.country || ''">{{ row.country || "-" }}</div>
+                <div class="ellipsis-1 sub-muted" :title="row.zipCode || ''">{{ row.zipCode || "-" }}</div>
+              </template>
+            </el-table-column>
+            <el-table-column label="运费/账单毛利率" min-width="120" align="center">
+              <template slot-scope="{ row }">
+                <span> {{ fmtPercent(row.shippingCostProfitRate) }}</span><br/>
+                <span class="sub-muted"> {{ fmtPercent(row.billProfitRate) }}</span>
+                <span style="font-size:12px;position: absolute;right: 6px;bottom: 2px;color: #409EFF;cursor: pointer;" @click="lookProfitRate(row)">利润率</span>
+              </template>
+            </el-table-column>
+            <el-table-column prop="currency" label="币种" width="72" align="center" />
+            <el-table-column prop="trackNo" label="跟踪号" min-width="120" show-overflow-tooltip />
           </el-table-column>
-          <el-table-column prop="cusCode" label="客户" width="100" align="center" show-overflow-tooltip />
-          <el-table-column prop="storeName" label="店铺" min-width="110" show-overflow-tooltip />
-          <el-table-column prop="storeCodeName" label="聚水潭店铺" min-width="110" show-overflow-tooltip />
-          <el-table-column prop="orderNo" label="订单号" min-width="120" show-overflow-tooltip />
-          <el-table-column prop="outerOrderNo" label="线上单号" min-width="120" show-overflow-tooltip />
-          <el-table-column prop="location" label="Location" width="100" align="center" show-overflow-tooltip />
-          <el-table-column label="国家/邮编" min-width="120" show-overflow-tooltip>
-            <template slot-scope="{ row }">
-              <span>{{ row.country || row.countryCode }}</span>
-              <span v-if="row.zipCode"> / {{ row.zipCode }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column label="运费/账单毛利率" min-width="120" align="center">
-            <template slot-scope="{ row }">
-              <div>运毛 {{ fmtPercent(row.shippingCostProfitRate) }}</div>
-              <div class="sub-muted">账单 {{ fmtPercent(row.billProfitRate) }}</div>
-            </template>
-          </el-table-column>
-          <el-table-column prop="currency" label="币种" width="72" align="center" />
-          <el-table-column prop="trackNo" label="跟踪号" min-width="120" show-overflow-tooltip />
-          <el-table-column label="商品信息" align="center">
-            <el-table-column prop="stockSkus" label="系统SKU" min-width="130" show-overflow-tooltip />
-            <el-table-column prop="stockSkuTotal" label="系统SKU数" width="88" align="center" />
-            <el-table-column prop="platSkus" label="平台SKU" min-width="110" show-overflow-tooltip />
-            <el-table-column prop="platSkuTotal" label="平台SKU数" width="96" align="center" />
-          </el-table-column>
+          <el-table-column label="商品信息" min-width="160" align="center">
+              <template slot-scope="{ row }">
+                <div class="ellipsis-1">{{ row.stockSkuTotal != null && row.stockSkuTotal !== "" ? row.stockSkuTotal : "-" }}</div>
+                <div class="ellipsis-1 sub-muted" :title="row.stockSkus || ''">{{ row.stockSkus || "-" }}</div>
+              </template>
+            </el-table-column>
           <el-table-column label="计算基础" align="center">
             <el-table-column label="账单/物流重量" min-width="132" align="center">
               <template slot-scope="{ row }">
-                <div>账单 {{ fmtNum(row.weight) }}</div>
-                <div>最终 {{ fmtNum(row.weightFinal) }}</div>
-                <div class="sub-muted">实重 {{ fmtNum(row.actualWeight) }}</div>
-                <div class="sub-muted">计费 {{ fmtNum(row.chargeWeight) }}</div>
-                <div class="sub-muted">重量差 {{ fmtNum(row.weightDiff) }}</div>
-                <div class="sub-muted">泡重 {{ fmtNum(row.volumeWeight) }}</div>
+                <div> {{ fmtNum(row.weight) }}</div>
+                <div> {{ fmtNum(row.actualWeight) }}</div>
+                <div class="sub-muted">差 {{ fmtNum(row.weightDiff) }}</div>
               </template>
             </el-table-column>
-            <el-table-column label="发货方式" min-width="120" show-overflow-tooltip>
-              <template slot-scope="{ row }">{{ row.shippingMethodCn || row.shippingMethod }}</template>
+            <el-table-column label="发货方式" min-width="180">
+              <template slot-scope="{ row }">
+                <div class="ellipsis-1" :title="row.shippingMethod || ''">{{ row.shippingMethod || "-" }}</div>
+                <div class="ellipsis-1 sub-muted" :title="row.shippingMethodCn || ''">{{ row.shippingMethodCn || "-" }}</div>
+              </template>
             </el-table-column>
           </el-table-column>
           <el-table-column label="订单结算明细(账单币种)" align="center">
@@ -403,43 +414,37 @@
             <el-table-column label="续件费" width="88" align="right">
               <template slot-scope="{ row }">{{ fmtNum(row.stepCost) }}</template>
             </el-table-column>
-            <el-table-column label="账单运费" width="88" align="right">
-              <template slot-scope="{ row }">{{ fmtNum(row.billShippingFee) }}</template>
+            <el-table-column label="账单运费" min-width="180" align="right">
+              <template slot-scope="{ row }">
+                <div>{{ fmtNum(row.billShippingFee) }}</div>
+                <div class="sub-muted">{{ buildShippingFormula(row) }}</div>
+              </template>
             </el-table-column>
-            <el-table-column label="试算运费" width="88" align="right">
-              <template slot-scope="{ row }">{{ fmtNum(row.shippingCostCalc) }}</template>
+            <el-table-column label="税费" min-width="180" align="right">
+              <template slot-scope="{ row }">
+                <div>{{ fmtNum(row.tax) }}</div>
+                <div class="sub-muted">{{ buildTaxFormula(row) }}</div>
+              </template>
             </el-table-column>
-            <el-table-column label="运费利润率" width="96" align="right">
-              <template slot-scope="{ row }">{{ fmtPercent(row.shippingCostProfitRateResult) }}</template>
-            </el-table-column>
-            <el-table-column label="税费" width="80" align="right">
-              <template slot-scope="{ row }">{{ fmtNum(row.tax) }}</template>
-            </el-table-column>
-            <el-table-column label="税费汇率" width="88" align="right">
-              <template slot-scope="{ row }">{{ fmtNum(row.taxExchangeRate) }}</template>
-            </el-table-column>
-            <el-table-column label="税率" width="72" align="right">
-              <template slot-scope="{ row }">{{ fmtPercent(row.taxRate) }}</template>
-            </el-table-column>
-            <el-table-column label="申报金额" width="88" align="right">
-              <template slot-scope="{ row }">{{ fmtNum(row.declaredPrice) }}</template>
-            </el-table-column>
-            <el-table-column label="附加费" width="80" align="right">
+            <el-table-column label="附加费" width="88" align="right">
               <template slot-scope="{ row }">{{ fmtNum(row.additionalFee) }}</template>
             </el-table-column>
-            <el-table-column label="其他" width="80" align="right">
+            <el-table-column label="其他" width="88" align="right">
               <template slot-scope="{ row }">{{ fmtNum(row.otherFee) }}</template>
-            </el-table-column>
-            <el-table-column label="运费汇率" width="88" align="right">
-              <template slot-scope="{ row }">{{ fmtNum(row.shippingExchangeRate) }}</template>
             </el-table-column>
           </el-table-column>
           <el-table-column label="收入汇总(RMB)" align="center">
-            <el-table-column label="服务费收入(RMB)" width="150" align="right">
-              <template slot-scope="{ row }">{{ fmtNum(row.serviceIncomeRmb) }}</template>
+            <el-table-column label="服务费收入(RMB)" min-width="180" align="right">
+              <template slot-scope="{ row }">
+                <div>{{ fmtNum(row.serviceIncomeRmb) }}</div>
+                <div class="sub-muted">{{ buildServiceIncomeFormula(row) }}</div>
+              </template>
             </el-table-column>
-            <el-table-column label="运费收入(RMB)" width="150" align="right">
-              <template slot-scope="{ row }">{{ fmtNum(row.shippingIncomeRmb) }}</template>
+            <el-table-column label="运费收入(RMB)" min-width="180" align="right">
+              <template slot-scope="{ row }">
+                <div>{{ fmtNum(row.shippingIncomeRmb) }}</div>
+                <div class="sub-muted">{{ buildShippingIncomeFormula(row) }}</div>
+              </template>
             </el-table-column>
             <el-table-column label="账单物流总费用(RMB)" width="160" align="right">
               <template slot-scope="{ row }">{{ fmtNum(row.logisticsTotalCostRmb) }}</template>
@@ -551,6 +556,11 @@
       :row="afterSaleDialog.row"
       @go-detail="handleGoAfterSaleDetail"
     />
+    <ProfitDetailDialog
+      :show.sync="profitDialog.show"
+      :row="profitDialog.row"
+      :query="profitDialog.query"
+    />
   </div>
 </template>
 
@@ -570,6 +580,7 @@ import {
 import MulSearchDialog from "@/views/billManage/billDetails/components/mulSearchDialog";
 import EditableCell from "@/components/PageComponents/editableCell.vue";
 import AfterSalesDetailDialog from "./components/afterSalesDetailDialog.vue";
+import ProfitDetailDialog from "./components/ProfitDetailDialog.vue";
 
 /** 默认：结束=今天，开始=今天往前 7 天 */
 function getDefaultBillDates() {
@@ -614,7 +625,8 @@ export default {
   components: {
     MulSearchDialog,
     EditableCell,
-    AfterSalesDetailDialog
+    AfterSalesDetailDialog,
+    ProfitDetailDialog
   },
   data() {
     const billDates = getDefaultBillDates();
@@ -633,6 +645,11 @@ export default {
       afterSaleDialog: {
         show: false,
         row: {}
+      },
+      profitDialog: {
+        show: false,
+        row: {},
+        query: {}
       },
       customerList: [],
       storeOptions: [],
@@ -807,6 +824,52 @@ export default {
       const n = Number(v);
       if (Number.isNaN(n)) return v;
       return `${n.toFixed(2)}%`;
+    },
+    // 格式化公式中的数字，保留两位小数；空值用 0 占位
+    fmtFormulaNum(v) {
+      if (v === null || v === undefined || v === "") return "0";
+      const n = Number(v);
+      if (Number.isNaN(n)) return String(v);
+      return n.toFixed(2);
+    },
+    // 账单运费公式：预估运费 * (1 + 账单运费利润率) / 运费汇率
+    buildShippingFormula(row) {
+      if (!row) return "";
+      const calc = this.fmtFormulaNum(row.shippingCostCalc);
+      const rate = row.shippingCostProfitRateResult;
+      const exch = this.fmtFormulaNum(row.shippingExchangeRate);
+      const ratePart = rate === null || rate === undefined || rate === ""
+        ? "0%"
+        : `${Number(rate).toFixed(2)}%`;
+      return `${calc} * (1+${ratePart}) / ${exch}`;
+    },
+    // 税费公式：申报金额 * 税率 / 税费汇率
+    buildTaxFormula(row) {
+      if (!row) return "";
+      const declared = this.fmtFormulaNum(row.declaredPrice);
+      const rate = row.taxRate;
+      const exch = this.fmtFormulaNum(row.taxExchangeRate);
+      const ratePart = rate === null || rate === undefined || rate === ""
+        ? "0%"
+        : `${Number(rate).toFixed(2)}%`;
+      return `${declared} * ${ratePart} / ${exch}`;
+    },
+    // 服务费收入(RMB) = 服务费收入(账单币种) / 结算汇率
+    buildServiceIncomeFormula(row) {
+      if (!row) return "";
+      const local = this.fmtFormulaNum(row.serviceIncomeRmb * row.shippingExchangeRate);
+      const exch = this.fmtFormulaNum(row.shippingExchangeRate);
+      const result = this.fmtFormulaNum(row.serviceIncomeRmb);
+      return `${local} / ${exch} = ${result}`;
+    },
+    // 运费收入(RMB) = 运费收入(账单币种) * 结算汇率
+    buildShippingIncomeFormula(row) {
+      if (!row) return "";
+      const exch = this.fmtFormulaNum(row.shippingExchangeRate);
+      const localRaw = row.shippingExchangeRate ? row.shippingIncomeRmb / row.shippingExchangeRate : null;
+      const local = this.fmtFormulaNum(localRaw);
+      const result = this.fmtFormulaNum(row.shippingIncomeRmb);
+      return `${local} * ${exch} = ${result}`;
     },
     calcTableHeight() {
       this.$nextTick(() => {
@@ -1043,7 +1106,16 @@ export default {
         .finally(() => {
           this.loading = false;
         });
-    }
+    },
+    // 查看利润率
+    lookProfitRate(row) {
+      const body = this.buildRequestBody();
+      delete body.current;
+      delete body.size;
+      this.profitDialog.query = body;
+      this.profitDialog.row = row;
+      this.profitDialog.show = true;
+    },
   }
 };
 </script>
@@ -1382,7 +1454,11 @@ export default {
 .sub-muted {
   font-size: 12px;
   color: #909399;
-  line-height: 1.3;
+}
+.ellipsis-1 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .bill-summary-danger-text {
   color: #f56c6c;

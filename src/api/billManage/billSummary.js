@@ -36,6 +36,15 @@ export function billSummaryAfterSaleDetailApi(id) {
   });
 }
 
+/** 查询利润率详情 POST /bill/summary/profit/detail */
+export function billSummaryProfitDetailApi(data) {
+  return request({
+    url: "/bill/summary/profit/detail",
+    method: "post",
+    data
+  });
+}
+
 /** 更新毛利率异常分析备注 POST /bill/summary/update/profit/abnormal/remark */
 export function billSummaryUpdateProfitAbnormalRemarkApi(data) {
   return request({
