@@ -9,7 +9,11 @@
     <ul class="exchange-rate-list" v-loading="loading">
       <li class="exchange-rate-item" v-for="(item, idx) in items" :key="idx">
         <span class="exchange-rate-label">{{ item.label }}</span>
-        <span class="exchange-rate-value">{{ item.value }}</span>
+        <span class="exchange-rate-value" v-if="!item.person">{{ item.value }}</span>
+        <span class="exchange-rate-value" v-else>
+          <div class="exchange-rate-person">{{ item.person }}</div>
+          <div>{{ item.value }}</div>
+        </span>
       </li>
     </ul>
     <div slot="footer">
@@ -46,8 +50,8 @@ export default {
         { label: "汇率代码", value: d.exchangeRateCode || "-" },
         { label: "汇率值", value: d.exchangeRateValue != null ? d.exchangeRateValue : "-" },
         { label: "生效范围", value: this.buildDateRange(d.startTime, d.endTime) },
-        { label: "创建信息", value: this.buildInfo(d.createBy, d.createTime) },
-        { label: "更新信息", value: this.buildInfo(d.updateBy, d.updateTime) }
+        { label: "创建信息", person: d.createBy || "-", value: d.createTime || "-" },
+        { label: "更新信息", person: d.updateBy || "-", value: d.updateTime || "-" }
       ];
     }
   },
@@ -80,14 +84,6 @@ export default {
       const s = start ? start.substring(0, 10) : "";
       const e = end ? end.substring(0, 10) : "";
       return `${s} ~ ${e}`;
-    },
-    /** 拼接创建/更新信息（人员+时间） */
-    buildInfo(name, time) {
-      if (!name && !time) return "-";
-      const parts = [];
-      if (name) parts.push(name);
-      if (time) parts.push(time);
-      return parts.join("\n");
     },
     handleClose() {
       this.$emit("update:show", false);
@@ -134,6 +130,8 @@ export default {
   font-weight: 500;
   color: #303133;
   text-align: center;
-  white-space: pre-line;
+}
+.exchange-rate-person {
+  color: #E6A23C;
 }
 </style>
