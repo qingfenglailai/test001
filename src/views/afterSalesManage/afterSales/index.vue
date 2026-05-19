@@ -2519,9 +2519,16 @@ export default {
           this.queryParams.hasNewTrack = '1'
           this.isSeniorFlg = false;
           this.handleClick({name: paramsUrl.status})
-          this.$router.replace({
-            query: {}
-          });
+          this.$router.replace({ query: {} });
+        } else if (newVal.query.orderNos) {
+          this.queryParams.codeType = "orderNo";
+          this.selectNumLabel = "订单号";
+          this.queryParams.codeValue = newVal.query.orderNos;
+          if (newVal.query.afterSaleTypes) {
+            this.queryParams.type = newVal.query.afterSaleTypes.split(",");
+          }
+          this.handleQuery();
+          this.$router.replace({ query: {} });
         }
       },
       immediate: true

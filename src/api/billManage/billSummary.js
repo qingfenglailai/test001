@@ -17,3 +17,30 @@ export function billSummaryTagListApi() {
     method: "get"
   });
 }
+
+/** 根据多个客户ID批量获取店铺列表 POST /admin/store/listByCustomerIds */
+export function storeListByCustomerIdsApi(cusIds) {
+  return request({
+    url: "/admin/store/listByCustomerIds",
+    method: "post",
+    data: Array.isArray(cusIds) ? cusIds : []
+  });
+}
+
+/** 查询售后明细 GET /bill/summary/after-sale/detail?id={id} */
+export function billSummaryAfterSaleDetailApi(id) {
+  return request({
+    url: "/bill/summary/after-sale/detail",
+    method: "get",
+    params: { id }
+  });
+}
+
+/** 更新毛利率异常分析备注 POST /bill/summary/update/profit/abnormal/remark */
+export function billSummaryUpdateProfitAbnormalRemarkApi(data) {
+  return request({
+    url: "/bill/summary/update/profit/abnormal/remark",
+    method: "post",
+    data
+  });
+}

@@ -106,16 +106,25 @@
               </div>
             </el-form-item>
             <el-form-item>
-              <div class="field-shell">
-                <el-input
-                  v-model="queryForm.storeName"
+              <div class="field-shell field-shell-multi">
+                <el-select
+                  v-model="queryForm.storeNames"
+                  multiple
+                  collapse-tags
+                  filterable
                   clearable
+                  placeholder="全部"
                   size="small"
-                  placeholder="聚水潭店铺"
                   class="field-input"
-                  @keyup.enter.native="handleQuery"
-                />
-                <span class="field-tag is-static" title="店铺">聚水潭店铺</span>
+                >
+                  <el-option
+                    v-for="item in storeOptions"
+                    :key="item.id"
+                    :label="item.codeName || item.name"
+                    :value="item.codeName || item.name"
+                  />
+                </el-select>
+                <span class="field-tag is-static" title="聚水潭店铺">聚水潭店铺</span>
               </div>
             </el-form-item>
         
@@ -319,7 +328,9 @@
               <el-tab-pane label="未对账" name="0" />
               <el-tab-pane label="已关账" name="1" />
               <el-tab-pane label="已作废" name="2" />
-              <el-tab-pane label="全部" name="99" />
+              <el-tab-pane name="99">
+                <span slot="label">全部有效<el-tooltip content="全部有效数据，状态包含未关帐和已关帐" placement="top"><i class="el-icon-question" style="margin-left:2px;color:#E6A23C;cursor:pointer;"></i></el-tooltip></span>
+              </el-tab-pane>
             </el-tabs>
           </div>
         </div>
@@ -334,30 +345,39 @@
           </el-table-column>
           <el-table-column prop="cusCode" label="客户" width="100" align="center" show-overflow-tooltip />
           <el-table-column prop="storeName" label="店铺" min-width="110" show-overflow-tooltip />
+          <el-table-column prop="storeCodeName" label="聚水潭店铺" min-width="110" show-overflow-tooltip />
           <el-table-column prop="orderNo" label="订单号" min-width="120" show-overflow-tooltip />
+          <el-table-column prop="outerOrderNo" label="线上单号" min-width="120" show-overflow-tooltip />
           <el-table-column prop="location" label="Location" width="100" align="center" show-overflow-tooltip />
-          <el-table-column label="国家/邮编分区" min-width="120" show-overflow-tooltip>
+          <el-table-column label="国家/邮编" min-width="120" show-overflow-tooltip>
             <template slot-scope="{ row }">
               <span>{{ row.country || row.countryCode }}</span>
               <span v-if="row.zipCode"> / {{ row.zipCode }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="运费/账单毛利率" min-width="130" align="center">
+          <el-table-column label="运费/账单毛利率" min-width="120" align="center">
             <template slot-scope="{ row }">
-              <div>{{ fmtNum(row.billShippingFee) }}</div>
-              <div class="sub-muted">运毛率 {{ fmtPercent(row.shippingCostProfitRate) }}</div>
-              <div class="sub-muted">账单率 {{ fmtPercent(row.billProfitRate) }}</div>
+              <div>运毛 {{ fmtPercent(row.shippingCostProfitRate) }}</div>
+              <div class="sub-muted">账单 {{ fmtPercent(row.billProfitRate) }}</div>
             </template>
           </el-table-column>
           <el-table-column prop="currency" label="币种" width="72" align="center" />
           <el-table-column prop="trackNo" label="跟踪号" min-width="120" show-overflow-tooltip />
-          <el-table-column prop="stockSkus" label="商品信息" min-width="140" show-overflow-tooltip />
+          <el-table-column label="商品信息" align="center">
+            <el-table-column prop="stockSkus" label="系统SKU" min-width="130" show-overflow-tooltip />
+            <el-table-column prop="stockSkuTotal" label="系统SKU数" width="88" align="center" />
+            <el-table-column prop="platSkus" label="平台SKU" min-width="110" show-overflow-tooltip />
+            <el-table-column prop="platSkuTotal" label="平台SKU数" width="96" align="center" />
+          </el-table-column>
           <el-table-column label="计算基础" align="center">
-            <el-table-column label="账单/物流重量" min-width="130" align="center">
+            <el-table-column label="账单/物流重量" min-width="132" align="center">
               <template slot-scope="{ row }">
                 <div>账单 {{ fmtNum(row.weight) }}</div>
                 <div>最终 {{ fmtNum(row.weightFinal) }}</div>
                 <div class="sub-muted">实重 {{ fmtNum(row.actualWeight) }}</div>
+                <div class="sub-muted">计费 {{ fmtNum(row.chargeWeight) }}</div>
+                <div class="sub-muted">重量差 {{ fmtNum(row.weightDiff) }}</div>
+                <div class="sub-muted">泡重 {{ fmtNum(row.volumeWeight) }}</div>
               </template>
             </el-table-column>
             <el-table-column label="发货方式" min-width="120" show-overflow-tooltip>
@@ -365,22 +385,145 @@
             </el-table-column>
           </el-table-column>
           <el-table-column label="订单结算明细(账单币种)" align="center">
-            <el-table-column prop="totalCost" label="账单总费用" width="110" align="right">
+            <el-table-column label="账单总费用" width="102" align="right">
               <template slot-scope="{ row }">{{ fmtNum(row.totalCost) }}</template>
             </el-table-column>
-            <el-table-column prop="productCost" label="产品费" width="90" align="right">
+            <el-table-column label="产品费" width="88" align="right">
               <template slot-scope="{ row }">{{ fmtNum(row.productCost) }}</template>
             </el-table-column>
-            <el-table-column prop="packingCost" label="打包费" width="90" align="right">
+            <el-table-column label="打包费" width="88" align="right">
               <template slot-scope="{ row }">{{ fmtNum(row.packingCost) }}</template>
             </el-table-column>
-            <el-table-column prop="billShippingFee" label="账单运费" width="90" align="right">
+            <el-table-column label="定制费" width="88" align="right">
+              <template slot-scope="{ row }">{{ fmtNum(row.customizedCost) }}</template>
+            </el-table-column>
+            <el-table-column label="操作费" width="88" align="right">
+              <template slot-scope="{ row }">{{ fmtNum(row.operateCost) }}</template>
+            </el-table-column>
+            <el-table-column label="续件费" width="88" align="right">
+              <template slot-scope="{ row }">{{ fmtNum(row.stepCost) }}</template>
+            </el-table-column>
+            <el-table-column label="账单运费" width="88" align="right">
               <template slot-scope="{ row }">{{ fmtNum(row.billShippingFee) }}</template>
             </el-table-column>
+            <el-table-column label="试算运费" width="88" align="right">
+              <template slot-scope="{ row }">{{ fmtNum(row.shippingCostCalc) }}</template>
+            </el-table-column>
+            <el-table-column label="运费利润率" width="96" align="right">
+              <template slot-scope="{ row }">{{ fmtPercent(row.shippingCostProfitRateResult) }}</template>
+            </el-table-column>
+            <el-table-column label="税费" width="80" align="right">
+              <template slot-scope="{ row }">{{ fmtNum(row.tax) }}</template>
+            </el-table-column>
+            <el-table-column label="税费汇率" width="88" align="right">
+              <template slot-scope="{ row }">{{ fmtNum(row.taxExchangeRate) }}</template>
+            </el-table-column>
+            <el-table-column label="税率" width="72" align="right">
+              <template slot-scope="{ row }">{{ fmtPercent(row.taxRate) }}</template>
+            </el-table-column>
+            <el-table-column label="申报金额" width="88" align="right">
+              <template slot-scope="{ row }">{{ fmtNum(row.declaredPrice) }}</template>
+            </el-table-column>
+            <el-table-column label="附加费" width="80" align="right">
+              <template slot-scope="{ row }">{{ fmtNum(row.additionalFee) }}</template>
+            </el-table-column>
+            <el-table-column label="其他" width="80" align="right">
+              <template slot-scope="{ row }">{{ fmtNum(row.otherFee) }}</template>
+            </el-table-column>
+            <el-table-column label="运费汇率" width="88" align="right">
+              <template slot-scope="{ row }">{{ fmtNum(row.shippingExchangeRate) }}</template>
+            </el-table-column>
           </el-table-column>
-          <el-table-column label="操作" width="90" fixed="right" align="center">
+          <el-table-column label="收入汇总(RMB)" align="center">
+            <el-table-column label="服务费收入(RMB)" width="150" align="right">
+              <template slot-scope="{ row }">{{ fmtNum(row.serviceIncomeRmb) }}</template>
+            </el-table-column>
+            <el-table-column label="运费收入(RMB)" width="150" align="right">
+              <template slot-scope="{ row }">{{ fmtNum(row.shippingIncomeRmb) }}</template>
+            </el-table-column>
+            <el-table-column label="账单物流总费用(RMB)" width="160" align="right">
+              <template slot-scope="{ row }">{{ fmtNum(row.logisticsTotalCostRmb) }}</template>
+            </el-table-column>
+            <el-table-column label="物流总成本(RMB)" width="150" align="right">
+              <template slot-scope="{ row }">{{ fmtNum(row.logisticsTotalCost) }}</template>
+            </el-table-column>
+            <el-table-column label="运费毛利/毛利率（RMB）" min-width="180" align="center">
+              <template slot-scope="{ row }">
+                <div>{{ fmtNum(row.shippingCostProfit) }}</div>
+                <div class="sub-muted">{{ fmtPercent(row.grossProfitRate) }}</div>
+              </template>
+            </el-table-column>
+          </el-table-column>
+          <el-table-column label="时间信息" align="center">
+            <el-table-column label="账单员信息" min-width="160" align="center">
+              <template slot-scope="{ row }">
+                <template v-if="row.gmtCreate || row.billUserName">
+                  <div>{{ row.billUserName || "-" }}</div>
+                  <div class="sub-muted">{{ row.gmtCreate || "-" }}</div>
+                </template>
+                <span v-else>-</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="修改信息" min-width="160" align="center">
+              <template slot-scope="{ row }">
+                <template v-if="row.gmtModified || row.gmtModifyBy">
+                  <div>{{ row.gmtModifyBy || "-" }}</div>
+                  <div class="sub-muted">{{ row.gmtModified || "-" }}</div>
+                </template>
+                <span v-else>-</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="关帐信息" min-width="160" align="center">
+              <template slot-scope="{ row }">
+                <template v-if="row.closeTime || row.closeBy">
+                  <div>{{ row.closeBy || "-" }}</div>
+                  <div class="sub-muted">{{ row.closeTime || "-" }}</div>
+                </template>
+                <span v-else>-</span>
+              </template>
+            </el-table-column>
+          </el-table-column>
+          <el-table-column label="其它" align="center">
+            <el-table-column label="财务" width="120" align="center" show-overflow-tooltip>
+              <template slot-scope="{ row }">{{ row.financeUserName || row.financialName || "-" }}</template>
+            </el-table-column>
+            <el-table-column label="BS" width="120" align="center" show-overflow-tooltip>
+              <template slot-scope="{ row }">{{ row.bsUserName || row.bsName || "-" }}</template>
+            </el-table-column>
+            <el-table-column label="售后" min-width="120" align="center">
+              <template slot-scope="{ row }">
+                <template v-if="row.hasAfterSale === true">
+                  <div class="bill-summary-danger-text">有售后</div>
+                  <div><el-link type="primary" :underline="false" style="font-size:12px;position: absolute;right: 6px;bottom: 2px;" @click="openAfterSaleDialog(row)">售后详情</el-link></div>
+                </template>
+                <span v-else>-</span>
+              </template>
+            </el-table-column>
+            <el-table-column prop="shippingFeeRemark" label="运费费用备注" min-width="120" show-overflow-tooltip />
+         
+          </el-table-column>
+          <el-table-column label="毛利率异常分析备注" fixed="right" min-width="168">
+              <template slot-scope="{ row }">
+                <div class="bill-summary-editable-remark">
+                  <EditableCell
+                    :inputValue="row.profitAbnormalRemark"
+                    :rowItemObj="row"
+                    rowKeyName="profitAbnormalRemark"
+                    type="textarea"
+                    placeholder="双击编辑"
+                    :autosize="{ minRows: 2, maxRows: 8 }"
+                    :multilineDisplay="true"
+                    :maxLines="3"
+                    size="small"
+                    @hdBlur="handleProfitAbnormalRemarkBlur($event, row)"
+                  />
+                </div>
+              </template>
+            </el-table-column>
+          <el-table-column label="标签" min-width="140" fixed="right" show-overflow-tooltip>
             <template slot-scope="{ row }">
-              <el-link type="primary" :underline="false" @click="tipTodo('查看详情', row)">查看详情</el-link>
+              <span v-if="row.tagNames" class="bill-summary-danger-text">{{ row.tagNames }}</span>
+              <span v-else>-</span>
             </template>
           </el-table-column>
         </el-table>
@@ -403,6 +546,11 @@
       :show.sync="mulSearchDialogData.show"
       @save="saveMulKeyWordsSearch"
     />
+    <AfterSalesDetailDialog
+      :show.sync="afterSaleDialog.show"
+      :row="afterSaleDialog.row"
+      @go-detail="handleGoAfterSaleDetail"
+    />
   </div>
 </template>
 
@@ -413,8 +561,15 @@ import { listCountry } from "@/api/product/country";
 import { shipTplV3GetAll } from "@/api/freight/shippingv3";
 import { listShippingMethodApi } from "@/api/pub/pubApi";
 import { getManageUsersByTypeApi } from "@/api/system/user";
-import { billSummaryPageApi, billSummaryTagListApi } from "@/api/billManage/billSummary";
+import {
+  billSummaryPageApi,
+  billSummaryTagListApi,
+  billSummaryUpdateProfitAbnormalRemarkApi,
+  storeListByCustomerIdsApi
+} from "@/api/billManage/billSummary";
 import MulSearchDialog from "@/views/billManage/billDetails/components/mulSearchDialog";
+import EditableCell from "@/components/PageComponents/editableCell.vue";
+import AfterSalesDetailDialog from "./components/afterSalesDetailDialog.vue";
 
 /** 默认：结束=今天，开始=今天往前 7 天 */
 function getDefaultBillDates() {
@@ -433,7 +588,7 @@ function getDefaultBillDates() {
 const emptyForm = () => ({
   timeQueryType: 1,
   cusIds: [],
-  storeName: "",
+  storeNames: [],
   keyWordType: 1,
   keyWords: "",
   shippingChannel: [],
@@ -457,7 +612,9 @@ const KEY_WORD_BATCH_TYPES = [1, 2, 3, 4, 5, 6, 7];
 export default {
   name: "BillSummary",
   components: {
-    MulSearchDialog
+    MulSearchDialog,
+    EditableCell,
+    AfterSalesDetailDialog
   },
   data() {
     const billDates = getDefaultBillDates();
@@ -473,7 +630,12 @@ export default {
       mulSearchDialogData: {
         show: false
       },
+      afterSaleDialog: {
+        show: false,
+        row: {}
+      },
       customerList: [],
+      storeOptions: [],
       countryList: [],
       bindCountryList: [],
       shipMethodOptions: [],
@@ -536,12 +698,17 @@ export default {
     },
     "queryForm.rangeEndValue"(v) {
       this.rangeEndStr = v === undefined || v === null || v === "" ? "" : String(v);
+    },
+    /** 客户变化时重新拉取店铺列表，并剔除当前已选但不在新列表中的店铺 */
+    "queryForm.cusIds"(v) {
+      this.loadStoreOptions(v);
     }
   },
   created() {
     this.initOptions();
     this.getCustomerList();
     this.loadBillTagOptions();
+    this.loadStoreOptions([]);
   },
   mounted() {
     this.calcTableHeight();
@@ -587,6 +754,42 @@ export default {
         this.$message.info(`${name}功能待接入`);
       }
     },
+    openAfterSaleDialog(row) {
+      this.afterSaleDialog.row = row;
+      this.afterSaleDialog.show = true;
+    },
+    handleGoAfterSaleDetail({ row, items }) {
+      this.afterSaleDialog.show = false;
+      const orderNos = (items || []).map(i => i.orderNo).filter(Boolean).join(",");
+      const afterSaleTypes = [...new Set((items || []).map(i => i.afterSaleType).filter(Boolean))].join(",");
+      this.$router.push({
+        path: "/afterSalesManage/AfterSales",
+        query: { orderNos, afterSaleTypes }
+      });
+    },
+    handleProfitAbnormalRemarkBlur(val, row) {
+      const next = val != null && val !== "" ? String(val).trim() : "";
+      const prev =
+        row.profitAbnormalRemark != null && row.profitAbnormalRemark !== ""
+          ? String(row.profitAbnormalRemark).trim()
+          : "";
+      if (next === prev) return;
+      if (!row.id) {
+        this.$message.warning("无法保存：缺少行 id");
+        return;
+      }
+      billSummaryUpdateProfitAbnormalRemarkApi({
+        id: row.id,
+        profitAbnormalRemark: next
+      })
+        .then(() => {
+          this.$set(row, "profitAbnormalRemark", next || "");
+          this.$message.success("保存成功");
+        })
+        .catch(() => {
+          this.$set(row, "profitAbnormalRemark", prev || "");
+        });
+    },
     reconcileTagType(status) {
       if (status === 0) return "warning";
       if (status === 1) return "success";
@@ -607,10 +810,34 @@ export default {
     },
     calcTableHeight() {
       this.$nextTick(() => {
-        const h = window.innerHeight;
-        const toolbarH = this.$refs.mainToolbarRef ? this.$refs.mainToolbarRef.offsetHeight : 72;
-        this.tableMaxHeight = Math.max(280, h - toolbarH - 320);
+        const table = this.$el.querySelector('.main-panel .el-table');
+        if (table) {
+          const rect = table.getBoundingClientRect();
+          const paginationH = 52;
+          const bottomPad = 12;
+          this.tableMaxHeight = Math.max(280, window.innerHeight - rect.top - paginationH - bottomPad);
+        } else {
+          const h = window.innerHeight;
+          const toolbarH = this.$refs.mainToolbarRef ? this.$refs.mainToolbarRef.offsetHeight : 72;
+          this.tableMaxHeight = Math.max(280, h - toolbarH - 200);
+        }
       });
+    },
+    /** 根据当前选择的客户ID列表拉取聚水潭店铺；未选客户时获取全部店铺 */
+    loadStoreOptions(cusIds) {
+      const ids = Array.isArray(cusIds) ? cusIds : [];
+      storeListByCustomerIdsApi(ids)
+        .then(res => {
+          const list = Array.isArray(res.data) ? res.data : [];
+          this.storeOptions = list;
+          if (this.queryForm.storeNames && this.queryForm.storeNames.length) {
+            const validSet = new Set(list.map(s => s.codeName || s.name).filter(Boolean));
+            this.queryForm.storeNames = this.queryForm.storeNames.filter(n => validSet.has(n));
+          }
+        })
+        .catch(() => {
+          this.storeOptions = [];
+        });
     },
     loadBillTagOptions() {
       billSummaryTagListApi()
@@ -691,7 +918,14 @@ export default {
         return Promise.resolve();
       }
       return getManageUsersByTypeApi({ manType }).then(res => {
-        this.rolePeopleOptions = res.data || [];
+        const list = res.data || [];
+        const rt = this.queryForm.roleType;
+        if (rt === 1) {
+          list.unshift({ userId: "0", nickName: "无财务" });
+        } else if (rt === 2) {
+          list.unshift({ userId: "0", nickName: "无BS" });
+        }
+        this.rolePeopleOptions = list;
       });
     },
     handleRoleTypeCommand(cmd) {
@@ -770,7 +1004,7 @@ export default {
       };
       const q = { ...this.queryForm };
       if (q.cusIds && q.cusIds.length) body.cusIds = q.cusIds;
-      if (q.storeName) body.storeName = q.storeName.trim();
+      if (q.storeNames && q.storeNames.length) body.storeNames = q.storeNames;
       if (q.keyWordType != null && q.keyWords && String(q.keyWords).trim()) {
         body.keyWordType = q.keyWordType;
         body.keyWords = String(q.keyWords).trim();
@@ -793,7 +1027,7 @@ export default {
       if (q.hasLogisticsCost === true || q.hasLogisticsCost === false) body.hasLogisticsCost = q.hasLogisticsCost;
       if (q.takePickWeight === true || q.takePickWeight === false) body.takePickWeight = q.takePickWeight;
       this.appendTimeRangeToBody(body);
-      if (this.reconcileTab !== "all") {
+      if (this.reconcileTab !== "all" && this.reconcileTab !== "99") {
         body.reconcileStatus = Number(this.reconcileTab);
       }
       return body;
@@ -827,7 +1061,6 @@ export default {
   min-height: 480px;
   margin: 0;
   padding: 0;
-  background: #f5f7fa;
   overflow: hidden;
 }
 .bill-summary-sidebar {
@@ -1094,6 +1327,11 @@ export default {
 .main-panel >>> .el-table.el-table--border .el-table__fixed-right::after {
   display: none !important;
 }
+/* 表头与内容统一居中 */
+.main-panel >>> .el-table th.el-table__cell > .cell,
+.main-panel >>> .el-table td.el-table__cell > .cell {
+  text-align: center;
+}
 .main-toolbar {
   flex-shrink: 0;
   display: flex;
@@ -1134,10 +1372,22 @@ export default {
 .tabs-wrap >>> .el-tabs__nav-wrap::after {
   display: none;
 }
+.bill-summary-editable-remark >>> div[style*="display: flex"] {
+  width: 100%;
+  justify-content: flex-start;
+}
+.bill-summary-editable-remark >>> .el-textarea {
+  width: 100%;
+}
 .sub-muted {
   font-size: 12px;
   color: #909399;
   line-height: 1.3;
+}
+.bill-summary-danger-text {
+  color: #f56c6c;
+  font-size: 12px;
+  line-height: 1.4;
 }
 .pagination-container {
   margin-top: 12px;

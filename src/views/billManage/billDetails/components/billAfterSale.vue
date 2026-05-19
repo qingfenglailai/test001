@@ -2020,9 +2020,7 @@
             this.labelObj.orderNoType = "账单批次号";
             this.queryParams.number = newVal.query.No;
             this.handleQuery();
-            this.$router.replace({
-              query: {}
-            });
+            this.$router.replace({ query: {} });
           }
         },
         immediate: true
