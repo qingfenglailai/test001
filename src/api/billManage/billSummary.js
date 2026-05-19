@@ -45,6 +45,15 @@ export function billSummaryProfitDetailApi(data) {
   });
 }
 
+/** 查询汇率明细 GET /bill/summary/exchangeRate/detail?id={id} */
+export function billSummaryExchangeRateDetailApi(id) {
+  return request({
+    url: "/bill/summary/exchangeRate/detail",
+    method: "get",
+    params: { id }
+  });
+}
+
 /** 更新毛利率异常分析备注 POST /bill/summary/update/profit/abnormal/remark */
 export function billSummaryUpdateProfitAbnormalRemarkApi(data) {
   return request({

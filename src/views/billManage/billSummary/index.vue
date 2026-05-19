@@ -438,6 +438,7 @@
               <template slot-scope="{ row }">
                 <div>{{ fmtNum(row.serviceIncomeRmb) }}</div>
                 <div class="sub-muted">{{ buildServiceIncomeFormula(row) }}</div>
+                <span style="font-size:12px;position: absolute;right: 6px;bottom: 2px;color: #409EFF;cursor: pointer;" @click="lookExchangeRate(row)">汇率明细</span>
               </template>
             </el-table-column>
             <el-table-column label="运费收入(RMB)" min-width="180" align="right">
@@ -561,6 +562,10 @@
       :row="profitDialog.row"
       :query="profitDialog.query"
     />
+    <ExchangeRateDetailDialog
+      :show.sync="exchangeRateDialog.show"
+      :row="exchangeRateDialog.row"
+    />
   </div>
 </template>
 
@@ -581,6 +586,7 @@ import MulSearchDialog from "@/views/billManage/billDetails/components/mulSearch
 import EditableCell from "@/components/PageComponents/editableCell.vue";
 import AfterSalesDetailDialog from "./components/afterSalesDetailDialog.vue";
 import ProfitDetailDialog from "./components/ProfitDetailDialog.vue";
+import ExchangeRateDetailDialog from "./components/exchangeRateDetailDialog.vue";
 
 /** 默认：结束=今天，开始=今天往前 7 天 */
 function getDefaultBillDates() {
@@ -626,7 +632,8 @@ export default {
     MulSearchDialog,
     EditableCell,
     AfterSalesDetailDialog,
-    ProfitDetailDialog
+    ProfitDetailDialog,
+    ExchangeRateDetailDialog
   },
   data() {
     const billDates = getDefaultBillDates();
@@ -650,6 +657,10 @@ export default {
         show: false,
         row: {},
         query: {}
+      },
+      exchangeRateDialog: {
+        show: false,
+        row: {}
       },
       customerList: [],
       storeOptions: [],
@@ -738,9 +749,11 @@ export default {
     window.removeEventListener("resize", this.calcTableHeight);
   },
   methods: {
+    /** 切换左侧筛选面板的展开/收起 */
     toggleSidebar() {
       this.sidebarCollapsed = !this.sidebarCollapsed;
     },
+    /** 根据表单字段值获取对应下拉选项的显示标签 */
     getTagLabel(formField, options) {
       const v = this.queryForm[formField];
       if (v === undefined || v === null || v === "") {
@@ -749,12 +762,14 @@ export default {
       const found = options.find(o => o.value === v);
       return found ? found.label : "";
     },
+    /** 下拉菜单选择后将选中值写入对应表单字段 */
     handleTagCommand(cmd, formField, options) {
       const n = Number(cmd);
       const val = Number.isNaN(n) ? cmd : n;
       const opt = options.find(o => o.value === val);
       this.$set(this.queryForm, formField, opt ? opt.value : val);
     },
+    /** 将范围输入框的字符串值同步到 queryForm 的数值字段 */
     syncRangeFromInputs() {
       const parseNum = s => {
         if (s === "" || s === null || s === undefined) return undefined;
@@ -764,6 +779,7 @@ export default {
       this.queryForm.rangeStartValue = parseNum(this.rangeStartStr);
       this.queryForm.rangeEndValue = parseNum(this.rangeEndStr);
     },
+    /** 临时占位提示：功能尚未开发时调用 */
     tipTodo(name, row) {
       if (row && row.id) {
         this.$message.info(`${name}（id=${row.id}）功能待接入`);
@@ -771,10 +787,12 @@ export default {
         this.$message.info(`${name}功能待接入`);
       }
     },
+    /** 打开售后明细弹窗 */
     openAfterSaleDialog(row) {
       this.afterSaleDialog.row = row;
       this.afterSaleDialog.show = true;
     },
+    /** 从售后明细弹窗跳转到售后管理页面 */
     handleGoAfterSaleDetail({ row, items }) {
       this.afterSaleDialog.show = false;
       const orderNos = (items || []).map(i => i.orderNo).filter(Boolean).join(",");
@@ -784,6 +802,7 @@ export default {
         query: { orderNos, afterSaleTypes }
       });
     },
+    /** 毛利率异常分析备注失焦时保存到后端 */
     handleProfitAbnormalRemarkBlur(val, row) {
       const next = val != null && val !== "" ? String(val).trim() : "";
       const prev =
@@ -807,18 +826,21 @@ export default {
           this.$set(row, "profitAbnormalRemark", prev || "");
         });
     },
+    /** 根据对账状态返回 el-tag 的类型颜色 */
     reconcileTagType(status) {
       if (status === 0) return "warning";
       if (status === 1) return "success";
       if (status === 2) return "danger";
       return "info";
     },
+    /** 格式化数值，保留两位小数；空值返回 "-" */
     fmtNum(v) {
       if (v === null || v === undefined || v === "") return "-";
       const n = Number(v);
       if (Number.isNaN(n)) return v;
       return n.toFixed(2);
     },
+    /** 格式化百分比，保留两位小数并追加 % 号 */
     fmtPercent(v) {
       if (v === null || v === undefined || v === "") return "-";
       const n = Number(v);
@@ -871,6 +893,7 @@ export default {
       const result = this.fmtFormulaNum(row.shippingIncomeRmb);
       return `${local} * ${exch} = ${result}`;
     },
+    /** 动态计算表格最大高度，使表格区域自适应窗口 */
     calcTableHeight() {
       this.$nextTick(() => {
         const table = this.$el.querySelector('.main-panel .el-table');
@@ -902,6 +925,7 @@ export default {
           this.storeOptions = [];
         });
     },
+    /** 拉取账单标签下拉选项 */
     loadBillTagOptions() {
       billSummaryTagListApi()
         .then(res => {
@@ -912,6 +936,7 @@ export default {
           this.tagFilterOptions = [];
         });
     },
+    /** 初始化页面所需的下拉选项数据（国家、发货方式、运费模板、仓库类型） */
     initOptions() {
       listCountry().then(res => {
         this.countryList = res.data || [];
@@ -928,6 +953,7 @@ export default {
         this.locationTypeOptions = res.data || [];
       });
     },
+    /** 获取客户列表，业务助理角色只获取归属自己的客户 */
     getCustomerList() {
       const params = {};
       if (this.userInfo && this.userInfo.roles) {
@@ -941,6 +967,7 @@ export default {
         this.customerList = res.data || [];
       });
     },
+    /** 国家下拉远程搜索过滤（支持中文名和国家编码） */
     countryDataFilter(val) {
       if (!val) {
         this.bindCountryList = this.countryList;
@@ -951,6 +978,7 @@ export default {
         item => item.countryNameCN.indexOf(val) > -1 || (item.countryCode && item.countryCode.toUpperCase().indexOf(q) > -1)
       );
     },
+    /** 发货方式下拉搜索过滤（支持中文名和编码） */
     filterShipMethod(query) {
       if (!query) {
         this.shipMethodFiltered = this.shipMethodOptions;
@@ -962,6 +990,7 @@ export default {
           (item.smNameCn && item.smNameCn.toLowerCase().includes(q)) || (item.smCode && item.smCode.toLowerCase().includes(q))
       );
     },
+    /** 获取当前角色类型筛选的显示文本 */
     getRoleTypeFilterLabel() {
       const v = this.queryForm.roleType;
       const opt = this.roleTypeFilterOptions.find(o => o.value === v);
@@ -974,6 +1003,7 @@ export default {
       if (rt === 2) return "1";
       return null;
     },
+    /** 根据角色类型加载对应角色人员选项列表 */
     loadRolePeopleOptions() {
       const manType = this.roleTypeToManType();
       if (manType == null) {
@@ -991,28 +1021,34 @@ export default {
         this.rolePeopleOptions = list;
       });
     },
+    /** 角色类型下拉菜单选择后触发 */
     handleRoleTypeCommand(cmd) {
       const val = Number(cmd);
       if (Number.isNaN(val) || this.queryForm.roleType === val) return;
       this.$set(this.queryForm, "roleType", val);
       this.onRoleTypeChangeAndQuery();
     },
+    /** 角色类型切换后重置人员列表并重新加载 */
     onRoleTypeChangeAndQuery() {
       this.queryForm.rolePeopleIds = [];
       return this.loadRolePeopleOptions();
     },
+    /** 对账状态 Tab 切换后重新加载数据 */
     onReconcileTabClick() {
       this.pagination.current = 1;
       this.getList();
     },
+    /** 表格多选行变化回调 */
     handleSelectionChange(rows) {
       this.selectionRows = rows;
     },
+    /** 每页条数变化时重新加载首页数据 */
     handleSizeChange(size) {
       this.pagination.size = size;
       this.pagination.current = 1;
       this.getList();
     },
+    /** 翻页时加载对应页数据 */
     handleCurrentChange(page) {
       this.pagination.current = page;
       this.getList();
@@ -1027,16 +1063,19 @@ export default {
         this.mulSearchDialogData.show = true;
       }
     },
+    /** 批量关键词搜索弹窗确认后，格式化并触发查询 */
     saveMulKeyWordsSearch(data) {
       this.queryForm.keyWords = data.replace(/[，\n]/g, ",");
       this.mulSearchDialogData.show = false;
       this.handleQuery();
     },
+    /** 执行搜索查询，重置到第一页 */
     handleQuery() {
       this.syncRangeFromInputs();
       this.pagination.current = 1;
       this.getList();
     },
+    /** 重置所有查询条件为默认值并重新加载数据 */
     resetQuery() {
       this.queryForm = emptyForm();
       const billDates = getDefaultBillDates();
@@ -1060,6 +1099,7 @@ export default {
       if (start) body.billStartDate = start;
       if (end) body.billEndDate = end;
     },
+    /** 组装列表查询请求体（含分页、筛选条件、时间范围、对账状态） */
     buildRequestBody() {
       const body = {
         current: this.pagination.current,
@@ -1095,6 +1135,7 @@ export default {
       }
       return body;
     },
+    /** 调用分页接口获取账单汇总列表数据 */
     getList() {
       this.loading = true;
       billSummaryPageApi(this.buildRequestBody())
@@ -1107,7 +1148,7 @@ export default {
           this.loading = false;
         });
     },
-    // 查看利润率
+    /** 打开利润率详情弹窗，传入当前行和页面查询条件 */
     lookProfitRate(row) {
       const body = this.buildRequestBody();
       delete body.current;
@@ -1115,6 +1156,11 @@ export default {
       this.profitDialog.query = body;
       this.profitDialog.row = row;
       this.profitDialog.show = true;
+    },
+    /** 打开汇率明细弹窗 */
+    lookExchangeRate(row) {
+      this.exchangeRateDialog.row = row;
+      this.exchangeRateDialog.show = true;
     },
   }
 };
