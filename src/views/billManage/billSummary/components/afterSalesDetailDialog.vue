@@ -11,6 +11,7 @@
       :data="tableData"
       border
       size="small"
+      max-height="360"
       style="width: 100%"
     >
       <el-table-column prop="orderNo" label="订单" align="center" />

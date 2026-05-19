@@ -784,7 +784,7 @@ export default {
       })
         .then(() => {
           this.$set(row, "profitAbnormalRemark", next || "");
-          this.$message.success("保存成功");
+          this.$message.success("更新成功");
         })
         .catch(() => {
           this.$set(row, "profitAbnormalRemark", prev || "");
