@@ -317,15 +317,15 @@
         <div class="main-toolbar" ref="mainToolbarRef">
           <div class="action-bar">
             <el-button type="primary" size="mini" plain @click="tipTodo('导入物流成本')">导入物流成本</el-button>
-            <el-button type="primary" size="mini" plain @click="tipTodo('重算结算汇率')">重算结算汇率</el-button>
-            <el-button type="primary" size="mini" plain @click="tipTodo('批量关账')">批量关账</el-button>
+            <el-button v-if="reconcileTab === '0'" type="primary" size="mini" plain @click="handleRecalcExchangeRate">重算结算汇率</el-button>
+            <el-button v-if="reconcileTab === '0'" type="primary" size="mini" plain @click="handleBatchReconcile">批量关账</el-button>
             <el-button type="primary" size="mini" plain @click="tipTodo('导出')">导出</el-button>
-            <el-button type="primary" size="mini" plain @click="tipTodo('取消关账')">取消关账</el-button>
-            <el-button type="primary" size="mini" plain @click="tipTodo('失效账单')">失效账单</el-button>
+            <el-button type="primary" size="mini" plain @click="handleCancelReconcile">取消关账</el-button>
+            <el-button type="primary" size="mini" plain @click="handleInvalidBill">失效账单</el-button>
           </div>
           <div class="tabs-wrap">
             <el-tabs v-model="reconcileTab" @tab-click="onReconcileTabClick">
-              <el-tab-pane label="未对账" name="0" />
+              <el-tab-pane label="未关账" name="0" />
               <el-tab-pane label="已关账" name="1" />
               <el-tab-pane label="已作废" name="2" />
               <el-tab-pane name="99">
@@ -599,6 +599,8 @@ import {
   billSummaryPageApi,
   billSummaryTagListApi,
   billSummaryUpdateProfitAbnormalRemarkApi,
+  billSummaryBatchRecalcExchangeRateApi,
+  billSummaryBatchReconcileApi,
   storeListByCustomerIdsApi
 } from "@/api/billManage/billSummary";
 import MulSearchDialog from "@/views/billManage/billDetails/components/mulSearchDialog";
@@ -1186,6 +1188,108 @@ export default {
       this.orderInfoDialog.row = row;
       this.orderInfoDialog.initialTab = tab;
       this.orderInfoDialog.show = true;
+    },
+    /** 重算结算汇率：支持勾选行或按搜索条件批量重算 */
+    handleRecalcExchangeRate() {
+      const params = this.buildRequestBody();
+      delete params.current;
+      delete params.size;
+      const excludeFields = ["reconcileStatus", "dateType", "rangeType", "roleType"];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (this.selectionRows.length == 0 && !result) {
+        this.$message.warning("请选择搜索条件或者勾选再操作");
+        return;
+      }
+      this.$confirm("确定要重算这些订单的汇率吗？", "汇率重算确认", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      }).then(() => {
+        this.$message.success("汇率重算中，请稍后刷新查看");
+        const data = this.selectionRows.length == 0
+          ? { query: params }
+          : { orderIds: this.selectionRows.map(r => r.id) };
+        billSummaryBatchRecalcExchangeRateApi(data).then(() => {
+          this.$message.success("重算结算汇率成功!");
+          this.getList();
+        });
+      }).catch(() => {});
+    },
+    /** 批量关账：支持勾选行或按搜索条件操作 */
+    handleBatchReconcile() {
+      const params = this.buildRequestBody();
+      delete params.current;
+      delete params.size;
+      const excludeFields = ["reconcileStatus", "dateType", "rangeType", "roleType"];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (this.selectionRows.length == 0 && !result) {
+        this.$message.warning("请选择搜索条件或者勾选再操作");
+        return;
+      }
+      this.$confirm("关帐后这些订单将不能修改，请确定要继续操作吗？", "关帐确认", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      }).then(() => {
+        const data = this.selectionRows.length == 0
+          ? { query: params, operateType: 1 }
+          : { orderIds: this.selectionRows.map(r => r.id), operateType: 1 };
+        billSummaryBatchReconcileApi(data).then(() => {
+          this.getList();
+          this.$message.success("批量关账成功！");
+        });
+      }).catch(() => {});
+    },
+    /** 取消关账：支持勾选行或按搜索条件操作 */
+    handleCancelReconcile() {
+      const params = this.buildRequestBody();
+      delete params.current;
+      delete params.size;
+      const excludeFields = ["reconcileStatus", "dateType", "rangeType", "roleType"];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (this.selectionRows.length == 0 && !result) {
+        this.$message.warning("请选择搜索条件或者勾选再操作");
+        return;
+      }
+      this.$confirm("确定要取消关账这些订单吗？", "取消关账确认", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      }).then(() => {
+        const data = this.selectionRows.length == 0
+          ? { query: params, operateType: 2 }
+          : { orderIds: this.selectionRows.map(r => r.id), operateType: 2 };
+        billSummaryBatchReconcileApi(data).then(() => {
+          this.getList();
+          this.$message.success("取消关账成功！");
+        });
+      }).catch(() => {});
+    },
+    /** 失效账单：支持勾选行或按搜索条件操作 */
+    handleInvalidBill() {
+      const params = this.buildRequestBody();
+      delete params.current;
+      delete params.size;
+      const excludeFields = ["reconcileStatus", "dateType", "rangeType", "roleType"];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (this.selectionRows.length == 0 && !result) {
+        this.$message.warning("请选择搜索条件或者勾选再操作");
+        return;
+      }
+      this.$confirm("确定要失效这些账单吗？", "失效账单确认", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      }).then(() => {
+        this.$message.success("失效账单处理中，请稍后刷新查看");
+        const data = this.selectionRows.length == 0
+          ? { query: params, operateType: 3 }
+          : { orderIds: this.selectionRows.map(r => r.id), operateType: 3 };
+        billSummaryBatchReconcileApi(data).then(() => {
+          this.getList();
+          this.$message.success("失效账单成功！");
+        });
+      }).catch(() => {});
     },
   }
 };

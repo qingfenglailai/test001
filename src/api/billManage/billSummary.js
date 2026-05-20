@@ -90,6 +90,24 @@ export function billSummaryExchangeRateDetailApi(id) {
   });
 }
 
+/** 批量重算结算汇率 POST /bill/summary/batch/recalculate/exchangeRate */
+export function billSummaryBatchRecalcExchangeRateApi(data) {
+  return request({
+    url: "/bill/summary/batch/recalculate/exchangeRate",
+    method: "post",
+    data
+  });
+}
+
+/** 批量关账/取消关账/失效账单 POST /bill/summary/batch/reconcile */
+export function billSummaryBatchReconcileApi(data) {
+  return request({
+    url: "/bill/summary/batch/reconcile",
+    method: "post",
+    data
+  });
+}
+
 /** 更新毛利率异常分析备注 POST /bill/summary/update/profit/abnormal/remark */
 export function billSummaryUpdateProfitAbnormalRemarkApi(data) {
   return request({
