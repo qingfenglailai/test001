@@ -399,6 +399,10 @@
               <template slot-scope="{ row }">
                 <div class="ellipsis-1" :title="row.shippingMethod || ''">{{ row.shippingMethod || "-" }}</div>
                 <div class="ellipsis-1 sub-muted" :title="row.shippingMethodCn || ''">{{ row.shippingMethodCn || "-" }}</div>
+                <el-tooltip v-if="row.shippingCostCalcExpression" placement="top" effect="dark">
+                  <div slot="content" style="white-space:pre-wrap;">{{ row.shippingCostCalcExpression }}</div>
+                  <span class="cell-detail-icon" style="font-size:12px;">查看详情</span>
+                </el-tooltip>
               </template>
             </el-table-column>
           </el-table-column>
