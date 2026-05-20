@@ -340,9 +340,41 @@
         width="140"
         show-overflow-tooltip
       />
-
-
-
+      <el-table-column
+        prop="payTotalAmount"
+        label="支付总金额"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop="payPurchaseApportionPrice"
+        label="支付采购单价（分摊后）"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop="payFee"
+        label="支付手续费"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop="payRefundAmount"
+        label="支付退款金额"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop="payRefundFee"
+        label="支付退款手续费"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      />
       <el-table-column
         prop="refundAmount"
         label="1688退款金额"
