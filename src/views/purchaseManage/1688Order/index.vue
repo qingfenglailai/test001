@@ -396,6 +396,8 @@
           >导出</el-button
         >
         <el-button
+          class="toolbar-btn"
+          icon="el-icon-upload2"
           size="mini"
           type="primary"
           plain
@@ -1449,31 +1451,6 @@ export default {
         }
       });
     },
-    // 表格头部样式
-    setTableHeadStyle({row, column, rowIndex, columnIndex}) {
-
-      // 表头第一个单元格 和最后一个单元格分别增加圆角
-      if (columnIndex === 0) {
-        return {
-          borderTopLeftRadius: '20px',
-          borderColor: '#E4E4E4'
-        }
-      }
-
-      let lastColumnIndex = this.$refs.mainTableRef.columns.length - 1;
-
-      if (columnIndex === lastColumnIndex) {
-        return {
-          borderTopRightRadius: '20px',
-          borderColor: '#E4E4E4'
-         }
-      }
-      return {
-        borderColor: '#E4E4E4'
-      }
-
-    }
-
     // 支付手续费合计（万里汇服务费 + 跨境宝服务费）
     getPayFeeTotal(row) {
       const a = parseFloat(row.payWfFeeAmount) || 0;
@@ -1544,6 +1521,30 @@ export default {
         this.$message.error('模板下载失败');
       });
     },
+    // 表格头部样式
+    setTableHeadStyle({row, column, rowIndex, columnIndex}) {
+
+      // 表头第一个单元格 和最后一个单元格分别增加圆角
+      if (columnIndex === 0) {
+        return {
+          borderTopLeftRadius: '20px',
+          borderColor: '#E4E4E4'
+        }
+      }
+
+      let lastColumnIndex = this.$refs.mainTableRef.columns.length - 1;
+
+      if (columnIndex === lastColumnIndex) {
+        return {
+          borderTopRightRadius: '20px',
+          borderColor: '#E4E4E4'
+        }
+      }
+      return {
+        borderColor: '#E4E4E4'
+      }
+
+    }
   }
 };
 </script>
