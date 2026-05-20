@@ -358,14 +358,12 @@
         show-overflow-tooltip
       />
       <el-table-column
-        prop="averagePurchasePriceRecent30Days"
+        prop="payRefundFee"
         label="支付退款手续费"
-        align="payRefundFee"
+        align="center"
         width="120"
         show-overflow-tooltip
       />
-
-
       <el-table-column
         prop="refundAmount"
         label="1688退款金额"

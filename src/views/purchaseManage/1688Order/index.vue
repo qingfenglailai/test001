@@ -28,7 +28,7 @@
             @keyup.enter.native="mulHandleQuery(queryParams.purchase1688OrderCode,'purchase1688OrderCode')"
           />
       </el-form-item>
-       
+
       <el-form-item label="">
         <!-- 1688订单等查询 -->
         <div class="display-flex">
@@ -657,22 +657,20 @@
               action=""
               :http-request="handleImportRecon"
               :show-file-list="true"
-              :limit="1"
-              :on-exceed="() => $message.warning('每次只能上传1个文件')"
               accept=".xlsx,.xls"
               :file-list="importReconDialog.fileList"
-              :on-remove="() => { importReconDialog.fileList = [] }"
+              :on-change="handleFileChange"
+              :auto-upload="false"
             >
               <el-button size="small" :loading="importReconDialog.uploading">上传</el-button>
             </el-upload>
           </el-form-item>
         </el-form>
-        <div v-if="importReconDialog.resultShow" style="margin-top: 4px; padding: 10px 12px; border-left: 4px solid #409EFF; background: #f5f9ff; font-size: 13px; color: #303133; line-height: 1.8; white-space: nowrap;">
+        <div v-if="importReconDialog.resultShow" style="margin-top: 4px; padding: 10px 12px; border-left: 4px solid #409EFF; background: #f5f9ff; font-size: 13px; color: #303133; line-height: 1.8;">
           上传结果（成功导入：<span style="color:#67C23A; font-weight:600;">{{ importReconDialog.successNum }}</span> 条，
           失败导入：<span style="color:#F56C6C; font-weight:600;">{{ importReconDialog.failedNum }}</span> 条
           <span v-if="importReconDialog.reportURL">
-            ，点击下载
-            <el-link type="primary" :href="importReconDialog.reportURL" target="_blank" style="font-size:13px;">导入报告</el-link>
+            ，点击下载<a href="javascript:void(0)" @click="downloadImportReport" style="color: #409EFF; text-decoration: none; cursor: pointer; font-size: 13px;">导入报告</a>
           </span>
           ）
         </div>
@@ -1174,6 +1172,30 @@ export default {
         .finally(() => {
           this.importReconDialog.uploading = false;
         });
+    },
+    // 文件选择变化时处理（实现替换上传）
+    handleFileChange(file, fileList) {
+      // 只保留最新选择的文件，实现替换效果
+      this.importReconDialog.fileList = fileList.slice(-1);
+      // 自动触发上传
+      if (file.raw) {
+        this.handleImportRecon({ file: file.raw });
+      }
+    },
+    // 下载导入报告（直接下载，不打开新窗口）
+    downloadImportReport() {
+      if (!this.importReconDialog.reportURL) {
+        this.$message.warning('没有可下载的报告');
+        return;
+      }
+      // 创建临时链接触发下载
+      const link = document.createElement('a');
+      link.href = this.importReconDialog.reportURL;
+      link.download = '导入报告.xlsx';
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     },
     // 关闭导入弹窗
     handleImportClose() {
