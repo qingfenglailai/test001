@@ -60,6 +60,11 @@ export default {
     tipText: {
       type: String,
       default: "提示：每行一个单号,换行输入或者逗号分隔多个单号:"
+    },
+    // 保存提示信息
+    placeholdMsg: {
+      type: String,
+      default: ""
     }
   },
   data() {
@@ -109,7 +114,12 @@ export default {
     },
     save() {
       if (!this.formData.textareaVal) {
-        this.$message.warning("请输入查询单号...");
+        // this.$message.warning(`${this.placeholdMsg? this.placeholdMsg : '请输入查询内容...'}`);
+        this.$message({
+          message: `${this.placeholdMsg? this.placeholdMsg : '请输入查询内容...'}`,
+          type: 'warning',
+          customClass: 'mulnotibox-content'
+        })
         return;
       }
       // let str = this.formData.textareaVal.replace(/[，\n]/g, ',');
@@ -134,5 +144,10 @@ export default {
 <style lang="scss" scoped>
 ::v-deep.el-dialog__body {
   padding: 10px 20px 0 20px;
+}
+</style>
+<style lang="scss">
+.mulnotibox-content {
+  z-index: 999999999999 !important;
 }
 </style>

@@ -2174,6 +2174,12 @@ isPreviewArchiveMode() {
       this.onFieldBlur('shippingFeeProfitRate');
       this.beginFormLinkageSaveBlock();
       try {
+        // 统一修改运费利润率 为当前输入的值
+        this.formData.bjyf.forEach(e => {
+          e.batches.forEach(batch => {
+            batch.shippingFeeProfitRate = this.formData.shippingFeeProfitRate;
+          });
+        });
         await this.handleCalcShippingFee('byInpt');
       } finally {
         this.endFormLinkageSaveBlock();
@@ -4557,6 +4563,13 @@ isPreviewArchiveMode() {
                 batch.shippingFeeOriginal = qutObj[batch.quantity].fee;
                 batch.shippingFeeExchangeRate = qutObj[batch.quantity].exchangeRate;
                 this.calcBatchTotalFee(batch);
+                this.$set(batch, 'totalFeeFlag', 'true');
+              });
+            }
+            if (qutObj && Object.getOwnPropertyNames(qutObj).length === 0) {
+              // 对应国家/渠道的 运费/总费loading 置为 true
+              row.batches.forEach(batch => {
+                this.$set(batch, 'shippingFeeFlg', 'true');
                 this.$set(batch, 'totalFeeFlag', 'true');
               });
             }
