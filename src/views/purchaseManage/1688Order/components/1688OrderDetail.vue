@@ -314,7 +314,7 @@
         width="120"
         show-overflow-tooltip
       >
-      
+
         <template slot-scope="scope">
           <span v-show="scope.row.profitMargin">
             {{ scope.row.profitMargin }} %</span
@@ -329,8 +329,42 @@
         width="140"
         show-overflow-tooltip
       />
-      
-      
+      <el-table-column
+        prop="payTotalAmount"
+        label="支付总金额"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop="payPurchaseApportionPrice"
+        label="支付采购单价（分摊后）"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop="payFee"
+        label="支付手续费"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop="payRefundAmount"
+        label="支付退款金额"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop="averagePurchasePriceRecent30Days"
+        label="支付退款手续费"
+        align="payRefundFee"
+        width="120"
+        show-overflow-tooltip
+      />
+
 
       <el-table-column
         prop="refundAmount"
@@ -351,7 +385,7 @@
       />
     </div>
     <!-- 物流轨迹弹窗 -->
-    <LogisticsTrackDialog 
+    <LogisticsTrackDialog
       :show.sync="logisticsTrackDialogData.show"
       :logisticsId=logisticsTrackDialogData.logisticsId>
     </LogisticsTrackDialog>
