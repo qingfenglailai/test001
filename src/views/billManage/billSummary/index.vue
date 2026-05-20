@@ -332,62 +332,70 @@
                 <span slot="label">全部有效<el-tooltip content="全部有效数据，状态包含未关帐和已关帐" placement="top"><i class="el-icon-question" style="margin-left:2px;color:#E6A23C;cursor:pointer;"></i></el-tooltip></span>
               </el-tab-pane>
             </el-tabs>
+            <div class="tabs-right-actions">
+              <RightToolbar class="rbarButton-box-icon" :showRefresh="false" :search="false"
+                :columns="columns"
+                :showColumnsType="'transfer'"
+                @rightBarChangeById="rightBarChangeById"
+              ></RightToolbar>
+              <span class="statistical-notes-link" @click="statisticalNotesDialog.show = true">统计说明</span>
+            </div>
           </div>
         </div>
         <el-table v-loading="loading" :data="tableData" stripe border :max-height="tableMaxHeight" row-key="id" @selection-change="handleSelectionChange">
           <el-table-column type="selection" width="48" fixed="left" />
-          <el-table-column label="订单基本信息" align="center">
-            <el-table-column label="账单时间/批次号" min-width="160" fixed="left" show-overflow-tooltip>
+          <el-table-column label="订单基本信息" align="center" v-if="groupVisible['订单基本信息']">
+            <el-table-column v-if="colVisible[0]" :key="0" label="账单时间/批次号" min-width="160" show-overflow-tooltip>
               <template slot-scope="{ row }">
                 <div>{{ row.billDate }}</div>
                 <div>{{ row.billGroupNo }}</div>
                 <el-tag v-if="row.reconcileStatusText" size="mini" :type="reconcileTagType(row.reconcileStatus)">{{ row.reconcileStatusText }}</el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="cusCode" label="客户" width="100" align="center" show-overflow-tooltip />
-            <el-table-column label="店铺" min-width="140">
+            <el-table-column v-if="colVisible[1]" :key="1" prop="cusCode" label="客户" width="100" align="center" show-overflow-tooltip />
+            <el-table-column v-if="colVisible[2]" :key="2" label="店铺" min-width="140">
               <template slot-scope="{ row }">
                 <div class="ellipsis-1" :title="row.storeCodeName || ''">{{ row.storeCodeName || "-" }}</div>
                 <div class="ellipsis-1 sub-muted" :title="row.storeName || ''">{{ row.storeName || "-" }}</div>
               </template>
             </el-table-column>
-            <el-table-column label="订单号" min-width="140">
+            <el-table-column v-if="colVisible[3]" :key="3" label="订单号" min-width="140">
               <template slot-scope="{ row }">
                 <div class="ellipsis-1" :title="row.orderNo || ''">{{ row.orderNo || "-" }}</div>
                 <div class="ellipsis-1 sub-muted" :title="row.outerOrderNo || ''">{{ row.outerOrderNo || "-" }}</div>
               </template>
             </el-table-column>
-            <el-table-column prop="location" label="Location" width="100" align="center" show-overflow-tooltip />
-            <el-table-column label="国家/邮编分区" min-width="140">
+            <el-table-column v-if="colVisible[4]" :key="4" prop="location" label="Location" width="100" align="center" show-overflow-tooltip />
+            <el-table-column v-if="colVisible[5]" :key="5" label="国家/邮编分区" min-width="140">
               <template slot-scope="{ row }">
                 <div class="ellipsis-1" :title="row.country || ''">{{ row.country || "-" }}</div>
                 <div class="ellipsis-1 sub-muted" :title="row.zipCode || ''">{{ row.zipCode || "-" }}</div>
               </template>
             </el-table-column>
-            <el-table-column label="运费/账单毛利率" min-width="120" align="center">
+            <el-table-column v-if="colVisible[6]" :key="6" label="运费/账单毛利率" min-width="120" align="center">
               <template slot-scope="{ row }">
                 <span> {{ fmtPercent(row.shippingCostProfitRate) }}</span><br/>
                 <span class="sub-muted"> {{ fmtPercent(row.billProfitRate) }}</span>
                 <span style="font-size:12px;position: absolute;right: 6px;bottom: 2px;color: #409EFF;cursor: pointer;" @click="lookProfitRate(row)">利润率</span>
               </template>
             </el-table-column>
-            <el-table-column prop="currency" label="币种" width="72" align="center" />
-            <el-table-column label="跟踪号" min-width="120">
+            <el-table-column v-if="colVisible[7]" :key="7" prop="currency" label="币种" width="72" align="center" />
+            <el-table-column v-if="colVisible[8]" :key="8" label="跟踪号" min-width="120">
               <template slot-scope="{ row }">
                 <span class="ellipsis-1" :title="row.trackNo || ''">{{ row.trackNo || "-" }}</span>
                 <i class="el-icon-document cell-detail-icon" @click="openOrderInfo(row, 'logisticsNo')"></i>
               </template>
             </el-table-column>
           </el-table-column>
-          <el-table-column label="商品信息" min-width="160" align="center">
+          <el-table-column v-if="colVisible[9]" :key="9" label="商品信息" min-width="160" align="center">
               <template slot-scope="{ row }">
                 <div class="ellipsis-1">{{ row.stockSkuTotal != null && row.stockSkuTotal !== "" ? row.stockSkuTotal : "-" }}</div>
                 <div class="ellipsis-1 sub-muted" :title="row.stockSkus || ''">{{ row.stockSkus || "-" }}</div>
                 <i class="el-icon-document cell-detail-icon" @click="openOrderInfo(row, 'sku')"></i>
               </template>
-            </el-table-column>
-          <el-table-column label="计算基础" align="center">
-            <el-table-column label="账单/物流重量" min-width="132" align="center">
+          </el-table-column>
+          <el-table-column label="计算基础" align="center" v-if="groupVisible['计算基础']">
+            <el-table-column v-if="colVisible[10]" :key="10" label="账单/物流重量" min-width="132" align="center">
               <template slot-scope="{ row }">
                 <div> {{ fmtNum(row.weight) }}</div>
                 <div> {{ fmtNum(row.actualWeight) }}</div>
@@ -395,7 +403,7 @@
                 <i class="el-icon-document cell-detail-icon" @click="openOrderInfo(row, 'weight')"></i>
               </template>
             </el-table-column>
-            <el-table-column label="发货方式" min-width="180">
+            <el-table-column v-if="colVisible[11]" :key="11" label="发货方式" min-width="180">
               <template slot-scope="{ row }">
                 <div class="ellipsis-1" :title="row.shippingMethod || ''">{{ row.shippingMethod || "-" }}</div>
                 <div class="ellipsis-1 sub-muted" :title="row.shippingMethodCn || ''">{{ row.shippingMethodCn || "-" }}</div>
@@ -406,76 +414,76 @@
               </template>
             </el-table-column>
           </el-table-column>
-          <el-table-column label="订单结算明细(账单币种)" align="center">
-            <el-table-column label="账单总费用" width="102" align="right">
+          <el-table-column label="订单结算明细(账单币种)" align="center" v-if="groupVisible['订单结算明细']">
+            <el-table-column v-if="colVisible[12]" :key="12" label="账单总费用" width="102" align="right">
               <template slot-scope="{ row }">{{ fmtNum(row.totalCost) }}</template>
             </el-table-column>
-            <el-table-column label="产品费" width="88" align="right">
+            <el-table-column v-if="colVisible[13]" :key="13" label="产品费" width="88" align="right">
               <template slot-scope="{ row }">{{ fmtNum(row.productCost) }}</template>
             </el-table-column>
-            <el-table-column label="打包费" width="88" align="right">
+            <el-table-column v-if="colVisible[14]" :key="14" label="打包费" width="88" align="right">
               <template slot-scope="{ row }">{{ fmtNum(row.packingCost) }}</template>
             </el-table-column>
-            <el-table-column label="定制费" width="88" align="right">
+            <el-table-column v-if="colVisible[15]" :key="15" label="定制费" width="88" align="right">
               <template slot-scope="{ row }">{{ fmtNum(row.customizedCost) }}</template>
             </el-table-column>
-            <el-table-column label="操作费" width="88" align="right">
+            <el-table-column v-if="colVisible[16]" :key="16" label="操作费" width="88" align="right">
               <template slot-scope="{ row }">{{ fmtNum(row.operateCost) }}</template>
             </el-table-column>
-            <el-table-column label="续件费" width="88" align="right">
+            <el-table-column v-if="colVisible[17]" :key="17" label="续件费" width="88" align="right">
               <template slot-scope="{ row }">{{ fmtNum(row.stepCost) }}</template>
             </el-table-column>
-            <el-table-column label="账单运费" min-width="180" align="right">
+            <el-table-column v-if="colVisible[18]" :key="18" label="账单运费" min-width="180" align="right">
               <template slot-scope="{ row }">
                 <div>{{ fmtNum(row.billShippingFee) }}</div>
                 <div class="sub-muted">{{ buildShippingFormula(row) }}</div>
               </template>
             </el-table-column>
-            <el-table-column label="税费" min-width="180" align="right">
+            <el-table-column v-if="colVisible[19]" :key="19" label="税费" min-width="180" align="right">
               <template slot-scope="{ row }">
                 <div>{{ fmtNum(row.tax) }}</div>
                 <div class="sub-muted">{{ buildTaxFormula(row) }}</div>
               </template>
             </el-table-column>
-            <el-table-column label="附加费" width="88" align="right">
+            <el-table-column v-if="colVisible[20]" :key="20" label="附加费" width="88" align="right">
               <template slot-scope="{ row }">{{ fmtNum(row.additionalFee) }}</template>
             </el-table-column>
-            <el-table-column label="其他" width="88" align="right">
+            <el-table-column v-if="colVisible[21]" :key="21" label="其他" width="88" align="right">
               <template slot-scope="{ row }">{{ fmtNum(row.otherFee) }}</template>
             </el-table-column>
           </el-table-column>
-          <el-table-column label="收入汇总(RMB)" align="center">
-            <el-table-column label="服务费收入(RMB)" min-width="180" align="right">
+          <el-table-column label="收入汇总(RMB)" align="center" v-if="groupVisible['收入汇总']">
+            <el-table-column v-if="colVisible[22]" :key="22" label="服务费收入(RMB)" min-width="180" align="right">
               <template slot-scope="{ row }">
                 <div>{{ fmtNum(row.serviceIncomeRmb) }}</div>
                 <div class="sub-muted">{{ buildServiceIncomeFormula(row) }}</div>
                 <span style="font-size:12px;position: absolute;right: 6px;bottom: 2px;color: #409EFF;cursor: pointer;" @click="lookExchangeRate(row)">汇率明细</span>
               </template>
             </el-table-column>
-            <el-table-column label="运费收入(RMB)" min-width="180" align="right">
+            <el-table-column v-if="colVisible[23]" :key="23" label="运费收入(RMB)" min-width="180" align="right">
               <template slot-scope="{ row }">
                 <div>{{ fmtNum(row.shippingIncomeRmb) }}</div>
                 <div class="sub-muted">{{ buildShippingIncomeFormula(row) }}</div>
               </template>
             </el-table-column>
-            <el-table-column label="账单物流总费用(RMB)" width="160" align="right">
+            <el-table-column v-if="colVisible[24]" :key="24" label="账单物流总费用(RMB)" width="160" align="right">
               <template slot-scope="{ row }">{{ fmtNum(row.logisticsTotalCostRmb) }}</template>
             </el-table-column>
-            <el-table-column label="物流总成本(RMB)" width="150" align="right">
+            <el-table-column v-if="colVisible[25]" :key="25" label="物流总成本(RMB)" width="150" align="right">
               <template slot-scope="{ row }">
                 <span>{{ fmtNum(row.logisticsTotalCost) }}</span>
                 <i class="el-icon-document cell-detail-icon" @click="openOrderInfo(row, 'logistics')"></i>
               </template>
             </el-table-column>
-            <el-table-column label="运费毛利/毛利率（RMB）" min-width="180" align="center">
+            <el-table-column v-if="colVisible[26]" :key="26" label="运费毛利/毛利率（RMB）" min-width="180" align="center">
               <template slot-scope="{ row }">
                 <div>{{ fmtNum(row.shippingCostProfit) }}</div>
                 <div class="sub-muted">{{ fmtPercent(row.grossProfitRate) }}</div>
               </template>
             </el-table-column>
           </el-table-column>
-          <el-table-column label="时间信息" align="center">
-            <el-table-column label="账单员信息" min-width="160" align="center">
+          <el-table-column label="时间信息" align="center" v-if="groupVisible['时间信息']">
+            <el-table-column v-if="colVisible[27]" :key="27" label="账单员信息" min-width="160" align="center">
               <template slot-scope="{ row }">
                 <template v-if="row.gmtCreate || row.billUserName">
                   <div>{{ row.billUserName || "-" }}</div>
@@ -484,7 +492,7 @@
                 <span v-else>-</span>
               </template>
             </el-table-column>
-            <el-table-column label="修改信息" min-width="160" align="center">
+            <el-table-column v-if="colVisible[28]" :key="28" label="修改信息" min-width="160" align="center">
               <template slot-scope="{ row }">
                 <template v-if="row.gmtModified || row.gmtModifyBy">
                   <div>{{ row.gmtModifyBy || "-" }}</div>
@@ -493,7 +501,7 @@
                 <span v-else>-</span>
               </template>
             </el-table-column>
-            <el-table-column label="关帐信息" min-width="160" align="center">
+            <el-table-column v-if="colVisible[29]" :key="29" label="关帐信息" min-width="160" align="center">
               <template slot-scope="{ row }">
                 <template v-if="row.closeTime || row.closeBy">
                   <div>{{ row.closeBy || "-" }}</div>
@@ -503,14 +511,14 @@
               </template>
             </el-table-column>
           </el-table-column>
-          <el-table-column label="其它" align="center">
-            <el-table-column label="财务" width="120" align="center" show-overflow-tooltip>
+          <el-table-column label="其它" align="center" v-if="groupVisible['其它']">
+            <el-table-column v-if="colVisible[30]" :key="30" label="财务" width="120" align="center" show-overflow-tooltip>
               <template slot-scope="{ row }">{{ row.financeUserName || row.financialName || "-" }}</template>
             </el-table-column>
-            <el-table-column label="BS" width="120" align="center" show-overflow-tooltip>
+            <el-table-column v-if="colVisible[31]" :key="31" label="BS" width="120" align="center" show-overflow-tooltip>
               <template slot-scope="{ row }">{{ row.bsUserName || row.bsName || "-" }}</template>
             </el-table-column>
-            <el-table-column label="售后" min-width="120" align="center">
+            <el-table-column v-if="colVisible[32]" :key="32" label="售后" min-width="120" align="center">
               <template slot-scope="{ row }">
                 <template v-if="row.hasAfterSale === true">
                   <div class="bill-summary-danger-text">有售后</div>
@@ -519,10 +527,9 @@
                 <span v-else>-</span>
               </template>
             </el-table-column>
-            <el-table-column prop="shippingFeeRemark" label="运费费用备注" min-width="120" show-overflow-tooltip />
-         
+            <el-table-column v-if="colVisible[33]" :key="33" prop="shippingFeeRemark" label="运费费用备注" min-width="120" show-overflow-tooltip />
           </el-table-column>
-          <el-table-column label="毛利率异常分析备注" fixed="right" min-width="168">
+          <el-table-column v-if="colVisible[34]" :key="34" label="毛利率异常分析备注" fixed="right" min-width="168">
               <template slot-scope="{ row }">
                 <div class="bill-summary-editable-remark">
                   <EditableCell
@@ -539,8 +546,8 @@
                   />
                 </div>
               </template>
-            </el-table-column>
-          <el-table-column label="标签" min-width="140" fixed="right" show-overflow-tooltip>
+          </el-table-column>
+          <el-table-column v-if="colVisible[35]" :key="35" label="标签" min-width="140" fixed="right" show-overflow-tooltip>
             <template slot-scope="{ row }">
               <span v-if="row.tagNames" class="bill-summary-danger-text">{{ row.tagNames }}</span>
               <span v-else>-</span>
@@ -589,6 +596,9 @@
       :show.sync="importLogisticsCostDialog.show"
       @close="getList"
     />
+    <StatisticalNotesDialog
+      :show.sync="statisticalNotesDialog.show"
+    />
   </div>
 </template>
 
@@ -615,6 +625,7 @@ import ProfitDetailDialog from "./components/ProfitDetailDialog.vue";
 import ExchangeRateDetailDialog from "./components/exchangeRateDetailDialog.vue";
 import OrderInfoDialog from "./components/orderInfoDialog.vue";
 import ImportLogisticsCostDialog from "./components/importLogisticsCostDialog.vue";
+import StatisticalNotesDialog from "./components/statisticalNotesDialog.vue";
 
 /** 默认：结束=今天，开始=今天往前 7 天 */
 function getDefaultBillDates() {
@@ -663,7 +674,8 @@ export default {
     ProfitDetailDialog,
     ExchangeRateDetailDialog,
     OrderInfoDialog,
-    ImportLogisticsCostDialog
+    ImportLogisticsCostDialog,
+    StatisticalNotesDialog
   },
   data() {
     const billDates = getDefaultBillDates();
@@ -702,6 +714,9 @@ export default {
         initialTab: "logisticsNo"
       },
       importLogisticsCostDialog: {
+        show: false
+      },
+      statisticalNotesDialog: {
         show: false
       },
       customerList: [],
@@ -751,7 +766,45 @@ export default {
         { label: "业务维护", value: 2 }
       ],
       /** GET /bill/summary/tag/list 返回的 BillTagDTO 列表 */
-      tagFilterOptions: []
+      tagFilterOptions: [],
+      columns: [
+        { key: 0, label: "账单时间/批次号", visible: true, group: "订单基本信息" },
+        { key: 1, label: "客户", visible: true, group: "订单基本信息" },
+        { key: 2, label: "店铺", visible: true, group: "订单基本信息" },
+        { key: 3, label: "订单号", visible: true, group: "订单基本信息" },
+        { key: 4, label: "Location", visible: true, group: "订单基本信息" },
+        { key: 5, label: "国家/邮编分区", visible: true, group: "订单基本信息" },
+        { key: 6, label: "运费/账单毛利率", visible: true, group: "订单基本信息" },
+        { key: 7, label: "币种", visible: true, group: "订单基本信息" },
+        { key: 8, label: "跟踪号", visible: true, group: "订单基本信息" },
+        { key: 9, label: "商品信息", visible: true },
+        { key: 10, label: "账单/物流重量", visible: true, group: "计算基础" },
+        { key: 11, label: "发货方式", visible: true, group: "计算基础" },
+        { key: 12, label: "账单总费用", visible: true, group: "订单结算明细" },
+        { key: 13, label: "产品费", visible: true, group: "订单结算明细" },
+        { key: 14, label: "打包费", visible: true, group: "订单结算明细" },
+        { key: 15, label: "定制费", visible: true, group: "订单结算明细" },
+        { key: 16, label: "操作费", visible: true, group: "订单结算明细" },
+        { key: 17, label: "续件费", visible: true, group: "订单结算明细" },
+        { key: 18, label: "账单运费", visible: true, group: "订单结算明细" },
+        { key: 19, label: "税费", visible: true, group: "订单结算明细" },
+        { key: 20, label: "附加费", visible: true, group: "订单结算明细" },
+        { key: 21, label: "其他费用", visible: true, group: "订单结算明细" },
+        { key: 22, label: "服务费收入(RMB)", visible: true, group: "收入汇总" },
+        { key: 23, label: "运费收入(RMB)", visible: true, group: "收入汇总" },
+        { key: 24, label: "账单物流总费用(RMB)", visible: true, group: "收入汇总" },
+        { key: 25, label: "物流总成本(RMB)", visible: true, group: "收入汇总" },
+        { key: 26, label: "运费毛利/毛利率", visible: true, group: "收入汇总" },
+        { key: 27, label: "账单员信息", visible: true, group: "时间信息" },
+        { key: 28, label: "修改信息", visible: true, group: "时间信息" },
+        { key: 29, label: "关帐信息", visible: true, group: "时间信息" },
+        { key: 30, label: "财务", visible: true, group: "其它" },
+        { key: 31, label: "BS", visible: true, group: "其它" },
+        { key: 32, label: "售后", visible: true, group: "其它" },
+        { key: 33, label: "运费费用备注", visible: true, group: "其它" },
+        { key: 34, label: "毛利率异常分析备注", visible: true },
+        { key: 35, label: "标签", visible: true }
+      ]
     };
   },
   computed: {
@@ -779,6 +832,22 @@ export default {
           return false;
         }
       };
+    },
+    /** 根据 group 名称判断该分组是否至少有一个子列可见 */
+    groupVisible() {
+      const map = {};
+      this.columns.forEach(col => {
+        if (col.group) {
+          if (!map[col.group]) map[col.group] = false;
+          if (col.visible) map[col.group] = true;
+        }
+      });
+      return map;
+    },
+    colVisible() {
+      const map = {};
+      this.columns.forEach(col => { map[col.key] = col.visible; });
+      return map;
     },
     endPickerOptions() {
       const self = this;
@@ -823,6 +892,7 @@ export default {
     this.getCustomerList();
     this.loadBillTagOptions();
     this.loadStoreOptions([]);
+    this.restoreColumns();
   },
   mounted() {
     this.calcTableHeight();
@@ -835,6 +905,40 @@ export default {
     window.removeEventListener("resize", this.calcTableHeight);
   },
   methods: {
+    /** 从 localStorage 恢复列显隐配置 */
+    restoreColumns() {
+      let tableColumns = localStorage.getItem("fiexePriceColumns");
+      if (tableColumns) {
+        let columnsBylocal = JSON.parse(tableColumns);
+        const routName = this.$route.name;
+        if (columnsBylocal[routName]) {
+          for (let i = 0; i < this.columns.length; i++) {
+            let obj = this.columns[i];
+            let isFlg = false;
+            for (let j = 0; j < columnsBylocal[routName].length; j++) {
+              let ob2 = columnsBylocal[routName][j];
+              if (obj.key === ob2.key) {
+                isFlg = true;
+                break;
+              }
+            }
+            if (!isFlg) {
+              columnsBylocal[routName].push(obj);
+            }
+          }
+          this.columns = columnsBylocal[routName];
+        }
+      }
+    },
+    /** 列显隐变化后刷新表格布局 */
+    rightBarChangeById() {
+      this.$nextTick(() => {
+        const table = this.$el.querySelector('.el-table');
+        if (table && table.__vue__) {
+          table.__vue__.doLayout();
+        }
+      });
+    },
     /** 切换左侧筛选面板的展开/收起 */
     toggleSidebar() {
       this.sidebarCollapsed = !this.sidebarCollapsed;
@@ -1711,6 +1815,26 @@ export default {
 .tabs-wrap {
   flex-shrink: 0;
   width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.tabs-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.statistical-notes-link {
+  flex-shrink: 0;
+  font-size: 13px;
+  color: #409eff;
+  cursor: pointer;
+  padding-right: 12px;
+  white-space: nowrap;
+}
+.statistical-notes-link:hover {
+  color: #66b1ff;
 }
 /* 去掉操作栏下方与 Tabs 之间的灰色横线（el-tabs nav-wrap 伪元素） */
 .tabs-wrap >>> .el-tabs__header {
