@@ -372,12 +372,18 @@
               </template>
             </el-table-column>
             <el-table-column prop="currency" label="币种" width="72" align="center" />
-            <el-table-column prop="trackNo" label="跟踪号" min-width="120" show-overflow-tooltip />
+            <el-table-column label="跟踪号" min-width="120">
+              <template slot-scope="{ row }">
+                <span class="ellipsis-1" :title="row.trackNo || ''">{{ row.trackNo || "-" }}</span>
+                <i class="el-icon-document cell-detail-icon" @click="openOrderInfo(row, 'logisticsNo')"></i>
+              </template>
+            </el-table-column>
           </el-table-column>
           <el-table-column label="商品信息" min-width="160" align="center">
               <template slot-scope="{ row }">
                 <div class="ellipsis-1">{{ row.stockSkuTotal != null && row.stockSkuTotal !== "" ? row.stockSkuTotal : "-" }}</div>
                 <div class="ellipsis-1 sub-muted" :title="row.stockSkus || ''">{{ row.stockSkus || "-" }}</div>
+                <i class="el-icon-document cell-detail-icon" @click="openOrderInfo(row, 'sku')"></i>
               </template>
             </el-table-column>
           <el-table-column label="计算基础" align="center">
@@ -386,6 +392,7 @@
                 <div> {{ fmtNum(row.weight) }}</div>
                 <div> {{ fmtNum(row.actualWeight) }}</div>
                 <div class="sub-muted">差 {{ fmtNum(row.weightDiff) }}</div>
+                <i class="el-icon-document cell-detail-icon" @click="openOrderInfo(row, 'weight')"></i>
               </template>
             </el-table-column>
             <el-table-column label="发货方式" min-width="180">
@@ -451,7 +458,10 @@
               <template slot-scope="{ row }">{{ fmtNum(row.logisticsTotalCostRmb) }}</template>
             </el-table-column>
             <el-table-column label="物流总成本(RMB)" width="150" align="right">
-              <template slot-scope="{ row }">{{ fmtNum(row.logisticsTotalCost) }}</template>
+              <template slot-scope="{ row }">
+                <span>{{ fmtNum(row.logisticsTotalCost) }}</span>
+                <i class="el-icon-document cell-detail-icon" @click="openOrderInfo(row, 'logistics')"></i>
+              </template>
             </el-table-column>
             <el-table-column label="运费毛利/毛利率（RMB）" min-width="180" align="center">
               <template slot-scope="{ row }">
@@ -566,6 +576,11 @@
       :show.sync="exchangeRateDialog.show"
       :row="exchangeRateDialog.row"
     />
+    <OrderInfoDialog
+      :show.sync="orderInfoDialog.show"
+      :row="orderInfoDialog.row"
+      :initial-tab="orderInfoDialog.initialTab"
+    />
   </div>
 </template>
 
@@ -587,6 +602,7 @@ import EditableCell from "@/components/PageComponents/editableCell.vue";
 import AfterSalesDetailDialog from "./components/afterSalesDetailDialog.vue";
 import ProfitDetailDialog from "./components/ProfitDetailDialog.vue";
 import ExchangeRateDetailDialog from "./components/exchangeRateDetailDialog.vue";
+import OrderInfoDialog from "./components/orderInfoDialog.vue";
 
 /** 默认：结束=今天，开始=今天往前 7 天 */
 function getDefaultBillDates() {
@@ -633,7 +649,8 @@ export default {
     EditableCell,
     AfterSalesDetailDialog,
     ProfitDetailDialog,
-    ExchangeRateDetailDialog
+    ExchangeRateDetailDialog,
+    OrderInfoDialog
   },
   data() {
     const billDates = getDefaultBillDates();
@@ -661,6 +678,11 @@ export default {
       exchangeRateDialog: {
         show: false,
         row: {}
+      },
+      orderInfoDialog: {
+        show: false,
+        row: {},
+        initialTab: "logisticsNo"
       },
       customerList: [],
       storeOptions: [],
@@ -840,12 +862,10 @@ export default {
       if (Number.isNaN(n)) return v;
       return n.toFixed(2);
     },
-    /** 格式化百分比，保留两位小数并追加 % 号 */
+    /** 格式化百分比，直接追加 % 号，不做二次加工 */
     fmtPercent(v) {
       if (v === null || v === undefined || v === "") return "-";
-      const n = Number(v);
-      if (Number.isNaN(n)) return v;
-      return `${n.toFixed(2)}%`;
+      return `${v}%`;
     },
     // 格式化公式中的数字，保留两位小数；空值用 0 占位
     fmtFormulaNum(v) {
@@ -857,40 +877,35 @@ export default {
     // 账单运费公式：预估运费 * (1 + 账单运费利润率) / 运费汇率
     buildShippingFormula(row) {
       if (!row) return "";
-      const calc = this.fmtFormulaNum(row.shippingCostCalc);
+      const calc = row.shippingCostCalc ?? "";
       const rate = row.shippingCostProfitRateResult;
-      const exch = this.fmtFormulaNum(row.shippingExchangeRate);
-      const ratePart = rate === null || rate === undefined || rate === ""
-        ? "0%"
-        : `${Number(rate).toFixed(2)}%`;
+      const exch = row.shippingExchangeRate ?? "";
+      const ratePart = rate == null || rate === "" ? "" : `${rate}%`;
       return `${calc} * (1+${ratePart}) / ${exch}`;
     },
     // 税费公式：申报金额 * 税率 / 税费汇率
     buildTaxFormula(row) {
       if (!row) return "";
-      const declared = this.fmtFormulaNum(row.declaredPrice);
+      const declared = row.declaredPrice ?? "";
       const rate = row.taxRate;
-      const exch = this.fmtFormulaNum(row.taxExchangeRate);
-      const ratePart = rate === null || rate === undefined || rate === ""
-        ? "0%"
-        : `${Number(rate).toFixed(2)}%`;
+      const exch = row.taxExchangeRate ?? "";
+      const ratePart = rate == null || rate === "" ? "" : `${rate}%`;
       return `${declared} * ${ratePart} / ${exch}`;
     },
-    // 服务费收入(RMB) = 服务费收入(账单币种) / 结算汇率
+    // 服务费收入(RMB) = 服务费收入(账单币种) * 结算汇率
     buildServiceIncomeFormula(row) {
       if (!row) return "";
-      const local = this.fmtFormulaNum(row.serviceIncomeRmb * row.shippingExchangeRate);
-      const exch = this.fmtFormulaNum(row.shippingExchangeRate);
-      const result = this.fmtFormulaNum(row.serviceIncomeRmb);
-      return `${local} / ${exch} = ${result}`;
+      const local = row.serviceIncomeBillCurrency ?? "";
+      const exch = row.shippingExchangeRate ?? "";
+      const result = row.serviceIncomeRmb ?? "";
+      return `${local} * ${exch} = ${result}`;
     },
     // 运费收入(RMB) = 运费收入(账单币种) * 结算汇率
     buildShippingIncomeFormula(row) {
       if (!row) return "";
-      const exch = this.fmtFormulaNum(row.shippingExchangeRate);
-      const localRaw = row.shippingExchangeRate ? row.shippingIncomeRmb / row.shippingExchangeRate : null;
-      const local = this.fmtFormulaNum(localRaw);
-      const result = this.fmtFormulaNum(row.shippingIncomeRmb);
+      const local = row.shippingIncomeBillCurrency  ?? "";
+      const exch = row.shippingExchangeRate ?? "";
+      const result = row.shippingIncomeRmb ?? "";
       return `${local} * ${exch} = ${result}`;
     },
     /** 动态计算表格最大高度，使表格区域自适应窗口 */
@@ -1161,6 +1176,12 @@ export default {
     lookExchangeRate(row) {
       this.exchangeRateDialog.row = row;
       this.exchangeRateDialog.show = true;
+    },
+    /** 打开单号信息弹窗，tab 为初始激活页签 */
+    openOrderInfo(row, tab) {
+      this.orderInfoDialog.row = row;
+      this.orderInfoDialog.initialTab = tab;
+      this.orderInfoDialog.show = true;
     },
   }
 };
@@ -1514,5 +1535,13 @@ export default {
 .pagination-container {
   margin-top: 12px;
   text-align: right;
+}
+.cell-detail-icon {
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  font-size: 14px;
+  color: #409EFF;
+  cursor: pointer;
 }
 </style>

@@ -45,6 +45,42 @@ export function billSummaryProfitDetailApi(data) {
   });
 }
 
+/** 查询物流单号明细 GET /bill/summary/logisticsNo/detail?id={id} */
+export function billSummaryLogisticsNoDetailApi(id) {
+  return request({
+    url: "/bill/summary/logisticsNo/detail",
+    method: "get",
+    params: { id }
+  });
+}
+
+/** 查询SKU明细 GET /bill/summary/sku/detail?orderId={orderId} */
+export function billSummarySkuDetailApi(orderId) {
+  return request({
+    url: "/bill/summary/sku/detail",
+    method: "get",
+    params: { orderId }
+  });
+}
+
+/** 查询重量明细 GET /bill/summary/weight/detail?id={id} */
+export function billSummaryWeightDetailApi(id) {
+  return request({
+    url: "/bill/summary/weight/detail",
+    method: "get",
+    params: { id }
+  });
+}
+
+/** 查询物流成本明细 GET /bill/summary/logistics/detail?id={id} */
+export function billSummaryLogisticsDetailApi(id) {
+  return request({
+    url: "/bill/summary/logistics/detail",
+    method: "get",
+    params: { id }
+  });
+}
+
 /** 查询汇率明细 GET /bill/summary/exchangeRate/detail?id={id} */
 export function billSummaryExchangeRateDetailApi(id) {
   return request({

@@ -132,6 +132,6 @@ export default {
   text-align: center;
 }
 .exchange-rate-person {
-  color: #E6A23C;
+  /* color: #E6A23C; */
 }
 </style>
