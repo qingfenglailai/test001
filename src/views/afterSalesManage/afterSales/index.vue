@@ -2513,8 +2513,12 @@ export default {
     },
 
     "addBaseForm.resendFeeType": function(newVal, oldVal) {
-      // 当 resendType 为 3 且 resendFeeType 为 6（退产品费）时，调用接口计算费用
-      if (this.addBaseForm.resendType === 3 && newVal == 6) {
+      // 只有新增或待确认状态下，选择退产品费才调用接口重新计算；已确认的售后单直接用详情接口返回的值
+      if (
+        (this.visibleType === 'add' || this.visibleType === 'toBeConfirmed') &&
+        this.addBaseForm.resendType === 3 &&
+        newVal == 6
+      ) {
         this.calculateResendProductFee();
       }
     },
