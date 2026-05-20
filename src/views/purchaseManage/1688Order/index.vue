@@ -138,17 +138,33 @@
       <!-- 客户 -->
       <el-form-item>
         <div class="field-shell">
-          <el-autocomplete
-            ref="autoCusIds"
-            v-model.trim="queryParams.cusIds"
-            placeholder="回车批量搜索"
-            clearable
-            size="small"
-            class="field-input"
-            :fetch-suggestions="(q, cb) => querySuggestion(q, cb, 'cusIds')"
-            @select="item => handleSuggestionSelect(item, 'cusIds')"
-            @keyup.enter.native="handleAutocompleteEnter('autoCusIds', queryParams.cusIds, 'cusIds', $event)"
-          />
+          <el-tooltip
+            placement="top"
+            :content="queryParams.cusIds"
+            :disabled="!queryParams.cusIds"
+            popper-class="field-multi-tooltip"
+          >
+            <el-autocomplete
+              ref="autoCusIds"
+              v-model.trim="queryParams.cusIds"
+              placeholder="回车批量搜索"
+              clearable
+              size="small"
+              class="field-input"
+              popper-class="elinput-popper-class"
+              :fetch-suggestions="(q, cb) => querySuggestion(q, cb, 'cusIds')"
+              @focus="multiAutoSnapshot.cusIds = queryParams.cusIds || ''"
+              @select="item => handleSuggestionSelect(item, 'cusIds')"
+              @keyup.enter.native="handleAutocompleteEnter('autoCusIds', queryParams.cusIds, 'cusIds', $event)"
+            >
+              <template slot-scope="{ item }">
+                <div class="suggestion-item" :class="{ 'is-selected': isFieldValueSelected('cusIds', item.value) }">
+                  <span class="suggestion-label">{{ item.label }}</span>
+                  <i v-if="isFieldValueSelected('cusIds', item.value)" class="el-icon-check"></i>
+                </div>
+              </template>
+            </el-autocomplete>
+          </el-tooltip>
           <span class="field-tag is-static" title="客户编码">客户编码</span>
         </div>
       </el-form-item>
@@ -256,17 +272,33 @@
       <!-- 采购员 -->
       <el-form-item v-if="isSeniorFlg">
         <div class="field-shell">
-          <el-autocomplete
-            ref="autoUserIds"
-            v-model.trim="queryParams.userIds"
-            placeholder="回车批量搜索"
-            clearable
-            size="small"
-            class="field-input"
-            :fetch-suggestions="(q, cb) => querySuggestion(q, cb, 'userIds')"
-            @select="item => handleSuggestionSelect(item, 'userIds')"
-            @keyup.enter.native="handleAutocompleteEnter('autoUserIds', queryParams.userIds, 'userIds', $event)"
-          />
+          <el-tooltip
+            placement="top"
+            :content="queryParams.userIds"
+            :disabled="!queryParams.userIds"
+            popper-class="field-multi-tooltip"
+          >
+            <el-autocomplete
+              ref="autoUserIds"
+              v-model.trim="queryParams.userIds"
+              placeholder="回车批量搜索"
+              clearable
+              size="small"
+              class="field-input"
+              popper-class="elinput-popper-class"
+              :fetch-suggestions="(q, cb) => querySuggestion(q, cb, 'userIds')"
+              @focus="multiAutoSnapshot.userIds = queryParams.userIds || ''"
+              @select="item => handleSuggestionSelect(item, 'userIds')"
+              @keyup.enter.native="handleAutocompleteEnter('autoUserIds', queryParams.userIds, 'userIds', $event)"
+            >
+              <template slot-scope="{ item }">
+                <div class="suggestion-item" :class="{ 'is-selected': isFieldValueSelected('userIds', item.value) }">
+                  <span class="suggestion-label">{{ item.label }}</span>
+                  <i v-if="isFieldValueSelected('userIds', item.value)" class="el-icon-check"></i>
+                </div>
+              </template>
+            </el-autocomplete>
+          </el-tooltip>
           <span class="field-tag is-static" title="采购员">采购员</span>
         </div>
       </el-form-item>
@@ -324,17 +356,33 @@
       <!-- 买家账号 -->
       <el-form-item v-if="isSeniorFlg">
         <div class="field-shell">
-          <el-autocomplete
-            ref="autoBuyerLoginIds"
-            v-model.trim="queryParams.buyerLoginIds"
-            placeholder="回车批量搜索"
-            clearable
-            size="small"
-            class="field-input"
-            :fetch-suggestions="(q, cb) => querySuggestion(q, cb, 'buyerLoginIds')"
-            @select="item => handleSuggestionSelect(item, 'buyerLoginIds')"
-            @keyup.enter.native="handleAutocompleteEnter('autoBuyerLoginIds', queryParams.buyerLoginIds, 'buyerLoginIds', $event)"
-          />
+          <el-tooltip
+            placement="top"
+            :content="queryParams.buyerLoginIds"
+            :disabled="!queryParams.buyerLoginIds"
+            popper-class="field-multi-tooltip"
+          >
+            <el-autocomplete
+              ref="autoBuyerLoginIds"
+              v-model.trim="queryParams.buyerLoginIds"
+              placeholder="回车批量搜索"
+              clearable
+              size="small"
+              class="field-input"
+              popper-class="elinput-popper-class"
+              :fetch-suggestions="(q, cb) => querySuggestion(q, cb, 'buyerLoginIds')"
+              @focus="multiAutoSnapshot.buyerLoginIds = queryParams.buyerLoginIds || ''"
+              @select="item => handleSuggestionSelect(item, 'buyerLoginIds')"
+              @keyup.enter.native="handleAutocompleteEnter('autoBuyerLoginIds', queryParams.buyerLoginIds, 'buyerLoginIds', $event)"
+            >
+              <template slot-scope="{ item }">
+                <div class="suggestion-item" :class="{ 'is-selected': isFieldValueSelected('buyerLoginIds', item.value) }">
+                  <span class="suggestion-label">{{ item.label }}</span>
+                  <i v-if="isFieldValueSelected('buyerLoginIds', item.value)" class="el-icon-check"></i>
+                </div>
+              </template>
+            </el-autocomplete>
+          </el-tooltip>
           <span class="field-tag is-static" title="买家账号">买家账号</span>
         </div>
       </el-form-item>
@@ -350,21 +398,20 @@
 <!--        >-->
 <!--      </el-form-item>-->
     </el-form>
-    <!-- 订单状态（原 tabs 改为左侧状态列表） -->
-    <div class="sidebar-status">
+    <!-- 订单状态（仅在右侧 tabs 选择"全部"时显示；多选，独立筛选字段 statusList） -->
+    <div class="sidebar-status" v-show="queryParams.status === 'all'">
       <div class="sidebar-status-title">订单状态</div>
-      <el-radio-group
-        v-model="queryParams.status"
+      <el-checkbox-group
+        v-model="queryParams.statusList"
         class="sidebar-status-list"
         @change="handleStatusChange"
       >
-        <el-radio label="all">全部</el-radio>
-        <el-radio
+        <el-checkbox
           v-for="tab in statusTabs"
           :key="tab.dictValue"
           :label="tab.dictValue"
-        >{{ tab.dictLabel }}</el-radio>
-      </el-radio-group>
+        >{{ tab.dictLabel }}</el-checkbox>
+      </el-checkbox-group>
     </div>
     </el-scrollbar>
     </aside>
@@ -399,6 +446,21 @@
           @click="exportOrder1688"
           >导出</el-button
         >
+      </div>
+      <!-- 订单状态 tabs（独立字段 queryParams.status，与左侧 statusList 解耦） -->
+      <div class="main-status-tabs">
+        <el-tabs
+          v-model="queryParams.status"
+          @tab-click="handleStatusTabClick"
+        >
+          <el-tab-pane label="全部" name="all" />
+          <el-tab-pane
+            v-for="tab in statusTabs"
+            :key="tab.dictValue"
+            :label="tab.dictLabel"
+            :name="tab.dictValue"
+          />
+        </el-tabs>
       </div>
       <div class="main-table-container">
     <!-- 表格 -->
@@ -472,15 +534,21 @@
         label="关联采购单号"
         align="center"
         width="160"
-        show-overflow-tooltip
       >
         <template slot-scope="scope">
-          <el-link
-            @click="toPurchase1688Order(scope.row.purchase1688OrderCode)"
-            style="color: #409eff"
-            v-hasPermi="['purchase:1688Order:associatedPurNo']"
-            >{{ scope.row.purchase1688OrderCode }}</el-link
+          <el-tooltip
+            :content="scope.row.purchase1688OrderCode"
+            placement="top"
+            :disabled="!scope.row.purchase1688OrderCode"
           >
+            <el-link
+              class="cell-link-ellipsis"
+              @click="toPurchase1688Order(scope.row.purchase1688OrderCode)"
+              style="color: #409eff"
+              v-hasPermi="['purchase:1688Order:associatedPurNo']"
+              >{{ scope.row.purchase1688OrderCode }}</el-link
+            >
+          </el-tooltip>
         </template>
       </el-table-column>
       <!-- 订单利润率 -->
@@ -722,7 +790,7 @@ export default {
         status: "all", // 列表状态
         logisticsStatus: "", // 物流状态
         warehouseCode: "", // 仓库
-        statusList: '', // 订单状态
+        statusList: [], // 订单状态（左侧多选，独立于顶部 tabs）
         orderNo:'', // 1688订单号
         purchase1688OrderCode: '', // 采购单号
         shopName: '', // 店铺名称（独立搜索）
@@ -817,6 +885,12 @@ export default {
       },
       exportLoading: false,
       buyerLoginOptions: [],
+      // 多选 autocomplete 选择前的真实值快照（避免 v-model 被 @select 单值覆盖后误判）
+      multiAutoSnapshot: {
+        cusIds: '',
+        userIds: '',
+        buyerLoginIds: '',
+      },
     };
   },
   // mounted() {
@@ -872,6 +946,10 @@ export default {
       );
       for (const key in params) {
         if (params[key] === "" || params[key] == null) {
+          delete params[key];
+        }
+        // statusList 为空数组时移除
+        if (Array.isArray(params[key]) && params[key].length === 0) {
           delete params[key];
         }
       }
@@ -1035,6 +1113,9 @@ export default {
     onMulSelectConfirm({ fieldName, value }) {
       if (fieldName) {
         this.queryParams[fieldName] = value;
+        if (Object.prototype.hasOwnProperty.call(this.multiAutoSnapshot, fieldName)) {
+          this.multiAutoSnapshot[fieldName] = value || '';
+        }
       }
       this.handleQuery();
     },
@@ -1056,44 +1137,83 @@ export default {
     },
     // 输入建议数据源
     querySuggestion(queryString, cb, fieldName) {
-      let list = [];
+      const list = this.getFieldOptionList(fieldName);
+      const kw = (queryString || '').toString();
+      const segs = kw.split(/[，,]/).map(s => s.trim()).filter(Boolean);
+      const lastSeg = kw.split(/[，,]/).pop().trim();
+      // 当前值集合（已选）
+      const selectedSet = new Set(segs.map(String));
+      // 已选完整值列表（用于判断 lastSeg 是否仍是"已确认的选项"而非正在输入中的关键字）
+      const isLastComplete = !!lastSeg && list.some(it => String(it.value) === lastSeg);
+      // 聚焦或输入末尾是已完成选项（如 "A,B" 时 lastSeg=B 已是选项）时，展示全部
+      const showAll = !lastSeg || isLastComplete;
+      let result = showAll
+        ? list.slice()
+        : list.filter(it => (it.value || '').toString().toLowerCase().includes(lastSeg.toLowerCase()));
+      // 已选项排前面，便于查看
+      result.sort((a, b) => {
+        const aSel = selectedSet.has(String(a.value)) ? 0 : 1;
+        const bSel = selectedSet.has(String(b.value)) ? 0 : 1;
+        return aSel - bSel;
+      });
+      cb(result.slice(0, 200));
+    },
+    // 字段对应的选项列表
+    getFieldOptionList(fieldName) {
       if (fieldName === 'cusIds') {
-        list = (this.merchantOptions || []).map(item => ({
+        return (this.merchantOptions || []).map(item => ({
           value: item.cusCode,
           id: item.id,
           label: item.cusCode,
         }));
-      } else if (fieldName === 'userIds') {
-        list = (this.purchaseOptions || []).map(item => ({
+      }
+      if (fieldName === 'userIds') {
+        return (this.purchaseOptions || []).map(item => ({
           value: item.nickName,
           id: item.userId,
           label: item.nickName,
         }));
-      } else if (fieldName === 'buyerLoginIds') {
-        list = (this.buyerLoginOptions || []).map(item => ({
+      }
+      if (fieldName === 'buyerLoginIds') {
+        return (this.buyerLoginOptions || []).map(item => ({
           value: item,
           id: item,
           label: item,
         }));
       }
-      const kw = (queryString || '').toString().trim();
-      // 取最后一段（逗号分隔）作为过滤关键字，方便已经选了多个再继续输入
-      const lastSeg = kw.split(/[，,]/).pop().trim();
-      const filtered = lastSeg
-        ? list.filter(it => (it.value || '').toString().toLowerCase().includes(lastSeg.toLowerCase()))
-        : list;
-      cb(filtered.slice(0, 50));
+      return [];
     },
-    // 选中建议项：把选中值追加到当前输入(逗号分隔)，并触发查询
-    handleSuggestionSelect(item, fieldName) {
+    // 判断某选项是否已选中（用于建议项打勾高亮）
+    isFieldValueSelected(fieldName, value) {
       const current = (this.queryParams[fieldName] || '').toString();
+      if (!current) return false;
       const segs = current.split(/[，,]/).map(s => s.trim()).filter(Boolean);
-      // 替换最后一段（用户正在输入的关键字）为选中项
-      if (segs.length) segs.pop();
-      segs.push(item.value);
-      // 去重
+      return segs.includes(String(value));
+    },
+    // 选中建议项：按多选切换逻辑（已选则取消，未选则追加）
+    // 注意：v-model 在 @select 之前已被 @input 覆盖为单值，因此使用 multiAutoSnapshot 中保存的"选择前真实值"
+    handleSuggestionSelect(item, fieldName) {
+      const snapshot = (this.multiAutoSnapshot[fieldName] || '').toString();
+      const segs = snapshot.split(/[，,]/).map(s => s.trim()).filter(Boolean);
+      const lastSeg = segs.length ? segs[segs.length - 1] : '';
+      const list = this.getFieldOptionList(fieldName);
+      const pickedVal = String(item.value);
+      const existIdx = segs.indexOf(pickedVal);
+      if (existIdx !== -1) {
+        // 已选 → 取消（切换）
+        segs.splice(existIdx, 1);
+      } else {
+        // 若最后一段是用户正在输入的关键字（不属于完整选项），则替换它
+        const isLastComplete = lastSeg && list.some(it => String(it.value) === lastSeg);
+        if (lastSeg && !isLastComplete) {
+          segs.pop();
+        }
+        segs.push(pickedVal);
+      }
       const next = Array.from(new Set(segs)).join(',');
       this.queryParams[fieldName] = next;
+      // 同步刷新快照，支持下拉不关闭情况下连续多选
+      this.multiAutoSnapshot[fieldName] = next;
       this.handleQuery();
     },
     // 批量弹窗保存
@@ -1118,6 +1238,9 @@ export default {
       const params = { ...this.queryParams };
       for (const key in params) {
         if (params[key] == "") {
+          delete params[key];
+        }
+        if (Array.isArray(params[key]) && params[key].length === 0) {
           delete params[key];
         }
       }
@@ -1158,6 +1281,9 @@ export default {
         if (params[key] == "") {
           delete params[key];
         }
+        if (Array.isArray(params[key]) && params[key].length === 0) {
+          delete params[key];
+        }
       }
       const excludeFields = [
         "current",
@@ -1191,6 +1317,9 @@ export default {
       const params = { ...this.queryParams };
       for (const key in params) {
         if (params[key] == "") {
+          delete params[key];
+        }
+        if (Array.isArray(params[key]) && params[key].length === 0) {
           delete params[key];
         }
       }
@@ -1230,19 +1359,19 @@ export default {
           });
       }
     },
-    // 列表切换
+    // 列表切换（旧版 el-tabs 兼容方法，保留备用）
     handleClick(tab) {
       this.queryParams.status = tab._props.name;
-      if (tab._props.name !== 'all') {
-        this.queryParams.statusList = '';
-      }
+      this.queryParams.statusList = [];
       this.handleQuery();
     },
-    // 左侧状态单选切换
-    handleStatusChange(val) {
-      if (val !== 'all') {
-        this.queryParams.statusList = '';
-      }
+    // 左侧检索条件中的订单状态（独立字段 statusList，不影响顶部 tabs）
+    handleStatusChange() {
+      this.handleQuery();
+    },
+    // 右侧顶部订单状态 tabs 切换：每次切换都清空左侧 statusList 勾选
+    handleStatusTabClick() {
+      this.queryParams.statusList = [];
       this.handleQuery();
     },
     // 通过 dropdown 切换右侧标签类型（供应商/SKU/利润率/时间/备注）
@@ -1336,10 +1465,10 @@ export default {
         this.calculateTableHeight && this.calculateTableHeight();
       }, 320);
     },
-    // 自动计算表格高度
+    // 自动计算表格高度（顶部多了订单状态 tabs，需要再扣除其高度）
     calculateTableHeight(){
       this.$nextTick(() => {
-        this.tableHeight = `calc(100vh - 220px)`;
+        this.tableHeight = `calc(100vh - 260px)`;
         if (this.$refs.mainTableRef) {
           this.$refs.mainTableRef.doLayout();
         }
@@ -1405,6 +1534,21 @@ export default {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+}
+
+/* el-link 单行文本超出显示省略号 */
+.cell-link-ellipsis {
+  max-width: 100%;
+  display: inline-block;
+  vertical-align: middle;
+
+  ::v-deep .el-link--inner {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 /* ============ 左右两栏布局 ============ */
@@ -1803,44 +1947,26 @@ export default {
     flex-direction: column;
     padding: 10px 14px 6px;
 
-    ::v-deep .el-radio {
+    ::v-deep .el-checkbox {
       margin: 0 0 8px 0;
       display: flex;
       align-items: center;
       height: 22px;
     }
-
-    /* 单选按钮做成 checkbox 视觉（方框 + 勾） */
-    ::v-deep .el-radio__input .el-radio__inner {
-      border-radius: 3px;
+    ::v-deep .el-checkbox__input .el-checkbox__inner {
       width: 14px;
       height: 14px;
       border-color: #c0c4cc;
-
-      &::after {
-        display: none;
-      }
+      border-radius: 3px;
     }
-    ::v-deep .el-radio__input.is-checked .el-radio__inner {
+    ::v-deep .el-checkbox__input.is-checked .el-checkbox__inner {
       background: #188FFE;
       border-color: #188FFE;
-
-      &::before {
-        content: "";
-        position: absolute;
-        left: 4px;
-        top: 1px;
-        width: 4px;
-        height: 8px;
-        border: solid #fff;
-        border-width: 0 2px 2px 0;
-        transform: rotate(45deg);
-      }
     }
-    ::v-deep .el-radio__input.is-checked + .el-radio__label {
+    ::v-deep .el-checkbox__input.is-checked + .el-checkbox__label {
       color: #303133;
     }
-    ::v-deep .el-radio__label {
+    ::v-deep .el-checkbox__label {
       font-size: 13px;
       color: #606266;
       padding-left: 8px;
@@ -1923,6 +2049,40 @@ export default {
     }
   }
 
+  /* 订单状态 tabs */
+  .main-status-tabs {
+    background: #fff;
+    padding: 0 12px;
+    border-bottom: 1px solid #ebeef5;
+
+    ::v-deep .el-tabs__header {
+      margin: 0;
+    }
+    ::v-deep .el-tabs__nav-wrap::after {
+      height: 1px;
+      background-color: #ebeef5;
+    }
+    ::v-deep .el-tabs__item {
+      height: 38px;
+      line-height: 38px;
+      font-size: 13px;
+      color: #606266;
+      padding: 0 14px !important;
+
+      &.is-active {
+        color: #188FFE;
+        font-weight: 600;
+      }
+      &:hover {
+        color: #188FFE;
+      }
+    }
+    ::v-deep .el-tabs__active-bar {
+      background-color: #188FFE;
+      height: 2px;
+    }
+  }
+
   .main-table {
     background: #fff;
     flex: 1;
@@ -1951,6 +2111,12 @@ export default {
 }
 </style>
 <style lang="scss">
+.elinput-popper-class {
+  width: 175px !important;
+  .el-autocomplete-suggestion__list li .suggestion-item.is-selected{
+    background: rgba(255, 255, 255, 0);
+  }
+}
 .mulsearch-dialog-box {
   z-index: 9999 !important;
 }
@@ -1960,6 +2126,42 @@ export default {
     margin: 0 !important;
   }
 }
+/* 客户编码/采购员/买家账号 多选输入框 hover tooltip：长内容换行 */
+.field-multi-tooltip {
+  max-width: 320px;
+  word-break: break-all;
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+/* el-autocomplete 建议项：已选高亮 + 打勾 */
+.el-autocomplete-suggestion__list li {
+  .suggestion-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    .suggestion-label {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .el-icon-check {
+      color: #188FFE;
+      font-weight: 700;
+      margin-left: 8px;
+      flex: 0 0 auto;
+    }
+    &.is-selected {
+      color: #188FFE;
+      font-weight: 600;
+      background: #F0F8FF;
+    }
+  }
+}
+
 /* SKU/款号 下拉中：模糊/精确 单选行（el-dropdown-menu 通过 popper 挂到 body，需用非 scoped 样式） */
 .sku-dropdown-menu {
   .sku-match-line {
