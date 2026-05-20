@@ -60,7 +60,7 @@
                   placeholder="开始时间"
                   value-format="yyyy-MM-dd"
                   size="small"
-                  clearable
+                  :picker-options="startPickerOptions"
                   class="field-input field-input-full field-input-date"
                 />
               </div>
@@ -71,7 +71,7 @@
                   placeholder="结束时间"
                   value-format="yyyy-MM-dd"
                   size="small"
-                  clearable
+                  :picker-options="endPickerOptions"
                   class="field-input field-input-full field-input-date"
                 />
               </div>
@@ -757,6 +757,50 @@ export default {
   computed: {
     userInfo() {
       return store.state.user.userInfo;
+    },
+    startPickerOptions() {
+      const self = this;
+      return {
+        disabledDate(time) {
+          const today = new Date();
+          today.setHours(23, 59, 59, 999);
+          if (time.getTime() > today.getTime()) return true;
+          const oneYearAgo = new Date(today);
+          oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+          if (time.getTime() < oneYearAgo.getTime()) return true;
+          if (self.billDateEnd) {
+            const end = new Date(self.billDateEnd);
+            end.setHours(23, 59, 59, 999);
+            if (time.getTime() > end.getTime()) return true;
+            const oneYearBeforeEnd = new Date(end);
+            oneYearBeforeEnd.setFullYear(oneYearBeforeEnd.getFullYear() - 1);
+            if (time.getTime() < oneYearBeforeEnd.getTime()) return true;
+          }
+          return false;
+        }
+      };
+    },
+    endPickerOptions() {
+      const self = this;
+      return {
+        disabledDate(time) {
+          const today = new Date();
+          today.setHours(23, 59, 59, 999);
+          if (time.getTime() > today.getTime()) return true;
+          const oneYearAgo = new Date(today);
+          oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+          if (time.getTime() < oneYearAgo.getTime()) return true;
+          if (self.billDateStart) {
+            const start = new Date(self.billDateStart);
+            start.setHours(0, 0, 0, 0);
+            if (time.getTime() < start.getTime()) return true;
+            const oneYearAfterStart = new Date(start);
+            oneYearAfterStart.setFullYear(oneYearAfterStart.getFullYear() + 1);
+            if (time.getTime() > oneYearAfterStart.getTime()) return true;
+          }
+          return false;
+        }
+      };
     }
   },
   watch: {
@@ -1106,6 +1150,10 @@ export default {
     },
     /** 执行搜索查询，重置到第一页 */
     handleQuery() {
+      if (!this.billDateStart || !this.billDateEnd) {
+        this.$message.warning("开始时间和结束时间不能为空");
+        return;
+      }
       this.syncRangeFromInputs();
       this.pagination.current = 1;
       this.getList();
