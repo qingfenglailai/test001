@@ -2130,6 +2130,7 @@ export default {
       tableHeight: 100,
       isSeniorFlg: true, // 是否展开高级搜索
       formLoading: false, // 表单加载
+      _isFillingDetail: false, // 详情数据回填中，跳过 watch 自动计算
       storeLoading: false, // 店铺下拉加载
       loading: false, // 加载
       total: 0, // 总条数
@@ -2513,7 +2514,8 @@ export default {
     },
 
     "addBaseForm.resendFeeType": function(newVal, oldVal) {
-      // 只有新增或待确认状态下，选择退产品费才调用接口重新计算；已确认的售后单直接用详情接口返回的值
+      // 详情回填过程中不触发重新计算，只有用户手动切换时才调用
+      if (this._isFillingDetail) return;
       if (
         (this.visibleType === 'add' || this.visibleType === 'toBeConfirmed') &&
         this.addBaseForm.resendType === 3 &&
@@ -3198,6 +3200,7 @@ export default {
       }, 0);
       this.changeTab(1);
       this.isVerify = "";
+      this._isFillingDetail = true;
 
       // 先重置表单，避免显示上一条旧数据闪烁
       Object.assign(this.addBaseForm, {
@@ -3275,6 +3278,10 @@ export default {
             });
           }
         }
+      }).finally(() => {
+        this.$nextTick(() => {
+          this._isFillingDetail = false;
+        });
       });
     },
     //
