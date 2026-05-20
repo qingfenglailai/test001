@@ -108,6 +108,24 @@ export function billSummaryBatchReconcileApi(data) {
   });
 }
 
+/** 导入物流成本 POST /bill/summary/import/logisticsCost */
+export function billSummaryImportLogisticsCostApi(data) {
+  return request({
+    url: "/bill/summary/import/logisticsCost",
+    method: "post",
+    data
+  });
+}
+
+/** 下载导入模板 GET /bill/summary/down/Template */
+export function billSummaryDownTemplateApi() {
+  return request({
+    url: "/bill/summary/down/Template",
+    method: "get",
+    responseType: "blob"
+  });
+}
+
 /** 更新毛利率异常分析备注 POST /bill/summary/update/profit/abnormal/remark */
 export function billSummaryUpdateProfitAbnormalRemarkApi(data) {
   return request({

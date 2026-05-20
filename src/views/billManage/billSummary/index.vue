@@ -316,12 +316,12 @@
       <main class="main-panel">
         <div class="main-toolbar" ref="mainToolbarRef">
           <div class="action-bar">
-            <el-button type="primary" size="mini" plain @click="tipTodo('导入物流成本')">导入物流成本</el-button>
+            <el-button type="primary" size="mini" plain @click="importLogisticsCostDialog.show = true">导入物流成本</el-button>
             <el-button v-if="reconcileTab === '0'" type="primary" size="mini" plain @click="handleRecalcExchangeRate">重算结算汇率</el-button>
-            <el-button v-if="reconcileTab === '0'" type="primary" size="mini" plain @click="handleBatchReconcile">批量关账</el-button>
-            <el-button type="primary" size="mini" plain @click="tipTodo('导出')">导出</el-button>
-            <el-button type="primary" size="mini" plain @click="handleCancelReconcile">取消关账</el-button>
-            <el-button type="primary" size="mini" plain @click="handleInvalidBill">失效账单</el-button>
+            <el-button v-if="reconcileTab === '0'" type="primary" size="mini" plain :loading="reconcileLoading" :disabled="reconcileLoading" @click="handleBatchReconcile">批量关账</el-button>
+            <el-button type="primary" size="mini" plain :loading="exportLoading" :disabled="exportLoading" @click="handleExport">导出</el-button>
+            <el-button type="primary" size="mini" plain :loading="cancelReconcileLoading" :disabled="cancelReconcileLoading" @click="handleCancelReconcile">取消关账</el-button>
+            <el-button type="primary" size="mini" plain :loading="invalidBillLoading" :disabled="invalidBillLoading" @click="handleInvalidBill">失效账单</el-button>
           </div>
           <div class="tabs-wrap">
             <el-tabs v-model="reconcileTab" @tab-click="onReconcileTabClick">
@@ -585,6 +585,10 @@
       :row="orderInfoDialog.row"
       :initial-tab="orderInfoDialog.initialTab"
     />
+    <ImportLogisticsCostDialog
+      :show.sync="importLogisticsCostDialog.show"
+      @close="getList"
+    />
   </div>
 </template>
 
@@ -595,6 +599,7 @@ import { listCountry } from "@/api/product/country";
 import { shipTplV3GetAll } from "@/api/freight/shippingv3";
 import { listShippingMethodApi } from "@/api/pub/pubApi";
 import { getManageUsersByTypeApi } from "@/api/system/user";
+import { createExportTask } from "@/api/system/downloadHub";
 import {
   billSummaryPageApi,
   billSummaryTagListApi,
@@ -609,6 +614,7 @@ import AfterSalesDetailDialog from "./components/afterSalesDetailDialog.vue";
 import ProfitDetailDialog from "./components/ProfitDetailDialog.vue";
 import ExchangeRateDetailDialog from "./components/exchangeRateDetailDialog.vue";
 import OrderInfoDialog from "./components/orderInfoDialog.vue";
+import ImportLogisticsCostDialog from "./components/importLogisticsCostDialog.vue";
 
 /** 默认：结束=今天，开始=今天往前 7 天 */
 function getDefaultBillDates() {
@@ -656,13 +662,18 @@ export default {
     AfterSalesDetailDialog,
     ProfitDetailDialog,
     ExchangeRateDetailDialog,
-    OrderInfoDialog
+    OrderInfoDialog,
+    ImportLogisticsCostDialog
   },
   data() {
     const billDates = getDefaultBillDates();
     return {
       sidebarCollapsed: false,
       loading: false,
+      reconcileLoading: false,
+      cancelReconcileLoading: false,
+      invalidBillLoading: false,
+      exportLoading: false,
       billDateStart: billDates.billDateStart,
       billDateEnd: billDates.billDateEnd,
       rangeStartStr: "",
@@ -689,6 +700,9 @@ export default {
         show: false,
         row: {},
         initialTab: "logisticsNo"
+      },
+      importLogisticsCostDialog: {
+        show: false
       },
       customerList: [],
       storeOptions: [],
@@ -1231,12 +1245,15 @@ export default {
         cancelButtonText: "取消",
         type: "warning"
       }).then(() => {
+        this.reconcileLoading = true;
         const data = this.selectionRows.length == 0
           ? { query: params, operateType: 1 }
           : { orderIds: this.selectionRows.map(r => r.id), operateType: 1 };
         billSummaryBatchReconcileApi(data).then(() => {
           this.getList();
           this.$message.success("批量关账成功！");
+        }).finally(() => {
+          this.reconcileLoading = false;
         });
       }).catch(() => {});
     },
@@ -1256,12 +1273,15 @@ export default {
         cancelButtonText: "取消",
         type: "warning"
       }).then(() => {
+        this.cancelReconcileLoading = true;
         const data = this.selectionRows.length == 0
           ? { query: params, operateType: 2 }
           : { orderIds: this.selectionRows.map(r => r.id), operateType: 2 };
         billSummaryBatchReconcileApi(data).then(() => {
           this.getList();
           this.$message.success("取消关账成功！");
+        }).finally(() => {
+          this.cancelReconcileLoading = false;
         });
       }).catch(() => {});
     },
@@ -1281,15 +1301,45 @@ export default {
         cancelButtonText: "取消",
         type: "warning"
       }).then(() => {
-        this.$message.success("失效账单处理中，请稍后刷新查看");
+        this.invalidBillLoading = true;
         const data = this.selectionRows.length == 0
           ? { query: params, operateType: 3 }
           : { orderIds: this.selectionRows.map(r => r.id), operateType: 3 };
         billSummaryBatchReconcileApi(data).then(() => {
           this.getList();
           this.$message.success("失效账单成功！");
+        }).finally(() => {
+          this.invalidBillLoading = false;
         });
       }).catch(() => {});
+    },
+    /** 导出账单汇总：支持勾选行或按搜索条件导出，通过下载中心下载 */
+    handleExport() {
+      const params = this.buildRequestBody();
+      delete params.current;
+      delete params.size;
+      const excludeFields = ["reconcileStatus", "dateType", "rangeType", "roleType"];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (this.selectionRows.length == 0 && !result) {
+        this.$message.warning("请选择搜索条件或者勾选再操作");
+        return;
+      }
+      const exportParams = this.selectionRows.length == 0
+        ? params
+        : { orderIds: this.selectionRows.map(r => r.id) };
+      this.exportLoading = true;
+      createExportTask({
+        bizCode: "bill_summary",
+        requestParams: exportParams
+      }).then(res => {
+        if (res.success) {
+          this.$message.success("导出任务创建成功，稍后可在下载中心查看");
+        } else {
+          this.$message.error("导出任务创建失败");
+        }
+      }).finally(() => {
+        this.exportLoading = false;
+      });
     },
   }
 };
@@ -1602,6 +1652,10 @@ export default {
   margin: 0;
   padding-left: 10px;
   padding-right: 10px;
+}
+.action-bar .el-button >>> .el-icon-loading {
+  font-size: 12px;
+  margin-right: 2px;
 }
 .action-bar .el-button + .el-button {
   margin-left: 0;
