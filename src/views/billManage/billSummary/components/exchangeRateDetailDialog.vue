@@ -11,7 +11,7 @@
         <span class="exchange-rate-label">{{ item.label }}</span>
         <span class="exchange-rate-value" v-if="!item.person">{{ item.value }}</span>
         <span class="exchange-rate-value" v-else>
-          <div class="exchange-rate-person">{{ item.person }}</div>
+          <div>{{ item.person }}</div>
           <div>{{ item.value }}</div>
         </span>
       </li>
@@ -130,8 +130,5 @@ export default {
   font-weight: 500;
   color: #303133;
   text-align: center;
-}
-.exchange-rate-person {
-  /* color: #E6A23C; */
 }
 </style>
