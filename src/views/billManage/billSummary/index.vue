@@ -316,12 +316,12 @@
       <main class="main-panel">
         <div class="main-toolbar" ref="mainToolbarRef">
           <div class="action-bar">
-            <el-button type="primary" size="mini" plain @click="importLogisticsCostDialog.show = true">导入物流成本</el-button>
-            <el-button v-if="reconcileTab === '0'" type="primary" size="mini" plain @click="handleRecalcExchangeRate">重算结算汇率</el-button>
-            <el-button v-if="reconcileTab === '0'" type="primary" size="mini" plain :loading="reconcileLoading" :disabled="reconcileLoading" @click="handleBatchReconcile">批量关账</el-button>
-            <el-button type="primary" size="mini" plain :loading="exportLoading" :disabled="exportLoading" @click="handleExport">导出</el-button>
-            <el-button type="primary" size="mini" plain :loading="cancelReconcileLoading" :disabled="cancelReconcileLoading" @click="handleCancelReconcile">取消关账</el-button>
-            <el-button type="primary" size="mini" plain :loading="invalidBillLoading" :disabled="invalidBillLoading" @click="handleInvalidBill">失效账单</el-button>
+            <el-button v-hasPermi="['bill:summary:import']" type="primary" size="mini" plain @click="importLogisticsCostDialog.show = true">导入物流成本</el-button>
+            <el-button v-hasPermi="['bill:summary:recalc']" v-if="reconcileTab === '0'" type="primary" size="mini" plain @click="handleRecalcExchangeRate">重算结算汇率</el-button>
+            <el-button v-hasPermi="['bill:summary:mulClose']" v-if="reconcileTab === '0'" type="primary" size="mini" plain :loading="reconcileLoading" :disabled="reconcileLoading" @click="handleBatchReconcile">批量关账</el-button>
+            <el-button v-hasPermi="['bill:summary:export']" type="primary" size="mini" plain :loading="exportLoading" :disabled="exportLoading" @click="handleExport">导出</el-button>
+            <el-button v-hasPermi="['bill:summary:cancelClose']" type="primary" size="mini" plain :loading="cancelReconcileLoading" :disabled="cancelReconcileLoading" @click="handleCancelReconcile">取消关账</el-button>
+            <el-button v-hasPermi="['bill:summary:invalidate']" type="primary" size="mini" plain :loading="invalidBillLoading" :disabled="invalidBillLoading" @click="handleInvalidBill">失效账单</el-button>
           </div>
           <div class="tabs-wrap">
             <el-tabs v-model="reconcileTab" @tab-click="onReconcileTabClick">
