@@ -35,7 +35,7 @@
         <el-button type="danger" plain size="mini"  @click="searchFilter">异常利润</el-button>
       </el-tooltip>
       <el-button type="primary" size="mini" @click="noticeBill()" :loading="noticeBillLoading" plain>通知财务出账</el-button>
-<!--      <el-button type="primary" size="mini" @click="syncQuotationCenterClick" :loading="syncQuotationLoading" plain>一键同步到报价中心</el-button>-->
+      <el-button type="primary" size="mini" @click="syncQuotationCenterClick" :loading="syncQuotationLoading" plain>一键同步到报价中心</el-button>
       <el-badge :value="expireTotal" :max="99" class="margin-left15">
         <el-button type="text" @click="handleGetCostStatus">即将过期报价</el-button>
       </el-badge>
