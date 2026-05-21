@@ -153,16 +153,7 @@
            <el-table-column label="渠道中文名" align="center" prop="smNameCn" width="150" show-overflow-tooltip/>
           <el-table-column label="报价别称" align="center" min-width="140" show-overflow-tooltip>
             <template slot-scope="scope">
-              <el-input
-                size="mini"
-                :value="scope.row.quoteAlias == null ? '' : scope.row.quoteAlias"
-                clearable
-                maxlength="200"
-                placeholder="可选"
-                @focus="onQuoteAliasFocus(scope.row)"
-                @input="val => { scope.row.quoteAlias = val }"
-                @blur="handleQuoteAliasBlur(scope.row)"
-              />
+              <quote-alias-cell :row="scope.row" @save="handleQuoteAliasSave" />
             </template>
           </el-table-column>
           <el-table-column label="轨迹地址" align="center" prop="url" min-width="200" show-overflow-tooltip />
@@ -313,6 +304,7 @@
               >更多渠道</el-button
               >
               <el-button
+                v-if="showShippingMethodDeleteBtn"
                 size="mini"
                 type="text"
                 class="btn-delete-danger"
@@ -393,16 +385,7 @@
         <!-- <el-table-column label="承运商中文名" align="center" prop="smCarrierNameCn" width="100"/> -->
         <el-table-column label="报价别称" align="center" min-width="140" show-overflow-tooltip>
           <template slot-scope="scope">
-            <el-input
-              size="mini"
-              :value="scope.row.quoteAlias == null ? '' : scope.row.quoteAlias"
-              clearable
-              maxlength="200"
-              placeholder="可选"
-              @focus="onQuoteAliasFocus(scope.row)"
-              @input="val => { scope.row.quoteAlias = val }"
-              @blur="handleQuoteAliasBlur(scope.row)"
-            />
+            <quote-alias-cell :row="scope.row" @save="handleQuoteAliasSave" />
           </template>
         </el-table-column>
         <el-table-column label="轨迹地址" align="center" prop="url" min-width="200" show-overflow-tooltip />
@@ -555,6 +538,7 @@
             >轨迹</el-button
             >
             <el-button
+              v-if="showShippingMethodDeleteBtn"
               size="mini"
               type="text"
               class="btn-delete-danger"
@@ -591,12 +575,18 @@
         <el-row>
           <el-col :span="24">
             <el-form-item label="报价别称" label-width="200">
-              <el-input
-                v-model="form.quoteAlias"
-                clearable
-                maxlength="200"
-                placeholder="报价展示用别称，可选"
-              />
+              <div class="quote-alias-field">
+                <el-input
+                  v-model="form.quoteAlias"
+                  class="quote-alias-dialog-input"
+                  clearable
+                  maxlength="150"
+                  placeholder="请输入报价别称，最多150字"
+                />
+                <div class="quote-alias-count">
+                  {{ (form.quoteAlias || "").length }}/150
+                </div>
+              </div>
             </el-form-item>
           </el-col>
         </el-row>
@@ -688,12 +678,14 @@ import {
   updateTimeliness
 } from "@/api/business/shippingMethod";
 import editableCell from "@/components/PageComponents/editableCell.vue";
+import QuoteAliasCell from "./components/QuoteAliasCell.vue";
 import { Checkbox } from "element-ui";
 
 export default {
   name: "ShippingMethod",
   components: {
-    editableCell
+    editableCell,
+    QuoteAliasCell
   },
   data() {
     return {
@@ -779,6 +771,18 @@ export default {
     this.getList();
     this.getDictData();
   },
+  computed: {
+    /** 仅登录用户名为 admin 时展示删除（与后端超级管理员校验一致） */
+    showShippingMethodDeleteBtn() {
+      const loginName = (
+        this.$store.getters.name ||
+        (this.$store.state.user.userInfo &&
+          this.$store.state.user.userInfo.userName) ||
+        ""
+      ).trim();
+      return loginName === "admin";
+    }
+  },
   methods: {
     onInput(e) {
       this.$forceUpdate();
@@ -816,7 +820,7 @@ export default {
           updateShippingMethod({
             id: this.form.id,
             url: this.form.url,
-            quoteAlias: this.form.quoteAlias
+            quoteAlias: (this.form.quoteAlias || "").slice(0, 150)
           }).then(response => {
             this.msgSuccess("修改成功");
             this.openForm = false;
@@ -891,18 +895,9 @@ export default {
       this.form.url = row.url;
       this.form.quoteAlias = row.quoteAlias != null ? row.quoteAlias : "";
     },
-    /** 进入报价别称输入框时记下原始值，便于失焦时判断是否真的改过（v-model 已实时改 row） */
-    onQuoteAliasFocus(row) {
-      row._quoteAliasBeforeEdit =
-        row.quoteAlias != null ? String(row.quoteAlias) : "";
-    },
-    /** 表格内联保存报价别称 */
-    handleQuoteAliasBlur(row) {
-      const t = (row.quoteAlias != null ? String(row.quoteAlias) : "").trim();
-      const prev = (row._quoteAliasBeforeEdit != null
-        ? String(row._quoteAliasBeforeEdit)
-        : ""
-      ).trim();
+    /** 报价别称：双击编辑后失焦保存 */
+    handleQuoteAliasSave({ row, value, prev }) {
+      const t = (value || "").slice(0, 150);
       if (t === prev) {
         return;
       }
@@ -910,16 +905,21 @@ export default {
         .then(() => {
           this.$message.success("报价别称已保存");
           row.quoteAlias = t;
-          row._quoteAliasBeforeEdit = t;
         })
         .catch(() => {});
     },
     /** listType: second=抽屉列表，ascode=衍生渠道弹窗列表 */
     handleDeleteChannel(row, listType) {
       this.$confirm(
-        "确认删除该运输方式渠道？删除后不可恢复（仅超级管理员可操作）",
-        "提示",
-        { type: "warning" }
+        "删除后该运输方式将无法使用，且可能影响报价或订单。是否确认删除？",
+        "警告",
+        {
+          type: "warning",
+          dangerouslyUseHTMLString: true,
+          customClass: "shipping-method-delete-confirm",
+          confirmButtonText: "确认删除",
+          cancelButtonText: "取消"
+        }
       )
         .then(() => {
           deleteShippingMethodChannel(row.id).then(() => {
@@ -1258,5 +1258,32 @@ export default {
 .btn-delete-danger:hover,
 .btn-delete-danger:focus {
   color: #f78989 !important;
+}
+
+/* 报价别称：仅预留清空按钮区域；字数统计放在输入框下方，避免破坏边框 */
+.quote-alias-field {
+  width: 100%;
+}
+.quote-alias-dialog-input.el-input {
+  width: 100%;
+  .el-input__inner {
+    padding-right: 30px;
+  }
+}
+.quote-alias-count {
+  margin-top: 4px;
+  text-align: right;
+  font-size: 12px;
+  line-height: 1;
+  color: #909399;
+}
+
+/* 删除二次确认弹窗略加宽，避免文案挤成多行 */
+.shipping-method-delete-confirm {
+  width: 480px !important;
+  max-width: 90vw;
+}
+.shipping-method-delete-confirm .el-message-box__message {
+  line-height: 1.6;
 }
 </style>
