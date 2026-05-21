@@ -159,14 +159,14 @@
       </el-table-column>
       <el-table-column
         prop="quantity"
-        label="1688下单数"
+        label="平台下单数"
         align="center"
         width="120"
         show-overflow-tooltip
       />
       <el-table-column
         prop="logisticsBillNo"
-        label="1688运单号"
+        label="平台运单号"
         align="center"
         width="160"
         show-overflow-tooltip
@@ -183,7 +183,7 @@
       </el-table-column>
       <el-table-column
         prop="img1688Url"
-        label="1688图"
+        label="平台图"
         align="center"
         width="120"
         show-overflow-tooltip
@@ -220,7 +220,7 @@
       </el-table-column>
       <el-table-column
         prop="product1688Name"
-        label="1688商品名称"
+        label="平台商品名称"
         align="center"
         width="180"
       >
@@ -232,7 +232,7 @@
       </el-table-column>
       <el-table-column
         prop="product1688Attribute"
-        label="1688商品属性"
+        label="平台商品属性"
         align="center"
         width="180"
       >
@@ -320,7 +320,7 @@
 
       <el-table-column
         prop="profitMargin"
-        label="利润率"
+        label="产品利润率"
         align="center"
         width="120"
         show-overflow-tooltip
@@ -377,7 +377,7 @@
       />
       <el-table-column
         prop="refundAmount"
-        label="1688退款金额"
+        label="平台退款金额"
         align="center"
         width="120"
         show-overflow-tooltip
