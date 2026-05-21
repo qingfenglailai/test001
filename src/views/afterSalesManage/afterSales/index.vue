@@ -2130,6 +2130,7 @@ export default {
       tableHeight: 100,
       isSeniorFlg: true, // 是否展开高级搜索
       formLoading: false, // 表单加载
+      _isFillingDetail: false, // 详情数据回填中，跳过 watch 自动计算
       storeLoading: false, // 店铺下拉加载
       loading: false, // 加载
       total: 0, // 总条数
@@ -2513,8 +2514,13 @@ export default {
     },
 
     "addBaseForm.resendFeeType": function(newVal, oldVal) {
-      // 当 resendType 为 3 且 resendFeeType 为 6（退产品费）时，调用接口计算费用
-      if (this.addBaseForm.resendType === 3 && newVal == 6) {
+      // 详情回填过程中不触发重新计算，只有用户手动切换时才调用
+      if (this._isFillingDetail) return;
+      if (
+        (this.visibleType === 'add' || this.visibleType === 'toBeConfirmed') &&
+        this.addBaseForm.resendType === 3 &&
+        newVal == 6
+      ) {
         this.calculateResendProductFee();
       }
     },
@@ -3189,16 +3195,49 @@ export default {
     },
     // 售后单详情
     toDetail(row) {
-      // this.$nextTick(() => {
-      //   console.log('弹窗已打开，获取 refs:', this.$refs.baseInfoRuleFormRef)
-      // })
       setTimeout(() => {
         this.$refs.baseInfoRuleFormRef.clearValidate();
       }, 0);
       this.changeTab(1);
       this.isVerify = "";
-      this.addBaseForm.address = "";
-      this.addBaseForm.shippingMethod = "";
+      this._isFillingDetail = true;
+
+      // 先重置表单，避免显示上一条旧数据闪烁
+      Object.assign(this.addBaseForm, {
+        address: "",
+        afterSaleOrderNo: "",
+        deptTo: [],
+        id: "",
+        items: [],
+        merchantCode: "",
+        merchantId: "",
+        note: "",
+        orderNo: "",
+        outerOrderNo: "",
+        reason: "",
+        shippingMethod: "",
+        storeCodeName: "",
+        storeId: "",
+        trackNo: "",
+        type: "",
+        status: "",
+        reviewNote: "",
+        redeliveryFee: 7.5,
+        refundType: 1,
+        resendFeeType: 1,
+        resendType: 1,
+        resendFee: 0,
+        resendFeeCurrency: "USD",
+        hasOriginalTrack: false,
+        originalTrackNo: "",
+        deductInventory: false,
+        resendProductFee: 0,
+        redeliveryFeeName: '重派费',
+      });
+      this.updateProTableData = [];
+      this.operationLogList = [];
+      this.relatedDocumentsList = [];
+
       if (row.status == 1) {
         this.visibleType = "toBeConfirmed";
         this.active = 1;
@@ -3214,14 +3253,13 @@ export default {
       if (row.status == 4) {
         this.visibleType = "canceled";
       }
+
+      this.addAfterSalesVisible = true;
       getAfterSalesDetailApi(row.id).then(res => {
-        // res.data.resendFeeType && (res.data.resendFeeType = res.data.resendFeeType + '');
         this.mergeObjects(this.addBaseForm, res.data);
         this.addBaseForm.deptTo = res.data.deptTo.includes("[")
           ? JSON.parse(res.data.deptTo)
           : [res.data.deptTo];
-        // console.log(this.addBaseForm.deptTo, "部门详情");
-        // Object.assign(this.addBaseForm, res.data);
         if(res.data.typeSec && res.data.typeSec === 'Redo_Replace_Track'){
           this.addBaseForm.type = 'Redo_Replace_Track'
         }
@@ -3240,9 +3278,11 @@ export default {
             });
           }
         }
+      }).finally(() => {
+        this.$nextTick(() => {
+          this._isFillingDetail = false;
+        });
       });
-      this.addAfterSalesVisible = true;
-      // console.log(row.status,this.visibleType,'弹窗类型')
     },
     //
     mergeObjects(targetObj, sourceObj) {
