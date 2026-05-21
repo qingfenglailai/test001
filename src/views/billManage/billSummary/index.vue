@@ -342,8 +342,10 @@
             </div>
           </div>
         </div>
-        <el-table v-loading="loading" :data="tableData" stripe border :max-height="tableMaxHeight" row-key="id" @selection-change="handleSelectionChange">
-          <el-table-column type="selection" width="48" fixed="left" />
+        <virtual-scroll ref="virtualScroll" :data="tableData" :item-size="80" key-prop="id" @change="(list) => virtualList = list">
+        <template v-slot="{ headerCellFixedStyle, cellFixedStyle }">
+        <el-table v-loading="loading" :data="virtualList" stripe border :height="tableMaxHeight" row-key="id" @selection-change="handleSelectionChange" :header-cell-style="headerCellFixedStyle" :cell-style="cellFixedStyle">
+          <virtual-column type="selection" width="48" vfixed="left" />
           <el-table-column label="订单基本信息" align="center" v-if="groupVisible['订单基本信息']">
             <el-table-column v-if="colVisible[0]" :key="0" label="账单时间/批次号" min-width="160" show-overflow-tooltip>
               <template slot-scope="{ row }">
@@ -529,7 +531,7 @@
             </el-table-column>
             <el-table-column v-if="colVisible[33]" :key="33" prop="shippingFeeRemark" label="运费费用备注" min-width="120" show-overflow-tooltip />
           </el-table-column>
-          <el-table-column v-if="colVisible[34]" :key="34" label="毛利率异常分析备注" fixed="right" min-width="168">
+          <virtual-column v-if="colVisible[34]" :key="34" label="毛利率异常分析备注" vfixed="right" min-width="168">
               <template slot-scope="{ row }">
                 <div class="bill-summary-editable-remark">
                   <EditableCell
@@ -546,19 +548,21 @@
                   />
                 </div>
               </template>
-          </el-table-column>
-          <el-table-column v-if="colVisible[35]" :key="35" label="标签" min-width="140" fixed="right" show-overflow-tooltip>
+          </virtual-column>
+          <virtual-column v-if="colVisible[35]" :key="35" label="标签" vfixed="right" min-width="140" show-overflow-tooltip>
             <template slot-scope="{ row }">
               <span v-if="row.tagNames" class="bill-summary-danger-text">{{ row.tagNames }}</span>
               <span v-else>-</span>
             </template>
-          </el-table-column>
+          </virtual-column>
         </el-table>
+        </template>
+        </virtual-scroll>
         <div class="pagination-container">
           <el-pagination
             background
             :current-page="pagination.current"
-            :page-sizes="[10, 20, 50, 100]"
+            :page-sizes="[100, 200, 300, 500]"
             :page-size="pagination.size"
             layout="total, sizes, prev, pager, next, jumper"
             :total="pagination.total"
@@ -626,6 +630,7 @@ import ExchangeRateDetailDialog from "./components/exchangeRateDetailDialog.vue"
 import OrderInfoDialog from "./components/orderInfoDialog.vue";
 import ImportLogisticsCostDialog from "./components/importLogisticsCostDialog.vue";
 import StatisticalNotesDialog from "./components/statisticalNotesDialog.vue";
+import VirtualScroll, { VirtualColumn } from "el-table-virtual-scroll";
 
 /** 默认：结束=今天，开始=今天往前 7 天 */
 function getDefaultBillDates() {
@@ -675,7 +680,9 @@ export default {
     ExchangeRateDetailDialog,
     OrderInfoDialog,
     ImportLogisticsCostDialog,
-    StatisticalNotesDialog
+    StatisticalNotesDialog,
+    VirtualScroll,
+    VirtualColumn
   },
   data() {
     const billDates = getDefaultBillDates();
@@ -729,6 +736,7 @@ export default {
       locationTypeOptions: [],
       rolePeopleOptions: [],
       tableData: [],
+      virtualList: [],
       selectionRows: [],
       pagination: {
         current: 1,
@@ -1767,14 +1775,6 @@ export default {
 }
 .main-panel >>> .el-table.el-table--group.el-table--border::after {
   display: none;
-}
-/* fixed=\"right\" 列在主表区域之外，需单独去掉最右侧格线 */
-.main-panel >>> .el-table__fixed-right .el-table__fixed-body-wrapper tr td.el-table__cell:last-child,
-.main-panel >>> .el-table__fixed-right .el-table__fixed-header-wrapper tr th.el-table__cell:last-child {
-  border-right: none !important;
-}
-.main-panel >>> .el-table.el-table--border .el-table__fixed-right::after {
-  display: none !important;
 }
 /* 表头与内容统一居中 */
 .main-panel >>> .el-table th.el-table__cell > .cell,
