@@ -1417,6 +1417,32 @@
                   ></el-input>
                 </el-form-item>
               </el-col>
+              <el-col :span="24">
+                <el-form-item label="内部图片备注">
+                  <div class="image-upload-section">
+                    <div class="upload-grid">
+                      <imgUpload
+                        v-model="formData.internalUrlNotes"
+                        class="upload-prubox"
+                        :limit="10"
+                        :disabled="isDisabled"
+                        @change="handleImgChange($event, 'internalUrlNotes')"
+                      ></imgUpload>
+                    </div>
+                    <div class="upload-actions">
+                      <el-button type="text"
+                                 icon="el-icon-link"
+                                 size="small"
+                                 @click="uploadByURL('internalUrlNotes')" v-if="!isDisabled">
+                        使用URL地址上传
+                      </el-button>
+                    </div>
+                    <div class="upload-tip">
+                      您最多可以上传 10 张图片，格式为 JPG、JPEG、PNG、HELF
+                    </div>
+                  </div>
+                </el-form-item>
+              </el-col>
             </el-row>
           </el-collapse-item>
 
@@ -1828,6 +1854,7 @@ export default {
         bjyf: [], // 报价运费
         note: "", //报价备注
         internalNote: "", //采购备注
+        internalUrlNotes: [], // 内部图片备注
         exchangeRate: "", // 汇率
         exchangeRMBRate: '', // 人民币汇率
         quotationMoqList: [], // 各数量对应的MOQ暂存数据，格式：[{ quantity, moqs: [...] }]
@@ -1887,6 +1914,7 @@ export default {
         bjyf: [], // 报价运费
         note: "", //报价备注
         internalNote: "", //采购备注
+        internalUrlNotes: [], // 内部图片备注
         exchangeRate: "", // 汇率
         exchangeRMBRate: '', // 人民币汇率
         quotationMoqList: [], // 各数量对应的MOQ暂存数据
@@ -2941,6 +2969,14 @@ isPreviewArchiveMode() {
           params.countryShippingFees = params.bjyf;
           params.productUrl1688s = this.productUrlData;
           params.plateSkus = this.plateSkus;
+
+          // 处理内部图片备注：转换为纯URL字符串数组
+          if (params.internalUrlNotes && Array.isArray(params.internalUrlNotes)) {
+            params.internalUrlNotes = params.internalUrlNotes.map(item => {
+              // 如果是对象格式，提取url字段；如果已经是字符串，直接返回
+              return typeof item === 'object' && item !== null ? (item.url || '') : item;
+            }).filter(url => url && url.trim()); // 过滤空值
+          }
           // console.log(params, '记得保存打开注释');
           // this.loadings = false;
           // return
@@ -3258,6 +3294,9 @@ isPreviewArchiveMode() {
       switch (this.modelImgInfo.form.imgType) {
         case "images": // 产品图片
           this.formData.images.push(this.modelImgInfo.form.imgurl);
+          break;
+        case "internalUrlNotes": // 内部图片备注
+          this.formData.internalUrlNotes.push(this.modelImgInfo.form.imgurl);
           break;
         case "sizeImgUrls":
           this.formData.sizeImgUrls.push(this.modelImgInfo.form.imgurl);

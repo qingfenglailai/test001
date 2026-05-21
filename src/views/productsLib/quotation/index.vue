@@ -1130,10 +1130,36 @@
             label="内部备注"
             align="center"
             prop="internalNote"
-            width="150"
-            show-overflow-tooltip
+            width="200"
             :key="columns[30].key" v-if="columns[30].visible"
-          />
+          >
+            <template slot-scope="scope">
+              <div v-if="scope.row.internalNote || (scope.row.internalUrlNotes && getInternalImageList(scope.row).length > 0)" class="internal-note-cell">
+                <p v-if="scope.row.internalNote" class="pd0-mg0 internal-note-text">{{ scope.row.internalNote }}</p>
+                <div v-if="scope.row.internalUrlNotes && getInternalImageList(scope.row).length > 0" class="internal-img-box">
+                  <div
+                    v-loading="internalImgClickLoadingId === scope.row.id"
+                    element-loading-spinner="el-icon-loading"                    style="display: inline-block; width: 60px; height: 60px;"
+                  >
+                    <el-image style="width: 60px; height: 60px; cursor: pointer;"
+                              :src="getFirstInternalImageUrl(scope.row)"
+                              fit="fill"
+                              referrerPolicy="no-referrer"
+                              @click.stop="handleInternalImgClick(scope.row, scope.$index)"
+                    >
+                      <div slot="error" class="image-slot">
+                        <i class="el-icon-picture-outline"></i>
+                      </div>
+                    </el-image>
+                  </div>
+                  <span v-if="getInternalImageList(scope.row).length > 1" class="img-count-tag">
+                    +{{ getInternalImageList(scope.row).length - 1 }}
+                  </span>
+                </div>
+              </div>
+              <span v-else>-</span>
+            </template>
+          </el-table-column>
 
           <el-table-column
             fixed="right"
@@ -1710,10 +1736,36 @@
             label="内部备注"
             align="center"
             prop="internalNote"
-            width="150"
-            show-overflow-tooltip
+            width="200"
             :key="columns[30].key" v-if="columns[30].visible"
-          />
+          >
+            <template slot-scope="scope">
+              <div v-if="scope.row.internalNote || (scope.row.internalUrlNotes && getInternalImageList(scope.row).length > 0)" class="internal-note-cell">
+                <p v-if="scope.row.internalNote" class="pd0-mg0 internal-note-text">{{ scope.row.internalNote }}</p>
+                <div v-if="scope.row.internalUrlNotes && getInternalImageList(scope.row).length > 0" class="internal-img-box">
+                  <div
+                    v-loading="internalImgClickLoadingId === scope.row.id"
+                    element-loading-spinner="el-icon-loading"                    style="display: inline-block; width: 60px; height: 60px;"
+                  >
+                    <el-image  style="width: 60px; height: 60px; cursor: pointer;"
+                               :src="getFirstInternalImageUrl(scope.row)"
+                               fit="fill"
+                               referrerPolicy="no-referrer"
+                               @click.stop="handleInternalImgClick(scope.row, scope.$index)"
+                    >
+                      <div slot="error" class="image-slot">
+                        <i class="el-icon-picture-outline"></i>
+                      </div>
+                    </el-image>
+                  </div>
+                  <span v-if="getInternalImageList(scope.row).length > 1" class="img-count-tag">
+                    +{{ getInternalImageList(scope.row).length - 1 }}
+                  </span>
+                </div>
+              </div>
+              <span v-else>-</span>
+            </template>
+          </el-table-column>
 
           <el-table-column
             fixed="right"
@@ -2054,6 +2106,7 @@ export default {
       popoverContent: "", // 鼠标悬停采购备注显示的内容
       loading: false,
       imgClickLoadingId: null, // 图片点击预览时的loading标识
+      internalImgClickLoadingId: null, // 内部图片点击预览时的loading标识
       // activeName: "1", //报价单tabs选中状态
       tabsMenus: [], // 报价单tabs列表
       tableHeight: 100,
@@ -2139,6 +2192,7 @@ export default {
         "stepCost",
         "czlist",
         'internalNote',
+        'internalUrlNotes',
 
       ], // 合并单元格列
       mergeColumnsQuality: [
@@ -4223,6 +4277,58 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
       });
     },
 
+    // 获取内部备注的第一张图片URL
+    getFirstInternalImageUrl(row) {
+      if (!row.internalUrlNotes || row.internalUrlNotes.length === 0) {
+        return '';
+      }
+      // internalUrlNotes 可能是数组或逗号分隔的字符串
+      if (Array.isArray(row.internalUrlNotes)) {
+        return row.internalUrlNotes[0] || '';
+      }
+      if (typeof row.internalUrlNotes === 'string') {
+        const urls = row.internalUrlNotes.split(',').filter(url => url.trim());
+        return urls[0] || '';
+      }
+      return '';
+    },
+
+    // 获取内部备注的所有图片URL列表
+    getInternalImageList(row) {
+      if (!row.internalUrlNotes || row.internalUrlNotes.length === 0) {
+        return [];
+      }
+      // internalUrlNotes 可能是数组或逗号分隔的字符串
+      if (Array.isArray(row.internalUrlNotes)) {
+        return row.internalUrlNotes.filter(url => url && url.trim());
+      }
+      if (typeof row.internalUrlNotes === 'string') {
+        return row.internalUrlNotes.split(',').filter(url => url.trim());
+      }
+      return [];
+    },
+
+    // 内部备注图片点击预览
+    handleInternalImgClick(item, index) {
+      const imgList = this.getInternalImageList(item);
+      if (imgList.length > 0) {
+        this.internalImgClickLoadingId = item.id;
+        this.$hevueImgPreview({
+          multiple: true,
+          nowImgIndex: 0,
+          imgList,
+          keyboard: true,
+          clickMaskCLose: true
+        });
+        // 延迟清除loading状态，让图片加载动画有时间显示
+        setTimeout(() => {
+          this.internalImgClickLoadingId = null;
+        }, 500);
+      } else {
+        this.$message.warning("暂无内部图片");
+      }
+    },
+
     // 采购备注
     handleHoverPopver() {
       if (
@@ -5306,6 +5412,49 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
   .no-change{
     color: #606266;
   }
+}
+
+.internal-note-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+
+  .internal-note-text {
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.internal-img-box {
+  position: relative;
+  display: inline-block;
+  margin-top: 4px;
+
+  .img-count-tag {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    background-color: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 4px;
+    border-radius: 8px;
+    line-height: 1;
+  }
+}
+
+.image-slot {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  background: #f5f7fa;
+  color: #909399;
+  font-size: 20px;
 }
 .vibtn-box{
   height: 30px;
