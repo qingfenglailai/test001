@@ -1302,13 +1302,13 @@ export default {
                 item.smCode = 'usps/gofo/uni';
               }
               // 数量通过productInfo 的内容进行截取，取*后面的内容；当出现多个拼接如+ 或者；时不处理
-              if(item.styleCode){
-                if(item.styleCode.indexOf('+') > -1 || item.styleCode.indexOf(';') > -1 || item.styleCode.indexOf('；') > -1){
-                  item.quantity = '';
-                }else{
-                  item.quantity = item.styleCode.split('*').pop().trim() || '';
-                }
-              }
+              // if(item.styleCode){
+              //   if(item.styleCode.indexOf('+') > -1 || item.styleCode.indexOf(';') > -1 || item.styleCode.indexOf('；') > -1){
+              //     item.quantity = '';
+              //   }else{
+              //     item.quantity = item.styleCode.split('*').pop().trim() || '';
+              //   }
+              // }
               if(item.productUrlPlate){
                 // 通过正则替换英文逗号改为分号
                 item.productUrlPlate = item.productUrlPlate.replace(/,/g, ';');
@@ -1318,7 +1318,7 @@ export default {
               obj.product_picture = item.productUrlPlate || ''; // 图片
               obj.product_price = item.productFee || ''; // 产品费
               obj.size = (item.multiAttr?item.multiAttr + (item.size?'\n':''):'') + item.size || ''; // 产品尺寸
-              obj.quantity = item.quantity || ''; // 产品数量
+              obj.quantity = item.quantity?item.quantity + 'pc':''; // 产品数量
               obj.shipping_country = item.countryCode || ''; // 国家
               obj.shipping_channel = item.shippingChannel || ''; // 渠道
               obj.tax_fee = item.tax || ''; // 税费
@@ -1375,7 +1375,9 @@ export default {
         }
         const firstKey = Object.keys(datas)[0];
         const dataListByCus = Array.isArray(datas[firstKey]) ? datas[firstKey] : [];
-
+        dataListByCus.forEach((items001) => {
+          items001.quantity = items001.quantity ? items001.quantity + 'pc' : '';
+        });
         this.confirmModelInfoPDFOld.data = dataListByCus;
         this.confirmModelInfoPDFOld.fileName = result.fileName || 'Quotation';
         this.confirmModelInfoPDFOld.formInfo.clientId = firstKey || '';
