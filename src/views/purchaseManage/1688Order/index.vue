@@ -504,8 +504,7 @@
             <span v-if="scope.row.sourceTypePlatformDesc" style="color:#606266;font-size:12px;">{{ scope.row.sourceTypePlatformDesc }}</span>
             <el-button type="text" size="small" @click="toOrdrDetail(scope.row)" v-hasPermi="['purchase:1688Order:detail']">详情</el-button>
           </div>
-          <div v-if="scope.row.autoReconDesc" style="font-size:12px;color:#67C23A;">{{ scope.row.autoReconDesc }}</div>
-        </template>
+          <div v-if="scope.row.autoReconDesc" :style="getReconColor(scope.row.autoReconDesc)">{{ scope.row.autoReconDesc }}</div>        </template>
       </el-table-column>
       <el-table-column
         prop=""
@@ -515,10 +514,12 @@
         show-overflow-tooltip
       >
         <template slot-scope="scope">
+          <div>
           <span :style="{ color: getStatusColor(scope.row.status) }">
             {{ getStatusLabel(scope.row.status) }}
           </span>
-        </template>
+          </div>
+          <div v-if="scope.row.wanliHuiRefundStatus" style="white-space: pre-line;font-size:12px;color:#E6A23C;margin-top: 4px;">{{ scope.row.wanliHuiRefundStatus }}</div>        </template>
       </el-table-column>
       <el-table-column
         prop="shopName"
@@ -1564,6 +1565,18 @@ export default {
         退款售后: "#E74C3C"
       };
       return colors[item?.dictLabel] || "#666";
+    },
+    // 对账状态颜色
+    getReconColor(autoReconDesc) {
+      const baseStyle = 'font-size:12px;';
+      if (autoReconDesc.includes('对账异常')) {
+        return baseStyle + 'color:#F56C6C;';  // 红色
+      } else if (autoReconDesc.includes('已对账')) {
+        return baseStyle + 'color:#67C23A;';  // 绿色
+      } else if (autoReconDesc.includes('未对账')) {
+        return baseStyle + 'color:#909399;';  // 灰色
+      }
+      return baseStyle;  // 默认
     },
     // 跳转到采购管理
     toPurchase1688Order(data) {
