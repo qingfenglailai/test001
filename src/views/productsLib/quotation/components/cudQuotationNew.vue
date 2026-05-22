@@ -3225,19 +3225,28 @@ isPreviewArchiveMode() {
         this.$message.error("请输入图片地址");
         return;
       }
+
+      let targetArray;
       switch (this.modelImgInfo.form.imgType) {
         case "images": // 产品图片
-          this.formData.images.push(this.modelImgInfo.form.imgurl);
+          targetArray = this.formData.images;
           break;
         case "internalUrlNotes": // 内部图片备注
-          this.formData.internalUrlNotes.push(this.modelImgInfo.form.imgurl);
+          targetArray = this.formData.internalUrlNotes;
           break;
         case "sizeImgUrls":
-          this.formData.sizeImgUrls.push(this.modelImgInfo.form.imgurl);
+          targetArray = this.formData.sizeImgUrls;
           break;
         default:
           return;
       }
+
+      if (targetArray.length >= 10) {
+        this.$message.error("最多只能上传10张图片");
+        return;
+      }
+
+      targetArray.push(this.modelImgInfo.form.imgurl);
       this.handleCloseModeImg();
     },
 
