@@ -131,7 +131,7 @@ export default {
       pasteText: '',
       tableData: [],
       tableColumns: [],
-      // Excel表头 → 接口字段的映射（用于提交时转换）
+      // Excel表头 → 接口字段的手动映射表（优先匹配）
       headerFieldMap: {
         'shop name': 'shopName',
         'tracking id': 'trackingId',
@@ -160,6 +160,16 @@ export default {
         'warehouse': 'warehouse',
         'style code': 'styleCode',
       },
+      // 接口所有合法字段列表（用于自动匹配兜底）
+      apiFields: [
+        'shopName', 'trackingId', 'orderId', 'orderCode',
+        'sku', 'sku2', 'shippingCountries', 'quantity',
+        'unitProductCost', 'packingCost', 'operationFee',
+        'additionalCosts', 'labelChangeFee', 'oceanFreight',
+        'unitCostForBulkShipping', 'renewalFee', 'customizationFee',
+        'vat', 'shippingCost', 'surcharge', 'fulfillmentCost',
+        'declareValue', 'taxRate', 'location', 'warehouse', 'styleCode'
+      ],
       pageSize: 200,
       currentPage: 1,
     };
@@ -353,9 +363,31 @@ export default {
       return Math.max(len * 12 + 24, 80);
     },
 
+    normalizeStr(str) {
+      return str.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+    },
+
     getFieldName(headerLabel) {
+      // 第一步：优先查手动映射表（精确匹配，最稳妥）
       const key = headerLabel.trim().toLowerCase();
-      return this.headerFieldMap[key] || headerLabel;
+      if (this.headerFieldMap[key]) {
+        return this.headerFieldMap[key];
+      }
+
+      // 第二步：去掉特殊字符后和接口字段列表做自动匹配
+      const normalized = this.normalizeStr(headerLabel);
+      const matched = this.apiFields.find(
+        field => field.toLowerCase() === normalized
+      );
+      if (matched) return matched;
+
+      // 第三步：都匹配不上，将表头转为小驼峰作为字段名兜底
+      return headerLabel
+        .trim()
+        .replace(/[^a-zA-Z0-9\s]/g, '')
+        .split(/\s+/)
+        .map((word, i) => i === 0 ? word.toLowerCase() : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+        .join('');
     },
 
     async handleSubmit() {
