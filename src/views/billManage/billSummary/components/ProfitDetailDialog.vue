@@ -12,8 +12,7 @@
           {{ item.label }}
           <el-tooltip v-if="item.tip" placement="top" effect="dark">
             <div slot="content" style="line-height:1.8;">
-              <div>未选中账单时间：最近7天</div>
-              <div>选择账单时间：具体选择账单的时间范围</div>
+              <div>统计时间范围：{{ timeRangeText }}</div>
             </div>
             <i class="el-icon-question" style="color:#409EFF;cursor:pointer;margin-left:4px;"></i>
           </el-tooltip>
@@ -53,6 +52,22 @@ export default {
     };
   },
   computed: {
+    timeRangeText() {
+      const q = this.query || {};
+      if (q.dateType === 1 && q.billStartDate && q.billEndDate) {
+        return `${q.billStartDate} ~ ${q.billEndDate}`;
+      }
+      const end = new Date();
+      const start = new Date(end.getTime());
+      start.setDate(start.getDate() - 7);
+      const fmt = d => {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      };
+      return `${fmt(start)} ~ ${fmt(end)}（最近7天）`;
+    },
     items() {
       const d = this.detail;
       return [

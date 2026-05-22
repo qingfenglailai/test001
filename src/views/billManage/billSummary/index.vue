@@ -17,23 +17,6 @@
         <el-scrollbar class="sidebar-scroll" :native="false">
           <el-form ref="queryForm" :model="queryForm" class="sidebar-form" size="small">
             <el-form-item>
-              <div class="field-shell field-shell-multi">
-                <el-select
-                  v-model="queryForm.cusIds"
-                  multiple
-                  collapse-tags
-                  filterable
-                  clearable
-                  placeholder="请选择"
-                  size="small"
-                  class="field-input"
-                >
-                  <el-option v-for="item in customerList" :key="item.id" :label="item.cusCode" :value="item.id" />
-                </el-select>
-                <span class="field-tag is-static" title="客户">客户</span>
-              </div>
-            </el-form-item>
-            <el-form-item>
               <div class="field-shell field-shell-type">
                 <el-dropdown
                   class="field-tag field-tag-block"
@@ -77,6 +60,45 @@
               </div>
             </el-form-item>
             <el-form-item>
+              <div class="field-shell field-shell-multi">
+                <el-select
+                  v-model="queryForm.cusIds"
+                  multiple
+                  collapse-tags
+                  filterable
+                  clearable
+                  placeholder="请选择"
+                  size="small"
+                  class="field-input"
+                >
+                  <el-option v-for="item in customerList" :key="item.id" :label="item.cusCode" :value="item.id" />
+                </el-select>
+                <span class="field-tag is-static" title="客户">客户</span>
+              </div>
+            </el-form-item>
+            <el-form-item>
+              <div class="field-shell field-shell-multi">
+                <el-select
+                  v-model="queryForm.storeNames"
+                  multiple
+                  collapse-tags
+                  filterable
+                  clearable
+                  placeholder="全部"
+                  size="small"
+                  class="field-input"
+                >
+                  <el-option
+                    v-for="item in storeOptions"
+                    :key="item.id"
+                    :label="item.codeName || item.name"
+                    :value="item.codeName || item.name"
+                  />
+                </el-select>
+                <span class="field-tag is-static" title="聚水潭店铺">聚水潭店铺</span>
+              </div>
+            </el-form-item>
+            <el-form-item>
               <div class="field-shell">
                 <el-input
                   v-model="queryForm.keyWords"
@@ -103,28 +125,6 @@
                     </el-dropdown-item>
                   </el-dropdown-menu>
                 </el-dropdown>
-              </div>
-            </el-form-item>
-            <el-form-item>
-              <div class="field-shell field-shell-multi">
-                <el-select
-                  v-model="queryForm.storeNames"
-                  multiple
-                  collapse-tags
-                  filterable
-                  clearable
-                  placeholder="全部"
-                  size="small"
-                  class="field-input"
-                >
-                  <el-option
-                    v-for="item in storeOptions"
-                    :key="item.id"
-                    :label="item.codeName || item.name"
-                    :value="item.codeName || item.name"
-                  />
-                </el-select>
-                <span class="field-tag is-static" title="聚水潭店铺">聚水潭店铺</span>
               </div>
             </el-form-item>
         
@@ -346,27 +346,27 @@
         <template v-slot="{ headerCellFixedStyle, cellFixedStyle }">
         <el-table v-loading="loading" :data="virtualList" stripe border :height="tableMaxHeight" row-key="id" @selection-change="handleSelectionChange" :header-cell-style="headerCellFixedStyle" :cell-style="cellFixedStyle">
           <virtual-column type="selection" width="48" vfixed="left" />
+          <virtual-column v-if="colVisible[0]" :key="0" label="账单时间/批次号" width="160" vfixed="left" show-overflow-tooltip>
+            <template slot-scope="{ row }">
+              <div>{{ row.billDate }}</div>
+              <div>{{ row.billGroupNo }}</div>
+              <el-tag v-if="row.reconcileStatusText" size="mini" :type="reconcileTagType(row.reconcileStatus)">{{ row.reconcileStatusText }}</el-tag>
+            </template>
+          </virtual-column>
+          <virtual-column v-if="colVisible[1]" :key="1" prop="cusCode" label="客户" width="100" vfixed="left" align="center" show-overflow-tooltip />
+          <virtual-column v-if="colVisible[2]" :key="2" label="店铺" width="140" vfixed="left">
+            <template slot-scope="{ row }">
+              <div class="ellipsis-1" :title="row.storeCodeName || ''">{{ row.storeCodeName || "-" }}</div>
+              <div class="ellipsis-1 sub-muted" :title="row.storeName || ''">{{ row.storeName || "-" }}</div>
+            </template>
+          </virtual-column>
+          <virtual-column v-if="colVisible[3]" :key="3" label="订单号" width="140" vfixed="left">
+            <template slot-scope="{ row }">
+              <div class="ellipsis-1" :title="row.orderNo || ''">{{ row.orderNo || "-" }}</div>
+              <div class="ellipsis-1 sub-muted" :title="row.outerOrderNo || ''">{{ row.outerOrderNo || "-" }}</div>
+            </template>
+          </virtual-column>
           <el-table-column label="订单基本信息" align="center" v-if="groupVisible['订单基本信息']">
-            <el-table-column v-if="colVisible[0]" :key="0" label="账单时间/批次号" min-width="160" show-overflow-tooltip>
-              <template slot-scope="{ row }">
-                <div>{{ row.billDate }}</div>
-                <div>{{ row.billGroupNo }}</div>
-                <el-tag v-if="row.reconcileStatusText" size="mini" :type="reconcileTagType(row.reconcileStatus)">{{ row.reconcileStatusText }}</el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column v-if="colVisible[1]" :key="1" prop="cusCode" label="客户" width="100" align="center" show-overflow-tooltip />
-            <el-table-column v-if="colVisible[2]" :key="2" label="店铺" min-width="140">
-              <template slot-scope="{ row }">
-                <div class="ellipsis-1" :title="row.storeCodeName || ''">{{ row.storeCodeName || "-" }}</div>
-                <div class="ellipsis-1 sub-muted" :title="row.storeName || ''">{{ row.storeName || "-" }}</div>
-              </template>
-            </el-table-column>
-            <el-table-column v-if="colVisible[3]" :key="3" label="订单号" min-width="140">
-              <template slot-scope="{ row }">
-                <div class="ellipsis-1" :title="row.orderNo || ''">{{ row.orderNo || "-" }}</div>
-                <div class="ellipsis-1 sub-muted" :title="row.outerOrderNo || ''">{{ row.outerOrderNo || "-" }}</div>
-              </template>
-            </el-table-column>
             <el-table-column v-if="colVisible[4]" :key="4" prop="location" label="Location" width="100" align="center" show-overflow-tooltip />
             <el-table-column v-if="colVisible[5]" :key="5" label="国家/邮编分区" min-width="140">
               <template slot-scope="{ row }">
