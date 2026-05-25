@@ -119,6 +119,46 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="财务" prop="financeUserIdList" label-width="70px" v-if="isSeniorFlg">
+        <el-select
+          v-model="queryParams.financeUserIdList"
+          placeholder="请选择财务"
+          :loading="!financeOperatorLoaded"
+          clearable
+          collapse-tags
+          multiple
+          filterable
+          size="small"
+          @change="handleQuery"
+        >
+          <el-option
+            v-for="(item, index) in financeSelectOptions"
+            :key="'finance-opt-' + index"
+            :label="item.nickName"
+            :value="item.userId"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="BS" prop="bsUserIdList" label-width="70px" v-if="isSeniorFlg">
+        <el-select
+          v-model="queryParams.bsUserIdList"
+          placeholder="请选择BS"
+          :loading="!bsOperatorLoaded"
+          clearable
+          collapse-tags
+          multiple
+          filterable
+          size="small"
+          @change="handleQuery"
+        >
+          <el-option
+            v-for="(item, index) in bsSelectOptions"
+            :key="'bs-opt-' + index"
+            :label="item.nickName"
+            :value="item.userId"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="审核时间" label-width="100px" v-if="isSeniorFlg">
         <el-date-picker
           v-model="dateRange2"
@@ -291,7 +331,7 @@
       </div>
       <!--切换表格区 -->
       <el-tabs v-model="activeName" @tab-click="handleClick">
-        <el-tab-pane label="全部" name=""></el-tab-pane>
+        <el-tab-pane label="全部" name="all"></el-tab-pane>
         <el-tab-pane label="待确认" name="1"></el-tab-pane>
         <el-tab-pane label="待审核" name="2"></el-tab-pane>
         <el-tab-pane label="已完成" name="3"> </el-tab-pane>
@@ -1059,14 +1099,26 @@
                     v-if="
                       visibleType !== 'add' && visibleType !== 'toBeConfirmed'
                     "
-                    >{{ addBaseForm.redeliveryFee }} USD</span
+                    >{{addBaseForm.redeliveryFeeName}} &nbsp;&nbsp; {{ addBaseForm.redeliveryFee }} USD</span
                   >
                   <div v-else>
+                    <el-select
+                      v-model="addBaseForm.redeliveryFeeName"
+                      placeholder="请选择"
+                      size="small"
+                      style="width: 90px;">
+                      <el-option
+                        v-for="item in afterRedeliveryList"
+                        :key="item.dictValue"
+                        :label="item.dictLabel"
+                        :value="item.dictValue">
+                      </el-option>
+                    </el-select>
                     <el-input
                       v-model="addBaseForm.redeliveryFee"
                       size="small"
                       placeholder="请输入额外费用"
-                      style="width: 230px"
+                      style="width: 230px;margin: 0 6px;"
                     ></el-input>
                     <span>USD</span>
                   </div>
@@ -1096,6 +1148,7 @@
                 </el-form-item>
               </el-col>
             </el-row>
+            <!-- resend/收费补发（部分收费）/新增和待确认 -->
             <el-row
               v-show="
                 addBaseForm.type == 'Resend' &&
@@ -1131,6 +1184,7 @@
                 </el-form-item>
               </el-col>
             </el-row>
+             <!-- resend/收费补发（部分收费）/待审核、已确认，已作废 -->
             <el-row
               v-if="
                 visibleType !== 'add' &&
@@ -1163,23 +1217,16 @@
                   <span>{{ addBaseForm.resendFeeCurrency }}</span>
                 </el-form-item>
               </el-col>
-            </el-row>
-            <!-- <el-row
-              v-if="
-                visibleType !== 'add' &&
-                visibleType !== 'toBeConfirmed' &&
-                addBaseForm.resendType == 4
-              "
-            >
-              <el-col :span="10">
-                <el-form-item label="补发费用类型:" prop="resendType">
-                  <span style="margin-right: 20px">{{
-                    resendFeeTypeText
+
+
+               <!-- resend/客户自购产品免费补发(扣客户库存)/待审核、已确认，已作废 -->
+              <el-col :span="10" v-if="addBaseForm.resendType == 3">
+                <el-form-item label="是否退产品费:" prop="resendType">
+                  <span style="margin-right: 10px">{{
+                    addBaseForm.resendFeeType == 6 ? '退': '不退'
                   }}</span>
                 </el-form-item>
-              </el-col>
-              <el-col :span="10">
-                <el-form-item label="补发费用:" prop="resendType">
+                <el-form-item v-if="addBaseForm.resendFeeType == 6">
                   <el-input
                     style="
                       display: inline-block;
@@ -1188,12 +1235,45 @@
                     "
                     size="small"
                     :disabled="true"
-                    v-model="addBaseForm.resendFee"
+                    v-model="addBaseForm.resendProductFee"
                   ></el-input>
                   <span>{{ addBaseForm.resendFeeCurrency }}</span>
                 </el-form-item>
               </el-col>
-            </el-row> -->
+
+
+            </el-row>
+            <!-- resend/客户自购产品免费补发(扣客户库存)/新增和待确认 -->
+            <el-row
+              v-show="
+                addBaseForm.type == 'Resend' &&
+                addBaseForm.resendType == 3 &&
+                (visibleType == 'add' || visibleType == 'toBeConfirmed')
+              "
+            >
+              <el-col :span="20">
+                <el-form-item label="退产品费:" prop="resendFeeType">
+                  <el-radio
+                      v-for="(item, index) in afterSaleResendProFeeList"
+                      :key="index"
+                      v-model="addBaseForm.resendFeeType"
+                      :label="item.dictValue"
+                      >{{ item.dictLabel }}</el-radio
+                    >
+                    <el-input
+                      v-show="addBaseForm.resendFeeType == 6"
+                      v-model="addBaseForm.resendProductFee"
+                      size="small"
+                      clearable
+                      placeholder="请输入费用"
+                      style="width: 140px"
+                    ></el-input>
+                    <span v-show="addBaseForm.resendFeeType == 6">{{
+                      addBaseForm.resendFeeCurrency
+                    }}</span>
+                </el-form-item>
+              </el-col>
+            </el-row>
             <el-row v-show="addBaseForm.type == 'Refund'">
               <el-col :span="20">
                 <el-form-item label="退款类型:" prop="refundType">
@@ -1250,6 +1330,31 @@
                 </el-form-item>
               </el-col>
             </el-row>
+
+            <!-- return 新增可设置是否退产品费 -->
+            <el-row v-show="addBaseForm.type == 'Return'">
+              <el-col :span="20">
+                <el-form-item label="退产品费:" prop="returnType">
+                  <span
+                    v-if="
+                      visibleType !== 'add' && visibleType !== 'toBeConfirmed'
+                    "
+                    >{{addBaseForm.returnType == 1? '不退产品费' : '退产品费'}}</span
+                  >
+                  <div v-else>
+                    <el-radio
+                      v-for="(item, index) in afterSaleReturnProFeeList"
+                      :key="index"
+                      v-model="addBaseForm.returnType"
+                      :label="item.dictValue"
+                      >{{ item.dictLabel }}</el-radio
+                    >
+                  </div>
+                </el-form-item>
+              </el-col>
+            </el-row>
+
+
 
             <el-row class="noteStyle">
               <el-col :span="24">
@@ -1350,6 +1455,29 @@
                 ></el-input>
               </template>
             </el-table-column>
+            <!-- 产品信息--return--是否退产品费 -->
+            <el-table-column
+              label="是否退产品费"
+              v-if="addBaseForm.type == 'Return' && addBaseForm.returnType == 2"
+              align="center"
+              prop="returnType"
+              width="140"
+            >
+              <template slot="header" slot-scope="scope">
+                <span style="margin-right: 4px;">是否退产品费</span>
+                <el-button type="text" size="small" @click="handleCheckAll">全选</el-button>
+              </template>
+              <template slot-scope="scope">
+                  <el-checkbox
+                      v-model="scope.row.needRefund"
+                      :disabled="
+                      visibleType == 'review' ||
+                      visibleType == 'canceled' ||
+                      visibleType == 'completed'
+                    "
+                  ></el-checkbox>
+              </template>
+            </el-table-column>
             <el-table-column
               label="退款数量"
               v-if="addBaseForm.type == 'Refund' && addBaseForm.refundType == 5"
@@ -1381,7 +1509,9 @@
                   :disabled="
                     visibleType == 'review' ||
                     visibleType == 'canceled' ||
-                    visibleType == 'completed'
+                    visibleType == 'completed' ||
+                    !scope.row.refundQuantity ||
+                    Number(scope.row.refundQuantity) == 0
                   "
                   v-model="scope.row.needRefundFreight"
                 ></el-checkbox>
@@ -1889,6 +2019,7 @@
     <!-- 聚水潭导入售后-->
     <uploadAfterSalesJST
       :show.sync="uploadAfterSalesObjJST.show"
+      :afterRedeliveryList="afterRedeliveryList"
     ></uploadAfterSalesJST>
     <!--标发状态-->
     <el-dialog
@@ -1954,6 +2085,7 @@ import {
   getDeptToList,
   reFulfillByIdsByhandle,
   selectByUserDeptNameApi,
+  calcProductFeeApi,
 } from "@/api/afterSalesManage/afterSales";
 import {
   listMerchantApi,
@@ -1998,6 +2130,7 @@ export default {
       tableHeight: 100,
       isSeniorFlg: true, // 是否展开高级搜索
       formLoading: false, // 表单加载
+      _isFillingDetail: false, // 详情数据回填中，跳过 watch 自动计算
       storeLoading: false, // 店铺下拉加载
       loading: false, // 加载
       total: 0, // 总条数
@@ -2022,6 +2155,8 @@ export default {
         status: "", // 列表状态
         fulfillStatus: "", //标发状态
         operatorUserIdList: "", // 操作人
+        financeUserIdList: "", // 财务操作人（与列表/导出请求体字段名一致）
+        bsUserIdList: "" // BS操作人（与列表/导出请求体字段名一致）
       },
       cloneQueryParams: {},
       selectNumLabel: "平台交易单号", // 搜索选择单号label值
@@ -2048,7 +2183,7 @@ export default {
       reasonOptions: [], // 售后原因列表下拉数据
       dateRange1: [], // 登记时间
       dateRange2: [], // 确认时间
-      activeName: "", // tab切换
+      activeName: "all", // tab切换
       afterSalesList: [], // 售后列表数据
       multipleSelection: [], // 多选数据
 
@@ -2092,12 +2227,15 @@ export default {
         refundType: 1, //退款类型
         deductInventory: false, // 退库存
         // needRefundFreight: '', // 是否需要退款运费
-        resendFeeType: 1, // 补发费用类型
+        resendFeeType: 1, // resend补发费用类型/客户自购的是否退产品费
         resendType: 1, // 补发类型
         resendFee: 0, // 补发费用
         resendFeeCurrency: "USD", // 补发费用币种
         hasOriginalTrack: false,
-        originalTrackNo: ""
+        originalTrackNo: "",
+        returnType: 1, // return 是否退产品费
+        resendProductFee: 0, // resend退的产品费
+        redeliveryFeeName:'重派费', // 额外收费 费用类型
       }, // 新增基础信息表单数据
       baseInfoRules: {
         type: [{ required: true, message: "请选择售后类型", trigger: "blur" }],
@@ -2240,7 +2378,20 @@ export default {
       mulSearchDialogData: {
         show: false
       },
-      operatorOptions: [], // 操作人员列表
+      operatorOptions: [], // 操作人员列表（部门：操作）
+      operatorOptionsFinance: [], // 财务部门人员
+      operatorOptionsBs: [], // BS 下拉：业务维护1组 + 业务维护2组 接口结果合并
+      financeOperatorLoaded: false, // 财务人员接口是否已返回（返回后才展示含「无财务」的选项）
+      bsOperatorLoaded: false, // BS 人员接口是否已返回
+      afterSaleReturnProFeeList: [
+        { dictValue: 1, dictLabel: "不退产品费" },
+        { dictValue: 2, dictLabel: "退产品费" }
+      ], // return退产品费选项
+      afterSaleResendProFeeList: [
+        { dictValue: 5, dictLabel: "不退产品费" },
+        { dictValue: 6, dictLabel: "退产品费" }
+      ], // Resend退产品费选项
+      afterRedeliveryList: [] // 额外收费项目下拉List
     };
   },
   components: {
@@ -2289,16 +2440,46 @@ export default {
         default:
           return;
       }
+    },
+    /** 财务下拉：接口返回后才渲染选项；第一项固定「无财务」userId=0 */
+    financeSelectOptions() {
+      if (!this.financeOperatorLoaded) return [];
+      return [
+        { userId: 0, nickName: "无财务" },
+        ...(this.operatorOptionsFinance || [])
+      ];
+    },
+    /** BS 下拉：接口返回后才渲染选项；第一项固定「无BS」userId=0 */
+    bsSelectOptions() {
+      if (!this.bsOperatorLoaded) return [];
+      return [
+        { userId: 0, nickName: "无BS" },
+        ...(this.operatorOptionsBs || [])
+      ];
     }
   },
 
   watch: {
+    activeName(val) {
+      this.queryParams.status = val === "all" ? "" : val;
+    },
     "addBaseForm.resendType": function (newVal) {
       if (newVal == 4) {
         this.baseInfoRules.resendFeeType[0].required = true;
       } else {
         this.baseInfoRules.resendFeeType[0].required = false;
-      }
+      };
+
+      if (this.visibleType === 'add') {
+        // 根据 resendType 设置默认的 resendFeeType
+        if (newVal === 3) {
+          this.addBaseForm.resendFeeType = 5;
+        } else if (newVal === 4) {
+          this.addBaseForm.resendFeeType = 1;
+        };
+      };
+
+
     },
     "reviewRemarkForm.bznr": function (newVal, oldVal) {
       let str = "";
@@ -2334,20 +2515,32 @@ export default {
       deep: true,
       immediate: true
     },
-    $route: {
-      handler(newVal, oldVal) {
-        if (newVal.query.cusId) {
-          const paramsUrl = newVal.query;
-          this.queryParams.cusIds = [paramsUrl.cusId];
-          this.queryParams.hasNewTrack = '1'
-          this.isSeniorFlg = false;
-          this.handleClick({name: paramsUrl.status})
-          this.$router.replace({
-            query: {}
-          });
-        }
-      },
-      immediate: true
+
+    "addBaseForm.resendFeeType": function(newVal, oldVal) {
+      // 详情回填过程中不触发重新计算，只有用户手动切换时才调用
+      if (this._isFillingDetail) return;
+      if (
+        (this.visibleType === 'add' || this.visibleType === 'toBeConfirmed') &&
+        this.addBaseForm.resendType === 3 &&
+        newVal == 6
+      ) {
+        this.calculateResendProductFee();
+      }
+    },
+  },
+  activated() {
+    let params = this.$route.query;
+    console.log('售后请求参数:', params)
+    if (params.cusId) {
+      this.queryParams.cusIds = [params.cusId];
+      this.queryParams.hasNewTrack = '1'
+      this.isSeniorFlg = false;
+      this.handleClick({name: params.status})
+      this.$nextTick(() => {
+        this.$router.replace({
+          query: {}
+        });
+      })
     }
   },
   methods: {
@@ -2417,7 +2610,7 @@ export default {
         this.queryParams.reviewAtAfter = this.dateRange2[1];
       }
       this.loading = true;
-      listAfterSalesApi(this.queryParams).then(res => {
+      listAfterSalesApi(this.buildAfterSalesListParams()).then(res => {
         this.afterSalesList = res.data.records;
         this.afterSalesList.forEach(item => {
           this.$set(item, "isEditing", false);
@@ -2520,7 +2713,7 @@ export default {
     },
     // tab切换表格
     handleClick(tab) {
-      this.queryParams.status = tab.name;
+      this.queryParams.status = tab.name === "all" ? "" : tab.name;
       this.activeName = tab.name;
       this.handleQuery();
     },
@@ -2608,7 +2801,9 @@ export default {
         resendFeeCurrency: "USD",
         hasOriginalTrack: false,
         originalTrackNo: "",
-        deductInventory: false
+        deductInventory: false,
+        resendProductFee: 0,
+        redeliveryFeeName:'重派费',
       });
 
       // this.addBaseForm.note = "";
@@ -2909,7 +3104,7 @@ export default {
       }
       that.queryParams.ids = that.multipleSelection;
 
-      const params = Object.assign({}, that.queryParams);
+      const params = Object.assign({}, that.buildAfterSalesListParams());
       params.size = that.total;
       params.current = 1;
       const excludeFields = ["current", "size", "codeType"];
@@ -3003,16 +3198,49 @@ export default {
     },
     // 售后单详情
     toDetail(row) {
-      // this.$nextTick(() => {
-      //   console.log('弹窗已打开，获取 refs:', this.$refs.baseInfoRuleFormRef)
-      // })
       setTimeout(() => {
         this.$refs.baseInfoRuleFormRef.clearValidate();
       }, 0);
       this.changeTab(1);
       this.isVerify = "";
-      this.addBaseForm.address = "";
-      this.addBaseForm.shippingMethod = "";
+      this._isFillingDetail = true;
+
+      // 先重置表单，避免显示上一条旧数据闪烁
+      Object.assign(this.addBaseForm, {
+        address: "",
+        afterSaleOrderNo: "",
+        deptTo: [],
+        id: "",
+        items: [],
+        merchantCode: "",
+        merchantId: "",
+        note: "",
+        orderNo: "",
+        outerOrderNo: "",
+        reason: "",
+        shippingMethod: "",
+        storeCodeName: "",
+        storeId: "",
+        trackNo: "",
+        type: "",
+        status: "",
+        reviewNote: "",
+        redeliveryFee: 7.5,
+        refundType: 1,
+        resendFeeType: 1,
+        resendType: 1,
+        resendFee: 0,
+        resendFeeCurrency: "USD",
+        hasOriginalTrack: false,
+        originalTrackNo: "",
+        deductInventory: false,
+        resendProductFee: 0,
+        redeliveryFeeName: '重派费',
+      });
+      this.updateProTableData = [];
+      this.operationLogList = [];
+      this.relatedDocumentsList = [];
+
       if (row.status == 1) {
         this.visibleType = "toBeConfirmed";
         this.active = 1;
@@ -3028,13 +3256,13 @@ export default {
       if (row.status == 4) {
         this.visibleType = "canceled";
       }
+
+      this.addAfterSalesVisible = true;
       getAfterSalesDetailApi(row.id).then(res => {
         this.mergeObjects(this.addBaseForm, res.data);
         this.addBaseForm.deptTo = res.data.deptTo.includes("[")
           ? JSON.parse(res.data.deptTo)
           : [res.data.deptTo];
-        // console.log(this.addBaseForm.deptTo, "部门详情");
-        // Object.assign(this.addBaseForm, res.data);
         if(res.data.typeSec && res.data.typeSec === 'Redo_Replace_Track'){
           this.addBaseForm.type = 'Redo_Replace_Track'
         }
@@ -3053,9 +3281,11 @@ export default {
             });
           }
         }
+      }).finally(() => {
+        this.$nextTick(() => {
+          this._isFillingDetail = false;
+        });
       });
-      this.addAfterSalesVisible = true;
-      // console.log(row.status,this.visibleType,'弹窗类型')
     },
     //
     mergeObjects(targetObj, sourceObj) {
@@ -3236,6 +3466,13 @@ export default {
             this.addBaseForm.outerOrderNo = res.data[0].outerOrderNo;
             this.addBaseForm.orderNo = res.data[0].orderNo;
 
+
+            // 物流单号反推店铺和客户
+            this.addBaseForm.storeId = res.data[0].storeId;
+            this.addBaseForm.storeCodeName = res.data[0].storeCodeName;
+            this.addOrUpdateStoreOption(res.data[0].storeId, res.data[0].storeCodeName);
+            this.storeSelect(this.addBaseForm.storeId,this.storeOptions);
+
             this.addBaseForm.items = res.data[0].items;
             this.updateProTableData = res.data[0].items;
             this.orderConfirmVisible = false;
@@ -3285,6 +3522,29 @@ export default {
             // this.addBaseForm.trackNo = res.data[0].trackNo
             this.addBaseForm.originalTrackNo = res.data[0].originalTrackNo;
             this.addBaseForm.outerOrderNo = res.data[0].outerOrderNo;
+
+            // 订单号反推店铺
+            // this.addBaseForm.storeId = res.data[0].storeId;
+            // if(this.storeOptions.length === 0){
+            //   let obj = {id: res.data[0].storeId, codeName: res.data[0].storeCodeName};
+            //   this.storeOptions.push(obj);
+            // }else{
+            //   for(let i = 0; i < this.storeOptions.length; i++){
+            //     let md = this.storeOptions[i];
+            //     let isExit = false;
+            //     if(md.id !== res.data[0].storeId){
+            //       isExit = true;
+            //     }
+            //   }
+            //   if(isExit){
+            //     let obj = {id: res.data[0].storeId, codeName: res.data[0].storeCodeName};
+            //     this.storeOptions.push(obj);
+            //   }
+            // }
+            this.addBaseForm.storeId = res.data[0].storeId;
+            this.addBaseForm.storeCodeName = res.data[0].storeCodeName;
+            this.addOrUpdateStoreOption(res.data[0].storeId, res.data[0].storeCodeName);
+            this.storeSelect(this.addBaseForm.storeId,this.storeOptions);
 
             this.addBaseForm.items = res.data[0].items;
             this.updateProTableData = res.data[0].items;
@@ -3599,6 +3859,10 @@ export default {
         });
         this.afterSaleInvenList = res.data;
       });
+      // 额外收费redelivery 收费下拉’
+      this.getDicts("redelivery-charged-items").then(res => {
+        this.afterRedeliveryList = res.data;
+      });
     },
     getTypeColor(type,typeSec) {
       switch (type) {
@@ -3634,11 +3898,94 @@ export default {
         _this.$refs.mainTableRef.doLayout();
       }, 400);
     },
-    // 获取操作人员列表
-    getOperatorOptions(){
-      selectByUserDeptNameApi({deptName:'操作'}).then(res => {
-        this.operatorOptions = res.data;
+    // 列表/导出请求体：与 queryParams 一致，含 financeUserIdList、bsUserIdList
+    buildAfterSalesListParams() {
+      const params = { ...this.queryParams };
+      if (params.status === "all") params.status = "";
+      return params;
+    },
+    // 合并 BS 两组人员，按 userId 去重
+    mergeBsOperatorLists(list1, list2) {
+      const map = new Map();
+      [...(list1 || []), ...(list2 || [])].forEach(item => {
+        if (item != null && item.userId != null && !map.has(item.userId)) {
+          map.set(item.userId, item);
+        }
       });
+      return Array.from(map.values());
+    },
+    // 获取操作人员列表（操作 / 财务 / BS；BS 为「业务维护1组」+「业务维护2组」合并）
+    getOperatorOptions() {
+      this.financeOperatorLoaded = false;
+      this.bsOperatorLoaded = false;
+      selectByUserDeptNameApi({ deptName: "操作" }).then(res => {
+        this.operatorOptions = res.data || [];
+      });
+      selectByUserDeptNameApi({ deptName: "财务部" })
+        .then(res => {
+          this.operatorOptionsFinance = res.data || [];
+        })
+        .catch(() => {
+          this.operatorOptionsFinance = [];
+        })
+        .finally(() => {
+          this.financeOperatorLoaded = true;
+        });
+      Promise.all([
+        selectByUserDeptNameApi({ deptName: "业务维护1组" }),
+        selectByUserDeptNameApi({ deptName: "业务维护2组" })
+      ])
+        .then(([res1, res2]) => {
+          this.operatorOptionsBs = this.mergeBsOperatorLists(
+            res1.data,
+            res2.data
+          );
+        })
+        .catch(() => {
+          this.operatorOptionsBs = [];
+        })
+        .finally(() => {
+          this.bsOperatorLoaded = true;
+        });
+    },
+    // 是否退产品费，全选
+    // 计算所需要退的产品费
+    calculateResendProductFee(){
+      if (!this.addBaseForm.items || this.addBaseForm.items.length === 0) {
+        this.$message.warning("请先获取单号信息");
+        return;
+      };
+      const calcResendFeeParams = this.addBaseForm.items;
+      calcProductFeeApi(calcResendFeeParams).then(res => {
+        this.addBaseForm.resendProductFee = res.data;
+      });
+    },
+    // 添加或更新店铺选项
+    addOrUpdateStoreOption(storeId, storeCodeName) {
+      // 检查是否已存在该店铺ID
+      const exists = this.storeOptions.some(option => option.id === storeId);
+      // 如果不存在，则添加到 storeOptions 中
+      if (!exists) {
+        this.storeOptions.push({
+          id: storeId,
+          codeName: storeCodeName
+        });
+      }
+    },
+    // return 是否退产品费 全选
+    handleCheckAll(){
+      const allChecked = this.updateProTableData.every(item => item.needRefund);
+      const newCheckedState = !allChecked;
+      this.updateProTableData.forEach(item => {
+      if (!(this.visibleType == 'review' ||
+              this.visibleType == 'canceled' ||
+              this.visibleType == 'completed')) {
+          this.$set(item, 'needRefund', newCheckedState);
+        }
+      });
+
+
+
     },
   },
 

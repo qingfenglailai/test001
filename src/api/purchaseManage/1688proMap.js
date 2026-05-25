@@ -206,3 +206,48 @@ export function initToolApi(data) {
   });
 }
 
+// 多属性相关----------
+// 根据链接查询属性
+export function selectAttributeByUrl1688Api(params) {
+  return request({
+    url: "/admin/1688/selectAttributeByUrl1688",
+    method: "get",
+    params
+  });
+}
+
+// 查询多属性
+export function selectMultiDetailApi(data) {
+  return request({
+    url: "/admin/1688/selectMultiDetail",
+    method: "post",
+    data
+  });
+}
+
+// 添加多属性（链接）
+export function addMultiRelApi(data) {
+  return request({
+    url: "/admin/1688/addMultiRel",
+    method: "post",
+    data
+  });
+}
+
+// 添加多属性子属性
+export function addSubMultiRelApi(data) {
+  return request({
+    url: "/admin/1688/addSubMultiRel",
+    method: "post",
+    data
+  });
+}
+
+// 删除多属性
+export function removeMultiRelApi(data) {
+  return request({
+    url: "/admin/1688/removeMultiRel",
+    method: "post",
+    data
+  });
+}
