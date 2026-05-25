@@ -207,6 +207,7 @@
           <el-table-column prop="profitMargin" label="利润率" width="110" align="center">
             <template slot-scope="scope">
               {{ scope.row.profitMargin || '' }}
+              <span v-show="scope.row.profitMargin">%</span>
             </template>
           </el-table-column>
           <el-table-column prop="refundAmount" label="1688退款金额" width="110" align="center">
