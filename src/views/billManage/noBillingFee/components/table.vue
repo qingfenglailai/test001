@@ -362,26 +362,23 @@ export default {
     },
   },
   watch:{
-    "queryForm":{
-      handler(newVal) {
-        let _this = this;
-        if (newVal && newVal.cusIds.length > 0) {
-          Object.assign(this.searchParams, newVal);
-          if (this.$refs.tabsREF && newVal.costStatus == 0) {
-            // 模拟点击事件
-            let t = setTimeout(() => {
-              clearTimeout(t);
-              _this.$refs.tabsREF.$children[0].$el.children[0].childNodes[0].childNodes[2].click();
-              _this.$router.replace({
-                query: {}
-              });
-            }, 800);
-          }
-        }
 
-      },
-      deep:true,
-    }
+  },
+  activated() {
+    let _this = this;
+    const newVal = this.$route.query;
+    console.log('不开单请求参数', newVal);
+      if (newVal && newVal.cusId) {
+        Object.assign(this.searchParams, newVal);
+        if (this.$refs.tabsREF && newVal.costStatus == 0) {
+          _this.$refs.tabsREF.$children[0].$el.children[0].childNodes[0].childNodes[2].click();
+          _this.$nextTick(() => {
+            _this.$router.replace({
+              query: {}
+            });
+          })
+        }
+      }
   },
   created(){
     // 有地址栏参数时，不执行默认的查询

@@ -214,7 +214,7 @@ export default {
         { key: 'stepCost', label: 'Renewal Fee', class: 'col-renewal-fee' },
         { key: 'packingFee', label: 'Packing Fee', class: 'col-packing-fee' },
         { key: 'countryCode', label: 'Shipping Country', class: 'col-shipping-country' },
-        { key: 'smCode', label: 'Shipping Channel', class: 'col-shipping-channel' },
+        { key: 'shippingChannel', label: 'Shipping Channel', class: 'col-shipping-channel' },
         { key: 'tax', label: 'TAX', class: 'col-tax-fee' },
         { key: 'shippingFee', label: 'Shipping Fee', class: 'col-shipping-fee' },
         { key: 'total', label: 'Total Fee', class: 'col-total' },

@@ -147,6 +147,17 @@
         </template>
       </el-table-column>
       <el-table-column
+        prop="multiQuantity"
+        label="多属性采购数"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      >
+        <template slot-scope="scope">
+          {{ scope.row.multiQuantity }}
+        </template>
+      </el-table-column>
+      <el-table-column
         prop="quantity"
         label="1688下单数"
         align="center"
@@ -314,7 +325,7 @@
         width="120"
         show-overflow-tooltip
       >
-      
+
         <template slot-scope="scope">
           <span v-show="scope.row.profitMargin">
             {{ scope.row.profitMargin }} %</span
@@ -329,8 +340,8 @@
         width="140"
         show-overflow-tooltip
       />
-      
-      
+
+
 
       <el-table-column
         prop="refundAmount"
@@ -351,7 +362,7 @@
       />
     </div>
     <!-- 物流轨迹弹窗 -->
-    <LogisticsTrackDialog 
+    <LogisticsTrackDialog
       :show.sync="logisticsTrackDialogData.show"
       :logisticsId=logisticsTrackDialogData.logisticsId>
     </LogisticsTrackDialog>
