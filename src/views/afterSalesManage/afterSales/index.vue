@@ -331,7 +331,7 @@
       </div>
       <!--切换表格区 -->
       <el-tabs v-model="activeName" @tab-click="handleClick">
-        <el-tab-pane label="全部" name=""></el-tab-pane>
+        <el-tab-pane label="全部" name="all"></el-tab-pane>
         <el-tab-pane label="待确认" name="1"></el-tab-pane>
         <el-tab-pane label="待审核" name="2"></el-tab-pane>
         <el-tab-pane label="已完成" name="3"> </el-tab-pane>
@@ -2183,7 +2183,7 @@ export default {
       reasonOptions: [], // 售后原因列表下拉数据
       dateRange1: [], // 登记时间
       dateRange2: [], // 确认时间
-      activeName: "", // tab切换
+      activeName: "all", // tab切换
       afterSalesList: [], // 售后列表数据
       multipleSelection: [], // 多选数据
 
@@ -2460,6 +2460,9 @@ export default {
   },
 
   watch: {
+    activeName(val) {
+      this.queryParams.status = val === "all" ? "" : val;
+    },
     "addBaseForm.resendType": function (newVal) {
       if (newVal == 4) {
         this.baseInfoRules.resendFeeType[0].required = true;
@@ -2710,7 +2713,7 @@ export default {
     },
     // tab切换表格
     handleClick(tab) {
-      this.queryParams.status = tab.name;
+      this.queryParams.status = tab.name === "all" ? "" : tab.name;
       this.activeName = tab.name;
       this.handleQuery();
     },
@@ -3897,7 +3900,9 @@ export default {
     },
     // 列表/导出请求体：与 queryParams 一致，含 financeUserIdList、bsUserIdList
     buildAfterSalesListParams() {
-      return { ...this.queryParams };
+      const params = { ...this.queryParams };
+      if (params.status === "all") params.status = "";
+      return params;
     },
     // 合并 BS 两组人员，按 userId 去重
     mergeBsOperatorLists(list1, list2) {

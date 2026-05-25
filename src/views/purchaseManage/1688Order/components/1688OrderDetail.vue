@@ -106,13 +106,14 @@
         prop="sku"
         label="系统SKU信息"
         align="center"
-        width="160"
+        width="140"
         show-overflow-tooltip
+        class-name="sku-info-cell"
       >
         <template slot-scope="scope">
-          <div>{{ scope.row.sku }}</div>
-          <div>{{ scope.row.styleCode }}</div>
-
+          <div class="sku-text-ellipsis">{{ scope.row.sku }}</div>
+          <div class="sku-text-ellipsis">{{ scope.row.styleCode }}</div>
+          <div v-if="scope.row.source" class="sku-source-tag">{{ scope.row.source }}</div>
           <el-button
             type="text"
             icon="el-icon-edit"
@@ -575,5 +576,20 @@ export default {
 
   .pagination-container{
     position: relative;
+  }
+  ::v-deep .sku-info-cell .cell {
+    white-space: normal !important;
+    overflow: visible !important;
+  }
+  .sku-text-ellipsis {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sku-source-tag {
+    color: #E6A23C;
+    font-size: 12px;
+    word-break: break-all;
+    white-space: normal;
   }
 </style>
