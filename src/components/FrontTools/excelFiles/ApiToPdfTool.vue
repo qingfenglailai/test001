@@ -213,6 +213,7 @@ export default {
         { key: 'operateCost', label: 'Operation Fee', class: 'col-operation-fee' },
         { key: 'stepCost', label: 'Renewal Fee', class: 'col-renewal-fee' },
         { key: 'packingFee', label: 'Packing Fee', class: 'col-packing-fee' },
+        { key: 'quantity', label: 'Quantity', class: 'col-quantity' },
         { key: 'countryCode', label: 'Shipping Country', class: 'col-shipping-country' },
         { key: 'shippingChannel', label: 'Shipping Channel', class: 'col-shipping-channel' },
         { key: 'tax', label: 'TAX', class: 'col-tax-fee' },
@@ -221,7 +222,7 @@ export default {
         { key: 'gmtModified', label: 'Modification Time', class: 'col-gmtModified' },
       ],
       // 需要合并的列配置（key 与 displayColumns 对齐；分组依据始终是 styleCode）
-      mergeColumns: ['styleCode', 'productUrlPlate', 'currency', 'productFee', 'customizeFee', 'operateCost', 'stepCost', 'packingFee'],
+      mergeColumns: ['styleCode', 'productUrlPlate', 'currency', 'productFee', 'customizeFee', 'operateCost', 'stepCost', 'packingFee', 'quantity'],
       // 需要添加货币符号的列
       isMoneyIcon: ['productFee', 'customizeFee', 'operateCost', 'stepCost', 'packingFee', 'tax', 'shippingFee', 'total'],
       // 图片可访问性校验结果缓存：{ url: true/false }
@@ -632,7 +633,7 @@ export default {
           gap: 4px;
         }
         .pdf-table .pdf-pic-img {
-          width: 50px;
+          width: 45px;
           object-fit: contain;
           display: block;
         }
@@ -991,7 +992,7 @@ export default {
       gap: 4px;
     }
     .pdf-pic-img {
-      width: 50px;
+      width: 45px;
 
       object-fit: contain;
       display: block;
