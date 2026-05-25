@@ -1135,7 +1135,7 @@
           >
             <template slot-scope="scope">
               <div v-if="scope.row.internalNote || (scope.row.internalUrlNotes && getInternalImageList(scope.row).length > 0)" class="internal-note-cell">
-                <el-tooltip v-if="scope.row.internalNote" :content="scope.row.internalNote" placement="top" effect="light">
+                <el-tooltip v-if="scope.row.internalNote" :content="scope.row.internalNote" placement="top">
                   <p class="pd0-mg0 internal-note-text text-overflow">{{ scope.row.internalNote }}</p>
                 </el-tooltip>
                 <div v-if="scope.row.internalUrlNotes && getInternalImageList(scope.row).length > 0" class="internal-img-box">
@@ -1743,7 +1743,7 @@
           >
             <template slot-scope="scope">
               <div v-if="scope.row.internalNote || (scope.row.internalUrlNotes && getInternalImageList(scope.row).length > 0)" class="internal-note-cell">
-                <el-tooltip v-if="scope.row.internalNote" :content="scope.row.internalNote" placement="top" effect="light">
+                <el-tooltip v-if="scope.row.internalNote" :content="scope.row.internalNote" placement="top">
                   <p class="pd0-mg0 internal-note-text text-overflow">{{ scope.row.internalNote }}</p>
                 </el-tooltip>
                 <div v-if="scope.row.internalUrlNotes && getInternalImageList(scope.row).length > 0" class="internal-img-box">
