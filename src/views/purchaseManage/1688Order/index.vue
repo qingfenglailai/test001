@@ -147,7 +147,7 @@
             <el-autocomplete
               ref="autoCusIds"
               v-model.trim="queryParams.cusIds"
-              placeholder="回车批量搜索"
+              placeholder="回车批量查询"
               clearable
               size="small"
               class="field-input"
@@ -165,7 +165,7 @@
               </template>
             </el-autocomplete>
           </el-tooltip>
-          <span class="field-tag is-static" title="客户编码">客户编码</span>
+          <span class="field-tag is-static" title="客户代码">客户代码</span>
         </div>
       </el-form-item>
       <!-- 订单利润率 / SKU利润率 范围（右侧 dropdown 切换） -->
@@ -281,7 +281,7 @@
             <el-autocomplete
               ref="autoUserIds"
               v-model.trim="queryParams.userIds"
-              placeholder="回车批量搜索"
+              placeholder="回车批量查询"
               clearable
               size="small"
               class="field-input"
@@ -365,7 +365,7 @@
             <el-autocomplete
               ref="autoBuyerLoginIds"
               v-model.trim="queryParams.buyerLoginIds"
-              placeholder="回车批量搜索"
+              placeholder="回车批量查询"
               clearable
               size="small"
               class="field-input"
@@ -552,19 +552,19 @@
         </template>
       </el-table-column>
       <!-- 订单利润率 -->
-      <el-table-column
-        prop="orderProfitRate"
-        label="订单利润率"
-        align="center"
-        width="110"
-        show-overflow-tooltip
-      >
-        <template slot-scope="scope">
-          <span :style="getProfitRateStyle(scope.row)">
-            {{ formatOrderProfitRate(scope.row) }}
-          </span>
-        </template>
-      </el-table-column>
+<!--      <el-table-column-->
+<!--        prop="orderProfitRate"-->
+<!--        label="订单利润率"-->
+<!--        align="center"-->
+<!--        width="110"-->
+<!--        show-overflow-tooltip-->
+<!--      >-->
+<!--        <template slot-scope="scope">-->
+<!--          <span :style="getProfitRateStyle(scope.row)">-->
+<!--            {{ formatOrderProfitRate(scope.row) }}-->
+<!--          </span>-->
+<!--        </template>-->
+<!--      </el-table-column>-->
 
       <el-table-column
         prop="itemTotalQty"
