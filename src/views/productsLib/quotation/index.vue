@@ -1131,12 +1131,13 @@
             align="center"
             prop="internalNote"
             width="200"
-            show-overflow-tooltip
             :key="columns[30].key" v-if="columns[30].visible"
           >
             <template slot-scope="scope">
               <div v-if="scope.row.internalNote || (scope.row.internalUrlNotes && getInternalImageList(scope.row).length > 0)" class="internal-note-cell">
-                <p v-if="scope.row.internalNote" class="pd0-mg0 internal-note-text text-overflow">{{ scope.row.internalNote }}</p>
+                <el-tooltip v-if="scope.row.internalNote" :content="scope.row.internalNote" placement="top" effect="light">
+                  <p class="pd0-mg0 internal-note-text text-overflow">{{ scope.row.internalNote }}</p>
+                </el-tooltip>
                 <div v-if="scope.row.internalUrlNotes && getInternalImageList(scope.row).length > 0" class="internal-img-box">
                   <div
                     v-loading="internalImgClickLoadingId === scope.row.id"
@@ -1738,12 +1739,13 @@
             align="center"
             prop="internalNote"
             width="200"
-            show-overflow-tooltip
             :key="columns[30].key" v-if="columns[30].visible"
           >
             <template slot-scope="scope">
               <div v-if="scope.row.internalNote || (scope.row.internalUrlNotes && getInternalImageList(scope.row).length > 0)" class="internal-note-cell">
-                <p v-if="scope.row.internalNote" class="pd0-mg0 internal-note-text text-overflow">{{ scope.row.internalNote }}</p>
+                <el-tooltip v-if="scope.row.internalNote" :content="scope.row.internalNote" placement="top" effect="light">
+                  <p class="pd0-mg0 internal-note-text text-overflow">{{ scope.row.internalNote }}</p>
+                </el-tooltip>
                 <div v-if="scope.row.internalUrlNotes && getInternalImageList(scope.row).length > 0" class="internal-img-box">
                   <div
                     v-loading="internalImgClickLoadingId === scope.row.id"
