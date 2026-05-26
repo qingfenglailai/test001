@@ -87,28 +87,39 @@
                   >
                     <p>{{ attr.type }}:</p>
                     <div class="attribute-options">
-                      <div
+                      <el-tooltip
                         v-for="(item, idx) in attr.attributeList"
                         :key="idx"
-                        class="selectedClass"
-                        :class="{ active: isSelected(attr.type, item.name) }"
-                        @click="selectAttribute(attr.type, item)"
+                        :disabled="isAttributeSelectable(item)"
+                        content="库存不足"
+                        placement="top"
+                        :open-delay="200"
+                        popper-class="match1688-no-stock-tip"
                       >
-                        <!-- 如果有图片，则显示图片；否则只显示文字 -->
-                        <div v-if="item.image" class="color-icon">
-                          <img
-                            :src="item.image"
-                            alt="图片"
-                            referrerpolicy="no-referrer"
-                          />
-                        </div>
                         <div
-                          class="name-text"
-                          style="font-size: 12px; text-align: center"
+                          class="selectedClass"
+                          :class="{
+                            active: isSelected(attr.type, item.name),
+                            'no-stock': !isAttributeSelectable(item)
+                          }"
+                          @click="selectAttribute(attr.type, item)"
                         >
-                          {{ item.name }}
+                          <!-- 如果有图片，则显示图片；否则只显示文字 -->
+                          <div v-if="item.image" class="color-icon">
+                            <img
+                              :src="item.image"
+                              alt="图片"
+                              referrerpolicy="no-referrer"
+                            />
+                          </div>
+                          <div
+                            class="name-text"
+                            style="font-size: 12px; text-align: center"
+                          >
+                            {{ item.name }}
+                          </div>
                         </div>
-                      </div>
+                      </el-tooltip>
                     </div>
                   </div>
                 </div>
@@ -364,10 +375,15 @@ export default {
               item => item.name.trim() === attrName.trim()
             );
             if (foundItem) {
-              this.selectedAttributes.push({
-                type: attrGroup.type,
-                name: foundItem.name
-              });
+              const pick = this.isAttributeSelectable(foundItem)
+                ? foundItem
+                : attrGroup.attributeList.find(i => this.isAttributeSelectable(i));
+              if (pick) {
+                this.selectedAttributes.push({
+                  type: attrGroup.type,
+                  name: pick.name
+                });
+              }
               break;
             }
           }
@@ -375,8 +391,10 @@ export default {
       } else {
         // 默认选中每组第一个属性
         this.matchData.attribute.forEach(attrGroup => {
-          if (attrGroup.attributeList.length > 0) {
-            const firstItem = attrGroup.attributeList[0];
+          const firstItem = attrGroup.attributeList.find(i =>
+            this.isAttributeSelectable(i)
+          );
+          if (firstItem) {
             this.selectedAttributes.push({
               type: attrGroup.type,
               name: firstItem.name
@@ -394,6 +412,13 @@ export default {
       }
     },
 
+    /** hasStock 为 false 不可选；true 或空可选 */
+    isAttributeSelectable(item) {
+      if (!item) {
+        return false;
+      }
+      return item.hasStock !== false && item.hasStock !== "false";
+    },
     // 判断某个属性是否被选中
     isSelected(type, name) {
       return this.selectedAttributes.some(
@@ -402,6 +427,9 @@ export default {
     },
     // 选择属性
     selectAttribute(type, item) {
+      if (!this.isAttributeSelectable(item)) {
+        return;
+      }
       // 移除同类型旧选项
       this.selectedAttributes = this.selectedAttributes.filter(
         attr => attr.type !== type
@@ -438,6 +466,15 @@ export default {
       // 验证是否所有属性组都已选择
       if (this.selectedAttributes.length !== this.matchData.attribute.length) {
         this.$message.warning("请选择所有属性");
+        return;
+      }
+      const hasNoStock = this.selectedAttributes.some(sel => {
+        const group = this.matchData.attribute.find(a => a.type === sel.type);
+        const sub = group && group.attributeList.find(i => i.name === sel.name);
+        return !sub || sub.hasStock === false;
+      });
+      if (hasNoStock) {
+        this.$message.warning("所选规格无在售库存，请重新选择");
         return;
       }
       const selectedValues = this.selectedAttributes.map(attr => attr.name);
@@ -667,6 +704,15 @@ export default {
   border-color: #409eff;
 }
 
+/* 无在售库存：置灰且不可点（仅增加此类，不影响其它规格样式） */
+.selectedClass.no-stock {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.selectedClass.no-stock:hover {
+  border-color: #fff;
+}
+
 .productAttribute p {
   // margin-block-start: 0;
   // margin-block-end: 0;
@@ -774,5 +820,14 @@ export default {
 }
 ::v-deep .el-button--mini {
   border-radius: 13px;
+}
+</style>
+
+<style lang="scss">
+/* tooltip 挂载在 body，需非 scoped */
+.match1688-no-stock-tip {
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 4px 8px;
 }
 </style>
