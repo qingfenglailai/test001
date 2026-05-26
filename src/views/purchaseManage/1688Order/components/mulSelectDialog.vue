@@ -225,6 +225,7 @@ export default {
     ::v-deep .el-checkbox__label {
       width: 100%;
       overflow: hidden;
+      line-height: 18px;
     }
   }
 
@@ -234,7 +235,7 @@ export default {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    vertical-align: middle;
+    vertical-align: unset;
   }
 
   .mul-select-empty {
