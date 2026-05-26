@@ -1135,7 +1135,9 @@
           >
             <template slot-scope="scope">
               <div v-if="scope.row.internalNote || (scope.row.internalUrlNotes && getInternalImageList(scope.row).length > 0)" class="internal-note-cell">
-                <p v-if="scope.row.internalNote" class="pd0-mg0 internal-note-text">{{ scope.row.internalNote }}</p>
+                <el-tooltip v-if="scope.row.internalNote" :content="scope.row.internalNote" placement="top">
+                  <p class="pd0-mg0 internal-note-text text-overflow">{{ scope.row.internalNote }}</p>
+                </el-tooltip>
                 <div v-if="scope.row.internalUrlNotes && getInternalImageList(scope.row).length > 0" class="internal-img-box">
                   <div
                     v-loading="internalImgClickLoadingId === scope.row.id"
@@ -1741,7 +1743,9 @@
           >
             <template slot-scope="scope">
               <div v-if="scope.row.internalNote || (scope.row.internalUrlNotes && getInternalImageList(scope.row).length > 0)" class="internal-note-cell">
-                <p v-if="scope.row.internalNote" class="pd0-mg0 internal-note-text">{{ scope.row.internalNote }}</p>
+                <el-tooltip v-if="scope.row.internalNote" :content="scope.row.internalNote" placement="top">
+                  <p class="pd0-mg0 internal-note-text text-overflow">{{ scope.row.internalNote }}</p>
+                </el-tooltip>
                 <div v-if="scope.row.internalUrlNotes && getInternalImageList(scope.row).length > 0" class="internal-img-box">
                   <div
                     v-loading="internalImgClickLoadingId === scope.row.id"
@@ -5411,6 +5415,20 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
   }
   .no-change{
     color: #606266;
+  }
+}
+
+.internal-note-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+
+  .internal-note-text {
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 

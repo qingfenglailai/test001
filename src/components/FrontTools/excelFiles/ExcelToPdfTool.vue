@@ -1085,10 +1085,13 @@ export default {
       ],
       // 需要合并的列配置
       mergeColumns: ['number', 'product_picture', 'product_price', 'shipping_country', 'size', 'quantity', 'local_fulfillment', 'more_details'],
+      mergeColumnsByQuantity: [], // 国内直发按数量进行2次合并的列配置
       // 海外仓需要合并的列配置
       mergeColumnsHwc: ['number', 'product_picture','product_price', 'size', 'shipping_channel', 'quantity', 'packing_fee','customization_fee' ,'processing_fee', 'renewal_fee'],
+      mergeColumnsHwcByQuantity: ['packing_fee', 'customization_fee', 'processing_fee', 'renewal_fee'], // 海外仓按数量进行2次合并的列配置
       // 大货需要合并的列配置
       mergeColumnsDH: ['number', 'product_picture',  'quantity', 'packing_fee', 'product_price','shipping_fee', 'more_details'],
+      mergeColumnsDHByQuantity: [], // 大货按数量进行2次合并的列配置
       // 需要添加货币符号的列
       isMoneyIcon: ['product_price', 'tax_fee', 'packing_fee', 'customization_fee', 'shipping_fee', 'total', 'local_fulfillment', 'processing_fee', 'renewal_fee'],
       // number 对应的 product_name
@@ -1500,7 +1503,8 @@ export default {
           if (columnKey === 'number') return // number列总是合并整个表格
 
           try {
-            this.calculateColumnMergeRanges(processedRows, columnKey)
+            const requireSameQuantity = Array.isArray(this.mergeColumnsDHByQuantity) && this.mergeColumnsDHByQuantity.includes(columnKey)
+            this.calculateColumnMergeRanges(processedRows, columnKey, requireSameQuantity)
           } catch (error) {
             console.warn(`计算列 ${columnKey} 的合并范围时出错:`, error)
           }
@@ -1530,7 +1534,8 @@ export default {
           if (columnKey === 'number') return // number列总是合并整个表格
 
           try {
-            this.calculateColumnMergeRanges(processedRows, columnKey)
+            const requireSameQuantity = Array.isArray(this.mergeColumnsHwcByQuantity) && this.mergeColumnsHwcByQuantity.includes(columnKey)
+            this.calculateColumnMergeRanges(processedRows, columnKey, requireSameQuantity)
           } catch (error) {
             console.warn(`计算列 ${columnKey} 的合并范围时出错:`, error)
           }
@@ -1561,7 +1566,8 @@ export default {
           if (columnKey === 'number') return // number列总是合并整个表格
 
           try {
-            this.calculateColumnMergeRanges(processedRows, columnKey)
+            const requireSameQuantity = Array.isArray(this.mergeColumnsByQuantity) && this.mergeColumnsByQuantity.includes(columnKey)
+            this.calculateColumnMergeRanges(processedRows, columnKey, requireSameQuantity)
           } catch (error) {
             console.warn(`计算列 ${columnKey} 的合并范围时出错:`, error)
           }
@@ -1572,17 +1578,22 @@ export default {
     },
 
     // 计算指定列的合并范围
-    calculateColumnMergeRanges(rows, columnKey) {
+    // requireSameQuantity: 若为 true, 则同组还要求 quantity 相同才能合并
+    calculateColumnMergeRanges(rows, columnKey, requireSameQuantity = false) {
       if (!rows || rows.length === 0) return
 
       let currentGroupStart = 0
       let currentValue = this.getColumnValue(rows[0], columnKey)
+      let currentQuantity = requireSameQuantity ? this.getColumnValue(rows[0], 'quantity') : null
 
       for (let i = 1; i <= rows.length; i++) {
         const nextValue = i < rows.length ? this.getColumnValue(rows[i], columnKey) : null
+        const nextQuantity = (requireSameQuantity && i < rows.length) ? this.getColumnValue(rows[i], 'quantity') : null
 
-        // 如果值不同或到达末尾，完成当前合并组
-        if (nextValue !== currentValue || i === rows.length) {
+        const quantityMismatch = requireSameQuantity && i < rows.length && nextQuantity !== currentQuantity
+
+        // 如果值不同、quantity 不同（启用约束时）或到达末尾，完成当前合并组
+        if (nextValue !== currentValue || quantityMismatch || i === rows.length) {
           const groupSize = i - currentGroupStart
 
           // 为这个合并组中的所有行设置合并信息
@@ -1602,6 +1613,9 @@ export default {
           if (i < rows.length) {
             currentGroupStart = i
             currentValue = nextValue
+            if (requireSameQuantity) {
+              currentQuantity = nextQuantity
+            }
           }
         }
       }
