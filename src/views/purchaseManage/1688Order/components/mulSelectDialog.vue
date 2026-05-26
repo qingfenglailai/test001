@@ -263,9 +263,11 @@ export default {
   }
 
   .mulse-chbox{
+    display: flex;
+    align-items: center;
     ::v-deep .el-checkbox__label{
       color: #66b1ff;
-      font-size: 13px;
+      font-size: 12px;
     }
   }
 }
