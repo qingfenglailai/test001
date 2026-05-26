@@ -397,6 +397,7 @@
                     :readonly="isDisabled"
                     style="width: 60%"
                     @blur="handleProductUrlBlur"
+                    @clear="handleProductUrlClear"
                   >
                     <el-button
                       slot="append"
@@ -2586,85 +2587,99 @@ isPreviewArchiveMode() {
           this.$message.error(err.message);
         });
     },
+    // 采购链接清空：同步删除多采购链接管理中对应的数据
+    handleProductUrlClear(){
+      this.syncRemoveCurrentProductUrl('');
+    },
+    // 根据传入的 oldUrl 在 productUrlData 中找到并删除该条；
+    // 如果删除后仍有数据，把第一条设置为默认，并赋值给 formData.productUrl1688
+    syncRemoveCurrentProductUrl(oldUrl){
+      if(!this.productUrlData || this.productUrlData.length === 0){
+        this.formData.productUrl1688 = '';
+        this.errorInfo.cgError = '';
+        return;
+      }
+      let targetUrl = oldUrl;
+      // 没有传入旧链接时，优先删除当前默认的那一条
+      if(!targetUrl){
+        const defaultItem = this.productUrlData.find(o => o.isDefault);
+        targetUrl = defaultItem ? defaultItem.productUrl1688 : '';
+      }
+      if(targetUrl){
+        const idx = this.productUrlData.findIndex(o => o.productUrl1688 === targetUrl);
+        if(idx > -1){
+          this.productUrlData.splice(idx, 1);
+        }
+      }
+      // 删除后还有剩余 -> 第一条置为默认 并同步到表单
+      if(this.productUrlData.length > 0){
+        this.productUrlData.forEach(o => { o.isDefault = false; });
+        this.productUrlData[0].isDefault = true;
+        this.formData.productUrl1688 = this.productUrlData[0].productUrl1688;
+      }else{
+        this.formData.productUrl1688 = '';
+      }
+      this.errorInfo.cgError = '';
+    },
     // 采购链接失焦 假如到 采购链接管理列表
     handleProductUrlBlur(){
+      if(!this.formData.productUrl1688){
+        // 失焦时为空：同步删除多采购链接管理中对应的数据
+        this.syncRemoveCurrentProductUrl('');
+        return;
+      }
       if(this.formData.productUrl1688){
-        analysisUrl({ url: this.formData.productUrl1688 })
-          .then(res => {
-            if(!res.data){
-              this.errorInfo.cgError = ('采购链接解析失败')
-              return
-            }
-            this.errorInfo.cgError = '';
-            if(this.productUrlData.length === 0){
-              let obj = {
-                productUrl1688: this.formData.productUrl1688,
-                companyName: res.data.companyName,
-                isDefault: true
-              };
-              this.productUrlData.push(obj);
-              return
-            }
-            let isExit = false;
-            this.productUrlData = ArrayUniqueUtils.byProperty(this.productUrlData, 'productUrl1688');
-            for(let i = 0; i < this.productUrlData.length; i++){
-              let obj = this.productUrlData[i];
-              if(obj.productUrl1688 === this.formData.productUrl1688){
-                this.productUrlData.forEach(o => { o.isDefault = false; });
-                this.productUrlData[i].isDefault = true;
-                isExit = true;
-                return;
-              }
-
-            }
-            if(!isExit){
-              let obj = {
-                productUrl1688: this.formData.productUrl1688,
-                companyName: res.data.companyName,
-                isDefault: false
-              };
-              this.productUrlData.push(obj);
-            }
-          })
-
+        // 失焦时不再调用解析接口，直接插入/更新到多采购链接管理数组
+        this.errorInfo.cgError = '';
+        if(this.productUrlData.length === 0){
+          this.productUrlData.push({
+            productUrl1688: this.formData.productUrl1688,
+            companyName: '',
+            isDefault: true
+          });
+          return;
+        }
+        this.productUrlData = ArrayUniqueUtils.byProperty(this.productUrlData, 'productUrl1688');
+        const existIdx = this.productUrlData.findIndex(o => o.productUrl1688 === this.formData.productUrl1688);
+        if(existIdx > -1){
+          this.productUrlData.forEach(o => { o.isDefault = false; });
+          this.productUrlData[existIdx].isDefault = true;
+        }else{
+          this.productUrlData.forEach(o => { o.isDefault = false; });
+          this.productUrlData.push({
+            productUrl1688: this.formData.productUrl1688,
+            companyName: '',
+            isDefault: true
+          });
+        }
       }
     },
     // 多采购链接popver 展开时
     handlePopverShow(){
       this.$nextTick(()=>{
         if(this.formData.productUrl1688){
-          analysisUrl({ url: this.formData.productUrl1688 }).then(res=>{
-            if(this.productUrlData.length === 0){
-              let obj = {
-                productUrl1688: this.formData.productUrl1688,
-                companyName: res.data.companyName,
-                isDefault: true
-              };
-              this.productUrlData.push(obj);
-              return
-            }
-            let isExit = false;
-            this.productUrlData = ArrayUniqueUtils.byProperty(this.productUrlData, 'productUrl1688');
-            for(let i = 0; i < this.productUrlData.length; i++){
-              let obj = this.productUrlData[i];
-              if(obj.productUrl1688 === this.formData.productUrl1688){
-                this.productUrlData.forEach(o => { o.isDefault = false; });
-                this.productUrlData[i].isDefault = true;
-                isExit = true;
-                return;
-              }
-
-            }
-            if(!isExit){
-              let obj = {
-                productUrl1688: this.formData.productUrl1688,
-                companyName: res.data.companyName,
-                isDefault: false
-              };
-              this.productUrlData.push(obj);
-            }
-          })
-
+          // 展开多采购链接管理时不再自动调用解析接口，仅做本地数据同步
+          if(this.productUrlData.length === 0){
+            this.productUrlData.push({
+              productUrl1688: this.formData.productUrl1688,
+              companyName: '',
+              isDefault: true
+            });
+            return;
+          }
+          this.productUrlData = ArrayUniqueUtils.byProperty(this.productUrlData, 'productUrl1688');
+          const existIdx = this.productUrlData.findIndex(o => o.productUrl1688 === this.formData.productUrl1688);
+          if(existIdx > -1){
+            this.productUrlData.forEach(o => { o.isDefault = false; });
+            this.productUrlData[existIdx].isDefault = true;
+          }else{
+            this.productUrlData.forEach(o => { o.isDefault = false; });
+            this.productUrlData.push({
+              productUrl1688: this.formData.productUrl1688,
+              companyName: '',
+              isDefault: true
+            });
+          }
         }
       })
     },
@@ -2700,11 +2715,13 @@ isPreviewArchiveMode() {
     // 多采购链接删除
     handleRemovePop(item, index){
      this.productUrlData.splice(index, 1);
-     // 删除以后自动设置第一条为默认
+     // 删除以后自动设置第一条为默认，并回填到采购链接字段（不再自动调用解析接口）
       if(this.productUrlData.length > 0){
+        this.productUrlData.forEach(o => { o.isDefault = false; });
         this.productUrlData[0].isDefault = true;
         this.formData.productUrl1688 = this.productUrlData[0].productUrl1688;
-        this.analyze1688(this.formData.productUrl1688);
+      }else{
+        this.formData.productUrl1688 = '';
       }
     },
     // 多采购链接设置默认
@@ -3544,6 +3561,13 @@ isPreviewArchiveMode() {
           }
           Object.assign(this.formData, res.data);
           this.deClassInfoObj = res.data.productMultiColumnDTO;
+          // 解析后将供应商名称回填到多采购链接管理数组中对应链接的条目
+          if(this.productUrlData && this.productUrlData.length > 0){
+            const idx = this.productUrlData.findIndex(o => o.productUrl1688 === data);
+            if(idx > -1){
+              this.$set(this.productUrlData[idx], 'companyName', res.data.companyName || '');
+            }
+          }
           this.calcProductFee()
         })
         .catch(err => {
