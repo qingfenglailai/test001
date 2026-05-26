@@ -412,64 +412,56 @@ export default {
       }
     },
 
-    /** noStockAttributeList / noStockAttribute（按维度分组） */
-    getNoStockAttributeGroups() {
-      return (
+    /**
+     * 无库存 SKU 组合（新结构：noStockAttributeList[].skuKey，如「蓝色大象90cm」）
+     */
+    getNoStockComboKeySet() {
+      const set = new Set();
+      const list =
         this.matchData.noStockAttributeList ||
         this.matchData.noStockAttribute ||
-        []
-      );
-    },
-    getNoStockByTypeMap() {
-      const map = {};
-      this.getNoStockAttributeGroups().forEach(group => {
-        map[group.type] = (group.attributeList || [])
-          .map(i => (i.name != null ? String(i.name).trim() : ""))
-          .filter(Boolean);
-      });
-      return map;
-    },
-    parseComboToParts(combo) {
-      const parts = [];
-      let rest = combo || "";
-      for (const group of this.matchData.attribute || []) {
-        const item = (group.attributeList || []).find(sub => {
-          const n = (sub.name || "").trim();
-          return n && rest.startsWith(n);
-        });
+        [];
+      list.forEach(item => {
         if (!item) {
-          break;
+          return;
         }
-        parts.push({ type: group.type, name: (item.name || "").trim() });
-        rest = rest.slice(item.name.length);
-      }
-      return parts;
-    },
-    /** API 直接返回的完整 SKU 组合串（name 与 supportedSkuAttributeList 一致） */
-    getFlatNoStockCombosFromApi() {
-      const supported = this.matchData.supportedSkuAttributeList || [];
-      const flat = [];
-      this.getNoStockAttributeGroups().forEach(group => {
-        (group.attributeList || []).forEach(i => {
-          const n = i.name != null ? String(i.name).trim() : "";
-          if (n && supported.includes(n)) {
-            flat.push(n);
+        if (item.skuKey) {
+          set.add(String(item.skuKey).trim());
+          return;
+        }
+        if (item.attributes && item.attributes.length) {
+          const combo = this.buildComboFromNoStockAttrs(item.attributes);
+          if (combo) {
+            set.add(combo);
           }
-        });
+        }
       });
-      return flat;
+      return set;
     },
-    /**
-     * 无库存组合：noStockAttributeList 各维度标注需同时命中（如 印花款 + 73CM）
-     * 仅颜色或仅尺寸在列表中不算整组无库存
-     */
-    isComboNoStockByDimLists(combo) {
-      const map = this.getNoStockByTypeMap();
-      const parts = this.parseComboToParts(combo);
-      if (parts.length < 2 || !Object.keys(map).length) {
-        return false;
+    /** attributes[].key 可能与 attribute[].type 不一致（如 适合身高 → 尺寸） */
+    resolveAttrKeyToGroupType(key, value) {
+      const groups = this.matchData.attribute || [];
+      const byType = groups.find(g => g.type === key);
+      if (byType) {
+        return byType.type;
       }
-      return parts.every(p => (map[p.type] || []).includes(p.name));
+      const v = (value || "").trim();
+      const byValue = groups.find(g =>
+        (g.attributeList || []).some(
+          sub => (sub.name || "").trim() === v
+        )
+      );
+      return byValue ? byValue.type : key;
+    },
+    buildComboFromNoStockAttrs(attributes) {
+      const order = (this.matchData.attribute || []).map(a => a.type);
+      const map = {};
+      (attributes || []).forEach(a => {
+        const type = this.resolveAttrKeyToGroupType(a.key, a.value);
+        map[type] = (a.value || "").trim();
+      });
+      const combo = order.map(t => map[t] || "").join("");
+      return combo || "";
     },
     isComboSupported(combo) {
       if (!combo) {
@@ -481,15 +473,7 @@ export default {
       if (!combo || !this.isComboSupported(combo)) {
         return false;
       }
-      if (this.getFlatNoStockCombosFromApi().includes(combo)) {
-        return true;
-      }
-      return this.isComboNoStockByDimLists(combo);
-    },
-    getNoStockComboList() {
-      return (this.matchData.supportedSkuAttributeList || []).filter(c =>
-        this.isComboNoStock(c)
-      );
+      return this.getNoStockComboKeySet().has(combo);
     },
     buildSkuComboString(attrs) {
       const order = (this.matchData.attribute || []).map(a => a.type);
