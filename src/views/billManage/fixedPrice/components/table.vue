@@ -1318,7 +1318,7 @@ export default {
               obj.product_picture = item.productUrlPlate || ''; // 图片
               obj.product_price = item.productFee || ''; // 产品费
               obj.size = (item.multiAttr?item.multiAttr + (item.size?'\n':''):'') + item.size || ''; // 产品尺寸
-              obj.quantity = item.quantity?item.quantity + 'pc':''; // 产品数量
+              obj.quantity = item.quantity?(Number(item.quantity) === 1?item.quantity + 'pc' : item.quantity + 'pcs'):''; // 产品数量
               obj.shipping_country = item.countryCode || ''; // 国家
               obj.shipping_channel = item.shippingChannel || ''; // 渠道
               obj.tax_fee = item.tax || ''; // 税费
@@ -1376,7 +1376,8 @@ export default {
         const firstKey = Object.keys(datas)[0];
         const dataListByCus = Array.isArray(datas[firstKey]) ? datas[firstKey] : [];
         dataListByCus.forEach((items001) => {
-          items001.quantity = items001.quantity ? items001.quantity + 'pc' : '';
+          // items001.quantity = items001.quantity ? items001.quantity + 'pc' : '';
+          items001.quantity = items001.quantity?(Number(items001.quantity) === 1?items001.quantity + 'pc' : items001.quantity + 'pcs'):''; // 产品数量
         });
         this.confirmModelInfoPDFOld.data = dataListByCus;
         this.confirmModelInfoPDFOld.fileName = result.fileName || 'Quotation';
