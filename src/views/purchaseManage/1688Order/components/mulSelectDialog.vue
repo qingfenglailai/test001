@@ -225,6 +225,7 @@ export default {
     ::v-deep .el-checkbox__label {
       width: 100%;
       overflow: hidden;
+      line-height: 18px;
     }
   }
 
@@ -234,7 +235,7 @@ export default {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    vertical-align: middle;
+    vertical-align: unset;
   }
 
   .mul-select-empty {
@@ -262,9 +263,11 @@ export default {
   }
 
   .mulse-chbox{
+    display: flex;
+    align-items: center;
     ::v-deep .el-checkbox__label{
       color: #66b1ff;
-      font-size: 13px;
+      font-size: 12px;
     }
   }
 }

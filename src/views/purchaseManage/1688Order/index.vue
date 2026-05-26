@@ -2211,6 +2211,7 @@ export default {
       font-size: 13px;
       color: #606266;
       padding-left: 8px;
+      line-height: 18px;
     }
   }
 }
