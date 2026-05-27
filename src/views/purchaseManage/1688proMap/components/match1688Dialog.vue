@@ -87,28 +87,39 @@
                   >
                     <p>{{ attr.type }}:</p>
                     <div class="attribute-options">
-                      <div
+                      <el-tooltip
                         v-for="(item, idx) in attr.attributeList"
                         :key="idx"
-                        class="selectedClass"
-                        :class="{ active: isSelected(attr.type, item.name) }"
-                        @click="selectAttribute(attr.type, item)"
+                        :disabled="!isAttributeNoStock(item, attr.type)"
+                        content="库存不足"
+                        placement="top"
+                        :open-delay="200"
+                        popper-class="match1688-no-stock-tip"
                       >
-                        <!-- 如果有图片，则显示图片；否则只显示文字 -->
-                        <div v-if="item.image" class="color-icon">
-                          <img
-                            :src="item.image"
-                            alt="图片"
-                            referrerpolicy="no-referrer"
-                          />
-                        </div>
                         <div
-                          class="name-text"
-                          style="font-size: 12px; text-align: center"
+                          class="selectedClass"
+                          :class="{
+                            active: isSelected(attr.type, item.name),
+                            'no-stock': !isAttributeSelectable(item, attr.type)
+                          }"
+                          @click="selectAttribute(attr.type, item)"
                         >
-                          {{ item.name }}
+                          <!-- 如果有图片，则显示图片；否则只显示文字 -->
+                          <div v-if="item.image" class="color-icon">
+                            <img
+                              :src="item.image"
+                              alt="图片"
+                              referrerpolicy="no-referrer"
+                            />
+                          </div>
+                          <div
+                            class="name-text"
+                            style="font-size: 12px; text-align: center"
+                          >
+                            {{ item.name }}
+                          </div>
                         </div>
-                      </div>
+                      </el-tooltip>
                     </div>
                   </div>
                 </div>
@@ -266,7 +277,7 @@ export default {
           this.noDataMessage = '暂无数据';
           return;
         }
-        
+
         // 🔥 情况4：处理正常有效数据
         this.processMatchData(this.preloadData);
         return;
@@ -355,12 +366,11 @@ export default {
     processMatchData(data){
       this.matchData = data;
       this.selectedAttributes = [];
-  
+
       if (data?.matchSkuAttributeList && data.matchSkuAttributeList.length > 0) {
-        // 根据返回的 matchSkuAttributeList 设置选中项
         data.matchSkuAttributeList.forEach(attrName => {
           for (let attrGroup of this.matchData.attribute) {
-            let foundItem = attrGroup.attributeList.find(
+            const foundItem = attrGroup.attributeList.find(
               item => item.name.trim() === attrName.trim()
             );
             if (foundItem) {
@@ -373,20 +383,28 @@ export default {
           }
         });
       } else {
-        // 默认选中每组第一个属性
-        this.matchData.attribute.forEach(attrGroup => {
-          if (attrGroup.attributeList.length > 0) {
-            const firstItem = attrGroup.attributeList[0];
-            this.selectedAttributes.push({
-              type: attrGroup.type,
-              name: firstItem.name
-            });
-            if (firstItem.image && !this.currentProductImage) {
-              this.currentProductImage = firstItem.image;
-            }
-          }
-        });
+        const firstOk = (data.supportedSkuAttributeList || []).find(
+          c => !this.isComboNoStock(c)
+        );
+        if (firstOk) {
+          this.setSelectionFromCombo(firstOk);
+        }
       }
+
+      const combo = this.buildSkuComboString(this.selectedAttributes);
+      if (
+        combo &&
+        (this.isComboNoStock(combo) || !this.isComboSupported(combo))
+      ) {
+        const firstOk = (data.supportedSkuAttributeList || []).find(
+          c => !this.isComboNoStock(c)
+        );
+        if (firstOk) {
+          this.setSelectionFromCombo(firstOk);
+        }
+      }
+
+      this.syncMainImageFromSelection();
 
       // 如果仍无主图，尝试用 baseInfo
       if (!this.currentProductImage && this.matchData.baseInfo?.image1688) {
@@ -394,6 +412,168 @@ export default {
       }
     },
 
+    /**
+     * 无库存 SKU 组合（新结构：noStockAttributeList[].skuKey，如「蓝色大象90cm」）
+     */
+    getNoStockComboKeySet() {
+      const set = new Set();
+      const list =
+        this.matchData.noStockAttributeList ||
+        this.matchData.noStockAttribute ||
+        [];
+      list.forEach(item => {
+        if (!item) {
+          return;
+        }
+        if (item.skuKey) {
+          set.add(String(item.skuKey).trim());
+          return;
+        }
+        if (item.attributes && item.attributes.length) {
+          const combo = this.buildComboFromNoStockAttrs(item.attributes);
+          if (combo) {
+            set.add(combo);
+          }
+        }
+      });
+      return set;
+    },
+    /** attributes[].key 可能与 attribute[].type 不一致（如 适合身高 → 尺寸） */
+    resolveAttrKeyToGroupType(key, value) {
+      const groups = this.matchData.attribute || [];
+      const byType = groups.find(g => g.type === key);
+      if (byType) {
+        return byType.type;
+      }
+      const v = (value || "").trim();
+      const byValue = groups.find(g =>
+        (g.attributeList || []).some(
+          sub => (sub.name || "").trim() === v
+        )
+      );
+      return byValue ? byValue.type : key;
+    },
+    buildComboFromNoStockAttrs(attributes) {
+      const order = (this.matchData.attribute || []).map(a => a.type);
+      const map = {};
+      (attributes || []).forEach(a => {
+        const type = this.resolveAttrKeyToGroupType(a.key, a.value);
+        map[type] = (a.value || "").trim();
+      });
+      const combo = order.map(t => map[t] || "").join("");
+      return combo || "";
+    },
+    isComboSupported(combo) {
+      if (!combo) {
+        return false;
+      }
+      return (this.matchData.supportedSkuAttributeList || []).includes(combo);
+    },
+    isComboNoStock(combo) {
+      if (!combo || !this.isComboSupported(combo)) {
+        return false;
+      }
+      return this.getNoStockComboKeySet().has(combo);
+    },
+    buildSkuComboString(attrs) {
+      const order = (this.matchData.attribute || []).map(a => a.type);
+      const map = {};
+      (attrs || []).forEach(a => {
+        map[a.type] = a.name;
+      });
+      return order.map(t => map[t] || "").join("");
+    },
+    buildTrialSelection(attrType, name) {
+      const list = this.selectedAttributes.filter(a => a.type !== attrType);
+      list.push({ type: attrType, name });
+      const order = (this.matchData.attribute || []).map(a => a.type);
+      return list.sort(
+        (a, b) => order.indexOf(a.type) - order.indexOf(b.type)
+      );
+    },
+    buildPartialPrefix(partialAttrs) {
+      const order = (this.matchData.attribute || []).map(a => a.type);
+      const map = {};
+      partialAttrs.forEach(a => {
+        map[a.type] = a.name;
+      });
+      let prefix = "";
+      for (const t of order) {
+        if (!map[t]) {
+          break;
+        }
+        prefix += map[t];
+      }
+      return prefix;
+    },
+    getMatchingSupportedCombos(partialAttrs) {
+      const prefix = this.buildPartialPrefix(partialAttrs);
+      if (!prefix) {
+        return this.matchData.supportedSkuAttributeList || [];
+      }
+      return (this.matchData.supportedSkuAttributeList || []).filter(s =>
+        s.startsWith(prefix)
+      );
+    },
+    hasSupportedComboPrefix(partialAttrs) {
+      return this.getMatchingSupportedCombos(partialAttrs).length > 0;
+    },
+    setSelectionFromCombo(combo) {
+      this.selectedAttributes = [];
+      let rest = combo;
+      for (const group of this.matchData.attribute || []) {
+        const item = (group.attributeList || []).find(sub => {
+          const n = (sub.name || "").trim();
+          return n && rest.startsWith(n);
+        });
+        if (!item) {
+          break;
+        }
+        this.selectedAttributes.push({ type: group.type, name: item.name });
+        rest = rest.slice((item.name || "").length);
+      }
+    },
+    syncMainImageFromSelection() {
+      for (const sel of this.selectedAttributes) {
+        for (const group of this.matchData.attribute || []) {
+          if (group.type !== sel.type) {
+            continue;
+          }
+          const sub = (group.attributeList || []).find(
+            i => i.name === sel.name
+          );
+          if (sub && sub.image) {
+            this.currentProductImage = sub.image;
+            return;
+          }
+        }
+      }
+    },
+    /** 当前选项是否因无库存不可选（用于置灰、库存不足提示） */
+    isAttributeNoStock(item, attrType) {
+      if (!item) {
+        return false;
+      }
+      const trial = this.buildTrialSelection(attrType, item.name);
+      const full = (this.matchData.attribute || []).length;
+      if (trial.length >= full) {
+        const combo = this.buildSkuComboString(trial);
+        return this.isComboNoStock(combo);
+      }
+      const combos = this.getMatchingSupportedCombos(trial);
+      return combos.length > 0 && combos.every(c => this.isComboNoStock(c));
+    },
+    // 组合在 supportedSkuAttributeList 中且不在无库存列表
+    isAttributeSelectable(item, attrType) {
+      if (!item) {
+        return false;
+      }
+      const trial = this.buildTrialSelection(attrType, item.name);
+      if (!this.hasSupportedComboPrefix(trial)) {
+        return false;
+      }
+      return !this.isAttributeNoStock(item, attrType);
+    },
     // 判断某个属性是否被选中
     isSelected(type, name) {
       return this.selectedAttributes.some(
@@ -402,6 +582,9 @@ export default {
     },
     // 选择属性
     selectAttribute(type, item) {
+      if (!this.isAttributeSelectable(item, type)) {
+        return;
+      }
       // 移除同类型旧选项
       this.selectedAttributes = this.selectedAttributes.filter(
         attr => attr.type !== type
@@ -438,6 +621,15 @@ export default {
       // 验证是否所有属性组都已选择
       if (this.selectedAttributes.length !== this.matchData.attribute.length) {
         this.$message.warning("请选择所有属性");
+        return;
+      }
+      const combo = this.buildSkuComboString(this.selectedAttributes);
+      if (!this.isComboSupported(combo)) {
+        this.$message.warning("所选规格组合不存在");
+        return;
+      }
+      if (this.isComboNoStock(combo)) {
+        this.$message.warning("所选规格无在售库存，请重新选择");
         return;
       }
       const selectedValues = this.selectedAttributes.map(attr => attr.name);
@@ -667,6 +859,15 @@ export default {
   border-color: #409eff;
 }
 
+/* 无在售库存：置灰且不可点（仅增加此类，不影响其它规格样式） */
+.selectedClass.no-stock {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.selectedClass.no-stock:hover {
+  border-color: #fff;
+}
+
 .productAttribute p {
   // margin-block-start: 0;
   // margin-block-end: 0;
@@ -774,5 +975,14 @@ export default {
 }
 ::v-deep .el-button--mini {
   border-radius: 13px;
+}
+</style>
+
+<style lang="scss">
+/* tooltip 挂载在 body，需非 scoped */
+.match1688-no-stock-tip {
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 4px 8px;
 }
 </style>
