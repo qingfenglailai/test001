@@ -8,6 +8,8 @@
   }
 
   .sidebar-container {
+    border-top-right-radius: 30px !important;
+    border-bottom-right-radius: 30px !important;
     -webkit-transition: width .28s;
     transition: width 0.28s;
     width: $sideBarWidth !important;
@@ -20,8 +22,8 @@
     left: 0;
     z-index: 1001;
     overflow: hidden;
-    -webkit-box-shadow: 2px 0 6px rgba(0,21,41,.35);
-    box-shadow: 2px 0 6px rgba(0,21,41,.35);
+    //-webkit-box-shadow: 2px 0 6px rgba(0,21,41,.35);
+    //box-shadow: 2px 0 6px rgba(0,21,41,.35);
 
     // reset element-ui css
     .horizontal-collapse-transition {
@@ -42,7 +44,7 @@
 
     &.has-logo {
       .el-scrollbar {
-        height: calc(100% - 50px);
+        height: calc(100% - 80px);
       }
     }
 
@@ -55,9 +57,17 @@
       width: 100%;
       overflow: hidden;
     }
+    .logobox-pre{
+      height: 80px;
+      .sidebar-title{
+        display: block;
+        line-height: 25px;
+      }
+    }
 
     .svg-icon {
-      margin-right: 16px;
+      margin-right: 4px; //16px
+      width: 10px;
     }
 
     .el-menu {
@@ -65,7 +75,11 @@
       height: 100%;
       width: 100% !important;
     }
-
+    .chldmenu-box{
+      .svg-icon {
+        display: none !important;
+      }
+    }
     .el-menu-item, .el-submenu__title {
       overflow: hidden !important;
       text-overflow: ellipsis !important;
@@ -76,7 +90,7 @@
     .submenu-title-noDropdown,
     .el-submenu__title {
       &:hover {
-        background-color: rgba(0, 0, 0, 0.06) !important;
+        //background-color: rgba(0, 0, 0, 0.06) !important;
       }
     }
 
@@ -89,7 +103,7 @@
       min-width: $sideBarWidth !important;
 
       &:hover {
-        background-color: rgba(0, 0, 0, 0.06) !important;
+        //background-color: rgba(0, 0, 0, 0.06) !important;
       }
     }
 
@@ -98,7 +112,7 @@
       background-color: $subMenuBg !important;
 
       &:hover {
-        background-color: $subMenuHover !important;
+        //background-color: $subMenuHover !important;
       }
     }
   }
@@ -187,6 +201,38 @@
       transition: none;
     }
   }
+/** 修改菜单样式  ***/
+  .sidbarmenu-newbox{
+    .el-menu{
+      background-color: #ffffff !important;
+    }
+    a, .el-menu-item{
+      //overflow-x: hidden !important;
+      overflow: unset !important;
+    }
+    .el-submenu {
+      .el-menu-item{
+        padding-left: 20px !important;
+        padding-right: 10px !important;
+      }
+      .el-menu-item.is-active{
+        background-color: #ffffff !important;
+        border-top-left-radius: 40px !important;
+        border-bottom-left-radius: 40px !important;
+      }
+    }
+    .el-menu-item.is-active{
+      background-color: #ffffff !important;
+      border-top-left-radius: 40px !important;
+      border-bottom-left-radius: 40px !important;
+    }
+    .nest-menu{
+      .svg-icon {
+        //display: none !important;
+      }
+    }
+
+  }
 }
 
 // when menu collapsed
@@ -223,4 +269,39 @@
       border-radius: 20px;
     }
   }
+
+}
+
+/* ========== 当前激活的父级容器 ========== */
+.nest-menu-active {
+  background-color: #1F2D3D !important;
+}
+/* ========== 前一个兄弟容器 ========== */
+.nest-menu-before > a > li.el-menu-item {
+  border-bottom-right-radius: 30px !important;
+}
+
+/* ========== 后一个兄弟容器 ========== */
+.nest-menu-after > a > li.el-menu-item {
+  border-top-right-radius: 30px !important;
+}
+
+/* 激活项上下「视觉相邻行」圆角（类加在 li 或 .el-submenu__title 上，跨层级仍成立） */
+#app .sidebar-container .sidbarmenu-newbox {
+  li.el-menu-item.sidebar-radius-br,
+  .el-submenu > .el-submenu__title.sidebar-radius-br {
+    border-bottom-right-radius: 30px !important;
+  }
+
+  li.el-menu-item.sidebar-radius-tr,
+  .el-submenu > .el-submenu__title.sidebar-radius-tr {
+    border-top-right-radius: 30px !important;
+  }
+}
+
+.prebox-menu{
+  .el-menu-item{
+    background-color: #1F2D3D !important;
+  }
+
 }
