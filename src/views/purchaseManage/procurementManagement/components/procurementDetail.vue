@@ -137,6 +137,12 @@
             </template>
           </el-table-column>
 
+          <el-table-column prop="productName" label="多属性采购数" min-width="150" align="center" show-overflow-tooltip>
+            <template slot-scope="scope">
+              {{ scope.row.multiQuantity}}
+            </template>
+          </el-table-column>
+
           <el-table-column prop="order1688No" label="1688下单号" min-width="120" align="center" show-overflow-tooltip>
             <template slot-scope="scope">
               <el-link v-if="scope.row.order1688No"
@@ -201,6 +207,7 @@
           <el-table-column prop="profitMargin" label="利润率" width="110" align="center">
             <template slot-scope="scope">
               {{ scope.row.profitMargin || '' }}
+              <span v-show="scope.row.profitMargin">%</span>
             </template>
           </el-table-column>
           <el-table-column prop="refundAmount" label="1688退款金额" width="110" align="center">
