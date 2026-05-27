@@ -2620,6 +2620,22 @@ isPreviewArchiveMode() {
     // 多采购链接添加
     addProductUrl(){
       if(this.productUrlInfo){
+        // 去除 URL 参数后的主体部分用于重复判断
+        const getUrlBase = (url) => {
+          try {
+            const u = new URL(url);
+            return (u.origin + u.pathname).replace(/\/+$/, '');
+          } catch(e) {
+            return url.split('?')[0].replace(/\/+$/, '');
+          }
+        };
+        const newBase = getUrlBase(this.productUrlInfo);
+        const isDuplicate = this.productUrlData.some(item => getUrlBase(item.productUrl1688) === newBase);
+        if(isDuplicate){
+          this.$message.warning('重复添加');
+          return;
+        }
+
         this.urlTableLoading = true;
         analysisUrl({ url: this.productUrlInfo })
           .then(res => {
@@ -2629,12 +2645,17 @@ isPreviewArchiveMode() {
               return
             }
             this.errorInfo.cgError = '';
+            const addedUrl = this.productUrlInfo;
+            // 将已有条目全部取消默认，新增条目自动设为默认
+            this.productUrlData.forEach(o => { o.isDefault = false; });
             let obj = {
-              productUrl1688: this.productUrlInfo,
+              productUrl1688: addedUrl,
               companyName: res.data.companyName,
-              isDefault: false
+              isDefault: true
             };
             this.productUrlData.push(obj);
+            // 回填采购链接表单字段
+            this.formData.productUrl1688 = addedUrl;
             this.productUrlInfo = '';
           })
           .catch(err => {
