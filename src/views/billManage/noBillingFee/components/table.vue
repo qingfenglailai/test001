@@ -16,6 +16,7 @@
       <el-button type="primary" size="mini" :loading="exportLoading" :disabled="exportLoading" @click="exportHandle"
         >导出</el-button
       >
+      <ExportCurrencySelect v-model="exportTargetCurrency" />
     </div>
     <el-tabs v-model="costStatus" ref="tabsREF" @tab-click="costStatusChange">
       <el-tab-pane label="全部" name="-1"></el-tab-pane>
@@ -308,6 +309,7 @@ import importSamplesOrders
 import importNewsOrders
   from "@/views/billManage/noBillingFee/components/importNewsOrders.vue";
 import { systemBkdPage, systemBkdDelete,newOrderNoUpdateApi,notifyOperateApi,exportNoBillApi } from "@/api/billManage/noBillingFee";
+import ExportCurrencySelect from "@/components/ExportCurrencySelect";
 // import _ from "lodash";
 export default {
   name: "Table",
@@ -316,6 +318,7 @@ export default {
     importSamplesOrders,
     importNewsOrders,
     editableCell,
+    ExportCurrencySelect,
   },
   data() {
     return {
@@ -351,6 +354,7 @@ export default {
         loading: false,
       }, // 通知订单组 model弹框
       exportLoading: false,
+      exportTargetCurrency: '',
     };
   },
   props: {
@@ -577,8 +581,8 @@ export default {
         this.exportLoading = true;
         const exportParams =
           this.selected.length == 0
-            ? params
-            : { ids: this.selected.map(item => item.id) };
+            ? { ...params, targetCurrency: this.exportTargetCurrency }
+            : { ids: this.selected.map(item => item.id), targetCurrency: this.exportTargetCurrency };
         const that = this;
         that
           .$confirm("是否确认导出所选不开单?", {

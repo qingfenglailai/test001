@@ -517,6 +517,7 @@
                       :showColumnsType = "'transfer'"
                       @rightBarChangeById="rightBarChangeById"
         ></RightToolbar>
+        <ExportCurrencySelect v-model="exportTargetCurrency" />
       </div>
       <!--切换表格区 -->
       <div class="tabsrelave">
@@ -2055,6 +2056,7 @@ import {
 } from "@/api/productLib/testindex";
 import modelPDFFile
   from "@/views/billManage/fixedPrice/components/modelPDFFile.vue";
+import ExportCurrencySelect from "@/components/ExportCurrencySelect";
 
 export default {
   name: "Quotation",
@@ -2092,6 +2094,7 @@ export default {
     cudQuotation,
     AverageProfitCountry,
     QuickAddMultiCountryQuoteDialog,
+    ExportCurrencySelect,
   },
   props: {},
   data() {
@@ -2251,6 +2254,7 @@ export default {
       mulSearchDialogData: {
         show: false
       },
+      exportTargetCurrency: '',
       bgLoading1: false, // 导出报价loading
       bgLoading2: false, // 导出客户报价loading
       exportJSTLoading: false, // 导出聚水潭SKU
@@ -3380,6 +3384,7 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
             const Exids = [...new Set(this.multipleSelection.map(e => e.id))];
             const exportParams =
             this.multipleSelection.length === 0 ? exportParamsObj : { ids: Exids };
+            exportParams.targetCurrency = this.exportTargetCurrency;
             // 明细视角下 需要添加勾选项所涉及的国家
             if (this.tableType === 'table' && this.multipleSelection.length > 0) {
               exportParams.countryCodes = this.multipleSelection.map(e => e.countryCode);
@@ -3466,6 +3471,7 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
           break;
         case "3": //导出客户报价
           let params3 = JSON.parse(JSON.stringify(this.queryParams));
+          params3.targetCurrency = this.exportTargetCurrency;
           let isFlg2 = this.checkRequiredFields(params3, [
             "current",
             "size",
