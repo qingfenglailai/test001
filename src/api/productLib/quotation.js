@@ -525,3 +525,15 @@ export function cancalChangeSingle(archiveId) {
     params: { id: archiveId }
   });
 }
+
+/**
+ * 判断并解析1688链接
+ * @url: <string> 1688链接
+ * **/
+export function parse1688UrlApi(params) {
+  return request({
+    url: "/admin/quotation/analysis/url/detail",
+    method: "get",
+    params
+  })
+}
