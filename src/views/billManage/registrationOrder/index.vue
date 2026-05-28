@@ -542,40 +542,43 @@
             min-width="110"
             show-overflow-tooltip
           ></el-table-column>
-          <el-table-column prop="cwList" label="财务" align="center" min-width="110">
+          <el-table-column prop="cwList" label="财务" align="center" min-width="110" show-overflow-tooltip>
             <template slot-scope="{ row }">
-              <p
-                class="pd0-mg0 text-overhiden"
-                v-for="(item, index) in row.cwList"
-                :key="index"
-                :title="item"
-              >
-                {{ item }}
-              </p>
+              <span>{{ row.cwList.join('、') }}</span>
+<!--              <p-->
+<!--                class="pd0-mg0 text-overhiden"-->
+<!--                v-for="(item, index) in row.cwList"-->
+<!--                :key="index"-->
+<!--                :title="item"-->
+<!--              >-->
+<!--                {{ item }}-->
+<!--              </p>-->
             </template>
           </el-table-column>
-          <el-table-column prop="ywList" label="业务维护" align="center" min-width="110">
+          <el-table-column prop="ywList" label="业务维护" align="center" min-width="110" show-overflow-tooltip>
             <template slot-scope="{ row }">
-              <p
-                class="pd0-mg0 text-overhiden"
-                v-for="(item, index) in row.ywList"
-                :key="index"
-                :title="item"
-              >
-                {{ item }}
-              </p>
+              <span>{{ row.ywList.join('、') }}</span>
+<!--              <p-->
+<!--                class="pd0-mg0 text-overhiden"-->
+<!--                v-for="(item, index) in row.ywList"-->
+<!--                :key="index"-->
+<!--                :title="item"-->
+<!--              >-->
+<!--                {{ item }}-->
+<!--              </p>-->
             </template>
           </el-table-column>
-          <el-table-column prop="kfList" label="业务开发" align="center" min-width="110">
+          <el-table-column prop="kfList" label="业务开发" align="center" min-width="110" show-overflow-tooltip>
             <template slot-scope="{ row }">
-              <p
-                class="pd0-mg0 text-overhiden"
-                v-for="(item, index) in row.kfList"
-                :key="index"
-                :title="item"
-              >
-                {{ item }}
-              </p>
+              <span>{{ row.kfList.join('、') }}</span>
+<!--              <p-->
+<!--                class="pd0-mg0 text-overhiden"-->
+<!--                v-for="(item, index) in row.kfList"-->
+<!--                :key="index"-->
+<!--                :title="item"-->
+<!--              >-->
+<!--                {{ item }}-->
+<!--              </p>-->
             </template>
           </el-table-column>
           <el-table-column
