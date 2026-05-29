@@ -2654,7 +2654,7 @@ isPreviewArchiveMode() {
         this.productUrlData[existIdx].isDefault = true;
       }else{
         this.productUrlData.forEach(o => { o.isDefault = false; });
-        this.productUrlData.push({
+        this.productUrlData.unshift({
           productUrl1688: cleanUrl,
           companyName: '',
           isDefault: true
@@ -2682,7 +2682,7 @@ isPreviewArchiveMode() {
             this.productUrlData[existIdx].isDefault = true;
           }else{
             this.productUrlData.forEach(o => { o.isDefault = false; });
-            this.productUrlData.push({
+            this.productUrlData.unshift({
               productUrl1688: this.formData.productUrl1688,
               companyName: '',
               isDefault: true
@@ -2691,13 +2691,19 @@ isPreviewArchiveMode() {
         }
       })
     },
-    // 获取 URL 主干部分（去除查询参数与哈希，保留协议+域名+路径）
+    // 获取 URL 主干部分（去除查询参数与哈希，保留协议+域名+路径；若含 id 参数则额外保留 ?id=xxx）
     getUrlBase(url) {
       try {
         const u = new URL(url);
-        return (u.origin + u.pathname).replace(/\/+$/, '');
+        const base = (u.origin + u.pathname).replace(/\/+$/, '');
+        const id = u.searchParams.get('id');
+        return id !== null ? `${base}?id=${id}` : base;
       } catch(e) {
-        return url.split('?')[0].split('#')[0].replace(/\/+$/, '');
+        const withoutHash = url.split('#')[0];
+        const [path, query = ''] = withoutHash.split('?');
+        const base = path.replace(/\/+$/, '');
+        const idMatch = query.match(/(?:^|&)id=([^&]*)/);
+        return idMatch ? `${base}?id=${idMatch[1]}` : base;
       }
     },
     // 校验是否为 1688 链接
@@ -2740,7 +2746,7 @@ isPreviewArchiveMode() {
               companyName: product1688DetailDTO ? product1688DetailDTO.companyName : '',
               isDefault: true
             };
-            this.productUrlData.push(obj);
+            this.productUrlData.unshift(obj);
             // 回填采购链接表单字段
             this.formData.productUrl1688 = cleanUrl;
             this.productUrlInfo = '';
@@ -2761,9 +2767,12 @@ isPreviewArchiveMode() {
       if(this.productUrlData.length > 0){
         this.productUrlData.forEach(o => { o.isDefault = false; });
         this.productUrlData[0].isDefault = true;
-        this.formData.productUrl1688 = this.productUrlData[0].productUrl1688;
+        const defaultUrl = this.productUrlData[0].productUrl1688;
+        this.formData.productUrl1688 = defaultUrl;
+        this.errorInfo.cgError = this.is1688Url(defaultUrl) ? '' : '非1688链接';
       }else{
         this.formData.productUrl1688 = '';
+        this.errorInfo.cgError = '';
       }
     },
     // 多采购链接设置默认
