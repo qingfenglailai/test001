@@ -392,6 +392,8 @@
                         type="primary"
                         size="mini"
                         style="margin-left: 10px"
+                        :loading="urlTableLoading"
+                        :disabled="urlTableLoading"
                         @click="addProductUrl"
                       >
                         添加
@@ -2337,6 +2339,7 @@ isPreviewArchiveMode() {
     resetModelForm(){
       this._cusCodeSeq = (this._cusCodeSeq || 0) + 1;
       this._currencyChangeSeq = (this._currencyChangeSeq || 0) + 1;
+      this._urlResetSeq = (this._urlResetSeq || 0) + 1;
       this.saveLinkagePending.currency = false;
       this.saveLinkagePending.cusCode = false;
       this.saveLinkagePending.formLinkage = false;
@@ -2344,19 +2347,21 @@ isPreviewArchiveMode() {
       if (this.$refs.ruleForm) this.$refs.ruleForm.resetFields();
       this.formData = JSON.parse(JSON.stringify(this.BaseFormData));
       this.pageType = (this.detailObj && this.detailObj.type) || 'add';
+      // 无论 detailObj 是否存在，都必须先重置采购链接相关状态，防止提前 return 导致旧链接残留
+      this.productUrlData = [];
+      this.productUrlInfo = '';
+      this.plateSkus = [];
+      this.deClassInfoObj = {
+        productMultiColumnHeadDTO: [],
+        rows: []
+      };
+      this.errorInfo.cgError = '';
       if (!this.detailObj) return;
-      this.$refs.ruleForm.resetFields();
+      if (this.$refs.ruleForm) this.$refs.ruleForm.resetFields();
       this.formData.bjyf = [];
       this.yfFilter.countryCode = { searchText: '', tempSelected: [], applied: [] };
       this.yfFilter.shippingChannel = { searchText: '', tempSelected: [], applied: [] };
       this.closeYfFilterPanel();
-      this.productUrlData = [];
-      this.plateSkus = [];
-      this.deClassInfoObj =  {
-        productMultiColumnHeadDTO: [], // 表头信息
-          rows: [] // 表格数据
-      };
-      this.errorInfo.cgError = '';
     },
     /**
      * 统一计算单个批次的总费用
@@ -2651,6 +2656,8 @@ isPreviewArchiveMode() {
     },
     // 多采购链接添加
     addProductUrl(){
+      // 请求进行中时拒绝重复调用，防止连续点击重复添加
+      if(this.urlTableLoading) return;
       if(this.productUrlInfo){
         // 提取 URL 主干并回填输入框
         const cleanUrl = this.getUrlBase(this.productUrlInfo);
@@ -2663,9 +2670,13 @@ isPreviewArchiveMode() {
         }
 
         this.urlTableLoading = true;
+        // 记录当前重置序号，防止表单重置后旧的异步响应仍写入数据
+        const currentResetSeq = this._urlResetSeq || 0;
         parse1688UrlApi({ url: cleanUrl })
           .then(res => {
             this.urlTableLoading = false;
+            // 表单已被重置（新建或切换），丢弃本次响应
+            if ((this._urlResetSeq || 0) !== currentResetSeq) return;
             const { urlType, product1688DetailDTO } = res.data || {};
             if(urlType === 2){
               this.$message.error('当前1688链接解析失败');
@@ -2687,6 +2698,7 @@ isPreviewArchiveMode() {
           })
           .catch(err => {
             this.urlTableLoading = false;
+            if ((this._urlResetSeq || 0) !== currentResetSeq) return;
             this.$message.error(err.message);
             this.errorInfo.cgError = err.message;
           });
