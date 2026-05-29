@@ -25,3 +25,5 @@ yarn.lock
 
 .env.development
 .env.production
+.codegraph
+codegraph/**
