@@ -115,6 +115,10 @@
             <i class="el-icon-printer"></i>
             {{ loading ? '生成中...' : isEqualizing ? '排版中...' : '生成PDF' }}
           </el-button>
+          <el-button v-if="isDev" type="primary" @click="handlePreviewByLocation" :loading="previewLoading" :disabled="loading || isEqualizing || previewLoading">
+            <i class="el-icon-view"></i>
+            {{ previewLoading ? '加载中...' : '导出预览' }}
+          </el-button>
 <!--          <el-button type="success" @click="handleGenerateHtml" :loading="loading" :disabled="loading || isEqualizing">-->
 <!--            <i class="el-icon-printer"></i>-->
 <!--            {{ loading ? '生成中...' : isEqualizing ? '排版中...' : '生成HTML' }}-->
@@ -135,6 +139,31 @@
         </el-form-item>
       </el-form>
     </el-card>
+
+    <!-- 导出预览弹窗 -->
+    <el-dialog
+      title="导出预览"
+      :visible.sync="previewDialogVisible"
+      fullscreen
+      :before-close="closePreviewDialog"
+      custom-class="pdf-preview-dialog"
+    >
+      <div class="pdf-preview-container">
+        <div v-if="previewLoading" class="pdf-preview-loading">
+          <i class="el-icon-loading"></i>
+          <span>正在生成预览，请稍候...</span>
+        </div>
+        <iframe
+          v-else
+          ref="previewIframe"
+          class="pdf-preview-iframe"
+          :srcdoc="previewHtmlContent"
+          frameborder="0"
+          scrolling="auto"
+        ></iframe>
+      </div>
+    </el-dialog>
+
     <!-- PDF内容 (A4纸张宽度: 210mm) -->
     <h3>{{ formData.location }}</h3>
 
@@ -975,7 +1004,11 @@ export default {
   name: 'ExcelToPdfTool',
   data() {
     return {
+      isDev: process.env.NODE_ENV === 'development',
       isCurrencyByComp: false, //是否是通过组件调用进入, 组件调用时使用数据中的.
+      previewDialogVisible: false,
+      previewLoading: false,
+      previewHtmlContent: '',
       fileList: [],
       cusTitleInfo: 'From US To US Customer', // 海外仓大货的标题
       moneyOptions: currencySymbolOption(), // 币种选项
@@ -1804,6 +1837,232 @@ export default {
         // document.head.appendChild(styleElement)
 
       }
+    },
+
+    // 关闭预览弹窗
+    closePreviewDialog() {
+      this.previewDialogVisible = false
+      this.previewHtmlContent = ''
+    },
+
+    // 根据 location 选择对应预览方法
+    async handlePreviewByLocation() {
+      if (this.rawTableData.length === 0) {
+        this.$message.warning('请先上传Excel文件!')
+        return
+      }
+      const location = this.formData.location
+      this.previewLoading = true
+      this.previewDialogVisible = true
+      try {
+        if (location === 'CN') {
+          await this.previewPDFNative()
+        } else if (location === 'US') {
+          await this.previewPDFNativeHwc()
+        } else {
+          await this.previewPDFNativeDH()
+        }
+      } catch (e) {
+        this.$message.error('预览生成失败: ' + (e && e.message ? e.message : e))
+        this.previewDialogVisible = false
+      } finally {
+        this.previewLoading = false
+      }
+    },
+
+    /**
+     * 构建预览 HTML：与 printViaIframe 逻辑完全一致，包含分页测量和多页布局重构，
+     * 最终注入屏幕展示样式，让每一页以独立白色卡片形式呈现。
+     */
+    buildPreviewHtml({ pdfContent, buildCss, contentSelector }) {
+      return new Promise(async (resolve, reject) => {
+        try {
+          await this.applyTableCellStyles()
+          await this.$nextTick()
+          await new Promise(r => setTimeout(r, 100))
+
+          pdfContent.style.display = 'block'
+          pdfContent.style.visibility = 'visible'
+          await new Promise(r => setTimeout(r, 50))
+
+          await this.waitForPdfImagesLoadedInRoot(pdfContent)
+
+          const html = pdfContent.outerHTML
+          const measureCss = buildCss(210, 4000)
+          const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><style id="__print_style__">${measureCss}</style></head><body>${html}</body></html>`
+
+          // 创建隐藏测量 iframe，与 printViaIframe 保持一致
+          const iframe = document.createElement('iframe')
+          iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:260mm;height:600px;border:0;visibility:hidden;pointer-events:none;'
+          document.body.appendChild(iframe)
+
+          iframe.onload = async () => {
+            try {
+              const win = iframe.contentWindow
+              const doc = iframe.contentDocument || (win && win.document)
+              if (!doc || !win) {
+                try { document.body.removeChild(iframe) } catch (_) {}
+                reject(new Error('预览 iframe 加载失败'))
+                return
+              }
+
+              await this.waitIframeImagesWithTimeout(doc, 5000, 8000)
+
+              const target = doc.querySelector(contentSelector) || doc.body
+              win.scrollTo(0, 0)
+              // eslint-disable-next-line no-unused-expressions
+              target.offsetHeight
+
+              const PX_PER_MM = 96 / 25.4
+              const A4_HEIGHT_MM = 297
+              const MM_BUFFER = 8
+              const MAX_PAGE_HEIGHT_MM = this.getMaxPageHeightMm()
+
+              const realHeightPx = this.measurePdfContentHeightPx(target)
+              let contentHeightMm = Math.ceil(realHeightPx / PX_PER_MM) + MM_BUFFER
+              let finalHeightMm = Math.max(contentHeightMm, A4_HEIGHT_MM)
+
+              const styleEl = doc.getElementById('__print_style__')
+              let pageHeightsMm = []
+              let isMultiPage = false
+
+              if (finalHeightMm > MAX_PAGE_HEIGHT_MM) {
+                // ======= 多页分页模式（与 printViaIframe 一致）=======
+                isMultiPage = true
+                const multiPageCss = this.applyMultiPageLayout(doc, {
+                  maxPageHeightMm: MAX_PAGE_HEIGHT_MM,
+                  pxPerMm: PX_PER_MM,
+                  a4HeightMm: A4_HEIGHT_MM,
+                  mmBuffer: MM_BUFFER,
+                  buildCss,
+                  contentSelector
+                })
+                if (styleEl && multiPageCss) styleEl.textContent = multiPageCss
+
+                // 重新测量各页实际高度用于屏幕展示
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+                doc.querySelectorAll('.pdf-page-section').forEach(sec => {
+                  const h = Math.max(sec.scrollHeight, Math.ceil(sec.getBoundingClientRect().height))
+                  const hMm = Math.max(Math.ceil(h / PX_PER_MM) + MM_BUFFER, A4_HEIGHT_MM)
+                  pageHeightsMm.push(hMm)
+                })
+              } else {
+                // ======= 单页模式（与 printViaIframe 一致）=======
+                if (styleEl) styleEl.textContent = buildCss(210, finalHeightMm)
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+                await new Promise(r => setTimeout(r, 80))
+
+                win.scrollTo(0, 0)
+                const realHeightPx2 = this.measurePdfContentHeightPx(target)
+                const contentHeightMm2 = Math.ceil(realHeightPx2 / PX_PER_MM) + MM_BUFFER
+                if (contentHeightMm2 > finalHeightMm) {
+                  finalHeightMm = Math.max(contentHeightMm2, A4_HEIGHT_MM)
+                  if (styleEl) styleEl.textContent = buildCss(210, finalHeightMm)
+                  await new Promise(r => setTimeout(r, 50))
+                }
+                pageHeightsMm = [finalHeightMm]
+              }
+
+              // 注入屏幕展示样式（叠加在打印 CSS 之后，让每页以白色纸张卡片呈现）
+              const screenStyleEl = doc.createElement('style')
+              screenStyleEl.textContent = this.buildScreenPreviewCss(contentSelector, pageHeightsMm, isMultiPage)
+              doc.head.appendChild(screenStyleEl)
+
+              await new Promise(r => setTimeout(r, 80))
+
+              // 提取最终 HTML（含已重构的 DOM 和完整 CSS）
+              const finalHtml = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML
+
+              try { document.body.removeChild(iframe) } catch (_) {}
+              this.previewHtmlContent = finalHtml
+              resolve()
+            } catch (e) {
+              try { document.body.removeChild(iframe) } catch (_) {}
+              reject(e)
+            }
+          }
+
+          iframe.srcdoc = fullHtml
+        } catch (e) {
+          reject(e)
+        }
+      })
+    },
+
+    /**
+     * 生成屏幕预览 CSS：覆盖打印样式，将每个页面段渲染为独立白色卡片，背景为灰色。
+     */
+    buildScreenPreviewCss(contentSelector, pageHeightsMm, isMultiPage) {
+      const sectionHeightStyles = isMultiPage
+        ? pageHeightsMm.map((hMm, idx) =>
+          `.pdf-page-section-${idx} { height: ${hMm}mm; overflow: hidden; }`
+        ).join('\n')
+        : ''
+
+      return `
+        html, body {
+          background: #6b6b6b !important;
+          margin: 0 !important;
+          padding: 24px 0 !important;
+          box-sizing: border-box !important;
+          width: auto !important;
+          height: auto !important;
+        }
+        ${contentSelector} {
+          display: block !important;
+          visibility: visible !important;
+        }
+        ${isMultiPage ? `
+          .pdf-page-section {
+            margin: 0 auto 20px auto !important;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5) !important;
+            background: #fff !important;
+          }
+          .pdf-page-section:last-child { margin-bottom: 0 !important; }
+          ${sectionHeightStyles}
+        ` : `
+          ${contentSelector} {
+            margin: 0 auto !important;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5) !important;
+          }
+        `}
+      `
+    },
+
+    // 国内直发预览
+    async previewPDFNative() {
+      const pdfContent = this.$refs.pdfContent
+      if (!pdfContent) throw new Error('未找到PDF内容容器')
+      const hostUrl = window.location.origin
+      await this.buildPreviewHtml({
+        pdfContent,
+        buildCss: (w, h) => this.getPrintStyles(w, h, hostUrl),
+        contentSelector: '.pdf-content'
+      })
+    },
+
+    // 海外仓预览
+    async previewPDFNativeHwc() {
+      const pdfContent = this.$refs.pdfContentHwc
+      if (!pdfContent) throw new Error('未找到海外仓PDF内容容器')
+      const hostUrl = window.location.origin
+      await this.buildPreviewHtml({
+        pdfContent,
+        buildCss: (w, h) => this.getHwcPrintStyles(w, h, hostUrl),
+        contentSelector: '.pdf-content-hwc'
+      })
+    },
+
+    // 大货预览
+    async previewPDFNativeDH() {
+      const pdfContent = this.$refs.pdfContentDH
+      if (!pdfContent) throw new Error('未找到大货PDF内容容器')
+      const hostUrl = window.location.origin
+      await this.buildPreviewHtml({
+        pdfContent,
+        buildCss: (w, h) => this.getHwcPrintStyles(w, h, hostUrl),
+        contentSelector: '.pdf-content-hwc'
+      })
     },
 
     // 打开Terms链接
@@ -3816,9 +4075,13 @@ export default {
       }
     },
 
+    // 浏览器打印最大纸张高度（Chromium 限制 200in ≈ 5080mm，留 80mm 安全缓冲）
+    getMaxPageHeightMm() { return 5000 },
+
     /**
      * 自建 iframe 打印（与 ApiToPdfTool.printViaIframe 一致）：
      * 先用较大 @page 高度在 iframe 内测量真实内容高度，再写入最终 @page，避免底部多余留白。
+     * 当内容高度超出浏览器最大纸张限制时，自动进入多页分页模式。
      */
     printViaIframe({ html, buildCss, title, contentSelector = '.pdf-content', onCleanup }) {
       return new Promise((resolve) => {
@@ -3862,25 +4125,46 @@ export default {
             const PX_PER_MM = 96 / 25.4
             const A4_HEIGHT_MM = 297
             const MM_BUFFER = 8
+            const MAX_PAGE_HEIGHT_MM = this.getMaxPageHeightMm()
 
             const realHeightPx = this.measurePdfContentHeightPx(target)
             let contentHeightMm = Math.ceil(realHeightPx / PX_PER_MM) + MM_BUFFER
             let finalHeightMm = Math.max(contentHeightMm, A4_HEIGHT_MM)
 
+            console.log('【PDF调试】预设临时高度: 4000mm, 内容实际渲染高度:', realHeightPx, 'px =>', contentHeightMm, 'mm, 最终纸张高度:', finalHeightMm, 'mm')
+
             const styleEl = doc.getElementById('__print_style__')
-            if (styleEl) styleEl.textContent = buildCss(210, finalHeightMm)
 
-            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
-            await new Promise(r => setTimeout(r, 80))
-
-            win.scrollTo(0, 0)
-            const realHeightPx2 = this.measurePdfContentHeightPx(target)
-            const contentHeightMm2 = Math.ceil(realHeightPx2 / PX_PER_MM) + MM_BUFFER
-            if (contentHeightMm2 > finalHeightMm) {
-              finalHeightMm = Math.max(contentHeightMm2, A4_HEIGHT_MM)
+            if (finalHeightMm > MAX_PAGE_HEIGHT_MM) {
+              // ======= 多页分页模式 =======
+              console.log('【PDF调试】内容高度超出最大限制(' + MAX_PAGE_HEIGHT_MM + 'mm)，启用多页分页')
+              const multiPageCss = this.applyMultiPageLayout(doc, {
+                maxPageHeightMm: MAX_PAGE_HEIGHT_MM,
+                pxPerMm: PX_PER_MM,
+                a4HeightMm: A4_HEIGHT_MM,
+                mmBuffer: MM_BUFFER,
+                buildCss,
+                contentSelector
+              })
+              if (styleEl && multiPageCss) styleEl.textContent = multiPageCss
+            } else {
+              // ======= 单页模式（原逻辑不变）=======
               if (styleEl) styleEl.textContent = buildCss(210, finalHeightMm)
-              await new Promise(r => setTimeout(r, 50))
+
+              await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+              await new Promise(r => setTimeout(r, 80))
+
+              win.scrollTo(0, 0)
+              const realHeightPx2 = this.measurePdfContentHeightPx(target)
+              const contentHeightMm2 = Math.ceil(realHeightPx2 / PX_PER_MM) + MM_BUFFER
+              if (contentHeightMm2 > finalHeightMm) {
+                finalHeightMm = Math.max(contentHeightMm2, A4_HEIGHT_MM)
+                if (styleEl) styleEl.textContent = buildCss(210, finalHeightMm)
+                await new Promise(r => setTimeout(r, 50))
+              }
             }
+
+            await new Promise(r => setTimeout(r, 50))
 
             win.addEventListener('afterprint', () => { cleanup() }, { once: true })
             const onFocus = () => {
@@ -3902,6 +4186,236 @@ export default {
 
         iframe.srcdoc = fullHtml
       })
+    },
+
+    /**
+     * 多页分页布局：将 iframe 内的 DOM 重构为多个页面段，每页不超过 maxPageHeightMm。
+     * 分页点对齐到 .individual-table（合并组）边界，避免拆散合并行。
+     * 返回值：最终要注入的完整 CSS 字符串
+     */
+    applyMultiPageLayout(doc, { maxPageHeightMm, pxPerMm, a4HeightMm, mmBuffer, buildCss, contentSelector }) {
+      const pdfContent = doc.querySelector(contentSelector)
+      if (!pdfContent) return buildCss(210, maxPageHeightMm)
+
+      const maxPageContentPx = maxPageHeightMm * pxPerMm
+
+      // 1. 识别各区域：header、table-section（含各 individual-table）、bottom（otherboxs）
+      const headerEl = pdfContent.querySelector('.pdf-header')
+      const tableSectionOutbox = pdfContent.querySelector('.table-section-outbox')
+      const tableSection = tableSectionOutbox ? tableSectionOutbox.querySelector('.table-section') : null
+      const bottomEl = pdfContent.querySelector('.otherboxs')
+      const dividerEl = pdfContent.querySelector('.tbdivider2')
+
+      if (!tableSection) return buildCss(210, maxPageHeightMm)
+
+      // 2. 收集所有合并组 (.individual-table)
+      const groups = Array.from(tableSection.querySelectorAll(':scope > .individual-table'))
+      if (groups.length === 0) return buildCss(210, maxPageHeightMm)
+
+      // 3. 获取各元素位置信息（相对于 pdfContent 顶部）
+      const contentTop = pdfContent.getBoundingClientRect().top
+
+      const groupPositions = groups.map(g => {
+        const rect = g.getBoundingClientRect()
+        return {
+          el: g,
+          top: rect.top - contentTop,
+          bottom: rect.top + rect.height - contentTop
+        }
+      })
+
+      // 4. 贪心分页：每页容纳尽可能多的完整合并组
+      const pages = [] // [{startIdx, endIdx}] endIdx 不含
+      let currentPageStart = 0
+      let pageTopOffsetPx = 0
+
+      for (let g = 0; g < groupPositions.length; g++) {
+        const groupBottom = groupPositions[g].bottom
+        const pageContentHeight = groupBottom - pageTopOffsetPx
+
+        if (pageContentHeight > maxPageContentPx && g > currentPageStart) {
+          pages.push({ startIdx: currentPageStart, endIdx: g })
+          pageTopOffsetPx = groupPositions[g].top
+          currentPageStart = g
+        }
+      }
+      pages.push({ startIdx: currentPageStart, endIdx: groupPositions.length })
+
+      console.log('【PDF调试】分页结果: 共', pages.length, '页, 分组边界:', pages.map(p => p.startIdx + '-' + p.endIdx))
+
+      // 如果只有1页说明不需要分（可能单个组超大，此时退回单页最大高度）
+      if (pages.length <= 1) {
+        return buildCss(210, maxPageHeightMm)
+      }
+
+      // 5. 重构 DOM：清空 pdfContent，创建多个 page-section
+      const headerHtml = headerEl ? headerEl.outerHTML : ''
+      const bottomHtml = bottomEl ? bottomEl.outerHTML : ''
+      const dividerHtml = dividerEl ? dividerEl.outerHTML : ''
+
+      pdfContent.innerHTML = ''
+
+      const pageHeightsMm = []
+
+      pages.forEach((page, pageIdx) => {
+        const section = doc.createElement('div')
+        section.className = 'pdf-page-section pdf-page-section-' + pageIdx
+        section.style.boxSizing = 'border-box'
+        section.style.width = '210mm'
+        section.style.background = '#fff'
+        section.style.position = 'relative'
+        section.style.overflow = 'visible'
+        if (pageIdx > 0) {
+          section.style.breakBefore = 'page'
+          section.style.pageBreakBefore = 'always'
+        }
+
+        // 第一页包含 header
+        if (pageIdx === 0 && headerHtml) {
+          const headerWrap = doc.createElement('div')
+          headerWrap.innerHTML = headerHtml
+          while (headerWrap.firstChild) section.appendChild(headerWrap.firstChild)
+        }
+
+        // 构建该页的表格区域
+        const outbox = doc.createElement('div')
+        outbox.className = pageIdx === 0 ? 'table-section-outbox' : 'table-section-outbox table-section-outbox--continuation'
+
+        // 非首页：class 标记用于 CSS 覆盖（内联样式因原 CSS 有 !important 而无效，依赖下方注入的 style 标签）
+        if (pageIdx > 0) {
+          outbox.style.top = '0'
+          outbox.style.borderTopLeftRadius = '0'
+          outbox.style.borderTopRightRadius = '0'
+          outbox.style.boxShadow = 'none'
+          outbox.style.background = 'transparent'
+          outbox.style.paddingTop = '15px'
+        }
+
+        const tSection = doc.createElement('div')
+        tSection.className = 'table-section'
+
+        for (let g = page.startIdx; g < page.endIdx; g++) {
+          tSection.appendChild(groups[g].cloneNode(true))
+        }
+        outbox.appendChild(tSection)
+        section.appendChild(outbox)
+
+        // 最后一页追加分割线和底部区域
+        if (pageIdx === pages.length - 1) {
+          if (dividerHtml) {
+            const dWrap = doc.createElement('div')
+            dWrap.innerHTML = dividerHtml
+            while (dWrap.firstChild) section.appendChild(dWrap.firstChild)
+          }
+          if (bottomHtml) {
+            const bWrap = doc.createElement('div')
+            bWrap.innerHTML = bottomHtml
+            while (bWrap.firstChild) section.appendChild(bWrap.firstChild)
+          }
+        }
+
+        pdfContent.appendChild(section)
+      })
+
+      // 6. 注入临时 style，覆盖原 CSS 中对 continuation outbox 的 !important 规则，确保测量准确
+      //    使用 .pdf-page-section 作为中间选择器（权重 0-3-0），高于原规则（0-2-0），无论声明顺序都能胜出
+      const tempMeasureStyle = doc.createElement('style')
+      tempMeasureStyle.id = '__temp_continuation_measure__'
+      tempMeasureStyle.textContent = `
+        ${contentSelector} .pdf-page-section .table-section-outbox--continuation {
+          top: 0 !important;
+          border-top-left-radius: 0 !important;
+          border-top-right-radius: 0 !important;
+          box-shadow: none !important;
+          background: transparent !important;
+          padding-top: 15px !important;
+        }
+        ${contentSelector} .pdf-page-section-0 > .table-section-outbox {
+          top: 0 !important;
+          margin-top: -105px !important;
+        }
+      `
+      doc.head.appendChild(tempMeasureStyle)
+
+      // 强制回流后测量每页实际高度
+      // eslint-disable-next-line no-unused-expressions
+      pdfContent.offsetHeight
+
+      const sections = doc.querySelectorAll('.pdf-page-section')
+      sections.forEach((sec) => {
+        const h = Math.max(sec.scrollHeight, Math.ceil(sec.getBoundingClientRect().height))
+        const hMm = Math.max(Math.ceil(h / pxPerMm) + mmBuffer, a4HeightMm)
+        pageHeightsMm.push(hMm)
+      })
+
+      console.log('【PDF调试】各页高度(mm):', pageHeightsMm)
+
+      // 7. 生成带命名 @page 的 CSS
+      return this.buildMultiPageCss(pageHeightsMm, buildCss, contentSelector)
+    },
+
+    /**
+     * 生成多页打印 CSS：每页使用命名 @page 规则，精确控制纸张高度。
+     * 基于原始 buildCss 生成基础样式，再叠加分页相关规则。
+     */
+    buildMultiPageCss(pageHeightsMm, buildCss, contentSelector) {
+      // 用最大页高度生成基础样式（包含所有元素的样式定义）
+      const maxHeight = Math.max(...pageHeightsMm)
+      const baseCss = buildCss(210, maxHeight)
+
+      // 生成命名 @page 规则和 section 映射
+      let namedPages = ''
+      let sectionRules = ''
+      pageHeightsMm.forEach((hMm, idx) => {
+        namedPages += `@page pdf-page-${idx} { size: 210mm ${hMm}mm; margin: 0; }\n`
+        sectionRules += `.pdf-page-section-${idx} { page: pdf-page-${idx}; }\n`
+      })
+
+      // 替换基础 CSS 中的 @page 规则，并追加多页规则
+      const multiPageExtra = `
+        /* === 多页分页规则 === */
+        ${namedPages}
+        ${sectionRules}
+
+        .pdf-page-section {
+          box-sizing: border-box;
+          width: 210mm;
+          background: #fff;
+          position: relative;
+          overflow: visible;
+        }
+
+        ${contentSelector} {
+          width: 210mm !important;
+          min-width: 210mm !important;
+          max-width: 210mm !important;
+          height: auto !important;
+          min-height: auto !important;
+          padding: 0 !important;
+          margin: 0 !important;
+          overflow: visible !important;
+        }
+
+        /* 非首页的 table-section-outbox 去除圆角、上移、阴影和背景
+           使用 .pdf-page-section 中间选择器提升至 0-3-0，确保在打印模式下高于原规则（0-2-0）*/
+        ${contentSelector} .pdf-page-section .table-section-outbox--continuation {
+          top: 0 !important;
+          border-top-left-radius: 0 !important;
+          border-top-right-radius: 0 !important;
+          box-shadow: none !important;
+          background: transparent !important;
+          padding-top: 15px !important;
+        }
+
+        /* 首页 outbox：用 margin-top 代替 top 偏移，使文档流高度与视觉高度一致，
+           避免打印引擎因流高度超出 @page 尺寸而错误切分首页内容 */
+        ${contentSelector} .pdf-page-section-0 > .table-section-outbox {
+          top: 0 !important;
+          margin-top: -105px !important;
+        }
+      `
+
+      return baseCss + '\n' + multiPageExtra
     },
 
     // 国内直发：iframe 内测量高度后打印（参考 ApiToPdfTool）
@@ -4329,8 +4843,8 @@ export default {
 
                   .pdf-content .individual-table {
                     margin-bottom: 20px !important;
-                    page-break-inside: auto !important;
-                    break-inside: auto !important;
+                    page-break-inside: avoid !important;
+                    break-inside: avoid !important;
                     page-break-after: auto !important;
                   }
 
@@ -7237,6 +7751,43 @@ ${contentHtml}
 <style lang="scss">
   .form-card-noshow{
   box-shadow: none !important;
+}
+.pdf-preview-dialog {
+  .el-dialog__body {
+    padding: 0;
+    height: calc(100vh - 55px);
+    overflow: hidden;
+  }
+  .el-dialog__header {
+    padding: 12px 20px;
+    border-bottom: 1px solid #ebeef5;
+  }
+}
+.pdf-preview-container {
+  width: 100%;
+  height: 100%;
+  background: #e8e8e8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pdf-preview-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: #606266;
+  font-size: 14px;
+  i {
+    font-size: 32px;
+    color: #409eff;
+  }
+}
+.pdf-preview-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
 }
 </style>
 
