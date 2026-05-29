@@ -207,7 +207,7 @@ export default {
       displayColumns: [
         { key: 'styleCode', label: 'Number', class: 'col-number' },
         { key: 'productUrlPlate', label: 'Pic', class: 'col-picture' },
-        { key: 'currency', label: 'Currency', class: 'col-currency' },
+        // { key: 'currency', label: 'Currency', class: 'col-currency' },
         { key: 'productFee', label: 'Product Price', class: 'col-price' },
         { key: 'customizeFee', label: 'Customization Fee', class: 'col-customization-fee' },
         { key: 'operateCost', label: 'Operation Fee', class: 'col-operation-fee' },
