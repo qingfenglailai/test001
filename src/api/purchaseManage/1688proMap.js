@@ -251,3 +251,22 @@ export function removeMultiRelApi(data) {
     data
   });
 }
+
+/**
+ * 添加多属性
+ * @param {Array} product1688AddSubMultiCommandList - 多属性子属性列表
+ * @param {String} item.multiId - 多属性id
+ * @param {String} item.productId - 本地产品SKUID
+ * @param {String} item.productSku - 商品sku
+ * @param {String} item.url1688 - 1688链接
+ * @param {String} item.skuId1688 - skuId1688
+ * @param {String} item.quantity - 数量
+ * @param {String} item.relId - 关联ID
+ * **/
+export function addMultiAttrApi(data) {
+  return request({
+    url: "/admin/1688/saveMultiRel",
+    method: "post",
+    data
+  })
+}
