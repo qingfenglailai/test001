@@ -2580,7 +2580,7 @@ isPreviewArchiveMode() {
           this.productUrlData[existIdx].isDefault = true;
         }else{
           this.productUrlData.forEach(o => { o.isDefault = false; });
-          this.productUrlData.push({
+          this.productUrlData.unshift({
             productUrl1688: this.formData.productUrl1688,
             companyName: '',
             isDefault: true
@@ -2608,7 +2608,7 @@ isPreviewArchiveMode() {
             this.productUrlData[existIdx].isDefault = true;
           }else{
             this.productUrlData.forEach(o => { o.isDefault = false; });
-            this.productUrlData.push({
+            this.productUrlData.unshift({
               productUrl1688: this.formData.productUrl1688,
               companyName: '',
               isDefault: true
@@ -2653,7 +2653,7 @@ isPreviewArchiveMode() {
               companyName: res.data.companyName,
               isDefault: true
             };
-            this.productUrlData.push(obj);
+            this.productUrlData.unshift(obj);
             // 回填采购链接表单字段
             this.formData.productUrl1688 = addedUrl;
             this.productUrlInfo = '';
