@@ -115,7 +115,7 @@
             <i class="el-icon-printer"></i>
             {{ loading ? '生成中...' : isEqualizing ? '排版中...' : '生成PDF' }}
           </el-button>
-          <el-button type="primary" @click="handlePreviewByLocation" :loading="previewLoading" :disabled="loading || isEqualizing || previewLoading">
+          <el-button v-if="isDev" type="primary" @click="handlePreviewByLocation" :loading="previewLoading" :disabled="loading || isEqualizing || previewLoading">
             <i class="el-icon-view"></i>
             {{ previewLoading ? '加载中...' : '导出预览' }}
           </el-button>
@@ -1004,6 +1004,7 @@ export default {
   name: 'ExcelToPdfTool',
   data() {
     return {
+      isDev: process.env.NODE_ENV === 'development',
       isCurrencyByComp: false, //是否是通过组件调用进入, 组件调用时使用数据中的.
       previewDialogVisible: false,
       previewLoading: false,

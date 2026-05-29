@@ -2660,7 +2660,7 @@ isPreviewArchiveMode() {
           isDefault: true
         });
       }
-      
+
     },
     // 多采购链接popver 展开时
     handlePopverShow(){
