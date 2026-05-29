@@ -544,7 +544,7 @@
           ></el-table-column>
           <el-table-column prop="cwList" label="财务" align="center" min-width="110" show-overflow-tooltip>
             <template slot-scope="{ row }">
-              <span>{{ row.cwList.join('、') }}</span>
+              <span v-if="row.cwList">{{ row.cwList.join('、') }}</span>
 <!--              <p-->
 <!--                class="pd0-mg0 text-overhiden"-->
 <!--                v-for="(item, index) in row.cwList"-->
@@ -557,7 +557,7 @@
           </el-table-column>
           <el-table-column prop="ywList" label="业务维护" align="center" min-width="110" show-overflow-tooltip>
             <template slot-scope="{ row }">
-              <span>{{ row.ywList.join('、') }}</span>
+              <span v-if="row.ywList">{{ row.ywList.join('、') }}</span>
 <!--              <p-->
 <!--                class="pd0-mg0 text-overhiden"-->
 <!--                v-for="(item, index) in row.ywList"-->
@@ -570,7 +570,7 @@
           </el-table-column>
           <el-table-column prop="kfList" label="业务开发" align="center" min-width="110" show-overflow-tooltip>
             <template slot-scope="{ row }">
-              <span>{{ row.kfList.join('、') }}</span>
+              <span v-if="row.kfList">{{ row.kfList.join('、') }}</span>
 <!--              <p-->
 <!--                class="pd0-mg0 text-overhiden"-->
 <!--                v-for="(item, index) in row.kfList"-->
