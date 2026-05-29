@@ -756,7 +756,7 @@ export default {
         // 表单数据
         codeType: '1',
         cusId: '',
-        code: '首饰工作室yangping20260116000008', //1588498  1596226 1597884 1602809 1603114 1605982
+        code: '', //1588498  1596226 1597884 1602809 1603114 1605982
         account1688: '',
         flowType: '1',
         useCoupon: false,
@@ -2615,6 +2615,7 @@ export default {
             //     _this.$message.warning('已修改默认链接, 请手动更新分组');
             //   }, 300)
             // }
+            this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', true);
             update1688Mapping(params).then(res=>{
               getItem(this.tableRow.id).then(res2 => {
                 this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
