@@ -992,6 +992,12 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi,getCustomerDetailAp
               this.$message.warning('实时汇率不能为空');
               return;
             }
+            // 兜底：币种一致时强制清空汇率，防止异步竞态残留脏数据
+            if (this.formData.currency === this.formData.cusCurrency) {
+              this.formData.googleExchangeRate = '';
+              this.formData.cusBillCurrencyAmount = '';
+            }
+
             this.submitLoading = true;
             const params = {
               ...this.formData,
@@ -1125,24 +1131,38 @@ import { customerVerifyApi,createPaymentApi,updatePaymentApi,getCustomerDetailAp
           return;
         }
 
+        const sourceCurrency = this.formData.currency;
+        const targetCurrency = this.formData.cusCurrency;
+
         const params = {
-          sourceCurrency: this.formData.currency, // 充值币种
-          targetCurrency: this.formData.cusCurrency // 客户账单币种
+          sourceCurrency, // 充值币种
+          targetCurrency  // 客户账单币种
         };
 
         getExchangeRateApi(params).then(res => {
+          // 守卫：API返回时再次检查，如果币种已经一致则丢弃结果
+          if (this.formData.currency === this.formData.cusCurrency) {
+            this.formData.googleExchangeRate = "";
+            this.formData.cusBillCurrencyAmount = "";
+            return;
+          }
+          // 守卫：如果请求时的币种和当前币种不一致，说明用户已切换，丢弃过期结果
+          if (this.formData.currency !== sourceCurrency || this.formData.cusCurrency !== targetCurrency) {
+            return;
+          }
+
           if (res.data) {
-            this.formData.googleExchangeRate = Number(res.data).toFixed(4); // 保留4位小数
-            this.calculateCustomerBillAmount(); // 自动计算客户账单币种金额
+            this.formData.googleExchangeRate = Number(res.data).toFixed(4);
+            this.calculateCustomerBillAmount();
           } else {
-            this.$message.warning("找不到该币种的汇率，请手动输入实时汇率或者联系财务添加11");
+            this.$message.warning("找不到该币种的汇率，请手动输入实时汇率或者联系财务添加");
             this.formData.googleExchangeRate = "";
             this.formData.cusBillCurrencyAmount = "";
           }
-        }).catch(err => {  // ← 新增错误处理
+        }).catch(err => {
           console.error("获取汇率失败:", err);
-          this.formData.googleExchangeRate = "";  // 清空汇率
-          this.formData.cusBillCurrencyAmount = ""; // 清空客户账单币种金额
+          this.formData.googleExchangeRate = "";
+          this.formData.cusBillCurrencyAmount = "";
         });
       },
       // 计算客户账单币种的充值金额

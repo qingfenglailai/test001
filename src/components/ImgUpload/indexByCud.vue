@@ -166,7 +166,7 @@ export default {
   mounted() {},
   methods: {
     handleRemove(file) {
-     this.innerFileList = this.innerFileList.filter(v => v.url !== file.url);
+     this.innerFileList = this.innerFileList.filter(v => v.uid !== file.uid);
       this.$emit("change", this.innerFileList);
     },
     handlePictureCardPreview(file) {
