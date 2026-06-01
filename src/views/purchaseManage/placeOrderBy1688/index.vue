@@ -300,10 +300,11 @@
                            :preview-src-list="[scope.row.imgSys]"></el-image>
                </template>
              </el-table-column>
-             <el-table-column prop="sku" align="center" label="系统SKU" width="120" show-overflow-tooltip>
+             <el-table-column prop="sku" align="center" label="系统SKU" width="160" show-overflow-tooltip class-name="sku-info-cell">
                <template slot-scope="scope">
-                 <div v-if="scope.row.styleCode" >{{ scope.row.styleCode }}</div>
-                 <div>{{ scope.row.sku }}</div>
+                 <div v-if="scope.row.styleCode" class="sku-text-ellipsis">{{ scope.row.styleCode }}</div>
+                 <div class="sku-text-ellipsis">{{ scope.row.sku }}</div>
+                 <div v-if="scope.row.source" class="sku-source-tag">{{ scope.row.source }}</div>
                  </template>
              </el-table-column>
              <el-table-column prop="productNameSys" label="系统商品名称" align="center" width="180" ></el-table-column>
@@ -3477,6 +3478,21 @@ export default {
     height: 19px;
     line-height: normal;
   }
+}
+::v-deep .sku-info-cell .cell {
+  white-space: normal !important;
+  overflow: visible !important;
+}
+.sku-text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sku-source-tag {
+  color: #E6A23C;
+  font-size: 12px;
+  word-break: break-all;
+  white-space: normal;
 }
 .infomag-box{
   width: 100%;
