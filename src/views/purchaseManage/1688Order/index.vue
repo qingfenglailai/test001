@@ -446,6 +446,15 @@
           @click="exportOrder1688"
           >导出</el-button
         >
+        <el-button
+          class="toolbar-btn"
+          icon="el-icon-upload2"
+          size="mini"
+          type="primary"
+          plain
+          @click="openImportReconDialog"
+          v-hasPermi="['purchase:1688Order:importRecon']"
+        >导入万里汇账单</el-button>
       </div>
       <!-- 订单状态 tabs（独立字段 queryParams.status，与左侧 statusList 解耦） -->
       <div class="main-status-tabs">
@@ -1636,7 +1645,7 @@ export default {
         borderColor: '#E4E4E4'
       }
 
-    }
+    },
 
     // 支付手续费合计（万里汇服务费 + 跨境宝服务费）
     getPayFeeTotal(row) {
