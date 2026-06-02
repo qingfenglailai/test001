@@ -115,13 +115,11 @@
             </template>
           </el-table-column>
 
-          <el-table-column prop="sku" label="系统SKU信息" min-width="120" align="center" show-overflow-tooltip>
+          <el-table-column prop="sku" label="系统SKU信息" min-width="120" align="center" show-overflow-tooltip class-name="sku-info-cell">
             <template slot-scope="scope">
-              {{ scope.row.sku }}
-              <span v-if="scope.row.styleCode">
-                <br/>
-                 {{ scope.row.styleCode }}
-              </span>
+              <div class="sku-text-ellipsis">{{ scope.row.sku }}</div>
+              <div v-if="scope.row.styleCode" class="sku-text-ellipsis">{{ scope.row.styleCode }}</div>
+              <div v-if="scope.row.source" class="sku-source-tag">{{ scope.row.source }}</div>
             </template>
           </el-table-column>
 
@@ -134,6 +132,12 @@
           <el-table-column prop="purchaseQty" label="采购数" width="80" align="center">
             <template slot-scope="scope">
               {{ scope.row.purchaseQty  }}
+            </template>
+          </el-table-column>
+
+          <el-table-column prop="productName" label="多属性采购数" min-width="150" align="center" show-overflow-tooltip>
+            <template slot-scope="scope">
+              {{ scope.row.multiQuantity}}
             </template>
           </el-table-column>
 
@@ -201,6 +205,7 @@
           <el-table-column prop="profitMargin" label="利润率" width="110" align="center">
             <template slot-scope="scope">
               {{ scope.row.profitMargin || '' }}
+              <span v-show="scope.row.profitMargin">%</span>
             </template>
           </el-table-column>
           <el-table-column prop="refundAmount" label="1688退款金额" width="110" align="center">
@@ -658,5 +663,20 @@ export default {
     margin-top: 0 !important;
     margin-bottom: 0 !important;
   }
+}
+::v-deep .sku-info-cell .cell {
+  white-space: normal !important;
+  overflow: visible !important;
+}
+.sku-text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sku-source-tag {
+  color: #E6A23C;
+  font-size: 12px;
+  word-break: break-all;
+  white-space: normal;
 }
 </style>
