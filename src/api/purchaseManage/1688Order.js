@@ -107,3 +107,24 @@ export function saveProductRelationApi(data) {
         data
     });
 }
+
+// 导入万里汇账单
+export function importReconApi(formData) {
+    return request({
+        url: '/admin/order/1688/import/recon',
+        method: 'post',
+        data: formData,
+        headers: { 'Content-Type': 'multipart/form-data' },
+        timeout: 0
+    });
+}
+
+// 下载万里汇账单导入模板
+export function downloadReconTemplateApi() {
+    return request({
+        url: '/admin/order/1688/down/Template',
+        method: 'get',
+        responseType: 'blob',
+        timeout: 0
+    });
+}
