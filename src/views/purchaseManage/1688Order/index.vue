@@ -1244,6 +1244,18 @@ export default {
           delete params[key];
         }
       }
+      params.cusIds = this.mapNamesToIds(
+        params.cusIds,
+        this.merchantOptions,
+        'cusCode',
+        'id',
+      );
+      params.userIds = this.mapNamesToIds(
+        params.userIds,
+        this.purchaseOptions,
+        'nickName',
+        'userId',
+      );
       const excludeFields = [
         "current",
         "size",
@@ -1323,6 +1335,18 @@ export default {
           delete params[key];
         }
       }
+      params.cusIds = this.mapNamesToIds(
+        params.cusIds,
+        this.merchantOptions,
+        'cusCode',
+        'id',
+      );
+      params.userIds = this.mapNamesToIds(
+        params.userIds,
+        this.purchaseOptions,
+        'nickName',
+        'userId',
+      );
       const excludeFields = [
         "current",
         "size",
