@@ -2698,6 +2698,8 @@ export default {
           }
         })
         this.formData.supplier1ProductList = this.formData.supplier1ProductList.concat(res.data);
+        // 更新下单数
+         this.getPlaceOrderInfo();
         // 更新表格样式 doLayout()
         let t = setTimeout(()=>{
           clearTimeout(t);
