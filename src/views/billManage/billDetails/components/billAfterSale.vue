@@ -341,6 +341,14 @@
             />
           </el-select>
         </el-form-item>
+        <el-form-item label="归档订单" v-if="isSeniorFlg">
+          <el-switch
+            v-model="queryParams.isArchive"
+            active-text="是"
+            inactive-text="否"
+          ></el-switch>
+        </el-form-item>
+
         <el-form-item style="margin-right: 0">
           <el-button
             type="primary"
@@ -1234,6 +1242,7 @@
           occurDateTimeStart: "", // 审核开始时间
           occurDateTimeEnd: "", // 审核结束时间
           location: '',
+          isArchive: false,
         },
         cloneQueryParams: {},
         merchantOptions: [],
@@ -1400,6 +1409,9 @@
             delete params[key];
           }
         }
+        if (!params.isArchive) {
+          delete params.isArchive;
+        }
         // params.isSend = false;
         this.loading = true;
         this.$nextTick(() => {
@@ -1565,6 +1577,9 @@
             delete params[key];
           }
         }
+        if (!params.isArchive) {
+          delete params.isArchive;
+        }
         const excludeFields = ["current", "size", "orderNoType", "timeType","isSend"];
         const result = this.checkRequiredFields(params, excludeFields);
         if (this.multipleSelection.length == 0 && !result) {
@@ -1573,7 +1588,7 @@
           const exportParams =
             this.multipleSelection == ""
               ? params
-              : { ids: this.multipleSelection.split(",") };
+              : { ids: this.multipleSelection.split(","), isArchive: this.queryParams.isArchive || undefined };
           const that = this;
           that
             .$confirm("是否确认导出所选账单?", {
