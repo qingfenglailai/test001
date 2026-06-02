@@ -13,10 +13,10 @@
             <i class="el-icon-printer"></i>
             {{ loading ? '生成中...' : isEqualizing ? '排版中...' : '生成PDF' }}
           </el-button>
-<!--          <el-button type="success" @click="handleGenerateHtml" :loading="loading" :disabled="loading || isEqualizing">-->
-<!--            <i class="el-icon-printer"></i>-->
-<!--            {{ loading ? '生成中...' : isEqualizing ? '排版中...' : '生成HTML' }}-->
-<!--          </el-button>-->
+          <!--          <el-button type="success" @click="handleGenerateHtml" :loading="loading" :disabled="loading || isEqualizing">-->
+          <!--            <i class="el-icon-printer"></i>-->
+          <!--            {{ loading ? '生成中...' : isEqualizing ? '排版中...' : '生成HTML' }}-->
+          <!--          </el-button>-->
           <!-- <el-button @click="resetForm" :disabled="excelLoading || loading || isEqualizing">重置</el-button> -->
           <span v-if="excelLoading" class="excel-loading-text">
                   <i class="el-icon-loading"></i>
@@ -64,65 +64,65 @@
               <col v-for="col in displayColumns" :key="'col-' + col.key" :class="col.class" />
             </colgroup>
             <thead>
-              <tr>
-                <th
-                  v-for="col in displayColumns"
-                  :key="'th-' + col.key"
-                  :class="col.class"
-                  class="pdftable-th"
-                >{{ col.label }}</th>
-              </tr>
+            <tr>
+              <th
+                v-for="col in displayColumns"
+                :key="'th-' + col.key"
+                :class="col.class"
+                class="pdftable-th"
+              >{{ col.label }}</th>
+            </tr>
             </thead>
             <tbody>
-              <tr v-for="(row, rIdx) in processedRows" :key="'data-tr-' + rIdx">
-                <template v-for="col in displayColumns">
-                  <td
-                    v-if="!isMergeColumn(col.key) || row.spans[col.key] !== 0"
-                    :key="'td-' + rIdx + '-' + col.key"
-                    :class="col.class"
-                    :rowspan="isMergeColumn(col.key) ? row.spans[col.key] : 1"
-                  >
-                    <template v-if="col.key === 'productUrlPlate'">
-                      <div class="pdf-pic-wrap">
-                        <img
-                          v-for="url in getPicUrls(row)"
-                          :key="url"
-                          :src="url"
-                          class="pdf-pic-img"
-                          referrerpolicy="no-referrer"
-                          @error="onPicElError"
-                          @load="onPicElLoad"
-                        />
-                      </div>
-                    </template>
-                    <template v-else-if="isMoneyIcon.includes(col.key)">
-                      <span v-if="row.data[col.key] !== '' && row.data[col.key] !== null && row.data[col.key] !== undefined">{{ currencySymbol(row.data) }}{{ row.data[col.key] }}</span>
-                    </template>
-                    <template v-else-if="col.key === 'gmtModified'">{{ formatDateOnly(row.data[col.key]) }}</template>
-                    <template v-else>{{ row.data[col.key] }}</template>
-                  </td>
-                </template>
-              </tr>
-
-              <!-- 固定底部内容：第一列为序号，其余列合并 -->
-              <template v-for="(item, fIdx) in pdfFooterRows">
-                <tr
-                  v-if="item.type === 'section'"
-                  :key="'footer-section-' + fIdx"
-                  class="pdf-footer-section"
+            <tr v-for="(row, rIdx) in processedRows" :key="'data-tr-' + rIdx">
+              <template v-for="col in displayColumns">
+                <td
+                  v-if="!isMergeColumn(col.key) || row.spans[col.key] !== 0"
+                  :key="'td-' + rIdx + '-' + col.key"
+                  :class="col.class"
+                  :rowspan="isMergeColumn(col.key) ? row.spans[col.key] : 1"
                 >
-                  <td :colspan="displayColumns.length">{{ item.text }}</td>
-                </tr>
-                <tr
-                  v-else
-                  :key="'footer-row-' + fIdx"
-                  class="pdf-footer-row"
-                  :class="{ 'pdf-footer-row-danger': item.danger }"
-                >
-                  <td class="pdf-footer-no">{{ item.no }}</td>
-                  <td :colspan="displayColumns.length - 1" class="pdf-footer-text">{{ item.text }}</td>
-                </tr>
+                  <template v-if="col.key === 'productUrlPlate'">
+                    <div class="pdf-pic-wrap">
+                      <img
+                        v-for="url in getPicUrls(row)"
+                        :key="url"
+                        :src="url"
+                        class="pdf-pic-img"
+                        referrerpolicy="no-referrer"
+                        @error="onPicElError"
+                        @load="onPicElLoad"
+                      />
+                    </div>
+                  </template>
+                  <template v-else-if="isMoneyIcon.includes(col.key)">
+                    <span v-if="row.data[col.key] !== '' && row.data[col.key] !== null && row.data[col.key] !== undefined">{{ currencySymbol(row.data) }}{{ row.data[col.key] }}</span>
+                  </template>
+                  <template v-else-if="col.key === 'gmtModified'">{{ formatDateOnly(row.data[col.key]) }}</template>
+                  <template v-else>{{ row.data[col.key] }}</template>
+                </td>
               </template>
+            </tr>
+
+            <!-- 固定底部内容：第一列为序号，其余列合并 -->
+            <template v-for="(item, fIdx) in pdfFooterRows">
+              <tr
+                v-if="item.type === 'section'"
+                :key="'footer-section-' + fIdx"
+                class="pdf-footer-section"
+              >
+                <td :colspan="displayColumns.length">{{ item.text }}</td>
+              </tr>
+              <tr
+                v-else
+                :key="'footer-row-' + fIdx"
+                class="pdf-footer-row"
+                :class="{ 'pdf-footer-row-danger': item.danger }"
+              >
+                <td class="pdf-footer-no">{{ item.no }}</td>
+                <td :colspan="displayColumns.length - 1" class="pdf-footer-text">{{ item.text }}</td>
+              </tr>
+            </template>
             </tbody>
           </table>
         </div>
@@ -313,7 +313,7 @@ export default {
           j < n &&
           curCode !== undefined && curCode !== null && curCode !== '' &&
           rows[j] && rows[j].styleCode === curCode
-        ) {
+          ) {
           j++;
         }
         const groupSize = j - i;
@@ -336,7 +336,7 @@ export default {
               b < j &&
               sameVal(rows[b] ? rows[b][key] : undefined, va) &&
               (!needQuantity || sameVal(rows[b] ? rows[b].quantity : undefined, vqa))
-            ) {
+              ) {
               b++;
             }
             const sub = b - a;
@@ -392,7 +392,7 @@ export default {
   methods: {
     // 获取业务开发人员列表
     async getBusinesOptions() {
-     await listUser({
+      await listUser({
         pageNum: 1,
         pageSize: 300,
         deptId: 204
@@ -702,10 +702,10 @@ export default {
       ]);
     },
 
+    // 浏览器打印最大纸张高度（Chromium 限制 200in ≈ 5080mm，留 80mm 安全缓冲）
+    getMaxPageHeightMm() { return 5000; },
+
     // 自建 iframe 打印：替代 print-js（其 loadIframeImages 在图片失败时会无限轮询导致打印弹框永不弹出）
-    // buildCss(pageWidthMm, pageHeightMm) -> 返回完整打印 css，可两次调用：
-    //   - 第一次给一个超大临时高度，先在 iframe 内测量真实渲染高度
-    //   - 第二次用测量到的真实高度生成最终 @page，确保单页装下且无多余留白
     printViaIframe({ html, buildCss, title }) {
       return new Promise((resolve) => {
         let finished = false;
@@ -716,7 +716,6 @@ export default {
         iframe.style.position = 'fixed';
         iframe.style.right = '0';
         iframe.style.bottom = '0';
-        // 给 iframe 一个足够大的可视区域，确保内部布局按真实 210mm 宽度渲染（而不是 0 宽）
         iframe.style.width = '260mm';
         iframe.style.height = '600px';
         iframe.style.border = '0';
@@ -730,7 +729,6 @@ export default {
         };
 
         const safeTitle = (title || '').replace(/[<>]/g, '');
-        // 第一次注入：超大高度先让内容自然铺开用于测量
         const measureCss = buildCss(210, 4000);
         const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${safeTitle}</title><style id="__print_style__">${measureCss}</style></head><body>${html}</body></html>`;
 
@@ -740,33 +738,42 @@ export default {
             const doc = iframe.contentDocument || (win && win.document);
             if (!doc || !win) { cleanup(); return; }
 
-            // 等图片加载，但带硬超时（图片失败/超时也直接继续打印）
             await this.waitIframeImagesWithTimeout(doc, 5000, 8000);
 
-            // 在 iframe 内真实测量 .pdf-content 的渲染高度（与打印环境完全一致：同 DOM 同样式同字体同列宽）
             const target = doc.querySelector('.pdf-content') || doc.body;
-            // 强制一次回流
             // eslint-disable-next-line no-unused-expressions
             target.offsetHeight;
             const realHeightPx = Math.max(target.scrollHeight, Math.ceil(target.getBoundingClientRect().height));
             const PX_PER_MM = 96 / 25.4;
-            // +2mm 缓冲，吸收最后一行边框/抗锯齿等亚像素差，避免单页溢出被分页
             const contentHeightMm = Math.ceil(realHeightPx / PX_PER_MM) + 2;
-            // 最小高度=A4 纸张高度（297mm）：内容少时用标准 A4，内容超出时用真实高度
             const A4_HEIGHT_MM = 297;
+            const MAX_PAGE_HEIGHT_MM = this.getMaxPageHeightMm();
             const finalHeightMm = Math.max(contentHeightMm, A4_HEIGHT_MM);
 
-            // 第二次注入：替换为最终 @page 尺寸
-            const styleEl = doc.getElementById('__print_style__');
-            if (styleEl) styleEl.textContent = buildCss(210, finalHeightMm);
+            console.log('【PDF调试】预设临时高度: 4000mm, 内容实际渲染高度:', realHeightPx, 'px =>', contentHeightMm, 'mm, 最终纸张高度:', finalHeightMm, 'mm');
 
-            // 等浏览器应用新样式
+            const styleEl = doc.getElementById('__print_style__');
+
+            if (finalHeightMm > MAX_PAGE_HEIGHT_MM) {
+              // ======= 多页分页模式 =======
+              console.log('【PDF调试】内容高度超出最大限制(' + MAX_PAGE_HEIGHT_MM + 'mm)，启用多页分页');
+              const multiPageCss = this.applyMultiPageLayout(doc, {
+                maxPageHeightMm: MAX_PAGE_HEIGHT_MM,
+                pageMarginPx: 20,
+                pxPerMm: PX_PER_MM,
+                a4HeightMm: A4_HEIGHT_MM,
+                buildCss
+              });
+              if (styleEl && multiPageCss) styleEl.textContent = multiPageCss;
+            } else {
+              // ======= 单页模式（原逻辑不变）=======
+              if (styleEl) styleEl.textContent = buildCss(210, finalHeightMm);
+            }
+
             await new Promise(r => setTimeout(r, 50));
 
-            // 监听打印对话框关闭，关闭后 cleanup
             const onAfterPrint = () => { cleanup(); };
             win.addEventListener('afterprint', onAfterPrint, { once: true });
-            // 极端情况下 afterprint 不触发的兜底（如某些浏览器/虚拟打印机）：监听主窗口 focus
             const onFocus = () => {
               setTimeout(cleanup, 300);
               window.removeEventListener('focus', onFocus);
@@ -784,9 +791,338 @@ export default {
           }
         };
 
-        // 用 srcdoc 让 onload 在文档完全可用之后才触发
         iframe.srcdoc = fullHtml;
       });
+    },
+
+    /**
+     * 多页分页布局：将 iframe 内的 DOM 重构为多个页面段，每页不超过 maxPageHeightMm，
+     * 分页点对齐到合并组边界，避免拆散合并行。
+     * 返回值：最终要注入的完整 CSS 字符串
+     */
+    applyMultiPageLayout(doc, { maxPageHeightMm, pageMarginPx, pxPerMm, a4HeightMm, buildCss }) {
+      const pdfContent = doc.querySelector('.pdf-content');
+      const table = doc.querySelector('.pdf-table');
+      const tbody = table && table.querySelector('tbody');
+      if (!pdfContent || !table || !tbody) return buildCss(210, maxPageHeightMm);
+
+      const maxPageContentPx = maxPageHeightMm * pxPerMm - pageMarginPx * 2;
+
+      // 1. 收集所有 <tr>，区分数据行和底部说明行
+      const allTrs = Array.from(tbody.querySelectorAll(':scope > tr'));
+      const dataRows = [];
+      const footerRows = [];
+      let footerStarted = false;
+      allTrs.forEach(tr => {
+        if (footerStarted || tr.classList.contains('pdf-footer-row') || tr.classList.contains('pdf-footer-section')) {
+          footerStarted = true;
+          footerRows.push(tr);
+        } else {
+          dataRows.push(tr);
+        }
+      });
+
+      // 2. 识别合并组边界：有 .col-number 的 <td> 说明是组起始行
+      const groupBoundaries = []; // [{rowIdx, el}]
+      dataRows.forEach((tr, idx) => {
+        const numberTd = tr.querySelector('td.col-number');
+        if (numberTd || idx === 0) {
+          groupBoundaries.push({ rowIdx: idx, el: tr });
+        }
+      });
+
+      // 3. 获取位置信息（相对于 pdfContent 顶部）
+      const contentTop = pdfContent.getBoundingClientRect().top;
+      const thead = table.querySelector('thead');
+      const theadHeight = thead ? thead.offsetHeight : 0;
+
+      // 每个合并组的顶部位置和底部位置（相对 pdfContent）
+      const groupPositions = groupBoundaries.map((g, gIdx) => {
+        const top = g.el.getBoundingClientRect().top - contentTop;
+        let bottomEl = g.el;
+        if (gIdx < groupBoundaries.length - 1) {
+          bottomEl = dataRows[groupBoundaries[gIdx + 1].rowIdx - 1] || g.el;
+        } else {
+          bottomEl = dataRows[dataRows.length - 1] || g.el;
+        }
+        const bottomRect = bottomEl.getBoundingClientRect();
+        const bottom = bottomRect.top + bottomRect.height - contentTop;
+        return { ...g, top, bottom };
+      });
+
+      // 4. 计算分页：贪心填充，每页容纳尽可能多的完整合并组
+      const pages = []; // [{startGroupIdx, endGroupIdx}] endGroupIdx 不含
+      let currentPageStart = 0;
+      let pageTopOffsetPx = 0; // 当前页起点在 pdfContent 中的像素偏移
+
+      for (let g = 0; g < groupPositions.length; g++) {
+        const groupBottom = groupPositions[g].bottom;
+        const pageContentHeight = groupBottom - pageTopOffsetPx;
+
+        if (pageContentHeight > maxPageContentPx && g > currentPageStart) {
+          // 当前组会溢出，将其放到下一页
+          pages.push({ startGroupIdx: currentPageStart, endGroupIdx: g });
+          pageTopOffsetPx = groupPositions[g].top - theadHeight;
+          currentPageStart = g;
+        }
+      }
+      // 最后一页
+      pages.push({ startGroupIdx: currentPageStart, endGroupIdx: groupPositions.length });
+
+      console.log('【PDF调试】分页结果: 共', pages.length, '页, 分组边界:', pages.map(p => p.startGroupIdx + '-' + p.endGroupIdx));
+
+      // 5. 重构 DOM：将原始 .pdf-content 内容替换为多个 page-section
+      const headerSection = doc.querySelector('.pdfhead-box');
+      const headerUls = doc.querySelectorAll('.pdfhead-ul');
+      const colgroup = table.querySelector('colgroup');
+
+      // 克隆表头 html 用于复制到每一页
+      const colgroupHtml = colgroup ? colgroup.outerHTML : '';
+      const theadHtml = thead ? thead.outerHTML : '';
+
+      // 收集每页实际包含的行
+      const pageDataRows = pages.map(p => {
+        const startRowIdx = groupBoundaries[p.startGroupIdx].rowIdx;
+        const endRowIdx = p.endGroupIdx < groupBoundaries.length
+          ? groupBoundaries[p.endGroupIdx].rowIdx
+          : dataRows.length;
+        return dataRows.slice(startRowIdx, endRowIdx);
+      });
+
+      // 清空 pdfContent
+      pdfContent.innerHTML = '';
+
+      // 为每页创建 section
+      const pageHeightsMm = [];
+      pages.forEach((page, pageIdx) => {
+        const section = doc.createElement('div');
+        section.className = 'pdf-page-section pdf-page-section-' + pageIdx;
+        section.style.boxSizing = 'border-box';
+        section.style.width = '210mm';
+        section.style.padding = pageMarginPx + 'px';
+        section.style.background = '#fff';
+        section.style.position = 'relative';
+        section.style.overflow = 'visible';
+        if (pageIdx > 0) {
+          section.style.breakBefore = 'page';
+          section.style.pageBreakBefore = 'always';
+        }
+
+        // 第一页包含 header
+        if (pageIdx === 0) {
+          if (headerSection) section.appendChild(headerSection.cloneNode(true));
+          headerUls.forEach(ul => section.appendChild(ul.cloneNode(true)));
+        }
+
+        // 构建该页的表格
+        const tableClone = doc.createElement('table');
+        tableClone.className = 'pdf-table';
+        tableClone.style.width = '100%';
+        tableClone.style.borderCollapse = 'collapse';
+        tableClone.style.tableLayout = 'fixed';
+        tableClone.innerHTML = colgroupHtml + theadHtml;
+
+        const tbodyClone = doc.createElement('tbody');
+        pageDataRows[pageIdx].forEach(tr => {
+          tbodyClone.appendChild(tr.cloneNode(true));
+        });
+        // 最后一页追加 footer 行
+        if (pageIdx === pages.length - 1) {
+          footerRows.forEach(tr => {
+            tbodyClone.appendChild(tr.cloneNode(true));
+          });
+        }
+        tableClone.appendChild(tbodyClone);
+
+        const outbox = doc.createElement('div');
+        outbox.className = 'table-section-outbox';
+        outbox.appendChild(tableClone);
+        section.appendChild(outbox);
+
+        pdfContent.appendChild(section);
+      });
+
+      // 6. 强制回流后测量每页实际高度
+      // eslint-disable-next-line no-unused-expressions
+      pdfContent.offsetHeight;
+
+      const sections = doc.querySelectorAll('.pdf-page-section');
+      sections.forEach((sec, idx) => {
+        const h = Math.max(sec.scrollHeight, Math.ceil(sec.getBoundingClientRect().height));
+        const hMm = Math.max(Math.ceil(h / pxPerMm) + 2, a4HeightMm);
+        pageHeightsMm.push(hMm);
+      });
+
+      console.log('【PDF调试】各页高度(mm):', pageHeightsMm);
+
+      // 7. 生成带命名 @page 的 CSS
+      return this.buildMultiPageCss(pageHeightsMm, pageMarginPx);
+    },
+
+    /**
+     * 生成多页打印 CSS：每页使用命名 @page 规则，精确控制纸张高度
+     */
+    buildMultiPageCss(pageHeightsMm, pageMarginPx) {
+      let namedPages = '';
+      let sectionRules = '';
+      pageHeightsMm.forEach((hMm, idx) => {
+        namedPages += `@page pdf-page-${idx} { size: 210mm ${hMm}mm; margin: 0; }\n`;
+        sectionRules += `.pdf-page-section-${idx} { page: pdf-page-${idx}; }\n`;
+      });
+
+      return `
+        ${namedPages}
+        @page { size: 210mm ${Math.max(...pageHeightsMm)}mm; margin: 0; }
+        html, body { margin: 0 !important; padding: 0 !important; background: #fff; }
+        body {
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+          color-adjust: exact !important;
+          font-size: 13px;
+        }
+        * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; box-sizing: border-box; }
+
+        .pdf-content {
+          box-sizing: border-box;
+          width: 210mm;
+          background: #fff;
+          position: relative;
+          margin: 0;
+          padding: 0;
+          overflow: visible;
+        }
+
+        .pdf-page-section {
+          box-sizing: border-box;
+          width: 210mm;
+          padding: ${pageMarginPx}px;
+          background: #fff;
+          position: relative;
+          overflow: visible;
+        }
+
+        ${sectionRules}
+
+        .pdfhead-box {
+          width: 100%;
+          min-height: 100px;
+          background: #FFEFAB;
+          box-sizing: border-box;
+          border-top: 1px solid #F8CBAD;
+          border-left: 1px solid #F8CBAD;
+          border-right: 1px solid #F8CBAD;
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          align-content: center;
+          padding-top: 25px;
+          padding-bottom: 20px;
+        }
+        .pdfhead-img { width: 150px; height: 60px; }
+        .pdfhead-box-tit {
+          width: 100%;
+          text-align: center;
+          color: #000001;
+          font-weight: 600;
+          font-size: 8px;
+        }
+        .pdfheadbox-tit-mb8 { margin-bottom: 8px; }
+
+        .pdfhead-ul {
+          width: 100%;
+          box-sizing: border-box;
+          display: flex;
+          list-style: none;
+          padding: 0;
+          margin: 0;
+          border-left: 1px solid #F8CBAD;
+          border-right: 1px solid #F8CBAD;
+          border-bottom: 1px solid #F8CBAD;
+        }
+        .pdfheadul-li-line { border-right: 1px solid #F8CBAD; }
+        .pdfhead-ul-li {
+          width: 50%;
+          box-sizing: border-box;
+          padding: 8px 8px;
+          font-size: 8px;
+        }
+        .pdfheadul-li-p { width: 100%; padding: 0; margin: 0 0 3px; }
+        .nobottom-border { border-bottom: none; }
+
+        .table-section-outbox {
+          position: relative;
+          z-index: 9;
+          overflow: visible;
+          box-sizing: border-box;
+          width: 100%;
+          min-height: auto;
+        }
+
+        .pdf-table {
+          width: 100%;
+          border-collapse: collapse;
+          table-layout: fixed;
+          font-size: 8px;
+          color: #000;
+          border: 1px solid #F8CBAD;
+        }
+        .pdf-table th,
+        .pdf-table td {
+          border: 1px solid #F8CBAD;
+          padding: 8px 4px;
+          text-align: center;
+          vertical-align: middle;
+          word-break: break-word;
+          box-sizing: border-box;
+        }
+        .pdf-table thead th {
+          font-weight: 600;
+          font-size: 8px;
+          padding: 10px 4px;
+        }
+        .pdf-table .pdf-pic-wrap {
+          width: 100%;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 4px;
+        }
+        .pdf-table .pdf-pic-img {
+          width: 45px;
+          object-fit: contain;
+          display: block;
+        }
+        .pdf-table .pdftable-th { font-size: 8px; }
+
+        .pdf-table .pdf-footer-row td {
+          text-align: left;
+          padding: 6px 8px;
+          line-height: 1.4;
+        }
+        .pdf-table .pdf-footer-row .pdf-footer-no {
+          text-align: center;
+          width: 30px;
+          padding: 6px 4px;
+        }
+        .pdf-table .pdf-footer-row-danger .pdf-footer-text,
+        .pdf-table .pdf-footer-row-danger .pdf-footer-no {
+          color: #FF3639;
+        }
+        .pdf-table .pdf-footer-section td {
+          background: #FFEFAB;
+          font-weight: 600;
+          text-align: center;
+          padding: 8px 4px;
+        }
+
+        .pdfhead-box,
+        .pdfhead-ul {
+          page-break-inside: avoid !important;
+          break-inside: avoid !important;
+        }
+        thead { display: table-header-group; }
+      `;
     },
 
     // 点击导出PDF按钮：将 #pdfContent 区域生成 PDF（与预览样式&数据完全一致）
@@ -1042,7 +1378,7 @@ export default {
 }
 </style>
 <style lang="scss">
-  .form-card-noshow{
+.form-card-noshow{
   box-shadow: none !important;
 }
 </style>
