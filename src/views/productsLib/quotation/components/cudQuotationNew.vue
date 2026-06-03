@@ -2794,6 +2794,12 @@ isPreviewArchiveMode() {
       })
       item.isDefault = true;
       this.formData.productUrl1688 = item.productUrl1688;
+      // 将设为默认的链接移到列表顶部
+      const index = this.productUrlData.indexOf(item);
+      if (index > 0) {
+        this.productUrlData.splice(index, 1);
+        this.productUrlData.unshift(item);
+      }
     },
 
     // 初始化滚动监听

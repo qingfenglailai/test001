@@ -940,7 +940,7 @@ export default {
      }).then(async res=>{
         await this.getSaveAddr();
         // 如果通过getSaveAddr 返回地址为空则自动从当前接口中进行获取 并保存
-        if(!this.formData.addr.fullName && res.data.length > 0 && Object.getOwnPropertyNames(res.data[0].addr).length > 1){
+        if(!this.formData.addr.fullName && res.data.length > 0 && res.data[0].addr && Object.getOwnPropertyNames(res.data[0].addr).length > 1){
           const adrressObj = res.data[0].addr;
           this.formData.addr = adrressObj;
           if(!this.formData.addr.mobilePhone){
@@ -1010,8 +1010,8 @@ export default {
 
 
         this.loading = false;
-
         this.formData.supplier1ProductList = res.data;
+       console.log( this.formData.supplier1ProductList, 'ppppp123')
         // 检查列表中每项的 items 中是否存在币种字段缺失缺少,只要有一项缺少,停止当前所有循环去调用设置币种接口
         if(isRefreshCurrent){
           this.handleSetCusByCodeId()
