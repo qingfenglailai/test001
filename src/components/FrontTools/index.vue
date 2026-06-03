@@ -113,12 +113,14 @@ import ExcelToPdfTool
   from "@/components/FrontTools/excelFiles/ExcelToPdfTool.vue";
 // import ApiToPdfTool
 //   from "@/components/FrontTools/excelFiles/ApiToPdfTool.vue";
+import { currencySymbolObj } from "@/components/FrontTools/excelFiles/js/index.js";
 const ExcelJS = require('exceljs');
 export default {
   name: "index",
   components:{excelTo1688, ExcelToPdfTool},
   data(){
     return{
+      currencySymbols: currencySymbolObj(),
       loading: false,
       fileBuff: null,
       fileInfoByHtml: {
@@ -897,7 +899,6 @@ export default {
       const headerKeyByKey = {
         "productInfo": "Product",
         "pic": "Pic",
-        "currency": "Currency",
         "productCost": "Product Price",
         "customizedCost": "Customization Fee",
         "packingCost": "Packing Fee",
@@ -908,7 +909,7 @@ export default {
         "totalCost": "Total Fee",
         "gmtModified": "Modification"
       };
-
+      const currencySymbolColumns = ['productCost', 'customizedCost', 'packingCost', 'shippingCost', 'totalCost', 'tax'];
       let _this = this;
       const workbook = new ExcelJS.Workbook();
       const worksheet = workbook.addWorksheet("Sheet1");
@@ -928,8 +929,13 @@ export default {
       const tableListRows = []; //表格插入数据
       list.forEach((obj) => {
         let item = {};
+        const symbol = _this.currencySymbols[obj.currency] || '';
         Object.keys(headerKeyByKey).forEach((keys)=>{
-          item[keys] = obj[keys];
+          if(currencySymbolColumns.includes(keys) && obj[keys] !== undefined && obj[keys] !== null && obj[keys] !== ''){
+            item[keys] = symbol + obj[keys];
+          } else {
+            item[keys] = obj[keys];
+          }
         })
         tableListRows.push(item)
       })
@@ -954,7 +960,7 @@ export default {
       }
 
       // 进行单元格合并字段
-      const mergeColumns = ['productInfo', 'pic','currency','productCost', 'customizedCost', 'packingCost']; // pic图片因为是插入图片 所以其value 为空; 合并使用productInfo
+      const mergeColumns = ['productInfo', 'pic','productCost', 'customizedCost', 'packingCost']; // pic图片因为是插入图片 所以其value 为空; 合并使用productInfo
       const mergeRows = {};
       const sheetAZ = [];
       worksheet.eachRow((row, rowNumber) => {
