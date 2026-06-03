@@ -1974,12 +1974,14 @@ export default {
       if (row.length == 1) {
         getCusBillOrderApi({ cusIds: row }).then(res => {
           this.queryParams.orderNoType = "1";
+          this.labelObj.orderNoType = "订单号"; 
           this.queryParams.number = res.data;
           this.handleQuery();
         });
       } else {
         this.handleQuery();
         this.queryParams.orderNoType = "1";
+        this.labelObj.orderNoType = "订单号";
         this.queryParams.number = "";
       }
     },

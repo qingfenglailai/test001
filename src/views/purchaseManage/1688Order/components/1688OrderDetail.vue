@@ -106,13 +106,14 @@
         prop="sku"
         label="系统SKU信息"
         align="center"
-        width="160"
+        width="140"
         show-overflow-tooltip
+        class-name="sku-info-cell"
       >
         <template slot-scope="scope">
-          <div>{{ scope.row.sku }}</div>
-          <div>{{ scope.row.styleCode }}</div>
-
+          <div class="sku-text-ellipsis">{{ scope.row.sku }}</div>
+          <div class="sku-text-ellipsis">{{ scope.row.styleCode }}</div>
+          <div v-if="scope.row.source" class="sku-source-tag">{{ scope.row.source }}</div>
           <el-button
             type="text"
             icon="el-icon-edit"
@@ -159,14 +160,14 @@
       </el-table-column>
       <el-table-column
         prop="quantity"
-        label="1688下单数"
+        label="平台下单数"
         align="center"
         width="120"
         show-overflow-tooltip
       />
       <el-table-column
         prop="logisticsBillNo"
-        label="1688运单号"
+        label="平台运单号"
         align="center"
         width="160"
         show-overflow-tooltip
@@ -183,7 +184,7 @@
       </el-table-column>
       <el-table-column
         prop="img1688Url"
-        label="1688图"
+        label="平台图"
         align="center"
         width="120"
         show-overflow-tooltip
@@ -220,7 +221,7 @@
       </el-table-column>
       <el-table-column
         prop="product1688Name"
-        label="1688商品名称"
+        label="平台商品名称"
         align="center"
         width="180"
       >
@@ -232,7 +233,7 @@
       </el-table-column>
       <el-table-column
         prop="product1688Attribute"
-        label="1688商品属性"
+        label="平台商品属性"
         align="center"
         width="180"
       >
@@ -320,7 +321,7 @@
 
       <el-table-column
         prop="profitMargin"
-        label="利润率"
+        label="产品利润率"
         align="center"
         width="120"
         show-overflow-tooltip
@@ -340,12 +341,44 @@
         width="140"
         show-overflow-tooltip
       />
-
-
-
+      <el-table-column
+        prop="payTotalAmount"
+        label="支付总金额"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop="payPurchaseApportionPrice"
+        label="支付采购单价（分摊后）"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop="payFee"
+        label="支付手续费"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop="payRefundAmount"
+        label="支付退款金额"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop="payRefundFee"
+        label="支付退款手续费"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      />
       <el-table-column
         prop="refundAmount"
-        label="1688退款金额"
+        label="平台退款金额"
         align="center"
         width="120"
         show-overflow-tooltip
@@ -543,5 +576,20 @@ export default {
 
   .pagination-container{
     position: relative;
+  }
+  ::v-deep .sku-info-cell .cell {
+    white-space: normal !important;
+    overflow: visible !important;
+  }
+  .sku-text-ellipsis {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sku-source-tag {
+    color: #E6A23C;
+    font-size: 12px;
+    word-break: break-all;
+    white-space: normal;
   }
 </style>

@@ -361,6 +361,7 @@
                     :readonly="isDisabled"
                     style="width: 60%"
                     @blur="handleProductUrlBlur"
+                    @clear="handleProductUrlClear"
                   >
                     <el-button
                       slot="append"
@@ -391,6 +392,8 @@
                         type="primary"
                         size="mini"
                         style="margin-left: 10px"
+                        :loading="urlTableLoading"
+                        :disabled="urlTableLoading"
                         @click="addProductUrl"
                       >
                         添加
@@ -401,8 +404,13 @@
                                        show-overflow-tooltip
                                        align="center" label="1688链接">
                         <template slot-scope="scope">
-                          <el-link :href="scope.row.productUrl1688" target="_blank">
-                            <span style="color: #409EFF;">1688链接</span>
+                          <el-link
+                            :href="scope.row.productUrl1688"
+                            target="_blank"
+                          >
+                            <span :style="{ color: is1688Url(scope.row.productUrl1688) ? '#409EFF' : '#F56C6C' }">
+                              {{ is1688Url(scope.row.productUrl1688) ? '1688链接' : '非1688链接' }}
+                            </span>
                           </el-link>
                         </template>
                       </el-table-column>
@@ -1381,6 +1389,32 @@
                   ></el-input>
                 </el-form-item>
               </el-col>
+              <el-col :span="24">
+                <el-form-item label="内部图片备注">
+                  <div class="image-upload-section">
+                    <div class="upload-grid">
+                      <imgUpload
+                        v-model="formData.internalUrlNotes"
+                        class="upload-prubox"
+                        :limit="10"
+                        :disabled="isDisabled"
+                        @change="handleImgChange($event, 'internalUrlNotes')"
+                      ></imgUpload>
+                    </div>
+                    <div class="upload-actions">
+                      <el-button type="text"
+                                 icon="el-icon-link"
+                                 size="small"
+                                 @click="uploadByURL('internalUrlNotes')" v-if="!isDisabled">
+                        使用URL地址上传
+                      </el-button>
+                    </div>
+                    <div class="upload-tip">
+                      您最多可以上传 10 张图片，格式为 JPG、JPEG、PNG、HELF
+                    </div>
+                  </div>
+                </el-form-item>
+              </el-col>
             </el-row>
           </el-collapse-item>
 
@@ -1652,7 +1686,8 @@ import {
   getMoqListApi,
   saveMoqApi,
   previewArchive,
-  cancalChangeSingle
+  cancalChangeSingle,
+  parse1688UrlApi
 } from "@/api/productLib/quotation.js";
 import { listDistinctCode } from "@/api/system/customer";
 import channelSelector from "@/views/productsLib/quotation/components/ChannelSelector.vue";
@@ -1783,6 +1818,7 @@ export default {
         bjyf: [], // 报价运费
         note: "", //报价备注
         internalNote: "", //采购备注
+        internalUrlNotes: [], // 内部图片备注
         exchangeRate: "", // 汇率
         exchangeRMBRate: '', // 人民币汇率
         quotationMoqList: [], // 各数量对应的MOQ暂存数据，格式：[{ quantity, moqs: [...] }]
@@ -1842,6 +1878,7 @@ export default {
         bjyf: [], // 报价运费
         note: "", //报价备注
         internalNote: "", //采购备注
+        internalUrlNotes: [], // 内部图片备注
         exchangeRate: "", // 汇率
         exchangeRMBRate: '', // 人民币汇率
         quotationMoqList: [], // 各数量对应的MOQ暂存数据
@@ -2302,6 +2339,7 @@ isPreviewArchiveMode() {
     resetModelForm(){
       this._cusCodeSeq = (this._cusCodeSeq || 0) + 1;
       this._currencyChangeSeq = (this._currencyChangeSeq || 0) + 1;
+      this._urlResetSeq = (this._urlResetSeq || 0) + 1;
       this.saveLinkagePending.currency = false;
       this.saveLinkagePending.cusCode = false;
       this.saveLinkagePending.formLinkage = false;
@@ -2309,19 +2347,21 @@ isPreviewArchiveMode() {
       if (this.$refs.ruleForm) this.$refs.ruleForm.resetFields();
       this.formData = JSON.parse(JSON.stringify(this.BaseFormData));
       this.pageType = (this.detailObj && this.detailObj.type) || 'add';
+      // 无论 detailObj 是否存在，都必须先重置采购链接相关状态，防止提前 return 导致旧链接残留
+      this.productUrlData = [];
+      this.productUrlInfo = '';
+      this.plateSkus = [];
+      this.deClassInfoObj = {
+        productMultiColumnHeadDTO: [],
+        rows: []
+      };
+      this.errorInfo.cgError = '';
       if (!this.detailObj) return;
-      this.$refs.ruleForm.resetFields();
+      if (this.$refs.ruleForm) this.$refs.ruleForm.resetFields();
       this.formData.bjyf = [];
       this.yfFilter.countryCode = { searchText: '', tempSelected: [], applied: [] };
       this.yfFilter.shippingChannel = { searchText: '', tempSelected: [], applied: [] };
       this.closeYfFilterPanel();
-      this.productUrlData = [];
-      this.plateSkus = [];
-      this.deClassInfoObj =  {
-        productMultiColumnHeadDTO: [], // 表头信息
-          rows: [] // 表格数据
-      };
-      this.errorInfo.cgError = '';
     },
     /**
      * 统一计算单个批次的总费用
@@ -2492,110 +2532,173 @@ isPreviewArchiveMode() {
           this.$message.error(err.message);
         });
     },
-    // 采购链接失焦 假如到 采购链接管理列表
-    handleProductUrlBlur(){
-      if(this.formData.productUrl1688){
-        analysisUrl({ url: this.formData.productUrl1688 })
-          .then(res => {
-            if(!res.data){
-              this.errorInfo.cgError = ('采购链接解析失败')
-              return
-            }
-            this.errorInfo.cgError = '';
-            if(this.productUrlData.length === 0){
-              let obj = {
-                productUrl1688: this.formData.productUrl1688,
-                companyName: res.data.companyName,
-                isDefault: true
-              };
-              this.productUrlData.push(obj);
-              return
-            }
-            let isExit = false;
-            this.productUrlData = ArrayUniqueUtils.byProperty(this.productUrlData, 'productUrl1688');
-            for(let i = 0; i < this.productUrlData.length; i++){
-              let obj = this.productUrlData[i];
-              if(obj.productUrl1688 === this.formData.productUrl1688){
-                this.productUrlData.forEach(o => { o.isDefault = false; });
-                this.productUrlData[i].isDefault = true;
-                isExit = true;
-                return;
-              }
-
-            }
-            if(!isExit){
-              let obj = {
-                productUrl1688: this.formData.productUrl1688,
-                companyName: res.data.companyName,
-                isDefault: false
-              };
-              this.productUrlData.push(obj);
-            }
-          })
-
+    // 采购链接清空：同步删除多采购链接管理中对应的数据
+    handleProductUrlClear(){
+      this.syncRemoveCurrentProductUrl('');
+    },
+    // 根据传入的 oldUrl 在 productUrlData 中找到并删除该条；
+    // 如果删除后仍有数据，把第一条设置为默认，并赋值给 formData.productUrl1688
+    syncRemoveCurrentProductUrl(oldUrl){
+      if(!this.productUrlData || this.productUrlData.length === 0){
+        this.formData.productUrl1688 = '';
+        this.errorInfo.cgError = '';
+        return;
       }
+      let targetUrl = oldUrl;
+      // 没有传入旧链接时，优先删除当前默认的那一条
+      if(!targetUrl){
+        const defaultItem = this.productUrlData.find(o => o.isDefault);
+        targetUrl = defaultItem ? defaultItem.productUrl1688 : '';
+      }
+      if(targetUrl){
+        const idx = this.productUrlData.findIndex(o => o.productUrl1688 === targetUrl);
+        if(idx > -1){
+          this.productUrlData.splice(idx, 1);
+        }
+      }
+      // 删除后还有剩余 -> 第一条置为默认 并同步到表单
+      if(this.productUrlData.length > 0){
+        this.productUrlData.forEach(o => { o.isDefault = false; });
+        this.productUrlData[0].isDefault = true;
+        this.formData.productUrl1688 = this.productUrlData[0].productUrl1688;
+      }else{
+        this.formData.productUrl1688 = '';
+      }
+      this.errorInfo.cgError = '';
+    },
+    // 采购链接失焦 加入到 采购链接管理列表
+    handleProductUrlBlur(){
+      if(!this.formData.productUrl1688){
+        // 失焦时为空：同步删除多采购链接管理中对应的数据
+        this.syncRemoveCurrentProductUrl('');
+        return;
+      }
+      // 提取 URL 主干，去掉查询参数，并回填到表单
+      const cleanUrl = this.getUrlBase(this.formData.productUrl1688);
+      this.formData.productUrl1688 = cleanUrl;
+      // 失焦时不再调用解析接口，直接插入/更新到多采购链接管理数组
+      this.errorInfo.cgError = this.is1688Url(cleanUrl) ? '' : '非1688链接';
+      if(this.productUrlData.length === 0){
+        this.productUrlData.push({
+          productUrl1688: cleanUrl,
+          companyName: '',
+          isDefault: true
+        });
+        return;
+      }
+      this.productUrlData = ArrayUniqueUtils.byProperty(this.productUrlData, 'productUrl1688');
+      const existIdx = this.productUrlData.findIndex(o => o.productUrl1688 === cleanUrl);
+      if(existIdx > -1){
+        this.productUrlData.forEach(o => { o.isDefault = false; });
+        this.productUrlData[existIdx].isDefault = true;
+      }else{
+        this.productUrlData.forEach(o => { o.isDefault = false; });
+        this.productUrlData.unshift({
+          productUrl1688: cleanUrl,
+          companyName: '',
+          isDefault: true
+        });
+      }
+
     },
     // 多采购链接popver 展开时
     handlePopverShow(){
       this.$nextTick(()=>{
         if(this.formData.productUrl1688){
-          analysisUrl({ url: this.formData.productUrl1688 }).then(res=>{
-            if(this.productUrlData.length === 0){
-              let obj = {
-                productUrl1688: this.formData.productUrl1688,
-                companyName: res.data.companyName,
-                isDefault: true
-              };
-              this.productUrlData.push(obj);
-              return
-            }
-            let isExit = false;
-            this.productUrlData = ArrayUniqueUtils.byProperty(this.productUrlData, 'productUrl1688');
-            for(let i = 0; i < this.productUrlData.length; i++){
-              let obj = this.productUrlData[i];
-              if(obj.productUrl1688 === this.formData.productUrl1688){
-                this.productUrlData.forEach(o => { o.isDefault = false; });
-                this.productUrlData[i].isDefault = true;
-                isExit = true;
-                return;
-              }
-
-            }
-            if(!isExit){
-              let obj = {
-                productUrl1688: this.formData.productUrl1688,
-                companyName: res.data.companyName,
-                isDefault: false
-              };
-              this.productUrlData.push(obj);
-            }
-          })
-
+          // 展开多采购链接管理时不再自动调用解析接口，仅做本地数据同步
+          if(this.productUrlData.length === 0){
+            this.productUrlData.push({
+              productUrl1688: this.formData.productUrl1688,
+              companyName: '',
+              isDefault: true
+            });
+            return;
+          }
+          this.productUrlData = ArrayUniqueUtils.byProperty(this.productUrlData, 'productUrl1688');
+          const existIdx = this.productUrlData.findIndex(o => o.productUrl1688 === this.formData.productUrl1688);
+          if(existIdx > -1){
+            this.productUrlData.forEach(o => { o.isDefault = false; });
+            this.productUrlData[existIdx].isDefault = true;
+          }else{
+            this.productUrlData.forEach(o => { o.isDefault = false; });
+            this.productUrlData.unshift({
+              productUrl1688: this.formData.productUrl1688,
+              companyName: '',
+              isDefault: true
+            });
+          }
         }
       })
     },
+    // 获取 URL 主干部分（去除查询参数与哈希，保留协议+域名+路径；若含 id 参数则额外保留 ?id=xxx）
+    getUrlBase(url) {
+      try {
+        const u = new URL(url);
+        const base = (u.origin + u.pathname).replace(/\/+$/, '');
+        const id = u.searchParams.get('id');
+        return id !== null ? `${base}?id=${id}` : base;
+      } catch(e) {
+        const withoutHash = url.split('#')[0];
+        const [path, query = ''] = withoutHash.split('?');
+        const base = path.replace(/\/+$/, '');
+        const idMatch = query.match(/(?:^|&)id=([^&]*)/);
+        return idMatch ? `${base}?id=${idMatch[1]}` : base;
+      }
+    },
+    // 校验是否为 1688 链接
+    is1688Url(url) {
+      try {
+        const host = new URL(url).hostname;
+        return /(?:^|\.)1688\.com$/.test(host);
+      } catch(e) {
+        return false;
+      }
+    },
     // 多采购链接添加
     addProductUrl(){
+      // 请求进行中时拒绝重复调用，防止连续点击重复添加
+      if(this.urlTableLoading) return;
       if(this.productUrlInfo){
+        // 提取 URL 主干并回填输入框
+        const cleanUrl = this.getUrlBase(this.productUrlInfo);
+        this.productUrlInfo = cleanUrl;
+
+        const isDuplicate = this.productUrlData.some(item => this.getUrlBase(item.productUrl1688) === cleanUrl);
+        if(isDuplicate){
+          this.$message.warning('重复添加');
+          return;
+        }
+
         this.urlTableLoading = true;
-        analysisUrl({ url: this.productUrlInfo })
+        // 记录当前重置序号，防止表单重置后旧的异步响应仍写入数据
+        const currentResetSeq = this._urlResetSeq || 0;
+        parse1688UrlApi({ url: cleanUrl })
           .then(res => {
             this.urlTableLoading = false;
-            if(!res.data){
-              this.errorInfo.cgError = ('采购链接解析失败')
-              return
+            // 表单已被重置（新建或切换），丢弃本次响应
+            if ((this._urlResetSeq || 0) !== currentResetSeq) return;
+            const { urlType, product1688DetailDTO } = res.data || {};
+            if(urlType === 2){
+              this.$message.error('当前1688链接解析失败');
+              return;
             }
-            this.errorInfo.cgError = '';
+            // urlType: 0=非1688链接 1=1688链接
+            this.errorInfo.cgError = urlType === 1 ? '' : '非1688链接';
+            // 将已有条目全部取消默认，新增条目自动设为默认
+            this.productUrlData.forEach(o => { o.isDefault = false; });
             let obj = {
-              productUrl1688: this.productUrlInfo,
-              companyName: res.data.companyName,
-              isDefault: false
+              productUrl1688: cleanUrl,
+              companyName: product1688DetailDTO ? product1688DetailDTO.companyName : '',
+              isDefault: true
             };
-            this.productUrlData.push(obj);
+            this.productUrlData.unshift(obj);
+            // 回填采购链接表单字段
+            this.formData.productUrl1688 = cleanUrl;
             this.productUrlInfo = '';
           })
           .catch(err => {
             this.urlTableLoading = false;
+            if ((this._urlResetSeq || 0) !== currentResetSeq) return;
             this.$message.error(err.message);
             this.errorInfo.cgError = err.message;
           });
@@ -2606,11 +2709,16 @@ isPreviewArchiveMode() {
     // 多采购链接删除
     handleRemovePop(item, index){
      this.productUrlData.splice(index, 1);
-     // 删除以后自动设置第一条为默认
+     // 删除以后自动设置第一条为默认，并回填到采购链接字段（不再自动调用解析接口）
       if(this.productUrlData.length > 0){
+        this.productUrlData.forEach(o => { o.isDefault = false; });
         this.productUrlData[0].isDefault = true;
-        this.formData.productUrl1688 = this.productUrlData[0].productUrl1688;
-        this.analyze1688(this.formData.productUrl1688);
+        const defaultUrl = this.productUrlData[0].productUrl1688;
+        this.formData.productUrl1688 = defaultUrl;
+        this.errorInfo.cgError = this.is1688Url(defaultUrl) ? '' : '非1688链接';
+      }else{
+        this.formData.productUrl1688 = '';
+        this.errorInfo.cgError = '';
       }
     },
     // 多采购链接设置默认
@@ -2875,6 +2983,14 @@ isPreviewArchiveMode() {
           params.countryShippingFees = params.bjyf;
           params.productUrl1688s = this.productUrlData;
           params.plateSkus = this.plateSkus;
+
+          // 处理内部图片备注：转换为纯URL字符串数组
+          if (params.internalUrlNotes && Array.isArray(params.internalUrlNotes)) {
+            params.internalUrlNotes = params.internalUrlNotes.map(item => {
+              // 如果是对象格式，提取url字段；如果已经是字符串，直接返回
+              return typeof item === 'object' && item !== null ? (item.url || '') : item;
+            }).filter(url => url && url.trim()); // 过滤空值
+          }
           // console.log(params, '记得保存打开注释');
           // this.loadings = false;
           // return
@@ -3189,16 +3305,28 @@ isPreviewArchiveMode() {
         this.$message.error("请输入图片地址");
         return;
       }
+
+      let targetArray;
       switch (this.modelImgInfo.form.imgType) {
         case "images": // 产品图片
-          this.formData.images.push(this.modelImgInfo.form.imgurl);
+          targetArray = this.formData.images;
+          break;
+        case "internalUrlNotes": // 内部图片备注
+          targetArray = this.formData.internalUrlNotes;
           break;
         case "sizeImgUrls":
-          this.formData.sizeImgUrls.push(this.modelImgInfo.form.imgurl);
+          targetArray = this.formData.sizeImgUrls;
           break;
         default:
           return;
       }
+
+      if (targetArray.length >= 10) {
+        this.$message.error("最多只能上传10张图片");
+        return;
+      }
+
+      targetArray.push(this.modelImgInfo.form.imgurl);
       this.handleCloseModeImg();
     },
 
@@ -3409,27 +3537,39 @@ isPreviewArchiveMode() {
         return this.$message.warning("链接为空，无法解析");
       }
       this.loadings = true;
-      analysisUrl({ url: data })
+      parse1688UrlApi({ url: data })
         .then(res => {
           this.loadings = false;
-          if(!res.data){
-            this.errorInfo.cgError = ('采购链接解析失败')
-            return
+          const { urlType, product1688DetailDTO } = res.data || {};
+          if(urlType === 2){
+            this.$message.error('当前1688链接解析失败');
+            return;
+          }
+          if(!product1688DetailDTO){
+            this.errorInfo.cgError = '采购链接解析失败';
+            return;
           }
           this.errorInfo.cgError = '';
-          res.data.packageWeight = res.data.weight || 0;
+          product1688DetailDTO.packageWeight = product1688DetailDTO.weight || 0;
           // 图片数组初始化
-          if(res.data && res.data.images){
-            res.data.images.forEach((e,i)=>{
+          if(product1688DetailDTO.images){
+            product1688DetailDTO.images.forEach((e,i)=>{
               if(i === 0){
-                res.data.images[i] =  {firest: true, url: e, name: e}
+                product1688DetailDTO.images[i] = {firest: true, url: e, name: e}
               }else {
-                res.data.images[i] = {firest: false, url: e, name: e}
+                product1688DetailDTO.images[i] = {firest: false, url: e, name: e}
               }
             })
           }
-          Object.assign(this.formData, res.data);
-          this.deClassInfoObj = res.data.productMultiColumnDTO;
+          Object.assign(this.formData, product1688DetailDTO);
+          this.deClassInfoObj = product1688DetailDTO.productMultiColumnDTO;
+          // 解析后将供应商名称回填到多采购链接管理数组中对应链接的条目
+          if(this.productUrlData && this.productUrlData.length > 0){
+            const idx = this.productUrlData.findIndex(o => o.productUrl1688 === data);
+            if(idx > -1){
+              this.$set(this.productUrlData[idx], 'companyName', product1688DetailDTO.companyName || '');
+            }
+          }
           this.calcProductFee()
         })
         .catch(err => {

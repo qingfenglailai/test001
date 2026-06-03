@@ -35,7 +35,8 @@
         <el-button type="danger" plain size="mini"  @click="searchFilter">异常利润</el-button>
       </el-tooltip>
       <el-button type="primary" size="mini" @click="noticeBill()" :loading="noticeBillLoading" plain>通知财务出账</el-button>
-<!--      <el-button type="primary" size="mini" @click="syncQuotationCenterClick" :loading="syncQuotationLoading" plain>一键同步到报价中心</el-button>-->
+      <el-button type="primary" size="mini" @click="syncQuotationCenterClick"
+                 v-hasPermi="['price:quotation:sync']" v-if="costStatus !== '2'" :loading="syncQuotationLoading" plain>一键同步到报价中心</el-button>
       <el-badge :value="expireTotal" :max="99" class="margin-left15">
         <el-button type="text" @click="handleGetCostStatus">即将过期报价</el-button>
       </el-badge>
@@ -1302,13 +1303,13 @@ export default {
                 item.smCode = 'usps/gofo/uni';
               }
               // 数量通过productInfo 的内容进行截取，取*后面的内容；当出现多个拼接如+ 或者；时不处理
-              if(item.styleCode){
-                if(item.styleCode.indexOf('+') > -1 || item.styleCode.indexOf(';') > -1 || item.styleCode.indexOf('；') > -1){
-                  item.quantity = '';
-                }else{
-                  item.quantity = item.styleCode.split('*').pop().trim() || '';
-                }
-              }
+              // if(item.styleCode){
+              //   if(item.styleCode.indexOf('+') > -1 || item.styleCode.indexOf(';') > -1 || item.styleCode.indexOf('；') > -1){
+              //     item.quantity = '';
+              //   }else{
+              //     item.quantity = item.styleCode.split('*').pop().trim() || '';
+              //   }
+              // }
               if(item.productUrlPlate){
                 // 通过正则替换英文逗号改为分号
                 item.productUrlPlate = item.productUrlPlate.replace(/,/g, ';');
@@ -1318,7 +1319,7 @@ export default {
               obj.product_picture = item.productUrlPlate || ''; // 图片
               obj.product_price = item.productFee || ''; // 产品费
               obj.size = (item.multiAttr?item.multiAttr + (item.size?'\n':''):'') + item.size || ''; // 产品尺寸
-              obj.quantity = item.quantity || ''; // 产品数量
+              obj.quantity = item.quantity?(Number(item.quantity) === 1?item.quantity + 'pc' : item.quantity + 'pcs'):''; // 产品数量
               obj.shipping_country = item.countryCode || ''; // 国家
               obj.shipping_channel = item.shippingChannel || ''; // 渠道
               obj.tax_fee = item.tax || ''; // 税费
@@ -1375,7 +1376,10 @@ export default {
         }
         const firstKey = Object.keys(datas)[0];
         const dataListByCus = Array.isArray(datas[firstKey]) ? datas[firstKey] : [];
-
+        dataListByCus.forEach((items001) => {
+          // items001.quantity = items001.quantity ? items001.quantity + 'pc' : '';
+          items001.quantity = items001.quantity?(Number(items001.quantity) === 1?items001.quantity + 'pc' : items001.quantity + 'pcs'):''; // 产品数量
+        });
         this.confirmModelInfoPDFOld.data = dataListByCus;
         this.confirmModelInfoPDFOld.fileName = result.fileName || 'Quotation';
         this.confirmModelInfoPDFOld.formInfo.clientId = firstKey || '';
@@ -1846,7 +1850,7 @@ export default {
       if(!result && tableFlg){
         return this.$message.warning('请选择条件或者勾选数据再操作');
       }
-      const setParamsInfo = sc;
+      const setParamsInfo = JSON.parse(JSON.stringify(sc));
       if(this.selected.length > 0){
         setParamsInfo.ids = this.selected.map(item => item.id);
       }
