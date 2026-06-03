@@ -826,18 +826,28 @@ export default {
     this.calculateTableHeight();
   },
   mounted() {
-    console.log(this.$router.query)
-    const paramsByURL = this.$route.query;
-    if(paramsByURL.cuCode){
-      this.queryParams.cusIds = [paramsByURL.cusId];
-      this.handleClick('1');
-    }
+    this.applyPaymentJumpQuery(this.$route.query);
     this.calculateTableHeight();
     window.onresize = () => {
       this.calculateTableHeight();
     };
   },
-  watch:{
+  activated() {
+    const query = this.$route.query || {};
+    if (query.cuCode || query.cusCode || query.cusId) {
+      this.applyPaymentJumpQuery(query);
+    }
+  },
+  watch: {
+    '$route.query': {
+      handler(query) {
+        if (this.$route.path !== '/Bill/Payment') return;
+        const { cusId, cusCode, cuCode, status, jumpTs } = query || {};
+        if (!cusId && !cusCode && !cuCode && status === undefined && !jumpTs) return;
+        this.applyPaymentJumpQuery(query);
+      },
+      deep: true,
+    },
     '$route.query.paymentId': {
       handler(newPaymentId) {
         if (newPaymentId) {
@@ -846,14 +856,34 @@ export default {
           this.queryParams.paymentId = newPaymentId;
           this.handleClick('all');
           this.$router.replace({
-            query: {}
+            query: {},
           });
         }
       },
-      immediate: true
-    }
+      immediate: true,
+    },
   },
   methods: {
+    // 登记页跳转：应用客户与状态筛选（页签已打开时也会通过 route watch 触发）
+    applyPaymentJumpQuery(query = {}) {
+      const { cusId, cusCode, cuCode, status } = query;
+      const code = cusCode || cuCode;
+      if (cusId) {
+        this.queryParams.cusIds = [cusId];
+      } else if (code && this.merchantOptions.length) {
+        const merchant = this.merchantOptions.find(item => item.cusCode === code);
+        if (merchant) {
+          this.queryParams.cusIds = [merchant.id];
+        }
+      }
+      if (status !== undefined && status !== null && status !== '') {
+        this.queryParams.status = String(status);
+      }
+      if (cusId || code) {
+        this.handleQuery();
+        this.$router.replace({ query: {} }).catch(() => {});
+      }
+    },
     // 查询列表
     getList() {
       const params = { ...this.queryParams };
