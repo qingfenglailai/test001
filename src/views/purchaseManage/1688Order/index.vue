@@ -1012,6 +1012,12 @@ export default {
       },
       exportLoading: false,
       buyerLoginOptions: [],
+      // 多选 autocomplete 选择前的真实值快照（避免 v-model 被 @select 单值覆盖后误判）
+      multiAutoSnapshot: {
+        cusIds: '',
+        userIds: '',
+        buyerLoginIds: '',
+      },
       importReconDialog: {
         show: false,
         uploading: false,
@@ -1020,12 +1026,6 @@ export default {
         successNum: 0,
         failedNum: 0,
         reportURL: '',
-      },
-      // 多选 autocomplete 选择前的真实值快照（避免 v-model 被 @select 单值覆盖后误判）
-      multiAutoSnapshot: {
-        cusIds: '',
-        userIds: '',
-        buyerLoginIds: '',
       },
     };
   },
@@ -1646,6 +1646,31 @@ export default {
         }
       });
     },
+    // 表格头部样式
+    setTableHeadStyle({row, column, rowIndex, columnIndex}) {
+
+      // 表头第一个单元格 和最后一个单元格分别增加圆角
+      if (columnIndex === 0) {
+        return {
+          borderTopLeftRadius: '20px',
+          borderColor: '#E4E4E4'
+        }
+      }
+
+      let lastColumnIndex = this.$refs.mainTableRef.columns.length - 1;
+
+      if (columnIndex === lastColumnIndex) {
+        return {
+          borderTopRightRadius: '20px',
+          borderColor: '#E4E4E4'
+         }
+      }
+      return {
+        borderColor: '#E4E4E4'
+      }
+
+    },
+
     // 支付手续费合计（万里汇服务费 + 跨境宝服务费）
     getPayFeeTotal(row) {
       const a = parseFloat(row.payWfFeeAmount) || 0;
@@ -1740,30 +1765,6 @@ export default {
         this.$message.error('模板下载失败');
       });
     },
-    // 表格头部样式
-    setTableHeadStyle({row, column, rowIndex, columnIndex}) {
-
-      // 表头第一个单元格 和最后一个单元格分别增加圆角
-      if (columnIndex === 0) {
-        return {
-          borderTopLeftRadius: '20px',
-          borderColor: '#E4E4E4'
-        }
-      }
-
-      let lastColumnIndex = this.$refs.mainTableRef.columns.length - 1;
-
-      if (columnIndex === lastColumnIndex) {
-        return {
-          borderTopRightRadius: '20px',
-          borderColor: '#E4E4E4'
-        }
-      }
-      return {
-        borderColor: '#E4E4E4'
-      }
-
-    }
   }
 };
 </script>
