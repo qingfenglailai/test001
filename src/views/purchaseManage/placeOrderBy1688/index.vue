@@ -300,10 +300,11 @@
                            :preview-src-list="[scope.row.imgSys]"></el-image>
                </template>
              </el-table-column>
-             <el-table-column prop="sku" align="center" label="系统SKU" width="120" show-overflow-tooltip>
+             <el-table-column prop="sku" align="center" label="系统SKU" width="160" show-overflow-tooltip class-name="sku-info-cell">
                <template slot-scope="scope">
-                 <div v-if="scope.row.styleCode" >{{ scope.row.styleCode }}</div>
-                 <div>{{ scope.row.sku }}</div>
+                 <div v-if="scope.row.styleCode" class="sku-text-ellipsis">{{ scope.row.styleCode }}</div>
+                 <div class="sku-text-ellipsis">{{ scope.row.sku }}</div>
+                 <div v-if="scope.row.source" class="sku-source-tag">{{ scope.row.source }}</div>
                  </template>
              </el-table-column>
              <el-table-column prop="productNameSys" label="系统商品名称" align="center" width="180" ></el-table-column>
@@ -662,7 +663,8 @@ import {
   cancelGroupByStyleCode,
   updateInternalRemark,
   clearFailedMsg,
-  tradeAddFeedbackApi
+  tradeAddFeedbackApi,
+  update1688Mapping
 } from "@/api/placeOrdApi/index.js";
 
 import match1688Dialog
@@ -1858,7 +1860,7 @@ export default {
         url1688: modObj.data2?.link || ''
       };
       this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', true);
-      setSkuAttr(params).then( res => {
+      update1688Mapping(params).then( res => {
         const fetchItem = ()=>{
           getItem(this.tableRow.id).then(res2=>{
             this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
@@ -2570,19 +2572,21 @@ export default {
      * 更多货源列表为空时刷新
      * **/
     async handleMoreSourceDialog(moreSourceObj){
+      let params = {
+        id: this.tableRow.id,
+        skuAttr: moreSourceObj.data?.name,
+        img1688: this.tableRow.img1688,
+        specId: moreSourceObj.data?.specId,
+        productName1688: moreSourceObj.data?.productInfo1688 || '',
+        url1688: moreSourceObj.data?.url1688 || ''
+      };
+      let _this = this;
+      console.log(moreSourceObj, 'moreSourceObjm')
       switch (moreSourceObj.type){
         case 'setAttrSku': // 更新属性
-          let params = {
-            id: this.tableRow.id,
-            skuAttr: moreSourceObj.data?.name,
-            img1688: this.tableRow.img1688,
-            specId: moreSourceObj.data?.specId,
-            productName1688: moreSourceObj.data?.productInfo1688 || '',
-            url1688: moreSourceObj.data?.url1688 || ''
-          };
           this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', true);
-          setSkuAttr(params).then(res=>{
-            getItem(this.tableRow.id).then(res2=>{
+          update1688Mapping(params).then(res=>{
+            getItem(this.tableRow.id).then(res2 => {
               this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
               const result = res2.data;
               this.formData.supplier1ProductList.forEach((parentItem, parentIndex)=>{
@@ -2603,7 +2607,37 @@ export default {
           })
           break;
         case 'setTheDefault': // 设置默认链接
-          await this.refrashTableRows(this.tableRow, this.tableRowByParant);
+          // 非未下单的才执行自动分组
+          if(!['1', 1].includes(this.tableRowByParant.status)){
+            await this.refrashTableRows(this.tableRow, this.tableRowByParant);
+          }else {
+            //   let t = setTimeout(() => {
+            //     clearTimeout(t);
+            //     _this.$message.warning('已修改默认链接, 请手动更新分组');
+            //   }, 300)
+            // }
+            this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', true);
+            update1688Mapping(params).then(res=>{
+              getItem(this.tableRow.id).then(res2 => {
+                this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
+                const result = res2.data;
+                this.formData.supplier1ProductList.forEach((parentItem, parentIndex)=>{
+                  if(parentItem.id === this.tableRowByParant.id){
+                    parentItem.items.forEach((skuItem, skuIndex)=>{
+                      if(skuItem.id === result.id){
+                        this.formData.supplier1ProductList[parentIndex].items.splice(skuIndex, 1, result)
+                        console.log('属性替换');
+                      }
+                    })
+                  }
+                })
+              }).catch(err=>{
+                this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
+              })
+            }).catch(err=>{
+              this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
+            })
+          }
           break;
         case 'setAttrSkuByPd': // 配对更换属性
           if(moreSourceObj.data){
@@ -2664,6 +2698,8 @@ export default {
           }
         })
         this.formData.supplier1ProductList = this.formData.supplier1ProductList.concat(res.data);
+        // 更新下单数
+         this.getPlaceOrderInfo();
         // 更新表格样式 doLayout()
         let t = setTimeout(()=>{
           clearTimeout(t);
@@ -3477,6 +3513,21 @@ export default {
     height: 19px;
     line-height: normal;
   }
+}
+::v-deep .sku-info-cell .cell {
+  white-space: normal !important;
+  overflow: visible !important;
+}
+.sku-text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sku-source-tag {
+  color: #E6A23C;
+  font-size: 12px;
+  word-break: break-all;
+  white-space: normal;
 }
 .infomag-box{
   width: 100%;
