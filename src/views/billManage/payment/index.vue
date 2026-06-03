@@ -880,8 +880,10 @@ export default {
         this.queryParams.status = String(status);
       }
       if (cusId || code) {
-        this.handleQuery();
-        this.$router.replace({ query: {} }).catch(() => {});
+        this.$nextTick(() => {
+          this.handleQuery();
+          this.$router.replace({ query: {} }).catch(() => {});
+        });
       }
     },
     // 查询列表
