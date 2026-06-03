@@ -132,7 +132,7 @@
     <!-- 底部按钮 -->
     <span slot="footer">
       <el-button size="small" @click="handleClose">关闭</el-button>
-      <!-- <el-button type="primary" size="small" @click="handleConfirm">确定</el-button> -->
+      <el-button type="primary" size="small" @click="handleConfirm">确定</el-button>
     </span>
   </el-dialog>
 </template>
@@ -143,7 +143,8 @@ import {
   selectMultiDetailApi,
   addMultiRelApi,
   addSubMultiRelApi,
-  removeMultiRelApi
+  removeMultiRelApi,
+  addMultiAttrApi
 } from "@/api/purchaseManage/1688proMap";
 
 export default {
@@ -510,149 +511,74 @@ export default {
     handleAttrChange(group, row, index) {
       if (!row.skuId1688) return;
 
-      const params = {
-        multiId: row.multiId || null,
-        productId: this.productId,
-        productSku: this.productSku,
-        url1688: group.url1688,
-        skuId1688: row.skuId1688,
-        quantity: row.quantity || 1,
-        relId: this.currentRelId || this.relId || ""
-      };
+      // 更新属性名称
+      const attrs = this.attrOptionsMap[group.url1688] || [];
+      const attr = attrs.find(a => a.key === row.skuId1688);
+      if (attr) {
+        this.$set(row, 'skuAttribute', attr.value);
+      }
 
-      addSubMultiRelApi(params)
-        .then(res => {
-          this.$message.success(row.multiId ? "更新成功" : "添加成功");
-          this.$emit("refresh");
-          this.loadData();
-
-          // 更新属性名称
-          // const attrs = this.attrOptionsMap[group.url1688] || [];
-          // const attr = attrs.find(a => a.key === row.skuId1688);
-          // row.skuAttribute = attr ? attr.value : "";
-
-          // // 如果是新增，更新字段
-          // if (!row.multiId) {
-          //   row.multiId = res.data?.multiId || null;
-          //   row.offerSkuId = res.data?.offerSkuId || null;
-          //   row.openOfferId = res.data?.openOfferId || "";
-          //   row.specId = res.data?.specId || "";
-          //   delete row.isNew;
-
-          //   group.attributeItems.push(row);
-          //   this.$emit("refresh");
-          // }
-        })
-        .catch((err) => {
-          if (!row.multiId) {
-            // 新增失败，重置属性选择
-            row.skuId1688 = "";
-          }
-        });
+      // 如果是新增行，标记为已填写
+      if (row.isNew) {
+        this.$set(row, 'isNew', false);
+      }
     },
 
-    // 数量变化（含右侧加减按钮与手动输入提交，失焦仅 blur 无法覆盖按钮场景）
+    // 数量变化（纯前端操作，v-model 已自动更新值）
     handleQuantityChange(group, item) {
-      // 新增行且未选择属性时，不处理
-      if (!item.skuId1688) return;
-
-      // 统一调用接口（新增或更新）
-      const params = {
-        multiId: item.multiId || null,
-        productId: this.productId,
-        productSku: this.productSku,
-        url1688: group.url1688,
-        skuId1688: item.skuId1688,
-        quantity: item.quantity,
-        relId: this.currentRelId || this.relId || ""
-      };
-
-      addSubMultiRelApi(params)
-        .then(res => {
-          this.$message.success("数量更新成功");
-          this.loadData();
-          // 如果是新增（没有 multiId），更新字段
-          // if (!item.multiId) {
-          //   // const attr = this.attrOptionsMap[group.url1688].find(a => a.key === item.skuId1688);
-          //   const attrs = this.attrOptionsMap[group.url1688] || [];
-          //   const attr = attrs.find(a => a.key === item.skuId1688);
-          //   item.skuAttribute = attr ? attr.value : "";
-          //   item.multiId = res.data?.multiId || null;
-          //   item.offerSkuId = res.data?.offerSkuId || null;
-          //   item.openOfferId = res.data?.openOfferId || "";
-          //   item.specId = res.data?.specId || "";
-          //   delete item.isNew;
-
-          //   group.attributeItems.push(item);
-          // }
-        })
-        .catch(() => {
-          // 失败时重新加载
-          this.loadData();
-        });
+      // 纯前端操作，数量已通过 v-model 更新，无需额外处理
     },
 
-    // 删除
+    // 删除（纯前端操作）
     handleDeleteRow(group, item, index) {
-        // 判断是否是最后一行
-        const isLastRow = group.displayItems.length === 1;
+      const isLastRow = group.displayItems.length === 1;
 
-        // 如果是最后一行，删除整个链接分组（需要确认）
-        if (isLastRow) {
-          this.$confirm("该链接只剩最后一行，删除后将移除整个链接分组，确定要删除吗？", "提示", {
-            confirmButtonText: "确定",
-            cancelButtonText: "取消",
-            type: "warning"
-          }).then(() => {
-            const params = {
-              productId: this.productId,
-              productSku: this.productSku,
-              url1688: group.url1688,
-              relId: this.currentRelId || this.relId || ""
-            };
+      if (isLastRow) {
+        this.$confirm("该链接只剩最后一行，删除后将移除整个链接分组，确定要删除吗？", "提示", {
+          confirmButtonText: "确定",
+          cancelButtonText: "取消",
+          type: "warning"
+        }).then(() => {
+          const groupIndex = this.linkGroups.indexOf(group);
+          if (groupIndex > -1) {
+            this.linkGroups.splice(groupIndex, 1);
+          }
+        }).catch(() => {});
+        return;
+      }
 
-            removeMultiRelApi(params)
-              .then(res => {
-                this.$message.success("删除成功");
-                // 重新加载数据
-                this.loadData();
-              })
-              .catch(() => {});
-          }).catch(() => {});
-
-          return;
-        }
-
-        // 不是最后一行的删除逻辑（无需确认，直接删除）
-        // 如果是新增行或没有 multiId，直接前端删除
-        if (item.isNew || !item.multiId) {
-          group.displayItems.splice(index, 1);
-          return;
-        }
-
-        // 有 multiId，直接调用接口删除
-        const params = {
-          productId: this.productId,
-          productSku: this.productSku,
-          multiId: item.multiId,
-          url1688: group.url1688,
-          relId: this.currentRelId || this.relId || ""
-        };
-
-        removeMultiRelApi(params)
-          .then(res => {
-            this.$message.success("删除成功");
-            // 重新加载数据
-            this.loadData();
-            this.$emit("refresh");
-          })
-          .catch(() => {});
-      },
+      group.displayItems.splice(index, 1);
+    },
 
     // 确定
     handleConfirm() {
-      this.$emit("success");
-      this.handleClose();
+      const params = [];
+      this.linkGroups.forEach(group => {
+        group.displayItems
+          .filter(item => item.skuId1688)
+          .forEach(item => {
+            params.push({
+              multiId: item.multiId || '',
+              productId: this.productId || '',
+              productSku: this.productSku || '',
+              url1688: group.url1688 || '',
+              skuId1688: item.skuId1688 || '',
+              quantity: item.quantity || 1,
+              relId: this.currentRelId || this.relId || ''
+            });
+          });
+      });
+
+      const subParams = JSON.parse(JSON.stringify(params));
+      console.log('多属性配置确定入参 subParams:', subParams);
+      addMultiAttrApi({product1688AddSubMultiCommandList: subParams}).then(res => {
+        this.$message.success("保存成功");
+        this.$emit("success", subParams);
+        this.handleClose();
+      }).catch(err => {
+        this.$emit("success", subParams);
+        this.handleClose();
+      })
     },
 
     // 关闭弹窗
