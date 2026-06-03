@@ -2668,6 +2668,7 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
       if (this.multipleSelection.length > 0) {
         params.ids = this.multipleSelection.map(e => e.id);
       }
+      params.targetCurrency = this.exportTargetCurrency;
       this.completeConfirmDialog.previewLoading = true;
       outputForCusFile(params).then(res => {
         const reuslt = res.data;
