@@ -1283,16 +1283,22 @@ export default {
       })
     },
     handleJumpPaymentUrl(row) {
-      this.$router.push({
-        path: '/Bill/Payment',
-        query: {
-          cusCode: row.cusCode,
-          cusId: row.cusId,
-          cuCode: row.cusCode,
-          status: '1',
-          jumpTs: String(Date.now()),
-        },
-      });
+      const paymentPath = '/Bill/Payment';
+      const query = { cuCode: row.cusCode, cusId: row.cusId, status: '1' };
+      const isOpen = this.$store.state.tagsView.visitedViews.some(
+        v => v.path === paymentPath
+      );
+      if (isOpen) {
+        this.$store
+          .dispatch('tagsView/delView', { path: paymentPath, name: 'Payment' })
+          .then(() => {
+            this.$nextTick(() => {
+              this.$router.push({ path: paymentPath, query });
+            });
+          });
+      } else {
+        this.$router.push({ path: paymentPath, query });
+      }
     },
   },
   mounted() {
