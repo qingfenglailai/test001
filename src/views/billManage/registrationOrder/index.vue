@@ -1292,11 +1292,17 @@ export default {
         query:{id: row.id, cusCode: row.cusCode, paymentId: row.paymentId}
       })
     },
-    handleJumpPaymentUrl(row){
+    handleJumpPaymentUrl(row) {
       this.$router.push({
-        path:'/Bill/Payment',
-        query:{cuCode: row.cusCode, cusId: row.cusId}
-      })
+        path: '/Bill/Payment',
+        query: {
+          cusCode: row.cusCode,
+          cusId: row.cusId,
+          cuCode: row.cusCode,
+          status: '1',
+          jumpTs: String(Date.now()),
+        },
+      });
     },
   },
   mounted() {
