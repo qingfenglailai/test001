@@ -937,8 +937,28 @@ export default {
      await syncPurchaseOrder({
        purchaseCode: code,
        status: status
-     }).then(res=>{
-        this.getSaveAddr();
+     }).then(async res=>{
+        await this.getSaveAddr();
+        // 如果通过getSaveAddr 返回地址为空则自动从当前接口中进行获取 并保存
+        if(!this.formData.addr.fullName && res.data.length > 0 && Object.getOwnPropertyNames(res.data[0].addr).length > 1){
+          const adrressObj = res.data[0].addr;
+          this.formData.addr = adrressObj;
+          if(!this.formData.addr.mobilePhone){
+            this.$set(this.formData.addr, 'mobilePhone', adrressObj.mobile)
+          }
+          // 保存地址
+          this.handleSaveAddr();
+        }
+       //  // 如果都没有则清空地址信息
+       // if(Object.getOwnPropertyNames(this.formData.addr).length <= 1 && res.data.length > 0 && (Object.getOwnPropertyNames(res.data[0].addr).length <= 1 || !res.data[0].addr)){
+       //   this.formData.addr = {
+       //     fullName: '',
+       //     mobilePhone: '',
+       //     addressCodeText: '',
+       //     townText: '', // 城镇
+       //     address: '',
+       //   };
+       // }
         this.formData.supplier1ProductList = [];
         // 根据返回的数据，给表单赋值
         this.formData.remark1688 = '';
@@ -2832,9 +2852,17 @@ export default {
     /**
      * 获取地址信息
      * **/
-    getSaveAddr(){
+    async getSaveAddr(){
       if(this.formData.code){
-        getAddrBase(this.formData.code).then(res=>{
+        // 先重置地址信息
+        this.formData.addr = {
+          fullName: '',
+          mobilePhone: '',
+          addressCodeText: '',
+          townText: '', // 城镇
+          address: '',
+        };
+        await getAddrBase(this.formData.code).then(res=>{
           if(res.data && res.data.addr){
             this.formData.addr = res.data.addr;
             if(res.data.selectedConcat && res.data.selectedConcat.length > 0){
