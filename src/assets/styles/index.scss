@@ -354,95 +354,115 @@ aside {
 
 
 /* ==================== 全局修复 el-table 固定列遮盖问题 ==================== */
-/* 修复固定列滑动时内容穿透和层级错乱问题 */
+/* 解决两个核心问题:                                                              */
+/* 1. 滚动时固定列底部 / 边缘透出主表内容(单元格透明 + 底部水平滚动条预留高度)        */
+/* 2. 右侧固定列与表格右边缘存在间距(element-ui 为给垂直滚动条预留位置)            */
 
-/* 主表格容器 - 降低主体层级 */
-.el-table__body-wrapper {
+/* 1) 主表 body 层级压低,让固定列稳定盖在上面 */
+.el-table .el-table__body-wrapper {
   position: relative;
-  z-index: 1 !important;
+  z-index: 1;
 }
 
-/* 固定列容器 - 大幅提升层级 */
+/* 2) 固定列容器: 提层 + 实心白底 + 高度填满整个表(覆盖底部水平滚动条区域) */
 .el-table__fixed,
 .el-table__fixed-right {
-  z-index: 10 !important;
+  z-index: 3 !important;
   background-color: #fff !important;
+  /* 关键: 固定列容器高度填满,不被水平滚动条挤掉底部 */
+  height: 100% !important;
+  /* 底层兜底白色遮罩,防止任何透明区域漏出主表 */
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #fff;
+    z-index: -1;
+    pointer-events: none;
+  }
 }
 
-/* 左固定列 */
-.el-table__fixed-left {
-  z-index: 10 !important;
-  background-color: #fff !important;
-  box-shadow: 2px 0 6px rgba(0, 0, 0, 0.12) !important;
+/* 3) 左固定列阴影 */
+.el-table__fixed {
+  box-shadow: 2px 0 6px rgba(0, 0, 0, 0.08) !important;
 }
 
-/* 右固定列 */
+/* 4) 右固定列: 保留 element-ui 默认的 right 行为(让出垂直滚动条),
+      通过 ::after 在固定列右侧外延一段白色兜底,遮盖"固定列右边缘 ~ 滚动条左边缘"的窄间距,
+      避免主表内容(如截图中的 'ii')从间隙透出。
+      pointer-events: none + 负 z-index 保证不影响滚动条交互;
+      浏览器原生滚动条始终在最顶层渲染,因此滚动条依旧可见. */
 .el-table__fixed-right {
-  z-index: 10 !important;
-  box-shadow: -2px 0 6px rgba(0, 0, 0, 0.12) !important;
+  box-shadow: -2px 0 6px rgba(0, 0, 0, 0.08) !important;
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 100%;
+    /* 宽度略大于常见滚动条宽度(17px),兜底各浏览器差异 */
+    width: 20px;
+    background-color: #fff;
+    z-index: -1;
+    pointer-events: none;
+  }
 }
 
-/* 固定列的表头 - 额外提升层级并设置背景 */
-.el-table__fixed-header-wrapper,
-.el-table__fixed-right .el-table__fixed-header-wrapper {
-  z-index: 11 !important;
+/* 5) 固定列表头层级与背景(高于固定列 body,避免遮挡) */
+.el-table__fixed-header-wrapper {
+  z-index: 4 !important;
   background-color: #F8F8F9 !important;
 }
 
-/* 固定列的body - 确保背景色 */
-.el-table__fixed-body-wrapper,
-.el-table__fixed-right .el-table__fixed-body-wrapper {
-  z-index: 10 !important;
+/* 6) 固定列 body-wrapper: 强制贴底,防止底部预留滚动条高度暴露主表内容 */
+.el-table__fixed-body-wrapper {
+  z-index: 3 !important;
   background-color: #fff !important;
+  bottom: 0 !important;
+  /* 内部不再出现滚动条(固定列不需要单独滚动) */
+  overflow: hidden !important;
 }
 
-/* 关键修复：为固定列单元格强制添加背景色 */
+/* 7) 关键: 固定列内所有单元格(td)强制实心白底,杜绝主表内容透出 */
 .el-table__fixed .el-table__body .el-table__cell,
 .el-table__fixed-right .el-table__body .el-table__cell {
   background-color: #fff !important;
 }
 
+/* 8) 固定列表头单元格背景 */
 .el-table__fixed .el-table__header .el-table__cell,
 .el-table__fixed-right .el-table__header .el-table__cell {
   background-color: #F8F8F9 !important;
 }
 
-/* 固定列的每一行都添加背景 */
+/* 9) 固定列每一行兜底背景 */
 .el-table__fixed .el-table__row,
 .el-table__fixed-right .el-table__row {
-  background-color: #fff !important;
+  background-color: #fff;
 }
 
-/* 鼠标悬停行的背景色 - 固定列 */
+/* 10) hover 行: 主表 + 固定列同步颜色 */
+.el-table__body tr.hover-row > td.el-table__cell,
 .el-table__fixed .el-table__body tr.hover-row > td.el-table__cell,
 .el-table__fixed-right .el-table__body tr.hover-row > td.el-table__cell {
   background-color: #f5f7fa !important;
 }
 
-/* 修复斑马纹表格的固定列背景 */
+/* 11) 斑马纹: 主表 + 固定列同步颜色 */
+.el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell,
 .el-table--striped .el-table__fixed .el-table__row.el-table__row--striped td.el-table__cell,
 .el-table--striped .el-table__fixed-right .el-table__row.el-table__row--striped td.el-table__cell {
   background-color: #fafafa !important;
 }
 
-/* 修复选中行的固定列背景 */
+/* 12) 当前选中行: 主表 + 固定列同步颜色 */
+.el-table__body tr.current-row > td.el-table__cell,
 .el-table__fixed .el-table__body tr.current-row > td.el-table__cell,
 .el-table__fixed-right .el-table__body tr.current-row > td.el-table__cell {
   background-color: #ecf5ff !important;
-}
-
-/* 关键修复：使用伪元素作为底层遮罩 */
-.el-table__fixed::before,
-.el-table__fixed-right::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: #fff;
-  z-index: 0;
-  pointer-events: none;
 }
 
 .dilog-close-box{
