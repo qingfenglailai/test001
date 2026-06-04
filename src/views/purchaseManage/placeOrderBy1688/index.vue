@@ -300,19 +300,24 @@
                            :preview-src-list="[scope.row.imgSys]"></el-image>
                </template>
              </el-table-column>
-             <el-table-column prop="sku" align="center" label="系统SKU" width="120" show-overflow-tooltip>
+             <el-table-column prop="sku" align="center" label="系统SKU" width="160" show-overflow-tooltip class-name="sku-info-cell">
                <template slot-scope="scope">
-                 <div v-if="scope.row.styleCode" >{{ scope.row.styleCode }}</div>
-                 <div>{{ scope.row.sku }}</div>
+                 <div v-if="scope.row.styleCode" class="sku-text-ellipsis">{{ scope.row.styleCode }}</div>
+                 <div class="sku-text-ellipsis">{{ scope.row.sku }}</div>
+                 <div v-if="scope.row.source" class="sku-source-tag">{{ scope.row.source }}</div>
                  </template>
              </el-table-column>
              <el-table-column prop="productNameSys" label="系统商品名称" align="center" width="180" ></el-table-column>
-             <el-table-column prop="purchaseQty" label="采购数" width="100" align="center" show-overflow-tooltip>
+             <el-table-column prop="purchaseQty" label="采购数/多属性采购数" width="145" align="center" show-overflow-tooltip>
                <template slot-scope="scope">
-                 <span v-if="['3','4'].includes(item.status)">{{ scope.row.purchaseQty }}</span>
-                 <editTableCell
-                   v-if="!['3','4'].includes(item.status)"
-                   :inputValue="scope.row.purchaseQty + ''" @hdBlur="handleChBlur($event,scope.row, 'purchaseQty', item)"></editTableCell>
+                 <span v-if="['3','4'].includes(item.status)" class="caigbox">采购数:{{ scope.row.purchaseQty }}</span>
+                 <div v-if="!['3','4'].includes(item.status)" class="caigbox">采购数:
+                    <editTableCell
+                      :inputValue="scope.row.purchaseQty + ''" @hdBlur="handleChBlur($event,scope.row, 'purchaseQty', item)"></editTableCell>
+                 </div>
+
+                 <!--多属性采购数  -->
+                 <span v-if="scope.row.isMulti">多属性采购数:{{ scope.row.multiQuantity }}</span>
                </template>
              </el-table-column>
              <el-table-column prop="surplusQty" label="余货/起批量/1688下单数" width="180" align="center">
@@ -363,19 +368,35 @@
              </el-table-column>
              <el-table-column prop="productName1688" label="1688商品信息" align="center" width="240">
                <template slot-scope="scope">
-                 <span v-if="['3', '4'].includes(item.status)">{{ scope.row.productName1688 }}</span>
-                 <editTableCell :inputValue="scope.row.productName1688"
-                                :isEditBout="scope.row.productName1688?false:true"
-                                :placeholder="'请输入1688商品链接'"
-                                @editStart="handleEditStart($event, scope.row)"
-                                v-if="['2', '1'].includes(item.status)"
-                                isOverflowHidden
-                                :isEmptToInput="true"
-                                @hdFocus="handleFouce2($event,scope.row, 'productName1688', item)"
-                                @hdBlur="handleChBlur2($event,scope.row, 'productName1688', item)"></editTableCell>
-                 <el-button class="pdbox-tag pointer"
-                       v-if="['2', '1'].includes(item.status) && !scope.row.isStartEdit && scope.row.productName1688"
-                       @click="handleClickMatch(scope.row, item)">配对</el-button>
+                 <!-- 非多属性 -->
+                 <div v-if="!scope.row.isMulti">
+                   <span v-if="['3', '4'].includes(item.status)">{{ scope.row.productName1688 }}</span>
+                   <editTableCell :inputValue="scope.row.productName1688"
+                                  :isEditBout="scope.row.productName1688?false:true"
+                                  :placeholder="'请输入1688商品链接'"
+                                  @editStart="handleEditStart($event, scope.row)"
+                                  v-if="['2', '1'].includes(item.status)"
+                                  isOverflowHidden
+                                  :isEmptToInput="true"
+                                  @hdFocus="handleFouce2($event,scope.row, 'productName1688', item)"
+                                  @hdBlur="handleChBlur2($event,scope.row, 'productName1688', item)"></editTableCell>
+                   <el-button class="pdbox-tag pointer"
+                              v-if="['2', '1'].includes(item.status) && !scope.row.isStartEdit && scope.row.productName1688"
+                              @click="handleClickMatch(scope.row, item)">配对</el-button>
+                 </div>
+                 <!-- 多属性 -->
+                 <div v-if="scope.row.isMulti">
+                   <el-tooltip class="item" effect="dark"
+                               :content="scope.row.productName1688" v-if="scope.row.productName1688" :disabled="scope.row.productName1688.length <= 15">
+                     <div class="infomag-box">{{ scope.row.productName1688 }}</div>
+                   </el-tooltip>
+                   <el-link type="primary" style="font-size: 12px;">已配置多属性</el-link>
+                   <el-button class="pdbox-tag pointer"
+                              v-if="['2', '1'].includes(item.status) && !scope.row.isStartEdit && scope.row.productName1688"
+                              @click="handleMultiAttrblt(scope.row, item)">多属性</el-button>
+                 </div>
+
+                 <!--报错信息-->
                  <div class="faildmag-box" v-if="scope.row.failedMsg">1688链接发生变化，请重新映射!</div>
                  <!--报错信息-->
                  <el-tooltip class="item" effect="dark"
@@ -581,12 +602,12 @@
     ></MulSearchDialog>
 
     <!--多属性-->
-<!--    <MultiattributeConfig-->
-<!--    :show.sync="multiSearchDialogData.show"-->
-<!--    :sourceType="'placeOrder'"-->
-<!--    :productSku="multiSearchDialogData.productSku"-->
-<!--    :relId="multiSearchDialogData.relId"-->
-<!--    ></MultiattributeConfig>-->
+    <MultiattributeConfig
+    :show.sync="multiSearchDialogData.show"
+    :sourceType="'placeOrder'"
+    :productSku="multiSearchDialogData.productSku"
+    :relId="multiSearchDialogData.relId"
+    ></MultiattributeConfig>
   </div>
 </template>
 
@@ -642,7 +663,8 @@ import {
   cancelGroupByStyleCode,
   updateInternalRemark,
   clearFailedMsg,
-  tradeAddFeedbackApi
+  tradeAddFeedbackApi,
+  update1688Mapping
 } from "@/api/placeOrdApi/index.js";
 
 import match1688Dialog
@@ -651,12 +673,12 @@ import MulSearchDialog
   from "@/views/billManage/billDetails/components/mulSearchDialog.vue";
 import {debounce} from '@/utils/index.js'
 import { MultiThreadBatchRequest   } from '@/utils/batchRequest'
-// import MultiattributeConfig
-//   from "@/views/purchaseManage/1688proMap/components/mulAttributeConfig.vue";
+import MultiattributeConfig
+  from "@/views/purchaseManage/1688proMap/components/mulAttributeConfig.vue";
 export default {
   name: "Placeorder1688",
   components:{
-    // MultiattributeConfig,
+    MultiattributeConfig,
     MulSearchDialog,
     addressSelectDialog,
     editTableCell,
@@ -1838,7 +1860,7 @@ export default {
         url1688: modObj.data2?.link || ''
       };
       this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', true);
-      setSkuAttr(params).then( res => {
+      update1688Mapping(params).then( res => {
         const fetchItem = ()=>{
           getItem(this.tableRow.id).then(res2=>{
             this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
@@ -2550,19 +2572,21 @@ export default {
      * 更多货源列表为空时刷新
      * **/
     async handleMoreSourceDialog(moreSourceObj){
+      let params = {
+        id: this.tableRow.id,
+        skuAttr: moreSourceObj.data?.name,
+        img1688: this.tableRow.img1688,
+        specId: moreSourceObj.data?.specId,
+        productName1688: moreSourceObj.data?.productInfo1688 || '',
+        url1688: moreSourceObj.data?.url1688 || ''
+      };
+      let _this = this;
+      console.log(moreSourceObj, 'moreSourceObjm')
       switch (moreSourceObj.type){
         case 'setAttrSku': // 更新属性
-          let params = {
-            id: this.tableRow.id,
-            skuAttr: moreSourceObj.data?.name,
-            img1688: this.tableRow.img1688,
-            specId: moreSourceObj.data?.specId,
-            productName1688: moreSourceObj.data?.productInfo1688 || '',
-            url1688: moreSourceObj.data?.url1688 || ''
-          };
           this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', true);
-          setSkuAttr(params).then(res=>{
-            getItem(this.tableRow.id).then(res2=>{
+          update1688Mapping(params).then(res=>{
+            getItem(this.tableRow.id).then(res2 => {
               this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
               const result = res2.data;
               this.formData.supplier1ProductList.forEach((parentItem, parentIndex)=>{
@@ -2583,7 +2607,37 @@ export default {
           })
           break;
         case 'setTheDefault': // 设置默认链接
-          await this.refrashTableRows(this.tableRow, this.tableRowByParant);
+          // 非未下单的才执行自动分组
+          if(!['1', 1].includes(this.tableRowByParant.status)){
+            await this.refrashTableRows(this.tableRow, this.tableRowByParant);
+          }else {
+            //   let t = setTimeout(() => {
+            //     clearTimeout(t);
+            //     _this.$message.warning('已修改默认链接, 请手动更新分组');
+            //   }, 300)
+            // }
+            this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', true);
+            update1688Mapping(params).then(res=>{
+              getItem(this.tableRow.id).then(res2 => {
+                this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
+                const result = res2.data;
+                this.formData.supplier1ProductList.forEach((parentItem, parentIndex)=>{
+                  if(parentItem.id === this.tableRowByParant.id){
+                    parentItem.items.forEach((skuItem, skuIndex)=>{
+                      if(skuItem.id === result.id){
+                        this.formData.supplier1ProductList[parentIndex].items.splice(skuIndex, 1, result)
+                        console.log('属性替换');
+                      }
+                    })
+                  }
+                })
+              }).catch(err=>{
+                this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
+              })
+            }).catch(err=>{
+              this.$set(this.formData.supplier1ProductList.find( item => item.id === this.tableRowByParant.id), 'loadingFlg', false);
+            })
+          }
           break;
         case 'setAttrSkuByPd': // 配对更换属性
           if(moreSourceObj.data){
@@ -2644,6 +2698,8 @@ export default {
           }
         })
         this.formData.supplier1ProductList = this.formData.supplier1ProductList.concat(res.data);
+        // 更新下单数
+         this.getPlaceOrderInfo();
         // 更新表格样式 doLayout()
         let t = setTimeout(()=>{
           clearTimeout(t);
@@ -3458,11 +3514,32 @@ export default {
     line-height: normal;
   }
 }
+::v-deep .sku-info-cell .cell {
+  white-space: normal !important;
+  overflow: visible !important;
+}
+.sku-text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sku-source-tag {
+  color: #E6A23C;
+  font-size: 12px;
+  word-break: break-all;
+  white-space: normal;
+}
 .infomag-box{
   width: 100%;
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
+}
+.caigbox{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
 }
 </style>
 

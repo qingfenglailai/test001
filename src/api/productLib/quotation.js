@@ -201,21 +201,67 @@ export function getFinallCecal(query) {
 }
 
 /***
- 报价单获取申报金额
- @countryCodes: ["AD"] 国家
- @currency: "USD" 币种
- @weight:"1" 实重
- @volume:"2" 抛重
- @qtys:[1] 数量
- @location":"CN" location值
- @cusCode: '' 客户编码
+ * 报价单获取申报金额（新）：DeclaredPriceNewCommand
+ * @param {object} data - { needTax, cusCode, currency, weight, qtys, countryChannels: [{ countryCode, shippingChannel }] }
  ***/
 export function getDeclareAmountApi(data) {
   return request({
-    url: "/admin/quotation/calcDeclaredPrice",
-    method: 'post',
+    url: "/admin/quotation/calcDeclaredPriceNew",
+    method: "post",
     data
   });
+}
+
+/**
+ * 申报价 与发货渠道无关:有关项currency cusCode packageWeight quantitys countryCode
+ * 从报价运费表行收集「国家 + 发货渠道」列表（去重），与 DeclaredPriceNewCommand.countryChannels 一致
+ * @param {Array} bjyfRows
+ * @param {(row: object) => boolean} [filterFn]
+ */
+export function collectCountryChannelsFromBjyf(bjyfRows, filterFn) {
+  const list = [];
+  (bjyfRows || []).forEach(row => {
+    if (!row) {
+      return;
+    }
+    if (filterFn && !filterFn(row)) {
+      return;
+    }
+    list.push({
+      countryCode: row.countryCode,
+      shippingChannel: row.shippingChannel
+    });
+  });
+  return list;
+}
+
+/**
+ * 组装申报金额试算（新）请求体
+ * @param {object} formLike - 含 taxesRequired（是否需要税费）、cusCode、currency、packageWeight、quantitys
+ * @param {{ countryChannels: Array<{countryCode:string, shippingChannel:string}>, needTax?: boolean }} options
+ */
+export function buildCalcDeclaredPriceNewBody(formLike, { countryChannels, needTax }) {
+  const qtyRaw = formLike.quantitys;
+  const qtys = Array.isArray(qtyRaw)
+    ? qtyRaw.map(q => parseInt(q, 10) || 0)
+    : qtyRaw != null && qtyRaw !== ""
+      ? [parseInt(qtyRaw, 10) || 0]
+      : [];
+  const resolvedNeedTax =
+    needTax !== undefined && needTax !== null
+      ? !!needTax
+      : !!formLike.taxesRequired;
+  return {
+    needTax: resolvedNeedTax,
+    cusCode: formLike.cusCode,
+    currency: formLike.currency,
+    weight:
+      formLike.packageWeight != null && formLike.packageWeight !== ""
+        ? Number(formLike.packageWeight)
+        : null,
+    qtys,
+    countryChannels: countryChannels || []
+  };
 }
 
 /***
@@ -332,6 +378,37 @@ export function batchExpired(data) {
     data
   });
 }
+/**
+ * 查询报价单MOQ列表（含总费用计算）
+ * @quotationId  {integer} 报价单ID（必填）
+ * @quantity     {integer} 数量-对应产品费数量（必填）
+ * @quantityUnit {string}  数量单位（必填）
+ * @shippingFeeId {integer} 运费行ID（必填）
+ */
+export function getMoqListApi(params) {
+  return request({
+    url: "/admin/quotation/moq/list",
+    method: "get",
+    params
+  });
+}
+
+/**
+ * 保存报价单MOQ（全量覆盖）
+ * @quotationId  {integer}          报价单ID（必填）
+ * @quantity     {integer}          数量-对应产品费数量（必填）
+ * @quantityUnit {string}           数量单位（必填）
+ * @moqs         {QuotationMoqDTO[]} MOQ列表
+ *   每项字段: id?, moqMin, moqMax, productFee?, sort?
+ */
+export function saveMoqApi(data) {
+  return request({
+    url: "/admin/quotation/moq/save",
+    method: "post",
+    data
+  });
+}
+
 // 一键取消改价
 export function cancalChangeApi(data) {
   return request({
@@ -385,5 +462,54 @@ export function calcBestByAttr(data) {
     url: "/system/shipTplV3/calcBestByAttr",
     method: "post",
     data
+  })
+}
+
+/**
+ * 报价同步一口价——同国家多渠道取运费最低值
+ * **/
+export function syncFixedPriceMultiChannelShipFeeCheck(data) {
+  return request({
+    url: "/admin/quotation/syncFixedPriceMultiChannelShipFeeCheck",
+    method: "post",
+    data
+  })
+}
+/** 报价单历史快照列表 */
+export function getQuotationArchiveList(quotationId) {
+  return request({
+    url: "/admin/quotation/getArchiveList",
+    method: "get",
+    params: { id: quotationId }
+  });
+}
+
+/** 按快照 id 预览（结构与详情接口一致） */
+export function previewArchive(archiveId) {
+  return request({
+    url: "/admin/quotation/previewArchive",
+    method: "get",
+    params: { id: archiveId }
+  });
+}
+
+/** 用当前快照替换正式报价单 */
+export function cancalChangeSingle(archiveId) {
+  return request({
+    url: "/admin/quotation/cancalChangeSingle",
+    method: "get",
+    params: { id: archiveId }
+  });
+}
+
+/**
+ * 判断并解析1688链接
+ * @url: <string> 1688链接
+ * **/
+export function parse1688UrlApi(params) {
+  return request({
+    url: "/admin/quotation/analysis/url/detail",
+    method: "get",
+    params
   })
 }

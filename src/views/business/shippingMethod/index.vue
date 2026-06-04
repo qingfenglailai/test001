@@ -268,6 +268,24 @@
             </el-form-item>
           </el-col>
         </el-row>
+        <el-row>
+          <el-col :span="24">
+            <el-form-item label="报价别称" label-width="200">
+              <div class="quote-alias-field">
+                <el-input
+                  v-model="form.quoteAlias"
+                  class="quote-alias-dialog-input"
+                  clearable
+                  maxlength="150"
+                  placeholder="请输入报价别称，最多150字"
+                />
+                <div class="quote-alias-count">
+                  {{ (form.quoteAlias || "").length }}/150
+                </div>
+              </div>
+            </el-form-item>
+          </el-col>
+        </el-row>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -373,8 +391,14 @@ export default {
         size: 10,
         key: undefined
       },
-      // 表单参数
-      form: {},
+      // 表单参数（须预先声明字段，否则 Vue2 对后续动态添加的属性不是响应式）
+      form: {
+        id: null,
+        spCode: "",
+        scCode: "",
+        url: "",
+        quoteAlias: ""
+      },
       rules: {
         url: [
           { required: true, message: "自定义轨迹地址不能为空", trigger: "blur" }
@@ -430,7 +454,11 @@ export default {
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (valid) {
-          updateShippingMethod(this.form).then(response => {
+          updateShippingMethod({
+            id: this.form.id,
+            url: this.form.url,
+            quoteAlias: (this.form.quoteAlias || "").slice(0, 150)
+          }).then(response => {
             this.msgSuccess("修改成功");
             this.openForm = false;
             this.loadingDe = true;
@@ -487,6 +515,7 @@ export default {
       this.form.spCode = row.spCode;
       this.form.scCode = row.scCode;
       this.form.url = row.url;
+      this.form.quoteAlias = row.quoteAlias != null ? row.quoteAlias : "";
     },
     rowActive({ row, rowIndex }) {
       if (!row.active) {
@@ -584,7 +613,7 @@ export default {
         this.$message.success("设置标发方式成功");
       });
     },
-    
+
 
     // 抛比系数设置
     handleChBlur(info, rowItem) {
@@ -653,3 +682,22 @@ export default {
   }
 };
 </script>
+
+<style lang="scss">
+.quote-alias-field {
+  width: 100%;
+}
+.quote-alias-dialog-input.el-input {
+  width: 100%;
+  .el-input__inner {
+    padding-right: 30px;
+  }
+}
+.quote-alias-count {
+  margin-top: 4px;
+  text-align: right;
+  font-size: 12px;
+  line-height: 1;
+  color: #909399;
+}
+</style>

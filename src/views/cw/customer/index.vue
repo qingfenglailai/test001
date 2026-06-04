@@ -1012,6 +1012,19 @@
               </el-input>
             </el-form-item>
           </el-col>
+
+          <el-col :span="12">
+            <el-form-item
+              label="不收税设置"
+              class="custom-form-item"
+              label-width="144px"
+            >
+              <el-button type="primary" plain size="small" @click="openTaxExemptDialog">
+                不收税设置
+              </el-button>
+              <span class="tax-exempt-summary">{{ taxExemptRuleSummaryText }}</span>
+            </el-form-item>
+          </el-col>
         </el-row>
 
 
@@ -1597,6 +1610,110 @@
         <el-button type="primary" :loading="batchBillSituationDialog.loading" @click="submitBatchBillSituation">确 定</el-button>
       </span>
     </el-dialog>
+
+    <!-- 客户不收税规则：国家 OR 渠道命中即不收税 -->
+    <el-dialog
+      title="客户管理—不收税设置"
+      :visible.sync="taxExemptDialogVisible"
+      width="560px"
+      append-to-body
+      :close-on-click-modal="false"
+      @opened="onTaxExemptDialogOpened"
+    >
+      <p class="tax-exempt-dialog-tip">请选择国家、发货渠道；支持仅国家、仅渠道或组合。国家命中与渠道命中为「或」关系。</p>
+      <el-form label-width="120px" size="small">
+        <el-form-item label="国家">
+          <div class="tax-exempt-tooltip-select-wrap">
+            <el-select
+              ref="taxExemptCountrySelect"
+              v-model="taxExemptDialog.countryCodes"
+              multiple
+              filterable
+              collapse-tags
+              placeholder="请选择国家（多选）"
+              class="tax-exempt-dialog-select"
+            >
+              <el-option
+                v-for="item in countryList"
+                :key="item.countryCode"
+                :label="item.countryNameCN + ' (' + item.countryCode + ')'"
+                :value="item.countryCode"
+              />
+            </el-select>
+          </div>
+        </el-form-item>
+        <el-form-item label="发货渠道">
+          <div class="tax-exempt-tooltip-select-wrap">
+            <el-select
+              ref="taxExemptChannelSelect"
+              v-model="taxExemptDialog.shippingMethodCodes"
+              multiple
+              filterable
+              collapse-tags
+              placeholder="请选择发货渠道（多选）"
+              class="tax-exempt-dialog-select"
+            >
+              <el-option
+                v-for="item in taxExemptChannelSelectOptions"
+                :key="item.smCode"
+                :label="item.label"
+                :value="item.smCode"
+              />
+            </el-select>
+          </div>
+        </el-form-item>
+      </el-form>
+      <!-- 仅悬停「+N」折叠标签时展示（fixed，避免再包裹整框触发） -->
+      <div
+        v-show="taxExemptCollapseTip.country.show"
+        ref="taxExemptFloatCountry"
+        class="tax-exempt-collapse-float-panel"
+        :style="{
+          top: taxExemptCollapseTip.country.top + 'px',
+          left: taxExemptCollapseTip.country.left + 'px'
+        }"
+        @mouseenter="onTaxExemptCollapseFloatEnter('country')"
+        @mouseleave="onTaxExemptCollapseFloatLeave('country')"
+      >
+        <div class="tax-exempt-tooltip-tags">
+          <span
+            v-for="(text, idx) in taxExemptCountryTooltipLabels"
+            :key="'tax-exempt-float-country-' + idx"
+            class="tax-exempt-tooltip-chip"
+          >{{ text }}</span>
+        </div>
+      </div>
+      <div
+        v-show="taxExemptCollapseTip.channel.show"
+        ref="taxExemptFloatChannel"
+        class="tax-exempt-collapse-float-panel"
+        :style="{
+          top: taxExemptCollapseTip.channel.top + 'px',
+          left: taxExemptCollapseTip.channel.left + 'px'
+        }"
+        @mouseenter="onTaxExemptCollapseFloatEnter('channel')"
+        @mouseleave="onTaxExemptCollapseFloatLeave('channel')"
+      >
+        <div class="tax-exempt-tooltip-tags">
+          <span
+            v-for="(text, idx) in taxExemptChannelTooltipLabels"
+            :key="'tax-exempt-float-ch-' + idx"
+            class="tax-exempt-tooltip-chip"
+          >{{ text }}</span>
+        </div>
+      </div>
+      <span slot="footer" class="dialog-footer">
+        <el-button
+          v-if="modelType === 'edit' && formDate.id"
+          type="warning"
+          plain
+          @click="applyClearSavedTaxExemptRule"
+        >清空已保存规则</el-button>
+        <el-button v-else type="warning" plain @click="clearTaxExemptDialogDraft">清空当前选择</el-button>
+        <el-button @click="taxExemptDialogVisible = false">取 消</el-button>
+        <el-button type="primary" @click="confirmTaxExemptDialog">确 定</el-button>
+      </span>
+    </el-dialog>
   </div>
 </template>
 
@@ -1814,9 +1931,73 @@ export default {
         show: false,
         currentContactData: {},
       }, // 客户联系方式弹窗数据
+      taxExemptDialogVisible: false,
+      taxExemptDialog: {
+        countryCodes: [],
+        shippingMethodCodes: []
+      },
+      /** 是否在保存时提交 taxExemptRule（编辑且未改规则时不传，避免覆盖后端） */
+      taxExemptRuleDirty: false,
+      /** 编辑客户：为 true 时提交 clearTaxExemptRule */
+      clearTaxExemptRuleOnSubmit: false,
+      /** 「+N」折叠标签悬浮层（仅绑定 .el-select__tags-text，不用整框 el-tooltip） */
+      taxExemptCollapseTip: {
+        country: { show: false, top: 0, left: 0 },
+        channel: { show: false, top: 0, left: 0 }
+      }
     };
   },
   computed: {
+    taxExemptChannelSelectOptions() {
+      const map = new Map();
+      (this.channelOptions || []).forEach(sp => {
+        (sp.shippingMethodDOList || []).forEach(sm => {
+          if (sm && sm.smCode && !map.has(sm.smCode)) {
+            map.set(sm.smCode, {
+              smCode: sm.smCode,
+              label: (sm.smNameCn || sm.smCode)
+            });
+          }
+        });
+      });
+      return Array.from(map.values());
+    },
+    taxExemptCountryTooltipLabels() {
+      const codes = this.taxExemptDialog.countryCodes || [];
+      return codes.map(code => {
+        const row = (this.countryList || []).find(
+          c => c.countryCode === code
+        );
+        return row
+          ? `${row.countryNameCN} (${row.countryCode})`
+          : String(code);
+      });
+    },
+    taxExemptChannelTooltipLabels() {
+      const codes = this.taxExemptDialog.shippingMethodCodes || [];
+      const opts = this.taxExemptChannelSelectOptions || [];
+      return codes.map(smCode => {
+        const row = opts.find(o => o.smCode === smCode);
+        return row ? row.label : String(smCode);
+      });
+    },
+    taxExemptRuleSummaryText() {
+      if (this.clearTaxExemptRuleOnSubmit) {
+        return "（保存后将清空不收税规则）";
+      }
+      const r = this.formDate && this.formDate.taxExemptRule;
+      if (!this.hasTaxExemptRuleContent(r)) {
+        return "未配置";
+      }
+      const parts = [];
+      if ((r.countryCodes || []).length) {
+        parts.push(`${r.countryCodes.length}个国家`);
+      }
+      if ((r.shippingMethodCodes || []).length) {
+        parts.push(`${r.shippingMethodCodes.length}个渠道`);
+      }
+      return "已配置：" + parts.join("，");
+    },
     buyerPersonnelSelectOptions() {
       const map = new Map();
       (this.allUserList || []).forEach(u => {
@@ -1835,6 +2016,25 @@ export default {
       return Array.from(map.values());
     }
   },
+  watch: {
+    taxExemptDialogVisible(val) {
+      if (!val) {
+        this.unbindAllTaxExemptCollapseListeners();
+        this.taxExemptCollapseTip.country.show = false;
+        this.taxExemptCollapseTip.channel.show = false;
+      } else {
+        this.$nextTick(() => this.bindTaxExemptCollapseTagListeners());
+      }
+    },
+    taxExemptDialog: {
+      deep: true,
+      handler() {
+        if (this.taxExemptDialogVisible) {
+          this.$nextTick(() => this.bindTaxExemptCollapseTagListeners());
+        }
+      }
+    }
+  },
   created() {
     this.getList();
     this.getMerchantOptions();
@@ -1847,6 +2047,27 @@ export default {
   },
   mounted() {
     this.getAllTpl();
+    this._taxExemptHideTimers = { country: null, channel: null };
+    this._taxExemptWindowScroll = () => {
+      if (
+        this.taxExemptCollapseTip.country.show ||
+        this.taxExemptCollapseTip.channel.show
+      ) {
+        this.taxExemptCollapseTip.country.show = false;
+        this.taxExemptCollapseTip.channel.show = false;
+      }
+    };
+    window.addEventListener("scroll", this._taxExemptWindowScroll, true);
+  },
+  beforeDestroy() {
+    if (this._taxExemptWindowScroll) {
+      window.removeEventListener("scroll", this._taxExemptWindowScroll, true);
+    }
+    this.unbindAllTaxExemptCollapseListeners();
+    if (this._taxExemptHideTimers) {
+      clearTimeout(this._taxExemptHideTimers.country);
+      clearTimeout(this._taxExemptHideTimers.channel);
+    }
   },
   methods: {
     // 国家全选
@@ -2085,6 +2306,266 @@ export default {
           this.lastQuotationBuyerExtra = [];
         });
     },
+    hasTaxExemptRuleContent(r) {
+      if (!r) {
+        return false;
+      }
+      if ((r.countryCodes || []).length > 0) {
+        return true;
+      }
+      if ((r.shippingMethodCodes || []).length > 0) {
+        return true;
+      }
+      return false;
+    },
+    normalizeTaxExemptRuleFromApi(tr) {
+      if (!tr) {
+        return {
+          countryCodes: [],
+          shippingMethodCodes: []
+        };
+      }
+      return {
+        countryCodes: (tr.countryCodes || []).map(c =>
+          String(c)
+            .trim()
+            .toUpperCase()
+        ),
+        shippingMethodCodes: (tr.shippingMethodCodes || []).map(c =>
+          String(c).trim()
+        )
+      };
+    },
+    normalizeTaxExemptRuleForPayload(r) {
+      const countryCodes = (r.countryCodes || [])
+        .map(c => String(c).trim().toUpperCase())
+        .filter(Boolean);
+      const shippingMethodCodes = (r.shippingMethodCodes || [])
+        .map(c => String(c).trim())
+        .filter(Boolean);
+      return {
+        countryCodes,
+        shippingMethodCodes
+      };
+    },
+    openTaxExemptDialog() {
+      const r = this.formDate.taxExemptRule;
+      this.taxExemptDialog = {
+        countryCodes: r && r.countryCodes ? [...r.countryCodes] : [],
+        shippingMethodCodes:
+          r && r.shippingMethodCodes ? [...r.shippingMethodCodes] : []
+      };
+      this.taxExemptDialogVisible = true;
+    },
+    /** 动画结束后再绑定「+N」节点（refs/DOM 才稳定） */
+    onTaxExemptDialogOpened() {
+      this.$nextTick(() => this.bindTaxExemptCollapseTagListeners());
+    },
+    /**
+     * collapse-tags 时第一个 .el-select__tags-text 是第一个选项文案，
+     * 「+N」在后面的同名节点里，不能用 querySelector 只取第一个。
+     */
+    findTaxExemptCollapseCountEl(selectRootEl) {
+      if (!selectRootEl) {
+        return null;
+      }
+      const texts = selectRootEl.querySelectorAll(".el-select__tags-text");
+      for (let i = 0; i < texts.length; i++) {
+        const el = texts[i];
+        const t = (el.textContent || "").replace(/\s+/g, " ").trim();
+        if (/^\+\s*\d+$/.test(t) || /^\+\d+$/.test(t)) {
+          return el;
+        }
+      }
+      const tagNodes = selectRootEl.querySelectorAll(".el-select__tags .el-tag");
+      if (tagNodes.length >= 2) {
+        const lastTag = tagNodes[tagNodes.length - 1];
+        const inner = lastTag.querySelector(".el-select__tags-text");
+        if (inner) {
+          return inner;
+        }
+        return lastTag;
+      }
+      return null;
+    },
+    unbindAllTaxExemptCollapseListeners() {
+      this.clearTaxExemptCollapseListener("country");
+      this.clearTaxExemptCollapseListener("channel");
+    },
+    clearTaxExemptCollapseListener(which) {
+      if (!this._taxExemptCollapseListeners) {
+        return;
+      }
+      const h = this._taxExemptCollapseListeners[which];
+      if (h && h.span) {
+        h.span.removeEventListener("mouseenter", h.enter);
+        h.span.removeEventListener("mouseleave", h.leave);
+      }
+      this._taxExemptCollapseListeners[which] = null;
+    },
+    cancelHideTaxExemptCollapseTip(which) {
+      if (this._taxExemptHideTimers && this._taxExemptHideTimers[which]) {
+        clearTimeout(this._taxExemptHideTimers[which]);
+        this._taxExemptHideTimers[which] = null;
+      }
+    },
+    scheduleHideTaxExemptCollapseTip(which) {
+      this.cancelHideTaxExemptCollapseTip(which);
+      this._taxExemptHideTimers[which] = setTimeout(() => {
+        this.taxExemptCollapseTip[which].show = false;
+        this._taxExemptHideTimers[which] = null;
+      }, 180);
+    },
+    onTaxExemptCollapseFloatEnter(which) {
+      this.cancelHideTaxExemptCollapseTip(which);
+    },
+    onTaxExemptCollapseFloatLeave(which) {
+      this.scheduleHideTaxExemptCollapseTip(which);
+    },
+    bindTaxExemptCollapseTagListeners(retryAttempt) {
+      if (!this.taxExemptDialogVisible) {
+        return;
+      }
+      const attempt =
+        retryAttempt === undefined || retryAttempt === null ? 0 : retryAttempt;
+      if (!this._taxExemptCollapseListeners) {
+        this._taxExemptCollapseListeners = { country: null, channel: null };
+      }
+      let needRetry = false;
+      ["country", "channel"].forEach(which => {
+        this.clearTaxExemptCollapseListener(which);
+        const refName =
+          which === "country"
+            ? "taxExemptCountrySelect"
+            : "taxExemptChannelSelect";
+        const sel = this.$refs[refName];
+        const labelsLen =
+          which === "country"
+            ? (this.taxExemptCountryTooltipLabels || []).length
+            : (this.taxExemptChannelTooltipLabels || []).length;
+        if (labelsLen <= 1) {
+          return;
+        }
+        if (!sel || !sel.$el) {
+          needRetry = true;
+          return;
+        }
+        const span = this.findTaxExemptCollapseCountEl(sel.$el);
+        if (!span) {
+          needRetry = true;
+          return;
+        }
+        const enter = () => {
+          if (
+            which === "country" &&
+            this.taxExemptCountryTooltipLabels.length <= 1
+          ) {
+            return;
+          }
+          if (
+            which === "channel" &&
+            this.taxExemptChannelTooltipLabels.length <= 1
+          ) {
+            return;
+          }
+          this.cancelHideTaxExemptCollapseTip(which);
+          const rect = span.getBoundingClientRect();
+          const tip = this.taxExemptCollapseTip[which];
+          tip.show = true;
+          tip.top = rect.bottom + 6;
+          tip.left = rect.left;
+          this.$nextTick(() => {
+            const refKey =
+              which === "country"
+                ? "taxExemptFloatCountry"
+                : "taxExemptFloatChannel";
+            const panel = this.$refs[refKey];
+            if (!panel || !tip.show) {
+              return;
+            }
+            const pw = panel.offsetWidth;
+            const vw = window.innerWidth || document.documentElement.clientWidth;
+            let left = tip.left;
+            if (left + pw > vw - 12) {
+              left = Math.max(12, vw - pw - 12);
+            }
+            tip.left = left;
+          });
+        };
+        const leave = () => {
+          this.scheduleHideTaxExemptCollapseTip(which);
+        };
+        span.addEventListener("mouseenter", enter);
+        span.addEventListener("mouseleave", leave);
+        this._taxExemptCollapseListeners[which] = { span, enter, leave };
+      });
+      if (needRetry && attempt < 8) {
+        setTimeout(() => {
+          this.bindTaxExemptCollapseTagListeners(attempt + 1);
+        }, 50);
+      }
+    },
+    confirmTaxExemptDialog() {
+      const d = this.taxExemptDialog;
+      const hasCountry = (d.countryCodes || []).length > 0;
+      const hasChannel = (d.shippingMethodCodes || []).length > 0;
+      if (!hasCountry && !hasChannel) {
+        this.$message.warning("请至少选择国家或发货渠道中的一项");
+        return;
+      }
+      this.$set(this.formDate, "taxExemptRule", {
+        countryCodes: (d.countryCodes || [])
+          .map(c => String(c).trim().toUpperCase())
+          .filter(Boolean),
+        shippingMethodCodes: (d.shippingMethodCodes || [])
+          .map(c => String(c).trim())
+          .filter(Boolean)
+      });
+      this.taxExemptRuleDirty = true;
+      this.clearTaxExemptRuleOnSubmit = false;
+      this.taxExemptDialogVisible = false;
+    },
+    clearTaxExemptDialogDraft() {
+      this.taxExemptDialog = {
+        countryCodes: [],
+        shippingMethodCodes: []
+      };
+    },
+    applyClearSavedTaxExemptRule() {
+      this.clearTaxExemptRuleOnSubmit = true;
+      this.taxExemptRuleDirty = true;
+      this.$set(this.formDate, "taxExemptRule", {
+        countryCodes: [],
+        shippingMethodCodes: []
+      });
+      this.taxExemptDialogVisible = false;
+      this.$message.success("已标记清空不收税规则，保存客户后生效");
+    },
+    applyTaxExemptRuleToSubmitPayload(subForm) {
+      if (this.modelType === "add") {
+        delete subForm.clearTaxExemptRule;
+        if (this.hasTaxExemptRuleContent(this.formDate.taxExemptRule)) {
+          subForm.taxExemptRule = this.normalizeTaxExemptRuleForPayload(
+            this.formDate.taxExemptRule
+          );
+        } else {
+          delete subForm.taxExemptRule;
+        }
+        return;
+      }
+      if (this.clearTaxExemptRuleOnSubmit) {
+        subForm.clearTaxExemptRule = true;
+        delete subForm.taxExemptRule;
+      } else if (this.taxExemptRuleDirty) {
+        subForm.taxExemptRule = this.normalizeTaxExemptRuleForPayload(
+          this.formDate.taxExemptRule
+        );
+        delete subForm.clearTaxExemptRule;
+      } else {
+        delete subForm.taxExemptRule;
+        delete subForm.clearTaxExemptRule;
+      }
+    },
     chkSubCus() {
       for (let i = 0; i < this.myCusList.length; i++) {
         const el = this.myCusList[i];
@@ -2163,6 +2644,11 @@ export default {
         }
         subForm.tags = this.myTagList;
         subForm.tplIds = this.formDate.tplIds;
+
+        if (subForm.taxExemptRuleJson !== undefined) {
+          delete subForm.taxExemptRuleJson;
+        }
+        this.applyTaxExemptRuleToSubmitPayload(subForm);
 
         // 当formDate.shippingConfigs 财务计费渠道新增渠道但是未选值时提示并中止
         if (this.formDate.shippingConfigs.length > 0) {
@@ -2285,6 +2771,13 @@ export default {
         this.manCwId = this.getManByType(this.formDate.mans, 4);
         this.manQualityId = this.getManByType(this.formDate.mans, 5);
         this.myTagList = response.data.tags;
+        this.$set(
+          this.formDate,
+          "taxExemptRule",
+          this.normalizeTaxExemptRuleFromApi(this.formDate.taxExemptRule)
+        );
+        this.taxExemptRuleDirty = false;
+        this.clearTaxExemptRuleOnSubmit = false;
       });
       await this.getCurrencyList();
       this.getUserList();
@@ -2337,7 +2830,13 @@ export default {
         foreignShipMethod: '0',
         billSituation: 1,
         billRemark: '', // 客户账单备注
+        taxExemptRule: {
+          countryCodes: [],
+          shippingMethodCodes: []
+        }
       };
+      this.taxExemptRuleDirty = false;
+      this.clearTaxExemptRuleOnSubmit = false;
       this.manBusId = [];
       this.manBusAssistantId = [];
       this.manBuyerId = [];
@@ -2356,6 +2855,9 @@ export default {
     // 表单重置
     reset() {
       this.lastQuotationBuyerExtra = [];
+      this.taxExemptRuleDirty = false;
+      this.clearTaxExemptRuleOnSubmit = false;
+      this.taxExemptDialogVisible = false;
       this.formDate = {
         weightRegion: "1",
         lessAddBill: "1",
@@ -2895,4 +3397,52 @@ export default {
   }
 }
 
+.tax-exempt-summary {
+  margin-left: 12px;
+  color: #909399;
+  font-size: 12px;
+  vertical-align: middle;
+}
+.tax-exempt-dialog-tip {
+  margin: 0 0 16px;
+  color: #909399;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.tax-exempt-dialog-select {
+  width: 100%;
+}
+.tax-exempt-tooltip-select-wrap {
+  display: block;
+  width: 100%;
+}
+
+</style>
+
+<style lang="scss">
+/* 不收税弹窗：仅「+N」触发，fixed 浮层（非 el-tooltip 包裹整框） */
+.tax-exempt-collapse-float-panel {
+  position: fixed;
+  z-index: 5000;
+  max-width: 420px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: #303133;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.15);
+  pointer-events: auto;
+  .tax-exempt-tooltip-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    line-height: 1.5;
+  }
+  .tax-exempt-tooltip-chip {
+    display: inline-block;
+    padding: 2px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 4px;
+    font-size: 12px;
+    color: #fff;
+  }
+}
 </style>
