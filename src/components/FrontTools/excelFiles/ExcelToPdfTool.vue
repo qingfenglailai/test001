@@ -10,7 +10,7 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="BD" prop="salesperson1">
-              <el-select v-model="formData.salesperson1" placeholder="请选择销售人员姓名" class="width100" @change="handleSaleChange">
+              <el-select v-model="formData.salesperson1" placeholder="请选择销售人员姓名" class="width100" @change="handleSaleChange" :disabled="isPreviewOnly">
                 <el-option
                   v-for="(item, index) in salespersonOptions"
                   :key="index"
@@ -22,7 +22,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="E-mail" prop="email">
-              <el-input v-model="formData.email" placeholder="请输入邮箱地址"></el-input>
+              <el-input v-model="formData.email" placeholder="请输入邮箱地址" :disabled="isPreviewOnly"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
@@ -30,12 +30,12 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="WhatsApp" prop="whatsApp">
-              <el-input v-model="formData.whatsApp" placeholder="请输入WhatsApp号码"></el-input>
+              <el-input v-model="formData.whatsApp" placeholder="请输入WhatsApp号码" :disabled="isPreviewOnly"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="Prepared for" prop="preparedFor">
-              <el-input v-model="formData.preparedFor" placeholder="请输入准备对象"></el-input>
+              <el-input v-model="formData.preparedFor" placeholder="请输入准备对象" :disabled="isPreviewOnly"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
@@ -43,12 +43,12 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="Client ID" prop="clientId">
-              <el-input v-model="formData.clientId" placeholder="请输入客户ID"></el-input>
+              <el-input v-model="formData.clientId" placeholder="请输入客户ID" :disabled="isPreviewOnly"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12" v-if="!isCurrencyByComp">
             <el-form-item label="币种" prop="currency">
-              <el-select v-model="formData.currency" placeholder="请选择币种" style="width: 100%">
+              <el-select v-model="formData.currency" placeholder="请选择币种" style="width: 100%" :disabled="isPreviewOnly">
                 <el-option
                   v-for="(item,index) in moneyOptions" :key="index"
                   :label="item.label" :value="item.value" />
@@ -60,7 +60,7 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="Location" prop="location">
-              <el-select v-model="formData.location" placeholder="请选择发货地点" style="width: 100%" @change="handleChangeLocation">
+              <el-select v-model="formData.location" placeholder="请选择发货地点" style="width: 100%" @change="handleChangeLocation" :disabled="isPreviewOnly">
                 <el-option label="国内直发" value="CN" />
                 <el-option label="海外仓" value="US" />
                 <el-option label="大货" value="DH" />
@@ -81,6 +81,7 @@
                 start-placeholder="开始日期"
                 end-placeholder="结束日期"
                 class="width100"
+                :disabled="isPreviewOnly"
                 :picker-options="pickerOptions">
               </el-date-picker>
             </el-form-item>
@@ -108,11 +109,15 @@
           </el-upload>
         </el-form-item>
 
-        <el-form-item>
+        <el-form-item v-if="!isPreviewOnly">
           <!--          :disabled="excelLoading || rawTableData.length === 0 || loading"-->
           <el-button type="success" @click="handleGeneratePDFByLocation" :loading="loading" :disabled="loading || isEqualizing">
             <i class="el-icon-printer"></i>
             {{ loading ? '生成中...' : isEqualizing ? '排版中...' : '生成PDF' }}
+          </el-button>
+          <el-button v-if="isDev" type="primary" @click="handlePreviewByLocation" :loading="previewLoading" :disabled="loading || isEqualizing || previewLoading">
+            <i class="el-icon-view"></i>
+            {{ previewLoading ? '加载中...' : '导出预览' }}
           </el-button>
 <!--          <el-button type="success" @click="handleGenerateHtml" :loading="loading" :disabled="loading || isEqualizing">-->
 <!--            <i class="el-icon-printer"></i>-->
@@ -134,6 +139,31 @@
         </el-form-item>
       </el-form>
     </el-card>
+
+    <!-- 导出预览弹窗 -->
+    <el-dialog
+      title="导出预览"
+      :visible.sync="previewDialogVisible"
+      fullscreen
+      :before-close="closePreviewDialog"
+      custom-class="pdf-preview-dialog"
+    >
+      <div class="pdf-preview-container">
+        <div v-if="previewLoading" class="pdf-preview-loading">
+          <i class="el-icon-loading"></i>
+          <span>正在生成预览，请稍候...</span>
+        </div>
+        <iframe
+          v-else
+          ref="previewIframe"
+          class="pdf-preview-iframe"
+          :srcdoc="previewHtmlContent"
+          frameborder="0"
+          scrolling="auto"
+        ></iframe>
+      </div>
+    </el-dialog>
+
     <!-- PDF内容 (A4纸张宽度: 210mm) -->
     <h3>{{ formData.location }}</h3>
 
@@ -230,8 +260,8 @@
                   <tr>
                     <th class="col-number" columKey="number">Number</th>
                     <th class="col-picture" columKey="product_picture">Product<br>Picture</th>
-                    <th class="col-price" columKey="product_price">Product<br>Price</th>
                     <th class="col-size" columKey="size">Size</th>
+                    <th class="col-price" columKey="product_price">Product<br>Price</th>
                     <th class="col-quantity" columKey="quantity">Quantity</th>
                     <th class="col-shipping-country" columKey="shipping_country">Shipping<br>Country</th>
                     <th class="col-shipping-channel" columKey="shipping_channel">Shipping<br>Channel</th>
@@ -275,18 +305,22 @@
                       <div v-else class="product-placeholder"></div>
                     </td>
 
-                    <!-- Product Price列 - 按列智能合并，但始终显示列 -->
-                    <td v-if="shouldShowMergedCell(row, 'product_price', rowIndex)"
-                        :rowspan="getMergedRowspan(row, 'product_price')"
-                        :class="[getMergedCellClass(row, 'product_price', 'col-price'), getRowZebraClass(group, rowIndex, 'shipping_country'), mergedSubgroupClass(row, 'product_price', rowIndex)]" coluKey="product_price">
-                      {{ formatMoneyValue(row.product_price, row) }}
-                    </td>
-
                     <!-- Size列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'size', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'size')"
                         :class="[getMergedCellClass(row, 'size', 'col-size'), getRowZebraClass(group, rowIndex, 'shipping_country'), mergedSubgroupClass(row, 'size', rowIndex)]" coluKey="size">
                       {{ row.size || '' }}
+                    </td>
+
+                    <!-- Product Price列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'product_price', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'product_price')"
+                        :class="[getMergedCellClass(row, 'product_price', 'col-price'), getRowZebraClass(group, rowIndex, 'shipping_country'), mergedSubgroupClass(row, 'product_price', rowIndex)]" coluKey="product_price">
+                      {{ formatMoneyValue(row.product_price, row) }}
+                      <br v-if="row.moq_text" />
+                      <span style="color: #4A78B9;font-size: 6px;font-weight: bold;" v-if="row.moq_text">
+                        (MOQ: {{ row.moq_text }})
+                       </span>
                     </td>
 
                     <!-- Quantity列 - 按列智能合并，但始终显示列 -->
@@ -465,7 +499,7 @@
                   <div class="header-content">
                     <div class="left-section">
 
-                      <div class="product-tag" v-if="groupIndex === 0">
+                      <div class="product-tag" >
                         <span class="tag-text">Product Name</span>
                       </div>
 
@@ -495,12 +529,14 @@
                     <th class="col-number" columKey="number">Number</th>
                     <th class="col-picture" columKey="product_picture">Product<br>Picture</th>
                     <th class="col-size" columKey="size">Size<br>(cm)</th>
-                    <th class="col-shipping-channel" columKey="shipping_channel">Shipping<br>Channel</th>
+                    <th class="col-price" columKey="product_price">Product<br>Price</th>
                     <th class="col-quantity" columKey="quantity">Quantity</th>
                     <th class="col-packing-fee" columKey="packing_fee">Packing<br>Fee</th>
+                    <th class="col-customization-fee" columKey="customization_fee">Customization<br>fee</th>
                     <th class="col-processing-fee" columKey="processing_fee">Processing<br>fee</th>
 
                     <th class="col-renewal-fee" columKey="renewal_fee">Renewal<br>Fee</th>
+                    <th class="col-shipping-channel" columKey="shipping_channel">Shipping<br>Channel</th>
                     <th class="col-shipping-country" columKey="shipping_country">Shipping<br>Country</th>
                     <th class="col-shipping-fee" columKey="shipping_fee">Shipping<br>Fee</th>
                     <th class="col-total" columKey="total">Total</th>
@@ -537,17 +573,22 @@
                       </div>
                       <div v-else class="product-placeholder"></div>
                     </td>
-
                     <!-- Size列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'size', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'size')"
                         :class="[getMergedCellClass(row, 'size', 'col-size'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'size', rowIndex)]" coluKey="size">
                       {{ row.size || '' }}
                     </td>
-                    <!-- shipping_channel - 按列智能合并，但始终显示列 -->
-                    <td v-if="shouldShowMergedCell(row, 'shipping_channel', rowIndex)"
-                        :rowspan="getMergedRowspan(row, 'shipping_channel')"
-                        :class="[getMergedCellClass(row, 'shipping_channel', 'col-shipping-channel'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'shipping_channel', rowIndex)]" coluKey="shipping_channel">{{ row.shipping_channel || '' }}</td>
+                    <!-- Product Price列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'product_price', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'product_price')"
+                        :class="[getMergedCellClass(row, 'product_price', 'col-price'), getRowZebraClass(group, rowIndex, 'shipping_country'), mergedSubgroupClass(row, 'product_price', rowIndex)]" coluKey="product_price">
+                      {{ formatMoneyValue(row.product_price, row) }}
+                      <br v-if="row.moq_text" />
+                      <span style="color: #4A78B9;font-size: 6px;font-weight: bold;" v-if="row.moq_text">
+                        (MOQ: {{ row.moq_text }})
+                       </span>
+                    </td>
                     <!-- Quantity列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'quantity', rowIndex)"
                         :rowspan="getMergedRowspan(row, 'quantity')"
@@ -560,6 +601,13 @@
                         :rowspan="getMergedRowspan(row, 'packing_fee')"
                         :class="[getMergedCellClass(row, 'packing_fee', 'col-packing-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'packing_fee', rowIndex)]" coluKey="packing_fee">
                       {{ formatMoneyValue(row.packing_fee, row) }}
+                    </td>
+                    <!-- 定制费-->
+<!--                    <td class="col-customization-fee" coluKey="customization_fee">{{ formatMoneyValue(row.customization_fee, row) }}</td>-->
+                    <td v-if="shouldShowMergedCell(row, 'customization_fee', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'customization_fee')"
+                        :class="[getMergedCellClass(row, 'customization_fee', 'col-customization-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'customization_fee', rowIndex)]" coluKey="customization_fee">
+                      {{ formatMoneyValue(row.customization_fee, row) }}
                     </td>
 
                     <!-- processing Fee列 - 按列智能合并，但始终显示列 -->
@@ -575,7 +623,10 @@
                         :class="[getMergedCellClass(row, 'renewal_fee', 'col-renewal-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'renewal_fee', rowIndex)]" coluKey="renewal_fee">
                       {{ formatMoneyValue(row.renewal_fee, row) }}
                     </td>
-
+                    <!-- shipping_channel - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'shipping_channel', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'shipping_channel')"
+                        :class="[getMergedCellClass(row, 'shipping_channel', 'col-shipping-channel'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'shipping_channel', rowIndex)]" coluKey="shipping_channel">{{ row.shipping_channel || '' }}</td>
                     <!-- 不合并的列，每行显示各自的数据 -->
                     <td class="col-shipping-country" coluKey="shipping_country">{{ row.shipping_country || '' }}</td>
                     <td class="col-shipping-fee" coluKey="shipping_fee">{{ formatMoneyValue(row.shipping_fee, row) }}</td>
@@ -731,7 +782,7 @@
                   <div class="header-content">
                     <div class="left-section">
 
-                      <div class="product-tag" v-if="groupIndex === 0">
+                      <div class="product-tag" >
                         <span class="tag-text">Product Name</span>
                       </div>
 
@@ -741,7 +792,7 @@
                             {{ group.mergedData.product_name || group.product_name || 'Product ' + group.number }}
                           </div>
 
-                          <span class="us-customer-text" v-if="groupIndex === 0">{{ cusTitleInfo }}</span>
+                          <span class="us-customer-text" v-if="groupIndex === 0"></span>
 
                           <div class="right-section">
                             <img src="./pdfimg/logo.svg" referrerpolicy="no-referrer"  class="header-logo" alt="Logo">
@@ -764,8 +815,8 @@
                     <th class="col-number" columKey="number">Number</th>
                     <th class="col-picture" columKey="product_picture">Product<br>Picture</th>
                     <th class="col-quantity" columKey="quantity">Quantity</th>
-                    <th class="col-product-fee" columKey="product_fee">Product Fee</th>
-                    <th class="col-other-fee" columKey="the_cost_of_shipping_to_overseas_warehouses_in_the_us">The cost of shipping to overseas warehouses in the US</th>
+                    <th class="col-product-fee" columKey="product_price">Product Fee</th>
+                    <th class="col-other-fee" columKey="shipping_fee">The cost of shipping to overseas warehouses in the US</th>
                     <th class="col-packing-fee" columKey="packing_fee">Packing<br>Fee</th>
                     <th class="col-total" columKey="total">Total</th>
                     <th class="col-note" columKey="note">Note</th>
@@ -809,17 +860,21 @@
                     </td>
 
                     <!-- Product Fee列 - 按列智能合并，但始终显示列 -->
-                    <td v-if="shouldShowMergedCell(row, 'product_fee', rowIndex)"
-                        :rowspan="getMergedRowspan(row, 'product_fee')"
-                        :class="[getMergedCellClass(row, 'product_fee', 'col-product-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'product_fee', rowIndex)]" coluKey="product_fee">
-                      {{ formatMoneyValue(row.product_fee, row) }}
+                    <td v-if="shouldShowMergedCell(row, 'product_price', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'product_price')"
+                        :class="[getMergedCellClass(row, 'product_price', 'col-product-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'product_price', rowIndex)]" coluKey="product_price">
+                      {{ formatMoneyValue(row.product_price, row) }}
+                      <br v-if="row.moq_text" />
+                      <span style="color: #4A78B9;font-size: 6px;font-weight: bold;" v-if="row.moq_text">
+                        (MOQ: {{ row.moq_text }})
+                       </span>
                     </td>
 
                     <!-- processing Fee列 - 按列智能合并，但始终显示列 -->
-                    <td v-if="shouldShowMergedCell(row, 'the_cost_of_shipping_to_overseas_warehouses_in_the_us', rowIndex)"
-                        :rowspan="getMergedRowspan(row, 'the_cost_of_shipping_to_overseas_warehouses_in_the_us')"
-                        :class="[getMergedCellClass(row, 'the_cost_of_shipping_to_overseas_warehouses_in_the_us', 'col-other-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'the_cost_of_shipping_to_overseas_warehouses_in_the_us', rowIndex)]" coluKey="the_cost_of_shipping_to_overseas_warehouses_in_the_us">
-                      {{ formatMoneyValue(row.the_cost_of_shipping_to_overseas_warehouses_in_the_us, row) }}
+                    <td v-if="shouldShowMergedCell(row, 'shipping_fee', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'shipping_fee')"
+                        :class="[getMergedCellClass(row, 'shipping_fee', 'col-other-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'shipping_fee', rowIndex)]" coluKey="shipping_fee">
+                      {{ formatMoneyValue(row.shipping_fee, row) }}
                     </td>
                     <!-- Packing Fee列 - 按列智能合并，但始终显示列 -->
                     <td v-if="shouldShowMergedCell(row, 'packing_fee', rowIndex)"
@@ -830,13 +885,37 @@
                     <!-- 不合并的列，每行显示各自的数据 -->
                     <td class="col-total total-cell" coluKey="total">{{ formatMoneyValue(row.total, row) }}</td>
                     <!-- Note列 - 按列智能合并，但始终显示列 -->
-                    <td v-if="shouldShowMergedCell(row, 'note', rowIndex)"
-                        :rowspan="getMergedRowspan(row, 'note')"
-                        :class="[getMergedCellClass(row, 'note', 'col-note'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'note', rowIndex)]" coluKey="note">
-                      {{ row.note || '' }}
-<!--                      <div v-html="paragraphs(row.note || '')">-->
+<!--                    <td v-if="shouldShowMergedCell(row, 'note', rowIndex)"-->
+<!--                        :rowspan="getMergedRowspan(row, 'note')"-->
+<!--                        :class="[getMergedCellClass(row, 'note', 'col-note'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'note', rowIndex)]" coluKey="note">-->
+<!--                      {{ row.note || '' }}-->
+<!--&lt;!&ndash;                      <div v-html="paragraphs(row.note || '')">&ndash;&gt;-->
 
-<!--                      </div>-->
+<!--&lt;!&ndash;                      </div>&ndash;&gt;-->
+<!--                    </td>-->
+                    <td v-if="rowIndex === 0"
+                        :rowspan="group.rows.length"
+                        class="col-more-details merged-cell col-more-details-merged"
+                        coluKey="more_details">
+                      <div v-if="group.mergedData.more_details" class="detail-container-pdf">
+                        <template v-for="(item, itemIndex) in parseMultipleItems(group.mergedData.more_details)">
+                          <div v-if="isImageUrl(item)"
+                               :key="'detail-img-' + itemIndex"
+                               class="detail-image"
+                               :style="itemIndex > 0 ? 'margin-top: 2px;' : ''">
+                            <img :src="getImageUrl(item)"
+                                 alt="Details"
+                                 referrerpolicy="no-referrer"
+                                 @error="handleImageError" />
+                          </div>
+                          <div v-else
+                               :key="'detail-text-' + itemIndex"
+                               class="detail-text paragraph-box"
+                               :style="itemIndex > 0 ? 'margin-top: 2px;' : ''">
+                            {{ item?item.replace(/([,\-])/g,'$1\u200B'):'' }}
+                          </div>
+                        </template>
+                      </div>
                     </td>
                   </tr>
                   </tbody>
@@ -908,7 +987,6 @@ import ExcelJS from 'exceljs'
 import JSZip from 'jszip'
 import {uploadImageToOss} from "@/api/ossAli"
 import { BDCodeObj,currencySymbolObj, currencySymbolOption } from './js/index'
-import print from 'print-js'
 import QRCode from 'qrcodejs2'
 import quopg2 from '@/components/FrontTools/excelFiles/pdfimg/quotation-02.svg'
 import quopg4 from '@/components/FrontTools/excelFiles/pdfimg/quotation-04.svg'
@@ -926,7 +1004,11 @@ export default {
   name: 'ExcelToPdfTool',
   data() {
     return {
+      isDev: process.env.NODE_ENV === 'development',
       isCurrencyByComp: false, //是否是通过组件调用进入, 组件调用时使用数据中的.
+      previewDialogVisible: false,
+      previewLoading: false,
+      previewHtmlContent: '',
       fileList: [],
       cusTitleInfo: 'From US To US Customer', // 海外仓大货的标题
       moneyOptions: currencySymbolOption(), // 币种选项
@@ -1009,34 +1091,40 @@ export default {
       displayColumnsHYC: [
         { key: 'number', label: 'Number', class: 'col-number' },
         { key: 'product_picture', label: 'Product Picture', class: 'col-picture' },
+        { key: 'product_price', label: 'Product Price', class: 'col-price' },
         { key: 'size', label: 'Size', class: 'col-size' },
         { key: 'shipping_channel', label: 'Shipping Channel', class: 'col-shipping-channel' },
         { key: 'quantity', label: 'Quantity', class: 'col-quantity' },
         { key: 'packing_fee', label: 'Packing Fee', class: 'col-packing-fee' },
+        { key: 'customization_fee', label: 'Customization fee', class: 'col-customization-fee' },
         { key: 'processing_fee', label: 'Processing Fee', class: 'col-processing-fee' },
         { key: 'renewal_fee', label: 'Renewal fee', class: 'col-renewal-fee' },
         { key: 'shipping_country', label: 'Shipping Country', class: 'col-shipping-country' },
         { key: 'shipping_fee', label: 'Shipping Fee', class: 'col-shipping-fee' },
         { key: 'total', label: 'Total', class: 'col-total' },
-        { key: 'more_details', label: 'More details', class: 'col-more-details' }
+        { key: 'more_details', label: 'More details', class: 'col-more-details' },
+        { key: 'moq_text', label: 'MOQ', class: 'col-moq-text' }
       ],
       displayColumnsDH: [
         { key: 'number', label: 'Number', class: 'col-number' },
         { key: 'product_picture', label: 'Product Picture', class: 'col-picture' },
         { key: 'quantity', label: 'Quantity', class: 'col-quantity' },
-        { key: 'product_fee', label: 'Product Fee', class: 'col-product-fee' },
-        { key: 'the_cost_of_shipping_to_overseas_warehouses_in_the_us', label: 'The cost of shipping to overseas warehouses in the US', class: 'col-other-fee' },
+        { key: 'product_price', label: 'Product Fee', class: 'col-product-fee' },
+        { key: 'shipping_fee', label: 'The cost of shipping to overseas warehouses in the US', class: 'col-other-fee' },
         { key: 'packing_fee', label: 'Packing Fee', class: 'col-packing-fee' },
         { key: 'total', label: 'Total', class: 'col-total' },
-        { key: 'note', label: 'Note', class: 'col-note' },
-
+        { key: 'more_details', label: 'Note', class: 'col-note' },
+        { key: 'moq_text', label: 'MOQ', class: 'col-moq-text' }
       ],
       // 需要合并的列配置
       mergeColumns: ['number', 'product_picture', 'product_price', 'shipping_country', 'size', 'quantity', 'local_fulfillment', 'more_details'],
+      mergeColumnsByQuantity: ['shipping_country', 'local_fulfillment'], // 国内直发按数量进行2次合并的列配置
       // 海外仓需要合并的列配置
-      mergeColumnsHwc: ['number', 'product_picture', 'size', 'shipping_channel', 'quantity', 'packing_fee', 'processing_fee', 'renewal_fee'],
+      mergeColumnsHwc: ['number', 'product_picture','product_price', 'size', 'shipping_channel', 'quantity', 'packing_fee','customization_fee' ,'processing_fee', 'renewal_fee'],
+      mergeColumnsHwcByQuantity: ['packing_fee', 'customization_fee', 'processing_fee', 'renewal_fee', 'shipping_channel'], // 海外仓按数量进行2次合并的列配置
       // 大货需要合并的列配置
-      mergeColumnsDH: ['number', 'product_picture',  'quantity', 'packing_fee', 'product_fee','the_cost_of_shipping_to_overseas_warehouses_in_the_us', 'note'],
+      mergeColumnsDH: ['number', 'product_picture',  'quantity', 'packing_fee', 'product_price','shipping_fee', 'more_details'],
+      mergeColumnsDHByQuantity: [], // 大货按数量进行2次合并的列配置
       // 需要添加货币符号的列
       isMoneyIcon: ['product_price', 'tax_fee', 'packing_fee', 'customization_fee', 'shipping_fee', 'total', 'local_fulfillment', 'processing_fee', 'renewal_fee'],
       // number 对应的 product_name
@@ -1051,6 +1139,10 @@ export default {
       type: Boolean,
       default: false,
     }, // 是否是组件
+    isPreviewOnly: {
+      type: Boolean,
+      default: false,
+    }, // 是否为只读预览模式
     formInfo:{
       type: Object,
       default: () => {}
@@ -1106,6 +1198,17 @@ export default {
         this.waitImagesAndEqualize(this.$refs.pdfContent)
         this.waitImagesAndEqualize(this.$refs.pdfContentHwc)
         this.waitImagesAndEqualize(this.$refs.pdfContentDH)
+      })
+    },
+    // 三个 PDF 容器互斥 v-show：当前隐藏的容器在 rawTableData 变化时均分会因高度为 0 被跳过。
+    // 切换 location 后对应容器变为可见，需对当前模式再执行一次 waitImagesAndEqualize，避免「先 DH/US 再切 CN」时
+    // CN 仍为未均分的自然行高（如 48px），而 US/DH 已是均分高度（如 55px）的不一致。
+    'formData.location'(val) {
+      if (!this.rawTableData || !this.rawTableData.length) return
+      this.$nextTick(() => {
+        if (val === 'CN') this.waitImagesAndEqualize(this.$refs.pdfContent)
+        else if (val === 'US') this.waitImagesAndEqualize(this.$refs.pdfContentHwc)
+        else if (val === 'DH') this.waitImagesAndEqualize(this.$refs.pdfContentDH)
       })
     },
   },
@@ -1268,6 +1371,7 @@ export default {
           product_name: this.rawTableData.find(row => row.number === number)?.product_name || number,
         })
       })
+      console.log(groups, 'groups');
       return groups
     },
     // 海外仓按number分组并处理合并的数据
@@ -1432,7 +1536,8 @@ export default {
           if (columnKey === 'number') return // number列总是合并整个表格
 
           try {
-            this.calculateColumnMergeRanges(processedRows, columnKey)
+            const requireSameQuantity = Array.isArray(this.mergeColumnsDHByQuantity) && this.mergeColumnsDHByQuantity.includes(columnKey)
+            this.calculateColumnMergeRanges(processedRows, columnKey, requireSameQuantity)
           } catch (error) {
             console.warn(`计算列 ${columnKey} 的合并范围时出错:`, error)
           }
@@ -1462,7 +1567,8 @@ export default {
           if (columnKey === 'number') return // number列总是合并整个表格
 
           try {
-            this.calculateColumnMergeRanges(processedRows, columnKey)
+            const requireSameQuantity = Array.isArray(this.mergeColumnsHwcByQuantity) && this.mergeColumnsHwcByQuantity.includes(columnKey)
+            this.calculateColumnMergeRanges(processedRows, columnKey, requireSameQuantity)
           } catch (error) {
             console.warn(`计算列 ${columnKey} 的合并范围时出错:`, error)
           }
@@ -1493,7 +1599,8 @@ export default {
           if (columnKey === 'number') return // number列总是合并整个表格
 
           try {
-            this.calculateColumnMergeRanges(processedRows, columnKey)
+            const requireSameQuantity = Array.isArray(this.mergeColumnsByQuantity) && this.mergeColumnsByQuantity.includes(columnKey)
+            this.calculateColumnMergeRanges(processedRows, columnKey, requireSameQuantity)
           } catch (error) {
             console.warn(`计算列 ${columnKey} 的合并范围时出错:`, error)
           }
@@ -1504,17 +1611,22 @@ export default {
     },
 
     // 计算指定列的合并范围
-    calculateColumnMergeRanges(rows, columnKey) {
+    // requireSameQuantity: 若为 true, 则同组还要求 quantity 相同才能合并
+    calculateColumnMergeRanges(rows, columnKey, requireSameQuantity = false) {
       if (!rows || rows.length === 0) return
 
       let currentGroupStart = 0
       let currentValue = this.getColumnValue(rows[0], columnKey)
+      let currentQuantity = requireSameQuantity ? this.getColumnValue(rows[0], 'quantity') : null
 
       for (let i = 1; i <= rows.length; i++) {
         const nextValue = i < rows.length ? this.getColumnValue(rows[i], columnKey) : null
+        const nextQuantity = (requireSameQuantity && i < rows.length) ? this.getColumnValue(rows[i], 'quantity') : null
 
-        // 如果值不同或到达末尾，完成当前合并组
-        if (nextValue !== currentValue || i === rows.length) {
+        const quantityMismatch = requireSameQuantity && i < rows.length && nextQuantity !== currentQuantity
+
+        // 如果值不同、quantity 不同（启用约束时）或到达末尾，完成当前合并组
+        if (nextValue !== currentValue || quantityMismatch || i === rows.length) {
           const groupSize = i - currentGroupStart
 
           // 为这个合并组中的所有行设置合并信息
@@ -1534,6 +1646,9 @@ export default {
           if (i < rows.length) {
             currentGroupStart = i
             currentValue = nextValue
+            if (requireSameQuantity) {
+              currentQuantity = nextQuantity
+            }
           }
         }
       }
@@ -1722,6 +1837,232 @@ export default {
         // document.head.appendChild(styleElement)
 
       }
+    },
+
+    // 关闭预览弹窗
+    closePreviewDialog() {
+      this.previewDialogVisible = false
+      this.previewHtmlContent = ''
+    },
+
+    // 根据 location 选择对应预览方法
+    async handlePreviewByLocation() {
+      if (this.rawTableData.length === 0) {
+        this.$message.warning('请先上传Excel文件!')
+        return
+      }
+      const location = this.formData.location
+      this.previewLoading = true
+      this.previewDialogVisible = true
+      try {
+        if (location === 'CN') {
+          await this.previewPDFNative()
+        } else if (location === 'US') {
+          await this.previewPDFNativeHwc()
+        } else {
+          await this.previewPDFNativeDH()
+        }
+      } catch (e) {
+        this.$message.error('预览生成失败: ' + (e && e.message ? e.message : e))
+        this.previewDialogVisible = false
+      } finally {
+        this.previewLoading = false
+      }
+    },
+
+    /**
+     * 构建预览 HTML：与 printViaIframe 逻辑完全一致，包含分页测量和多页布局重构，
+     * 最终注入屏幕展示样式，让每一页以独立白色卡片形式呈现。
+     */
+    buildPreviewHtml({ pdfContent, buildCss, contentSelector }) {
+      return new Promise(async (resolve, reject) => {
+        try {
+          await this.applyTableCellStyles()
+          await this.$nextTick()
+          await new Promise(r => setTimeout(r, 100))
+
+          pdfContent.style.display = 'block'
+          pdfContent.style.visibility = 'visible'
+          await new Promise(r => setTimeout(r, 50))
+
+          await this.waitForPdfImagesLoadedInRoot(pdfContent)
+
+          const html = pdfContent.outerHTML
+          const measureCss = buildCss(210, 4000)
+          const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><style id="__print_style__">${measureCss}</style></head><body>${html}</body></html>`
+
+          // 创建隐藏测量 iframe，与 printViaIframe 保持一致
+          const iframe = document.createElement('iframe')
+          iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:260mm;height:600px;border:0;visibility:hidden;pointer-events:none;'
+          document.body.appendChild(iframe)
+
+          iframe.onload = async () => {
+            try {
+              const win = iframe.contentWindow
+              const doc = iframe.contentDocument || (win && win.document)
+              if (!doc || !win) {
+                try { document.body.removeChild(iframe) } catch (_) {}
+                reject(new Error('预览 iframe 加载失败'))
+                return
+              }
+
+              await this.waitIframeImagesWithTimeout(doc, 5000, 8000)
+
+              const target = doc.querySelector(contentSelector) || doc.body
+              win.scrollTo(0, 0)
+              // eslint-disable-next-line no-unused-expressions
+              target.offsetHeight
+
+              const PX_PER_MM = 96 / 25.4
+              const A4_HEIGHT_MM = 297
+              const MM_BUFFER = 8
+              const MAX_PAGE_HEIGHT_MM = this.getMaxPageHeightMm()
+
+              const realHeightPx = this.measurePdfContentHeightPx(target)
+              let contentHeightMm = Math.ceil(realHeightPx / PX_PER_MM) + MM_BUFFER
+              let finalHeightMm = Math.max(contentHeightMm, A4_HEIGHT_MM)
+
+              const styleEl = doc.getElementById('__print_style__')
+              let pageHeightsMm = []
+              let isMultiPage = false
+
+              if (finalHeightMm > MAX_PAGE_HEIGHT_MM) {
+                // ======= 多页分页模式（与 printViaIframe 一致）=======
+                isMultiPage = true
+                const multiPageCss = this.applyMultiPageLayout(doc, {
+                  maxPageHeightMm: MAX_PAGE_HEIGHT_MM,
+                  pxPerMm: PX_PER_MM,
+                  a4HeightMm: A4_HEIGHT_MM,
+                  mmBuffer: MM_BUFFER,
+                  buildCss,
+                  contentSelector
+                })
+                if (styleEl && multiPageCss) styleEl.textContent = multiPageCss
+
+                // 重新测量各页实际高度用于屏幕展示
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+                doc.querySelectorAll('.pdf-page-section').forEach(sec => {
+                  const h = Math.max(sec.scrollHeight, Math.ceil(sec.getBoundingClientRect().height))
+                  const hMm = Math.max(Math.ceil(h / PX_PER_MM) + MM_BUFFER, A4_HEIGHT_MM)
+                  pageHeightsMm.push(hMm)
+                })
+              } else {
+                // ======= 单页模式（与 printViaIframe 一致）=======
+                if (styleEl) styleEl.textContent = buildCss(210, finalHeightMm)
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+                await new Promise(r => setTimeout(r, 80))
+
+                win.scrollTo(0, 0)
+                const realHeightPx2 = this.measurePdfContentHeightPx(target)
+                const contentHeightMm2 = Math.ceil(realHeightPx2 / PX_PER_MM) + MM_BUFFER
+                if (contentHeightMm2 > finalHeightMm) {
+                  finalHeightMm = Math.max(contentHeightMm2, A4_HEIGHT_MM)
+                  if (styleEl) styleEl.textContent = buildCss(210, finalHeightMm)
+                  await new Promise(r => setTimeout(r, 50))
+                }
+                pageHeightsMm = [finalHeightMm]
+              }
+
+              // 注入屏幕展示样式（叠加在打印 CSS 之后，让每页以白色纸张卡片呈现）
+              const screenStyleEl = doc.createElement('style')
+              screenStyleEl.textContent = this.buildScreenPreviewCss(contentSelector, pageHeightsMm, isMultiPage)
+              doc.head.appendChild(screenStyleEl)
+
+              await new Promise(r => setTimeout(r, 80))
+
+              // 提取最终 HTML（含已重构的 DOM 和完整 CSS）
+              const finalHtml = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML
+
+              try { document.body.removeChild(iframe) } catch (_) {}
+              this.previewHtmlContent = finalHtml
+              resolve()
+            } catch (e) {
+              try { document.body.removeChild(iframe) } catch (_) {}
+              reject(e)
+            }
+          }
+
+          iframe.srcdoc = fullHtml
+        } catch (e) {
+          reject(e)
+        }
+      })
+    },
+
+    /**
+     * 生成屏幕预览 CSS：覆盖打印样式，将每个页面段渲染为独立白色卡片，背景为灰色。
+     */
+    buildScreenPreviewCss(contentSelector, pageHeightsMm, isMultiPage) {
+      const sectionHeightStyles = isMultiPage
+        ? pageHeightsMm.map((hMm, idx) =>
+          `.pdf-page-section-${idx} { height: ${hMm}mm; overflow: hidden; }`
+        ).join('\n')
+        : ''
+
+      return `
+        html, body {
+          background: #6b6b6b !important;
+          margin: 0 !important;
+          padding: 24px 0 !important;
+          box-sizing: border-box !important;
+          width: auto !important;
+          height: auto !important;
+        }
+        ${contentSelector} {
+          display: block !important;
+          visibility: visible !important;
+        }
+        ${isMultiPage ? `
+          .pdf-page-section {
+            margin: 0 auto 20px auto !important;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5) !important;
+            background: #fff !important;
+          }
+          .pdf-page-section:last-child { margin-bottom: 0 !important; }
+          ${sectionHeightStyles}
+        ` : `
+          ${contentSelector} {
+            margin: 0 auto !important;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5) !important;
+          }
+        `}
+      `
+    },
+
+    // 国内直发预览
+    async previewPDFNative() {
+      const pdfContent = this.$refs.pdfContent
+      if (!pdfContent) throw new Error('未找到PDF内容容器')
+      const hostUrl = window.location.origin
+      await this.buildPreviewHtml({
+        pdfContent,
+        buildCss: (w, h) => this.getPrintStyles(w, h, hostUrl),
+        contentSelector: '.pdf-content'
+      })
+    },
+
+    // 海外仓预览
+    async previewPDFNativeHwc() {
+      const pdfContent = this.$refs.pdfContentHwc
+      if (!pdfContent) throw new Error('未找到海外仓PDF内容容器')
+      const hostUrl = window.location.origin
+      await this.buildPreviewHtml({
+        pdfContent,
+        buildCss: (w, h) => this.getHwcPrintStyles(w, h, hostUrl),
+        contentSelector: '.pdf-content-hwc'
+      })
+    },
+
+    // 大货预览
+    async previewPDFNativeDH() {
+      const pdfContent = this.$refs.pdfContentDH
+      if (!pdfContent) throw new Error('未找到大货PDF内容容器')
+      const hostUrl = window.location.origin
+      await this.buildPreviewHtml({
+        pdfContent,
+        buildCss: (w, h) => this.getHwcPrintStyles(w, h, hostUrl),
+        contentSelector: '.pdf-content-hwc'
+      })
     },
 
     // 打开Terms链接
@@ -3147,7 +3488,8 @@ export default {
         { key: 'shipping_fee', label: 'Shipping Fee', class: 'col-shipping-fee' },
         { key: 'total', label: 'Total', class: 'col-total' },
         { key: 'local_fulfillment', label: 'Local Fulfillment (Start from)', class: 'col-local-fulfillment' },
-        { key: 'more_details', label: 'More details', class: 'col-more-details' }
+        { key: 'more_details', label: 'More details', class: 'col-more-details' },
+        { key: 'moq_text', label: 'MOQ', class: 'col-moq-text' }
       ]
     },
 
@@ -3673,344 +4015,529 @@ export default {
       return columnInfo
     },
 
+    // 等待 iframe 内图片加载（参考 ApiToPdfTool，避免失败图片阻塞打印）
+    waitIframeImagesWithTimeout(doc, perImageTimeout = 5000, globalTimeout = 8000) {
+      const imgs = Array.from(doc.getElementsByTagName('img'))
+      if (imgs.length === 0) return Promise.resolve()
+      const tasks = imgs.map(img => {
+        if (img.complete && img.naturalWidth > 0) return Promise.resolve()
+        return new Promise(resolve => {
+          let done = false
+          const finish = () => { if (done) return; done = true; resolve() }
+          img.addEventListener('load', finish, { once: true })
+          img.addEventListener('error', finish, { once: true })
+          setTimeout(finish, perImageTimeout)
+        })
+      })
+      return Promise.race([
+        Promise.all(tasks),
+        new Promise(resolve => setTimeout(resolve, globalTimeout))
+      ])
+    },
 
-    // 使用print-js导出PDF
+    // 预览区图片就绪后再导出（与 ApiToPdfTool 一致）
+    waitForPdfImagesLoadedInRoot(root, timeout = 10000) {
+      if (!root) return Promise.resolve()
+      const imgs = Array.from(root.querySelectorAll('img'))
+      const tasks = imgs.map(img => {
+        if (img.complete && img.naturalWidth > 0) return Promise.resolve()
+        return new Promise(resolve => {
+          let done = false
+          const finish = () => { if (done) return; done = true; resolve() }
+          img.addEventListener('load', finish, { once: true })
+          img.addEventListener('error', finish, { once: true })
+          setTimeout(finish, timeout)
+        })
+      })
+      return Promise.all(tasks)
+    },
+
+    /**
+     * iframe 内测量报价根节点像素高度：综合 scrollHeight 与子元素最大下边距，
+     * 避免绝对定位/负 margin 导致 scrollHeight 低估，进而 @page 过短出现分页。
+     */
+    measurePdfContentHeightPx(rootEl) {
+      if (!rootEl) return 0
+      try {
+        const rootRect = rootEl.getBoundingClientRect()
+        let maxBottom = rootRect.height
+        const nodes = rootEl.querySelectorAll('*')
+        for (let i = 0; i < nodes.length; i++) {
+          const cr = nodes[i].getBoundingClientRect()
+          const bottom = cr.bottom - rootRect.top
+          if (bottom > maxBottom) maxBottom = bottom
+        }
+        const sh = rootEl.scrollHeight
+        const oh = rootEl.offsetHeight
+        return Math.ceil(Math.max(sh, oh, maxBottom, rootRect.height))
+      } catch (e) {
+        return Math.ceil(Math.max(rootEl.scrollHeight || 0, rootEl.offsetHeight || 0))
+      }
+    },
+
+    // 浏览器打印最大纸张高度（Chromium 限制 200in ≈ 5080mm，留 80mm 安全缓冲）
+    getMaxPageHeightMm() { return 5000 },
+
+    /**
+     * 自建 iframe 打印（与 ApiToPdfTool.printViaIframe 一致）：
+     * 先用较大 @page 高度在 iframe 内测量真实内容高度，再写入最终 @page，避免底部多余留白。
+     * 当内容高度超出浏览器最大纸张限制时，自动进入多页分页模式。
+     */
+    printViaIframe({ html, buildCss, title, contentSelector = '.pdf-content', onCleanup }) {
+      return new Promise((resolve) => {
+        let finished = false
+        const finish = () => { if (finished) return; finished = true; resolve() }
+
+        const iframe = document.createElement('iframe')
+        iframe.setAttribute('aria-hidden', 'true')
+        iframe.style.position = 'fixed'
+        iframe.style.right = '0'
+        iframe.style.bottom = '0'
+        iframe.style.width = '260mm'
+        iframe.style.height = '600px'
+        iframe.style.border = '0'
+        iframe.style.visibility = 'hidden'
+        iframe.style.pointerEvents = 'none'
+        document.body.appendChild(iframe)
+
+        const cleanup = () => {
+          try { document.body.removeChild(iframe) } catch (e) { /* noop */ }
+          if (typeof onCleanup === 'function') onCleanup()
+          finish()
+        }
+
+        const safeTitle = (title || '').replace(/[<>]/g, '')
+        const measureCss = buildCss(210, 4000)
+        const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${safeTitle}</title><style id="__print_style__">${measureCss}</style></head><body>${html}</body></html>`
+
+        iframe.onload = async () => {
+          try {
+            const win = iframe.contentWindow
+            const doc = iframe.contentDocument || (win && win.document)
+            if (!doc || !win) { cleanup(); return }
+
+            await this.waitIframeImagesWithTimeout(doc, 5000, 8000)
+
+            const target = doc.querySelector(contentSelector) || doc.body
+            win.scrollTo(0, 0)
+            // eslint-disable-next-line no-unused-expressions
+            target.offsetHeight
+            const PX_PER_MM = 96 / 25.4
+            const A4_HEIGHT_MM = 297
+            const MM_BUFFER = 8
+            const MAX_PAGE_HEIGHT_MM = this.getMaxPageHeightMm()
+
+            const realHeightPx = this.measurePdfContentHeightPx(target)
+            let contentHeightMm = Math.ceil(realHeightPx / PX_PER_MM) + MM_BUFFER
+            let finalHeightMm = Math.max(contentHeightMm, A4_HEIGHT_MM)
+
+            console.log('【PDF调试】预设临时高度: 4000mm, 内容实际渲染高度:', realHeightPx, 'px =>', contentHeightMm, 'mm, 最终纸张高度:', finalHeightMm, 'mm')
+
+            const styleEl = doc.getElementById('__print_style__')
+
+            if (finalHeightMm > MAX_PAGE_HEIGHT_MM) {
+              // ======= 多页分页模式 =======
+              console.log('【PDF调试】内容高度超出最大限制(' + MAX_PAGE_HEIGHT_MM + 'mm)，启用多页分页')
+              const multiPageCss = this.applyMultiPageLayout(doc, {
+                maxPageHeightMm: MAX_PAGE_HEIGHT_MM,
+                pxPerMm: PX_PER_MM,
+                a4HeightMm: A4_HEIGHT_MM,
+                mmBuffer: MM_BUFFER,
+                buildCss,
+                contentSelector
+              })
+              if (styleEl && multiPageCss) styleEl.textContent = multiPageCss
+            } else {
+              // ======= 单页模式（原逻辑不变）=======
+              if (styleEl) styleEl.textContent = buildCss(210, finalHeightMm)
+
+              await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+              await new Promise(r => setTimeout(r, 80))
+
+              win.scrollTo(0, 0)
+              const realHeightPx2 = this.measurePdfContentHeightPx(target)
+              const contentHeightMm2 = Math.ceil(realHeightPx2 / PX_PER_MM) + MM_BUFFER
+              if (contentHeightMm2 > finalHeightMm) {
+                finalHeightMm = Math.max(contentHeightMm2, A4_HEIGHT_MM)
+                if (styleEl) styleEl.textContent = buildCss(210, finalHeightMm)
+                await new Promise(r => setTimeout(r, 50))
+              }
+            }
+
+            await new Promise(r => setTimeout(r, 50))
+
+            win.addEventListener('afterprint', () => { cleanup() }, { once: true })
+            const onFocus = () => {
+              setTimeout(cleanup, 300)
+              window.removeEventListener('focus', onFocus)
+            }
+            setTimeout(() => window.addEventListener('focus', onFocus), 0)
+
+            try {
+              win.focus()
+              win.print()
+            } catch (e) {
+              cleanup()
+            }
+          } catch (e) {
+            cleanup()
+          }
+        }
+
+        iframe.srcdoc = fullHtml
+      })
+    },
+
+    /**
+     * 多页分页布局：将 iframe 内的 DOM 重构为多个页面段，每页不超过 maxPageHeightMm。
+     * 分页点对齐到 .individual-table（合并组）边界，避免拆散合并行。
+     * 返回值：最终要注入的完整 CSS 字符串
+     */
+    applyMultiPageLayout(doc, { maxPageHeightMm, pxPerMm, a4HeightMm, mmBuffer, buildCss, contentSelector }) {
+      const pdfContent = doc.querySelector(contentSelector)
+      if (!pdfContent) return buildCss(210, maxPageHeightMm)
+
+      const maxPageContentPx = maxPageHeightMm * pxPerMm
+
+      // 1. 识别各区域：header、table-section（含各 individual-table）、bottom（otherboxs）
+      const headerEl = pdfContent.querySelector('.pdf-header')
+      const tableSectionOutbox = pdfContent.querySelector('.table-section-outbox')
+      const tableSection = tableSectionOutbox ? tableSectionOutbox.querySelector('.table-section') : null
+      const bottomEl = pdfContent.querySelector('.otherboxs')
+      const dividerEl = pdfContent.querySelector('.tbdivider2')
+
+      if (!tableSection) return buildCss(210, maxPageHeightMm)
+
+      // 2. 收集所有合并组 (.individual-table)
+      const groups = Array.from(tableSection.querySelectorAll(':scope > .individual-table'))
+      if (groups.length === 0) return buildCss(210, maxPageHeightMm)
+
+      // 3. 获取各元素位置信息（相对于 pdfContent 顶部）
+      const contentTop = pdfContent.getBoundingClientRect().top
+
+      const groupPositions = groups.map(g => {
+        const rect = g.getBoundingClientRect()
+        return {
+          el: g,
+          top: rect.top - contentTop,
+          bottom: rect.top + rect.height - contentTop
+        }
+      })
+
+      // 4. 贪心分页：每页容纳尽可能多的完整合并组
+      const pages = [] // [{startIdx, endIdx}] endIdx 不含
+      let currentPageStart = 0
+      let pageTopOffsetPx = 0
+
+      for (let g = 0; g < groupPositions.length; g++) {
+        const groupBottom = groupPositions[g].bottom
+        const pageContentHeight = groupBottom - pageTopOffsetPx
+
+        if (pageContentHeight > maxPageContentPx && g > currentPageStart) {
+          pages.push({ startIdx: currentPageStart, endIdx: g })
+          pageTopOffsetPx = groupPositions[g].top
+          currentPageStart = g
+        }
+      }
+      pages.push({ startIdx: currentPageStart, endIdx: groupPositions.length })
+
+      console.log('【PDF调试】分页结果: 共', pages.length, '页, 分组边界:', pages.map(p => p.startIdx + '-' + p.endIdx))
+
+      // 如果只有1页说明不需要分（可能单个组超大，此时退回单页最大高度）
+      if (pages.length <= 1) {
+        return buildCss(210, maxPageHeightMm)
+      }
+
+      // 5. 重构 DOM：清空 pdfContent，创建多个 page-section
+      const headerHtml = headerEl ? headerEl.outerHTML : ''
+      const bottomHtml = bottomEl ? bottomEl.outerHTML : ''
+      const dividerHtml = dividerEl ? dividerEl.outerHTML : ''
+
+      pdfContent.innerHTML = ''
+
+      const pageHeightsMm = []
+
+      pages.forEach((page, pageIdx) => {
+        const section = doc.createElement('div')
+        section.className = 'pdf-page-section pdf-page-section-' + pageIdx
+        section.style.boxSizing = 'border-box'
+        section.style.width = '210mm'
+        section.style.background = '#fff'
+        section.style.position = 'relative'
+        section.style.overflow = 'visible'
+        if (pageIdx > 0) {
+          section.style.breakBefore = 'page'
+          section.style.pageBreakBefore = 'always'
+        }
+
+        // 第一页包含 header
+        if (pageIdx === 0 && headerHtml) {
+          const headerWrap = doc.createElement('div')
+          headerWrap.innerHTML = headerHtml
+          while (headerWrap.firstChild) section.appendChild(headerWrap.firstChild)
+        }
+
+        // 构建该页的表格区域
+        const outbox = doc.createElement('div')
+        outbox.className = pageIdx === 0 ? 'table-section-outbox' : 'table-section-outbox table-section-outbox--continuation'
+
+        // 非首页：class 标记用于 CSS 覆盖（内联样式因原 CSS 有 !important 而无效，依赖下方注入的 style 标签）
+        if (pageIdx > 0) {
+          outbox.style.top = '0'
+          outbox.style.borderTopLeftRadius = '0'
+          outbox.style.borderTopRightRadius = '0'
+          outbox.style.boxShadow = 'none'
+          outbox.style.background = 'transparent'
+          outbox.style.paddingTop = '15px'
+        }
+
+        const tSection = doc.createElement('div')
+        tSection.className = 'table-section'
+
+        for (let g = page.startIdx; g < page.endIdx; g++) {
+          tSection.appendChild(groups[g].cloneNode(true))
+        }
+        outbox.appendChild(tSection)
+        section.appendChild(outbox)
+
+        // 最后一页追加分割线和底部区域
+        if (pageIdx === pages.length - 1) {
+          if (dividerHtml) {
+            const dWrap = doc.createElement('div')
+            dWrap.innerHTML = dividerHtml
+            while (dWrap.firstChild) section.appendChild(dWrap.firstChild)
+          }
+          if (bottomHtml) {
+            const bWrap = doc.createElement('div')
+            bWrap.innerHTML = bottomHtml
+            while (bWrap.firstChild) section.appendChild(bWrap.firstChild)
+          }
+        }
+
+        pdfContent.appendChild(section)
+      })
+
+      // 6. 注入临时 style，覆盖原 CSS 中对 continuation outbox 的 !important 规则，确保测量准确
+      //    使用 .pdf-page-section 作为中间选择器（权重 0-3-0），高于原规则（0-2-0），无论声明顺序都能胜出
+      const tempMeasureStyle = doc.createElement('style')
+      tempMeasureStyle.id = '__temp_continuation_measure__'
+      tempMeasureStyle.textContent = `
+        ${contentSelector} .pdf-page-section .table-section-outbox--continuation {
+          top: 0 !important;
+          border-top-left-radius: 0 !important;
+          border-top-right-radius: 0 !important;
+          box-shadow: none !important;
+          background: transparent !important;
+          padding-top: 15px !important;
+        }
+        ${contentSelector} .pdf-page-section-0 > .table-section-outbox {
+          top: 0 !important;
+          margin-top: -105px !important;
+        }
+      `
+      doc.head.appendChild(tempMeasureStyle)
+
+      // 强制回流后测量每页实际高度
+      // eslint-disable-next-line no-unused-expressions
+      pdfContent.offsetHeight
+
+      const sections = doc.querySelectorAll('.pdf-page-section')
+      sections.forEach((sec) => {
+        const h = Math.max(sec.scrollHeight, Math.ceil(sec.getBoundingClientRect().height))
+        const hMm = Math.max(Math.ceil(h / pxPerMm) + mmBuffer, a4HeightMm)
+        pageHeightsMm.push(hMm)
+      })
+
+      console.log('【PDF调试】各页高度(mm):', pageHeightsMm)
+
+      // 7. 生成带命名 @page 的 CSS
+      return this.buildMultiPageCss(pageHeightsMm, buildCss, contentSelector)
+    },
+
+    /**
+     * 生成多页打印 CSS：每页使用命名 @page 规则，精确控制纸张高度。
+     * 基于原始 buildCss 生成基础样式，再叠加分页相关规则。
+     */
+    buildMultiPageCss(pageHeightsMm, buildCss, contentSelector) {
+      // 用最大页高度生成基础样式（包含所有元素的样式定义）
+      const maxHeight = Math.max(...pageHeightsMm)
+      const baseCss = buildCss(210, maxHeight)
+
+      // 生成命名 @page 规则和 section 映射
+      let namedPages = ''
+      let sectionRules = ''
+      pageHeightsMm.forEach((hMm, idx) => {
+        namedPages += `@page pdf-page-${idx} { size: 210mm ${hMm}mm; margin: 0; }\n`
+        sectionRules += `.pdf-page-section-${idx} { page: pdf-page-${idx}; }\n`
+      })
+
+      // 替换基础 CSS 中的 @page 规则，并追加多页规则
+      const multiPageExtra = `
+        /* === 多页分页规则 === */
+        ${namedPages}
+        ${sectionRules}
+
+        .pdf-page-section {
+          box-sizing: border-box;
+          width: 210mm;
+          background: #fff;
+          position: relative;
+          overflow: visible;
+        }
+
+        ${contentSelector} {
+          width: 210mm !important;
+          min-width: 210mm !important;
+          max-width: 210mm !important;
+          height: auto !important;
+          min-height: auto !important;
+          padding: 0 !important;
+          margin: 0 !important;
+          overflow: visible !important;
+        }
+
+        /* 非首页的 table-section-outbox 去除圆角、上移、阴影和背景
+           使用 .pdf-page-section 中间选择器提升至 0-3-0，确保在打印模式下高于原规则（0-2-0）*/
+        ${contentSelector} .pdf-page-section .table-section-outbox--continuation {
+          top: 0 !important;
+          border-top-left-radius: 0 !important;
+          border-top-right-radius: 0 !important;
+          box-shadow: none !important;
+          background: transparent !important;
+          padding-top: 15px !important;
+        }
+
+        /* 首页 outbox：用 margin-top 代替 top 偏移，使文档流高度与视觉高度一致，
+           避免打印引擎因流高度超出 @page 尺寸而错误切分首页内容 */
+        ${contentSelector} .pdf-page-section-0 > .table-section-outbox {
+          top: 0 !important;
+          margin-top: -105px !important;
+        }
+      `
+
+      return baseCss + '\n' + multiPageExtra
+    },
+
+    // 国内直发：iframe 内测量高度后打印（参考 ApiToPdfTool）
     async downloadPDFNative(originalTitle) {
-      let _this = this;
-      // 验证数据
       if (this.rawTableData.length === 0) {
         this.$message.error('请先上传Excel文件!')
         return
       }
       console.log('🖨️ 开始导出PDF')
       try {
-        // 获取pdf-content容器
         const pdfContent = this.$refs.pdfContent
-        if (!pdfContent) {
-          throw new Error('未找到PDF内容容器')
-        }
+        if (!pdfContent) throw new Error('未找到PDF内容容器')
 
-        // 应用表格单元格样式
         await this.applyTableCellStyles()
         await this.$nextTick()
-
-        // 等待一小段时间确保DOM完全更新
         await new Promise(resolve => setTimeout(resolve, 100))
 
-        // 强制重新计算布局
         pdfContent.style.display = 'block'
         pdfContent.style.visibility = 'visible'
-
-        // 等待浏览器重新计算布局
         await new Promise(resolve => setTimeout(resolve, 50))
 
-        // 获取容器的实际高度，用于设置PDF页面高度
-        // 使用多种方法确保获取准确的内容高度
-        const scrollHeight = pdfContent.scrollHeight
-        const offsetHeight = pdfContent.offsetHeight
-        const clientHeight = pdfContent.clientHeight
+        await this.waitForPdfImagesLoadedInRoot(pdfContent)
 
-        // 获取所有子元素的边界框来计算真实内容高度
-        const rect = pdfContent.getBoundingClientRect()
-        const children = pdfContent.querySelectorAll('*')
-        let maxBottom = 0
+        const hostUrl = window.location.origin
+        const html = pdfContent.outerHTML
+        const title = document.title || 'Quotation'
 
-        // 特别关注底部区域元素
-        const bottomSections = pdfContent.querySelectorAll('.bottom-section, .bottom-bg, .otherboxs')
-
-        children.forEach(child => {
-          const childRect = child.getBoundingClientRect()
-          const relativeBottom = childRect.bottom - rect.top
-          maxBottom = Math.max(maxBottom, relativeBottom)
+        await this.printViaIframe({
+          html,
+          buildCss: (w, h) => this.getPrintStyles(w, h, hostUrl),
+          title,
+          contentSelector: '.pdf-content',
+          onCleanup: () => { this.restoreTitle(originalTitle) }
         })
 
-        // 确保底部区域的高度被完全计算在内
-        bottomSections.forEach(bottomElement => {
-          const bottomRect = bottomElement.getBoundingClientRect()
-          const bottomRelativeBottom = bottomRect.bottom - rect.top
-          maxBottom = Math.max(maxBottom, bottomRelativeBottom)
-        })
-
-        // 选择最大的高度值
-        const containerHeight = Math.max(scrollHeight, offsetHeight, clientHeight, maxBottom)
-        const containerWidth = pdfContent.offsetWidth
-        const hostUrl = window.location.origin;
-
-        // 添加一些额外的高度缓冲，避免内容被截断
-        // 增加缓冲区以确保底部图片完整显示，特别是580px高的底部背景图
-        const heightBuffer = 30 // 增加到100px缓冲，确保底部图片不被截断
-        const adjustedHeight = containerHeight + heightBuffer
-
-        console.log(`📏 容器尺寸: ${containerWidth}px × ${containerHeight}px (调整后: ${adjustedHeight}px)`)
-
-        // 计算A4纸张比例的高度（以210mm宽度为基准）
-        const a4WidthMm = 210
-        const pixelToMm = a4WidthMm / containerWidth
-        // 添加额外的毫米缓冲以确保底部内容完整
-        const pdfHeightMm = (adjustedHeight * pixelToMm) + 10 // 额外增加10mm
-
-        console.log(`📄 PDF尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(2)}mm`)
-
-        // 显示用户提示信息
-        this.$message({
-          message: `正在导出PDF，页面尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(0)}mm`,
-          type: 'info',
-          duration: 3000
-        })
-
-        let focuerdElement = setTimeout(()=>window.dispatchEvent(new Event('focus')), 500)
-        // 使用print-js导出PDF
-        print({
-          printable: pdfContent,
-          type: 'html',
-          targetStyles: ['*'], // 包含所有样式
-          style: this.getPrintStyles(a4WidthMm, pdfHeightMm, hostUrl),
-          scanStyles: false, // 不扫描现有样式，使用我们提供的样式
-          onPrintDialogClose: () => {
-            // console.log('📄 PDF导出完成');
-            _this.$nextTick(() => {
-              console.log('📄 PDF导出完成');
-              clearTimeout(focuerdElement);
-              _this.restoreTitle(originalTitle)
-            })
-          },
-          onError: (error) => {
-            console.error('打印错误:', error)
-            _this.restoreTitle(originalTitle)
-          }
-        })
-
-
+        console.log('📄 PDF导出完成（iframe 打印）')
       } catch (error) {
         console.error('❌ PDF导出失败:', error)
-        this.$message.error('PDF导出失败: ' + error.message)
+        this.$message.error('PDF导出失败: ' + (error && error.message ? error.message : error))
+        this.restoreTitle(originalTitle)
       }
     },
 
-    // 海外仓使用print-js导出PDF
+    // 海外仓：同上
     async downloadPDFNativeHwc(originalTitle) {
-      let _this = this;
-      // 验证数据
       if (this.rawTableData.length === 0) {
         this.$message.error('请先上传Excel文件!')
         return
       }
       console.log('🖨️ 开始导出海外仓PDF')
       try {
-        // 获取pdf-content-hwc容器
         const pdfContent = this.$refs.pdfContentHwc
-        if (!pdfContent) {
-          throw new Error('未找到海外仓PDF内容容器')
-        }
+        if (!pdfContent) throw new Error('未找到海外仓PDF内容容器')
 
-        // 应用表格单元格样式
         await this.applyTableCellStyles()
         await this.$nextTick()
-
-        // 等待一小段时间确保DOM完全更新
         await new Promise(resolve => setTimeout(resolve, 100))
 
-        // 强制重新计算布局
         pdfContent.style.display = 'block'
         pdfContent.style.visibility = 'visible'
-
-        // 等待浏览器重新计算布局
         await new Promise(resolve => setTimeout(resolve, 50))
 
-        // 获取容器的实际高度，用于设置PDF页面高度
-        // 使用多种方法确保获取准确的内容高度
-        const scrollHeight = pdfContent.scrollHeight
-        const offsetHeight = pdfContent.offsetHeight
-        const clientHeight = pdfContent.clientHeight
+        await this.waitForPdfImagesLoadedInRoot(pdfContent)
 
-        // 获取所有子元素的边界框来计算真实内容高度
-        const rect = pdfContent.getBoundingClientRect()
-        const children = pdfContent.querySelectorAll('*')
-        let maxBottom = 0
+        const hostUrl = window.location.origin
+        const html = pdfContent.outerHTML
+        const title = document.title || 'Quotation'
 
-        // 特别关注底部区域元素
-        const bottomSections = pdfContent.querySelectorAll('.bottom-section, .bottom-bg, .otherboxs')
-
-        children.forEach(child => {
-          const childRect = child.getBoundingClientRect()
-          const relativeBottom = childRect.bottom - rect.top
-          maxBottom = Math.max(maxBottom, relativeBottom)
+        await this.printViaIframe({
+          html,
+          buildCss: (w, h) => this.getHwcPrintStyles(w, h, hostUrl),
+          title,
+          contentSelector: '.pdf-content-hwc',
+          onCleanup: () => { this.restoreTitle(originalTitle) }
         })
 
-        // 确保底部区域的高度被完全计算在内
-        bottomSections.forEach(bottomElement => {
-          const bottomRect = bottomElement.getBoundingClientRect()
-          const bottomRelativeBottom = bottomRect.bottom - rect.top
-          maxBottom = Math.max(maxBottom, bottomRelativeBottom)
-        })
-
-        // 选择最大的高度值
-        const containerHeight = Math.max(scrollHeight, offsetHeight, clientHeight, maxBottom)
-        const containerWidth = pdfContent.offsetWidth
-        const hostUrl = window.location.origin;
-
-        // 添加一些额外的高度缓冲，避免内容被截断
-        // 增加缓冲区以确保底部图片完整显示，特别是580px高的底部背景图
-        const heightBuffer = 10 // 增加到100px缓冲，确保底部图片不被截断
-        const adjustedHeight = containerHeight + heightBuffer
-
-        console.log(`📏 海外仓容器尺寸: ${containerWidth}px × ${containerHeight}px (调整后: ${adjustedHeight}px)`)
-
-        // 计算A4纸张比例的高度（以210mm宽度为基准）
-        const a4WidthMm = 210
-        const pixelToMm = a4WidthMm / containerWidth
-        // 添加额外的毫米缓冲以确保底部内容完整
-        const pdfHeightMm = (adjustedHeight * pixelToMm) + 10 // 额外增加10mm
-
-        console.log(`📄 海外仓PDF尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(2)}mm`)
-
-        // 显示用户提示信息
-        this.$message({
-          message: `正在导出海外仓PDF，页面尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(0)}mm`,
-          type: 'info',
-          duration: 3000
-        })
-        let focuerdElement = setTimeout(()=>window.dispatchEvent(new Event('focus')), 500)
-        // 使用print-js导出PDF
-        print({
-          printable: pdfContent,
-          type: 'html',
-          targetStyles: ['*'], // 包含所有样式
-          style: this.getHwcPrintStyles(a4WidthMm, pdfHeightMm, hostUrl),
-          scanStyles: false, // 不扫描现有样式，使用我们提供的样式
-          onPrintDialogClose: () => {
-
-            _this.$nextTick(() => {
-              console.log('🖨️ 海外仓打印对话框已关闭');
-              clearTimeout(focuerdElement);
-              _this.restoreTitle(originalTitle)
-            })
-          },
-          onError: (error) => {
-            console.error('❌ 海外仓PDF导出失败:', error)
-            this.$message.error('海外仓PDF导出失败: ' + error.message)
-          }
-        })
-
-        console.log('✅ 海外仓print-js PDF导出初始化完成')
-
+        console.log('🖨️ 海外仓 PDF 导出完成（iframe 打印）')
       } catch (error) {
         console.error('❌ 海外仓PDF导出失败:', error)
-        _this.restoreTitle(originalTitle)
-        this.$message.error('海外仓PDF导出失败: ' + error.message)
+        this.restoreTitle(originalTitle)
+        this.$message.error('海外仓PDF导出失败: ' + (error && error.message ? error.message : error))
       }
     },
-    // 大货使用print-js导出PDF
+
+    // 大货：同上
     async downloadPDFNativeDH(originalTitle) {
-      let _this = this;
-      // 验证数据
       if (this.rawTableData.length === 0) {
         this.$message.error('请先上传Excel文件!')
         return
       }
       console.log('🖨️ 开始导出大货PDF')
       try {
-        // 获取pdf-content-hwc容器
         const pdfContent = this.$refs.pdfContentDH
-        if (!pdfContent) {
-          throw new Error('未找到大货PDF内容容器')
-        }
+        if (!pdfContent) throw new Error('未找到大货PDF内容容器')
 
-        // 应用表格单元格样式
         await this.applyTableCellStyles()
         await this.$nextTick()
-
-        // 等待一小段时间确保DOM完全更新
         await new Promise(resolve => setTimeout(resolve, 100))
 
-        // 强制重新计算布局
         pdfContent.style.display = 'block'
         pdfContent.style.visibility = 'visible'
-
-        // 等待浏览器重新计算布局
         await new Promise(resolve => setTimeout(resolve, 50))
 
-        // 获取容器的实际高度，用于设置PDF页面高度
-        // 使用多种方法确保获取准确的内容高度
-        const scrollHeight = pdfContent.scrollHeight
-        const offsetHeight = pdfContent.offsetHeight
-        const clientHeight = pdfContent.clientHeight
+        await this.waitForPdfImagesLoadedInRoot(pdfContent)
 
-        // 获取所有子元素的边界框来计算真实内容高度
-        const rect = pdfContent.getBoundingClientRect()
-        const children = pdfContent.querySelectorAll('*')
-        let maxBottom = 0
+        const hostUrl = window.location.origin
+        const html = pdfContent.outerHTML
+        const title = document.title || 'Quotation'
 
-        // 特别关注底部区域元素
-        const bottomSections = pdfContent.querySelectorAll('.bottom-section, .bottom-bg, .otherboxs')
-
-        children.forEach(child => {
-          const childRect = child.getBoundingClientRect()
-          const relativeBottom = childRect.bottom - rect.top
-          maxBottom = Math.max(maxBottom, relativeBottom)
+        await this.printViaIframe({
+          html,
+          buildCss: (w, h) => this.getHwcPrintStyles(w, h, hostUrl),
+          title,
+          contentSelector: '.pdf-content-hwc',
+          onCleanup: () => { this.restoreTitle(originalTitle) }
         })
 
-        // 确保底部区域的高度被完全计算在内
-        bottomSections.forEach(bottomElement => {
-          const bottomRect = bottomElement.getBoundingClientRect()
-          const bottomRelativeBottom = bottomRect.bottom - rect.top
-          maxBottom = Math.max(maxBottom, bottomRelativeBottom)
-        })
-
-        // 选择最大的高度值
-        const containerHeight = Math.max(scrollHeight, offsetHeight, clientHeight, maxBottom)
-        const containerWidth = pdfContent.offsetWidth
-        const hostUrl = window.location.origin;
-
-        // 添加一些额外的高度缓冲，避免内容被截断
-        // 增加缓冲区以确保底部图片完整显示，特别是580px高的底部背景图
-        const heightBuffer = 10 // 增加到100px缓冲，确保底部图片不被截断
-        const adjustedHeight = containerHeight + heightBuffer
-
-        console.log(`📏 大货容器尺寸: ${containerWidth}px × ${containerHeight}px (调整后: ${adjustedHeight}px)`)
-
-        // 计算A4纸张比例的高度（以210mm宽度为基准）
-        const a4WidthMm = 210
-        const pixelToMm = a4WidthMm / containerWidth
-        // 添加额外的毫米缓冲以确保底部内容完整
-        const pdfHeightMm = (adjustedHeight * pixelToMm) + 10 // 额外增加10mm
-
-        console.log(`📄 大货PDF尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(2)}mm`)
-
-        // 显示用户提示信息
-        this.$message({
-          message: `正在导出大货PDF，页面尺寸: ${a4WidthMm}mm × ${pdfHeightMm.toFixed(0)}mm`,
-          type: 'info',
-          duration: 3000
-        })
-        let focuerdElement = setTimeout(()=>window.dispatchEvent(new Event('focus')), 500)
-        // 使用print-js导出PDF
-        print({
-          printable: pdfContent,
-          type: 'html',
-          targetStyles: ['*'], // 包含所有样式
-          style: this.getHwcPrintStyles(a4WidthMm, pdfHeightMm, hostUrl),
-          scanStyles: false, // 不扫描现有样式，使用我们提供的样式
-          onPrintDialogClose: () => {
-
-            _this.$nextTick(() => {
-              console.log('🖨️ 大货打印对话框已关闭');
-              clearTimeout(focuerdElement);
-              _this.restoreTitle(originalTitle)
-            })
-          },
-          onError: (error) => {
-            console.error('❌ 大货PDF导出失败:', error);
-            _this.restoreTitle(originalTitle)
-            this.$message.error('大货PDF导出失败: ' + error.message)
-          }
-        })
-
-        console.log('✅ 大货print-js PDF导出初始化完成')
-
+        console.log('🖨️ 大货 PDF 导出完成（iframe 打印）')
       } catch (error) {
         console.error('❌ 大货PDF导出失败:', error)
-        this.$message.error('大货PDF导出失败: ' + error.message)
+        this.$message.error('大货PDF导出失败: ' + (error && error.message ? error.message : error))
+        this.restoreTitle(originalTitle)
       }
     },
 
@@ -4065,15 +4592,15 @@ export default {
                     print-color-adjust: exact;
                   }
 
-                  /* 重置浏览器默认的打印样式 */
+                  /* 与 ApiToPdfTool 一致：避免 html/body 固定高度导致测量/打印多出空白 */
                   html, body {
                     margin: 0 !important;
                     padding: 0 !important;
-                    width: 100% !important;
-                    height: 100% !important;
+                    background: #fff !important;
+                    width: auto !important;
+                    height: auto !important;
                   }
 
-                  /* 确保打印内容完全填充页面 */
                   body > div {
                     margin: 0 !important;
                     padding: 0 !important;
@@ -4086,17 +4613,18 @@ export default {
                     print-color-adjust: exact !important;
                   }
 
-                  /* PDF内容容器 - 完全按照原始样式 */
+                  /* 高度由内容撑开，@page 尺寸由 iframe 二次测量写入，避免底部留白过大 */
                   .pdf-content {
                     width: ${a4WidthMm}mm !important;
                     min-width: ${a4WidthMm}mm !important;
                     max-width: ${a4WidthMm}mm !important;
-                    height: ${pdfHeightMm.toFixed(2)}mm !important;
+                    min-height: auto !important;
+                    height: auto !important;
                     background: white !important;
 
-                    position: absolute !important;
-                    top: 0 !important;
-                    left: 0 !important;
+                    position: relative !important;
+                    top: auto !important;
+                    left: auto !important;
                     margin: 0 !important;
                     padding: 0 !important;
                     box-sizing: border-box !important;
@@ -4316,6 +4844,7 @@ export default {
                   .pdf-content .individual-table {
                     margin-bottom: 20px !important;
                     page-break-inside: avoid !important;
+                    break-inside: avoid !important;
                     page-break-after: auto !important;
                   }
 
@@ -4419,6 +4948,11 @@ export default {
                     -moz-osx-font-smoothing: grayscale !important;
                     text-rendering: optimizeLegibility !important;
                     font-feature-settings: "kern" 1 !important;
+                  }
+
+                  /* 单页长纸：避免 thead 以 table-header-group 参与多页排版导致额外分页 */
+                  .pdf-content .data-table thead {
+                    display: table-row-group !important;
                   }
 
                   .pdf-content .data-table th {
@@ -5028,10 +5562,12 @@ export default {
               .pdf-content-hwc .data-table th{ padding: 12px 2px !important; }
               .pdf-content-hwc .data-table th.col-number { width: 8% !important; }
               .pdf-content-hwc .data-table th.col-picture { width: 10% !important; }
-              .pdf-content-hwc .data-table th.col-size { width: 8% !important; }
+               .pdf-content-hwc .data-table th.col-price { width: 7% !important; border-right: 1px solid #B7D1E2 !important; }
+              .pdf-content-hwc .data-table th.col-size { width: 6% !important; }
               .pdf-content-hwc .data-table th.col-shipping-channel { width: 12% !important; }
               .pdf-content-hwc .data-table th.col-quantity { width: 8% !important; }
-              .pdf-content-hwc .data-table th.col-packing-fee { width: 9% !important; }
+              .pdf-content-hwc .data-table th.col-packing-fee { width: 8% !important; }
+              .pdf-content-hwc .data-table th.col-customization-fee { width: 10% !important; border-right: 1px solid #B7D1E2 !important; }
               .pdf-content-hwc .data-table th.col-processing-fee { width: 8% !important;border-right: 1px solid #B7D1E2 !important; }
               .pdf-content-hwc .data-table th.col-renewal-fee { width: 8% !important; border-right: 1px solid #B7D1E2 !important;}
                .pdf-content-hwc .data-table th.col-shipping-country { width: 8% !important; }
@@ -6711,6 +7247,10 @@ ${contentHtml}
           width: 8%;
           border-right: 1px solid #B7D1E2;
         }
+        &.col-price {
+          width: 7%; // 价格列
+          border-right: 1px solid #B7D1E2;
+        }
         &.col-size {
           width: 8%;
           border-right: 1px solid #B7D1E2;
@@ -7211,6 +7751,43 @@ ${contentHtml}
 <style lang="scss">
   .form-card-noshow{
   box-shadow: none !important;
+}
+.pdf-preview-dialog {
+  .el-dialog__body {
+    padding: 0;
+    height: calc(100vh - 55px);
+    overflow: hidden;
+  }
+  .el-dialog__header {
+    padding: 12px 20px;
+    border-bottom: 1px solid #ebeef5;
+  }
+}
+.pdf-preview-container {
+  width: 100%;
+  height: 100%;
+  background: #e8e8e8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pdf-preview-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: #606266;
+  font-size: 14px;
+  i {
+    font-size: 32px;
+    color: #409eff;
+  }
+}
+.pdf-preview-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
 }
 </style>
 

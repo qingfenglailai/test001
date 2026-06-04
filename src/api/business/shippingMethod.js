@@ -24,11 +24,36 @@ export function detailShippingMethod(params) {
   })
 }
 
+/**
+ * 管理端更新渠道（ShippingMethodAdminUpdateCommand）：id 必填；url / defaultChannel / quoteAlias 按需传入，未传字段后端不修改
+ */
 export function updateShippingMethod(data) {
+  if (data == null || data.id == null) {
+    return Promise.reject(new Error('缺少渠道 id'))
+  }
+  const payload = { id: data.id }
+  if (Object.prototype.hasOwnProperty.call(data, 'url')) {
+    payload.url = data.url
+  }
+  if (Object.prototype.hasOwnProperty.call(data, 'defaultChannel')) {
+    payload.defaultChannel = data.defaultChannel
+  }
+  if (Object.prototype.hasOwnProperty.call(data, 'quoteAlias')) {
+    payload.quoteAlias = data.quoteAlias
+  }
   return request({
     url: `/admin/shippingMethod/update`,
     method: 'post',
-    data: data
+    data: payload
+  })
+}
+
+/** 删除运输方式渠道（仅超级管理员，后端校验） */
+export function deleteShippingMethodChannel(id) {
+  return request({
+    url: `/admin/shippingMethod/delete`,
+    method: 'post',
+    params: { id }
   })
 }
 
