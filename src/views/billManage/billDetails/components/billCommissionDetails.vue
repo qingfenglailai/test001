@@ -193,7 +193,6 @@
               class="no-spinner"
               v-if="row.isEditing && row.belongMethod == '0'"
               v-model="row.consumptionAmount"
-              @change="edit(row)"
             ></el-input>
             <span v-else>{{ row.consumptionAmount }} </span>
             <span style="margin-left: 6px">{{ row.consumptionCurrency }} </span>
@@ -215,7 +214,6 @@
                 type="number"
                 class="no-spinner"
                 v-model="row.orderCount"
-                @change="edit(row)"
               ></el-input>
             </span>
             <span v-else> {{ row.orderCount }} </span>
