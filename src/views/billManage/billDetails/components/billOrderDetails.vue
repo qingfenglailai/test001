@@ -845,7 +845,6 @@
             v-if="scope.row.isEditing"
             size="mini"
             v-model="scope.row.overSizeFee"
-            @change="edit(scope.row)"
           ></el-input>
           <span v-else>{{ scope.row.overSizeFee }}</span>
         </template>
@@ -859,7 +858,6 @@
             v-if="scope.row.isEditing"
             size="mini"
             v-model="scope.row.otherFee"
-            @change="edit(scope.row)"
           ></el-input>
           <span v-else>{{ scope.row.otherFee }}</span>
         </template>
