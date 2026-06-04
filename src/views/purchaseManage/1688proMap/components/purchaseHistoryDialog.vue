@@ -24,6 +24,7 @@
           <el-table-column prop="purchaseQuantity" label="采购数量" align="center" width="80" show-overflow-tooltip />
           <el-table-column prop="purchasePriceBefore" label="采购价(分摊前)" align="center" width="120" show-overflow-tooltip />
           <el-table-column prop="purchasePriceAfter" label="采购价(分摊后)" align="center" width="120" show-overflow-tooltip />
+          <el-table-column prop="payPurchaseApportionPrice" label="支付采购单价（分摊后）" align="center" width="175" show-overflow-tooltip class-name="no-wrap-header" />
           <el-table-column prop="productFee" label="产品费" align="center" width="100" >
               <template slot-scope="scope">
                   {{scope.row.productFee}} {{scope.row.productFeeUnit}}
@@ -84,7 +85,7 @@ export default {
     },
     width: {
       type: String,
-      default: "1000px"
+      default: "1180px"
     },
     sureLoading: {
       type: Boolean,
@@ -380,6 +381,10 @@ export default {
   font-size: 14px;
   text-align: center;
   z-index: 10;
+}
+
+::v-deep .no-wrap-header .cell {
+  white-space: nowrap;
 }
 
 </style>

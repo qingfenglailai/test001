@@ -207,7 +207,7 @@ export default {
       displayColumns: [
         { key: 'styleCode', label: 'Number', class: 'col-number' },
         { key: 'productUrlPlate', label: 'Pic', class: 'col-picture' },
-        { key: 'currency', label: 'Currency', class: 'col-currency' },
+        // { key: 'currency', label: 'Currency', class: 'col-currency' },
         { key: 'productFee', label: 'Product Price', class: 'col-price' },
         { key: 'customizeFee', label: 'Customization Fee', class: 'col-customization-fee' },
         { key: 'operateCost', label: 'Operation Fee', class: 'col-operation-fee' },
@@ -223,7 +223,7 @@ export default {
       ],
       // 需要合并的列配置（key 与 displayColumns 对齐；分组依据始终是 styleCode）
       mergeColumns: ['styleCode', 'productUrlPlate', 'currency', 'productFee', 'customizeFee', 'operateCost', 'stepCost', 'packingFee', 'quantity'],
-      mergeColumnsByQuantity: ['customizeFee', 'operateCost', 'stepCost', 'packingFee'],
+      mergeColumnsByQuantity: ['customizeFee', 'operateCost', 'stepCost', 'packingFee', 'countryCode'],
       // 需要添加货币符号的列
       isMoneyIcon: ['productFee', 'customizeFee', 'operateCost', 'stepCost', 'packingFee', 'tax', 'shippingFee', 'total'],
       // 图片可访问性校验结果缓存：{ url: true/false }
