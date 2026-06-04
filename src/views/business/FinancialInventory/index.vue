@@ -369,13 +369,33 @@
         align="center"
       />
 
+      <!--采购在途-->
+      <el-table-column
+        prop="stockInTransit"
+        width="100"
+        align="center"
+      >
+        <template #header>
+          <span>采购在途
+              <el-tooltip
+                class="box-item"
+                effect="dark"
+                content="数据来自于聚水潭，5小时自动更新一次"
+              >
+                <i class="el-icon-question"></i>
+             </el-tooltip>
+          </span>
+        </template>
+      </el-table-column>
+
       <!-- 财务 -->
       <el-table-column
         prop="financePerson"
         label="财务"
         width="100"
         align="center"
-      />
+      >
+      </el-table-column>
 
       <!-- 创建总合日期 -->
       <el-table-column
@@ -392,7 +412,7 @@
 
       <!-- 更新信息 -->
       <el-table-column
-        label="更新信息 "
+        label="更新信息"
         width="180"
         align="center"
       >
