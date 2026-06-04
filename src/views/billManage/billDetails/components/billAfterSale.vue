@@ -1854,7 +1854,7 @@
       updateShippingCostProfitRate(row) {
         if (
           !Number(row.shippingCostCalc) ||
-          !Number(row.shippingCost) ||
+          row.shippingCost === '' || row.shippingCost === null || row.shippingCost === undefined ||
           !Number(row.shippingExchangeRate)
         )
           return;
