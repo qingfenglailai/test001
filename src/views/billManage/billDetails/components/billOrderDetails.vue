@@ -841,6 +841,34 @@
           <span v-else>{{ scope.row.customizedCost }}</span>
         </template>
       </el-table-column>
+      <el-table-column label="超尺寸费" align="center" width="120" :key="columns[40].key" v-if="columns[40].visible">
+        <template slot-scope="scope">
+          <el-input
+            style="width: 80px"
+            type="number"
+            class="no-spinner"
+            v-if="scope.row.isEditing"
+            size="mini"
+            v-model="scope.row.overSizeFee"
+            @change="edit(scope.row)"
+          ></el-input>
+          <span v-else>{{ scope.row.overSizeFee }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="其他费" align="center" width="120" :key="columns[41].key" v-if="columns[41].visible">
+        <template slot-scope="scope">
+          <el-input
+            style="width: 80px"
+            type="number"
+            class="no-spinner"
+            v-if="scope.row.isEditing"
+            size="mini"
+            v-model="scope.row.otherFee"
+            @change="edit(scope.row)"
+          ></el-input>
+          <span v-else>{{ scope.row.otherFee }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="操作费" align="center" width="120" :key="columns[26].key" v-if="columns[26].visible">
         <template slot-scope="scope">
           <el-input
@@ -1344,6 +1372,8 @@ export default {
         { key: 23, label: `备货产品费`, visible: true },
         { key: 24, label: `打包费`, visible: true },
         { key: 25, label: `定制费`, visible: true },
+        { key: 40, label: `超尺寸费`, visible: true },
+        { key: 41, label: `其他费`, visible: true },
         { key: 26, label: `操作费`, visible: true },
         { key: 27, label: `续件费`, visible: true },
         { key: 28, label: `税费`, visible: true },
@@ -1993,14 +2023,16 @@ export default {
     totalCost() {
       return this.tableData.map(row => {
         const totalFee =
-          Number(row.productCost) +
-          Number(row.packingCost) +
-          Number(row.customizedCost) +
-          Number(row.tax) +
-          Number(row.shippingCost) +
-          Number(row.stepCost) +
-          Number(row.operateCost)+
-          Number(row.additionalFee)
+          Number(row.productCost || 0) +
+          Number(row.packingCost || 0) +
+          Number(row.customizedCost || 0) +
+          Number(row.overSizeFee || 0) +
+          Number(row.otherFee || 0) +
+          Number(row.tax || 0) +
+          Number(row.shippingCost || 0) +
+          Number(row.stepCost || 0) +
+          Number(row.operateCost || 0)+
+          Number(row.additionalFee || 0)
           ;
         return parseFloat(totalFee.toFixed(2));
       });
