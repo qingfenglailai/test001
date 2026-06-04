@@ -824,9 +824,9 @@ export default {
     // 保存初始查询参数的副本
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
     this.calculateTableHeight();
+    this.applyPaymentJumpQuery(this.$route.query);
   },
   mounted() {
-    this.applyPaymentJumpQuery(this.$route.query);
     this.calculateTableHeight();
     window.onresize = () => {
       this.calculateTableHeight();
@@ -868,20 +868,26 @@ export default {
     applyPaymentJumpQuery(query = {}) {
       const { cusId, cusCode, cuCode, status } = query;
       const code = cusCode || cuCode;
-      if (cusId) {
-        this.queryParams.cusIds = [cusId];
-      } else if (code && this.merchantOptions.length) {
+      let matchedId = null;
+      if (cusId && this.merchantOptions.length) {
+        const merchant = this.merchantOptions.find(
+          item => String(item.id) === String(cusId)
+        );
+        if (merchant) matchedId = merchant.id;
+      }
+      if (!matchedId && code && this.merchantOptions.length) {
         const merchant = this.merchantOptions.find(item => item.cusCode === code);
-        if (merchant) {
-          this.queryParams.cusIds = [merchant.id];
-        }
+        if (merchant) matchedId = merchant.id;
       }
       if (status !== undefined && status !== null && status !== '') {
         this.queryParams.status = String(status);
       }
-      if (cusId || code) {
-        this.handleQuery();
-        this.$router.replace({ query: {} }).catch(() => {});
+      if (matchedId !== null) {
+        this.queryParams.cusIds = [matchedId];
+        this.$nextTick(() => {
+          this.handleQuery();
+          this.$router.replace({ query: {} }).catch(() => {});
+        });
       }
     },
     // 查询列表
@@ -950,7 +956,7 @@ export default {
     },
     // 获取客户列表
     getMerchantList() {
-      getCustomerList().then(res => {
+      return getCustomerList().then(res => {
         this.merchantOptions = res.data || [];
       });
     },

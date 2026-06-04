@@ -8,8 +8,8 @@
   }
 
   .sidebar-container {
-    border-top-right-radius: 30px !important;
-    border-bottom-right-radius: 30px !important;
+    border-top-right-radius: 50px !important;
+    border-bottom-right-radius: 50px !important;
     -webkit-transition: width .28s;
     transition: width 0.28s;
     width: $sideBarWidth !important;
@@ -44,7 +44,7 @@
 
     &.has-logo {
       .el-scrollbar {
-        height: calc(100% - 80px);
+        height: calc(100% - 105px);
       }
     }
 
@@ -66,8 +66,8 @@
     }
 
     .svg-icon {
-      margin-right: 4px; //16px
-      width: 10px;
+      margin-right: 6px; //16px
+      width: 8px;
     }
 
     .el-menu {
@@ -84,14 +84,9 @@
       overflow: hidden !important;
       text-overflow: ellipsis !important;
       white-space: nowrap !important;
-    }
-
-    // menu hover
-    .submenu-title-noDropdown,
-    .el-submenu__title {
-      &:hover {
-        //background-color: rgba(0, 0, 0, 0.06) !important;
-      }
+      font-size: 13px;
+      height: 45px;
+      line-height: 44px;
     }
 
     & .theme-dark .is-active > .el-submenu__title {
@@ -101,20 +96,8 @@
     & .nest-menu .el-submenu>.el-submenu__title,
     & .el-submenu .el-menu-item {
       min-width: $sideBarWidth !important;
-
-      &:hover {
-        //background-color: rgba(0, 0, 0, 0.06) !important;
-      }
     }
 
-    & .theme-dark .nest-menu .el-submenu>.el-submenu__title,
-    & .theme-dark .el-submenu .el-menu-item {
-      background-color: $subMenuBg !important;
-
-      &:hover {
-        //background-color: $subMenuHover !important;
-      }
-    }
   }
 
   .hideSidebar {
@@ -134,7 +117,8 @@
         padding: 0 !important;
 
         .svg-icon {
-          margin-left: 20px;
+          margin-top: 3px;
+          margin-left: 12px;
         }
       }
     }
@@ -146,7 +130,8 @@
         padding: 0 !important;
 
         .svg-icon {
-          margin-left: 20px;
+          margin-top: 3px;
+          margin-left: 12px;
         }
 
         .el-submenu__icon-arrow {
@@ -165,6 +150,20 @@
             visibility: hidden;
             display: inline-block;
           }
+        }
+      }
+    }
+
+    // 收缩态选中项：icon 在内缩白色块内居中
+    .sidbarmenu-newbox .el-menu-item.is-active {
+      .el-tooltip {
+        display: flex !important;
+        justify-content: center;
+        align-items: center;
+        padding: 0 !important;
+
+        .svg-icon {
+          margin: 0 !important;
         }
       }
     }
@@ -203,35 +202,33 @@
   }
 /** 修改菜单样式  ***/
   .sidbarmenu-newbox{
-    .el-menu{
-      background-color: #ffffff !important;
-    }
     a, .el-menu-item{
-      //overflow-x: hidden !important;
       overflow: unset !important;
     }
     .el-submenu {
       .el-menu-item{
+        height: 45px;
+        line-height: 44px;
+        font-size: 13px;
         padding-left: 20px !important;
         padding-right: 10px !important;
       }
-      .el-menu-item.is-active{
-        background-color: #ffffff !important;
-        border-top-left-radius: 40px !important;
-        border-bottom-left-radius: 40px !important;
-      }
     }
+    // 选中项：内缩白色块，两侧保留深色底色
     .el-menu-item.is-active{
+      min-width: 0 !important;
+      margin: 0 8px !important;
+      width: calc(100% - 16px) !important;
+      border-radius: 6px !important;
       background-color: #ffffff !important;
-      border-top-left-radius: 40px !important;
-      border-bottom-left-radius: 40px !important;
+      height: 38px !important;
+      line-height: 37px !important;
     }
-    .nest-menu{
-      .svg-icon {
-        //display: none !important;
-      }
+    // 二级菜单激活时，父级 submenu 标题字体变蓝，不设背景色
+    .el-submenu.is-active > .el-submenu__title {
+      color: #1890ff !important;
+      background-color: transparent !important;
     }
-
   }
 }
 
@@ -272,36 +269,3 @@
 
 }
 
-/* ========== 当前激活的父级容器 ========== */
-.nest-menu-active {
-  background-color: #1F2D3D !important;
-}
-/* ========== 前一个兄弟容器 ========== */
-.nest-menu-before > a > li.el-menu-item {
-  border-bottom-right-radius: 30px !important;
-}
-
-/* ========== 后一个兄弟容器 ========== */
-.nest-menu-after > a > li.el-menu-item {
-  border-top-right-radius: 30px !important;
-}
-
-/* 激活项上下「视觉相邻行」圆角（类加在 li 或 .el-submenu__title 上，跨层级仍成立） */
-#app .sidebar-container .sidbarmenu-newbox {
-  li.el-menu-item.sidebar-radius-br,
-  .el-submenu > .el-submenu__title.sidebar-radius-br {
-    border-bottom-right-radius: 30px !important;
-  }
-
-  li.el-menu-item.sidebar-radius-tr,
-  .el-submenu > .el-submenu__title.sidebar-radius-tr {
-    border-top-right-radius: 30px !important;
-  }
-}
-
-.prebox-menu{
-  .el-menu-item{
-    background-color: #1F2D3D !important;
-  }
-
-}
