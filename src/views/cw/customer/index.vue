@@ -125,6 +125,18 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="转介绍客户" class="custom-form-item" prop="hhh">
+        <el-select
+          style="width: 230px"
+          v-model="queryParams.hhh"
+          placeholder="请选择"
+          size="small"
+          clearable
+        >
+          <el-option :value="1" label="是"></el-option>
+          <el-option :value="0" label="否"></el-option>
+        </el-select>
+      </el-form-item>
 
       <template v-if="isSeniorFlg">
         <el-form-item label="财务" class="custom-form-item" prop="financeUserIds">
@@ -1831,6 +1843,7 @@ export default {
       queryParams: {
         current: 1,
         size: 10,
+        hhh: undefined,
         billSituation: undefined,
         financeUserIds: [],
         procurementUserIds: [],
@@ -2226,9 +2239,15 @@ export default {
       this.isShowCus = false;
     },
     delCusRow(scope) {
-      this.myCusList = this.myCusList.filter(
-        m => m.cusCode != scope.row.cusCode
-      );
+      this.$confirm("请确认是否要删除？", "提示", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      }).then(() => {
+        this.myCusList = this.myCusList.filter(
+          m => m.cusCode != scope.row.cusCode
+        );
+      }).catch(() => {});
     },
     showTagDialog() {
       this.isShowTag = true;
