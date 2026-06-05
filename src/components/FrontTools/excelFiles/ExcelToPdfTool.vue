@@ -181,7 +181,7 @@
     <h3>{{ formData.location }}</h3>
 
     <!--国内直发-->
-    <div ref="pdfContent" class="pdf-content" v-show="formData.location === 'CN'">
+    <div ref="pdfContent" :class="['pdf-content', { 'pdf-content--landscape': isBigpage }]" v-show="formData.location === 'CN'">
       <div class="pdf-page">
         <!-- 顶部区域 -->
         <div class="pdf-header">
@@ -452,7 +452,7 @@
       </div>
     </div>
     <!-- 海外仓PDF内容 (A4纸张宽度: 210mm) -->
-    <div ref="pdfContentHwc" class="pdf-content-hwc" v-show="formData.location === 'US'">
+    <div ref="pdfContentHwc" :class="['pdf-content-hwc', { 'pdf-content-hwc--landscape': isBigpage }]" v-show="formData.location === 'US'">
       <div class="pdf-page">
         <!-- 顶部区域 -->
         <div class="pdf-header">
@@ -751,7 +751,7 @@
       </div>
     </div>
     <!-- 大货PDF内容 (A4纸张宽度: 210mm) -->
-    <div ref="pdfContentDH" class="pdf-content-hwc" v-show="formData.location === 'DH'">
+    <div ref="pdfContentDH" :class="['pdf-content-hwc', { 'pdf-content-hwc--landscape': isBigpage }]" v-show="formData.location === 'DH'">
       <div class="pdf-page">
         <!-- 顶部区域 -->
         <div class="pdf-header">
@@ -1187,6 +1187,9 @@ export default {
       // 字段映射关系（新字段名 -> 原始字段名）
       fieldKeyMapping: {},
       qrURLInfo: 'https://dropshipchinapro.com/',
+      isBigpage: true,
+      // 排版完成后若首次 print() 被浏览器拦截，保留 iframe 供二次点击立即打印
+      preparedPrintSession: null,
     }
   },
   props:{
@@ -1859,39 +1862,54 @@ export default {
 
     // 根据location调用不同的PDF生成方法
     handleGeneratePDFByLocation() {
-      let _this = this;
-      // Quotation-客户昵称（客户代码）-报价员缩写-最新日期.pdf
-      // 生成文件名
-      // const fileName = document.title
-      const fileName = this.generateFileName()
-
-      // 保存原始标题
-      const originalTitle = document.title
-
-      // 强制设置文档标题
-      this.setDocumentTitle(fileName)
-      if (this.formData.location === 'CN') {
-        // document.querySelectorAll('style').forEach(style => style.remove());
-        // const styleElement = document.createElement('style')
-        // styleElement.textContent = this.getPrintStyles(210, 800, '')
-        // document.head.appendChild(styleElement)
-        // 等待标题设置生效
-        setTimeout(() => {
-          _this.downloadPDFNative(originalTitle)
-        }, 100)
-
-      } else if (this.formData.location === 'US') {
-        this.downloadPDFNativeHwc(originalTitle) // 海外仓
-
-      }else {
-        this.downloadPDFNativeDH(originalTitle);
-
-        // document.querySelectorAll('style').forEach(style => style.remove());
-        // const styleElement = document.createElement('style')
-        // styleElement.textContent = this.getHwcPrintStyles(210, 800, '')
-        // document.head.appendChild(styleElement)
-
+      // 二次点击：在用户手势有效期内直接唤起已排版好的 iframe 打印
+      if (this.preparedPrintSession && this.preparedPrintSession.ready) {
+        this.retryPreparedPrint()
+        return
       }
+
+      const fileName = this.generateFileName()
+      const originalTitle = document.title
+      this.setDocumentTitle(fileName)
+
+      if (this.formData.location === 'CN') {
+        this.downloadPDFNative(originalTitle)
+      } else if (this.formData.location === 'US') {
+        this.downloadPDFNativeHwc(originalTitle)
+      } else {
+        this.downloadPDFNativeDH(originalTitle)
+      }
+    },
+
+    /** 清除待打印会话（iframe 等） */
+    clearPreparedPrintSession() {
+      const session = this.preparedPrintSession
+      if (!session) return
+      try {
+        if (session.iframe && session.iframe.parentNode) {
+          session.iframe.parentNode.removeChild(session.iframe)
+        }
+      } catch (e) { /* noop */ }
+      if (typeof session.onCleanup === 'function') session.onCleanup()
+      this.preparedPrintSession = null
+    },
+
+    /** 二次点击：对已完成排版的 iframe 立即调用 print()（新手势有效） */
+    async retryPreparedPrint() {
+      const session = this.preparedPrintSession
+      if (!session || !session.ready || !session.win) {
+        this.clearPreparedPrintSession()
+        return
+      }
+      console.log('【PDF调试】使用已排版会话，二次唤起打印预览')
+      const printOpened = await this.invokeIframePrintDialog(session.win)
+      if (!printOpened) {
+        this.$message.warning('打印预览仍未打开，请检查浏览器打印/弹窗权限')
+        return
+      }
+      await this.waitPrintDialogClosed(session.win)
+      this.clearPreparedPrintSession()
+      console.log('📄 PDF导出完成（二次点击 iframe 打印）')
     },
 
     // 关闭预览弹窗
@@ -1975,12 +1993,13 @@ export default {
           await this.waitForPdfImagesLoadedInRoot(pdfContent)
 
           const html = pdfContent.outerHTML
-          const measureCss = buildCss(210, 4000)
+          const pageWidthMm = this.getPdfPageWidthMm()
+          const measureCss = buildCss(pageWidthMm, 4000)
           const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><style id="__print_style__">${measureCss}</style></head><body>${html}</body></html>`
 
           // 创建隐藏测量 iframe，与 printViaIframe 保持一致
           const iframe = document.createElement('iframe')
-          iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:260mm;height:600px;border:0;visibility:hidden;pointer-events:none;'
+          iframe.style.cssText = `position:fixed;right:0;bottom:0;width:${this.getPdfMeasureIframeWidthMm()}mm;height:600px;border:0;visibility:hidden;pointer-events:none;`
           document.body.appendChild(iframe)
 
           iframe.onload = async () => {
@@ -2001,13 +2020,13 @@ export default {
               target.offsetHeight
 
               const PX_PER_MM = 96 / 25.4
-              const A4_HEIGHT_MM = 297
+              const A4_MIN_HEIGHT_MM = this.getPdfPageMinHeightMm()
               const MM_BUFFER = 8
               const MAX_PAGE_HEIGHT_MM = this.getMaxPageHeightMm()
 
               const realHeightPx = this.measurePdfContentHeightPx(target)
               let contentHeightMm = Math.ceil(realHeightPx / PX_PER_MM) + MM_BUFFER
-              let finalHeightMm = Math.max(contentHeightMm, A4_HEIGHT_MM)
+              let finalHeightMm = Math.max(contentHeightMm, A4_MIN_HEIGHT_MM)
 
               const styleEl = doc.getElementById('__print_style__')
               let pageHeightsMm = []
@@ -2019,7 +2038,7 @@ export default {
                 pageHeightsMm = this.applyMultiPageLayout(doc, {
                   maxPageHeightMm: MAX_PAGE_HEIGHT_MM,
                   pxPerMm: PX_PER_MM,
-                  a4HeightMm: A4_HEIGHT_MM,
+                  a4HeightMm: A4_MIN_HEIGHT_MM,
                   mmBuffer: MM_BUFFER,
                   buildCss,
                   contentSelector
@@ -2029,10 +2048,19 @@ export default {
                   if (styleEl) styleEl.textContent = multiPageCss
                   await new Promise(r => setTimeout(r, 80))
                   this.applySectionHeightsToDom(doc, pageHeightsMm)
+                  pageHeightsMm = await this.recalibrateMultiPageHeights(doc, {
+                    initialHeightsMm: pageHeightsMm,
+                    buildCss,
+                    contentSelector,
+                    styleEl,
+                    pxPerMm: PX_PER_MM,
+                    mmBuffer: MM_BUFFER,
+                    minHeightMm: A4_MIN_HEIGHT_MM,
+                  })
                 }
               } else {
                 // ======= 单页模式（与 printViaIframe 一致）=======
-                if (styleEl) styleEl.textContent = buildCss(210, finalHeightMm)
+                if (styleEl) styleEl.textContent = buildCss(pageWidthMm, finalHeightMm)
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
                 await new Promise(r => setTimeout(r, 80))
 
@@ -2040,8 +2068,8 @@ export default {
                 const realHeightPx2 = this.measurePdfContentHeightPx(target)
                 const contentHeightMm2 = Math.ceil(realHeightPx2 / PX_PER_MM) + MM_BUFFER
                 if (contentHeightMm2 > finalHeightMm) {
-                  finalHeightMm = Math.max(contentHeightMm2, A4_HEIGHT_MM)
-                  if (styleEl) styleEl.textContent = buildCss(210, finalHeightMm)
+                  finalHeightMm = Math.max(contentHeightMm2, A4_MIN_HEIGHT_MM)
+                  if (styleEl) styleEl.textContent = buildCss(pageWidthMm, finalHeightMm)
                   await new Promise(r => setTimeout(r, 50))
                 }
                 pageHeightsMm = [finalHeightMm]
@@ -2079,10 +2107,11 @@ export default {
      * 生成屏幕预览 CSS：覆盖打印样式，将每个页面段渲染为独立白色卡片，背景为灰色。
      */
     buildScreenPreviewCss(contentSelector, pageHeightsMm, isMultiPage) {
+      const pageWidthMm = this.getPdfPageWidthMm()
       const sectionHeightStyles = isMultiPage
         ? pageHeightsMm.map((hMm, idx) =>
           `.pdf-page-section-${idx} {
-            width: 210mm !important;
+            width: ${pageWidthMm}mm !important;
             height: ${hMm}mm !important;
             max-height: ${hMm}mm !important;
             min-height: ${hMm}mm !important;
@@ -4175,6 +4204,102 @@ export default {
     // 分页预留安全边距（mm），防止打印引擎因测量偏差再次切分最后一组
     getPageSafetyMm() { return 50 },
     getA4HeightMm() { return 297 },
+    /** 标准 A4 竖版纸张宽度（mm） */
+    getA4PortraitWidthMm() { return 210 },
+    /** 标准 A4 横版纸张宽度（mm） */
+    getA4LandscapeWidthMm() { return 297 },
+    /** 根据 isBigpage 返回 PDF 页面宽度：横版 297mm / 竖版 210mm */
+    getPdfPageWidthMm() {
+      return this.isBigpage ? this.getA4LandscapeWidthMm() : this.getA4PortraitWidthMm()
+    },
+    /** 根据 isBigpage 返回 PDF 页面最小高度：横版 210mm / 竖版 297mm */
+    getPdfPageMinHeightMm() {
+      return this.isBigpage ? this.getA4PortraitWidthMm() : this.getA4HeightMm()
+    },
+    /** 测量用隐藏 iframe 宽度（页面宽度 + 余量） */
+    getPdfMeasureIframeWidthMm() {
+      return this.getPdfPageWidthMm() + 50
+    },
+
+    /** 创建打印用 iframe（opacity:0 比 visibility:hidden 更利于部分浏览器唤起打印） */
+    createPrintIframeElement() {
+      const iframe = document.createElement('iframe')
+      iframe.setAttribute('aria-hidden', 'true')
+      iframe.style.cssText = [
+        'position:fixed',
+        'left:0',
+        'top:0',
+        `width:${this.getPdfMeasureIframeWidthMm()}mm`,
+        'height:600px',
+        'border:0',
+        'opacity:0',
+        'pointer-events:none',
+        'z-index:-1',
+      ].join(';')
+      document.body.appendChild(iframe)
+      return iframe
+    },
+
+    /**
+     * 调用 iframe 内 print() 并检测是否真正唤起打印预览（beforeprint 事件）。
+     * 长时间异步排版后用户手势会失效，浏览器可能静默拦截 print()。
+     */
+    invokeIframePrintDialog(win) {
+      return new Promise((resolve) => {
+        let printStarted = false
+        let settled = false
+        const settle = (ok) => {
+          if (settled) return
+          settled = true
+          resolve(ok)
+        }
+
+        win.addEventListener('beforeprint', () => {
+          printStarted = true
+          console.log('【PDF调试】beforeprint 已触发，打印预览已唤起')
+        }, { once: true })
+
+        try {
+          if (navigator.userActivation && !navigator.userActivation.isActive) {
+            console.warn('【PDF调试】用户手势已失效，window.print() 可能被浏览器静默拦截')
+          }
+          win.focus()
+          win.print()
+          console.log('【PDF调试】已调用 win.print()')
+        } catch (e) {
+          console.error('【PDF调试】win.print() 抛出异常:', e)
+          settle(false)
+          return
+        }
+
+        setTimeout(() => {
+          if (printStarted) {
+            settle(true)
+          } else {
+            console.warn('【PDF调试】beforeprint 未触发，打印预览未唤起')
+            settle(false)
+          }
+        }, 1200)
+      })
+    },
+
+    /** 等待用户关闭打印对话框 */
+    waitPrintDialogClosed(win) {
+      return new Promise((resolve) => {
+        let settled = false
+        const settle = () => {
+          if (settled) return
+          settled = true
+          resolve()
+        }
+        win.addEventListener('afterprint', () => settle(), { once: true })
+        const onFocus = () => {
+          setTimeout(() => settle(), 500)
+          window.removeEventListener('focus', onFocus)
+        }
+        setTimeout(() => window.addEventListener('focus', onFocus), 800)
+      })
+    },
 
     /**
      * 自建 iframe 打印（与 ApiToPdfTool.printViaIframe 一致）：
@@ -4184,35 +4309,30 @@ export default {
     printViaIframe({ html, buildCss, title, contentSelector = '.pdf-content', onCleanup }) {
       return new Promise((resolve) => {
         let finished = false
-        const finish = () => { if (finished) return; finished = true; resolve() }
+        const finish = (result) => {
+          if (finished) return
+          finished = true
+          resolve(result || { printOpened: false })
+        }
 
-        const iframe = document.createElement('iframe')
-        iframe.setAttribute('aria-hidden', 'true')
-        iframe.style.position = 'fixed'
-        iframe.style.right = '0'
-        iframe.style.bottom = '0'
-        iframe.style.width = '260mm'
-        iframe.style.height = '600px'
-        iframe.style.border = '0'
-        iframe.style.visibility = 'hidden'
-        iframe.style.pointerEvents = 'none'
-        document.body.appendChild(iframe)
+        this.clearPreparedPrintSession()
+        const iframe = this.createPrintIframeElement()
 
         const cleanup = () => {
           try { document.body.removeChild(iframe) } catch (e) { /* noop */ }
           if (typeof onCleanup === 'function') onCleanup()
-          finish()
         }
 
         const safeTitle = (title || '').replace(/[<>]/g, '')
-        const measureCss = buildCss(210, 4000)
+        const pageWidthMm = this.getPdfPageWidthMm()
+        const measureCss = buildCss(pageWidthMm, 4000)
         const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${safeTitle}</title><style id="__print_style__">${measureCss}</style></head><body>${html}</body></html>`
 
         iframe.onload = async () => {
           try {
             const win = iframe.contentWindow
             const doc = iframe.contentDocument || (win && win.document)
-            if (!doc || !win) { cleanup(); return }
+            if (!doc || !win) { cleanup(); finish({ printOpened: false }); return }
 
             await this.waitIframeImagesWithTimeout(doc, 5000, 8000)
 
@@ -4221,25 +4341,25 @@ export default {
             // eslint-disable-next-line no-unused-expressions
             target.offsetHeight
             const PX_PER_MM = 96 / 25.4
-            const A4_HEIGHT_MM = 297
+            const A4_MIN_HEIGHT_MM = this.getPdfPageMinHeightMm()
             const MM_BUFFER = 8
             const MAX_PAGE_HEIGHT_MM = this.getMaxPageHeightMm()
 
             const realHeightPx = this.measurePdfContentHeightPx(target)
             let contentHeightMm = Math.ceil(realHeightPx / PX_PER_MM) + MM_BUFFER
-            let finalHeightMm = Math.max(contentHeightMm, A4_HEIGHT_MM)
+            let finalHeightMm = Math.max(contentHeightMm, A4_MIN_HEIGHT_MM)
 
-            console.log('【PDF调试】预设临时高度: 4000mm, 内容实际渲染高度:', realHeightPx, 'px =>', contentHeightMm, 'mm, 最终纸张高度:', finalHeightMm, 'mm')
+            console.log('【PDF调试】预设临时高度: 4000mm, 内容实际渲染高度:', realHeightPx, 'px =>', contentHeightMm, 'mm, 最终纸张高度:', finalHeightMm, 'mm, 纸张宽度:', pageWidthMm, 'mm')
 
             const styleEl = doc.getElementById('__print_style__')
 
             if (finalHeightMm > MAX_PAGE_HEIGHT_MM) {
               // ======= 多页分页模式 =======
               console.log('【PDF调试】内容高度超出最大限制(' + MAX_PAGE_HEIGHT_MM + 'mm)，启用多页分页')
-              const pageHeightsMm = this.applyMultiPageLayout(doc, {
+              let pageHeightsMm = this.applyMultiPageLayout(doc, {
                 maxPageHeightMm: MAX_PAGE_HEIGHT_MM,
                 pxPerMm: PX_PER_MM,
-                a4HeightMm: A4_HEIGHT_MM,
+                a4HeightMm: A4_MIN_HEIGHT_MM,
                 mmBuffer: MM_BUFFER,
                 buildCss,
                 contentSelector
@@ -4249,11 +4369,20 @@ export default {
                 styleEl.textContent = multiPageCss
                 await new Promise(r => setTimeout(r, 80))
                 this.applySectionHeightsToDom(doc, pageHeightsMm)
+                pageHeightsMm = await this.recalibrateMultiPageHeights(doc, {
+                  initialHeightsMm: pageHeightsMm,
+                  buildCss,
+                  contentSelector,
+                  styleEl,
+                  pxPerMm: PX_PER_MM,
+                  mmBuffer: MM_BUFFER,
+                  minHeightMm: A4_MIN_HEIGHT_MM,
+                })
                 console.log('【PDF调试】最终各页高度(mm):', pageHeightsMm)
               }
             } else {
               // ======= 单页模式（原逻辑不变）=======
-              if (styleEl) styleEl.textContent = buildCss(210, finalHeightMm)
+              if (styleEl) styleEl.textContent = buildCss(pageWidthMm, finalHeightMm)
 
               await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
               await new Promise(r => setTimeout(r, 80))
@@ -4262,29 +4391,34 @@ export default {
               const realHeightPx2 = this.measurePdfContentHeightPx(target)
               const contentHeightMm2 = Math.ceil(realHeightPx2 / PX_PER_MM) + MM_BUFFER
               if (contentHeightMm2 > finalHeightMm) {
-                finalHeightMm = Math.max(contentHeightMm2, A4_HEIGHT_MM)
-                if (styleEl) styleEl.textContent = buildCss(210, finalHeightMm)
+                finalHeightMm = Math.max(contentHeightMm2, A4_MIN_HEIGHT_MM)
+                if (styleEl) styleEl.textContent = buildCss(pageWidthMm, finalHeightMm)
                 await new Promise(r => setTimeout(r, 50))
               }
             }
 
             await new Promise(r => setTimeout(r, 50))
 
-            win.addEventListener('afterprint', () => { cleanup() }, { once: true })
-            const onFocus = () => {
-              setTimeout(cleanup, 300)
-              window.removeEventListener('focus', onFocus)
+            const printOpened = await this.invokeIframePrintDialog(win)
+            if (!printOpened) {
+              this.preparedPrintSession = {
+                ready: true,
+                win,
+                iframe,
+                onCleanup,
+              }
+              this.$message.warning('排版已完成，请再次点击「生成PDF」唤起打印预览')
+              finish({ printOpened: false, needsRetry: true })
+              return
             }
-            setTimeout(() => window.addEventListener('focus', onFocus), 0)
 
-            try {
-              win.focus()
-              win.print()
-            } catch (e) {
-              cleanup()
-            }
-          } catch (e) {
+            await this.waitPrintDialogClosed(win)
             cleanup()
+            finish({ printOpened: true })
+          } catch (e) {
+            console.error('【PDF调试】iframe 打印流程异常:', e)
+            cleanup()
+            finish({ printOpened: false })
           }
         }
 
@@ -4340,7 +4474,7 @@ export default {
         section.id = 'pdf-preview-page-' + pageIdx
         section.setAttribute('data-page-index', String(pageIdx))
         section.style.boxSizing = 'border-box'
-        section.style.width = '210mm'
+        section.style.width = this.getPdfPageWidthMm() + 'mm'
         section.style.background = '#fff'
         section.style.position = 'relative'
         section.style.overflow = 'visible'
@@ -4562,11 +4696,12 @@ export default {
 
     /** 将各页实测高度写入 DOM 内联样式，与 @page / console 输出保持一致 */
     applySectionHeightsToDom(doc, pageHeightsMm) {
+      const pageWidthMm = this.getPdfPageWidthMm()
       pageHeightsMm.forEach((hMm, idx) => {
         const sec = doc.querySelector('.pdf-page-section-' + idx)
         if (!sec) return
         sec.style.boxSizing = 'border-box'
-        sec.style.width = '210mm'
+        sec.style.width = pageWidthMm + 'mm'
         sec.style.height = hMm + 'mm'
         sec.style.maxHeight = hMm + 'mm'
         sec.style.minHeight = hMm + 'mm'
@@ -4576,22 +4711,91 @@ export default {
     },
 
     /**
+     * 在打印 CSS 已写入、页面高度已锁定后，临时放开高度约束二次实测各页内容高度。
+     * 与初次测量（自然流式布局）不同，此处在最终打印样式环境下测量，更贴近 win.print() 实际渲染。
+     */
+    measurePageSectionHeightsInPrintReadyState(doc, pxPerMm, mmBuffer, minHeightMm) {
+      const sections = doc.querySelectorAll('.pdf-page-section')
+      if (!sections.length) return []
+      const heights = []
+      sections.forEach((sec) => {
+        const saved = {
+          height: sec.style.height,
+          minHeight: sec.style.minHeight,
+          maxHeight: sec.style.maxHeight,
+          overflow: sec.style.overflow,
+        }
+        sec.style.height = 'auto'
+        sec.style.minHeight = 'auto'
+        sec.style.maxHeight = 'none'
+        sec.style.overflow = 'visible'
+        // eslint-disable-next-line no-unused-expressions
+        sec.offsetHeight
+        const h = this.measurePdfContentHeightPx(sec)
+        heights.push(Math.max(Math.ceil(h / pxPerMm) + mmBuffer, minHeightMm))
+        sec.style.height = saved.height
+        sec.style.minHeight = saved.minHeight
+        sec.style.maxHeight = saved.maxHeight
+        sec.style.overflow = saved.overflow
+      })
+      return heights
+    },
+
+    /**
+     * 多页模式打印前二次实测校验：在打印 CSS 锁定后重新测量并修正各页高度，
+     * 使 @page 尺寸与打印引擎实际排版更一致，减少页底留白不一致。
+     */
+    async recalibrateMultiPageHeights(doc, {
+      initialHeightsMm,
+      buildCss,
+      contentSelector,
+      styleEl,
+      pxPerMm,
+      mmBuffer,
+      minHeightMm,
+      maxPasses = 2,
+    }) {
+      let heights = initialHeightsMm.slice()
+      for (let pass = 0; pass < maxPasses; pass++) {
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+        await new Promise(r => setTimeout(r, 80))
+
+        const remeasured = this.measurePageSectionHeightsInPrintReadyState(doc, pxPerMm, mmBuffer, minHeightMm)
+        if (!remeasured.length) break
+
+        const changed = remeasured.some((h, i) => h !== heights[i])
+        if (!changed) {
+          console.log('【PDF调试】二次实测校验通过，第', pass + 1, '轮，各页高度(mm):', heights)
+          break
+        }
+
+        console.log('【PDF调试】二次实测第', pass + 1, '轮高度调整:', heights, '->', remeasured)
+        heights = remeasured
+        if (styleEl) styleEl.textContent = this.buildMultiPageCss(heights, buildCss, contentSelector)
+        await new Promise(r => setTimeout(r, 80))
+        this.applySectionHeightsToDom(doc, heights)
+      }
+      return heights
+    },
+
+    /**
      * 生成多页打印 CSS：每页使用命名 @page 规则，精确控制纸张高度。
      * 基于原始 buildCss 生成基础样式，再叠加分页相关规则。
      */
     buildMultiPageCss(pageHeightsMm, buildCss, contentSelector) {
+      const pageWidthMm = this.getPdfPageWidthMm()
       const maxHeight = Math.max(...pageHeightsMm)
-      const baseCss = this.stripDefaultPageRule(buildCss(210, maxHeight))
+      const baseCss = this.stripDefaultPageRule(buildCss(pageWidthMm, maxHeight))
       const lastIdx = pageHeightsMm.length - 1
 
       let namedPages = ''
       let sectionRules = ''
       pageHeightsMm.forEach((hMm, idx) => {
-        namedPages += `@page pdf-page-${idx} { size: 210mm ${hMm}mm; margin: 0; }\n`
+        namedPages += `@page pdf-page-${idx} { size: ${pageWidthMm}mm ${hMm}mm; margin: 0; }\n`
         sectionRules += `
         .pdf-page-section-${idx} {
           page: pdf-page-${idx};
-          width: 210mm !important;
+          width: ${pageWidthMm}mm !important;
           height: ${hMm}mm !important;
           max-height: ${hMm}mm !important;
           min-height: ${hMm}mm !important;
@@ -4614,15 +4818,15 @@ export default {
 
         .pdf-page-section {
           box-sizing: border-box;
-          width: 210mm;
+          width: ${pageWidthMm}mm;
           background: #fff;
           position: relative;
         }
 
         ${contentSelector} {
-          width: 210mm !important;
-          min-width: 210mm !important;
-          max-width: 210mm !important;
+          width: ${pageWidthMm}mm !important;
+          min-width: ${pageWidthMm}mm !important;
+          max-width: ${pageWidthMm}mm !important;
           height: auto !important;
           min-height: auto !important;
           padding: 0 !important;
@@ -4690,7 +4894,7 @@ export default {
         const html = pdfContent.outerHTML
         const title = document.title || 'Quotation'
 
-        await this.printViaIframe({
+        const result = await this.printViaIframe({
           html,
           buildCss: (w, h) => this.getPrintStyles(w, h, hostUrl),
           title,
@@ -4698,7 +4902,9 @@ export default {
           onCleanup: () => { this.restoreTitle(originalTitle) }
         })
 
-        console.log('📄 PDF导出完成（iframe 打印）')
+        if (result && result.printOpened) {
+          console.log('📄 PDF导出完成（iframe 打印）')
+        }
       } catch (error) {
         console.error('❌ PDF导出失败:', error)
         this.$message.error('PDF导出失败: ' + (error && error.message ? error.message : error))
@@ -4731,7 +4937,7 @@ export default {
         const html = pdfContent.outerHTML
         const title = document.title || 'Quotation'
 
-        await this.printViaIframe({
+        const result = await this.printViaIframe({
           html,
           buildCss: (w, h) => this.getHwcPrintStyles(w, h, hostUrl),
           title,
@@ -4739,7 +4945,9 @@ export default {
           onCleanup: () => { this.restoreTitle(originalTitle) }
         })
 
-        console.log('🖨️ 海外仓 PDF 导出完成（iframe 打印）')
+        if (result && result.printOpened) {
+          console.log('🖨️ 海外仓 PDF 导出完成（iframe 打印）')
+        }
       } catch (error) {
         console.error('❌ 海外仓PDF导出失败:', error)
         this.restoreTitle(originalTitle)
@@ -4772,7 +4980,7 @@ export default {
         const html = pdfContent.outerHTML
         const title = document.title || 'Quotation'
 
-        await this.printViaIframe({
+        const result = await this.printViaIframe({
           html,
           buildCss: (w, h) => this.getHwcPrintStyles(w, h, hostUrl),
           title,
@@ -4780,7 +4988,9 @@ export default {
           onCleanup: () => { this.restoreTitle(originalTitle) }
         })
 
-        console.log('🖨️ 大货 PDF 导出完成（iframe 打印）')
+        if (result && result.printOpened) {
+          console.log('🖨️ 大货 PDF 导出完成（iframe 打印）')
+        }
       } catch (error) {
         console.error('❌ 大货PDF导出失败:', error)
         this.$message.error('大货PDF导出失败: ' + (error && error.message ? error.message : error))
@@ -6102,15 +6312,16 @@ export default {
 
         // 根据 location 选择对应容器和样式
         let container, styles
+        const pageWidthMm = this.getPdfPageWidthMm()
         if (this.formData.location === 'CN') {
           container = this.$refs.pdfContent
-          styles = this.getPrintStyles(210, 800, hostUrl)
+          styles = this.getPrintStyles(pageWidthMm, 800, hostUrl)
         } else if (this.formData.location === 'US') {
           container = this.$refs.pdfContentHwc
-          styles = this.getHwcPrintStyles(210, 800, hostUrl)
+          styles = this.getHwcPrintStyles(pageWidthMm, 800, hostUrl)
         } else {
           container = this.$refs.pdfContentDH
-          styles = this.getHwcPrintStyles(210, 800, hostUrl)
+          styles = this.getHwcPrintStyles(pageWidthMm, 800, hostUrl)
         }
 
         if (!container) {
@@ -6239,9 +6450,15 @@ ${contentHtml}
 // PDF样式 - 使用标准A4纸张宽度
 .pdf-content {
   box-sizing: border-box;
-  width: 210mm; // 标准A4纸张宽度
+  width: 210mm; // 标准A4竖版纸张宽度
   min-width: 210mm; // 确保最小宽度为A4宽度
   max-width: 210mm; // 限制最大宽度为A4宽度
+
+  &--landscape {
+    width: 297mm; // 标准A4横版纸张宽度
+    min-width: 297mm;
+    max-width: 297mm;
+  }
   background: white;
   position: relative;
   margin: 0;
@@ -7134,9 +7351,15 @@ ${contentHtml}
 }
 // 海外仓PDF样式 - 使用标准A4纸张宽度
 .pdf-content-hwc {
-  width: 210mm; // 标准A4纸张宽度
+  width: 210mm; // 标准A4竖版纸张宽度
   min-width: 210mm; // 确保最小宽度为A4宽度
   max-width: 210mm; // 限制最大宽度为A4宽度
+
+  &--landscape {
+    width: 297mm; // 标准A4横版纸张宽度
+    min-width: 297mm;
+    max-width: 297mm;
+  }
   background: white;
   position: relative;
   margin: 0;
