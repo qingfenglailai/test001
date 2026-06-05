@@ -148,19 +148,32 @@
       :before-close="closePreviewDialog"
       custom-class="pdf-preview-dialog"
     >
-      <div class="pdf-preview-container">
-        <div v-if="previewLoading" class="pdf-preview-loading">
-          <i class="el-icon-loading"></i>
-          <span>正在生成预览，请稍候...</span>
+      <div class="pdf-preview-wrapper">
+        <div v-if="!previewLoading && previewPageCount > 1" class="pdf-preview-toolbar">
+          <el-button size="small" icon="el-icon-arrow-left" :disabled="previewCurrentPage <= 0" @click="previewPrevPage">
+            上一页
+          </el-button>
+          <span class="pdf-preview-page-indicator">{{ previewCurrentPage + 1 }} / {{ previewPageCount }}</span>
+          <el-button size="small" :disabled="previewCurrentPage >= previewPageCount - 1" @click="previewNextPage">
+            下一页
+            <i class="el-icon-arrow-right el-icon--right"></i>
+          </el-button>
         </div>
-        <iframe
-          v-else
-          ref="previewIframe"
-          class="pdf-preview-iframe"
-          :srcdoc="previewHtmlContent"
-          frameborder="0"
-          scrolling="auto"
-        ></iframe>
+        <div class="pdf-preview-container">
+          <div v-if="previewLoading" class="pdf-preview-loading">
+            <i class="el-icon-loading"></i>
+            <span>正在生成预览，请稍候...</span>
+          </div>
+          <iframe
+            v-else
+            ref="previewIframe"
+            class="pdf-preview-iframe"
+            :srcdoc="previewHtmlContent"
+            frameborder="0"
+            scrolling="auto"
+            @load="onPreviewIframeLoad"
+          ></iframe>
+        </div>
       </div>
     </el-dialog>
 
@@ -268,6 +281,8 @@
                     <th class="col-tax-fee" columKey="tax_fee">Tax<br>Fee</th>
                     <th class="col-packing-fee" columKey="packing_fee">Packing<br>Fee</th>
                     <th class="col-customization-fee" columKey="customization_fee">Customization<br>fee</th>
+                    <th class="col-oversize-fee" columKey="oversize_fee">Oversize<br>Fee</th>
+                    <th class="col-misc-other-fee" columKey="other_fee">Other<br>Fee</th>
                     <th class="col-shipping-fee" columKey="shipping_fee">Shipping<br>Fee</th>
                     <th class="col-total" columKey="total">Total</th>
                     <th class="col-local-fulfillment" columKey="local_fulfillment">Local<br>Fulfillment<br>(Start from)</th>
@@ -342,6 +357,8 @@
                     <td class="col-tax-fee" coluKey="tax_fee">{{ formatMoneyValue(row.tax_fee, row) }}</td>
                     <td class="col-packing-fee" coluKey="packing_fee">{{ formatMoneyValue(row.packing_fee, row) }}</td>
                     <td class="col-customization-fee" coluKey="customization_fee">{{ formatMoneyValue(row.customization_fee, row) }}</td>
+                    <td class="col-oversize-fee" coluKey="oversize_fee">{{ formatMoneyValue(row.oversize_fee, row) }}</td>
+                    <td class="col-misc-other-fee" coluKey="other_fee">{{ formatMoneyValue(row.other_fee, row) }}</td>
                     <td class="col-shipping-fee" coluKey="shipping_fee">{{ formatMoneyValue(row.shipping_fee, row) }}</td>
                     <td class="col-total total-cell" coluKey="total">{{ formatMoneyValue(row.total, row) }}</td>
                     <!-- Local Fulfillment列 - 按列智能合并，但始终显示列 -->
@@ -533,6 +550,8 @@
                     <th class="col-quantity" columKey="quantity">Quantity</th>
                     <th class="col-packing-fee" columKey="packing_fee">Packing<br>Fee</th>
                     <th class="col-customization-fee" columKey="customization_fee">Customization<br>fee</th>
+                    <th class="col-oversize-fee" columKey="oversize_fee">Oversize<br>Fee</th>
+                    <th class="col-misc-other-fee" columKey="other_fee">Other<br>Fee</th>
                     <th class="col-processing-fee" columKey="processing_fee">Processing<br>fee</th>
 
                     <th class="col-renewal-fee" columKey="renewal_fee">Renewal<br>Fee</th>
@@ -608,6 +627,20 @@
                         :rowspan="getMergedRowspan(row, 'customization_fee')"
                         :class="[getMergedCellClass(row, 'customization_fee', 'col-customization-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'customization_fee', rowIndex)]" coluKey="customization_fee">
                       {{ formatMoneyValue(row.customization_fee, row) }}
+                    </td>
+
+                    <!-- Oversize Fee列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'oversize_fee', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'oversize_fee')"
+                        :class="[getMergedCellClass(row, 'oversize_fee', 'col-oversize-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'oversize_fee', rowIndex)]" coluKey="oversize_fee">
+                      {{ formatMoneyValue(row.oversize_fee, row) }}
+                    </td>
+
+                    <!-- Other Fee列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'other_fee', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'other_fee')"
+                        :class="[getMergedCellClass(row, 'other_fee', 'col-misc-other-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'other_fee', rowIndex)]" coluKey="other_fee">
+                      {{ formatMoneyValue(row.other_fee, row) }}
                     </td>
 
                     <!-- processing Fee列 - 按列智能合并，但始终显示列 -->
@@ -818,6 +851,8 @@
                     <th class="col-product-fee" columKey="product_price">Product Fee</th>
                     <th class="col-other-fee" columKey="shipping_fee">The cost of shipping to overseas warehouses in the US</th>
                     <th class="col-packing-fee" columKey="packing_fee">Packing<br>Fee</th>
+                    <th class="col-oversize-fee" columKey="oversize_fee">Oversize<br>Fee</th>
+                    <th class="col-misc-other-fee" columKey="other_fee">Other<br>Fee</th>
                     <th class="col-total" columKey="total">Total</th>
                     <th class="col-note" columKey="note">Note</th>
                   </tr>
@@ -881,6 +916,18 @@
                         :rowspan="getMergedRowspan(row, 'packing_fee')"
                         :class="[getMergedCellClass(row, 'packing_fee', 'col-packing-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'packing_fee', rowIndex)]" coluKey="packing_fee">
                       {{ formatMoneyValue(row.packing_fee, row) }}
+                    </td>
+                    <!-- Oversize Fee列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'oversize_fee', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'oversize_fee')"
+                        :class="[getMergedCellClass(row, 'oversize_fee', 'col-oversize-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'oversize_fee', rowIndex)]" coluKey="oversize_fee">
+                      {{ formatMoneyValue(row.oversize_fee, row) }}
+                    </td>
+                    <!-- Other Fee列 - 按列智能合并，但始终显示列 -->
+                    <td v-if="shouldShowMergedCell(row, 'other_fee', rowIndex)"
+                        :rowspan="getMergedRowspan(row, 'other_fee')"
+                        :class="[getMergedCellClass(row, 'other_fee', 'col-misc-other-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'other_fee', rowIndex)]" coluKey="other_fee">
+                      {{ formatMoneyValue(row.other_fee, row) }}
                     </td>
                     <!-- 不合并的列，每行显示各自的数据 -->
                     <td class="col-total total-cell" coluKey="total">{{ formatMoneyValue(row.total, row) }}</td>
@@ -1009,6 +1056,8 @@ export default {
       previewDialogVisible: false,
       previewLoading: false,
       previewHtmlContent: '',
+      previewPageCount: 1,
+      previewCurrentPage: 0,
       fileList: [],
       cusTitleInfo: 'From US To US Customer', // 海外仓大货的标题
       moneyOptions: currencySymbolOption(), // 币种选项
@@ -1083,6 +1132,8 @@ export default {
         { key: 'tax_fee', label: 'Tax Fee', class: 'col-tax-fee' },
         { key: 'packing_fee', label: 'Packing Fee', class: 'col-packing-fee' },
         { key: 'customization_fee', label: 'Customization fee', class: 'col-customization-fee' },
+        { key: 'oversize_fee', label: 'Oversize Fee', class: 'col-oversize-fee' },
+        { key: 'other_fee', label: 'Other Fee', class: 'col-misc-other-fee' },
         { key: 'shipping_fee', label: 'Shipping Fee', class: 'col-shipping-fee' },
         { key: 'total', label: 'Total', class: 'col-total' },
         { key: 'local_fulfillment', label: 'Local Fulfillment (Start from)', class: 'col-local-fulfillment' },
@@ -1097,6 +1148,8 @@ export default {
         { key: 'quantity', label: 'Quantity', class: 'col-quantity' },
         { key: 'packing_fee', label: 'Packing Fee', class: 'col-packing-fee' },
         { key: 'customization_fee', label: 'Customization fee', class: 'col-customization-fee' },
+        { key: 'oversize_fee', label: 'Oversize Fee', class: 'col-oversize-fee' },
+        { key: 'other_fee', label: 'Other Fee', class: 'col-misc-other-fee' },
         { key: 'processing_fee', label: 'Processing Fee', class: 'col-processing-fee' },
         { key: 'renewal_fee', label: 'Renewal fee', class: 'col-renewal-fee' },
         { key: 'shipping_country', label: 'Shipping Country', class: 'col-shipping-country' },
@@ -1112,6 +1165,8 @@ export default {
         { key: 'product_price', label: 'Product Fee', class: 'col-product-fee' },
         { key: 'shipping_fee', label: 'The cost of shipping to overseas warehouses in the US', class: 'col-other-fee' },
         { key: 'packing_fee', label: 'Packing Fee', class: 'col-packing-fee' },
+        { key: 'oversize_fee', label: 'Oversize Fee', class: 'col-oversize-fee' },
+        { key: 'other_fee', label: 'Other Fee', class: 'col-misc-other-fee' },
         { key: 'total', label: 'Total', class: 'col-total' },
         { key: 'more_details', label: 'Note', class: 'col-note' },
         { key: 'moq_text', label: 'MOQ', class: 'col-moq-text' }
@@ -1120,13 +1175,13 @@ export default {
       mergeColumns: ['number', 'product_picture', 'product_price', 'shipping_country', 'size', 'quantity', 'local_fulfillment', 'more_details'],
       mergeColumnsByQuantity: ['shipping_country', 'local_fulfillment'], // 国内直发按数量进行2次合并的列配置
       // 海外仓需要合并的列配置
-      mergeColumnsHwc: ['number', 'product_picture','product_price', 'size', 'shipping_channel', 'quantity', 'packing_fee','customization_fee' ,'processing_fee', 'renewal_fee'],
-      mergeColumnsHwcByQuantity: ['packing_fee', 'customization_fee', 'processing_fee', 'renewal_fee', 'shipping_channel'], // 海外仓按数量进行2次合并的列配置
+      mergeColumnsHwc: ['number', 'product_picture','product_price', 'size', 'shipping_channel', 'quantity', 'packing_fee','customization_fee', 'oversize_fee', 'other_fee', 'processing_fee', 'renewal_fee'],
+      mergeColumnsHwcByQuantity: ['packing_fee', 'customization_fee', 'oversize_fee', 'other_fee', 'processing_fee', 'renewal_fee', 'shipping_channel'], // 海外仓按数量进行2次合并的列配置
       // 大货需要合并的列配置
-      mergeColumnsDH: ['number', 'product_picture',  'quantity', 'packing_fee', 'product_price','shipping_fee', 'more_details'],
+      mergeColumnsDH: ['number', 'product_picture',  'quantity', 'packing_fee', 'oversize_fee', 'other_fee', 'product_price','shipping_fee', 'more_details'],
       mergeColumnsDHByQuantity: [], // 大货按数量进行2次合并的列配置
       // 需要添加货币符号的列
-      isMoneyIcon: ['product_price', 'tax_fee', 'packing_fee', 'customization_fee', 'shipping_fee', 'total', 'local_fulfillment', 'processing_fee', 'renewal_fee'],
+      isMoneyIcon: ['product_price', 'tax_fee', 'packing_fee', 'customization_fee', 'oversize_fee', 'other_fee', 'shipping_fee', 'total', 'local_fulfillment', 'processing_fee', 'renewal_fee'],
       // number 对应的 product_name
       numberToProductName: {}, // number 对应的 product_picture
       // 字段映射关系（新字段名 -> 原始字段名）
@@ -1843,6 +1898,38 @@ export default {
     closePreviewDialog() {
       this.previewDialogVisible = false
       this.previewHtmlContent = ''
+      this.previewPageCount = 1
+      this.previewCurrentPage = 0
+    },
+
+    onPreviewIframeLoad() {
+      if (this.previewPageCount > 1) {
+        this.$nextTick(() => this.scrollPreviewToPage(this.previewCurrentPage))
+      }
+    },
+
+    scrollPreviewToPage(pageIdx) {
+      const iframe = this.$refs.previewIframe
+      if (!iframe) return
+      const doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document)
+      if (!doc) return
+      const section = doc.querySelector('.pdf-page-section-' + pageIdx) ||
+        doc.getElementById('pdf-preview-page-' + pageIdx)
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+    },
+
+    previewPrevPage() {
+      if (this.previewCurrentPage <= 0) return
+      this.previewCurrentPage--
+      this.$nextTick(() => this.scrollPreviewToPage(this.previewCurrentPage))
+    },
+
+    previewNextPage() {
+      if (this.previewCurrentPage >= this.previewPageCount - 1) return
+      this.previewCurrentPage++
+      this.$nextTick(() => this.scrollPreviewToPage(this.previewCurrentPage))
     },
 
     // 根据 location 选择对应预览方法
@@ -1929,7 +2016,7 @@ export default {
               if (finalHeightMm > MAX_PAGE_HEIGHT_MM) {
                 // ======= 多页分页模式（与 printViaIframe 一致）=======
                 isMultiPage = true
-                const multiPageCss = this.applyMultiPageLayout(doc, {
+                let multiPageCss = this.applyMultiPageLayout(doc, {
                   maxPageHeightMm: MAX_PAGE_HEIGHT_MM,
                   pxPerMm: PX_PER_MM,
                   a4HeightMm: A4_HEIGHT_MM,
@@ -1939,13 +2026,17 @@ export default {
                 })
                 if (styleEl && multiPageCss) styleEl.textContent = multiPageCss
 
-                // 重新测量各页实际高度用于屏幕展示
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
-                doc.querySelectorAll('.pdf-page-section').forEach(sec => {
-                  const h = Math.max(sec.scrollHeight, Math.ceil(sec.getBoundingClientRect().height))
-                  const hMm = Math.max(Math.ceil(h / PX_PER_MM) + MM_BUFFER, A4_HEIGHT_MM)
-                  pageHeightsMm.push(hMm)
-                })
+                await new Promise(r => setTimeout(r, 100))
+                pageHeightsMm = this.remeasureMultiPageHeightsMm(doc, PX_PER_MM, MM_BUFFER, A4_HEIGHT_MM)
+                if (pageHeightsMm.length > 0) {
+                  multiPageCss = this.buildMultiPageCss(pageHeightsMm, buildCss, contentSelector)
+                  if (styleEl) styleEl.textContent = multiPageCss
+                  await new Promise(r => setTimeout(r, 80))
+                  pageHeightsMm = this.finalizeMultiPageHeightsMm(doc, pageHeightsMm, PX_PER_MM, MM_BUFFER, A4_HEIGHT_MM)
+                  multiPageCss = this.buildMultiPageCss(pageHeightsMm, buildCss, contentSelector)
+                  if (styleEl) styleEl.textContent = multiPageCss
+                }
               } else {
                 // ======= 单页模式（与 printViaIframe 一致）=======
                 if (styleEl) styleEl.textContent = buildCss(210, finalHeightMm)
@@ -1975,6 +2066,8 @@ export default {
 
               try { document.body.removeChild(iframe) } catch (_) {}
               this.previewHtmlContent = finalHtml
+              this.previewPageCount = Math.max(pageHeightsMm.length, 1)
+              this.previewCurrentPage = 0
               resolve()
             } catch (e) {
               try { document.body.removeChild(iframe) } catch (_) {}
@@ -1995,7 +2088,11 @@ export default {
     buildScreenPreviewCss(contentSelector, pageHeightsMm, isMultiPage) {
       const sectionHeightStyles = isMultiPage
         ? pageHeightsMm.map((hMm, idx) =>
-          `.pdf-page-section-${idx} { height: ${hMm}mm; overflow: hidden; }`
+          `.pdf-page-section-${idx} {
+            height: auto !important;
+            min-height: auto !important;
+            overflow: visible !important;
+          }`
         ).join('\n')
         : ''
 
@@ -3485,6 +3582,8 @@ export default {
         { key: 'tax_fee', label: 'Tax Fee', class: 'col-tax-fee' },
         { key: 'packing_fee', label: 'Packing Fee', class: 'col-packing-fee' },
         { key: 'customization_fee', label: 'Customization fee', class: 'col-customization-fee' },
+        { key: 'oversize_fee', label: 'Oversize Fee', class: 'col-oversize-fee' },
+        { key: 'other_fee', label: 'Other Fee', class: 'col-misc-other-fee' },
         { key: 'shipping_fee', label: 'Shipping Fee', class: 'col-shipping-fee' },
         { key: 'total', label: 'Total', class: 'col-total' },
         { key: 'local_fulfillment', label: 'Local Fulfillment (Start from)', class: 'col-local-fulfillment' },
@@ -4075,8 +4174,11 @@ export default {
       }
     },
 
-    // 浏览器打印最大纸张高度（Chromium 限制 200in ≈ 5080mm，留 80mm 安全缓冲）
-    getMaxPageHeightMm() { return 5000 },
+    // Chrome「另存为 PDF」时单页过高会被静默二次切分；分页算法按安全上限拆分，保证 console 页数与导出 PDF 一致。
+    getMaxPageHeightMm() { return 3000 },
+    // 分页预留安全边距（mm），防止打印引擎因测量偏差再次切分最后一组
+    getPageSafetyMm() { return 50 },
+    getA4HeightMm() { return 297 },
 
     /**
      * 自建 iframe 打印（与 ApiToPdfTool.printViaIframe 一致）：
@@ -4138,7 +4240,7 @@ export default {
             if (finalHeightMm > MAX_PAGE_HEIGHT_MM) {
               // ======= 多页分页模式 =======
               console.log('【PDF调试】内容高度超出最大限制(' + MAX_PAGE_HEIGHT_MM + 'mm)，启用多页分页')
-              const multiPageCss = this.applyMultiPageLayout(doc, {
+              let multiPageCss = this.applyMultiPageLayout(doc, {
                 maxPageHeightMm: MAX_PAGE_HEIGHT_MM,
                 pxPerMm: PX_PER_MM,
                 a4HeightMm: A4_HEIGHT_MM,
@@ -4147,6 +4249,21 @@ export default {
                 contentSelector
               })
               if (styleEl && multiPageCss) styleEl.textContent = multiPageCss
+
+              // 注入最终 CSS 后二次测量，避免打印引擎因高度偏差再次错误切分
+              await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+              await new Promise(r => setTimeout(r, 100))
+              win.scrollTo(0, 0)
+              let remeasuredHeights = this.remeasureMultiPageHeightsMm(doc, PX_PER_MM, MM_BUFFER, A4_HEIGHT_MM)
+              if (remeasuredHeights.length > 0) {
+                multiPageCss = this.buildMultiPageCss(remeasuredHeights, buildCss, contentSelector)
+                styleEl.textContent = multiPageCss
+                await new Promise(r => setTimeout(r, 80))
+                remeasuredHeights = this.finalizeMultiPageHeightsMm(doc, remeasuredHeights, PX_PER_MM, MM_BUFFER, A4_HEIGHT_MM)
+                multiPageCss = this.buildMultiPageCss(remeasuredHeights, buildCss, contentSelector)
+                styleEl.textContent = multiPageCss
+                console.log('【PDF调试】最终各页高度(mm):', remeasuredHeights)
+              }
             } else {
               // ======= 单页模式（原逻辑不变）=======
               if (styleEl) styleEl.textContent = buildCss(210, finalHeightMm)
@@ -4188,108 +4305,69 @@ export default {
       })
     },
 
-    /**
-     * 多页分页布局：将 iframe 内的 DOM 重构为多个页面段，每页不超过 maxPageHeightMm。
-     * 分页点对齐到 .individual-table（合并组）边界，避免拆散合并行。
-     * 返回值：最终要注入的完整 CSS 字符串
-     */
-    applyMultiPageLayout(doc, { maxPageHeightMm, pxPerMm, a4HeightMm, mmBuffer, buildCss, contentSelector }) {
-      const pdfContent = doc.querySelector(contentSelector)
-      if (!pdfContent) return buildCss(210, maxPageHeightMm)
+    /** 测量底部区域（分割线 + otherboxs）总高度 */
+    measureBottomBlockHeightPx(pdfContent, bottomEl, dividerEl) {
+      let height = 0
+      if (dividerEl) height += dividerEl.offsetHeight || dividerEl.getBoundingClientRect().height
+      if (bottomEl) height += bottomEl.offsetHeight || bottomEl.getBoundingClientRect().height
+      return Math.ceil(height)
+    },
 
-      const maxPageContentPx = maxPageHeightMm * pxPerMm
-
-      // 1. 识别各区域：header、table-section（含各 individual-table）、bottom（otherboxs）
-      const headerEl = pdfContent.querySelector('.pdf-header')
-      const tableSectionOutbox = pdfContent.querySelector('.table-section-outbox')
-      const tableSection = tableSectionOutbox ? tableSectionOutbox.querySelector('.table-section') : null
-      const bottomEl = pdfContent.querySelector('.otherboxs')
-      const dividerEl = pdfContent.querySelector('.tbdivider2')
-
-      if (!tableSection) return buildCss(210, maxPageHeightMm)
-
-      // 2. 收集所有合并组 (.individual-table)
-      const groups = Array.from(tableSection.querySelectorAll(':scope > .individual-table'))
-      if (groups.length === 0) return buildCss(210, maxPageHeightMm)
-
-      // 3. 获取各元素位置信息（相对于 pdfContent 顶部）
-      const contentTop = pdfContent.getBoundingClientRect().top
-
-      const groupPositions = groups.map(g => {
-        const rect = g.getBoundingClientRect()
-        return {
-          el: g,
-          top: rect.top - contentTop,
-          bottom: rect.top + rect.height - contentTop
-        }
-      })
-
-      // 4. 贪心分页：每页容纳尽可能多的完整合并组
-      const pages = [] // [{startIdx, endIdx}] endIdx 不含
+    /** 初始贪心分页：对齐 .individual-table 边界，预留安全边距与底部区域空间 */
+    calculateInitialPageBoundaries(groupPositions, { maxPageHeightMm, pxPerMm, mmBuffer, safetyMm, headerHeightPx, bottomBlockHeightPx }) {
+      const effectiveMaxPx = (maxPageHeightMm - mmBuffer - safetyMm) * pxPerMm
+      const pages = []
       let currentPageStart = 0
       let pageTopOffsetPx = 0
+      const total = groupPositions.length
 
-      for (let g = 0; g < groupPositions.length; g++) {
+      for (let g = 0; g < total; g++) {
         const groupBottom = groupPositions[g].bottom
         const pageContentHeight = groupBottom - pageTopOffsetPx
+        const isFirstPage = currentPageStart === 0
+        const groupsOnPage = g - currentPageStart + 1
+        const isLastGroup = g === total - 1
 
-        if (pageContentHeight > maxPageContentPx && g > currentPageStart) {
+        let limitPx = effectiveMaxPx
+        if (isFirstPage) limitPx -= headerHeightPx
+        if (isLastGroup) limitPx -= bottomBlockHeightPx
+
+        const wouldOverflow = pageContentHeight > limitPx && groupsOnPage > 1
+
+        if (wouldOverflow) {
           pages.push({ startIdx: currentPageStart, endIdx: g })
           pageTopOffsetPx = groupPositions[g].top
           currentPageStart = g
         }
       }
-      pages.push({ startIdx: currentPageStart, endIdx: groupPositions.length })
+      pages.push({ startIdx: currentPageStart, endIdx: total })
+      return pages
+    },
 
-      console.log('【PDF调试】分页结果: 共', pages.length, '页, 分组边界:', pages.map(p => p.startIdx + '-' + p.endIdx))
-
-      // 如果只有1页说明不需要分（可能单个组超大，此时退回单页最大高度）
-      if (pages.length <= 1) {
-        return buildCss(210, maxPageHeightMm)
-      }
-
-      // 5. 重构 DOM：清空 pdfContent，创建多个 page-section
-      const headerHtml = headerEl ? headerEl.outerHTML : ''
-      const bottomHtml = bottomEl ? bottomEl.outerHTML : ''
-      const dividerHtml = dividerEl ? dividerEl.outerHTML : ''
-
+    /** 将分页方案渲染为 DOM */
+    rebuildMultiPageDom(doc, pdfContent, pages, groups, { headerHtml, bottomHtml, dividerHtml }) {
       pdfContent.innerHTML = ''
-
-      const pageHeightsMm = []
-
       pages.forEach((page, pageIdx) => {
         const section = doc.createElement('div')
         section.className = 'pdf-page-section pdf-page-section-' + pageIdx
+        section.id = 'pdf-preview-page-' + pageIdx
+        section.setAttribute('data-page-index', String(pageIdx))
         section.style.boxSizing = 'border-box'
         section.style.width = '210mm'
         section.style.background = '#fff'
         section.style.position = 'relative'
         section.style.overflow = 'visible'
-        if (pageIdx > 0) {
-          section.style.breakBefore = 'page'
-          section.style.pageBreakBefore = 'always'
-        }
 
-        // 第一页包含 header
         if (pageIdx === 0 && headerHtml) {
           const headerWrap = doc.createElement('div')
           headerWrap.innerHTML = headerHtml
           while (headerWrap.firstChild) section.appendChild(headerWrap.firstChild)
         }
 
-        // 构建该页的表格区域
         const outbox = doc.createElement('div')
-        outbox.className = pageIdx === 0 ? 'table-section-outbox' : 'table-section-outbox table-section-outbox--continuation'
-
-        // 非首页：class 标记用于 CSS 覆盖（内联样式因原 CSS 有 !important 而无效，依赖下方注入的 style 标签）
-        if (pageIdx > 0) {
-          outbox.style.top = '0'
-          outbox.style.borderTopLeftRadius = '0'
-          outbox.style.borderTopRightRadius = '0'
-          outbox.style.boxShadow = 'none'
-          outbox.style.background = 'transparent'
-          outbox.style.paddingTop = '15px'
-        }
+        outbox.className = pageIdx === 0
+          ? 'table-section-outbox'
+          : 'table-section-outbox table-section-outbox--continuation'
 
         const tSection = doc.createElement('div')
         tSection.className = 'table-section'
@@ -4297,18 +4375,20 @@ export default {
         for (let g = page.startIdx; g < page.endIdx; g++) {
           tSection.appendChild(groups[g].cloneNode(true))
         }
+
         outbox.appendChild(tSection)
         section.appendChild(outbox)
 
-        // 最后一页追加分割线和底部区域
         if (pageIdx === pages.length - 1) {
           if (dividerHtml) {
             const dWrap = doc.createElement('div')
+            dWrap.className = 'pdf-page-bottom-divider'
             dWrap.innerHTML = dividerHtml
             while (dWrap.firstChild) section.appendChild(dWrap.firstChild)
           }
           if (bottomHtml) {
             const bWrap = doc.createElement('div')
+            bWrap.className = 'pdf-page-bottom-block'
             bWrap.innerHTML = bottomHtml
             while (bWrap.firstChild) section.appendChild(bWrap.firstChild)
           }
@@ -4316,12 +4396,17 @@ export default {
 
         pdfContent.appendChild(section)
       })
+    },
 
-      // 6. 注入临时 style，覆盖原 CSS 中对 continuation outbox 的 !important 规则，确保测量准确
-      //    使用 .pdf-page-section 作为中间选择器（权重 0-3-0），高于原规则（0-2-0），无论声明顺序都能胜出
-      const tempMeasureStyle = doc.createElement('style')
-      tempMeasureStyle.id = '__temp_continuation_measure__'
-      tempMeasureStyle.textContent = `
+    /** 注入测量用临时样式 */
+    injectTempMeasureStyles(doc, contentSelector) {
+      let style = doc.getElementById('__temp_continuation_measure__')
+      if (!style) {
+        style = doc.createElement('style')
+        style.id = '__temp_continuation_measure__'
+        doc.head.appendChild(style)
+      }
+      style.textContent = `
         ${contentSelector} .pdf-page-section .table-section-outbox--continuation {
           top: 0 !important;
           border-top-left-radius: 0 !important;
@@ -4334,24 +4419,170 @@ export default {
           top: 0 !important;
           margin-top: -105px !important;
         }
+        ${contentSelector} .pdf-page-section .individual-table:last-child {
+          margin-bottom: 30px !important;
+        }
+        ${contentSelector} .pdf-page-bottom-block,
+        ${contentSelector} .pdf-page-bottom-divider {
+          page-break-inside: avoid !important;
+          break-inside: avoid-page !important;
+        }
       `
-      doc.head.appendChild(tempMeasureStyle)
+    },
 
-      // 强制回流后测量每页实际高度
-      // eslint-disable-next-line no-unused-expressions
-      pdfContent.offsetHeight
-
+    /** 查找首个超出安全高度的页面索引，-1 表示全部合规 */
+    findOverflowPageIndex(doc, maxPageHeightMm, pxPerMm, mmBuffer, safetyMm) {
+      const limitPx = (maxPageHeightMm - safetyMm) * pxPerMm
       const sections = doc.querySelectorAll('.pdf-page-section')
-      sections.forEach((sec) => {
-        const h = Math.max(sec.scrollHeight, Math.ceil(sec.getBoundingClientRect().height))
-        const hMm = Math.max(Math.ceil(h / pxPerMm) + mmBuffer, a4HeightMm)
-        pageHeightsMm.push(hMm)
+      for (let i = 0; i < sections.length; i++) {
+        const h = this.measurePdfContentHeightPx(sections[i])
+        if (h > limitPx - mmBuffer * pxPerMm) return i
+      }
+      return -1
+    },
+
+    /** 将指定页最后一个分组移至下一页 */
+    adjustPagesMoveLastGroup(pages, pageIdx) {
+      const page = pages[pageIdx]
+      if (!page || page.endIdx - page.startIdx <= 1) return null
+      const newPages = pages.map(p => ({ startIdx: p.startIdx, endIdx: p.endIdx }))
+      newPages[pageIdx].endIdx -= 1
+      if (pageIdx + 1 < newPages.length) {
+        newPages[pageIdx + 1].startIdx = newPages[pageIdx].endIdx
+      } else {
+        newPages.push({
+          startIdx: newPages[pageIdx].endIdx,
+          endIdx: page.endIdx
+        })
+      }
+      return newPages
+    },
+
+    /**
+     * 多页分页布局：将 iframe 内的 DOM 重构为多个页面段，每页不超过 maxPageHeightMm。
+     * 分页点对齐到 .individual-table（合并组）边界；溢出时自动将末组移至下一页。
+     */
+    applyMultiPageLayout(doc, { maxPageHeightMm, pxPerMm, a4HeightMm, mmBuffer, buildCss, contentSelector }) {
+      const pdfContent = doc.querySelector(contentSelector)
+      if (!pdfContent) return buildCss(210, maxPageHeightMm)
+
+      const safetyMm = this.getPageSafetyMm()
+      const headerEl = pdfContent.querySelector('.pdf-header')
+      const tableSectionOutbox = pdfContent.querySelector('.table-section-outbox')
+      const tableSection = tableSectionOutbox ? tableSectionOutbox.querySelector('.table-section') : null
+      const bottomEl = pdfContent.querySelector('.otherboxs')
+      const dividerEl = pdfContent.querySelector('.tbdivider2')
+
+      if (!tableSection) return buildCss(210, maxPageHeightMm)
+
+      const groups = Array.from(tableSection.querySelectorAll(':scope > .individual-table'))
+      if (groups.length === 0) return buildCss(210, maxPageHeightMm)
+
+      const contentTop = pdfContent.getBoundingClientRect().top
+      const groupPositions = groups.map(g => {
+        const rect = g.getBoundingClientRect()
+        return {
+          el: g,
+          top: rect.top - contentTop,
+          bottom: rect.top + rect.height - contentTop
+        }
       })
 
+      const headerHeightPx = headerEl
+        ? Math.ceil(headerEl.offsetHeight || headerEl.getBoundingClientRect().height)
+        : 0
+      const bottomBlockHeightPx = this.measureBottomBlockHeightPx(pdfContent, bottomEl, dividerEl)
+
+      let pages = this.calculateInitialPageBoundaries(groupPositions, {
+        maxPageHeightMm,
+        pxPerMm,
+        mmBuffer,
+        safetyMm,
+        headerHeightPx,
+        bottomBlockHeightPx
+      })
+
+      const headerHtml = headerEl ? headerEl.outerHTML : ''
+      const bottomHtml = bottomEl ? bottomEl.outerHTML : ''
+      const dividerHtml = dividerEl ? dividerEl.outerHTML : ''
+      const domPayload = { headerHtml, bottomHtml, dividerHtml }
+
+      // 迭代校验：实测超高则将末组移至下一页，直至全部合规或无法继续调整
+      let guard = groups.length + 5
+      while (guard-- > 0) {
+        this.rebuildMultiPageDom(doc, pdfContent, pages, groups, domPayload)
+        this.injectTempMeasureStyles(doc, contentSelector)
+        // eslint-disable-next-line no-unused-expressions
+        pdfContent.offsetHeight
+
+        const overflowIdx = this.findOverflowPageIndex(doc, maxPageHeightMm, pxPerMm, mmBuffer, safetyMm)
+        if (overflowIdx < 0) break
+
+        const adjusted = this.adjustPagesMoveLastGroup(pages, overflowIdx)
+        if (!adjusted) {
+          console.warn('【PDF调试】第', overflowIdx + 1, '页含超大分组，无法继续拆分')
+          break
+        }
+        pages = adjusted
+        console.log('【PDF调试】第', overflowIdx + 1, '页超高，末组移至下一页，当前边界:', pages.map(p => p.startIdx + '-' + p.endIdx))
+      }
+
+      console.log('【PDF调试】分页结果: 共', pages.length, '页, 分组边界:', pages.map(p => p.startIdx + '-' + p.endIdx))
+
+      // 已进入多页模式但仅分出 1 页时，强制从中间拆开，避免退回单页超长纸
+      if (pages.length <= 1 && groups.length > 1) {
+        const mid = Math.ceil(groups.length / 2)
+        pages = [
+          { startIdx: 0, endIdx: mid },
+          { startIdx: mid, endIdx: groups.length }
+        ]
+        this.rebuildMultiPageDom(doc, pdfContent, pages, groups, domPayload)
+        this.injectTempMeasureStyles(doc, contentSelector)
+        console.log('【PDF调试】强制拆分为 2 页, 分组边界:', pages.map(p => p.startIdx + '-' + p.endIdx))
+      } else if (pages.length <= 1) {
+        return buildCss(210, maxPageHeightMm)
+      }
+
+      // eslint-disable-next-line no-unused-expressions
+      pdfContent.offsetHeight
+      const pageHeightsMm = this.remeasureMultiPageHeightsMm(doc, pxPerMm, mmBuffer, a4HeightMm)
       console.log('【PDF调试】各页高度(mm):', pageHeightsMm)
 
-      // 7. 生成带命名 @page 的 CSS
       return this.buildMultiPageCss(pageHeightsMm, buildCss, contentSelector)
+    },
+
+    /** 移除 buildCss 中的默认 @page，避免与命名 @page 冲突导致打印引擎二次分页 */
+    stripDefaultPageRule(css) {
+      return String(css || '').replace(/@page\s*\{[^}]*\}/g, '')
+    },
+
+    /** 注入最终 CSS 后重新测量各 pdf-page-section 的实际高度（mm） */
+    remeasureMultiPageHeightsMm(doc, pxPerMm, mmBuffer, a4HeightMm) {
+      const sections = doc.querySelectorAll('.pdf-page-section')
+      if (!sections.length) return []
+      const printExtraBufferMm = 15
+      // eslint-disable-next-line no-unused-expressions
+      sections[0].offsetHeight
+      const heights = []
+      sections.forEach((sec) => {
+        const h = this.measurePdfContentHeightPx(sec)
+        heights.push(Math.max(Math.ceil(h / pxPerMm) + mmBuffer + printExtraBufferMm, a4HeightMm))
+      })
+      return heights
+    },
+
+    /** 按实测内容校准各页 @page 高度，确保不低于内容高度（防止末组被截断到下一页） */
+    finalizeMultiPageHeightsMm(doc, pageHeightsMm, pxPerMm, mmBuffer, a4HeightMm) {
+      const sections = doc.querySelectorAll('.pdf-page-section')
+      if (!sections.length || !pageHeightsMm.length) return pageHeightsMm
+      const printExtraBufferMm = 20
+      return pageHeightsMm.map((hMm, idx) => {
+        const sec = sections[idx]
+        if (!sec) return hMm
+        const h = this.measurePdfContentHeightPx(sec)
+        const needMm = Math.max(Math.ceil(h / pxPerMm) + mmBuffer + printExtraBufferMm, a4HeightMm)
+        return Math.max(hMm, needMm)
+      })
     },
 
     /**
@@ -4359,22 +4590,30 @@ export default {
      * 基于原始 buildCss 生成基础样式，再叠加分页相关规则。
      */
     buildMultiPageCss(pageHeightsMm, buildCss, contentSelector) {
-      // 用最大页高度生成基础样式（包含所有元素的样式定义）
       const maxHeight = Math.max(...pageHeightsMm)
-      const baseCss = buildCss(210, maxHeight)
+      const baseCss = this.stripDefaultPageRule(buildCss(210, maxHeight))
+      const lastIdx = pageHeightsMm.length - 1
 
-      // 生成命名 @page 规则和 section 映射
       let namedPages = ''
       let sectionRules = ''
       pageHeightsMm.forEach((hMm, idx) => {
         namedPages += `@page pdf-page-${idx} { size: 210mm ${hMm}mm; margin: 0; }\n`
-        sectionRules += `.pdf-page-section-${idx} { page: pdf-page-${idx}; }\n`
+        sectionRules += `
+        .pdf-page-section-${idx} {
+          page: pdf-page-${idx};
+          page-break-before: ${idx > 0 ? 'always' : 'auto'};
+          page-break-after: ${idx < lastIdx ? 'always' : 'auto'};
+          break-before: ${idx > 0 ? 'page' : 'auto'};
+          break-after: ${idx < lastIdx ? 'page' : 'auto'};
+          page-break-inside: avoid !important;
+          break-inside: avoid-page !important;
+        }\n`
       })
 
-      // 替换基础 CSS 中的 @page 规则，并追加多页规则
       const multiPageExtra = `
         /* === 多页分页规则 === */
         ${namedPages}
+        @page { margin: 0; }
         ${sectionRules}
 
         .pdf-page-section {
@@ -4396,8 +4635,23 @@ export default {
           overflow: visible !important;
         }
 
-        /* 非首页的 table-section-outbox 去除圆角、上移、阴影和背景
-           使用 .pdf-page-section 中间选择器提升至 0-3-0，确保在打印模式下高于原规则（0-2-0）*/
+        ${contentSelector} .pdf-page-section .individual-table {
+          page-break-inside: avoid !important;
+          break-inside: avoid-page !important;
+        }
+
+        ${contentSelector} .pdf-page-section .individual-table:last-child {
+          margin-bottom: 30px !important;
+        }
+
+        ${contentSelector} .pdf-page-bottom-block,
+        ${contentSelector} .pdf-page-bottom-divider,
+        ${contentSelector} .pdf-page-section .otherboxs,
+        ${contentSelector} .pdf-page-section .tbdivider2 {
+          page-break-inside: avoid !important;
+          break-inside: avoid-page !important;
+        }
+
         ${contentSelector} .pdf-page-section .table-section-outbox--continuation {
           top: 0 !important;
           border-top-left-radius: 0 !important;
@@ -4407,8 +4661,6 @@ export default {
           padding-top: 15px !important;
         }
 
-        /* 首页 outbox：用 margin-top 代替 top 偏移，使文档流高度与视觉高度一致，
-           避免打印引擎因流高度超出 @page 尺寸而错误切分首页内容 */
         ${contentSelector} .pdf-page-section-0 > .table-section-outbox {
           top: 0 !important;
           margin-top: -105px !important;
@@ -5006,8 +5258,10 @@ export default {
                   .pdf-content .data-table th.col-shipping-channel { width: 10% !important; border-right: 1px solid #B7D1E2 !important; }
                   .pdf-content .data-table th.col-tax-fee { width: 6% !important; border-right: 1px solid #B7D1E2 !important; }
                   .pdf-content .data-table th.col-packing-fee { width: 7% !important; border-right: 1px solid #B7D1E2 !important; }
-                  .pdf-content .data-table th.col-customization-fee { width: 8% !important; border-right: 1px solid #B7D1E2 !important; }
-                  .pdf-content .data-table th.col-shipping-fee { width: 7% !important; border-right: 1px solid #B7D1E2 !important; }
+                  .pdf-content .data-table th.col-customization-fee { width: 7% !important; border-right: 1px solid #B7D1E2 !important; }
+                  .pdf-content .data-table th.col-oversize-fee { width: 6% !important; border-right: 1px solid #B7D1E2 !important; }
+                  .pdf-content .data-table th.col-misc-other-fee { width: 6% !important; border-right: 1px solid #B7D1E2 !important; }
+                  .pdf-content .data-table th.col-shipping-fee { width: 6% !important; border-right: 1px solid #B7D1E2 !important; }
                   .pdf-content .data-table th.col-total {
                     width: 7% !important;
                     background: #F4C41E !important;
@@ -5054,9 +5308,11 @@ export default {
                   }
                   .pdf-content .data-table th.col-more-details { width: 11% !important; }
 
-                  /* 底部区域背景图 */
-                  .pdf-content .otherboxs {
-
+                  /* 底部区域：禁止内部分页，保证小数据量时完整落在同一页 */
+                  .pdf-content .otherboxs,
+                  .pdf-content .tbdivider2 {
+                    page-break-inside: avoid !important;
+                    break-inside: avoid-page !important;
                   }
 
                   /* 表格单元格样式 */
@@ -5567,8 +5823,10 @@ export default {
               .pdf-content-hwc .data-table th.col-shipping-channel { width: 12% !important; }
               .pdf-content-hwc .data-table th.col-quantity { width: 8% !important; }
               .pdf-content-hwc .data-table th.col-packing-fee { width: 8% !important; }
-              .pdf-content-hwc .data-table th.col-customization-fee { width: 10% !important; border-right: 1px solid #B7D1E2 !important; }
-              .pdf-content-hwc .data-table th.col-processing-fee { width: 8% !important;border-right: 1px solid #B7D1E2 !important; }
+              .pdf-content-hwc .data-table th.col-customization-fee { width: 8% !important; border-right: 1px solid #B7D1E2 !important; }
+              .pdf-content-hwc .data-table th.col-oversize-fee { width: 7% !important; border-right: 1px solid #B7D1E2 !important; }
+              .pdf-content-hwc .data-table th.col-misc-other-fee { width: 7% !important; border-right: 1px solid #B7D1E2 !important; }
+              .pdf-content-hwc .data-table th.col-processing-fee { width: 7% !important;border-right: 1px solid #B7D1E2 !important; }
               .pdf-content-hwc .data-table th.col-renewal-fee { width: 8% !important; border-right: 1px solid #B7D1E2 !important;}
                .pdf-content-hwc .data-table th.col-shipping-country { width: 8% !important; }
               .pdf-content-hwc .data-table th.col-shipping-fee { width: 9% !important; }
@@ -5577,7 +5835,9 @@ export default {
 
               .pdf-content-hwc .data-table th.col-note { width: 10% !important; }
               .pdf-content-hwc .data-table th.col-product-fee { width: 10% !important; border-right: 1px solid #B7D1E2 !important; }
-              .pdf-content-hwc .data-table th.col-other-fee { width: 30% !important; border-right: 1px solid #B7D1E2 !important; }
+              .pdf-content-hwc .data-table th.col-other-fee { width: 22% !important; border-right: 1px solid #B7D1E2 !important; }
+              .pdf-content-hwc .data-table th.col-oversize-fee { width: 7% !important; border-right: 1px solid #B7D1E2 !important; }
+              .pdf-content-hwc .data-table th.col-misc-other-fee { width: 7% !important; border-right: 1px solid #B7D1E2 !important; }
 
               .pdf-content-hwc .data-table th.col-total::after {
                   content: '';
@@ -6375,11 +6635,19 @@ ${contentHtml}
           border-right: 1px solid #B7D1E2;
         }
         &.col-customization-fee {
-          width: 8%; // 定制费列稍大
+          width: 7%; // 定制费列稍大
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-oversize-fee {
+          width: 6%;
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-misc-other-fee {
+          width: 6%;
           border-right: 1px solid #B7D1E2;
         }
         &.col-shipping-fee {
-          width: 7%; // 运费列
+          width: 6%; // 运费列
           border-right: 1px solid #B7D1E2;
         }
         &.col-processing-fee {
@@ -7264,11 +7532,19 @@ ${contentHtml}
           border-right: 1px solid #B7D1E2;
         }
         &.col-customization-fee {
-          width: 10%;
+          width: 8%;
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-oversize-fee {
+          width: 7%;
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-misc-other-fee {
+          width: 7%;
           border-right: 1px solid #B7D1E2;
         }
         &.col-shipping-fee {
-          width: 9%;
+          width: 8%;
           border-right: 1px solid #B7D1E2;
         }
         &.col-more-details {
@@ -7331,7 +7607,15 @@ ${contentHtml}
         }
 
         &.col-other-fee {
-          width: 30%;
+          width: 22%;
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-oversize-fee {
+          width: 7%;
+          border-right: 1px solid #B7D1E2;
+        }
+        &.col-misc-other-fee {
+          width: 7%;
           border-right: 1px solid #B7D1E2;
         }
         &.col-product-fee {
@@ -7763,9 +8047,32 @@ ${contentHtml}
     border-bottom: 1px solid #ebeef5;
   }
 }
-.pdf-preview-container {
+.pdf-preview-wrapper {
   width: 100%;
   height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.pdf-preview-toolbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 10px 16px;
+  background: #fff;
+  border-bottom: 1px solid #ebeef5;
+}
+.pdf-preview-page-indicator {
+  min-width: 72px;
+  text-align: center;
+  font-size: 14px;
+  color: #606266;
+}
+.pdf-preview-container {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
   background: #e8e8e8;
   display: flex;
   align-items: center;
