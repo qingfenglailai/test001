@@ -2016,7 +2016,7 @@ export default {
               if (finalHeightMm > MAX_PAGE_HEIGHT_MM) {
                 // ======= 多页分页模式（与 printViaIframe 一致）=======
                 isMultiPage = true
-                let multiPageCss = this.applyMultiPageLayout(doc, {
+                pageHeightsMm = this.applyMultiPageLayout(doc, {
                   maxPageHeightMm: MAX_PAGE_HEIGHT_MM,
                   pxPerMm: PX_PER_MM,
                   a4HeightMm: A4_HEIGHT_MM,
@@ -2024,18 +2024,11 @@ export default {
                   buildCss,
                   contentSelector
                 })
-                if (styleEl && multiPageCss) styleEl.textContent = multiPageCss
-
-                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
-                await new Promise(r => setTimeout(r, 100))
-                pageHeightsMm = this.remeasureMultiPageHeightsMm(doc, PX_PER_MM, MM_BUFFER, A4_HEIGHT_MM)
-                if (pageHeightsMm.length > 0) {
-                  multiPageCss = this.buildMultiPageCss(pageHeightsMm, buildCss, contentSelector)
+                if (Array.isArray(pageHeightsMm) && pageHeightsMm.length > 0) {
+                  const multiPageCss = this.buildMultiPageCss(pageHeightsMm, buildCss, contentSelector)
                   if (styleEl) styleEl.textContent = multiPageCss
                   await new Promise(r => setTimeout(r, 80))
-                  pageHeightsMm = this.finalizeMultiPageHeightsMm(doc, pageHeightsMm, PX_PER_MM, MM_BUFFER, A4_HEIGHT_MM)
-                  multiPageCss = this.buildMultiPageCss(pageHeightsMm, buildCss, contentSelector)
-                  if (styleEl) styleEl.textContent = multiPageCss
+                  this.applySectionHeightsToDom(doc, pageHeightsMm)
                 }
               } else {
                 // ======= 单页模式（与 printViaIframe 一致）=======
@@ -2089,9 +2082,12 @@ export default {
       const sectionHeightStyles = isMultiPage
         ? pageHeightsMm.map((hMm, idx) =>
           `.pdf-page-section-${idx} {
-            height: auto !important;
-            min-height: auto !important;
-            overflow: visible !important;
+            width: 210mm !important;
+            height: ${hMm}mm !important;
+            max-height: ${hMm}mm !important;
+            min-height: ${hMm}mm !important;
+            box-sizing: border-box !important;
+            overflow: hidden !important;
           }`
         ).join('\n')
         : ''
@@ -4240,7 +4236,7 @@ export default {
             if (finalHeightMm > MAX_PAGE_HEIGHT_MM) {
               // ======= 多页分页模式 =======
               console.log('【PDF调试】内容高度超出最大限制(' + MAX_PAGE_HEIGHT_MM + 'mm)，启用多页分页')
-              let multiPageCss = this.applyMultiPageLayout(doc, {
+              const pageHeightsMm = this.applyMultiPageLayout(doc, {
                 maxPageHeightMm: MAX_PAGE_HEIGHT_MM,
                 pxPerMm: PX_PER_MM,
                 a4HeightMm: A4_HEIGHT_MM,
@@ -4248,21 +4244,12 @@ export default {
                 buildCss,
                 contentSelector
               })
-              if (styleEl && multiPageCss) styleEl.textContent = multiPageCss
-
-              // 注入最终 CSS 后二次测量，避免打印引擎因高度偏差再次错误切分
-              await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
-              await new Promise(r => setTimeout(r, 100))
-              win.scrollTo(0, 0)
-              let remeasuredHeights = this.remeasureMultiPageHeightsMm(doc, PX_PER_MM, MM_BUFFER, A4_HEIGHT_MM)
-              if (remeasuredHeights.length > 0) {
-                multiPageCss = this.buildMultiPageCss(remeasuredHeights, buildCss, contentSelector)
+              if (Array.isArray(pageHeightsMm) && pageHeightsMm.length > 0) {
+                const multiPageCss = this.buildMultiPageCss(pageHeightsMm, buildCss, contentSelector)
                 styleEl.textContent = multiPageCss
                 await new Promise(r => setTimeout(r, 80))
-                remeasuredHeights = this.finalizeMultiPageHeightsMm(doc, remeasuredHeights, PX_PER_MM, MM_BUFFER, A4_HEIGHT_MM)
-                multiPageCss = this.buildMultiPageCss(remeasuredHeights, buildCss, contentSelector)
-                styleEl.textContent = multiPageCss
-                console.log('【PDF调试】最终各页高度(mm):', remeasuredHeights)
+                this.applySectionHeightsToDom(doc, pageHeightsMm)
+                console.log('【PDF调试】最终各页高度(mm):', pageHeightsMm)
               }
             } else {
               // ======= 单页模式（原逻辑不变）=======
@@ -4464,7 +4451,7 @@ export default {
      */
     applyMultiPageLayout(doc, { maxPageHeightMm, pxPerMm, a4HeightMm, mmBuffer, buildCss, contentSelector }) {
       const pdfContent = doc.querySelector(contentSelector)
-      if (!pdfContent) return buildCss(210, maxPageHeightMm)
+      if (!pdfContent) return null
 
       const safetyMm = this.getPageSafetyMm()
       const headerEl = pdfContent.querySelector('.pdf-header')
@@ -4473,10 +4460,10 @@ export default {
       const bottomEl = pdfContent.querySelector('.otherboxs')
       const dividerEl = pdfContent.querySelector('.tbdivider2')
 
-      if (!tableSection) return buildCss(210, maxPageHeightMm)
+      if (!tableSection) return null
 
       const groups = Array.from(tableSection.querySelectorAll(':scope > .individual-table'))
-      if (groups.length === 0) return buildCss(210, maxPageHeightMm)
+      if (groups.length === 0) return null
 
       const contentTop = pdfContent.getBoundingClientRect().top
       const groupPositions = groups.map(g => {
@@ -4540,15 +4527,15 @@ export default {
         this.injectTempMeasureStyles(doc, contentSelector)
         console.log('【PDF调试】强制拆分为 2 页, 分组边界:', pages.map(p => p.startIdx + '-' + p.endIdx))
       } else if (pages.length <= 1) {
-        return buildCss(210, maxPageHeightMm)
+        return null
       }
 
       // eslint-disable-next-line no-unused-expressions
       pdfContent.offsetHeight
-      const pageHeightsMm = this.remeasureMultiPageHeightsMm(doc, pxPerMm, mmBuffer, a4HeightMm)
+      const pageHeightsMm = this.measurePageSectionHeightsMm(doc, pxPerMm, mmBuffer, a4HeightMm)
       console.log('【PDF调试】各页高度(mm):', pageHeightsMm)
 
-      return this.buildMultiPageCss(pageHeightsMm, buildCss, contentSelector)
+      return pageHeightsMm
     },
 
     /** 移除 buildCss 中的默认 @page，避免与命名 @page 冲突导致打印引擎二次分页 */
@@ -4556,32 +4543,35 @@ export default {
       return String(css || '').replace(/@page\s*\{[^}]*\}/g, '')
     },
 
-    /** 注入最终 CSS 后重新测量各 pdf-page-section 的实际高度（mm） */
-    remeasureMultiPageHeightsMm(doc, pxPerMm, mmBuffer, a4HeightMm) {
+    /**
+     * 测量各 pdf-page-section 内容高度（mm）。
+     * 仅在自然高度（未锁定 @page）下调用，只加一次 mmBuffer，避免与打印预览高度不一致。
+     */
+    measurePageSectionHeightsMm(doc, pxPerMm, mmBuffer, a4HeightMm) {
       const sections = doc.querySelectorAll('.pdf-page-section')
       if (!sections.length) return []
-      const printExtraBufferMm = 15
       // eslint-disable-next-line no-unused-expressions
       sections[0].offsetHeight
       const heights = []
       sections.forEach((sec) => {
         const h = this.measurePdfContentHeightPx(sec)
-        heights.push(Math.max(Math.ceil(h / pxPerMm) + mmBuffer + printExtraBufferMm, a4HeightMm))
+        heights.push(Math.max(Math.ceil(h / pxPerMm) + mmBuffer, a4HeightMm))
       })
       return heights
     },
 
-    /** 按实测内容校准各页 @page 高度，确保不低于内容高度（防止末组被截断到下一页） */
-    finalizeMultiPageHeightsMm(doc, pageHeightsMm, pxPerMm, mmBuffer, a4HeightMm) {
-      const sections = doc.querySelectorAll('.pdf-page-section')
-      if (!sections.length || !pageHeightsMm.length) return pageHeightsMm
-      const printExtraBufferMm = 20
-      return pageHeightsMm.map((hMm, idx) => {
-        const sec = sections[idx]
-        if (!sec) return hMm
-        const h = this.measurePdfContentHeightPx(sec)
-        const needMm = Math.max(Math.ceil(h / pxPerMm) + mmBuffer + printExtraBufferMm, a4HeightMm)
-        return Math.max(hMm, needMm)
+    /** 将各页实测高度写入 DOM 内联样式，与 @page / console 输出保持一致 */
+    applySectionHeightsToDom(doc, pageHeightsMm) {
+      pageHeightsMm.forEach((hMm, idx) => {
+        const sec = doc.querySelector('.pdf-page-section-' + idx)
+        if (!sec) return
+        sec.style.boxSizing = 'border-box'
+        sec.style.width = '210mm'
+        sec.style.height = hMm + 'mm'
+        sec.style.maxHeight = hMm + 'mm'
+        sec.style.minHeight = hMm + 'mm'
+        sec.style.overflow = 'hidden'
+        sec.setAttribute('data-page-height-mm', String(hMm))
       })
     },
 
@@ -4601,6 +4591,12 @@ export default {
         sectionRules += `
         .pdf-page-section-${idx} {
           page: pdf-page-${idx};
+          width: 210mm !important;
+          height: ${hMm}mm !important;
+          max-height: ${hMm}mm !important;
+          min-height: ${hMm}mm !important;
+          box-sizing: border-box !important;
+          overflow: hidden !important;
           page-break-before: ${idx > 0 ? 'always' : 'auto'};
           page-break-after: ${idx < lastIdx ? 'always' : 'auto'};
           break-before: ${idx > 0 ? 'page' : 'auto'};
@@ -4621,7 +4617,6 @@ export default {
           width: 210mm;
           background: #fff;
           position: relative;
-          overflow: visible;
         }
 
         ${contentSelector} {
