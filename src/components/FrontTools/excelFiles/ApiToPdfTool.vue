@@ -716,8 +716,14 @@ export default {
     // iframe 内测量 / 多页打印用固定预设高度
     getPresetMeasureHeightMm() { return 3000; },
 
-    // 每页底部预留 margin-bottom（px）
+    // 每页底部预留留白（px，使用 padding-bottom 实现，避免 print 下 margin 触发额外分页）
     getPageMarginBottomPx() { return 20; },
+
+    // 打印引擎相对屏幕测量的高度膨胀缓冲（mm）
+    getPrintHeightBufferMm() { return 25; },
+
+    // 合并组装箱时预留的打印安全边距（mm），防止装箱过满导致 Chrom 自动切页
+    getPackSafetyMarginMm() { return 50; },
 
     // 根据 styleCode 合并规则统计数据分组（与 processedRows 一致）
     calcMergeGroups(rows) {
@@ -832,8 +838,8 @@ export default {
             const styleEl = doc.getElementById('__print_style__');
 
             if (useMultiPage) {
-              // ======= 多页分页模式：按合并组边界分页，每页固定 3000mm，底部预留 margin-bottom =======
-              console.log('【PDF调试】启用多页分页, 固定页高:', FIXED_PAGE_HEIGHT_MM, 'mm, 底部预留:', PAGE_MARGIN_BOTTOM_PX, 'px');
+              // ======= 多页分页模式：3000mm 为分页承载上限，各页 @page 高度按实测内容重设 =======
+              console.log('【PDF打印】启用多页分页, 单页最大承载:', FIXED_PAGE_HEIGHT_MM, 'mm, 底部预留:', PAGE_MARGIN_BOTTOM_PX, 'px');
               const multiPageCss = this.applyMultiPageLayout(doc, {
                 maxPageHeightMm: FIXED_PAGE_HEIGHT_MM,
                 pageMarginPx: 20,
@@ -843,6 +849,14 @@ export default {
                 buildCss
               });
               if (styleEl && multiPageCss) styleEl.textContent = multiPageCss;
+              // 等待 Chrom 应用命名 @page 与固定页高，避免打印引擎按默认纸张自动截断
+              await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+              await new Promise(r => setTimeout(r, 150));
+              const printSections = doc.querySelectorAll('.pdf-page-section');
+              console.log(
+                '【PDF打印】打印前校验：DOM 页段数', printSections.length,
+                '，@page 高度(mm):', Array.from(printSections).map(s => s.getAttribute('data-page-height-mm'))
+              );
             } else {
               // ======= 单页模式（原逻辑不变）=======
               if (styleEl) styleEl.textContent = buildCss(210, finalHeightMm);
@@ -874,8 +888,8 @@ export default {
     },
 
     /**
-     * 多页分页布局：将 iframe 内的 DOM 重构为多个页面段，每页固定 maxPageHeightMm（3000mm），
-     * 分页点对齐到合并组边界，避免拆散合并行；每页底部预留 pageMarginBottomPx。
+     * 多页分页布局：以 maxPageHeightMm（3000mm）为单页最大承载高度做合并组分页，
+     * 分页点对齐到合并组边界；分页完成后按每页实测内容重设 @page 高度，避免底部多余留白。
      * 返回值：最终要注入的完整 CSS 字符串
      */
     applyMultiPageLayout(doc, { maxPageHeightMm, pageMarginPx, pageMarginBottomPx = 20, pxPerMm, a4HeightMm, buildCss }) {
@@ -884,7 +898,8 @@ export default {
       const tbody = table && table.querySelector('tbody');
       if (!pdfContent || !table || !tbody) return buildCss(210, maxPageHeightMm);
 
-      const maxPageContentPx = maxPageHeightMm * pxPerMm - pageMarginPx * 2 - pageMarginBottomPx;
+      const packSafetyMm = this.getPackSafetyMarginMm();
+      const maxPageContentPx = (maxPageHeightMm - packSafetyMm) * pxPerMm - pageMarginPx * 2 - pageMarginBottomPx;
 
       // 1. 收集所有 <tr>，区分数据行和底部说明行
       const allTrs = Array.from(tbody.querySelectorAll(':scope > tr'));
@@ -965,9 +980,17 @@ export default {
       }
       pages.push({ startGroupIdx: currentPageStart, endGroupIdx: groupPositions.length });
 
-      // 仅一组且无需拆分：退回单页固定预设高度
+      // 仅一组且无需拆分：按实测内容高度生成单页
       if (pages.length <= 1) {
-        return buildCss(210, maxPageHeightMm);
+        const singleHeightPx = Math.max(
+          pdfContent.scrollHeight,
+          Math.ceil(pdfContent.getBoundingClientRect().height)
+        );
+        const singleHeightMm = Math.min(
+          Math.ceil((singleHeightPx + pageMarginBottomPx) / pxPerMm) + 2,
+          maxPageHeightMm
+        );
+        return buildCss(210, Math.max(singleHeightMm, a4HeightMm));
       }
 
       const pageGroupSummary = pages.map((p, idx) => {
@@ -998,21 +1021,23 @@ export default {
       // 清空 pdfContent
       pdfContent.innerHTML = '';
 
-      // 为每页创建 section
+      // 为每页创建 section（底部留白用 padding-bottom，不用 margin-bottom，避免 Chrom 额外分页）
+      const bottomPaddingPx = pageMarginPx + pageMarginBottomPx;
       pages.forEach((page, pageIdx) => {
         const section = doc.createElement('div');
         section.className = 'pdf-page-section pdf-page-section-' + pageIdx;
         section.style.boxSizing = 'border-box';
         section.style.width = '210mm';
-        section.style.padding = pageMarginPx + 'px';
-        section.style.marginBottom = pageMarginBottomPx + 'px';
+        section.style.paddingTop = pageMarginPx + 'px';
+        section.style.paddingLeft = pageMarginPx + 'px';
+        section.style.paddingRight = pageMarginPx + 'px';
+        section.style.paddingBottom = bottomPaddingPx + 'px';
+        section.style.margin = '0';
         section.style.background = '#fff';
         section.style.position = 'relative';
-        section.style.overflow = 'visible';
-        if (pageIdx > 0) {
-          section.style.breakBefore = 'page';
-          section.style.pageBreakBefore = 'always';
-        }
+        section.style.overflow = 'hidden';
+        section.style.breakInside = 'avoid';
+        section.style.pageBreakInside = 'avoid';
 
         // 第一页包含 header
         if (pageIdx === 0) {
@@ -1048,26 +1073,78 @@ export default {
         pdfContent.appendChild(section);
       });
 
-      console.log('【PDF调试】各页固定高度(mm):', maxPageHeightMm, ', 共', pages.length, '页');
+      // 6. 两轮测量：先测内容高度，再写入固定页高并校验，确保 Chrom 打印不自动截断
+      const printBufferMm = this.getPrintHeightBufferMm();
+      const measureSectionHeightMm = (sec) => {
+        const contentPx = Math.max(sec.scrollHeight, Math.ceil(sec.getBoundingClientRect().height));
+        const rawMm = Math.ceil(contentPx / pxPerMm) + 2;
+        return Math.min(rawMm + printBufferMm, maxPageHeightMm);
+      };
 
-      // 6. 生成带命名 @page 的 CSS（每页固定 3000mm）
-      return this.buildMultiPageCss(pages.length, pageMarginPx, pageMarginBottomPx, maxPageHeightMm);
+      // eslint-disable-next-line no-unused-expressions
+      pdfContent.offsetHeight;
+
+      const sections = Array.from(doc.querySelectorAll('.pdf-page-section'));
+      let pageHeightsMm = sections.map(sec => measureSectionHeightMm(sec));
+
+      // 第二轮：写入固定高度后再测，若内容仍溢出则抬高页高
+      sections.forEach((sec, idx) => {
+        sec.style.height = pageHeightsMm[idx] + 'mm';
+        sec.style.minHeight = pageHeightsMm[idx] + 'mm';
+        sec.style.maxHeight = pageHeightsMm[idx] + 'mm';
+      });
+      // eslint-disable-next-line no-unused-expressions
+      pdfContent.offsetHeight;
+
+      pageHeightsMm = sections.map((sec, idx) => {
+        const neededMm = measureSectionHeightMm(sec);
+        return Math.max(pageHeightsMm[idx], neededMm);
+      });
+      sections.forEach((sec, idx) => {
+        sec.style.height = pageHeightsMm[idx] + 'mm';
+        sec.style.minHeight = pageHeightsMm[idx] + 'mm';
+        sec.style.maxHeight = pageHeightsMm[idx] + 'mm';
+        sec.setAttribute('data-page-height-mm', String(pageHeightsMm[idx]));
+      });
+
+      console.log(
+        '【PDF打印】各页实测高度(mm):', pageHeightsMm,
+        '（最大承载', maxPageHeightMm, 'mm；含打印缓冲', printBufferMm, 'mm；共', pageHeightsMm.length, '页）'
+      );
+
+      // 7. 生成带命名 @page 的 CSS（每页高度与 section 固定高度一致）
+      return this.buildMultiPageCss(pageHeightsMm, pageMarginPx, pageMarginBottomPx);
     },
 
     /**
-     * 生成多页打印 CSS：每页使用命名 @page 规则，固定纸张高度
+     * 生成多页打印 CSS：每页使用命名 @page 规则，纸张高度按实测内容逐页设置
      */
-    buildMultiPageCss(pageCount, pageMarginPx, pageMarginBottomPx, fixedPageHeightMm) {
+    buildMultiPageCss(pageHeightsMm, pageMarginPx, pageMarginBottomPx) {
+      const heights = Array.isArray(pageHeightsMm) && pageHeightsMm.length ? pageHeightsMm : [297];
+      const bottomPaddingPx = pageMarginPx + pageMarginBottomPx;
       let namedPages = '';
       let sectionRules = '';
-      for (let idx = 0; idx < pageCount; idx++) {
-        namedPages += `@page pdf-page-${idx} { size: 210mm ${fixedPageHeightMm}mm; margin: 0; }\n`;
-        sectionRules += `.pdf-page-section-${idx} { page: pdf-page-${idx}; }\n`;
-      }
+      heights.forEach((hMm, idx) => {
+        namedPages += `@page pdf-page-${idx} { size: 210mm ${hMm}mm; margin: 0; }\n`;
+        sectionRules += `
+        .pdf-page-section-${idx} {
+          page: pdf-page-${idx} !important;
+          height: ${hMm}mm !important;
+          min-height: ${hMm}mm !important;
+          max-height: ${hMm}mm !important;
+          box-sizing: border-box !important;
+          break-inside: avoid !important;
+          page-break-inside: avoid !important;
+          -webkit-column-break-inside: avoid !important;
+          overflow: hidden !important;
+        }\n`;
+      });
+
+      const maxHeightMm = Math.max(...heights);
 
       return `
         ${namedPages}
-        @page { size: 210mm ${fixedPageHeightMm}mm; margin: 0; }
+        @page { size: 210mm ${maxHeightMm}mm; margin: 0; }
         html, body { margin: 0 !important; padding: 0 !important; background: #fff; }
         body {
           -webkit-print-color-adjust: exact !important;
@@ -1080,21 +1157,40 @@ export default {
         .pdf-content {
           box-sizing: border-box;
           width: 210mm;
+          min-width: 210mm;
+          max-width: 210mm;
           background: #fff;
           position: relative;
-          margin: 0;
-          padding: 0;
+          margin: 0 !important;
+          padding: 0 !important;
           overflow: visible;
         }
 
         .pdf-page-section {
           box-sizing: border-box;
           width: 210mm;
-          padding: ${pageMarginPx}px;
-          margin-bottom: ${pageMarginBottomPx}px;
+          padding: ${pageMarginPx}px ${pageMarginPx}px ${bottomPaddingPx}px ${pageMarginPx}px;
+          margin: 0 !important;
           background: #fff;
           position: relative;
-          overflow: visible;
+          break-inside: avoid !important;
+          page-break-inside: avoid !important;
+          -webkit-column-break-inside: avoid !important;
+          overflow: hidden !important;
+        }
+        .pdf-page-section:not(:last-child) {
+          break-after: page !important;
+          page-break-after: always !important;
+        }
+        .pdf-page-section .table-section-outbox,
+        .pdf-page-section .pdf-table,
+        .pdf-page-section .pdfhead-box,
+        .pdf-page-section .pdfhead-ul {
+          break-inside: avoid !important;
+          page-break-inside: avoid !important;
+        }
+        .pdf-page-section .pdf-table thead {
+          display: table-header-group;
         }
 
         ${sectionRules}
