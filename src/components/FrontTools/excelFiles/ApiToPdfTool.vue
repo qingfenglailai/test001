@@ -35,7 +35,7 @@
     </el-card>
 
     <!--PDF主体-->
-    <div id="pdfContent" ref="pdfContent" class="pdf-content">
+    <div id="pdfContent" ref="pdfContent" class="pdf-content" :style="pdfContentStyle">
       <div class="pdf-page">
         <!--表头区域-->
         <div class="pdfhead-box">
@@ -141,6 +141,7 @@ export default {
   name: 'ExcelToPdfTool',
   data() {
     return {
+      isHorizontal: true,// 是否横向打印
       isCurrencyByComp: false, //是否是通过组件调用进入, 组件调用时使用数据中的.
       fileList: [],
       moneyOptions: currencySymbolOption(), // 币种选项
@@ -298,6 +299,15 @@ export default {
     }
   },
   computed: {
+    // 预览区纸张宽度：纵向 210mm，横向 297mm（A4 标准）
+    pdfContentStyle() {
+      const w = this.getPageWidthMm();
+      return {
+        width: `${w}mm`,
+        minWidth: `${w}mm`,
+        maxWidth: `${w}mm`,
+      };
+    },
     // 处理后的行数据，附带各 mergeColumn 的 rowspan 信息
     // spans[key] = N (>1: 起始行，需 rowspan=N； =1: 不参与合并的起始行；=0: 被合并跳过)
     // 合并规则：先按 styleCode 分组（styleCode 必须完全相同）；
@@ -710,6 +720,17 @@ export default {
       ]);
     },
 
+    // A4 纵向宽度（mm）
+    getA4PortraitWidthMm() { return 210; },
+
+    // A4 横向宽度（mm）
+    getA4LandscapeWidthMm() { return 297; },
+
+    // 当前 PDF 纸张宽度：横向打印用 A4 横向宽度，否则用纵向宽度
+    getPageWidthMm() {
+      return this.isHorizontal ? this.getA4LandscapeWidthMm() : this.getA4PortraitWidthMm();
+    },
+
     // 浏览器打印最大纸张高度（Chromium 限制 200in ≈ 5080mm，留 80mm 安全缓冲）
     getMaxPageHeightMm() { return 5000; },
 
@@ -788,7 +809,8 @@ export default {
         iframe.style.position = 'fixed';
         iframe.style.right = '0';
         iframe.style.bottom = '0';
-        iframe.style.width = '260mm';
+        const PAGE_WIDTH_MM = this.getPageWidthMm();
+        iframe.style.width = `${PAGE_WIDTH_MM + 50}mm`;
         iframe.style.height = '600px';
         iframe.style.border = '0';
         iframe.style.visibility = 'hidden';
@@ -803,7 +825,7 @@ export default {
         const safeTitle = (title || '').replace(/[<>]/g, '');
         const FIXED_PAGE_HEIGHT_MM = this.getPresetMeasureHeightMm();
         const PAGE_MARGIN_BOTTOM_PX = this.getPageMarginBottomPx();
-        const measureCss = buildCss(210, FIXED_PAGE_HEIGHT_MM);
+        const measureCss = buildCss(PAGE_WIDTH_MM, FIXED_PAGE_HEIGHT_MM);
         const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${safeTitle}</title><style id="__print_style__">${measureCss}</style></head><body>${html}</body></html>`;
 
         iframe.onload = async () => {
@@ -830,6 +852,7 @@ export default {
 
             console.log(
               '【PDF打印】iframe 渲染校验：根据合并行分组，共计', mergeGroupCount, '组；',
+              '纸张宽度:', PAGE_WIDTH_MM, 'mm（', this.isHorizontal ? '横向' : '纵向', '）；',
               '预设固定页高:', FIXED_PAGE_HEIGHT_MM + 'mm；',
               '内容高度:', contentHeightMm, 'mm；',
               '启用分页:', useMultiPage
@@ -841,6 +864,7 @@ export default {
               // ======= 多页分页模式：3000mm 为分页承载上限，各页 @page 高度按实测内容重设 =======
               console.log('【PDF打印】启用多页分页, 单页最大承载:', FIXED_PAGE_HEIGHT_MM, 'mm, 底部预留:', PAGE_MARGIN_BOTTOM_PX, 'px');
               const multiPageCss = this.applyMultiPageLayout(doc, {
+                pageWidthMm: PAGE_WIDTH_MM,
                 maxPageHeightMm: FIXED_PAGE_HEIGHT_MM,
                 pageMarginPx: 20,
                 pageMarginBottomPx: PAGE_MARGIN_BOTTOM_PX,
@@ -859,7 +883,7 @@ export default {
               );
             } else {
               // ======= 单页模式（原逻辑不变）=======
-              if (styleEl) styleEl.textContent = buildCss(210, finalHeightMm);
+              if (styleEl) styleEl.textContent = buildCss(PAGE_WIDTH_MM, finalHeightMm);
             }
 
             await new Promise(r => setTimeout(r, 50));
@@ -892,11 +916,12 @@ export default {
      * 分页点对齐到合并组边界；分页完成后按每页实测内容重设 @page 高度，避免底部多余留白。
      * 返回值：最终要注入的完整 CSS 字符串
      */
-    applyMultiPageLayout(doc, { maxPageHeightMm, pageMarginPx, pageMarginBottomPx = 20, pxPerMm, a4HeightMm, buildCss }) {
+    applyMultiPageLayout(doc, { pageWidthMm, maxPageHeightMm, pageMarginPx, pageMarginBottomPx = 20, pxPerMm, a4HeightMm, buildCss }) {
+      const pageW = pageWidthMm || this.getPageWidthMm();
       const pdfContent = doc.querySelector('.pdf-content');
       const table = doc.querySelector('.pdf-table');
       const tbody = table && table.querySelector('tbody');
-      if (!pdfContent || !table || !tbody) return buildCss(210, maxPageHeightMm);
+      if (!pdfContent || !table || !tbody) return buildCss(pageW, maxPageHeightMm);
 
       const packSafetyMm = this.getPackSafetyMarginMm();
       const maxPageContentPx = (maxPageHeightMm - packSafetyMm) * pxPerMm - pageMarginPx * 2 - pageMarginBottomPx;
@@ -924,7 +949,7 @@ export default {
         }
       });
 
-      if (groupBoundaries.length === 0) return buildCss(210, maxPageHeightMm);
+      if (groupBoundaries.length === 0) return buildCss(pageW, maxPageHeightMm);
 
       console.log('【PDF打印】分页布局：根据合并行分组，共计', groupBoundaries.length, '组');
 
@@ -990,7 +1015,7 @@ export default {
           Math.ceil((singleHeightPx + pageMarginBottomPx) / pxPerMm) + 2,
           maxPageHeightMm
         );
-        return buildCss(210, Math.max(singleHeightMm, a4HeightMm));
+        return buildCss(pageW, Math.max(singleHeightMm, a4HeightMm));
       }
 
       const pageGroupSummary = pages.map((p, idx) => {
@@ -1027,7 +1052,7 @@ export default {
         const section = doc.createElement('div');
         section.className = 'pdf-page-section pdf-page-section-' + pageIdx;
         section.style.boxSizing = 'border-box';
-        section.style.width = '210mm';
+        section.style.width = pageW + 'mm';
         section.style.paddingTop = pageMarginPx + 'px';
         section.style.paddingLeft = pageMarginPx + 'px';
         section.style.paddingRight = pageMarginPx + 'px';
@@ -1113,19 +1138,20 @@ export default {
       );
 
       // 7. 生成带命名 @page 的 CSS（每页高度与 section 固定高度一致）
-      return this.buildMultiPageCss(pageHeightsMm, pageMarginPx, pageMarginBottomPx);
+      return this.buildMultiPageCss(pageHeightsMm, pageMarginPx, pageMarginBottomPx, pageW);
     },
 
     /**
      * 生成多页打印 CSS：每页使用命名 @page 规则，纸张高度按实测内容逐页设置
      */
-    buildMultiPageCss(pageHeightsMm, pageMarginPx, pageMarginBottomPx) {
+    buildMultiPageCss(pageHeightsMm, pageMarginPx, pageMarginBottomPx, pageWidthMm) {
+      const pageW = pageWidthMm || this.getPageWidthMm();
       const heights = Array.isArray(pageHeightsMm) && pageHeightsMm.length ? pageHeightsMm : [297];
       const bottomPaddingPx = pageMarginPx + pageMarginBottomPx;
       let namedPages = '';
       let sectionRules = '';
       heights.forEach((hMm, idx) => {
-        namedPages += `@page pdf-page-${idx} { size: 210mm ${hMm}mm; margin: 0; }\n`;
+        namedPages += `@page pdf-page-${idx} { size: ${pageW}mm ${hMm}mm; margin: 0; }\n`;
         sectionRules += `
         .pdf-page-section-${idx} {
           page: pdf-page-${idx} !important;
@@ -1144,7 +1170,7 @@ export default {
 
       return `
         ${namedPages}
-        @page { size: 210mm ${maxHeightMm}mm; margin: 0; }
+        @page { size: ${pageW}mm ${maxHeightMm}mm; margin: 0; }
         html, body { margin: 0 !important; padding: 0 !important; background: #fff; }
         body {
           -webkit-print-color-adjust: exact !important;
@@ -1156,9 +1182,9 @@ export default {
 
         .pdf-content {
           box-sizing: border-box;
-          width: 210mm;
-          min-width: 210mm;
-          max-width: 210mm;
+          width: ${pageW}mm;
+          min-width: ${pageW}mm;
+          max-width: ${pageW}mm;
           background: #fff;
           position: relative;
           margin: 0 !important;
@@ -1168,7 +1194,7 @@ export default {
 
         .pdf-page-section {
           box-sizing: border-box;
-          width: 210mm;
+          width: ${pageW}mm;
           padding: ${pageMarginPx}px ${pageMarginPx}px ${bottomPaddingPx}px ${pageMarginPx}px;
           margin: 0 !important;
           background: #fff;
@@ -1424,9 +1450,7 @@ export default {
   }
   .pdf-content {
     box-sizing: border-box;
-    width: 210mm; // 标准A4纸张宽度
-    min-width: 210mm; // 确保最小宽度为A4宽度
-    max-width: 210mm; // 限制最大宽度为A4宽度
+    // 宽度由 pdfContentStyle 动态设置：纵向 210mm / 横向 297mm
     background: white;
     position: relative;
     margin: 0;
