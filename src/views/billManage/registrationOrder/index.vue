@@ -418,6 +418,18 @@
                   {{ row.bkdWaitingCreditOrderNum }}</el-link
                 >
               </p>
+              <p
+                class="pd0-mg0"
+                v-if="
+                  row.cusFinanceUncheckedCount &&
+                  row.cusFinanceUncheckedCount > 0
+                "
+              >
+                <el-link type="primary" @click="handleJumpPaymentUrl(row)">
+                  <span v-show="row.id">payment:</span>
+                  {{ row.cusFinanceUncheckedCount }}</el-link
+                >
+              </p>
             </template>
           </el-table-column>
           <el-table-column
@@ -532,43 +544,53 @@
             prop="gmtCreateName"
             label="创建人"
             align="center"
+            min-width="110"
+            show-overflow-tooltip
           ></el-table-column>
           <el-table-column
             prop="financeConfirmName"
             label="账单员"
             align="center"
+            min-width="110"
+            show-overflow-tooltip
           ></el-table-column>
-          <el-table-column prop="cwList" label="财务" align="center">
+          <el-table-column prop="cwList" label="财务" align="center" min-width="110" show-overflow-tooltip>
             <template slot-scope="{ row }">
-              <p
-                class="pd0-mg0"
-                v-for="(item, index) in row.cwList"
-                :key="index"
-              >
-                {{ item }}
-              </p>
+              <span v-if="row.cwList">{{ row.cwList.join('、') }}</span>
+<!--              <p-->
+<!--                class="pd0-mg0 text-overhiden"-->
+<!--                v-for="(item, index) in row.cwList"-->
+<!--                :key="index"-->
+<!--                :title="item"-->
+<!--              >-->
+<!--                {{ item }}-->
+<!--              </p>-->
             </template>
           </el-table-column>
-          <el-table-column prop="ywList" label="业务维护" align="center">
+          <el-table-column prop="ywList" label="业务维护" align="center" min-width="110" show-overflow-tooltip>
             <template slot-scope="{ row }">
-              <p
-                class="pd0-mg0"
-                v-for="(item, index) in row.ywList"
-                :key="index"
-              >
-                {{ item }}
-              </p>
+              <span v-if="row.ywList">{{ row.ywList.join('、') }}</span>
+<!--              <p-->
+<!--                class="pd0-mg0 text-overhiden"-->
+<!--                v-for="(item, index) in row.ywList"-->
+<!--                :key="index"-->
+<!--                :title="item"-->
+<!--              >-->
+<!--                {{ item }}-->
+<!--              </p>-->
             </template>
           </el-table-column>
-          <el-table-column prop="kfList" label="业务开发" align="center">
+          <el-table-column prop="kfList" label="业务开发" align="center" min-width="110" show-overflow-tooltip>
             <template slot-scope="{ row }">
-              <p
-                class="pd0-mg0"
-                v-for="(item, index) in row.kfList"
-                :key="index"
-              >
-                {{ item }}
-              </p>
+              <span v-if="row.kfList">{{ row.kfList.join('、') }}</span>
+<!--              <p-->
+<!--                class="pd0-mg0 text-overhiden"-->
+<!--                v-for="(item, index) in row.kfList"-->
+<!--                :key="index"-->
+<!--                :title="item"-->
+<!--              >-->
+<!--                {{ item }}-->
+<!--              </p>-->
             </template>
           </el-table-column>
           <el-table-column
@@ -1270,6 +1292,24 @@ export default {
         query:{id: row.id, cusCode: row.cusCode, paymentId: row.paymentId}
       })
     },
+    handleJumpPaymentUrl(row) {
+      const paymentPath = '/Bill/Payment';
+      const query = { cuCode: row.cusCode, cusId: row.cusId, status: '1' };
+      const isOpen = this.$store.state.tagsView.visitedViews.some(
+        v => v.path === paymentPath
+      );
+      if (isOpen) {
+        this.$store
+          .dispatch('tagsView/delView', { path: paymentPath, name: 'Payment' })
+          .then(() => {
+            this.$nextTick(() => {
+              this.$router.push({ path: paymentPath, query });
+            });
+          });
+      } else {
+        this.$router.push({ path: paymentPath, query });
+      }
+    },
   },
   mounted() {
     this.handleChangeLR();
@@ -1459,5 +1499,10 @@ export default {
 }
 .trapezoid-icon:hover {
   background: #66b1ff;
+}
+.text-overhiden {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
 }
 </style>

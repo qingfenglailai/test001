@@ -446,6 +446,15 @@
           @click="exportOrder1688"
           >导出</el-button
         >
+        <el-button
+          class="toolbar-btn"
+          icon="el-icon-upload2"
+          size="mini"
+          type="primary"
+          plain
+          @click="openImportReconDialog"
+          v-hasPermi="['purchase:1688Order:importRecon']"
+        >导入万里汇账单</el-button>
       </div>
       <!-- 订单状态 tabs（独立字段 queryParams.status，与左侧 statusList 解耦） -->
       <div class="main-status-tabs">
@@ -479,10 +488,9 @@
       </el-table-column>
       <el-table-column
         prop=""
-        label="1688订单号"
+        label="采购订单号"
         align="center"
-        width="180"
-        show-overflow-tooltip
+        width="200"
       >
         <template slot-scope="scope">
           <div>
@@ -492,23 +500,26 @@
               >{{ scope.row.orderNo }}</el-link
             >
           </div>
-          <el-button type="text" size="small" @click="toOrdrDetail(scope.row)" 	v-hasPermi="['purchase:1688Order:detail']"
-            >详情</el-button
-          >
-        </template>
+          <div style="display:flex;align-items:center;justify-content:center;gap:4px;">
+            <span v-if="scope.row.sourceTypePlatformDesc" style="color:#606266;font-size:12px;">{{ scope.row.sourceTypePlatformDesc }}</span>
+            <el-button type="text" size="small" @click="toOrdrDetail(scope.row)" v-hasPermi="['purchase:1688Order:detail']">详情</el-button>
+          </div>
+          <div v-if="scope.row.autoReconDesc" :style="getReconColor(scope.row.autoReconDesc)">{{ scope.row.autoReconDesc }}</div>        </template>
       </el-table-column>
       <el-table-column
         prop=""
-        label="1688订单状态"
+        label="采购订单状态"
         align="center"
         width="110"
         show-overflow-tooltip
       >
         <template slot-scope="scope">
+          <div>
           <span :style="{ color: getStatusColor(scope.row.status) }">
             {{ getStatusLabel(scope.row.status) }}
           </span>
-        </template>
+          </div>
+          <div v-if="scope.row.wanliHuiRefundStatus" style="white-space: pre-line;font-size:12px;color:#E6A23C;margin-top: 4px;">{{ scope.row.wanliHuiRefundStatus }}</div>        </template>
       </el-table-column>
       <el-table-column
         prop="shopName"
@@ -568,14 +579,14 @@
 
       <el-table-column
         prop="itemTotalQty"
-        label="1688下单总数量"
+        label="下单总数量"
         align="center"
         width="140"
         show-overflow-tooltip
       />
       <el-table-column
         prop="sumProductPayment"
-        label="1688下单产品金额"
+        label="下单产品总金额"
         align="center"
         width="140"
         show-overflow-tooltip
@@ -596,7 +607,7 @@
       />
       <el-table-column
         prop="totalAmount"
-        label="应付总金额"
+        label="采购应付总金额"
         align="center"
         width="120"
         show-overflow-tooltip
@@ -608,7 +619,64 @@
         width="120"
         show-overflow-tooltip
       />
-
+      <el-table-column
+        prop="payTotalAmount"
+        label="支付总金额"
+        align="center"
+        width="120"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop=""
+        label="支付手续费"
+        align="center"
+        width="150"
+      >
+        <template slot-scope="scope">
+          <span>{{ getPayFeeTotal(scope.row) }}</span>
+          <el-popover
+            v-if="scope.row.payWfFeeAmount || scope.row.payPlatformFeeAmount"
+            placement="top"
+            trigger="click"
+            width="220"
+          >
+            <div>
+              <div>万里汇服务费：{{ scope.row.payWfFeeAmount || 0 }}</div>
+              <div>跨境宝服务费：{{ scope.row.payPlatformFeeAmount || 0 }}</div>
+            </div>
+            <el-button slot="reference" type="text" size="mini" style="margin-left:4px">明细</el-button>
+          </el-popover>
+        </template>
+      </el-table-column>
+      <el-table-column
+        prop="payRefundAmount"
+        label="支付退款金额"
+        align="center"
+        width="130"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        prop=""
+        label="支付退款手续费"
+        align="center"
+        width="150"
+      >
+        <template slot-scope="scope">
+          <span>{{ getPayRefundFeeTotal(scope.row) }}</span>
+          <el-popover
+            v-if="scope.row.payRefundWfFeeAmount || scope.row.payRefundPlatformFeeAmount"
+            placement="top"
+            trigger="click"
+            width="220"
+          >
+            <div>
+              <div>万里汇服务费：{{ scope.row.payRefundWfFeeAmount || 0 }}</div>
+              <div>跨境宝服务费：{{ scope.row.payRefundPlatformFeeAmount || 0 }}</div>
+            </div>
+            <el-button slot="reference" type="text" size="mini" style="margin-left:4px">明细</el-button>
+          </el-popover>
+        </template>
+      </el-table-column>
 
       <el-table-column
         prop="alipayTradeId"
@@ -657,7 +725,7 @@
       />
       <el-table-column
         prop="remark"
-        label="1688备注"
+        label="平台备注"
         align="center"
         width="120"
         show-overflow-tooltip
@@ -697,6 +765,19 @@
         width="180"
         show-overflow-tooltip
       />
+      <el-table-column
+        prop=""
+        label="对账信息"
+        align="center"
+        width="180"
+      >
+        <template slot-scope="scope">
+          <div v-if="scope.row.reconciler || scope.row.gmtRecon">
+            <div>{{ scope.row.reconciler }}</div>
+            <div>{{ scope.row.gmtRecon }}</div>
+          </div>
+        </template>
+      </el-table-column>
     </el-table>
     <!-- 分页 -->
     <div class="main-pagination">
@@ -738,6 +819,50 @@
       :logisticsCompanyList="logisticsCompanyList"
     >
     </LogisticsInfoDialog>
+
+    <!-- 导入万里汇账单弹窗 -->
+    <el-dialog
+      title="导入万里汇账单"
+      :visible.sync="importReconDialog.show"
+      width="560px"
+      :close-on-click-modal="false"
+      @close="handleImportClose"
+    >
+      <div style="padding: 0 10px;">
+        <div style="margin-bottom: 20px; font-size: 13px; color: #606266;">
+          注意：请下载指定excel模板
+          <el-link type="primary" @click="downloadImportTemplate" style="font-size:13px;">《下载导入模板》</el-link>
+          导入
+        </div>
+        <el-form label-width="80px" size="small">
+          <el-form-item label="上传文件" required>
+            <el-upload
+              ref="importReconUpload"
+              action=""
+              :http-request="handleImportRecon"
+              :show-file-list="true"
+              accept=".xlsx,.xls"
+              :file-list="importReconDialog.fileList"
+              :on-change="handleFileChange"
+              :auto-upload="false"
+            >
+              <el-button size="small" :loading="importReconDialog.uploading">上传</el-button>
+            </el-upload>
+          </el-form-item>
+        </el-form>
+        <div v-if="importReconDialog.resultShow" style="margin-top: 4px; padding: 10px 12px; border-left: 4px solid #409EFF; background: #f5f9ff; font-size: 13px; color: #303133; line-height: 1.8;">
+          上传结果（成功导入：<span style="color:#67C23A; font-weight:600;">{{ importReconDialog.successNum }}</span> 条，
+          失败导入：<span style="color:#F56C6C; font-weight:600;">{{ importReconDialog.failedNum }}</span> 条
+          <span v-if="importReconDialog.reportURL">
+            ，点击下载<a href="javascript:void(0)" @click="downloadImportReport" style="color: #409EFF; text-decoration: none; cursor: pointer; font-size: 13px;">导入报告</a>
+          </span>
+          ）
+        </div>
+      </div>
+      <span slot="footer">
+        <el-button size="small" @click="handleImportClose">关闭</el-button>
+      </span>
+    </el-dialog>
   </div>
 </template>
 
@@ -752,6 +877,8 @@ import {
   urgeDeliveryApi,
   logisticsCompanyApi,
   getAccountListApi,
+  importReconApi,
+  downloadReconTemplateApi,
 } from "@/api/purchaseManage/1688Order";
 import {createExportTask} from '@/api/system/downloadHub'
 // 组件
@@ -833,7 +960,7 @@ export default {
         { label: "付款日期", command: "0" }
       ],
       selectRemarkTypes: [
-        { label: "1688备注", command: "0" },
+        { label: "平台备注", command: "0" },
         { label: "内部备注", command: "1" }
       ],
       labelObj: {
@@ -841,7 +968,7 @@ export default {
         skuSearchType: "SKU批量搜索",
         profitRateType: "订单利润率范围",
         dateType: "下单时间",
-        remarkType: "1688备注"
+        remarkType: "平台备注"
       },
       mulSearchDialogData: {
         show: false,
@@ -890,6 +1017,15 @@ export default {
         cusIds: '',
         userIds: '',
         buyerLoginIds: '',
+      },
+      importReconDialog: {
+        show: false,
+        uploading: false,
+        fileList: [],
+        resultShow: false,
+        successNum: 0,
+        failedNum: 0,
+        reportURL: '',
       },
     };
   },
@@ -981,7 +1117,7 @@ export default {
       this.labelObj.skuSearchType = "SKU批量搜索";
       this.labelObj.profitRateType = "订单利润率范围";
       this.labelObj.dateType = "下单时间";
-      this.labelObj.remarkType = "1688备注";
+      this.labelObj.remarkType = "平台备注";
       this.handleQuery();
     },
     // 订单利润率展示（直接使用后端返回的 orderProfitRate，不再换算）
@@ -1244,6 +1380,18 @@ export default {
           delete params[key];
         }
       }
+      params.cusIds = this.mapNamesToIds(
+        params.cusIds,
+        this.merchantOptions,
+        'cusCode',
+        'id',
+      );
+      params.userIds = this.mapNamesToIds(
+        params.userIds,
+        this.purchaseOptions,
+        'nickName',
+        'userId',
+      );
       const excludeFields = [
         "current",
         "size",
@@ -1323,6 +1471,18 @@ export default {
           delete params[key];
         }
       }
+      params.cusIds = this.mapNamesToIds(
+        params.cusIds,
+        this.merchantOptions,
+        'cusCode',
+        'id',
+      );
+      params.userIds = this.mapNamesToIds(
+        params.userIds,
+        this.purchaseOptions,
+        'nickName',
+        'userId',
+      );
       const excludeFields = [
         "current",
         "size",
@@ -1430,6 +1590,18 @@ export default {
       };
       return colors[item?.dictLabel] || "#666";
     },
+    // 对账状态颜色
+    getReconColor(autoReconDesc) {
+      const baseStyle = 'font-size:12px;';
+      if (autoReconDesc.includes('对账异常')) {
+        return baseStyle + 'color:#F56C6C;';  // 红色
+      } else if (autoReconDesc.includes('已对账')) {
+        return baseStyle + 'color:#67C23A;';  // 绿色
+      } else if (autoReconDesc.includes('未对账')) {
+        return baseStyle + 'color:#909399;';  // 灰色
+      }
+      return baseStyle;  // 默认
+    },
     // 跳转到采购管理
     toPurchase1688Order(data) {
       // console.log(data, "等做完采购单管理再跳");
@@ -1497,8 +1669,102 @@ export default {
         borderColor: '#E4E4E4'
       }
 
-    }
+    },
 
+    // 支付手续费合计（万里汇服务费 + 跨境宝服务费）
+    getPayFeeTotal(row) {
+      const a = parseFloat(row.payWfFeeAmount) || 0;
+      const b = parseFloat(row.payPlatformFeeAmount) || 0;
+      const total = a + b;
+      return total ? total.toFixed(2) : '';
+    },
+    // 支付退款手续费合计（万里汇服务费 + 跨境宝服务费）
+    getPayRefundFeeTotal(row) {
+      const a = parseFloat(row.payRefundWfFeeAmount) || 0;
+      const b = parseFloat(row.payRefundPlatformFeeAmount) || 0;
+      const total = a + b;
+      return total ? total.toFixed(2) : '';
+    },
+    // 打开导入万里汇账单弹窗
+    openImportReconDialog() {
+      this.importReconDialog.show = true;
+      this.importReconDialog.resultShow = false;
+      this.importReconDialog.fileList = [];
+      this.importReconDialog.successNum = 0;
+      this.importReconDialog.failedNum = 0;
+      this.importReconDialog.reportURL = '';
+    },
+    // 上传万里汇账单
+    handleImportRecon(options) {
+      const formData = new FormData();
+      formData.append('file', options.file);
+      this.importReconDialog.uploading = true;
+      importReconApi(formData)
+        .then(res => {
+          if (res.success) {
+            this.importReconDialog.successNum = res.data.successNum || 0;
+            this.importReconDialog.failedNum = res.data.failedNum || 0;
+            this.importReconDialog.reportURL = res.data.reportURL || '';
+            this.importReconDialog.resultShow = true;
+            this.getList();
+          } else {
+            this.$message.error(res.msg || '导入失败');
+          }
+        })
+        .catch(() => {
+          this.$message.error('导入失败，请检查文件格式');
+        })
+        .finally(() => {
+          this.importReconDialog.uploading = false;
+        });
+    },
+    // 文件选择变化时处理（实现替换上传）
+    handleFileChange(file, fileList) {
+      // 只保留最新选择的文件，实现替换效果
+      this.importReconDialog.fileList = fileList.slice(-1);
+      // 自动触发上传
+      if (file.raw) {
+        this.handleImportRecon({ file: file.raw });
+      }
+    },
+    // 下载导入报告（直接下载，不打开新窗口）
+    downloadImportReport() {
+      if (!this.importReconDialog.reportURL) {
+        this.$message.warning('没有可下载的报告');
+        return;
+      }
+      // 创建临时链接触发下载
+      const link = document.createElement('a');
+      link.href = this.importReconDialog.reportURL;
+      link.download = '导入报告.xlsx';
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    },
+    // 关闭导入弹窗
+    handleImportClose() {
+      this.importReconDialog.show = false;
+      this.importReconDialog.fileList = [];
+      this.importReconDialog.resultShow = false;
+      if (this.$refs.importReconUpload) {
+        this.$refs.importReconUpload.clearFiles();
+      }
+    },
+    // 下载万里汇账单导入模板
+    downloadImportTemplate() {
+      downloadReconTemplateApi().then(res => {
+        const blob = new Blob([res], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '万里汇账单导入模板.xlsx';
+        a.click();
+        window.URL.revokeObjectURL(url);
+      }).catch(() => {
+        this.$message.error('模板下载失败');
+      });
+    },
   }
 };
 </script>
@@ -1970,6 +2236,7 @@ export default {
       font-size: 13px;
       color: #606266;
       padding-left: 8px;
+      line-height: 18px;
     }
   }
 }

@@ -618,7 +618,6 @@
                 class="no-spinner"
                 size="mini"
                 v-model="scope.row.weight"
-                @change="edit(scope.row)"
               ></el-input>
               </div>
             <div v-else>
@@ -738,7 +737,6 @@
                 class="no-spinner"
                 size="mini"
                 @input="updateTax(scope.row)"
-                @change="edit(scope.row)"
               ></el-input>
               <span v-else>{{ scope.row.declaredPrice }}</span>
               <span>USD</span>
@@ -786,7 +784,6 @@
               v-if="scope.row.isEditing"
               size="mini"
               v-model.number="scope.row.productCost"
-              @change="edit(scope.row)"
             ></el-input>
             <span v-else>{{ scope.row.productCost }}</span>
           </template>
@@ -805,7 +802,6 @@
               v-if="scope.row.isEditing"
               size="mini"
               v-model.number="scope.row.packingCost"
-              @change="edit(scope.row)"
             ></el-input>
             <span v-else>{{ scope.row.packingCost }}</span>
           </template>
@@ -819,7 +815,6 @@
               v-if="scope.row.isEditing"
               size="mini"
               v-model.number="scope.row.customizedCost"
-              @change="edit(scope.row)"
             ></el-input>
             <span v-else>{{ scope.row.customizedCost }}</span>
           </template>
@@ -833,7 +828,6 @@
               v-if="scope.row.isEditing"
               size="mini"
               v-model.number="scope.row.operateCost"
-              @change="edit(scope.row)"
             ></el-input>
             <span v-else>{{ scope.row.operateCost }}</span>
           </template>
@@ -847,7 +841,6 @@
               v-if="scope.row.isEditing"
               size="mini"
               v-model.number="scope.row.stepCost"
-              @change="edit(scope.row)"
             ></el-input>
             <span v-else>{{ scope.row.stepCost }}</span>
           </template>
@@ -1029,7 +1022,6 @@
                 class="no-spinner"
                 size="mini"
                 v-model="scope.row.remark"
-                @change="edit(scope.row)"
               ></el-input>
               </div>
             <div v-else>
@@ -1840,7 +1832,7 @@
       updateShippingCostProfitRate(row) {
         if (
           !Number(row.shippingCostCalc) ||
-          !Number(row.shippingCost) ||
+          row.shippingCost === '' || row.shippingCost === null || row.shippingCost === undefined ||
           !Number(row.shippingExchangeRate)
         )
           return;
@@ -1888,12 +1880,14 @@
         if (row.length == 1) {
           getCusBillOrderApi({ cusIds: row }).then(res => {
             this.queryParams.orderNoType = "1";
+            this.labelObj.orderNoType = "订单号"; 
             this.queryParams.number = res.data;
             this.handleQuery();
           });
         } else {
           this.handleQuery();
           this.queryParams.orderNoType = "1";
+          this.labelObj.orderNoType = "订单号"; 
           this.queryParams.number = "";
         }
       },
