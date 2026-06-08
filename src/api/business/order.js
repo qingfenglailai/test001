@@ -176,3 +176,24 @@ export function redownloadOrderByOuterOrderNoApi(data) {
     }
   })
 }
+
+/** 下载聚水潭跨境物流导入模板 */
+export function downloadCrossborderLogisticsTemplateApi() {
+  return request({
+    url: '/admin/order/crossborderLogistics/importTemplate',
+    method: 'get',
+    responseType: 'blob'
+  })
+}
+
+/** 导入/更新聚水潭跨境物流信息 */
+export function importCrossborderLogisticsApi(formData) {
+  return request({
+    url: '/admin/order/crossborderLogistics/import',
+    method: 'post',
+    data: formData,
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
+  })
+}
