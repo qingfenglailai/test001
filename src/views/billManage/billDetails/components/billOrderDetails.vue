@@ -378,7 +378,7 @@
     <div ref="boxCeilingRef" style="margin-top: 5px">
       <!--  功能按钮区 -->
       <div style="margin: 0 0 10px 0" ref="FunButtonConter">
-        <el-button type="primary" plain size="mini" @click="generateBill" :disabled="isArchiveQuery"
+        <el-button type="primary" plain size="mini" @click="generateBill" :disabled="isArchiveToolbarDisabled"
           >生成账单</el-button
         >
         <el-button
@@ -386,7 +386,7 @@
           plain
           size="mini"
           @click="recalculateSelectedOrders"
-          :disabled="isArchiveQuery"
+          :disabled="isArchiveToolbarDisabled"
           >手动重算费用</el-button
         >
 <!--        <el-button-->
@@ -396,7 +396,7 @@
 <!--          @click="syncOrdersDialogData.show = true"-->
 <!--          >手动同步订单</el-button-->
 <!--        >-->
-        <el-button type="primary" plain size="mini" @click="updateOrder" :disabled="isArchiveQuery"
+        <el-button type="primary" plain size="mini" @click="updateOrder" :disabled="isArchiveToolbarDisabled"
           >按单号拉取订单</el-button
         >
         <el-button
@@ -404,7 +404,7 @@
           plain
           size="mini"
           @click="fixedPriceGenerate(multipleSelection)"
-          :disabled="isArchiveQuery"
+          :disabled="isArchiveToolbarDisabled"
           >批量生成一口价</el-button
         >
         <el-button
@@ -412,13 +412,13 @@
           plain
           size="mini"
           @click="markInvalidHandle(multipleSelection)"
-          :disabled="isArchiveQuery"
+          :disabled="isArchiveToolbarDisabled"
           >标记无效</el-button
         >
         <el-button type="primary" plain size="mini" @click="exportBill"
           >导出</el-button
         >
-        <el-button type="primary" plain size="mini" @click="handleBatchModify" :disabled="isArchiveQuery"
+        <el-button type="primary" plain size="mini" @click="handleBatchModify" :disabled="isArchiveToolbarDisabled"
           >批量修改</el-button
         >
 
@@ -462,13 +462,15 @@
       ref="mainTableRef"
       :height="tableHeight"
       highlight-selection-row
-      class="billcolumnhead-self tbls-box"
+      :class="['billcolumnhead-self', 'tbls-box', { 'archive-table-readonly': isArchiveRowDisabled }]"
       @selection-change="handleSelectionChange"
+      @select-all="handleSelectAll"
     >
       <el-table-column
         type="selection"
         fixed="left"
         width="55"
+        :selectable="isRowSelectable"
       ></el-table-column>
       <el-table-column
         label="客户"
@@ -980,6 +982,7 @@
         <template slot-scope="scope">
           <EditableCell
             :inputValue="scope.row.additionalFee"
+            :readonly="isArchiveRowDisabled"
             @hdBlur="handleAdifeeBlur($event, scope.row, 'additionalFee')"
           ></EditableCell>
         </template>
@@ -1096,36 +1099,37 @@
         class-name="small-padding fixed-width"
       >
         <template slot-scope="scope">
-          <el-button
-            v-show="!(scope.row.isAbandon)"
-            size="small"
-            type="text"
-            @click="edit(scope.row)"
-            :disabled="isArchiveQuery"
-            >{{ scope.row.isEditing ? "保存" : "编辑" }}</el-button
-          >
-            <el-button slot="reference" size="mini" type="text"
-                       v-show="!scope.row.isAbandon && scope.row.isFirstAppear"
-                       @click="fixedPriceGenerateByItem(scope.row)"
-                       :disabled="isArchiveQuery"
+          <template v-if="!isArchiveRowDisabled">
+            <el-button
+              v-show="!(scope.row.isAbandon)"
+              size="small"
+              type="text"
+              @click="edit(scope.row)"
+              >{{ scope.row.isEditing ? "保存" : "编辑" }}</el-button
+            >
+            <el-button
+              size="mini"
+              type="text"
+              v-show="!scope.row.isAbandon && scope.row.isFirstAppear"
+              @click="fixedPriceGenerateByItem(scope.row)"
               >生成一口价</el-button
             >
-          <el-button
-            v-show="!scope.row.isAbandon"
-            size="mini"
-            type="text"
-            @click="markInvalidHandle(scope.row.id)"
-            :disabled="isArchiveQuery"
-            >标记无效</el-button
-          >
-          <el-button
-            v-show="scope.row.isAbandon"
-            size="mini"
-            type="text"
-            @click="activateSettlementHandle(scope.row.id)"
-            :disabled="isArchiveQuery"
-            >激活结算</el-button
-          >
+            <el-button
+              v-show="!scope.row.isAbandon"
+              size="mini"
+              type="text"
+              @click="markInvalidHandle(scope.row.id)"
+              >标记无效</el-button
+            >
+            <el-button
+              v-show="scope.row.isAbandon"
+              size="mini"
+              type="text"
+              @click="activateSettlementHandle(scope.row.id)"
+              >激活结算</el-button
+            >
+          </template>
+          <span v-else>—</span>
         </template>
       </el-table-column>
     </el-table>
@@ -1274,6 +1278,7 @@ export default {
       shipTplOptions: [], // 运费模板
       shipMethodOptions: [], // 发货方式
       tableData: [], // 列表数据
+      isArchiveList: false, // 当前列表是否为归档查询结果（与开关状态解耦）
       // selectSkuTypes:[
       //   { label: '仓库SKU', command: '1'},
       //   { label: '平台SKU', command: '2' }
@@ -1382,6 +1387,9 @@ export default {
       row.isExpand = !row.isExpand;
       this.resetPageHeight();
     },
+    isRowSelectable() {
+      return !this.isArchiveRowDisabled;
+    },
 
     // 发货方式筛选
     handleFilterByshippingMethods(query) {
@@ -1431,11 +1439,13 @@ export default {
       if (!params.isArchive) {
         delete params.isArchive;
       }
+      const isArchiveRequest = !!params.isArchive;
       this.loading = true;
       this.$nextTick(() => {
         billOrderApi(params)
           .then(res => {
             this.loading = false;
+            this.isArchiveList = isArchiveRequest;
             this.tableData = res.data.records;
             this.total = parseInt(res.data.total);
             this.tableData = this.tableData.map(obj => ({
@@ -1549,7 +1559,26 @@ export default {
         this.placeholderVal = "请输入相应内容";
       }
     },
+    handleSelectAll() {
+      if (this.isArchiveRowDisabled) {
+        this.$nextTick(() => {
+          if (this.$refs.mainTableRef) {
+            this.$refs.mainTableRef.clearSelection();
+          }
+          this.multipleSelection = "";
+        });
+      }
+    },
     handleSelectionChange(data) {
+      if (this.isArchiveRowDisabled) {
+        this.$nextTick(() => {
+          if (this.$refs.mainTableRef) {
+            this.$refs.mainTableRef.clearSelection();
+          }
+          this.multipleSelection = "";
+        });
+        return;
+      }
       this.multipleSelection = data.map(item => item.id).join(",");
     },
     // 生成账单
@@ -1623,6 +1652,9 @@ export default {
     },
     // 列表数据编辑  true save    false edit
     edit(row) {
+      if (this.isArchiveRowDisabled) {
+        return;
+      }
       if (row.isEditing) {
         const targetObject = this.shipMethodOptions.find(
           item => item.smCode == row.shippingMethod
@@ -1640,6 +1672,9 @@ export default {
     },
     // 标记无效
     markInvalidHandle(data) {
+      if (this.isArchiveRowDisabled) {
+        return;
+      }
       if (data.length == 0 || !data) {
         this.$message.warning("请选择要标记无效的订单");
         return;
@@ -1662,6 +1697,9 @@ export default {
     },
     // 激活计算
     activateSettlementHandle(data) {
+      if (this.isArchiveRowDisabled) {
+        return;
+      }
       const that = this;
       that
         .$confirm("是否确认将所选结算订单激活结算?", {
@@ -1812,6 +1850,9 @@ export default {
     },
     // 表格里面生成一口价
     fixedPriceGenerateByItem(item) {
+      if (this.isArchiveRowDisabled) {
+        return;
+      }
       this.$confirm("是否确认生成一口价模板?", "提示", {
         confirmButtonText: "确定",
         cancelButtonText: "取消",
@@ -1991,6 +2032,9 @@ export default {
     },
     // 附加费双击修改确认回调
     handleAdifeeBlur(val, row, keys){
+      if (this.isArchiveRowDisabled) {
+        return;
+      }
       row[keys] = (val?val: '0.00');
       updateBillListApi(row).then(res => {
         this.$message.success("更新成功");
@@ -2011,8 +2055,13 @@ export default {
   },
 
   computed: {
-    isArchiveQuery() {
+    // 归档开关开启时禁用顶部批量操作（导出除外）
+    isArchiveToolbarDisabled() {
       return !!this.queryParams.isArchive;
+    },
+    // 当前为归档数据或归档开关开启时，禁止行级操作
+    isArchiveRowDisabled() {
+      return this.isArchiveList || !!this.queryParams.isArchive;
     },
     totalCost() {
       return this.tableData.map(row => {
@@ -2039,6 +2088,21 @@ export default {
     }
   },
   watch: {
+    isArchiveRowDisabled(val) {
+      if (val) {
+        if (this.tableData && this.tableData.length) {
+          this.tableData.forEach(row => {
+            if (row.isEditing) {
+              this.$set(row, "isEditing", false);
+            }
+          });
+        }
+        if (this.$refs.mainTableRef) {
+          this.$refs.mainTableRef.clearSelection();
+        }
+        this.multipleSelection = "";
+      }
+    },
     $route: {
       handler(newVal, oldVal) {
         if (newVal.query.No) {
@@ -2152,6 +2216,13 @@ export default {
   }
   .el-table__cell {
     padding: 3px 0 !important;
+  }
+}
+.tbls-box.archive-table-readonly {
+  .el-table__header-wrapper .el-checkbox {
+    pointer-events: none;
+    cursor: not-allowed;
+    opacity: 0.45;
   }
 }
 .formbox-sty {
