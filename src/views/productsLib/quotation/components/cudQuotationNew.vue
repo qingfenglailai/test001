@@ -866,6 +866,36 @@
                   </el-row>
                 </el-form-item>
               </el-col>
+            <!-- 超尺寸费 和 其他费---->
+              <el-col :span="8" v-if="showOverSizeAndOtherFee">
+                <el-form-item label="超尺寸费">
+                  <el-input
+                    v-model="formData.overSizeFee"
+                    type="number"
+                    placeholder="请输入超尺寸费"
+                    clearable
+                    v-trim
+                    size="mini"
+                    :readonly="isDisabled"
+                    @blur="handleTotalFeeUpdate"
+                  />
+                </el-form-item>
+              </el-col>
+
+              <el-col :span="8" v-if="showOverSizeAndOtherFee">
+                <el-form-item label="其他费">
+                  <el-input
+                    v-model="formData.otherFee"
+                    type="number"
+                    placeholder="请输入其他费"
+                    clearable
+                    v-trim
+                    size="mini"
+                    :readonly="isDisabled"
+                    @blur="handleTotalFeeUpdate"
+                  />
+                </el-form-item>
+              </el-col>
             </el-row>
           </el-collapse-item>
 
@@ -1853,7 +1883,9 @@ export default {
           { qus: 1, cost: '' }
         ], // 报价产品费
         packingFee: "", // 报价打包费
-        customizeFee: 0, // 报价定制费
+        customizeFee: '', // 报价定制费
+        overSizeFee: "", // 超尺寸费
+        otherFee: "", // 其他费
         operateCost: "", // 报价操作费
         stepCosts: [
           { qus: 1, cost: '' }
@@ -1913,7 +1945,9 @@ export default {
           { qus: 1, cost: '' }
         ], // 报价产品费
         packingFee: "", // 报价打包费
-        customizeFee: 0, // 报价定制费
+        customizeFee: '', // 报价定制费
+        overSizeFee: "", // 超尺寸费
+        otherFee: "", // 其他费
         operateCost: "", // 报价操作费
         stepCosts: [
           { qus: 1, cost: '' }
@@ -2071,8 +2105,23 @@ export default {
 //       },
 //       deep: true,
 //     },
+    'formData.largeCargo'(newVal, oldVal) {
+      if (newVal === oldVal) return;
+      this.formData.overSizeFee = '';
+      this.formData.otherFee = '';
+      this.handleTotalFeeUpdate();
+    },
   },
   computed: {
+    // 国内直发(CN)、海外仓(US)且非大货时显示超尺寸费、其他费
+    showOverSizeAndOtherFee() {
+      return (this.formData.location === 'CN' || this.formData.location === 'US') && !this.formData.largeCargo;
+    },
+    // 超尺寸费 + 其他费（大货或不可见时为 0）
+    overSizeAndOtherFeeSum() {
+      if (!this.showOverSizeAndOtherFee) return 0;
+      return Number(this.formData.overSizeFee || 0) + Number(this.formData.otherFee || 0);
+    },
       isDisabled() {
       if (!this.detailObj) return false;
       const pageType = this.detailObj && this.detailObj.type;
@@ -2370,7 +2419,7 @@ isPreviewArchiveMode() {
     removeNoCountryRows() {
       this.formData.bjyf = this.formData.bjyf.filter(r => !r.isNoCountry);
     },
-    // 计算无国家行的总费用（总费用 = 产品费 + 打包费 + 定制费 + 操作费 + 续件费 + 税费 + 运费）
+    // 计算无国家行的总费用（总费用 = 产品费 + 打包费 + 定制费 + 超尺寸费 + 其他费 + 操作费 + 续件费 + 税费 + 运费）
     calcNoCountryTotalFee() {
       const noCountryRow = this.formData.bjyf.find(r => r.isNoCountry);
       if (!noCountryRow || !noCountryRow.batches) return;
@@ -2384,6 +2433,7 @@ isPreviewArchiveMode() {
         const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0)
           + Number(this.formData.packingFee || 0)
           + Number(this.formData.customizeFee || 0)
+          + this.overSizeAndOtherFeeSum
           + hWXJCost
           + Number(batch.tax || 0)
           + Number(batch.shippingFee || 0);
@@ -2427,7 +2477,7 @@ isPreviewArchiveMode() {
     },
     /**
      * 统一计算单个批次的总费用
-     * 总费 = 产品费 + 打包费 + 定制费 + 操作费(海外仓) + 续件费(海外仓) + 税费 + 运费
+     * 总费 = 产品费 + 打包费 + 定制费 + 超尺寸费 + 其他费 + 操作费(海外仓) + 续件费(海外仓) + 税费 + 运费
      */
     calcBatchTotalFee(batch) {
       const productFeeObj = this.formData.productFees.find(f => Number(f.qus) === Number(batch.quantity));
@@ -2439,9 +2489,10 @@ isPreviewArchiveMode() {
       const total = (productFeeObj ? Number(productFeeObj.cost) : 0)
         + Number(this.formData.packingFee || 0)
         + Number(this.formData.customizeFee || 0)
+        + this.overSizeAndOtherFeeSum
         + overseasCost
-        + Number(batch.tax)
-        + Number(batch.shippingFee);
+        + Number(batch.tax || 0)
+        + Number(batch.shippingFee || 0);
       batch.totalFee = total.myToFixed(2);
       return batch.totalFee;
     },
@@ -4299,7 +4350,7 @@ isPreviewArchiveMode() {
         return;
       }
       // 当前数量的pc下的总费用
-      // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费
+      // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费+超尺寸费+其他费
       // 如果修改的是申报价declaredPrice 则自动修改对应数量的税费，再计算总费用
       if(keys !== 'declaredPrice'){
         this.calcBatchTotalFee(item.batches[batchIdx]);

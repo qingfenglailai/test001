@@ -81,6 +81,22 @@
           v-model="formData.customizeFee"
         ></el-input>
       </el-form-item>
+      <el-form-item label="超尺寸费">
+        <el-input
+          class="no-spinner"
+          clearable
+          @input="handleInput($event, 'overSizeFee')"
+          v-model="formData.overSizeFee"
+        ></el-input>
+      </el-form-item>
+      <el-form-item label="其他费">
+        <el-input
+          class="no-spinner"
+          clearable
+          @input="handleInput($event, 'otherFee')"
+          v-model="formData.otherFee"
+        ></el-input>
+      </el-form-item>
       <el-form-item label="税费">
         <el-input
           class="no-spinner"
@@ -209,6 +225,8 @@ export default {
         productFeeProfitRate: "", // 产品利润率
         packingFee: "", // 包装费
         customizeFee: "", // 定制费
+        overSizeFee: "", // 超尺寸费
+        otherFee: "", // 其他费
         // packingMethod: "", // 打包方式
         tax: "", // 税费
         declaredPrice: "", // 申报金额

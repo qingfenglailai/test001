@@ -926,6 +926,38 @@
           </el-table-column>
 
           <el-table-column
+            label="超尺寸费"
+            align="center"
+            prop="overSizeFee"
+            show-overflow-tooltip
+            :key="columns[32].key" v-if="columns[32].visible"
+          >
+            <template slot-scope="scope">
+              <editableCell
+                :inputValue="scope.row.overSizeFee"
+                :readonly="scope.row.status == 9"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'overSizeFee')"
+              ></editableCell>
+            </template>
+          </el-table-column>
+
+          <el-table-column
+            label="其他费"
+            align="center"
+            prop="otherFee"
+            show-overflow-tooltip
+            :key="columns[33].key" v-if="columns[33].visible"
+          >
+            <template slot-scope="scope">
+              <editableCell
+                :inputValue="scope.row.otherFee"
+                :readonly="scope.row.status == 9"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'otherFee')"
+              ></editableCell>
+            </template>
+          </el-table-column>
+
+          <el-table-column
             label="操作费"
             align="center"
             prop="operateCost"
@@ -1578,6 +1610,38 @@
           </el-table-column>
 
           <el-table-column
+            label="超尺寸费"
+            align="center"
+            prop="overSizeFee"
+            show-overflow-tooltip
+            :key="columns[32].key" v-if="columns[32].visible"
+          >
+            <template slot-scope="scope">
+              <editableCell
+                :inputValue="scope.row.overSizeFee"
+                :readonly="scope.row.status == 9"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'overSizeFee')"
+              ></editableCell>
+            </template>
+          </el-table-column>
+
+          <el-table-column
+            label="其他费"
+            align="center"
+            prop="otherFee"
+            show-overflow-tooltip
+            :key="columns[33].key" v-if="columns[33].visible"
+          >
+            <template slot-scope="scope">
+              <editableCell
+                :inputValue="scope.row.otherFee"
+                :readonly="scope.row.status == 9"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'otherFee')"
+              ></editableCell>
+            </template>
+          </el-table-column>
+
+          <el-table-column
             label="操作费"
             align="center"
             prop="operateCost"
@@ -2207,6 +2271,8 @@ export default {
         "weight",
         "productFee",
         "customizeFee",
+        "overSizeFee",
+        "otherFee",
         "packingFee",
          'moq_text'
       ], // 数量之后的合并列
@@ -2295,6 +2361,8 @@ export default {
         { key: 11, label: `抛重/最终(kg)`, visible: true },
         { key: 12, label: `重量/最终(kg)`, visible: true },
         { key: 13, label: `定制费`, visible: true },
+        { key: 32, label: `超尺寸费`, visible: true },
+        { key: 33, label: `其他费`, visible: true },
         { key: 14, label: `产品费`, visible: true },
         { key: 15, label: `操作费`, visible: true },
         { key: 16, label: `续件费`, visible: true },
@@ -3558,6 +3626,8 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
                       obj.note = item.note || ''; // 备注
                       obj.currency = item.currency || 'USD'; // 币种
                       obj.moq_text = item.moqText || ''; // MOQ信息
+                      obj.oversize_fee = item.overSizeFee || ''; // 超尺寸费
+                      obj.other_fee = item.otherFee || ''; // 其他费
                       newDataBycus.push(obj);
                     })
                     if(dataListByCus.length > 0){
@@ -4113,7 +4183,9 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
         "weight",
         "operateCost",
         "stepCost",
-        "customizeFee"
+        "customizeFee",
+        "overSizeFee",
+        "otherFee"
       ];
       const containkeyByQuantity = [
         "productFee"

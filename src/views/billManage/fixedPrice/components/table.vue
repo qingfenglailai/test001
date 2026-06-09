@@ -1372,6 +1372,8 @@ export default {
               obj.the_cost_of_shipping_to_overseas_warehouses_in_the_us = item.otherFee || '';
               obj.note = item.note || ''; // 备注
               obj.currency = item.currency || 'USD'; // 币种
+              obj.oversize_fee = item.overSizeFee || ''; // 超尺寸费
+              obj.other_fee = item.otherFee || ''; // 其他费
               newDataBycus.push(obj);
             })
             this.confirmModelInfoPDF.data = newDataBycus;
