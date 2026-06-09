@@ -378,7 +378,7 @@
     <div ref="boxCeilingRef" style="margin-top: 5px">
       <!--  功能按钮区 -->
       <div style="margin: 0 0 10px 0" ref="FunButtonConter">
-        <el-button type="primary" plain size="mini" @click="generateBill"
+        <el-button type="primary" plain size="mini" @click="generateBill" :disabled="isArchiveQuery"
           >生成账单</el-button
         >
         <el-button
@@ -386,6 +386,7 @@
           plain
           size="mini"
           @click="recalculateSelectedOrders"
+          :disabled="isArchiveQuery"
           >手动重算费用</el-button
         >
 <!--        <el-button-->
@@ -395,7 +396,7 @@
 <!--          @click="syncOrdersDialogData.show = true"-->
 <!--          >手动同步订单</el-button-->
 <!--        >-->
-        <el-button type="primary" plain size="mini" @click="updateOrder"
+        <el-button type="primary" plain size="mini" @click="updateOrder" :disabled="isArchiveQuery"
           >按单号拉取订单</el-button
         >
         <el-button
@@ -403,6 +404,7 @@
           plain
           size="mini"
           @click="fixedPriceGenerate(multipleSelection)"
+          :disabled="isArchiveQuery"
           >批量生成一口价</el-button
         >
         <el-button
@@ -410,12 +412,13 @@
           plain
           size="mini"
           @click="markInvalidHandle(multipleSelection)"
+          :disabled="isArchiveQuery"
           >标记无效</el-button
         >
         <el-button type="primary" plain size="mini" @click="exportBill"
           >导出</el-button
         >
-        <el-button type="primary" plain size="mini" @click="handleBatchModify"
+        <el-button type="primary" plain size="mini" @click="handleBatchModify" :disabled="isArchiveQuery"
           >批量修改</el-button
         >
 
@@ -1105,11 +1108,13 @@
             size="small"
             type="text"
             @click="edit(scope.row)"
+            :disabled="isArchiveQuery"
             >{{ scope.row.isEditing ? "保存" : "编辑" }}</el-button
           >
             <el-button slot="reference" size="mini" type="text"
                        v-show="!scope.row.isAbandon && scope.row.isFirstAppear"
                        @click="fixedPriceGenerateByItem(scope.row)"
+                       :disabled="isArchiveQuery"
               >生成一口价</el-button
             >
           <el-button
@@ -1117,6 +1122,7 @@
             size="mini"
             type="text"
             @click="markInvalidHandle(scope.row.id)"
+            :disabled="isArchiveQuery"
             >标记无效</el-button
           >
           <el-button
@@ -1124,6 +1130,7 @@
             size="mini"
             type="text"
             @click="activateSettlementHandle(scope.row.id)"
+            :disabled="isArchiveQuery"
             >激活结算</el-button
           >
         </template>
@@ -2005,6 +2012,9 @@ export default {
   },
 
   computed: {
+    isArchiveQuery() {
+      return !!this.queryParams.isArchive;
+    },
     totalCost() {
       return this.tableData.map(row => {
         const totalFee =
