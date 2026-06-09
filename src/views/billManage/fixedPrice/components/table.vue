@@ -302,6 +302,34 @@
           </span>
         </template>
       </el-table-column>
+      <el-table-column label="超尺寸费" align="center" width="100" :key="columns[27].key" v-if="columns[27].visible">
+        <template slot-scope="scope">
+          <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model="editInfo.overSizeFee"
+            type="number"></el-input>
+          <span v-else>
+            {{ scope.row.overSizeFee }}
+            <span v-if="scope.row.costStatus == 0">
+              <span class="afterChange" v-if="scope.row.overSizeFeeChange != scope.row.overSizeFee && scope.row.overSizeFeeChange != null">
+                <br /> 改为: {{ scope.row.overSizeFeeChange }}
+              </span>
+            </span>
+          </span>
+        </template>
+      </el-table-column>
+      <el-table-column label="其他费" align="center" width="100" :key="columns[28].key" v-if="columns[28].visible">
+        <template slot-scope="scope">
+          <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model="editInfo.otherFee"
+            type="number"></el-input>
+          <span v-else>
+            {{ scope.row.otherFee }}
+            <span v-if="scope.row.costStatus == 0">
+              <span class="afterChange" v-if="scope.row.otherFeeChange != scope.row.otherFee && scope.row.otherFeeChange != null">
+                <br /> 改为: {{ scope.row.otherFeeChange }}
+              </span>
+            </span>
+          </span>
+        </template>
+      </el-table-column>
       <el-table-column label="操作费" align="center" width="100" :key="columns[16].key" v-if="columns[16].visible">
         <template slot-scope="scope">
           <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model="editInfo.operateCost"
@@ -623,6 +651,8 @@ export default {
         { key: 24, label: `剩余过期时间`, visible: true },
         { key: 25, label: `异常信息`, visible: true },
         { key: 26, label: `运费变化`, visible: true },
+        { key: 27, label: `超尺寸费`, visible: true },
+        { key: 28, label: `其他费`, visible: true },
       ], // 表头
       popoverContent: '', // 采购备注
       tagDialogVisible: false,
@@ -647,6 +677,8 @@ export default {
         productCost: null,
         packingCost: null,
         customizedCost: null,
+        overSizeFee: null, //超尺寸费
+        otherFee: null, //其他费
         operateCost:null,  //操作费
         stepCost: null, // 续件费
         tax: null,
@@ -1447,12 +1479,14 @@ export default {
     },
     calcTotal(row) {
       if(row.isEditing){
-        var total = parseFloat(this.editInfo.productCost) + parseFloat(this.editInfo.packingCost) + parseFloat(this.editInfo.customizedCost)
-          + parseFloat(this.editInfo.tax) + parseFloat(this.editInfo.shippingCost) + parseFloat(this.editInfo.operateCost) + parseFloat(this.editInfo.stepCost);
+        var total = parseFloat(this.editInfo.productCost || 0) + parseFloat(this.editInfo.packingCost || 0) + parseFloat(this.editInfo.customizedCost || 0)
+          + parseFloat(this.editInfo.overSizeFee || 0) + parseFloat(this.editInfo.otherFee || 0)
+          + parseFloat(this.editInfo.tax || 0) + parseFloat(this.editInfo.shippingCost || 0) + parseFloat(this.editInfo.operateCost || 0) + parseFloat(this.editInfo.stepCost || 0);
         return total.toFixed(2)
       }else{
-        var total = parseFloat(row.productCost) + parseFloat(row.packingCost) + parseFloat(row.customizedCost)
-          + parseFloat(row.tax) + parseFloat(row.shippingCost) + parseFloat(row.operateCost) + parseFloat(row.stepCost);
+        var total = parseFloat(row.productCost || 0) + parseFloat(row.packingCost || 0) + parseFloat(row.customizedCost || 0)
+          + parseFloat(row.overSizeFee || 0) + parseFloat(row.otherFee || 0)
+          + parseFloat(row.tax || 0) + parseFloat(row.shippingCost || 0) + parseFloat(row.operateCost || 0) + parseFloat(row.stepCost || 0);
         return total.toFixed(2)
       }
     },
@@ -1485,6 +1519,8 @@ export default {
         productCost: this.editInfo.productCost,
         packingCost: this.editInfo.packingCost,
         customizedCost: this.editInfo.customizedCost,
+        overSizeFee: this.editInfo.overSizeFee,
+        otherFee: this.editInfo.otherFee,
         operateCost: this.editInfo.operateCost, // 操作费
         stepCost: this.editInfo.stepCost, // 续件费
         shippingCost: this.editInfo.shippingCost,
@@ -1535,6 +1571,8 @@ export default {
       this.editInfo.productCost = row.productCostChange != null?row.productCostChange:row.productCost;
       this.editInfo.packingCost =row.packingCostChange != null? row.packingCostChange: row.packingCost;
       this.editInfo.customizedCost =row.customizedCostChange != null? row.customizedCostChange: row.customizedCost;
+      this.editInfo.overSizeFee =row.overSizeFeeChange != null? row.overSizeFeeChange: row.overSizeFee;
+      this.editInfo.otherFee =row.otherFeeChange != null? row.otherFeeChange: row.otherFee;
       this.editInfo.tax = row.taxChange != null? row.taxChange: row.tax;
       this.editInfo.shippingCost = row.shippingCostChange != null? row.shippingCostChange: row.shippingCost;
       this.editInfo.shippingCostProfit = row.shippingCostProfitChange != null? row.shippingCostProfitChange: row.shippingCostProfit;
