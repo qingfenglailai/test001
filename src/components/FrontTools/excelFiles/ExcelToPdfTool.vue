@@ -1118,10 +1118,10 @@ export default {
       ],
       // 需要合并的列配置
       mergeColumns: ['number', 'product_picture', 'product_price', 'shipping_country', 'size', 'quantity', 'local_fulfillment', 'more_details'],
-      mergeColumnsByQuantity: [], // 国内直发按数量进行2次合并的列配置
+      mergeColumnsByQuantity: ['shipping_country', 'local_fulfillment'], // 国内直发按数量进行2次合并的列配置
       // 海外仓需要合并的列配置
       mergeColumnsHwc: ['number', 'product_picture','product_price', 'size', 'shipping_channel', 'quantity', 'packing_fee','customization_fee' ,'processing_fee', 'renewal_fee'],
-      mergeColumnsHwcByQuantity: ['packing_fee', 'customization_fee', 'processing_fee', 'renewal_fee'], // 海外仓按数量进行2次合并的列配置
+      mergeColumnsHwcByQuantity: ['packing_fee', 'customization_fee', 'processing_fee', 'renewal_fee', 'shipping_channel'], // 海外仓按数量进行2次合并的列配置
       // 大货需要合并的列配置
       mergeColumnsDH: ['number', 'product_picture',  'quantity', 'packing_fee', 'product_price','shipping_fee', 'more_details'],
       mergeColumnsDHByQuantity: [], // 大货按数量进行2次合并的列配置
@@ -5294,7 +5294,7 @@ export default {
 
                   .pdf-content .data-table tbody tr:nth-child(even) td {
                     background: #DFEEF9 !important;
-                    z-index: 12 !important;
+                    // z-index: 12 !important;
                   }
 
                   .pdf-content .data-table tbody tr:nth-child(even) .col-total {
@@ -6653,7 +6653,7 @@ ${contentHtml}
         &:nth-child(even) {
           td {
             background: #DFEEF9;
-            z-index: 12;
+            //z-index: 12;
           }
           .col-total{
             background: #FDF4D7;
@@ -7508,7 +7508,7 @@ ${contentHtml}
         &:nth-child(even) {
           td {
             background: #DFEEF9;
-            z-index: 12;
+            //z-index: 12;
           }
           .col-total{
             background: #FDF4D7;
