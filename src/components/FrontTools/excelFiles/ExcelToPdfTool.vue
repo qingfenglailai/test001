@@ -5294,7 +5294,7 @@ export default {
 
                   .pdf-content .data-table tbody tr:nth-child(even) td {
                     background: #DFEEF9 !important;
-                    z-index: 12 !important;
+                    // z-index: 12 !important;
                   }
 
                   .pdf-content .data-table tbody tr:nth-child(even) .col-total {
@@ -6653,7 +6653,7 @@ ${contentHtml}
         &:nth-child(even) {
           td {
             background: #DFEEF9;
-            z-index: 12;
+            //z-index: 12;
           }
           .col-total{
             background: #FDF4D7;
@@ -7508,7 +7508,7 @@ ${contentHtml}
         &:nth-child(even) {
           td {
             background: #DFEEF9;
-            z-index: 12;
+            //z-index: 12;
           }
           .col-total{
             background: #FDF4D7;

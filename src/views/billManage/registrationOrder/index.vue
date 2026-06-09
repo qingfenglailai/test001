@@ -418,6 +418,18 @@
                   {{ row.bkdWaitingCreditOrderNum }}</el-link
                 >
               </p>
+              <p
+                class="pd0-mg0"
+                v-if="
+                  row.cusFinanceUncheckedCount &&
+                  row.cusFinanceUncheckedCount > 0
+                "
+              >
+                <el-link type="primary" @click="handleJumpPaymentUrl(row)">
+                  <span v-show="row.id">payment:</span>
+                  {{ row.cusFinanceUncheckedCount }}</el-link
+                >
+              </p>
             </template>
           </el-table-column>
           <el-table-column
@@ -1279,6 +1291,24 @@ export default {
         path:'/Bill/Payment',
         query:{id: row.id, cusCode: row.cusCode, paymentId: row.paymentId}
       })
+    },
+    handleJumpPaymentUrl(row) {
+      const paymentPath = '/Bill/Payment';
+      const query = { cuCode: row.cusCode, cusId: row.cusId, status: '1' };
+      const isOpen = this.$store.state.tagsView.visitedViews.some(
+        v => v.path === paymentPath
+      );
+      if (isOpen) {
+        this.$store
+          .dispatch('tagsView/delView', { path: paymentPath, name: 'Payment' })
+          .then(() => {
+            this.$nextTick(() => {
+              this.$router.push({ path: paymentPath, query });
+            });
+          });
+      } else {
+        this.$router.push({ path: paymentPath, query });
+      }
     },
   },
   mounted() {
