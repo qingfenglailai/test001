@@ -421,6 +421,25 @@
         <el-button type="primary" plain size="mini" @click="handleBatchModify" :disabled="isArchiveQuery"
           >批量修改</el-button
         >
+        <el-button
+          v-hasPermi="['bill:detail:import']"
+          type="primary"
+          plain
+          size="mini"
+          @click="importBillDialogData.show = true"
+          >导入账单</el-button
+        >
+        <el-tooltip content="点击后会更新账单汇总中未关账的订单结算数据" placement="top">
+          <el-button
+            v-hasPermi="['bill:detail:update']"
+            type="primary"
+            plain
+            size="mini"
+            :loading="updateBillLoading"
+            @click="handleUpdateBill"
+            >更新账单</el-button
+          >
+        </el-tooltip>
 
         <RightToolbar class="rbarButton-box-icon ml8"  :showRefresh="false" :search="false"
                       :columns="columns"
@@ -1175,13 +1194,24 @@
       :paramsInfo="batchModifyInfo.formInfo"
       @handleClose="batchModifyClose"
     ></batchModify>
-    <!-- 批量生成一口价财务提示弹窗 -->
-    <!-- 生成一口价提示弹窗 -->
+    <!-- 导入账单弹窗 -->
+    <ImportBillDialog
+      :show.sync="importBillDialogData.show"
+      @success="handleQuery"
+      @close="handleQuery"
+    />
+
     <FixedPriceTipDialog
       :show.sync="fixedPriceTipDialog.show"
       :tipData="fixedPriceTipDialog.tipData"
       @confirm="handleFixedPriceTipConfirm"
       @cancel="handleFixedPriceTipCancel"
+    />
+
+    <!-- 更新账单结果弹窗 -->
+    <UpdateBillResultDialog
+      :show.sync="updateBillResultDialog.show"
+      :resultData="updateBillResultDialog"
     />
   </div>
 </template>
@@ -1200,7 +1230,8 @@ import {
   exportBillApi,
   updateBillListApi,
   updateOrderApi,
-  getCusBillOrderApi
+  getCusBillOrderApi,
+  syncBillSummaryApi
 } from "@/api/billManage/billDetails";
 import ExportCurrencySelect from "@/components/ExportCurrencySelect";
 import {
@@ -1215,6 +1246,8 @@ import CreateBillDialog from "./createBillDialog";
 import MulSearchDialog from "./mulSearchDialog";
 import FixedPriceTipDialog from "./fixedPriceTipDialog.vue";
 import batchModify from "./batchModify.vue";
+import ImportBillDialog from "./importBillDialog.vue";
+import UpdateBillResultDialog from "./updateBillResultDialog.vue";
 import {quotationPurchaseNoteById} from  '@/api/productLib/quotation'
 import { handleTableLRMove } from "@/utils/index";
 // import VirtualList from 'vue-virtual-scroll-list';
@@ -1229,7 +1262,9 @@ export default {
     batchModify,
     FixedPriceTipDialog,
     EditableCell,
-    ExportCurrencySelect
+    ExportCurrencySelect,
+    ImportBillDialog,
+    UpdateBillResultDialog,
   },
   data() {
     return {
@@ -1314,6 +1349,16 @@ export default {
       },
       updateOrderDialogData: {
         show: false
+      },
+      importBillDialogData: {
+        show: false
+      },
+      updateBillLoading: false,
+      updateBillResultDialog: {
+        show: false,
+        successNum: 0,
+        failedNum: 0,
+        failedDetails: []
       },
       createBillDialogData: {
         show: false,
@@ -1732,6 +1777,44 @@ export default {
           }
         });
         this.$refs.mainTableRef.clearSelection();
+      });
+    },
+    handleUpdateBill() {
+      const params = Object.assign({}, this.queryParams);
+      for (const key in params) {
+        if (params[key] == "") {
+          delete params[key];
+        }
+      }
+      const excludeFields = ["current", "size", "orderNoType", "timeType", "isSend"];
+      const result = this.checkRequiredFields(params, excludeFields);
+      if (this.multipleSelection.length == 0 && !result) {
+        this.$message.warning("请勾选订单或输入搜索条件");
+        return;
+      }
+      const updateParams =
+        this.multipleSelection == ""
+          ? params
+          : { ids: this.multipleSelection.split(",") };
+      this.$confirm("确认要更新这些账单到账单汇总页面吗？", "更新确认", {
+        confirmButtonText: "确定",
+        cancelButtonText: "取消",
+        type: "warning"
+      }).then(() => {
+        this.updateBillLoading = true;
+        syncBillSummaryApi(updateParams)
+          .then(res => {
+            const data = res.data || {};
+            this.updateBillResultDialog.successNum = data.successNum || 0;
+            this.updateBillResultDialog.failedNum = data.failedNum || 0;
+            this.updateBillResultDialog.failedDetails = data.failedDetails || [];
+            this.updateBillResultDialog.show = true;
+            this.handleQuery();
+            this.$refs.mainTableRef.clearSelection();
+          })
+          .finally(() => {
+            this.updateBillLoading = false;
+          });
       });
     },
     saveUpdateOrder(data) {

@@ -2541,6 +2541,19 @@ export default {
           query: {}
         });
       })
+    } else if (params.orderNos) {
+      this.queryParams.codeType = "orderNo";
+      this.selectNumLabel = "订单号";
+      this.queryParams.codeValue = params.orderNos;
+      if (params.afterSaleTypes) {
+        this.queryParams.type = params.afterSaleTypes.split(",");
+      }
+      this.handleQuery();
+      this.$nextTick(() => {
+        this.$router.replace({
+          query: {}
+        });
+      })
     }
   },
   methods: {
