@@ -1634,12 +1634,18 @@ export default {
   border-color: #188ffe;
 }
 .field-shell-multi {
-  align-items: flex-start;
+  align-items: center;
   min-height: 36px;
+  max-height: 36px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  white-space: nowrap;
 }
 .field-input {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
 }
 .field-input >>> .el-input__inner {
   border: none !important;
@@ -1663,8 +1669,80 @@ export default {
   background: transparent;
   max-width: calc(100% - 24px) !important;
 }
+/* collapse-tags：第一个选项 +N 单行展示，超出省略不换行 */
+.field-shell-multi .field-input >>> .el-select {
+  display: block;
+  height: 30px;
+  max-height: 30px;
+  overflow: hidden;
+}
+.field-shell-multi .field-input >>> .el-select .el-input {
+  height: 30px !important;
+  max-height: 30px !important;
+  overflow: hidden;
+}
+.field-shell-multi .field-input >>> .el-select .el-input__inner {
+  height: 30px !important;
+  max-height: 30px !important;
+  line-height: 30px !important;
+}
+.field-shell-multi .field-input >>> .el-select__tags {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  top: 0 !important;
+  transform: none !important;
+  height: 30px !important;
+  max-height: 30px !important;
+  max-width: calc(100% - 24px) !important;
+  line-height: 30px !important;
+  white-space: nowrap !important;
+  overflow: hidden;
+}
+.field-shell-multi .field-input >>> .el-select__tags > span {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.field-shell-multi .field-input >>> .el-select__tags .el-tag {
+  height: 22px;
+  line-height: 20px;
+  white-space: nowrap;
+  margin: 2px 0 2px 4px;
+}
+.field-shell-multi .field-input >>> .el-select__tags .el-tag:first-child {
+  flex: 1 1 auto;
+  min-width: 65px;
+  max-width: calc(100% - 44px);
+  overflow: hidden;
+}
+.field-shell-multi .field-input >>> .el-select__tags .el-tag:only-child {
+  min-width: 0;
+  max-width: 100%;
+}
+.field-shell-multi .field-input >>> .el-select__tags .el-tag:last-child:not(:only-child) {
+  flex: 0 0 auto;
+  flex-shrink: 0;
+  max-width: none;
+  margin-left: 2px;
+  padding: 0 6px;
+}
+.field-shell-multi .field-input >>> .el-select__tags .el-tag:first-child .el-select__tags-text {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: inline-block;
+  vertical-align: middle;
+}
 .field-tag {
   flex: 0 0 90px;
+  flex-shrink: 0;
   width: 90px;
   min-height: 28px;
   line-height: 1.25;
