@@ -7,6 +7,7 @@
       :model="queryParams"
       ref="queryForm"
       :inline="true"
+      class="formbox-sty"
       label-width="80px"
     >
       <el-form-item label="客户" prop="cusIds" label-width="50px">
@@ -86,7 +87,7 @@
           </el-col>
         </el-row>
       </el-form-item>
-      <el-form-item label="对账财务" label-width="80px">
+      <el-form-item label="对账财务" label-width="80px" v-if="isSeniorFlg">
         <el-select
           size="small"
           v-model="queryParams.billBy"
@@ -105,8 +106,25 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="账单批次号" label-width="90px">
+      <el-form-item label="账单批次号" label-width="90px" v-if="isSeniorFlg">
         <el-input sizi="small" v-model="queryParams.billGroupNo" placeholder="请输入账单批次号" @keyup.enter.native="handleQuery" />
+      </el-form-item>
+      <el-form-item label="返佣类型" label-width="80px" v-if="isSeniorFlg">
+        <el-select
+          v-model="queryParams.rebateType"
+          clearable
+          placeholder="全部"
+          size="small"
+          class="inpsele-search-width"
+          @change="handleQuery"
+        >
+          <el-option
+            v-for="item in rebateTypeOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item style="margin-right: 0;">
         <el-button
@@ -119,6 +137,9 @@
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery"
           >重置</el-button
         >
+        <el-button type="primary" size="mini" @click="handleToggleSenior">{{
+          isSeniorFlg ? "收起高级检索" : "展开高级搜索"
+        }}</el-button>
       </el-form-item>
     </el-form>
     <div ref="boxCeilingRef">
@@ -171,6 +192,17 @@
         width="150"
         :show-overflow-tooltip="true"
       />
+      <el-table-column
+        label="返佣类型"
+        align="center"
+        prop="rebateTypeDes"
+        width="120"
+        :show-overflow-tooltip="true"
+      >
+        <template slot-scope="{ row }">
+          {{ getRebateTypeLabel(row) }}
+        </template>
+      </el-table-column>
       <el-table-column
         label="币种"
         align="center"
@@ -350,6 +382,7 @@ export default {
     return {
       tableHeight: 100,
       loading: false,
+      isSeniorFlg: false,
       total: 1,
       queryParams: {
         current: 1,
@@ -358,8 +391,13 @@ export default {
         cusIds: "",
         cusIdFroms: "",
         dateTimeType: "", // 1:创建时间 2账单时间，3 账单生成时间
-        billGroupNo: ''
+        billGroupNo: '',
+        rebateType: ''
       },
+      rebateTypeOptions: [
+        { label: "充值补返", value: "1" },
+        { label: "消费返佣", value: "2" }
+      ],
       activeName: "",
       billByOptions:[],
       cloneQueryParams: {},
@@ -428,6 +466,16 @@ export default {
     handleCommand(command, p1) {
       this.labelObj[p1] = command.label;
       this.queryParams[p1] = command.command;
+    },
+    // hhh 未对接
+    getRebateTypeLabel(row) {
+      if (row.rebateTypeDes) {
+        return row.rebateTypeDes;
+      }
+      const item = this.rebateTypeOptions.find(
+        opt => String(opt.value) === String(row.rebateType)
+      );
+      return item ? item.label : row.rebateType || "";
     },
     handleSelectionChange(data) {
       this.multipleSelection = data.map(item => item.id).join(",");
@@ -523,13 +571,6 @@ export default {
     },
     edit(row) {
       if (row.isEditing) {
-        // const propertiesToCheck = ['commissionAmount', 'consumptionAmount', 'exchangeRate'];
-        // for (const prop of propertiesToCheck) {
-        //   if (!row[prop] || row[prop].trim() === '') {
-        //     this.$message.warning(`编辑内容不能为空`);
-        //     return;
-        //   }
-        // };
         modifyCommissionApi(row).then(res => {
           this.$message.success("更新成功");
           this.handleQuery();
@@ -549,6 +590,10 @@ export default {
         _this.$refs.mainTableRef.doLayout();
       })
       }, 300)
+    },
+    handleToggleSenior() {
+      this.isSeniorFlg = !this.isSeniorFlg;
+      this.resetPageHeight();
     },
     // 操作登记跳转：应用客户与已结算筛选
     applyCommissionJumpQuery(query = {}) {
