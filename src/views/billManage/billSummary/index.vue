@@ -1653,11 +1653,32 @@ export default {
   height: 30px;
   line-height: 30px;
   padding-left: 8px;
-  padding-right: 6px;
+  padding-right: 30px !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   box-shadow: none !important;
+}
+.field-input >>> .el-select .el-input__inner {
+  padding-right: 50px !important;
 }
 .field-input >>> .el-input__suffix {
   right: 2px;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-left: 6px;
+  background: linear-gradient(to right, rgba(255, 255, 255, 0), #fff 6px, #fff);
+  pointer-events: none;
+}
+.field-input >>> .el-input__suffix-inner {
+  display: inline-flex;
+  align-items: center;
+  background: #fff;
+  pointer-events: auto;
+}
+.field-input >>> .el-input__suffix-inner .el-input__icon {
+  line-height: 30px;
 }
 .field-input.field-input-full {
   width: 100%;
@@ -1667,7 +1688,7 @@ export default {
 }
 .field-input >>> .el-select__tags {
   background: transparent;
-  max-width: calc(100% - 24px) !important;
+  max-width: calc(100% - 50px) !important;
 }
 /* collapse-tags：第一个选项 +N 单行展示，超出省略不换行 */
 .field-shell-multi .field-input >>> .el-select {
@@ -1694,7 +1715,7 @@ export default {
   transform: none !important;
   height: 30px !important;
   max-height: 30px !important;
-  max-width: calc(100% - 24px) !important;
+  max-width: calc(100% - 50px) !important;
   line-height: 30px !important;
   white-space: nowrap !important;
   overflow: hidden;
