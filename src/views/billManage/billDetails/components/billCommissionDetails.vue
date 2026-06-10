@@ -550,13 +550,49 @@ export default {
       })
       }, 300)
     },
+    // 操作登记跳转：应用客户与已结算筛选
+    applyCommissionJumpQuery(query = {}) {
+      const { cusId, status } = query;
+      if (cusId) {
+        this.queryParams.cusIds = [cusId];
+      }
+      if (status !== undefined && status !== null && status !== '') {
+        this.queryParams.status = String(status);
+        this.activeName = String(status);
+      }
+      this.$nextTick(() => {
+        this.handleQuery();
+        this.$router.replace({ query: {} }).catch(() => {});
+      });
+    },
+  },
+  watch: {
+    '$route.query': {
+      handler(query) {
+        if (query.cusId || query.status) {
+          this.applyCommissionJumpQuery(query);
+        }
+      },
+      deep: true,
+    },
+  },
+  activated() {
+    const query = this.$route.query || {};
+    if (query.cusId || query.status) {
+      this.applyCommissionJumpQuery(query);
+    }
   },
   mounted() {
-    this.getList();
-    this.getBillByOptions()
+    this.getBillByOptions();
     this.getMerchantOptions();
     this.cloneQueryParams = this._.cloneDeep(this.queryParams);
     this.resetPageHeight();
+    const query = this.$route.query || {};
+    if (query.cusId || query.status) {
+      this.applyCommissionJumpQuery(query);
+    } else {
+      this.getList();
+    }
   },
   destroyed() {
 

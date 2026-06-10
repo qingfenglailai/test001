@@ -33,17 +33,25 @@ export default {
       activeName: 'Order',
     }
   },
-  methods: {
-
-  },
   computed: {
     currentTabComponent () {
       return this.activeName
     }
   },
-  mounted () {
+  watch: {
+    '$route.query.tab'(tab) {
+      if (tab) this.activeName = tab;
+    },
+  },
+  activated() {
+    if (this.$route.query.tab) {
+      this.activeName = this.$route.query.tab;
+    }
   },
   created () {
+    if (this.$route.query.tab) {
+      this.activeName = this.$route.query.tab;
+    }
   },
 }
 </script>

@@ -430,6 +430,11 @@
                   {{ row.cusFinanceUncheckedCount }}</el-link
                 >
               </p>
+              <p class="pd0-mg0" v-if="row.hhh">
+                <el-link type="primary" @click="toCommissionDetail(row)">
+                  有返佣
+                </el-link>
+              </p>
             </template>
           </el-table-column>
           <el-table-column
@@ -1309,6 +1314,17 @@ export default {
       } else {
         this.$router.push({ path: paymentPath, query });
       }
+    },
+    // 跳转结算明细-佣金，筛选已结算数据
+    toCommissionDetail(row) {
+      this.$router.push({
+        path: '/Bill/BillDetails',
+        query: {
+          tab: 'Commission',
+          cusId: row.cusId,
+          status: '1',
+        },
+      });
     },
   },
   mounted() {
