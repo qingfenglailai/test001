@@ -111,7 +111,7 @@
       </el-form-item>
       <el-form-item label="返佣类型" label-width="80px" v-if="isSeniorFlg">
         <el-select
-          v-model="queryParams.rebateType"
+          v-model="queryParams.commissionSourceFilter"
           clearable
           placeholder="全部"
           size="small"
@@ -119,7 +119,7 @@
           @change="handleQuery"
         >
           <el-option
-            v-for="item in rebateTypeOptions"
+            v-for="item in commissionSourceOptions"
             :key="item.value"
             :label="item.label"
             :value="item.value"
@@ -195,14 +195,10 @@
       <el-table-column
         label="返佣类型"
         align="center"
-        prop="rebateTypeDes"
+        prop="commissionSourceLabel"
         width="120"
         :show-overflow-tooltip="true"
-      >
-        <template slot-scope="{ row }">
-          {{ getRebateTypeLabel(row) }}
-        </template>
-      </el-table-column>
+      />
       <el-table-column
         label="币种"
         align="center"
@@ -392,11 +388,11 @@ export default {
         cusIdFroms: "",
         dateTimeType: "", // 1:创建时间 2账单时间，3 账单生成时间
         billGroupNo: '',
-        rebateType: ''
+        commissionSourceFilter: ''
       },
-      rebateTypeOptions: [
-        { label: "充值补返", value: "1" },
-        { label: "消费返佣", value: "2" }
+      commissionSourceOptions: [
+        { label: "消费返佣", value: 1 },
+        { label: "充值补返", value: 2 }
       ],
       activeName: "",
       billByOptions:[],
@@ -466,16 +462,6 @@ export default {
     handleCommand(command, p1) {
       this.labelObj[p1] = command.label;
       this.queryParams[p1] = command.command;
-    },
-    // hhh 未对接
-    getRebateTypeLabel(row) {
-      if (row.rebateTypeDes) {
-        return row.rebateTypeDes;
-      }
-      const item = this.rebateTypeOptions.find(
-        opt => String(opt.value) === String(row.rebateType)
-      );
-      return item ? item.label : row.rebateType || "";
     },
     handleSelectionChange(data) {
       this.multipleSelection = data.map(item => item.id).join(",");
