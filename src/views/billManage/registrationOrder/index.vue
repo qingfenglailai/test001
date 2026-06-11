@@ -430,7 +430,7 @@
                   {{ row.cusFinanceUncheckedCount }}</el-link
                 >
               </p>
-              <p class="pd0-mg0" v-if="row.hhh">
+              <p class="pd0-mg0" v-if="row.commissionHint">
                 <el-link type="primary" @click="toCommissionDetail(row)">
                   有返佣
                 </el-link>
