@@ -595,8 +595,6 @@ import {
 import { getShipTplV3BySmCode, shipTplV3Calc } from "@/api/freight/shippingv3.js";
 import { getCustomerProfit, saveCustomerProfit } from "@/api/cw/customer.js";
 import ExportCurrencySelect from "@/components/ExportCurrencySelect";
-import axios from 'axios';
-import { getToken } from '@/utils/auth'
 import {
   quotationPurchaseNoteById
 } from "@/api/productLib/quotation";
@@ -605,7 +603,6 @@ import modelPDFFile
 import modelPDFFileOld
   from "@/views/billManage/fixedPrice/components/modelPDFFileOld.vue";
 import VirtualScroll, { VirtualColumn }from 'el-table-virtual-scroll'
-const baseUrl = process.env.VUE_APP_BASE_API
 
 export default {
   name: "SyncRecord",
@@ -1296,17 +1293,10 @@ export default {
       }
     },
     downLoadZip(data) {
-      var url = baseUrl + '/system/fixedPrice/exportCustomer'
-      axios({
-        method: 'post',
-        url: url,
-        data,
-        timeout: 600000,
-        responseType: 'blob',
-        headers: { 'Token': getToken() }
-      }).then(res => {
-        this.exportCustLoading = true;
+      exportCustomerTpl(data).then(res => {
         this.resolveBlob(res)
+      }).catch(() => {
+        this.exportCustLoading = false;
       })
     },
     // 导出pdf
@@ -1388,7 +1378,6 @@ export default {
         // _this.processPdfExport(datas, reault.fileName, columnsData, clintInfo, footSpan);
       }).catch(err => {
         _this.exportCustLoading = false;
-        _this.$message.error('导出失败：' + (err.message || '未知错误'));
         console.error("导出PDF错误:", err);
       });
     },
@@ -1425,7 +1414,6 @@ export default {
         this.confirmModelInfoPDFOld.visible = true;
       }).catch(err => {
         _this.exportCustLoading = false;
-        _this.$message.error('导出失败：' + (err.message || '未知错误'));
         console.error("导出PDF错误:", err);
       });
     },
