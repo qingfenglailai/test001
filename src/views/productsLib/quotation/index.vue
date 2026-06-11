@@ -3925,7 +3925,8 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
                 that.exportFile(res.data, filename, "application/vnd.ms-excel");
                 that.$message.success("导出成功");
               }).catch(() => {
-                that.$message.error("导出失败");
+                // that.$message.error("导出失败");
+                console.log('导出失败')
               }).finally(() => {
                 that.exportJSTLoading = false;
               });
