@@ -2,16 +2,20 @@
   <div class="app-container bill-summary-page" :class="{ 'is-sidebar-collapsed': sidebarCollapsed }">
     <div class="bill-summary-layout">
       <aside class="bill-summary-sidebar" :class="{ 'is-collapsed': sidebarCollapsed }">
-        <div class="sidebar-top-stack">
-          <div class="sidebar-row-collapse">
-            <span class="sidebar-collapse-link" @click="toggleSidebar">
-              <i class="el-icon-s-operation"></i> 收起
-              <i class="el-icon-arrow-left el-icon--right"></i>
+        <div class="sidebar-toolbar">
+          <div class="sidebar-toolbar__left">
+            <span class="tool-btn" @click="resetQuery">
+              <i class="el-icon-refresh-left"></i> 重置
             </span>
           </div>
-          <div class="sidebar-row-actions">
-            <el-button type="primary" size="small" class="sidebar-action-btn sidebar-action-btn--primary" @click="handleQuery">搜索</el-button>
-            <el-button size="small" class="sidebar-action-btn" @click="resetQuery">重置</el-button>
+          <div class="sidebar-toolbar__center">
+            <el-button class="toolbtn-bg" size="mini" type="primary" icon="el-icon-search" @click="handleQuery">查询</el-button>
+          </div>
+          <div class="sidebar-toolbar__right">
+            <span class="tool-btn tool-btn-filter" @click="toggleSidebar">
+              收起
+              <i class="el-icon-arrow-left el-icon--right"></i>
+            </span>
           </div>
         </div>
         <el-scrollbar class="sidebar-scroll" :native="false">
@@ -1778,54 +1782,59 @@ export default {
   visibility: hidden;
   opacity: 0;
 }
-.sidebar-top-stack {
+.sidebar-toolbar {
   flex: 0 0 auto;
-  background: #fff;
-}
-.sidebar-row-collapse {
   display: flex;
-  justify-content: flex-end;
   align-items: center;
-  box-sizing: border-box;
-  min-height: 44px;
-  padding: 8px 12px;
+  padding: 8px 10px;
+  border-bottom: 1px solid #ebeef5;
+  font-size: 13px;
+  color: #606266;
+  background: #fafbfc;
 }
-.sidebar-row-actions {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: 8px;
-  box-sizing: border-box;
-  padding: 0 12px 8px;
-}
-.sidebar-row-actions .sidebar-action-btn {
-  flex: 1;
+.sidebar-toolbar__left,
+.sidebar-toolbar__right {
+  flex: 1 1 0;
   min-width: 0;
-  margin: 0 !important;
+  display: flex;
+  align-items: center;
 }
-.sidebar-row-actions .sidebar-action-btn--primary {
-  background: #188ffe !important;
-  border-color: #188ffe !important;
-  color: #fff !important;
+.sidebar-toolbar__left {
+  justify-content: flex-start;
 }
-.sidebar-row-actions .sidebar-action-btn--primary:hover,
-.sidebar-row-actions .sidebar-action-btn--primary:focus {
-  background: #2f9bff !important;
-  border-color: #2f9bff !important;
-}
-.sidebar-collapse-link {
+.sidebar-toolbar__center {
   flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+}
+.sidebar-toolbar__right {
+  justify-content: flex-end;
+}
+.sidebar-toolbar .toolbtn-bg {
+  background: #188ffe;
+  border-color: #188ffe;
+  margin: 0;
+  min-width: 88px;
+  padding-left: 18px;
+  padding-right: 18px;
+}
+.sidebar-toolbar .tool-btn {
+  cursor: pointer;
+  user-select: none;
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  font-size: 13px;
-  color: #606266;
-  cursor: pointer;
-  user-select: none;
   white-space: nowrap;
 }
-.sidebar-collapse-link:hover {
+.sidebar-toolbar .tool-btn:hover {
   color: #409eff;
+}
+.sidebar-toolbar .tool-btn i {
+  margin-right: 2px;
+}
+.sidebar-toolbar .tool-btn-filter i {
+  margin-right: 0;
+  margin-left: 2px;
 }
 .sidebar-form {
   padding: 10px 10px 14px;
