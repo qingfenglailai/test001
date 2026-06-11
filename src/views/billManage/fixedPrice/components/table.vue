@@ -46,6 +46,7 @@
                     :showColumnsType = "'transfer'"
                     @rightBarChangeById="rightBarChangeById"
       ></RightToolbar>
+      <ExportCurrencySelect v-model="exportTargetCurrency" />
 
       <el-tooltip class="item" v-if="isRoleByYWZL"
                   effect="dark" content="该页面新增了客户数据权限，找不到对应客户的，请联系你组长到客户管理--人员信息中添加对应的BS即可！" placement="top">
@@ -565,6 +566,7 @@ import {
 
 import { getShipTplV3BySmCode, shipTplV3Calc } from "@/api/freight/shippingv3.js";
 import { getCustomerProfit, saveCustomerProfit } from "@/api/cw/customer.js";
+import ExportCurrencySelect from "@/components/ExportCurrencySelect";
 import axios from 'axios';
 import { getToken } from '@/utils/auth'
 import {
@@ -585,10 +587,12 @@ export default {
     modelPDFFile,
     modelPDFFileOld,
     VirtualScroll,
-    VirtualColumn
+    VirtualColumn,
+    ExportCurrencySelect
   },
   data() {
     return {
+      exportTargetCurrency: '',
       syncQuotationLoading: false,
       showSearch: true,
       columns:[
@@ -1219,7 +1223,8 @@ export default {
         .then(() => {
           const data = {
             ...sc,
-            ids: this.ids
+            ids: this.ids,
+            targetCurrency: this.exportTargetCurrency
           };
           this.dtExport(data);
         });
@@ -1423,7 +1428,8 @@ export default {
         .then(() => {
           const data = {
             ...sc,
-            ids: this.ids
+            ids: this.ids,
+            targetCurrency: this.exportTargetCurrency
           };
           this.dtExportCustomer(data, type);
         });
