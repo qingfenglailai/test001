@@ -1521,8 +1521,8 @@ export default {
   overflow: hidden;
 }
 .bill-summary-sidebar {
-  width: 260px;
-  min-width: 220px;
+  width: 280px;
+  min-width: 240px;
   background: #fff;
   border: none;
   box-shadow: none;
@@ -1662,6 +1662,9 @@ export default {
 .field-input >>> .el-select .el-input__inner {
   padding-right: 50px !important;
 }
+.field-shell-multi .field-input >>> .el-select .el-input__inner {
+  padding-right: 28px !important;
+}
 .field-input >>> .el-input__suffix {
   right: 2px;
   display: flex;
@@ -1715,7 +1718,7 @@ export default {
   transform: none !important;
   height: 30px !important;
   max-height: 30px !important;
-  max-width: calc(100% - 50px) !important;
+  max-width: calc(100% - 28px) !important;
   line-height: 30px !important;
   white-space: nowrap !important;
   overflow: hidden;
@@ -1727,7 +1730,7 @@ export default {
   flex: 1 1 auto;
   min-width: 0;
   max-width: 100%;
-  overflow: hidden;
+  overflow: visible;
   white-space: nowrap;
 }
 .field-shell-multi .field-input >>> .el-select__tags .el-tag {
@@ -1736,35 +1739,41 @@ export default {
   white-space: nowrap;
   margin: 2px 0 2px 4px;
 }
-.field-shell-multi .field-input >>> .el-select__tags .el-tag:first-child {
-  flex: 1 1 auto;
-  min-width: 65px;
-  max-width: calc(100% - 44px);
+.field-shell-multi .field-input >>> .el-select__tags .el-tag:first-child:not(:only-child) {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 0;
+  max-width: calc(100% - 32px);
   overflow: hidden;
 }
 .field-shell-multi .field-input >>> .el-select__tags .el-tag:only-child {
+  flex: 1 1 auto;
   min-width: 0;
   max-width: 100%;
+  overflow: hidden;
 }
 .field-shell-multi .field-input >>> .el-select__tags .el-tag:last-child:not(:only-child) {
   flex: 0 0 auto;
   flex-shrink: 0;
+  min-width: 26px;
   max-width: none;
   margin-left: 2px;
-  padding: 0 6px;
+  padding: 0 4px;
+  overflow: visible;
 }
 .field-shell-multi .field-input >>> .el-select__tags .el-tag:first-child .el-select__tags-text {
+  display: inline-block;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  display: inline-block;
   vertical-align: middle;
 }
 .field-tag {
   flex: 0 0 90px;
   flex-shrink: 0;
   width: 90px;
+  min-width: 90px;
   min-height: 28px;
   line-height: 1.25;
   padding: 4px 6px;
