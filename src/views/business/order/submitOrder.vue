@@ -45,6 +45,16 @@
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
+    <div style="margin: -10px 0 10px 0">
+      <el-button
+        type="primary"
+        size="mini"
+        plain
+        icon="el-icon-upload2"
+        v-hasPermi="['business:order:importCrossborderLogistics']"
+        @click="crossborderLogisticsImportVisible = true"
+      >导入/更新物流信息</el-button>
+    </div>
 
     <el-table v-loading="loading" :data="noticeList" @selection-change="handleSelectionChange" :row-class-name="rowActive">
       <el-table-column label="序号" type="index" show-overflow-tooltip width="50"/>
@@ -146,6 +156,10 @@
     <order-detail-dialog :orderDetailDialogVisible="isShow" :pid="pid" :detailType ="type" @closeDialog="close"/>
     <OrderSettlement @init='handleQuery' ref="OrderSettlement"/>
     <merchant-dialog :merchantDialogVisible="isShowM" v-on:listenMerchantDialog="receiveFromMerchantDialog" @closeDialog="closeMerchant"/>
+    <crossborder-logistics-import-dialog
+      :show.sync="crossborderLogisticsImportVisible"
+      @import-success="getList"
+    />
   </div>
 </template>
 
@@ -157,6 +171,7 @@ import OrderDetailDialog from './OrderDetailDialog';
 // import OrderSettlement from "./components/OrderSettlement.vue";
 import OrderSettlement from "./components/OrderSettlementDialog.vue";
 import MerchantDialog from './MerchantDialog';
+import CrossborderLogisticsImportDialog from "./components/CrossborderLogisticsImportDialog.vue";
 
 export default {
   name: "SubmitOrder",
@@ -164,7 +179,8 @@ export default {
     OrderSettlement,
     // Editor,
     OrderDetailDialog,
-    MerchantDialog
+    MerchantDialog,
+    CrossborderLogisticsImportDialog
   },
   data() {
     return {
@@ -216,6 +232,7 @@ export default {
       type: false,
       pid: 0,
       sourceOptions:[], // 来源选项
+      crossborderLogisticsImportVisible: false
     };
   },
   created() {

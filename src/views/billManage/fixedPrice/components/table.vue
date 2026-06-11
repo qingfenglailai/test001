@@ -46,6 +46,7 @@
                     :showColumnsType = "'transfer'"
                     @rightBarChangeById="rightBarChangeById"
       ></RightToolbar>
+      <ExportCurrencySelect v-model="exportTargetCurrency" />
 
       <el-tooltip class="item" v-if="isRoleByYWZL"
                   effect="dark" content="该页面新增了客户数据权限，找不到对应客户的，请联系你组长到客户管理--人员信息中添加对应的BS即可！" placement="top">
@@ -565,8 +566,7 @@ import {
 
 import { getShipTplV3BySmCode, shipTplV3Calc } from "@/api/freight/shippingv3.js";
 import { getCustomerProfit, saveCustomerProfit } from "@/api/cw/customer.js";
-import axios from 'axios';
-import { getToken } from '@/utils/auth'
+import ExportCurrencySelect from "@/components/ExportCurrencySelect";
 import {
   quotationPurchaseNoteById
 } from "@/api/productLib/quotation";
@@ -575,7 +575,6 @@ import modelPDFFile
 import modelPDFFileOld
   from "@/views/billManage/fixedPrice/components/modelPDFFileOld.vue";
 import VirtualScroll, { VirtualColumn }from 'el-table-virtual-scroll'
-const baseUrl = process.env.VUE_APP_BASE_API
 
 export default {
   name: "SyncRecord",
@@ -585,10 +584,12 @@ export default {
     modelPDFFile,
     modelPDFFileOld,
     VirtualScroll,
-    VirtualColumn
+    VirtualColumn,
+    ExportCurrencySelect
   },
   data() {
     return {
+      exportTargetCurrency: '',
       syncQuotationLoading: false,
       showSearch: true,
       columns:[
@@ -1219,7 +1220,8 @@ export default {
         .then(() => {
           const data = {
             ...sc,
-            ids: this.ids
+            ids: this.ids,
+            targetCurrency: this.exportTargetCurrency
           };
           this.dtExport(data);
         });
@@ -1259,17 +1261,10 @@ export default {
       }
     },
     downLoadZip(data) {
-      var url = baseUrl + '/system/fixedPrice/exportCustomer'
-      axios({
-        method: 'post',
-        url: url,
-        data,
-        timeout: 600000,
-        responseType: 'blob',
-        headers: { 'Token': getToken() }
-      }).then(res => {
-        this.exportCustLoading = true;
+      exportCustomerTpl(data).then(res => {
         this.resolveBlob(res)
+      }).catch(() => {
+        this.exportCustLoading = false;
       })
     },
     // 导出pdf
@@ -1351,7 +1346,6 @@ export default {
         // _this.processPdfExport(datas, reault.fileName, columnsData, clintInfo, footSpan);
       }).catch(err => {
         _this.exportCustLoading = false;
-        _this.$message.error('导出失败：' + (err.message || '未知错误'));
         console.error("导出PDF错误:", err);
       });
     },
@@ -1388,7 +1382,6 @@ export default {
         this.confirmModelInfoPDFOld.visible = true;
       }).catch(err => {
         _this.exportCustLoading = false;
-        _this.$message.error('导出失败：' + (err.message || '未知错误'));
         console.error("导出PDF错误:", err);
       });
     },
@@ -1425,7 +1418,8 @@ export default {
         .then(() => {
           const data = {
             ...sc,
-            ids: this.ids
+            ids: this.ids,
+            targetCurrency: this.exportTargetCurrency
           };
           this.dtExportCustomer(data, type);
         });
