@@ -513,7 +513,7 @@
                 <span v-else>-</span>
               </template>
             </el-table-column>
-            <el-table-column v-if="colVisible[29]" :key="29" label="关帐信息" min-width="160" align="center">
+            <el-table-column v-if="colVisible[29]" :key="29" label="关账信息" min-width="160" align="center">
               <template slot-scope="{ row }">
                 <template v-if="row.closeTime || row.closeBy">
                   <div>{{ row.closeBy || "-" }}</div>
@@ -846,7 +846,7 @@ export default {
         { key: 26, label: "运费毛利/毛利率", visible: true, group: "收入汇总" },
         { key: 27, label: "账单员信息", visible: true, group: "时间信息" },
         { key: 28, label: "修改信息", visible: true, group: "时间信息" },
-        { key: 29, label: "关帐信息", visible: true, group: "时间信息" },
+        { key: 29, label: "关账信息", visible: true, group: "时间信息" },
         { key: 30, label: "财务", visible: true, group: "其它" },
         { key: 31, label: "BS", visible: true, group: "其它" },
         { key: 32, label: "售后", visible: true, group: "其它" },
