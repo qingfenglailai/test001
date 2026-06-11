@@ -18,6 +18,63 @@ const service = axios.create({
 // 存储每个请求的 delayResponse 配置（WeakMap 自动回收，不会内存泄漏）
 const _delayResponseMap = new WeakMap();
 
+/**
+ * 判断 blob 响应是否为 JSON 错误信息（而非文件流）
+ * 使用 slice 读取，避免消耗原始 blob
+ */
+async function parseBlobError(data, contentType) {
+  const isJsonType = data.type === 'application/json'
+    || (contentType && contentType.toLowerCase().includes('application/json'))
+  if (!isJsonType || !(data instanceof Blob)) {
+    return null
+  }
+  try {
+    const text = await data.slice(0, data.size, data.type).text()
+    const json = JSON.parse(text)
+    if (json && typeof json.code !== 'undefined') {
+      return json
+    }
+  } catch (e) {
+    // 非 JSON 错误响应，按文件流处理
+  }
+  return null
+}
+
+/** 统一处理业务状态码，非 200 时 reject */
+function handleBusinessCode(code, msg) {
+  if (code === 401) {
+    if (!isRelogin.show) {
+      isRelogin.show = true;
+      MessageBox.confirm('登录状态已过期，您可以继续留在该页面，或者重新登录', '系统提示', {
+          confirmButtonText: '重新登录',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }
+      ).then(() => {
+        store.dispatch('FedLogOut').then(() => {
+          isRelogin.show = false;
+          location.href = '/admin';
+        })
+      }).catch(() => {
+        isRelogin.show = false
+      })
+    }
+    return Promise.reject('无效的会话，或者会话已过期，请重新登录。')
+  } else if (code === 500) {
+    Message({
+      message: msg,
+      type: 'error'
+    })
+    return Promise.reject(new Error(msg))
+  } else if (code !== 200) {
+    Notification.error({
+      title: msg
+    })
+    return Promise.reject('error')
+  }
+  return null
+}
+
 // request拦截器
 const pendingRequests = new Map();
 service.interceptors.request.use(config => {
@@ -92,49 +149,44 @@ service.interceptors.response.use(async res => {
       _delayResponseMap.delete(res.config);
       await new Promise(resolve => setTimeout(resolve, Number(_delayMs)));
     }
-    // Blob 下载：仅当单接口显式要求时，返回完整响应以读取 headers（避免影响其它页面）
-    if (res?.config?.responseType === 'blob' && res?.config?.returnFullResponseForBlob) {
-      return res
+    // blob 导出：后端错误时通常以 application/json 返回 { code, msg }
+    if (res?.config?.responseType === 'blob') {
+      const contentType = res.headers['content-type'] || res.headers['Content-Type'] || ''
+      const errorJson = await parseBlobError(res.data, contentType)
+      if (errorJson) {
+        const code = errorJson.code || 200
+        const msg = errorCode[code] || errorJson.msg || errorCode['default']
+        const rejectResult = handleBusinessCode(code, msg)
+        if (rejectResult) return rejectResult
+      }
+      // 仅当单接口显式要求时，返回完整响应以读取 headers（避免影响其它页面）
+      if (res?.config?.returnFullResponseForBlob) {
+        return res
+      }
+      return res.data
     }
 
     // 未设置状态码则默认成功状态
     const code = res.data.code || 200;
     // 获取错误信息
     const msg = errorCode[code] || res.data.msg || errorCode['default']
-    if (code === 401) {
-      if(!isRelogin.show){
-        isRelogin.show = true;
-        MessageBox.confirm('登录状态已过期，您可以继续留在该页面，或者重新登录', '系统提示', {
-            confirmButtonText: '重新登录',
-            cancelButtonText: '取消',
-            type: 'warning'
-          }
-        ).then(() => {
-          store.dispatch('FedLogOut').then(() => {
-            isRelogin.show = false;
-            location.href = '/admin';
-          })
-        }).catch(() => {
-          isRelogin.show = false
-        })
-      }
-      return Promise.reject('无效的会话，或者会话已过期，请重新登录。')
-    } else if (code === 500) {
-      Message({
-        message: msg,
-        type: 'error'
-      })
-      return Promise.reject(new Error(msg))
-    } else if (code !== 200) {
-      Notification.error({
-        title: msg
-      })
-      return Promise.reject('error')
-    } else {
-      return res.data
-    }
+    const rejectResult = handleBusinessCode(code, msg)
+    if (rejectResult) return rejectResult
+    return res.data
   },
-  (error) => {
+  async (error) => {
+    // HTTP 异常时，blob 响应体可能仍是 JSON 错误信息
+    if (error.response?.config?.responseType === 'blob' && error.response?.data instanceof Blob) {
+      const contentType = error.response.headers['content-type'] || error.response.headers['Content-Type'] || ''
+      const errorJson = await parseBlobError(error.response.data, contentType)
+      if (errorJson) {
+        const code = errorJson.code || 500
+        const msg = errorCode[code] || errorJson.msg || errorCode['default']
+        const rejectResult = handleBusinessCode(code, msg)
+        if (rejectResult) return rejectResult
+      }
+    }
+
     let { message } = error;
     if(message === 'Duplicate request canceled'){
       // 请求失败时，移除对应的请求
