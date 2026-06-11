@@ -2,16 +2,20 @@
   <div class="app-container bill-summary-page" :class="{ 'is-sidebar-collapsed': sidebarCollapsed }">
     <div class="bill-summary-layout">
       <aside class="bill-summary-sidebar" :class="{ 'is-collapsed': sidebarCollapsed }">
-        <div class="sidebar-top-stack">
-          <div class="sidebar-row-collapse">
-            <span class="sidebar-collapse-link" @click="toggleSidebar">
-              <i class="el-icon-s-operation"></i> 收起
-              <i class="el-icon-arrow-left el-icon--right"></i>
+        <div class="sidebar-toolbar">
+          <div class="sidebar-toolbar__left">
+            <span class="tool-btn" @click="resetQuery">
+              <i class="el-icon-refresh-left"></i> 重置
             </span>
           </div>
-          <div class="sidebar-row-actions">
-            <el-button type="primary" size="small" class="sidebar-action-btn sidebar-action-btn--primary" @click="handleQuery">搜索</el-button>
-            <el-button size="small" class="sidebar-action-btn" @click="resetQuery">重置</el-button>
+          <div class="sidebar-toolbar__center">
+            <el-button class="toolbtn-bg" size="mini" type="primary" icon="el-icon-search" @click="handleQuery">查询</el-button>
+          </div>
+          <div class="sidebar-toolbar__right">
+            <span class="tool-btn tool-btn-filter" @click="toggleSidebar">
+              收起
+              <i class="el-icon-arrow-left el-icon--right"></i>
+            </span>
           </div>
         </div>
         <el-scrollbar class="sidebar-scroll" :native="false">
@@ -62,6 +66,7 @@
             <el-form-item>
               <div class="field-shell field-shell-multi">
                 <el-select
+                  ref="collapseSelectCusIds"
                   v-model="queryForm.cusIds"
                   multiple
                   collapse-tags
@@ -79,6 +84,7 @@
             <el-form-item>
               <div class="field-shell field-shell-multi">
                 <el-select
+                  ref="collapseSelectStoreNames"
                   v-model="queryForm.storeNames"
                   multiple
                   collapse-tags
@@ -132,6 +138,7 @@
             <el-form-item>
               <div class="field-shell field-shell-multi">
                 <el-select
+                  ref="collapseSelectShippingChannel"
                   v-model="queryForm.shippingChannel"
                   multiple
                   collapse-tags
@@ -150,6 +157,7 @@
             <el-form-item>
               <div class="field-shell field-shell-multi">
                 <el-select
+                  ref="collapseSelectCountryCodes"
                   v-model="queryForm.countryCodes"
                   multiple
                   collapse-tags
@@ -244,6 +252,7 @@
             <el-form-item>
               <div class="field-shell field-shell-multi">
                 <el-select
+                  ref="collapseSelectShipTplIds"
                   v-model="queryForm.shipTplIds"
                   multiple
                   collapse-tags
@@ -261,6 +270,7 @@
             <el-form-item>
               <div class="field-shell field-shell-multi">
                 <el-select
+                  ref="collapseSelectRolePeopleIds"
                   v-model="queryForm.rolePeopleIds"
                   multiple
                   collapse-tags
@@ -603,6 +613,30 @@
     <StatisticalNotesDialog
       :show.sync="statisticalNotesDialog.show"
     />
+    <!-- 多选第一个 tag 悬浮层（样式与 Element +N el-tooltip 一致） -->
+    <div
+      v-show="collapseFirstTagTip.show"
+      ref="collapseFirstTagFloatPanel"
+      role="tooltip"
+      x-placement="bottom"
+      class="el-tooltip__popper is-dark bill-summary-collapse-first-tip"
+      :style="{
+        top: collapseFirstTagTip.top + 'px',
+        left: collapseFirstTagTip.left + 'px'
+      }"
+      @mouseenter="onCollapseFirstTagFloatEnter"
+      @mouseleave="onCollapseFirstTagFloatLeave"
+    >
+      <div class="bill-summary-collapse-first-tip__content">
+        <el-tag size="mini" hit color="#303133" type="info" disable-transitions>
+          {{ collapseFirstTagTip.label }}
+        </el-tag>
+      </div>
+      <div
+        class="popper__arrow"
+        :style="{ left: collapseFirstTagTip.arrowLeft + 'px', transform: 'translateX(-50%)' }"
+      ></div>
+    </div>
   </div>
 </template>
 
@@ -725,6 +759,13 @@ export default {
       },
       statisticalNotesDialog: {
         show: false
+      },
+      collapseFirstTagTip: {
+        show: false,
+        top: 0,
+        left: 0,
+        arrowLeft: 16,
+        label: ""
       },
       customerList: [],
       storeOptions: [],
@@ -883,6 +924,8 @@ export default {
   watch: {
     sidebarCollapsed() {
       this.$nextTick(() => this.calcTableHeight());
+      this.collapseFirstTagTip.show = false;
+      this._activeCollapseFirstTag = null;
     },
     "queryForm.rangeStartValue"(v) {
       this.rangeStartStr = v === undefined || v === null || v === "" ? "" : String(v);
@@ -908,9 +951,12 @@ export default {
     this.loadRolePeopleOptions().finally(() => {
       this.handleQuery();
     });
+    this.$nextTick(() => this.setupSidebarCollapseTagHover());
   },
   beforeDestroy() {
     window.removeEventListener("resize", this.calcTableHeight);
+    this.teardownSidebarCollapseTagHover();
+    this.cancelHideCollapseFirstTagTip();
   },
   methods: {
     /** 从 localStorage 恢复列显隐配置 */
@@ -950,6 +996,189 @@ export default {
     /** 切换左侧筛选面板的展开/收起 */
     toggleSidebar() {
       this.sidebarCollapsed = !this.sidebarCollapsed;
+    },
+    /** collapse-tags 多选：第一个 tag 悬浮层（+N 仍走 Element 默认逻辑） */
+    getCollapseSelectMetas() {
+      return [
+        {
+          ref: "collapseSelectCusIds",
+          field: "cusIds",
+          options: () => this.customerList,
+          getValue: item => item.id,
+          getLabel: item => item.cusCode
+        },
+        {
+          ref: "collapseSelectStoreNames",
+          field: "storeNames",
+          options: () => this.storeOptions,
+          getValue: item => item.codeName || item.name,
+          getLabel: item => item.codeName || item.name
+        },
+        {
+          ref: "collapseSelectShippingChannel",
+          field: "shippingChannel",
+          options: () => this.shipMethodOptions,
+          getValue: item => item.smCode,
+          getLabel: item => `${item.smNameCn}(${item.smCode})`
+        },
+        {
+          ref: "collapseSelectCountryCodes",
+          field: "countryCodes",
+          options: () => this.countryList,
+          getValue: item => item.countryCode,
+          getLabel: item => item.countryCode
+        },
+        {
+          ref: "collapseSelectShipTplIds",
+          field: "shipTplIds",
+          options: () => this.tplList,
+          getValue: item => item.id,
+          getLabel: item => item.name
+        },
+        {
+          ref: "collapseSelectRolePeopleIds",
+          field: "rolePeopleIds",
+          options: () => this.rolePeopleOptions,
+          getValue: item => item.userId,
+          getLabel: item => item.nickName
+        }
+      ];
+    },
+    findFirstCollapseTagEl(selectRootEl) {
+      if (!selectRootEl) return null;
+      const tagsWrap = selectRootEl.querySelector(".el-select__tags > span");
+      if (!tagsWrap) return null;
+      const firstTag = tagsWrap.querySelector(".el-tag:first-child");
+      if (!firstTag) return null;
+      const textEl = firstTag.querySelector(".el-select__tags-text");
+      const text = (textEl?.textContent || firstTag.textContent || "").replace(/\s+/g, " ").trim();
+      if (/^\+\s*\d+$/.test(text)) return null;
+      return firstTag;
+    },
+    findSidebarFirstCollapseTagFromEvent(target) {
+      if (!target || !target.closest) return null;
+      const tag = target.closest(".field-shell-multi .el-select__tags .el-tag");
+      if (!tag) return null;
+      const tagsWrap = tag.closest(".el-select__tags > span");
+      if (!tagsWrap || tag !== tagsWrap.querySelector(".el-tag:first-child")) return null;
+      return tag;
+    },
+    findCollapseSelectMetaByTag(tag) {
+      const selectEl = tag.closest(".el-select");
+      if (!selectEl) return null;
+      return this.getCollapseSelectMetas().find(meta => {
+        const sel = this.$refs[meta.ref];
+        return sel && sel.$el === selectEl;
+      });
+    },
+    handleSidebarCollapseTagMouseOver(e) {
+      const tag = this.findSidebarFirstCollapseTagFromEvent(e.target);
+      if (!tag) return;
+      if (this._activeCollapseFirstTag === tag) return;
+      this._activeCollapseFirstTag = tag;
+      const meta = this.findCollapseSelectMetaByTag(tag);
+      if (!meta) return;
+      const values = this.queryForm[meta.field];
+      if (!Array.isArray(values) || values.length === 0) return;
+      const label = this.resolveCollapseFirstLabel(meta);
+      if (!label) return;
+      tag.removeAttribute("title");
+      this.showCollapseFirstTagTip(tag, label);
+    },
+    handleSidebarCollapseTagMouseOut(e) {
+      const tag = this.findSidebarFirstCollapseTagFromEvent(e.target);
+      if (!tag) return;
+      const related = e.relatedTarget;
+      if (related) {
+        if (tag.contains(related)) return;
+        const panel = this.$refs.collapseFirstTagFloatPanel;
+        if (panel && panel.contains(related)) return;
+      }
+      if (this._activeCollapseFirstTag === tag) {
+        this._activeCollapseFirstTag = null;
+      }
+      this.scheduleHideCollapseFirstTagTip();
+    },
+    setupSidebarCollapseTagHover() {
+      const sidebar = this.$el && this.$el.querySelector(".bill-summary-sidebar");
+      if (!sidebar || this._sidebarCollapseHoverBound) return;
+      this._sidebarCollapseHoverBound = true;
+      this._activeCollapseFirstTag = null;
+      this._sidebarCollapseTagMouseOver = e => this.handleSidebarCollapseTagMouseOver(e);
+      this._sidebarCollapseTagMouseOut = e => this.handleSidebarCollapseTagMouseOut(e);
+      sidebar.addEventListener("mouseover", this._sidebarCollapseTagMouseOver);
+      sidebar.addEventListener("mouseout", this._sidebarCollapseTagMouseOut);
+    },
+    teardownSidebarCollapseTagHover() {
+      const sidebar = this.$el && this.$el.querySelector(".bill-summary-sidebar");
+      if (!sidebar || !this._sidebarCollapseHoverBound) return;
+      sidebar.removeEventListener("mouseover", this._sidebarCollapseTagMouseOver);
+      sidebar.removeEventListener("mouseout", this._sidebarCollapseTagMouseOut);
+      this._sidebarCollapseHoverBound = false;
+      this._activeCollapseFirstTag = null;
+    },
+    resolveCollapseFirstLabel(meta) {
+      const sel = this.$refs[meta.ref];
+      if (sel && Array.isArray(sel.selected) && sel.selected.length > 0) {
+        const currentLabel = sel.selected[0].currentLabel;
+        if (currentLabel !== undefined && currentLabel !== null && String(currentLabel).trim() !== "") {
+          return String(currentLabel);
+        }
+      }
+      const values = this.queryForm[meta.field];
+      if (!Array.isArray(values) || values.length === 0) return "";
+      const firstVal = values[0];
+      const options = meta.options() || [];
+      const matched = options.find(item => {
+        const val = meta.getValue(item);
+        return val === firstVal || String(val) === String(firstVal);
+      });
+      if (matched) return meta.getLabel(matched) || String(firstVal);
+      return String(firstVal);
+    },
+    cancelHideCollapseFirstTagTip() {
+      if (this._collapseFirstTagHideTimer) {
+        clearTimeout(this._collapseFirstTagHideTimer);
+        this._collapseFirstTagHideTimer = null;
+      }
+    },
+    scheduleHideCollapseFirstTagTip() {
+      this.cancelHideCollapseFirstTagTip();
+      this._collapseFirstTagHideTimer = setTimeout(() => {
+        this.collapseFirstTagTip.show = false;
+        this._collapseFirstTagHideTimer = null;
+      }, 180);
+    },
+    onCollapseFirstTagFloatEnter() {
+      this.cancelHideCollapseFirstTagTip();
+    },
+    onCollapseFirstTagFloatLeave() {
+      this.scheduleHideCollapseFirstTagTip();
+    },
+    showCollapseFirstTagTip(anchorEl, label) {
+      if (!anchorEl || !label) return;
+      this.cancelHideCollapseFirstTagTip();
+      const rect = anchorEl.getBoundingClientRect();
+      const anchorCenter = rect.left + rect.width / 2;
+      this.collapseFirstTagTip.label = label;
+      this.collapseFirstTagTip.show = true;
+      this.collapseFirstTagTip.top = rect.bottom + 12;
+      this.collapseFirstTagTip.left = anchorCenter;
+      this.$nextTick(() => {
+        const panel = this.$refs.collapseFirstTagFloatPanel;
+        if (!panel || !this.collapseFirstTagTip.show) return;
+        const panelWidth = panel.offsetWidth;
+        const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
+        let left = anchorCenter - panelWidth / 2;
+        if (left + panelWidth > viewportWidth - 12) {
+          left = Math.max(12, viewportWidth - panelWidth - 12);
+        }
+        if (left < 12) left = 12;
+        this.collapseFirstTagTip.left = left;
+        let arrowLeft = anchorCenter - left - 6;
+        arrowLeft = Math.max(12, Math.min(panelWidth - 24, arrowLeft));
+        this.collapseFirstTagTip.arrowLeft = arrowLeft;
+      });
     },
     /** 根据表单字段值获取对应下拉选项的显示标签 */
     getTagLabel(formField, options) {
@@ -1521,8 +1750,8 @@ export default {
   overflow: hidden;
 }
 .bill-summary-sidebar {
-  width: 260px;
-  min-width: 220px;
+  width: 280px;
+  min-width: 240px;
   background: #fff;
   border: none;
   box-shadow: none;
@@ -1553,54 +1782,59 @@ export default {
   visibility: hidden;
   opacity: 0;
 }
-.sidebar-top-stack {
+.sidebar-toolbar {
   flex: 0 0 auto;
-  background: #fff;
-}
-.sidebar-row-collapse {
   display: flex;
-  justify-content: flex-end;
   align-items: center;
-  box-sizing: border-box;
-  min-height: 44px;
-  padding: 8px 12px;
+  padding: 8px 10px;
+  border-bottom: 1px solid #ebeef5;
+  font-size: 13px;
+  color: #606266;
+  background: #fafbfc;
 }
-.sidebar-row-actions {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: 8px;
-  box-sizing: border-box;
-  padding: 0 12px 8px;
-}
-.sidebar-row-actions .sidebar-action-btn {
-  flex: 1;
+.sidebar-toolbar__left,
+.sidebar-toolbar__right {
+  flex: 1 1 0;
   min-width: 0;
-  margin: 0 !important;
+  display: flex;
+  align-items: center;
 }
-.sidebar-row-actions .sidebar-action-btn--primary {
-  background: #188ffe !important;
-  border-color: #188ffe !important;
-  color: #fff !important;
+.sidebar-toolbar__left {
+  justify-content: flex-start;
 }
-.sidebar-row-actions .sidebar-action-btn--primary:hover,
-.sidebar-row-actions .sidebar-action-btn--primary:focus {
-  background: #2f9bff !important;
-  border-color: #2f9bff !important;
-}
-.sidebar-collapse-link {
+.sidebar-toolbar__center {
   flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+}
+.sidebar-toolbar__right {
+  justify-content: flex-end;
+}
+.sidebar-toolbar .toolbtn-bg {
+  background: #188ffe;
+  border-color: #188ffe;
+  margin: 0;
+  min-width: 88px;
+  padding-left: 18px;
+  padding-right: 18px;
+}
+.sidebar-toolbar .tool-btn {
+  cursor: pointer;
+  user-select: none;
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  font-size: 13px;
-  color: #606266;
-  cursor: pointer;
-  user-select: none;
   white-space: nowrap;
 }
-.sidebar-collapse-link:hover {
+.sidebar-toolbar .tool-btn:hover {
   color: #409eff;
+}
+.sidebar-toolbar .tool-btn i {
+  margin-right: 2px;
+}
+.sidebar-toolbar .tool-btn-filter i {
+  margin-right: 0;
+  margin-left: 2px;
 }
 .sidebar-form {
   padding: 10px 10px 14px;
@@ -1662,6 +1896,9 @@ export default {
 .field-input >>> .el-select .el-input__inner {
   padding-right: 50px !important;
 }
+.field-shell-multi .field-input >>> .el-select .el-input__inner {
+  padding-right: 28px !important;
+}
 .field-input >>> .el-input__suffix {
   right: 2px;
   display: flex;
@@ -1715,10 +1952,24 @@ export default {
   transform: none !important;
   height: 30px !important;
   max-height: 30px !important;
-  max-width: calc(100% - 50px) !important;
+  max-width: calc(100% - 28px) !important;
   line-height: 30px !important;
   white-space: nowrap !important;
   overflow: hidden;
+  z-index: 2;
+  pointer-events: auto;
+}
+.field-shell-multi .field-input >>> .el-select__tags .el-tag:first-child {
+  position: relative;
+  z-index: 3;
+  pointer-events: auto;
+  cursor: default;
+}
+.field-shell-multi .field-input >>> .el-select__input {
+  pointer-events: none;
+}
+.field-shell-multi .field-input >>> .el-select:has(.el-input.is-focus) .el-select__input {
+  pointer-events: auto;
 }
 .field-shell-multi .field-input >>> .el-select__tags > span {
   display: inline-flex;
@@ -1727,7 +1978,7 @@ export default {
   flex: 1 1 auto;
   min-width: 0;
   max-width: 100%;
-  overflow: hidden;
+  overflow: visible;
   white-space: nowrap;
 }
 .field-shell-multi .field-input >>> .el-select__tags .el-tag {
@@ -1736,35 +1987,41 @@ export default {
   white-space: nowrap;
   margin: 2px 0 2px 4px;
 }
-.field-shell-multi .field-input >>> .el-select__tags .el-tag:first-child {
-  flex: 1 1 auto;
-  min-width: 65px;
-  max-width: calc(100% - 44px);
+.field-shell-multi .field-input >>> .el-select__tags .el-tag:first-child:not(:only-child) {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 0;
+  max-width: calc(100% - 32px);
   overflow: hidden;
 }
 .field-shell-multi .field-input >>> .el-select__tags .el-tag:only-child {
+  flex: 1 1 auto;
   min-width: 0;
   max-width: 100%;
+  overflow: hidden;
 }
 .field-shell-multi .field-input >>> .el-select__tags .el-tag:last-child:not(:only-child) {
   flex: 0 0 auto;
   flex-shrink: 0;
+  min-width: 26px;
   max-width: none;
   margin-left: 2px;
-  padding: 0 6px;
+  padding: 0 4px;
+  overflow: visible;
 }
 .field-shell-multi .field-input >>> .el-select__tags .el-tag:first-child .el-select__tags-text {
+  display: inline-block;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  display: inline-block;
   vertical-align: middle;
 }
 .field-tag {
   flex: 0 0 90px;
   flex-shrink: 0;
   width: 90px;
+  min-width: 90px;
   min-height: 28px;
   line-height: 1.25;
   padding: 4px 6px;
@@ -1976,5 +2233,41 @@ export default {
   font-size: 14px;
   color: #409EFF;
   cursor: pointer;
+}
+</style>
+
+<style lang="scss">
+/* 多选第一个 tag 悬浮层：与 Element +N collapse-tags tooltip 一致（单行不换行） */
+.bill-summary-collapse-first-tip {
+  position: fixed;
+  z-index: 5000;
+  width: max-content;
+  max-width: none;
+  margin: 0;
+  padding: 8px 10px;
+  pointer-events: auto;
+  transform-origin: center top;
+  box-sizing: border-box;
+  .bill-summary-collapse-first-tip__content {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 3px;
+    line-height: 1.5;
+    max-width: none;
+    .el-tag {
+      margin-right: 3px;
+      max-width: none;
+      height: 20px;
+      padding: 0 5px;
+      line-height: 19px;
+      white-space: nowrap;
+      background-color: #303133 !important;
+      border: 1px solid #909399 !important;
+      color: #909399;
+    }
+    .el-tag.el-tag--info.is-hit {
+      border-color: #909399 !important;
+    }
+  }
 }
 </style>
