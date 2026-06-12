@@ -418,7 +418,7 @@
             <el-table-column v-if="colVisible[11]" :key="11" label="发货方式" min-width="180">
               <template slot-scope="{ row }">
                 <div class="ellipsis-1" :title="row.shippingMethod || ''">{{ row.shippingMethod || "-" }}</div>
-                <div class="ellipsis-1 sub-muted" :title="row.shippingMethodCn || ''">{{ row.shippingMethodCn || "-" }}</div>
+                <div class="ellipsis-1 sub-muted" :title="row.shipTplName || ''">{{ row.shipTplName || "-" }}</div>
                 <el-tooltip v-if="row.shippingCostCalcExpression" placement="top" effect="dark">
                   <div slot="content" style="white-space:pre-wrap;">{{ row.shippingCostCalcExpression }}</div>
                   <span class="cell-detail-icon" style="font-size:12px;">查看详情</span>
