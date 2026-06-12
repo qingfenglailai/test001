@@ -1369,6 +1369,12 @@ export default {
             this.confirmModelInfoPDF.data = newDataBycus;
             if(dataListByCus.length > 0){
               this.confirmModelInfoPDF.formInfo = dataListByCus[0];
+              // 要求:当前导出所有报价数据中，有[超尺寸费]、[其他费]字段金额大于0时，导出的报
+              // 价单才显示该字段，为空为0，导出报价单不显示该字段
+              const isOverSizeFeeFlg = dataListByCus.some(item => Number(item.overSizeFee) > 0);
+              const isOtherFeeFlg = dataListByCus.some(item => Number(item.otherFee) > 0);
+              this.confirmModelInfoPDF.formInfo.isOverSizeFeeFlg = isOverSizeFeeFlg;
+              this.confirmModelInfoPDF.formInfo.isOtherFeeFlg = isOtherFeeFlg;
             }
           }
         })
@@ -1407,10 +1413,16 @@ export default {
         dataListByCus.forEach((items001) => {
           // items001.quantity = items001.quantity ? items001.quantity + 'pc' : '';
           items001.quantity = items001.quantity?(Number(items001.quantity) === 1?items001.quantity + 'pc' : items001.quantity + 'pcs'):''; // 产品数量
-        });
+        });                      // 要求:当前导出所有报价数据中，有[超尺寸费]、[其他费]字段金额大于0时，导出的报
+        // 价单才显示该字段，为空为0，导出报价单不显示该字段
+        const isOverSizeFeeFlg = dataListByCus.some(item => Number(item.overSizeFee) > 0);
+        const isOtherFeeFlg = dataListByCus.some(item => Number(item.otherFee) > 0);
+        this.confirmModelInfoPDFOld.formInfo.isOverSizeFeeFlg = isOverSizeFeeFlg;
+        this.confirmModelInfoPDFOld.formInfo.isOtherFeeFlg = isOtherFeeFlg;
         this.confirmModelInfoPDFOld.data = dataListByCus;
         this.confirmModelInfoPDFOld.fileName = result.fileName || 'Quotation';
         this.confirmModelInfoPDFOld.formInfo.clientId = firstKey || '';
+
         this.confirmModelInfoPDFOld.visible = true;
       }).catch(err => {
         _this.exportCustLoading = false;

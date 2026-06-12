@@ -281,8 +281,8 @@
                     <th class="col-tax-fee" columKey="tax_fee">Tax<br>Fee</th>
                     <th class="col-packing-fee" columKey="packing_fee">Packing<br>Fee</th>
                     <th class="col-customization-fee" columKey="customization_fee">Customization<br>fee</th>
-                    <th class="col-oversize-fee" columKey="oversize_fee">Oversize<br>Fee</th>
-                    <th class="col-misc-other-fee" columKey="other_fee">Other<br>Fee</th>
+                    <th class="col-oversize-fee" v-if="formInfo.isOverSizeFeeFlg" columKey="oversize_fee">Oversize<br>Fee</th>
+                    <th class="col-misc-other-fee" v-if="formInfo.isOtherFeeFlg" columKey="other_fee">Other<br>Fee</th>
                     <th class="col-shipping-fee" columKey="shipping_fee">Shipping<br>Fee</th>
                     <th class="col-total" columKey="total">Total</th>
                     <th class="col-local-fulfillment" columKey="local_fulfillment">Local<br>Fulfillment<br>(Start from)</th>
@@ -357,8 +357,8 @@
                     <td class="col-tax-fee" coluKey="tax_fee">{{ formatMoneyValue(row.tax_fee, row) }}</td>
                     <td class="col-packing-fee" coluKey="packing_fee">{{ formatMoneyValue(row.packing_fee, row) }}</td>
                     <td class="col-customization-fee" coluKey="customization_fee">{{ formatMoneyValue(row.customization_fee, row) }}</td>
-                    <td class="col-oversize-fee" coluKey="oversize_fee">{{ formatMoneyValue(row.oversize_fee, row) }}</td>
-                    <td class="col-misc-other-fee" coluKey="other_fee">{{ formatMoneyValue(row.other_fee, row) }}</td>
+                    <td class="col-oversize-fee"  v-if="formInfo.isOverSizeFeeFlg" coluKey="oversize_fee">{{ formatMoneyValue(row.oversize_fee, row) }}</td>
+                    <td class="col-misc-other-fee" v-if="formInfo.isOtherFeeFlg" coluKey="other_fee">{{ formatMoneyValue(row.other_fee, row) }}</td>
                     <td class="col-shipping-fee" coluKey="shipping_fee">{{ formatMoneyValue(row.shipping_fee, row) }}</td>
                     <td class="col-total total-cell" coluKey="total">{{ formatMoneyValue(row.total, row) }}</td>
                     <!-- Local Fulfillment列 - 按列智能合并，但始终显示列 -->
@@ -550,8 +550,8 @@
                     <th class="col-quantity" columKey="quantity">Quantity</th>
                     <th class="col-packing-fee" columKey="packing_fee">Packing<br>Fee</th>
                     <th class="col-customization-fee" columKey="customization_fee">Customization<br>fee</th>
-                    <th class="col-oversize-fee" columKey="oversize_fee">Oversize<br>Fee</th>
-                    <th class="col-misc-other-fee" columKey="other_fee">Other<br>Fee</th>
+                    <th class="col-oversize-fee" v-if="formInfo.isOverSizeFeeFlg" columKey="oversize_fee">Oversize<br>Fee</th>
+                    <th class="col-misc-other-fee" v-if="formInfo.isOtherFeeFlg" columKey="other_fee">Other<br>Fee</th>
                     <th class="col-processing-fee" columKey="processing_fee">Processing<br>fee</th>
 
                     <th class="col-renewal-fee" columKey="renewal_fee">Renewal<br>Fee</th>
@@ -630,14 +630,14 @@
                     </td>
 
                     <!-- Oversize Fee列 - 按列智能合并，但始终显示列 -->
-                    <td v-if="shouldShowMergedCell(row, 'oversize_fee', rowIndex)"
+                    <td v-if="shouldShowMergedCell(row, 'oversize_fee', rowIndex) && formInfo.isOverSizeFeeFlg"
                         :rowspan="getMergedRowspan(row, 'oversize_fee')"
                         :class="[getMergedCellClass(row, 'oversize_fee', 'col-oversize-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'oversize_fee', rowIndex)]" coluKey="oversize_fee">
                       {{ formatMoneyValue(row.oversize_fee, row) }}
                     </td>
 
                     <!-- Other Fee列 - 按列智能合并，但始终显示列 -->
-                    <td v-if="shouldShowMergedCell(row, 'other_fee', rowIndex)"
+                    <td v-if="shouldShowMergedCell(row, 'other_fee', rowIndex) && formInfo.isOtherFeeFlg"
                         :rowspan="getMergedRowspan(row, 'other_fee')"
                         :class="[getMergedCellClass(row, 'other_fee', 'col-misc-other-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'other_fee', rowIndex)]" coluKey="other_fee">
                       {{ formatMoneyValue(row.other_fee, row) }}
@@ -851,8 +851,8 @@
                     <th class="col-product-fee" columKey="product_price">Product Fee</th>
                     <th class="col-other-fee" columKey="shipping_fee">The cost of shipping to overseas warehouses in the US</th>
                     <th class="col-packing-fee" columKey="packing_fee">Packing<br>Fee</th>
-                    <th class="col-oversize-fee" columKey="oversize_fee">Oversize<br>Fee</th>
-                    <th class="col-misc-other-fee" columKey="other_fee">Other<br>Fee</th>
+                    <th class="col-oversize-fee" v-if="formInfo.isOverSizeFeeFlg"  columKey="oversize_fee">Oversize<br>Fee</th>
+                    <th class="col-misc-other-fee" v-if="formInfo.isOtherFeeFlg" columKey="other_fee">Other<br>Fee</th>
                     <th class="col-total" columKey="total">Total</th>
                     <th class="col-note" columKey="note">Note</th>
                   </tr>
@@ -918,13 +918,13 @@
                       {{ formatMoneyValue(row.packing_fee, row) }}
                     </td>
                     <!-- Oversize Fee列 - 按列智能合并，但始终显示列 -->
-                    <td v-if="shouldShowMergedCell(row, 'oversize_fee', rowIndex)"
+                    <td v-if="shouldShowMergedCell(row, 'oversize_fee', rowIndex) && formInfo.isOverSizeFeeFlg"
                         :rowspan="getMergedRowspan(row, 'oversize_fee')"
                         :class="[getMergedCellClass(row, 'oversize_fee', 'col-oversize-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'oversize_fee', rowIndex)]" coluKey="oversize_fee">
                       {{ formatMoneyValue(row.oversize_fee, row) }}
                     </td>
                     <!-- Other Fee列 - 按列智能合并，但始终显示列 -->
-                    <td v-if="shouldShowMergedCell(row, 'other_fee', rowIndex)"
+                    <td v-if="shouldShowMergedCell(row, 'other_fee', rowIndex) && formInfo.isOtherFeeFlg"
                         :rowspan="getMergedRowspan(row, 'other_fee')"
                         :class="[getMergedCellClass(row, 'other_fee', 'col-misc-other-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'other_fee', rowIndex)]" coluKey="other_fee">
                       {{ formatMoneyValue(row.other_fee, row) }}
@@ -1044,6 +1044,7 @@ import quopg12 from '@/components/FrontTools/excelFiles/pdfimg/quotation-12.svg'
 import quopg13 from '@/components/FrontTools/excelFiles/pdfimg/quotation-13.svg'
 import quopg14 from '@/components/FrontTools/excelFiles/pdfimg/quotation-14.svg'
 import quopg15 from '@/components/FrontTools/excelFiles/pdfimg/quotation-15.svg'
+import quopg16 from '@/components/FrontTools/excelFiles/pdfimg/img66.svg'
 import {
   listUser
 } from "@/api/system/user";
@@ -5103,7 +5104,7 @@ export default {
                     padding: 0 !important;
                     position: relative !important;
                     z-index: 2 !important;
-                    background: url("${quopg2}") no-repeat top center !important;
+                    background: url("${quopg16}") no-repeat top center !important;
                     background-size: 100% 58% !important;
                   background-position-y: bottom !important;
                     height: 505px !important;
@@ -6480,7 +6481,8 @@ ${contentHtml}
     padding: 0; // 移除所有padding，让背景图完全覆盖
     position: relative;
     z-index: 2;
-    background: url("./pdfimg/quotation-02.svg") no-repeat top center;
+    //background: url("./pdfimg/quotation-02.svg") no-repeat top center;
+    background: url("./pdfimg/img66.svg") no-repeat top center;
     background-size: 100% 58% !important;
     background-position-y: bottom !important;
     height: 505px;
@@ -7382,7 +7384,8 @@ ${contentHtml}
     padding: 0; // 移除所有padding，让背景图完全覆盖
     position: relative;
     z-index: 2;
-    background: url("./pdfimg/quotation-02.svg") no-repeat top center;
+    //background: url("./pdfimg/quotation-02.svg") no-repeat top center;
+    background: url("./pdfimg/img66.svg") no-repeat top center;
     background-size: 100% 58% !important;
     background-position-y: bottom !important;
     height: 505px;
