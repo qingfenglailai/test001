@@ -2786,6 +2786,8 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
               obj.note = item.note || '';
               obj.currency = item.currency || 'USD'; // 币种
               obj.moq_text = item.moqText || ''; // MOQ信息
+              obj.oversize_fee = item.overSizeFee || ''; // 超尺寸费
+              obj.other_fee = item.otherFee || ''; // 其他费
               newDataBycus.push(obj);
             });
             if (dataListByCus.length > 0) {

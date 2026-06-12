@@ -841,7 +841,8 @@
                     v-trim
                     size="mini"
                     :readonly="isDisabled"
-                    @blur="handleTotalFeeUpdate"
+                    @focus="onFieldFocus('overSizeFee')"
+                    @blur="onFieldBlur('overSizeFee'); handleTotalFeeUpdate($event)"
                   />
                 </el-form-item>
               </el-col>
@@ -856,7 +857,8 @@
                     v-trim
                     size="mini"
                     :readonly="isDisabled"
-                    @blur="handleTotalFeeUpdate"
+                    @focus="onFieldFocus('otherFee')"
+                    @blur="onFieldBlur('otherFee'); handleTotalFeeUpdate($event)"
                   />
                 </el-form-item>
               </el-col>
