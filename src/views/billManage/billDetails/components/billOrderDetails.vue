@@ -435,6 +435,7 @@
                       :showColumnsType = "'transfer'"
                       @rightBarChangeById="rightBarChangeById"
         ></RightToolbar>
+        <ExportCurrencySelect v-model="exportTargetCurrency" />
       </div>
       <!-- 列表切换 -->
       <div class="tabsrelave">
@@ -1217,6 +1218,7 @@ import {
   getCusBillOrderApi,
   syncBillSummaryApi
 } from "@/api/billManage/billDetails";
+import ExportCurrencySelect from "@/components/ExportCurrencySelect";
 import {
   listMerchantApi,
   listStoreApi,
@@ -1246,10 +1248,12 @@ export default {
     FixedPriceTipDialog,
     ImportBillDialog,
     UpdateBillResultDialog,
-    EditableCell
+    EditableCell,
+    ExportCurrencySelect
   },
   data() {
     return {
+      exportTargetCurrency: '',
       popoverContent: '',
       isAllCountry: false, // 是否全选国家
       isAllCountryData: [], // 全选国家数据 用于实现下拉的是否全选
@@ -1614,8 +1618,8 @@ export default {
       } else {
         const exportParams =
           this.multipleSelection == ""
-            ? params
-            : { ids: this.multipleSelection.split(",") };
+            ? { ...params, targetCurrency: this.exportTargetCurrency }
+            : { ids: this.multipleSelection.split(","), targetCurrency: this.exportTargetCurrency };
         const that = this;
         that
           .$confirm("是否确认导出所选账单?", {
