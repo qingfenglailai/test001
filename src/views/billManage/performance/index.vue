@@ -1731,7 +1731,7 @@ export default {
           this.$message.success("导出成功");
         })
         .catch(err => {
-          this.$message.error("导出失败");
+          console.log('导出失败')
         });
     },
     // 通用表单字段检查方法
