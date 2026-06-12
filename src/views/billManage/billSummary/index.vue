@@ -409,10 +409,10 @@
           <el-table-column label="计算基础" align="center" v-if="groupVisible['计算基础']">
             <el-table-column v-if="colVisible[10]" :key="10" label="账单/物流重量" min-width="132" align="center">
               <template slot-scope="{ row }">
-                <div> {{ fmtNum(row.weight) }}</div>
+                <div> {{ fmtNum(row.weightFinal) }}</div>
                 <div> {{ fmtNum(row.actualWeight) }}</div>
                 <div class="sub-muted">差 {{ fmtNum(row.weightDiff) }}</div>
-                <i class="el-icon-document cell-detail-icon" @click="openOrderInfo(row, 'weight')"></i>
+                <i class="el-icon-document cell-detail-icon" @click="openOrderInfo(row, 'weightFinal')"></i>
               </template>
             </el-table-column>
             <el-table-column v-if="colVisible[11]" :key="11" label="发货方式" min-width="180">
