@@ -489,7 +489,7 @@
             </el-table-column>
             <el-table-column v-if="colVisible[26]" :key="26" label="运费毛利/毛利率（RMB）" min-width="180" align="center">
               <template slot-scope="{ row }">
-                <div>{{ fmtNum(row.shippingCostProfit) }}</div>
+                <div>{{ fmtNum(row.grossProfitRmb) }}</div>
                 <div class="sub-muted">{{ fmtPercent(row.grossProfitRate) }}</div>
               </template>
             </el-table-column>
@@ -1283,7 +1283,7 @@ export default {
     buildShippingFormula(row) {
       if (!row) return "";
       const calc = row.shippingCostCalc ?? "";
-      const rate = row.shippingCostProfitRateResult;
+      const rate = row.shippingCostProfitRate;
       const exch = row.shippingExchangeRate ?? "";
       const ratePart = rate == null || rate === "" ? "" : `${rate}%`;
       return `${calc} * (1+${ratePart}) / ${exch}`;
