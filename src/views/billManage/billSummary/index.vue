@@ -386,8 +386,8 @@
             </el-table-column>
             <el-table-column v-if="colVisible[6]" :key="6" label="运费/账单毛利率" min-width="120" align="center">
               <template slot-scope="{ row }">
-                <span> {{ fmtPercent(row.shippingCostProfitRate) }}</span><br/>
-                <span class="sub-muted"> {{ fmtPercent(row.billProfitRate) }}</span>
+                <span> {{ fmtPercent(row.grossProfitRate) }}</span><br/>
+                <span class="sub-muted"> {{ fmtPercent(row.shippingCostProfitRate) }}</span>
                 <span style="font-size:12px;position: absolute;right: 6px;bottom: 2px;color: #409EFF;cursor: pointer;" @click="lookProfitRate(row)">利润率</span>
               </template>
             </el-table-column>
