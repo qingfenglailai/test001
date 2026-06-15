@@ -1,6 +1,6 @@
 <template>
   <el-dialog
-    title="单号信息"
+    title="详情信息"
     :visible="show"
     :before-close="handleClose"
     width="600px"
