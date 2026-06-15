@@ -3,7 +3,7 @@ import request from '@/utils/request'
 // 查询结算佣金明细列表分页
 export function billCommissionApi(query) {
     return request({
-        url: '/admin/commission/page',
+        url: '/admin/cusCommission/page',
         method: 'get',
         params: query
     })
@@ -12,14 +12,14 @@ export function billCommissionApi(query) {
 // 标记无效
 export function abandonCommissionApi(ids) {
     return request({
-      url: `/admin/commission/abandon/${ids}`,
+      url: `/admin/cusCommission/abandon/${ids}`,
       method: 'post'
     })
 }
   // 激活结算
   export function activeCommissionApi(ids) {
     return request({
-      url: `/admin/commission/active/${ids}`,
+      url: `/admin/cusCommission/active/${ids}`,
       method: 'post'
     })
 }
@@ -27,7 +27,7 @@ export function abandonCommissionApi(ids) {
   // 导出
 export function exportCommissionApi(query) {
     return request({
-      url: '/admin/commission/export',
+      url: '/admin/cusCommission/export',
       method: 'get',
       params: query,
       responseType: 'blob'
@@ -36,7 +36,7 @@ export function exportCommissionApi(query) {
 // 生成账单
 export function createCommissionApi(data) {
   return request({
-    url: '/admin/commission/createBill',
+    url: '/admin/cusCommission/createBill',
     method: 'post',
     data: data
   })
@@ -45,7 +45,7 @@ export function createCommissionApi(data) {
 // 佣金编辑
 export function modifyCommissionApi(data) {
   return request({
-    url: '/admin/commission/modify',
+    url: '/admin/cusCommission/modify',
     method: 'post',
     data: data
   })
