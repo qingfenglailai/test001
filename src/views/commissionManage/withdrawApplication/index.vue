@@ -121,7 +121,8 @@
           @click="handleExport"
         >导出</el-button>
         <span v-if="pendingCount > 0" class="pending-count">
-          待审核：{{ pendingCount }} 笔
+          <span class="pending-count__label">待审核：</span>
+          <span class="pending-count__value">{{ pendingCount }} 笔</span>
         </span>
       </div>
     </div>
@@ -279,6 +280,7 @@
             v-if="row.auditable"
             size="mini"
             type="text"
+            v-hasPermi="['withdraw:manage:audit']"
             @click="openAuditDialog(row)"
           >审核</el-button>
           <el-button
@@ -616,8 +618,16 @@ export default {
 }
 
 .pending-count {
-  color: #e6a23c;
   font-size: 13px;
+
+  &__label {
+    color: #303133;
+  }
+
+  &__value {
+    color: #e6a23c;
+    font-weight: 700;
+  }
 }
 
 .main-pagination {

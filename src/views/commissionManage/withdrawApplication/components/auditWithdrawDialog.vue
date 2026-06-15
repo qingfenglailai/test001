@@ -34,7 +34,15 @@
     </div>
 
     <div class="withdraw-audit-dialog__reject-box">
-      <div class="withdraw-audit-dialog__reject-label">拒绝原因 (仅拒绝时填写)</div>
+      <div class="withdraw-audit-dialog__reject-label">
+        <span>拒绝原因 (仅拒绝时填写)</span>
+        <el-tooltip
+          content="该字段会显示在商户端给客户查看，请使用英文填写拒绝原因"
+          placement="top"
+        >
+          <i class="el-icon-question withdraw-audit-dialog__reject-tip"></i>
+        </el-tooltip>
+      </div>
       <el-input
         v-model="formData.rejectReason"
         type="textarea"
@@ -50,7 +58,7 @@
         plain
         size="mini"
         icon="el-icon-circle-close"
-        :loading="saveLoading"
+        :loading="saveLoading && actionType === 'reject'"
         :disabled="saveLoading"
         @click="handleReject"
       >拒绝</el-button>
@@ -58,7 +66,7 @@
         type="primary"
         size="mini"
         icon="el-icon-circle-check"
-        :loading="saveLoading"
+        :loading="saveLoading && actionType === 'approve'"
         :disabled="saveLoading"
         @click="handleApprove"
       >同意</el-button>
@@ -88,6 +96,7 @@ export default {
   data() {
     return {
       saveLoading: false,
+      actionType: "",
       formData: {
         rejectReason: ""
       }
@@ -106,7 +115,8 @@ export default {
       return `${prefix}${formatMoney(amount)}`;
     },
     handleApprove() {
-      if (!this.row.id) return;
+      if (!this.row.id || this.saveLoading) return;
+      this.actionType = "approve";
       this.saveLoading = true;
       withdrawApproveApi(this.row.id)
         .then(() => {
@@ -116,6 +126,7 @@ export default {
         })
         .finally(() => {
           this.saveLoading = false;
+          this.actionType = "";
         });
     },
     handleReject() {
@@ -124,7 +135,8 @@ export default {
         this.$message.warning("拒绝时请填写拒绝原因");
         return;
       }
-      if (!this.row.id) return;
+      if (!this.row.id || this.saveLoading) return;
+      this.actionType = "reject";
       this.saveLoading = true;
       withdrawRejectApi({
         id: this.row.id,
@@ -137,9 +149,11 @@ export default {
         })
         .finally(() => {
           this.saveLoading = false;
+          this.actionType = "";
         });
     },
     handleClose() {
+      if (this.saveLoading) return;
       this.$emit("update:show", false);
     },
     resetForm() {
@@ -147,6 +161,7 @@ export default {
         rejectReason: ""
       };
       this.saveLoading = false;
+      this.actionType = "";
     }
   }
 };
@@ -224,9 +239,22 @@ export default {
   }
 
   .withdraw-audit-dialog__reject-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     margin-bottom: 8px;
     color: #606266;
     font-size: 14px;
+  }
+
+  .withdraw-audit-dialog__reject-tip {
+    cursor: pointer;
+    color: #909399;
+    font-size: 14px;
+
+    &:hover {
+      color: #606266;
+    }
   }
 
   .withdraw-audit-dialog__footer {
