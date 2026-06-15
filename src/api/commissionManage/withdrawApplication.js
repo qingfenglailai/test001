@@ -1,20 +1,20 @@
 import request from '@/utils/request'
 
 // 提现申请列表
-export function withdrawPageApi(query) {
+export function withdrawPageApi(data) {
   return request({
     url: '/admin/cusCommission/withdraw/page',
-    method: 'get',
-    params: query
+    method: 'post',
+    data
   })
 }
 
 // 导出提现申请列表
-export function withdrawExportApi(query) {
+export function withdrawExportApi(data) {
   return request({
     url: '/admin/cusCommission/withdraw/export',
-    method: 'get',
-    params: query,
+    method: 'post',
+    data,
     responseType: 'blob'
   })
 }

@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container">
+  <div class="app-container withdraw-application-page">
     <!-- 筛选条件 -->
     <el-form
       :model="queryParams"
@@ -111,9 +111,6 @@
     <!-- 列表操作区 -->
     <div ref="boxCeilingRef" style="margin-bottom: 10px">
       <div class="list-toolbar">
-        <span v-if="pendingCount > 0" class="pending-count">
-          待审核：{{ pendingCount }} 笔
-        </span>
         <el-button
           type="primary"
           plain
@@ -123,10 +120,14 @@
           v-hasPermi="['withdraw:manage:export']"
           @click="handleExport"
         >导出</el-button>
+        <span v-if="pendingCount > 0" class="pending-count">
+          待审核：{{ pendingCount }} 笔
+        </span>
       </div>
     </div>
 
     <!-- 数据表格 -->
+    <div class="withdraw-table-panel" ref="tablePanelRef">
     <el-table
       v-loading="loading"
       :data="tableData"
@@ -290,105 +291,43 @@
       </el-table-column>
     </el-table>
 
-    <pagination
-      v-show="total > 0"
-      :total="total"
-      :page.sync="queryParams.current"
-      :page-sizes="pageSizes"
-      :limit.sync="queryParams.size"
-      @pagination="getList"
-      style="margin-top: 6px !important;"
-    />
+    <!-- 分页 -->
+    <div class="main-pagination" ref="paginationRef">
+      <pagination
+        :total="total"
+        :page.sync="queryParams.current"
+        :page-sizes="pageSizes"
+        :limit.sync="queryParams.size"
+        @pagination="getList"
+      />
+    </div>
+    </div>
 
     <!-- 审核弹窗 -->
-    <el-dialog
-      title="提现审核"
-      :visible.sync="auditDialog.visible"
-      width="560px"
-      append-to-body
-      @close="resetAuditDialog"
-    >
-      <el-descriptions :column="1" border size="small">
-        <el-descriptions-item label="提现单号">
-          {{ auditDialog.row.settlementNo }}
-        </el-descriptions-item>
-        <el-descriptions-item label="客户">
-          {{ auditDialog.row.cusCode }}
-        </el-descriptions-item>
-        <el-descriptions-item label="申请时间">
-          {{ auditDialog.row.applyAt }}
-        </el-descriptions-item>
-        <el-descriptions-item label="提现金额">
-          {{ formatAmount(auditDialog.row.settlementAmount, auditDialog.row.currencySymbol) }}
-        </el-descriptions-item>
-        <el-descriptions-item label="收款信息">
-          {{ auditDialog.row.accountInformation || '-' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="账户类型">
-          {{ auditDialog.row.accountTypeLabel || '-' }}
-        </el-descriptions-item>
-      </el-descriptions>
-
-      <div v-if="auditDialog.showRejectForm" style="margin-top: 16px">
-        <div style="margin-bottom: 8px">
-          <span>拒绝原因</span>
-          <el-tooltip
-            content="该字段会显示在商户端给客户查看，请使用英文填写拒绝原因"
-            placement="top"
-          >
-            <i class="el-icon-question" style="cursor: pointer; margin-left: 4px"></i>
-          </el-tooltip>
-          <span style="color: #f56c6c; margin-left: 4px">*</span>
-        </div>
-        <el-input
-          v-model.trim="auditDialog.rejectReason"
-          type="textarea"
-          :rows="3"
-          maxlength="200"
-          show-word-limit
-          placeholder="请使用英文填写拒绝原因"
-        />
-      </div>
-
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="auditDialog.visible = false">取 消</el-button>
-        <template v-if="!auditDialog.showRejectForm">
-          <el-button type="danger" :loading="auditDialog.loading" @click="showRejectForm">
-            拒 绝
-          </el-button>
-          <el-button type="primary" :loading="auditDialog.loading" @click="handleApprove">
-            同 意
-          </el-button>
-        </template>
-        <template v-else>
-          <el-button @click="auditDialog.showRejectForm = false">返 回</el-button>
-          <el-button type="danger" :loading="auditDialog.loading" @click="handleReject">
-            确认拒绝
-          </el-button>
-        </template>
-      </div>
-    </el-dialog>
+    <AuditWithdrawDialog
+      :show.sync="auditDialogData.show"
+      :row="auditDialogData.row"
+      @success="getList"
+    />
   </div>
 </template>
 
 <script>
 import editableCell from "@/components/PageComponents/editableCell.vue";
-import { selectByUserDeptNameApi } from "@/api/afterSalesManage/afterSales";
+import AuditWithdrawDialog from "./components/auditWithdrawDialog.vue";
+import { getManageUsersByTypeApi } from "@/api/system/user";
 import { formatMoney } from "@/utils/formatMoney";
 import {
   withdrawPageApi,
   withdrawExportApi,
-  withdrawApproveApi,
-  withdrawRejectApi,
   withdrawUpdateFieldsApi
 } from "@/api/commissionManage/withdrawApplication";
-
-const FINANCE_SYSTEM_USER_ID = -1;
 
 export default {
   name: "WithdrawalApplication",
   components: {
-    editableCell
+    editableCell,
+    AuditWithdrawDialog
   },
   data() {
     return {
@@ -398,7 +337,7 @@ export default {
       tableData: [],
       total: 0,
       pendingCount: 0,
-      tableHeight: "calc(100vh - 320px)",
+      tableHeight: 200,
       pageSizes: [30, 50, 100],
       queryParams: {
         current: 1,
@@ -442,21 +381,18 @@ export default {
       ],
       operatorOptionsFinance: [],
       financeOperatorLoaded: false,
-      auditDialog: {
-        visible: false,
-        loading: false,
-        showRejectForm: false,
-        rejectReason: "",
+      auditDialogData: {
+        show: false,
         row: {}
       }
     };
   },
   computed: {
+    /** 财务下拉：财务部所有人员 + 无财务 */
     financeSelectOptions() {
       if (!this.financeOperatorLoaded) return [];
       return [
         { userId: 0, nickName: "无财务" },
-        { userId: FINANCE_SYSTEM_USER_ID, nickName: "系统" },
         ...(this.operatorOptionsFinance || [])
       ];
     }
@@ -484,7 +420,8 @@ export default {
     },
     getFinanceOptions() {
       this.financeOperatorLoaded = false;
-      selectByUserDeptNameApi({ deptName: "财务部" })
+      // manType: 4 财务人员（与 payment、客户管理等页面保持一致）
+      getManageUsersByTypeApi({ manType: "4" })
         .then(res => {
           this.operatorOptionsFinance = res.data || [];
         })
@@ -518,14 +455,19 @@ export default {
       withdrawPageApi(this.buildListParams())
         .then(res => {
           const data = res.data || {};
-          const pageInfo = data.pageInfo || {};
-          this.tableData = pageInfo.records || [];
-          this.total = parseInt(pageInfo.total || 0);
+          const pageInfo = data.pageInfo || data;
+          this.tableData = pageInfo.records || data.records || [];
+          this.total = parseInt(pageInfo.total || data.total || 0);
           this.pendingCount = parseInt(data.pendingCount || 0);
+        })
+        .catch(() => {
+          this.tableData = [];
+          this.total = 0;
         })
         .finally(() => {
           this.loading = false;
           this.$nextTick(() => {
+            this.resetPageHeight();
             this.$refs.mainTableRef && this.$refs.mainTableRef.doLayout();
           });
         });
@@ -564,56 +506,8 @@ export default {
         });
     },
     openAuditDialog(row) {
-      this.auditDialog.row = { ...row };
-      this.auditDialog.rejectReason = "";
-      this.auditDialog.showRejectForm = false;
-      this.auditDialog.visible = true;
-    },
-    resetAuditDialog() {
-      this.auditDialog.loading = false;
-      this.auditDialog.showRejectForm = false;
-      this.auditDialog.rejectReason = "";
-      this.auditDialog.row = {};
-    },
-    showRejectForm() {
-      this.auditDialog.showRejectForm = true;
-      this.auditDialog.rejectReason = "";
-    },
-    handleApprove() {
-      const row = this.auditDialog.row;
-      if (!row.id) return;
-      this.auditDialog.loading = true;
-      withdrawApproveApi(row.id)
-        .then(() => {
-          this.$message.success("审核通过");
-          this.auditDialog.visible = false;
-          this.getList();
-        })
-        .finally(() => {
-          this.auditDialog.loading = false;
-        });
-    },
-    handleReject() {
-      const row = this.auditDialog.row;
-      const reason = (this.auditDialog.rejectReason || "").trim();
-      if (!reason) {
-        this.$message.warning("请填写拒绝原因");
-        return;
-      }
-      if (!row.id) return;
-      this.auditDialog.loading = true;
-      withdrawRejectApi({
-        id: row.id,
-        rejectReason: reason
-      })
-        .then(() => {
-          this.$message.success("已拒绝该提现申请");
-          this.auditDialog.visible = false;
-          this.getList();
-        })
-        .finally(() => {
-          this.auditDialog.loading = false;
-        });
+      this.auditDialogData.row = { ...row };
+      this.auditDialogData.show = true;
     },
     handleAccountInfoBlur(value, row) {
       const newValue = (value || "").trim();
@@ -672,32 +566,70 @@ export default {
     },
     handleToggleSenior() {
       this.isSeniorFlg = !this.isSeniorFlg;
-      const t = setTimeout(() => {
-        clearTimeout(t);
-        this.resetPageHeight();
-      }, 300);
+      this.resetPageHeight(300);
     },
-    resetPageHeight() {
-      this.$nextTick(() => {
-        const formEl = this.$refs.queryForm && this.$refs.queryForm.$el;
-        const hnum = formEl ? formEl.offsetHeight : 0;
-        this.tableHeight = `calc(100vh - ${280 + hnum}px)`;
-        this.$refs.mainTableRef && this.$refs.mainTableRef.doLayout();
-      });
+    resetPageHeight(delay = 0) {
+      const run = () => {
+        this.$nextTick(() => {
+          const panelEl = this.$refs.tablePanelRef;
+          const paginationEl = this.$refs.paginationRef;
+          const tableRef = this.$refs.mainTableRef;
+          if (!panelEl || !tableRef) return;
+
+          const panelHeight = panelEl.clientHeight;
+          const paginationHeight = paginationEl ? paginationEl.offsetHeight : 0;
+          this.tableHeight = Math.max(Math.floor(panelHeight - paginationHeight), 200);
+          tableRef.doLayout();
+        });
+      };
+      if (delay > 0) {
+        setTimeout(run, delay);
+      } else {
+        run();
+      }
     }
   }
 };
 </script>
 
 <style lang="scss" scoped>
+.withdraw-application-page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 84px);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.withdraw-table-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
 .list-toolbar {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
 }
 
 .pending-count {
   color: #e6a23c;
   font-size: 13px;
+}
+
+.main-pagination {
+  flex-shrink: 0;
+  background: #fff;
+  border-top: 1px solid #ebeef5;
+  padding: 4px 8px;
+
+  ::v-deep .pagination-container {
+    height: 45px;
+    margin-top: 0 !important;
+    padding: 8px 16px;
+  }
 }
 </style>

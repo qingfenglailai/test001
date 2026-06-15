@@ -1,0 +1,240 @@
+<template>
+  <el-dialog
+    :visible="show"
+    width="480px"
+    append-to-body
+    :close-on-click-modal="false"
+    :before-close="handleClose"
+    custom-class="withdraw-audit-dialog"
+  >
+    <template slot="title">
+      <span class="withdraw-audit-dialog__title">
+        <i class="el-icon-s-claim"></i>
+        审核提现申请
+      </span>
+    </template>
+
+    <div class="withdraw-audit-dialog__info-card">
+      <div class="withdraw-audit-dialog__info-item">
+        <span class="withdraw-audit-dialog__label">客户</span>
+        <span class="withdraw-audit-dialog__value">{{ row.cusCode || '-' }}</span>
+      </div>
+      <div class="withdraw-audit-dialog__info-item">
+        <span class="withdraw-audit-dialog__label">提现金额</span>
+        <span class="withdraw-audit-dialog__value withdraw-audit-dialog__amount">
+          {{ formatAmount(row.settlementAmount, row.currencySymbol) }}
+        </span>
+      </div>
+      <div class="withdraw-audit-dialog__info-item">
+        <span class="withdraw-audit-dialog__label">收款信息</span>
+        <span class="withdraw-audit-dialog__value withdraw-audit-dialog__account">
+          {{ row.accountInformation || '-' }}
+        </span>
+      </div>
+    </div>
+
+    <div class="withdraw-audit-dialog__reject-box">
+      <div class="withdraw-audit-dialog__reject-label">拒绝原因 (仅拒绝时填写)</div>
+      <el-input
+        v-model="formData.rejectReason"
+        type="textarea"
+        :rows="3"
+        maxlength="200"
+        show-word-limit
+        placeholder="该原因将直接展示给商户"
+      />
+    </div>
+
+    <div slot="footer" class="withdraw-audit-dialog__footer">
+      <el-button
+        plain
+        size="mini"
+        icon="el-icon-circle-close"
+        :loading="saveLoading"
+        :disabled="saveLoading"
+        @click="handleReject"
+      >拒绝</el-button>
+      <el-button
+        type="primary"
+        size="mini"
+        icon="el-icon-circle-check"
+        :loading="saveLoading"
+        :disabled="saveLoading"
+        @click="handleApprove"
+      >同意</el-button>
+    </div>
+  </el-dialog>
+</template>
+
+<script>
+import { formatMoney } from "@/utils/formatMoney";
+import {
+  withdrawApproveApi,
+  withdrawRejectApi
+} from "@/api/commissionManage/withdrawApplication";
+
+export default {
+  name: "AuditWithdrawDialog",
+  props: {
+    show: {
+      type: Boolean,
+      default: false
+    },
+    row: {
+      type: Object,
+      default: () => ({})
+    }
+  },
+  data() {
+    return {
+      saveLoading: false,
+      formData: {
+        rejectReason: ""
+      }
+    };
+  },
+  watch: {
+    show(val) {
+      if (!val) {
+        this.resetForm();
+      }
+    }
+  },
+  methods: {
+    formatAmount(amount, symbol) {
+      const prefix = symbol || "";
+      return `${prefix}${formatMoney(amount)}`;
+    },
+    handleApprove() {
+      if (!this.row.id) return;
+      this.saveLoading = true;
+      withdrawApproveApi(this.row.id)
+        .then(() => {
+          this.$message.success("审核通过");
+          this.handleClose();
+          this.$emit("success");
+        })
+        .finally(() => {
+          this.saveLoading = false;
+        });
+    },
+    handleReject() {
+      const reason = (this.formData.rejectReason || "").trim();
+      if (!reason) {
+        this.$message.warning("拒绝时请填写拒绝原因");
+        return;
+      }
+      if (!this.row.id) return;
+      this.saveLoading = true;
+      withdrawRejectApi({
+        id: this.row.id,
+        rejectReason: reason
+      })
+        .then(() => {
+          this.$message.success("已拒绝该提现申请");
+          this.handleClose();
+          this.$emit("success");
+        })
+        .finally(() => {
+          this.saveLoading = false;
+        });
+    },
+    handleClose() {
+      this.$emit("update:show", false);
+    },
+    resetForm() {
+      this.formData = {
+        rejectReason: ""
+      };
+      this.saveLoading = false;
+    }
+  }
+};
+</script>
+
+<style lang="scss">
+.withdraw-audit-dialog {
+  border-radius: 8px;
+
+  .el-dialog__header {
+    padding: 20px 24px 12px;
+    border-bottom: none;
+  }
+
+  .el-dialog__body {
+    padding: 0 24px 8px;
+  }
+
+  .el-dialog__footer {
+    padding: 12px 24px 20px;
+    border-top: 1px solid #ebeef5;
+  }
+
+  .withdraw-audit-dialog__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #303133;
+
+    .el-icon-s-claim {
+      font-size: 18px;
+      color: #303133;
+    }
+  }
+
+  .withdraw-audit-dialog__info-card {
+    background: #f5f7fa;
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+
+  .withdraw-audit-dialog__info-item {
+    display: flex;
+    align-items: flex-start;
+    line-height: 22px;
+
+    & + .withdraw-audit-dialog__info-item {
+      margin-top: 12px;
+    }
+  }
+
+  .withdraw-audit-dialog__label {
+    flex-shrink: 0;
+    width: 72px;
+    color: #909399;
+    font-size: 14px;
+  }
+
+  .withdraw-audit-dialog__value {
+    flex: 1;
+    color: #303133;
+    font-size: 14px;
+    word-break: break-all;
+  }
+
+  .withdraw-audit-dialog__amount {
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  .withdraw-audit-dialog__reject-box {
+    margin-top: 18px;
+  }
+
+  .withdraw-audit-dialog__reject-label {
+    margin-bottom: 8px;
+    color: #606266;
+    font-size: 14px;
+  }
+
+  .withdraw-audit-dialog__footer {
+    text-align: right;
+
+    .el-button + .el-button {
+      margin-left: 12px;
+    }
+  }
+}
+</style>
