@@ -479,7 +479,7 @@
               </template>
             </el-table-column>
             <el-table-column v-if="colVisible[24]" :key="24" label="账单物流总费用(RMB)" width="160" align="right">
-              <template slot-scope="{ row }">{{ fmtNum(row.logisticsTotalCostRmb) }}</template>
+              <template slot-scope="{ row }">{{ fmtNum(row.totalIncomeRmb) }}</template>
             </el-table-column>
             <el-table-column v-if="colVisible[25]" :key="25" label="物流总成本(RMB)" width="150" align="right">
               <template slot-scope="{ row }">
@@ -1301,7 +1301,7 @@ export default {
     buildServiceIncomeFormula(row) {
       if (!row) return "";
       const local = row.serviceIncomeBillCurrency ?? "";
-      const exch = row.shippingExchangeRate ?? "";
+      const exch = row.billCurrencyExchangeRate ?? "";
       const result = row.serviceIncomeRmb ?? "";
       return `${local} * ${exch} = ${result}`;
     },
@@ -1309,7 +1309,7 @@ export default {
     buildShippingIncomeFormula(row) {
       if (!row) return "";
       const local = row.shippingIncomeBillCurrency  ?? "";
-      const exch = row.shippingExchangeRate ?? "";
+      const exch = row.billCurrencyExchangeRate ?? "";
       const result = row.shippingIncomeRmb ?? "";
       return `${local} * ${exch} = ${result}`;
     },
