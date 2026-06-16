@@ -893,7 +893,6 @@ export default {
         }
       } catch (error) {
         console.error('导出失败:', error)
-        this.$message.error('导出失败')
       }
     },
 
