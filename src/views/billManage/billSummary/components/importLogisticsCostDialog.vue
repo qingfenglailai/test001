@@ -36,16 +36,16 @@
     </el-form>
     <template v-if="resultInfo">
       <div class="section">
-        <div class="section-title">
-          上传结果（成功导入：<span class="success-text">{{ resultInfo.successNum || 0 }}</span>条，失败导入：<span class="error-text">{{ resultInfo.errorNum || 0 }}</span>条<template v-if="resultInfo.errorNum > 0">，点击<el-link type="primary" @click="handleDownloadReport">下载导入报告</el-link></template>）
+        <div class="section-result">
+          上传结果（成功导入：<span class="success-text">{{ resultInfo.successNum || 0 }}</span>条，失败导入：<span class="error-text">{{ resultInfo.failedNum || 0 }}</span>条<span v-if="resultInfo.reportURL">，点击下载<span class="report-link" @click="handleDownloadReport">导入报告</span></span>）
         </div>
-        <div class="section-content" v-if="resultInfo.errorDTOList && resultInfo.errorDTOList.length > 0">
+        <div class="section-content" v-if="resultInfo.failedDetails && resultInfo.failedDetails.length > 0">
           <div
             class="fail-info"
-            v-for="(item, i) in resultInfo.errorDTOList"
+            v-for="(item, i) in resultInfo.failedDetails"
             :key="i"
           >
-            {{ (i + 1) + "、" + item.errorMessage }}
+            {{ (i + 1) + "、" + item }}
           </div>
         </div>
       </div>
@@ -96,29 +96,34 @@ export default {
       });
     },
     upload(file) {
-      let formData = new FormData();
+      const formData = new FormData();
       formData.append("file", file.file);
       this.loading = true;
       billSummaryImportLogisticsCostApi(formData)
         .then(res => {
-          this.resultInfo = res.data;
+          this.resultInfo = res.data || {};
+          const failed = this.resultInfo.failedNum || 0;
+          const success = this.resultInfo.successNum || 0;
+          if (failed === 0 && success > 0) {
+            this.$message.success(`导入成功 ${success} 条`);
+          } else if (success > 0) {
+            this.$message.warning(`部分成功：成功 ${success} 条，失败 ${failed} 条`);
+          } else if (failed > 0) {
+            this.$message.error(`导入失败 ${failed} 条`);
+          }
         })
         .finally(() => {
           this.loading = false;
         });
     },
     handleDownloadReport() {
-      if (!this.resultInfo || !this.resultInfo.errorDTOList || this.resultInfo.errorDTOList.length === 0) {
-        this.$message.warning("暂无失败数据");
+      if (!this.resultInfo || !this.resultInfo.reportURL) {
+        this.$message.warning("暂无导入报告");
         return;
       }
-      const header = "错误信息";
-      const rows = this.resultInfo.errorDTOList.map(item => item.errorMessage || "");
-      const csvContent = "\uFEFF" + header + "\n" + rows.join("\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = "导入报告.csv";
+      link.href = this.resultInfo.reportURL;
+      link.download = "导入报告.xlsx";
       link.style.display = "none";
       document.body.appendChild(link);
       link.click();
@@ -141,21 +146,36 @@ export default {
 }
 .section {
   margin-bottom: 40px;
-  .section-title {
+  .section-result {
+    position: relative;
+    padding-left: 14px;
     font-size: 14px;
-    line-height: 40px;
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
+    line-height: 22px;
+    color: #303133;
     &::before {
       content: "";
-      display: block;
+      position: absolute;
+      left: 0;
+      top: 4px;
       width: 4px;
       height: 14px;
       background: #409eff;
       border-radius: 1px;
-      margin-right: 10px;
     }
+  }
+}
+.success-text,
+.error-text,
+.report-link {
+  font-size: inherit;
+  line-height: inherit;
+  vertical-align: baseline;
+}
+.report-link {
+  color: #409eff;
+  cursor: pointer;
+  &:hover {
+    opacity: 0.85;
   }
 }
 .success-text {
