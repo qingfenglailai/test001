@@ -412,7 +412,7 @@
                 <div> {{ fmtNum(row.weightFinal) }}</div>
                 <div> {{ fmtNum(row.actualWeight) }}</div>
                 <div class="sub-muted">差 {{ fmtNum(row.weightDiff) }}</div>
-                <i class="el-icon-document cell-detail-icon" @click="openOrderInfo(row, 'weightFinal')"></i>
+                <i class="el-icon-document cell-detail-icon" @click="openOrderInfo(row, 'weight')"></i>
               </template>
             </el-table-column>
             <el-table-column v-if="colVisible[11]" :key="11" label="发货方式" min-width="180">
