@@ -411,7 +411,7 @@
               <template slot-scope="{ row }">
                 <div> {{ fmtNum(row.weightFinal) }}</div>
                 <div> {{ fmtNum(row.actualWeight) }}</div>
-                <div class="sub-muted">差 {{ fmtNum(row.weightDiff) }}</div>
+                <div :class="Number(row.weightDiff) > 0.5 ? 'bill-summary-danger-text' : 'sub-muted'">差 {{ fmtNum(row.weightDiff) }}</div>
                 <i class="el-icon-document cell-detail-icon" @click="openOrderInfo(row, 'weight')"></i>
               </template>
             </el-table-column>
