@@ -3815,6 +3815,10 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
             const cancelPriceIds = [...new Set(this.multipleSelection.map(e => e.id))];
             const cancelPriceParams =
             this.multipleSelection.length === 0 ? cancelPriceParamsObj : { ids: cancelPriceIds };
+            if (this.tableType === 'table' && this.multipleSelection.length > 0) {
+              cancelPriceParams.flatQuery = true;
+              cancelPriceParams.countryCodes = this.multipleSelection.map(e => e.countryCode);
+            }
             const that = this;
             that.$confirm("是否确认取消改价?<br/>取消后将恢复为最近一次的报价单金额", '提示',{
                 confirmButtonText: "确定",
