@@ -36,11 +36,11 @@
         label-width="90px"
         @submit.native.prevent
       >
-        <el-form-item label="时间范围" prop="consumeStartTime">
+        <el-form-item label="时间范围" prop="consumeStartTime" label-width="70px">
           <div class="date-range-picker">
             <el-date-picker
               v-model="queryParams.consumeStartTime"
-              style="width: 220px"
+              style="width: 168px"
               size="small"
               placeholder="开始时间"
               value-format="yyyy-MM-dd"
@@ -50,7 +50,7 @@
             <span class="date-range-picker__separator">-</span>
             <el-date-picker
               v-model="queryParams.consumeEndTime"
-              style="width: 220px"
+              style="width: 168px"
               size="small"
               placeholder="结束时间"
               value-format="yyyy-MM-dd"
@@ -59,14 +59,16 @@
             />
           </div>
         </el-form-item>
-        <el-form-item label="转介绍客户" prop="cusIdFrom">
+        <el-form-item label="转介绍客户" prop="cusIdFroms">
           <el-select
-            v-model="queryParams.cusIdFrom"
+            v-model="queryParams.cusIdFroms"
             placeholder="全部客户"
             clearable
             filterable
+            multiple
+            collapse-tags
             size="small"
-            style="width: 220px"
+            style="width: 320px"
             :loading="referredClientLoading"
           >
             <el-option
@@ -96,6 +98,7 @@
             v-model="queryParams.currencyMode"
             size="small"
             style="width: 140px"
+            @change="handleQuery"
           >
             <el-option
               v-for="item in currencyOptions"
@@ -194,12 +197,13 @@
           </el-table-column>
           <el-table-column label="返现状态" align="center" min-width="1">
             <template slot-scope="{ row }">
-              <el-tag
+              <el-button
                 v-if="row.cashbackStatus"
                 :type="getCashbackTagType(row.cashbackStatus)"
-                size="small"
-                effect="plain"
-              >{{ formatCashbackStatus(row.cashbackStatus) }}</el-tag>
+                plain
+                size="mini"
+                class="cashback-status-btn"
+              >{{ formatCashbackStatus(row.cashbackStatus) }}</el-button>
               <span v-else>-</span>
             </template>
           </el-table-column>
@@ -269,7 +273,9 @@ function formatDateStr(date) {
 }
 
 function getCurrencySymbol(code) {
-  if (!code) return ''
+  if (!code || code === 'ORIGINAL' || code === '原始币种') {
+    return ''
+  }
   return CURRENCY_SYMBOL_MAP[code] || code
 }
 
@@ -309,7 +315,7 @@ export default {
           key: 'totalCommissionAmount',
           label: '总返佣金额',
           icon: 'el-icon-data-line',
-          iconClass: 'icon-blue',
+          iconClass: 'icon-green',
           isMoney: true
         },
         {
@@ -325,7 +331,7 @@ export default {
         size: 50,
         consumeStartTime: '',
         consumeEndTime: '',
-        cusIdFrom: undefined,
+        cusIdFroms: [],
         cashbackStatusFilter: 'ALL',
         currencyMode: 'CNY'
       },
@@ -385,13 +391,10 @@ export default {
     drillDownParams: {
       deep: true,
       handler() {
-        this.queryParams.cusIdFrom = undefined
+        this.queryParams.cusIdFroms = []
         this.loadReferredClients()
         this.handleQuery()
       }
-    },
-    'queryParams.currencyMode'() {
-      this.handleQuery()
     }
   },
   created() {
@@ -432,6 +435,9 @@ export default {
       Object.keys(params).forEach(key => {
         const val = params[key]
         if (val === '' || val === undefined || val === null) {
+          delete params[key]
+        }
+        if (Array.isArray(val) && val.length === 0) {
           delete params[key]
         }
       })
@@ -597,7 +603,7 @@ export default {
         if (!this.isCnyMode) {
           return '--'
         }
-        const symbol = this.summaryCards.currencySymbol || '¥'
+        const symbol = getCurrencySymbol(this.summaryCards.currency) || '¥'
         return `${symbol} ${formatMoney(value)}`
       }
       return value != null ? value : 0
@@ -614,9 +620,12 @@ export default {
         return '-'
       }
       const symbol = this.isCnyMode
-        ? (this.summaryCards.currencySymbol || row.currencySymbol || '¥')
-        : (row.currencySymbol || getCurrencySymbol(row.consumptionCurrency))
-      return `${symbol}${formatMoney(amount)}`
+        ? (getCurrencySymbol(this.summaryCards.currency) || '¥')
+        : (getCurrencySymbol(row.currency) || getCurrencySymbol(row.currencySymbol) || row.currencySymbol || getCurrencySymbol(row.consumptionCurrency))
+      if (!symbol) {
+        return formatMoney(amount)
+      }
+      return `${symbol} ${formatMoney(amount)}`
     },
     formatPerformanceId(id) {
       if (id === null || id === undefined || id === '') {
@@ -736,8 +745,8 @@ export default {
       color: #fff;
     }
 
-    &.icon-blue {
-      background: linear-gradient(135deg, #303133, #606266);
+    &.icon-green {
+      background: linear-gradient(135deg, #67c23a, #85ce61);
     }
 
     &.icon-orange {
@@ -792,7 +801,7 @@ export default {
 
   &__separator {
     box-sizing: border-box;
-    margin: 0 6px;
+    margin: 0 4px;
     color: #606266;
   }
 }
@@ -865,6 +874,12 @@ export default {
   ::v-deep .el-table__header-wrapper th,
   ::v-deep .el-table__body-wrapper td {
     text-align: center;
+  }
+
+  ::v-deep .cashback-status-btn {
+    pointer-events: none;
+    cursor: default;
+    padding: 5px 12px;
   }
 }
 

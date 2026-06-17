@@ -45,6 +45,7 @@
             v-model="queryParams.currencyMode"
             size="small"
             style="width: 140px"
+            @change="handleQuery"
           >
             <el-option
               v-for="item in currencyOptions"
@@ -173,187 +174,18 @@ const DEFAULT_SUMMARY_CARDS = {
   currencySymbol: ''
 }
 
-// 接口联调完成后改为 false
-const USE_MOCK_DATA = true
+const CURRENCY_SYMBOL_MAP = {
+  CNY: '¥',
+  USD: '$',
+  EUR: '€',
+  GBP: '£'
+}
 
-const MOCK_ALL_RECORDS = [
-  {
-    cusId: 1001,
-    cusCode: 'MER000001',
-    cusNickName: 'Alpha Store',
-    hasCommissionHistory: false,
-    referredClientCount: 18,
-    referredConsumptionTotal: 182677.52,
-    withdrawableAmount: 12500.0,
-    paidCommission: 45680.3,
-    pendingCommission: 3200.5,
-    inProgressAmount: 1500.0,
-    cumulativeCommission: 52380.8,
-    currency: 'USD',
-    currencySymbol: '$'
-  },
-  {
-    cusId: 1002,
-    cusCode: 'MER000002',
-    cusNickName: 'Beta Shop',
-    hasCommissionHistory: false,
-    referredClientCount: 12,
-    referredConsumptionTotal: 95640.18,
-    withdrawableAmount: 8200.0,
-    paidCommission: 28450.0,
-    pendingCommission: 1850.0,
-    inProgressAmount: 0,
-    cumulativeCommission: 30300.0,
-    currency: 'USD',
-    currencySymbol: '$'
-  },
-  {
-    cusId: 1003,
-    cusCode: 'MER000003',
-    cusNickName: 'Gamma Trade',
-    hasCommissionHistory: true,
-    referredClientCount: 0,
-    referredConsumptionTotal: 42300.0,
-    withdrawableAmount: 3600.0,
-    paidCommission: 12800.0,
-    pendingCommission: 0,
-    inProgressAmount: 800.0,
-    cumulativeCommission: 13600.0,
-    currency: 'EUR',
-    currencySymbol: '€'
-  },
-  {
-    cusId: 1004,
-    cusCode: 'MER000004',
-    cusNickName: 'Delta Commerce',
-    hasCommissionHistory: false,
-    referredClientCount: 25,
-    referredConsumptionTotal: 310250.88,
-    withdrawableAmount: 18600.0,
-    paidCommission: 72300.0,
-    pendingCommission: 5600.0,
-    inProgressAmount: 2200.0,
-    cumulativeCommission: 80100.0,
-    currency: 'CNY',
-    currencySymbol: '¥'
-  },
-  {
-    cusId: 1005,
-    cusCode: 'MER000005',
-    cusNickName: 'Echo Retail',
-    hasCommissionHistory: false,
-    referredClientCount: 8,
-    referredConsumptionTotal: 67890.45,
-    withdrawableAmount: 4500.0,
-    paidCommission: 15600.0,
-    pendingCommission: 980.0,
-    inProgressAmount: 0,
-    cumulativeCommission: 16580.0,
-    currency: 'USD',
-    currencySymbol: '$'
-  },
-  {
-    cusId: 1006,
-    cusCode: 'MER000006',
-    cusNickName: 'Foxtrot LLC',
-    hasCommissionHistory: true,
-    referredClientCount: 0,
-    referredConsumptionTotal: 15200.0,
-    withdrawableAmount: 1200.0,
-    paidCommission: 4800.0,
-    pendingCommission: 0,
-    inProgressAmount: 0,
-    cumulativeCommission: 4800.0,
-    currency: 'GBP',
-    currencySymbol: '£'
-  },
-  {
-    cusId: 1007,
-    cusCode: 'MER000007',
-    cusNickName: 'Golf Supplies',
-    hasCommissionHistory: false,
-    referredClientCount: 31,
-    referredConsumptionTotal: 425680.0,
-    withdrawableAmount: 28900.0,
-    paidCommission: 98600.0,
-    pendingCommission: 12400.0,
-    inProgressAmount: 3500.0,
-    cumulativeCommission: 114500.0,
-    currency: 'USD',
-    currencySymbol: '$'
-  },
-  {
-    cusId: 1008,
-    cusCode: 'MER000008',
-    cusNickName: 'Hotel Goods',
-    hasCommissionHistory: false,
-    referredClientCount: 5,
-    referredConsumptionTotal: 32100.0,
-    withdrawableAmount: 2100.0,
-    paidCommission: 8900.0,
-    pendingCommission: 450.0,
-    inProgressAmount: 600.0,
-    cumulativeCommission: 9950.0,
-    currency: 'CNY',
-    currencySymbol: '¥'
+function getCurrencySymbol(codeOrSymbol) {
+  if (!codeOrSymbol || codeOrSymbol === 'ORIGINAL' || codeOrSymbol === '原始币种') {
+    return ''
   }
-]
-
-function getMockPageResult(params) {
-  const keyword = (params.customerKeyword || '').trim().toLowerCase()
-  let records = MOCK_ALL_RECORDS
-  if (keyword) {
-    records = records.filter(
-      item =>
-        (item.cusCode || '').toLowerCase().includes(keyword) ||
-        (item.cusNickName || '').toLowerCase().includes(keyword)
-    )
-  }
-
-  const isCny = params.currencyMode === 'CNY'
-  const displayRecords = records.map(item => {
-    if (!isCny) return { ...item }
-    const rate = item.currency === 'CNY' ? 1 : item.currency === 'EUR' ? 7.8 : item.currency === 'GBP' ? 9.1 : 7.2
-    const convert = val => Math.round(val * rate * 100) / 100
-    return {
-      ...item,
-      referredConsumptionTotal: convert(item.referredConsumptionTotal),
-      withdrawableAmount: convert(item.withdrawableAmount),
-      paidCommission: convert(item.paidCommission),
-      pendingCommission: convert(item.pendingCommission),
-      inProgressAmount: convert(item.inProgressAmount),
-      cumulativeCommission: convert(item.cumulativeCommission),
-      currency: 'CNY',
-      currencySymbol: '¥'
-    }
-  })
-
-  const summarySource = isCny ? displayRecords : records.filter(item => item.referredClientCount > 0)
-  const paidCommissionTotal = summarySource.reduce((sum, item) => sum + (isCny ? item.paidCommission : item.paidCommission * (item.currency === 'CNY' ? 1 : 7.2)), 0)
-  const pendingCommissionTotal = summarySource.reduce((sum, item) => sum + (isCny ? item.pendingCommission : item.pendingCommission * (item.currency === 'CNY' ? 1 : 7.2)), 0)
-  const cumulativeCommissionTotal = summarySource.reduce((sum, item) => sum + (isCny ? item.cumulativeCommission : item.cumulativeCommission * (item.currency === 'CNY' ? 1 : 7.2)), 0)
-
-  const current = params.current || 1
-  const size = params.size || 50
-  const start = (current - 1) * size
-  const pageRecords = displayRecords.slice(start, start + size)
-
-  return {
-    summaryCards: {
-      paidCommissionTotal: Math.round(paidCommissionTotal * 100) / 100,
-      pendingCommissionTotal: Math.round(pendingCommissionTotal * 100) / 100,
-      referralCustomerCount: records.filter(item => item.referredClientCount > 0).length,
-      cumulativeCommissionTotal: Math.round(cumulativeCommissionTotal * 100) / 100,
-      currency: isCny ? 'CNY' : '',
-      currencySymbol: isCny ? '¥' : ''
-    },
-    pageInfo: {
-      records: pageRecords,
-      total: displayRecords.length,
-      current,
-      size
-    }
-  }
+  return CURRENCY_SYMBOL_MAP[codeOrSymbol] || codeOrSymbol
 }
 
 export default {
@@ -441,31 +273,16 @@ export default {
     },
     getList() {
       this.loading = true
-      const applyResult = data => {
-        this.summaryCards = {
-          ...DEFAULT_SUMMARY_CARDS,
-          ...(data.summaryCards || {})
-        }
-        const pageInfo = data.pageInfo || {}
-        this.tableData = pageInfo.records || []
-        this.total = parseInt(pageInfo.total || 0, 10)
-      }
-
-      if (USE_MOCK_DATA) {
-        setTimeout(() => {
-          applyResult(getMockPageResult(this.buildListParams()))
-          this.loading = false
-          this.$nextTick(() => {
-            this.resetPageHeight()
-            this.$refs.mainTableRef && this.$refs.mainTableRef.doLayout()
-          })
-        }, 300)
-        return
-      }
-
       summaryPageApi(this.buildListParams())
         .then(res => {
-          applyResult(res.data || {})
+          const data = res.data || {}
+          this.summaryCards = {
+            ...DEFAULT_SUMMARY_CARDS,
+            ...(data.summaryCards || {})
+          }
+          const pageInfo = data.pageInfo || {}
+          this.tableData = pageInfo.records || []
+          this.total = parseInt(pageInfo.total || 0, 10)
         })
         .catch(() => {
           this.tableData = []
@@ -524,19 +341,26 @@ export default {
         if (!this.isCnyMode) {
           return '--'
         }
-        const symbol = this.summaryCards.currencySymbol || '¥'
+        const symbol = getCurrencySymbol(this.summaryCards.currency) || '¥'
         return `${symbol} ${formatMoney(value)}`
       }
       return value != null ? value : 0
+    },
+    getRowCurrencySymbol(row) {
+      if (this.isCnyMode) {
+        return getCurrencySymbol(this.summaryCards.currency) || '¥'
+      }
+      return getCurrencySymbol(row.currency) || getCurrencySymbol(row.currencySymbol) || row.currencySymbol || ''
     },
     formatRowAmount(amount, row) {
       if (amount === null || amount === undefined || amount === '') {
         return '-'
       }
-      const symbol = this.isCnyMode
-        ? (this.summaryCards.currencySymbol || '¥')
-        : (row.currencySymbol || '')
-      return `${symbol}${formatMoney(amount)}`
+      const symbol = this.getRowCurrencySymbol(row)
+      if (!symbol) {
+        return formatMoney(amount)
+      }
+      return `${symbol} ${formatMoney(amount)}`
     },
     resetPageHeight() {
       this.$nextTick(() => {
