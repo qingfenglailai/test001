@@ -2,13 +2,14 @@
   <div class="app-container commission-report-page">
     <el-tabs class="commission-report-tabs" v-model="activeName" type="card" @tab-click="handleTabClick">
       <el-tab-pane label="客户佣金汇总" name="CusCommissionSummary"></el-tab-pane>
-      <el-tab-pane label="佣金明细" name="CommissionDetail"></el-tab-pane>
+      <el-tab-pane label="客户佣金明细" name="CommissionDetail"></el-tab-pane>
     </el-tabs>
     <div class="tab-content">
       <component
         :is="currentTabComponent"
         :drill-down-params="drillDownParams"
         @navigate-detail="handleNavigateDetail"
+        @navigate-summary="handleNavigateSummary"
       />
     </div>
   </div>
@@ -58,6 +59,9 @@ export default {
     handleNavigateDetail(params) {
       this.drillDownParams = { ...params }
       this.activeName = 'CommissionDetail'
+    },
+    handleNavigateSummary() {
+      this.activeName = 'CusCommissionSummary'
     }
   }
 }

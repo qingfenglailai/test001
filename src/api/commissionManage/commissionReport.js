@@ -46,3 +46,12 @@ export function recalculateExchangeRateApi(data) {
     data
   })
 }
+
+// 转介绍客户下拉列表
+export function referredClientsListApi(data) {
+  return request({
+    url: '/admin/cusCommission/report/referredClients/list',
+    method: 'post',
+    data: data || {}
+  })
+}
