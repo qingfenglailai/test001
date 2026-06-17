@@ -562,16 +562,24 @@ export default {
       if (!this.validateDateRange()) {
         return
       }
+      const selectedIds = this.selectedRows.map(item => item.orderId).filter(Boolean)
+      const tip = selectedIds.length
+        ? `是否确认导出选中的 ${selectedIds.length} 条记录?`
+        : '是否确认导出当前筛选结果?'
       const that = this
       that
-        .$confirm('是否确认导出当前筛选结果?', '提示', {
+        .$confirm(tip, '提示', {
           confirmButtonText: '确定',
           cancelButtonText: '取消',
           type: 'warning'
         })
         .then(() => {
           that.exportLoading = true
-          return detailExportApi(that.buildListParams())
+          const params = that.buildListParams()
+          if (selectedIds.length) {
+            params.orderIds = selectedIds
+          }
+          return detailExportApi(params)
         })
         .then(res => {
           that.exportFile(

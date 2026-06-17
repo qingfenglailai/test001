@@ -85,7 +85,7 @@
           ref="mainTableRef"
           class="commission-summary-table"
         >
-          <el-table-column label="客户代码" align="center" min-width="130">
+          <el-table-column label="客户代码" align="center" min-width="1">
             <template slot-scope="{ row }">
               <div class="cus-code-cell">
                 <span class="cus-code-cell__code">{{ row.cusCode || '-' }}</span>
@@ -95,44 +95,44 @@
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="转介绍客户数" align="center" min-width="130">
+          <el-table-column label="转介绍客户数" align="center" min-width="1">
             <template slot-scope="{ row }">
               <span class="text-blue">
                 {{ row.referredClientCount != null ? row.referredClientCount : '-' }}
               </span>
             </template>
           </el-table-column>
-          <el-table-column label="转介绍客户消费总额" align="center" min-width="130">
+          <el-table-column label="转介绍客户消费总额" align="center" min-width="1">
             <template slot-scope="{ row }">
               {{ formatRowAmount(row.referredConsumptionTotal, row) }}
             </template>
           </el-table-column>
-          <el-table-column label="可提现金额" align="center" min-width="130">
+          <el-table-column label="可提现金额" align="center" min-width="1">
             <template slot-scope="{ row }">
               {{ formatRowAmount(row.withdrawableAmount, row) }}
             </template>
           </el-table-column>
-          <el-table-column label="已返佣" align="center" min-width="130">
+          <el-table-column label="已返佣" align="center" min-width="1">
             <template slot-scope="{ row }">
               <span class="text-green">{{ formatRowAmount(row.paidCommission, row) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="待返佣" align="center" min-width="130">
+          <el-table-column label="待返佣" align="center" min-width="1">
             <template slot-scope="{ row }">
               <span class="text-orange">{{ formatRowAmount(row.pendingCommission, row) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="累计返佣" align="center" min-width="130">
+          <el-table-column label="累计返佣" align="center" min-width="1">
             <template slot-scope="{ row }">
               {{ formatRowAmount(row.cumulativeCommission, row) }}
             </template>
           </el-table-column>
-          <el-table-column label="处理中金额" align="center" min-width="130">
+          <el-table-column label="处理中金额" align="center" min-width="1">
             <template slot-scope="{ row }">
               {{ formatRowAmount(row.inProgressAmount, row) }}
             </template>
           </el-table-column>
-          <el-table-column label="操作" align="center" min-width="130">
+          <el-table-column label="操作" align="center" min-width="1">
             <template slot-scope="{ row }">
               <el-button
                 type="text"
@@ -293,7 +293,6 @@ export default {
           this.loading = false
           this.$nextTick(() => {
             this.resetPageHeight()
-            this.$refs.mainTableRef && this.$refs.mainTableRef.doLayout()
           })
         })
     },
@@ -372,6 +371,27 @@ export default {
         const panelHeight = panelEl.clientHeight
         const paginationHeight = paginationEl ? paginationEl.offsetHeight : 0
         this.tableHeight = Math.max(Math.floor(panelHeight - paginationHeight), 200)
+        this.stretchTableFullWidth()
+      })
+    },
+    stretchTableFullWidth() {
+      const tableRef = this.$refs.mainTableRef
+      if (!tableRef || !tableRef.$el) return
+
+      tableRef.doLayout()
+      this.$nextTick(() => {
+        const bodyWrapper = tableRef.$el.querySelector('.el-table__body-wrapper')
+        if (!bodyWrapper) return
+
+        const tableWidth = bodyWrapper.clientWidth
+        const headerTable = tableRef.$el.querySelector('.el-table__header-wrapper table')
+        const bodyTable = bodyWrapper.querySelector('table')
+        const emptyBlock = tableRef.$el.querySelector('.el-table__empty-block')
+
+        if (headerTable) headerTable.style.width = `${tableWidth}px`
+        if (bodyTable) bodyTable.style.width = `${tableWidth}px`
+        if (emptyBlock) emptyBlock.style.width = `${tableWidth}px`
+
         tableRef.doLayout()
       })
     }
@@ -510,7 +530,7 @@ export default {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 0 16px;
+  padding: 0;
 }
 
 .cus-code-cell {
@@ -535,6 +555,18 @@ export default {
 .commission-summary-table {
   width: 100%;
 
+  ::v-deep .el-table__header-wrapper,
+  ::v-deep .el-table__body-wrapper,
+  ::v-deep .el-table__header,
+  ::v-deep .el-table__body {
+    width: 100% !important;
+  }
+
+  ::v-deep .el-table__empty-block {
+    width: 100% !important;
+    min-width: 100%;
+  }
+
   ::v-deep table {
     table-layout: fixed;
     width: 100% !important;
@@ -543,8 +575,11 @@ export default {
   ::v-deep .el-table__header-wrapper th .cell,
   ::v-deep .el-table__body-wrapper td .cell {
     text-align: center;
-    padding-left: 8px;
-    padding-right: 8px;
+    padding-left: 6px;
+    padding-right: 6px;
+    word-break: break-word;
+    white-space: normal;
+    line-height: 1.4;
   }
 
   ::v-deep .el-table__header-wrapper th,
