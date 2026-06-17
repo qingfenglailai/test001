@@ -73,6 +73,7 @@
             size="small"
             :loading="exportLoading"
             @click="handleExport"
+            v-hasPermi="['commissionReport:manage:exportSum']"
           >导出Excel</el-button>
         </div>
       </div>
