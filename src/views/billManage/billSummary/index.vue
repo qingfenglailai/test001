@@ -1610,7 +1610,7 @@ export default {
       }).then(() => {
         this.$message.success("汇率重算中，请稍后刷新查看");
         const data = this.selectionRows.length == 0
-          ? { query: params }
+          ? params
           : { orderIds: this.selectionRows.map(r => r.id) };
         billSummaryBatchRecalcExchangeRateApi(data).then(() => {
           this.$message.success("重算结算汇率成功!");
