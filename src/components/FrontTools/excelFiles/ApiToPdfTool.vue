@@ -753,14 +753,25 @@ export default {
     // 每页底部预留留白（px，使用 padding-bottom 实现，避免 print 下 margin 触发额外分页）
     getPageMarginBottomPx() { return 20; },
 
-    // 打印引擎相对屏幕测量的高度膨胀缓冲（mm），仅用于分页装箱溢出检测，不计入最终 @page 高度
-    getPrintHeightBufferMm() { return 25; },
+    // 打印引擎相对屏幕测量的高度膨胀缓冲（mm），用于装箱预留与最终 @page 高度补偿
+    getPrintHeightBufferMm() { return 15; },
 
     // 最终 @page 高度向上取整缓冲（mm），防止亚像素舍入导致截断
-    getPageHeightRoundMm() { return 1; },
+    getPageHeightRoundMm() { return 2; },
 
-    // 合并组装箱时预留的打印安全边距（mm），防止装箱过满导致 Chrom 自动切页
-    getPackSafetyMarginMm() { return 50; },
+    // 合并组装箱时预留的打印安全边距（mm），防止装箱过满导致 Chrome 自动切页
+    getPackSafetyMarginMm() { return 30; },
+
+    // DOM 像素高度 → @page 高度（mm）：含打印缓冲，夹在 [A4, maxPageHeightMm] 区间；
+    // 若单组内容本身超出 maxPageHeightMm（无法拆分），则放宽至 browserMaxMm 避免截断
+    calcSectionPageHeightMm(heightPx, { pxPerMm, heightRoundMm, printBufferMm, a4HeightMm, maxPageHeightMm, browserMaxMm }) {
+      const rawMm = Math.ceil(heightPx / pxPerMm) + (heightRoundMm || 0);
+      const withBuffer = rawMm + (printBufferMm || 0);
+      const upperCap = withBuffer > maxPageHeightMm
+        ? (browserMaxMm || maxPageHeightMm)
+        : maxPageHeightMm;
+      return Math.min(Math.max(withBuffer, a4HeightMm), upperCap);
+    },
 
     /**
      * iframe 内测量节点像素高度：综合 scrollHeight 与子元素最大下边距，
@@ -779,7 +790,8 @@ export default {
         }
         const sh = rootEl.scrollHeight;
         const oh = rootEl.offsetHeight;
-        return Math.ceil(Math.max(sh, oh, maxBottom, rootRect.height));
+        // +2px：table border-collapse 底边框在打印引擎中可能略超出 scrollHeight
+        return Math.ceil(Math.max(sh, oh, maxBottom, rootRect.height)) + 2;
       } catch (e) {
         return Math.ceil(Math.max(rootEl.scrollHeight || 0, rootEl.offsetHeight || 0));
       }
@@ -923,7 +935,9 @@ export default {
                   styleEl,
                   pxPerMm: PX_PER_MM,
                   heightRoundMm: this.getPageHeightRoundMm(),
+                  printBufferMm: this.getPrintHeightBufferMm(),
                   a4HeightMm: A4_HEIGHT_MM,
+                  maxPageHeightMm: FIXED_PAGE_HEIGHT_MM,
                   pageWidthMm: PAGE_WIDTH_MM,
                 });
                 if (styleEl) styleEl.textContent = this.buildMultiPageCss(pageHeightsMm, pageMarginPx, PAGE_MARGIN_BOTTOM_PX, PAGE_WIDTH_MM);
@@ -981,9 +995,9 @@ export default {
       const safetyMm = this.getPackSafetyMarginMm();
       const printBufferMm = this.getPrintHeightBufferMm();
       const heightRoundMm = this.getPageHeightRoundMm();
-      const browserMaxMm = this.getMaxPageHeightMm();
       const verticalMarginPx = pageMarginPx + pageMarginBottomPx;
-      const packLimitPx = (maxPageHeightMm - safetyMm) * pxPerMm - verticalMarginPx;
+      // 装箱上限：单页最大 3000mm，扣除页边距与打印膨胀缓冲，避免装箱过满
+      const packLimitPx = (maxPageHeightMm - safetyMm) * pxPerMm - verticalMarginPx - printBufferMm * pxPerMm;
 
       // 1. 收集所有 <tr>，区分数据行和底部说明行
       const allTrs = Array.from(tbody.querySelectorAll(':scope > tr'));
@@ -1065,7 +1079,7 @@ export default {
         // eslint-disable-next-line no-unused-expressions
         pdfContent.offsetHeight;
 
-        const overflowIdx = this.findApiPdfOverflowPageIndex(doc, maxPageHeightMm, pxPerMm, printBufferMm, safetyMm);
+        const overflowIdx = this.findApiPdfOverflowPageIndex(doc, maxPageHeightMm, pxPerMm);
         if (overflowIdx < 0) break;
 
         const adjusted = this.adjustApiPdfPagesMoveLastGroup(pages, overflowIdx);
@@ -1091,7 +1105,10 @@ export default {
       // 6. 在自然流式布局下测量各页高度
       // eslint-disable-next-line no-unused-expressions
       pdfContent.offsetHeight;
-      const pageHeightsMm = this.measurePageSectionHeightsMm(doc, pxPerMm, heightRoundMm, a4HeightMm, browserMaxMm);
+      const pageHeightsMm = this.measurePageSectionHeightsMm(doc, {
+        pxPerMm, heightRoundMm, printBufferMm, a4HeightMm, maxPageHeightMm,
+        browserMaxMm: this.getMaxPageHeightMm(),
+      });
       console.log(
         '【PDF打印】各页实测高度(mm):', pageHeightsMm,
         '（最大承载', maxPageHeightMm, 'mm；页高取整缓冲', heightRoundMm, 'mm；共', pageHeightsMm.length, '页）'
@@ -1183,13 +1200,13 @@ export default {
       });
     },
 
-    /** 查找首个超出安全高度的页面索引，-1 表示全部合规 */
-    findApiPdfOverflowPageIndex(doc, maxPageHeightMm, pxPerMm, printBufferMm, safetyMm) {
-      const limitPx = (maxPageHeightMm - safetyMm) * pxPerMm;
+    /** 查找首个超出单页最大承载高度（3000mm）的页面索引，-1 表示全部合规 */
+    findApiPdfOverflowPageIndex(doc, maxPageHeightMm, pxPerMm) {
+      const limitPx = maxPageHeightMm * pxPerMm;
       const sections = doc.querySelectorAll('.pdf-page-section');
       for (let i = 0; i < sections.length; i++) {
         const h = this.measurePdfContentHeightPx(sections[i]);
-        if (h > limitPx - printBufferMm * pxPerMm) return i;
+        if (h > limitPx) return i;
       }
       return -1;
     },
@@ -1212,7 +1229,7 @@ export default {
     },
 
     /** 测量各 pdf-page-section 内容高度（mm），按实测内容填充，底部 20px 已含在 section padding 内 */
-    measurePageSectionHeightsMm(doc, pxPerMm, heightRoundMm, a4HeightMm, browserMaxMm) {
+    measurePageSectionHeightsMm(doc, { pxPerMm, heightRoundMm, printBufferMm, a4HeightMm, maxPageHeightMm, browserMaxMm }) {
       const sections = doc.querySelectorAll('.pdf-page-section');
       if (!sections.length) return [];
       // eslint-disable-next-line no-unused-expressions
@@ -1220,8 +1237,9 @@ export default {
       const heights = [];
       sections.forEach((sec) => {
         const h = this.measurePdfContentHeightPx(sec);
-        const rawMm = Math.ceil(h / pxPerMm) + heightRoundMm;
-        heights.push(Math.min(Math.max(rawMm, a4HeightMm), browserMaxMm));
+        heights.push(this.calcSectionPageHeightMm(h, {
+          pxPerMm, heightRoundMm, printBufferMm, a4HeightMm, maxPageHeightMm, browserMaxMm,
+        }));
       });
       return heights;
     },
@@ -1234,10 +1252,10 @@ export default {
         if (!sec) return;
         sec.style.boxSizing = 'border-box';
         sec.style.width = pageW + 'mm';
-        sec.style.height = hMm + 'mm';
-        sec.style.maxHeight = hMm + 'mm';
         sec.style.minHeight = hMm + 'mm';
-        sec.style.overflow = 'hidden';
+        sec.style.height = 'auto';
+        sec.style.maxHeight = 'none';
+        sec.style.overflow = 'visible';
         sec.setAttribute('data-page-height-mm', String(hMm));
       });
     },
@@ -1246,7 +1264,7 @@ export default {
      * 在打印 CSS 已写入、页面高度已锁定后，临时放开高度约束二次实测各页内容高度。
      * 更贴近 win.print() 实际渲染，避免 @page 过短导致页底截断。
      */
-    measurePageSectionHeightsInPrintReadyState(doc, pxPerMm, heightRoundMm, a4HeightMm, browserMaxMm) {
+    measurePageSectionHeightsInPrintReadyState(doc, { pxPerMm, heightRoundMm, printBufferMm, a4HeightMm, maxPageHeightMm, browserMaxMm }) {
       const sections = doc.querySelectorAll('.pdf-page-section');
       if (!sections.length) return [];
       const heights = [];
@@ -1264,8 +1282,9 @@ export default {
         // eslint-disable-next-line no-unused-expressions
         sec.offsetHeight;
         const h = this.measurePdfContentHeightPx(sec);
-        const rawMm = Math.ceil(h / pxPerMm) + heightRoundMm;
-        heights.push(Math.min(Math.max(rawMm, a4HeightMm), browserMaxMm));
+        heights.push(this.calcSectionPageHeightMm(h, {
+          pxPerMm, heightRoundMm, printBufferMm, a4HeightMm, maxPageHeightMm, browserMaxMm,
+        }));
         sec.style.height = saved.height;
         sec.style.minHeight = saved.minHeight;
         sec.style.maxHeight = saved.maxHeight;
@@ -1281,19 +1300,21 @@ export default {
       styleEl,
       pxPerMm,
       heightRoundMm,
+      printBufferMm,
       a4HeightMm,
+      maxPageHeightMm,
       pageWidthMm,
       maxPasses = 3,
     }) {
-      const browserMaxMm = this.getMaxPageHeightMm();
       let heights = initialHeightsMm.slice();
       for (let pass = 0; pass < maxPasses; pass++) {
         await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
         await new Promise(r => setTimeout(r, 80));
 
-        const remeasured = this.measurePageSectionHeightsInPrintReadyState(
-          doc, pxPerMm, heightRoundMm, a4HeightMm, browserMaxMm
-        );
+        const remeasured = this.measurePageSectionHeightsInPrintReadyState(doc, {
+          pxPerMm, heightRoundMm, printBufferMm, a4HeightMm, maxPageHeightMm,
+          browserMaxMm: this.getMaxPageHeightMm(),
+        });
         if (!remeasured.length) break;
 
         const changed = remeasured.some((h, i) => h !== heights[i]);
@@ -1324,14 +1345,12 @@ export default {
         sectionRules += `
         .pdf-page-section-${idx} {
           page: pdf-page-${idx} !important;
-          height: ${hMm}mm !important;
           min-height: ${hMm}mm !important;
-          max-height: ${hMm}mm !important;
           box-sizing: border-box !important;
           break-inside: avoid !important;
           page-break-inside: avoid !important;
           -webkit-column-break-inside: avoid !important;
-          overflow: hidden !important;
+          overflow: visible !important;
         }\n`;
       });
 
@@ -1371,7 +1390,7 @@ export default {
           break-inside: avoid !important;
           page-break-inside: avoid !important;
           -webkit-column-break-inside: avoid !important;
-          overflow: hidden !important;
+          overflow: visible !important;
         }
         .pdf-page-section:not(:last-child) {
           break-after: page !important;
