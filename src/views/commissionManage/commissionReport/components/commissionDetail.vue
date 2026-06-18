@@ -1,12 +1,5 @@
 <template>
   <div class="commission-detail">
-    <div v-if="lockedCusCode" class="drill-down-bar">
-      <span class="drill-down-bar__label">
-        当前客户：<strong>{{ lockedCusCode }}</strong>
-      </span>
-      <el-button type="text" size="small" @click="$emit('navigate-summary')">返回客户佣金汇总</el-button>
-    </div>
-
     <!-- 顶部汇总卡片 -->
     <div class="summary-cards">
       <div
@@ -58,6 +51,27 @@
               :picker-options="endPickerOptions"
             />
           </div>
+        </el-form-item>
+        <el-form-item label="客户" prop="cusIds" label-width="50px">
+          <el-select
+            v-model="queryParams.cusIds"
+            placeholder="全部客户"
+            clearable
+            filterable
+            multiple
+            collapse-tags
+            reserve-keyword
+            size="small"
+            style="width: 240px"
+            @change="handleCustomerChange"
+          >
+            <el-option
+              v-for="item in customerOptions"
+              :key="item.id"
+              :label="item.cusCode"
+              :value="item.id"
+            />
+          </el-select>
         </el-form-item>
         <el-form-item label="转介绍客户" prop="cusIdFroms">
           <el-select
@@ -225,6 +239,7 @@
 
 <script>
 import { formatMoney } from '@/utils/formatMoney'
+import { getCustomerListInit } from '@/api/system/customer'
 import {
   detailPageApi,
   detailExportApi,
@@ -300,6 +315,7 @@ export default {
       selectedRows: [],
       summaryCards: { ...DEFAULT_SUMMARY_CARDS },
       referredClientOptions: [],
+      customerOptions: [],
       currencyOptions: [
         { label: '原始币种', value: 'ORIGINAL' },
         { label: 'CNY', value: 'CNY' }
@@ -331,6 +347,7 @@ export default {
         size: 50,
         consumeStartTime: '',
         consumeEndTime: '',
+        cusIds: [],
         cusIdFroms: [],
         cashbackStatusFilter: 'ALL',
         currencyMode: 'CNY'
@@ -375,31 +392,25 @@ export default {
   computed: {
     isCnyMode() {
       return this.queryParams.currencyMode === 'CNY'
-    },
-    lockedCusId() {
-      return this.drillDownParams && this.drillDownParams.cusId
-        ? this.drillDownParams.cusId
-        : null
-    },
-    lockedCusCode() {
-      return this.drillDownParams && this.drillDownParams.cusCode
-        ? this.drillDownParams.cusCode
-        : ''
     }
   },
   watch: {
     drillDownParams: {
       deep: true,
-      handler() {
-        this.queryParams.cusIdFroms = []
-        this.loadReferredClients()
-        this.handleQuery()
+      handler(val) {
+        if (val && val.cusId) {
+          this.applyDrillDownCustomer(val.cusId)
+        }
       }
     }
   },
   created() {
     this.initDefaultDateRange()
+    this.customerOptions = getCustomerListInit()
     this.cloneQueryParams = this._.cloneDeep(this.queryParams)
+    if (this.drillDownParams && this.drillDownParams.cusId) {
+      this.queryParams.cusIds = [this.drillDownParams.cusId]
+    }
     this.loadReferredClients()
     this.getList()
   },
@@ -424,10 +435,6 @@ export default {
         ...extra
       }
 
-      if (this.lockedCusId) {
-        params.cusId = this.lockedCusId
-      }
-
       if (params.cashbackStatusFilter === 'ALL') {
         delete params.cashbackStatusFilter
       }
@@ -443,6 +450,16 @@ export default {
       })
 
       return params
+    },
+    applyDrillDownCustomer(cusId) {
+      this.queryParams.cusIds = [cusId]
+      this.queryParams.cusIdFroms = []
+      this.loadReferredClients()
+      this.handleQuery()
+    },
+    handleCustomerChange() {
+      this.queryParams.cusIdFroms = []
+      this.loadReferredClients()
     },
     validateDateRange() {
       if (!this.queryParams.consumeStartTime || !this.queryParams.consumeEndTime) {
@@ -466,8 +483,9 @@ export default {
     loadReferredClients() {
       this.referredClientLoading = true
       const params = {}
-      if (this.lockedCusId) {
-        params.cusId = this.lockedCusId
+      const cusIds = this.queryParams.cusIds || []
+      if (cusIds.length > 0) {
+        params.cusIds = cusIds
       }
       referredClientsListApi(params)
         .then(res => {
@@ -698,27 +716,6 @@ export default {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-}
-
-.drill-down-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 16px;
-  margin-bottom: 12px;
-  background: #ecf5ff;
-  border: 1px solid #d9ecff;
-  border-radius: 8px;
-  flex-shrink: 0;
-
-  &__label {
-    font-size: 13px;
-    color: #606266;
-
-    strong {
-      color: #303133;
-    }
-  }
 }
 
 .summary-cards {
