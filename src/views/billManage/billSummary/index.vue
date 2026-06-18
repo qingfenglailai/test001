@@ -84,8 +84,8 @@
             <el-form-item>
               <div class="field-shell field-shell-multi">
                 <el-select
-                  ref="collapseSelectStoreNames"
-                  v-model="queryForm.storeNames"
+                  ref="collapseSelectStoreIds"
+                  v-model="queryForm.storeIds"
                   multiple
                   collapse-tags
                   filterable
@@ -98,7 +98,7 @@
                     v-for="item in storeOptions"
                     :key="item.id"
                     :label="item.codeName || item.name"
-                    :value="item.codeName || item.name"
+                    :value="item.id"
                   />
                 </el-select>
                 <span class="field-tag is-static" title="聚水潭店铺">聚水潭店铺</span>
@@ -693,7 +693,7 @@ function getDefaultBillDates() {
 const emptyForm = () => ({
   timeQueryType: 1,
   cusIds: [],
-  storeNames: [],
+  storeIds: [],
   keyWordType: 1,
   keyWords: "",
   shippingChannel: [],
@@ -1018,10 +1018,10 @@ export default {
           getLabel: item => item.cusCode
         },
         {
-          ref: "collapseSelectStoreNames",
-          field: "storeNames",
+          ref: "collapseSelectStoreIds",
+          field: "storeIds",
           options: () => this.storeOptions,
-          getValue: item => item.codeName || item.name,
+          getValue: item => item.id,
           getLabel: item => item.codeName || item.name
         },
         {
@@ -1346,9 +1346,9 @@ export default {
         .then(res => {
           const list = Array.isArray(res.data) ? res.data : [];
           this.storeOptions = list;
-          if (this.queryForm.storeNames && this.queryForm.storeNames.length) {
-            const validSet = new Set(list.map(s => s.codeName || s.name).filter(Boolean));
-            this.queryForm.storeNames = this.queryForm.storeNames.filter(n => validSet.has(n));
+          if (this.queryForm.storeIds && this.queryForm.storeIds.length) {
+            const validSet = new Set(list.map(s => s.id).filter(Boolean));
+            this.queryForm.storeIds = this.queryForm.storeIds.filter(id => validSet.has(id));
           }
         })
         .catch(() => {
@@ -1541,7 +1541,7 @@ export default {
       };
       const q = { ...this.queryForm };
       if (q.cusIds && q.cusIds.length) body.cusIds = q.cusIds;
-      if (q.storeNames && q.storeNames.length) body.storeNames = q.storeNames;
+      if (q.storeIds && q.storeIds.length) body.storeIds = q.storeIds;
       if (q.keyWordType != null && q.keyWords && String(q.keyWords).trim()) {
         body.keyWordType = q.keyWordType;
         body.keyWords = String(q.keyWords).trim();
