@@ -277,18 +277,13 @@
       >
         <template slot-scope="{ row }">
           <el-button
-            v-if="row.auditable"
+            v-if="isRowAuditable(row)"
             size="mini"
             type="text"
             v-hasPermi="['withdraw:manage:audit']"
             @click="openAuditDialog(row)"
           >审核</el-button>
-          <el-button
-            v-else
-            size="mini"
-            type="text"
-            disabled
-          >已处理</el-button>
+          <span v-else class="withdraw-processed-text">已处理</span>
         </template>
       </el-table-column>
     </el-table>
@@ -507,6 +502,9 @@ export default {
           that.exportLoading = false;
         });
     },
+    isRowAuditable(row) {
+      return Number(row.status) === 1;
+    },
     openAuditDialog(row) {
       this.auditDialogData.row = { ...row };
       this.auditDialogData.show = true;
@@ -628,6 +626,12 @@ export default {
     color: #e6a23c;
     font-weight: 700;
   }
+}
+
+.withdraw-processed-text {
+  color: #c0c4cc;
+  font-size: 12px;
+  line-height: 28px;
 }
 
 .main-pagination {
