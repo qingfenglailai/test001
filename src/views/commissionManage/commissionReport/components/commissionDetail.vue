@@ -629,7 +629,7 @@ export default {
       }
       const symbol = this.isCnyMode
         ? (getCurrencySymbol(this.summaryCards.currency) || '¥')
-        : (getCurrencySymbol(row.currency) || getCurrencySymbol(row.currencySymbol) || row.currencySymbol || getCurrencySymbol(row.consumptionCurrency))
+        : (row.currencySymbol || getCurrencySymbol(row.currency) || getCurrencySymbol(row.consumptionCurrency) || '')
       if (!symbol) {
         return formatMoney(amount)
       }

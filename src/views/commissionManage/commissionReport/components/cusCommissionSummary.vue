@@ -350,7 +350,8 @@ export default {
       if (this.isCnyMode) {
         return getCurrencySymbol(this.summaryCards.currency) || '¥'
       }
-      return getCurrencySymbol(row.currency) || getCurrencySymbol(row.currencySymbol) || row.currencySymbol || ''
+      // 原始币种模式优先使用接口返回的 currencySymbol，避免未映射币种代码（如 KRW）覆盖真实符号
+      return row.currencySymbol || getCurrencySymbol(row.currency) || ''
     },
     formatRowAmount(amount, row) {
       if (amount === null || amount === undefined || amount === '') {
