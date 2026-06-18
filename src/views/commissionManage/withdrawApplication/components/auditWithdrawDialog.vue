@@ -49,7 +49,7 @@
         :rows="3"
         maxlength="200"
         show-word-limit
-        placeholder="该原因将直接展示给商户"
+        placeholder="请使用英文填写，该原因将直接展示给商户"
       />
     </div>
 
@@ -80,6 +80,9 @@ import {
   withdrawApproveApi,
   withdrawRejectApi
 } from "@/api/commissionManage/withdrawApplication";
+
+// 允许英文、数字及常见英文标点（拒绝原因会展示给商户）
+const ENGLISH_REJECT_REASON_REG = /^[A-Za-z0-9\s.,!?'"\-():;\r\n]+$/;
 
 export default {
   name: "AuditWithdrawDialog",
@@ -133,6 +136,10 @@ export default {
       const reason = (this.formData.rejectReason || "").trim();
       if (!reason) {
         this.$message.warning("拒绝时请填写拒绝原因");
+        return;
+      }
+      if (!ENGLISH_REJECT_REASON_REG.test(reason)) {
+        this.$message.warning("拒绝原因请使用英文填写");
         return;
       }
       if (!this.row.id || this.saveLoading) return;
