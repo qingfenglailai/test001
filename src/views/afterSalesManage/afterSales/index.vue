@@ -4007,7 +4007,11 @@ export default {
     this.getStoreOptions();
     this.getReasonOptions();
     this.getOperatorOptions();
-    this.getList();
+    // 带路由参数时由 activated 统一处理列表查询，避免与默认 getList 竞态覆盖
+    const { orderNos, cusId } = this.$route.query;
+    if (!orderNos && !cusId) {
+      this.getList();
+    }
     this.handleToggleSenior();
     this.getDictData();
   },
