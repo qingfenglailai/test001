@@ -169,12 +169,12 @@
               {{ row.consumeAt || '-' }}
             </template>
           </el-table-column>
-          <el-table-column label="客户" align="center" min-width="1">
+          <el-table-column label="客户" align="center" min-width="1" class-name="col-ellipsis" show-overflow-tooltip>
             <template slot-scope="{ row }">
               {{ row.cusCode || '-' }}
             </template>
           </el-table-column>
-          <el-table-column label="转介绍客户" align="center" min-width="1" show-overflow-tooltip>
+          <el-table-column label="转介绍客户" align="center" width="160" class-name="col-ellipsis" show-overflow-tooltip>
             <template slot-scope="{ row }">
               {{ row.referredClientLabel || formatReferredClient(row) }}
             </template>
@@ -535,6 +535,7 @@ export default {
     },
     resetQuery() {
       this.queryParams = this._.cloneDeep(this.cloneQueryParams)
+      this.loadReferredClients()
       this.handleQuery()
     },
     handleSelectionChange(rows) {
@@ -548,7 +549,7 @@ export default {
       const selectedIds = this.selectedRows.map(item => item.orderId).filter(Boolean)
       const tip = selectedIds.length
         ? `确认对选中的 ${selectedIds.length} 条记录重算汇率？`
-        : '未勾选记录，将按当前筛选条件批量重算汇率，是否继续？'
+        : '将按当前筛选条件批量重算汇率，是否继续？'
 
       this.$confirm(tip, '提示', {
         confirmButtonText: '确定',
@@ -874,6 +875,13 @@ export default {
     word-break: break-word;
     white-space: normal;
     line-height: 1.4;
+  }
+
+  ::v-deep td.col-ellipsis .cell {
+    white-space: nowrap !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-break: normal !important;
   }
 
   ::v-deep .el-table__header-wrapper th,
