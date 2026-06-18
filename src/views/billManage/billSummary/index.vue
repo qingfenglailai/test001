@@ -569,9 +569,23 @@
                 </div>
               </template>
           </virtual-column>
-          <virtual-column v-if="colVisible[35]" :key="35" label="标签" vfixed="right" min-width="140" show-overflow-tooltip>
+          <virtual-column v-if="colVisible[35]" :key="35" label="标签" vfixed="right" min-width="140">
             <template slot-scope="{ row }">
-              <span v-if="row.tagNames" class="bill-summary-danger-text">{{ row.tagNames }}</span>
+              <el-tooltip
+                v-if="row.tagNames"
+                :manual="true"
+                :value="tagTooltipRowId === row.id"
+                placement="top"
+                effect="dark"
+                popper-class="bill-summary-tag-tooltip"
+              >
+                <div slot="content">{{ row.tagNames }}</div>
+                <div
+                  class="bill-summary-danger-text bill-summary-tag-text"
+                  @mouseenter="handleTagCellMouseEnter($event, row)"
+                  @mouseleave="handleTagCellMouseLeave"
+                >{{ row.tagNames }}</div>
+              </el-tooltip>
               <span v-else>-</span>
             </template>
           </virtual-column>
@@ -788,6 +802,8 @@ export default {
       rolePeopleOptions: [],
       tableData: [],
       virtualList: [],
+      /** 标签列 tooltip 当前展示的行 id（仅内容超过 3 行时设置） */
+      tagTooltipRowId: null,
       selectionRows: [],
       pagination: {
         current: 1,
@@ -1198,6 +1214,15 @@ export default {
       }
       const found = options.find(o => o.value === v);
       return found ? found.label : "";
+    },
+    /** 标签列：三行内能展示完则不提示，超出省略时鼠标移入展示全部 */
+    handleTagCellMouseEnter(event, row) {
+      const el = event.currentTarget;
+      if (!el || el.scrollHeight <= el.clientHeight + 1) return;
+      this.tagTooltipRowId = row.id;
+    },
+    handleTagCellMouseLeave() {
+      this.tagTooltipRowId = null;
     },
     /** 下拉菜单选择后将选中值写入对应表单字段 */
     handleTagCommand(cmd, formField, options) {
@@ -2235,6 +2260,18 @@ export default {
   font-size: 12px;
   line-height: 1.4;
 }
+.bill-summary-tag-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-word;
+  white-space: normal;
+  width: 100%;
+  text-align: left;
+}
 .pagination-container {
   margin-top: 12px;
   text-align: right;
@@ -2250,6 +2287,14 @@ export default {
 </style>
 
 <style lang="scss">
+/* 标签列 tooltip */
+.bill-summary-tag-tooltip {
+  max-width: 200px;
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.5;
+}
+
 /* 多选第一个 tag 悬浮层：与 Element +N collapse-tags tooltip 一致（单行不换行） */
 .bill-summary-collapse-first-tip {
   position: fixed;
