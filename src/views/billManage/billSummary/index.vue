@@ -813,7 +813,7 @@ export default {
         { label: "平台SKU", value: 7 }
       ],
       rangeTypeOptions: [
-        { label: "运费毛利润(RMB)", value: 1 },
+        { label: "运费毛利率", value: 1 },
         { label: "账单利润率", value: 2 },
         { label: "一口价综合平均利润率", value: 3 },
         { label: "国家平均利润率", value: 4 },

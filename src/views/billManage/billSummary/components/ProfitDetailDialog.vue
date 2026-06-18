@@ -71,7 +71,7 @@ export default {
     items() {
       const d = this.detail;
       return [
-        { label: "运费毛利润（RMB）", value: this.fmtPercent(d.shippingCostProfitRate) },
+        { label: "运费毛利率", value: this.fmtPercent(d.shippingCostProfitRate) },
         { label: "账单利润率", value: this.fmtPercent(d.billProfitRate) },
         { label: "一口价综合平均利润率", value: this.fmtPercent(d.fixedPriceAvgProfitRate) },
         { label: "US平均利润率", value: this.fmtPercent(d.countryAvgProfitRate) },
