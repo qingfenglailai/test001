@@ -125,16 +125,16 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="转介绍客户" class="custom-form-item" prop="hhh">
+      <el-form-item label="转介绍客户" class="custom-form-item" prop="hasReferredClients">
         <el-select
           style="width: 230px"
-          v-model="queryParams.hhh"
+          v-model="queryParams.hasReferredClients"
           placeholder="请选择"
           size="small"
           clearable
         >
-          <el-option :value="1" label="是"></el-option>
-          <el-option :value="0" label="否"></el-option>
+          <el-option :value="true" label="是" />
+          <el-option :value="false" label="否" />
         </el-select>
       </el-form-item>
 
@@ -1843,7 +1843,7 @@ export default {
       queryParams: {
         current: 1,
         size: 10,
-        hhh: undefined,
+        hasReferredClients: undefined,
         billSituation: undefined,
         financeUserIds: [],
         procurementUserIds: [],
@@ -3094,6 +3094,7 @@ export default {
         merchantActive: this.queryParams.merchantActive,
         tagName: this.queryParams.tagName,
         billSituation: this.queryParams.billSituation,
+        hasReferredClients: this.queryParams.hasReferredClients,
         financeUserIds: this.queryParams.financeUserIds,
         procurementUserIds: this.queryParams.procurementUserIds,
         bsUserIds: this.queryParams.bsUserIds,
