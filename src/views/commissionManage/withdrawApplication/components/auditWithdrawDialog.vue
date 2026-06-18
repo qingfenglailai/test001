@@ -121,7 +121,7 @@ export default {
       withdrawApproveApi(this.row.id)
         .then(() => {
           this.$message.success("审核通过");
-          this.handleClose();
+          this.$emit("update:show", false);
           this.$emit("success");
         })
         .finally(() => {
@@ -144,7 +144,7 @@ export default {
       })
         .then(() => {
           this.$message.success("已拒绝该提现申请");
-          this.handleClose();
+          this.$emit("update:show", false);
           this.$emit("success");
         })
         .finally(() => {
