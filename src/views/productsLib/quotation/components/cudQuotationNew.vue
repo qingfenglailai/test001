@@ -3707,6 +3707,7 @@ isPreviewArchiveMode() {
                 tax: 0,
                 shippingFee: 0,
                 totalFee: 0,
+                euProcessCost: row.euProcessCost || 0,
                 quantity: q,
                 countryCode: row.countryCode,
                 shippingChannel: row.shippingChannel,
