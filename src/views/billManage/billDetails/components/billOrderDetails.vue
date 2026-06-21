@@ -2020,7 +2020,7 @@ export default {
           Number(row.packingCost || 0) +
           Number(row.customizedCost || 0) +
           Number(row.overSizeFee || 0) +
-          Number(row.euProcessCost || 0) +
+          Number(row.otherFee || 0) +
           Number(row.tax || 0) +
           Number(row.shippingCost || 0) +
           Number(row.stepCost || 0) +

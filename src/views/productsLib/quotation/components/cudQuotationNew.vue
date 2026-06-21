@@ -5177,6 +5177,7 @@ isPreviewArchiveMode() {
         styleCusCode: this.formData.styleCusCode,
         location : this.formData.location,
         styleCodes : this.formData.styleCode,
+        currency : this.formData.currency,
       };
       if(!params.cusCode || !params.styleCodes || !params.location){
         return;
@@ -5431,6 +5432,7 @@ isPreviewArchiveMode() {
         location : this.formData.location,
         styleCodes : this.formData.styleCode,
         styleCusCode : this.formData.styleCusCode,
+        currency : this.formData.currency,
       };
       if(!params.cusCode || !params.styleCodes || !params.location){
         return;

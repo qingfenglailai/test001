@@ -1363,7 +1363,8 @@ export default {
               obj.note = item.note || ''; // 备注
               obj.currency = item.currency || 'USD'; // 币种
               obj.oversize_fee = item.overSizeFee || ''; // 超尺寸费
-              obj.other_fee = item.otherFee || ''; // 其他费
+              obj.otherFee = item.otherFee || ''; // 其他费
+              obj.eu_process_cost = item.otherFee || ''; // 欧盟操作费
               newDataBycus.push(obj);
             })
             this.confirmModelInfoPDF.data = newDataBycus;
