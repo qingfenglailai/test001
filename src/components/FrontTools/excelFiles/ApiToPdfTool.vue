@@ -214,7 +214,7 @@ export default {
         { key: 'productFee', label: 'Product Price', class: 'col-price', isShow: true },
         { key: 'customizeFee', label: 'Customization Fee', class: 'col-customization-fee', isShow: true },
         { key: 'oversizeFee', label: 'Oversize Fee', class: 'col-oversize-fee', isShow: false },
-        { key: 'otherfee', label: 'Other Fee', class: 'col-other-fee', isShow: false },
+        { key: 'otherFee', label: 'EU Process Cost', class: 'col-other-fee', isShow: false },
         { key: 'operateCost', label: 'Operation Fee', class: 'col-operation-fee', isShow: true },
         { key: 'stepCost', label: 'Renewal Fee', class: 'col-renewal-fee', isShow: true },
         { key: 'packingFee', label: 'Packing Fee', class: 'col-packing-fee', isShow: true },
@@ -228,10 +228,10 @@ export default {
       ], // 用于处理列的显隐
       displayColumns: [],
       // 需要合并的列配置（key 与 displayColumns 对齐；分组依据始终是 styleCode）
-      mergeColumns: ['styleCode', 'productUrlPlate', 'currency', 'productFee', 'customizeFee', 'oversizeFee', 'otherfee', 'operateCost', 'stepCost', 'packingFee', 'quantity'],
-      mergeColumnsByQuantity: ['customizeFee', 'oversizeFee', 'otherfee', 'operateCost', 'stepCost', 'packingFee', 'countryCode'],
+      mergeColumns: ['styleCode', 'productUrlPlate', 'currency', 'productFee', 'customizeFee', 'oversizeFee', 'otherFee', 'operateCost', 'stepCost', 'packingFee', 'quantity'],
+      mergeColumnsByQuantity: ['customizeFee', 'oversizeFee', 'otherFee', 'operateCost', 'stepCost', 'packingFee', 'countryCode'],
       // 需要添加货币符号的列
-      isMoneyIcon: ['productFee', 'customizeFee', 'oversizeFee', 'otherfee', 'operateCost', 'stepCost', 'packingFee', 'tax', 'shippingFee', 'total'],
+      isMoneyIcon: ['productFee', 'customizeFee', 'oversizeFee', 'otherFee', 'operateCost', 'stepCost', 'packingFee', 'tax', 'shippingFee', 'total'],
       // 图片可访问性校验结果缓存：{ url: true/false }
       picValidMap: {},
       // 表格底部固定内容：type='row' -> 第一列序号 + 其余列合并文字；type='section' -> 整行合并的分节标题
@@ -284,7 +284,7 @@ export default {
           ? val.map(row => ({
             ...row,
             oversizeFee: row.oversizeFee != null && row.oversizeFee !== '' ? row.oversizeFee : (row.overSizeFee != null ? row.overSizeFee : ''),
-            otherfee: row.otherfee != null && row.otherfee !== '' ? row.otherfee : (row.otherFee != null ? row.otherFee : ''),
+            otherFee: row.otherFee != null && row.otherFee !== '' ? row.otherFee : (row.otherFee != null ? row.otherFee : ''),
           }))
           : [];
         // if(this.formInfo.isOverSizeFeeFlg){}
@@ -292,12 +292,18 @@ export default {
         this.displayColumnsBase.forEach(col1 => {
           if (col1.key === 'oversizeFee' && this.formInfo.isOverSizeFeeFlg) {
             col1.isShow = true;
+          }else if(col1.key === 'oversizeFee' && !this.formInfo.isOverSizeFeeFlg){
+            col1.isShow = false;
           }
-          if (col1.key === 'otherfee' && this.formInfo.isOtherFeeFlg) {
+          if (col1.key === 'otherFee' && this.formInfo.isOtherFeeFlg) {
             col1.isShow = true;
+          }else if(col1.key === 'otherFee' && !this.formInfo.isOtherFeeFlg){
+            col1.isShow = false;
           }
         })
+
         this.displayColumns = this.displayColumnsBase.filter(col => col.isShow);
+        console.log(this.displayColumns, 'this.displayColumns')
         this.$nextTick(() => {
           this.validatePicUrls();
         });

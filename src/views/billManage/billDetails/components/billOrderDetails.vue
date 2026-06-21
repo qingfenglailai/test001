@@ -850,7 +850,7 @@
           <span v-else>{{ scope.row.overSizeFee }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="其他费" align="center" width="120" :key="columns[41].key" v-if="columns[41].visible">
+      <el-table-column label="欧盟操作费" align="center" width="120" :key="columns[41].key" v-if="columns[41].visible">
         <template slot-scope="scope">
           <el-input
             style="width: 80px"
@@ -1915,7 +1915,7 @@ export default {
       if (row.length == 1) {
         getCusBillOrderApi({ cusIds: row }).then(res => {
           this.queryParams.orderNoType = "1";
-          this.labelObj.orderNoType = "订单号"; 
+          this.labelObj.orderNoType = "订单号";
           this.queryParams.number = res.data;
           this.handleQuery();
         });
@@ -2020,7 +2020,7 @@ export default {
           Number(row.packingCost || 0) +
           Number(row.customizedCost || 0) +
           Number(row.overSizeFee || 0) +
-          Number(row.otherFee || 0) +
+          Number(row.euProcessCost || 0) +
           Number(row.tax || 0) +
           Number(row.shippingCost || 0) +
           Number(row.stepCost || 0) +

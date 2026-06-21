@@ -316,7 +316,7 @@
           </span>
         </template>
       </el-table-column>
-      <el-table-column label="其他费" align="center" width="100" :key="columns[28].key" v-if="columns[28].visible">
+      <el-table-column label="欧盟操作费" align="center" width="100" :key="columns[28].key" v-if="columns[28].visible">
         <template slot-scope="scope">
           <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model="editInfo.otherFee"
             type="number"></el-input>
@@ -1422,8 +1422,8 @@ export default {
         this.confirmModelInfoPDFOld.data = dataListByCus;
         this.confirmModelInfoPDFOld.fileName = result.fileName || 'Quotation';
         this.confirmModelInfoPDFOld.formInfo.clientId = firstKey || '';
-
         this.confirmModelInfoPDFOld.visible = true;
+        console.log(this.confirmModelInfoPDFOld.formInfo);
       }).catch(err => {
         _this.exportCustLoading = false;
         console.error("导出PDF错误:", err);

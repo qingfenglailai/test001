@@ -13,8 +13,8 @@
       <el-form-item label="超尺寸费" prop="overSizeFee">
         <el-input v-model.trim="formData.overSizeFee"  type="number" size="small" placeholder="请输入超尺寸费"></el-input>
       </el-form-item>
-      <el-form-item label="其他费" prop="otherFee">
-        <el-input v-model.trim="formData.otherFee"  type="number" size="small" placeholder="请输入其他费"></el-input>
+      <el-form-item label="欧盟操作费" prop="otherFee">
+        <el-input v-model.trim="formData.otherFee"  type="number" size="small" placeholder="请输入欧盟操作费"></el-input>
       </el-form-item>
       <el-form-item label="税费" prop="tax">
         <el-input v-model.trim="formData.tax" type="number" size="small" placeholder="请输入税费"></el-input>
@@ -79,7 +79,7 @@ export default {
         packingCost: "",
         customizedCost: "",
         overSizeFee: "", // 超尺寸费
-        otherFee: "", // 其他费
+        otherFee: "", // 欧盟操作费
         shippingCostProfit: "",
         smCode: '',
         chkUpdateTpl: false,
@@ -163,7 +163,7 @@ export default {
           packingCost,
           customizedCost,
           overSizeFee, // 超尺寸费
-          otherFee, // 其他费
+          otherFee, // 欧盟操作费
           operateCost, // 操作费
           stepCost, // 续件费
           tax, // 税费
@@ -171,7 +171,7 @@ export default {
           smCode,
           chkUpdateTpl
         } = this.formData;
-        if(productCost === "" && packingCost === "" 
+        if(productCost === "" && packingCost === ""
           && customizedCost === "" && overSizeFee === "" && otherFee === "" && operateCost === "" && stepCost === "" && shippingCostProfit === "" && tax === ""
           && smCode === "" && !chkUpdateTpl){
           this.$message.error("请至少输入一项修改信息！");
@@ -183,7 +183,7 @@ export default {
           packingCost,
           customizedCost,
           overSizeFee, // 超尺寸费
-          otherFee, // 其他费
+          otherFee, // 欧盟操作费
           operateCost, // 操作费
           stepCost, // 续件费
           shippingCostProfit,

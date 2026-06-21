@@ -282,7 +282,7 @@
                     <th class="col-packing-fee" columKey="packing_fee">Packing<br>Fee</th>
                     <th class="col-customization-fee" columKey="customization_fee">Customization<br>fee</th>
                     <th class="col-oversize-fee" v-if="formInfo.isOverSizeFeeFlg" columKey="oversize_fee">Oversize<br>Fee</th>
-                    <th class="col-misc-other-fee" v-if="formInfo.isOtherFeeFlg" columKey="other_fee">Other<br>Fee</th>
+                    <th class="col-misc-other-fee" v-if="formInfo.isOtherFeeFlg" columKey="eu_process_cost">EU Process<br>Cost</th>
                     <th class="col-shipping-fee" columKey="shipping_fee">Shipping<br>Fee</th>
                     <th class="col-total" columKey="total">Total</th>
                     <th class="col-local-fulfillment" columKey="local_fulfillment">Local<br>Fulfillment<br>(Start from)</th>
@@ -358,7 +358,7 @@
                     <td class="col-packing-fee" coluKey="packing_fee">{{ formatMoneyValue(row.packing_fee, row) }}</td>
                     <td class="col-customization-fee" coluKey="customization_fee">{{ formatMoneyValue(row.customization_fee, row) }}</td>
                     <td class="col-oversize-fee"  v-if="formInfo.isOverSizeFeeFlg" coluKey="oversize_fee">{{ formatMoneyValue(row.oversize_fee, row) }}</td>
-                    <td class="col-misc-other-fee" v-if="formInfo.isOtherFeeFlg" coluKey="other_fee">{{ formatMoneyValue(row.other_fee, row) }}</td>
+                    <td class="col-misc-other-fee" v-if="formInfo.isOtherFeeFlg" coluKey="eu_process_cost">{{ formatMoneyValue(row.eu_process_cost, row) }}</td>
                     <td class="col-shipping-fee" coluKey="shipping_fee">{{ formatMoneyValue(row.shipping_fee, row) }}</td>
                     <td class="col-total total-cell" coluKey="total">{{ formatMoneyValue(row.total, row) }}</td>
                     <!-- Local Fulfillment列 - 按列智能合并，但始终显示列 -->
@@ -551,7 +551,7 @@
                     <th class="col-packing-fee" columKey="packing_fee">Packing<br>Fee</th>
                     <th class="col-customization-fee" columKey="customization_fee">Customization<br>fee</th>
                     <th class="col-oversize-fee" v-if="formInfo.isOverSizeFeeFlg" columKey="oversize_fee">Oversize<br>Fee</th>
-                    <th class="col-misc-other-fee" v-if="formInfo.isOtherFeeFlg" columKey="other_fee">Other<br>Fee</th>
+                    <th class="col-misc-other-fee" v-if="formInfo.isOtherFeeFlg" columKey="eu_process_cost">EU Process<br>Cost</th>
                     <th class="col-processing-fee" columKey="processing_fee">Processing<br>fee</th>
 
                     <th class="col-renewal-fee" columKey="renewal_fee">Renewal<br>Fee</th>
@@ -637,10 +637,10 @@
                     </td>
 
                     <!-- Other Fee列 - 按列智能合并，但始终显示列 -->
-                    <td v-if="shouldShowMergedCell(row, 'other_fee', rowIndex) && formInfo.isOtherFeeFlg"
-                        :rowspan="getMergedRowspan(row, 'other_fee')"
-                        :class="[getMergedCellClass(row, 'other_fee', 'col-misc-other-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'other_fee', rowIndex)]" coluKey="other_fee">
-                      {{ formatMoneyValue(row.other_fee, row) }}
+                    <td v-if="shouldShowMergedCell(row, 'eu_process_cost', rowIndex) && formInfo.isOtherFeeFlg"
+                        :rowspan="getMergedRowspan(row, 'eu_process_cost')"
+                        :class="[getMergedCellClass(row, 'eu_process_cost', 'col-misc-other-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'eu_process_cost', rowIndex)]" coluKey="eu_process_cost">
+                      {{ formatMoneyValue(row.eu_process_cost, row) }}
                     </td>
 
                     <!-- processing Fee列 - 按列智能合并，但始终显示列 -->
@@ -852,7 +852,7 @@
                     <th class="col-other-fee" columKey="shipping_fee">The cost of shipping to overseas warehouses in the US</th>
                     <th class="col-packing-fee" columKey="packing_fee">Packing<br>Fee</th>
                     <th class="col-oversize-fee" v-if="formInfo.isOverSizeFeeFlg"  columKey="oversize_fee">Oversize<br>Fee</th>
-                    <th class="col-misc-other-fee" v-if="formInfo.isOtherFeeFlg" columKey="other_fee">Other<br>Fee</th>
+                    <th class="col-misc-other-fee" v-if="formInfo.isOtherFeeFlg" columKey="eu_process_cost">EU Process<br>Cost</th>
                     <th class="col-total" columKey="total">Total</th>
                     <th class="col-note" columKey="note">Note</th>
                   </tr>
@@ -924,10 +924,10 @@
                       {{ formatMoneyValue(row.oversize_fee, row) }}
                     </td>
                     <!-- Other Fee列 - 按列智能合并，但始终显示列 -->
-                    <td v-if="shouldShowMergedCell(row, 'other_fee', rowIndex) && formInfo.isOtherFeeFlg"
-                        :rowspan="getMergedRowspan(row, 'other_fee')"
-                        :class="[getMergedCellClass(row, 'other_fee', 'col-misc-other-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'other_fee', rowIndex)]" coluKey="other_fee">
-                      {{ formatMoneyValue(row.other_fee, row) }}
+                    <td v-if="shouldShowMergedCell(row, 'eu_process_cost', rowIndex) && formInfo.isOtherFeeFlg"
+                        :rowspan="getMergedRowspan(row, 'eu_process_cost')"
+                        :class="[getMergedCellClass(row, 'eu_process_cost', 'col-misc-other-fee'), getRowZebraClass(group, rowIndex), mergedSubgroupClass(row, 'eu_process_cost', rowIndex)]" coluKey="eu_process_cost">
+                      {{ formatMoneyValue(row.eu_process_cost, row) }}
                     </td>
                     <!-- 不合并的列，每行显示各自的数据 -->
                     <td class="col-total total-cell" coluKey="total">{{ formatMoneyValue(row.total, row) }}</td>
@@ -1134,7 +1134,7 @@ export default {
         { key: 'packing_fee', label: 'Packing Fee', class: 'col-packing-fee' },
         { key: 'customization_fee', label: 'Customization fee', class: 'col-customization-fee' },
         { key: 'oversize_fee', label: 'Oversize Fee', class: 'col-oversize-fee' },
-        { key: 'other_fee', label: 'Other Fee', class: 'col-misc-other-fee' },
+        { key: 'eu_process_cost', label: 'Other Fee', class: 'col-misc-other-fee' },
         { key: 'shipping_fee', label: 'Shipping Fee', class: 'col-shipping-fee' },
         { key: 'total', label: 'Total', class: 'col-total' },
         { key: 'local_fulfillment', label: 'Local Fulfillment (Start from)', class: 'col-local-fulfillment' },
@@ -1150,7 +1150,7 @@ export default {
         { key: 'packing_fee', label: 'Packing Fee', class: 'col-packing-fee' },
         { key: 'customization_fee', label: 'Customization fee', class: 'col-customization-fee' },
         { key: 'oversize_fee', label: 'Oversize Fee', class: 'col-oversize-fee' },
-        { key: 'other_fee', label: 'Other Fee', class: 'col-misc-other-fee' },
+        { key: 'eu_process_cost', label: 'Other Fee', class: 'col-misc-other-fee' },
         { key: 'processing_fee', label: 'Processing Fee', class: 'col-processing-fee' },
         { key: 'renewal_fee', label: 'Renewal fee', class: 'col-renewal-fee' },
         { key: 'shipping_country', label: 'Shipping Country', class: 'col-shipping-country' },
@@ -1167,7 +1167,7 @@ export default {
         { key: 'shipping_fee', label: 'The cost of shipping to overseas warehouses in the US', class: 'col-other-fee' },
         { key: 'packing_fee', label: 'Packing Fee', class: 'col-packing-fee' },
         { key: 'oversize_fee', label: 'Oversize Fee', class: 'col-oversize-fee' },
-        { key: 'other_fee', label: 'Other Fee', class: 'col-misc-other-fee' },
+        { key: 'eu_process_cost', label: 'Other Fee', class: 'col-misc-other-fee' },
         { key: 'total', label: 'Total', class: 'col-total' },
         { key: 'more_details', label: 'Note', class: 'col-note' },
         { key: 'moq_text', label: 'MOQ', class: 'col-moq-text' }
@@ -1176,13 +1176,13 @@ export default {
       mergeColumns: ['number', 'product_picture', 'product_price', 'shipping_country', 'size', 'quantity', 'local_fulfillment', 'more_details'],
       mergeColumnsByQuantity: ['shipping_country', 'local_fulfillment'], // 国内直发按数量进行2次合并的列配置
       // 海外仓需要合并的列配置
-      mergeColumnsHwc: ['number', 'product_picture','product_price', 'size', 'shipping_channel', 'quantity', 'packing_fee','customization_fee', 'oversize_fee', 'other_fee', 'processing_fee', 'renewal_fee'],
-      mergeColumnsHwcByQuantity: ['packing_fee', 'customization_fee', 'oversize_fee', 'other_fee', 'processing_fee', 'renewal_fee', 'shipping_channel'], // 海外仓按数量进行2次合并的列配置
+      mergeColumnsHwc: ['number', 'product_picture','product_price', 'size', 'shipping_channel', 'quantity', 'packing_fee','customization_fee', 'oversize_fee', 'eu_process_cost', 'processing_fee', 'renewal_fee'],
+      mergeColumnsHwcByQuantity: ['packing_fee', 'customization_fee', 'oversize_fee', 'eu_process_cost', 'processing_fee', 'renewal_fee', 'shipping_channel'], // 海外仓按数量进行2次合并的列配置
       // 大货需要合并的列配置
-      mergeColumnsDH: ['number', 'product_picture',  'quantity', 'packing_fee', 'oversize_fee', 'other_fee', 'product_price','shipping_fee', 'more_details'],
+      mergeColumnsDH: ['number', 'product_picture',  'quantity', 'packing_fee', 'oversize_fee', 'eu_process_cost', 'product_price','shipping_fee', 'more_details'],
       mergeColumnsDHByQuantity: [], // 大货按数量进行2次合并的列配置
       // 需要添加货币符号的列
-      isMoneyIcon: ['product_price', 'tax_fee', 'packing_fee', 'customization_fee', 'oversize_fee', 'other_fee', 'shipping_fee', 'total', 'local_fulfillment', 'processing_fee', 'renewal_fee'],
+      isMoneyIcon: ['product_price', 'tax_fee', 'packing_fee', 'customization_fee', 'oversize_fee', 'eu_process_cost', 'shipping_fee', 'total', 'local_fulfillment', 'processing_fee', 'renewal_fee'],
       // number 对应的 product_name
       numberToProductName: {}, // number 对应的 product_picture
       // 字段映射关系（新字段名 -> 原始字段名）
@@ -3609,7 +3609,7 @@ export default {
         { key: 'packing_fee', label: 'Packing Fee', class: 'col-packing-fee' },
         { key: 'customization_fee', label: 'Customization fee', class: 'col-customization-fee' },
         { key: 'oversize_fee', label: 'Oversize Fee', class: 'col-oversize-fee' },
-        { key: 'other_fee', label: 'Other Fee', class: 'col-misc-other-fee' },
+        { key: 'eu_process_cost', label: 'Other Fee', class: 'col-misc-other-fee' },
         { key: 'shipping_fee', label: 'Shipping Fee', class: 'col-shipping-fee' },
         { key: 'total', label: 'Total', class: 'col-total' },
         { key: 'local_fulfillment', label: 'Local Fulfillment (Start from)', class: 'col-local-fulfillment' },

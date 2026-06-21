@@ -942,17 +942,18 @@
           </el-table-column>
 
           <el-table-column
-            label="其他费"
+            label="欧盟操作费"
             align="center"
-            prop="otherFee"
+            prop="euProcessCost"
             show-overflow-tooltip
+            width="140"
             :key="columns[33].key" v-if="columns[33].visible"
           >
             <template slot-scope="scope">
               <editableCell
-                :inputValue="scope.row.otherFee"
+                :inputValue="scope.row.euProcessCost"
                 :readonly="scope.row.status == 9"
-                @hdBlur="handleTbRowsBlur($event, scope.row, 'otherFee')"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'euProcessCost')"
               ></editableCell>
             </template>
           </el-table-column>
@@ -1626,17 +1627,18 @@
           </el-table-column>
 
           <el-table-column
-            label="其他费"
+            label="欧盟操作费"
             align="center"
-            prop="otherFee"
+            prop="euProcessCost"
             show-overflow-tooltip
+            width="140"
             :key="columns[33].key" v-if="columns[33].visible"
           >
             <template slot-scope="scope">
               <editableCell
-                :inputValue="scope.row.otherFee"
+                :inputValue="scope.row.euProcessCost"
                 :readonly="scope.row.status == 9"
-                @hdBlur="handleTbRowsBlur($event, scope.row, 'otherFee')"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'euProcessCost')"
               ></editableCell>
             </template>
           </el-table-column>
@@ -2272,7 +2274,6 @@ export default {
         "productFee",
         "customizeFee",
         "overSizeFee",
-        "otherFee",
         "packingFee",
          'moq_text'
       ], // 数量之后的合并列
@@ -2787,7 +2788,7 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
               obj.currency = item.currency || 'USD'; // 币种
               obj.moq_text = item.moqText || ''; // MOQ信息
               obj.oversize_fee = item.overSizeFee || ''; // 超尺寸费
-              obj.other_fee = item.otherFee || ''; // 其他费
+              obj.eu_process_cost = item.euProcessCost || ''; // 欧盟操作费
               newDataBycus.push(obj);
             });
             if (dataListByCus.length > 0) {
@@ -2795,7 +2796,7 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
               // 要求:当前导出所有报价数据中，有[超尺寸费]、[其他费]字段金额大于0时，导出的报
               // 价单才显示该字段，为空为0，导出报价单不显示该字段
               const isOverSizeFeeFlg = dataListByCus.some(item => Number(item.overSizeFee) > 0);
-              const isOtherFeeFlg = dataListByCus.some(item => Number(item.otherFee) > 0);
+              const isOtherFeeFlg = dataListByCus.some(item => Number(item.euProcessCost) > 0);
               this.previewQuotationPDF.formInfo.isOverSizeFeeFlg = isOverSizeFeeFlg;
               this.previewQuotationPDF.formInfo.isOtherFeeFlg = isOtherFeeFlg;
             }
@@ -3635,15 +3636,15 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
                       obj.currency = item.currency || 'USD'; // 币种
                       obj.moq_text = item.moqText || ''; // MOQ信息
                       obj.oversize_fee = item.overSizeFee || ''; // 超尺寸费
-                      obj.other_fee = item.otherFee || ''; // 其他费
+                      obj.eu_process_cost = item.euProcessCost || ''; // 欧盟操作费
                       newDataBycus.push(obj);
                     })
                     if(dataListByCus.length > 0){
                       this.confirmModelInfoPDF.formInfo = dataListByCus[0];
-                      // 要求:当前导出所有报价数据中，有[超尺寸费]、[其他费]字段金额大于0时，导出的报
+                      // 要求:当前导出所有报价数据中，有[超尺寸费]、[欧盟操作费]字段金额大于0时，导出的报
                       // 价单才显示该字段，为空为0，导出报价单不显示该字段
                       const isOverSizeFeeFlg = dataListByCus.some(item => Number(item.overSizeFee) > 0);
-                      const isOtherFeeFlg = dataListByCus.some(item => Number(item.otherFee) > 0);
+                      const isOtherFeeFlg = dataListByCus.some(item => Number(item.euProcessCost) > 0);
                       this.confirmModelInfoPDF.formInfo.isOverSizeFeeFlg = isOverSizeFeeFlg;
                       this.confirmModelInfoPDF.formInfo.isOtherFeeFlg = isOtherFeeFlg;
                     }
@@ -4200,7 +4201,6 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
         "stepCost",
         "customizeFee",
         "overSizeFee",
-        "otherFee"
       ];
       const containkeyByQuantity = [
         "productFee"

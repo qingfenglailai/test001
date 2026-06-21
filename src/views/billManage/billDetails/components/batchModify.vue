@@ -9,7 +9,7 @@
     <el-form
       ref="form"
       :model="formData"
-      label-width="80px"
+      label-width="88px"
     >
       <el-form-item label="产品费:" prop="productCost">
         <el-input
@@ -47,9 +47,9 @@
           v-model="formData.overSizeFee"
         ></el-input>
       </el-form-item>
-      <el-form-item label="其他费:" prop="otherFee">
+      <el-form-item label="欧盟操作费:" prop="otherFee">
         <el-input
-          placeholder="请输入其他费"
+          placeholder="请输入欧盟操作费"
           class="no-spinner width100"
           @input="handleInput($event, 'otherFee')"
           clearable
@@ -65,7 +65,7 @@
           v-model="formData.tax"
         ></el-input>
       </el-form-item>
-      
+
       <el-form-item label="运费利率:" prop="shippingCostProfitRate">
         <el-input
           placeholder="请输入运费利率"
@@ -174,7 +174,7 @@ export default {
         packingCost: '', //打包费
         customizedCost: '', //定制费
         overSizeFee: '', //超尺寸费
-        otherFee: '', //其他费
+        euProcessCost: '', //欧盟操作费
         shippingCostProfitRate: '', //运费利率
         shippingMethodCalc: '', // 发货方式
         operateCost: '', //操作费
@@ -246,7 +246,7 @@ export default {
         // 改为 - 空字符串传 null，有值才转 Number
         const numericFields = ['customizedCost', 'packingCost', 'productCost', 'shippingCostProfitRate',
                               'operateCost', 'stepCost', 'additionalFee', 'shippingExchangeRate', 'tax',
-                              'overSizeFee', 'otherFee'];
+                              'overSizeFee', 'euProcessCost'];
         Object.keys(paramsNews).forEach(key => {
           if (numericFields.includes(key)) {
             const val = paramsNews[key];
