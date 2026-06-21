@@ -926,6 +926,39 @@
           </el-table-column>
 
           <el-table-column
+            label="超尺寸费"
+            align="center"
+            prop="overSizeFee"
+            show-overflow-tooltip
+            :key="columns[32].key" v-if="columns[32].visible"
+          >
+            <template slot-scope="scope">
+              <editableCell
+                :inputValue="scope.row.overSizeFee"
+                :readonly="scope.row.status == 9"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'overSizeFee')"
+              ></editableCell>
+            </template>
+          </el-table-column>
+
+          <el-table-column
+            label="欧盟操作费"
+            align="center"
+            prop="euProcessCost"
+            show-overflow-tooltip
+            width="140"
+            :key="columns[33].key" v-if="columns[33].visible"
+          >
+            <template slot-scope="scope">
+              <editableCell
+                :inputValue="scope.row.euProcessCost"
+                :readonly="scope.row.status == 9"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'euProcessCost')"
+              ></editableCell>
+            </template>
+          </el-table-column>
+
+          <el-table-column
             label="操作费"
             align="center"
             prop="operateCost"
@@ -1578,6 +1611,39 @@
           </el-table-column>
 
           <el-table-column
+            label="超尺寸费"
+            align="center"
+            prop="overSizeFee"
+            show-overflow-tooltip
+            :key="columns[32].key" v-if="columns[32].visible"
+          >
+            <template slot-scope="scope">
+              <editableCell
+                :inputValue="scope.row.overSizeFee"
+                :readonly="scope.row.status == 9"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'overSizeFee')"
+              ></editableCell>
+            </template>
+          </el-table-column>
+
+          <el-table-column
+            label="欧盟操作费"
+            align="center"
+            prop="euProcessCost"
+            show-overflow-tooltip
+            width="140"
+            :key="columns[33].key" v-if="columns[33].visible"
+          >
+            <template slot-scope="scope">
+              <editableCell
+                :inputValue="scope.row.euProcessCost"
+                :readonly="scope.row.status == 9"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'euProcessCost')"
+              ></editableCell>
+            </template>
+          </el-table-column>
+
+          <el-table-column
             label="操作费"
             align="center"
             prop="operateCost"
@@ -2207,6 +2273,7 @@ export default {
         "weight",
         "productFee",
         "customizeFee",
+        "overSizeFee",
         "packingFee",
          'moq_text'
       ], // 数量之后的合并列
@@ -2295,6 +2362,8 @@ export default {
         { key: 11, label: `抛重/最终(kg)`, visible: true },
         { key: 12, label: `重量/最终(kg)`, visible: true },
         { key: 13, label: `定制费`, visible: true },
+        { key: 32, label: `超尺寸费`, visible: true },
+        { key: 33, label: `其他费`, visible: true },
         { key: 14, label: `产品费`, visible: true },
         { key: 15, label: `操作费`, visible: true },
         { key: 16, label: `续件费`, visible: true },
@@ -2718,10 +2787,18 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
               obj.note = item.note || '';
               obj.currency = item.currency || 'USD'; // 币种
               obj.moq_text = item.moqText || ''; // MOQ信息
+              obj.oversize_fee = item.overSizeFee || ''; // 超尺寸费
+              obj.eu_process_cost = item.euProcessCost || ''; // 欧盟操作费
               newDataBycus.push(obj);
             });
             if (dataListByCus.length > 0) {
               this.previewQuotationPDF.formInfo = dataListByCus[0];
+              // 要求:当前导出所有报价数据中，有[超尺寸费]、[其他费]字段金额大于0时，导出的报
+              // 价单才显示该字段，为空为0，导出报价单不显示该字段
+              const isOverSizeFeeFlg = dataListByCus.some(item => Number(item.overSizeFee) > 0);
+              const isOtherFeeFlg = dataListByCus.some(item => Number(item.euProcessCost) > 0);
+              this.previewQuotationPDF.formInfo.isOverSizeFeeFlg = isOverSizeFeeFlg;
+              this.previewQuotationPDF.formInfo.isOtherFeeFlg = isOtherFeeFlg;
             }
             this.previewQuotationPDF.data = newDataBycus;
           }
@@ -3558,10 +3635,18 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
                       obj.note = item.note || ''; // 备注
                       obj.currency = item.currency || 'USD'; // 币种
                       obj.moq_text = item.moqText || ''; // MOQ信息
+                      obj.oversize_fee = item.overSizeFee || ''; // 超尺寸费
+                      obj.eu_process_cost = item.euProcessCost || ''; // 欧盟操作费
                       newDataBycus.push(obj);
                     })
                     if(dataListByCus.length > 0){
                       this.confirmModelInfoPDF.formInfo = dataListByCus[0];
+                      // 要求:当前导出所有报价数据中，有[超尺寸费]、[欧盟操作费]字段金额大于0时，导出的报
+                      // 价单才显示该字段，为空为0，导出报价单不显示该字段
+                      const isOverSizeFeeFlg = dataListByCus.some(item => Number(item.overSizeFee) > 0);
+                      const isOtherFeeFlg = dataListByCus.some(item => Number(item.euProcessCost) > 0);
+                      this.confirmModelInfoPDF.formInfo.isOverSizeFeeFlg = isOverSizeFeeFlg;
+                      this.confirmModelInfoPDF.formInfo.isOtherFeeFlg = isOtherFeeFlg;
                     }
                     this.confirmModelInfoPDF.data = newDataBycus;
                   }
@@ -4118,7 +4203,8 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
         "weight",
         "operateCost",
         "stepCost",
-        "customizeFee"
+        "customizeFee",
+        "overSizeFee",
       ];
       const containkeyByQuantity = [
         "productFee"

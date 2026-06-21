@@ -830,6 +830,22 @@
                   </el-row>
                 </el-form-item>
               </el-col>
+            <!-- 超尺寸费 和 其他费---->
+              <el-col :span="8" v-if="showOverSizeAndOtherFee">
+                <el-form-item label="超尺寸费">
+                  <el-input
+                    v-model="formData.overSizeFee"
+                    type="number"
+                    placeholder="请输入超尺寸费"
+                    clearable
+                    v-trim
+                    size="mini"
+                    :readonly="isDisabled"
+                    @focus="onFieldFocus('overSizeFee')"
+                    @blur="onFieldBlur('overSizeFee'); handleTotalFeeUpdate($event)"
+                  />
+                </el-form-item>
+              </el-col>
             </el-row>
           </el-collapse-item>
 
@@ -1105,6 +1121,23 @@
                                  style="font-size: 18px;"></i>
                             </el-tooltip>
                           </div>
+                        </template>
+                      </el-table-column>
+                      <!-- 欧盟操作费列 -->
+                      <el-table-column
+                        prop="euProcessCost"
+                        label="欧盟操作费"
+                        width="120"
+                        align="center"
+                      >
+                        <template slot-scope="scope">
+                          <editableCell
+                            class="tabcellbox"
+                            :isTrim="'hasTrim'"
+                            :readonly="isDisabled || scope.row.isNoCountry"
+                            :inputValue="(scope.row.euProcessCost === undefined || scope.row.euProcessCost === null ? '' : scope.row.euProcessCost) + ''"
+                            @hdBlur="handleEuProcessCostBlur($event, scope.row)"
+                          ></editableCell>
                         </template>
                       </el-table-column>
                       <el-table-column
@@ -1465,6 +1498,9 @@
         <!-- 发货方式列 -->
         <el-table-column prop="shippingChannel" label="发货方式" width="280" align="center">
         </el-table-column>
+        <!-- 欧盟操作费列 -->
+        <el-table-column prop="euProcessCost" label="欧盟操作费" width="120" align="center">
+        </el-table-column>
         <!-- 时效列 -->
         <el-table-column width="90" align="center">
           <template #header>
@@ -1687,7 +1723,8 @@ import {
   saveMoqApi,
   previewArchive,
   cancalChangeSingle,
-  parse1688UrlApi
+  parse1688UrlApi,
+  getCountryOperationFee
 } from "@/api/productLib/quotation.js";
 import { listDistinctCode } from "@/api/system/customer";
 import channelSelector from "@/views/productsLib/quotation/components/ChannelSelector.vue";
@@ -1808,7 +1845,8 @@ export default {
           { qus: 1, cost: '' }
         ], // 报价产品费
         packingFee: "", // 报价打包费
-        customizeFee: 0, // 报价定制费
+        customizeFee: '', // 报价定制费
+        overSizeFee: "", // 超尺寸费
         operateCost: "", // 报价操作费
         stepCosts: [
           { qus: 1, cost: '' }
@@ -1868,7 +1906,8 @@ export default {
           { qus: 1, cost: '' }
         ], // 报价产品费
         packingFee: "", // 报价打包费
-        customizeFee: 0, // 报价定制费
+        customizeFee: '', // 报价定制费
+        overSizeFee: "", // 超尺寸费
         operateCost: "", // 报价操作费
         stepCosts: [
           { qus: 1, cost: '' }
@@ -2009,8 +2048,22 @@ export default {
 //       },
 //       deep: true,
 //     },
+    'formData.largeCargo'(newVal, oldVal) {
+      if (newVal === oldVal) return;
+      this.formData.overSizeFee = '';
+      this.handleTotalFeeUpdate();
+    },
   },
   computed: {
+    // 国内直发(CN)、海外仓(US)且非大货时显示超尺寸费、其他费
+    showOverSizeAndOtherFee() {
+      return (this.formData.location === 'CN' || this.formData.location === 'US') && !this.formData.largeCargo;
+    },
+    // 超尺寸费（大货或不可见时为 0）
+    overSizeFeeSum() {
+      if (!this.showOverSizeAndOtherFee) return 0;
+      return Number(this.formData.overSizeFee || 0);
+    },
       isDisabled() {
       if (!this.detailObj) return false;
       const pageType = this.detailObj && this.detailObj.type;
@@ -2308,7 +2361,7 @@ isPreviewArchiveMode() {
     removeNoCountryRows() {
       this.formData.bjyf = this.formData.bjyf.filter(r => !r.isNoCountry);
     },
-    // 计算无国家行的总费用（总费用 = 产品费 + 打包费 + 定制费 + 操作费 + 续件费 + 税费 + 运费）
+    // 计算无国家行的总费用（总费用 = 产品费 + 打包费 + 定制费 + 超尺寸费 + 欧盟操作费 + 操作费 + 续件费 + 税费 + 运费）
     calcNoCountryTotalFee() {
       const noCountryRow = this.formData.bjyf.find(r => r.isNoCountry);
       if (!noCountryRow || !noCountryRow.batches) return;
@@ -2322,6 +2375,8 @@ isPreviewArchiveMode() {
         const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0)
           + Number(this.formData.packingFee || 0)
           + Number(this.formData.customizeFee || 0)
+          + this.overSizeFeeSum
+          + Number(batch.euProcessCost || 0)
           + hWXJCost
           + Number(batch.tax || 0)
           + Number(batch.shippingFee || 0);
@@ -2365,7 +2420,7 @@ isPreviewArchiveMode() {
     },
     /**
      * 统一计算单个批次的总费用
-     * 总费 = 产品费 + 打包费 + 定制费 + 操作费(海外仓) + 续件费(海外仓) + 税费 + 运费
+     * 总费 = 产品费 + 打包费 + 定制费 + 超尺寸费 + 欧盟操作费 + 操作费(海外仓) + 续件费(海外仓) + 税费 + 运费
      */
     calcBatchTotalFee(batch) {
       const productFeeObj = this.formData.productFees.find(f => Number(f.qus) === Number(batch.quantity));
@@ -2377,9 +2432,11 @@ isPreviewArchiveMode() {
       const total = (productFeeObj ? Number(productFeeObj.cost) : 0)
         + Number(this.formData.packingFee || 0)
         + Number(this.formData.customizeFee || 0)
+        + this.overSizeFeeSum
+        + Number(batch.euProcessCost || 0)
         + overseasCost
-        + Number(batch.tax)
-        + Number(batch.shippingFee);
+        + Number(batch.tax || 0)
+        + Number(batch.shippingFee || 0);
       batch.totalFee = total.myToFixed(2);
       return batch.totalFee;
     },
@@ -2389,6 +2446,7 @@ isPreviewArchiveMode() {
       const fees = resData.countryShippingFees || [];
       fees.forEach(ite => {
         ite.batches = ite.quotationShippingFeeDTOList;
+        this.syncRowEuProcessCostToBatches(ite);
       });
       Object.assign(this.formData, resData);
       this.formData.bjyf = fees;
@@ -2427,6 +2485,7 @@ isPreviewArchiveMode() {
         if (res.data) {
           res.data.countryShippingFees.forEach(ite=>{
             ite.batches = ite.quotationShippingFeeDTOList;
+            this.syncRowEuProcessCostToBatches(ite);
             // 恢复"无国家"行标记
             if(ite.countryCode === '' || ite.countryCode === null || ite.countryCode === undefined){
               ite.countryCode = '';
@@ -2915,20 +2974,24 @@ isPreviewArchiveMode() {
       if (idx >= 0) this.plateSkus.splice(idx, 1);
     },
      // 设置发货方式
-    handleSetshippingChannel(item){
+    async handleSetshippingChannel(item){
       // 当前行的发货方式自动覆盖并填充到全表格
       if(item.shippingChannel){
         const srcTplId = (item.batches && item.batches[0]) ? item.batches[0].shipTplId : '';
+        const changedRows = [];
         this.formData.bjyf.forEach(ite=>{
-          if(ite.countryCode != item.countryCode){
+          if(ite.countryCode != item.countryCode && !ite.isNoCountry){
             ite.shippingChannel = item.shippingChannel;
             ite.shippingTimeliness = item.shippingTimeliness;
             ite.batches.forEach((ite2)=>{
               ite2.shipTplId = srcTplId;
             })
+            changedRows.push(ite);
           }
         })
         this.ensureShippingChannelInYfFilter(item.shippingChannel, item);
+        // 发货方式变更后，批量获取并回填欧盟操作费
+        await this.fetchEuProcessFeeByRows(changedRows);
         // 批量重算运费
         this.handleCalcShippingFee('byInpt');
 
@@ -3644,6 +3707,7 @@ isPreviewArchiveMode() {
                 tax: 0,
                 shippingFee: 0,
                 totalFee: 0,
+                euProcessCost: row.euProcessCost || 0,
                 quantity: q,
                 countryCode: row.countryCode,
                 shippingChannel: row.shippingChannel,
@@ -4005,6 +4069,8 @@ isPreviewArchiveMode() {
     // 发货方式切换
     async handleShippCel(val, row){
       this.ensureShippingChannelInYfFilter(val, row);
+      // 发货方式变更后，自动获取并回填当前行的欧盟操作费（会同步重算总费）
+      await this.fetchEuProcessFeeByRow(row, val);
       /**
        * 增加对当前row 的判断, 判断当前row行的batchs中是否存在 autoFilled = true
        * 为true 的国家批次 需要独立请求一次申报价 税费 运费利润率的填充
@@ -4233,7 +4299,7 @@ isPreviewArchiveMode() {
         return;
       }
       // 当前数量的pc下的总费用
-      // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费
+      // 总费=对应数量的产品费+打包费+操作费+对应数量的续件费+税费+运费+定制费+超尺寸费+其他费
       // 如果修改的是申报价declaredPrice 则自动修改对应数量的税费，再计算总费用
       if(keys !== 'declaredPrice'){
         this.calcBatchTotalFee(item.batches[batchIdx]);
@@ -5049,6 +5115,11 @@ isPreviewArchiveMode() {
         if (seq !== this._currencyChangeSeq) {
           return;
         }
+        // 币种变更后，按新币种重新获取运费表格各行的欧盟操作费并回填
+        await this.fetchEuProcessFeeByRows(this.formData.bjyf);
+        if (seq !== this._currencyChangeSeq) {
+          return;
+        }
         await this.handleCalcShippingFee();
       } catch (error) {
         if (seq === this._currencyChangeSeq) {
@@ -5107,6 +5178,7 @@ isPreviewArchiveMode() {
         styleCusCode: this.formData.styleCusCode,
         location : this.formData.location,
         styleCodes : this.formData.styleCode,
+        currency : this.formData.currency,
       };
       if(!params.cusCode || !params.styleCodes || !params.location){
         return;
@@ -5159,6 +5231,7 @@ isPreviewArchiveMode() {
                   ite.quotationShippingFeeDTOList.push(objs);
                 }
                 ite.batches = ite.quotationShippingFeeDTOList;
+                this.syncRowEuProcessCostToBatches(ite);
               });
             }else {
               res.data.countryShippingFees = [];
@@ -5360,6 +5433,7 @@ isPreviewArchiveMode() {
         location : this.formData.location,
         styleCodes : this.formData.styleCode,
         styleCusCode : this.formData.styleCusCode,
+        currency : this.formData.currency,
       };
       if(!params.cusCode || !params.styleCodes || !params.location){
         return;
@@ -5414,6 +5488,7 @@ isPreviewArchiveMode() {
                   ite.quotationShippingFeeDTOList.push(objs);
                 }
                 ite.batches = ite.quotationShippingFeeDTOList;
+                this.syncRowEuProcessCostToBatches(ite);
               });
             }else {
               res.data.countryShippingFees = [];
@@ -5595,11 +5670,103 @@ isPreviewArchiveMode() {
       if(this.formData.bjyf.length === 0)return;
       this.getMatchByAtt(this.formData.countryCode, 'byWeight')
     },
+    /**
+     * 根据国家 + 发货方式获取欧盟操作费，并回填到当前行及其各批次，同步重算总费用
+     * @param {Object} row 运费表格行
+     * @param {String} val 最新选择的发货方式(smCode)，可选；为空时取 row.shippingChannel
+     */
+    async fetchEuProcessFeeByRow(row, val) {
+      if (!row || row.isNoCountry) return;
+      const channel = val || row.shippingChannel;
+      // 国家或渠道为空时，欧盟操作费清零并重算总费
+      if (!channel || !row.countryCode) {
+        this.setRowEuProcessCost(row, 0);
+        return;
+      }
+      try {
+        const res = await getCountryOperationFee({
+          currency: this.formData.currency, // 币种
+          items: [{ countryCode: row.countryCode, scCode: channel }] // 国家+渠道
+        });
+        this.setRowEuProcessCost(row, this.resolveEuProcessFee(res, row.countryCode, channel));
+      } catch (err) {
+        console.error('获取欧盟操作费失败:', err);
+      }
+    },
+    /**
+     * 批量根据国家 + 发货方式获取欧盟操作费并回填（用于发货方式复制到所有等场景）
+     * @param {Array} rows 运费表格行集合
+     */
+    async fetchEuProcessFeeByRows(rows) {
+      const validRows = (rows || []).filter(r => r && !r.isNoCountry && r.countryCode && r.shippingChannel);
+      if (validRows.length === 0) return;
+      const items = validRows.map(r => ({ countryCode: r.countryCode, scCode: r.shippingChannel }));
+      try {
+        const res = await getCountryOperationFee({
+          currency: this.formData.currency, // 币种
+          items
+        });
+        validRows.forEach(r => {
+          this.setRowEuProcessCost(r, this.resolveEuProcessFee(res, r.countryCode, r.shippingChannel));
+        });
+      } catch (err) {
+        console.error('批量获取欧盟操作费失败:', err);
+      }
+    },
+    /**
+     * 从 resolveFee 返回结果中解析指定国家+渠道的欧盟操作费
+     * 返回结构：{ "AT_L5": "0", "AT_C13": "15.00" }
+     */
+    resolveEuProcessFee(res, countryCode, channel) {
+      const data = res && res.data;
+      if (!data || typeof data !== 'object') return 0;
+      const fee = Number(data[`${countryCode}_${channel}`]);
+      return Number.isFinite(fee) ? fee : 0;
+    },
+    /**
+     * 设置某行的欧盟操作费，并同步到该行各批次后重算总费用
+     */
+    setRowEuProcessCost(row, fee) {
+      const feeNum = Number.isFinite(Number(fee)) ? Number(fee) : 0;
+      this.$set(row, 'euProcessCost', feeNum);
+      if (row.isNoCountry) {
+        this.calcNoCountryTotalFee();
+        return;
+      }
+      if (row.batches && row.batches.length) {
+        row.batches.forEach(batch => {
+          this.$set(batch, 'euProcessCost', feeNum);
+          this.$set(batch, 'totalFeeFlag', 'loading');
+          this.calcBatchTotalFee(batch);
+          this.$set(batch, 'totalFeeFlag', 'true');
+        });
+      }
+    },
+    // 运费表格行欧盟操作费手动编辑失焦：回填并重算总费
+    handleEuProcessCostBlur(val, row) {
+      this.setRowEuProcessCost(row, Number(val || 0));
+    },
+    // 详情/历史回填时，将行级欧盟操作费同步到各批次（用于后续重算总费）
+    syncRowEuProcessCostToBatches(row) {
+      if (!row) return;
+      const feeNum = Number(row.euProcessCost || 0);
+      this.$set(row, 'euProcessCost', Number.isFinite(feeNum) ? feeNum : 0);
+      if (row.batches && row.batches.length) {
+        row.batches.forEach(batch => {
+          if (batch.euProcessCost === undefined || batch.euProcessCost === null) {
+            this.$set(batch, 'euProcessCost', Number.isFinite(feeNum) ? feeNum : 0);
+          }
+        });
+      }
+    },
     // 运费表格行清空渠道重新计算运费
     handleClearShippByRow(row){
+      // 渠道清空：欧盟操作费一并清零
+      this.$set(row, 'euProcessCost', 0);
       // 运费清0 , 重新计算总费
       row.batches.forEach(item99 => {
         item99.shippingFee = 0;
+        this.$set(item99, 'euProcessCost', 0);
         this.$set(item99, 'isEditing', '');
         this.$set(item99, 'shippingFeeFlg', '');
         this.$set(item99, 'hasDiff', false);
