@@ -88,7 +88,7 @@
              </div>
             </template>
 
-            <el-row :gutter="10">
+            <el-row :gutter="10" style="display: inline-block;">
               <el-col :span="12" v-if="isEdit">
                 <el-form-item label="报价编号" prop="quotationNo" >
                   <el-input
@@ -1134,6 +1134,7 @@
                           <editableCell
                             class="tabcellbox"
                             :isTrim="'hasTrim'"
+                            :isEmptToInput="true"
                             :readonly="isDisabled || scope.row.isNoCountry"
                             :inputValue="(scope.row.euProcessCost === undefined || scope.row.euProcessCost === null ? '' : scope.row.euProcessCost) + ''"
                             @hdBlur="handleEuProcessCostBlur($event, scope.row)"
@@ -1156,6 +1157,7 @@
                           <editableCell
                             class="tabcellbox"
                              :isTrim="'hasTrim'"
+                            :isEmptToInput="true"
                             :inputValue="scope.row.shippingTimeliness"
                             @hdBlur="handleTbRowShippingTimeliness($event, scope.row, 'shippingTimeliness')"
                           ></editableCell>
@@ -1184,6 +1186,7 @@
                                 v-if="scope.row.batches[batchIdx]"
                                 class="tabcellbox"
                                 :isTrim="'hasTrim'"
+                                :isEmptToInput="true"
                                 :inputValue="scope.row.batches[batchIdx].declaredPrice + ''"
                                 :readonly="scope.row.isNoCountry"
                                 @hdBlur="handleTbRowsBlur($event, scope.row, batchIdx, 'declaredPrice')"
@@ -1202,6 +1205,7 @@
                                   v-if="scope.row.batches[batchIdx]"
                                   class="tabcellbox"
                                   :isTrim="'hasTrim'"
+                                  :isEmptToInput="true"
                                   :inputValue="scope.row.batches[batchIdx].tax + ''"
                                   :readonly="scope.row.isNoCountry"
                                   @hdBlur="handleTbRowsBlur($event, scope.row, batchIdx, 'tax')"
@@ -1231,6 +1235,7 @@
                                     v-if="scope.row.batches[batchIdx]"
                                     class="tabcellbox"
                                     :isTrim="'hasTrim'"
+                                    :isEmptToInput="true"
                                     :ref="`sfeeRef${scope.row.countryCode}${scope.row.shippingChannel}${scope.row.batches[batchIdx].quantity}`"
                                     :inputValue="scope.row.batches[batchIdx].shippingFeeProfitRate + ''"
                                     @hdBlur="handleTbRowsBlurByRate($event, scope.row, batchIdx, scope.row.batches[batchIdx])"
@@ -1260,6 +1265,7 @@
                                     v-if="scope.row.batches[batchIdx]"
                                     class="tabcellbox"
                                     :isTrim="'hasTrim'"
+                                    :isEmptToInput="true"
                                     :inputValue="scope.row.batches[batchIdx].shippingFee + ''"
                                     @hdBlur="handleTbRowsBlur($event, scope.row, batchIdx, 'shippingFee')"
                                    @addDefault="hidenShipFeeCon(scope.row.batches[batchIdx])"
@@ -2008,6 +2014,7 @@ export default {
           Object.keys(countryLc).forEach(key => {
             this.nationalZoning.push(key);
           });
+          this.filled = false;
           this.getBusinesOptions();
           this.getMerchantOptions();
           this.getDictData();
@@ -6192,7 +6199,7 @@ position: relative;
         }
 
         .el-collapse-item__content {
-          padding: 20px 20px 0 20px;
+          padding: 20px 20px 8px 20px;
           border-radius: 0 0 4px 4px;
         }
 

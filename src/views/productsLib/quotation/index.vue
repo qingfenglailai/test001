@@ -4216,7 +4216,7 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
         updatedRows.forEach(item => {
           item[key] = info;
         });
-        this.quotationList = [...this.quotationList, ...updatedRows];
+        this.quotationList = [...this.quotationList];
         delete row.countryCode;
       }
       if (containkeyByQuantity.includes(key)) {
@@ -4226,7 +4226,7 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
         updatedRows.forEach(item => {
           item[key] = info;
         });
-        this.quotationList = [...this.quotationList, ...updatedRows];
+        this.quotationList = [...this.quotationList];
         delete row.countryCode;
       }
       updateSingle(row).then(() => {
