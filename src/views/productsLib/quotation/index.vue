@@ -1905,6 +1905,7 @@
       :custom-class="quotationDrawerPanelClass"
       :wrapperClosable="false"
       :close-on-press-escape="false"
+      destroy-on-close
       >
       <template slot="title">
         <span class="quotation-el-drawer-title">{{ drawerTitle }}</span>
