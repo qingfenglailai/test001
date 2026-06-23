@@ -74,7 +74,7 @@ export default {
         { label: "运费毛利率", value: this.fmtPercent(d.shippingCostProfitRate) },
         { label: "账单利润率", value: this.fmtPercent(d.billProfitRate) },
         { label: "一口价综合平均利润率", value: this.fmtPercent(d.fixedPriceAvgProfitRate) },
-        { label: "US平均利润率", value: this.fmtPercent(d.countryAvgProfitRate) },
+        { label: d.countryCode + "平均利润率", value: this.fmtPercent(d.countryAvgProfitRate) },
         { label: "指定条件平均利润率", value: this.fmtPercent(d.conditionAvgProfitRate), tip: true }
       ];
     }

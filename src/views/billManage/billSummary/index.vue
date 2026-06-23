@@ -133,8 +133,8 @@
                 </el-dropdown>
               </div>
             </el-form-item>
-        
-            
+
+
             <el-form-item>
               <div class="field-shell field-shell-multi">
                 <el-select
@@ -830,7 +830,7 @@ export default {
       ],
       rangeTypeOptions: [
         { label: "运费毛利率", value: 1 },
-        { label: "账单利润率", value: 2 },
+        { label: "账单毛利率", value: 2 },
         { label: "一口价综合平均利润率", value: 3 },
         { label: "国家平均利润率", value: 4 },
         { label: "重量差", value: 5 }
