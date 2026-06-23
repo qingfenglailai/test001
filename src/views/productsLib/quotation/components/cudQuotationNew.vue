@@ -88,7 +88,7 @@
              </div>
             </template>
 
-            <el-row :gutter="10" style="display: inline-block;">
+            <el-row :gutter="10" style="display: inline-block;width: 100%;">
               <el-col :span="12" v-if="isEdit">
                 <el-form-item label="报价编号" prop="quotationNo" >
                   <el-input
