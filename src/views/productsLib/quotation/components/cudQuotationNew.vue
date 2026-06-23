@@ -1158,8 +1158,10 @@
                             class="tabcellbox"
                              :isTrim="'hasTrim'"
                             :isEmptToInput="true"
+                            :defaultTxt="'6-12'"
                             :inputValue="scope.row.shippingTimeliness"
-                            @hdBlur="handleTbRowShippingTimeliness($event, scope.row, 'shippingTimeliness')"
+                            :ref="`shipTlineRef` + scope.$index"
+                            @hdBlur="handleTbRowShippingTimeliness($event, scope.row, 'shippingTimeliness', scope.$index)"
                           ></editableCell>
                         </template>
                       </el-table-column>
@@ -5523,13 +5525,9 @@ isPreviewArchiveMode() {
     /**
      * 时效编辑替换
      * **/
-    handleTbRowShippingTimeliness(info, row, key){
-      if(!info){
-        row[key] = '6-12';
-      }
-      if(info){
-        row[key] = info;
-      }
+    handleTbRowShippingTimeliness(info, row, key, rowIndex){
+      // 组件已通过 defaultTxt 在失焦为空时同步填充为 6-12，这里只需落库兜底
+      row[key] = info || '6-12';
     },
     /**
      * 获取数组差异内容
@@ -5734,7 +5732,7 @@ isPreviewArchiveMode() {
      * 设置某行的欧盟操作费，并同步到该行各批次后重算总费用
      */
     setRowEuProcessCost(row, fee) {
-      const feeNum = Number.isFinite(Number(fee)) ? Number(fee) : 0;
+      const feeNum = Number.isFinite(Number(fee)) ? Number(fee) : '';
       this.$set(row, 'euProcessCost', feeNum);
       if (row.isNoCountry) {
         this.calcNoCountryTotalFee();
@@ -5751,7 +5749,7 @@ isPreviewArchiveMode() {
     },
     // 运费表格行欧盟操作费手动编辑失焦：回填并重算总费
     handleEuProcessCostBlur(val, row) {
-      this.setRowEuProcessCost(row, Number(val || 0));
+      this.setRowEuProcessCost(row, Number(val || ''));
     },
     // 详情/历史回填时，将行级欧盟操作费同步到各批次（用于后续重算总费）
     syncRowEuProcessCostToBatches(row) {
