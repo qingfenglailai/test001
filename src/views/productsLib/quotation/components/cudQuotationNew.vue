@@ -5732,7 +5732,7 @@ isPreviewArchiveMode() {
      * 设置某行的欧盟操作费，并同步到该行各批次后重算总费用
      */
     setRowEuProcessCost(row, fee) {
-      const feeNum = Number.isFinite(Number(fee)) ? Number(fee) : '';
+      const feeNum = fee?(Number.isFinite(Number(fee)) ? Number(fee) : '') : '' ;
       this.$set(row, 'euProcessCost', feeNum);
       if (row.isNoCountry) {
         this.calcNoCountryTotalFee();
@@ -5749,7 +5749,7 @@ isPreviewArchiveMode() {
     },
     // 运费表格行欧盟操作费手动编辑失焦：回填并重算总费
     handleEuProcessCostBlur(val, row) {
-      this.setRowEuProcessCost(row, Number(val || ''));
+      this.setRowEuProcessCost(row, val?Number(val):'');
     },
     // 详情/历史回填时，将行级欧盟操作费同步到各批次（用于后续重算总费）
     syncRowEuProcessCostToBatches(row) {
