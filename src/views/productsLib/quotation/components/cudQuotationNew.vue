@@ -830,22 +830,6 @@
                   </el-row>
                 </el-form-item>
               </el-col>
-            <!-- 超尺寸费 和 其他费---->
-              <el-col :span="8" v-if="showOverSizeAndOtherFee">
-                <el-form-item label="超尺寸费">
-                  <el-input
-                    v-model="formData.overSizeFee"
-                    type="number"
-                    placeholder="请输入超尺寸费"
-                    clearable
-                    v-trim
-                    size="mini"
-                    :readonly="isDisabled"
-                    @focus="onFieldFocus('overSizeFee')"
-                    @blur="onFieldBlur('overSizeFee'); handleTotalFeeUpdate($event)"
-                  />
-                </el-form-item>
-              </el-col>
             </el-row>
           </el-collapse-item>
 
@@ -1226,6 +1210,27 @@
                           </el-table-column>
 
                           <el-table-column
+                            v-if="showOverSizeAndOtherFee"
+                            :prop="'batches[' + batchIdx + '].overSizeFee'"
+                            label="超尺寸费"
+                            width="100"
+                            align="center"
+                          >
+                            <template slot-scope="scope">
+                              <div style="display: flex; justify-content: center; align-items: center;">
+                                <editableCell
+                                  v-if="scope.row.batches[batchIdx]"
+                                  class="tabcellbox"
+                                  :isTrim="'hasTrim'"
+                                  :isEmptToInput="true"
+                                  :inputValue="scope.row.batches[batchIdx].overSizeFee + ''"
+                                  @hdBlur="handleTbRowsBlur($event, scope.row, batchIdx, 'overSizeFee')"
+                                ></editableCell>
+                              </div>
+                            </template>
+                          </el-table-column>
+
+                          <el-table-column
                             :prop="'batches[' + batchIdx + '].shippingFeeProfitRate'"
                             label="运费利润率(%)"
                             width="100"
@@ -1525,6 +1530,7 @@
           >
             <el-table-column label="申报价" width="100" align="center"></el-table-column>
             <el-table-column label="税费" width="100" align="center"></el-table-column>
+            <el-table-column v-if="showOverSizeAndOtherFee" label="超尺寸费" width="100" align="center"></el-table-column>
             <el-table-column label="运费利润率(%)" width="100" align="center"></el-table-column>
             <el-table-column label="运费" width="100" align="center"></el-table-column>
             <el-table-column label="总费用" width="100" align="center"></el-table-column>
@@ -2059,7 +2065,6 @@ export default {
 //     },
     'formData.largeCargo'(newVal, oldVal) {
       if (newVal === oldVal) return;
-      this.formData.overSizeFee = '';
       this.handleTotalFeeUpdate();
     },
   },
@@ -2067,11 +2072,6 @@ export default {
     // 国内直发(CN)、海外仓(US)且非大货时显示超尺寸费、其他费
     showOverSizeAndOtherFee() {
       return (this.formData.location === 'CN' || this.formData.location === 'US') && !this.formData.largeCargo;
-    },
-    // 超尺寸费（大货或不可见时为 0）
-    overSizeFeeSum() {
-      if (!this.showOverSizeAndOtherFee) return 0;
-      return Number(this.formData.overSizeFee || 0);
     },
       isDisabled() {
       if (!this.detailObj) return false;
@@ -2333,6 +2333,7 @@ isPreviewArchiveMode() {
           quantity: this.formData.quantitys[i],
           declaredPrice: 0,
           tax: 0,
+          overSizeFee: 0,
           shippingFee: 0,
           totalFee: 0,
           countryCode: '',
@@ -2384,7 +2385,7 @@ isPreviewArchiveMode() {
         const totalFinallNum = (itemProductFeesObj ? Number(itemProductFeesObj.cost) : 0)
           + Number(this.formData.packingFee || 0)
           + Number(this.formData.customizeFee || 0)
-          + this.overSizeFeeSum
+          + (this.showOverSizeAndOtherFee ? Number(batch.overSizeFee || 0) : 0)
           + Number(batch.euProcessCost || 0)
           + hWXJCost
           + Number(batch.tax || 0)
@@ -2441,7 +2442,7 @@ isPreviewArchiveMode() {
       const total = (productFeeObj ? Number(productFeeObj.cost) : 0)
         + Number(this.formData.packingFee || 0)
         + Number(this.formData.customizeFee || 0)
-        + this.overSizeFeeSum
+        + (this.showOverSizeAndOtherFee ? Number(batch.overSizeFee || 0) : 0)
         + Number(batch.euProcessCost || 0)
         + overseasCost
         + Number(batch.tax || 0)
@@ -3714,6 +3715,7 @@ isPreviewArchiveMode() {
               return {
                 declaredPrice: 0,
                 tax: 0,
+                overSizeFee: 0,
                 shippingFee: 0,
                 totalFee: 0,
                 euProcessCost: row.euProcessCost || 0,
@@ -4448,6 +4450,7 @@ isPreviewArchiveMode() {
                 quantity: this.formData.quantitys[i],
                 declaredPrice: 0,
                 tax: 0,
+                overSizeFee: 0,
                 shippingFee: 0,
                 totalFee: 0,
                 countryCode: item,
@@ -4499,6 +4502,7 @@ isPreviewArchiveMode() {
               quantity: this.formData.quantitys[i],
               declaredPrice: 0,
               tax: 0,
+              overSizeFee: 0,
               shippingFee: 0,
               totalFee: 0,
               countryCode: item,
@@ -4558,6 +4562,7 @@ isPreviewArchiveMode() {
                   declaredPrice: parantItems.declaredPrice,
                   tax: parantItems.tax,
                   taxRate: parantItems.taxRate,
+                  overSizeFee: parantItems.overSizeFee || 0,
                   shippingFee: 0,
                   totalFee: 0,
                   countryCode: os,
@@ -5230,6 +5235,7 @@ isPreviewArchiveMode() {
                     quantity: res.data.quantity,
                     declaredPrice: 0,
                     tax: 0,
+                    overSizeFee: 0,
                     shippingFee: 0,
                     totalFee: 0,
                     countryCode: ite.countryCode,
@@ -5487,6 +5493,7 @@ isPreviewArchiveMode() {
                     quantity: res.data.quantity,
                     declaredPrice: 0,
                     tax: 0,
+                    overSizeFee: 0,
                     shippingFee: 0,
                     totalFee: 0,
                     countryCode: ite.countryCode,
