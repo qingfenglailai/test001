@@ -2036,6 +2036,7 @@ export default {
               this.isEdit = true;
               this.getDetailById();
             } else if (
+              this.detailObj &&
               this.detailObj.type === "previewArchive" &&
               this.detailObj.archiveId != null
             ) {
