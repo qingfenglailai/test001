@@ -116,3 +116,41 @@ export function fixedPriceGeneratePromptApi(data) {
     data
   })
 }
+
+// 导入账单（文件上传）
+export function importBillFileApi(data) {
+  return request({
+    url: '/admin/billOrder/import',
+    method: 'post',
+    data,
+    headers: { 'Content-Type': 'multipart/form-data' }
+  })
+}
+
+// 导入账单（Excel粘贴）
+export function importBillFromExcelApi(data) {
+  return request({
+    url: '/admin/billOrder/importBillFromExcel',
+    method: 'post',
+    data
+  })
+}
+
+// 导入账单-下载模板
+export function importBillTemplateApi() {
+  return request({
+    url: '/admin/billOrder/import/template',
+    method: 'get',
+    responseType: 'blob'
+  })
+}
+
+// 更新账单（同步账单汇总）
+export function syncBillSummaryApi(data) {
+  return request({
+    url: '/admin/billOrder/syncBillSummary',
+    method: 'post',
+    data,
+    timeout: 0
+  })
+}

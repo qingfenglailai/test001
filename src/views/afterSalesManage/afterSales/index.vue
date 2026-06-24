@@ -2541,6 +2541,19 @@ export default {
           query: {}
         });
       })
+    } else if (params.orderNos) {
+      this.queryParams.codeType = "orderNo";
+      this.selectNumLabel = "订单号";
+      this.queryParams.codeValue = params.orderNos;
+      if (params.afterSaleTypes) {
+        this.queryParams.type = params.afterSaleTypes.split(",");
+      }
+      this.handleQuery();
+      this.$nextTick(() => {
+        this.$router.replace({
+          query: {}
+        });
+      })
     }
   },
   methods: {
@@ -3994,7 +4007,11 @@ export default {
     this.getStoreOptions();
     this.getReasonOptions();
     this.getOperatorOptions();
-    this.getList();
+    // 带路由参数时由 activated 统一处理列表查询，避免与默认 getList 竞态覆盖
+    const { orderNos, cusId } = this.$route.query;
+    if (!orderNos && !cusId) {
+      this.getList();
+    }
     this.handleToggleSenior();
     this.getDictData();
   },
