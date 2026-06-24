@@ -513,3 +513,20 @@ export function parse1688UrlApi(params) {
     params
   })
 }
+
+/**
+ * 根据国家和渠道查询欧盟操作费（已汇率转换）
+ * @params.currency <string> 币种
+ * @params.items <Array> 国家渠道信息数组
+ * @params.items[0].countryCode <string> 国家编码
+ * @params.items[0].scCode <string> 渠道
+ * @return.data <Object> 欧盟操作费数组 { countryCode_shippingChannel: 0}
+ *
+ * **/
+export function getCountryOperationFee(params) {
+  return request({
+    url: "/admin/countryOperationFeeRule/resolveFee",
+    method: "post",
+    data: params
+  })
+}

@@ -8,6 +8,8 @@
   }
 
   .sidebar-container {
+    border-top-right-radius: 50px !important;
+    border-bottom-right-radius: 50px !important;
     -webkit-transition: width .28s;
     transition: width 0.28s;
     width: $sideBarWidth !important;
@@ -20,8 +22,8 @@
     left: 0;
     z-index: 1001;
     overflow: hidden;
-    -webkit-box-shadow: 2px 0 6px rgba(0,21,41,.35);
-    box-shadow: 2px 0 6px rgba(0,21,41,.35);
+    //-webkit-box-shadow: 2px 0 6px rgba(0,21,41,.35);
+    //box-shadow: 2px 0 6px rgba(0,21,41,.35);
 
     // reset element-ui css
     .horizontal-collapse-transition {
@@ -42,7 +44,7 @@
 
     &.has-logo {
       .el-scrollbar {
-        height: calc(100% - 50px);
+        height: calc(100% - 105px);
       }
     }
 
@@ -55,9 +57,17 @@
       width: 100%;
       overflow: hidden;
     }
+    .logobox-pre{
+      height: 80px;
+      .sidebar-title{
+        display: block;
+        line-height: 25px;
+      }
+    }
 
     .svg-icon {
-      margin-right: 16px;
+      margin-right: 6px; //16px
+      width: 8px;
     }
 
     .el-menu {
@@ -65,19 +75,24 @@
       height: 100%;
       width: 100% !important;
     }
-
+    .chldmenu-box{
+      margin-left: 14px !important;
+      .svg-icon {
+        display: none !important;
+      }
+      .el-menu-item {
+        overflow: hidden !important;
+        min-width: unset !important;
+        width: 90% !important;
+      }
+    }
     .el-menu-item, .el-submenu__title {
       overflow: hidden !important;
       text-overflow: ellipsis !important;
       white-space: nowrap !important;
-    }
-
-    // menu hover
-    .submenu-title-noDropdown,
-    .el-submenu__title {
-      &:hover {
-        background-color: rgba(0, 0, 0, 0.06) !important;
-      }
+      font-size: 13px;
+      height: 50px;
+      line-height: 49px;
     }
 
     & .theme-dark .is-active > .el-submenu__title {
@@ -87,20 +102,8 @@
     & .nest-menu .el-submenu>.el-submenu__title,
     & .el-submenu .el-menu-item {
       min-width: $sideBarWidth !important;
-
-      &:hover {
-        background-color: rgba(0, 0, 0, 0.06) !important;
-      }
     }
 
-    & .theme-dark .nest-menu .el-submenu>.el-submenu__title,
-    & .theme-dark .el-submenu .el-menu-item {
-      background-color: $subMenuBg !important;
-
-      &:hover {
-        background-color: $subMenuHover !important;
-      }
-    }
   }
 
   .hideSidebar {
@@ -120,7 +123,9 @@
         padding: 0 !important;
 
         .svg-icon {
-          margin-left: 20px;
+          margin-top: 3px;
+          margin-left: 15px;
+          width: 13px !important;
         }
       }
     }
@@ -132,7 +137,9 @@
         padding: 0 !important;
 
         .svg-icon {
-          margin-left: 20px;
+          margin-top: 3px;
+          margin-left: 15px;
+          width: 13px !important;
         }
 
         .el-submenu__icon-arrow {
@@ -151,6 +158,20 @@
             visibility: hidden;
             display: inline-block;
           }
+        }
+      }
+    }
+
+    // 收缩态选中项：icon 在内缩白色块内居中
+    .sidbarmenu-newbox .el-menu-item.is-active {
+      .el-tooltip {
+        display: flex !important;
+        justify-content: center;
+        align-items: center;
+        padding: 0 !important;
+
+        .svg-icon {
+          margin: 0 !important;
         }
       }
     }
@@ -187,13 +208,43 @@
       transition: none;
     }
   }
+/** 修改菜单样式  ***/
+  .sidbarmenu-newbox{
+    a, .el-menu-item{
+      overflow: unset !important;
+    }
+    .el-submenu {
+      .el-menu-item{
+        height: 50px;
+        line-height: 49px;
+        font-size: 13px;
+        padding-left: 20px !important;
+        padding-right: 10px !important;
+      }
+    }
+    // 选中项：内缩白色块，两侧保留深色底色
+    .el-menu-item.is-active{
+      min-width: 0 !important;
+      margin: 6px 8px !important;
+      width: calc(100% - 16px) !important;
+      border-radius: 6px !important;
+      background-color: #ffffff !important;
+      height: 36px !important;
+      line-height: 35px !important;
+    }
+    // 二级菜单激活时，父级 submenu 标题字体变蓝，不设背景色
+    .el-submenu.is-active > .el-submenu__title {
+      color: #1890ff !important;
+      background-color: transparent !important;
+    }
+  }
 }
 
 // when menu collapsed
 .el-menu--vertical {
   &>.el-menu {
     .svg-icon {
-      margin-right: 16px;
+      display: none !important;
     }
   }
 
@@ -221,6 +272,25 @@
     &::-webkit-scrollbar-thumb {
       background: #99a9bf;
       border-radius: 20px;
+    }
+  }
+  // 选中项：内缩白色块，两侧保留深色底色
+  .el-menu-item.is-active{
+    min-width: 0 !important;
+    margin: 6px 8px !important;
+    width: calc(100% - 16px) !important;
+    border-radius: 6px !important;
+    background-color: #ffffff !important;
+    height: 36px !important;
+    line-height: 35px !important;
+  }
+}
+
+.prebox-menu{
+  .el-menu {
+    background: #2D3B4C !important;
+    .el-menu-item{
+      background-color: #2D3B4C !important;
     }
   }
 }

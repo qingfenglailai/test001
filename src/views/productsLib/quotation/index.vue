@@ -517,6 +517,7 @@
                       :showColumnsType = "'transfer'"
                       @rightBarChangeById="rightBarChangeById"
         ></RightToolbar>
+        <ExportCurrencySelect v-model="exportTargetCurrency" />
       </div>
       <!--切换表格区 -->
       <div class="tabsrelave">
@@ -920,6 +921,39 @@
                 :inputValue="scope.row.customizeFee"
                 :readonly="scope.row.status == 9"
                 @hdBlur="handleTbRowsBlur($event, scope.row, 'customizeFee')"
+              ></editableCell>
+            </template>
+          </el-table-column>
+
+          <el-table-column
+            label="超尺寸费"
+            align="center"
+            prop="overSizeFee"
+            show-overflow-tooltip
+            :key="columns[32].key" v-if="columns[32].visible"
+          >
+            <template slot-scope="scope">
+              <editableCell
+                :inputValue="scope.row.overSizeFee"
+                :readonly="scope.row.status == 9"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'overSizeFee')"
+              ></editableCell>
+            </template>
+          </el-table-column>
+
+          <el-table-column
+            label="欧盟操作费"
+            align="center"
+            prop="euProcessCost"
+            show-overflow-tooltip
+            width="140"
+            :key="columns[33].key" v-if="columns[33].visible"
+          >
+            <template slot-scope="scope">
+              <editableCell
+                :inputValue="scope.row.euProcessCost"
+                :readonly="scope.row.status == 9"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'euProcessCost')"
               ></editableCell>
             </template>
           </el-table-column>
@@ -1577,6 +1611,39 @@
           </el-table-column>
 
           <el-table-column
+            label="超尺寸费"
+            align="center"
+            prop="overSizeFee"
+            show-overflow-tooltip
+            :key="columns[32].key" v-if="columns[32].visible"
+          >
+            <template slot-scope="scope">
+              <editableCell
+                :inputValue="scope.row.overSizeFee"
+                :readonly="scope.row.status == 9"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'overSizeFee')"
+              ></editableCell>
+            </template>
+          </el-table-column>
+
+          <el-table-column
+            label="欧盟操作费"
+            align="center"
+            prop="euProcessCost"
+            show-overflow-tooltip
+            width="140"
+            :key="columns[33].key" v-if="columns[33].visible"
+          >
+            <template slot-scope="scope">
+              <editableCell
+                :inputValue="scope.row.euProcessCost"
+                :readonly="scope.row.status == 9"
+                @hdBlur="handleTbRowsBlur($event, scope.row, 'euProcessCost')"
+              ></editableCell>
+            </template>
+          </el-table-column>
+
+          <el-table-column
             label="操作费"
             align="center"
             prop="operateCost"
@@ -1838,6 +1905,7 @@
       :custom-class="quotationDrawerPanelClass"
       :wrapperClosable="false"
       :close-on-press-escape="false"
+      destroy-on-close
       >
       <template slot="title">
         <span class="quotation-el-drawer-title">{{ drawerTitle }}</span>
@@ -2055,6 +2123,7 @@ import {
 } from "@/api/productLib/testindex";
 import modelPDFFile
   from "@/views/billManage/fixedPrice/components/modelPDFFile.vue";
+import ExportCurrencySelect from "@/components/ExportCurrencySelect";
 
 export default {
   name: "Quotation",
@@ -2092,6 +2161,7 @@ export default {
     cudQuotation,
     AverageProfitCountry,
     QuickAddMultiCountryQuoteDialog,
+    ExportCurrencySelect,
   },
   props: {},
   data() {
@@ -2204,6 +2274,7 @@ export default {
         "weight",
         "productFee",
         "customizeFee",
+        "overSizeFee",
         "packingFee",
          'moq_text'
       ], // 数量之后的合并列
@@ -2251,6 +2322,7 @@ export default {
       mulSearchDialogData: {
         show: false
       },
+      exportTargetCurrency: '',
       bgLoading1: false, // 导出报价loading
       bgLoading2: false, // 导出客户报价loading
       exportJSTLoading: false, // 导出聚水潭SKU
@@ -2291,6 +2363,8 @@ export default {
         { key: 11, label: `抛重/最终(kg)`, visible: true },
         { key: 12, label: `重量/最终(kg)`, visible: true },
         { key: 13, label: `定制费`, visible: true },
+        { key: 32, label: `超尺寸费`, visible: true },
+        { key: 33, label: `其他费`, visible: true },
         { key: 14, label: `产品费`, visible: true },
         { key: 15, label: `操作费`, visible: true },
         { key: 16, label: `续件费`, visible: true },
@@ -2664,6 +2738,7 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
       if (this.multipleSelection.length > 0) {
         params.ids = this.multipleSelection.map(e => e.id);
       }
+      params.targetCurrency = this.exportTargetCurrency;
       this.completeConfirmDialog.previewLoading = true;
       outputForCusFile(params).then(res => {
         const reuslt = res.data;
@@ -2713,10 +2788,18 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
               obj.note = item.note || '';
               obj.currency = item.currency || 'USD'; // 币种
               obj.moq_text = item.moqText || ''; // MOQ信息
+              obj.oversize_fee = item.overSizeFee || ''; // 超尺寸费
+              obj.eu_process_cost = item.euProcessCost || ''; // 欧盟操作费
               newDataBycus.push(obj);
             });
             if (dataListByCus.length > 0) {
               this.previewQuotationPDF.formInfo = dataListByCus[0];
+              // 要求:当前导出所有报价数据中，有[超尺寸费]、[其他费]字段金额大于0时，导出的报
+              // 价单才显示该字段，为空为0，导出报价单不显示该字段
+              const isOverSizeFeeFlg = dataListByCus.some(item => Number(item.overSizeFee) > 0);
+              const isOtherFeeFlg = dataListByCus.some(item => Number(item.euProcessCost) > 0);
+              this.previewQuotationPDF.formInfo.isOverSizeFeeFlg = isOverSizeFeeFlg;
+              this.previewQuotationPDF.formInfo.isOtherFeeFlg = isOtherFeeFlg;
             }
             this.previewQuotationPDF.data = newDataBycus;
           }
@@ -3380,6 +3463,7 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
             const Exids = [...new Set(this.multipleSelection.map(e => e.id))];
             const exportParams =
             this.multipleSelection.length === 0 ? exportParamsObj : { ids: Exids };
+            exportParams.targetCurrency = this.exportTargetCurrency;
             // 明细视角下 需要添加勾选项所涉及的国家
             if (this.tableType === 'table' && this.multipleSelection.length > 0) {
               exportParams.countryCodes = this.multipleSelection.map(e => e.countryCode);
@@ -3466,6 +3550,7 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
           break;
         case "3": //导出客户报价
           let params3 = JSON.parse(JSON.stringify(this.queryParams));
+          params3.targetCurrency = this.exportTargetCurrency;
           let isFlg2 = this.checkRequiredFields(params3, [
             "current",
             "size",
@@ -3551,10 +3636,18 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
                       obj.note = item.note || ''; // 备注
                       obj.currency = item.currency || 'USD'; // 币种
                       obj.moq_text = item.moqText || ''; // MOQ信息
+                      obj.oversize_fee = item.overSizeFee || ''; // 超尺寸费
+                      obj.eu_process_cost = item.euProcessCost || ''; // 欧盟操作费
                       newDataBycus.push(obj);
                     })
                     if(dataListByCus.length > 0){
                       this.confirmModelInfoPDF.formInfo = dataListByCus[0];
+                      // 要求:当前导出所有报价数据中，有[超尺寸费]、[欧盟操作费]字段金额大于0时，导出的报
+                      // 价单才显示该字段，为空为0，导出报价单不显示该字段
+                      const isOverSizeFeeFlg = dataListByCus.some(item => Number(item.overSizeFee) > 0);
+                      const isOtherFeeFlg = dataListByCus.some(item => Number(item.euProcessCost) > 0);
+                      this.confirmModelInfoPDF.formInfo.isOverSizeFeeFlg = isOverSizeFeeFlg;
+                      this.confirmModelInfoPDF.formInfo.isOtherFeeFlg = isOtherFeeFlg;
                     }
                     this.confirmModelInfoPDF.data = newDataBycus;
                   }
@@ -3808,6 +3901,10 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
             const cancelPriceIds = [...new Set(this.multipleSelection.map(e => e.id))];
             const cancelPriceParams =
             this.multipleSelection.length === 0 ? cancelPriceParamsObj : { ids: cancelPriceIds };
+            if (this.tableType === 'table' && this.multipleSelection.length > 0) {
+              cancelPriceParams.flatQuery = true;
+              cancelPriceParams.countryCodes = this.multipleSelection.map(e => e.countryCode);
+            }
             const that = this;
             that.$confirm("是否确认取消改价?<br/>取消后将恢复为最近一次的报价单金额", '提示',{
                 confirmButtonText: "确定",
@@ -3918,7 +4015,8 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
                 that.exportFile(res.data, filename, "application/vnd.ms-excel");
                 that.$message.success("导出成功");
               }).catch(() => {
-                that.$message.error("导出失败");
+                // that.$message.error("导出失败");
+                console.log('导出失败')
               }).finally(() => {
                 that.exportJSTLoading = false;
               });
@@ -4106,7 +4204,8 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
         "weight",
         "operateCost",
         "stepCost",
-        "customizeFee"
+        "customizeFee",
+        "overSizeFee",
       ];
       const containkeyByQuantity = [
         "productFee"
@@ -4118,7 +4217,7 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
         updatedRows.forEach(item => {
           item[key] = info;
         });
-        this.quotationList = [...this.quotationList, ...updatedRows];
+        this.quotationList = [...this.quotationList];
         delete row.countryCode;
       }
       if (containkeyByQuantity.includes(key)) {
@@ -4128,7 +4227,7 @@ title="${item}" style="color: red; margin-bottom: 4px;">${item}</p>`;
         updatedRows.forEach(item => {
           item[key] = info;
         });
-        this.quotationList = [...this.quotationList, ...updatedRows];
+        this.quotationList = [...this.quotationList];
         delete row.countryCode;
       }
       updateSingle(row).then(() => {

@@ -10,10 +10,14 @@ export default {
     title: {
       type: String,
       default: ''
+    },
+    isShowTitle: {
+      type: Boolean,
+      default: false
     }
   },
   render(h, context) {
-    const { icon, title } = context.props
+    const { icon, title, isShowTitle } = context.props
     const vnodes = []
 
     if (icon) {
@@ -25,7 +29,7 @@ export default {
     }
 
     if (title) {
-      vnodes.push(<span slot='title'>{(title)}</span>)
+      vnodes.push(<span slot='title' title={isShowTitle? title : ''}>{(title)}</span>)
     }
     return vnodes
   }

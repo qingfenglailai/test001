@@ -23,6 +23,7 @@
                 clearable
                 :disabled="isDetail"
                 @change="changeCus"
+                @clear="handleClearCus"
               >
                 <el-option
                   :label="item.cusCode"
@@ -990,16 +991,24 @@ export default {
       const params = {
         customerId: data
       };
-      if(this.formData.costType == 1){
+      if([1,2].includes(this.formData.costType)){
+        this.storeList = [];
         getStoreByCustomerIdApi(params).then(res => {
           this.formData.storeId = "";
           this.storeList = res.data;
+        }).catch(err=>{
+          this.storeList = [];
         });
         getDefaultCurrencyByCusApi(params).then(res => {
           this.formData.costCurrency = res.data;
           this.defaultCurrencyByCustomer = res.data;
         });
       }
+    },
+    // 选择客户清空
+    handleClearCus(){
+      this.storeList = [];
+      this.formData.storeId = "";
     },
     // 选择店铺获取对应的币种
     changeStore(data) {
@@ -1036,10 +1045,14 @@ export default {
     // 切换费用类型
     handleCostTypeChange(data){
       console.log(data,'切换费用类型');
+      this.formData.costType = data;
+      this.formData.storeId = '';
         if (data === 1) {
           this.formData.remark = "样品单";
+         this.formData.cusId && this.changeCus(this.formData.cusId);
         } else if (data === 2) {
           this.formData.remark = "手工订单";
+          this.formData.cusId && this.changeCus(this.formData.cusId);
         } else {
           this.formData.remark = "";
         }

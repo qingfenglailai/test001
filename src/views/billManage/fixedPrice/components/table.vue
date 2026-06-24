@@ -35,7 +35,8 @@
         <el-button type="danger" plain size="mini"  @click="searchFilter">异常利润</el-button>
       </el-tooltip>
       <el-button type="primary" size="mini" @click="noticeBill()" :loading="noticeBillLoading" plain>通知财务出账</el-button>
-<!--      <el-button type="primary" size="mini" @click="syncQuotationCenterClick" :loading="syncQuotationLoading" plain>一键同步到报价中心</el-button>-->
+      <el-button type="primary" size="mini" @click="syncQuotationCenterClick"
+                 v-hasPermi="['price:quotation:sync']" v-if="costStatus !== '2'" :loading="syncQuotationLoading" plain>一键同步到报价中心</el-button>
       <el-badge :value="expireTotal" :max="99" class="margin-left15">
         <el-button type="text" @click="handleGetCostStatus">即将过期报价</el-button>
       </el-badge>
@@ -45,6 +46,7 @@
                     :showColumnsType = "'transfer'"
                     @rightBarChangeById="rightBarChangeById"
       ></RightToolbar>
+      <ExportCurrencySelect v-model="exportTargetCurrency" />
 
       <el-tooltip class="item" v-if="isRoleByYWZL"
                   effect="dark" content="该页面新增了客户数据权限，找不到对应客户的，请联系你组长到客户管理--人员信息中添加对应的BS即可！" placement="top">
@@ -295,6 +297,34 @@
             <span v-if="scope.row.costStatus == 0">
               <span class="afterChange" v-if="scope.row.customizedCostChange != scope.row.customizedCost && scope.row.customizedCostChange != null">
                 <br /> 改为: {{ scope.row.customizedCostChange }}
+              </span>
+            </span>
+          </span>
+        </template>
+      </el-table-column>
+      <el-table-column label="超尺寸费" align="center" width="100" :key="columns[27].key" v-if="columns[27].visible">
+        <template slot-scope="scope">
+          <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model="editInfo.overSizeFee"
+            type="number"></el-input>
+          <span v-else>
+            {{ scope.row.overSizeFee }}
+            <span v-if="scope.row.costStatus == 0">
+              <span class="afterChange" v-if="scope.row.overSizeFeeChange != scope.row.overSizeFee && scope.row.overSizeFeeChange != null">
+                <br /> 改为: {{ scope.row.overSizeFeeChange }}
+              </span>
+            </span>
+          </span>
+        </template>
+      </el-table-column>
+      <el-table-column label="欧盟操作费" align="center" width="100" :key="columns[28].key" v-if="columns[28].visible">
+        <template slot-scope="scope">
+          <el-input style="width: 80px;" v-if="scope.row.isEditing" size="mini" v-model="editInfo.otherFee"
+            type="number"></el-input>
+          <span v-else>
+            {{ scope.row.otherFee }}
+            <span v-if="scope.row.costStatus == 0">
+              <span class="afterChange" v-if="scope.row.otherFeeChange != scope.row.otherFee && scope.row.otherFeeChange != null">
+                <br /> 改为: {{ scope.row.otherFeeChange }}
               </span>
             </span>
           </span>
@@ -564,8 +594,7 @@ import {
 
 import { getShipTplV3BySmCode, shipTplV3Calc } from "@/api/freight/shippingv3.js";
 import { getCustomerProfit, saveCustomerProfit } from "@/api/cw/customer.js";
-import axios from 'axios';
-import { getToken } from '@/utils/auth'
+import ExportCurrencySelect from "@/components/ExportCurrencySelect";
 import {
   quotationPurchaseNoteById
 } from "@/api/productLib/quotation";
@@ -574,7 +603,6 @@ import modelPDFFile
 import modelPDFFileOld
   from "@/views/billManage/fixedPrice/components/modelPDFFileOld.vue";
 import VirtualScroll, { VirtualColumn }from 'el-table-virtual-scroll'
-const baseUrl = process.env.VUE_APP_BASE_API
 
 export default {
   name: "SyncRecord",
@@ -584,10 +612,12 @@ export default {
     modelPDFFile,
     modelPDFFileOld,
     VirtualScroll,
-    VirtualColumn
+    VirtualColumn,
+    ExportCurrencySelect
   },
   data() {
     return {
+      exportTargetCurrency: '',
       syncQuotationLoading: false,
       showSearch: true,
       columns:[
@@ -618,6 +648,8 @@ export default {
         { key: 24, label: `剩余过期时间`, visible: true },
         { key: 25, label: `异常信息`, visible: true },
         { key: 26, label: `运费变化`, visible: true },
+        { key: 27, label: `超尺寸费`, visible: true },
+        { key: 28, label: `其他费`, visible: true },
       ], // 表头
       popoverContent: '', // 采购备注
       tagDialogVisible: false,
@@ -642,6 +674,8 @@ export default {
         productCost: null,
         packingCost: null,
         customizedCost: null,
+        overSizeFee: null, //超尺寸费
+        otherFee: null, //其他费
         operateCost:null,  //操作费
         stepCost: null, // 续件费
         tax: null,
@@ -1218,7 +1252,8 @@ export default {
         .then(() => {
           const data = {
             ...sc,
-            ids: this.ids
+            ids: this.ids,
+            targetCurrency: this.exportTargetCurrency
           };
           this.dtExport(data);
         });
@@ -1258,17 +1293,10 @@ export default {
       }
     },
     downLoadZip(data) {
-      var url = baseUrl + '/system/fixedPrice/exportCustomer'
-      axios({
-        method: 'post',
-        url: url,
-        data,
-        timeout: 600000,
-        responseType: 'blob',
-        headers: { 'Token': getToken() }
-      }).then(res => {
-        this.exportCustLoading = true;
+      exportCustomerTpl(data).then(res => {
         this.resolveBlob(res)
+      }).catch(() => {
+        this.exportCustLoading = false;
       })
     },
     // 导出pdf
@@ -1334,11 +1362,20 @@ export default {
               obj.the_cost_of_shipping_to_overseas_warehouses_in_the_us = item.otherFee || '';
               obj.note = item.note || ''; // 备注
               obj.currency = item.currency || 'USD'; // 币种
+              obj.oversize_fee = item.overSizeFee || ''; // 超尺寸费
+              obj.otherFee = item.otherFee || ''; // 其他费
+              obj.eu_process_cost = item.otherFee || ''; // 欧盟操作费
               newDataBycus.push(obj);
             })
             this.confirmModelInfoPDF.data = newDataBycus;
             if(dataListByCus.length > 0){
               this.confirmModelInfoPDF.formInfo = dataListByCus[0];
+              // 要求:当前导出所有报价数据中，有[超尺寸费]、[其他费]字段金额大于0时，导出的报
+              // 价单才显示该字段，为空为0，导出报价单不显示该字段
+              const isOverSizeFeeFlg = dataListByCus.some(item => Number(item.overSizeFee) > 0);
+              const isOtherFeeFlg = dataListByCus.some(item => Number(item.otherFee) > 0);
+              this.confirmModelInfoPDF.formInfo.isOverSizeFeeFlg = isOverSizeFeeFlg;
+              this.confirmModelInfoPDF.formInfo.isOtherFeeFlg = isOtherFeeFlg;
             }
           }
         })
@@ -1348,7 +1385,6 @@ export default {
         // _this.processPdfExport(datas, reault.fileName, columnsData, clintInfo, footSpan);
       }).catch(err => {
         _this.exportCustLoading = false;
-        _this.$message.error('导出失败：' + (err.message || '未知错误'));
         console.error("导出PDF错误:", err);
       });
     },
@@ -1378,14 +1414,19 @@ export default {
         dataListByCus.forEach((items001) => {
           // items001.quantity = items001.quantity ? items001.quantity + 'pc' : '';
           items001.quantity = items001.quantity?(Number(items001.quantity) === 1?items001.quantity + 'pc' : items001.quantity + 'pcs'):''; // 产品数量
-        });
+        });                      // 要求:当前导出所有报价数据中，有[超尺寸费]、[其他费]字段金额大于0时，导出的报
+        // 价单才显示该字段，为空为0，导出报价单不显示该字段
+        const isOverSizeFeeFlg = dataListByCus.some(item => Number(item.overSizeFee) > 0);
+        const isOtherFeeFlg = dataListByCus.some(item => Number(item.otherFee) > 0);
+        this.confirmModelInfoPDFOld.formInfo.isOverSizeFeeFlg = isOverSizeFeeFlg;
+        this.confirmModelInfoPDFOld.formInfo.isOtherFeeFlg = isOtherFeeFlg;
         this.confirmModelInfoPDFOld.data = dataListByCus;
         this.confirmModelInfoPDFOld.fileName = result.fileName || 'Quotation';
         this.confirmModelInfoPDFOld.formInfo.clientId = firstKey || '';
         this.confirmModelInfoPDFOld.visible = true;
+        console.log(this.confirmModelInfoPDFOld.formInfo);
       }).catch(err => {
         _this.exportCustLoading = false;
-        _this.$message.error('导出失败：' + (err.message || '未知错误'));
         console.error("导出PDF错误:", err);
       });
     },
@@ -1422,7 +1463,8 @@ export default {
         .then(() => {
           const data = {
             ...sc,
-            ids: this.ids
+            ids: this.ids,
+            targetCurrency: this.exportTargetCurrency
           };
           this.dtExportCustomer(data, type);
         });
@@ -1440,12 +1482,14 @@ export default {
     },
     calcTotal(row) {
       if(row.isEditing){
-        var total = parseFloat(this.editInfo.productCost) + parseFloat(this.editInfo.packingCost) + parseFloat(this.editInfo.customizedCost)
-          + parseFloat(this.editInfo.tax) + parseFloat(this.editInfo.shippingCost) + parseFloat(this.editInfo.operateCost) + parseFloat(this.editInfo.stepCost);
+        var total = parseFloat(this.editInfo.productCost || 0) + parseFloat(this.editInfo.packingCost || 0) + parseFloat(this.editInfo.customizedCost || 0)
+          + parseFloat(this.editInfo.overSizeFee || 0) + parseFloat(this.editInfo.otherFee || 0)
+          + parseFloat(this.editInfo.tax || 0) + parseFloat(this.editInfo.shippingCost || 0) + parseFloat(this.editInfo.operateCost || 0) + parseFloat(this.editInfo.stepCost || 0);
         return total.toFixed(2)
       }else{
-        var total = parseFloat(row.productCost) + parseFloat(row.packingCost) + parseFloat(row.customizedCost)
-          + parseFloat(row.tax) + parseFloat(row.shippingCost) + parseFloat(row.operateCost) + parseFloat(row.stepCost);
+        var total = parseFloat(row.productCost || 0) + parseFloat(row.packingCost || 0) + parseFloat(row.customizedCost || 0)
+          + parseFloat(row.overSizeFee || 0) + parseFloat(row.otherFee || 0)
+          + parseFloat(row.tax || 0) + parseFloat(row.shippingCost || 0) + parseFloat(row.operateCost || 0) + parseFloat(row.stepCost || 0);
         return total.toFixed(2)
       }
     },
@@ -1478,6 +1522,8 @@ export default {
         productCost: this.editInfo.productCost,
         packingCost: this.editInfo.packingCost,
         customizedCost: this.editInfo.customizedCost,
+        overSizeFee: this.editInfo.overSizeFee,
+        otherFee: this.editInfo.otherFee,
         operateCost: this.editInfo.operateCost, // 操作费
         stepCost: this.editInfo.stepCost, // 续件费
         shippingCost: this.editInfo.shippingCost,
@@ -1528,6 +1574,8 @@ export default {
       this.editInfo.productCost = row.productCostChange != null?row.productCostChange:row.productCost;
       this.editInfo.packingCost =row.packingCostChange != null? row.packingCostChange: row.packingCost;
       this.editInfo.customizedCost =row.customizedCostChange != null? row.customizedCostChange: row.customizedCost;
+      this.editInfo.overSizeFee =row.overSizeFeeChange != null? row.overSizeFeeChange: row.overSizeFee;
+      this.editInfo.otherFee =row.otherFeeChange != null? row.otherFeeChange: row.otherFee;
       this.editInfo.tax = row.taxChange != null? row.taxChange: row.tax;
       this.editInfo.shippingCost = row.shippingCostChange != null? row.shippingCostChange: row.shippingCost;
       this.editInfo.shippingCostProfit = row.shippingCostProfitChange != null? row.shippingCostProfitChange: row.shippingCostProfit;
@@ -1849,7 +1897,7 @@ export default {
       if(!result && tableFlg){
         return this.$message.warning('请选择条件或者勾选数据再操作');
       }
-      const setParamsInfo = sc;
+      const setParamsInfo = JSON.parse(JSON.stringify(sc));
       if(this.selected.length > 0){
         setParamsInfo.ids = this.selected.map(item => item.id);
       }

@@ -403,12 +403,13 @@
           <el-button type="primary" plain size="mini" @click="handleBatchModify" :disabled="isArchiveToolbarDisabled"
             >批量修改</el-button
           >
-  
+
           <RightToolbar class="rbarButton-box-icon ml8"  :showRefresh="false" :search="false"
                         :columns="columns"
                         :showColumnsType = "'transfer'"
                         @rightBarChangeById="rightBarChangeById"
           ></RightToolbar>
+          <ExportCurrencySelect v-model="exportTargetCurrency" />
         </div>
         <!-- 列表切换 -->
         <div class="tabsrelave">
@@ -432,8 +433,8 @@
             <el-button type="text" slot="reference"> {{ tableData[0].cusCode + ': ' }}采购备注</el-button>
           </el-popover>
         </div>
-  
-  
+
+
       </div>
       <!-- 列表 max-height="465px" -->
       <!--    <virtual-list :size="40" :remain="10" :bench="10">-->
@@ -481,8 +482,8 @@
               ><br />
               <span style="color: #F56C6C">{{ scope.row.afterSaleOrderNo }}</span>
             </div>
-  
-  
+
+
           </template>
         </el-table-column>
         <el-table-column
@@ -514,7 +515,7 @@
           :show-overflow-tooltip="true"
           :key="columns[4].key" v-if="columns[4].visible"
         />
-  
+
         <el-table-column
           label="仓库SKU数量"
           align="center"
@@ -637,7 +638,7 @@
               <img v-if="scope.row.weightType === 1"  style="width:14px;height:14px;vertical-align: text-bottom;margin-right: 2px;margin-bottom: 2px;" src="../../../../assets/images/pzIcon.png"></img>
               <span >{{ scope.row.weight }}</span>
             </div>
-  
+
           </template>
         </el-table-column>
         <el-table-column label="最终重量(kg)" align="center" width="120" :key="columns[12].key" v-if="columns[12].visible">
@@ -1129,28 +1130,28 @@
           @pagination="getList"
         />
       </div>
-  
+
       <!-- 手动同步订单弹窗 -->
       <SyncOrdersDialog
         :customerList="merchantOptions"
         :show.sync="syncOrdersDialogData.show"
         @save="handleQuery"
       ></SyncOrdersDialog>
-  
+
       <!-- 生成账单提示 -->
       <CreateBillDialog
         :show.sync="createBillDialogData.show"
         :billAns="createBillDialogData.billAns"
         @close="closeCreatBillDialog"
       ></CreateBillDialog>
-  
+
       <!-- 订单号，物流单号，售后单号多选弹窗 -->
       <MulSearchDialog
         mulTitle="批量查询"
         :show.sync="mulSearchDialogData.show"
         @save="saveMulSearch"
       ></MulSearchDialog>
-  
+
       <!-- 按单号拉取订单 -->
       <MulSearchDialog
         mulTitle="按单号拉取订单"
@@ -1174,7 +1175,7 @@
       />
     </div>
   </template>
-  
+
   <script>
   import { listUser } from "@/api/system/user";
   import { listCountry } from "@/api/product/country";
@@ -1191,6 +1192,7 @@
     updateOrderApi,
     getCusBillOrderApi
   } from "@/api/billManage/billDetails";
+  import ExportCurrencySelect from "@/components/ExportCurrencySelect";
   import {
     listMerchantApi,
     listStoreApi,
@@ -1200,7 +1202,7 @@
   import SyncOrdersDialog from "./syncOrdersDialog";
   import CreateBillDialog from "./createBillDialog";
   import MulSearchDialog from "./mulSearchDialog";
-  import FixedPriceTipDialog from "./fixedPriceTipDialog.vue"; 
+  import FixedPriceTipDialog from "./fixedPriceTipDialog.vue";
   import batchModify from "./batchModify.vue";
   import {quotationPurchaseNoteById} from  '@/api/productLib/quotation'
   import EditableCell
@@ -1214,11 +1216,12 @@
       MulSearchDialog,
       batchModify,
       EditableCell,
-      FixedPriceTipDialog, // 生成一口价财务提示
-      // VirtualList
+      FixedPriceTipDialog,
+      ExportCurrencySelect,
     },
     data() {
       return {
+        exportTargetCurrency: '',
         popoverContent: '',
         isAllCountry: false, // 是否全选国家
         isAllCountryData: [], // 全选国家数据 用于实现下拉的是否全选
@@ -1374,7 +1377,7 @@
       isRowSelectable() {
         return !this.isArchiveRowDisabled;
       },
-  
+
       // 发货方式筛选
       handleFilterByshippingMethods(query) {
         if (query !== "") {
@@ -1405,13 +1408,13 @@
         this.isAllCountry =false;
         this.handleFilterByshippingMethods('');
       },
-  
+
       // 下拉回车事件
       handleEntByKey(e) {
         e.stopPropagation();
         console.log(e);
       },
-  
+
       getList() {
         const params = Object.assign({}, this.queryParams);
         // this.convertArraysToStrings(params)
@@ -1620,8 +1623,8 @@
         } else {
           const exportParams =
             this.multipleSelection == ""
-              ? params
-              : { ids: this.multipleSelection.split(","), isArchive: this.queryParams.isArchive || undefined };
+              ? { ...params, targetCurrency: this.exportTargetCurrency }
+              : { ids: this.multipleSelection.split(","), targetCurrency: this.exportTargetCurrency, isArchive: this.queryParams.isArchive || undefined };
           const that = this;
           that
             .$confirm("是否确认导出所选账单?", {
@@ -1652,7 +1655,7 @@
             item => item.smCode == row.shippingMethod
           );
           row.shippingMethodCn = targetObject ? targetObject.smNameCn : "";
-  
+
           updateBillListApi(row).then(res => {
             this.$message.success("更新成功");
             this.handleQuery();
@@ -1810,7 +1813,7 @@
       //           this.$message.warning("暂无数据");
       //         }
       //       })
-            
+
       //         // fixedPriceGenerateApi(fixedPriceParams).then(res => {
       //         //   this.$message.success("生成一口价成功");
       //         //   this.handleQuery();
@@ -1830,14 +1833,14 @@
           this.multipleSelection == ""
             ? params
             : { ids: this.multipleSelection.split(",") };
-        
+
         fixedPriceGenerateApi(fixedPriceParams).then(res => {
           this.$message.success("生成一口价成功");
           this.handleQuery();
           this.fixedPriceTipDialog.show = false;
         });
       },
-      
+
       // 处理生成一口价提示弹窗取消
       handleFixedPriceTipCancel() {
         this.fixedPriceTipDialog.show = false;
@@ -1897,7 +1900,7 @@
       updateShippingCostProfitRate(row) {
         if (
           !Number(row.shippingCostCalc) ||
-          !Number(row.shippingCost) ||
+          row.shippingCost === '' || row.shippingCost === null || row.shippingCost === undefined ||
           !Number(row.shippingExchangeRate)
         )
           return;
@@ -1930,7 +1933,7 @@
         }
       },
       changeShippingMethod(scope) {},
-  
+
       // 高级检索按钮展开/收起
       handleToggleSenior() {
         this.isSeniorFlg = !this.isSeniorFlg;
@@ -1945,14 +1948,14 @@
         if (row.length == 1) {
           getCusBillOrderApi({ cusIds: row }).then(res => {
             this.queryParams.orderNoType = "1";
-            this.labelObj.orderNoType = "订单号"; 
+            this.labelObj.orderNoType = "订单号";
             this.queryParams.number = res.data;
             this.handleQuery();
           });
         } else {
           this.handleQuery();
           this.queryParams.orderNoType = "1";
-          this.labelObj.orderNoType = "订单号"; 
+          this.labelObj.orderNoType = "订单号";
           this.queryParams.number = "";
         }
       },
@@ -2008,7 +2011,7 @@
             }
           })
         }
-  
+
       },
       // 获取location字典
       getDictData() {
@@ -2037,7 +2040,7 @@
         });
       },
     },
-  
+
     mounted() {
       // 动态根据当前屏幕大小计算表格
       window.onresize = () => {
@@ -2048,7 +2051,7 @@
         });
       };
     },
-  
+
     computed: {
       isArchiveToolbarDisabled() {
         return !!this.queryParams.isArchive;
@@ -2103,15 +2106,13 @@
             this.labelObj.orderNoType = "账单批次号";
             this.queryParams.number = newVal.query.No;
             this.handleQuery();
-            this.$router.replace({
-              query: {}
-            });
+            this.$router.replace({ query: {} });
           }
         },
         immediate: true
       }
     },
-  
+
     created() {
       this.getMerchantOptions();
       this.getStoreOptions();
@@ -2139,7 +2140,7 @@
             this.resetPageHeight();
           })
         }
-  
+
       }
     },
     beforeDestroy() {
@@ -2147,7 +2148,7 @@
     }
   };
   </script>
-  
+
   <style lang="scss" scoped>
   .el-dropdown-link {
     cursor: pointer;
@@ -2215,6 +2216,5 @@
       margin: 8px 0 !important;
     }
   }
-  
+
   </style>
-  
