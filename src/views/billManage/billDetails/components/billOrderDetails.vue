@@ -416,6 +416,7 @@
                       :showColumnsType = "'transfer'"
                       @rightBarChangeById="rightBarChangeById"
         ></RightToolbar>
+        <ExportCurrencySelect v-model="exportTargetCurrency" />
       </div>
       <!-- 列表切换 -->
       <div class="tabsrelave">
@@ -635,7 +636,6 @@
               class="no-spinner"
               size="mini"
               v-model="scope.row.weight"
-              @change="edit(scope.row)"
             ></el-input>
             </div>
           <div v-else>
@@ -755,7 +755,6 @@
               class="no-spinner"
               size="mini"
               @input="updateTax(scope.row)"
-              @change="edit(scope.row)"
             ></el-input>
             <span v-else>{{ scope.row.declaredPrice }}</span>
             <span>USD</span>
@@ -803,7 +802,6 @@
             v-if="scope.row.isEditing"
             size="mini"
             v-model="scope.row.productCost"
-            @change="edit(scope.row)"
           ></el-input>
           <span v-else>{{ scope.row.productCost }}</span>
         </template>
@@ -822,7 +820,6 @@
             v-if="scope.row.isEditing"
             size="mini"
             v-model="scope.row.packingCost"
-            @change="edit(scope.row)"
           ></el-input>
           <span v-else>{{ scope.row.packingCost }}</span>
         </template>
@@ -836,9 +833,34 @@
             v-if="scope.row.isEditing"
             size="mini"
             v-model="scope.row.customizedCost"
-            @change="edit(scope.row)"
           ></el-input>
           <span v-else>{{ scope.row.customizedCost }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="超尺寸费" align="center" width="120" :key="columns[40].key" v-if="columns[40].visible">
+        <template slot-scope="scope">
+          <el-input
+            style="width: 80px"
+            type="number"
+            class="no-spinner"
+            v-if="scope.row.isEditing"
+            size="mini"
+            v-model="scope.row.overSizeFee"
+          ></el-input>
+          <span v-else>{{ scope.row.overSizeFee }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="欧盟操作费" align="center" width="120" :key="columns[41].key" v-if="columns[41].visible">
+        <template slot-scope="scope">
+          <el-input
+            style="width: 80px"
+            type="number"
+            class="no-spinner"
+            v-if="scope.row.isEditing"
+            size="mini"
+            v-model="scope.row.otherFee"
+          ></el-input>
+          <span v-else>{{ scope.row.otherFee }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作费" align="center" width="120" :key="columns[26].key" v-if="columns[26].visible">
@@ -850,7 +872,6 @@
             v-if="scope.row.isEditing"
             size="mini"
             v-model="scope.row.operateCost"
-            @change="edit(scope.row)"
           ></el-input>
           <span v-else>{{ scope.row.operateCost }}</span>
         </template>
@@ -864,7 +885,6 @@
             v-if="scope.row.isEditing"
             size="mini"
             v-model="scope.row.stepCost"
-            @change="edit(scope.row)"
           ></el-input>
           <span v-else>{{ scope.row.stepCost }}</span>
         </template>
@@ -1048,7 +1068,6 @@
               class="no-spinner"
               size="mini"
               v-model="scope.row.remark"
-              @change="edit(scope.row)"
             ></el-input>
             </div>
           <div v-else>
@@ -1194,6 +1213,7 @@ import {
   updateOrderApi,
   getCusBillOrderApi
 } from "@/api/billManage/billDetails";
+import ExportCurrencySelect from "@/components/ExportCurrencySelect";
 import {
   listMerchantApi,
   listStoreApi,
@@ -1218,12 +1238,13 @@ export default {
     CreateBillDialog,
     MulSearchDialog,
     batchModify,
-    FixedPriceTipDialog, // 生成一口价财务提示
-    // VirtualList
-    EditableCell
+    FixedPriceTipDialog,
+    EditableCell,
+    ExportCurrencySelect
   },
   data() {
     return {
+      exportTargetCurrency: '',
       popoverContent: '',
       isAllCountry: false, // 是否全选国家
       isAllCountryData: [], // 全选国家数据 用于实现下拉的是否全选
@@ -1344,6 +1365,8 @@ export default {
         { key: 23, label: `备货产品费`, visible: true },
         { key: 24, label: `打包费`, visible: true },
         { key: 25, label: `定制费`, visible: true },
+        { key: 40, label: `超尺寸费`, visible: true },
+        { key: 41, label: `其他费`, visible: true },
         { key: 26, label: `操作费`, visible: true },
         { key: 27, label: `续件费`, visible: true },
         { key: 28, label: `税费`, visible: true },
@@ -1578,8 +1601,8 @@ export default {
       } else {
         const exportParams =
           this.multipleSelection == ""
-            ? params
-            : { ids: this.multipleSelection.split(",") };
+            ? { ...params, targetCurrency: this.exportTargetCurrency }
+            : { ids: this.multipleSelection.split(","), targetCurrency: this.exportTargetCurrency };
         const that = this;
         that
           .$confirm("是否确认导出所选账单?", {
@@ -1844,7 +1867,7 @@ export default {
     updateShippingCostProfitRate(row) {
       if (
         !Number(row.shippingCostCalc) ||
-        !Number(row.shippingCost) ||
+        row.shippingCost === '' || row.shippingCost === null || row.shippingCost === undefined ||
         !Number(row.shippingExchangeRate)
       )
         return;
@@ -1892,7 +1915,7 @@ export default {
       if (row.length == 1) {
         getCusBillOrderApi({ cusIds: row }).then(res => {
           this.queryParams.orderNoType = "1";
-          this.labelObj.orderNoType = "订单号"; 
+          this.labelObj.orderNoType = "订单号";
           this.queryParams.number = res.data;
           this.handleQuery();
         });
@@ -1993,14 +2016,16 @@ export default {
     totalCost() {
       return this.tableData.map(row => {
         const totalFee =
-          Number(row.productCost) +
-          Number(row.packingCost) +
-          Number(row.customizedCost) +
-          Number(row.tax) +
-          Number(row.shippingCost) +
-          Number(row.stepCost) +
-          Number(row.operateCost)+
-          Number(row.additionalFee)
+          Number(row.productCost || 0) +
+          Number(row.packingCost || 0) +
+          Number(row.customizedCost || 0) +
+          Number(row.overSizeFee || 0) +
+          Number(row.otherFee || 0) +
+          Number(row.tax || 0) +
+          Number(row.shippingCost || 0) +
+          Number(row.stepCost || 0) +
+          Number(row.operateCost || 0)+
+          Number(row.additionalFee || 0)
           ;
         return parseFloat(totalFee.toFixed(2));
       });

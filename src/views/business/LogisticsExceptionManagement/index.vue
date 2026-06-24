@@ -956,7 +956,7 @@ export default {
           }
         })
       } catch (error) {
-        this.$message.error('导出失败');
+        console.log('导出失败')
         this.exportLoading = false;
       }
     },

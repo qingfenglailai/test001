@@ -399,6 +399,7 @@
                         :showColumnsType = "'transfer'"
                         @rightBarChangeById="rightBarChangeById"
           ></RightToolbar>
+          <ExportCurrencySelect v-model="exportTargetCurrency" />
         </div>
         <!-- 列表切换 -->
         <div class="tabsrelave">
@@ -618,7 +619,6 @@
                 class="no-spinner"
                 size="mini"
                 v-model="scope.row.weight"
-                @change="edit(scope.row)"
               ></el-input>
               </div>
             <div v-else>
@@ -738,7 +738,6 @@
                 class="no-spinner"
                 size="mini"
                 @input="updateTax(scope.row)"
-                @change="edit(scope.row)"
               ></el-input>
               <span v-else>{{ scope.row.declaredPrice }}</span>
               <span>USD</span>
@@ -786,7 +785,6 @@
               v-if="scope.row.isEditing"
               size="mini"
               v-model.number="scope.row.productCost"
-              @change="edit(scope.row)"
             ></el-input>
             <span v-else>{{ scope.row.productCost }}</span>
           </template>
@@ -805,7 +803,6 @@
               v-if="scope.row.isEditing"
               size="mini"
               v-model.number="scope.row.packingCost"
-              @change="edit(scope.row)"
             ></el-input>
             <span v-else>{{ scope.row.packingCost }}</span>
           </template>
@@ -819,7 +816,6 @@
               v-if="scope.row.isEditing"
               size="mini"
               v-model.number="scope.row.customizedCost"
-              @change="edit(scope.row)"
             ></el-input>
             <span v-else>{{ scope.row.customizedCost }}</span>
           </template>
@@ -833,7 +829,6 @@
               v-if="scope.row.isEditing"
               size="mini"
               v-model.number="scope.row.operateCost"
-              @change="edit(scope.row)"
             ></el-input>
             <span v-else>{{ scope.row.operateCost }}</span>
           </template>
@@ -847,7 +842,6 @@
               v-if="scope.row.isEditing"
               size="mini"
               v-model.number="scope.row.stepCost"
-              @change="edit(scope.row)"
             ></el-input>
             <span v-else>{{ scope.row.stepCost }}</span>
           </template>
@@ -1029,7 +1023,6 @@
                 class="no-spinner"
                 size="mini"
                 v-model="scope.row.remark"
-                @change="edit(scope.row)"
               ></el-input>
               </div>
             <div v-else>
@@ -1175,6 +1168,7 @@
     updateOrderApi,
     getCusBillOrderApi
   } from "@/api/billManage/billDetails";
+  import ExportCurrencySelect from "@/components/ExportCurrencySelect";
   import {
     listMerchantApi,
     listStoreApi,
@@ -1198,11 +1192,12 @@
       MulSearchDialog,
       batchModify,
       EditableCell,
-      FixedPriceTipDialog, // 生成一口价财务提示
-      // VirtualList
+      FixedPriceTipDialog,
+      ExportCurrencySelect,
     },
     data() {
       return {
+        exportTargetCurrency: '',
         popoverContent: '',
         isAllCountry: false, // 是否全选国家
         isAllCountryData: [], // 全选国家数据 用于实现下拉的是否全选
@@ -1572,8 +1567,8 @@
         } else {
           const exportParams =
             this.multipleSelection == ""
-              ? params
-              : { ids: this.multipleSelection.split(",") };
+              ? { ...params, targetCurrency: this.exportTargetCurrency }
+              : { ids: this.multipleSelection.split(","), targetCurrency: this.exportTargetCurrency };
           const that = this;
           that
             .$confirm("是否确认导出所选账单?", {
@@ -1840,7 +1835,7 @@
       updateShippingCostProfitRate(row) {
         if (
           !Number(row.shippingCostCalc) ||
-          !Number(row.shippingCost) ||
+          row.shippingCost === '' || row.shippingCost === null || row.shippingCost === undefined ||
           !Number(row.shippingExchangeRate)
         )
           return;
