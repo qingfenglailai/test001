@@ -426,6 +426,7 @@
           type="primary"
           plain
           size="mini"
+          :disabled="isArchiveToolbarDisabled"
           @click="importBillDialogData.show = true"
           >导入账单</el-button
         >
@@ -435,6 +436,7 @@
             type="primary"
             plain
             size="mini"
+            :disabled="isArchiveToolbarDisabled"
             :loading="updateBillLoading"
             @click="handleUpdateBill"
             >更新账单</el-button
